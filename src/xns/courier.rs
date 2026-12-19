@@ -123,6 +123,36 @@ impl<'a> Reader<'a> {
     }
 }
 
+/// A BulkData1 source or sink descriptor (BulkData1.cr).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Bulk {
+    Null,
+    /// The data follows the call (a source) or goes before the results
+    /// (a sink), on the same connection.
+    Immediate,
+    /// Passive or active: a third-party transfer arranged elsewhere, which
+    /// this server does not make.
+    Elsewhere,
+}
+
+impl Reader<'_> {
+    /// A descriptor: its designator, and for passive and active the
+    /// network (2 words), host (3) and identifier (host 3, relative 2).
+    pub fn bulk(&mut self) -> Result<Bulk, Malformed> {
+        Ok(match self.word()? {
+            0 => Bulk::Null,
+            1 => Bulk::Immediate,
+            2 | 3 => {
+                for _ in 0..10 {
+                    self.word()?;
+                }
+                Bulk::Elsewhere
+            }
+            _ => return Err(Malformed),
+        })
+    }
+}
+
 /// Courier's standard representation, written.
 #[derive(Default)]
 pub struct Writer {

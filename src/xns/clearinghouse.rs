@@ -9,7 +9,7 @@
 //! configuration's.
 
 use super::authentication::{self, Credentials};
-use super::courier::{Malformed, Outcome, Reader, Reject, Writer};
+use super::courier::{Bulk, Malformed, Outcome, Reader, Reject, Writer};
 use super::idp::Addr;
 
 pub const PROGRAM: u32 = 2;
@@ -40,9 +40,7 @@ const NO_SUCH_OBJECT: u16 = 16;
 const MISSING: u16 = 20;
 const WRONG_TYPE: u16 = 21;
 const FIRST: u16 = 1;
-/// BulkData sink descriptors and stream segments.
-const SINK_NULL: u16 = 0;
-const SINK_IMMEDIATE: u16 = 1;
+/// A stream's last segment.
 const LAST_SEGMENT: u16 = 1;
 /// Bytes of a name part (CHName: organization and domain 20, object 40).
 const MAX_PART: usize = 40;
@@ -224,10 +222,10 @@ fn property_error(problem: u16, name: &Name) -> Outcome {
 }
 
 /// A list sent to the call's sink as one last segment: strings or names.
-fn stream(sink: u16, items: Vec<Vec<u8>>, results: Vec<u8>) -> Outcome {
+fn stream(sink: Bulk, items: Vec<Vec<u8>>, results: Vec<u8>) -> Outcome {
     match sink {
-        SINK_NULL => Outcome::Return(results),
-        SINK_IMMEDIATE => {
+        Bulk::Null => Outcome::Return(results),
+        Bulk::Immediate => {
             let mut w = Writer::default();
             w.word(LAST_SEGMENT).word(items.len() as u16);
             for i in items {
@@ -235,7 +233,7 @@ fn stream(sink: u16, items: Vec<Vec<u8>>, results: Vec<u8>) -> Outcome {
             }
             Outcome::ReturnWithBulk { bulk: w.done(), results }
         }
-        _ => Outcome::Reject(Reject::InvalidArguments),
+        Bulk::Elsewhere => Outcome::Reject(Reject::InvalidArguments),
     }
 }
 
@@ -267,7 +265,7 @@ fn serve(dir: &Directory, procedure: u16, r: &mut Reader) -> Result<Outcome, Mal
         0 => Outcome::Return(dir.addresses()),
         // ListDomainsServed [domains: Sink, agent].
         1 => {
-            let sink = r.word()?;
+            let sink = r.bulk()?;
             authorised!(r);
             let mut two = Writer::default();
             two.string(&dir.organization).string(&dir.domain);
@@ -285,7 +283,7 @@ fn serve(dir: &Directory, procedure: u16, r: &mut Reader) -> Result<Outcome, Mal
         // ListOrganizations [pattern, list, agent].
         5 => {
             let pattern = r.string()?;
-            let sink = r.word()?;
+            let sink = r.bulk()?;
             authorised!(r);
             let hit = matches(&pattern, &dir.organization).then(|| string(&dir.organization));
             stream(sink, hit.into_iter().collect(), Vec::new())
@@ -293,7 +291,7 @@ fn serve(dir: &Directory, procedure: u16, r: &mut Reader) -> Result<Outcome, Mal
         // ListDomain(s) [pattern: TwoPartName, list, agent].
         6 => {
             let (org, domain) = (r.string()?, r.string()?);
-            let sink = r.word()?;
+            let sink = r.bulk()?;
             authorised!(r);
             if !org.is_empty() && !matches(&org, &dir.organization) {
                 return Ok(argument_error(NO_SUCH_ORGANIZATION));
@@ -305,7 +303,7 @@ fn serve(dir: &Directory, procedure: u16, r: &mut Reader) -> Result<Outcome, Mal
         7 => {
             let pattern = Name::read(r)?;
             let property = r.long()?;
-            let sink = r.word()?;
+            let sink = r.bulk()?;
             authorised!(r);
             if let Err(p) = dir.check_domain(&pattern) {
                 return Ok(argument_error(p));
@@ -321,7 +319,7 @@ fn serve(dir: &Directory, procedure: u16, r: &mut Reader) -> Result<Outcome, Mal
         // ListAliases [pattern, list, agent]: there are none.
         8 => {
             let pattern = Name::read(r)?;
-            let sink = r.word()?;
+            let sink = r.bulk()?;
             authorised!(r);
             if let Err(p) = dir.check_domain(&pattern) {
                 return Ok(argument_error(p));
@@ -331,7 +329,7 @@ fn serve(dir: &Directory, procedure: u16, r: &mut Reader) -> Result<Outcome, Mal
         // ListAliasesOf [pattern, list, agent] -> distinguishedObject.
         9 => {
             let pattern = Name::read(r)?;
-            let sink = r.word()?;
+            let sink = r.bulk()?;
             authorised!(r);
             match dir.find(&pattern) {
                 Ok(o) => stream(sink, Vec::new(), name_bytes(&dir.named(&o.name))),
@@ -379,7 +377,7 @@ fn serve(dir: &Directory, procedure: u16, r: &mut Reader) -> Result<Outcome, Mal
         18 => {
             let pattern = Name::read(r)?;
             let property = r.long()?;
-            let sink = r.word()?;
+            let sink = r.bulk()?;
             authorised!(r);
             let found = dir.find(&pattern).and_then(|o| Ok((o, dir.property(o, property)?)));
             match found {
@@ -482,7 +480,7 @@ pub(crate) mod tests {
         let dir = directory();
         let mut w = Writer::default();
         Name::new("*", "Dunnock", "Xerox").write(&mut w);
-        w.long(CLEARINGHOUSE_SERVICE).word(SINK_IMMEDIATE);
+        w.long(CLEARINGHOUSE_SERVICE).word(1); // an immediate sink
         agent(&mut w, "", "");
         let Outcome::ReturnWithBulk { bulk, results } = call(&dir, 2, 7, &w.done()) else { panic!("ListObjects sends bulk data") };
         assert!(results.is_empty());

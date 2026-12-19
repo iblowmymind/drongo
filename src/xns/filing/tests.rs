@@ -300,3 +300,19 @@ fn find_and_list_follow_the_scope_and_a_drawer_is_never_deleted() {
     returned(s.call(6, 5, &w.done()));
     assert!(!dir.join("banana").exists());
 }
+
+/// A passive or active source carries ten words after its designator
+/// (network, host, identifier); reading eight took the session's first
+/// words for its last, and the call failed on a session it could not
+/// find instead of the transfer it cannot make.
+#[test]
+fn a_third_party_source_is_refused_as_a_transfer_not_misread() {
+    let (s, _dir) = service("passive");
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let mut w = Writer::default();
+    w.long(d);
+    write_sequence(&mut w, &[attr(NAME, string_value(b"Elsewhere"))]);
+    w.word(0).word(2).bytes(&[0; 20]).bytes(&sess);
+    assert_eq!(s.call(5, 12, &w.done()), Fail::Transfer(TransferProblem::NoRendezvous).outcome(5));
+}

@@ -16,7 +16,7 @@ pub mod tree;
 
 use super::authentication::{self, Credentials};
 use super::clearinghouse::{Directory, Name};
-use super::courier::{Aborted, Finish, Malformed, Outcome, Reader, Reject, Writer, MAX_BULK};
+use super::courier::{Aborted, Bulk, Finish, Malformed, Outcome, Reader, Reject, Writer, MAX_BULK};
 use attributes::*;
 use std::collections::HashMap;
 use std::io;
@@ -284,31 +284,6 @@ fn read_controls(r: &mut Reader) -> Result<Result<Controls, Fail>, Malformed> {
         }
     }
     Ok(fail.map_or(Ok(c), Err))
-}
-
-/// A BulkData source or sink descriptor: only null (0) and immediate (1)
-/// are served; the others carry a network address and an identifier.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Bulk {
-    Null,
-    Immediate,
-    Elsewhere,
-}
-
-fn read_bulk(r: &mut Reader) -> Result<Bulk, Malformed> {
-    Ok(match r.word()? {
-        0 => Bulk::Null,
-        1 => Bulk::Immediate,
-        2 | 3 => {
-            // Descriptor: network address (6 words), identifier (2 words),
-            // host of the rendezvous? (BulkData1: [network: NetworkAddress, identifier: Identifier]).
-            for _ in 0..8 {
-                r.word()?;
-            }
-            Bulk::Elsewhere
-        }
-        _ => return Err(Malformed),
-    })
 }
 
 /// A pathname: components split at unquoted `/`, each with a version
@@ -1090,7 +1065,7 @@ impl Service {
                 let dir = read_handle(r)?;
                 let attrs = read_sequence(r)?;
                 let controls = read_controls(r)?;
-                let source = read_bulk(r)?;
+                let source = r.bulk()?;
                 let s = session!();
                 let controls = try_!(controls);
                 let d = try_!(self.directory(dir, s));
@@ -1108,7 +1083,7 @@ impl Service {
             // Retrieve [file, content, session], Serialize [file, serializedFile, session].
             13 | 15 => {
                 let h = read_handle(r)?;
-                let sink = read_bulk(r)?;
+                let sink = r.bulk()?;
                 let s = session!();
                 let n = try_!(self.handle(h, s, false));
                 let data = if procedure == 15 {
@@ -1132,7 +1107,7 @@ impl Service {
             14 => {
                 let h = read_handle(r)?;
                 let attrs = read_sequence(r)?;
-                let source = read_bulk(r)?;
+                let source = r.bulk()?;
                 let s = session!();
                 let n = try_!(self.handle(h, s, false));
                 if self.tree.is_dir(&n) {
@@ -1172,7 +1147,7 @@ impl Service {
                 let dir = read_handle(r)?;
                 let types = read_types(r)?;
                 let scope = read_scope(r)?;
-                let sink = read_bulk(r)?;
+                let sink = r.bulk()?;
                 let s = session!();
                 let scope = try_!(scope.map_err(scope_fail));
                 let d = try_!(self.directory(dir, s));
@@ -1218,7 +1193,7 @@ impl Service {
             22 if version >= 5 => {
                 let h = read_handle(r)?;
                 let (first, count) = (r.long()?, r.long()?);
-                let sink = read_bulk(r)?;
+                let sink = r.bulk()?;
                 let s = session!();
                 let n = try_!(self.handle(h, s, false));
                 let data = try_!(read_content(&try_!(self.tree.path(&n).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient)))));
@@ -1237,7 +1212,7 @@ impl Service {
             23 if version >= 5 => {
                 let h = read_handle(r)?;
                 let (first, count) = (r.long()?, r.long()?);
-                let source = read_bulk(r)?;
+                let source = r.bulk()?;
                 let s = session!();
                 let n = try_!(self.handle(h, s, false));
                 if self.tree.is_dir(&n) {
