@@ -36,6 +36,7 @@ pub mod irs;
 pub mod ms;
 pub mod options;
 pub mod ps;
+pub mod remote;
 pub mod format;
 pub mod term;
 pub mod test;
@@ -250,12 +251,14 @@ pub struct Session<'a> {
     pub chs_default: Option<crate::chs::Name>,
     /// The diagnostics, once Test has made them available.
     pub diagnostics: Option<test::Diagnostics>,
+    /// The remote directory Set Remote Directory named.
+    pub remote_dir: Option<String>,
 }
 
 impl<'a> Session<'a> {
     pub fn new(server: Arc<Server>, term: &'a mut dyn Term, host: String, remote: bool) -> Session<'a> {
         let info = server.executive_opened(host);
-        Session { server, term: Pager::new(term), logon: Logon::Off, context: None, info, remote, chs_default: None, diagnostics: None }
+        Session { server, term: Pager::new(term), logon: Logon::Off, context: None, info, remote, chs_default: None, diagnostics: None, remote_dir: None }
     }
 
     pub fn say(&mut self, s: &str) -> io::Result<()> {
@@ -302,6 +305,7 @@ impl<'a> Session<'a> {
             .chain(fs::COMMANDS)
             .chain(ps::COMMANDS)
             .chain(ms::COMMANDS)
+            .chain(remote::COMMANDS)
             .chain(test::COMMANDS)
             .chain(options::COMMANDS)
             .filter(|c| (c.context.is_none() || c.context == self.context) && self.allowed(c.access) && (c.when)(self))

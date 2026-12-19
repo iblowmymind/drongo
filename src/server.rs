@@ -383,6 +383,22 @@ impl Server {
         }
     }
 
+    /// Register Server: verify the server's Clearinghouse entry (its
+    /// object and address); if it is not right, register it again.  True
+    /// if it was validated as it was.
+    pub fn register_server(&self) -> bool {
+        let me = Name::parse(&self.name(), &Name::default());
+        let address = crate::xns::address_item(self.courier_address());
+        let valid = self.chs.retrieve_item(&me, crate::chs::property::ADDRESS_LIST).is_ok_and(|(_, item)| item == address);
+        if !valid {
+            let mut st = self.lock();
+            self.put_on_network(&mut st);
+            drop(st);
+            self.log("Server", "Server registered.");
+        }
+        valid
+    }
+
     pub fn run_service(&self, s: Service) -> Result<(), Refused> {
         if !self.prefix.installed(s) {
             return Err(Refused::NotInstalled);

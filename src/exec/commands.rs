@@ -19,7 +19,7 @@ pub static ALL: &[Command] = &[
     cmd("Deactivate Service", Access::Enabled, always, deactivate),
     cmd("Delete Files", Access::Enabled, always, delete_files),
     cmd("Delete Management Token", Access::Enabled, always, delete_token),
-    cmd("Delete Scavenger Log", Access::Enabled, always, no_scavenger_logs),
+    cmd("Delete Scavenger Log", Access::Enabled, always, delete_scavenger_log),
     cmd("Disable", Access::LoggedOn, is_enabled, disable),
     cmd("Eject Floppy", Access::Enabled, always, eject_floppy),
     cmd("Enable", Access::LoggedOn, is_not_enabled, enable),
@@ -29,20 +29,23 @@ pub static ALL: &[Command] = &[
     cmd("List Executives", Access::Anyone, always, list_executives),
     cmd("List Files", Access::LoggedOn, always, list_files),
     cmd("List Management Tokens", Access::Enabled, always, list_tokens),
-    cmd("List Scavenger Logs", Access::Enabled, always, no_scavenger_logs),
+    cmd("List Scavenger Logs", Access::Enabled, always, list_scavenger_logs),
     cmd("List Services", Access::Anyone, always, list_services),
     cmd("List Stations", Access::Anyone, always, list_stations),
     cmd("Logoff", Access::LoggedOn, is_logged_on, logoff),
     cmd("Logon", Access::LoggedOff, always, logon),
     cmd("Proceed", Access::Anyone, is_held, proceed),
     cmd("Quit Connection", Access::Anyone, is_remote, quit),
+    cmd("Register Server", Access::Enabled, always, register_server),
     cmd("Reset Context", Access::Anyone, in_context, reset_context),
+    cmd("Run Scavenger", Access::Enabled, is_held, scavenge),
     cmd("Run Service", Access::Enabled, always, run_service),
+    cmd("Scavenge", Access::Enabled, always, scavenge),
     cmd("Show Backstop Log", Access::Enabled, always, show_backstop_log),
     cmd("Show Logged On User", Access::Anyone, always, show_logged_on_user),
     cmd("Show Network", Access::Anyone, always, show_network),
     cmd("Show Profile", Access::Enabled, always, show_profile),
-    cmd("Show Scavenger Log", Access::Enabled, always, no_scavenger_logs),
+    cmd("Show Scavenger Log", Access::Enabled, always, show_scavenger_log),
     cmd("Show Server Log", Access::Enabled, always, show_server_log),
     cmd("Show Time", Access::Anyone, always, show_time),
     cmd("Start Service", Access::Enabled, always, start_service),
@@ -210,8 +213,96 @@ fn list_executives(s: &mut Session) -> Outcome {
     s.term.put(&out).map_err(Stop::from)
 }
 
-fn no_scavenger_logs(s: &mut Session) -> Outcome {
-    s.say("No scavenger logs exist.").map_err(Stop::from)
+// --- The scavenger ---
+
+/// A date as scavenger logs give it.
+fn log_date(unix: i64) -> String {
+    format::date(DateTime::from_unix(unix + host_utc_offset()))
+}
+
+/// Scavenge (and Run Scavenger at the interrupt): check a volume that is
+/// not online and put right what is wrong, keeping a scavenger log.
+fn scavenge(s: &mut Session) -> Outcome {
+    let vols: Vec<String> = s.server.fs.volumes().unwrap_or_default().into_iter().filter(|v| v.state != crate::volumes::State::Online).map(|v| v.name).collect();
+    if vols.is_empty() {
+        return s.say("No open volumes.").map_err(Stop::from);
+    }
+    let Some(i) = s.choose("Select choice", &vols)? else { return Ok(()) };
+    let volume = vols[i].clone();
+    let (mut page_level, mut extended) = (false, false);
+    if !s.confirm("Normal scavenge?")? {
+        let opts = ["Extended scavenge".to_string(), "Page-level scavenge".to_string()];
+        for o in s.choose_many_as("Additional scavenge option(s) to be applied", &opts)? {
+            match o {
+                0 => extended = true,
+                _ => page_level = true,
+            }
+        }
+    }
+    s.say(&format!("Scavenge started {}", log_date(crate::store::now_unix())))?;
+    s.say("Building data structures...")?;
+    if page_level {
+        s.say("Scavenging each page...")?;
+    }
+    s.say("Scavenging directories...")?;
+    s.say("Rebuilding directories...")?;
+    s.say("Writing log...")?;
+    match s.server.fs.scavenge(&volume, page_level, extended, &log_date) {
+        Ok(r) => {
+            s.say("The scavenge was complete")?;
+            s.say(if r.problems.is_empty() { "No problems found." } else { "See scavenger log for problems found." })?;
+            s.say(&format!("Total elapsed time for scavenge: {}", format::duration(r.elapsed)))?;
+            s.server.log("Scavenger", &format!("{volume} scavenged: {} problems.", r.problem_count()));
+        }
+        Err(e) => {
+            s.say("The scavenge was incomplete.")?;
+            s.server.log("Scavenger", &format!("{volume} not scavenged: {e}"));
+        }
+    }
+    Ok(())
+}
+
+fn scavenger_logs(s: &mut Session) -> Result<Option<Vec<crate::volumes::Log>>, Stop> {
+    let logs = s.server.fs.scavenger_logs();
+    if logs.is_empty() {
+        s.say("No scavenger logs exist.")?;
+        return Ok(None);
+    }
+    Ok(Some(logs))
+}
+
+fn list_scavenger_logs(s: &mut Session) -> Outcome {
+    let Some(logs) = scavenger_logs(s)? else { return Ok(()) };
+    for l in logs {
+        s.say(&l.title)?;
+    }
+    Ok(())
+}
+
+fn show_scavenger_log(s: &mut Session) -> Outcome {
+    let Some(logs) = scavenger_logs(s)? else { return Ok(()) };
+    let titles: Vec<String> = logs.iter().map(|l| l.title.clone()).collect();
+    let Some(i) = s.choose("Select choice", &titles)? else { return Ok(()) };
+    match crate::volumes::read_log(&logs[i].path) {
+        Ok(text) => s.term.put(&text)?,
+        Err(_) => s.say("Show Scavenger Log aborted")?,
+    }
+    s.say("End of log.").map_err(Stop::from)
+}
+
+fn delete_scavenger_log(s: &mut Session) -> Outcome {
+    let Some(logs) = scavenger_logs(s)? else { return Ok(()) };
+    let titles: Vec<String> = logs.iter().map(|l| l.title.clone()).collect();
+    for i in s.choose_many(&titles)? {
+        if !s.confirm(&format!("{}: Delete?", titles[i]))? {
+            continue;
+        }
+        match std::fs::remove_file(&logs[i].path) {
+            Ok(()) => s.say("done")?,
+            Err(_) => s.say("Command aborted.")?,
+        }
+    }
+    Ok(())
 }
 
 fn show_backstop_log(s: &mut Session) -> Outcome {
@@ -417,6 +508,14 @@ fn expunge_service(s: &mut Session) -> Outcome {
         }
     }
     Ok(())
+}
+
+/// Register Server: verify the server's Clearinghouse entry, registering
+/// it again if it is wrong.
+fn register_server(s: &mut Session) -> Outcome {
+    s.say("Validating server registration...")?;
+    let text = if s.server.register_server() { "Server entry validated" } else { "Server registered" };
+    s.say(text).map_err(Stop::from)
 }
 
 /// Proceed: complete server initialization from the interrupt before

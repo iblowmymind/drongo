@@ -1,0 +1,266 @@
+//! The scavenger: Scavenge (and Run Scavenger) check a volume that is not
+//! online and put right what is wrong with it, recording each problem in
+//! a scavenger log, as a Services 11 server's scavenger did (its errors
+//! and log lines are ScavengerLogMessagesImpl's).
+//!
+//! A Drongo volume is a folder of drawer folders whose files keep their
+//! attributes in each directory's sidecar, so what can go wrong is: the
+//! volume's folder gone (Error 37, a new root), a drawer's folder gone
+//! (Error 16, its contents missing), a folder in the volume that no
+//! drawer owns (Error 17, an orphan, moved to a "Scavenge of <date>"
+//! drawer made for orphans, Error 38), a sidecar line that does not
+//! parse (Error 8) or names a file that is not there (Error 31, the
+//! directory's children miscounted), a name too long for Filing (Error
+//! 27, truncated), and, in a page-level scavenge, a file that cannot be read
+//! (Error 29).
+
+use super::{Result, Volumes};
+use crate::xns::filing::tree::{self, SIDECAR};
+use std::path::{Path, PathBuf};
+
+/// The longest name Filing allows (NSFile names are at most 100 bytes).
+const MAX_NAME: usize = 100;
+/// The deepest a directory is followed.
+const MAX_DEPTH: usize = 64;
+/// The most scavenger logs kept; the oldest go first.
+const MAX_LOGS: usize = 32;
+/// The most bytes of a log read back.
+const MAX_LOG_BYTES: u64 = 4 << 20;
+
+/// One thing found wrong with a file, and put right.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Fault {
+    MissingPages,
+    OrphanFile,
+    InvalidAttributeValue { line: String },
+    StringTooLong { attribute: &'static str },
+    UnreadablePages,
+    WrongNumberOfChildren { old: usize, new: usize },
+    NewRoot,
+    OrphanDirectoryCreated,
+}
+
+impl Fault {
+    fn lines(&self) -> Vec<String> {
+        match self {
+            Fault::MissingPages => vec!["Error 16 - missing pages".into()],
+            Fault::OrphanFile => vec!["Error 17 - orphan file".into()],
+            Fault::InvalidAttributeValue { line } => vec!["Error 8 - invalid attribute value".into(), "  attribute type: unknown attribute type".into(), format!("  attribute value: {line}")],
+            Fault::StringTooLong { attribute } => vec!["Error 27 - string is too long".into(), format!("  attribute type: {attribute}")],
+            Fault::UnreadablePages => vec!["Error 29 - unreadable pages".into()],
+            Fault::WrongNumberOfChildren { old, new } => vec!["Error 31 - wrong number of children".into(), format!("  Old count: {old}"), format!("  New count: {new}")],
+            Fault::NewRoot => vec!["Error 37 - new root created".into()],
+            Fault::OrphanDirectoryCreated => vec!["Error 38 - orphan directory created".into()],
+        }
+    }
+}
+
+/// A file with problems.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Problem {
+    pub name: String,
+    /// Its file type as the log names it (serverRoot, fileDrawer,
+    /// directory, unspecified).
+    pub kind: &'static str,
+    pub faults: Vec<Fault>,
+}
+
+/// What a scavenge did.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Report {
+    pub volume: String,
+    pub started: i64,
+    pub elapsed: i64,
+    pub files: u64,
+    pub page_level: bool,
+    pub extended: bool,
+    pub problems: Vec<Problem>,
+}
+
+impl Report {
+    pub fn problem_count(&self) -> usize {
+        self.problems.iter().map(|p| p.faults.len()).sum()
+    }
+
+    /// The log, as Show Scavenger Log shows it.
+    pub fn text(&self, date: &dyn Fn(i64) -> String) -> String {
+        let mut v = vec![format!("Scavenge of {} {}", self.volume, date(self.started))];
+        v.push(if self.page_level { "A page-level scavenge was requested." } else { "No page-level scavenge was requested." }.into());
+        v.push(if self.page_level { " A page-level scavenge was done." } else { " No page-level scavenge was done." }.into());
+        if self.extended {
+            v.push("An extended scavenge was done.".into());
+        }
+        v.push(format!("Total files on volume: {}", self.files));
+        v.push(format!("Total problems on volume: {}", self.problem_count()));
+        for p in &self.problems {
+            v.push(" --------------------------------".into());
+            v.push(format!("Name: {}", p.name));
+            v.push(format!("Type: {}", p.kind));
+            v.push(format!("Total problems: {}", p.faults.len()));
+            for f in &p.faults {
+                v.extend(f.lines());
+            }
+        }
+        v.push(format!("Total elapsed time for scavenge: {}", crate::exec::format::duration(self.elapsed)));
+        let mut s = v.join("\n");
+        s.push('\n');
+        s
+    }
+}
+
+/// A scavenger log kept in the prefix.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Log {
+    /// Its first line, "Scavenge of <volume> <date>".
+    pub title: String,
+    pub path: PathBuf,
+}
+
+impl Volumes {
+    fn logs_dir(&self) -> PathBuf {
+        self.root.join("scavenger")
+    }
+
+    /// Scavenge `volume`, with a page-level scavenge (every file read)
+    /// and an extended one if asked, and keep its log.
+    pub fn scavenge(&self, volume: &str, page_level: bool, extended: bool, date: &dyn Fn(i64) -> String) -> Result<Report> {
+        let started = crate::store::now_unix();
+        let clock = std::time::Instant::now();
+        let mut r = Report { volume: volume.to_string(), started, elapsed: 0, files: 0, page_level, extended, problems: Vec::new() };
+        let root = self.dir(volume);
+        if !root.is_dir() {
+            std::fs::create_dir_all(&root)?;
+            r.problems.push(Problem { name: volume.to_string(), kind: "serverRoot", faults: vec![Fault::NewRoot] });
+        }
+        let drawers = self.drawers(volume)?;
+        for d in &drawers {
+            let dir = self.drawer_dir(volume, &d.name);
+            if !dir.is_dir() {
+                if d.host.is_some() {
+                    // A host drawer's folder is the host's; it is not made.
+                    r.problems.push(Problem { name: d.name.clone(), kind: "fileDrawer", faults: vec![Fault::MissingPages] });
+                    continue;
+                }
+                std::fs::create_dir_all(&dir)?;
+                r.problems.push(Problem { name: d.name.clone(), kind: "fileDrawer", faults: vec![Fault::MissingPages] });
+            }
+            r.files += 1;
+            walk(&dir, &d.name, page_level, 0, &mut r);
+        }
+        // Folders of the volume no drawer owns are orphans.
+        let owned: Vec<PathBuf> = drawers.iter().map(|d| self.drawer_dir(volume, &d.name)).collect();
+        let orphans: Vec<PathBuf> = std::fs::read_dir(&root)?
+            .flatten()
+            .filter(|e| !e.file_name().to_string_lossy().starts_with('.') && !owned.contains(&e.path()))
+            .map(|e| e.path())
+            .collect();
+        if !orphans.is_empty() {
+            let name = format!("Scavenge of {}", date(started));
+            if self.add_drawer(volume, &name, "", 0)? {
+                r.problems.push(Problem { name: name.clone(), kind: "fileDrawer", faults: vec![Fault::OrphanDirectoryCreated] });
+            }
+            let into = self.drawer_dir(volume, &name);
+            for o in orphans {
+                let host = o.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+                std::fs::rename(&o, into.join(&host))?;
+                r.problems.push(Problem { name: format!("{name}/{host}"), kind: if into.join(&host).is_dir() { "directory" } else { "unspecified" }, faults: vec![Fault::OrphanFile] });
+                r.files += 1;
+            }
+        }
+        r.elapsed = clock.elapsed().as_secs() as i64;
+        self.keep_log(&r, date)?;
+        Ok(r)
+    }
+
+    fn keep_log(&self, r: &Report, date: &dyn Fn(i64) -> String) -> Result<()> {
+        let dir = self.logs_dir();
+        std::fs::create_dir_all(&dir)?;
+        let base = format!("{}-{}", r.started, tree::host_name(r.volume.as_bytes()));
+        let file = (1..).map(|n| dir.join(if n == 1 { format!("{base}.log") } else { format!("{base}-{n}.log") })).find(|f| !f.exists()).unwrap_or_default();
+        crate::fs::write_atomic(&file, r.text(date).as_bytes())?;
+        let logs = self.scavenger_logs();
+        for old in logs.iter().take(logs.len().saturating_sub(MAX_LOGS)) {
+            let _ = std::fs::remove_file(&old.path);
+        }
+        Ok(())
+    }
+
+    /// The scavenger logs kept, oldest first.
+    pub fn scavenger_logs(&self) -> Vec<Log> {
+        let mut v: Vec<(i64, Log)> = std::fs::read_dir(self.logs_dir())
+            .into_iter()
+            .flatten()
+            .flatten()
+            .filter_map(|e| {
+                let n = e.file_name().into_string().ok()?;
+                let t: i64 = n.strip_suffix(".log")?.split('-').next()?.parse().ok()?;
+                let title = read_log(&e.path()).ok()?.lines().next()?.to_string();
+                Some((t, Log { title, path: e.path() }))
+            })
+            .collect();
+        v.sort_by(|(t, a), (u, b)| t.cmp(u).then_with(|| a.path.as_os_str().len().cmp(&b.path.as_os_str().len())).then_with(|| a.path.cmp(&b.path)));
+        v.into_iter().map(|(_, l)| l).collect()
+    }
+}
+
+/// A log's text, bounded.
+pub fn read_log(path: &Path) -> std::io::Result<String> {
+    use std::io::Read;
+    let mut s = String::new();
+    std::fs::File::open(path)?.take(MAX_LOG_BYTES).read_to_string(&mut s)?;
+    Ok(s)
+}
+
+/// Check a directory and what is under it.
+fn walk(dir: &Path, name: &str, page_level: bool, depth: usize, r: &mut Report) {
+    if depth > MAX_DEPTH {
+        return;
+    }
+    let mut faults = Vec::new();
+    let side_path = dir.join(SIDECAR);
+    let text = std::fs::read_to_string(&side_path).unwrap_or_default();
+    let mut side = tree::parse_sidecar(&text);
+    let lines: Vec<&str> = text.lines().filter(|l| !l.trim().is_empty()).collect();
+    let mut changed = false;
+    for l in lines.iter().filter(|l| tree::parse_sidecar(l).is_empty()) {
+        faults.push(Fault::InvalidAttributeValue { line: l.chars().take(80).collect() });
+        changed = true;
+    }
+    let old = side.len();
+    side.retain(|host, _| dir.join(host).exists());
+    if side.len() != old {
+        faults.push(Fault::WrongNumberOfChildren { old, new: side.len() });
+        changed = true;
+    }
+    // A name too long is dropped as the sidecar is read; it is kept
+    // truncated instead.
+    for l in &lines {
+        let mut fields = l.split('\t');
+        let Some(host) = fields.next().and_then(tree::unescape).and_then(|b| String::from_utf8(b).ok()) else { continue };
+        let long = fields.filter_map(|f| f.strip_prefix("name=")).filter_map(tree::unescape).find(|n| n.len() > MAX_NAME);
+        if let (Some(mut n), Some(meta)) = (long, side.get_mut(&host)) {
+            n.truncate(MAX_NAME);
+            meta.name = Some(n);
+            r.problems.push(Problem { name: format!("{name}/{host}"), kind: "unspecified", faults: vec![Fault::StringTooLong { attribute: "name" }] });
+            changed = true;
+        }
+    }
+    if changed {
+        let _ = crate::fs::write_atomic(&side_path, tree::format_sidecar(&side).as_bytes());
+    }
+    if !faults.is_empty() {
+        r.problems.push(Problem { name: name.to_string(), kind: if depth == 0 { "fileDrawer" } else { "directory" }, faults });
+    }
+    let Ok(rd) = std::fs::read_dir(dir) else { return };
+    let mut entries: Vec<_> = rd.flatten().filter(|e| !e.file_name().to_string_lossy().starts_with('.')).take(tree::MAX_CHILDREN).collect();
+    entries.sort_by_key(std::fs::DirEntry::file_name);
+    for e in entries {
+        let child = format!("{name}/{}", e.file_name().to_string_lossy());
+        r.files += 1;
+        if e.path().is_dir() {
+            walk(&e.path(), &child, page_level, depth + 1, r);
+        } else if page_level && std::fs::read(e.path()).is_err() {
+            r.problems.push(Problem { name: child, kind: "unspecified", faults: vec![Fault::UnreadablePages] });
+        }
+    }
+}

@@ -171,7 +171,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Delete Old Versions | yes |  |  | done |
 | Delete Partner | yes |  |  | **missing** |
 | Delete Port | yes |  |  | **missing** |
-| Delete Remote Files | yes | yes |  | **missing** |
+| Delete Remote Files | yes | yes |  | done (coresident File Service; another server's needs the Filing client) |
 | Delete RS232C Port | yes | yes |  | done |
 | Delete Scavenger Log | yes | yes |  | done |
 | Delete Siemens 9750 Host |  | yes |  | **missing** |
@@ -235,7 +235,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | List NEC 6300 Host |  | yes |  | **missing** |
 | List Organizations |  |  |  | done |
 | List Print Services |  |  |  | done |
-| List Remote Files |  | yes |  | **missing** |
+| List Remote Files |  | yes |  | done (coresident File Service) |
 | List Routes |  |  |  | done |
 | List RS232C Ports |  | yes |  | done |
 | List Scavenger Logs |  | yes |  | done |
@@ -261,7 +261,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Proceed | yes | yes |  | done |
 | Quit Connection |  | yes | yes | done |
 | Register Database |  | yes |  | **missing** |
-| Register Server |  | yes | yes | **missing** |
+| Register Server |  | yes | yes | done |
 | Remove Monitored Server |  | yes |  | **missing** |
 | Remove User Notification |  | yes |  | **missing** |
 | Rename Print Service |  |  |  | done |
@@ -270,15 +270,15 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Reset Context |  | yes |  | done |
 | Reset Statistics |  |  |  | done |
 | Restore Mail Service |  |  |  | done |
-| Retrieve Files | yes | yes |  | **missing** |
+| Retrieve Files | yes | yes |  | done (coresident File Service) |
 | Retrieve Floppy Files | yes |  |  | done |
-| Retrieve Remote Files | yes |  |  | **missing** |
-| Run Files |  | yes |  | **missing** |
-| Run Scavenger |  | yes |  | **missing** |
+| Retrieve Remote Files | yes |  |  | n/a (Services 10 name of Retrieve Files) |
+| Run Files |  | yes |  | done (refuses: Drongo runs no Mesa programs) |
+| Run Scavenger |  | yes |  | done (at the interrupt) |
 | Run Service | yes | yes |  | done |
 | Save Log | yes |  |  | **missing** |
-| Scavenge | yes | yes |  | **missing** |
-| Scavenge Volume | yes |  |  | **missing** |
+| Scavenge | yes | yes |  | done (Drongo volume checks; logs in fs/scavenger/) |
+| Scavenge Volume | yes |  |  | n/a (Services 10 name of Scavenge) |
 | Set Authentication Level |  | yes |  | **missing** |
 | Set Backup Parameters | yes |  |  | done |
 | Set Backup Path |  | yes |  | **missing** |
@@ -294,7 +294,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Set Printing Options | yes |  |  | **missing** |
 | Set Protocol | yes |  |  | **missing** |
 | Set Readers |  | yes |  | **missing** |
-| Set Remote Directory | yes | yes |  | **missing** |
+| Set Remote Directory | yes | yes |  | done (coresident File Service) |
 | Set Remote Log Handling | yes |  |  | **missing** |
 | Set Software Options | yes | yes |  | done |
 | Set Target Print Service | yes |  |  | **missing** |
@@ -311,7 +311,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Show Domain | yes |  |  | done |
 | Show Ethernet Statistics | yes | yes |  | done (Test) |
 | Show File Service |  |  |  | done |
-| Show Files | yes | yes |  | **missing** |
+| Show Files | yes | yes |  | done |
 | Show Foreign Gateway | yes |  |  | **missing** |
 | Show Group Access | yes |  |  | done |
 | Show History | yes |  |  | done |
@@ -371,7 +371,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Stop Siemens 9750 Emulation |  | yes |  | **missing** |
 | Stop Trace |  |  | yes | **missing** |
 | Stop Univac 50 Emulation |  | yes |  | **missing** |
-| Store Files |  | yes |  | **missing** |
+| Store Files |  | yes |  | done (coresident File Service) |
 | Test |  | yes |  | done |
 | Unload Service |  |  |  | done |
 | Unregister Server |  |  | yes | **missing** |
@@ -382,9 +382,9 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 ### Missing commands by service
 
 - Test (diagnostics): Echo, CIU, Floppy (and its Display Summary Log), Terminal. Done: Test, Show Ethernet Statistics, Dialer and RS232C (answer that the hardware is absent).
-- Server: Copy Volume, Delete Remote Files, Display Summary Log, List Remote Files, Register Server, Retrieve Files, Retrieve Remote Files, Run Files, Run Scavenger, Scavenge, Set Remote Directory, Show Connection Statistics, Show Files, Store Files, Display Bad Page Table, Save Log.
+- Server: Copy Volume, Display Summary Log, Show Connection Statistics, Display Bad Page Table, Save Log; remote directories on another server (needs a Filing client).
 - Clearinghouse: Add/Change Print Service (Drongo has Rename Print Service), Backup, Compare Databases, Deactivate, Enable Manual Registration.
-- File Service: Backup File System, Copy Container, Delete Obsolete Backup Increments, Scavenge Volume, Show Backup Index, Stop Backup, List Contents, List File Attributes.
+- File Service: Backup File System, Copy Container, Delete Obsolete Backup Increments, Show Backup Index, Stop Backup, List Contents, List File Attributes.
 - Mail Service: Add/Change/Delete/List/Show Foreign Gateway(s), Add/Delete/List Foreign Domain(s), Expunge Mail Gateway.
 - Print Service: Set Formatting Options, Set Printing Options, Set Target Print Service, Set/Show Interpretation.
 - External Communication Service: List All RS232C Ports, Delete Any RS232C Port, Set Flow Control, Set Protocol, Communication Interface Units, IBM 3270, Siemens 9750, Fujitsu 6650, Hitachi 560, NEC 6300 and Univac 50 hosts and emulation.

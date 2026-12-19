@@ -10,7 +10,9 @@ use crate::xns::filing::tree::host_name;
 use rusqlite::{params, OptionalExtension};
 use std::path::{Path, PathBuf};
 
+mod scavenge;
 mod usage;
+pub use scavenge::{read_log, Fault, Log, Problem, Report};
 pub use usage::{Desktop, OldVersion, Usage};
 
 pub type Result<T> = std::result::Result<T, Error>;
