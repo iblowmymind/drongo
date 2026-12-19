@@ -1,10 +1,10 @@
 //! The File Service: volumes, their state, the file drawers on each with
 //! owner, size, limit and access list.
 
-use super::super::kit::{self, Here, Sort};
+use super::super::kit::{self, Fetch, Here, Sort};
 use super::super::{style, widgets};
 use crate::fleet::Allowed;
-use crate::model::{Drawer, Rights, Volume, VolumeState};
+use crate::model::{Drawer, FileEntry, Rights, Volume, VolumeState};
 use eframe::egui;
 use serde_json::json;
 
@@ -15,7 +15,7 @@ enum Dialog {
     Volume { name: String },
     Drawer { name: String, owner: String, limit: u64 },
     Access { drawer: String, member: String, rights: u8 },
-    Limit { drawer: String, owner: String, limit: u64 },
+    Limit { drawer: String, name: String, owner: String, limit: u64 },
 }
 
 #[derive(Default)]
@@ -25,6 +25,11 @@ pub struct State {
     filter: String,
     sort: Sort,
     dialog: Dialog,
+    /// The folder shown in Files: the drawer, then folders in it.
+    path: Vec<String>,
+    files: Fetch<Vec<FileEntry>>,
+    /// What `files` was asked for: volume and path.
+    browsed: Option<(String, String)>,
 }
 
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
@@ -80,6 +85,19 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
                             }
                         }
                     });
+                    if v.state != VolumeState::Online && here.button(ui, "fs.volume.delete", "Delete Volume…") {
+                        here.confirm(
+                            "Delete Volume",
+                            format!("Delete the volume {} with its {} drawer{} and every file in them? This cannot be undone.", v.name, v.drawers.len(), kit::plural(v.drawers.len())),
+                            "Delete",
+                            true,
+                            format!("Deleted volume {}", v.name),
+                            vec![("fs.volume.delete", json!({"name": v.name, "force": true}))],
+                        );
+                    }
+                    if v.state == VolumeState::Online && here.may("fs.volume.delete") {
+                        widgets::hint(ui, "To delete the volume, take it offline (Open or Closed) first.");
+                    }
                 });
             }
         }
@@ -148,8 +166,8 @@ fn drawers_card(ui: &mut egui::Ui, here: &mut Here, st: &mut State, v: &Volume) 
                         vec![("fs.drawer.delete", json!({"volume": v.name, "name": d.name}))],
                     );
                 }
-                if here.button(ui, "fs.drawer.set", "Owner and Limit…") {
-                    st.dialog = Dialog::Limit { drawer: d.name.clone(), owner: d.owner.clone(), limit: d.page_limit };
+                if here.button(ui, "fs.drawer.set", "Rename, Owner, Limit…") {
+                    st.dialog = Dialog::Limit { drawer: d.name.clone(), name: d.name.clone(), owner: d.owner.clone(), limit: d.page_limit };
                 }
                 if here.button(ui, "fs.drawer.access.set", "Add Access…") {
                     st.dialog = Dialog::Access { drawer: d.name.clone(), member: String::new(), rights: 1 };
@@ -165,14 +183,74 @@ fn drawers_card(ui: &mut egui::Ui, here: &mut Here, st: &mut State, v: &Volume) 
                 ui.label(&a.member);
                 widgets::quiet(ui, a.rights.text());
                 if here.may("fs.drawer.access.set") && ui.small_button("Remove").clicked() {
-                    here.change(format!("Removed {} from {}", a.member, d.name), "fs.drawer.access.set", json!({"volume": v.name, "drawer": d.name, "member": a.member, "rights": 0}));
+                    here.change(format!("Removed {} from {}", a.member, d.name), "fs.drawer.access.set", json!({"volume": v.name, "drawer": d.name, "member": a.member, "rights": Rights(0).list()}));
                 }
             });
         }
         if here.allowed("fs.drawer.access.set") == Allowed::Missing {
             widgets::hint(ui, "This server's Drongo cannot change access lists through the API yet; use the Executive.");
         }
+        widgets::divider(ui, 8.);
+        files(ui, here, st, v, &d);
     });
+}
+
+/// The files in the chosen drawer, a folder at a time.
+fn files(ui: &mut egui::Ui, here: &mut Here, st: &mut State, v: &Volume, d: &Drawer) {
+    if st.path.first() != Some(&d.name) {
+        st.path = vec![d.name.clone()];
+    }
+    let path = st.path.join("/");
+    ui.horizontal(|ui| {
+        widgets::quiet(ui, "Files in");
+        let mut back = None;
+        for (i, part) in st.path.iter().enumerate() {
+            if i > 0 {
+                widgets::quiet(ui, "›");
+            }
+            if ui.link(part).clicked() {
+                back = Some(i + 1);
+            }
+        }
+        if let Some(n) = back {
+            st.path.truncate(n);
+        }
+    });
+    match here.allowed("fs.browse") {
+        Allowed::Yes => {}
+        other @ (Allowed::Scope(_) | Allowed::Missing | Allowed::Unknown) => return kit::unavailable(ui, "files", other),
+    }
+    let key = (v.name.clone(), path.clone());
+    if st.browsed.as_ref() != Some(&key) {
+        st.files = Fetch::default();
+        st.browsed = Some(key);
+    }
+    st.files.keep_fresh(here.conn, "fs.browse", json!({"volume": v.name, "path": path}), std::time::Duration::from_secs(10));
+    let Some(list) = st.files.show(ui) else { return };
+    if list.is_empty() {
+        widgets::hint(ui, "Empty.");
+        return;
+    }
+    let now = here.snap.info.now;
+    let mut open = None;
+    kit::table(ui, "files", &["Name", "Version", "Size", "Modified", "By"], None, list.len(), None, 260., |r, c, ui| {
+        let Some(f) = list.get(r) else { return };
+        match c {
+            0 if f.is_directory => {
+                if ui.link(format!("{}/", f.name)).clicked() {
+                    open = Some(f.name.clone());
+                }
+            }
+            0 => drop(ui.label(&f.name)),
+            1 => drop(ui.label(f.version.map_or_else(String::new, |v| format!("!{v}")))),
+            2 => drop(ui.label(f.size.map_or_else(String::new, |b| kit::bytes(b as f64)))),
+            3 => drop(ui.label(f.modified_on.map_or_else(String::new, |t| kit::ago(t, now)))),
+            _ => drop(ui.label(f.modified_by.clone().unwrap_or_default())),
+        }
+    });
+    if let Some(name) = open {
+        st.path.push(name);
+    }
 }
 
 fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
@@ -232,7 +310,7 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
                 });
                 match widgets::dialog_buttons(ui, "Add", !member.trim().is_empty() && *rights != 0, false) {
                     Some(true) => {
-                        here.change(format!("Gave {} {} on {drawer}", member.trim(), Rights(*rights).text()), "fs.drawer.access.set", json!({"volume": volume, "drawer": drawer, "member": member.trim(), "rights": rights}));
+                        here.change(format!("Gave {} {} on {drawer}", member.trim(), Rights(*rights).text()), "fs.drawer.access.set", json!({"volume": volume, "drawer": drawer, "member": member.trim(), "rights": Rights(*rights).list()}));
                         close = true;
                     }
                     Some(false) => close = true,
@@ -240,16 +318,16 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
                 }
             });
         }
-        Dialog::Limit { drawer, owner, limit } => {
-            widgets::dialog("Owner and Limit", &mut open).show(ctx, |ui| {
+        Dialog::Limit { drawer, name, owner, limit } => {
+            widgets::dialog("Change Drawer", &mut open).show(ctx, |ui| {
                 widgets::form(ui, "limit", |ui| {
-                    widgets::row(ui, "Drawer", |ui| ui.label(drawer.as_str()));
+                    widgets::row(ui, "Name", |ui| ui.add(widgets::text_edit(name).desired_width(240.)));
                     widgets::row(ui, "Owner", |ui| ui.add(widgets::text_edit(owner).desired_width(240.)));
                     widgets::row(ui, "Page limit", |ui| ui.add(egui::DragValue::new(limit).range(0..=u32::MAX)));
                 });
-                match widgets::dialog_buttons(ui, "Save", !owner.trim().is_empty(), false) {
+                match widgets::dialog_buttons(ui, "Save", !owner.trim().is_empty() && !name.trim().is_empty(), false) {
                     Some(true) => {
-                        here.change(format!("Changed drawer {drawer}"), "fs.drawer.set", json!({"volume": volume, "name": drawer, "owner": owner.trim(), "pageLimit": limit}));
+                        here.change(format!("Changed drawer {drawer}"), "fs.drawer.set", json!({"volume": volume, "drawer": drawer, "name": name.trim(), "owner": owner.trim(), "pageLimit": limit}));
                         close = true;
                     }
                     Some(false) => close = true,

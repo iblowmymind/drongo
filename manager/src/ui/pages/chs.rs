@@ -58,6 +58,7 @@ enum Dialog {
     Alias { alias: String },
     Item { property: u32, text: String },
     Member { property: u32, member: String },
+    Domain { domain: String, organization: String },
 }
 
 #[derive(Default)]
@@ -113,6 +114,28 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
                         st.selected = None;
                     }
                 }
+                widgets::divider(ui, 6.);
+                ui.horizontal_wrapped(|ui| {
+                    if here.button(ui, "chs.domain.add", "Add…") {
+                        let organization = st.domain.as_ref().map(|d| d.organization.clone()).unwrap_or_default();
+                        st.dialog = Dialog::Domain { domain: String::new(), organization };
+                    }
+                    if let Some(d) = st.domain.clone() {
+                        if here.button(ui, "chs.domain.delete", "Delete…") {
+                            let full = format!("{}:{}", d.domain, d.organization);
+                            here.confirm(
+                                "Delete Domain",
+                                format!("Delete the domain {full} and every object in it, users included? This cannot be undone."),
+                                "Delete",
+                                true,
+                                format!("Deleted domain {full}"),
+                                vec![("chs.domain.delete", json!({"domain": full}))],
+                            );
+                            st.domain = None;
+                            st.selected = None;
+                        }
+                    }
+                });
             });
         }
         Side::Right => kit::split(ui, 0.5, |ui, side| match side {
@@ -373,6 +396,24 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
                     Some(true) => {
                         let full = qualify(member);
                         here.change(format!("Added {full} to {name}"), "chs.member.add", json!({"name": name, "property": property, "member": full}));
+                        close = true;
+                    }
+                    Some(false) => close = true,
+                    None => {}
+                }
+            });
+        }
+        Dialog::Domain { domain, organization } => {
+            widgets::dialog("Add Domain", &mut open).show(ctx, |ui| {
+                widgets::form(ui, "domain", |ui| {
+                    widgets::row(ui, "Domain", |ui| ui.add(widgets::text_edit(domain).hint_text("Engineering").desired_width(240.)));
+                    widgets::row(ui, "Organization", |ui| ui.add(widgets::text_edit(organization).hint_text("Xerox").desired_width(240.)));
+                });
+                let ok = !domain.trim().is_empty() && !organization.trim().is_empty() && !domain.contains(':') && !organization.contains(':');
+                match widgets::dialog_buttons(ui, "Add", ok, false) {
+                    Some(true) => {
+                        let full = format!("{}:{}", domain.trim(), organization.trim());
+                        here.change(format!("Added domain {full}"), "chs.domain.add", json!({"domain": full}));
                         close = true;
                     }
                     Some(false) => close = true,

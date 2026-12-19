@@ -4,13 +4,14 @@
 use super::super::kit::{self, Fetch, Here};
 use super::super::{style, widgets};
 use crate::fleet::Allowed;
+use crate::model::Session;
 use eframe::egui::{self, RichText};
-use serde_json::{json, Value};
+use serde_json::json;
 use std::time::Duration;
 
 #[derive(Default)]
 pub struct State {
-    sessions: Fetch<Vec<Value>>,
+    sessions: Fetch<Vec<Session>>,
 }
 
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
@@ -64,16 +65,17 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
                     return;
                 }
                 let now = s.info.now;
-                kit::table(ui, "sessions", &["Service", "Protocol", "Peer", "User", "Since"], None, list.len(), None, 300., |r, c, ui| {
+                kit::table(ui, "sessions", &["Service", "Protocol", "User", "Peer", "Since", "Last activity"], None, list.len(), None, 300., |r, c, ui| {
                     let Some(x) = list.get(r) else { return };
-                    let f = |k: &str| x.get(k).map(|v| v.as_str().map_or_else(|| v.to_string(), str::to_string)).unwrap_or_default();
-                    match c {
-                        0 => drop(ui.label(f("service"))),
-                        1 => drop(ui.label(f("protocol"))),
-                        2 => drop(ui.label(f("peer"))),
-                        3 => drop(ui.label(f("user"))),
-                        _ => drop(ui.label(x.get("since").and_then(Value::as_i64).map_or_else(String::new, |t| kit::ago(t, now)))),
-                    }
+                    let text = match c {
+                        0 => x.service.clone(),
+                        1 => x.protocol.clone(),
+                        2 => x.user.clone().unwrap_or_default(),
+                        3 => x.peer.clone().unwrap_or_default(),
+                        4 => kit::ago(x.since, now),
+                        _ => x.last_activity.map_or_else(String::new, |t| kit::ago(t, now)),
+                    };
+                    ui.label(text);
                 });
             }
             other @ (Allowed::Scope(_) | Allowed::Missing | Allowed::Unknown) => kit::unavailable(ui, "client sessions", other),

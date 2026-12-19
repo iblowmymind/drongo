@@ -4,9 +4,9 @@
 use super::super::kit::{self, Fetch, Here, Sort};
 use super::super::widgets;
 use crate::fleet::Allowed;
-use crate::model::Mailbox;
-use eframe::egui::{self, RichText};
-use serde_json::{json, Value};
+use crate::model::{Envelope, Mailbox};
+use eframe::egui;
+use serde_json::json;
 use std::time::Duration;
 
 #[derive(Default)]
@@ -15,7 +15,7 @@ pub struct State {
     sort: Sort,
     selected: Option<String>,
     adding: Option<String>,
-    messages: Fetch<Vec<Value>>,
+    messages: Fetch<Vec<Envelope>>,
     asked: Option<String>,
 }
 
@@ -84,12 +84,18 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
                     if list.is_empty() {
                         widgets::hint(ui, "The mailbox is empty.");
                     }
-                    for m in list {
-                        let field = |k: &str| m.get(k).and_then(Value::as_str).unwrap_or("").to_string();
-                        widgets::divider(ui, 4.);
-                        ui.label(widgets::strong(ui, if field("subject").is_empty() { "(no subject)".into() } else { field("subject") }));
-                        widgets::quiet(ui, RichText::new(format!("From {} · {}", field("from"), field("date"))).small());
-                    }
+                    let now = here.snap.info.now;
+                    kit::table(ui, "messages", &["#", "From", "Posted", "Size", "Status"], None, list.len(), None, 300., |r, c, ui| {
+                        let Some(m) = list.get(r) else { return };
+                        let text = match c {
+                            0 => m.index.to_string(),
+                            1 => m.originator.clone(),
+                            2 => kit::ago(m.posted, now),
+                            3 => kit::bytes(m.bytes as f64),
+                            _ => (if m.known { "Read" } else { "New" }).to_string(),
+                        };
+                        ui.label(text);
+                    });
                 }
                 other @ (Allowed::Scope(_) | Allowed::Missing | Allowed::Unknown) => kit::unavailable(ui, "messages", other),
             }

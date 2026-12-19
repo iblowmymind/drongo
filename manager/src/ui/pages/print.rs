@@ -3,7 +3,7 @@
 
 use super::super::kit::{self, Fetch, Here, Sort};
 use super::super::{style, widgets};
-use crate::model::{Job, Printer, Switch};
+use crate::model::{Font, Job, Pdf, Printer, Switch};
 use eframe::egui::{self, RichText};
 use serde_json::json;
 use std::time::Duration;
@@ -20,6 +20,8 @@ enum Dialog {
     #[default]
     None,
     Stop { printer: String, what: &'static str, reason: String },
+    AddPrinter { name: String },
+    InstallFont { printer: String, pick: kit::FilePick, name: String, error: Option<String> },
 }
 
 #[derive(Default)]
@@ -32,6 +34,11 @@ pub struct State {
     sort: Sort,
     filter: String,
     dialog: Dialog,
+    fonts: Fetch<Vec<Font>>,
+    fonts_of: Option<String>,
+    pdf: Fetch<Pdf>,
+    /// Where the last PDF was saved, or why it was not.
+    saved: Option<Result<String, String>>,
 }
 
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
@@ -44,7 +51,17 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         st.printer = printers.first().map(|p| p.name.clone());
     }
     let pending: u64 = printers.iter().map(|p| p.pending).sum();
-    kit::header(ui, "Print Service", &format!("{} printer{} · {pending} waiting · Interpress to PDF", printers.len(), kit::plural(printers.len())), |_| {});
+    let chosen = st.printer.clone();
+    kit::header(ui, "Print Service", &format!("{} printer{} · {pending} waiting · Interpress to PDF", printers.len(), kit::plural(printers.len())), |ui| {
+        if here.button(ui, "print.printer.add", "Add Printer…") {
+            st.dialog = Dialog::AddPrinter { name: String::new() };
+        }
+        if let Some(name) = &chosen {
+            if here.button(ui, "print.printer.delete", "Delete Printer…") {
+                here.confirm("Delete Printer", format!("Delete the printer {name}, its queue, history and fonts? This cannot be undone."), "Delete", true, format!("Deleted printer {name}"), vec![("print.printer.delete", json!({"name": name}))]);
+            }
+        }
+    });
     widgets::page(ui, |ui| {
         let cols = printers.len().clamp(1, 3);
         for row in printers.chunks(cols) {
@@ -56,6 +73,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         }
         if let Some(name) = st.printer.clone() {
             queue(ui, here, st, &name);
+            fonts(ui, here, st, &name);
         }
     });
     dialogs(ui.ctx(), here, st);
@@ -196,6 +214,10 @@ fn queue(ui: &mut egui::Ui, here: &mut Here, st: &mut State, printer: &str) {
                 if j.status.pending() && here.primary(ui, "print.cancel", "Cancel Document", true) {
                     here.confirm("Cancel Document", format!("Cancel document {} ({}) from {}?", j.id, j.name, j.sender), "Cancel Document", true, format!("Canceled document {}", j.id), vec![("print.cancel", json!({"id": j.id}))]);
                 }
+                if !j.status.pending() && here.button(ui, "print.document.pdf", "Save PDF") {
+                    st.pdf.request(here.conn, "print.document.pdf", json!({"id": j.id}));
+                    st.saved = None;
+                }
                 if !j.message.is_empty() {
                     widgets::quiet(ui, &j.message);
                 }
@@ -205,12 +227,100 @@ fn queue(ui: &mut egui::Ui, here: &mut Here, st: &mut State, printer: &str) {
                 ui.ctx().copy_text(kit::csv(&["Id", "Document", "Sender", "Status", "Pages", "Copies", "Submitted (UTC)"], &r));
             }
         });
+        if st.pdf.poll(here.conn) {
+            st.saved = st.pdf.value.take().map(|r| r.and_then(|p| kit::save_pdf(&p.name, &p.pdf)).map(|path| path.display().to_string()));
+        }
+        if st.pdf.loading() {
+            ui.horizontal(|ui| {
+                ui.spinner();
+                widgets::quiet(ui, "Fetching the PDF…");
+            });
+        }
+        match &st.saved {
+            Some(Ok(path)) => drop(widgets::quiet(ui, format!("Saved {path}"))),
+            Some(Err(e)) => widgets::warning(ui, e),
+            None => {}
+        }
+    });
+}
+
+/// The Interpress fonts installed on a printer.
+fn fonts(ui: &mut egui::Ui, here: &mut Here, st: &mut State, printer: &str) {
+    widgets::card(ui, "Interpress fonts", |ui| {
+        match here.allowed("print.fonts") {
+            crate::fleet::Allowed::Yes => {}
+            other @ (crate::fleet::Allowed::Scope(_) | crate::fleet::Allowed::Missing | crate::fleet::Allowed::Unknown) => return kit::unavailable(ui, "fonts", other),
+        }
+        if st.fonts_of.as_deref() != Some(printer) {
+            st.fonts = Fetch::default();
+            st.fonts_of = Some(printer.to_string());
+        }
+        st.fonts.keep_fresh(here.conn, "print.fonts", json!({"printer": printer}), Duration::from_secs(15));
+        ui.horizontal(|ui| {
+            if here.button(ui, "print.font.install", "Install Font…") {
+                st.dialog = Dialog::InstallFont { printer: printer.to_string(), pick: kit::FilePick::default(), name: String::new(), error: None };
+            }
+            widgets::quiet(ui, "Cedar .ipfont files and Xerox Interpress printer fonts; others are substituted.");
+        });
+        let Some(list) = st.fonts.show(ui) else { return };
+        if list.is_empty() {
+            widgets::hint(ui, "No fonts installed: every font is substituted.");
+            return;
+        }
+        kit::table(ui, "fonts", &["Font", "Size"], None, list.len(), None, 200., |r, c, ui| {
+            let Some(f) = list.get(r) else { return };
+            match c {
+                0 => drop(ui.label(&f.name)),
+                _ => drop(ui.label(kit::bytes(f.bytes as f64))),
+            }
+        });
     });
 }
 
 fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
     let mut open = true;
     let mut close = false;
+    if let Dialog::AddPrinter { name } = &mut st.dialog {
+        widgets::dialog("Add Printer", &mut open).show(ctx, |ui| {
+            widgets::form(ui, "add-printer", |ui| widgets::row(ui, "Name", |ui| ui.add(widgets::text_edit(name).hint_text("Raven").desired_width(260.))));
+            match widgets::dialog_buttons(ui, "Add", !name.trim().is_empty(), false) {
+                Some(true) => {
+                    here.change(format!("Added printer {}", name.trim()), "print.printer.add", json!({"name": name.trim()}));
+                    close = true;
+                }
+                Some(false) => close = true,
+                None => {}
+            }
+        });
+    }
+    if let Dialog::InstallFont { printer, pick, name, error } = &mut st.dialog {
+        widgets::dialog("Install Font", &mut open).default_width(460.).show(ctx, |ui| {
+            widgets::form(ui, "font", |ui| {
+                widgets::row(ui, "Printer", |ui| ui.label(printer.as_str()));
+                let before = pick.name();
+                pick.row(ui, "Font file");
+                if name.is_empty() || *name == before {
+                    *name = pick.name();
+                }
+                widgets::row(ui, "Install as", |ui| ui.add(widgets::text_edit(name).desired_width(300.)));
+            });
+            if let Some(e) = error {
+                widgets::warning(ui, e);
+            }
+            match widgets::dialog_buttons(ui, "Install", !pick.path.trim().is_empty() && !name.trim().is_empty(), false) {
+                Some(true) => match pick.read() {
+                    Ok(data) => {
+                        here.change(format!("Installed font {} on {printer}", name.trim()), "print.font.install", json!({"printer": printer, "name": name.trim(), "data": data}));
+                        st.fonts = Fetch::default();
+                        close = true;
+                    }
+                    Err(e) => *error = Some(e),
+                },
+                Some(false) => close = true,
+                None => {}
+            }
+        });
+    }
     if let Dialog::Stop { printer, what, reason } = &mut st.dialog {
         let title = if *what == "printing" { "Stop Printing" } else { "Stop Queuing" };
         widgets::dialog(title, &mut open).show(ctx, |ui| {

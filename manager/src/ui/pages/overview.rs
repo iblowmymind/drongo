@@ -27,7 +27,10 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, _st: &mut State) {
                     widgets::form(ui, "ov-server", |ui| {
                         let rows: [(&str, String); 8] = [
                             ("Name", info.name.clone()),
-                            ("Drongo", info.version.clone()),
+                            ("Drongo", match &s.version {
+                                Some(v) => format!("{} (API {})", v.drongo, v.api),
+                                None => info.version.clone(),
+                            }),
                             ("Network number", info.network_number.to_string()),
                             ("Processor number", info.processor.clone()),
                             ("Ethernet", info.network.clone()),

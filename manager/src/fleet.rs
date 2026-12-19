@@ -44,6 +44,8 @@ impl Link {
 pub struct Snapshot {
     pub info: ServerInfo,
     pub whoami: Option<Whoami>,
+    /// None from a Drongo older than `system.version`.
+    pub version: Option<Version>,
     pub services: Vec<Service>,
     pub printers: Option<Vec<Printer>>,
     pub volumes: Option<Vec<Volume>>,
@@ -294,6 +296,7 @@ struct Worker {
 const POLL: &[&str] = &[
     "server.info",
     "system.whoami",
+    "system.version",
     "services.list",
     "print.printers",
     "fs.volumes",
@@ -380,7 +383,12 @@ impl Worker {
         // The newest log lines since the last seen.
         let last = lock(&self.shared).log.keys().next_back().copied();
         let mut calls: Vec<(&str, Value)> = offered.iter().map(|m| (*m, json!({}))).collect();
-        calls.push(("server.log", json!({"limit": 200})));
+        // API 2 (the one with `system.version`) tails the log after an id.
+        let tails = known.iter().any(|k| k.name == "system.version");
+        calls.push(("server.log", match last.filter(|_| tails) {
+            Some(after) => json!({"after": after, "limit": 200}),
+            None => json!({"limit": 200}),
+        }));
         let answers = match self.client.batch(&calls) {
             Ok(a) => a,
             Err(e) => return self.failed(&e),
@@ -399,6 +407,7 @@ impl Worker {
             let part = match *method {
                 "server.info" => model::parse(method, v).map(|x| s.info = x),
                 "system.whoami" => model::parse(method, v).map(|x| s.whoami = Some(x)),
+                "system.version" => model::parse(method, v).map(|x| s.version = Some(x)),
                 "services.list" => model::parse(method, v).map(|x| s.services = x),
                 "print.printers" => model::parse(method, v).map(|x| s.printers = Some(x)),
                 "fs.volumes" => model::parse(method, v).map(|x| s.volumes = Some(x)),
@@ -457,24 +466,34 @@ impl Worker {
     }
 }
 
-/// `{service: {counter: n}}` as "service.counter" → n.
+/// `{service: {counter: n}}` as "service.counter" → n, at any depth
+/// (`print.<printer>.<counter>.total`); what is not a number is left out.
 pub fn flatten_metrics(v: &Value) -> BTreeMap<String, f64> {
-    let mut out = BTreeMap::new();
-    if let Some(services) = v.as_object() {
-        for (service, counters) in services {
-            if let Some(counters) = counters.as_object() {
-                for (name, n) in counters {
-                    if let Some(n) = n.as_f64() {
-                        out.insert(format!("{service}.{name}"), n);
-                    }
+    fn walk(prefix: &str, v: &Value, out: &mut BTreeMap<String, f64>) {
+        match v {
+            Value::Object(o) => {
+                for (k, v) in o {
+                    let key = if prefix.is_empty() { k.clone() } else { format!("{prefix}.{k}") };
+                    walk(&key, v, out);
                 }
             }
+            Value::Number(n) if !prefix.is_empty() => {
+                if let Some(n) = n.as_f64() {
+                    out.insert(prefix.to_string(), n);
+                }
+            }
+            Value::Number(_) | Value::Null | Value::Bool(_) | Value::String(_) | Value::Array(_) => {}
         }
     }
+    let mut out = BTreeMap::new();
+    walk("", v, &mut out);
     out
 }
 
-/// Parameters as Activity shows them: secrets left out.
+/// The longest text Activity keeps of a parameter.
+const LONGEST_SHOWN: usize = 200;
+
+/// Parameters as Activity shows them: secrets and file contents left out.
 pub fn redact(v: &Value) -> Value {
     match v {
         Value::Object(o) => Value::Object(
@@ -486,6 +505,8 @@ pub fn redact(v: &Value) -> Value {
                 .collect(),
         ),
         Value::Array(a) => Value::Array(a.iter().map(redact).collect()),
+        // A file's contents (base64) is not worth keeping in Activity.
+        Value::String(s) if s.len() > LONGEST_SHOWN => Value::String(format!("({} characters)", s.len())),
         Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) => v.clone(),
     }
 }

@@ -127,6 +127,12 @@ impl Rights {
         let names: Vec<&str> = Self::NAMES.iter().filter(|(bit, _)| self.0 & bit != 0).map(|(_, n)| *n).collect();
         if names.is_empty() { "None".into() } else { names.join(", ") }
     }
+
+    /// As `fs.drawer.access.set` takes them: `["read", "add"]`; none
+    /// takes the member off the list.
+    pub fn list(self) -> Vec<String> {
+        Self::NAMES.iter().filter(|(bit, _)| self.0 & bit != 0).map(|(_, n)| n.to_ascii_lowercase()).collect()
+    }
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
@@ -495,6 +501,92 @@ pub struct ProfileEntry {
     pub value: String,
     pub default: String,
     pub kind: Kind,
+}
+
+/// `system.version`.
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+pub struct Version {
+    pub drongo: String,
+    pub api: u32,
+}
+
+/// The API version this manager was written for.
+pub const API_VERSION: u32 = 2;
+
+/// One client session (`server.sessions`).
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct Session {
+    pub service: String,
+    pub protocol: String,
+    #[serde(default)]
+    pub user: Option<String>,
+    #[serde(default)]
+    pub peer: Option<String>,
+    pub since: i64,
+    #[serde(default)]
+    pub last_activity: Option<i64>,
+}
+
+/// A message envelope in a mailbox (`mail.messages`).
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct Envelope {
+    pub index: u64,
+    pub id: i64,
+    pub posted: i64,
+    pub originator: String,
+    pub contents_type: u32,
+    pub bytes: u64,
+    pub known: bool,
+    pub user_status: u16,
+}
+
+/// A Clearinghouse object with its property numbers
+/// (`chs.objects {detail: true}`).
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+pub struct ObjectDetail {
+    pub name: String,
+    pub properties: Vec<u32>,
+    pub user: bool,
+}
+
+/// A file or folder in a drawer (`fs.browse`).  At a volume's top the
+/// entries are its drawers, with pages and nothing else.
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct FileEntry {
+    pub name: String,
+    #[serde(default)]
+    pub version: Option<u32>,
+    pub is_directory: bool,
+    #[serde(default)]
+    pub size: Option<u64>,
+    #[serde(default)]
+    pub pages: Option<u64>,
+    #[serde(default, rename = "type")]
+    pub file_type: Option<u64>,
+    #[serde(default)]
+    pub modified_on: Option<i64>,
+    #[serde(default)]
+    pub modified_by: Option<String>,
+    #[serde(default)]
+    pub created_by: Option<String>,
+}
+
+/// An Interpress font installed on a printer (`print.fonts`).
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+pub struct Font {
+    pub name: String,
+    pub bytes: u64,
+}
+
+/// A printed document as PDF (`print.document.pdf`); `pdf` is base64.
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+pub struct Pdf {
+    pub id: u64,
+    pub name: String,
+    pub pdf: String,
 }
 
 /// What `genesis.run` answers: the server's new name and network, and

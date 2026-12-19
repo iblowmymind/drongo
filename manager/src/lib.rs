@@ -7,6 +7,7 @@
 //! - `fleet`: the servers watched, each polled on a thread of its own.
 //! - `history`, `alarms`: trends and conditions from the polls.
 //! - `saved`: the servers and preferences kept between runs.
+//! - `base64`: files sent to and from the API.
 //! - `ui`: the window.
 //!
 //! Rules for the pages:
@@ -18,8 +19,12 @@
 //!   `Here::primary`, so a token without the scope sees why it can't.
 //! - What a server sends is parsed into `model` types; a part that does
 //!   not parse is reported in the Overview, never unwrapped.
+//! - A file sent to a server is picked with `ui::kit::FilePick` (a path,
+//!   or a file dropped on the window); one received is saved with
+//!   `ui::kit::save_pdf` and the page says where.
 
 pub mod alarms;
+pub mod base64;
 pub mod client;
 pub mod fleet;
 pub mod history;

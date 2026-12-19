@@ -157,3 +157,55 @@ fn a_wrong_token_and_a_dead_server_are_told_apart() {
     let c = open(Endpoint { address: dead, token: "x".into() });
     assert!(matches!(c.link(), Link::Unreachable(_)));
 }
+
+#[test]
+fn the_api_2_reads_parse_and_its_changes_take_the_managers_parameters() {
+    let (_s, ep) = server("api2", Scope::Admin);
+    let mut c = Client::new(ep);
+    let call = |c: &mut Client, m: &str, p: Value| c.call(m, p).unwrap_or_else(|e| panic!("{m}: {e}"));
+    let v = model::parse::<model::Version>("system.version", call(&mut c, "system.version", json!({}))).unwrap();
+    assert_eq!(v.api, model::API_VERSION, "the manager is written for the server's API");
+    model::parse::<Vec<model::Session>>("server.sessions", call(&mut c, "server.sessions", json!({}))).unwrap();
+    let m = drongo_manager::fleet::flatten_metrics(&call(&mut c, "server.metrics", json!({})));
+    assert!(m.contains_key("boot.bootSent"), "{m:?}");
+
+    // Clearinghouse domains.
+    call(&mut c, "chs.domain.add", json!({"domain": "Sales:Xerox"}));
+    let domains = model::parse::<Vec<model::Domain>>("chs.domains", call(&mut c, "chs.domains", json!({}))).unwrap();
+    assert!(domains.iter().any(|d| d.domain == "Sales"));
+    call(&mut c, "chs.domain.delete", json!({"domain": "Sales:Xerox"}));
+
+    // Drawers: rename, owner and limit, access by name, files.
+    let volumes = model::parse::<Vec<model::Volume>>("fs.volumes", call(&mut c, "fs.volumes", json!({}))).unwrap();
+    let vol = volumes.first().expect("a volume").name.clone();
+    call(&mut c, "fs.drawer.add", json!({"volume": vol, "name": "Plans", "owner": "Alice Ames", "pageLimit": 0}));
+    call(&mut c, "fs.drawer.set", json!({"volume": vol, "drawer": "Plans", "name": "Designs", "owner": "Alice Ames", "pageLimit": 500}));
+    call(&mut c, "fs.drawer.access.set", json!({"volume": vol, "drawer": "Designs", "member": "Bob Burns", "rights": model::Rights(1 | 8).list()}));
+    let volumes = model::parse::<Vec<model::Volume>>("fs.volumes", call(&mut c, "fs.volumes", json!({}))).unwrap();
+    let d = volumes.iter().flat_map(|v| &v.drawers).find(|d| d.name == "Designs").expect("the renamed drawer");
+    assert_eq!(d.page_limit, 500);
+    assert!(d.access.iter().any(|a| a.member.starts_with("Bob Burns") && a.rights == model::Rights(1 | 8)), "{:?}", d.access);
+    let top = model::parse::<Vec<model::FileEntry>>("fs.browse", call(&mut c, "fs.browse", json!({"volume": vol, "path": ""}))).unwrap();
+    assert!(top.iter().any(|f| f.name == "Designs" && f.is_directory));
+    model::parse::<Vec<model::FileEntry>>("fs.browse", call(&mut c, "fs.browse", json!({"volume": vol, "path": "Designs"}))).unwrap();
+
+    // Printers and fonts.
+    call(&mut c, "print.printer.add", json!({"name": "Dover"}));
+    let font = drongo_manager::base64::encode(b"not a font");
+    let refused = c.call("print.font.install", json!({"printer": "Dover", "name": "Test.ipfont", "data": font}));
+    assert!(matches!(&refused, Err(Error::Fault(f)) if f.message.starts_with("Not an Interpress font")), "the file reached the server and was read: {refused:?}");
+    model::parse::<Vec<model::Font>>("print.fonts", call(&mut c, "print.fonts", json!({"printer": "Dover"}))).unwrap();
+    call(&mut c, "print.printer.delete", json!({"name": "Dover"}));
+
+    // Boot files.
+    call(&mut c, "boot.file.put", json!({"name": "Test.boot", "data": drongo_manager::base64::encode(&[1, 2, 3, 4])}));
+    let files = model::parse::<model::BootFiles>("boot.files", call(&mut c, "boot.files", json!({}))).unwrap();
+    assert!(files.files.iter().any(|f| f.name == "Test.boot" && f.length == 4));
+    call(&mut c, "boot.file.delete", json!({"name": "Test.boot"}));
+
+    // Mailboxes.
+    call(&mut c, "mail.mailbox.add", json!({"name": "Alice Ames"}));
+    let boxes = model::parse::<Vec<model::Mailbox>>("mail.mailboxes", call(&mut c, "mail.mailboxes", json!({}))).unwrap();
+    let name = boxes.first().expect("a mailbox").name.clone();
+    model::parse::<Vec<model::Envelope>>("mail.messages", call(&mut c, "mail.messages", json!({"mailbox": name}))).unwrap();
+}

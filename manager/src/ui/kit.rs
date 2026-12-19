@@ -759,3 +759,69 @@ mod tests {
         assert!(matches("", "anything"));
     }
 }
+
+/// The most a file sent through the API may hold, as Drongo caps it.
+pub const MAX_PAYLOAD: u64 = 16 << 20;
+
+/// A file to send to a server: a path typed, or a file dropped on the
+/// window while the dialog is open.
+#[derive(Clone, Debug, Default)]
+pub struct FilePick {
+    pub path: String,
+}
+
+impl FilePick {
+    /// A row for a `widgets::form`, taking a dropped file as well.
+    pub fn row(&mut self, ui: &mut egui::Ui, label: &str) {
+        if let Some(p) = ui.ctx().input(|i| i.raw.dropped_files.first().map(|f| f.path().to_path_buf())) {
+            self.path = p.display().to_string();
+        }
+        widgets::row(ui, label, |ui| ui.add(widgets::text_edit(&mut self.path).hint_text("a path, or drop a file on the window").desired_width(300.)));
+    }
+
+    /// The file's name, without its folder.
+    pub fn name(&self) -> String {
+        std::path::Path::new(self.path.trim()).file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()
+    }
+
+    /// The file's bytes as base64, or why it cannot be sent.
+    pub fn read(&self) -> Result<String, String> {
+        let path = self.path.trim();
+        let meta = std::fs::metadata(path).map_err(|e| format!("{path} cannot be read: {e}"))?;
+        if meta.len() > MAX_PAYLOAD {
+            return Err(format!("{path} is {}; the server takes at most {}.", bytes(meta.len() as f64), bytes(MAX_PAYLOAD as f64)));
+        }
+        std::fs::read(path).map(|b| crate::base64::encode(&b)).map_err(|e| format!("{path} cannot be read: {e}"))
+    }
+}
+
+/// Where files received from a server are saved: the Downloads folder,
+/// else the home folder.
+pub fn downloads() -> Option<std::path::PathBuf> {
+    let home = std::env::var_os("HOME").or_else(|| std::env::var_os("USERPROFILE")).map(std::path::PathBuf::from)?;
+    let d = home.join("Downloads");
+    Some(if d.is_dir() { d } else { home })
+}
+
+/// Save a base64 PDF as `name`.pdf in `downloads()`, never over a file
+/// already there; returns where it went.
+pub fn save_pdf(name: &str, data: &str) -> Result<std::path::PathBuf, String> {
+    let bytes = crate::base64::decode(data).ok_or("The server sent a file that is not base64.")?;
+    let dir = downloads().ok_or("There is no home folder to save in.")?;
+    let safe: String = name.chars().map(|c| if c.is_alphanumeric() || " .-_()".contains(c) { c } else { '_' }).collect();
+    let safe = if safe.trim().is_empty() { "document".to_string() } else { safe.trim().to_string() };
+    let stem = safe.strip_suffix(".pdf").unwrap_or(&safe).to_string();
+    for n in 0..1000 {
+        let file = if n == 0 { format!("{stem}.pdf") } else { format!("{stem} ({n}).pdf") };
+        let path = dir.join(file);
+        match std::fs::OpenOptions::new().write(true).create_new(true).open(&path) {
+            Ok(mut f) => {
+                use std::io::Write;
+                return f.write_all(&bytes).map(|()| path).map_err(|e| format!("The PDF could not be written: {e}"));
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {}
+            Err(e) => return Err(format!("The PDF could not be saved in {}: {e}", dir.display())),
+        }
+    }
+    Err(format!("Too many copies of {stem}.pdf in {}.", dir.display()))
+}

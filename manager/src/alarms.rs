@@ -65,6 +65,9 @@ pub fn conditions(link: &Link, snap: Option<&Snapshot>, rules: &Rules) -> Vec<Co
         Link::Unreachable(why) => add("link".into(), Severity::Critical, "Server", format!("The server cannot be reached ({why}).")),
     }
     let Some(s) = snap else { return out };
+    if let Some(v) = s.version.as_ref().filter(|v| v.api != crate::model::API_VERSION) {
+        add("api".into(), Severity::Warning, "Server", format!("The server speaks management API {} (Drongo {}); this manager was written for API {}. Some pages may not work.", v.api, v.drongo, crate::model::API_VERSION));
+    }
     for svc in &s.services {
         if svc.active && svc.state != RunState::Started {
             add(format!("service:{}", svc.acronym), Severity::Major, &svc.name, format!("{} is {} but on the active list.", svc.name, svc.state.text().to_lowercase()));
