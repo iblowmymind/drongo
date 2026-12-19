@@ -1,0 +1,15 @@
+The Hershey Fonts were originally created by Dr. A. V. Hershey while
+working at the U. S. National Bureau of Standards.
+
+The format of the Font data in this distribution was originally created by
+	James Hurt
+	Cognition, Inc.
+	900 Technology Park Drive
+	Billerica, MA 01821
+	(mit-eddie!ci-dandelion!hurt)
+
+These .jhf files come from https://github.com/kamalmostafa/hershey-fonts,
+under the Hershey fonts license given there: they may be used by anyone for
+any purpose, provided these acknowledgements are distributed with the data.
+Drongo uses them when a printer has no installed font of the name a master
+asks for.

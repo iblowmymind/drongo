@@ -6,6 +6,7 @@
 //! system print dialog, or the Desktop), or a standalone server's output
 //! folder.
 
+pub mod interpress;
 pub mod laser4045;
 pub mod pdf;
 
