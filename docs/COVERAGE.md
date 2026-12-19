@@ -111,7 +111,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Assign NEC 6300 Host |  | yes |  | **missing** |
 | Assign Siemens 9750 Default Host |  | yes |  | **missing** |
 | Assign Univac 50 Host |  | yes |  | **missing** |
-| Backup | yes |  |  | done (CHS: to a coresident File Service's Clearinghouse drawer, two versions kept) |
+| Backup | yes |  |  | done (CHS: to any File Service's Clearinghouse drawer, two versions kept) |
 | Backup Databases |  | yes |  | **missing** |
 | Backup File System | yes |  |  | done (increments to a rigid backup volume; Stop Backup ends one early) |
 | Backup Server Monitor | yes | yes |  | **missing** |
@@ -172,7 +172,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Delete Old Versions | yes |  |  | done |
 | Delete Partner | yes |  |  | **missing** |
 | Delete Port | yes |  |  | **missing** |
-| Delete Remote Files | yes | yes |  | done (coresident File Service; another server's needs the Filing client) |
+| Delete Remote Files | yes | yes |  | done (coresident File Service directly, another server's through Filing 5/4) |
 | Delete RS232C Port | yes | yes |  | done |
 | Delete Scavenger Log | yes | yes |  | done |
 | Delete Siemens 9750 Host |  | yes |  | **missing** |
@@ -236,7 +236,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | List NEC 6300 Host |  | yes |  | **missing** |
 | List Organizations |  |  |  | done |
 | List Print Services |  |  |  | done |
-| List Remote Files |  | yes |  | done (coresident File Service) |
+| List Remote Files |  | yes |  | done (coresident or another server's) |
 | List Routes |  |  |  | done |
 | List RS232C Ports |  | yes |  | done |
 | List Scavenger Logs |  | yes |  | done |
@@ -274,7 +274,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Restore Container | yes |  |  | done (one increment back onto its volume) |
 | Restore File System | yes |  |  | done (every increment of the current cycle, oldest first) |
 | Restore Mail Service |  |  |  | done |
-| Retrieve Files | yes | yes |  | done (coresident File Service) |
+| Retrieve Files | yes | yes |  | done (coresident or another server's) |
 | Retrieve Floppy Files | yes |  |  | done |
 | Retrieve Remote Files | yes |  |  | n/a (Services 10 name of Retrieve Files) |
 | Run Files |  | yes |  | done (refuses: Drongo runs no Mesa programs) |
@@ -298,7 +298,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Set Printing Options | yes |  |  | **missing** |
 | Set Protocol | yes |  |  | **missing** |
 | Set Readers |  | yes |  | **missing** |
-| Set Remote Directory | yes | yes |  | done (coresident File Service) |
+| Set Remote Directory | yes | yes |  | done (coresident or another server's, found through the Clearinghouse) |
 | Set Remote Log Handling | yes |  |  | **missing** |
 | Set Software Options | yes | yes |  | out of scope (owner: no software options) |
 | Set Target Print Service | yes |  |  | **missing** |
@@ -375,7 +375,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Stop Siemens 9750 Emulation |  | yes |  | **missing** |
 | Stop Trace |  |  | yes | **missing** |
 | Stop Univac 50 Emulation |  | yes |  | **missing** |
-| Store Files |  | yes |  | done (coresident File Service) |
+| Store Files |  | yes |  | done (coresident or another server's) |
 | Test |  | yes |  | done |
 | Unload Service |  |  |  | done |
 | Unregister Server |  |  | yes | **missing** |
@@ -386,7 +386,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 ### Missing commands by service
 
 - Test (diagnostics): Echo, CIU, Floppy (and its Display Summary Log), Terminal. Done: Test, Show Ethernet Statistics, Dialer and RS232C (answer that the hardware is absent).
-- Server: remote directories on another server (needs a Filing client); Display Summary Log goes with Test's Floppy, Save Log with the Communications Monitoring Service.
+- Server: Display Summary Log goes with Test's Floppy, Save Log with the Communications Monitoring Service.
 - Clearinghouse: Compare Databases (needs a Clearinghouse client to reach another CHS). Deactivate is the Services 10 booklet's name for Deactivate Service (done).
 - File Service: none left (List Contents is a Remote Batch Service command, List File Attributes an Interactive Terminal Service one).
 - Mail Service: Add/Change/Delete/List/Show Foreign Gateway(s), Add/Delete/List Foreign Domain(s), Expunge Mail Gateway.

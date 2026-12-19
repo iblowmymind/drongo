@@ -961,7 +961,7 @@ fn executive_run(c: &Call) -> Result<Value, Fault> {
     let mut t = Script { keys, out: String::new() };
     {
         let mut s = crate::exec::Session::new(c.server.clone(), &mut t, format!("management API ({})", c.token.name), true);
-        let user = crate::exec::User { name: format!("{} (token)", c.token.name), admin: true };
+        let user = crate::exec::User { name: format!("{} (token)", c.token.name), admin: true, key: None };
         s.info.set_user(Some(user.clone()), true);
         s.logon = crate::exec::Logon::Enabled(user);
         s.run();

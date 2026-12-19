@@ -185,6 +185,31 @@ impl Endpoint {
     fn close_socket(&self, socket: u16) {
         lock(&self.sockets).remove(&socket);
     }
+
+    /// A Packet Exchange request to `to` (a broadcast host asks every
+    /// station): the answers that come within `wait`, each its sender and
+    /// the body after the exchange ID and client type.
+    pub fn exchange(&self, to: Addr, client_type: u16, body: &[u8], wait: Duration) -> Vec<(Addr, Vec<u8>)> {
+        let Some(here) = self.here() else { return Vec::new() };
+        let Ok((socket, rx)) = self.open_socket() else { return Vec::new() };
+        let id = (crate::store::now_unix() as u32).wrapping_mul(0x9e37_79b9) ^ u32::from(socket);
+        let mut pex = Writer::default();
+        pex.long(id).word(client_type).bytes(body);
+        let from = Addr { net: here.net, host: here.host, socket };
+        let mut got = Vec::new();
+        if self.send(&idp::build(idp::PEX, to, from, &pex.done())).is_ok() {
+            let end = Instant::now() + wait;
+            while let Ok(pkt) = rx.recv_timeout(end.saturating_duration_since(Instant::now())) {
+                let Some(p) = Packet::parse(&pkt) else { continue };
+                let mut r = Reader::new(p.data);
+                if p.ptype == idp::PEX && r.long() == Ok(id) && r.word() == Ok(client_type) && got.len() < MAX_SOCKETS {
+                    got.push((p.src, r.rest().to_vec()));
+                }
+            }
+        }
+        self.close_socket(socket);
+        got
+    }
 }
 
 /// Sequence numbers wrap: a is before b.
@@ -510,22 +535,39 @@ impl Courier {
     }
 }
 
-/// Simple credentials and their verifier, as a call carries them: the
-/// name (or nobody, for `None`) and the password's simple key.
-pub fn simple_credentials(w: &mut Writer, who: Option<(&Name, &str)>) {
+/// Who a call is made for: a name and the simple key of its password
+/// (what simple credentials carry; the password itself is not kept).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Who {
+    pub name: Name,
+    pub key: u16,
+}
+
+impl Who {
+    pub fn new(name: Name, password: &str) -> Who {
+        Who { name, key: super::authentication::hash(password) }
+    }
+}
+
+/// Simple credentials and their verifier, as a call carries them, for
+/// `who` (None: nobody).
+pub fn simple_credentials(w: &mut Writer, who: Option<&Who>) {
     w.word(0);
     match who {
-        Some((name, password)) => {
+        Some(who) => {
             let mut n = Writer::default();
-            name.write(&mut n);
+            who.name.write(&mut n);
             let words: Vec<u16> = n.done().chunks(2).map(|c| u16::from_be_bytes([c[0], *c.get(1).unwrap_or(&0)])).collect();
-            w.words(&words).words(&[super::authentication::hash(password)]);
+            w.words(&words).words(&[who.key]);
         }
         None => {
             w.words(&[]).words(&[]);
         }
     }
 }
+
+pub mod clearinghouse;
+pub mod filing;
 
 #[cfg(test)]
 mod tests;

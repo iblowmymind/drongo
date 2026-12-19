@@ -60,6 +60,9 @@ pub struct User {
     pub name: String,
     /// Whether the user is a domain administrator for the server's domain.
     pub admin: bool,
+    /// The simple key of the password logged on with: the credentials
+    /// for another server's services (None for a management token).
+    pub key: Option<u16>,
 }
 
 /// Who may use a command.

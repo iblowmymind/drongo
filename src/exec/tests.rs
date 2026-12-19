@@ -350,3 +350,43 @@ fn connection_statistics_list_every_executive_since_boot_with_who_logged_on() {
     assert!(out.contains("Host address: test\nExecutive created: ") && out.contains("Executive disconnected: ") && out.contains("Last activity: "), "{out}");
     assert!(out.contains("Users: None"), "{out}");
 }
+
+#[test]
+fn files_go_to_and_from_a_remote_directory_on_another_servers_file_service() {
+    use crate::prefix::profile::{NETWORK, SERVER};
+    let a = server("remote-other-a");
+    let hub = a.attachment().strip_prefix("Hosting NetHub at ").and_then(|r| r.split(' ').next()).unwrap().to_string();
+    let d = std::env::temp_dir().join(format!("drongo-exec-remote-other-b-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    let p = Prefix::open(&d).unwrap();
+    crate::genesis::for_tests(&p);
+    p.set(SERVER, "Server Name", "Brook:Drongo:Xerox").unwrap();
+    p.set(SERVER, "Processor Number", "00-00-AA-00-00-B1").unwrap();
+    p.set(NETWORK, "Attachment", "Join NetHub").unwrap();
+    p.set(NETWORK, "NetHub Address", &hub).unwrap();
+    let b = Server::start(p).unwrap();
+    // The same user on both servers' Clearinghouses.
+    let tom = crate::chs::Name::new("Tom Sawyer", "Drongo", "Xerox");
+    for s in [&a, &b] {
+        crate::xns::add_user(&s.chs, &tom, "fence", None, "Tom").unwrap();
+    }
+    a.chs.set_acl(&crate::chs::Scope::Domain("Xerox".into(), "Drongo".into()), crate::chs::AccessList::Administrators, &tom, true).unwrap();
+    let vol = b.fs.volumes().unwrap()[0].name.clone();
+    b.fs.add_drawer(&vol, "Stats", "Tom Sawyer:Drongo:Xerox", 0).unwrap();
+    b.refresh_services();
+    a.boot.put("Notes.txt", b"one\rtwo").unwrap();
+    let object = vol.split(':').next().unwrap().to_string();
+    let logon = "logon\rTom Sawyer\rfence\renable\r";
+    let out = session(&a, &format!("{logon}set remote directory\r(Nowhere)Stats\rset remote directory\r({object})Stats/June\r"), false);
+    assert!(out.contains("Service unavailable or unknown.") && out.contains("File not found."), "{out}");
+    let out = session(
+        &a,
+        &format!("{logon}set remote directory\r({object})Stats\rstore files\rNotes.txt\rstore files\rNotes.txt\rlist remote files\r\rdelete files\rNotes.txt\rretrieve files\rnotes.txt\rshow files\rNotes.txt\rdelete remote files\rNotes.txt\rlist remote files\r\r"),
+        false,
+    );
+    assert_eq!(out.matches("Notes.txt ... stored").count(), 2, "{out}");
+    assert_eq!(out.matches("\nNotes.txt  ").count(), 2, "two versions are listed: {out}");
+    assert!(out.contains("Notes.txt ... retrieved") && out.contains("Notes.txt\none\ntwo\n"), "{out}");
+    assert!(out.contains("Notes.txt ... deleted") && out.ends_with(&format!("* not found on ({object})Stats\n!")), "{out}");
+    assert!(std::fs::read_dir(b.fs.drawer_dir(&vol, "Stats")).unwrap().filter_map(Result::ok).all(|e| e.file_name().to_string_lossy().starts_with('.')), "B's drawer is empty again");
+}

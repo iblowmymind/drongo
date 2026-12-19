@@ -76,7 +76,7 @@ fn bulk_data_for_an_immediate_sink_comes_back_before_the_results() {
     crate::xns::add_user(&b.chs, &admin, "secret", None, "Ada").unwrap();
     let mut args = Writer::default();
     args.word(1);
-    simple_credentials(&mut args, Some((&admin, "secret")));
+    simple_credentials(&mut args, Some(&Who::new(admin.clone(), "secret")));
     let Reply::Return { bulk: Some(bulk), .. } = c.call(clearinghouse::PROGRAM, 3, 1, &args.done(), None).unwrap() else { panic!("no bulk data") };
     assert!(!bulk.is_empty());
     drop(b);

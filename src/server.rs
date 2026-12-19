@@ -849,7 +849,7 @@ impl Server {
             return Err("Invalid name and password.");
         }
         let (d, o) = self.domain();
-        Ok(User { name: n.to_string(), admin: self.chs.administers(&n, &o, &d) })
+        Ok(User { name: n.to_string(), admin: self.chs.administers(&n, &o, &d), key: Some(crate::xns::authentication::hash(password)) })
     }
 
     // --- Executives ---

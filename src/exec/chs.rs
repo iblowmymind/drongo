@@ -891,7 +891,7 @@ const BACKUP_DRAWER: &str = "Clearinghouse";
 
 /// The "Clearinghouse" drawer of the File Service the user names, or the
 /// reason it cannot be had.
-fn backup_drawer(s: &mut Session) -> Result<Option<super::remote::Found>, Stop> {
+fn backup_drawer(s: &mut Session) -> Result<Option<super::remote::Place>, Stop> {
     let (d, o) = s.server.domain();
     let default = s.server.fs.volumes().unwrap_or_default().first().map(|v| v.name.clone()).unwrap_or_default();
     let typed = s.ask_default("File Service", &default)?;
@@ -922,7 +922,7 @@ fn service_name(s: &Session) -> String {
 }
 
 fn backup(s: &mut Session) -> Outcome {
-    let Some(f) = backup_drawer(s)? else { return s.say("Could not complete backup.").map_err(Stop::from) };
+    let Some(mut f) = backup_drawer(s)? else { return s.say("Could not complete backup.").map_err(Stop::from) };
     s.term.put("Storing this database on the File Service ... ")?;
     let tmp = s.server.prefix.path("chs/backup.tmp");
     let who = super::remote::filing_user(s);
@@ -932,8 +932,9 @@ fn backup(s: &mut Session) -> Outcome {
         .backup_to(&tmp)
         .map_err(|e| e.to_string())
         .and_then(|()| std::fs::read(&tmp).map_err(|e| e.to_string()))
-        .and_then(|data| super::remote::store_version(&f, &service_name(s), &data, crate::xns::filing::tree::now(), who, 2));
+        .and_then(|data| f.store_version(&service_name(s), &data, crate::xns::filing::tree::now(), who, 2));
     let _ = std::fs::remove_file(&tmp);
+    f.finish();
     match r {
         Ok(()) => {
             s.say("Done")?;
@@ -948,16 +949,19 @@ fn backup(s: &mut Session) -> Outcome {
 }
 
 fn restore(s: &mut Session) -> Outcome {
-    let Some(f) = backup_drawer(s)? else { return s.say("Database not restored.").map_err(Stop::from) };
+    let Some(mut f) = backup_drawer(s)? else { return s.say("Database not restored.").map_err(Stop::from) };
     s.say("Enter the name of the service to be restored.")?;
     let name = s.ask_default("Service name", &service_name(s))?;
-    let Some(file) = super::remote::highest(&f, &name) else {
+    let Some(file) = f.highest(&name) else {
+        f.finish();
         s.say("No backed up database for this domain on given File Service.")?;
         return s.say("Database not restored.").map_err(Stop::from);
     };
     s.term.put("Retrieving database from the File Service ... ")?;
     let tmp = s.server.prefix.path("chs/restore.tmp");
-    if let Err(e) = std::fs::copy(&file.path, &tmp) {
+    let got = f.read(&file).and_then(|data| crate::fs::write_atomic(&tmp, &data).map_err(|e| e.to_string()));
+    f.finish();
+    if let Err(e) = got {
         s.say(&format!("Failed!  {e}"))?;
         return s.say("Could not complete restore.").map_err(Stop::from);
     }
