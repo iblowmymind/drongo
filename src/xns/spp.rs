@@ -34,12 +34,14 @@ const IDLE: Duration = Duration::from_secs(300);
 /// for the largest bulk transfer and its answer.
 const MAX_QUEUE: usize = super::courier::MAX_BULK / MAX_DATA + 64;
 
-/// Data for the other end: a subsequence type, bytes, end of message.
+/// Data for the other end: a subsequence type, bytes, end of message,
+/// and whether it is an attention (out-of-band) packet.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Out {
     pub sst: u8,
     pub data: Vec<u8>,
     pub eom: bool,
+    pub attention: bool,
 }
 
 /// What uses a connection: given each packet's data in order, it answers
@@ -49,6 +51,16 @@ pub trait Client {
     /// An attention packet (its one byte of data): by default nothing.
     fn attention(&mut self, _byte: u8) -> Vec<Out> {
         Vec::new()
+    }
+    /// Data the client has for the other end unasked (a terminal
+    /// stream's output), looked for on each tick.
+    fn poll(&mut self) -> Vec<Out> {
+        Vec::new()
+    }
+    /// How long the other end may say nothing before the connection is
+    /// given up.
+    fn idle_limit(&self) -> Duration {
+        IDLE
     }
 }
 
@@ -125,7 +137,7 @@ impl<C: Client> Connection<C> {
 
     /// The connection has been quiet too long.
     pub fn idle(&self, now: Duration) -> bool {
-        now.saturating_sub(self.last_heard) > IDLE
+        now.saturating_sub(self.last_heard) > self.client.idle_limit()
     }
 
     fn packet(&self, cc: u8, sst: u8, seq: u16, data: &[u8]) -> Vec<u8> {
@@ -143,7 +155,7 @@ impl<C: Client> Connection<C> {
             let chunks: Vec<&[u8]> = if o.data.is_empty() { vec![&[]] } else { o.data.chunks(MAX_DATA).collect() };
             let last = chunks.len() - 1;
             for (k, chunk) in chunks.into_iter().enumerate() {
-                let cc = if o.eom && k == last { EOM } else { 0 };
+                let cc = if o.eom && k == last { EOM } else { 0 } | if o.attention { ATTENTION } else { 0 };
                 self.queue.push_back(Pending { seq: self.next_out, cc, sst: o.sst, data: chunk.to_vec(), sent: false });
                 self.next_out = self.next_out.wrapping_add(1);
             }
@@ -204,7 +216,7 @@ impl<C: Client> Connection<C> {
             let data = &pkt.data[HEADER..];
             match sst {
                 SST_END => {
-                    self.queue(vec![Out { sst: SST_END_REPLY, data: Vec::new(), eom: false }]);
+                    self.queue(vec![Out { sst: SST_END_REPLY, data: Vec::new(), eom: false, attention: false }]);
                     self.state = State::Closing;
                 }
                 SST_END_REPLY => self.state = State::Closed,
@@ -228,12 +240,17 @@ impl<C: Client> Connection<C> {
         pkts
     }
 
-    /// Resend what has gone unacknowledged a second.
+    /// Send what the client has for the other end, and resend what has
+    /// gone unacknowledged a second.
     pub fn tick(&mut self, now: Duration) -> Vec<Vec<u8>> {
+        if self.state == State::Open {
+            let out = self.client.poll();
+            self.queue(out);
+        }
         if self.queue.front().is_some_and(|p| p.sent) && now.saturating_sub(self.last_sent) >= RESEND {
             return self.transmit(true, now);
         }
-        Vec::new()
+        self.transmit(false, now)
     }
 }
 
@@ -272,7 +289,7 @@ pub(crate) mod tests {
     struct Upper;
     impl Client for Upper {
         fn data(&mut self, sst: u8, data: &[u8], eom: bool) -> Vec<Out> {
-            vec![Out { sst, data: data.to_ascii_uppercase(), eom }]
+            vec![Out { sst, data: data.to_ascii_uppercase(), eom, attention: false }]
         }
     }
 

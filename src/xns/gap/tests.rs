@@ -1,0 +1,162 @@
+use super::*;
+use crate::services::Services;
+use crate::xns::courier::Session as Courier;
+use crate::xns::idp::Packet;
+use crate::xns::spp::tests::{from_ws, header};
+use crate::xns::spp::{self, Connection};
+use crate::xns::{Programs, Xns};
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
+
+/// A gateway whose sessions answer each key in capitals and end at `q`;
+/// it remembers what was asked for.
+#[derive(Default)]
+struct Shouting(Mutex<Vec<Gate>>);
+
+impl Gateway for Shouting {
+    fn open(&self, gate: Gate, _from: &str) -> Result<Terminal, Refusal> {
+        self.0.lock().unwrap().push(gate.clone());
+        if let Gate::Line(9) = gate {
+            return Err(Refusal::TerminalAddressInUse);
+        }
+        let (keys, key_rx) = std::sync::mpsc::channel::<u8>();
+        let (out, output) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            while let Ok(k) = key_rx.recv() {
+                if k == b'q' {
+                    return;
+                }
+                let _ = out.send(vec![k.to_ascii_uppercase()]);
+            }
+        });
+        Ok(Terminal { keys, output })
+    }
+}
+
+struct Client {
+    session: Courier,
+    programs: Arc<Programs>,
+}
+
+impl spp::Client for Client {
+    fn data(&mut self, sst: u8, data: &[u8], eom: bool) -> Vec<Out> {
+        self.session.data(sst, data, eom, self.programs.as_ref())
+    }
+    fn attention(&mut self, byte: u8) -> Vec<Out> {
+        self.session.attention(byte)
+    }
+    fn poll(&mut self) -> Vec<Out> {
+        self.session.poll()
+    }
+}
+
+fn programs(gateway: Arc<Shouting>) -> Arc<Programs> {
+    let s = Services { clearinghouse: true, gateway: Some(gateway), ..Default::default() };
+    Xns::for_services(&s).unwrap().programs.clone()
+}
+
+/// Create's arguments: tty parameters, the transports, a timeout, and
+/// (version 3) empty simple credentials.
+fn create(version: u16, transports: &[&[u16]]) -> Vec<u8> {
+    let mut w = Writer::default();
+    if version >= 3 {
+        w.word(22).word(3).word(0).word(0).word(0).word(0).word(0).word(0);
+    } else {
+        w.word(12).word(3).word(0).word(0).word(0);
+    }
+    w.word(transports.len() as u16);
+    for t in transports {
+        for &x in *t {
+            w.word(x);
+        }
+    }
+    w.word(60);
+    if version >= 3 {
+        w.word(0).word(0).word(0);
+    }
+    w.done()
+}
+
+/// What the connection sends over the next while, each packet once
+/// (resent packets are left out).
+fn settle(c: &mut Connection<Client>, now: &mut Duration) -> Vec<(u8, u8, Vec<u8>)> {
+    let mut got = Vec::new();
+    let mut seen = std::collections::HashSet::new();
+    for _ in 0..40 {
+        std::thread::sleep(Duration::from_millis(5));
+        *now += Duration::from_millis(50);
+        for p in c.tick(*now) {
+            let (cc, sst, _, seq, _, _, data) = header(&p);
+            if seen.insert(seq) {
+                got.push((cc, sst, data));
+            }
+        }
+    }
+    got
+}
+
+#[test]
+fn create_for_the_administrator_turns_the_connection_into_a_terminal_session() {
+    let gw = Arc::new(Shouting::default());
+    let programs = programs(gw.clone());
+    let mut now = Duration::ZERO;
+    let first = from_ws(0, 0, (0x4321, 0), 0, 0, 20, &[]);
+    let mut c = Connection::open(&Packet::parse(&first).unwrap(), crate::SERVER_MAC, 0x77, Client { session: Courier::default(), programs }, now).unwrap();
+    let mut seq = 0;
+    let mut send = |c: &mut Connection<Client>, cc: u8, sst: u8, data: &[u8]| {
+        let p = from_ws(cc, sst, (0x4321, 0x77), seq, 0, 20, data);
+        seq += 1;
+        c.receive(&Packet::parse(&p).unwrap(), Duration::ZERO).iter().map(|p| { let h = header(p); (h.0, h.1, h.6) }).collect::<Vec<_>>()
+    };
+    let mut msg = Writer::default().word(3).word(3).done();
+    msg.extend(Writer::default().word(0).word(5).long(PROGRAM).word(3).word(2).bytes(&create(3, &[&[7, 0, 1], &[2]])).done());
+    let out = send(&mut c, 0x10, 0, &msg);
+    let data: Vec<u8> = out.iter().filter(|o| o.1 == 0).flat_map(|o| o.2.clone()).collect();
+    assert_eq!(data, [0, 3, 0, 3, 0, 2, 0, 5, 0, 0, 0, 1], "versions, then a return with a session handle");
+    assert!(out.iter().any(|o| o.0 & 0x20 != 0 && o.2 == [control::MEDIUM_UP]), "medium up as an attention: {out:?}");
+    assert_eq!(*gw.0.lock().unwrap(), [Gate::Executive]);
+
+    send(&mut c, 0, control::NONE, b"hi");
+    let got = settle(&mut c, &mut now);
+    let typed: Vec<u8> = got.iter().filter(|g| g.1 == control::NONE && g.0 & 0x20 == 0).flat_map(|g| g.2.clone()).collect();
+    assert_eq!(typed, b"HI");
+    let out = send(&mut c, 0x20, control::NONE, &[control::ARE_YOU_THERE]);
+    assert!(out.iter().any(|o| o.0 & 0x20 != 0 && o.2 == [control::I_AM_HERE]), "{out:?}");
+
+    // The session ends: cleanup, then the connection's end.
+    send(&mut c, 0, control::NONE, b"q");
+    let got = settle(&mut c, &mut now);
+    assert!(got.iter().any(|g| g.0 & 0x20 != 0 && g.2 == [control::CLEANUP]), "{got:?}");
+    assert!(got.iter().any(|g| g.1 == SST_END), "{got:?}");
+}
+
+#[test]
+fn create_reports_what_it_cannot_give_by_the_versions_error_numbers() {
+    let gw = Arc::new(Shouting::default());
+    let programs = programs(gw.clone());
+    let dir = &programs.dir;
+    // Version 2: an RS-232C line, direct, reserve needed, line 9 (in use).
+    let line9: &[u16] = &[0, 0, 2, 12, 0, 0, 0, 0, 1, 9];
+    match call(dir, Some(gw.as_ref()), 2, 2, &create(2, &[line9, &[2]])) {
+        Outcome::Abort { error, .. } => assert_eq!(error, 15),
+        o => panic!("{o:?}"),
+    }
+    // Version 3: line 4 as a direct connection.
+    let line4: &[u16] = &[0, 0, 0, 2, 12, 0, 0, 0, 1, 4];
+    assert!(matches!(call(dir, Some(gw.as_ref()), 3, 2, &create(3, &[line4, &[2]])), Outcome::Stream { .. }));
+    assert_eq!(gw.0.lock().unwrap().last(), Some(&Gate::Line(4)));
+    // The Interactive Terminal Service isn't here; nor is a lone teletype.
+    match call(dir, Some(gw.as_ref()), 3, 2, &create(3, &[&[7, 0, 3], &[2]])) {
+        Outcome::Abort { error, .. } => assert_eq!(error, 20),
+        o => panic!("{o:?}"),
+    }
+    match call(dir, Some(gw.as_ref()), 3, 2, &create(3, &[&[2]])) {
+        Outcome::Abort { error, .. } => assert_eq!(error, 2),
+        o => panic!("{o:?}"),
+    }
+    // Garbage arguments are refused, not a panic.
+    for n in 0..40 {
+        let junk: Vec<u8> = (0..n).map(|i| (i * 37 + n) as u8).collect();
+        let _ = call(dir, Some(gw.as_ref()), 3, 2, &junk);
+    }
+}

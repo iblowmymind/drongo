@@ -12,6 +12,7 @@ use crate::exec::User;
 use crate::net::{self, hub::Hub, Port};
 use crate::prefix::profile::{self, BOOT, NETWORK, PUP, SERVER, TIME};
 use crate::prefix::Prefix;
+use crate::xns::gap::{Gate, Refusal, Terminal};
 use crate::services::{Account, Services};
 use crate::store::{now_unix, Share};
 use crate::time::ClockOffset;
@@ -98,6 +99,8 @@ pub struct Server {
     pub started: i64,
     state: Mutex<State>,
     execs: Mutex<Vec<Weak<ExecInfo>>>,
+    /// The server itself, for the sessions it starts (GAP).
+    me: Weak<Server>,
 }
 
 /// A failure to run, start or stop a service.
@@ -130,7 +133,7 @@ impl Server {
         spool.run();
         let mail = Arc::new(crate::mail::Store::open(&prefix.path("mail"))?);
         let boot = Arc::new(crate::boot_service::BootService::open(&prefix.path("boot"))?);
-        let s = Arc::new(Server {
+        let s = Arc::new_cyclic(|me| Server {
             prefix,
             chs,
             fs,
@@ -141,6 +144,7 @@ impl Server {
             started: now_unix(),
             state: Mutex::new(State { run: BTreeMap::new(), attachment: Attachment::Detached("starting".into()), attached: None }),
             execs: Mutex::new(Vec::new()),
+            me: me.clone(),
         });
         {
             let mut st = s.lock();
@@ -390,6 +394,7 @@ impl Server {
             spooler: on(Service::Print).then(|| self.spool.clone()),
             mail: on(Service::Mail).then(|| self.mail.clone()),
             boot_stats: Some(self.boot.stats.clone()),
+            gateway: Some(Arc::new(Gateway(self.me.clone()))),
             here: crate::xns::idp::Here { net: self.network_number().to_be_bytes(), host: self.processor() },
         }
     }
@@ -451,16 +456,25 @@ impl Server {
     fn remote_executive(self: Arc<Self>, conn: std::net::TcpStream) {
         let host = conn.peer_addr().map(|a| a.to_string()).unwrap_or_default();
         let Ok(mut t) = crate::exec::term::Telnet::new(conn) else { return };
-        let limit = crate::exec::format::parse_number(&self.profile(SERVER, "Number of Remote Execs")).unwrap_or(0) as usize;
-        let remote = self.executives().len().saturating_sub(self.local_executives());
         use crate::exec::term::Term;
-        if remote >= limit {
-            let _ = t.put(&format!("Maximum allowable limit of remote connections exhausted: {limit}\n"));
+        if let Err(why) = self.remote_room() {
+            let _ = t.put(&why);
             return;
         }
         let _ = t.put(&self.herald());
         let mut s = crate::exec::Session::new(self.clone(), &mut t, host, true);
         s.run();
+    }
+
+    /// Whether another remote Executive may start, or the message
+    /// refusing it.
+    fn remote_room(&self) -> Result<(), String> {
+        let limit = crate::exec::format::parse_number(&self.profile(SERVER, "Number of Remote Execs")).unwrap_or(0) as usize;
+        let remote = self.executives().len().saturating_sub(self.local_executives());
+        if remote >= limit {
+            return Err(format!("Maximum allowable limit of remote connections exhausted: {limit}\n"));
+        }
+        Ok(())
     }
 
     fn local_executives(&self) -> usize {
@@ -470,6 +484,35 @@ impl Server {
     /// The lines a new Executive starts with.
     pub fn herald(&self) -> String {
         format!("{}\nServer Name: {}\n", version(), self.name())
+    }
+}
+
+/// Where GAP sessions go: the Services Executive for Remote System
+/// Administration.
+struct Gateway(Weak<Server>);
+
+impl crate::xns::gap::Gateway for Gateway {
+    fn open(&self, gate: Gate, from: &str) -> Result<Terminal, Refusal> {
+        let server = self.0.upgrade().ok_or(Refusal::ServiceNotFound)?;
+        match gate {
+            Gate::Executive => {
+                server.remote_room().map_err(|_| Refusal::ServiceTooBusy)?;
+                let (keys, key_rx) = std::sync::mpsc::channel();
+                let (out_tx, output) = std::sync::mpsc::channel();
+                let from = from.to_string();
+                std::thread::Builder::new()
+                    .name("gap executive".into())
+                    .spawn(move || {
+                        let mut t = crate::exec::term::Channels { keys: key_rx, out: out_tx };
+                        use crate::exec::term::Term;
+                        let _ = t.put(&server.herald());
+                        crate::exec::Session::new(server.clone(), &mut t, from, true).run();
+                    })
+                    .map_err(|_| Refusal::ServiceTooBusy)?;
+                Ok(Terminal { keys, output })
+            }
+            Gate::Line(_) => Err(Refusal::NoCommunicationHardware),
+        }
     }
 }
 

@@ -149,6 +149,25 @@ impl<R: BufRead, W: Write> Term for Console<R, W> {
     }
 }
 
+/// A terminal at the end of channels: a GAP session's keys come in, and
+/// what is written goes out with CR LF line ends.  The user has gone when
+/// the keys' sender is dropped.
+pub struct Channels {
+    pub keys: std::sync::mpsc::Receiver<u8>,
+    pub out: std::sync::mpsc::Sender<Vec<u8>>,
+}
+
+impl Term for Channels {
+    fn put(&mut self, s: &str) -> io::Result<()> {
+        let bytes = s.replace('\n', "\r\n").into_bytes();
+        self.out.send(bytes).map_err(|_| io::ErrorKind::BrokenPipe.into())
+    }
+
+    fn key(&mut self) -> io::Result<u8> {
+        self.keys.recv().map_err(|_| io::ErrorKind::UnexpectedEof.into())
+    }
+}
+
 /// Keys from a script; what is written is kept.
 #[derive(Default)]
 pub struct Script {

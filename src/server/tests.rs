@@ -73,3 +73,28 @@ fn the_profiles_network_and_processor_numbers_are_where_the_services_answer_from
     assert_eq!((p.src.net, p.src.host), ([0, 0, 1, 1], [0, 0, 0xAA, 0x12, 0x34, 0x56]));
     assert_eq!(&p.data[2..6], &[0, 0, 1, 1], "the route offered is to the profile's network");
 }
+
+#[test]
+fn remote_system_administration_reaches_the_services_executive_within_the_remote_exec_limit() {
+    let srv = server("gap");
+    let run = srv.lock().run.clone();
+    let gw = srv.services(&run).gateway.expect("a gateway");
+    let t = gw.open(Gate::Executive, "WS").unwrap();
+    for &k in b"list services\r" {
+        t.keys.send(k).unwrap();
+    }
+    let mut seen = String::new();
+    let end = Instant::now() + Duration::from_secs(3);
+    while Instant::now() < end && !seen.contains("Boot Service: ") {
+        if let Ok(b) = t.output.recv_timeout(Duration::from_millis(50)) {
+            seen.push_str(&String::from_utf8_lossy(&b));
+        }
+    }
+    assert!(seen.starts_with("Drongo Network Services"), "{seen}");
+    assert!(seen.contains("\r\nClearinghouse Service: Drongo:Drongo:Xerox Status: Started\r\n"), "{seen}");
+    assert_eq!(srv.executives().iter().filter(|e| e.host == "WS").count(), 1);
+
+    srv.prefix.set(SERVER, "Number of Remote Execs", "1").unwrap();
+    assert!(matches!(gw.open(Gate::Executive, "WS2"), Err(Refusal::ServiceTooBusy)), "one remote Executive is the limit");
+    drop(t);
+}

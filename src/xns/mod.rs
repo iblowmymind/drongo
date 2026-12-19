@@ -14,6 +14,7 @@ pub mod authentication;
 pub mod clearinghouse;
 pub mod courier;
 pub mod filing;
+pub mod gap;
 pub mod printing;
 pub mod idp;
 pub mod mail;
@@ -137,6 +138,7 @@ pub struct Programs {
     filing: Option<Arc<filing::Service>>,
     printing: Option<Arc<printing::Service>>,
     mail: Option<Arc<mail::Service>>,
+    gateway: Option<Arc<dyn gap::Gateway>>,
 }
 
 impl Dispatch for Programs {
@@ -148,6 +150,7 @@ impl Dispatch for Programs {
             (filing::PROGRAM, Some(f)) => f.call(call.version, call.procedure, &call.args),
             (mail::TRANSPORT, _) if self.mail.is_some() => self.mail.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |m| m.call_transport(call.version, call.procedure, &call.args)),
             (mail::INBASKET, _) if self.mail.is_some() => self.mail.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |m| m.call_inbasket(call.version, call.procedure, &call.args)),
+            (gap::PROGRAM, _) => gap::call(&self.dir, self.gateway.as_deref(), call.version, call.procedure, &call.args),
             (printing::PROGRAM, _) if self.printing.is_some() => self.printing.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |p| p.call(call.version, call.procedure, &call.args)),
             _ => Outcome::Reject(Reject::NoSuchProgram),
         }
@@ -165,8 +168,16 @@ impl spp::Client for Courier {
         self.session.data(sst, data, eom, self.programs.as_ref())
     }
 
-    fn attention(&mut self, _byte: u8) -> Vec<spp::Out> {
-        self.session.attention()
+    fn attention(&mut self, byte: u8) -> Vec<spp::Out> {
+        self.session.attention(byte)
+    }
+
+    fn poll(&mut self) -> Vec<spp::Out> {
+        self.session.poll()
+    }
+
+    fn idle_limit(&self) -> Duration {
+        if self.session.streaming() { Duration::from_secs(4 * 3600) } else { Duration::from_secs(300) }
     }
 }
 
@@ -190,7 +201,7 @@ impl Xns {
     pub fn for_services(s: &Services) -> Option<Xns> {
         // The Clearinghouse is how workstations find every other service,
         // so it is served with any of them.
-        if !s.clearinghouse && !s.xns_filing && s.spooler.is_none() && s.mail.is_none() {
+        if !s.clearinghouse && !s.xns_filing && s.spooler.is_none() && s.mail.is_none() && s.gateway.is_none() {
             return None;
         }
         let address = Addr { net: s.here.net, host: s.here.host, socket: COURIER_SOCKET };
@@ -243,7 +254,7 @@ impl Xns {
         let dir = Arc::new(Directory { db, server, address, clock_offset: crate::server_clock_offset(s.time_offset) });
         let filing = s.xns_filing.then(|| Arc::new(filing::Service::new(filing::tree::Tree::new(s.shares.clone()).with_policy(&s.drawer_policy), dir.clone())));
         let mail = s.mail.clone().map(|store| Arc::new(mail::Service::new(store, dir.clone())));
-        Some(Xns { programs: Arc::new(Programs { dir, filing, printing, mail }), conns: Mutex::new(HashMap::new()), next_id: Mutex::new((super::store::now_unix() as u16) | 1) })
+        Some(Xns { programs: Arc::new(Programs { dir, filing, printing, mail, gateway: s.gateway.clone() }), conns: Mutex::new(HashMap::new()), next_id: Mutex::new((super::store::now_unix() as u16) | 1) })
     }
 
     /// An XNS frame for these services: answer it and say so.
@@ -312,7 +323,9 @@ impl Xns {
         let (me, net) = (self.clone(), net.clone());
         std::thread::spawn(move || {
             while !net.gone() {
-                std::thread::sleep(Duration::from_millis(200));
+                // Often enough for a terminal stream's output to keep up
+                // with typing.
+                std::thread::sleep(Duration::from_millis(50));
                 me.tick(&net);
             }
         });

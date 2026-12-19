@@ -246,6 +246,9 @@ pub struct Services {
     pub spooler: Option<std::sync::Arc<crate::print::spooler::Spooler>>,
     /// The Mail Service's mailboxes and messages; None serves no mail.
     pub mail: Option<std::sync::Arc<crate::mail::Store>>,
+    /// Where GAP terminal sessions go (Remote System Administration, RS-232C
+    /// lines); None refuses them.
+    pub gateway: Option<std::sync::Arc<dyn crate::xns::gap::Gateway>>,
     /// The server's XNS network and processor numbers.
     pub here: crate::xns::idp::Here,
     /// Where boot requests are counted (List Boot Statistics).
@@ -316,11 +319,12 @@ impl Services {
             mail: None,
             boot_stats: None,
             here: Default::default(),
+            gateway: None,
         }
     }
 
     pub fn any(&self) -> bool {
-        self.pup_boot || self.xns_boot || self.file_server || self.pup_time || self.xns_time || self.grapevine || self.clearinghouse || self.xns_filing || self.spooler.is_some() || self.mail.is_some()
+        self.pup_boot || self.xns_boot || self.file_server || self.pup_time || self.xns_time || self.grapevine || self.clearinghouse || self.xns_filing || self.spooler.is_some() || self.mail.is_some() || self.gateway.is_some()
     }
 }
 

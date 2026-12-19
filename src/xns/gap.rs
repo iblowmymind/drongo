@@ -1,0 +1,289 @@
+//! The Gateway Access Protocol (Courier program 3, versions 2 and 3): how
+//! a workstation opens a terminal session through a server.  Create names
+//! what to reach: a service by number (1, the system administrator's
+//! interface, is Remote System Administration's way to the Services
+//! Executive; 2 the Executive too; 3 the Interactive Terminal Service), or
+//! an RS-232C line of the External Communication Service.  Once Create
+//! returns, the Courier connection carries the session (`Stream`): data
+//! packets of subsequence type 300B each way, and controls as attention
+//! packets of one byte.  The server says mediumUp when the session is
+//! ready, answers areYouThere with iAmHere, turns interrupt into the
+//! terminal's interrupt, and ends with cleanup and an SPP end.
+//!
+//! The procedures and types are as Cornell's GAP2.cr and GAP3.cr give
+//! them (courier 4.3d); error numbers 17 to 20 of version 3 are theirs too.
+
+use super::authentication::{self, Credentials};
+use super::courier::{Malformed, Outcome, Reader, Reject, Stream, Writer};
+use super::spp::{Out, SST_END};
+use super::Directory;
+use std::sync::mpsc::{Receiver, Sender, TryRecvError};
+
+pub const PROGRAM: u32 = 3;
+
+/// Subsequence types and attention bytes of a GAP stream.
+pub mod control {
+    pub const NONE: u8 = 0o300;
+    pub const INTERRUPT: u8 = 0o301;
+    pub const ARE_YOU_THERE: u8 = 0o304;
+    pub const I_AM_HERE: u8 = 0o305;
+    pub const CLEANUP: u8 = 0o320;
+    pub const MEDIUM_UP: u8 = 0o321;
+}
+
+/// Service numbers a service transport names.
+pub const SERVICE_ANY: u32 = 0;
+pub const SERVICE_ADMINISTRATOR: u32 = 1;
+pub const SERVICE_EXECUTIVE: u32 = 2;
+pub const SERVICE_ITS: u32 = 3;
+
+/// What a Create asks to reach.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Gate {
+    /// The Services Executive (Remote System Administration).
+    Executive,
+    /// An RS-232C line by its line number.
+    Line(u16),
+}
+
+/// Why a session can't be had.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Refusal {
+    Unimplemented,
+    NoCommunicationHardware,
+    IllegalTransport,
+    MediumConnectFailed,
+    TransmissionMediumUnavailable,
+    InconsistentParams,
+    TooManyGateStreams,
+    TerminalAddressInUse,
+    ServiceTooBusy,
+    UserNotAuthenticated,
+    ServiceNotFound,
+}
+
+impl Refusal {
+    /// The error's number; version 2 has none past 16, so the newer ones
+    /// are said as the older errors nearest them.
+    fn number(self, version: u16) -> u16 {
+        let v3 = version >= 3;
+        match self {
+            Refusal::Unimplemented => 0,
+            Refusal::NoCommunicationHardware => 1,
+            Refusal::IllegalTransport => 2,
+            Refusal::MediumConnectFailed => 3,
+            Refusal::TransmissionMediumUnavailable => 7,
+            Refusal::InconsistentParams => 8,
+            Refusal::TooManyGateStreams => 9,
+            Refusal::TerminalAddressInUse => 15,
+            Refusal::ServiceTooBusy if v3 => 17,
+            Refusal::ServiceTooBusy => 9,
+            Refusal::UserNotAuthenticated if v3 => 18,
+            Refusal::UserNotAuthenticated => 0,
+            Refusal::ServiceNotFound if v3 => 20,
+            Refusal::ServiceNotFound => 2,
+        }
+    }
+}
+
+/// A terminal session's two ends, as the server opens it: keys typed go
+/// in, output comes out.  The session is over when `output` is closed.
+pub struct Terminal {
+    pub keys: Sender<u8>,
+    pub output: Receiver<Vec<u8>>,
+}
+
+/// Where GAP sessions go: the server that runs the Executive and owns the
+/// lines.  `from` names the workstation, as List Executives shows it.
+pub trait Gateway: Send + Sync {
+    fn open(&self, gate: Gate, from: &str) -> Result<Terminal, Refusal>;
+}
+
+/// A SessionParameterObject: its variant, and the words after it.
+fn skip_session_parameters(r: &mut Reader, version: u16) -> Result<(), Malformed> {
+    let words = match (r.word()?, version) {
+        (0 | 9 | 10 | 13 | 14, _) | (19 | 20, 3..) => 0,
+        (1 | 2, _) => 1,
+        (3..=8, _) | (15..=18, 3..) => 2,
+        (11 | 12, _) => 4,
+        (21 | 22, 3..) => 7,
+        _ => return Err(Malformed),
+    };
+    for _ in 0..words {
+        r.word()?;
+    }
+    Ok(())
+}
+
+/// One TransportObject: what it names, if Drongo can give it.
+#[derive(Debug, PartialEq, Eq)]
+enum Transport {
+    Line(u16),
+    /// A line already reserved: its resource.
+    Reserved,
+    Teletype,
+    Service(u32),
+    Other,
+}
+
+fn read_transport(r: &mut Reader, version: u16) -> Result<Transport, Malformed> {
+    Ok(match r.word()? {
+        0 => {
+            // CommParamObject: version 2 has duplex, line type and speed
+            // before the choice; version 3 in each arm.
+            if version < 3 {
+                for _ in 0..3 {
+                    r.word()?;
+                }
+            }
+            let per_arm = if version < 3 { 0 } else { 3 };
+            let dial = match r.word()? {
+                0 => 0,
+                1 => 3,
+                _ => return Err(Malformed),
+            };
+            for _ in 0..per_arm + dial + 2 {
+                r.word()?;
+            }
+            r.string()?;
+            match r.word()? {
+                0 => {
+                    r.word()?;
+                    r.word()?;
+                    Transport::Reserved
+                }
+                1 => Transport::Line(r.word()?),
+                _ => return Err(Malformed),
+            }
+        }
+        2 => Transport::Teletype,
+        7 if version >= 3 => Transport::Service(r.long()?),
+        _ => Transport::Other,
+    })
+}
+
+/// What Create asks for, or why it can't be given.
+fn create_request(args: &[u8], version: u16, dir: &Directory) -> Result<Gate, Refusal> {
+    let mut r = Reader::new(args);
+    skip_session_parameters(&mut r, version).map_err(|_| Refusal::Unimplemented)?;
+    let n = r.word().map_err(|_| Refusal::IllegalTransport)?;
+    let mut transports = Vec::new();
+    for _ in 0..n.min(8) {
+        let t = read_transport(&mut r, version).map_err(|_| Refusal::IllegalTransport)?;
+        if t == Transport::Other {
+            // Its parts can't be read past: nothing after it can be had.
+            return Err(Refusal::IllegalTransport);
+        }
+        transports.push(t);
+    }
+    r.word().map_err(|_| Refusal::InconsistentParams)?; // createTimeout
+    if version >= 3 {
+        let c = Credentials::read(&mut r).map_err(|_| Refusal::UserNotAuthenticated)?;
+        let anonymous = matches!(&c, Credentials::Simple { name, .. } if name.object.is_empty());
+        if !anonymous && authentication::check(dir, &c).is_err() {
+            return Err(Refusal::UserNotAuthenticated);
+        }
+    }
+    match transports.as_slice() {
+        [Transport::Service(SERVICE_ANY | SERVICE_ADMINISTRATOR | SERVICE_EXECUTIVE), Transport::Teletype] => Ok(Gate::Executive),
+        [Transport::Service(_), Transport::Teletype] => Err(Refusal::ServiceNotFound),
+        [Transport::Line(n), Transport::Teletype] => Ok(Gate::Line(*n)),
+        [Transport::Reserved, Transport::Teletype] => Err(Refusal::TransmissionMediumUnavailable),
+        _ => Err(Refusal::IllegalTransport),
+    }
+}
+
+/// A GAP call: Create opens a session through `gateway`; Reset and
+/// Delete have nothing to undo here.
+pub fn call(dir: &Directory, gateway: Option<&dyn Gateway>, version: u16, procedure: u16, args: &[u8]) -> Outcome {
+    if !(2..=3).contains(&version) {
+        return Outcome::Reject(Reject::NoSuchVersion { low: 2, high: 3 });
+    }
+    match procedure {
+        0 | 3 => Outcome::Return(Vec::new()),
+        2 => {
+            let opened = create_request(args, version, dir).and_then(|gate| gateway.ok_or(Refusal::ServiceNotFound)?.open(gate, "GAP"));
+            match opened {
+                Ok(t) => Outcome::Stream { results: Writer::default().word(0).word(1).done(), stream: Box::new(Session { term: t, started: false, ended: false }) },
+                Err(why) => Outcome::Abort { error: why.number(version), args: Vec::new() },
+            }
+        }
+        _ => Outcome::Reject(Reject::NoSuchProcedure),
+    }
+}
+
+/// A session on the connection, after Create.
+struct Session {
+    term: Terminal,
+    started: bool,
+    ended: bool,
+}
+
+fn attention(byte: u8) -> Out {
+    Out { sst: control::NONE, data: vec![byte], eom: false, attention: true }
+}
+
+impl Stream for Session {
+    fn data(&mut self, sst: u8, data: &[u8]) -> Vec<Out> {
+        match sst {
+            // The standard says 300B; Interlisp's CHAT sends 0.
+            control::NONE | 0 => {
+                for &b in data {
+                    let _ = self.term.keys.send(b);
+                }
+                Vec::new()
+            }
+            control::CLEANUP => self.end(),
+            _ => Vec::new(),
+        }
+    }
+
+    fn attention(&mut self, byte: u8) -> Vec<Out> {
+        match byte {
+            control::ARE_YOU_THERE => vec![attention(control::I_AM_HERE)],
+            control::INTERRUPT => {
+                let _ = self.term.keys.send(crate::exec::term::CTRL_C);
+                Vec::new()
+            }
+            _ => Vec::new(),
+        }
+    }
+
+    fn poll(&mut self) -> Vec<Out> {
+        let mut out = Vec::new();
+        if !self.started {
+            self.started = true;
+            out.push(attention(control::MEDIUM_UP));
+        }
+        if self.ended {
+            return out;
+        }
+        loop {
+            match self.term.output.try_recv() {
+                Ok(bytes) => out.push(Out { sst: control::NONE, data: bytes, eom: true, attention: false }),
+                Err(TryRecvError::Empty) => break,
+                Err(TryRecvError::Disconnected) => {
+                    out.extend(self.end());
+                    break;
+                }
+            }
+        }
+        out
+    }
+}
+
+impl Session {
+    /// End the session: cleanup, then the connection's end.
+    fn end(&mut self) -> Vec<Out> {
+        if std::mem::replace(&mut self.ended, true) {
+            return Vec::new();
+        }
+        let (keys, _) = std::sync::mpsc::channel();
+        // Dropping the keys' sender ends the terminal's reader.
+        self.term.keys = keys;
+        vec![attention(control::CLEANUP), Out { sst: SST_END, data: Vec::new(), eom: true, attention: false }]
+    }
+}
+
+#[cfg(test)]
+mod tests;

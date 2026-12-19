@@ -47,6 +47,31 @@ pub enum Outcome {
     /// The call has an immediate source: take its bulk data, then finish
     /// the call with it.
     ReceiveBulk(Finish),
+    /// Return the results, and the connection carries the stream from
+    /// then on (GAP: a terminal session after Create).
+    Stream { results: Vec<u8>, stream: Box<dyn Stream> },
+}
+
+/// What a connection carries once a call has turned it over: data each
+/// way, and attention bytes.
+pub trait Stream: Send {
+    fn data(&mut self, sst: u8, data: &[u8]) -> Vec<Out>;
+    fn attention(&mut self, byte: u8) -> Vec<Out>;
+    /// Output waiting to go.
+    fn poll(&mut self) -> Vec<Out>;
+}
+
+impl PartialEq for dyn Stream {
+    /// Streams are never alike.
+    fn eq(&self, _: &Self) -> bool {
+        false
+    }
+}
+
+impl std::fmt::Debug for dyn Stream {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("Stream")
+    }
 }
 
 /// The client gave up sending bulk data (an attention, or too much of it).
@@ -234,6 +259,7 @@ pub fn answer(tid: u16, outcome: Outcome) -> (Option<Vec<u8>>, Vec<u8>) {
         Outcome::Abort { error, args } => (None, w.word(ABORT).word(tid).word(error).bytes(&args).done()),
         // A call cannot wait for bulk data twice.
         Outcome::ReceiveBulk(_) => (None, w.word(REJECT).word(tid).word(3).done()),
+        Outcome::Stream { results, .. } => (None, w.word(RETURN).word(tid).bytes(&results).done()),
         Outcome::Reject(reason) => {
             w.word(REJECT).word(tid);
             match reason {
@@ -260,6 +286,8 @@ enum Phase {
     /// Taking a call's bulk data (subsequence type 1, to its end of
     /// message) before finishing it.
     Receiving { tid: u16, finish: Finish, data: Vec<u8> },
+    /// The connection is a stream now.
+    Stream(Box<dyn Stream>),
 }
 
 /// One Courier session on an SPP connection.
@@ -278,14 +306,17 @@ impl Default for Session {
 fn answer_out(tid: u16, outcome: Outcome, out: &mut Vec<Out>) {
     let (bulk, reply) = answer(tid, outcome);
     if let Some(bulk) = bulk {
-        out.push(Out { sst: SST_BULK, data: bulk, eom: true });
+        out.push(Out { sst: SST_BULK, data: bulk, eom: true, attention: false });
     }
-    out.push(Out { sst: SST_COURIER, data: reply, eom: true });
+    out.push(Out { sst: SST_COURIER, data: reply, eom: true, attention: false });
 }
 
 impl Session {
     /// Data from the client; what to send back.
     pub fn data(&mut self, sst: u8, data: &[u8], eom: bool, programs: &dyn Dispatch) -> Vec<Out> {
+        if let Phase::Stream(s) = &mut self.phase {
+            return s.data(sst, data);
+        }
         let mut out = Vec::new();
         if let Phase::Receiving { data: bulk, .. } = &mut self.phase {
             if sst == SST_BULK {
@@ -318,13 +349,18 @@ impl Session {
                 return out;
             }
             self.phase = Phase::Open;
-            out.push(Out { sst: SST_COURIER, data: Writer::default().word(VERSION).word(VERSION).done(), eom: false });
+            out.push(Out { sst: SST_COURIER, data: Writer::default().word(VERSION).word(VERSION).done(), eom: false, attention: false });
         }
         if eom && matches!(self.phase, Phase::Open) {
             let msg = std::mem::take(&mut self.input);
             if let Some(call) = Call::parse(&msg) {
                 match programs.call(&call) {
                     Outcome::ReceiveBulk(finish) => self.phase = Phase::Receiving { tid: call.tid, finish, data: Vec::new() },
+                    Outcome::Stream { results, mut stream } => {
+                        answer_out(call.tid, Outcome::Return(results), &mut out);
+                        out.extend(stream.poll());
+                        self.phase = Phase::Stream(stream);
+                    }
                     outcome => answer_out(call.tid, outcome, &mut out),
                 }
             }
@@ -332,8 +368,24 @@ impl Session {
         out
     }
 
-    /// An attention from the client: a bulk data source giving up.
-    pub fn attention(&mut self) -> Vec<Out> {
+    /// Output a stream has waiting.
+    pub fn poll(&mut self) -> Vec<Out> {
+        match &mut self.phase {
+            Phase::Stream(s) => s.poll(),
+            _ => Vec::new(),
+        }
+    }
+
+    pub fn streaming(&self) -> bool {
+        matches!(self.phase, Phase::Stream(_))
+    }
+
+    /// An attention from the client: a bulk data source giving up, or a
+    /// stream's control.
+    pub fn attention(&mut self, byte: u8) -> Vec<Out> {
+        if let Phase::Stream(s) = &mut self.phase {
+            return s.attention(byte);
+        }
         let mut out = Vec::new();
         if matches!(self.phase, Phase::Receiving { .. }) {
             self.finish_bulk(Err(Aborted), &mut out);
@@ -395,13 +447,13 @@ mod tests {
         let mut first = Writer::default().word(3).word(3).done();
         first.extend(call(7, 0, &[0, 9]));
         let out = s.data(0, &first, true, &Echo);
-        assert_eq!(out[0], Out { sst: 0, data: vec![0, 3, 0, 3], eom: false });
-        assert_eq!(out[1], Out { sst: 0, data: vec![0, 2, 0, 7, 0, 9], eom: true });
+        assert_eq!(out[0], Out { sst: 0, data: vec![0, 3, 0, 3], eom: false, attention: false });
+        assert_eq!(out[1], Out { sst: 0, data: vec![0, 2, 0, 7, 0, 9], eom: true, attention: false });
         // A call split over packets is answered at its end of message.
         let msg = call(8, 1, &[]);
         assert!(s.data(0, &msg[..4], false, &Echo).is_empty());
         let out = s.data(0, &msg[4..], true, &Echo);
-        assert_eq!(out[0], Out { sst: SST_BULK, data: vec![1, 2], eom: true });
+        assert_eq!(out[0], Out { sst: SST_BULK, data: vec![1, 2], eom: true, attention: false });
         assert_eq!(out[1].data, vec![0, 2, 0, 8]);
         let out = s.data(0, &call(9, 5, &[]), true, &Echo);
         assert_eq!(out[0].data, vec![0, 1, 0, 9, 0, 2]);
@@ -414,10 +466,10 @@ mod tests {
         assert!(s.data(0, &call(1, 2, &[]), true, &Echo).is_empty(), "no answer until the data is in");
         assert!(s.data(SST_BULK, &[9; 5], false, &Echo).is_empty());
         let out = s.data(SST_BULK, &[9; 3], true, &Echo);
-        assert_eq!(out, vec![Out { sst: 0, data: vec![0, 2, 0, 1, 0, 8], eom: true }]);
+        assert_eq!(out, vec![Out { sst: 0, data: vec![0, 2, 0, 1, 0, 8], eom: true, attention: false }]);
         // A source that gives up with an attention.
         assert!(s.data(0, &call(2, 2, &[]), true, &Echo).is_empty());
-        let out = s.attention();
+        let out = s.attention(0);
         assert_eq!(out[0].data, vec![0, 3, 0, 2, 0, 14, 0, 0], "an abort");
         // And calls go on as before.
         assert_eq!(s.data(0, &call(3, 0, &[]), true, &Echo)[0].data, vec![0, 2, 0, 3]);
