@@ -5,6 +5,7 @@ fn server(tag: &str) -> Arc<Server> {
     let d = std::env::temp_dir().join(format!("drongo-server-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
     let p = Prefix::open(&d).unwrap();
+    crate::genesis::for_tests(&p);
     p.set("Network", "NetHub Address", "127.0.0.1:0").unwrap();
     Server::start(p).unwrap()
 }
@@ -53,6 +54,7 @@ fn the_profiles_network_and_processor_numbers_are_where_the_services_answer_from
     let d = std::env::temp_dir().join(format!("drongo-server-here-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
     let p = Prefix::open(&d).unwrap();
+    crate::genesis::for_tests(&p);
     p.set("Network", "NetHub Address", "127.0.0.1:0").unwrap();
     p.set(SERVER, "Network Number", "0-257").unwrap();
     p.set(SERVER, "Processor Number", "00-00-AA-12-34-56").unwrap();

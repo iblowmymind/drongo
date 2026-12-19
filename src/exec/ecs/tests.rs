@@ -22,6 +22,7 @@ fn a_port_added_while_stopped_is_registered_and_its_line_reaches_its_host() {
     let d = std::env::temp_dir().join(format!("drongo-ecsx-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
     let p = Prefix::open(&d).unwrap();
+    crate::genesis::for_tests(&p);
     p.set("Network", "NetHub Address", "127.0.0.1:0").unwrap();
     let srv = Server::start(p).unwrap();
     let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();

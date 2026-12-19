@@ -9,6 +9,7 @@ fn boot_files_retrieved_from_a_floppy_are_served_once_the_service_restarts() {
     let d = std::env::temp_dir().join(format!("drongo-bsx-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
     let p = Prefix::open(&d.join("prefix")).unwrap();
+    crate::genesis::for_tests(&p);
     p.set("Network", "NetHub Address", "127.0.0.1:0").unwrap();
     let srv = Server::start(p).unwrap();
     let _ = srv.run_service(Service::Boot);
@@ -62,6 +63,7 @@ fn add_boot_preset_writes_the_presets_keys_into_the_profile_and_replaces_same_nu
     let d = std::env::temp_dir().join(format!("drongo-bsp-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
     let p = Prefix::open(&d.join("prefix")).unwrap();
+    crate::genesis::for_tests(&p);
     p.set("Network", "NetHub Address", "127.0.0.1:0").unwrap();
     let srv = Server::start(p).unwrap();
     let _ = srv.run_service(Service::Boot);

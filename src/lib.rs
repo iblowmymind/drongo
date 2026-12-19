@@ -56,6 +56,7 @@ pub mod clock;
 pub mod ecs;
 pub mod exec;
 pub mod floppy;
+pub mod genesis;
 pub mod fs;
 pub mod time;
 pub mod volumes;

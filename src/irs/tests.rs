@@ -8,6 +8,7 @@ fn server(tag: &str, net: &str, processor: &str) -> Arc<Server> {
     let d = std::env::temp_dir().join(format!("drongo-irs-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
     let p = Prefix::open(&d).unwrap();
+    crate::genesis::for_tests(&p);
     p.set("Network", "NetHub Address", "127.0.0.1:0").unwrap();
     p.set(SERVER, "Network Number", net).unwrap();
     p.set(SERVER, "Processor Number", processor).unwrap();

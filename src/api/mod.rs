@@ -11,6 +11,7 @@
 
 pub mod http;
 pub mod methods;
+pub mod setup;
 pub mod tokens;
 
 use crate::server::Server;

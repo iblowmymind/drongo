@@ -149,6 +149,99 @@ impl<R: BufRead, W: Write> Term for Console<R, W> {
     }
 }
 
+/// The process's own terminal, a key at a time: the Executive echoes and
+/// edits (passwords show as stars, `?` answers at once).  Standard input
+/// is put in raw mode while it lives, where `stty` can do it; elsewhere it
+/// stays a line-at-a-time [`Console`].  Keys are read on a thread of their
+/// own, so a terminal given up (genesis done elsewhere) leaves no reader
+/// stuck: the next holder takes the same keys.
+pub struct Tty {
+    keys: std::sync::Arc<std::sync::Mutex<std::sync::mpsc::Receiver<u8>>>,
+    saved: Option<String>,
+    /// Set by someone else to end what is waiting for a key.
+    pub cancel: std::sync::Arc<std::sync::atomic::AtomicBool>,
+    /// Set when QUIT (Ctrl-\\) is typed: the user wants the server stopped.
+    pub quit: std::sync::Arc<std::sync::atomic::AtomicBool>,
+}
+
+/// The key that stops a server run on its own terminal (Ctrl-\\, the
+/// terminal's usual quit key, which raw mode delivers as a key).
+pub const QUIT: u8 = 0x1c;
+
+fn stty(args: &[&str]) -> Option<String> {
+    let o = std::process::Command::new("stty").args(args).stdin(std::process::Stdio::inherit()).output().ok()?;
+    o.status.success().then(|| String::from_utf8_lossy(&o.stdout).trim().to_string())
+}
+
+impl Tty {
+    /// Standard input in raw mode, or None if it can't be (not a
+    /// terminal, or no `stty`).
+    pub fn open() -> Option<Tty> {
+        use std::io::IsTerminal;
+        if !cfg!(unix) || !io::stdin().is_terminal() {
+            return None;
+        }
+        let saved = stty(&["-g"])?;
+        stty(&["raw", "-echo"])?;
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::Builder::new()
+            .name("terminal keys".into())
+            .spawn(move || {
+                let mut b = [0u8; 64];
+                let mut input = io::stdin();
+                while let Ok(n) = input.read(&mut b) {
+                    if n == 0 || b[..n].iter().any(|&k| tx.send(k).is_err()) {
+                        break;
+                    }
+                }
+            })
+            .ok()?;
+        Some(Tty { keys: std::sync::Arc::new(std::sync::Mutex::new(rx)), saved: Some(saved), cancel: Default::default(), quit: Default::default() })
+    }
+
+    /// Another terminal on the same keys, with a cancel of its own; the
+    /// first one puts the terminal back when it goes.
+    pub fn share(&self) -> Tty {
+        Tty { keys: self.keys.clone(), saved: None, cancel: Default::default(), quit: self.quit.clone() }
+    }
+}
+
+impl Drop for Tty {
+    fn drop(&mut self) {
+        if let Some(s) = &self.saved {
+            stty(&[s]);
+        }
+    }
+}
+
+impl Term for Tty {
+    fn put(&mut self, s: &str) -> io::Result<()> {
+        let mut out = io::stdout();
+        out.write_all(s.replace('\n', "\r\n").as_bytes())?;
+        out.flush()
+    }
+
+    fn key(&mut self) -> io::Result<u8> {
+        use std::sync::atomic::Ordering;
+        let keys = self.keys.lock().unwrap_or_else(|p| p.into_inner());
+        loop {
+            if self.cancel.load(Ordering::SeqCst) {
+                return Err(io::ErrorKind::Interrupted.into());
+            }
+            match keys.recv_timeout(std::time::Duration::from_millis(100)) {
+                Ok(QUIT) => {
+                    self.quit.store(true, Ordering::SeqCst);
+                    return Err(io::ErrorKind::Interrupted.into());
+                }
+                Ok(b'\n') => return Ok(RETURN),
+                Ok(k) => return Ok(k),
+                Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {}
+                Err(_) => return Err(io::ErrorKind::UnexpectedEof.into()),
+            }
+        }
+    }
+}
+
 /// A terminal at the end of channels: a GAP session's keys come in, and
 /// what is written goes out with CR LF line ends.  The user has gone when
 /// the keys' sender is dropped.

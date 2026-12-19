@@ -106,6 +106,17 @@ pub enum Echo {
     Hidden,
 }
 
+/// Ask for a line on a terminal with no session (`Network number: `),
+/// with an answer already typed if `default` is given; Ctrl-C cancels.
+pub fn ask_on(term: &mut dyn Term, prompt: &str, echo: Echo, default: &str) -> Result<String, Stop> {
+    term.put(&format!("{prompt}: "))?;
+    let r = edit(term, echo, None, default)?;
+    term.put("\n")?;
+    match r {
+        Edited::Line(l) | Edited::Help(l) => Ok(l.trim().to_string()),
+    }
+}
+
 /// What the line editor ended with.
 enum Edited {
     Line(String),
@@ -262,12 +273,7 @@ impl<'a> Session<'a> {
     }
 
     fn ask_full(&mut self, prompt: &str, echo: Echo, default: &str) -> Result<String, Stop> {
-        self.term.put(&format!("{prompt}: "))?;
-        let r = edit(self.term, echo, None, default)?;
-        self.term.put("\n")?;
-        match r {
-            Edited::Line(l) | Edited::Help(l) => Ok(l.trim().to_string()),
-        }
+        ask_on(self.term, prompt, echo, default)
     }
 
     /// A yes-or-no question: `Confirm? (Y/N): `.

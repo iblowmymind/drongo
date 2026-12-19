@@ -40,6 +40,8 @@ pub enum Error {
     /// The prefix was made by a newer Drongo.
     Newer(i64),
     Key(String),
+    /// Genesis has not named the prefix's server yet.
+    NotSetUp,
 }
 
 impl std::fmt::Display for Error {
@@ -49,6 +51,7 @@ impl std::fmt::Display for Error {
             Error::Db(e) => write!(f, "database: {e}"),
             Error::Newer(v) => write!(f, "the prefix has schema {v}; this Drongo knows up to {SCHEMA}"),
             Error::Key(e) => write!(f, "secret key: {e}"),
+            Error::NotSetUp => write!(f, "the prefix is not set up: genesis has not named its server"),
         }
     }
 }
@@ -238,7 +241,7 @@ mod tests {
             assert!(d.join(f).is_dir(), "{f}");
         }
         assert!(d.join("config.db").is_file() && d.join("secret.key").is_file());
-        assert_eq!(p.get("Server", "Server Name").as_deref(), Some("Drongo:Drongo:Xerox"));
+        assert_eq!(p.get("Server", "Server Name").as_deref(), Some(""), "genesis names the server");
         assert!(p.active().contains(&Service::Clearinghouse));
     }
 

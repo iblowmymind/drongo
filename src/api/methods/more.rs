@@ -60,6 +60,20 @@ fn payload(c: &Call, key: &str) -> Result<Vec<u8>, Fault> {
     unbase64(text).ok_or_else(|| bad(format!("\"{key}\" is not base64")))
 }
 
+// --- Genesis, on a server that is set up ---
+
+pub fn genesis_status(c: &Call) -> Result<Value, Fault> {
+    Ok(json!({"done": true, "server": c.server.name()}))
+}
+
+pub fn genesis_parse_network(c: &Call) -> Result<Value, Fault> {
+    crate::api::setup::parse_network(c.params).map_err(|(code, message, _)| Fault::new(code, message))
+}
+
+pub fn genesis_run(_: &Call) -> Result<Value, Fault> {
+    Err(Fault::new(super::FORBIDDEN, "Genesis has already been done on this prefix."))
+}
+
 // --- System and server ---
 
 pub fn system_version(_: &Call) -> Result<Value, Fault> {

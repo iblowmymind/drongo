@@ -47,9 +47,9 @@ const fn e(section: &'static str, entry: &'static str, default: &'static str, ki
 
 /// Every known entry, sections in the order they are shown.
 pub const PROFILE: &[Entry] = &[
-    e(SERVER, "Server Name", "Drongo:Drongo:Xerox", Kind::Name),
-    e(SERVER, "Server Description", "Drongo Network Services", Kind::Text),
-    e(SERVER, "Network Number", "1", Kind::Number { min: 1, max: 0xffff_fffe }),
+    e(SERVER, "Server Name", "", Kind::Name),
+    e(SERVER, "Server Description", "", Kind::Text),
+    e(SERVER, "Network Number", "", Kind::Number { min: 1, max: 0xffff_fffe }),
     e(SERVER, "Processor Number", "00-00-AA-00-00-86", Kind::Processor),
     e(SERVER, "Number of Remote Execs", "4", Kind::Number { min: 0, max: 64 }),
     e(SERVER, "Local Terminal Type", "ASCII", Kind::Choice(TERMINALS)),
@@ -166,9 +166,12 @@ mod tests {
     }
 
     #[test]
-    fn every_default_is_a_value_its_entry_accepts() {
+    fn every_default_is_a_value_its_entry_accepts_save_what_genesis_sets() {
         for e in PROFILE {
-            if !(e.default.is_empty() && matches!(e.kind, Kind::Text)) {
+            let by_genesis = e.section == SERVER && ["Server Name", "Network Number"].contains(&e.entry);
+            if by_genesis {
+                assert_eq!(e.default, "", "{}: genesis sets it, so it has no default", e.entry);
+            } else if !(e.default.is_empty() && matches!(e.kind, Kind::Text)) {
                 assert_eq!(check(e.kind, e.default).as_deref(), Ok(e.default), "{}: {}", e.section, e.entry);
             }
         }

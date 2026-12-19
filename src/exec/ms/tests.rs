@@ -10,6 +10,7 @@ fn add_mailbox_gives_a_user_a_mailbox_and_records_it_in_the_clearinghouse() {
     let d = std::env::temp_dir().join(format!("drongo-ms-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
     let p = Prefix::open(&d).unwrap();
+    crate::genesis::for_tests(&p);
     p.set("Network", "NetHub Address", "127.0.0.1:0").unwrap();
     let srv = Server::start(p).unwrap();
     let mut t = Script::typing(
@@ -31,6 +32,7 @@ fn server(tag: &str) -> Arc<Server> {
     let d = std::env::temp_dir().join(format!("drongo-ms-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
     let p = Prefix::open(&d).unwrap();
+    crate::genesis::for_tests(&p);
     p.set("Network", "NetHub Address", "127.0.0.1:0").unwrap();
     Server::start(p).unwrap()
 }

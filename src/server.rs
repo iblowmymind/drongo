@@ -125,7 +125,10 @@ impl Server {
     /// Start the server on `prefix`: attach to the network and run the
     /// active services.
     pub fn start(prefix: Prefix) -> Result<Arc<Server>, crate::prefix::Error> {
-        let name = prefix.get_or(SERVER, "Server Name", "Drongo:Drongo:Xerox");
+        if !crate::genesis::done(&prefix) {
+            return Err(crate::prefix::Error::NotSetUp);
+        }
+        let name = prefix.get_or(SERVER, "Server Name", "");
         let default = Name::parse(&name, &Name::default());
         let chs = Arc::new(Database::open(&prefix.path("chs/config.db"), prefix.sealer.clone(), Name::new("", &default.domain, &default.organization))?);
         let fs = Arc::new(crate::volumes::Volumes::open(&prefix.path("fs"))?);
