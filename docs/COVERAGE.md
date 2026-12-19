@@ -416,6 +416,16 @@ Each service's findings from its code, with the modules or functions they came f
 
 ### Clearinghouse
 
+Read from Services 11.2 (`CHServerDispatcher`, `CHADC`, `CHReader`; no symbols). Tools: `cases.py` lists each case of a jump table with the calls in it, `msum.py` gives an entry's calls, literals and branches in one line.
+
+- `CHServerDispatcher` entry 5 switches on the Courier procedure number (44 cases: 0-23 are Clearinghouse 2/3, the rest internal). Updates go to `CHADC` (CreateObject 4, DeleteObject 5, DeleteProperty 7, AddGroupProperty 9, DeleteAlias 10, AddItemProperty 11, ChangeItem 14, CreateAlias 15; AddMember, AddSelf, DeleteMember and DeleteSelf through entry 2), reads to `CHReader` (LookupObject 6, ListOrganizations and ListDomain 18, ListAliasesOf 17, ListProperties 14, RetrieveItem 15).
+- Every update checks its arguments and looks the names up before it checks the caller's rights (`CHReader.1`, the administrators or self-control list): a name that is illegal, missing (noSuchObject, noSuchDomain) or, for CreateObject and CreateAlias, already there (noChange) is reported to anyone. Drongo checked rights first; changed, with a test.
+- Property 0 (all) and all-ones are illegalProperty, `which` first, in every property update, before the object is looked up. Drongo said `which` second and took all-ones; changed, with a test.
+- Two literal codes are not resolved yet: ChangeItem and DeleteProperty refuse properties 1 and 2 with internal code 5, and the group updates have an internal code 60 after `Auth[28]`. Their Courier meaning needs the dispatcher's catch code.
+- Read access lists are kept but not enforced: the Services 8.0 Programmer's Guide (3.10) says so, and Drongo does the same.
+
+Still to do: `CHReader` entries for RetrieveItem/RetrieveMembers/IsMember in detail, the internal cases 24-43 (CH 3 and interserver), and `CHPolicyImpl`.
+
 ### Authentication
 
 Read from Services 11.2 (`AuthRecipientImpl`, `AuthServerOpsImpl`, `AuthInternalImpl`; no symbols, so names below are module entries and globals):

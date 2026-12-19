@@ -148,3 +148,36 @@ fn arbitrary_arguments_never_panic_any_procedure() {
         }
     }
 }
+
+#[test]
+fn an_update_reports_a_missing_or_existing_name_before_access_rights() {
+    // Services 11.2 (CHADC) looks names up before it checks the caller's
+    // rights: John Smith, no administrator, hears what is wrong with the
+    // name first and accessRightsInsufficient only for a good one.
+    let dir = directory();
+    let exists = call_as(&dir, 2, |w| name("Tom Sawyer").write(w), "John Smith", "secret");
+    assert!(matches!(exists, Outcome::Abort { error: UPDATE_ERROR, .. }), "CreateObject of an existing name is noChange: {exists:?}");
+    let missing = call_as(&dir, 3, |w| name("Nobody").write(w), "John Smith", "secret");
+    assert_eq!(missing, error(Error::Argument(ArgumentProblem::NoSuchObject, Which::First)));
+    let missing = call_as(&dir, 13, |w| { name("Nobody").write(w); w.long(20000).words(&[1]); }, "John Smith", "secret");
+    assert_eq!(missing, error(Error::Argument(ArgumentProblem::NoSuchObject, Which::First)));
+    let fresh = call_as(&dir, 2, |w| name("Huck Finn").write(w), "John Smith", "secret");
+    assert_eq!(fresh, error(Error::Access));
+}
+
+#[test]
+fn an_update_naming_property_all_or_all_ones_is_an_illegal_first_property() {
+    let dir = directory();
+    for prop in [property::ALL, u32::MAX] {
+        for procedure in [13u16, 14, 17] {
+            let out = call_as(&dir, procedure, |w| {
+                name("Tom Sawyer").write(w);
+                w.long(prop);
+                if procedure != 14 {
+                    w.words(&[1]);
+                }
+            }, "Tom Sawyer", "fence");
+            assert_eq!(out, error(Error::Argument(ArgumentProblem::IllegalProperty, Which::First)), "procedure {procedure}, property {prop:#x}");
+        }
+    }
+}

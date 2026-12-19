@@ -23,11 +23,11 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | FloppyImplPublicC | ServicesBaseConfig/FloppyImpl | 16 | src/floppy.rs | **open** |
 | FloppyImplPublicD | ServicesBaseConfig/FloppyImpl | 9 | src/floppy.rs | **open** |
 
-## Clearinghouse (0/71)
+## Clearinghouse (2/71)
 
 | Module | Configuration | Entries | Drongo | Status |
 |---|---|---|---|---|
-| CHADC | DistSvcConfig/CHServer | 33 | src/chs, src/xns/clearinghouse.rs | **open** |
+| CHADC | DistSvcConfig/CHServer | 33 | src/chs, src/xns/clearinghouse.rs | checked (update order: arguments and lookups before rights; illegal properties (this commit)) |
 | CHAdminAImpl | DistSvcConfig/CHServer | 69 | src/chs, src/xns/clearinghouse.rs | **open** |
 | CHAdminBImpl | DistSvcConfig/CHServer | 20 | src/chs, src/xns/clearinghouse.rs | **open** |
 | CHAdminDataImpl | DistSvcConfig/CHServer | 10 | src/chs, src/xns/clearinghouse.rs | **open** |
@@ -48,10 +48,10 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | CHObjectHandler | DistSvcConfig/CHServer | 52 | src/chs, src/xns/clearinghouse.rs | **open** |
 | CHObjectHandlerGroups | DistSvcConfig/CHServer | 48 | src/chs, src/xns/clearinghouse.rs | **open** |
 | CHPolicyImpl | DistSvcConfig/CHServer | 51 | src/chs, src/xns/clearinghouse.rs | **open** |
-| CHReader | DistSvcConfig/CHServer | 35 | src/chs, src/xns/clearinghouse.rs | **open** |
+| CHReader | DistSvcConfig/CHServer | 35 | src/chs, src/xns/clearinghouse.rs | read (LookupObject, ListProperties flow; RetrieveItem/Members/IsMember open) |
 | CHSAnnouncer | CHSAnnouncer | 1 | src/server.rs | **open** |
 | CHSMessagesBImpl | DistSvcConfig/CHServer | 6 | src/chs, src/xns/clearinghouse.rs | **open** |
-| CHServerDispatcher | DistSvcConfig/CHServer | 27 | src/chs, src/xns/clearinghouse.rs | **open** |
+| CHServerDispatcher | DistSvcConfig/CHServer | 27 | src/chs, src/xns/clearinghouse.rs | checked (procedure dispatch: Courier number to CHADC/CHReader entries) |
 | CHServerPacketExchanger | DistSvcConfig/CHServer | 9 | src/chs, src/xns/clearinghouse.rs | **open** |
 | CHTimeImpl | DistSvcConfig/CHServer | 16 | src/chs, src/xns/clearinghouse.rs | **open** |
 | ChSvcAddOrChangeCIU | DistSvcConfig/CHExtInterface | 9 | src/exec/chs.rs | **open** |

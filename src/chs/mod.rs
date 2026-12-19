@@ -305,6 +305,16 @@ pub fn check_name(n: &Name, which: Which) -> Result<()> {
     check_part(&n.object, MAX_OBJECT, ArgumentProblem::IllegalObjectName, which)
 }
 
+/// A property an update may name: not "all" (0) nor all-ones, which
+/// Services 11.2 refuses as illegalProperty of the first property
+/// argument before it looks the object up (CHADC).
+pub fn check_update_property(prop: u32) -> Result<()> {
+    if prop == property::ALL || prop == u32::MAX {
+        return Err(Error::Argument(ArgumentProblem::IllegalProperty, Which::First));
+    }
+    Ok(())
+}
+
 /// The Clearinghouse database.
 pub struct Database {
     db: Db,
@@ -498,17 +508,43 @@ impl Database {
         self.find(name, which)
     }
 
+    /// The checks an update makes before the caller's access rights, as
+    /// Services 11.2 makes them (CHADC): the name must name an object.
+    pub fn target(&self, name: &Name) -> Result<Name> {
+        Ok(self.exact(name, Which::First)?.name)
+    }
+
+    /// CreateObject's checks before access rights: a legal name in a
+    /// domain that exists, naming nothing yet.
+    pub fn creatable(&self, name: &Name) -> Result<()> {
+        let n = self.complete(name);
+        check_name(&n, Which::First)?;
+        self.check_domain(&n, Which::First)?;
+        match self.find(&n, Which::First) {
+            Ok(f) => Err(Error::Update { problem: UpdateProblem::NoChange, found: true, which: Which::First, name: f.name }),
+            Err(_) => Ok(()),
+        }
+    }
+
+    /// CreateAlias's checks before access rights.
+    pub fn alias_creatable(&self, alias: &Name, same_as: &Name) -> Result<()> {
+        let a = self.complete(alias);
+        check_name(&a, Which::First)?;
+        self.check_domain(&a, Which::First)?;
+        self.exact(same_as, Which::Second)?;
+        match self.find(&a, Which::First) {
+            Ok(f) => Err(Error::Update { problem: UpdateProblem::NoChange, found: true, which: Which::First, name: f.name }),
+            Err(_) => Ok(()),
+        }
+    }
+
     pub fn lookup(&self, pattern: &Name) -> Result<Name> {
         Ok(self.find(pattern, Which::First)?.name)
     }
 
     pub fn create_object(&self, name: &Name) -> Result<Name> {
         let n = self.complete(name);
-        check_name(&n, Which::First)?;
-        self.check_domain(&n, Which::First)?;
-        if let Ok(f) = self.find(&n, Which::First) {
-            return Err(Error::Update { problem: UpdateProblem::NoChange, found: true, which: Which::First, name: f.name });
-        }
+        self.creatable(&n)?;
         self.db.lock().execute("INSERT INTO objects (organization, domain, name) VALUES (?1, ?2, ?3)", params![n.organization, n.domain, n.object])?;
         Ok(n)
     }
@@ -539,22 +575,28 @@ impl Database {
 
     pub fn create_alias(&self, alias: &Name, same_as: &Name) -> Result<Name> {
         let a = self.complete(alias);
-        check_name(&a, Which::First)?;
-        self.check_domain(&a, Which::First)?;
+        self.alias_creatable(&a, same_as)?;
         let target = self.exact(same_as, Which::Second)?;
-        if let Ok(f) = self.find(&a, Which::First) {
-            return Err(Error::Update { problem: UpdateProblem::NoChange, found: true, which: Which::First, name: f.name });
-        }
         self.db.lock().execute("INSERT INTO objects (organization, domain, name, alias_of) VALUES (?1, ?2, ?3, ?4)", params![a.organization, a.domain, a.object, target.id])?;
         Ok(target.name)
     }
 
-    pub fn delete_alias(&self, alias: &Name) -> Result<Name> {
+    /// The alias row a name names and the object it stands for.
+    fn alias_row(&self, alias: &Name) -> Result<(i64, Name)> {
         let a = self.complete(alias);
         self.check_domain(&a, Which::First)?;
         let row = self.rows(&a)?.into_iter().find(|(_, n, t)| n.eq_ignore_ascii_case(&a.object) && t.is_some());
         let Some((id, _, Some(target))) = row else { return Err(Error::Argument(ArgumentProblem::NoSuchObject, Which::First)) };
-        let name = self.name_of(target)?;
+        Ok((id, self.name_of(target)?))
+    }
+
+    /// DeleteAlias's check before access rights: the alias exists.
+    pub fn alias_target(&self, alias: &Name) -> Result<Name> {
+        Ok(self.alias_row(alias)?.1)
+    }
+
+    pub fn delete_alias(&self, alias: &Name) -> Result<Name> {
+        let (id, name) = self.alias_row(alias)?;
         self.db.lock().execute("DELETE FROM objects WHERE id = ?1", params![id])?;
         Ok(name)
     }
@@ -619,8 +661,9 @@ impl Database {
     }
 
     fn check_new_property(&self, f: &Found, prop: u32) -> Result<()> {
-        if prop == property::ALL || prop == property::AUTH_KEYS {
-            return Err(Error::Argument(ArgumentProblem::IllegalProperty, Which::Second));
+        check_update_property(prop)?;
+        if prop == property::AUTH_KEYS {
+            return Err(Error::Argument(ArgumentProblem::IllegalProperty, Which::First));
         }
         let c = self.db.lock();
         let exists = c.query_row("SELECT 1 FROM properties WHERE object = ?1 AND property = ?2", params![f.id, prop], |_| Ok(())).optional()?.is_some();
@@ -669,9 +712,7 @@ impl Database {
 
     pub fn delete_property(&self, name: &Name, prop: u32) -> Result<Name> {
         let f = self.exact(name, Which::First)?;
-        if prop == property::ALL {
-            return Err(Error::Argument(ArgumentProblem::IllegalProperty, Which::Second));
-        }
+        check_update_property(prop)?;
         let n = self.db.lock().execute("DELETE FROM properties WHERE object = ?1 AND property = ?2", params![f.id, prop])?;
         if n == 0 {
             return Err(Error::Property(PropertyProblem::Missing, f.name));

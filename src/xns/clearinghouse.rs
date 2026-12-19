@@ -170,6 +170,19 @@ fn serve(dir: &Arc<Directory>, procedure: u16, r: &mut Reader) -> Result<Outcome
             }
         };
     }
+    // An update makes its argument checks, then checks access rights:
+    // Services 11.2 (CHADC) looks the names and property up first, so a
+    // caller without rights still hears noSuchObject or noChange.
+    macro_rules! gate {
+        ($pre:expr, $allowed:expr) => {
+            if let Err(e) = $pre {
+                return Ok(error(e));
+            }
+            if !$allowed {
+                return Ok(denied());
+            }
+        };
+    }
     let db = &dir.db;
     Ok(match procedure {
         0 => Outcome::Return(dir.addresses()),
@@ -186,9 +199,7 @@ fn serve(dir: &Arc<Directory>, procedure: u16, r: &mut Reader) -> Result<Outcome
         2 | 3 => {
             let name = Name::read(r)?;
             let a = agent!(r);
-            if !admin(dir, &a, &name) {
-                return Ok(denied());
-            }
+            gate!(if procedure == 2 { db.creatable(&name) } else { db.target(&name).map(drop) }, admin(dir, &a, &name));
             let res = if procedure == 2 { db.create_object(&name) } else { db.delete_object(&name) };
             match res {
                 Ok(_) => Outcome::Return(Vec::new()),
@@ -257,18 +268,14 @@ fn serve(dir: &Arc<Directory>, procedure: u16, r: &mut Reader) -> Result<Outcome
             let alias = Name::read(r)?;
             let same_as = Name::read(r)?;
             let a = agent!(r);
-            if !admin(dir, &a, &alias) {
-                return Ok(denied());
-            }
+            gate!(db.alias_creatable(&alias, &same_as), admin(dir, &a, &alias));
             result_name(db.create_alias(&alias, &same_as))
         }
         // DeleteAlias [alias, agent] -> distinguishedObject.
         11 => {
             let alias = Name::read(r)?;
             let a = agent!(r);
-            if !admin(dir, &a, &alias) {
-                return Ok(denied());
-            }
+            gate!(db.alias_target(&alias).map(drop), admin(dir, &a, &alias));
             result_name(db.delete_alias(&alias))
         }
         // AddGroupProperty [name, newProperty, membership: Source, agent].
@@ -277,9 +284,7 @@ fn serve(dir: &Arc<Directory>, procedure: u16, r: &mut Reader) -> Result<Outcome
             let prop = r.long()?;
             let source = r.bulk()?;
             let a = agent!(r);
-            if !admin(dir, &a, &name) {
-                return Ok(denied());
-            }
+            gate!(chs::check_update_property(prop).and_then(|()| db.target(&name)), admin(dir, &a, &name));
             match source {
                 Bulk::Null => result_name(db.add_group(&name, prop, &[])),
                 Bulk::Immediate => {
@@ -298,9 +303,7 @@ fn serve(dir: &Arc<Directory>, procedure: u16, r: &mut Reader) -> Result<Outcome
             let prop = r.long()?;
             let item = r.words()?;
             let a = agent!(r);
-            if !admin(dir, &a, &name) {
-                return Ok(denied());
-            }
+            gate!(chs::check_update_property(prop).and_then(|()| db.target(&name)), admin(dir, &a, &name));
             result_name(db.add_item(&name, prop, &item))
         }
         // DeleteProperty [name, property, agent].
@@ -308,9 +311,7 @@ fn serve(dir: &Arc<Directory>, procedure: u16, r: &mut Reader) -> Result<Outcome
             let name = Name::read(r)?;
             let prop = r.long()?;
             let a = agent!(r);
-            if !admin(dir, &a, &name) {
-                return Ok(denied());
-            }
+            gate!(chs::check_update_property(prop).and_then(|()| db.target(&name)), admin(dir, &a, &name));
             result_name(db.delete_property(&name, prop))
         }
         // ListProperties [pattern, agent] -> distinguishedObject, properties.
@@ -352,9 +353,7 @@ fn serve(dir: &Arc<Directory>, procedure: u16, r: &mut Reader) -> Result<Outcome
             let prop = r.long()?;
             let item = r.words()?;
             let a = agent!(r);
-            if !admin(dir, &a, &name) {
-                return Ok(denied());
-            }
+            gate!(chs::check_update_property(prop).and_then(|()| db.target(&name)), admin(dir, &a, &name));
             result_name(db.change_item(&name, prop, &item))
         }
         // RetrieveMembers [pattern, property, membership, agent] -> distinguishedObject.
@@ -375,9 +374,8 @@ fn serve(dir: &Arc<Directory>, procedure: u16, r: &mut Reader) -> Result<Outcome
             let member = Name::read(r)?;
             let a = agent!(r);
             let myself = a.name.as_ref().is_some_and(|w| w.same(&db.complete(&member)));
-            if !may_change_group(dir, &a, &name, prop, myself) {
-                return Ok(denied());
-            }
+            let pre = chs::check_update_property(prop).and_then(|()| db.target(&name));
+            gate!(pre, may_change_group(dir, &a, &name, prop, myself));
             result_name(if procedure == 19 { db.add_member(&name, prop, &member) } else { db.delete_member(&name, prop, &member) })
         }
         // AddSelf, DeleteSelf [name, property, agent].
@@ -385,10 +383,9 @@ fn serve(dir: &Arc<Directory>, procedure: u16, r: &mut Reader) -> Result<Outcome
             let name = Name::read(r)?;
             let prop = r.long()?;
             let a = agent!(r);
+            let pre = chs::check_update_property(prop).and_then(|()| db.target(&name));
+            gate!(pre, a.name.is_some() && may_change_group(dir, &a, &name, prop, true));
             let Some(me) = a.name.clone() else { return Ok(denied()) };
-            if !may_change_group(dir, &a, &name, prop, true) {
-                return Ok(denied());
-            }
             result_name(if procedure == 20 { db.add_member(&name, prop, &me) } else { db.delete_member(&name, prop, &me) })
         }
         // IsMember [memberOf, property, secondaryProperty, name, agent] -> isMember, distinguishedObject.
