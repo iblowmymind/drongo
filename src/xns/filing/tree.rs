@@ -260,6 +260,8 @@ pub struct Tree {
     pub shares: Vec<Share>,
     /// The volumes (file services), by name: the shares' servers.
     pub volumes: Vec<String>,
+    /// Each share's policy, if it has one.
+    pub policy: Vec<Option<crate::services::DrawerPolicy>>,
 }
 
 impl Tree {
@@ -273,7 +275,14 @@ impl Tree {
                 volumes.push(s.server.clone());
             }
         }
-        Tree { shares, volumes }
+        let policy = vec![None; shares.len()];
+        Tree { shares, volumes, policy }
+    }
+
+    /// The tree with each drawer's access list and page limit.
+    pub fn with_policy(mut self, policy: &[crate::services::DrawerPolicy]) -> Tree {
+        self.policy = self.shares.iter().map(|s| policy.iter().find(|p| p.dir == s.dir).cloned()).collect();
+        self
     }
 
     /// The volume whose object name is `name`.

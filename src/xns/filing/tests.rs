@@ -346,3 +346,48 @@ fn each_volume_is_a_file_service_of_its_own_whose_root_holds_only_its_drawers() 
         o => panic!("{o:?}"),
     }
 }
+
+/// A service whose drawer has `policy`'s access list and page limit.
+fn service_with_policy(tag: &str, access: &[(&str, u8)], page_limit: u32) -> Arc<Service> {
+    let (s, dir) = service(tag);
+    let policy = crate::services::DrawerPolicy { dir: dir.clone(), access: access.iter().map(|(m, r)| (m.to_string(), *r)).collect(), page_limit };
+    let tree = Tree::new(s.tree.shares.clone()).with_policy(&[policy]);
+    Arc::new(Service::new(tree, s.dir.clone()))
+}
+
+fn aborted(o: Outcome) -> (u16, Vec<u8>) {
+    match o {
+        Outcome::Abort { error, args } => (error, args),
+        o => panic!("expected an abort, got {o:?}"),
+    }
+}
+
+#[test]
+fn a_drawer_access_list_lets_a_reader_open_but_not_add_files() {
+    use crate::volumes::rights;
+    let s = service_with_policy("acl", &[("*:Dunnock:Xerox", rights::READ)], 0);
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let mut w = Writer::default();
+    w.long(d);
+    write_sequence(&mut w, &[attr(NAME, string_value(b"New"))]);
+    w.word(0).word(0).bytes(&sess);
+    // AccessError [accessRightsInsufficient].
+    assert_eq!(aborted(s.call(5, 12, &w.done())), (6, vec![0, 0]));
+}
+
+#[test]
+fn a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded() {
+    use crate::volumes::rights;
+    let s = service_with_policy("limit", &[("John Smith:Dunnock:Xerox", rights::ALL)], 1);
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    store(&s, 5, &sess, d, &[attr(NAME, string_value(b"Small"))], &[1; 100]);
+    let mut w = Writer::default();
+    w.long(d);
+    write_sequence(&mut w, &[attr(NAME, string_value(b"Big"))]);
+    w.word(0).word(1).bytes(&sess);
+    let Outcome::ReceiveBulk(f) = s.call(5, 12, &w.done()) else { panic!("store") };
+    // SpaceError [allocationExceeded].
+    assert_eq!(aborted((f.0)(Ok(vec![2; 600]))), (13, vec![0, 0]));
+}

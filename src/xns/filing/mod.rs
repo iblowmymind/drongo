@@ -97,6 +97,8 @@ pub enum ServiceProblem {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SpaceProblem {
+    /// The drawer's page limit.
+    AllocationExceeded = 0,
     MediumFull = 2,
 }
 
@@ -428,6 +430,42 @@ impl Service {
             }
             Some(_) => Ok(token),
         })
+    }
+
+    /// Fail unless the session's user has every right in `need` (as
+    /// `volumes::rights` bits) to `n`: its drawer's access list says.
+    fn require(&self, n: &Node, session: u32, need: u8) -> Result<()> {
+        let Node::In { share, .. } = n else {
+            // The root lists the drawers; nothing is made or changed there.
+            return if need & !crate::volumes::rights::READ == 0 { Ok(()) } else { Err(Fail::Access(AccessProblem::AccessRightsInsufficient)) };
+        };
+        let Some(Some(p)) = self.tree.policy.get(*share) else { return Ok(()) };
+        let [o, d, obj] = self.user(session);
+        let who = Name::new(&obj, &d, &o);
+        let mut have = 0;
+        for (member, r) in &p.access {
+            let m = Name::parse(member, &self.dir.server);
+            let is = crate::chs::covers(&m, &who)
+                || (!m.object.contains('*') && self.dir.db.is_member(&m, crate::chs::property::MEMBERS, crate::chs::property::MEMBERS, &who).is_ok_and(|(y, _)| y));
+            if is {
+                have |= r;
+            }
+        }
+        if have & need == need { Ok(()) } else { Err(Fail::Access(AccessProblem::AccessRightsInsufficient)) }
+    }
+
+    /// Fail if `more` bytes would take a drawer past its page limit.
+    fn room(&self, n: &Node, more: usize) -> Result<()> {
+        let Node::In { share, .. } = n else { return Ok(()) };
+        let Some(Some(p)) = self.tree.policy.get(*share) else { return Ok(()) };
+        if p.page_limit == 0 {
+            return Ok(());
+        }
+        let used = crate::volumes::pages_under(&p.dir);
+        if used + (more as u64).div_ceil(512) > u64::from(p.page_limit) {
+            return Err(Fail::Space(SpaceProblem::AllocationExceeded));
+        }
+        Ok(())
     }
 
     fn user(&self, session: u32) -> User {
@@ -977,6 +1015,7 @@ impl Service {
                 let s = session!();
                 let controls = try_!(controls);
                 let d = try_!(self.directory(dir, s));
+                try_!(self.require(&d, s, crate::volumes::rights::ADD));
                 let n = try_!(self.create(&d, &attrs, s, None));
                 Done::Return(try_!(self.open_handle(n, s, controls)))
             }
@@ -985,6 +1024,7 @@ impl Service {
                 let h = read_handle(r)?;
                 let s = session!();
                 let n = try_!(self.handle(h, s, false));
+                try_!(self.require(&n, s, crate::volumes::rights::REMOVE));
                 try_!(self.delete(&n));
                 Done::Return(empty())
             }
@@ -1036,6 +1076,8 @@ impl Service {
                 let attrs = read_sequence(r)?;
                 let s = session!();
                 let n = try_!(self.handle(h, s, false));
+                let owner = attrs.iter().any(|a| a.kind == ACCESS_LIST || a.kind == DEFAULT_ACCESS_LIST);
+                try_!(self.require(&n, s, if owner { crate::volumes::rights::OWNER } else { crate::volumes::rights::WRITE }));
                 let renames = attrs.iter().any(|a| a.kind == NAME || a.kind == VERSION);
                 if renames {
                     let parent = try_!(self.tree.parent(&n).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient)));
@@ -1058,6 +1100,8 @@ impl Service {
                 let controls = try_!(controls);
                 let n = try_!(self.handle(h, s, false));
                 let d = try_!(self.directory(dest, s));
+                try_!(self.require(&n, s, crate::volumes::rights::READ));
+                try_!(self.require(&d, s, crate::volumes::rights::ADD));
                 let new = try_!(self.relocate(&n, &d, &attrs, true, s));
                 Done::Return(try_!(self.open_handle(new, s, controls)))
             }
@@ -1069,6 +1113,8 @@ impl Service {
                 let s = session!();
                 let n = try_!(self.handle(h, s, false));
                 let d = try_!(self.directory(dest, s));
+                try_!(self.require(&n, s, crate::volumes::rights::REMOVE));
+                try_!(self.require(&d, s, crate::volumes::rights::ADD));
                 try_!(self.relocate(&n, &d, &attrs, false, s));
                 Done::Return(empty())
             }
@@ -1081,8 +1127,10 @@ impl Service {
                 let s = session!();
                 let controls = try_!(controls);
                 let d = try_!(self.directory(dir, s));
+                try_!(self.require(&d, s, crate::volumes::rights::ADD));
                 let serialized = procedure == 16;
                 let finish = move |me: &Service, data: Vec<u8>| -> Result<Vec<u8>> {
+                    me.room(&d, data.len())?;
                     let n = if serialized { serial::deserialize(me, &d, &attrs, &data, s)? } else { me.create(&d, &attrs, s, Some(&data))? };
                     me.open_handle(n, s, controls)
                 };
@@ -1098,6 +1146,7 @@ impl Service {
                 let sink = r.bulk()?;
                 let s = session!();
                 let n = try_!(self.handle(h, s, false));
+                try_!(self.require(&n, s, crate::volumes::rights::READ));
                 let data = if procedure == 15 {
                     try_!(serial::serialize(self, &n))
                 } else {
@@ -1125,7 +1174,9 @@ impl Service {
                 if self.tree.is_dir(&n) {
                     return Ok(Err(Fail::Access(AccessProblem::AccessRightsInsufficient)));
                 }
+                try_!(self.require(&n, s, crate::volumes::rights::WRITE));
                 let finish = move |me: &Service, data: Vec<u8>| -> Result<Vec<u8>> {
+                    me.room(&n, data.len())?;
                     let path = me.tree.path(&n).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient))?;
                     crate::fs::write_atomic(&path, &data)?;
                     let mut meta = me.tree.meta(&n);

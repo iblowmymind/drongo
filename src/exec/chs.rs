@@ -518,8 +518,8 @@ fn add_group(s: &mut Session) -> Outcome {
     let db = s.server.chs.clone();
     let r = db
         .create_object(&n)
-        .and_then(|n| db.add_group(&n, property::USER_GROUP, &[]))
-        .and_then(|n| db.add_item(&n, property::USER, &chs::string_item(&description)).map(|_| n));
+        .and_then(|n| db.add_item(&n, property::USER_GROUP, &chs::string_item(&description)))
+        .and_then(|n| db.add_group(&n, property::MEMBERS, &[]));
     match r {
         Ok(n) => s.say(&format!("Done. {n} (Group) added.")).map_err(Stop::from),
         Err(e) => say_problem(s, &e),
@@ -532,7 +532,7 @@ fn may_change_group(s: &Session, group: &Name, myself: bool) -> bool {
         return true;
     }
     let Some(m) = me(s) else { return false };
-    let scope = Scope::Property(group.clone(), property::USER_GROUP);
+    let scope = Scope::Property(group.clone(), property::MEMBERS);
     s.server.chs.in_acl(&scope, AccessList::Administrators, &m) || (myself && s.server.chs.in_acl(&scope, AccessList::SelfControl, &m))
 }
 
@@ -550,7 +550,7 @@ fn add_member(s: &mut Session) -> Outcome {
         if !may_change_group(s, &group, myself) {
             s.say(&format!("Problem:  Incorrect access rights to add {member} to {group} group."))?;
         } else {
-            match s.server.chs.add_member(&group, property::USER_GROUP, &member) {
+            match s.server.chs.add_member(&group, property::MEMBERS, &member) {
                 Ok(_) => s.say(&format!("Done. {member} added to {group}."))?,
                 Err(e) => say_problem(s, &e)?,
             }
@@ -574,7 +574,7 @@ fn delete_member(s: &mut Session) -> Outcome {
     if !s.confirm("Confirm?")? {
         return Ok(());
     }
-    match s.server.chs.delete_member(&group, property::USER_GROUP, &member) {
+    match s.server.chs.delete_member(&group, property::MEMBERS, &member) {
         Ok(_) => s.say("Done.").map_err(Stop::from),
         Err(Error::Update { .. }) => s.say(&format!("Warning: {member} is not a member of group {group}")).map_err(Stop::from),
         Err(e) => say_problem(s, &e),
@@ -583,7 +583,7 @@ fn delete_member(s: &mut Session) -> Outcome {
 
 fn list_members(s: &mut Session) -> Outcome {
     let Some(group) = ask_object(s, "Group")? else { return Ok(()) };
-    match s.server.chs.retrieve_members(&group, property::USER_GROUP) {
+    match s.server.chs.retrieve_members(&group, property::MEMBERS) {
         Ok((_, v)) if v.is_empty() => s.say(&format!("{group} has no members.")).map_err(Stop::from),
         Ok((_, v)) => s.term.put(&v.iter().map(|m| format!("{m}\n")).collect::<String>()).map_err(Stop::from),
         Err(e) => say_problem(s, &e),
@@ -595,7 +595,7 @@ fn change_group_access(s: &mut Session) -> Outcome {
     if !may_change_group(s, &group, false) {
         return s.say("Incorrect access rights.").map_err(Stop::from);
     }
-    let scope = Scope::Property(group.clone(), property::USER_GROUP);
+    let scope = Scope::Property(group.clone(), property::MEMBERS);
     loop {
         let typed = s.ask("Access by")?;
         let who = parse(s, &typed);
@@ -619,7 +619,7 @@ fn change_group_access(s: &mut Session) -> Outcome {
 
 fn show_group_access(s: &mut Session) -> Outcome {
     let Some(group) = ask_object(s, "Group")? else { return Ok(()) };
-    let scope = Scope::Property(group.clone(), property::USER_GROUP);
+    let scope = Scope::Property(group.clone(), property::MEMBERS);
     let db = s.server.chs.clone();
     let mut out = "Access List:\n".to_string();
     for (list, label) in [(AccessList::Administrators, "Admin access"), (AccessList::SelfControl, "Self access")] {

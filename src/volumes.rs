@@ -209,23 +209,18 @@ impl Volumes {
 
     /// Disk pages (512 bytes) a drawer's files take.
     pub fn pages(&self, volume: &str, drawer: &str) -> u64 {
-        fn walk(p: &Path, depth: usize, files: &mut usize) -> u64 {
-            let Ok(rd) = std::fs::read_dir(p) else { return 0 };
-            let mut n = 0;
-            for e in rd.flatten() {
-                *files += 1;
-                if *files > 1_000_000 || depth > 64 {
-                    break;
-                }
-                match e.metadata() {
-                    Ok(m) if m.is_dir() => n += walk(&e.path(), depth + 1, files),
-                    Ok(m) => n += m.len().div_ceil(512),
-                    Err(_) => {}
-                }
+        pages_under(&self.drawer_dir(volume, drawer))
+    }
+
+    /// What each drawer of the online volumes allows.
+    pub fn policy(&self) -> Vec<crate::services::DrawerPolicy> {
+        let mut v = Vec::new();
+        for vol in self.volumes().unwrap_or_default().into_iter().filter(|v| v.state == State::Online) {
+            for d in self.drawers(&vol.name).unwrap_or_default() {
+                v.push(crate::services::DrawerPolicy { dir: self.drawer_dir(&vol.name, &d.name), access: d.access, page_limit: d.page_limit });
             }
-            n
         }
-        walk(&self.drawer_dir(volume, drawer), 0, &mut 0)
+        v
     }
 
     /// The drawers of the online volumes, as the Filing tree serves them.
@@ -238,6 +233,28 @@ impl Volumes {
         }
         v
     }
+}
+
+
+/// Disk pages (512 bytes) the files under a folder take.
+pub fn pages_under(dir: &Path) -> u64 {
+    fn walk(p: &Path, depth: usize, files: &mut usize) -> u64 {
+        let Ok(rd) = std::fs::read_dir(p) else { return 0 };
+        let mut n = 0;
+        for e in rd.flatten() {
+            *files += 1;
+            if *files > 1_000_000 || depth > 64 {
+                break;
+            }
+            match e.metadata() {
+                Ok(m) if m.is_dir() => n += walk(&e.path(), depth + 1, files),
+                Ok(m) => n += m.len().div_ceil(512),
+                Err(_) => {}
+            }
+        }
+        n
+    }
+    walk(dir, 0, &mut 0)
 }
 
 #[cfg(test)]

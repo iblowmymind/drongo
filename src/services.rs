@@ -239,6 +239,21 @@ pub struct Services {
     pub directory: Option<std::sync::Arc<crate::chs::Database>>,
     /// The server's object name in the Clearinghouse.
     pub server_object: String,
+    /// Access lists and page limits of file drawers; a drawer with none
+    /// is open to everyone without limit.
+    pub drawer_policy: Vec<DrawerPolicy>,
+}
+
+/// What a file drawer allows, and to whom.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct DrawerPolicy {
+    /// The drawer's folder (a share's `dir`).
+    pub dir: std::path::PathBuf,
+    /// Members (names or patterns, "object:domain:organization") and their
+    /// rights, as `volumes::rights` bits.
+    pub access: Vec<(String, u8)>,
+    /// Disk pages; 0 is no limit.
+    pub page_limit: u32,
 }
 
 impl Services {
@@ -288,6 +303,7 @@ impl Services {
             client_name: Some(get("client_name")).filter(|n| !n.trim().is_empty()).unwrap_or_else(|| "Workstation".into()),
             directory: None,
             server_object: DEFAULT_SERVER.into(),
+            drawer_policy: Vec::new(),
         }
     }
 

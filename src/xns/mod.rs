@@ -224,7 +224,7 @@ impl Xns {
             }
         }
         let dir = Arc::new(Directory { db, server, address, clock_offset: crate::server_clock_offset(s.time_offset) });
-        let filing = s.xns_filing.then(|| Arc::new(filing::Service::new(filing::tree::Tree::new(s.shares.clone()), dir.clone())));
+        let filing = s.xns_filing.then(|| Arc::new(filing::Service::new(filing::tree::Tree::new(s.shares.clone()).with_policy(&s.drawer_policy), dir.clone())));
         Some(Xns { programs: Arc::new(Programs { dir, filing }), conns: Mutex::new(HashMap::new()), next_id: Mutex::new((super::store::now_unix() as u16) | 1) })
     }
 

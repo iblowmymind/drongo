@@ -352,6 +352,7 @@ impl Server {
             client_name: self.profile(PUP, "Client Name"),
             directory: Some(self.chs.clone()),
             server_object: server.clone(),
+            drawer_policy: self.fs.policy(),
         }
     }
 
