@@ -1,67 +1,157 @@
 # drongo
 
-Xerox Network Services for modern platforms: the Clearinghouse,
-Authentication, File, Print, Mail, Boot, Time, External Communication
-and Internetwork Routing services, Remote System Administration, and the
-Pup services (FTP, Leaf, Grapevine, EFTP boot) that Xerox workstations
-from the Alto to GlobalView expect to find on their Ethernet.
+A Xerox network services server for modern platforms. Drongo is the
+"Services" machine of a Xerox internet: the Clearinghouse,
+Authentication, File, Print, Mail, External Communication, Boot, Time and
+Internetwork Routing services, Remote System Administration, and the Pup
+services (FTP, Leaf, Grapevine, name and time lookup, EFTP boot) that
+Xerox workstations from the Alto to GlobalView expect to find on their
+Ethernet.
 
-## Running a server
+It aims to be the real thing in behaviour, not just in protocol: the
+Services Executive takes the commands and syntax of Xerox Services 10 and
+11, and the services are checked against the decompiled code of the
+Services 11.2 and SDS 12/14 servers (see [How it is checked](#how-it-is-checked)).
+
+It runs on its own, and it is also the network side of the
+[Dunnock](https://github.com/iblowmymind/dunnock) emulator, which bundles
+it.
+
+## Who it serves
+
+| Client | Uses |
+|---|---|
+| 8010 Star (OS 5.x) and 6085 ViewPoint 1.x/2.0 | Clearinghouse 2, Authentication 1, Filing 4/5, Printing 3, Mail Transport 4/5 and Inbasket 1/2, Time, Boot, GAP 2/3 (Remote System Administration, terminal emulation) |
+| ViewPoint 3.x, GlobalView, GVWin, XDE | the same, with Filing 5/6 and Authentication 2 (strong credentials) |
+| Interlisp-D, Mesa XDE, Cedar | Clearinghouse, Authentication, Filing, Printing, Mail; Pup FTP, Leaf and Grapevine |
+| Alto, Dolphin, Dorado (Alto mode) | Pup FTP, Leaf, Grapevine mail, name and time lookup, EFTP and Pup boot |
+
+Drongo is not yet tested end to end against all of these; that testing
+is under way. What has been compared with real code is listed in
+[docs/COVERAGE.md](docs/COVERAGE.md).
+
+## Building
+
+```
+cargo build --release
+```
+
+This builds two programs, `drongo` (the server) and `drongo-executive`
+(a client for its Executive). The only native dependency is optional: to
+put the server on a real Ethernet, libpcap (Linux, macOS) or Npcap
+(Windows) is loaded when it is first needed.
+
+## First run: genesis
 
 ```
 drongo <prefix>
 ```
 
-`<prefix>` is a folder that holds everything the server is: its profile,
-its Clearinghouse, its volumes, printers, mailboxes and boot files. An
-empty or missing folder is set up as a new server named
-`Drongo:Drongo:Xerox`. The server then
+`<prefix>` is a folder that holds everything the server is. A new or
+empty prefix has no name and no network yet, so the server first runs
+genesis, as a new Services server does at its first boot. At a terminal
+it asks for:
 
-- hosts a NetHub at `localhost:3333` for emulated workstations to join
-  (Change Profile, Network section: join another NetHub or use a host
-  Ethernet adapter instead);
+- the **network number**, in any form Services or SDS take: decimal
+  (`1510`), Xerox groups of three digits (`1-510`), hexadecimal (`5E6H`,
+  `0x5e6`) or octal (`2746B`);
+- the server's **name** (`Server:Domain:Organization`) and description;
+- the **first administrator**: their name, password (shown as stars),
+  description and "home" File Service.
+
+Genesis makes the organization and domain, registers the administrator
+on both administrator lists, and makes the first volume under the home
+File Service's name. Without a terminal, `drongo` prints a one-time setup
+token, and genesis is done over the management API (`genesis.run`), as
+the Drongo Manager does.
+
+After genesis the server starts. By default it
+
+- hosts a NetHub at `localhost:3333` for emulated workstations to join;
 - takes Services Executives over Telnet at `localhost:3334`;
-- takes management API calls at `http://localhost:3335/rpc`.
+- takes management API calls at `http://localhost:3335/rpc`;
+- runs its own Executive on the terminal it was started from (Ctrl-\
+  stops the server).
 
-On a terminal, the server's own Executive runs on it.
+`drongo <prefix> --interrupt` starts with no service running, as
+Interrupt before running services does on a Services server.
 
 ## The prefix
 
 ```
-config.db        profile, active services, management tokens, server log
-secret.key       the key that seals passwords and keys in chs/config.db
-chs/config.db    the Clearinghouse: every object, property and key
-fs/config.db     volumes, file drawers and their access lists
-fs/<volume>/     each volume's drawers and files
-print/config.db  printers and documents
-print/<printer>/ fnt/ (Interpress fonts), spool/, hist/ (printed PDFs)
-mail/            mailboxes and messages
-ecs/config.db    RS-232-C ports
-irs/config.db    Internetwork Routing Service circuits
-boot/            the Boot Service's working directory, BootService.profile
+config.db         profile, active services, management tokens, server log
+secret.key        the key that seals passwords and keys in chs/config.db
+chs/config.db     the Clearinghouse: every object, property and key
+fs/config.db      volumes, file drawers and their access lists
+fs/<volume>/      each volume's drawers and files
+print/config.db   printers and documents
+print/<printer>/  fnt/ (Interpress fonts), spool/, hist/ (printed PDFs)
+mail/             mailboxes and messages
+ecs/config.db     RS-232-C ports
+irs/config.db     Internetwork Routing Service circuits
+boot/             the Boot Service's working directory, BootService.profile
+time/  log/       the Time Service's state, the server log files
 ```
 
-## Joining networks
+A file drawer is an ordinary folder: files put in it from the host show
+up on the workstations, and files filed from a workstation can be opened
+on the host. Xerox attributes the host cannot hold (names with `/`,
+versions, types, access lists) are kept beside the files in
+`.xns-attributes`. Passwords and strong keys are encrypted with the
+prefix's `secret.key`.
+
+## The services
+
+| Service | What it does |
+|---|---|
+| Clearinghouse | Names of users, groups, servers, printers and every other object, with their properties; read-write and saved as it changes. Locates services for workstations by expanding-ring broadcast. |
+| Authentication | Simple and strong credentials for every service. |
+| File Service | Filing 4, 5 and 6: volumes, file drawers, folders, versions, access lists per file, serialize and deserialize, byte ranges; backup and restore. |
+| Print Service | Printing 3: Interpress masters rendered through an emulated Xerox 4045 laser printer, kept as PDFs. Interpress printer fonts can be installed per printer. |
+| Mail Service | Mail Transport and Inbasket: posting, delivery, mailboxes, distribution lists. |
+| External Communication Service | RS-232-C ports a workstation's terminal emulator reaches through GAP; a port can be a bridge to a TCP host (Telnet). |
+| Remote System Administration | The Services Executive over GAP, from a workstation's terminal emulator. |
+| Boot Service | Network booting and network installation for the 8010 and 6085 (Pilot boot files, microcode, germs; floppies read in place). |
+| Time Service | The time, zone and daylight-saving days. |
+| Internetwork Routing Service | Joins networks: circuits between Drongo servers over TCP, routing information every 30 seconds. |
+| Pup | FTP, Leaf, Grapevine mail, name and time lookup, EFTP and Pup boot for the Alto, Dolphin and Dorado. |
+
+Each service can be turned on or off (Activate Service, Deactivate
+Service, Start Service, Stop Service).
+
+## Attaching to a network
+
+Change Profile, Network section:
+
+- **Host NetHub** (the default): the server hosts a NetHub that
+  emulators join.
+- **Join NetHub**: the server joins another NetHub, such as Dunnock's.
+- **Ethernet Adapter**: the server sends and receives real Ethernet
+  frames through libpcap or Npcap, to reach real Xerox hardware.
 
 The Internetwork Routing Service joins a server's network to others.
-Its circuits are TCP connections between Drongo servers: Add Circuit at
-one server with a line that answers (`:4100`) and at the other with a
-line that calls it (`host:4100`), and workstations on either network
-reach the services and workstations on the other.
+Add Circuit at one server with a line that answers (`:4100`) and at the
+other with a line that calls it (`host:4100`); workstations on either
+network then reach the services and workstations on the other.
 
 ## The Services Executive
 
-The Executive takes the commands and syntax of the Xerox Services 10/11
-Executive (Logon, Enable, List Services, Change Profile, and each
-service's context: CHS, FS, PS, MS, ECS, BS). Commands Drongo adds, such
-as Insert Floppy and Add Management Token, follow the same style.
+The Executive takes the commands of the Xerox Services 10/11 Executive
+with the same syntax and the same line editing: `?` lists what can be
+typed next, SPACE completes a word, and every service has its context
+(`CHS>`, `FS>`, `PS>`, `MS>`, `ECS>`, `BS>`, `IRS>`). Logon, Enable,
+List Services, Change Profile, Add User, List Volumes, Backup File
+System and the rest work as their manuals describe. Commands Drongo adds
+for an emulated server, such as Insert Floppy and Add Management Token,
+are named and phrased in the same style.
 
 ```
 drongo-executive host:port
 ```
 
-connects to a server's Executive; any Telnet client works too. From a
-workstation, Remote System Administration reaches it over GAP.
+connects to a server's Executive (any Telnet client works too). From a
+workstation, Remote System Administration reaches it over GAP, and
+Dunnock opens it in a console window.
 
 ## The management API
 
@@ -86,7 +176,43 @@ The API speaks plain HTTP. Keep the Management Address on the loopback
 interface (the default), or reach it through an SSH tunnel or a TLS
 proxy.
 
+## How it is checked
+
+Drongo's behaviour comes from the code of real Xerox servers wherever it
+exists, and from the manuals and protocol specifications where it does
+not:
+
+1. **SDS 12 and SDS 14** (the GlobalView 1.0 and 2.1 CDs): the Filing 4/5
+   server, GAP and the Services Executive, translated from SPARC with the
+   gvx-port toolkit.
+2. **Services 11.2** (the 8000 server floppies): the Clearinghouse,
+   Authentication, Mail, External Communication, Time and Executive
+   code, disassembled with mesatools.
+3. The **Xerox PARC archive** for source code and internal documents,
+   and the **Services 10/11 manuals** and **Courier specifications** on
+   bitsavers.
+
+[docs/COVERAGE.md](docs/COVERAGE.md) tracks every Executive command,
+every Courier program and, per service, what each module or function of
+that code does and whether Drongo matches it, with a test for each
+difference fixed. [docs/audit/](docs/audit/) holds the detailed notes.
+
+## Development
+
+```
+cargo test --lib --bins
+cargo clippy --all-targets -- -D warnings
+```
+
+The tests are named for the behaviour they check. Everything read from a
+file or the network is bounded and checked; parsers have robustness
+cases in `src/robustness.rs`.
+
 ## Acknowledgements
 
 The Print Service draws text the printer has no font for with the
 Hershey fonts; see `src/print/interpress/hershey/ACKNOWLEDGEMENTS`.
+
+## License
+
+MIT; see [LICENSE](LICENSE).
