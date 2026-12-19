@@ -53,3 +53,17 @@ fn an_installed_font_is_listed_with_dots_and_deleted() {
     assert!(out.contains("Xerox.XC1-1-1.Classic\n"), "{out}");
     assert!(out.contains("Delete Xerox.XC1-1-1.Classic? (Y/N): y\nDeleting Xerox.XC1-1-1.Classic ... done\n1 file, 2 disk pages deleted."), "{out}");
 }
+
+#[test]
+fn the_print_service_commands_of_the_booklet_set_the_banner_power_and_statistics() {
+    let srv = server("booklet");
+    let out = session(&srv, "print\rlist test patterns\rset banner\r3\rshutdown printer\ry\rshow status\rwakeup printer\rstart diagnostic\rreset statistics\ry\rstop\rfor fonts\rstart\ry\r");
+    assert!(out.contains("Alignment Grid") && out.contains("Font Sample"), "{out}");
+    assert!(out.contains("Banner page: Suppressed\n"), "{out}");
+    assert!(out.contains("Printer is in low power mode."), "{out}");
+    assert!(out.contains("Documents Purged at Recovery"), "{out}");
+    assert!(out.contains("The printer is warming up."), "{out}");
+    assert!(out.contains("Interface test passed."), "{out}");
+    assert!(out.contains("Statistics reset."), "{out}");
+    assert!(out.contains("Printing and queuing started."), "{out}");
+}

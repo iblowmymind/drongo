@@ -25,6 +25,7 @@
 
 pub mod font;
 pub mod raster;
+pub mod writer;
 
 use font::{Face, FontLibrary};
 use raster::{Clip, Paint, Pixels, Raster};
@@ -425,7 +426,7 @@ pub mod op {
 const BODY_OPS: [u16; 6] = [op::MAKESIMPLECO, op::DOSAVESIMPLEBODY, op::IF, op::IFELSE, op::IFCOPY, op::CORRECT];
 
 /// Sequence types (Table 2.2).
-mod seq {
+pub mod seq {
     pub const STRING: u8 = 1;
     pub const INTEGER: u8 = 2;
     pub const INSERT_MASTER: u8 = 3;

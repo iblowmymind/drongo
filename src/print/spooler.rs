@@ -87,6 +87,86 @@ pub struct Printer {
     pub paper: String,
     /// The face for fonts the printer lacks: "Modern" or "Classic".
     pub substitution: String,
+    pub banner: Banner,
+    pub power: Power,
+}
+
+/// When a banner page goes before a document (Set Banner).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Banner {
+    EveryCopy,
+    EverySet,
+    Suppressed,
+}
+
+impl Banner {
+    pub const ALL: [Banner; 3] = [Banner::EveryCopy, Banner::EverySet, Banner::Suppressed];
+
+    pub fn text(self) -> &'static str {
+        match self {
+            Banner::EveryCopy => "For every copy of a document",
+            Banner::EverySet => "For every set of copies of a document",
+            Banner::Suppressed => "Suppressed",
+        }
+    }
+
+    fn code(self) -> &'static str {
+        match self {
+            Banner::EveryCopy => "copy",
+            Banner::EverySet => "set",
+            Banner::Suppressed => "none",
+        }
+    }
+
+    fn parse(s: &str) -> Banner {
+        Banner::ALL.into_iter().find(|b| b.code() == s).unwrap_or(Banner::EverySet)
+    }
+}
+
+/// The printer's power (Shutdown Printer puts it in low power; Wakeup
+/// Printer or the next document brings it back).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Power {
+    Full,
+    Low,
+}
+
+/// The Print Service's statistics, as Show Status shows them to an
+/// enabled user: each since boot and in all (since Reset Statistics).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Stat {
+    Printed,
+    Aborted,
+    QueueFailures,
+    TestPatterns,
+    RecoveryRetries,
+    PurgedAtRecovery,
+}
+
+impl Stat {
+    pub const ALL: [Stat; 6] = [Stat::Printed, Stat::Aborted, Stat::QueueFailures, Stat::TestPatterns, Stat::RecoveryRetries, Stat::PurgedAtRecovery];
+
+    pub fn text(self) -> &'static str {
+        match self {
+            Stat::Printed => "Documents Printed",
+            Stat::Aborted => "Documents Aborted",
+            Stat::QueueFailures => "Queue Failures",
+            Stat::TestPatterns => "Test Pattern Requests",
+            Stat::RecoveryRetries => "Recovery Retry Requests",
+            Stat::PurgedAtRecovery => "Documents Purged at Recovery",
+        }
+    }
+
+    fn key(self) -> &'static str {
+        match self {
+            Stat::Printed => "printed",
+            Stat::Aborted => "aborted",
+            Stat::QueueFailures => "queue_failures",
+            Stat::TestPatterns => "test_patterns",
+            Stat::RecoveryRetries => "recovery_retries",
+            Stat::PurgedAtRecovery => "purged",
+        }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -110,6 +190,12 @@ CREATE TABLE IF NOT EXISTS printers (
     paper TEXT NOT NULL DEFAULT 'Letter',
     substitution TEXT NOT NULL DEFAULT 'Modern'
 );
+CREATE TABLE IF NOT EXISTS stats (
+    printer TEXT NOT NULL COLLATE NOCASE,
+    k TEXT NOT NULL,
+    total INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (printer, k)
+);
 CREATE TABLE IF NOT EXISTS documents (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     printer TEXT NOT NULL COLLATE NOCASE,
@@ -126,6 +212,8 @@ CREATE TABLE IF NOT EXISTS documents (
 pub struct Spooler {
     db: Db,
     root: PathBuf,
+    /// Statistics since boot, by printer and statistic.
+    since_boot: Mutex<std::collections::HashMap<(String, &'static str), u64>>,
     /// Woken when a document is queued or printing starts.
     wake: (Mutex<bool>, Condvar),
 }
@@ -141,15 +229,145 @@ impl Spooler {
     /// Open `print/config.db` under the prefix folder `root` (`print/`).
     pub fn open(root: &Path) -> Result<Arc<Spooler>> {
         std::fs::create_dir_all(root)?;
-        let s = Arc::new(Spooler { db: Db::open(&root.join("config.db"), SCHEMA)?, root: root.to_path_buf(), wake: (Mutex::new(false), Condvar::new()) });
-        // A document cut off mid-way by a stop is queued again.
-        s.db.lock().execute("UPDATE documents SET status = 0 WHERE status = 1", [])?;
+        let db = Db::open(&root.join("config.db"), SCHEMA)?;
+        {
+            // Prefixes made before these columns lack them.
+            let c = db.lock();
+            for (table, column, kind) in [("printers", "banner", "TEXT NOT NULL DEFAULT 'set'"), ("printers", "power", "TEXT NOT NULL DEFAULT 'full'"), ("documents", "retried", "INTEGER NOT NULL DEFAULT 0")] {
+                let has: bool = c.prepare(&format!("SELECT 1 FROM pragma_table_info('{table}') WHERE name = '{column}'"))?.exists([])?;
+                if !has {
+                    c.execute(&format!("ALTER TABLE {table} ADD COLUMN {column} {kind}"), [])?;
+                }
+            }
+        }
+        let s = Arc::new(Spooler { db, root: root.to_path_buf(), since_boot: Mutex::new(Default::default()), wake: (Mutex::new(false), Condvar::new()) });
+        // A document found in progress at restart is tried once more; one
+        // found in progress again is aborted.
+        let found: Vec<(i64, String, bool)> = {
+            let c = s.db.lock();
+            let mut q = c.prepare("SELECT id, printer, retried FROM documents WHERE status = 1")?;
+            let v = q.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get::<_, i64>(2)? != 0)))?.collect::<std::result::Result<_, _>>()?;
+            v
+        };
+        for (id, printer, retried) in found {
+            if retried {
+                s.db.lock().execute("UPDATE documents SET status = 6, message = 'Purged at recovery' WHERE id = ?1", [id])?;
+                s.count(&printer, Stat::PurgedAtRecovery);
+            } else {
+                s.db.lock().execute("UPDATE documents SET status = 0, retried = 1 WHERE id = ?1", [id])?;
+                s.count(&printer, Stat::RecoveryRetries);
+            }
+        }
+        for p in s.printers()? {
+            s.install_test_patterns(&p.name)?;
+        }
         Ok(s)
     }
 
     /// The printer's folder, and its fonts, spool and history folders.
     pub fn dir(&self, printer: &str) -> PathBuf {
         self.root.join(host_name(printer.as_bytes()))
+    }
+
+    /// The printer's test patterns: Interpress masters, `<name>.ip`.
+    pub fn test_patterns_dir(&self, printer: &str) -> PathBuf {
+        self.dir(printer).join("tp")
+    }
+
+    /// Give a printer the built-in test patterns the first time.
+    fn install_test_patterns(&self, printer: &str) -> Result<()> {
+        let dir = self.test_patterns_dir(printer);
+        if dir.exists() {
+            return Ok(());
+        }
+        std::fs::create_dir_all(&dir)?;
+        for name in super::pages::TEST_PATTERNS {
+            if let Some(m) = super::pages::test_pattern(name) {
+                crate::fs::write_atomic(&dir.join(format!("{name}.ip")), &m)?;
+            }
+        }
+        Ok(())
+    }
+
+    /// The installed test patterns: name and file.
+    pub fn test_patterns(&self, printer: &str) -> Vec<(String, PathBuf)> {
+        let mut v: Vec<(String, PathBuf)> = std::fs::read_dir(self.test_patterns_dir(printer))
+            .map(|r| r.flatten().filter_map(|e| e.file_name().to_str()?.strip_suffix(".ip").map(|n| (n.to_string(), e.path()))).take(500).collect())
+            .unwrap_or_default();
+        v.sort();
+        v
+    }
+
+    /// Count one of a statistic.
+    pub fn count(&self, printer: &str, stat: Stat) {
+        *self.since_boot.lock().unwrap_or_else(|p| p.into_inner()).entry((printer.to_ascii_lowercase(), stat.key())).or_default() += 1;
+        let _ = self.db.lock().execute("INSERT INTO stats (printer, k, total) VALUES (?1, ?2, 1) ON CONFLICT DO UPDATE SET total = total + 1", params![printer, stat.key()]);
+    }
+
+    /// A statistic since boot, and in all.
+    pub fn stat(&self, printer: &str, stat: Stat) -> (u64, u64) {
+        let boot = self.since_boot.lock().unwrap_or_else(|p| p.into_inner()).get(&(printer.to_ascii_lowercase(), stat.key())).copied().unwrap_or(0);
+        let total: i64 = self.db.lock().query_row("SELECT total FROM stats WHERE printer = ?1 AND k = ?2", params![printer, stat.key()], |r| r.get(0)).optional().ok().flatten().unwrap_or(0);
+        (boot, total as u64)
+    }
+
+    /// Reset Statistics: every count back to zero.
+    pub fn reset_statistics(&self, printer: &str) -> Result<()> {
+        self.since_boot.lock().unwrap_or_else(|p| p.into_inner()).retain(|(p, _), _| !p.eq_ignore_ascii_case(printer));
+        self.db.lock().execute("DELETE FROM stats WHERE printer = ?1", [printer])?;
+        Ok(())
+    }
+
+    pub fn set_banner(&self, name: &str, b: Banner) -> Result<()> {
+        self.db.lock().execute("UPDATE printers SET banner = ?2 WHERE name = ?1", params![name, b.code()])?;
+        Ok(())
+    }
+
+    pub fn set_power(&self, name: &str, p: Power) -> Result<()> {
+        self.db.lock().execute("UPDATE printers SET power = ?2 WHERE name = ?1", params![name, if p == Power::Low { "low" } else { "full" }])?;
+        Ok(())
+    }
+
+    /// Rename a printer: its folder, queue and statistics go with it.
+    pub fn rename_printer(&self, name: &str, new_name: &str) -> Result<bool> {
+        if self.printer(new_name)?.is_some() || self.printer(name)?.is_none() {
+            return Ok(false);
+        }
+        let (from, to) = (self.dir(name), self.dir(new_name));
+        if from != to && from.exists() {
+            std::fs::rename(&from, &to)?;
+        }
+        let c = self.db.lock();
+        c.execute("UPDATE printers SET name = ?2 WHERE name = ?1", params![name, new_name])?;
+        c.execute("UPDATE documents SET printer = ?2 WHERE printer = ?1", params![name, new_name])?;
+        c.execute("UPDATE stats SET printer = ?2 WHERE printer = ?1", params![name, new_name])?;
+        Ok(true)
+    }
+
+    /// Print a test pattern now, whether or not printing and queuing are
+    /// started; the document's ID.
+    pub fn print_test_pattern(self: &Arc<Self>, printer: &str, name: &str, copies: u32) -> Result<i64> {
+        let file = self.test_patterns_dir(printer).join(format!("{name}.ip"));
+        let master = std::fs::read(&file)?;
+        let id = {
+            let c = self.db.lock();
+            c.execute(
+                "INSERT INTO documents (printer, name, sender, submitted, status, copies) VALUES (?1, ?2, ?3, ?4, 1, ?5)",
+                params![printer, name, "Test Pattern", crate::store::now_unix(), copies.clamp(1, MAX_COPIES)],
+            )?;
+            c.last_insert_rowid()
+        };
+        let d = self.document(id)?.ok_or_else(|| Error::Io(std::io::Error::other("lost")))?;
+        std::fs::create_dir_all(self.dir(printer).join("spool"))?;
+        crate::fs::write_atomic(&self.spool_file(&d), &master)?;
+        self.count(printer, Stat::TestPatterns);
+        let me = self.clone();
+        std::thread::spawn(move || {
+            if let Err(e) = me.print(&d) {
+                let _ = me.set_status(d.id, Status::Aborted, &e.to_string(), 0);
+            }
+        });
+        Ok(id)
     }
 
     pub fn fonts_dir(&self, printer: &str) -> PathBuf {
@@ -167,10 +385,18 @@ impl Spooler {
 
     pub fn printers(&self) -> Result<Vec<Printer>> {
         let c = self.db.lock();
-        let mut q = c.prepare("SELECT name, queuing_by, queuing_reason, printing_by, printing_reason, paper, substitution FROM printers ORDER BY name")?;
+        let mut q = c.prepare("SELECT name, queuing_by, queuing_reason, printing_by, printing_reason, paper, substitution, banner, power FROM printers ORDER BY name")?;
         let v = q
             .query_map([], |r| {
-                Ok(Printer { name: r.get(0)?, queuing: switch(r.get(1)?, r.get(2)?), printing: switch(r.get(3)?, r.get(4)?), paper: r.get(5)?, substitution: r.get(6)? })
+                Ok(Printer {
+                    name: r.get(0)?,
+                    queuing: switch(r.get(1)?, r.get(2)?),
+                    printing: switch(r.get(3)?, r.get(4)?),
+                    paper: r.get(5)?,
+                    substitution: r.get(6)?,
+                    banner: Banner::parse(&r.get::<_, String>(7)?),
+                    power: if r.get::<_, String>(8)? == "low" { Power::Low } else { Power::Full },
+                })
             })?
             .collect::<std::result::Result<_, _>>()?;
         Ok(v)
@@ -189,6 +415,7 @@ impl Spooler {
             std::fs::create_dir_all(self.dir(name).join(d))?;
         }
         self.db.lock().execute("INSERT INTO printers (name) VALUES (?1)", [name])?;
+        self.install_test_patterns(name)?;
         Ok(true)
     }
 
@@ -256,6 +483,7 @@ impl Spooler {
     pub fn submit(&self, printer: &str, master: &[u8], name: &str, sender: &str, copies: u32) -> Result<i64> {
         let queued = self.documents(printer, false)?.len();
         if queued >= MAX_QUEUE {
+            self.count(printer, Stat::QueueFailures);
             return Err(Error::Io(std::io::Error::other("the queue is full")));
         }
         let id = {
@@ -284,6 +512,13 @@ impl Spooler {
 
     fn set_status(&self, id: i64, s: Status, message: &str, pages: u32) -> Result<()> {
         let message: String = message.chars().take(500).collect();
+        if let Some(d) = self.document(id)?.filter(|d| d.sender != "Test Pattern") {
+            match s {
+                Status::Completed | Status::CompletedWithWarning => self.count(&d.printer, Stat::Printed),
+                Status::Aborted | Status::Rejected | Status::Canceled => self.count(&d.printer, Stat::Aborted),
+                _ => {}
+            }
+        }
         self.db.lock().execute("UPDATE documents SET status = ?2, message = ?3, pages = ?4 WHERE id = ?1", params![id, s as i64, message, pages])?;
         Ok(())
     }
@@ -307,6 +542,10 @@ impl Spooler {
     pub fn print(&self, d: &Document) -> Result<()> {
         self.set_status(d.id, Status::InProgress, "", 0)?;
         let p = self.printer(&d.printer)?.ok_or_else(|| Error::Io(std::io::Error::other("no such printer")))?;
+        if p.power == Power::Low {
+            // A printer in low power wakes for the next document.
+            self.set_power(&p.name, Power::Full)?;
+        }
         let master = std::fs::read(self.spool_file(d));
         let medium = match p.paper.as_str() {
             "Legal" => Medium::LEGAL,
@@ -326,8 +565,24 @@ impl Spooler {
             Err(e) => self.set_status(d.id, Status::Rejected, &e, 0),
             Ok(r) => {
                 let pages: Vec<(usize, usize, &[u8])> = r.pages.iter().map(|p| (p.width, p.height, p.bits.as_slice())).collect();
+                let when = crate::time::DateTime::from_unix(crate::store::now_unix() + crate::time::host_utc_offset());
+                let banner = match p.banner {
+                    _ if d.sender == "Test Pattern" => None,
+                    Banner::Suppressed => None,
+                    b => {
+                        let m = super::pages::banner(&d.name, &d.sender, &when.date_string(), p.name.split(':').next().unwrap_or(""));
+                        interpress::render(&m, &fonts, medium).ok().map(|r| (b, r))
+                    }
+                };
+                let banner_pages: Vec<(usize, usize, &[u8])> = banner.as_ref().map(|(_, r)| r.pages.iter().map(|p| (p.width, p.height, p.bits.as_slice())).collect()).unwrap_or_default();
                 let mut engine = Laser4045::keeping(&d.name);
+                if matches!(banner, Some((Banner::EverySet, _))) {
+                    engine.write(&laser4045::bitmap_stream(&banner_pages));
+                }
                 for _ in 0..d.copies.min(MAX_COPIES) {
+                    if matches!(banner, Some((Banner::EveryCopy, _))) {
+                        engine.write(&laser4045::bitmap_stream(&banner_pages));
+                    }
                     engine.write(&laser4045::bitmap_stream(&pages));
                 }
                 let jobs = engine.take_jobs();

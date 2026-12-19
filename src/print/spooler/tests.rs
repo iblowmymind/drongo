@@ -41,8 +41,8 @@ fn a_queued_master_goes_through_the_4045_into_a_pdf_in_the_history() {
     assert_eq!((d.status, d.pages), (Status::Completed, 1), "{}", d.message);
     let pdf = std::fs::read(s.history_file(&d)).unwrap();
     assert!(pdf.starts_with(b"%PDF"));
-    // Two copies: two pages in the 4045's job.
-    assert!(pdf.windows(b"/Count 2 >>".len()).any(|w| w == b"/Count 2 >>"));
+    // A banner page for the set, then two copies: three pages in the 4045's job.
+    assert!(pdf.windows(b"/Count 3 >>".len()).any(|w| w == b"/Count 3 >>"));
     assert!(s.documents("Dover:Drongo:Xerox", false).unwrap().is_empty());
 }
 
@@ -76,4 +76,70 @@ fn the_4045_bitmap_stream_gives_back_the_pages_it_was_made_from() {
     for y in 0..h {
         assert_eq!(&got[y * row..y * row + 13], &bits[y * 13..y * 13 + 13], "line {y}");
     }
+}
+
+fn pages_in(pdf: &[u8], n: usize) -> bool {
+    let want = format!("/Count {n} >>");
+    pdf.windows(want.len()).any(|w| w == want.as_bytes())
+}
+
+#[test]
+fn a_banner_goes_before_every_copy_or_none_as_set() {
+    let s = spooler("banner");
+    s.add_printer("Dover:Drongo:Xerox").unwrap();
+    for (b, pages) in [(Banner::EveryCopy, 4), (Banner::Suppressed, 2)] {
+        s.set_banner("Dover:Drongo:Xerox", b).unwrap();
+        let id = s.submit("Dover:Drongo:Xerox", &square(), "Square", "Tom", 2).unwrap();
+        let d = s.document(id).unwrap().unwrap();
+        s.print(&d).unwrap();
+        assert!(pages_in(&std::fs::read(s.history_file(&d)).unwrap(), pages), "{b:?}");
+    }
+    assert_eq!(s.stat("Dover:Drongo:Xerox", Stat::Printed), (2, 2));
+}
+
+#[test]
+fn a_document_found_printing_at_restart_is_retried_once_then_purged() {
+    let d = std::env::temp_dir().join(format!("drongo-spooler-recover-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    let s = Spooler::open(&d).unwrap();
+    s.add_printer("Dover:Drongo:Xerox").unwrap();
+    let id = s.submit("Dover:Drongo:Xerox", &square(), "Square", "Tom", 1).unwrap();
+    let crash = |s: &Spooler| s.db.lock().execute("UPDATE documents SET status = 1 WHERE id = ?1", [id]).unwrap();
+    crash(&s);
+    drop(s);
+    let s = Spooler::open(&d).unwrap();
+    assert_eq!(s.document(id).unwrap().unwrap().status, Status::Pending);
+    assert_eq!(s.stat("Dover:Drongo:Xerox", Stat::RecoveryRetries), (1, 1));
+    crash(&s);
+    drop(s);
+    let s = Spooler::open(&d).unwrap();
+    assert_eq!(s.document(id).unwrap().unwrap().status, Status::Aborted);
+    assert_eq!(s.stat("Dover:Drongo:Xerox", Stat::PurgedAtRecovery).1, 1);
+    s.reset_statistics("Dover:Drongo:Xerox").unwrap();
+    assert_eq!(s.stat("Dover:Drongo:Xerox", Stat::RecoveryRetries), (0, 0));
+}
+
+#[test]
+fn a_test_pattern_prints_with_printing_stopped_and_is_counted() {
+    let s = spooler("pattern");
+    s.add_printer("Dover:Drongo:Xerox").unwrap();
+    s.set_printing("Dover:Drongo:Xerox", &Switch::Stopped { by: "x".into(), reason: String::new() }).unwrap();
+    let names: Vec<String> = s.test_patterns("Dover:Drongo:Xerox").into_iter().map(|t| t.0).collect();
+    assert_eq!(names, ["Alignment Grid", "Font Sample", "Solid Areas"]);
+    let id = s.print_test_pattern("Dover:Drongo:Xerox", "Alignment Grid", 1).unwrap();
+    let mut done = None;
+    for _ in 0..200 {
+        let d = s.document(id).unwrap().unwrap();
+        if d.status != Status::InProgress {
+            done = Some(d);
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    }
+    let d = done.expect("printed");
+    // Without installed fonts the built-in face draws the caption, with a warning.
+    assert!(matches!(d.status, Status::Completed | Status::CompletedWithWarning), "{}", d.message);
+    assert!(pages_in(&std::fs::read(s.history_file(&d)).unwrap(), 1));
+    assert_eq!(s.stat("Dover:Drongo:Xerox", Stat::TestPatterns), (1, 1));
+    assert_eq!(s.stat("Dover:Drongo:Xerox", Stat::Printed), (0, 0));
 }

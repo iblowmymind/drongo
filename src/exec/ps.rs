@@ -6,7 +6,7 @@
 use super::{Access, Command, Outcome, Session, Stop};
 use crate::catalog::Service;
 use crate::print::interpress::font::font_files;
-use crate::print::spooler::{Printer, Status, Switch};
+use crate::print::spooler::{Banner, Power, Printer, Stat, Status, Switch};
 
 const fn cmd(words: &'static str, access: Access, run: fn(&mut Session) -> Outcome) -> Command {
     Command { words, context: Some(Service::Print), access, when: super::always, run }
@@ -15,15 +15,29 @@ const fn cmd(words: &'static str, access: Access, run: fn(&mut Session) -> Outco
 pub static COMMANDS: &[Command] = &[
     cmd("Cancel Document", Access::LoggedOn, cancel_document),
     cmd("Delete Font", Access::Enabled, delete_font),
+    cmd("Delete Test Pattern", Access::Enabled, delete_test_pattern),
     cmd("Install Font", Access::Enabled, install_font),
-    cmd("List Documents", Access::LoggedOn, list_documents),
-    cmd("List Fonts", Access::LoggedOn, list_fonts),
+    cmd("Install From Floppy", Access::Enabled, install_from_floppy),
+    cmd("Install Test Pattern", Access::Enabled, install_test_pattern),
+    cmd("List Documents", Access::Anyone, list_documents),
+    cmd("List Fonts", Access::Anyone, list_fonts),
+    cmd("List Test Patterns", Access::Anyone, list_test_patterns),
+    cmd("Print Test Pattern", Access::Anyone, print_test_pattern),
+    cmd("Rename Print Service", Access::Enabled, rename_print_service),
+    cmd("Reset Statistics", Access::Enabled, reset_statistics),
+    cmd("Set Banner", Access::Enabled, set_banner),
     cmd("Set Default Substitution Font", Access::Enabled, set_substitution),
-    cmd("Show Status", Access::LoggedOn, show_status),
-    cmd("Start Printing", Access::Enabled, start_printing),
-    cmd("Start Queuing", Access::Enabled, start_queuing),
+    cmd("Set Parameters", Access::Enabled, set_parameters),
+    cmd("Show Status", Access::Anyone, show_status),
+    cmd("Shutdown Printer", Access::Enabled, shutdown_printer),
+    cmd("Start", Access::LoggedOn, start_both),
+    cmd("Start Diagnostic", Access::Anyone, start_diagnostic),
+    cmd("Start Printing", Access::LoggedOn, start_printing),
+    cmd("Start Queuing", Access::LoggedOn, start_queuing),
+    cmd("Stop", Access::Enabled, stop_both),
     cmd("Stop Printing", Access::Enabled, stop_printing),
     cmd("Stop Queuing", Access::Enabled, stop_queuing),
+    cmd("Wakeup Printer", Access::Enabled, wakeup_printer),
 ];
 
 /// The printer to work on: the only one, or one chosen.
@@ -121,6 +135,18 @@ fn show_status(s: &mut Session) -> Outcome {
         if busy { "Busy" } else { "Idle" },
         queue.len()
     );
+    let mut text = text;
+    text.push_str(&format!("Banner page: {}\n", p.banner.text()));
+    if p.power == Power::Low {
+        text.push_str("Printer is in low power mode.\n");
+    }
+    if matches!(s.logon, super::Logon::Enabled(_)) || s.genesis() {
+        text.push_str(&format!("{:<32}{:>12}{:>12}\n", "Statistics", "Since boot", "Total"));
+        for st in Stat::ALL {
+            let (boot, total) = s.server.spool.stat(&p.name, st);
+            text.push_str(&format!("{:<32}{boot:>12}{total:>12}\n", st.text()));
+        }
+    }
     s.term.put(&text).map_err(Stop::from)
 }
 
@@ -239,6 +265,278 @@ fn set_substitution(s: &mut Session) -> Outcome {
         Ok(()) => s.say(&format!("Default substitution font = {}", faces[i])).map_err(Stop::from),
         Err(e) => s.say(&format!("Problem: {e}")).map_err(Stop::from),
     }
+}
+
+fn start_both(s: &mut Session) -> Outcome {
+    let Some(p) = select_printer(s)? else { return Ok(()) };
+    if p.printing == Switch::Started && p.queuing == Switch::Started {
+        return s.say("Printing and queuing already started.").map_err(Stop::from);
+    }
+    if !s.confirm("Please confirm Start")? {
+        return Ok(());
+    }
+    let r = s.server.spool.set_queuing(&p.name, &Switch::Started).and_then(|()| s.server.spool.set_printing(&p.name, &Switch::Started));
+    match r {
+        Ok(()) => s.say("Printing and queuing started.").map_err(Stop::from),
+        Err(e) => s.say(&format!("Problem: {e}")).map_err(Stop::from),
+    }
+}
+
+fn stop_both(s: &mut Session) -> Outcome {
+    let Some(p) = select_printer(s)? else { return Ok(()) };
+    let reason = s.ask("Please enter reason")?;
+    let to = Switch::Stopped { by: who(s), reason };
+    s.say("Stopping queuing and printing ...")?;
+    let r = s.server.spool.set_queuing(&p.name, &to).and_then(|()| s.server.spool.set_printing(&p.name, &to));
+    match r {
+        Ok(()) => s.say("Done.").map_err(Stop::from),
+        Err(e) => s.say(&format!("Problem: {e}")).map_err(Stop::from),
+    }
+}
+
+fn list_test_patterns(s: &mut Session) -> Outcome {
+    let Some(p) = select_printer(s)? else { return Ok(()) };
+    let v = s.server.spool.test_patterns(&p.name);
+    if v.is_empty() {
+        return s.say("No test patterns installed.").map_err(Stop::from);
+    }
+    let mut out = String::new();
+    for (name, f) in v {
+        let m = std::fs::metadata(&f).ok();
+        let pages = m.as_ref().map_or(0, |m| m.len().div_ceil(512));
+        let when = m.and_then(|m| m.modified().ok()).and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map_or(0, |d| d.as_secs() as i64);
+        out.push_str(&format!("{name:<32}{pages:>6} pages  {}\n", super::commands::local_date(when)));
+    }
+    s.term.put(&out).map_err(Stop::from)
+}
+
+fn print_test_pattern(s: &mut Session) -> Outcome {
+    let Some(p) = select_printer(s)? else { return Ok(()) };
+    let names: Vec<String> = s.server.spool.test_patterns(&p.name).into_iter().map(|(n, _)| n).collect();
+    if names.is_empty() {
+        return s.say("No test patterns installed.").map_err(Stop::from);
+    }
+    let Some(i) = s.choose("Select test pattern", &names)? else { return Ok(()) };
+    let copies = loop {
+        let typed = s.ask_default("Number of copies", "1")?;
+        match typed.trim().parse::<u32>() {
+            Ok(n) if (1..=99).contains(&n) => break n,
+            _ => s.say("Type a number from 1 to 99.")?,
+        }
+    };
+    let spool = s.server.spool.clone();
+    match spool.print_test_pattern(&p.name, &names[i], copies) {
+        Ok(_) => s.say(&format!("{} sent to the printer.", names[i])).map_err(Stop::from),
+        Err(e) => s.say(&format!("Problem: {e}")).map_err(Stop::from),
+    }
+}
+
+fn delete_test_pattern(s: &mut Session) -> Outcome {
+    let Some(p) = select_printer(s)? else { return Ok(()) };
+    let (mut files, mut pages) = (0, 0);
+    for (n, f) in s.server.spool.test_patterns(&p.name) {
+        if s.confirm(&format!("Delete {n}?"))? {
+            let size = std::fs::metadata(&f).map_or(0, |m| m.len().div_ceil(512));
+            if std::fs::remove_file(&f).is_ok() {
+                files += 1;
+                pages += size;
+            }
+        }
+    }
+    s.say(&format!("{files} file{}, {pages} disk pages deleted.", if files == 1 { "" } else { "s" })).map_err(Stop::from)
+}
+
+/// Drongo: install an Interpress master from the host as a test pattern.
+fn install_test_pattern(s: &mut Session) -> Outcome {
+    let Some(p) = select_printer(s)? else { return Ok(()) };
+    let path = s.ask("Test pattern file")?;
+    if path.is_empty() {
+        return Ok(());
+    }
+    let data = match std::fs::metadata(&path) {
+        Ok(m) if m.len() as usize > crate::print::spooler::MAX_MASTER => return s.say("Problem: The file is too large.").map_err(Stop::from),
+        Ok(_) => std::fs::read(&path),
+        Err(e) => Err(e),
+    };
+    let data = match data {
+        Ok(d) => d,
+        Err(e) => return s.say(&format!("Problem: {e}")).map_err(Stop::from),
+    };
+    if crate::print::interpress::header(&data).is_none() {
+        return s.say("Problem: Not an Interpress master.").map_err(Stop::from);
+    }
+    let default = std::path::Path::new(&path).file_stem().and_then(|f| f.to_str()).unwrap_or("Test Pattern").to_string();
+    let name = s.ask_default("Test pattern name", &default)?;
+    store_test_pattern(s, &p, &name, &data)
+}
+
+fn store_test_pattern(s: &mut Session, p: &Printer, name: &str, data: &[u8]) -> Outcome {
+    if name.is_empty() || name.contains(['/', '\\']) || name.starts_with('.') || name.len() > 100 {
+        return s.say("Problem: Malformed test pattern name").map_err(Stop::from);
+    }
+    let dir = s.server.spool.test_patterns_dir(&p.name);
+    let r = std::fs::create_dir_all(&dir).and_then(|()| crate::fs::write_atomic(&dir.join(format!("{name}.ip")), data));
+    match r {
+        Ok(()) => s.say(&format!("Installed {name}, {} disk pages.", (data.len() as u64).div_ceil(512))).map_err(Stop::from),
+        Err(e) => s.say(&format!("Problem: {e}")).map_err(Stop::from),
+    }
+}
+
+/// Install fonts and test patterns from the floppy in the drive: each
+/// file that is an Interpress font goes to the fonts, each other
+/// Interpress master to the test patterns.  Printing must be stopped.
+fn install_from_floppy(s: &mut Session) -> Outcome {
+    let Some(p) = select_printer(s)? else { return Ok(()) };
+    if p.printing == Switch::Started {
+        return s.say("Printing must be stopped first (Stop Printing).").map_err(Stop::from);
+    }
+    let Some(f) = super::bs::floppy(s)? else { return Ok(()) };
+    s.say(&format!("Floppy: {}", f.label))?;
+    let (mut fonts, mut patterns) = (0, 0);
+    for file in &f.files {
+        let Ok(data) = f.read(file) else {
+            s.say(&format!("{}: cannot be read.", file.name))?;
+            continue;
+        };
+        if crate::print::interpress::header(&data).is_none() {
+            continue;
+        }
+        if crate::print::interpress::font_vector(&data).is_ok() && data.len() <= crate::print::interpress::font::MAX_FONT_BYTES {
+            let dir = s.server.spool.fonts_dir(&p.name);
+            let name = crate::xns::filing::tree::host_name(file.name.as_bytes());
+            let name = if name.ends_with(".ip") { name } else { format!("{name}.ip") };
+            if std::fs::create_dir_all(&dir).and_then(|()| crate::fs::write_atomic(&dir.join(&name), &data)).is_ok() {
+                s.say(&format!("Installing font {} ... done", file.name))?;
+                fonts += 1;
+            }
+        } else {
+            let name = file.name.trim_end_matches(".ip").replace(['/', '\\'], "-");
+            store_test_pattern(s, &p, &name, &data)?;
+            patterns += 1;
+        }
+    }
+    s.say(&format!("{fonts} font(s) and {patterns} test pattern(s) installed.")).map_err(Stop::from)
+}
+
+fn reset_statistics(s: &mut Session) -> Outcome {
+    let Some(p) = select_printer(s)? else { return Ok(()) };
+    if !s.confirm("Please confirm Reset Statistics")? {
+        return Ok(());
+    }
+    match s.server.spool.reset_statistics(&p.name) {
+        Ok(()) => s.say("Statistics reset.").map_err(Stop::from),
+        Err(e) => s.say(&format!("Problem: {e}")).map_err(Stop::from),
+    }
+}
+
+fn set_banner(s: &mut Session) -> Outcome {
+    let Some(p) = select_printer(s)? else { return Ok(()) };
+    s.say(&format!("Banner page: {}", p.banner.text()))?;
+    choose_banner(s, &p)
+}
+
+fn choose_banner(s: &mut Session, p: &Printer) -> Outcome {
+    let items: Vec<String> = Banner::ALL.iter().map(|b| b.text().to_string()).collect();
+    let Some(i) = s.choose("Select banner page option", &items)? else { return Ok(()) };
+    match s.server.spool.set_banner(&p.name, Banner::ALL[i]) {
+        Ok(()) => s.say(&format!("Banner page: {}", Banner::ALL[i].text())).map_err(Stop::from),
+        Err(e) => s.say(&format!("Problem: {e}")).map_err(Stop::from),
+    }
+}
+
+/// The paper handling parameters, a menu shown until Exit.
+fn set_parameters(s: &mut Session) -> Outcome {
+    let Some(p) = select_printer(s)? else { return Ok(()) };
+    loop {
+        let Some(now) = s.server.spool.printer(&p.name).ok().flatten() else { return Ok(()) };
+        let items = vec![format!("Paper size ({})", now.paper), format!("Banner ({})", now.banner.text()), "Exit".to_string()];
+        match s.choose("Select parameter", &items)? {
+            Some(0) => {
+                let sizes = ["Letter".to_string(), "Legal".to_string(), "A4".to_string()];
+                if let Some(i) = s.choose("Select paper size", &sizes)? {
+                    if let Err(e) = s.server.spool.set_paper(&p.name, &sizes[i]) {
+                        s.say(&format!("Problem: {e}"))?;
+                    }
+                }
+            }
+            Some(1) => choose_banner(s, &now)?,
+            _ => return Ok(()),
+        }
+    }
+}
+
+fn shutdown_printer(s: &mut Session) -> Outcome {
+    let Some(p) = select_printer(s)? else { return Ok(()) };
+    if p.power == Power::Low {
+        return s.say("The printer is already in low power mode.").map_err(Stop::from);
+    }
+    if s.server.spool.documents(&p.name, false).unwrap_or_default().iter().any(|d| d.status == Status::InProgress) {
+        return s.say("A document is being printed; try again when it is done.").map_err(Stop::from);
+    }
+    if !s.confirm("Please confirm Shutdown Printer")? {
+        return Ok(());
+    }
+    match s.server.spool.set_power(&p.name, Power::Low) {
+        Ok(()) => s.say("The printer is in low power mode.").map_err(Stop::from),
+        Err(e) => s.say(&format!("Problem: {e}")).map_err(Stop::from),
+    }
+}
+
+fn wakeup_printer(s: &mut Session) -> Outcome {
+    let Some(p) = select_printer(s)? else { return Ok(()) };
+    if p.power == Power::Full {
+        return s.say("The printer is not in low power mode.").map_err(Stop::from);
+    }
+    match s.server.spool.set_power(&p.name, Power::Full) {
+        Ok(()) => s.say("The printer is warming up.").map_err(Stop::from),
+        Err(e) => s.say(&format!("Problem: {e}")).map_err(Stop::from),
+    }
+}
+
+/// The interface test: a page through the 4045 emulation and back.
+fn start_diagnostic(s: &mut Session) -> Outcome {
+    let Some(_) = select_printer(s)? else { return Ok(()) };
+    s.say("Testing the printer interface ...")?;
+    let (w, h) = (2560, 3300);
+    let mut bits = vec![0u8; w / 8 * h];
+    for (i, b) in bits.iter_mut().enumerate() {
+        *b = if (i / (w / 8)) % 64 < 32 { 0xAA } else { 0x55 };
+    }
+    let mut engine = crate::print::laser4045::Laser4045::keeping("Diagnostic");
+    engine.write(&crate::print::laser4045::bitmap_stream(&[(w, h, &bits)]));
+    let jobs = engine.take_jobs();
+    if jobs.len() == 1 && jobs[0].pages.len() == 1 {
+        s.say("Interface test passed.").map_err(Stop::from)
+    } else {
+        s.say("Interface test failed.").map_err(Stop::from)
+    }
+}
+
+fn rename_print_service(s: &mut Session) -> Outcome {
+    if s.server.state(Service::Print) == Some(crate::server::Run::Started) {
+        return s.say("The Print Service must be stopped first (Stop Service).").map_err(Stop::from);
+    }
+    let Some(p) = select_printer(s)? else { return Ok(()) };
+    let typed = s.ask("New Print Service name")?;
+    if typed.is_empty() {
+        return Ok(());
+    }
+    let new = s.server.qualify(&typed);
+    if !s.confirm(&format!("Rename {} to {new}?", p.name))? {
+        return Ok(());
+    }
+    match s.server.spool.rename_printer(&p.name, &new) {
+        Ok(true) => {}
+        Ok(false) => return s.say(&format!("{new} already exists.")).map_err(Stop::from),
+        Err(e) => return s.say(&format!("Problem: {e}")).map_err(Stop::from),
+    }
+    // The old name leaves the Clearinghouse; the new one is registered
+    // when the service starts.
+    let old = crate::chs::Name::parse(&p.name, &crate::chs::Name::default());
+    if s.server.chs.retrieve_item(&old, crate::chs::property::PRINT_SERVICE).is_ok() && !old.same(&crate::chs::Name::parse(&s.server.name(), &crate::chs::Name::default())) {
+        let _ = s.server.chs.delete_object(&old);
+    }
+    s.say("Done.").map_err(Stop::from)
 }
 
 #[cfg(test)]

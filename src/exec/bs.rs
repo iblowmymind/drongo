@@ -114,7 +114,7 @@ fn add_boot_preset(s: &mut Session) -> Outcome {
 }
 
 /// The disk in the drive, or a message saying why there is none.
-fn floppy(s: &mut Session) -> Result<Option<Floppy>, super::Stop> {
+pub(super) fn floppy(s: &mut Session) -> Result<Option<Floppy>, super::Stop> {
     let path = s.server.floppy.lock().unwrap_or_else(|p| p.into_inner()).clone();
     let Some(path) = path else {
         s.say("Please insert floppy disk into floppy drive.")?;

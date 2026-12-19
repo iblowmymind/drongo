@@ -8,6 +8,7 @@
 
 pub mod interpress;
 pub mod laser4045;
+pub mod pages;
 pub mod pdf;
 pub mod spooler;
 
