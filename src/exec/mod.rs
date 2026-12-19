@@ -420,8 +420,14 @@ impl<'a> Session<'a> {
 
     /// Choose any of a numbered list (`1 3`, `1,3`, `1-3`).
     pub fn choose_many(&mut self, items: &[String]) -> Result<Vec<usize>, Stop> {
+        self.choose_many_as("Select choices", items)
+    }
+
+    /// Choose any of a numbered list under a title of its own
+    /// ("Installation choices").
+    pub fn choose_many_as(&mut self, title: &str, items: &[String]) -> Result<Vec<usize>, Stop> {
         loop {
-            let mut text = "Select choices:\n".to_string();
+            let mut text = format!("{title}:\n");
             for (i, it) in items.iter().enumerate() {
                 text.push_str(&format!("{} {it}\n", i + 1));
             }

@@ -292,6 +292,7 @@ fn refusal(s: Service, r: Refused) -> Fault {
         Refused::AlreadyRun => format!("{} is already run.", s.name()),
         Refused::AlreadyStarted => format!("{} is already started.", s.name()),
         Refused::AlreadyStopped => format!("{} is already stopped.", s.name()),
+        Refused::NotInstalled => format!("{} is not installed.", s.name()),
     })
 }
 

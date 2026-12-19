@@ -23,7 +23,9 @@ pub static ALL: &[Command] = &[
     cmd("Disable", Access::LoggedOn, is_enabled, disable),
     cmd("Eject Floppy", Access::Enabled, always, eject_floppy),
     cmd("Enable", Access::LoggedOn, is_not_enabled, enable),
+    cmd("Expunge Service", Access::Enabled, is_held, expunge_service),
     cmd("Insert Floppy", Access::Enabled, always, insert_floppy),
+    cmd("Install Service", Access::Enabled, always, install_service),
     cmd("List Executives", Access::Anyone, always, list_executives),
     cmd("List Files", Access::LoggedOn, always, list_files),
     cmd("List Management Tokens", Access::Enabled, always, list_tokens),
@@ -32,6 +34,7 @@ pub static ALL: &[Command] = &[
     cmd("List Stations", Access::Anyone, always, list_stations),
     cmd("Logoff", Access::LoggedOn, is_logged_on, logoff),
     cmd("Logon", Access::LoggedOff, always, logon),
+    cmd("Proceed", Access::Anyone, is_held, proceed),
     cmd("Quit Connection", Access::Anyone, is_remote, quit),
     cmd("Reset Context", Access::Anyone, in_context, reset_context),
     cmd("Run Service", Access::Enabled, always, run_service),
@@ -57,6 +60,11 @@ fn is_not_enabled(s: &Session) -> bool {
 
 fn is_logged_on(s: &Session) -> bool {
     s.logon != Logon::Off
+}
+
+/// At the interrupt before running services, until Proceed.
+fn is_held(s: &Session) -> bool {
+    s.server.held()
 }
 
 fn is_remote(s: &Session) -> bool {
@@ -266,7 +274,7 @@ fn pick(s: &mut Session, v: Vec<Service>, none: &str) -> Result<Vec<Service>, St
 
 fn activate(s: &mut Session) -> Outcome {
     let active = s.server.prefix.active();
-    let v: Vec<Service> = Service::ALL.into_iter().filter(|x| !active.contains(x)).collect();
+    let v: Vec<Service> = Service::ALL.into_iter().filter(|x| !active.contains(x) && s.server.prefix.installed(*x)).collect();
     for svc in pick(s, v, "No services are available for activation.")? {
         if let Some(why) = super::options::refused(s, svc) {
             s.say(&why)?;
@@ -291,7 +299,7 @@ fn deactivate(s: &mut Session) -> Outcome {
 
 fn run_service(s: &mut Session) -> Outcome {
     let running = s.server.contexts();
-    let v: Vec<Service> = Service::ALL.into_iter().filter(|x| !running.contains(x)).collect();
+    let v: Vec<Service> = Service::ALL.into_iter().filter(|x| !running.contains(x) && s.server.prefix.installed(*x)).collect();
     for svc in pick(s, v, "No services are available to run.")? {
         if let Some(why) = super::options::refused(s, svc) {
             s.say(&why)?;
@@ -350,12 +358,83 @@ fn unload_service(s: &mut Session) -> Outcome {
     Ok(())
 }
 
+/// Install Service: put back a service Expunge Service removed.  A
+/// Services server copied its files from the installation floppies;
+/// Drongo carries every service, so the choices are those not installed.
+fn install_service(s: &mut Session) -> Outcome {
+    let v: Vec<Service> = Service::ALL.into_iter().filter(|x| !s.server.prefix.installed(*x)).collect();
+    if v.is_empty() {
+        s.say("No services were found on this floppy.")?;
+        return Ok(());
+    }
+    for i in s.choose_many_as("Installation choices", &names(&v))? {
+        let svc = v[i];
+        if super::options::refused(s, svc).is_some() {
+            s.say(&format!("Software option not enabled.  Cannot install {}.", svc.name()))?;
+            continue;
+        }
+        s.term.put(&format!("Installing {}... ", svc.name()))?;
+        match s.server.prefix.set_installed(svc, true) {
+            Ok(()) => s.say("done.")?,
+            Err(_) => {
+                s.say("")?;
+                s.say("Install Service aborted")?;
+                continue;
+            }
+        }
+        if s.confirm(&format!("{}: Activate?", svc.name()))? && s.server.prefix.set_active(svc, true).is_ok() {
+            s.say(&format!("{} activated.", svc.name()))?;
+        }
+    }
+    Ok(())
+}
+
+/// Expunge Service, at the interrupt before running services: remove a
+/// service for good, with what it keeps (see `Server::expunge_service`).
+fn expunge_service(s: &mut Session) -> Outcome {
+    let v: Vec<Service> = Service::ALL.into_iter().filter(|x| s.server.prefix.installed(*x) && s.server.state(*x).is_none()).collect();
+    for svc in pick(s, v, "No services are available to expunge.")? {
+        if !s.confirm(&format!("{}: Confirm?", svc.acronym()))? {
+            continue;
+        }
+        let domains = match svc {
+            Service::Clearinghouse => s.confirm("Verify: DESTROY the domains known only to this server?")?,
+            Service::Print => {
+                if !s.confirm("Ready to delete all Print Service data, INCLUDING font files?")? {
+                    continue;
+                }
+                false
+            }
+            _ => false,
+        };
+        s.say(&format!("Expunging {}.", svc.name()))?;
+        if domains {
+            s.say("Expunging database ...")?;
+        }
+        match s.server.expunge_service(svc, domains) {
+            Ok(()) => s.say(&format!("{} expunged.", svc.name()))?,
+            Err(e) => s.say(refusal(e))?,
+        }
+    }
+    Ok(())
+}
+
+/// Proceed: complete server initialization from the interrupt before
+/// running services; the active services run.
+fn proceed(s: &mut Session) -> Outcome {
+    for svc in s.server.proceed() {
+        s.say(&format!("{} run.", svc.name()))?;
+    }
+    Ok(())
+}
+
 fn refusal(r: Refused) -> &'static str {
     match r {
         Refused::NotRun => "No services are available to start.",
         Refused::AlreadyRun => "One or more services have already been run or loaded.",
         Refused::AlreadyStarted => "No services are available to start.",
         Refused::AlreadyStopped => "No services are available to stop.",
+        Refused::NotInstalled => "No services are available to run.",
     }
 }
 

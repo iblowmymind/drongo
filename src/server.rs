@@ -51,6 +51,9 @@ struct State {
     run: BTreeMap<Service, Run>,
     attachment: Attachment,
     attached: Option<Attached>,
+    /// Started at the interrupt before running services, not yet
+    /// proceeded.
+    held: bool,
 }
 
 /// One open Executive, as List Executives shows it.
@@ -121,12 +124,31 @@ pub enum Refused {
     AlreadyRun,
     AlreadyStarted,
     AlreadyStopped,
+    /// Expunged: Install Service must put it back first.
+    NotInstalled,
+}
+
+/// How the server starts, as a Services server's "Normal startup?"
+/// answer chooses.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Startup {
+    /// Run the active services.
+    Normal,
+    /// "Interrupt before running services": the Executive comes up with
+    /// no service run, for Expunge Service; Proceed runs them.
+    Interrupted,
 }
 
 impl Server {
     /// Start the server on `prefix`: attach to the network and run the
     /// active services.
     pub fn start(prefix: Prefix) -> Result<Arc<Server>, crate::prefix::Error> {
+        Server::start_with(prefix, Startup::Normal)
+    }
+
+    /// Start the server on `prefix`, running the active services or, when
+    /// interrupted, none until Proceed.
+    pub fn start_with(prefix: Prefix, startup: Startup) -> Result<Arc<Server>, crate::prefix::Error> {
         if !crate::genesis::done(&prefix) {
             return Err(crate::prefix::Error::NotSetUp);
         }
@@ -163,16 +185,15 @@ impl Server {
             ethernet: Arc::default(),
             floppy: Mutex::new(None),
             started: now_unix(),
-            state: Mutex::new(State { run: BTreeMap::new(), attachment: Attachment::Detached("starting".into()), attached: None }),
+            state: Mutex::new(State { run: BTreeMap::new(), attachment: Attachment::Detached("starting".into()), attached: None, held: startup == Startup::Interrupted }),
             execs: Mutex::new(Vec::new()),
             me: me.clone(),
         });
         {
             let mut st = s.lock();
             st.attachment = s.attach_network();
-            for svc in s.prefix.active().into_iter().filter(|x| s.prefix.licensed(*x)) {
-                s.starting(svc);
-                st.run.insert(svc, Run::Started);
+            if !st.held {
+                s.run_active(&mut st);
             }
             s.put_on_network(&mut st);
         }
@@ -274,7 +295,98 @@ impl Server {
         self.lock().run.keys().copied().collect()
     }
 
+    /// The services a server runs as it starts: the active ones that are
+    /// installed and licensed.
+    fn run_active(&self, st: &mut State) -> Vec<Service> {
+        let v: Vec<Service> = self.prefix.active().into_iter().filter(|x| self.prefix.installed(*x) && self.prefix.licensed(*x)).collect();
+        for svc in &v {
+            self.starting(*svc);
+            st.run.insert(*svc, Run::Started);
+        }
+        v
+    }
+
+    /// Whether the server was started at the interrupt before running
+    /// services and is waiting for Proceed.
+    pub fn held(&self) -> bool {
+        self.lock().held
+    }
+
+    /// Proceed from the interrupt: run the active services (those not
+    /// run already) and put them on the network; the services run.
+    pub fn proceed(&self) -> Vec<Service> {
+        let mut st = self.lock();
+        st.held = false;
+        let before: Vec<Service> = st.run.keys().copied().collect();
+        let mut v = self.run_active(&mut st);
+        v.retain(|x| !before.contains(x));
+        self.put_on_network(&mut st);
+        drop(st);
+        self.log("Server", "Proceeded from the interrupt before running services.");
+        v
+    }
+
+    /// Expunge a service that is not run: what it keeps is deleted (the
+    /// Clearinghouse's domains when `domains`, the printers with their
+    /// queues and fonts, the mailboxes, the RS-232-C ports with their
+    /// Clearinghouse entries, the circuits), its profile entries go, it
+    /// leaves the active list and is no longer installed.  The File
+    /// Service, as on Services, keeps its volumes and drawers.
+    pub fn expunge_service(&self, s: Service, domains: bool) -> Result<(), Refused> {
+        if self.state(s).is_some() {
+            return Err(Refused::AlreadyRun);
+        }
+        let r = (|| -> Result<(), crate::prefix::Error> {
+            match s {
+                Service::Clearinghouse if domains => {
+                    for (org, domain) in self.chs.all_domains().unwrap_or_default() {
+                        let _ = self.chs.delete_domain(&org, &domain);
+                    }
+                }
+                Service::Print => {
+                    for p in self.spool.printers()? {
+                        self.spool.delete_printer(&p.name)?;
+                    }
+                }
+                Service::Mail => {
+                    for m in self.mail.mailboxes()? {
+                        self.mail.delete_mailbox(&m)?;
+                    }
+                }
+                Service::ExternalCommunication => {
+                    for p in self.ecs.ports()? {
+                        let _ = self.delete_port(&p.name);
+                    }
+                }
+                Service::InternetworkRouting => {
+                    for c in self.irs.circuits()? {
+                        self.irs.delete(c.id)?;
+                    }
+                }
+                _ => {}
+            }
+            for e in crate::prefix::profile::entries(s.name()) {
+                self.prefix.remove(e.section, e.entry)?;
+            }
+            self.prefix.set_active(s, false)?;
+            self.prefix.set_installed(s, false)
+        })();
+        match r {
+            Ok(()) => {
+                self.log("Server", &format!("{} expunged.", s.name()));
+                Ok(())
+            }
+            Err(e) => {
+                self.log("Server", &format!("{} not expunged: {e}", s.name()));
+                Err(Refused::NotInstalled)
+            }
+        }
+    }
+
     pub fn run_service(&self, s: Service) -> Result<(), Refused> {
+        if !self.prefix.installed(s) {
+            return Err(Refused::NotInstalled);
+        }
         let mut st = self.lock();
         if st.run.contains_key(&s) {
             return Err(Refused::AlreadyRun);

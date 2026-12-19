@@ -5,6 +5,10 @@
 //! and management API calls at its Management Address.  On a terminal,
 //! the server's own Executive runs on it.
 //!
+//! `drongo <prefix> --interrupt` starts it at the interrupt before
+//! running services, as a Services server answered "Normal startup?"
+//! with N: Expunge Service is available until Proceed runs them.
+//!
 //! `drongo <prefix> --add-token <name> <read|operate|admin>` makes a
 //! management API token and prints its secret, for setting up a server
 //! without its Executive.
@@ -15,12 +19,12 @@ use drongo::exec::{
     Session,
 };
 use drongo::prefix::Prefix;
-use drongo::server::{Server, LOCAL};
+use drongo::server::{Server, Startup, LOCAL};
 use std::io::IsTerminal;
 use std::path::PathBuf;
 
 const USAGE: &str = "\
-usage: drongo <prefix>
+usage: drongo <prefix> [--interrupt]
        drongo <prefix> --add-token <name> <read|operate|admin>
        drongo --help | --version
 
@@ -33,12 +37,14 @@ connect (drongo-executive <host:port>) and where the management API
 listens. On a terminal, the server's own Executive runs here; Ctrl-\\ stops
 the server.
 
+--interrupt starts with no service run (Interrupt before running services):
+Expunge Service is available, and Proceed runs the active services.
 --add-token makes a management API token and prints its secret.
 ";
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    let (root, token) = match args.as_slice() {
+    let (root, token, startup) = match args.as_slice() {
         [flag] if flag == "-h" || flag == "--help" => {
             print!("{USAGE}");
             return;
@@ -47,8 +53,9 @@ fn main() {
             println!("drongo {}", env!("CARGO_PKG_VERSION"));
             return;
         }
-        [root] if !root.starts_with('-') => (root, None),
-        [root, flag, name, scope] if flag == "--add-token" && !root.starts_with('-') => (root, Some((name, scope))),
+        [root] if !root.starts_with('-') => (root, None, Startup::Normal),
+        [root, flag] if flag == "--interrupt" && !root.starts_with('-') => (root, None, Startup::Interrupted),
+        [root, flag, name, scope] if flag == "--add-token" && !root.starts_with('-') => (root, Some((name, scope)), Startup::Normal),
         _ => {
             eprint!("{USAGE}");
             std::process::exit(2);
@@ -90,7 +97,7 @@ fn main() {
             }
         }
     };
-    let server = match Server::start(prefix) {
+    let server = match Server::start_with(prefix, startup) {
         Ok(s) => s,
         Err(e) => {
             eprintln!("drongo: {}: {e}", root.display());
@@ -100,6 +107,9 @@ fn main() {
     print!("{}", server.herald());
     println!("Prefix: {}", root.display());
     println!("Network: {}", server.attachment());
+    if server.held() {
+        println!("Interrupted before running services: Proceed runs them.");
+    }
     match server.serve_executives() {
         Ok(a) => println!("Executive: telnet {a}"),
         Err(e) => println!("Executive: not listening ({e})"),

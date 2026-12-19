@@ -188,12 +188,12 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Enable | yes | yes | yes | done |
 | Enable Manual Registration | yes |  |  | **missing** |
 | Expunge Mail Gateway | yes |  |  | **missing** |
-| Expunge Service | yes | yes | yes | **missing** |
+| Expunge Service | yes | yes | yes | done (at `drongo <prefix> --interrupt`; deletes CH domains, printers, mailboxes, ports, circuits; FS keeps drawers as Services did) |
 | Force Backup | yes |  |  | done |
 | Insert Floppy |  |  |  | done |
 | Install Font |  |  |  | done |
 | Install From Floppy | yes |  |  | done |
-| Install Service | yes | yes | yes | **missing** |
+| Install Service | yes | yes | yes | done (no floppy: lists expunged services) |
 | Install Test Pattern |  |  |  | done |
 | List Aliases |  |  |  | done |
 | List All RS232C Ports | yes | yes |  | **missing** |
@@ -258,7 +258,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Online Volume | yes |  |  | done |
 | Open Volume | yes | yes |  | done |
 | Print Test Pattern | yes |  |  | done |
-| Proceed | yes | yes |  | **missing** |
+| Proceed | yes | yes |  | done |
 | Quit Connection |  | yes | yes | done |
 | Register Database |  | yes |  | **missing** |
 | Register Server |  | yes | yes | **missing** |
@@ -382,7 +382,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 ### Missing commands by service
 
 - Test (diagnostics): Echo, CIU, Floppy (and its Display Summary Log), Terminal. Done: Test, Show Ethernet Statistics, Dialer and RS232C (answer that the hardware is absent).
-- Server: Copy Volume, Delete Remote Files, Display Summary Log, Expunge Service, Install Service, List Remote Files, Proceed, Register Server, Retrieve Files, Retrieve Remote Files, Run Files, Run Scavenger, Scavenge, Set Remote Directory, Show Connection Statistics, Show Files, Store Files, Display Bad Page Table, Save Log.
+- Server: Copy Volume, Delete Remote Files, Display Summary Log, List Remote Files, Register Server, Retrieve Files, Retrieve Remote Files, Run Files, Run Scavenger, Scavenge, Set Remote Directory, Show Connection Statistics, Show Files, Store Files, Display Bad Page Table, Save Log.
 - Clearinghouse: Add/Change Print Service (Drongo has Rename Print Service), Backup, Compare Databases, Deactivate, Enable Manual Registration.
 - File Service: Backup File System, Copy Container, Delete Obsolete Backup Increments, Scavenge Volume, Show Backup Index, Stop Backup, List Contents, List File Attributes.
 - Mail Service: Add/Change/Delete/List/Show Foreign Gateway(s), Add/Delete/List Foreign Domain(s), Expunge Mail Gateway.

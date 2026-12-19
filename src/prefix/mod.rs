@@ -118,6 +118,9 @@ CREATE TABLE IF NOT EXISTS services (
     name TEXT PRIMARY KEY,
     active INTEGER NOT NULL DEFAULT 0
 );
+CREATE TABLE IF NOT EXISTS expunged (
+    name TEXT PRIMARY KEY
+);
 CREATE TABLE IF NOT EXISTS api_tokens (
     id INTEGER PRIMARY KEY,
     name TEXT NOT NULL UNIQUE,
@@ -215,6 +218,22 @@ impl Prefix {
 
     pub fn set_active(&self, s: Service, active: bool) -> Result<()> {
         self.config.lock().execute("UPDATE services SET active = ?2 WHERE name = ?1", params![s.name(), i64::from(active)])?;
+        Ok(())
+    }
+
+    /// Whether a service is installed: every service is until Expunge
+    /// Service removes it, and again once Install Service puts it back.
+    pub fn installed(&self, s: Service) -> bool {
+        self.config.lock().query_row("SELECT COUNT(*) FROM expunged WHERE name = ?1", params![s.name()], |r| r.get::<_, i64>(0)).map_or(true, |n| n == 0)
+    }
+
+    pub fn set_installed(&self, s: Service, installed: bool) -> Result<()> {
+        let c = self.config.lock();
+        if installed {
+            c.execute("DELETE FROM expunged WHERE name = ?1", params![s.name()])?;
+        } else {
+            c.execute("INSERT OR IGNORE INTO expunged (name) VALUES (?1)", params![s.name()])?;
+        }
         Ok(())
     }
 

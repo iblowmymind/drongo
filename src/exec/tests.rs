@@ -101,7 +101,7 @@ fn a_question_mark_lists_the_verbs_then_puts_the_prompt_and_the_line_back() {
     // joined by commas; then the prompt again.
     let out = session(&srv, "?", false);
     assert!(out.starts_with(">?\n        Activate, Add, Change, "), "{out}");
-    assert!(out.contains(" Test, Unload, Boot, Clearinghouse,\n        External, File, ") && out.ends_with("Pup, Time\n>"), "{out}");
+    assert!(out.contains(" Test, Unload, Boot,\n        Clearinghouse, External, File, ") && out.ends_with("Pup, Time\n>"), "{out}");
     // After a letter, each verb's commands on a line: the first in full,
     // the rest by their objects; the line comes back to be finished.
     let out = session(&srv, "l?ist se\r", false);
@@ -222,3 +222,34 @@ fn an_unloaded_service_is_not_run_and_stays_off_the_active_list() {
 }
 
 
+
+#[test]
+fn at_the_interrupt_a_service_is_expunged_with_its_data_proceed_runs_the_rest_and_install_puts_it_back() {
+    let d = std::env::temp_dir().join(format!("drongo-exec-expunge-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    let p = Prefix::open(&d).unwrap();
+    crate::genesis::for_tests(&p);
+    p.set("Network", "NetHub Address", "127.0.0.1:0").unwrap();
+    let srv = Server::start_with(p, crate::server::Startup::Interrupted).unwrap();
+    assert!(srv.contexts().is_empty(), "nothing runs before Proceed");
+    assert!(!srv.spool.printers().unwrap().is_empty());
+    // Before the interrupt is left, Expunge Service lists every service.
+    let out = session(&srv, "expunge service\r3\ry\ry\r", false);
+    assert!(out.contains("Select choices:\n1 Clearinghouse Service\n2 File Service\n3 Print Service"), "{out}");
+    assert!(out.contains("PS: Confirm? (Y/N): y\nReady to delete all Print Service data, INCLUDING font files? (Y/N): y\nExpunging Print Service.\nPrint Service expunged."), "{out}");
+    assert!(srv.spool.printers().unwrap().is_empty(), "the printers, queues and fonts are gone");
+    assert!(!srv.prefix.installed(Service::Print) && !srv.prefix.active().contains(&Service::Print));
+    let out = session(&srv, "proceed\r", false);
+    assert!(out.contains("Clearinghouse Service run.") && !out.contains("Print Service run."), "{out}");
+    assert!(!srv.held() && srv.state(Service::Print).is_none());
+    // After Proceed there is no Expunge Service, and Print cannot be run.
+    let out = session(&srv, "e?\x03run service\r", false);
+    assert!(out.contains("Eject Floppy\n        Enable\n") && !out.contains("Expunge"), "{out}");
+    assert!(!out.contains("Print Service"), "{out}");
+    let out = session(&srv, "install service\r1\ry\rrun service\r1\r", false);
+    assert!(out.contains("Installation choices:\n1 Print Service\n"), "{out}");
+    assert!(out.contains("Installing Print Service... done.\nPrint Service: Activate? (Y/N): y\nPrint Service activated."), "{out}");
+    assert!(out.contains("Print Service run."), "{out}");
+    let out = session(&srv, "install service\r", false);
+    assert!(out.contains("No services were found on this floppy."), "{out}");
+}
