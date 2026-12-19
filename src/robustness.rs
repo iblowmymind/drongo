@@ -1,0 +1,141 @@
+//! Nothing a client on the network or a file in the prefix can send makes
+//! the server panic or run out of memory: parsers refuse what they cannot
+//! read, and every Courier program answers or rejects whatever arguments
+//! it is called with.
+//!
+//! The inputs are pseudo-random but fixed, so a failure repeats.
+
+use crate::xns::authentication::hash;
+use crate::xns::clearinghouse::tests::directory_with;
+use crate::xns::courier::{Outcome, Reader, Writer};
+use crate::xns::filing::{self, attributes, serial};
+use crate::chs::Name;
+use crate::xns::Offered;
+use std::sync::Arc;
+
+/// A fixed sequence of pseudo-random numbers (xorshift).
+struct Random(u64);
+
+impl Random {
+    fn next(&mut self) -> u32 {
+        self.0 ^= self.0 << 13;
+        self.0 ^= self.0 >> 7;
+        self.0 ^= self.0 << 17;
+        (self.0 >> 24) as u32
+    }
+
+    fn bytes(&mut self, len: usize) -> Vec<u8> {
+        (0..len).map(|_| self.next() as u8).collect()
+    }
+
+    fn text(&mut self, alphabet: &[char], max: usize) -> String {
+        let len = self.next() as usize % max;
+        (0..len).map(|_| alphabet[self.next() as usize % alphabet.len()]).collect()
+    }
+}
+
+fn temp(tag: &str) -> std::path::PathBuf {
+    let d = std::env::temp_dir().join(format!("drongo-robust-{tag}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).unwrap();
+    d
+}
+
+/// A finished bulk transfer, for calls that receive one.
+fn finish(o: Outcome, random: &mut Random) {
+    if let Outcome::ReceiveBulk(finish) = o {
+        let n = random.next() as usize % 400;
+        let _ = (finish.0)(Ok(random.bytes(n)));
+    }
+}
+
+#[test]
+fn text_parsers_refuse_what_they_cannot_read() {
+    let mut random = Random(0x243f_6a88_85a3_08d3);
+    let alphabet: Vec<char> = "abzAZ09 =.,:;[]<>!*#-_+/\\'\"()\n\r\t\0@^|~éß€ 12345yYmMdDhHsS%".chars().collect();
+    for _ in 0..8000 {
+        let s = random.text(&alphabet, 40);
+        let _ = crate::BootFile::parse(&s);
+        let _ = crate::store::Share::parse(&s);
+        let _ = crate::store::Request::parse(Some(&s), &s, Some(&s), Some(&s));
+        let _ = crate::store::pattern(&s, "Cedar>Top>X.df");
+        let _ = crate::store::parse_date(&s);
+        let _ = crate::ftp::parse_plist(s.as_bytes());
+        let _ = filing::tree::parse_sidecar(&s);
+        let _ = filing::parse_pathname(s.as_bytes());
+        let _ = attributes::matches(s.as_bytes(), b"Recent Purchases");
+        let _ = crate::chs::Name::parse(&s, &crate::chs::Name::default());
+        let _ = crate::chs::matches(&s, "Debbie M. Jansen");
+        let _ = crate::time::ClockOffset::parse(&s);
+        let _ = crate::time::DateTime::parse(&s);
+        let _ = crate::time::Zone::parse(&s);
+        let _ = crate::prefix::profile::parse_processor(&s);
+        let _ = crate::boot_service::parse_profile(&s);
+        for kind in [crate::prefix::profile::Kind::Text, crate::prefix::profile::Kind::Name, crate::prefix::profile::Kind::Address, crate::prefix::profile::Kind::Processor, crate::prefix::profile::Kind::Offset] {
+            let _ = crate::prefix::profile::check(kind, &s);
+        }
+        let _ = crate::exec::parse_choices(&s, 9);
+        let _ = crate::exec::format::parse_number(&s);
+    }
+}
+
+#[test]
+fn files_from_a_prefix_or_a_floppy_are_refused_or_read_never_a_panic() {
+    let mut random = Random(0x1357_9bdf_2468_ace0);
+    for round in 0..600 {
+        let len = random.next() as usize % 4000;
+        let mut b = random.bytes(len);
+        // Some start as the formats do, to get past the first check.
+        let head: &[u8] = match round % 3 {
+            0 => b"Interpress/Xerox/3.0 ",
+            1 => &[0; 4],
+            _ => &[],
+        };
+        b.splice(0..0, head.iter().copied());
+        let _ = crate::print::interpress::parse(&b);
+        let _ = crate::print::interpress::decode_string(&b);
+        let _ = crate::floppy::Floppy::parse(&b);
+    }
+}
+
+#[test]
+fn courier_calls_from_a_client_are_refused_or_answered_never_a_panic() {
+    let mut random = Random(0x0bad_cafe_f00d_d00d);
+    let dir = temp("courier");
+    std::fs::write(dir.join("file"), b"content").unwrap();
+    let ch = directory_with(&[("U", "p")], Offered { filing: true, ..Offered::default() });
+    let share = crate::store::Share { server: String::new(), volume: "V".into(), dir: dir.clone() };
+    let fs = Arc::new(filing::Service::new(filing::tree::Tree::new(vec![share]), ch.clone()));
+    let mut logon = Writer::default();
+    Name::new("Dunnock", "Dunnock", "Xerox").write(&mut logon);
+    let mut user = Writer::default();
+    Name::new("U", "Dunnock", "Xerox").write(&mut user);
+    let user: Vec<u16> = user.done().chunks(2).map(|c| u16::from_be_bytes([c[0], c[1]])).collect();
+    logon.word(0).words(&user).word(0).words(&[hash("p")]);
+    let Outcome::Return(session) = fs.call(6, 0, &logon.done()) else { panic!("logon") };
+    let mail_store = Arc::new(crate::mail::Store::open(&dir.join("mail")).unwrap());
+    let _ = mail_store.add_mailbox("U:Dunnock:Xerox");
+    let mail = Arc::new(crate::xns::mail::Service::new(mail_store, ch.clone()));
+    for round in 0..4000 {
+        let len = random.next() as usize % 160;
+        let mut args = random.bytes(len);
+        // Half the Filing calls get a valid session after their
+        // arguments, so they reach the procedures.
+        if round % 2 == 0 {
+            args.extend(&session);
+        }
+        let procedure = (random.next() % 26) as u16;
+        let version = (random.next() % 8) as u16;
+        finish(fs.call(4 + version % 3, procedure, &args), &mut random);
+        let _ = crate::xns::clearinghouse::call(&ch, 2 + version % 2, procedure, &args);
+        let _ = crate::xns::clearinghouse::call_acl(&ch, 2 + version % 2, procedure, &args);
+        let _ = crate::xns::authentication::call(&ch, 1 + version % 2, procedure, &args);
+        let _ = crate::xns::gap::call(&ch, None, 2 + version % 2, procedure, &args);
+        finish(mail.call_transport(4 + version % 2, procedure, &args), &mut random);
+        finish(mail.call_inbasket(1 + version % 2, procedure, &args), &mut random);
+        let _ = attributes::read_scope(&mut Reader::new(&args));
+        let _ = attributes::Filter::read(&mut Reader::new(&args));
+        let _ = serial::read_stream(&mut Reader::new(&args), 1000);
+    }
+    let _ = std::fs::remove_dir_all(dir);
+}

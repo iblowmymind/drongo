@@ -932,3 +932,5 @@ fn misc(net: &Arc<PupNet>, h: u8, p: &Pup, names: &[(String, u8, u32)], client_n
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod robustness;
