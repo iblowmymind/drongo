@@ -131,6 +131,8 @@ pub struct Server {
     pub ecs: Arc<crate::ecs::Ports>,
     /// The Internetwork Routing Service's circuits and router (`irs/`).
     pub irs: Arc<crate::irs::Router>,
+    /// The Server Monitor Service's monitored servers (`sms/`).
+    pub sms: Arc<crate::sms::Monitor>,
     /// The File Service's connections and statistics (Show Activity,
     /// Show Statistics).
     pub filing_activity: Arc<crate::xns::filing::activity::Activity>,
@@ -208,6 +210,7 @@ impl Server {
         let boot = Arc::new(crate::boot_service::BootService::open(&prefix.path("boot"))?);
         let ecs = Arc::new(crate::ecs::Ports::open(&prefix.path("ecs"))?);
         let irs = crate::irs::Router::open(&prefix.path("irs"))?;
+        let sms = Arc::new(crate::sms::Monitor::open(&prefix.path("sms"))?);
         let s = Arc::new_cyclic(|me| Server {
             prefix,
             chs,
@@ -217,6 +220,7 @@ impl Server {
             boot,
             ecs,
             irs,
+            sms,
             filing_activity: Arc::default(),
             directory_counters: Arc::default(),
             ethernet: Arc::default(),
@@ -244,6 +248,14 @@ impl Server {
     fn keep_schedules(&self) {
         let me = self.me.clone();
         std::thread::spawn(move || loop {
+            std::thread::sleep(std::time::Duration::from_secs(15));
+            let Some(s) = me.upgrade() else { break };
+            if s.state(Service::ServerMonitor) == Some(Run::Started) {
+                s.monitor_servers(now_unix());
+            }
+        });
+        let me = self.me.clone();
+        std::thread::spawn(move || loop {
             std::thread::sleep(std::time::Duration::from_secs(300));
             let Some(s) = me.upgrade() else { break };
             let now = now_unix();
@@ -255,6 +267,32 @@ impl Server {
                 s.keep_file_backups(now);
             }
         });
+    }
+
+    /// The Server Monitor Service's polls: each server whose sampling
+    /// period has passed is sent an Echo (three tries); its users hear by
+    /// mail when it goes down or comes back.
+    pub fn monitor_servers(&self, now: i64) {
+        for w in self.sms.due(now) {
+            let to = crate::xns::idp::Addr { net: w.net.to_be_bytes(), host: w.host, socket: 0 };
+            let answered = (0..3).any(|_| self.client.echo(to, std::time::Duration::from_secs(2)));
+            if let Some(c) = self.sms.polled(&w.name, answered, now) {
+                self.notify_monitor_change(&c);
+            }
+        }
+    }
+
+    pub fn notify_monitor_change(&self, c: &crate::sms::Change) {
+        let state = if c.up { crate::sms::Health::Responding } else { crate::sms::Health::NotResponding };
+        self.log("Server Monitor Service", &format!("{}: {}.", c.server, state.text()));
+        let users: Vec<String> = self.sms.notifications(&c.server).unwrap_or_default().into_iter().map(|n| n.user).collect();
+        if users.is_empty() {
+            return;
+        }
+        let at = crate::exec::format::local_date(c.at);
+        let text = format!("Server: {}\rServer state: {}\rTime: {at}\r", c.server, state.text());
+        let subject = format!("Server Monitor Service: {} {}", c.server, state.text());
+        let _ = self.mail.post_text(&self.name(), &subject, &text, &users);
     }
 
     /// Automatic File Service backups: start each volume's when its
@@ -567,6 +605,7 @@ impl Server {
                 self.irs.set_here(self.here(), &self.name());
                 self.irs.start_service();
             }
+            Service::ServerMonitor => self.sms.start_session(now_unix()),
             _ => {}
         }
     }

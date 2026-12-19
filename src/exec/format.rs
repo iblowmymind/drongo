@@ -57,6 +57,11 @@ pub fn date(t: DateTime) -> String {
     format!("{}-{}-{:02} {:02}:{:02}:{:02}", t.day, MONTHS[t.month as usize - 1], t.year.rem_euclid(100), t.hour, t.minute, t.second)
 }
 
+/// A moment as [`date`] writes it, in the server's local time.
+pub fn local_date(unix: i64) -> String {
+    date(DateTime::from_unix(unix + crate::time::host_utc_offset()))
+}
+
 const FULL_MONTHS: [&str; 12] = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 /// `December 5, 1984 13:23:11`, as file listings show a file's date.

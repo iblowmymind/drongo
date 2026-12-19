@@ -743,15 +743,15 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 
 | Module | Configuration | Entries | Drongo | Status |
 |---|---|---|---|---|
-| AsynMessagesImpl | SMServiceConfig/ServerMonitorConfig | 16 | none yet | **open** |
+| AsynMessagesImpl | SMServiceConfig/ServerMonitorConfig | 16 | none yet | read (exports Courier program 34 (events, immediate notices; not built)) |
 | SMEventsIRSImpl | SMServiceConfig | 3 | none yet | **open** |
 | SMFunXMessagesImpl | SMServiceConfig/ServerMonitorConfig | 4 | none yet | **open** |
-| SMOperatorImpl | SMServiceConfig/SMOperatorConfig | 68 | none yet | **open** |
+| SMOperatorImpl | SMServiceConfig/SMOperatorConfig | 68 | none yet | read (commands and prompts from SMS.messages (Drongo sms)) |
 | SMOperatorSupport | SMServiceConfig/SMOperatorConfig | 31 | none yet | **open** |
 | SMSPFImpl | SMServiceConfig/SMOperatorConfig | 16 | none yet | **open** |
 | SMXMessagesImplA | SMServiceConfig/SMOperatorConfig | 4 | none yet | **open** |
 | SMXMessagesImplB | SMServiceConfig/SMOperatorConfig | 2 | none yet | **open** |
-| ServerMonitorImpl | SMServiceConfig/ServerMonitorConfig | 50 | none yet | **open** |
+| ServerMonitorImpl | SMServiceConfig/ServerMonitorConfig | 50 | none yet | read (polls through Socket/Router; registration via ESRRegistrar (not built)) |
 | ServerMonitorNotify | SMServiceConfig/ServerMonitorConfig | 16 | none yet | **open** |
 | ServerMonitorSDF | ServerMonitorSDF | 2 | none yet | **open** |
 | ServerMonitorSupport | SMServiceConfig/ServerMonitorConfig | 14 | none yet | **open** |

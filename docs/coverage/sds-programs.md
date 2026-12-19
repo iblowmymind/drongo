@@ -2557,8 +2557,8 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | FetchExtAttribute |  | yes | **open** |
 | FileDate |  | yes | **open** |
 | FileDirName |  | yes | **open** |
-| fileExists |  | yes | **open** |
 | FileExists |  | yes | **open** |
+| fileExists |  | yes | **open** |
 | FileIDToAttr |  | yes | **open** |
 | FileInUse |  | yes | **open** |
 | FileNameFromPathname |  | yes | **open** |

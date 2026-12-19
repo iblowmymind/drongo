@@ -89,6 +89,7 @@ print/<printer>/  fnt/ (Interpress fonts), spool/, hist/ (printed PDFs)
 mail/             mailboxes and messages
 ecs/config.db     RS-232-C ports
 irs/config.db     Internetwork Routing Service circuits
+sms/config.db     Server Monitor Service: monitored servers, who is told
 boot/             the Boot Service's working directory, BootService.profile
 time/  log/       the Time Service's state, the server log files
 ```
@@ -113,6 +114,7 @@ prefix's `secret.key`.
 | Remote System Administration | The Services Executive over GAP, from a workstation's terminal emulator. |
 | Boot Service | Network booting and network installation for the 8010 and 6085 (Pilot boot files, microcode, germs; floppies read in place). |
 | Time Service | The time, zone and daylight-saving days. |
+| Server Monitor Service | Polls other servers and mails their administrators when one goes down or comes back. |
 | Internetwork Routing Service | Joins networks: circuits between Drongo servers over TCP, routing information every 30 seconds. |
 | Pup | FTP, Leaf, Grapevine mail, name and time lookup, EFTP and Pup boot for the Alto, Dolphin and Dorado. |
 
@@ -139,7 +141,7 @@ network then reach the services and workstations on the other.
 The Executive takes the commands of the Xerox Services 10/11 Executive
 with the same syntax and the same line editing: `?` lists what can be
 typed next, SPACE completes a word, and every service has its context
-(`CHS>`, `FS>`, `PS>`, `MS>`, `ECS>`, `BS>`, `IRS>`). Logon, Enable,
+(`CHS>`, `FS>`, `PS>`, `MS>`, `ECS>`, `BS>`, `IRS>`, `SMS>`). Logon, Enable,
 List Services, Change Profile, Add User, List Volumes, Backup File
 System and the rest work as their manuals describe. Commands Drongo adds
 for an emulated server, such as Insert Floppy and Add Management Token,

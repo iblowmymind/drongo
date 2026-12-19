@@ -9,7 +9,7 @@
 //!   fs/<volume>/       a volume's files
 //!   print/config.db    printers
 //!   print/<printer>/   fnt/ (Interpress fonts), spool/, hist/ (PDFs)
-//!   mail/  ecs/  boot/  time/  log/
+//!   mail/  ecs/  irs/  sms/  boot/  time/  log/
 //! ```
 //!
 //! An empty or missing folder is initialized: the folders, the databases
@@ -28,7 +28,7 @@ use std::sync::{Mutex, MutexGuard};
 pub use secret::Sealer;
 
 /// The folders every prefix has.
-pub const FOLDERS: [&str; 10] = ["chs", "fs", "print", "mail", "ecs", "irs", "boot", "time", "log", "spool"];
+pub const FOLDERS: [&str; 11] = ["chs", "fs", "print", "mail", "ecs", "irs", "sms", "boot", "time", "log", "spool"];
 
 /// The schema version this build writes.
 pub const SCHEMA: i64 = 1;

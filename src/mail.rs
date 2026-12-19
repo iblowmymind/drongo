@@ -16,6 +16,17 @@ pub type Result<T> = std::result::Result<T, Error>;
 
 /// The most mailboxes, messages in one, body parts of a message, and
 /// bytes of one message.
+/// MailFormat 3 and the Mail Transport envelope (PARC archive
+/// MailFormat3.cr, EnvelopeFormat1.cr).
+pub mod heading {
+    pub const STANDARD_MESSAGE: u32 = 4;
+    pub const HEADING_PART: u32 = 0;
+    pub const MULTINATIONAL_NOTE: u32 = 5;
+    pub const ORIGINATOR: u32 = 2;
+    pub const PRIMARY_RECIPIENTS: u32 = 4;
+    pub const SUBJECT: u32 = 10;
+}
+
 pub const MAX_MAILBOXES: usize = 10_000;
 pub const MAX_MESSAGES: usize = 5_000;
 pub const MAX_PARTS: usize = 500;
@@ -168,6 +179,39 @@ impl Store {
         }
         self.collect(id)?;
         Ok(id)
+    }
+
+    /// Post a note the server writes itself (a Server Monitor Service
+    /// notification): a MailFormat 3 standard message (contents type 4)
+    /// with a heading of originator, recipients and subject, and the text
+    /// as a multinational note.
+    pub fn post_text(&self, originator: &str, subject: &str, text: &str, to: &[String]) -> Result<i64> {
+        use crate::xns::courier::Writer;
+        let rname = |w: &mut Writer, n: &str| {
+            let mut parts = n.splitn(3, ':');
+            w.word(0);
+            for _ in 0..3 {
+                w.string(parts.next().unwrap_or(""));
+            }
+        };
+        let attribute = |h: &mut Writer, kind: u32, value: &mut Writer| {
+            let v = value.done();
+            h.long(kind).word((v.len() / 2) as u16).bytes(&v);
+        };
+        let mut h = Writer::default();
+        h.word(3);
+        let mut v = Writer::default();
+        rname(&mut v, originator);
+        attribute(&mut h, heading::ORIGINATOR, &mut v);
+        v.word(to.len() as u16);
+        for n in to {
+            rname(&mut v, n);
+        }
+        attribute(&mut h, heading::PRIMARY_RECIPIENTS, &mut v);
+        v.string(subject);
+        attribute(&mut h, heading::SUBJECT, &mut v);
+        let parts = [(heading::HEADING_PART, h.done()), (heading::MULTINATIONAL_NOTE, text.as_bytes().to_vec())];
+        self.post(originator, heading::STANDARD_MESSAGE, &[], &parts, to)
     }
 
     pub fn message(&self, id: i64) -> Result<Option<Message>> {

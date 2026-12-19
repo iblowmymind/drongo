@@ -53,3 +53,6 @@ Gap3_Create	read	terminal session kinds, two transports, service, errors 0/2/17/
 CHServerDispatcher	checked	procedure dispatch: Courier number to CHADC/CHReader entries
 CHADC	checked	update order: arguments and lookups before rights; illegal properties (this commit)
 CHReader	read	LookupObject, ListProperties flow; RetrieveItem/Members/IsMember open
+ServerMonitorImpl	read	polls through Socket/Router; registration via ESRRegistrar (not built)
+AsynMessagesImpl	read	exports Courier program 34 (events, immediate notices; not built)
+SMOperatorImpl	read	commands and prompts from SMS.messages (Drongo sms)

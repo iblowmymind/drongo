@@ -210,6 +210,29 @@ impl Endpoint {
         self.close_socket(socket);
         got
     }
+
+    /// Whether `to` answers an Echo request within `wait`.
+    pub fn echo(&self, to: Addr, wait: Duration) -> bool {
+        let Some(here) = self.here() else { return false };
+        let Ok((socket, rx)) = self.open_socket() else { return false };
+        let body = Writer::default().word(crate::ECHO_REQUEST).word(socket).done();
+        let from = Addr { net: here.net, host: here.host, socket };
+        let to = Addr { socket: crate::XNS_ECHO_SOCKET, ..to };
+        let mut answered = false;
+        if self.send(&idp::build(crate::IDP_ECHO, to, from, &body)).is_ok() {
+            let end = Instant::now() + wait;
+            while let Ok(pkt) = rx.recv_timeout(end.saturating_duration_since(Instant::now())) {
+                let Some(p) = Packet::parse(&pkt) else { continue };
+                let mut r = Reader::new(p.data);
+                if p.ptype == crate::IDP_ECHO && r.word() == Ok(crate::ECHO_REPLY) && r.word() == Ok(socket) {
+                    answered = true;
+                    break;
+                }
+            }
+        }
+        self.close_socket(socket);
+        answered
+    }
 }
 
 /// Sequence numbers wrap: a is before b.

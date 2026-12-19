@@ -106,7 +106,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Add Mailbox | yes |  |  | done |
 | Add Management Token |  |  |  | done |
 | Add Member | yes |  |  | done |
-| Add Monitored Server | yes | yes |  | **missing** |
+| Add Monitored Server | yes | yes |  | done |
 | Add NEC 6300 Host |  | yes |  | **missing** |
 | Add Partner | yes |  |  | **missing** |
 | Add Port | yes |  |  | **missing** |
@@ -115,7 +115,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Add Siemens 9750 Host |  | yes |  | **missing** |
 | Add Univac 50 Host |  | yes |  | **missing** |
 | Add User | yes |  |  | done |
-| Add User Notification | yes | yes |  | **missing** |
+| Add User Notification | yes | yes |  | done |
 | Add Workstation | yes |  |  | done |
 | Add X.25 Network | yes |  |  | **missing** |
 | Assign Fujitsu 6650 Host |  | yes |  | **missing** |
@@ -128,7 +128,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Backup | yes |  |  | done (CHS: to any File Service's Clearinghouse drawer, two versions kept) |
 | Backup Databases |  | yes |  | **missing** |
 | Backup File System | yes |  |  | done (increments to a rigid backup volume; Stop Backup ends one early) |
-| Backup Server Monitor | yes | yes |  | **missing** |
+| Backup Server Monitor | yes | yes |  | done |
 | Cancel Document | yes |  |  | done |
 | Change Circuit | yes |  |  | done |
 | Change Communication Interface Unit | yes | yes |  | **missing** |
@@ -149,7 +149,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Change Print Service | yes |  |  | done (after Enable Manual Registration) |
 | Change Profile | yes | yes | yes | done |
 | Change RS232C Port | yes | yes |  | done |
-| Change Sampling Rate | yes | yes |  | **missing** |
+| Change Sampling Rate | yes | yes |  | done |
 | Change Siemens 9750 Host |  | yes |  | **missing** |
 | Change Univac 50 Host |  | yes |  | **missing** |
 | Change User | yes |  |  | done |
@@ -163,6 +163,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Deactivate | yes |  |  | n/a (Services 10 booklet's name for Deactivate Service) |
 | Deactivate Service | yes | yes |  | done |
 | Delete | yes |  |  | done |
+| Delete Remote Server's Event Recipient |  | yes |  | **partial** (says "Not implemented.": Drongo has no ESR yet) |
 | Delete Alias | yes |  |  | done |
 | Delete Any RS232C Port |  | yes |  | **missing** |
 | Delete Circuit | yes |  |  | done |
@@ -246,7 +247,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | List Mailboxes | yes |  |  | done |
 | List Management Tokens |  |  |  | done |
 | List Members |  |  |  | done |
-| List Monitored Servers |  | yes |  | **missing** |
+| List Monitored Servers |  | yes |  | done |
 | List NEC 6300 Host |  | yes |  | **missing** |
 | List Organizations |  |  |  | done |
 | List Print Services |  |  |  | done |
@@ -262,7 +263,8 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | List Test Patterns |  |  |  | done |
 | List Traces |  |  | yes | **missing** |
 | List Univac 50 Host |  | yes |  | **missing** |
-| List User Notifications |  | yes |  | **missing** |
+| List Remote Server's Event Recipients |  | yes |  | **partial** (says "Not implemented.": Drongo has no ESR yet) |
+| List User Notifications |  | yes |  | done |
 | List Users |  |  |  | done |
 | List Volumes |  | yes |  | done |
 | List Workstations |  |  |  | done |
@@ -277,8 +279,8 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Quit Connection |  | yes | yes | done |
 | Register Database |  | yes |  | **missing** |
 | Register Server |  | yes | yes | done |
-| Remove Monitored Server |  | yes |  | **missing** |
-| Remove User Notification |  | yes |  | **missing** |
+| Remove Monitored Server |  | yes |  | done |
+| Remove User Notification |  | yes |  | done |
 | Rename Print Service |  |  |  | done |
 | Rename Service |  | yes |  | **missing** |
 | Report Disk Usage |  |  |  | done |
@@ -338,7 +340,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Show Logged On User | yes | yes | yes | done |
 | Show Mail Service |  |  |  | done |
 | Show Message Lengths | yes |  |  | done |
-| Show Monitored Server Statistics | yes | yes |  | **missing** |
+| Show Monitored Server Statistics | yes | yes |  | done |
 | Show Monitoring Profile | yes |  |  | **missing** |
 | Show Network |  |  |  | done |
 | Show Organization | yes |  |  | done |
@@ -351,7 +353,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Show Scavenger Log | yes | yes |  | done |
 | Show Server |  |  | yes | **missing** |
 | Show Server Log |  |  |  | done |
-| Show Server Monitor Configuration | yes | yes |  | **missing** |
+| Show Server Monitor Configuration | yes | yes |  | done |
 | Show Software Options | yes |  |  | out of scope (owner: no software options) |
 | Show Statistics | yes |  |  | done |
 | Show Status | yes |  |  | done |
@@ -394,7 +396,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Unload Service |  |  |  | done |
 | Unregister Server |  |  | yes | **missing** |
 | Verify Clearinghouse Entries |  | yes |  | done |
-| Verify Monitored Server |  | yes |  | **missing** |
+| Verify Monitored Server |  | yes |  | done |
 | Wakeup Printer |  |  |  | done |
 
 ### Missing commands by service
@@ -407,7 +409,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 - Print Service: Set Formatting Options, Set Printing Options, Set Target Print Service, Set/Show Interpretation.
 - External Communication Service: List All RS232C Ports, Delete Any RS232C Port, Set Flow Control, Set Protocol, Communication Interface Units, IBM 3270, Siemens 9750, Fujitsu 6650, Hitachi 560, NEC 6300 and Univac 50 hosts and emulation.
 - Internetwork Routing Service: Add/Delete X.25 Network.
-- Services not yet in Drongo: Server Monitor Service, Communications Monitoring Service, Remote Batch Service, Gateway Service, Librarian Service, Interactive Terminal Service (its own commands).
+- Services not yet in Drongo: Communications Monitoring Service, Remote Batch Service, Gateway Service, Librarian Service, Interactive Terminal Service (its own commands).
 - SDS 14 only: List/Start/Stop/Delete Trace, Show Server, Unregister Server.
 
 ## Behaviour by service
@@ -467,6 +469,16 @@ Still to do: the serialized-file format against `deserialize_*`, and the File Se
 - Services 11.2 `TimeServerImpl` answers with version 2, type 2 (response), the time, then the zone direction, hours and minutes, the daylight-time start and end days (masked to 11 and 9 bits), whether the tolerance is known, and the tolerance as a long. Drongo's answer has the same fields in the same order. The tolerance value Services gives comes from `TimeServerClockImpl` and has not been read.
 
 ### Server Monitor
+
+Built from Services 11.2 `SMServiceConfig` (`ServerMonitorImpl`, `ServerMonitorNotify`, `AsynMessagesImpl`, `SMOperatorImpl`; no symbols) with `SMS.messages`, and the Server Monitor Service 10.0 booklet.
+
+- Commands: the fifteen of `SMS.messages` 3-17, with its prompts and messages word for word (Server name, Sampling rate in minutes, Add another monitored server?, Immediate Notification?, Workstation name (or address), Choose option, Backup location, Restore configuration from backup?, the server line `<name> (Net <net>,  Processor <processor>) <state>`, the statistics lines, the states unknown, responding, not sure yet, not responding).
+- Polling: `ServerMonitorImpl` sends its own packets through `Socket` and `Router`, not Courier; Drongo polls with an XNS Echo, three tries, every sampling period. One missed poll is "not sure yet", the next "not responding"; this order is read from the states the messages name, not from the code.
+- Events: Services registers the monitor as an event recipient with each server's ESR (`ESRRegistrar`) and exports Courier program 34 (`AsynMessagesImpl` entry 4) for the reports and for immediate notices to workstations. Drongo has no ESR, so Add Monitored Server says the Services message for a server without event reporting, and the event recipient commands say "Not implemented." (`SMS.messages` 144).
+- Notifications: users on a server's list get a MailFormat 3 note when it goes down or comes back (the Services notice comes from `NetMgtMail`, whose text is not on the floppies, so the wording is Drongo's). Immediate notification to a workstation is recorded but not sent.
+- Configuration: `sms/config.db`; Backup Server Monitor stores the file "Server Monitor database" at a File Service path, and Start offers to restore from it, as the booklet describes.
+
+Still to do: the ESR (event reporting) on Drongo's own servers and program 34, which would let a Services 11 monitor register with Drongo and Drongo's monitor take events.
 
 ### Librarian
 
