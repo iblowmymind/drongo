@@ -12,6 +12,7 @@ pub mod dashboard;
 pub mod ecs;
 pub mod executive;
 pub mod files;
+pub mod genesis;
 pub mod irs;
 pub mod log;
 pub mod mail;
@@ -142,6 +143,7 @@ pub struct ServerPages {
     pub executive: executive::State,
     pub log: log::State,
     pub security: security::State,
+    pub genesis: genesis::State,
 }
 
 /// The fleet-wide pages' state.
@@ -181,6 +183,9 @@ pub fn waiting(ui: &mut egui::Ui, conn: &Connection) {
                 ui.spinner();
                 widgets::quiet(ui, "Connecting…");
             });
+        }
+        Link::NotSetUp => {
+            widgets::quiet(ui, "This server has not been set up yet.");
         }
         l @ (Link::Online | Link::Unauthorized | Link::Unreachable(_)) => {
             widgets::card(ui, "Not connected", |ui| {

@@ -57,6 +57,8 @@ impl std::fmt::Display for Error {
 pub struct Fault {
     pub kind: FaultKind,
     pub message: String,
+    /// The parameter at fault, when the server names one (`data.field`).
+    pub field: Option<String>,
 }
 
 /// The JSON-RPC error codes Drongo answers with.
@@ -69,6 +71,9 @@ pub enum FaultKind {
     /// The token's scope does not cover the method.
     Forbidden,
     Unauthorized,
+    /// The server has not been through genesis yet: it answers only
+    /// `genesis.*`.
+    NotSetUp,
     /// The server refused or failed what was asked.
     Refused,
     Other(i64),
@@ -83,6 +88,7 @@ impl FaultKind {
             -32602 => FaultKind::InvalidParams,
             -32003 => FaultKind::Forbidden,
             -32001 => FaultKind::Unauthorized,
+            -32004 => FaultKind::NotSetUp,
             -32000 => FaultKind::Refused,
             other => FaultKind::Other(other),
         }
@@ -92,7 +98,8 @@ impl FaultKind {
 fn fault_of(v: &Value) -> Fault {
     let code = v.get("code").and_then(Value::as_i64).unwrap_or(0);
     let message = v.get("message").and_then(Value::as_str).unwrap_or("The server gave no reason.").to_string();
-    Fault { kind: FaultKind::from_code(code), message }
+    let field = v.get("data").and_then(|d| d.get("field")).and_then(Value::as_str).map(str::to_string);
+    Fault { kind: FaultKind::from_code(code), message, field }
 }
 
 /// A connection to one server, kept open between calls and opened again

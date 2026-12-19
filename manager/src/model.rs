@@ -497,6 +497,24 @@ pub struct ProfileEntry {
     pub kind: Kind,
 }
 
+/// What `genesis.run` answers: the server's new name and network, and
+/// an admin token for the manager to keep in place of the setup token.
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+pub struct Genesis {
+    pub server: String,
+    pub network: u32,
+    pub token: String,
+}
+
+/// A network number as the server reads what was typed
+/// (`genesis.parseNetwork`).
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+pub struct NetworkNumber {
+    pub network: u32,
+    /// The number written the way the server shows it.
+    pub text: String,
+}
+
 /// Read a value as `T`, saying which method it came from when it is not.
 pub fn parse<T: serde::de::DeserializeOwned>(method: &str, v: Value) -> Result<T, String> {
     serde_json::from_value(v).map_err(|e| format!("{method}: {e}"))

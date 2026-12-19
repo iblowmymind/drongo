@@ -68,7 +68,7 @@ fn batch_answers_come_back_in_call_order_whatever_order_the_server_sends() {
     let mut c = Client::new(Endpoint { address: addr, token: "t".into() });
     let got = c.batch(&[("a", json!({})), ("b", json!({}))]).unwrap();
     assert_eq!(got[0], Ok(json!(5)));
-    assert_eq!(got[1], Err(Error::Fault(Fault { kind: FaultKind::Forbidden, message: "needs admin".into() })));
+    assert_eq!(got[1], Err(Error::Fault(Fault { kind: FaultKind::Forbidden, message: "needs admin".into(), field: None })));
 }
 
 #[test]
@@ -87,4 +87,19 @@ fn a_connection_the_server_closed_is_opened_again_for_the_next_call() {
     let mut c = Client::new(Endpoint { address: addr, token: "t".into() });
     assert_eq!(c.batch(&[("a", json!({}))]).map(|_| ()), Err(Error::Protocol("a batch was answered with one result".into())));
     assert_eq!(c.call("b", json!({})), Ok(json!(2)));
+}
+
+#[test]
+fn a_server_not_set_up_and_a_refused_field_are_named_in_the_fault() {
+    let addr = fake(
+        vec![
+            ok(r#"{"jsonrpc":"2.0","id":1,"error":{"code":-32004,"message":"not set up"}}"#),
+            ok(r#"{"jsonrpc":"2.0","id":2,"error":{"code":-32602,"message":"no such network number","data":{"field":"network","reason":"x"}}}"#),
+        ],
+        false,
+    );
+    let mut c = Client::new(Endpoint { address: addr, token: "t".into() });
+    assert!(matches!(c.call("system.methods", json!({})), Err(Error::Fault(Fault { kind: FaultKind::NotSetUp, .. }))));
+    let Err(Error::Fault(f)) = c.call("genesis.run", json!({})) else { panic!("a fault") };
+    assert_eq!((f.kind, f.field.as_deref()), (FaultKind::InvalidParams, Some("network")));
 }

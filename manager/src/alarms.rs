@@ -60,6 +60,7 @@ pub fn conditions(link: &Link, snap: Option<&Snapshot>, rules: &Rules) -> Vec<Co
     let mut add = |key: String, severity, source: &str, text: String| out.push(Condition { key, severity, source: source.to_string(), text });
     match link {
         Link::Online | Link::Connecting => {}
+        Link::NotSetUp => add("link".into(), Severity::Warning, "Server", "The server has not been set up: run its genesis.".into()),
         Link::Unauthorized => add("link".into(), Severity::Critical, "Server", "The server refuses the management token.".into()),
         Link::Unreachable(why) => add("link".into(), Severity::Critical, "Server", format!("The server cannot be reached ({why}).")),
     }

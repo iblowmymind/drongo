@@ -186,6 +186,24 @@ impl App {
         }
     }
 
+    /// Genesis is done: keep the admin token it gave in place of the
+    /// setup token, and connect with it.
+    fn set_up(&mut self, i: usize, g: &crate::model::Genesis) {
+        let (interval, wake) = (self.interval(), self.wake.clone());
+        let Some(m) = self.servers.get_mut(i) else { return };
+        let label = m.conn.label.clone();
+        let endpoint = Endpoint { address: m.conn.endpoint.address.clone(), token: g.token.clone() };
+        m.conn = Connection::open(label.clone(), endpoint, interval, wake);
+        m.pages = pages::ServerPages::default();
+        let kept = self.settings.servers.iter_mut().find(|s| s.label == label).map(|s| s.token.clone_from(&g.token)).is_some();
+        if kept {
+            self.save();
+        }
+        self.view = View::Server(i, Page::Overview);
+        let note = if kept { "its admin token is saved in place of the setup token" } else { "its admin token is used for this run only; add the server to keep it" };
+        self.toast(ToastKind::Done, format!("{label} is set up as {} on network {}; {note}.", g.server, g.network));
+    }
+
     fn remove_server(&mut self, i: usize) {
         if i < self.servers.len() {
             let m = self.servers.remove(i);
@@ -463,6 +481,12 @@ impl App {
                     self.view = View::Dashboard;
                     return;
                 };
+                if m.conn.link() == Link::NotSetUp {
+                    if let Some(g) = pages::genesis::show(ui, &mut m.conn, &mut m.pages.genesis) {
+                        self.set_up(i, &g);
+                    }
+                    return;
+                }
                 let Some(snap) = m.conn.snapshot() else {
                     pages::waiting(ui, &m.conn);
                     return;
@@ -512,7 +536,7 @@ impl App {
         let mut decision = None;
         let title = if a.editing.is_some() { "Edit Server" } else { "Add Server" };
         widgets::dialog(title, &mut open).default_width(420.).show(ctx, |ui| {
-            widgets::hint(ui, "A Drongo server's Management Address and a token for it. Make a token at the server's Executive with Add Management Token, or with drongo <prefix> --add-token <name> admin.");
+            widgets::hint(ui, "A Drongo server's Management Address and a token for it. Make a token at the server's Executive with Add Management Token, or with drongo <prefix> --add-token <name> admin. A server not yet set up takes the setup token it printed when it started (also in its prefix's setup-token file); the manager then walks you through its genesis.");
             ui.add_space(8.);
             widgets::form(ui, "add-server", |ui| {
                 widgets::row(ui, "Name", |ui| ui.add(widgets::text_edit(&mut a.label).hint_text("as the manager shows it").desired_width(260.)));

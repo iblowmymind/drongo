@@ -351,7 +351,7 @@ pub fn server_lamp(v: &egui::Visuals, link: &Link, worst: Option<Severity>) -> O
     match (link, worst) {
         (Link::Connecting, _) => None,
         (Link::Unauthorized | Link::Unreachable(_), _) | (Link::Online, Some(Severity::Critical | Severity::Major)) => Some(style::error(v)),
-        (Link::Online, Some(Severity::Minor | Severity::Warning)) => Some(style::amber(v)),
+        (Link::NotSetUp, _) | (Link::Online, Some(Severity::Minor | Severity::Warning)) => Some(style::amber(v)),
         (Link::Online, None) => Some(style::ok(v)),
     }
 }

@@ -22,6 +22,8 @@ pub enum Link {
     /// The server refuses the token.
     Unauthorized,
     Unreachable(String),
+    /// An empty prefix: it needs genesis before anything else.
+    NotSetUp,
 }
 
 impl Link {
@@ -31,6 +33,7 @@ impl Link {
             Link::Online => "Online".into(),
             Link::Unauthorized => "The token was refused".into(),
             Link::Unreachable(why) => format!("Unreachable: {why}"),
+            Link::NotSetUp => "Not set up yet".into(),
         }
     }
 }
@@ -440,6 +443,7 @@ impl Worker {
     fn failed(&mut self, e: &Error) {
         let link = match e {
             Error::Unauthorized => Link::Unauthorized,
+            Error::Fault(f) if f.kind == FaultKind::NotSetUp => Link::NotSetUp,
             Error::Unreachable(_) | Error::Protocol(_) | Error::Fault(_) => Link::Unreachable(e.to_string()),
         };
         // Learn the methods again: the server may have been upgraded.
