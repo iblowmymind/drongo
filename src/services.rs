@@ -246,6 +246,8 @@ pub struct Services {
     pub spooler: Option<std::sync::Arc<crate::print::spooler::Spooler>>,
     /// The Mail Service's mailboxes and messages; None serves no mail.
     pub mail: Option<std::sync::Arc<crate::mail::Store>>,
+    /// The server's XNS network and processor numbers.
+    pub here: crate::xns::idp::Here,
     /// Where boot requests are counted (List Boot Statistics).
     pub boot_stats: Option<std::sync::Arc<crate::boot_service::Stats>>,
 }
@@ -313,6 +315,7 @@ impl Services {
             spooler: None,
             mail: None,
             boot_stats: None,
+            here: Default::default(),
         }
     }
 

@@ -27,7 +27,7 @@ fn the_expanding_ring_broadcast_finds_this_server() {
     let mut r = Reader::new(&reply);
     assert_eq!((r.long().unwrap(), r.word().unwrap(), r.word().unwrap(), r.word().unwrap()), (0x1234, 2, 3, 3));
     assert_eq!((r.word().unwrap(), r.word().unwrap(), r.word().unwrap()), (2, 0, 1), "a return with one address");
-    assert_eq!(r.rest(), &Addr { net: NET, host: SERVER_MAC, socket: COURIER_SOCKET }.bytes());
+    assert_eq!(r.rest(), &Addr { net: idp::Here::default().net, host: idp::Here::default().host, socket: COURIER_SOCKET }.bytes());
 }
 
 #[test]
@@ -39,7 +39,7 @@ fn a_courier_call_over_spp_checks_a_password_and_retrieves_user_data() {
         let p = Packet::parse(&pkt).unwrap();
         let (theirs, _) = spp::ids(&p).unwrap();
         let c = conns.entry((p.src, theirs)).or_insert_with(|| {
-            spp::Connection::open(&p, 0x77, Courier { session: Session::default(), programs: x.programs.clone() }, now).unwrap()
+            spp::Connection::open(&p, crate::SERVER_MAC, 0x77, Courier { session: Session::default(), programs: x.programs.clone() }, now).unwrap()
         });
         c.receive(&p, now)
     };
@@ -79,7 +79,7 @@ fn a_file_stored_over_spp_arrives_whole_from_its_bulk_data_packets() {
     };
     let x = Xns::for_services(&s).unwrap();
     let now = Duration::ZERO;
-    let mut c = spp::Connection::open(&Packet::parse(&from_ws(0, 0, (0x4321, 0), 0, 0, 4, &[])).unwrap(), 0x77, Courier { session: Session::default(), programs: x.programs.clone() }, now).unwrap();
+    let mut c = spp::Connection::open(&Packet::parse(&from_ws(0, 0, (0x4321, 0), 0, 0, 4, &[])).unwrap(), crate::SERVER_MAC, 0x77, Courier { session: Session::default(), programs: x.programs.clone() }, now).unwrap();
     let mut seq = 0;
     let mut send = |cc: u8, sst: u8, data: &[u8]| -> Vec<u8> {
         let pkt = from_ws(cc, sst, (0x4321, 0x77), seq, 0, 4, data);

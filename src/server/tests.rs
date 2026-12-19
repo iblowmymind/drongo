@@ -47,3 +47,29 @@ fn an_alto_gets_the_pup_services_on_a_3_mb_ethernet_of_its_own() {
     // The servers take Pup hosts 1 up, one per service.
     assert!(srv.attach3().has_host(1));
 }
+
+#[test]
+fn the_profiles_network_and_processor_numbers_are_where_the_services_answer_from() {
+    let d = std::env::temp_dir().join(format!("drongo-server-here-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    let p = Prefix::open(&d).unwrap();
+    p.set("Network", "NetHub Address", "127.0.0.1:0").unwrap();
+    p.set(SERVER, "Network Number", "0-257").unwrap();
+    p.set(SERVER, "Processor Number", "00-00-AA-12-34-56").unwrap();
+    let srv = Server::start(p).unwrap();
+    let ws = [0, 0, 0xAA, 0, 0, 7];
+    let mut st = srv.attach("WS", ws).unwrap();
+    // A routing request, broadcast to socket 1.
+    let me = crate::xns::idp::Addr { net: [0; 4], host: ws, socket: 0x0BB8 };
+    let to = crate::xns::idp::Addr { net: [0; 4], host: [0xff; 6], socket: 1 };
+    let mut f = vec![0xff; 6];
+    f.extend(ws);
+    f.extend(crate::ET_XNS);
+    f.extend(crate::xns::idp::build(crate::xns::idp::ROUTING, to, me, &[0, 1, 0xff, 0xff, 0xff, 0xff, 0, 16]));
+    st.send(&f);
+    let r = wait(&mut st).expect("a routing response");
+    assert_eq!(r[6..12], [0, 0, 0xAA, 0x12, 0x34, 0x56], "the frame comes from the profile's processor number");
+    let p = crate::xns::idp::Packet::parse(&r[14..]).unwrap();
+    assert_eq!((p.src.net, p.src.host), ([0, 0, 1, 1], [0, 0, 0xAA, 0x12, 0x34, 0x56]));
+    assert_eq!(&p.data[2..6], &[0, 0, 1, 1], "the route offered is to the profile's network");
+}

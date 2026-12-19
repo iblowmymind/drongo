@@ -3,6 +3,20 @@
 
 use super::super::{xns_checksum, SERVER_MAC};
 
+/// This server's place on the internet: its network and processor
+/// numbers (the profile's Network Number and Processor Number).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Here {
+    pub net: [u8; 4],
+    pub host: [u8; 6],
+}
+
+impl Default for Here {
+    fn default() -> Here {
+        Here { net: [0, 0, 0, 1], host: SERVER_MAC }
+    }
+}
+
 pub const HEADER: usize = 30;
 /// Packet types (XSIS 028112 3.2).
 pub const ROUTING: u8 = 1;
@@ -71,9 +85,11 @@ pub fn build(ptype: u8, dst: Addr, src: Addr, body: &[u8]) -> Vec<u8> {
 }
 
 /// A packet in answer to `req`: to its source, from this server on the
-/// network and socket the request went to (or `src_net` if given).
-pub fn reply(req: &Packet, ptype: u8, src_net: Option<[u8; 4]>, body: &[u8]) -> Vec<u8> {
-    let src = Addr { net: src_net.unwrap_or(req.dst.net), host: SERVER_MAC, socket: req.dst.socket };
+/// network and socket the request went to; with `fill_net`, a request to
+/// network 0 ("this one") is answered from ours.
+pub fn reply(req: &Packet, here: Here, ptype: u8, fill_net: bool, body: &[u8]) -> Vec<u8> {
+    let net = if fill_net && req.dst.net == [0; 4] { here.net } else { req.dst.net };
+    let src = Addr { net, host: here.host, socket: req.dst.socket };
     build(ptype, req.src, src, body)
 }
 
@@ -89,7 +105,7 @@ mod tests {
         assert_eq!(xns_checksum(&pkt[2..]), u16::from_be_bytes([pkt[0], pkt[1]]));
         let p = Packet::parse(&pkt).unwrap();
         assert_eq!((p.ptype, p.dst, p.src, p.data), (PEX, a, b, &[9u8, 8, 7][..]));
-        let r = reply(&p, PEX, None, &[1]);
+        let r = reply(&p, Here::default(), PEX, false, &[1]);
         let r = Packet::parse(&r).unwrap();
         assert_eq!((r.dst, r.src.socket), (b, 5));
     }

@@ -390,6 +390,7 @@ impl Server {
             spooler: on(Service::Print).then(|| self.spool.clone()),
             mail: on(Service::Mail).then(|| self.mail.clone()),
             boot_stats: Some(self.boot.stats.clone()),
+            here: crate::xns::idp::Here { net: self.network_number().to_be_bytes(), host: self.processor() },
         }
     }
 

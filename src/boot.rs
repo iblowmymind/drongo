@@ -39,14 +39,14 @@ pub(super) const SST_CLOSE_CONFIRM: u8 = 255;
 
 /// An SPP packet in reply to `req` (an IDP packet): to its source, from
 /// this server on the network and socket it was sent to.
-fn spp_reply(req: &[u8], cc: u8, sst: u8, ids: (u16, u16), seq: u16, ack: u16, data: &[u8]) -> Vec<u8> {
+fn spp_reply(here: idp::Here, req: &[u8], cc: u8, sst: u8, ids: (u16, u16), seq: u16, ack: u16, data: &[u8]) -> Vec<u8> {
     let mut body = vec![cc, sst];
     for w in [ids.0, ids.1, seq, ack, 0] {
         body.extend_from_slice(&w.to_be_bytes());
     }
     body.extend_from_slice(data);
     match idp::Packet::parse(req) {
-        Some(p) => idp::reply(&p, idp::SPP, None, &body),
+        Some(p) => idp::reply(&p, here, idp::SPP, false, &body),
         None => Vec::new(),
     }
 }
@@ -126,7 +126,7 @@ impl Boot {
                 body.extend_from_slice(&((k + 1) as u16).to_be_bytes());
                 body.extend_from_slice(chunk);
                 let Some(req) = idp::Packet::parse(&idp) else { break };
-                net.frame(src_mac, ET_XNS, &idp::reply(&req, BOOT_PACKET, None, &body));
+                net.frame(src_mac, ET_XNS, &idp::reply(&req, net.here, BOOT_PACKET, false, &body));
                 std::thread::sleep(Duration::from_millis(40));
             }
             net.log(format!("xns boot: sent {name}"));
@@ -163,12 +163,12 @@ impl Boot {
         let s = spp.get_mut(&(src_mac, theirs)).unwrap();
         s.sent = 0;
         let ids = (s.mine, theirs);
-        net.frame(src_mac, ET_XNS, &spp_reply(idp, SPP_SYSTEM, 0, ids, 0, 0, &[]));
+        net.frame(src_mac, ET_XNS, &spp_reply(net.here, idp, SPP_SYSTEM, 0, ids, 0, 0, &[]));
         let page = &s.data[..s.data.len().min(512)];
-        net.frame(src_mac, ET_XNS, &spp_reply(idp, SPP_SEND_ACK, 0, ids, 0, 0, page));
+        net.frame(src_mac, ET_XNS, &spp_reply(net.here, idp, SPP_SEND_ACK, 0, ids, 0, 0, page));
         s.sent = 1;
         if s.data.len() == 512 {
-            net.frame(src_mac, ET_XNS, &spp_reply(idp, 0, SST_CLOSE_REQUEST, ids, 1, 0, &[]));
+            net.frame(src_mac, ET_XNS, &spp_reply(net.here, idp, 0, SST_CLOSE_REQUEST, ids, 1, 0, &[]));
         }
     }
 
@@ -196,16 +196,16 @@ impl Boot {
                 if want < pages {
                     let page = &s.data[want * 512..((want + 1) * 512).min(s.data.len())];
                     s.sent = want + 1;
-                    net.frame(src_mac, ET_XNS, &spp_reply(idp, SPP_SEND_ACK, 0, ids, want as u16, 0, page));
+                    net.frame(src_mac, ET_XNS, &spp_reply(net.here, idp, SPP_SEND_ACK, 0, ids, want as u16, 0, page));
                 }
                 // A requester that has every page asks for nothing more:
                 // the close request follows the last page unasked.
                 if want + 1 >= pages {
-                    net.frame(src_mac, ET_XNS, &spp_reply(idp, 0, SST_CLOSE_REQUEST, ids, pages as u16, 0, &[]));
+                    net.frame(src_mac, ET_XNS, &spp_reply(net.here, idp, 0, SST_CLOSE_REQUEST, ids, pages as u16, 0, &[]));
                 }
             }
             SST_CLOSE_REQUEST | SST_CLOSE_CONFIRM => {
-                net.frame(src_mac, ET_XNS, &spp_reply(idp, 0, SST_CLOSE_CONFIRM, ids, ack, 0, &[]));
+                net.frame(src_mac, ET_XNS, &spp_reply(net.here, idp, 0, SST_CLOSE_CONFIRM, ids, ack, 0, &[]));
                 net.log(format!("xns boot: sent {} over SPP", s.name));
                 spp.remove(&(src_mac, theirs));
             }

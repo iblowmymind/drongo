@@ -211,6 +211,8 @@ pub struct PupNet {
     gone: AtomicBool,
     out: Output,
     pub pup_net: u8,
+    /// The XNS network and the processor number frames go out from.
+    pub here: xns::idp::Here,
     /// Host numbers answered here; the first answers broadcasts.
     pub ours: Vec<u8>,
     st: Mutex<NetState>,
@@ -248,7 +250,7 @@ impl PupNet {
     fn frame(&self, dst: [u8; 6], ether_type: [u8; 2], body: &[u8]) {
         let mut f = Vec::with_capacity(14 + body.len());
         f.extend_from_slice(&dst);
-        f.extend_from_slice(&SERVER_MAC);
+        f.extend_from_slice(&self.here.host);
         f.extend_from_slice(&ether_type);
         f.extend_from_slice(body);
         if f.len() < 60 {
@@ -311,7 +313,7 @@ impl PupNet {
                     let small = f[22];
                     if self.ours.contains(&small) {
                         let mut b = 0o7070u16.to_be_bytes().to_vec();
-                        b.extend_from_slice(&SERVER_MAC);
+                        b.extend_from_slice(&self.here.host);
                         b.extend_from_slice(&[small, 0]);
                         self.frame(src_mac, ET_PUP_TRANS, &b);
                     }
@@ -361,7 +363,7 @@ impl PupNet {
         body.extend_from_slice(&2u16.to_be_bytes());
         body.extend_from_slice(&[self.pup_net, host, 0, 0, 0, 0]);
         let Some(req) = xns::idp::Packet::parse(idp) else { return true };
-        let src = xns::idp::Addr { net: [0; 4], host: SERVER_MAC, socket: 9 };
+        let src = xns::idp::Addr { net: [0; 4], host: self.here.host, socket: 9 };
         self.frame(f[6..12].try_into().unwrap(), ET_XNS, &xns::idp::build(req.ptype, req.src, src, &body));
         true
     }
@@ -444,6 +446,11 @@ impl Drop for LocalLink {
 /// The machine's end of the network: one Ethernet frame each way
 /// (destination address first, no preamble or FCS).
 impl LocalLink {
+    /// The processor number the services answer at.
+    pub fn host(&self) -> [u8; 6] {
+        self.net.here.host
+    }
+
     pub fn send(&mut self, frame: &[u8]) {
         self.net.clock.tick();
         let _ = self.tx.send(frame.to_vec());
@@ -508,6 +515,7 @@ fn start_pup_services(
         gone: AtomicBool::new(false),
         out,
         pup_net,
+        here: s.here,
         ours: ours.clone(),
         st: Mutex::new(NetState::default()),
         logging,
@@ -583,12 +591,11 @@ const XNS_TIME_SOCKET: u16 = 8;
 const RIP_REQUEST: u16 = 1;
 const RIP_RESPONSE: u16 = 2;
 const PEX_CLIENT_TIME: u16 = 1;
-const XNS_NET: [u8; 4] = [0, 0, 0, 1];
 
 /// Answer an XNS Routing Information Protocol (socket 1) or XNS Time Protocol
 /// v1/v2 (socket 8, PEX client type 1) IDP packet, shared by 10 Mb/s and 3 Mb/s
 /// local networks.
-pub(crate) fn xns_rip_or_time(idp: &[u8], xns_time: bool, clock_offset: i64, log: &dyn Fn(String)) -> Option<Vec<u8>> {
+pub(crate) fn xns_rip_or_time(idp: &[u8], here: xns::idp::Here, xns_time: bool, clock_offset: i64, log: &dyn Fn(String)) -> Option<Vec<u8>> {
     if idp.len() < 32 {
         return None;
     }
@@ -603,11 +610,11 @@ pub(crate) fn xns_rip_or_time(idp: &[u8], xns_time: bool, clock_offset: i64, log
     if ptype == IDP_RIP && dst_socket == XNS_RIP_SOCKET && payload.len() >= 2 && u16::from_be_bytes([payload[0], payload[1]]) == RIP_REQUEST {
         let mut body = Vec::with_capacity(8);
         body.extend_from_slice(&RIP_RESPONSE.to_be_bytes());
-        body.extend_from_slice(&XNS_NET);
+        body.extend_from_slice(&here.net);
         body.extend_from_slice(&1u16.to_be_bytes());
         let req = xns::idp::Packet::parse(idp)?;
-        let dst = xns::idp::Addr { net: XNS_NET, ..req.src };
-        let src = xns::idp::Addr { net: XNS_NET, host: SERVER_MAC, socket: XNS_RIP_SOCKET };
+        let dst = xns::idp::Addr { net: here.net, ..req.src };
+        let src = xns::idp::Addr { net: here.net, host: here.host, socket: XNS_RIP_SOCKET };
         log("xns: routing response".into());
         return Some(xns::idp::build(IDP_RIP, dst, src, &body));
     }
@@ -643,9 +650,8 @@ pub(crate) fn xns_rip_or_time(idp: &[u8], xns_time: bool, clock_offset: i64, log
         }
     }
     let req = xns::idp::Packet::parse(idp)?;
-    let src_net = (req.dst.net == [0; 4]).then_some(XNS_NET);
     log("xns: time response".into());
-    Some(xns::idp::reply(&req, ptype, src_net, &body))
+    Some(xns::idp::reply(&req, here, ptype, true, &body))
 }
 
 /// Local Pup and XNS Time/RIP services (multi-host FTP, LookupFile, Grapevine,
@@ -682,7 +688,7 @@ impl Pup3 {
             return false;
         }
         let idp: Vec<u8> = frame[2..].iter().flat_map(|w| w.to_be_bytes()).collect();
-        let Some(reply) = xns_rip_or_time(&idp, self.xns_time, self.time_clock_offset, &|l| self.net.log(l)) else {
+        let Some(reply) = xns_rip_or_time(&idp, self.net.here, self.xns_time, self.time_clock_offset, &|l| self.net.log(l)) else {
             return false;
         };
         let from = frame[0] as u8;
@@ -743,7 +749,8 @@ impl LocalLink {
     /// The services as one station of a shared network: they take frames
     /// sent to them or to a group, from any machine.
     pub fn shared(s: services::Services, time_clock_offset: i64) -> LocalLink {
-        let mut l = Self::start_with_time_clock(s, 0, time_clock_offset, SERVER_MAC);
+        let host = s.here.host;
+        let mut l = Self::start_with_time_clock(s, 0, time_clock_offset, host);
         l.local = None;
         l
     }
@@ -766,7 +773,7 @@ impl LocalLink {
         std::thread::spawn(move || {
             while let Ok(f) = rx_in.recv() {
                 net.receive(&f, &|f| {
-                    if let Some(reply) = xns_rip_or_time(&f[14..], xns_time, time_clock_offset, &|l| net.log(l)) {
+                    if let Some(reply) = xns_rip_or_time(&f[14..], net.here, xns_time, time_clock_offset, &|l| net.log(l)) {
                         net.frame(f[6..12].try_into().unwrap(), ET_XNS, &reply);
                     } else if !xns.as_ref().is_some_and(|x| x.receive(&net, f)) {
                         boot.xns(&net, f);

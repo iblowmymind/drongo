@@ -98,10 +98,10 @@ fn before(a: u16, b: u16) -> bool {
 impl<C: Client> Connection<C> {
     /// A connection opened by `first`, the workstation's first packet to
     /// our socket; `mine` is our connection ID.
-    pub fn open(first: &Packet, mine: u16, client: C, now: Duration) -> Option<Connection<C>> {
+    pub fn open(first: &Packet, host: [u8; 6], mine: u16, client: C, now: Duration) -> Option<Connection<C>> {
         let h = first.data.get(..HEADER)?;
         let theirs = u16::from_be_bytes([h[2], h[3]]);
-        let local = Addr { net: first.dst.net, host: super::super::SERVER_MAC, socket: first.dst.socket };
+        let local = Addr { net: first.dst.net, host, socket: first.dst.socket };
         Some(Connection {
             local,
             remote: first.src,
@@ -280,7 +280,7 @@ pub(crate) mod tests {
     fn data_is_answered_acknowledged_and_resent_until_acknowledged() {
         let now = Duration::ZERO;
         let first = from_ws(0, 0, (0x1234, 0), 0, 0, 3, b"hi");
-        let mut c = Connection::open(&Packet::parse(&first).unwrap(), 0x55, Upper, now).unwrap();
+        let mut c = Connection::open(&Packet::parse(&first).unwrap(), SERVER_MAC, 0x55, Upper, now).unwrap();
         let out = c.receive(&Packet::parse(&first).unwrap(), now);
         assert_eq!(out.len(), 1);
         let (cc, sst, theirs, seq, ack, _, data) = header(&out[0]);
@@ -303,7 +303,7 @@ pub(crate) mod tests {
     fn the_allocation_holds_back_data_and_a_close_is_answered() {
         let now = Duration::ZERO;
         let first = from_ws(0, 0, (7, 0), 0, 0, 0, &[b'a'; 1200]);
-        let mut c = Connection::open(&Packet::parse(&first).unwrap(), 9, Upper, now).unwrap();
+        let mut c = Connection::open(&Packet::parse(&first).unwrap(), SERVER_MAC, 9, Upper, now).unwrap();
         // Allocation 0: one packet (sequence 0) may go; the rest wait.
         let out = c.receive(&Packet::parse(&first).unwrap(), now);
         assert_eq!(out.len(), 1);

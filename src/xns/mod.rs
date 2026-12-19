@@ -19,7 +19,7 @@ pub mod idp;
 pub mod mail;
 pub mod spp;
 
-use super::{services::Services, PupNet, ET_XNS, SERVER_MAC};
+use super::{services::Services, PupNet, ET_XNS};
 use crate::chs::{self, property, Name};
 use courier::{Call, Dispatch, Outcome, Reject, Session, Writer};
 use idp::{Addr, Packet};
@@ -31,8 +31,6 @@ use std::time::Duration;
 pub const COURIER_SOCKET: u16 = 5;
 const CLEARINGHOUSE_SOCKET: u16 = 20;
 const AUTHENTICATION_SOCKET: u16 = 21;
-/// The network number the servers give (as the routing server does).
-pub const NET: [u8; 4] = [0, 0, 0, 1];
 
 /// The Clearinghouse as the XNS programs reach it: the database, and
 /// this server's name and address in it.
@@ -195,7 +193,7 @@ impl Xns {
         if !s.clearinghouse && !s.xns_filing && s.spooler.is_none() && s.mail.is_none() {
             return None;
         }
-        let address = Addr { net: NET, host: SERVER_MAC, socket: COURIER_SOCKET };
+        let address = Addr { net: s.here.net, host: s.here.host, socket: COURIER_SOCKET };
         let object = if s.server_object.is_empty() { crate::services::DEFAULT_SERVER } else { &s.server_object };
         // The volumes are file services: the server is one if a volume is
         // named as it is (or, with no volumes yet, as Dunnock's are).
@@ -255,9 +253,8 @@ impl Xns {
         match (p.ptype, p.dst.socket) {
             (idp::PEX, CLEARINGHOUSE_SOCKET | AUTHENTICATION_SOCKET) => {
                 if let Some(body) = courier::expedited(p.data, self.programs.as_ref()) {
-                    let src_net = (p.dst.net == [0; 4]).then_some(NET);
                     net.log(format!("xns: server location answered on socket {}", p.dst.socket));
-                    net.frame(mac, ET_XNS, &idp::reply(&p, idp::PEX, src_net, &body));
+                    net.frame(mac, ET_XNS, &idp::reply(&p, net.here, idp::PEX, true, &body));
                 }
                 true
             }
@@ -286,7 +283,7 @@ impl Xns {
                     *n
                 };
                 let courier = Courier { session: Session::default(), programs: self.programs.clone() };
-                let Some(c) = spp::Connection::open(p, id, courier, now) else { return Vec::new() };
+                let Some(c) = spp::Connection::open(p, net.here.host, id, courier, now) else { return Vec::new() };
                 net.log(format!("xns: Courier connection from {:02x?} socket {}", p.src.host, p.src.socket));
                 e.insert(c)
             }
