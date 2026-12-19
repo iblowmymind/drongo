@@ -249,6 +249,9 @@ pub struct Services {
     /// Where GAP terminal sessions go (Remote System Administration, RS-232C
     /// lines); None refuses them.
     pub gateway: Option<std::sync::Arc<dyn crate::xns::gap::Gateway>>,
+    /// The External Communication Service is started: the server is
+    /// registered as one, so workstations find its RS-232-C ports.
+    pub external_communication: bool,
     /// The server's XNS network and processor numbers.
     pub here: crate::xns::idp::Here,
     /// Where boot requests are counted (List Boot Statistics).
@@ -320,6 +323,7 @@ impl Services {
             boot_stats: None,
             here: Default::default(),
             gateway: None,
+            external_communication: false,
         }
     }
 

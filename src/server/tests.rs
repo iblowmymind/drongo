@@ -98,3 +98,20 @@ fn remote_system_administration_reaches_the_services_executive_within_the_remote
     assert!(matches!(gw.open(Gate::Executive, "WS2"), Err(Refusal::ServiceTooBusy)), "one remote Executive is the limit");
     drop(t);
 }
+
+#[test]
+fn a_started_external_communication_service_is_registered_in_the_clearinghouse_and_a_stopped_one_is_not() {
+    use crate::catalog::Service;
+    use crate::chs::{property, Name};
+    let srv = server("ecs-ch");
+    let me = Name::parse(&srv.name(), &Name::new("", "", ""));
+    let registered = || srv.chs.retrieve_item(&me, property::EXTERNAL_COMMUNICATIONS_SERVICE).is_ok();
+    if srv.state(Service::ExternalCommunication).is_none() {
+        srv.run_service(Service::ExternalCommunication).unwrap();
+    } else {
+        let _ = srv.start_service(Service::ExternalCommunication);
+    }
+    assert!(registered(), "the server object carries externalCommunicationsService");
+    srv.stop_service(Service::ExternalCommunication).unwrap();
+    assert!(!registered(), "a stopped service is taken out");
+}

@@ -285,8 +285,6 @@ impl Server {
         Ok(())
     }
 
-    /// Take up profile changes: the network attachment if it changed, and
-    /// a fresh set of services.
     /// Put the services back on the network as they are configured now
     /// (after a volume or drawer changes), on the same attachment.
     pub fn refresh_services(&self) {
@@ -294,6 +292,8 @@ impl Server {
         self.put_on_network(&mut st);
     }
 
+    /// Take up profile changes: the network attachment if it changed, and
+    /// a fresh set of services.
     pub fn reconfigure(&self) {
         let mut st = self.lock();
         if let Some(a) = st.attached.take() {
@@ -404,6 +404,7 @@ impl Server {
             mail: on(Service::Mail).then(|| self.mail.clone()),
             boot_stats: Some(self.boot.stats.clone()),
             gateway: Some(Arc::new(Gateway(self.me.clone()))),
+            external_communication: on(Service::ExternalCommunication),
             here: crate::xns::idp::Here { net: self.network_number().to_be_bytes(), host: self.processor() },
         }
     }
