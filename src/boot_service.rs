@@ -18,7 +18,12 @@
 //!
 //! Drongo adds hardware types for the Pup boot server: `Alto`, `Dolphin`
 //! and `Dorado` entries are EFTP boot files, numbered in octal as Alto
-//! boot files are (`Key: Alto Boot 10 NetExec.boot`).
+//! boot files are (`Key: Alto Boot 10 NetExec.boot`).  A file name may
+//! also name a file on a file volume, `[Server]<Drawer>Dir>Name`, found
+//! when a machine asks for it; Add Boot Preset writes such entries from
+//! the catalogue in `presets/`.
+
+pub mod presets;
 
 use crate::BootFile;
 use std::collections::HashSet;
@@ -47,7 +52,8 @@ pub struct Entry {
     pub name: String,
 }
 
-const XNS_HARDWARE: &[&str] = &["DLion", "DLionTrident", "Dove", "DLight"];
+/// Drongo adds Duke and Bounty (the ViewBoard's XGV-PC) to the booklet's.
+const XNS_HARDWARE: &[&str] = &["DLion", "DLionTrident", "Dove", "DLight", "Duke", "Bounty"];
 const PUP_HARDWARE: &[&str] = &["Alto", "Dolphin", "Dorado"];
 
 /// The entries of a profile, and a message for each line left out.
@@ -182,6 +188,15 @@ impl BootService {
         let mut files = Vec::new();
         let mut microcode = HashSet::new();
         for e in entries {
+            // A file on a file volume is found when it is asked for.
+            if e.name.starts_with(['[', '<']) {
+                files.retain(|f: &BootFile| !(f.xns == e.xns && f.number == e.number));
+                files.push(BootFile { xns: e.xns, number: e.number, file: e.name.clone() });
+                if e.file_type == FileType::Microcode {
+                    microcode.insert((e.xns, e.number));
+                }
+                continue;
+            }
             let Some(path) = self.find(&e.name) else {
                 log(&format!("{} of (#{:o}) is not on this disk.", e.name, e.number));
                 continue;

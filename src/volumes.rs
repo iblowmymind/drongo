@@ -72,6 +72,9 @@ pub struct Drawer {
     /// Disk pages; 0 is no limit.
     pub page_limit: u32,
     pub access: Vec<(String, u8)>,
+    /// A host folder outside the prefix that the drawer serves in place
+    /// (Add Host File Drawer), if any.
+    pub host: Option<PathBuf>,
 }
 
 const SCHEMA: &str = "
@@ -109,7 +112,16 @@ impl Volumes {
     /// Open `fs/config.db` under the prefix folder `root` (`fs/`).
     pub fn open(root: &Path) -> Result<Volumes> {
         std::fs::create_dir_all(root)?;
-        Ok(Volumes { db: Db::open(&root.join("config.db"), SCHEMA)?, root: root.to_path_buf() })
+        let db = Db::open(&root.join("config.db"), SCHEMA)?;
+        {
+            // Prefixes made before host drawers have no host column.
+            let c = db.lock();
+            let has: bool = c.prepare("SELECT 1 FROM pragma_table_info('drawers') WHERE name = 'host'")?.exists([])?;
+            if !has {
+                c.execute("ALTER TABLE drawers ADD COLUMN host TEXT", [])?;
+            }
+        }
+        Ok(Volumes { db, root: root.to_path_buf() })
     }
 
     /// The host folder of a volume.
@@ -117,9 +129,19 @@ impl Volumes {
         self.root.join(host_name(volume.as_bytes()))
     }
 
-    /// The host folder of a file drawer.
+    /// The host folder of a file drawer: its own folder in the volume, or
+    /// the outside folder it serves.
     pub fn drawer_dir(&self, volume: &str, drawer: &str) -> PathBuf {
+        self.host_folder(volume, drawer).unwrap_or_else(|| self.own_dir(volume, drawer))
+    }
+
+    fn own_dir(&self, volume: &str, drawer: &str) -> PathBuf {
         self.dir(volume).join(host_name(drawer.as_bytes()))
+    }
+
+    fn host_folder(&self, volume: &str, drawer: &str) -> Option<PathBuf> {
+        let c = self.db.lock();
+        c.query_row("SELECT host FROM drawers WHERE volume = ?1 AND name = ?2", params![volume, drawer], |r| r.get::<_, Option<String>>(0)).optional().ok().flatten().flatten().map(PathBuf::from)
     }
 
     pub fn volumes(&self) -> Result<Vec<Volume>> {
@@ -151,9 +173,11 @@ impl Volumes {
 
     pub fn drawers(&self, volume: &str) -> Result<Vec<Drawer>> {
         let c = self.db.lock();
-        let mut q = c.prepare("SELECT name, owner, page_limit FROM drawers WHERE volume = ?1 ORDER BY name LIMIT ?2")?;
+        let mut q = c.prepare("SELECT name, owner, page_limit, host FROM drawers WHERE volume = ?1 ORDER BY name LIMIT ?2")?;
         let mut v: Vec<Drawer> = q
-            .query_map(params![volume, MAX_DRAWERS as i64], |r| Ok(Drawer { name: r.get(0)?, owner: r.get(1)?, page_limit: r.get(2)?, access: Vec::new() }))?
+            .query_map(params![volume, MAX_DRAWERS as i64], |r| {
+                Ok(Drawer { name: r.get(0)?, owner: r.get(1)?, page_limit: r.get(2)?, access: Vec::new(), host: r.get::<_, Option<String>>(3)?.map(PathBuf::from) })
+            })?
             .collect::<std::result::Result<_, _>>()?;
         let mut a = c.prepare("SELECT member, rights FROM access WHERE volume = ?1 AND drawer = ?2 ORDER BY rowid")?;
         for d in &mut v {
@@ -178,10 +202,27 @@ impl Volumes {
         Ok(true)
     }
 
+    /// Add a drawer that serves the existing host folder `folder` in place;
+    /// false if the drawer exists.
+    pub fn add_host_drawer(&self, volume: &str, name: &str, owner: &str, folder: &Path) -> Result<bool> {
+        if !folder.is_dir() {
+            return Err(Error::Io(std::io::Error::new(std::io::ErrorKind::NotFound, "no such host folder")));
+        }
+        if self.drawer(volume, name)?.is_some() || self.drawers(volume)?.len() >= MAX_DRAWERS {
+            return Ok(false);
+        }
+        let folder = folder.canonicalize()?;
+        let c = self.db.lock();
+        c.execute("INSERT INTO drawers (volume, name, owner, page_limit, host) VALUES (?1, ?2, ?3, 0, ?4)", params![volume, name, owner, folder.to_string_lossy()])?;
+        c.execute("INSERT INTO access (volume, drawer, member, rights) VALUES (?1, ?2, ?3, ?4)", params![volume, name, owner, rights::ALL])?;
+        Ok(true)
+    }
+
     /// Rename a drawer (its folder too) and set its owner and page limit.
     pub fn change_drawer(&self, volume: &str, name: &str, new_name: &str, owner: &str, page_limit: u32) -> Result<()> {
-        if !new_name.eq_ignore_ascii_case(name) || host_name(new_name.as_bytes()) != host_name(name.as_bytes()) {
-            std::fs::rename(self.drawer_dir(volume, name), self.drawer_dir(volume, new_name))?;
+        let own = self.host_folder(volume, name).is_none();
+        if own && (!new_name.eq_ignore_ascii_case(name) || host_name(new_name.as_bytes()) != host_name(name.as_bytes())) {
+            std::fs::rename(self.own_dir(volume, name), self.own_dir(volume, new_name))?;
         }
         self.db.lock().execute(
             "UPDATE drawers SET name = ?3, owner = ?4, page_limit = ?5 WHERE volume = ?1 AND name = ?2",
@@ -204,10 +245,11 @@ impl Volumes {
         Ok(())
     }
 
-    /// Remove a drawer and everything in it.
+    /// Remove a drawer and everything in it; a host drawer's folder is
+    /// left as it is.
     pub fn delete_drawer(&self, volume: &str, name: &str) -> Result<()> {
-        let d = self.drawer_dir(volume, name);
-        if d.exists() {
+        let d = self.own_dir(volume, name);
+        if self.host_folder(volume, name).is_none() && d.exists() {
             std::fs::remove_dir_all(d)?;
         }
         self.db.lock().execute("DELETE FROM drawers WHERE volume = ?1 AND name = ?2", params![volume, name])?;

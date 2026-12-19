@@ -137,7 +137,7 @@ pub static METHODS: &[Method] = &[
     m("fs.volumes", Scope::Read, "File Service volumes and their drawers.", fs_volumes),
     m("fs.volume.create", Scope::Admin, "Create a volume {name}.", fs_volume_create),
     m("fs.volume.state", Scope::Admin, "Set a volume closed, open or online {name, state}.", fs_volume_state),
-    m("fs.drawer.add", Scope::Admin, "Add a file drawer {volume, name, owner, pageLimit?}.", fs_drawer_add),
+    m("fs.drawer.add", Scope::Admin, "Add a file drawer {volume, name, owner, pageLimit?, path?}; with path, the drawer serves that host folder in place.", fs_drawer_add),
     m("fs.drawer.delete", Scope::Admin, "Delete a file drawer {volume, name}.", fs_drawer_delete),
     m("print.printers", Scope::Read, "Printers, their queues and paper.", print_printers),
     m("print.jobs", Scope::Read, "A printer's documents {printer, done?}.", print_jobs),
@@ -457,7 +457,7 @@ fn fs_volumes(c: &Call) -> Result<Value, Fault> {
                     .iter()
                     .map(|d| {
                         let access: Vec<Value> = d.access.iter().map(|(who, r)| json!({"member": who, "rights": r})).collect();
-                        json!({"name": d.name, "owner": d.owner, "pageLimit": d.page_limit, "pages": fs.pages(&v.name, &d.name), "access": access})
+                        json!({"name": d.name, "owner": d.owner, "pageLimit": d.page_limit, "pages": fs.pages(&v.name, &d.name), "access": access, "path": d.host.as_ref().map(|h| h.to_string_lossy())})
                     })
                     .collect();
                 json!({"name": v.name, "state": v.state.text(), "drawers": drawers})
@@ -494,7 +494,9 @@ fn fs_drawer_add(c: &Call) -> Result<Value, Fault> {
     if name.trim().is_empty() || name.contains(['/', '\\']) || name.len() > 100 {
         return Err(bad("a drawer name is 1 to 100 characters, without slashes"));
     }
-    if !c.server.fs.add_drawer(&volume, name.trim(), &owner, limit).map_err(|e| refused(e.to_string()))? {
+    let path = c.text_or("path", "")?;
+    let added = if path.is_empty() { c.server.fs.add_drawer(&volume, name.trim(), &owner, limit) } else { c.server.fs.add_host_drawer(&volume, name.trim(), &owner, std::path::Path::new(path)) };
+    if !added.map_err(|e| refused(e.to_string()))? {
         return Err(refused(format!("Drawer {name} already exists.")));
     }
     c.server.refresh_services();

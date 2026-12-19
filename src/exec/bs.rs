@@ -16,7 +16,9 @@ const fn cmd(words: &'static str, access: Access, run: fn(&mut Session) -> Outco
 }
 
 pub static COMMANDS: &[Command] = &[
+    cmd("Add Boot Preset", Access::Enabled, add_boot_preset),
     cmd("List Boot Files", Access::LoggedOn, list_boot_files),
+    cmd("List Boot Presets", Access::LoggedOn, list_boot_presets),
     cmd("List Boot Statistics", Access::Enabled, list_boot_statistics),
     cmd("List Floppy Files", Access::Enabled, list_floppy_files),
     cmd("Retrieve Floppy Files", Access::Enabled, retrieve_floppy_files),
@@ -53,6 +55,62 @@ fn list_boot_files(s: &mut Session) -> Outcome {
         s.say(&format!("{:<14}{:<11}{:<13o}{}{here}", e.hardware, kind, e.number, e.name))?;
     }
     Ok(())
+}
+
+/// Drongo: the catalogue of boot presets.
+fn list_boot_presets(s: &mut Session) -> Outcome {
+    for p in crate::boot_service::presets::all() {
+        s.say(&format!("{:<22}{}", p.id, p.label))?;
+    }
+    Ok(())
+}
+
+/// Drongo: write a preset's boot files into the profile as `Key:` entries
+/// (replacing entries with the same numbers) and read the profile again.
+fn add_boot_preset(s: &mut Session) -> Outcome {
+    let id = s.ask("Preset name")?;
+    if id.is_empty() {
+        return Ok(());
+    }
+    let Some(p) = crate::boot_service::presets::find(&id) else {
+        return s.say(&format!("No boot preset {id}.  Use List Boot Presets.")).map_err(super::Stop::from);
+    };
+    let entries = p.profile_entries();
+    s.say(&format!("{} ({}):", p.id, p.label))?;
+    for e in &entries {
+        s.say(&format!("  {e}"))?;
+    }
+    if !s.confirm("Add these entries to the profile?")? {
+        return Ok(());
+    }
+    let profile = s.server.profile(BOOT, "Profile File");
+    let path = s.server.boot.find(&profile).unwrap_or_else(|| s.server.boot.dir().join(&profile));
+    let old = std::fs::read(&path).map(|b| String::from_utf8_lossy(&b).into_owned()).unwrap_or_default();
+    let (new, _) = parse_profile(&entries.join("\n"));
+    let mut text: String = old
+        .split_inclusive(['\r', '\n'])
+        .filter(|line| {
+            let (e, _) = parse_profile(line);
+            !e.iter().any(|e| new.iter().any(|n| n.xns == e.xns && n.number == e.number))
+        })
+        .collect();
+    if !text.is_empty() && !text.ends_with(['\r', '\n']) {
+        text.push('\n');
+    }
+    text.push_str(&format!("-- {} ({})\n", p.id, p.label));
+    for e in &entries {
+        text.push_str(e);
+        text.push('\n');
+    }
+    if let Err(e) = crate::fs::write_atomic(&path, text.as_bytes()) {
+        return s.say(&format!("Cannot write {profile}: {e}")).map_err(super::Stop::from);
+    }
+    if s.server.state(Service::Boot) == Some(crate::server::Run::Started) {
+        let srv = s.server.clone();
+        srv.boot.activate(&profile, &|m| srv.log("Boot Service", m));
+        srv.refresh_services();
+    }
+    s.say("Done").map_err(super::Stop::from)
 }
 
 /// The disk in the drive, or a message saying why there is none.

@@ -56,3 +56,27 @@ fn boot_files_retrieved_from_a_floppy_are_served_once_the_service_restarts() {
     assert!(t.out.contains("SimpleNetExecDLion.boot  (not on this disk)"), "{}", t.out);
     let _ = std::fs::remove_dir_all(&d);
 }
+
+#[test]
+fn add_boot_preset_writes_the_presets_keys_into_the_profile_and_replaces_same_numbers() {
+    let d = std::env::temp_dir().join(format!("drongo-bsp-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    let p = Prefix::open(&d.join("prefix")).unwrap();
+    p.set("Network", "NetHub Address", "127.0.0.1:0").unwrap();
+    let srv = Server::start(p).unwrap();
+    let _ = srv.run_service(Service::Boot);
+    let _ = srv.start_service(Service::Boot);
+    let profile = srv.boot.dir().join("BootService.profile");
+    std::fs::write(&profile, "-- mine\nKey: Dorado Boot 10 Old.boot\nKey: Alto Boot 777 Keep.boot\n").unwrap();
+    let mut t = Script::typing("boot service\rlist boot presets\radd boot preset\r1132-cedar61\ry\r");
+    {
+        let mut s = Session::new(srv.clone(), &mut t, "test".into(), true);
+        s.run();
+    }
+    assert!(t.out.contains("1132-cedar61"), "{}", t.out);
+    let text = std::fs::read_to_string(&profile).unwrap();
+    assert!(text.contains("Key: Alto Boot 777 Keep.boot"), "{text}");
+    assert!(!text.contains("Old.boot"), "{text}");
+    assert!(text.contains("Key: Dorado Boot 10 [IO]<Murray>NetExec.boot"), "{text}");
+    assert!(srv.boot.files().iter().any(|f| !f.xns && f.number == 0o10 && f.file == "[IO]<Murray>NetExec.boot"), "{:?}", srv.boot.files());
+}

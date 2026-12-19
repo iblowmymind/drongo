@@ -13,6 +13,7 @@ const fn cmd(words: &'static str, access: Access, run: fn(&mut Session) -> Outco
 
 pub static COMMANDS: &[Command] = &[
     cmd("Add File Drawer", Access::Enabled, add_file_drawer),
+    cmd("Add Host File Drawer", Access::Enabled, add_host_file_drawer),
     cmd("Change File Drawer", Access::Enabled, change_file_drawer),
     cmd("Close Volume", Access::Enabled, close_volume),
     cmd("Create Volume", Access::Enabled, create_volume),
@@ -174,6 +175,40 @@ fn add_file_drawer(s: &mut Session) -> Outcome {
     s.say("Done").map_err(Stop::from)
 }
 
+/// Drongo: a drawer that serves a folder of the host in place (a mirror
+/// of an archive, say), with no copy.
+fn add_host_file_drawer(s: &mut Session) -> Outcome {
+    let Some(v) = select_volume(s, SERVED)? else { return Ok(()) };
+    let name = s.ask("File drawer name")?;
+    if name.is_empty() {
+        return Ok(());
+    }
+    if s.server.fs.drawer(&v, &name).ok().flatten().is_some() {
+        return s.say(&format!("File drawer {name} already exists.")).map_err(Stop::from);
+    }
+    let folder = s.ask("Host folder")?;
+    if folder.is_empty() {
+        return Ok(());
+    }
+    let folder = std::path::PathBuf::from(folder);
+    if !folder.is_dir() {
+        return s.say(&format!("No host folder {}.", folder.display())).map_err(Stop::from);
+    }
+    let owner = s.ask("Owner's name")?;
+    let owner = s.server.qualify(&owner);
+    match s.server.fs.add_host_drawer(&v, &name, &owner, &folder) {
+        Ok(true) => {}
+        Ok(false) => return s.say(&format!("File drawer {name} already exists.")).map_err(Stop::from),
+        Err(e) => return problem(s, &e),
+    }
+    s.say(&format!("{owner} is granted full access."))?;
+    if s.confirm("Change Access List?")? {
+        edit_access(s, &v, &name)?;
+    }
+    s.server.refresh_services();
+    s.say("Done").map_err(Stop::from)
+}
+
 fn change_file_drawer(s: &mut Session) -> Outcome {
     let Some(v) = select_volume(s, SERVED)? else { return Ok(()) };
     let name = s.ask("File drawer name")?;
@@ -254,6 +289,9 @@ fn list_file_drawers(s: &mut Session) -> Outcome {
     let mut out = String::new();
     for d in s.server.fs.drawers(&v).unwrap_or_default().into_iter().filter(|d| crate::chs::matches(&pattern, &d.name)) {
         out.push_str(&format!("{}\n", d.name));
+        if let Some(h) = &d.host {
+            out.push_str(&format!("   host folder: {}\n", h.display()));
+        }
         if owner {
             out.push_str(&format!("   owner: {}\n", d.owner));
         }
