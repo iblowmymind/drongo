@@ -149,6 +149,12 @@ pub static METHODS: &[Method] = &[
     m("ecs.ports", Scope::Read, "RS-232-C ports with their statistics.", ecs_ports),
     m("ecs.port.put", Scope::Admin, "Add or change a port while the service is stopped {port, was?}.", ecs_port_put),
     m("ecs.port.delete", Scope::Admin, "Delete a port while the service is stopped {name}.", ecs_port_delete),
+    m("irs.circuits", Scope::Read, "Internetwork Routing Service circuits, their state and traffic.", irs_circuits),
+    m("irs.routes", Scope::Read, "Networks reached through circuits.", irs_routes),
+    m("irs.circuit.put", Scope::Admin, "Add or change a stopped circuit {circuit: {id?, description, kind, autostart, speed, fullDuplex, line, phones, clusternet}}.", irs_circuit_put),
+    m("irs.circuit.delete", Scope::Admin, "Delete a stopped circuit {id}.", irs_circuit_delete),
+    m("irs.circuit.start", Scope::Operate, "Start a circuit {id}.", irs_circuit_start),
+    m("irs.circuit.stop", Scope::Operate, "Stop a circuit {id}.", irs_circuit_stop),
     m("boot.files", Scope::Read, "Boot files in the working directory, and the profile's.", boot_files),
     m("boot.statistics", Scope::Read, "Boot and microcode requests.", boot_statistics),
     m("tokens.list", Scope::Admin, "Management tokens (never their secrets).", tokens_list),
@@ -719,6 +725,109 @@ fn ecs_port_delete(c: &Call) -> Result<Value, Fault> {
         return Err(refused(format!("No port {n}.")));
     }
     c.server.delete_port(&n).map_err(|e| ch(&e))?;
+    Ok(Value::Null)
+}
+
+// --- Internetwork Routing Service ---
+
+fn circuit_json(c: &crate::irs::Circuit, irs: &crate::irs::Router) -> Value {
+    let state = match irs.state(c.id) {
+        crate::irs::State::Stopped => json!({"state": "stopped"}),
+        crate::irs::State::Acquired => json!({"state": "acquired"}),
+        crate::irs::State::Up { name, address, net } => json!({"state": "up", "router": name, "address": address, "network": u32::from_be_bytes(net)}),
+    };
+    let n = irs.counters(c.id).snapshot();
+    json!({
+        "id": c.id, "description": c.description, "kind": c.kind.text(), "autostart": c.autostart,
+        "speed": crate::irs::SPEEDS.get(usize::from(c.speed)).copied().unwrap_or(""), "fullDuplex": c.full_duplex,
+        "line": c.line, "phones": c.phones.iter().map(|(n, d)| json!({"number": n, "description": d})).collect::<Vec<_>>(),
+        "clusternet": c.clusternet, "status": state,
+        "statistics": {"packetsSent": n.packets_sent, "bytesSent": n.bytes_sent, "packetsReceived": n.packets_received, "bytesReceived": n.bytes_received, "packetsRejected": n.packets_rejected, "connections": n.connections, "noAnswer": n.no_answer},
+    })
+}
+
+fn irs_circuits(c: &Call) -> Result<Value, Fault> {
+    let irs = &c.server.irs;
+    Ok(Value::Array(irs.circuits().map_err(|e| refused(e.to_string()))?.iter().map(|x| circuit_json(x, irs)).collect()))
+}
+
+fn irs_routes(c: &Call) -> Result<Value, Fault> {
+    Ok(Value::Array(c.server.irs.routes().iter().map(|r| json!({"network": u32::from_be_bytes(r.net), "hops": r.delay.saturating_sub(1), "circuit": r.circuit})).collect()))
+}
+
+fn circuit_id(c: &Call) -> Result<crate::irs::Circuit, Fault> {
+    let id = c.number("id")?.and_then(|i| i64::try_from(i).ok()).ok_or_else(|| bad("\"id\" (a circuit number) is required"))?;
+    c.server.irs.circuit(id).map_err(|e| refused(e.to_string()))?.ok_or_else(|| refused(format!("No circuit {id}.")))
+}
+
+fn irs_circuit_put(c: &Call) -> Result<Value, Fault> {
+    use crate::irs::{valid_line, Circuit, Kind, SPEEDS};
+    let v = c.params.get("circuit").and_then(Value::as_object).ok_or_else(|| bad("\"circuit\" (an object) is required"))?;
+    let mut x = match v.get("id").and_then(Value::as_i64) {
+        Some(id) => c.server.irs.circuit(id).map_err(|e| refused(e.to_string()))?.ok_or_else(|| refused(format!("No circuit {id}.")))?,
+        None => Circuit::default(),
+    };
+    if x.id != 0 && c.server.irs.state(x.id) != crate::irs::State::Stopped {
+        return Err(refused("Stop the circuit first."));
+    }
+    let text = |k: &str| v.get(k).and_then(Value::as_str);
+    if let Some(d) = text("description") {
+        x.description = d.trim().chars().take(100).collect();
+    }
+    if let Some(k) = text("kind") {
+        x.kind = Kind::ALL.into_iter().find(|t| t.text().eq_ignore_ascii_case(k)).ok_or_else(|| bad("\"kind\" is Auto-dialed, Manually dialed or Dedicated"))?;
+    }
+    if x.kind == Kind::X25 {
+        return Err(refused("No X.25 network has been defined."));
+    }
+    if let Some(sp) = text("speed") {
+        x.speed = SPEEDS.iter().position(|t| t.eq_ignore_ascii_case(sp)).and_then(|i| u8::try_from(i).ok()).ok_or_else(|| bad(format!("\"speed\" is one of: {}", SPEEDS.join(", "))))?;
+    }
+    x.autostart = v.get("autostart").and_then(Value::as_bool).unwrap_or(x.autostart);
+    x.full_duplex = v.get("fullDuplex").and_then(Value::as_bool).unwrap_or(x.full_duplex);
+    if let Some(l) = text("line") {
+        x.line = l.trim().to_string();
+    }
+    if let Some(ps) = v.get("phones").and_then(Value::as_array) {
+        x.phones = ps.iter().filter_map(|p| Some((p.get("number")?.as_str()?.trim().to_string(), p.get("description").and_then(Value::as_str).unwrap_or("").to_string()))).collect();
+    }
+    match v.get("clusternet") {
+        Some(Value::Null) => x.clusternet = None,
+        Some(n) => x.clusternet = Some(n.as_u64().and_then(|n| u32::try_from(n).ok()).filter(|&n| n != 0).ok_or_else(|| bad("\"clusternet\" is a network number"))?),
+        None => {}
+    }
+    if x.description.is_empty() {
+        return Err(bad("\"description\" is required"));
+    }
+    let lines_ok = if x.kind == Kind::AutoDialed { !x.phones.is_empty() && x.phones.iter().all(|(n, _)| valid_line(n)) } else { valid_line(&x.line) };
+    if !lines_ok {
+        return Err(bad("a circuit needs a line (host:port to call, :port to answer); an auto-dialed one, phone numbers (host:port)"));
+    }
+    x.id = c.server.irs.put(&x).map_err(|e| refused(e.to_string()))?;
+    Ok(circuit_json(&x, &c.server.irs))
+}
+
+fn irs_circuit_delete(c: &Call) -> Result<Value, Fault> {
+    let x = circuit_id(c)?;
+    if c.server.irs.state(x.id) != crate::irs::State::Stopped {
+        return Err(refused("Stop the circuit first."));
+    }
+    c.server.irs.delete(x.id).map_err(|e| refused(e.to_string()))?;
+    Ok(Value::Null)
+}
+
+fn irs_circuit_start(c: &Call) -> Result<Value, Fault> {
+    if c.server.state(Service::InternetworkRouting) != Some(Run::Started) {
+        return Err(refused("Internetwork Routing Service is not started."));
+    }
+    let x = circuit_id(c)?;
+    c.server.irs.start(&x).map_err(refused)?;
+    Ok(Value::Null)
+}
+
+fn irs_circuit_stop(c: &Call) -> Result<Value, Fault> {
+    let x = circuit_id(c)?;
+    c.server.irs.stop(x.id);
     Ok(Value::Null)
 }
 

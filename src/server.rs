@@ -95,6 +95,8 @@ pub struct Server {
     pub boot: Arc<crate::boot_service::BootService>,
     /// The External Communication Service's RS-232-C ports (`ecs/`).
     pub ecs: Arc<crate::ecs::Ports>,
+    /// The Internetwork Routing Service's circuits and router (`irs/`).
+    pub irs: Arc<crate::irs::Router>,
     /// The floppy image in the drive (Insert Floppy), if any.
     pub floppy: Mutex<Option<std::path::PathBuf>>,
     /// When the server started (Unix seconds).
@@ -136,6 +138,7 @@ impl Server {
         let mail = Arc::new(crate::mail::Store::open(&prefix.path("mail"))?);
         let boot = Arc::new(crate::boot_service::BootService::open(&prefix.path("boot"))?);
         let ecs = Arc::new(crate::ecs::Ports::open(&prefix.path("ecs"))?);
+        let irs = crate::irs::Router::open(&prefix.path("irs"))?;
         let s = Arc::new_cyclic(|me| Server {
             prefix,
             chs,
@@ -144,6 +147,7 @@ impl Server {
             mail,
             boot,
             ecs,
+            irs,
             floppy: Mutex::new(None),
             started: now_unix(),
             state: Mutex::new(State { run: BTreeMap::new(), attachment: Attachment::Detached("starting".into()), attached: None }),
@@ -254,12 +258,33 @@ impl Server {
     }
 
     /// What a service does as it starts: the Boot Service reads its
-    /// profile.
+    /// profile, the Internetwork Routing Service starts its autostarted
+    /// circuits.
     fn starting(&self, s: Service) {
-        if s == Service::Boot {
-            let profile = self.profile(BOOT, "Profile File");
-            self.boot.activate(&profile, &|m| self.log("Boot Service", m));
+        match s {
+            Service::Boot => {
+                let profile = self.profile(BOOT, "Profile File");
+                self.boot.activate(&profile, &|m| self.log("Boot Service", m));
+            }
+            Service::InternetworkRouting => {
+                self.irs.set_here(self.here(), &self.name());
+                self.irs.start_service();
+            }
+            _ => {}
         }
+    }
+
+    /// What a service does as it stops: the Internetwork Routing Service
+    /// stops its circuits.
+    fn stopping(&self, s: Service) {
+        if s == Service::InternetworkRouting {
+            self.irs.stop_service();
+        }
+    }
+
+    /// The server's XNS network and processor numbers.
+    pub fn here(&self) -> crate::xns::idp::Here {
+        crate::xns::idp::Here { net: self.network_number().to_be_bytes(), host: self.processor() }
     }
 
     pub fn start_service(&self, s: Service) -> Result<(), Refused> {
@@ -277,8 +302,9 @@ impl Server {
             Some(r) if *r == to => return Err(if to == Run::Started { Refused::AlreadyStarted } else { Refused::AlreadyStopped }),
             Some(_) => {}
         }
-        if to == Run::Started {
-            self.starting(s);
+        match to {
+            Run::Started => self.starting(s),
+            Run::Stopped => self.stopping(s),
         }
         st.run.insert(s, to);
         self.put_on_network(&mut st);
@@ -405,7 +431,11 @@ impl Server {
             boot_stats: Some(self.boot.stats.clone()),
             gateway: Some(Arc::new(Gateway(self.me.clone()))),
             external_communication: on(Service::ExternalCommunication),
-            here: crate::xns::idp::Here { net: self.network_number().to_be_bytes(), host: self.processor() },
+            router: on(Service::InternetworkRouting).then(|| {
+                self.irs.set_here(self.here(), &self.name());
+                self.irs.clone() as Arc<dyn crate::services::Router>
+            }),
+            here: self.here(),
         }
     }
 

@@ -27,6 +27,7 @@ pub mod chs;
 pub mod ecs;
 pub mod commands;
 pub mod fs;
+pub mod irs;
 pub mod ms;
 pub mod ps;
 pub mod format;
@@ -178,6 +179,7 @@ impl<'a> Session<'a> {
             .chain(bs::COMMANDS)
             .chain(chs::COMMANDS)
             .chain(ecs::COMMANDS)
+            .chain(irs::COMMANDS)
             .chain(fs::COMMANDS)
             .chain(ps::COMMANDS)
             .chain(ms::COMMANDS)

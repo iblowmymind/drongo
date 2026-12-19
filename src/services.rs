@@ -249,6 +249,9 @@ pub struct Services {
     /// Where GAP terminal sessions go (Remote System Administration, RS-232C
     /// lines); None refuses them.
     pub gateway: Option<std::sync::Arc<dyn crate::xns::gap::Gateway>>,
+    /// The Internetwork Routing Service's router, while it is started:
+    /// packets for other networks go through it.
+    pub router: Option<std::sync::Arc<dyn Router>>,
     /// The External Communication Service is started: the server is
     /// registered as one, so workstations find its RS-232-C ports.
     pub external_communication: bool,
@@ -324,12 +327,23 @@ impl Services {
             here: Default::default(),
             gateway: None,
             external_communication: false,
+            router: None,
         }
     }
 
     pub fn any(&self) -> bool {
         self.pup_boot || self.xns_boot || self.file_server || self.pup_time || self.xns_time || self.grapevine || self.clearinghouse || self.xns_filing || self.spooler.is_some() || self.mail.is_some() || self.gateway.is_some()
     }
+}
+
+/// A router to other networks (the Internetwork Routing Service).
+pub trait Router: Send + Sync {
+    /// An IDP packet for another network: whether the router took it.
+    fn forward(&self, idp: &[u8]) -> bool;
+    /// The networks reached through it and their delays, for RIP.
+    fn routes(&self) -> Vec<([u8; 4], u16)>;
+    /// Where packets from other networks for this one go.
+    fn attach(&self, deliver: std::sync::Arc<dyn Fn(&[u8]) + Send + Sync>);
 }
 
 #[cfg(test)]

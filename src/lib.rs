@@ -31,7 +31,10 @@
 //!   4 to 6, Printing 3 (Interpress printed as a 4045 would, kept as PDF),
 //!   MailTransport 5 and Inbasket 2, and GAP 2 and 3 for Remote System
 //!   Administration and the External Communication Service's RS-232-C
-//!   ports ([`ecs`]), each line reaching a host over TCP.
+//!   ports ([`ecs`]), each line reaching a host over TCP;
+//! - **Internetwork routing** ([`irs`]): packets for other networks go
+//!   over circuits (TCP connections to other routers), with routes learned
+//!   by the Routing Information Protocol.
 //!
 //! The protocol behaviour follows the Cedar 6.1 sources these were written
 //! against (PupStreamImpl, STPImpl, GVLocateImpl, GVNamesImpl,
@@ -57,6 +60,7 @@ pub mod time;
 pub mod volumes;
 pub mod ftp;
 pub mod gv;
+pub mod irs;
 pub mod leaf;
 pub mod mail;
 pub mod net;
@@ -227,6 +231,8 @@ pub struct PupNet {
     logging: bool,
     /// DUNNOCK_NETLOG=2: every frame.
     trace: bool,
+    /// Where XNS packets for other networks go.
+    router: Option<Arc<dyn services::Router>>,
 }
 
 impl PupNet {
@@ -256,6 +262,9 @@ impl PupNet {
     }
 
     fn frame(&self, dst: [u8; 6], ether_type: [u8; 2], body: &[u8]) {
+        if ether_type == ET_XNS && self.routed(body) {
+            return;
+        }
         let mut f = Vec::with_capacity(14 + body.len());
         f.extend_from_slice(&dst);
         f.extend_from_slice(&self.here.host);
@@ -270,6 +279,13 @@ impl PupNet {
         if let Output::Ethernet10(tx) = &self.out {
             let _ = tx.send(f);
         }
+    }
+
+    /// An XNS packet for another network that the router took.
+    fn routed(&self, idp: &[u8]) -> bool {
+        let Some(r) = &self.router else { return false };
+        let Some(p) = xns::idp::Packet::parse(idp) else { return false };
+        p.dst.net != [0; 4] && p.dst.net != self.here.net && r.forward(idp)
     }
 
     pub fn send(&self, ptype: u8, id: u32, dst: PupAddr, src_host: u8, src_socket: u32, data: &[u8]) {
@@ -528,6 +544,7 @@ fn start_pup_services(
         st: Mutex::new(NetState::default()),
         logging,
         trace: std::env::var("DUNNOCK_NETLOG").is_ok_and(|v| v.trim() == "2"),
+        router: s.router.clone(),
     });
     let primary = ours[0];
     let mut names: Vec<(String, u8, u32)> = servers.iter().zip(&ours).map(|(n, &h)| (n.clone(), h, 0)).collect();
@@ -603,7 +620,7 @@ const PEX_CLIENT_TIME: u16 = 1;
 /// Answer an XNS Routing Information Protocol (socket 1) or XNS Time Protocol
 /// v1/v2 (socket 8, PEX client type 1) IDP packet, shared by 10 Mb/s and 3 Mb/s
 /// local networks.
-pub(crate) fn xns_rip_or_time(idp: &[u8], here: xns::idp::Here, xns_time: bool, clock_offset: i64, log: &dyn Fn(String)) -> Option<Vec<u8>> {
+pub(crate) fn xns_rip_or_time(idp: &[u8], here: xns::idp::Here, routes: &[([u8; 4], u16)], xns_time: bool, clock_offset: i64, log: &dyn Fn(String)) -> Option<Vec<u8>> {
     if idp.len() < 32 {
         return None;
     }
@@ -620,6 +637,11 @@ pub(crate) fn xns_rip_or_time(idp: &[u8], here: xns::idp::Here, xns_time: bool, 
         body.extend_from_slice(&RIP_RESPONSE.to_be_bytes());
         body.extend_from_slice(&here.net);
         body.extend_from_slice(&1u16.to_be_bytes());
+        // Networks the Internetwork Routing Service reaches.
+        for (net, delay) in routes {
+            body.extend_from_slice(net);
+            body.extend_from_slice(&delay.to_be_bytes());
+        }
         let req = xns::idp::Packet::parse(idp)?;
         let dst = xns::idp::Addr { net: here.net, ..req.src };
         let src = xns::idp::Addr { net: here.net, host: here.host, socket: XNS_RIP_SOCKET };
@@ -696,7 +718,7 @@ impl Pup3 {
             return false;
         }
         let idp: Vec<u8> = frame[2..].iter().flat_map(|w| w.to_be_bytes()).collect();
-        let Some(reply) = xns_rip_or_time(&idp, self.net.here, self.xns_time, self.time_clock_offset, &|l| self.net.log(l)) else {
+        let Some(reply) = xns_rip_or_time(&idp, self.net.here, &[], self.xns_time, self.time_clock_offset, &|l| self.net.log(l)) else {
             return false;
         };
         let from = frame[0] as u8;
@@ -772,7 +794,31 @@ impl LocalLink {
         let xns = xns::Xns::for_services(&s).map(Arc::new);
         let (tx_in, rx_in) = channel::<Vec<u8>>();
         let (tx_out, rx_out) = channel::<Vec<u8>>();
+        let router = s.router.clone();
+        let wire = tx_out.clone();
         let (net, boot) = start_pup_services(Output::Ethernet10(tx_out), PUP_NET, s, clock_offset, time_clock_offset, true);
+        if let Some(r) = &router {
+            // Packets from other networks: onto the Ethernet, and to these
+            // services when they are for this host.
+            let (here, me) = (net.here, tx_in.clone());
+            r.attach(Arc::new(move |idp: &[u8]| {
+                let Some(p) = xns::idp::Packet::parse(idp) else { return };
+                let mut f = p.dst.host.to_vec();
+                f.extend_from_slice(&here.host);
+                f.extend_from_slice(&ET_XNS);
+                f.extend_from_slice(idp);
+                if f.len() < 60 {
+                    f.resize(60, 0);
+                }
+                let broadcast = p.dst.host == [0xff; 6];
+                if broadcast || p.dst.host == here.host {
+                    let _ = me.send(f.clone());
+                }
+                if p.dst.host != here.host {
+                    let _ = wire.send(f);
+                }
+            }));
+        }
         let link = LocalLink { net: net.clone(), tx: tx_in, rx: rx_out, local: Some(local) };
         if let Some(x) = &xns {
             x.start_timer(&net);
@@ -781,7 +827,10 @@ impl LocalLink {
         std::thread::spawn(move || {
             while let Ok(f) = rx_in.recv() {
                 net.receive(&f, &|f| {
-                    if let Some(reply) = xns_rip_or_time(&f[14..], net.here, xns_time, time_clock_offset, &|l| net.log(l)) {
+                    let routes = router.as_ref().map(|r| r.routes()).unwrap_or_default();
+                    if f[0..6] == net.here.host && net.routed(&f[14..]) {
+                        // For another network, through the router.
+                    } else if let Some(reply) = xns_rip_or_time(&f[14..], net.here, &routes, xns_time, time_clock_offset, &|l| net.log(l)) {
                         net.frame(f[6..12].try_into().unwrap(), ET_XNS, &reply);
                     } else if !xns.as_ref().is_some_and(|x| x.receive(&net, f)) {
                         boot.xns(&net, f);

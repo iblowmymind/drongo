@@ -392,7 +392,7 @@ fn xns_rip_and_time_v1_v2_responses() {
     rip[22..28].copy_from_slice(&[0x00, 0x00, 0xaa, 0x11, 0x22, 0x33]);
     rip[28..30].copy_from_slice(&0x4000u16.to_be_bytes());
     rip[30..32].copy_from_slice(&RIP_REQUEST.to_be_bytes());
-    let reply = xns_rip_or_time(&rip, xns::idp::Here::default(), false, 0, &|_| {}).expect("RIP should reply even with xns_time off");
+    let reply = xns_rip_or_time(&rip, xns::idp::Here::default(), &[], false, 0, &|_| {}).expect("RIP should reply even with xns_time off");
     assert_eq!(reply[5], IDP_RIP);
     assert_eq!(u16::from_be_bytes([reply[30], reply[31]]), RIP_RESPONSE);
     assert_eq!(u16::from_be_bytes([reply[0], reply[1]]), xns_checksum(&reply[2..]));
@@ -408,8 +408,8 @@ fn xns_rip_and_time_v1_v2_responses() {
     t2[34..36].copy_from_slice(&PEX_CLIENT_TIME.to_be_bytes());
     t2[36..38].copy_from_slice(&2u16.to_be_bytes());
     t2[38..40].copy_from_slice(&1u16.to_be_bytes());
-    assert!(xns_rip_or_time(&t2, xns::idp::Here::default(), false, 0, &|_| {}).is_none());
-    let reply = xns_rip_or_time(&t2, xns::idp::Here::default(), true, 0, &|_| {}).expect("XNS Time v2 should reply");
+    assert!(xns_rip_or_time(&t2, xns::idp::Here::default(), &[], false, 0, &|_| {}).is_none());
+    let reply = xns_rip_or_time(&t2, xns::idp::Here::default(), &[], true, 0, &|_| {}).expect("XNS Time v2 should reply");
     assert_eq!(reply.len(), 30 + 6 + 24);
     assert_eq!(u16::from_be_bytes([reply[34], reply[35]]), PEX_CLIENT_TIME);
     assert_eq!(u16::from_be_bytes([reply[36], reply[37]]), 2);
@@ -422,7 +422,7 @@ fn xns_rip_and_time_v1_v2_responses() {
     t1[5] = IDP_OLD_PEX;
     t1[16..18].copy_from_slice(&XNS_TIME_SOCKET.to_be_bytes());
     t1[34..36].copy_from_slice(&PEX_CLIENT_TIME.to_be_bytes());
-    let reply = xns_rip_or_time(&t1, xns::idp::Here::default(), true, 0, &|_| {}).expect("XNS Time v1 should reply");
+    let reply = xns_rip_or_time(&t1, xns::idp::Here::default(), &[], true, 0, &|_| {}).expect("XNS Time v1 should reply");
     assert_eq!(reply.len(), 30 + 6 + 16);
     assert_eq!(u16::from_be_bytes([reply[34], reply[35]]), 2);
 }

@@ -1,10 +1,10 @@
 # drongo
 
 Xerox Network Services for modern platforms: the Clearinghouse,
-Authentication, File, Print, Mail, Boot, Time and External Communication
-services, Remote System Administration, and the Pup services (FTP, Leaf,
-Grapevine, EFTP boot) that Xerox workstations from the Alto to GlobalView
-expect to find on their Ethernet.
+Authentication, File, Print, Mail, Boot, Time, External Communication
+and Internetwork Routing services, Remote System Administration, and the
+Pup services (FTP, Leaf, Grapevine, EFTP boot) that Xerox workstations
+from the Alto to GlobalView expect to find on their Ethernet.
 
 ## Running a server
 
@@ -37,8 +37,17 @@ print/config.db  printers and documents
 print/<printer>/ fnt/ (Interpress fonts), spool/, hist/ (printed PDFs)
 mail/            mailboxes and messages
 ecs/config.db    RS-232-C ports
+irs/config.db    Internetwork Routing Service circuits
 boot/            the Boot Service's working directory, BootService.profile
 ```
+
+## Joining networks
+
+The Internetwork Routing Service joins a server's network to others.
+Its circuits are TCP connections between Drongo servers: Add Circuit at
+one server with a line that answers (`:4100`) and at the other with a
+line that calls it (`host:4100`), and workstations on either network
+reach the services and workstations on the other.
 
 ## The Services Executive
 
