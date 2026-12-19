@@ -2,7 +2,8 @@
 //! number.  XNS Boot in its simple form (pages sent one after another)
 //! and over SPP (each page pulled by an acknowledgement), and Pup EFTP.
 
-use super::{hex, smash_checksum, store, xns_checksum, BootFile, Pup, PupNet, ET_XNS, SERVER_MAC};
+use super::xns::idp;
+use super::{hex, smash_checksum, store, BootFile, Pup, PupNet, ET_XNS};
 use std::collections::HashMap;
 use std::sync::mpsc::{channel, RecvTimeoutError};
 use std::sync::{Arc, Mutex};
@@ -28,6 +29,8 @@ pub(super) struct SppBoot {
     pub(super) sent: usize,
 }
 
+/// The boot protocol's IDP packet type.
+const BOOT_PACKET: u8 = 9;
 pub(super) const SPP_SYSTEM: u8 = 0x80;
 pub(super) const SPP_SEND_ACK: u8 = 0x40;
 pub(super) const SST_CLOSE_REQUEST: u8 = 254;
@@ -36,23 +39,15 @@ pub(super) const SST_CLOSE_CONFIRM: u8 = 255;
 /// An SPP packet in reply to `req` (an IDP packet): to its source, from
 /// this server on the network and socket it was sent to.
 fn spp_reply(req: &[u8], cc: u8, sst: u8, ids: (u16, u16), seq: u16, ack: u16, data: &[u8]) -> Vec<u8> {
-    let mut pkt = vec![0u8; 42];
-    pkt[2..4].copy_from_slice(&((42 + data.len()) as u16).to_be_bytes());
-    pkt[5] = 5;
-    pkt[6..18].copy_from_slice(&req[18..30]);
-    pkt[18..22].copy_from_slice(&req[6..10]);
-    pkt[22..28].copy_from_slice(&SERVER_MAC);
-    pkt[28..30].copy_from_slice(&req[16..18]);
-    pkt[30] = cc;
-    pkt[31] = sst;
-    pkt[32..34].copy_from_slice(&ids.0.to_be_bytes());
-    pkt[34..36].copy_from_slice(&ids.1.to_be_bytes());
-    pkt[36..38].copy_from_slice(&seq.to_be_bytes());
-    pkt[38..40].copy_from_slice(&ack.to_be_bytes());
-    pkt.extend_from_slice(data);
-    let cs = xns_checksum(&pkt[2..]);
-    pkt[0..2].copy_from_slice(&cs.to_be_bytes());
-    pkt
+    let mut body = vec![cc, sst];
+    for w in [ids.0, ids.1, seq, ack, 0] {
+        body.extend_from_slice(&w.to_be_bytes());
+    }
+    body.extend_from_slice(data);
+    match idp::Packet::parse(req) {
+        Some(p) => idp::reply(&p, idp::SPP, None, &body),
+        None => Vec::new(),
+    }
 }
 
 impl Boot {
@@ -121,17 +116,8 @@ impl Boot {
                 body.extend_from_slice(&(bfn as u16).to_be_bytes());
                 body.extend_from_slice(&((k + 1) as u16).to_be_bytes());
                 body.extend_from_slice(chunk);
-                let mut pkt = vec![0u8; 30];
-                pkt[2..4].copy_from_slice(&((30 + body.len()) as u16).to_be_bytes());
-                pkt[5] = 9;
-                pkt[6..18].copy_from_slice(&idp[18..30]);
-                pkt[18..22].copy_from_slice(&idp[6..10]);
-                pkt[22..28].copy_from_slice(&SERVER_MAC);
-                pkt[28..30].copy_from_slice(&idp[16..18]);
-                pkt.extend(body);
-                let cs = xns_checksum(&pkt[2..]);
-                pkt[0..2].copy_from_slice(&cs.to_be_bytes());
-                net.frame(src_mac, ET_XNS, &pkt);
+                let Some(req) = idp::Packet::parse(&idp) else { break };
+                net.frame(src_mac, ET_XNS, &idp::reply(&req, BOOT_PACKET, None, &body));
                 std::thread::sleep(Duration::from_millis(40));
             }
             net.log(format!("xns boot: sent {name}"));

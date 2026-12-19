@@ -43,6 +43,7 @@ pub mod gv;
 pub mod leaf;
 pub mod services;
 pub mod store;
+pub mod xns;
 
 use boot::Boot;
 use clock::RunClock;
@@ -345,17 +346,9 @@ impl PupNet {
         let mut body = payload[0..4].to_vec();
         body.extend_from_slice(&2u16.to_be_bytes());
         body.extend_from_slice(&[self.pup_net, host, 0, 0, 0, 0]);
-        let mut hdr = vec![0u8; 30];
-        hdr[2..4].copy_from_slice(&((30 + body.len()) as u16).to_be_bytes());
-        hdr[5] = idp[5];
-        hdr[6..18].copy_from_slice(&idp[18..30]);
-        hdr[22..28].copy_from_slice(&SERVER_MAC);
-        hdr[28..30].copy_from_slice(&9u16.to_be_bytes());
-        let mut pkt = hdr;
-        pkt.extend(body);
-        let cs = xns_checksum(&pkt[2..]);
-        pkt[0..2].copy_from_slice(&cs.to_be_bytes());
-        self.frame(f[6..12].try_into().unwrap(), ET_XNS, &pkt);
+        let Some(req) = xns::idp::Packet::parse(idp) else { return true };
+        let src = xns::idp::Addr { net: [0; 4], host: SERVER_MAC, socket: 9 };
+        self.frame(f[6..12].try_into().unwrap(), ET_XNS, &xns::idp::build(req.ptype, req.src, src, &body));
         true
     }
 }
@@ -596,19 +589,11 @@ pub(crate) fn xns_rip_or_time(idp: &[u8], xns_time: bool, clock_offset: i64, log
         body.extend_from_slice(&RIP_RESPONSE.to_be_bytes());
         body.extend_from_slice(&XNS_NET);
         body.extend_from_slice(&1u16.to_be_bytes());
-        let mut pkt = vec![0u8; 30];
-        pkt[2..4].copy_from_slice(&((30 + body.len()) as u16).to_be_bytes());
-        pkt[5] = IDP_RIP;
-        pkt[6..10].copy_from_slice(&XNS_NET);
-        pkt[10..18].copy_from_slice(&idp[22..30]);
-        pkt[18..22].copy_from_slice(&XNS_NET);
-        pkt[22..28].copy_from_slice(&SERVER_MAC);
-        pkt[28..30].copy_from_slice(&XNS_RIP_SOCKET.to_be_bytes());
-        pkt.extend_from_slice(&body);
-        let cs = xns_checksum(&pkt[2..]);
-        pkt[0..2].copy_from_slice(&cs.to_be_bytes());
+        let req = xns::idp::Packet::parse(idp)?;
+        let dst = xns::idp::Addr { net: XNS_NET, ..req.src };
+        let src = xns::idp::Addr { net: XNS_NET, host: SERVER_MAC, socket: XNS_RIP_SOCKET };
         log("xns: routing response".into());
-        return Some(pkt);
+        return Some(xns::idp::build(IDP_RIP, dst, src, &body));
     }
 
     if !xns_time || !matches!(ptype, IDP_PEX | IDP_OLD_PEX) || dst_socket != XNS_TIME_SOCKET || payload.len() < 6 {
@@ -641,19 +626,10 @@ pub(crate) fn xns_rip_or_time(idp: &[u8], xns_time: bool, clock_offset: i64, log
             body.extend_from_slice(&w.to_be_bytes());
         }
     }
-    let mut pkt = vec![0u8; 30];
-    pkt[2..4].copy_from_slice(&((30 + body.len()) as u16).to_be_bytes());
-    pkt[5] = ptype;
-    pkt[6..18].copy_from_slice(&idp[18..30]); // requester net, host, socket
-    let src_net = if idp[6..10] == [0, 0, 0, 0] { &XNS_NET } else { &idp[6..10] };
-    pkt[18..22].copy_from_slice(src_net);
-    pkt[22..28].copy_from_slice(&SERVER_MAC);
-    pkt[28..30].copy_from_slice(&XNS_TIME_SOCKET.to_be_bytes());
-    pkt.extend_from_slice(&body);
-    let cs = xns_checksum(&pkt[2..]);
-    pkt[0..2].copy_from_slice(&cs.to_be_bytes());
+    let req = xns::idp::Packet::parse(idp)?;
+    let src_net = (req.dst.net == [0; 4]).then_some(XNS_NET);
     log("xns: time response".into());
-    Some(pkt)
+    Some(xns::idp::reply(&req, ptype, src_net, &body))
 }
 
 /// Local Pup and XNS Time/RIP services (multi-host FTP, LookupFile, Grapevine,
@@ -754,17 +730,21 @@ impl LocalLink {
 
     pub fn start_with_time_clock(s: services::Services, clock_offset: i64, time_clock_offset: i64, local: [u8; 6]) -> LocalLink {
         let xns_time = s.xns_time;
+        let xns = xns::Xns::for_services(&s).map(Arc::new);
         let (tx_in, rx_in) = channel::<Vec<u8>>();
         let (tx_out, rx_out) = channel::<Vec<u8>>();
         let (net, boot) = start_pup_services(Output::Ethernet10(tx_out), PUP_NET, s, clock_offset, time_clock_offset, true);
         let link = LocalLink { net: net.clone(), tx: tx_in, rx: rx_out, local };
+        if let Some(x) = &xns {
+            x.start_timer(&net);
+        }
 
         std::thread::spawn(move || {
             while let Ok(f) = rx_in.recv() {
                 net.receive(&f, &|f| {
                     if let Some(reply) = xns_rip_or_time(&f[14..], xns_time, time_clock_offset, &|l| net.log(l)) {
                         net.frame(f[6..12].try_into().unwrap(), ET_XNS, &reply);
-                    } else {
+                    } else if !xns.as_ref().is_some_and(|x| x.receive(&net, f)) {
                         boot.xns(&net, f);
                     }
                 });

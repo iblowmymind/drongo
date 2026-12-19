@@ -1,0 +1,312 @@
+//! Courier, the XNS remote procedure call protocol (XSIS 038112), version 3,
+//! on the server side: the marshalling of its data types, its messages,
+//! and a session on an SPP connection.
+//!
+//! A session opens with each end's version pair (lowest, highest: 3, 3).
+//! Every message after it ends with an SPP end of message: a call
+//! (type 0: transaction, program (32 bits), version, procedure,
+//! arguments), and the answer, a reject (1), return (2, results) or abort
+//! (3, error number and arguments). Bulk data for an immediate sink goes
+//! between the call and its return, in subsequence type 1 ending with an
+//! end of message (CrRPCSImpl's ServerSendBulkData).
+
+use super::spp::Out;
+
+pub const VERSION: u16 = 3;
+const CALL: u16 = 0;
+const REJECT: u16 = 1;
+const RETURN: u16 = 2;
+const ABORT: u16 = 3;
+/// Subsequence types: Courier messages and bulk data.
+pub const SST_COURIER: u8 = 0;
+pub const SST_BULK: u8 = 1;
+/// The most bytes of a session's message kept before it is given up.
+const MAX_MESSAGE: usize = 64 * 1024;
+
+/// Reject reasons (Courier 4.3.3).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Reject {
+    NoSuchProgram,
+    /// With the versions this server has.
+    NoSuchVersion { low: u16, high: u16 },
+    NoSuchProcedure,
+    InvalidArguments,
+}
+
+/// What a remote procedure did.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Outcome {
+    Return(Vec<u8>),
+    /// Bulk data for the call's immediate sink, then the results.
+    ReturnWithBulk { bulk: Vec<u8>, results: Vec<u8> },
+    /// A remote error: its number and arguments.
+    Abort { error: u16, args: Vec<u8> },
+    Reject(Reject),
+}
+
+/// A malformed argument (too short, or a value out of range).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Malformed;
+
+/// Courier's standard representation, read from a message.
+pub struct Reader<'a> {
+    b: &'a [u8],
+    at: usize,
+}
+
+impl<'a> Reader<'a> {
+    pub fn new(b: &'a [u8]) -> Reader<'a> {
+        Reader { b, at: 0 }
+    }
+
+    pub fn word(&mut self) -> Result<u16, Malformed> {
+        let w = self.b.get(self.at..self.at + 2).ok_or(Malformed)?;
+        self.at += 2;
+        Ok(u16::from_be_bytes([w[0], w[1]]))
+    }
+
+    pub fn long(&mut self) -> Result<u32, Malformed> {
+        Ok(u32::from(self.word()?) << 16 | u32::from(self.word()?))
+    }
+
+    pub fn bool(&mut self) -> Result<bool, Malformed> {
+        Ok(self.word()? != 0)
+    }
+
+    /// A STRING: its byte count, the bytes, a pad byte to a word.
+    pub fn string(&mut self) -> Result<String, Malformed> {
+        let n = usize::from(self.word()?);
+        let s = self.b.get(self.at..self.at + n).ok_or(Malformed)?;
+        self.at += n + (n & 1);
+        Ok(s.iter().map(|&c| char::from(c)).collect())
+    }
+
+    /// A SEQUENCE OF UNSPECIFIED.
+    pub fn words(&mut self) -> Result<Vec<u16>, Malformed> {
+        let n = self.word()?;
+        (0..n).map(|_| self.word()).collect()
+    }
+
+    pub fn rest(&self) -> &'a [u8] {
+        &self.b[self.at.min(self.b.len())..]
+    }
+}
+
+/// Courier's standard representation, written.
+#[derive(Default)]
+pub struct Writer {
+    pub b: Vec<u8>,
+}
+
+impl Writer {
+    pub fn word(&mut self, w: u16) -> &mut Self {
+        self.b.extend_from_slice(&w.to_be_bytes());
+        self
+    }
+
+    pub fn long(&mut self, l: u32) -> &mut Self {
+        self.b.extend_from_slice(&l.to_be_bytes());
+        self
+    }
+
+    pub fn bool(&mut self, v: bool) -> &mut Self {
+        self.word(u16::from(v))
+    }
+
+    pub fn string(&mut self, s: &str) -> &mut Self {
+        let bytes: Vec<u8> = s.chars().map(|c| u8::try_from(c).unwrap_or(b'?')).collect();
+        self.word(bytes.len() as u16);
+        self.b.extend_from_slice(&bytes);
+        if bytes.len() & 1 == 1 {
+            self.b.push(0);
+        }
+        self
+    }
+
+    pub fn words(&mut self, w: &[u16]) -> &mut Self {
+        self.word(w.len() as u16);
+        for &x in w {
+            self.word(x);
+        }
+        self
+    }
+
+    pub fn bytes(&mut self, b: &[u8]) -> &mut Self {
+        self.b.extend_from_slice(b);
+        self
+    }
+
+    pub fn done(&mut self) -> Vec<u8> {
+        std::mem::take(&mut self.b)
+    }
+}
+
+/// A call, as it arrived.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Call {
+    pub tid: u16,
+    pub program: u32,
+    pub version: u16,
+    pub procedure: u16,
+    pub args: Vec<u8>,
+}
+
+impl Call {
+    /// Parse a call message (its type word included).
+    pub fn parse(msg: &[u8]) -> Option<Call> {
+        let mut r = Reader::new(msg);
+        if r.word().ok()? != CALL {
+            return None;
+        }
+        let (tid, program, version, procedure) = (r.word().ok()?, r.long().ok()?, r.word().ok()?, r.word().ok()?);
+        Some(Call { tid, program, version, procedure, args: r.rest().to_vec() })
+    }
+}
+
+/// The message answering call `tid` with `outcome`, and the bulk data that
+/// goes before it.
+pub fn answer(tid: u16, outcome: Outcome) -> (Option<Vec<u8>>, Vec<u8>) {
+    let mut w = Writer::default();
+    match outcome {
+        Outcome::Return(results) => (None, w.word(RETURN).word(tid).bytes(&results).done()),
+        Outcome::ReturnWithBulk { bulk, results } => (Some(bulk), w.word(RETURN).word(tid).bytes(&results).done()),
+        Outcome::Abort { error, args } => (None, w.word(ABORT).word(tid).word(error).bytes(&args).done()),
+        Outcome::Reject(reason) => {
+            w.word(REJECT).word(tid);
+            match reason {
+                Reject::NoSuchProgram => w.word(0),
+                Reject::NoSuchVersion { low, high } => w.word(1).word(low).word(high),
+                Reject::NoSuchProcedure => w.word(2),
+                Reject::InvalidArguments => w.word(3),
+            };
+            (None, w.done())
+        }
+    }
+}
+
+/// The remote programs a session serves.
+pub trait Dispatch {
+    fn call(&self, call: &Call) -> Outcome;
+}
+
+/// Where a session has got to.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Phase {
+    /// Waiting for the client's version pair.
+    Versions,
+    Open,
+}
+
+/// One Courier session on an SPP connection.
+pub struct Session {
+    phase: Phase,
+    input: Vec<u8>,
+}
+
+impl Default for Session {
+    fn default() -> Session {
+        Session { phase: Phase::Versions, input: Vec::new() }
+    }
+}
+
+impl Session {
+    /// Data from the client; what to send back.
+    pub fn data(&mut self, sst: u8, data: &[u8], eom: bool, programs: &dyn Dispatch) -> Vec<Out> {
+        let mut out = Vec::new();
+        if sst != SST_COURIER {
+            // Bulk data from a client (a source): nothing here takes it.
+            return out;
+        }
+        if self.input.len() + data.len() > MAX_MESSAGE {
+            self.input.clear();
+            return out;
+        }
+        self.input.extend_from_slice(data);
+        if self.phase == Phase::Versions && self.input.len() >= 4 {
+            let mut r = Reader::new(&self.input);
+            let (low, high) = (r.word().unwrap_or(0), r.word().unwrap_or(0));
+            self.input.drain(..4);
+            if !(low..=high).contains(&VERSION) {
+                return out;
+            }
+            self.phase = Phase::Open;
+            out.push(Out { sst: SST_COURIER, data: Writer::default().word(VERSION).word(VERSION).done(), eom: false });
+        }
+        if eom && self.phase == Phase::Open {
+            let msg = std::mem::take(&mut self.input);
+            if let Some(call) = Call::parse(&msg) {
+                let (bulk, reply) = answer(call.tid, programs.call(&call));
+                if let Some(bulk) = bulk {
+                    out.push(Out { sst: SST_BULK, data: bulk, eom: true });
+                }
+                out.push(Out { sst: SST_COURIER, data: reply, eom: true });
+            }
+        }
+        out
+    }
+}
+
+/// An expedited call over the Packet Exchange (PEX client type 2: the
+/// expanding ring broadcast for servers, XNSServerLocationImpl): the PEX
+/// body is a version pair and a call. Returns the reply's PEX body.
+pub fn expedited(pex: &[u8], programs: &dyn Dispatch) -> Option<Vec<u8>> {
+    let mut r = Reader::new(pex);
+    let (id, client) = (r.long().ok()?, r.word().ok()?);
+    let (low, high) = (r.word().ok()?, r.word().ok()?);
+    if client != PEX_EXPEDITED_COURIER || !(low..=high).contains(&VERSION) {
+        return None;
+    }
+    let call = Call::parse(r.rest())?;
+    let (None, reply) = answer(call.tid, programs.call(&call)) else { return None };
+    Some(Writer::default().long(id).word(PEX_EXPEDITED_COURIER).word(VERSION).word(VERSION).bytes(&reply).done())
+}
+
+/// The PEX client type of an expedited Courier call.
+pub const PEX_EXPEDITED_COURIER: u16 = 2;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    struct Echo;
+    impl Dispatch for Echo {
+        fn call(&self, call: &Call) -> Outcome {
+            match call.procedure {
+                0 => Outcome::Return(call.args.clone()),
+                1 => Outcome::ReturnWithBulk { bulk: vec![1, 2], results: vec![] },
+                _ => Outcome::Reject(Reject::NoSuchProcedure),
+            }
+        }
+    }
+
+    fn call(tid: u16, procedure: u16, args: &[u8]) -> Vec<u8> {
+        Writer::default().word(CALL).word(tid).long(2).word(2).word(procedure).bytes(args).done()
+    }
+
+    #[test]
+    fn a_session_answers_the_version_pair_then_each_call_message() {
+        let mut s = Session::default();
+        let mut first = Writer::default().word(3).word(3).done();
+        first.extend(call(7, 0, &[0, 9]));
+        let out = s.data(0, &first, true, &Echo);
+        assert_eq!(out[0], Out { sst: 0, data: vec![0, 3, 0, 3], eom: false });
+        assert_eq!(out[1], Out { sst: 0, data: vec![0, 2, 0, 7, 0, 9], eom: true });
+        // A call split over packets is answered at its end of message.
+        let msg = call(8, 1, &[]);
+        assert!(s.data(0, &msg[..4], false, &Echo).is_empty());
+        let out = s.data(0, &msg[4..], true, &Echo);
+        assert_eq!(out[0], Out { sst: SST_BULK, data: vec![1, 2], eom: true });
+        assert_eq!(out[1].data, vec![0, 2, 0, 8]);
+        let out = s.data(0, &call(9, 5, &[]), true, &Echo);
+        assert_eq!(out[0].data, vec![0, 1, 0, 9, 0, 2]);
+    }
+
+    #[test]
+    fn strings_pad_to_a_word_and_read_back() {
+        let b = Writer::default().string("abc").string("de").done();
+        assert_eq!(b, vec![0, 3, b'a', b'b', b'c', 0, 0, 2, b'd', b'e']);
+        let mut r = Reader::new(&b);
+        assert_eq!((r.string().unwrap(), r.string().unwrap()), ("abc".to_string(), "de".to_string()));
+        assert_eq!(r.string(), Err(Malformed));
+    }
+}

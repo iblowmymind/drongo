@@ -1,0 +1,312 @@
+//! The Sequenced Packet Protocol (XSIS 028112, section 7), the listening
+//! end: connections opened by workstations to a server socket, carrying
+//! subsequence-typed data with end-of-message marks.
+//!
+//! Each packet's 12-byte header: connection control (system 80H, send
+//! acknowledgement 40H, attention 20H, end of message 10H), subsequence
+//! type, source and destination connection IDs, sequence number,
+//! acknowledge number (the next packet expected) and allocation number
+//! (the last packet that may be sent). Data packets use up sequence
+//! numbers; system packets carry the next one without using it.
+//!
+//! Lost packets come back: the workstation's acknowledgements and probes
+//! name what it has, and anything sent and not acknowledged goes again
+//! when it probes or once a second (`tick`).
+
+use super::idp::{self, Addr, Packet};
+use std::collections::VecDeque;
+use std::time::Duration;
+
+const SYSTEM: u8 = 0x80;
+const SEND_ACK: u8 = 0x40;
+const ATTENTION: u8 = 0x20;
+const EOM: u8 = 0x10;
+pub const SST_END: u8 = 254;
+pub const SST_END_REPLY: u8 = 255;
+const HEADER: usize = 12;
+/// Data bytes in one packet: the IDP bound less both headers.
+pub const MAX_DATA: usize = idp::MAX_PACKET - idp::HEADER - HEADER;
+/// Packets the workstation may send beyond the next one expected.
+const WINDOW: u16 = 7;
+const RESEND: Duration = Duration::from_secs(1);
+const IDLE: Duration = Duration::from_secs(300);
+/// The most packets kept for a connection before it is given up.
+const MAX_QUEUE: usize = 4096;
+
+/// Data for the other end: a subsequence type, bytes, end of message.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Out {
+    pub sst: u8,
+    pub data: Vec<u8>,
+    pub eom: bool,
+}
+
+/// What uses a connection: given each packet's data in order, it answers
+/// with data to send.
+pub trait Client {
+    fn data(&mut self, sst: u8, data: &[u8], eom: bool) -> Vec<Out>;
+}
+
+/// A packet of ours, sent or waiting for the workstation's allocation.
+struct Pending {
+    seq: u16,
+    cc: u8,
+    sst: u8,
+    data: Vec<u8>,
+    sent: bool,
+}
+
+/// How far the connection has got.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum State {
+    Open,
+    /// The workstation asked to close and was answered: waiting for its
+    /// end reply.
+    Closing,
+    Closed,
+}
+
+pub struct Connection<C: Client> {
+    local: Addr,
+    pub remote: Addr,
+    mine: u16,
+    pub theirs: u16,
+    /// The next sequence number expected from the workstation.
+    next_in: u16,
+    /// Our next sequence number.
+    next_out: u16,
+    /// The workstation's last acknowledge and allocation numbers.
+    acked: u16,
+    alloc: u16,
+    queue: VecDeque<Pending>,
+    state: State,
+    last_heard: Duration,
+    last_sent: Duration,
+    pub client: C,
+}
+
+/// Sequence numbers wrap: a is before b.
+fn before(a: u16, b: u16) -> bool {
+    (b.wrapping_sub(a) as i16) > 0
+}
+
+impl<C: Client> Connection<C> {
+    /// A connection opened by `first`, the workstation's first packet to
+    /// our socket; `mine` is our connection ID.
+    pub fn open(first: &Packet, mine: u16, client: C, now: Duration) -> Option<Connection<C>> {
+        let h = first.data.get(..HEADER)?;
+        let theirs = u16::from_be_bytes([h[2], h[3]]);
+        let local = Addr { net: first.dst.net, host: super::super::SERVER_MAC, socket: first.dst.socket };
+        Some(Connection {
+            local,
+            remote: first.src,
+            mine,
+            theirs,
+            next_in: 0,
+            next_out: 0,
+            acked: 0,
+            alloc: 0,
+            queue: VecDeque::new(),
+            state: State::Open,
+            last_heard: now,
+            last_sent: now,
+            client,
+        })
+    }
+
+    pub fn closed(&self) -> bool {
+        self.state == State::Closed
+    }
+
+    /// The connection has been quiet too long.
+    pub fn idle(&self, now: Duration) -> bool {
+        now.saturating_sub(self.last_heard) > IDLE
+    }
+
+    fn packet(&self, cc: u8, sst: u8, seq: u16, data: &[u8]) -> Vec<u8> {
+        let mut body = Vec::with_capacity(HEADER + data.len());
+        body.extend_from_slice(&[cc, sst]);
+        for w in [self.mine, self.theirs, seq, self.next_in, self.next_in.wrapping_add(WINDOW)] {
+            body.extend_from_slice(&w.to_be_bytes());
+        }
+        body.extend_from_slice(data);
+        idp::build(idp::SPP, self.remote, self.local, &body)
+    }
+
+    fn queue(&mut self, out: Vec<Out>) {
+        for o in out {
+            let chunks: Vec<&[u8]> = if o.data.is_empty() { vec![&[]] } else { o.data.chunks(MAX_DATA).collect() };
+            let last = chunks.len() - 1;
+            for (k, chunk) in chunks.into_iter().enumerate() {
+                let cc = if o.eom && k == last { EOM } else { 0 };
+                self.queue.push_back(Pending { seq: self.next_out, cc, sst: o.sst, data: chunk.to_vec(), sent: false });
+                self.next_out = self.next_out.wrapping_add(1);
+            }
+        }
+        if self.queue.len() > MAX_QUEUE {
+            self.state = State::Closed;
+        }
+    }
+
+    /// Send what the allocation allows; with `again`, what was sent and
+    /// not acknowledged too. The last packet asks for an acknowledgement.
+    fn transmit(&mut self, again: bool, now: Duration) -> Vec<Vec<u8>> {
+        let limit = self.alloc;
+        let go: Vec<usize> = (0..self.queue.len())
+            .filter(|&i| {
+                let p = &self.queue[i];
+                (again || !p.sent) && !before(limit, p.seq)
+            })
+            .collect();
+        let n = go.len();
+        let mut pkts = Vec::with_capacity(n);
+        for (k, i) in go.into_iter().enumerate() {
+            let p = &self.queue[i];
+            let cc = p.cc | if k + 1 == n { SEND_ACK } else { 0 };
+            pkts.push(self.packet(cc, p.sst, p.seq, &p.data));
+            self.queue[i].sent = true;
+        }
+        if n > 0 {
+            self.last_sent = now;
+        }
+        pkts
+    }
+
+    /// A packet from the workstation; the packets to send back.
+    pub fn receive(&mut self, pkt: &Packet, now: Duration) -> Vec<Vec<u8>> {
+        let Some(h) = pkt.data.get(..HEADER) else { return Vec::new() };
+        let rd = |i: usize| u16::from_be_bytes([h[i], h[i + 1]]);
+        let (cc, sst, dst_id, seq, ack, alloc) = (h[0], h[1], rd(4), rd(6), rd(8), rd(10));
+        if dst_id != self.mine && dst_id != 0 {
+            return Vec::new();
+        }
+        self.last_heard = now;
+        if !before(ack, self.acked) {
+            self.acked = ack;
+            self.alloc = alloc;
+        }
+        while self.queue.front().is_some_and(|p| before(p.seq, self.acked)) {
+            self.queue.pop_front();
+        }
+        let mut need_ack = cc & SEND_ACK != 0;
+        let mut again = false;
+        if cc & SYSTEM != 0 {
+            // A probe: anything it does not acknowledge was lost.
+            again = need_ack && self.queue.front().is_some_and(|p| p.sent);
+        } else if seq == self.next_in {
+            self.next_in = self.next_in.wrapping_add(1);
+            need_ack = true;
+            let data = &pkt.data[HEADER..];
+            match sst {
+                SST_END => {
+                    self.queue(vec![Out { sst: SST_END_REPLY, data: Vec::new(), eom: false }]);
+                    self.state = State::Closing;
+                }
+                SST_END_REPLY => self.state = State::Closed,
+                _ if cc & ATTENTION != 0 => {}
+                _ => {
+                    let out = self.client.data(sst, data, cc & EOM != 0);
+                    self.queue(out);
+                }
+            }
+        } else {
+            // A duplicate, or one ahead of a lost packet: say what we have.
+            need_ack = true;
+        }
+        let mut pkts = self.transmit(again, now);
+        if pkts.is_empty() && need_ack && self.state != State::Closed {
+            pkts.push(self.packet(SYSTEM, 0, self.next_out, &[]));
+        }
+        pkts
+    }
+
+    /// Resend what has gone unacknowledged a second.
+    pub fn tick(&mut self, now: Duration) -> Vec<Vec<u8>> {
+        if self.queue.front().is_some_and(|p| p.sent) && now.saturating_sub(self.last_sent) >= RESEND {
+            return self.transmit(true, now);
+        }
+        Vec::new()
+    }
+}
+
+/// The connection IDs a packet carries: source (the workstation's) and
+/// destination.
+pub fn ids(pkt: &Packet) -> Option<(u16, u16)> {
+    let h = pkt.data.get(..HEADER)?;
+    Some((u16::from_be_bytes([h[2], h[3]]), u16::from_be_bytes([h[4], h[5]])))
+}
+
+#[cfg(test)]
+pub(crate) mod tests {
+    use super::*;
+    use crate::SERVER_MAC;
+
+    pub(crate) fn ws() -> Addr {
+        Addr { net: [0, 0, 0, 1], host: [2, 0, 0, 0, 0, 9], socket: 0x8001 }
+    }
+
+    /// A workstation packet to the server's socket 5.
+    pub(crate) fn from_ws(cc: u8, sst: u8, ids: (u16, u16), seq: u16, ack: u16, alloc: u16, data: &[u8]) -> Vec<u8> {
+        let mut body = vec![cc, sst];
+        for w in [ids.0, ids.1, seq, ack, alloc] {
+            body.extend_from_slice(&w.to_be_bytes());
+        }
+        body.extend_from_slice(data);
+        idp::build(idp::SPP, Addr { net: [0, 0, 0, 1], host: SERVER_MAC, socket: 5 }, ws(), &body)
+    }
+
+    pub(crate) fn header(pkt: &[u8]) -> (u8, u8, u16, u16, u16, u16, Vec<u8>) {
+        let p = Packet::parse(pkt).unwrap();
+        let rd = |i: usize| u16::from_be_bytes([p.data[i], p.data[i + 1]]);
+        (p.data[0], p.data[1], rd(4), rd(6), rd(8), rd(10), p.data[HEADER..].to_vec())
+    }
+
+    struct Upper;
+    impl Client for Upper {
+        fn data(&mut self, sst: u8, data: &[u8], eom: bool) -> Vec<Out> {
+            vec![Out { sst, data: data.to_ascii_uppercase(), eom }]
+        }
+    }
+
+    #[test]
+    fn data_is_answered_acknowledged_and_resent_until_acknowledged() {
+        let now = Duration::ZERO;
+        let first = from_ws(0, 0, (0x1234, 0), 0, 0, 3, b"hi");
+        let mut c = Connection::open(&Packet::parse(&first).unwrap(), 0x55, Upper, now).unwrap();
+        let out = c.receive(&Packet::parse(&first).unwrap(), now);
+        assert_eq!(out.len(), 1);
+        let (cc, sst, theirs, seq, ack, _, data) = header(&out[0]);
+        assert_eq!((cc & !SEND_ACK, sst, theirs, seq, ack, data), (0, 0, 0x1234, 0, 1, b"HI".to_vec()));
+        // Not acknowledged: sent again after a second, not before.
+        assert!(c.tick(Duration::from_millis(500)).is_empty());
+        assert_eq!(c.tick(RESEND).len(), 1);
+        // Acknowledged by the next packet: nothing more to resend.
+        let next = from_ws(EOM, 0, (0x1234, 0x55), 1, 1, 3, b"yo");
+        let out = c.receive(&Packet::parse(&next).unwrap(), RESEND);
+        let (cc, _, _, seq, ack, _, data) = header(&out[0]);
+        assert_eq!((cc & EOM, seq, ack, data), (EOM, 1, 2, b"YO".to_vec()));
+        let probe = from_ws(SYSTEM | SEND_ACK, 0, (0x1234, 0x55), 2, 2, 3, &[]);
+        let out = c.receive(&Packet::parse(&probe).unwrap(), RESEND);
+        let (cc, _, _, seq, ack, _, _) = header(&out[0]);
+        assert_eq!((cc, seq, ack), (SYSTEM, 2, 2), "a probe with everything acknowledged gets a system packet");
+    }
+
+    #[test]
+    fn the_allocation_holds_back_data_and_a_close_is_answered() {
+        let now = Duration::ZERO;
+        let first = from_ws(0, 0, (7, 0), 0, 0, 0, &[b'a'; 1200]);
+        let mut c = Connection::open(&Packet::parse(&first).unwrap(), 9, Upper, now).unwrap();
+        // Allocation 0: one packet (sequence 0) may go; the rest wait.
+        let out = c.receive(&Packet::parse(&first).unwrap(), now);
+        assert_eq!(out.len(), 1);
+        assert_eq!(header(&out[0]).6.len(), MAX_DATA);
+        let more = from_ws(SYSTEM, 0, (7, 9), 1, 1, 2, &[]);
+        assert_eq!(c.receive(&Packet::parse(&more).unwrap(), now).len(), 2);
+        let end = from_ws(0, SST_END, (7, 9), 1, 3, 4, &[]);
+        let out = c.receive(&Packet::parse(&end).unwrap(), now);
+        assert_eq!(header(&out[0]).1, SST_END_REPLY);
+        let reply = from_ws(0, SST_END_REPLY, (7, 9), 2, 4, 5, &[]);
+        c.receive(&Packet::parse(&reply).unwrap(), now);
+        assert!(c.closed());
+    }
+}

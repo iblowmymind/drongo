@@ -1,0 +1,96 @@
+//! Internet Datagram Protocol packets (XSIS 028112, section 3): the 30-byte
+//! header every XNS packet here is built from and parsed with.
+
+use super::super::{xns_checksum, SERVER_MAC};
+
+pub const HEADER: usize = 30;
+/// Packet types (XSIS 028112 3.2).
+pub const ROUTING: u8 = 1;
+pub const PEX: u8 = 4;
+pub const SPP: u8 = 5;
+/// The IDP bound on a whole packet, header included.
+pub const MAX_PACKET: usize = 576;
+
+/// A network address: network, host and socket.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct Addr {
+    pub net: [u8; 4],
+    pub host: [u8; 6],
+    pub socket: u16,
+}
+
+impl Addr {
+    /// The address as Courier marshals it (NetworkAddress: two words of
+    /// network, three of host, one of socket).
+    pub fn bytes(&self) -> [u8; 12] {
+        let mut b = [0u8; 12];
+        b[..4].copy_from_slice(&self.net);
+        b[4..10].copy_from_slice(&self.host);
+        b[10..].copy_from_slice(&self.socket.to_be_bytes());
+        b
+    }
+
+    fn read(b: &[u8]) -> Addr {
+        Addr { net: [b[0], b[1], b[2], b[3]], host: [b[4], b[5], b[6], b[7], b[8], b[9]], socket: u16::from_be_bytes([b[10], b[11]]) }
+    }
+}
+
+/// A received packet: its type, addresses and data (bounded by the length
+/// the header states and the bytes that arrived).
+#[derive(Clone, Debug)]
+pub struct Packet<'a> {
+    pub ptype: u8,
+    pub dst: Addr,
+    pub src: Addr,
+    pub data: &'a [u8],
+}
+
+impl<'a> Packet<'a> {
+    /// Parse an IDP packet (the Ethernet frame's body); None if it is
+    /// shorter than its header.
+    pub fn parse(idp: &'a [u8]) -> Option<Packet<'a>> {
+        if idp.len() < HEADER {
+            return None;
+        }
+        let len = usize::from(u16::from_be_bytes([idp[2], idp[3]])).clamp(HEADER, idp.len());
+        Some(Packet { ptype: idp[5], dst: Addr::read(&idp[6..18]), src: Addr::read(&idp[18..30]), data: &idp[HEADER..len] })
+    }
+}
+
+/// A checksummed IDP packet.
+pub fn build(ptype: u8, dst: Addr, src: Addr, body: &[u8]) -> Vec<u8> {
+    let mut pkt = vec![0u8; HEADER];
+    pkt[2..4].copy_from_slice(&((HEADER + body.len()) as u16).to_be_bytes());
+    pkt[5] = ptype;
+    pkt[6..18].copy_from_slice(&dst.bytes());
+    pkt[18..30].copy_from_slice(&src.bytes());
+    pkt.extend_from_slice(body);
+    let cs = xns_checksum(&pkt[2..]);
+    pkt[0..2].copy_from_slice(&cs.to_be_bytes());
+    pkt
+}
+
+/// A packet in answer to `req`: to its source, from this server on the
+/// network and socket the request went to (or `src_net` if given).
+pub fn reply(req: &Packet, ptype: u8, src_net: Option<[u8; 4]>, body: &[u8]) -> Vec<u8> {
+    let src = Addr { net: src_net.unwrap_or(req.dst.net), host: SERVER_MAC, socket: req.dst.socket };
+    build(ptype, req.src, src, body)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_built_packet_parses_back_with_a_valid_checksum() {
+        let a = Addr { net: [0, 0, 0, 1], host: [1, 2, 3, 4, 5, 6], socket: 5 };
+        let b = Addr { net: [0, 0, 0, 1], host: SERVER_MAC, socket: 20 };
+        let pkt = build(PEX, a, b, &[9, 8, 7]);
+        assert_eq!(xns_checksum(&pkt[2..]), u16::from_be_bytes([pkt[0], pkt[1]]));
+        let p = Packet::parse(&pkt).unwrap();
+        assert_eq!((p.ptype, p.dst, p.src, p.data), (PEX, a, b, &[9u8, 8, 7][..]));
+        let r = reply(&p, PEX, None, &[1]);
+        let r = Packet::parse(&r).unwrap();
+        assert_eq!((r.dst, r.src.socket), (b, 5));
+    }
+}

@@ -58,6 +58,10 @@ pub fn time_enabled(m: &Options) -> bool {
     flag_default(m, "time_enabled", flag_default(m, "pup_time", true) || flag_default(m, "xns_time", true))
 }
 
+/// The XNS domain and organization when none is set.
+pub const DEFAULT_DOMAIN: &str = "Dunnock";
+pub const DEFAULT_ORGANIZATION: &str = "Xerox";
+
 pub fn auth_enabled(m: &Options) -> bool {
     flag_default(m, "auth_enabled", flag(m, "grapevine"))
 }
@@ -220,6 +224,11 @@ pub struct Services {
     /// The Time server clock's signed offset from host local time.
     pub time_offset: ClockOffset,
     pub grapevine: bool,
+    /// The XNS Clearinghouse and Authentication services, for the domain
+    /// and organization named.
+    pub clearinghouse: bool,
+    pub xns_domain: String,
+    pub xns_organization: String,
     pub accounts: Vec<Account>,
     pub client_name: String,
 }
@@ -233,6 +242,7 @@ impl Services {
         self.pup_time &= caps.pup_time;
         self.xns_time &= caps.xns_time;
         self.grapevine &= caps.pup_grapevine;
+        self.clearinghouse &= caps.xns_clearinghouse;
         self
     }
 
@@ -261,13 +271,16 @@ impl Services {
             xns_time: time_on && flag_default(o, "xns_time", true),
             time_offset: o.get("localnet.time_offset").and_then(|v| ClockOffset::parse(v)).unwrap_or_default(),
             grapevine: auth_on && flag(o, "grapevine"),
+            clearinghouse: auth_on && flag(o, "xns_clearinghouse"),
+            xns_domain: Some(get("xns_domain")).filter(|n| !n.trim().is_empty()).unwrap_or_else(|| DEFAULT_DOMAIN.into()),
+            xns_organization: Some(get("xns_organization")).filter(|n| !n.trim().is_empty()).unwrap_or_else(|| DEFAULT_ORGANIZATION.into()),
             accounts: accounts(o),
             client_name: Some(get("client_name")).filter(|n| !n.trim().is_empty()).unwrap_or_else(|| "Workstation".into()),
         }
     }
 
     pub fn any(&self) -> bool {
-        self.pup_boot || self.xns_boot || self.file_server || self.pup_time || self.xns_time || self.grapevine
+        self.pup_boot || self.xns_boot || self.file_server || self.pup_time || self.xns_time || self.grapevine || self.clearinghouse
     }
 }
 
