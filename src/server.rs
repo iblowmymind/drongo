@@ -133,6 +133,8 @@ pub struct Server {
     pub irs: Arc<crate::irs::Router>,
     /// The Server Monitor Service's monitored servers (`sms/`).
     pub sms: Arc<crate::sms::Monitor>,
+    /// The Interactive Terminal Service's user profiles (`its/`).
+    pub its: crate::its::Store,
     /// The File Service's connections and statistics (Show Activity,
     /// Show Statistics).
     pub filing_activity: Arc<crate::xns::filing::activity::Activity>,
@@ -211,6 +213,7 @@ impl Server {
         let ecs = Arc::new(crate::ecs::Ports::open(&prefix.path("ecs"))?);
         let irs = crate::irs::Router::open(&prefix.path("irs"))?;
         let sms = Arc::new(crate::sms::Monitor::open(&prefix.path("sms"))?);
+        let its = crate::its::Store::open(&prefix.path("its"))?;
         let s = Arc::new_cyclic(|me| Server {
             prefix,
             chs,
@@ -221,6 +224,7 @@ impl Server {
             ecs,
             irs,
             sms,
+            its,
             filing_activity: Arc::default(),
             directory_counters: Arc::default(),
             ethernet: Arc::default(),
@@ -606,6 +610,16 @@ impl Server {
                 self.irs.start_service();
             }
             Service::ServerMonitor => self.sms.start_session(now_unix()),
+            Service::InteractiveTerminal => {
+                if let Some((name, description)) = self.its.name() {
+                    let n = Name::parse(&name, &Name::default());
+                    let _ = self.chs.set_item(&n, crate::chs::property::ADDRESS_LIST, &crate::xns::address_item(self.courier_address()));
+                    let _ = self.chs.set_item(&n, crate::chs::property::INTERACTIVE_TERMINAL_SERVICE, &crate::chs::string_item(&description));
+                }
+                let (users, pages) = self.its.resources();
+                self.log("Interactive Terminal Service", &format!("ITS: This Interactive Terminal Service is configured for {users} users and {pages} file pages per user."));
+                self.log("Interactive Terminal Service", "ITS: Interactive Terminal Service is started.");
+            }
             _ => {}
         }
     }
@@ -615,6 +629,9 @@ impl Server {
     fn stopping(&self, s: Service) {
         if s == Service::InternetworkRouting {
             self.irs.stop_service();
+        }
+        if s == Service::InteractiveTerminal {
+            self.its.end_all();
         }
     }
 
@@ -801,6 +818,7 @@ impl Server {
             boot_stats: Some(self.boot.stats.clone()),
             gateway: Some(Arc::new(Gateway(self.me.clone()))),
             external_communication: on(Service::ExternalCommunication),
+            interactive_terminal: on(Service::InteractiveTerminal) && self.its.name().is_none(),
             router: on(Service::InternetworkRouting).then(|| {
                 self.irs.set_here(self.here(), &self.name());
                 self.irs.clone() as Arc<dyn crate::services::Router>
@@ -932,6 +950,30 @@ impl Server {
         Ok(local)
     }
 
+    /// Listen for terminals at the profile's ITS Address; each is the
+    /// Interactive Terminal Service while it is started.
+    pub fn serve_its(self: &Arc<Self>) -> io::Result<std::net::SocketAddr> {
+        let addr = self.profile(SERVER, "ITS Address");
+        let l = std::net::TcpListener::bind(&addr)?;
+        let local = l.local_addr()?;
+        let me = self.clone();
+        std::thread::Builder::new().name("its listener".into()).spawn(move || {
+            for conn in l.incoming().flatten() {
+                let me = me.clone();
+                let _ = std::thread::Builder::new().name("its".into()).spawn(move || {
+                    let Ok(mut t) = crate::exec::term::Telnet::new(conn) else { return };
+                    if me.state(Service::InteractiveTerminal) != Some(Run::Started) {
+                        use crate::exec::term::Term;
+                        let _ = t.put("Interactive Terminal Service not available.\n");
+                        return;
+                    }
+                    crate::its::run(me, &mut t);
+                });
+            }
+        })?;
+        Ok(local)
+    }
+
     fn remote_executive(self: Arc<Self>, conn: std::net::TcpStream) {
         let host = conn.peer_addr().map(|a| a.to_string()).unwrap_or_default();
         let Ok(mut t) = crate::exec::term::Telnet::new(conn) else { return };
@@ -986,6 +1028,22 @@ impl crate::xns::gap::Gateway for Gateway {
                         use crate::exec::term::Term;
                         let _ = t.put(&server.herald());
                         crate::exec::Session::new(server.clone(), &mut t, from, true).run();
+                    })
+                    .map_err(|_| Refusal::ServiceTooBusy)?;
+                Ok(Terminal { keys, output })
+            }
+            Gate::Its => {
+                if server.state(crate::catalog::Service::InteractiveTerminal) != Some(Run::Started) {
+                    return Err(Refusal::ServiceNotFound);
+                }
+                let (keys, key_rx) = std::sync::mpsc::channel();
+                let (out_tx, output) = std::sync::mpsc::channel();
+                server.log("Interactive Terminal Service", &format!("{from} connected"));
+                std::thread::Builder::new()
+                    .name("gap its".into())
+                    .spawn(move || {
+                        let mut t = crate::exec::term::Channels { keys: key_rx, out: out_tx };
+                        crate::its::run(server, &mut t);
                     })
                     .map_err(|_| Refusal::ServiceTooBusy)?;
                 Ok(Terminal { keys, output })

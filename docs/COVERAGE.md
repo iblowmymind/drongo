@@ -227,7 +227,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | List Domains | yes |  |  | done |
 | List Executives | yes | yes |  | done |
 | List External Communication Services |  |  |  | done |
-| List File Attributes | yes |  |  | **missing** (Interactive Terminal Service) |
+| List File Attributes | yes |  |  | done (Interactive Terminal Service user command) |
 | List File Drawers | yes |  |  | done |
 | List File Services |  |  |  | done |
 | List Files | yes | yes |  | done |
@@ -282,6 +282,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Remove Monitored Server |  | yes |  | done |
 | Remove User Notification |  | yes |  | done |
 | Rename Print Service |  |  |  | done |
+| Rename |  |  |  | done (ITS context, Maintenance Guide 1988 wording) |
 | Rename Service |  | yes |  | **missing** |
 | Report Disk Usage |  |  |  | done |
 | Reset Context |  | yes |  | done |
@@ -304,21 +305,22 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Set Backup Path |  | yes |  | **missing** |
 | Set Banner | yes |  |  | done |
 | Set Default Substitution Font |  |  |  | done |
-| Set Flow Control | yes |  |  | **missing** |
-| Set Formatting Options | yes |  |  | **missing** |
+| Set Flow Control | yes |  |  | done (Interactive Terminal Service user command) |
+| Set Formatting Options | yes |  |  | done (Interactive Terminal Service user command) |
 | Set Interpretation | yes |  |  | **missing** |
 | Set Log Attributes | yes |  |  | **missing** |
 | Set Log Name | yes |  |  | **missing** |
 | Set Monitoring Profile | yes |  |  | **missing** |
 | Set Parameters | yes |  |  | done |
-| Set Printing Options | yes |  |  | **missing** |
+| Set Printing Options | yes |  |  | done (Interactive Terminal Service user command) |
 | Set Protocol | yes |  |  | **missing** |
 | Set Readers |  | yes |  | **missing** |
 | Set Remote Directory | yes | yes |  | done (coresident or another server's, found through the Clearinghouse) |
 | Set Remote Log Handling | yes |  |  | **missing** |
+| Set Resources |  |  |  | done (Drongo, ITS context: the non-normal startup questions of Run Service) |
 | Set Software Options | yes | yes |  | out of scope (owner: no software options) |
 | Set Target Print Service | yes |  |  | **missing** |
-| Set Tracing | yes |  |  | **missing** |
+| Set Tracing | yes |  |  | done (ITS context) |
 | Set Writers |  | yes |  | **missing** |
 | Show Active Log | yes |  |  | **missing** |
 | Show Activity | yes |  |  | done |
@@ -404,12 +406,12 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 - Test (diagnostics): Echo, CIU, Floppy (and its Display Summary Log), Terminal. Done: Test, Show Ethernet Statistics, Dialer and RS232C (answer that the hardware is absent).
 - Server: Display Summary Log goes with Test's Floppy, Save Log with the Communications Monitoring Service.
 - Clearinghouse: Compare Databases (needs a Clearinghouse client to reach another CHS). Deactivate is the Services 10 booklet's name for Deactivate Service (done).
-- File Service: none left (List Contents is a Remote Batch Service command, List File Attributes an Interactive Terminal Service one).
+- File Service: none left (List Contents is a Remote Batch Service command).
 - Mail Service: Add/Change/Delete/List/Show Foreign Gateway(s), Add/Delete/List Foreign Domain(s), Expunge Mail Gateway.
-- Print Service: Set Formatting Options, Set Printing Options, Set Target Print Service, Set/Show Interpretation.
+- Print Service: Set Target Print Service, Set/Show Interpretation (Remote Batch).
 - External Communication Service: List All RS232C Ports, Delete Any RS232C Port, Set Flow Control, Set Protocol, Communication Interface Units, IBM 3270, Siemens 9750, Fujitsu 6650, Hitachi 560, NEC 6300 and Univac 50 hosts and emulation.
 - Internetwork Routing Service: Add/Delete X.25 Network.
-- Services not yet in Drongo: Communications Monitoring Service, Remote Batch Service, Gateway Service, Librarian Service, Interactive Terminal Service (its own commands).
+- Services not yet in Drongo: Communications Monitoring Service, Remote Batch Service, Gateway Service, Librarian Service.
 - SDS 14 only: List/Start/Stop/Delete Trace, Show Server, Unregister Server.
 
 ## Behaviour by service
@@ -467,6 +469,17 @@ Still to do: the serialized-file format against `deserialize_*`, and the File Se
 ### Time Service
 
 - Services 11.2 `TimeServerImpl` answers with version 2, type 2 (response), the time, then the zone direction, hours and minutes, the daylight-time start and end days (masked to 11 and 9 bits), whether the tolerance is known, and the tolerance as a long. Drongo's answer has the same fields in the same order. The tolerance value Services gives comes from `TimeServerClockImpl` and has not been read.
+
+### Interactive Terminal Service
+
+No ITS code exists in any source (Services 11.2 floppies, SDS 12, SDS 14), so this follows the ITS User Guide 10.0 (610E0290), the ITS booklet (610E02890) and the Services Maintenance Guide (610E09050, chapter 12); the notes are in `docs/audit/its.md`. Code check: none possible; recorded as manual-sourced.
+
+- Reached at the ITS Address (Telnet, default localhost:3336) or by GAP service 3 (`SERVICE_ITS`); registered in the Clearinghouse (interactiveTerminalService 10008) on the server's object, or under its own name after Rename.
+- User side: Logon/Logoff/Quit, Set Height/Width/Padding/Terminal/Flow Control, Help (15 topics), teletype line editing (BACKSPACE echoes `\c`, CTRL-W the word in parentheses), the field editor (CTRL-F find, CTRL-W, CTRL-R, ESC), "More text? (Y/N):" paging. Mail: List Mailbox, Display/Delete/Undelete Message, Create Message, Answer, Forward with the deliver menu and number lists (Current, Next, All, Deleted, Undeleted, `*`, Old, `x`, `ntom`, commas); messages are MailFormat 3 notes on this server's Mail Service; deletions at logoff. Filing: every directory and file command on coresident or remote File Services, XModem (checksum or CRC) Store/Retrieve. Printing: Interpress and text (converted with the formatting options' font, orientation and line formatting) to this server's printers.
+- Sessions: at most 8 (Set Resources), numbered 0-7 for tracing; idle warning at 9 minutes ("Command timed out. Type any character to maintain connection."), disconnect at 10 (booklet); Stop Service ends sessions ("Connection terminated by operator.").
+- Profile: a file named for the user in the "ITS User Profiles" drawer of their home File Service (booklet), else `its/config.db`.
+- Executive (ITS>): List Users, Rename, Set Tracing with the Maintenance Guide's texts; Set Resources (Drongo).
+- Not done: Xerox 860 and Memorywriter files (no file type numbers or formats in the sources); "Send as Xerox 860"; mail to mailboxes on other servers (needs interserver mail); printing to another server's Print Service (needs a Printing client); the note of a text file is asked for but not kept; the CTRL-F CTRL-F pattern key is a guess (the guide names the pattern prompt but not its key).
 
 ### Server Monitor
 

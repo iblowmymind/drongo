@@ -56,6 +56,7 @@ pub const PROFILE: &[Entry] = &[
     e(SERVER, "Remote Terminal Type", "ASCII", Kind::Choice(TERMINALS)),
     e(SERVER, "Executive Address", "localhost:3334", Kind::Address),
     e(SERVER, "Management Address", "localhost:3335", Kind::Address),
+    e(SERVER, "ITS Address", "localhost:3336", Kind::Address),
     e(NETWORK, "Attachment", "Host NetHub", Kind::Choice(ATTACHMENTS)),
     e(NETWORK, "NetHub Address", "localhost:3333", Kind::Address),
     e(NETWORK, "Ethernet Adapter", "", Kind::Text),

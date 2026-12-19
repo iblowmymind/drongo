@@ -42,6 +42,44 @@ pub fn banner(document: &str, sender: &str, when: &str, printer: &str) -> Vec<u8
     })
 }
 
+/// A typewriter font of a terminal's text: its Xerox family and how
+/// many characters an inch it sets (`points` = 120 / pitch, so a pitch
+/// of 12 is 10 points).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct TextFont {
+    pub family: &'static str,
+    pub points: i32,
+}
+
+/// Plain text as an Interpress master: one page per `lines_per_page`
+/// lines, an inch margin at the top, three-quarters at the left; turned
+/// a quarter for a horizontal (landscape) page.
+pub fn text_pages(lines: &[String], font: TextFont, landscape: bool) -> Vec<u8> {
+    let height = if landscape { 850 } else { 1100 };
+    let leading = font.points * 100 / 72 * 6 / 5;
+    let per_page = ((height - 175) / leading.max(1)).max(1) as usize;
+    let pages: Vec<&[String]> = if lines.is_empty() { vec![&[][..]] } else { lines.chunks(per_page).collect() };
+    let mut m = Master::new().op(BEGIN).op(LBRACE).op(RBRACE);
+    for chunk in pages {
+        m = m.op(LBRACE);
+        if landscape {
+            // Rotate a quarter, then move the page's width across.
+            m = len(m.n(90).op(ROTATE), 850).n(0).op(TRANSLATE).op(CONCAT).op(CONCATT);
+        }
+        m = m.id("Xerox").id("XC1-1-1").id(font.family).n(3).op(MAKEVEC).op(FINDFONT);
+        m = m.r(font.points * 254, 720_000).op(SCALE).op(MODIFYFONT).n(0).op(FSET).n(0).op(SETFONT);
+        let mut y = height - 100 - leading;
+        for l in chunk {
+            m = len(len(m, 75), y).op(SETXY);
+            let printable: String = l.chars().map(|c| if c == '\t' { ' ' } else { c }).filter(|c| (' '..='~').contains(c)).collect();
+            m = m.string(&printable).op(SHOW);
+            y -= leading;
+        }
+        m = m.op(RBRACE);
+    }
+    m.op(END).0
+}
+
 /// The test patterns every Print Service has, by name.
 pub const TEST_PATTERNS: [&str; 3] = ["Alignment Grid", "Font Sample", "Solid Areas"];
 
@@ -83,6 +121,18 @@ pub fn test_pattern(name: &str) -> Option<Vec<u8>> {
 mod tests {
     use super::*;
     use crate::print::interpress::{font::FontLibrary, render, Medium};
+
+    #[test]
+    fn text_makes_a_page_per_page_of_lines_upright_or_turned() {
+        let fonts = FontLibrary::default();
+        let lines: Vec<String> = (0..100).map(|i| format!("Line {i}")).collect();
+        let font = TextFont { family: "Elite", points: 10 };
+        for landscape in [false, true] {
+            let r = render(&text_pages(&lines, font, landscape), &fonts, Medium::LETTER).unwrap();
+            assert!(r.pages.len() >= 2, "{} pages", r.pages.len());
+            assert!(r.pages.iter().all(|p| p.bits.iter().any(|b| *b != 0)));
+        }
+    }
 
     #[test]
     fn the_banner_and_every_test_pattern_image_as_one_page_with_ink_on_it() {

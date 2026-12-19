@@ -145,8 +145,12 @@ fn create_reports_what_it_cannot_give_by_the_versions_error_numbers() {
     let line4: &[u16] = &[0, 0, 0, 2, 12, 0, 0, 0, 1, 4];
     assert!(matches!(call(dir, Some(gw.as_ref()), 3, 2, &create(3, &[line4, &[2]])), Outcome::Stream { .. }));
     assert_eq!(gw.0.lock().unwrap().last(), Some(&Gate::Line(4)));
-    // The Interactive Terminal Service isn't here; nor is a lone teletype.
-    match call(dir, Some(gw.as_ref()), 3, 2, &create(3, &[&[7, 0, 3], &[2]])) {
+    // The Interactive Terminal Service (service 3) is a gate of its own;
+    // a service type there is none of is serviceNotFound; a lone
+    // teletype is an illegal transport.
+    assert!(matches!(call(dir, Some(gw.as_ref()), 3, 2, &create(3, &[&[7, 0, 3], &[2]])), Outcome::Stream { .. }));
+    assert_eq!(gw.0.lock().unwrap().last(), Some(&Gate::Its));
+    match call(dir, Some(gw.as_ref()), 3, 2, &create(3, &[&[7, 0, 9], &[2]])) {
         Outcome::Abort { error, .. } => assert_eq!(error, 20),
         o => panic!("{o:?}"),
     }

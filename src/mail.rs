@@ -10,6 +10,7 @@ use rusqlite::{params, OptionalExtension};
 use std::path::{Path, PathBuf};
 
 pub mod backup;
+pub mod format;
 pub mod stats;
 
 pub type Result<T> = std::result::Result<T, Error>;
@@ -25,6 +26,11 @@ pub mod heading {
     pub const ORIGINATOR: u32 = 2;
     pub const PRIMARY_RECIPIENTS: u32 = 4;
     pub const SUBJECT: u32 = 10;
+    pub const IA5_NOTE: u32 = 6;
+    pub const MESSAGE_ID: u32 = 1;
+    pub const COPY_RECIPIENTS: u32 = 5;
+    pub const IN_REPLY_TO: u32 = 7;
+    pub const REPLY_TO_USERS: u32 = 13;
 }
 
 pub const MAX_MAILBOXES: usize = 10_000;
@@ -186,32 +192,24 @@ impl Store {
     /// with a heading of originator, recipients and subject, and the text
     /// as a multinational note.
     pub fn post_text(&self, originator: &str, subject: &str, text: &str, to: &[String]) -> Result<i64> {
-        use crate::xns::courier::Writer;
-        let rname = |w: &mut Writer, n: &str| {
-            let mut parts = n.splitn(3, ':');
-            w.word(0);
-            for _ in 0..3 {
-                w.string(parts.next().unwrap_or(""));
-            }
-        };
-        let attribute = |h: &mut Writer, kind: u32, value: &mut Writer| {
-            let v = value.done();
-            h.long(kind).word((v.len() / 2) as u16).bytes(&v);
-        };
-        let mut h = Writer::default();
-        h.word(3);
-        let mut v = Writer::default();
-        rname(&mut v, originator);
-        attribute(&mut h, heading::ORIGINATOR, &mut v);
-        v.word(to.len() as u16);
-        for n in to {
-            rname(&mut v, n);
-        }
-        attribute(&mut h, heading::PRIMARY_RECIPIENTS, &mut v);
-        v.string(subject);
-        attribute(&mut h, heading::SUBJECT, &mut v);
-        let parts = [(heading::HEADING_PART, h.done()), (heading::MULTINATIONAL_NOTE, text.as_bytes().to_vec())];
+        let h = format::Heading { originator: Some(originator.to_string()), to: to.to_vec(), subject: subject.to_string(), ..format::Heading::default() };
+        self.post_note(originator, &h, heading::MULTINATIONAL_NOTE, text, to)
+    }
+
+    /// Post a MailFormat 3 note with heading `h`, its text a note of
+    /// body part type `kind` (multinational or IA5), to the mailboxes
+    /// `to`.
+    pub fn post_note(&self, originator: &str, h: &format::Heading, kind: u32, text: &str, to: &[String]) -> Result<i64> {
+        let parts = [(heading::HEADING_PART, h.encode()), (kind, format::note(text))];
         self.post(originator, heading::STANDARD_MESSAGE, &[], &parts, to)
+    }
+
+    /// Read part `n` of a message.
+    pub fn part(&self, m: &Message, n: usize) -> Result<Vec<u8>> {
+        if n >= m.parts.len() {
+            return Ok(Vec::new());
+        }
+        Ok(std::fs::read(self.part_file(m.id, n))?)
     }
 
     pub fn message(&self, id: i64) -> Result<Option<Message>> {

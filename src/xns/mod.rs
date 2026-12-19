@@ -71,6 +71,7 @@ pub struct Offered {
     pub mail: bool,
     pub communication: bool,
     pub routing: bool,
+    pub terminal: bool,
 }
 
 pub(crate) fn address_item(a: Addr) -> Vec<u16> {
@@ -96,7 +97,7 @@ pub fn register(db: &chs::Database, server: &Name, address: Addr, offered: Offer
         db.set_item(n, property::AUTHENTICATION_SERVICE, &chs::string_item(description))?;
     }
     db.set_item(server, property::CLEARINGHOUSE_SERVICE, &chs::string_item(description))?;
-    let services = [(offered.filing, property::FILE_SERVICE), (offered.printing, property::PRINT_SERVICE), (offered.mail, property::MAIL_SERVICE), (offered.communication, property::EXTERNAL_COMMUNICATIONS_SERVICE), (offered.routing, property::INTERNETWORK_ROUTING_SERVICE)];
+    let services = [(offered.filing, property::FILE_SERVICE), (offered.printing, property::PRINT_SERVICE), (offered.mail, property::MAIL_SERVICE), (offered.communication, property::EXTERNAL_COMMUNICATIONS_SERVICE), (offered.routing, property::INTERNETWORK_ROUTING_SERVICE), (offered.terminal, property::INTERACTIVE_TERMINAL_SERVICE)];
     for (on, p) in services {
         if on {
             db.set_item(server, p, &chs::string_item(description))?;
@@ -237,6 +238,7 @@ impl Xns {
             mail: s.mail.is_some(),
             communication: s.external_communication,
             routing: s.router.is_some(),
+            terminal: s.interactive_terminal,
         };
         let or = |v: &str, d: &str| if v.trim().is_empty() { d.to_string() } else { v.to_string() };
         let domain = or(&s.xns_domain, crate::services::DEFAULT_DOMAIN);

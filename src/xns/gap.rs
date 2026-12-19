@@ -42,6 +42,8 @@ pub const SERVICE_ITS: u32 = 3;
 pub enum Gate {
     /// The Services Executive (Remote System Administration).
     Executive,
+    /// The Interactive Terminal Service.
+    Its,
     /// An RS-232C line by its line number.
     Line(u16),
 }
@@ -186,6 +188,7 @@ fn create_request(args: &[u8], version: u16, dir: &Directory) -> Result<Gate, Re
     }
     match transports.as_slice() {
         [Transport::Service(SERVICE_ANY | SERVICE_ADMINISTRATOR | SERVICE_EXECUTIVE), Transport::Teletype] => Ok(Gate::Executive),
+        [Transport::Service(SERVICE_ITS), Transport::Teletype] => Ok(Gate::Its),
         [Transport::Service(_), Transport::Teletype] => Err(Refusal::ServiceNotFound),
         [Transport::Line(n), Transport::Teletype] => Ok(Gate::Line(*n)),
         [Transport::Reserved, Transport::Teletype] => Err(Refusal::TransmissionMediumUnavailable),

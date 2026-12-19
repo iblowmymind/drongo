@@ -114,6 +114,10 @@ fn main() {
         Ok(a) => println!("Executive: telnet {a}"),
         Err(e) => println!("Executive: not listening ({e})"),
     }
+    match server.serve_its() {
+        Ok(a) => println!("Interactive Terminal Service: telnet {a}"),
+        Err(e) => println!("Interactive Terminal Service: not listening ({e})"),
+    }
     match drongo::api::serve(&server) {
         Ok(a) => println!("Management: http://{a}/rpc"),
         Err(e) => println!("Management: not listening ({e})"),

@@ -76,6 +76,13 @@ fn text_parsers_refuse_what_they_cannot_read() {
         }
         let _ = crate::exec::parse_choices(&s, 9);
         let _ = crate::exec::format::parse_number(&s);
+        let msgs = [crate::its::mail::msg(Some("a"), false, false), crate::its::mail::msg(None, true, true)];
+        let _ = crate::its::mail::parse_numbers(&s, &msgs, Some(0), crate::its::mail::Pick::Any);
+        let _ = crate::its::parse_command(&s, &["list mailbox", "set height", "quit"]);
+        let _ = crate::its::files::full(&s, Some("(Lark:PARC:Xerox)Mine"));
+        let _ = crate::its::files::split(&s);
+        let _ = crate::its::print::page_list(&s);
+        let _ = crate::its::mail::wrap(&s, 7);
     }
 }
 
@@ -95,6 +102,8 @@ fn files_from_a_prefix_or_a_floppy_are_refused_or_read_never_a_panic() {
         let _ = crate::print::interpress::parse(&b);
         let _ = crate::print::interpress::decode_string(&b);
         let _ = crate::floppy::Floppy::parse(&b);
+        let _ = crate::mail::format::Heading::decode(&b);
+        let _ = crate::mail::format::note_text(&b);
     }
 }
 

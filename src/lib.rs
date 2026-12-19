@@ -72,6 +72,7 @@ mod pup_telnet;
 pub mod server;
 pub mod services;
 pub mod sms;
+pub mod its;
 pub mod store;
 pub mod xns;
 

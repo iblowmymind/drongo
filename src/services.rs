@@ -269,6 +269,8 @@ pub struct Services {
     /// The External Communication Service is started: the server is
     /// registered as one, so workstations find its RS-232-C ports.
     pub external_communication: bool,
+    /// The Interactive Terminal Service is started (registered as one).
+    pub interactive_terminal: bool,
     /// The server's XNS network and processor numbers.
     pub here: crate::xns::idp::Here,
     /// Where boot requests are counted (List Boot Statistics).
@@ -346,6 +348,7 @@ impl Services {
             here: Default::default(),
             gateway: None,
             external_communication: false,
+            interactive_terminal: false,
             router: None,
             client: None,
         }

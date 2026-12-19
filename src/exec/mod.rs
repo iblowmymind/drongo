@@ -36,6 +36,7 @@ pub mod irs;
 pub mod ms;
 pub mod ps;
 pub mod remote;
+pub mod its;
 pub mod sms;
 pub mod format;
 pub mod term;
@@ -315,6 +316,7 @@ impl<'a> Session<'a> {
             .chain(ecs::COMMANDS)
             .chain(irs::COMMANDS)
             .chain(sms::COMMANDS)
+            .chain(its::COMMANDS)
             .chain(fs::COMMANDS)
             .chain(fs::BACKUP_COMMANDS)
             .chain(ps::COMMANDS)
@@ -336,6 +338,12 @@ impl<'a> Session<'a> {
     /// Run commands until the user goes.
     pub fn run(&mut self) {
         loop {
+            // Set Tracing's lines since the last prompt.
+            for line in self.server.its.take_trace(its::mark(self)) {
+                if self.say(&line).is_err() {
+                    return;
+                }
+            }
             let p = self.prompt();
             if self.term.put(&p).is_err() {
                 break;

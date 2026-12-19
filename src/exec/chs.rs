@@ -433,7 +433,7 @@ fn show_user(s: &mut Session) -> Outcome {
 }
 
 /// The file service a UserDataValue names.
-fn home_of(w: &[u16]) -> Option<Name> {
+pub(crate) fn home_of(w: &[u16]) -> Option<Name> {
     let bytes: Vec<u8> = w.get(1..)?.iter().flat_map(|x| x.to_be_bytes()).collect();
     Name::read(&mut xns::courier::Reader::new(&bytes)).ok()
 }

@@ -28,6 +28,15 @@ pub trait Term {
     fn page(&self) -> usize {
         PAGE
     }
+    /// Write bytes as they are (an XModem transfer); an error where the
+    /// terminal can't carry them.
+    fn put_bytes(&mut self, _b: &[u8]) -> io::Result<()> {
+        Err(io::ErrorKind::Unsupported.into())
+    }
+    /// The next byte as sent, untranslated, if one comes within `wait`.
+    fn byte_within(&mut self, _wait: std::time::Duration) -> io::Result<Option<u8>> {
+        self.key().map(Some)
+    }
 }
 
 /// A 24-line terminal's screenful, with the last line for "(more?)".
@@ -113,6 +122,50 @@ impl Term for Telnet {
                 }
                 _ => return Ok(b),
             }
+        }
+    }
+
+    fn put_bytes(&mut self, b: &[u8]) -> io::Result<()> {
+        let mut out = Vec::with_capacity(b.len() + 8);
+        for &x in b {
+            out.push(x);
+            if x == IAC {
+                out.push(IAC);
+            }
+        }
+        self.s.write_all(&out)
+    }
+
+    fn byte_within(&mut self, wait: std::time::Duration) -> io::Result<Option<u8>> {
+        self.after_cr = false;
+        self.s.set_read_timeout(Some(wait.max(std::time::Duration::from_millis(1))))?;
+        let r = loop {
+            let b = match self.byte() {
+                Ok(b) => b,
+                Err(e) if matches!(e.kind(), io::ErrorKind::WouldBlock | io::ErrorKind::TimedOut) => break Ok(None),
+                Err(e) => break Err(e),
+            };
+            if b != IAC {
+                break Ok(Some(b));
+            }
+            let after = match self.byte() {
+                Ok(c) => c,
+                Err(e) => break Err(e),
+            };
+            match after {
+                IAC => break Ok(Some(IAC)),
+                DO | DONT | WILL | WONT => {
+                    if let Err(e) = self.byte() {
+                        break Err(e);
+                    }
+                }
+                _ => {}
+            }
+        };
+        self.s.set_read_timeout(None)?;
+        match r {
+            Err(e) if matches!(e.kind(), io::ErrorKind::WouldBlock | io::ErrorKind::TimedOut) => Ok(None),
+            r => r,
         }
     }
 }
@@ -270,6 +323,18 @@ impl Term for Channels {
 
     fn key(&mut self) -> io::Result<u8> {
         self.keys.recv().map_err(|_| io::ErrorKind::UnexpectedEof.into())
+    }
+
+    fn put_bytes(&mut self, b: &[u8]) -> io::Result<()> {
+        self.out.send(b.to_vec()).map_err(|_| io::ErrorKind::BrokenPipe.into())
+    }
+
+    fn byte_within(&mut self, wait: std::time::Duration) -> io::Result<Option<u8>> {
+        match self.keys.recv_timeout(wait) {
+            Ok(b) => Ok(Some(b)),
+            Err(std::sync::mpsc::RecvTimeoutError::Timeout) => Ok(None),
+            Err(_) => Err(io::ErrorKind::UnexpectedEof.into()),
+        }
     }
 }
 

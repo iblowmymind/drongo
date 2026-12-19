@@ -15,13 +15,15 @@ pub enum Service {
     InternetworkRouting,
     Time,
     ServerMonitor,
+    /// Mail, filing and printing for plain terminals.
+    InteractiveTerminal,
     /// Pup (PARC Universal Packet) services: FTP, Leaf, Grapevine, name
     /// and time lookup, EFTP boot.
     Pup,
 }
 
 impl Service {
-    pub const ALL: [Service; 10] = [
+    pub const ALL: [Service; 11] = [
         Service::Clearinghouse,
         Service::File,
         Service::Print,
@@ -31,6 +33,7 @@ impl Service {
         Service::InternetworkRouting,
         Service::Time,
         Service::ServerMonitor,
+        Service::InteractiveTerminal,
         Service::Pup,
     ];
 
@@ -45,6 +48,7 @@ impl Service {
             Service::InternetworkRouting => "Internetwork Routing Service",
             Service::Time => "Time Service",
             Service::ServerMonitor => "Server Monitor Service",
+            Service::InteractiveTerminal => "Interactive Terminal Service",
             Service::Pup => "Pup Service",
         }
     }
@@ -61,6 +65,7 @@ impl Service {
             Service::InternetworkRouting => "IRS",
             Service::Time => "TS",
             Service::ServerMonitor => "SMS",
+            Service::InteractiveTerminal => "ITS",
             Service::Pup => "PUP",
         }
     }
