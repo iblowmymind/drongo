@@ -7,6 +7,7 @@
 //! the services read, puts a fresh set of services on the network.
 
 use crate::catalog::Service;
+use crate::chs::{Database, Name};
 use crate::exec::User;
 use crate::net::{self, hub::Hub, Port};
 use crate::prefix::profile::{self, NETWORK, PUP, SERVER, TIME};
@@ -81,6 +82,8 @@ impl ExecInfo {
 
 pub struct Server {
     pub prefix: Prefix,
+    /// The Clearinghouse database (`chs/config.db`).
+    pub chs: Arc<Database>,
     /// When the server started (Unix seconds).
     pub started: i64,
     state: Mutex<State>,
@@ -99,9 +102,13 @@ pub enum Refused {
 impl Server {
     /// Start the server on `prefix`: attach to the network and run the
     /// active services.
-    pub fn start(prefix: Prefix) -> Arc<Server> {
+    pub fn start(prefix: Prefix) -> Result<Arc<Server>, crate::prefix::Error> {
+        let name = prefix.get_or(SERVER, "Server Name", "Drongo:Drongo:Xerox");
+        let default = Name::parse(&name, &Name::default());
+        let chs = Arc::new(Database::open(&prefix.path("chs/config.db"), prefix.sealer.clone(), Name::new("", &default.domain, &default.organization))?);
         let s = Arc::new(Server {
             prefix,
+            chs,
             started: now_unix(),
             state: Mutex::new(State { run: BTreeMap::new(), attachment: Attachment::Detached("starting".into()), attached: None }),
             execs: Mutex::new(Vec::new()),
@@ -114,7 +121,7 @@ impl Server {
             }
             s.put_on_network(&mut st);
         }
-        s
+        Ok(s)
     }
 
     fn lock(&self) -> MutexGuard<'_, State> {
@@ -304,6 +311,8 @@ impl Server {
             xns_organization: organization,
             accounts: Vec::<Account>::new(),
             client_name: self.profile(PUP, "Client Name"),
+            directory: Some(self.chs.clone()),
+            server_object: server.clone(),
         }
     }
 
@@ -323,13 +332,19 @@ impl Server {
 
     /// Whether no administrator exists yet: every command is open.
     pub fn genesis(&self) -> bool {
-        true
+        self.chs.genesis()
     }
 
-    /// Check a name and password against the Clearinghouse.
-    pub fn logon(&self, name: &str, _password: &str) -> Result<User, &'static str> {
-        let _ = self.qualify(name);
-        Err("Invalid name and password.")
+    /// Check a name and password against the Clearinghouse; the user is
+    /// a System Administrator if they administer the server's domain.
+    pub fn logon(&self, name: &str, password: &str) -> Result<User, &'static str> {
+        let typed = Name::parse(&self.qualify(name), &Name::default());
+        let Some(n) = self.chs.distinguished(&typed) else { return Err("Invalid name and password.") };
+        if !self.chs.check_password(&n, password) {
+            return Err("Invalid name and password.");
+        }
+        let (d, o) = self.domain();
+        Ok(User { name: n.to_string(), admin: self.chs.administers(&n, &o, &d) })
     }
 
     // --- Executives ---

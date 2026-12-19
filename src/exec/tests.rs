@@ -7,7 +7,7 @@ fn server(tag: &str) -> Arc<Server> {
     let _ = std::fs::remove_dir_all(&d);
     let p = Prefix::open(&d).unwrap();
     p.set("Network", "NetHub Address", "127.0.0.1:0").unwrap();
-    Server::start(p)
+    Server::start(p).unwrap()
 }
 
 /// Type `keys` at a fresh Executive (remote when `remote`) and return the screen.

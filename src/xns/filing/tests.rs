@@ -3,7 +3,7 @@
 use super::*;
 use crate::store::Share;
 use crate::xns::authentication::hash;
-use crate::xns::clearinghouse::Offered;
+use crate::xns::Offered;
 use crate::xns::idp::Addr;
 
 /// A service over a fresh folder, "Drawer", with John Smith (secret).
@@ -12,8 +12,8 @@ fn service(tag: &str) -> (Arc<Service>, PathBuf) {
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let address = Addr { net: [0, 0, 0, 1], host: crate::SERVER_MAC, socket: 5 };
-    let users = [("John Smith".to_string(), "secret".to_string())];
-    let ch = Arc::new(Directory::new("Xerox", "Dunnock", "Dunnock", address, Offered { filing: true, ..Offered::default() }, &users));
+    let _ = address;
+    let ch = crate::xns::clearinghouse::tests::directory_with(&[("John Smith", "secret")], Offered { filing: true, ..Offered::default() });
     let tree = Tree::new(vec![Share { server: String::new(), volume: "Drawer".into(), dir: dir.clone() }]);
     (Arc::new(Service::new(tree, ch)), dir)
 }

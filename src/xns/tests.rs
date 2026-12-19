@@ -1,6 +1,7 @@
 //! The services end to end: packets in, packets out.
 
-use super::clearinghouse::{tests::agent, Name, USER_DATA};
+use super::clearinghouse::tests::agent;
+use crate::chs::{property::USER_DATA, Name};
 use super::courier::{Reader, Writer};
 use super::spp::tests::{from_ws, header, ws};
 use super::*;

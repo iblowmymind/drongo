@@ -15,7 +15,8 @@ pub mod serial;
 pub mod tree;
 
 use super::authentication::{self, Credentials};
-use super::clearinghouse::{Directory, Name};
+use super::Directory;
+use crate::chs::Name;
 use super::courier::{Aborted, Bulk, Finish, Malformed, Outcome, Reader, Reject, Writer, MAX_BULK};
 use attributes::*;
 use std::collections::HashMap;
@@ -631,7 +632,7 @@ impl Service {
             }
         };
         let is_dir = c.is_none_or(|c| c.is_dir);
-        let server = || [self.dir.organization.clone(), self.dir.domain.clone(), self.dir.server.object.clone()];
+        let server = || [self.dir.server.organization.clone(), self.dir.server.domain.clone(), self.dir.server.object.clone()];
         let m = c.map(|c| &c.meta);
         Some(match kind {
             CHECKSUM => vec![0xffff],
@@ -908,14 +909,11 @@ impl Service {
                 }
                 let verifier = r.words()?;
                 let creds = Credentials::from_parts(kind, &value, &verifier)?;
-                try_!(authentication::check(&self.dir, &creds).map_err(Fail::Authentication));
-                let user = match &creds {
-                    Credentials::Simple { name, .. } => {
-                        let or = |s: &str, d: &str| if s.is_empty() { d.to_string() } else { s.to_string() };
-                        [or(&name.organization, &self.dir.organization), or(&name.domain, &self.dir.domain), name.object.clone()]
-                    }
-                    Credentials::Strong => [self.dir.organization.clone(), self.dir.domain.clone(), String::new()],
-                };
+                let agent = try_!(authentication::check(&self.dir, &creds).map_err(Fail::Authentication));
+                let who = agent.name.unwrap_or_else(|| self.dir.db.complete(&Name::default()));
+                let user = [who.organization, who.domain, who.object];
+                // A strong verifier differs on every call; simple ones repeat.
+                let verifier_kept = if agent.conversation.is_some() { Vec::new() } else { verifier.clone() };
                 let mut st = self.state.lock().unwrap();
                 if st.sessions.len() >= MAX_SESSIONS {
                     // Forget the oldest session (the lowest token) and its handles.
@@ -925,7 +923,7 @@ impl Service {
                     }
                 }
                 let token = st.fresh();
-                st.sessions.insert(token, Session { user, verifier: verifier.clone() });
+                st.sessions.insert(token, Session { user, verifier: verifier_kept });
                 let mut w = Writer::default();
                 w.long(token).words(&verifier);
                 Done::Return(w.done())

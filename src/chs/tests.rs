@@ -1,0 +1,110 @@
+use super::*;
+
+fn db() -> Database {
+    let d = Database::memory(Name::new("", "Dev", "Drongo"));
+    d.create_organization("Drongo").unwrap();
+    d.create_domain("Drongo", "Dev").unwrap();
+    d
+}
+
+fn n(s: &str) -> Name {
+    Name::parse(s, &Name::new("", "Dev", "Drongo"))
+}
+
+#[test]
+fn objects_are_created_found_by_pattern_and_deleted() {
+    let d = db();
+    d.create_object(&n("Tom Sawyer")).unwrap();
+    d.create_object(&n("Becky Thatcher")).unwrap();
+    assert_eq!(d.lookup(&n("tom*")).unwrap(), Name::new("Tom Sawyer", "Dev", "Drongo"));
+    assert_eq!(d.list_objects(&n("*"), property::ALL).unwrap(), ["Becky Thatcher", "Tom Sawyer"]);
+    assert!(matches!(d.create_object(&n("TOM SAWYER")), Err(Error::Update { problem: UpdateProblem::NoChange, found: true, .. })));
+    d.delete_object(&n("Tom Sawyer")).unwrap();
+    assert_eq!(d.lookup(&n("Tom*")), Err(Error::Argument(ArgumentProblem::NoSuchObject, Which::First)));
+}
+
+#[test]
+fn names_outside_the_database_or_badly_formed_are_refused() {
+    let d = db();
+    assert_eq!(d.lookup(&n("x:Nowhere:Drongo")), Err(Error::Argument(ArgumentProblem::NoSuchDomain, Which::First)));
+    assert_eq!(d.lookup(&n("x:Dev:Nobody")), Err(Error::Argument(ArgumentProblem::NoSuchOrganization, Which::First)));
+    assert_eq!(d.create_object(&n("a*b")), Err(Error::Argument(ArgumentProblem::IllegalObjectName, Which::First)));
+    assert_eq!(d.create_object(&n(&"x".repeat(41))), Err(Error::Argument(ArgumentProblem::IllegalObjectName, Which::First)));
+}
+
+#[test]
+fn an_alias_stands_for_its_object_until_deleted() {
+    let d = db();
+    d.create_object(&n("Tom Sawyer")).unwrap();
+    assert_eq!(d.create_alias(&n("TS"), &n("Tom Sawyer")).unwrap(), Name::new("Tom Sawyer", "Dev", "Drongo"));
+    assert_eq!(d.lookup(&n("ts")).unwrap().object, "Tom Sawyer");
+    assert_eq!(d.list_aliases(&n("*")).unwrap(), ["TS"]);
+    assert_eq!(d.list_objects(&n("*"), property::ALL).unwrap(), ["Tom Sawyer"]);
+    assert_eq!(d.aliases_of(&n("TS")).unwrap().1, [Name::new("TS", "Dev", "Drongo")]);
+    d.delete_alias(&n("TS")).unwrap();
+    assert!(d.lookup(&n("TS")).is_err());
+    assert!(d.lookup(&n("Tom Sawyer")).is_ok());
+}
+
+#[test]
+fn items_are_added_retrieved_changed_and_deleted() {
+    let d = db();
+    d.create_object(&n("Printer")).unwrap();
+    d.add_item(&n("Printer"), property::PRINT_SERVICE, &[1, 2, 3]).unwrap();
+    assert_eq!(d.retrieve_item(&n("Printer"), property::PRINT_SERVICE).unwrap().1, [1, 2, 3]);
+    assert!(matches!(d.add_item(&n("Printer"), property::PRINT_SERVICE, &[9]), Err(Error::Update { problem: UpdateProblem::NoChange, .. })));
+    d.change_item(&n("Printer"), property::PRINT_SERVICE, &[4]).unwrap();
+    assert_eq!(d.properties(&n("Printer")).unwrap().1, [property::PRINT_SERVICE]);
+    assert_eq!(d.retrieve_members(&n("Printer"), property::PRINT_SERVICE), Err(Error::Property(PropertyProblem::WrongType, n("Printer"))));
+    d.delete_property(&n("Printer"), property::PRINT_SERVICE).unwrap();
+    assert_eq!(d.retrieve_item(&n("Printer"), property::PRINT_SERVICE), Err(Error::Property(PropertyProblem::Missing, n("Printer"))));
+}
+
+#[test]
+fn group_membership_follows_patterns_and_nested_groups() {
+    let d = db();
+    for o in ["Staff", "Admins", "Tom Sawyer", "Huck Finn"] {
+        d.create_object(&n(o)).unwrap();
+    }
+    d.add_group(&n("Admins"), property::MEMBERS, &[n("Tom Sawyer")]).unwrap();
+    d.add_group(&n("Staff"), property::MEMBERS, &[n("Admins")]).unwrap();
+    assert!(d.is_member(&n("Staff"), property::MEMBERS, property::MEMBERS, &n("Tom Sawyer")).unwrap().0);
+    assert!(!d.is_member(&n("Staff"), property::MEMBERS, property::ALL, &n("Tom Sawyer")).unwrap().0, "no secondary property, no nesting");
+    assert!(!d.is_member(&n("Staff"), property::MEMBERS, property::MEMBERS, &n("Huck Finn")).unwrap().0);
+    d.add_member(&n("Staff"), property::MEMBERS, &n("*:Dev:Drongo")).unwrap();
+    assert!(d.is_member(&n("Staff"), property::MEMBERS, property::ALL, &n("Huck Finn")).unwrap().0);
+    d.delete_member(&n("Staff"), property::MEMBERS, &n("*")).unwrap();
+    assert_eq!(d.retrieve_members(&n("Staff"), property::MEMBERS).unwrap().1, [n("Admins")]);
+}
+
+#[test]
+fn passwords_are_kept_only_as_sealed_keys_and_checked_by_them() {
+    let d = db();
+    d.create_object(&n("Tom Sawyer")).unwrap();
+    d.set_password(&n("Tom Sawyer"), "Fence").unwrap();
+    assert!(d.check_password(&n("tom sawyer"), "fence"));
+    assert!(!d.check_password(&n("Tom Sawyer"), "paint"));
+    assert_eq!(d.simple_key(&n("Tom Sawyer")), Some(crate::xns::authentication::hash("fence")));
+    let raw: Vec<u8> = d.db.lock().query_row("SELECT strong FROM keys", [], |r| r.get(0)).unwrap();
+    assert!(!raw.windows(8).any(|w| w == crypto::strong_key("fence")), "the strong key is sealed");
+}
+
+#[test]
+fn genesis_lasts_until_someone_administers_a_domain() {
+    let d = db();
+    let tom = n("Tom Sawyer");
+    assert!(d.genesis() && d.administers(&tom, "Drongo", "Dev"));
+    d.set_acl(&Scope::Domain("Drongo".into(), "Dev".into()), AccessList::Administrators, &n("Becky Thatcher"), true).unwrap();
+    assert!(!d.genesis());
+    assert!(!d.administers(&tom, "Drongo", "Dev"));
+    assert!(d.administers(&n("becky thatcher"), "drongo", "dev"));
+}
+
+#[test]
+fn deleting_the_last_domain_takes_its_organization_and_objects() {
+    let d = db();
+    d.create_object(&n("Tom Sawyer")).unwrap();
+    d.delete_domain("Drongo", "Dev").unwrap();
+    assert!(!d.organization_exists("Drongo"));
+    assert!(d.organizations("*").unwrap().is_empty());
+}

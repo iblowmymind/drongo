@@ -1,29 +1,68 @@
-//! The Authentication service, program 14 version 2 (XSIS 098404;
-//! Authentication2.cr): simple credentials, a user's three-part name with
-//! a hashed password as the verifier. Strong (DES) credentials are not
-//! offered: the directory says so in every authenticationLevel property.
+//! The Authentication service, program 14 (XSIS 098404; Authentication2.cr):
+//! simple credentials (a name, and a hashed password as the verifier) and
+//! strong credentials (DES: a conversation key and the initiator's name,
+//! sealed with the recipient's strong key, each call's verifier a time
+//! stamp sealed with the conversation key), and the keys themselves, kept
+//! in the Clearinghouse database.
+//!
+//! Versions 1 to 3 are answered alike: version 1 defines the types only,
+//! and the procedures did not change.
 
-use super::clearinghouse::{Directory, Name};
 use super::courier::{Malformed, Outcome, Reader, Reject, Writer};
+use super::Directory;
+use crate::chs::crypto::{self, Block};
+use crate::chs::Name;
 
 pub const PROGRAM: u32 = 14;
-pub const VERSION: u16 = 2;
+pub const VERSIONS: (u16, u16) = (1, 3);
 
 /// Remote errors.
 const CALL_ERROR: u16 = 1;
 const AUTHENTICATION_ERROR: u16 = 2;
+
 /// Authentication.Problem.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Problem {
     CredentialsInvalid = 0,
     VerifierInvalid = 1,
+    VerifierExpired = 2,
+    VerifierReused = 3,
+    CredentialsExpired = 4,
+    InappropriateCredentials = 5,
 }
-/// CallProblem accessRightsInsufficient and strongKeyDoesNotExist; Which
-/// notApplicable and initiator.
-const ACCESS_RIGHTS_INSUFFICIENT: u16 = 1;
-const STRONG_KEY_DOES_NOT_EXIST: u16 = 3;
-const NOT_APPLICABLE: u16 = 0;
-const INITIATOR: u16 = 1;
+
+/// Authentication.CallProblem.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CallProblem {
+    TooBusy = 0,
+    AccessRightsInsufficient = 1,
+    KeysUnavailable = 2,
+    StrongKeyDoesNotExist = 3,
+    SimpleKeyDoesNotExist = 4,
+    StrongKeyAlreadyRegistered = 5,
+    SimpleKeyAlreadyRegistered = 6,
+    DomainForNewKeyUnavailable = 7,
+    DomainForNewKeyUnknown = 8,
+    BadKey = 9,
+    BadName = 10,
+    DatabaseFull = 11,
+    Other = 12,
+}
+
+/// Authentication.Which.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum WhichArg {
+    NotApplicable = 0,
+    Initiator = 1,
+    Recipient = 2,
+    Client = 3,
+}
+
+/// How long strong credentials last, and how far a verifier's time may
+/// be from the server's (a workstation's clock is set from the server's
+/// Time Service, but not to the second).
+const CREDENTIALS_LIFE: u32 = 12 * 3600;
+const VERIFIER_WINDOW: i64 = 15 * 60;
 
 /// A password's simple key (XNSAuthImpl.SimpleKeyFromPassword): letters
 /// folded to lower case, each character taken into a remainder mod 65357.
@@ -40,7 +79,30 @@ pub enum Credentials {
     /// Simple credentials: the name (empty for nobody) and the verifier's
     /// hashed password, if it has one.
     Simple { name: Name, verifier: Option<u16> },
-    Strong,
+    /// Strong credentials as sent: sealed for the recipient.
+    Strong { value: Vec<u16>, verifier: Vec<u16> },
+}
+
+/// Who is calling, once their credentials check.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Agent {
+    /// None for nobody (simple credentials with an empty name).
+    pub name: Option<Name>,
+    /// The conversation key of strong credentials.
+    pub conversation: Option<Block>,
+}
+
+fn bytes(words: &[u16]) -> Vec<u8> {
+    words.iter().flat_map(|w| w.to_be_bytes()).collect()
+}
+
+fn block(words: &[u16]) -> Option<Block> {
+    bytes(words).try_into().ok()
+}
+
+#[cfg(test)]
+fn block_words(b: Block) -> [u16; 4] {
+    std::array::from_fn(|i| u16::from_be_bytes([b[2 * i], b[2 * i + 1]]))
 }
 
 impl Credentials {
@@ -56,27 +118,52 @@ impl Credentials {
     pub fn from_parts(kind: u16, value: &[u16], verifier: &[u16]) -> Result<Credentials, Malformed> {
         match kind {
             0 if value.is_empty() => Ok(Credentials::Simple { name: Name::default(), verifier: verifier.first().copied() }),
-            0 => {
-                let bytes: Vec<u8> = value.iter().flat_map(|w| w.to_be_bytes()).collect();
-                Ok(Credentials::Simple { name: Name::read(&mut Reader::new(&bytes))?, verifier: verifier.first().copied() })
-            }
-            1 => Ok(Credentials::Strong),
+            0 => Ok(Credentials::Simple { name: Name::read(&mut Reader::new(&bytes(value)))?, verifier: verifier.first().copied() }),
+            1 => Ok(Credentials::Strong { value: value.to_vec(), verifier: verifier.to_vec() }),
             _ => Err(Malformed),
         }
     }
 }
 
-/// Check simple credentials: Ok for a known user with the right password,
-/// and for nobody (an empty name).
-pub fn check(dir: &Directory, c: &Credentials) -> Result<(), Problem> {
+/// The server's clock in XNS time (seconds since 1901).
+fn now(dir: &Directory) -> i64 {
+    crate::store::now_unix() + dir.clock_offset + crate::xns::filing::tree::XEROX_EPOCH
+}
+
+/// Check credentials: who is calling, or why not.
+pub fn check(dir: &Directory, c: &Credentials) -> Result<Agent, Problem> {
     match c {
-        Credentials::Strong => Ok(()),
-        Credentials::Simple { name, .. } if name.object.is_empty() => Ok(()),
-        Credentials::Simple { name, verifier } => match dir.password(name) {
-            None => Err(Problem::CredentialsInvalid),
-            Some(p) if Some(hash(p)) == *verifier => Ok(()),
-            Some(_) => Err(Problem::VerifierInvalid),
-        },
+        Credentials::Simple { name, .. } if name.object.is_empty() => Ok(Agent { name: None, conversation: None }),
+        Credentials::Simple { name, verifier } => {
+            let n = dir.db.complete(name);
+            match dir.db.simple_key(&n) {
+                None => Err(Problem::CredentialsInvalid),
+                Some(k) if Some(k) == *verifier => Ok(Agent { name: Some(dir.db.distinguished(&n).unwrap_or(n)), conversation: None }),
+                Some(_) => Err(Problem::VerifierInvalid),
+            }
+        }
+        Credentials::Strong { value, verifier } => {
+            let key = dir.db.strong_key(&dir.server).ok_or(Problem::CredentialsInvalid)?;
+            let plain = crypto::cbcc_decrypt(&key, &bytes(value)).ok_or(Problem::CredentialsInvalid)?;
+            let mut r = Reader::new(&plain);
+            let conversation = block(&[r.word(), r.word(), r.word(), r.word()].map(|w| w.unwrap_or(0))).ok_or(Problem::CredentialsInvalid)?;
+            let expires = r.long().map_err(|_| Problem::CredentialsInvalid)?;
+            let initiator = Name::read(&mut r).map_err(|_| Problem::CredentialsInvalid)?;
+            let t = now(dir);
+            if i64::from(expires) < t {
+                return Err(Problem::CredentialsExpired);
+            }
+            let v = block(verifier.get(..4).ok_or(Problem::VerifierInvalid)?).ok_or(Problem::VerifierInvalid)?;
+            let mut stamp = crypto::ecb_decrypt(&conversation, v);
+            for (s, p) in stamp.iter_mut().zip(dir.address.host) {
+                *s ^= p;
+            }
+            let at = u32::from_be_bytes([stamp[0], stamp[1], stamp[2], stamp[3]]);
+            if (i64::from(at) - t).abs() > VERIFIER_WINDOW {
+                return Err(Problem::VerifierExpired);
+            }
+            Ok(Agent { name: Some(dir.db.complete(&initiator)), conversation: Some(conversation) })
+        }
     }
 }
 
@@ -84,38 +171,136 @@ pub fn auth_error(p: Problem) -> Outcome {
     Outcome::Abort { error: AUTHENTICATION_ERROR, args: Writer::default().word(p as u16).done() }
 }
 
-pub fn call(dir: &Directory, version: u16, procedure: u16, args: &[u8]) -> Outcome {
-    if version != VERSION {
-        return Outcome::Reject(Reject::NoSuchVersion { low: VERSION, high: VERSION });
-    }
-    let mut r = Reader::new(args);
-    match procedure {
+fn call_error(p: CallProblem, which: WhichArg) -> Outcome {
+    Outcome::Abort { error: CALL_ERROR, args: Writer::default().word(p as u16).word(which as u16).done() }
+}
+
+/// A random conversation key, with odd parity.
+fn conversation_key() -> Block {
+    crypto::odd_parity(crate::prefix::secret::random::<8>().unwrap_or_else(|_| {
+        let t = crate::store::now_unix() as u64;
+        t.to_be_bytes()
+    }))
+}
+
+/// GetStrongCredentials: the package for `initiator`, sealed with their
+/// key, holding credentials sealed with `recipient`'s key.
+fn strong_credentials(dir: &Directory, initiator: &Name, recipient: &Name, nonce: u32) -> Outcome {
+    let i = dir.db.complete(initiator);
+    let r = dir.db.complete(recipient);
+    let Some(ikey) = dir.db.strong_key(&i) else { return call_error(CallProblem::StrongKeyDoesNotExist, WhichArg::Initiator) };
+    let rkey = if r.same(&dir.server) || r.same(&well_known()) { dir.db.strong_key(&dir.server) } else { dir.db.strong_key(&r) };
+    let Some(rkey) = rkey else { return call_error(CallProblem::StrongKeyDoesNotExist, WhichArg::Recipient) };
+    let ck = conversation_key();
+    let mut sc = Writer::default();
+    sc.bytes(&ck).long((now(dir) as u32).wrapping_add(CREDENTIALS_LIFE));
+    dir.db.distinguished(&i).unwrap_or(i).write(&mut sc);
+    let sealed = crypto::cbcc_encrypt(&rkey, &sc.done());
+    let mut pkg = Writer::default();
+    pkg.word(1).word((sealed.len() / 2) as u16).bytes(&sealed).long(nonce);
+    r.write(&mut pkg);
+    pkg.bytes(&ck);
+    let sealed_pkg = crypto::cbcc_encrypt(&ikey, &pkg.done());
+    let mut w = Writer::default();
+    w.word((sealed_pkg.len() / 2) as u16).bytes(&sealed_pkg);
+    Outcome::Return(w.done())
+}
+
+/// The Authentication Service's well-known name.
+pub fn well_known() -> Name {
+    Name::new("Authentication Service", "CHServers", "CHServers")
+}
+
+/// Whether `agent` may manage `name`'s keys: the owner (when `owner_may`)
+/// or an administrator of its domain.
+fn may_manage(dir: &Directory, agent: &Agent, name: &Name, owner_may: bool) -> bool {
+    let Some(who) = &agent.name else { return false };
+    let n = dir.db.complete(name);
+    (owner_may && dir.db.distinguished(&n).is_some_and(|d| d.same(who))) || dir.db.administers(who, &n.organization, &n.domain)
+}
+
+fn serve(dir: &Directory, procedure: u16, r: &mut Reader) -> Result<Outcome, Malformed> {
+    // Procedures past 2 start with the caller's credentials.
+    let agent = |r: &mut Reader| -> Result<Result<Agent, Outcome>, Malformed> { Ok(check(dir, &Credentials::read(r)?).map_err(auth_error)) };
+    let denied = || call_error(CallProblem::AccessRightsInsufficient, WhichArg::Client);
+    let done = || Outcome::Return(Vec::new());
+    Ok(match procedure {
         // The expanding ring broadcast asks every program for procedure 0.
         0 => Outcome::Return(dir.addresses()),
-        1 => Outcome::Abort { error: CALL_ERROR, args: Writer::default().word(STRONG_KEY_DOES_NOT_EXIST).word(INITIATOR).done() },
-        2 => match Credentials::read(&mut r) {
-            Err(Malformed) => Outcome::Reject(Reject::InvalidArguments),
-            Ok(Credentials::Strong) => auth_error(Problem::CredentialsInvalid),
-            Ok(c @ Credentials::Simple { .. }) => match check(dir, &c) {
-                Ok(()) => Outcome::Return(Writer::default().bool(true).done()),
+        1 => {
+            let initiator = Name::read(r)?;
+            let recipient = Name::read(r)?;
+            let nonce = r.long()?;
+            strong_credentials(dir, &initiator, &recipient, nonce)
+        }
+        2 => match Credentials::read(r)? {
+            Credentials::Strong { .. } => auth_error(Problem::InappropriateCredentials),
+            c @ Credentials::Simple { .. } => match check(dir, &c) {
+                Ok(_) => Outcome::Return(Writer::default().bool(true).done()),
                 Err(p) => auth_error(p),
             },
         },
-        3..=8 => Outcome::Abort { error: CALL_ERROR, args: Writer::default().word(ACCESS_RIGHTS_INSUFFICIENT).word(NOT_APPLICABLE).done() },
+        // CreateStrongKey, ChangeStrongKey, DeleteStrongKey.
+        3..=5 => {
+            let a = match agent(r)? {
+                Ok(a) => a,
+                Err(e) => return Ok(e),
+            };
+            let name = if procedure == 4 { a.name.clone().unwrap_or_default() } else { Name::read(r)? };
+            if !may_manage(dir, &a, &name, procedure != 3) {
+                return Ok(denied());
+            }
+            let key = if procedure == 5 {
+                None
+            } else {
+                let sealed = block(&[r.word()?, r.word()?, r.word()?, r.word()?]).ok_or(Malformed)?;
+                // Sent sealed with the conversation key: strong credentials only.
+                let Some(ck) = a.conversation else { return Ok(auth_error(Problem::InappropriateCredentials)) };
+                Some(crypto::ecb_decrypt(&ck, sealed))
+            };
+            if procedure == 3 && dir.db.strong_key(&name).is_some() {
+                return Ok(call_error(CallProblem::StrongKeyAlreadyRegistered, WhichArg::NotApplicable));
+            }
+            if procedure == 5 && dir.db.strong_key(&name).is_none() {
+                return Ok(call_error(CallProblem::StrongKeyDoesNotExist, WhichArg::NotApplicable));
+            }
+            match dir.db.set_strong_key(&name, key) {
+                Ok(()) => done(),
+                Err(_) => call_error(CallProblem::BadName, WhichArg::NotApplicable),
+            }
+        }
+        // CreateSimpleKey, ChangeSimpleKey, DeleteSimpleKey.
+        6..=8 => {
+            let a = match agent(r)? {
+                Ok(a) => a,
+                Err(e) => return Ok(e),
+            };
+            let name = if procedure == 7 { a.name.clone().unwrap_or_default() } else { Name::read(r)? };
+            if !may_manage(dir, &a, &name, procedure != 6) {
+                return Ok(denied());
+            }
+            let key = if procedure == 8 { None } else { Some(r.word()?) };
+            if procedure == 6 && dir.db.simple_key(&name).is_some() {
+                return Ok(call_error(CallProblem::SimpleKeyAlreadyRegistered, WhichArg::NotApplicable));
+            }
+            if procedure == 8 && dir.db.simple_key(&name).is_none() {
+                return Ok(call_error(CallProblem::SimpleKeyDoesNotExist, WhichArg::NotApplicable));
+            }
+            match dir.db.set_simple_key(&name, key) {
+                Ok(()) => done(),
+                Err(_) => call_error(CallProblem::BadName, WhichArg::NotApplicable),
+            }
+        }
         _ => Outcome::Reject(Reject::NoSuchProcedure),
+    })
+}
+
+pub fn call(dir: &Directory, version: u16, procedure: u16, args: &[u8]) -> Outcome {
+    if !(VERSIONS.0..=VERSIONS.1).contains(&version) {
+        return Outcome::Reject(Reject::NoSuchVersion { low: VERSIONS.0, high: VERSIONS.1 });
     }
+    serve(dir, procedure, &mut Reader::new(args)).unwrap_or(Outcome::Reject(Reject::InvalidArguments))
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn the_simple_key_folds_case_and_takes_the_remainder_mod_65357() {
-        assert_eq!(hash(""), 0);
-        assert_eq!(hash("a"), 97);
-        assert_eq!(hash("A"), 97);
-        // ("a" << 16 | 'b') mod 65357 = 6357058 mod 65357.
-        assert_eq!(u32::from(hash("ab")), (97u32 << 16 | 98) % 65357);
-    }
-}
+mod tests;

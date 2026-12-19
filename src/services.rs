@@ -58,8 +58,10 @@ pub fn time_enabled(m: &Options) -> bool {
     flag_default(m, "time_enabled", flag_default(m, "pup_time", true) || flag_default(m, "xns_time", true))
 }
 
-/// The XNS domain and organization when none is set.
+/// The XNS domain and organization when none is set, and the server's
+/// object name.
 pub const DEFAULT_DOMAIN: &str = "Dunnock";
+pub const DEFAULT_SERVER: &str = "Dunnock";
 pub const DEFAULT_ORGANIZATION: &str = "Xerox";
 
 pub fn auth_enabled(m: &Options) -> bool {
@@ -233,6 +235,10 @@ pub struct Services {
     pub xns_organization: String,
     pub accounts: Vec<Account>,
     pub client_name: String,
+    /// The Clearinghouse database to serve; None makes one from `accounts`.
+    pub directory: Option<std::sync::Arc<crate::chs::Database>>,
+    /// The server's object name in the Clearinghouse.
+    pub server_object: String,
 }
 
 impl Services {
@@ -280,6 +286,8 @@ impl Services {
             xns_organization: Some(get("xns_organization")).filter(|n| !n.trim().is_empty()).unwrap_or_else(|| DEFAULT_ORGANIZATION.into()),
             accounts: accounts(o),
             client_name: Some(get("client_name")).filter(|n| !n.trim().is_empty()).unwrap_or_else(|| "Workstation".into()),
+            directory: None,
+            server_object: DEFAULT_SERVER.into(),
         }
     }
 

@@ -24,7 +24,13 @@ fn main() {
             std::process::exit(1);
         }
     };
-    let server = Server::start(prefix);
+    let server = match Server::start(prefix) {
+        Ok(s) => s,
+        Err(e) => {
+            eprintln!("drongo: {}: {e}", root.display());
+            std::process::exit(1);
+        }
+    };
     print!("{}", server.herald());
     println!("Prefix: {}", root.display());
     println!("Network: {}", server.attachment());

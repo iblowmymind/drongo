@@ -1,0 +1,150 @@
+use super::*;
+use crate::chs::{ArgumentProblem, Which};
+use crate::xns::idp::Addr;
+use crate::xns::{add_user, register, Offered};
+use crate::SERVER_MAC;
+
+/// A directory for Dunnock:Xerox with this server and `users`
+/// (name, password), the first a domain administrator.
+pub(crate) fn directory_with(users: &[(&str, &str)], offered: Offered) -> Arc<Directory> {
+    let db = Arc::new(chs::Database::memory(Name::new("", "Dunnock", "Xerox")));
+    let address = Addr { net: [0, 0, 0, 1], host: SERVER_MAC, socket: 5 };
+    let server = Name::new("Dunnock", "Dunnock", "Xerox");
+    register(&db, &server, address, offered, "Dunnock").unwrap();
+    for (u, p) in users {
+        add_user(&db, &Name::new(u, "Dunnock", "Xerox"), p, None, u).unwrap();
+    }
+    if let Some((u, _)) = users.first() {
+        db.set_acl(&Scope::Domain("Xerox".into(), "Dunnock".into()), AccessList::Administrators, &Name::new(u, "Dunnock", "Xerox"), true).unwrap();
+    }
+    Arc::new(Directory { db, server, address, clock_offset: 0 })
+}
+
+pub(crate) fn directory() -> Arc<Directory> {
+    directory_with(&[("Tom Sawyer", "fence"), ("John Smith", "secret")], Offered::default())
+}
+
+/// Simple credentials and verifier for `user` (empty: nobody).
+pub(crate) fn agent(w: &mut Writer, user: &str, password: &str) {
+    if user.is_empty() {
+        w.word(0).word(0).word(0);
+        return;
+    }
+    let mut n = Writer::default();
+    Name::new(user, "Dunnock", "Xerox").write(&mut n);
+    let b = n.done();
+    w.word(0).word((b.len() / 2) as u16).bytes(&b).word(1).word(authentication::hash(password));
+}
+
+fn call_as(dir: &Arc<Directory>, procedure: u16, args: impl FnOnce(&mut Writer), user: &str, password: &str) -> Outcome {
+    let mut w = Writer::default();
+    args(&mut w);
+    agent(&mut w, user, password);
+    call(dir, 3, procedure, &w.done())
+}
+
+fn name(o: &str) -> Name {
+    Name::new(o, "Dunnock", "Xerox")
+}
+
+#[test]
+fn a_user_is_looked_up_and_its_items_retrieved() {
+    let dir = directory();
+    let Outcome::Return(r) = call_as(&dir, 4, |w| Name::new("john*", "", "").write(w), "John Smith", "secret") else { panic!("LookupObject returns") };
+    assert_eq!(Name::read(&mut Reader::new(&r)).unwrap(), name("John Smith"));
+    let Outcome::Return(r) = call_as(&dir, 16, |w| { name("John Smith").write(w); w.long(property::USER_DATA); }, "", "") else { panic!("RetrieveItem returns") };
+    let mut r = Reader::new(&r);
+    Name::read(&mut r).unwrap();
+    assert_eq!(r.words().unwrap()[0], 5, "the last name starts at byte 5");
+}
+
+#[test]
+fn a_wrong_password_or_domain_is_refused() {
+    let dir = directory();
+    let wrong = call_as(&dir, 4, |w| Name::new("John Smith", "", "").write(w), "John Smith", "wrong");
+    assert_eq!(wrong, Outcome::Abort { error: AUTHENTICATION_ERROR, args: vec![0, 1] });
+    let elsewhere = call_as(&dir, 4, |w| Name::new("John Smith", "Elsewhere", "Xerox").write(w), "", "");
+    assert_eq!(elsewhere, error(Error::Argument(ArgumentProblem::NoSuchDomain, Which::First)));
+}
+
+#[test]
+fn objects_with_a_property_are_listed_to_an_immediate_sink() {
+    let dir = directory();
+    let out = call_as(&dir, 7, |w| { name("*").write(w); w.long(property::USER).word(1); }, "", "");
+    let Outcome::ReturnWithBulk { bulk, results } = out else { panic!("ListObjects sends bulk data") };
+    assert!(results.is_empty());
+    let mut r = Reader::new(&bulk);
+    assert_eq!((r.word().unwrap(), r.word().unwrap()), (LAST_SEGMENT, 2));
+    assert_eq!((r.string().unwrap(), r.string().unwrap()), ("John Smith".to_string(), "Tom Sawyer".to_string()));
+}
+
+#[test]
+fn an_administrator_creates_objects_and_items_and_others_may_not() {
+    let dir = directory();
+    let create = |user: &str, pw: &str| call_as(&dir, 2, |w| name("Printer").write(w), user, pw);
+    assert_eq!(create("John Smith", "secret"), denied());
+    assert_eq!(create("", ""), denied());
+    assert_eq!(create("Tom Sawyer", "fence"), Outcome::Return(Vec::new()));
+    let add = call_as(&dir, 13, |w| { name("Printer").write(w); w.long(property::PRINT_SERVICE).words(&chs::string_item("Laser")); }, "Tom Sawyer", "fence");
+    assert_eq!(add, Outcome::Return(name_bytes(&name("Printer"))));
+    assert_eq!(chs::item_string(&dir.db.retrieve_item(&name("Printer"), property::PRINT_SERVICE).unwrap().1).as_deref(), Some("Laser"));
+    let change = call_as(&dir, 17, |w| { name("Printer").write(w); w.long(property::PRINT_SERVICE).words(&[0]); }, "John Smith", "secret");
+    assert_eq!(change, denied());
+}
+
+#[test]
+fn a_group_sent_as_bulk_data_is_added_and_members_add_themselves_by_its_self_list() {
+    let dir = directory();
+    dir.db.create_object(&name("Readers")).unwrap();
+    let mut members = Writer::default();
+    members.word(LAST_SEGMENT).word(1);
+    name("Tom Sawyer").write(&mut members);
+    let out = call_as(&dir, 12, |w| { name("Readers").write(w); w.long(property::MEMBERS).word(1); }, "Tom Sawyer", "fence");
+    let Outcome::ReceiveBulk(finish) = out else { panic!("AddGroupProperty takes its members as bulk data") };
+    assert_eq!((finish.0)(Ok(members.done())), Outcome::Return(name_bytes(&name("Readers"))));
+    let add_self = || call_as(&dir, 20, |w| { name("Readers").write(w); w.long(property::MEMBERS); }, "John Smith", "secret");
+    assert_eq!(add_self(), denied());
+    dir.db.set_acl(&Scope::Property(name("Readers"), property::MEMBERS), AccessList::SelfControl, &name("*"), true).unwrap();
+    assert_eq!(add_self(), Outcome::Return(name_bytes(&name("Readers"))));
+    let is = call_as(&dir, 23, |w| { name("Readers").write(w); w.long(property::MEMBERS).long(property::MEMBERS); name("John Smith").write(w); }, "", "");
+    let Outcome::Return(r) = is else { panic!("IsMember returns") };
+    assert!(Reader::new(&r).bool().unwrap());
+}
+
+#[test]
+fn domain_administrators_are_listed_and_changed_through_the_acl_program() {
+    let dir = directory();
+    let mut w = Writer::default();
+    w.string("Xerox").string("Dunnock").word(AccessList::Administrators as u16);
+    name("John Smith").write(&mut w);
+    agent(&mut w, "Tom Sawyer", "fence");
+    assert_eq!(call_acl(&dir, 1, 35, &w.done()), Outcome::Return(Vec::new()));
+    assert!(dir.db.administers(&name("John Smith"), "Xerox", "Dunnock"));
+    let mut w = Writer::default();
+    w.string("Xerox").string("Dunnock").word(AccessList::Administrators as u16).word(1);
+    agent(&mut w, "", "");
+    let Outcome::ReturnWithBulk { bulk, .. } = call_acl(&dir, 1, 34, &w.done()) else { panic!("RetrieveDomainACL streams the list") };
+    let mut r = Reader::new(&bulk);
+    assert_eq!((r.word().unwrap(), r.word().unwrap()), (LAST_SEGMENT, 2));
+}
+
+#[test]
+fn arbitrary_arguments_never_panic_any_procedure() {
+    let dir = directory();
+    let mut seed = 0x1234_5678u32;
+    for len in 0..200usize {
+        let args: Vec<u8> = (0..len)
+            .map(|_| {
+                seed ^= seed << 13;
+                seed ^= seed >> 17;
+                seed ^= seed << 5;
+                (seed >> 24) as u8
+            })
+            .collect();
+        for p in 0..45 {
+            let _ = call(&dir, 3, p, &args);
+            let _ = call_acl(&dir, 1, p, &args);
+            let _ = authentication::call(&dir, 2, p, &args);
+        }
+    }
+}

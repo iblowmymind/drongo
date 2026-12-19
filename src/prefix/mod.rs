@@ -134,7 +134,7 @@ CREATE TABLE IF NOT EXISTS log (
 pub struct Prefix {
     pub root: PathBuf,
     pub config: Db,
-    pub sealer: Sealer,
+    pub sealer: std::sync::Arc<Sealer>,
 }
 
 impl Prefix {
@@ -146,7 +146,7 @@ impl Prefix {
         }
         let sealer = Sealer::load_or_create(&root.join("secret.key")).map_err(|e| Error::Key(e.to_string()))?;
         let config = Db::open(&root.join("config.db"), CONFIG_SCHEMA)?;
-        let p = Prefix { root: root.to_path_buf(), config, sealer };
+        let p = Prefix { root: root.to_path_buf(), config, sealer: std::sync::Arc::new(sealer) };
         p.defaults()?;
         Ok(p)
     }

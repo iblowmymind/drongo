@@ -1,244 +1,48 @@
 //! The Clearinghouse, program 2 versions 2 and 3 (Clearinghouse2.cr,
-//! CHOps3.cr; entries per XSIS 168404): a read-only directory of one
-//! domain holding this server, which offers the services, and the users
-//! configured under Authentication.
+//! CHOps3.cr; entries per XSIS 168404), and its access-list program 127
+//! (CHACLOps1.cr), over the Clearinghouse database.
 //!
-//! Names are three-part, organization, domain and object, matched without
-//! regard to case; a pattern's `*` matches any run of characters. Updates
-//! are refused (CallError accessRightsInsufficient): the directory is the
-//! configuration's.
+//! Anyone, nobody included, may read.  Changes need the caller's
+//! credentials: an administrator of the name's domain (or organization)
+//! may change anything in it; the administrators named on a group may
+//! change its members, and those on its self-control list may add and
+//! remove themselves.
 
-use super::authentication::{self, Credentials};
-use super::courier::{Bulk, Malformed, Outcome, Reader, Reject, Writer};
-use super::idp::Addr;
+use super::authentication::{self, Agent, Credentials};
+use super::courier::{Bulk, Finish, Malformed, Outcome, Reader, Reject, Writer};
+use super::Directory;
+use crate::chs::{self, property, AccessList, Error, Name, Scope};
+use std::sync::Arc;
 
 pub const PROGRAM: u32 = 2;
 pub const VERSIONS: (u16, u16) = (2, 3);
+pub const ACL_PROGRAM: u32 = 127;
+pub const ACL_VERSION: u16 = 1;
 
-/// Properties (CHEntries0.cr).
-pub const ADDRESS_LIST: u32 = 4;
-pub const AUTHENTICATION_LEVEL: u32 = 8;
-pub const FILE_SERVICE: u32 = 10000;
-pub const PRINT_SERVICE: u32 = 10001;
-pub const USER: u32 = 10003;
-pub const MAIL_SERVICE: u32 = 10004;
-pub const AUTHENTICATION_SERVICE: u32 = 10016;
-pub const CLEARINGHOUSE_SERVICE: u32 = 10021;
-pub const USER_DATA: u32 = 20000;
-const ALL: u32 = 0;
-
-/// Remote errors and their problems.
+/// Remote errors.
 const CALL_ERROR: u16 = 1;
 const ARGUMENT_ERROR: u16 = 2;
 const PROPERTY_ERROR: u16 = 3;
+const UPDATE_ERROR: u16 = 4;
 const AUTHENTICATION_ERROR: u16 = 6;
+const LIST_NOT_FOUND: u16 = 7;
 const ACCESS_RIGHTS_INSUFFICIENT: u16 = 1;
-const ILLEGAL_PROPERTY: u16 = 10;
-const NO_SUCH_ORGANIZATION: u16 = 14;
-const NO_SUCH_DOMAIN: u16 = 15;
-const NO_SUCH_OBJECT: u16 = 16;
-const MISSING: u16 = 20;
-const WRONG_TYPE: u16 = 21;
-const FIRST: u16 = 1;
-/// A stream's last segment.
+const OTHER: u16 = 5;
+/// Stream segments.
+const NEXT_SEGMENT: u16 = 0;
 const LAST_SEGMENT: u16 = 1;
-/// Bytes of a name part (CHName: organization and domain 20, object 40).
-const MAX_PART: usize = 40;
-
-/// A three-part name.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct Name {
-    pub organization: String,
-    pub domain: String,
-    pub object: String,
-}
+/// Names in one stream segment.
+const SEGMENT: usize = 100;
 
 impl Name {
-    pub fn new(object: &str, domain: &str, organization: &str) -> Name {
-        Name { organization: organization.into(), domain: domain.into(), object: object.into() }
-    }
-
     pub fn read(r: &mut Reader) -> Result<Name, Malformed> {
-        let mut part = || r.string().and_then(|s| if s.len() <= MAX_PART { Ok(s) } else { Err(Malformed) });
-        Ok(Name { organization: part()?, domain: part()?, object: part()? })
+        let mut part = |max: usize| r.string().and_then(|s| if s.len() <= max { Ok(s) } else { Err(Malformed) });
+        Ok(Name { organization: part(chs::MAX_OBJECT)?, domain: part(chs::MAX_OBJECT)?, object: part(chs::MAX_OBJECT)? })
     }
 
     pub fn write(&self, w: &mut Writer) {
         w.string(&self.organization).string(&self.domain).string(&self.object);
     }
-}
-
-/// `*` matches any run of characters; otherwise without regard to case.
-pub fn matches(pattern: &str, s: &str) -> bool {
-    let (p, s): (Vec<char>, Vec<char>) = (pattern.to_lowercase().chars().collect(), s.to_lowercase().chars().collect());
-    fn go(p: &[char], s: &[char]) -> bool {
-        match p.split_first() {
-            None => s.is_empty(),
-            Some(('*', rest)) => (0..=s.len()).any(|k| go(rest, &s[k..])),
-            Some((c, rest)) => s.first() == Some(c) && go(rest, &s[1..]),
-        }
-    }
-    go(&p, &s)
-}
-
-/// A property's value.
-#[derive(Clone, Debug, PartialEq)]
-pub enum Value {
-    /// An item: words in Courier's representation.
-    Item(Vec<u16>),
-    Group(Vec<Name>),
-}
-
-/// An object of the directory.
-#[derive(Clone, Debug, PartialEq)]
-pub struct Object {
-    pub name: String,
-    pub properties: Vec<(u32, Value)>,
-    /// A user's password, for authentication.
-    pub password: Option<String>,
-}
-
-/// The services this server offers, each a property of its object.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub struct Offered {
-    pub filing: bool,
-    pub printing: bool,
-    pub mail: bool,
-}
-
-/// The directory: one organization and domain.
-pub struct Directory {
-    pub organization: String,
-    pub domain: String,
-    pub server: Name,
-    pub address: Addr,
-    pub objects: Vec<Object>,
-}
-
-fn words(b: Vec<u8>) -> Vec<u16> {
-    b.chunks(2).map(|c| u16::from_be_bytes([c[0], *c.get(1).unwrap_or(&0)])).collect()
-}
-
-fn description(s: &str) -> Value {
-    Value::Item(words(Writer::default().string(s).done()))
-}
-
-impl Directory {
-    /// The server `server` at `address`, and `users` (name, password).
-    pub fn new(organization: &str, domain: &str, server: &str, address: Addr, offered: Offered, users: &[(String, String)]) -> Directory {
-        let levels = Value::Item(vec![1, 0]);
-        let addresses = Value::Item(words(Writer::default().word(1).bytes(&address.bytes()).done()));
-        let mut props = vec![
-            (CLEARINGHOUSE_SERVICE, description("Dunnock clearinghouse")),
-            (AUTHENTICATION_SERVICE, description("Dunnock authentication")),
-            (ADDRESS_LIST, addresses),
-            (AUTHENTICATION_LEVEL, levels.clone()),
-        ];
-        if offered.filing {
-            props.push((FILE_SERVICE, description("Dunnock file service")));
-        }
-        if offered.printing {
-            props.push((PRINT_SERVICE, description("Dunnock print service")));
-        }
-        if offered.mail {
-            props.push((MAIL_SERVICE, description("Dunnock mail service")));
-        }
-        let server_name = Name::new(server, domain, organization);
-        let mut objects = vec![Object { name: server.into(), properties: props, password: None }];
-        for (user, password) in users {
-            if user.trim().is_empty() || objects.iter().any(|o| o.name.eq_ignore_ascii_case(user)) {
-                continue;
-            }
-            let last = user.rfind(' ').map_or(0, |i| i + 1) as u16;
-            let mut data = Writer::default();
-            data.word(last);
-            if offered.filing { server_name.write(&mut data) } else { Name::default().write(&mut data) }
-            objects.push(Object {
-                name: user.clone(),
-                properties: vec![(USER, description(user)), (USER_DATA, Value::Item(words(data.done()))), (AUTHENTICATION_LEVEL, levels.clone())],
-                password: Some(password.clone()),
-            });
-        }
-        Directory { organization: organization.into(), domain: domain.into(), server: server_name, address, objects }
-    }
-
-    /// The user object's name for a configured account: a Grapevine
-    /// name's registry is dropped ("Smith.pa" is Smith), a three-part
-    /// name keeps its object.
-    pub fn user_object(account: &str) -> String {
-        let a = account.split(':').next().unwrap_or("");
-        if account.contains(':') { a.to_string() } else { a.rsplit_once('.').map_or(a, |(n, _)| n).to_string() }
-    }
-
-    pub fn password(&self, name: &Name) -> Option<&str> {
-        if self.check_domain(name).is_err() {
-            return None;
-        }
-        self.objects.iter().find(|o| o.name.eq_ignore_ascii_case(&name.object))?.password.as_deref()
-    }
-
-    /// RetrieveAddresses' results: this server's address list.
-    pub fn addresses(&self) -> Vec<u8> {
-        Writer::default().word(1).bytes(&self.address.bytes()).done()
-    }
-
-    fn named(&self, object: &str) -> Name {
-        Name::new(object, &self.domain, &self.organization)
-    }
-
-    /// The organization and domain of a name: empty means this one.
-    fn check_domain(&self, name: &Name) -> Result<(), u16> {
-        let ok = |pattern: &str, ours: &str| pattern.is_empty() || matches(pattern, ours);
-        if !ok(&name.organization, &self.organization) {
-            Err(NO_SUCH_ORGANIZATION)
-        } else if !ok(&name.domain, &self.domain) {
-            Err(NO_SUCH_DOMAIN)
-        } else {
-            Ok(())
-        }
-    }
-
-    /// The first object a pattern names.
-    fn find(&self, pattern: &Name) -> Result<&Object, Outcome> {
-        self.check_domain(pattern).map_err(argument_error)?;
-        self.objects.iter().find(|o| matches(&pattern.object, &o.name)).ok_or_else(|| argument_error(NO_SUCH_OBJECT))
-    }
-
-    fn property<'a>(&self, o: &'a Object, property: u32) -> Result<&'a Value, Outcome> {
-        let found = o.properties.iter().find(|(p, _)| *p == property).map(|(_, v)| v);
-        found.ok_or_else(|| property_error(MISSING, &self.named(&o.name)))
-    }
-}
-
-fn argument_error(problem: u16) -> Outcome {
-    Outcome::Abort { error: ARGUMENT_ERROR, args: Writer::default().word(problem).word(FIRST).done() }
-}
-
-fn property_error(problem: u16, name: &Name) -> Outcome {
-    let mut w = Writer::default();
-    w.word(problem);
-    name.write(&mut w);
-    Outcome::Abort { error: PROPERTY_ERROR, args: w.done() }
-}
-
-/// A list sent to the call's sink as one last segment: strings or names.
-fn stream(sink: Bulk, items: Vec<Vec<u8>>, results: Vec<u8>) -> Outcome {
-    match sink {
-        Bulk::Null => Outcome::Return(results),
-        Bulk::Immediate => {
-            let mut w = Writer::default();
-            w.word(LAST_SEGMENT).word(items.len() as u16);
-            for i in items {
-                w.bytes(&i);
-            }
-            Outcome::ReturnWithBulk { bulk: w.done(), results }
-        }
-        Bulk::Elsewhere => Outcome::Reject(Reject::InvalidArguments),
-    }
-}
-
-fn string(s: &str) -> Vec<u8> {
-    Writer::default().string(s).done()
 }
 
 fn name_bytes(n: &Name) -> Vec<u8> {
@@ -247,251 +51,462 @@ fn name_bytes(n: &Name) -> Vec<u8> {
     w.done()
 }
 
-/// The procedures, by number; Err for a malformed argument.
-fn serve(dir: &Directory, procedure: u16, r: &mut Reader) -> Result<Outcome, Malformed> {
-    // The agent comes last; read the arguments before it.
-    let agent = |r: &mut Reader| -> Result<Option<Outcome>, Malformed> {
-        let c = Credentials::read(r)?;
-        Ok(authentication::check(dir, &c).err().map(|p| Outcome::Abort { error: AUTHENTICATION_ERROR, args: Writer::default().word(p as u16).done() }))
+fn string(s: &str) -> Vec<u8> {
+    Writer::default().string(s).done()
+}
+
+/// A Clearinghouse failure as the remote error it is.
+pub fn error(e: Error) -> Outcome {
+    let mut w = Writer::default();
+    let code = match e {
+        Error::Argument(p, which) => {
+            w.word(p as u16).word(which as u16);
+            ARGUMENT_ERROR
+        }
+        Error::Property(p, n) => {
+            w.word(p as u16);
+            n.write(&mut w);
+            PROPERTY_ERROR
+        }
+        Error::Update { problem, found, which, name } => {
+            w.word(problem as u16).bool(found).word(which as u16);
+            name.write(&mut w);
+            UPDATE_ERROR
+        }
+        Error::Access => {
+            w.word(ACCESS_RIGHTS_INSUFFICIENT);
+            CALL_ERROR
+        }
+        Error::Other(_) => {
+            w.word(OTHER);
+            CALL_ERROR
+        }
     };
-    macro_rules! authorised {
+    Outcome::Abort { error: code, args: w.done() }
+}
+
+fn denied() -> Outcome {
+    error(Error::Access)
+}
+
+/// A list sent to the call's sink as a stream: strings or names, in
+/// segments.
+fn stream(sink: Bulk, items: Vec<Vec<u8>>, results: Vec<u8>) -> Outcome {
+    match sink {
+        Bulk::Null => Outcome::Return(results),
+        Bulk::Immediate => {
+            let mut w = Writer::default();
+            let n = items.len().div_ceil(SEGMENT).max(1);
+            let mut chunks = items.chunks(SEGMENT);
+            for i in 0..n {
+                let chunk = chunks.next().unwrap_or(&[]);
+                w.word(if i + 1 == n { LAST_SEGMENT } else { NEXT_SEGMENT }).word(chunk.len() as u16);
+                for item in chunk {
+                    w.bytes(item);
+                }
+            }
+            Outcome::ReturnWithBulk { bulk: w.done(), results }
+        }
+        Bulk::Elsewhere => Outcome::Reject(Reject::InvalidArguments),
+    }
+}
+
+/// Names sent as a stream (StreamOfThreePartName), from a client.
+fn read_names(b: &[u8]) -> Result<Vec<Name>, Malformed> {
+    let mut r = Reader::new(b);
+    let mut v = Vec::new();
+    loop {
+        let kind = r.word()?;
+        let n = r.word()?;
+        for _ in 0..n {
+            v.push(Name::read(&mut r)?);
+            if v.len() > 100_000 {
+                return Err(Malformed);
+            }
+        }
+        if kind == LAST_SEGMENT {
+            return Ok(v);
+        }
+    }
+}
+
+/// Whether the agent administers the domain a name is in.
+fn admin(dir: &Directory, a: &Agent, n: &Name) -> bool {
+    let n = dir.db.complete(n);
+    a.name.as_ref().is_some_and(|who| dir.db.administers(who, &n.organization, &n.domain))
+}
+
+/// Whether the agent may change the members of `name`'s group `prop`:
+/// an administrator, one named on the group's administrators list, or
+/// (for themself alone, `myself`) one on its self-control list.
+fn may_change_group(dir: &Directory, a: &Agent, name: &Name, prop: u32, myself: bool) -> bool {
+    if admin(dir, a, name) {
+        return true;
+    }
+    let (Some(who), Some(d)) = (&a.name, dir.db.distinguished(&dir.db.complete(name))) else { return false };
+    let scope = Scope::Property(d, prop);
+    dir.db.in_acl(&scope, AccessList::Administrators, who) || (myself && dir.db.in_acl(&scope, AccessList::SelfControl, who))
+}
+
+fn result_name(r: chs::Result<Name>) -> Outcome {
+    match r {
+        Ok(n) => Outcome::Return(name_bytes(&n)),
+        Err(e) => error(e),
+    }
+}
+
+/// The procedures, by number; Err for a malformed argument.
+fn serve(dir: &Arc<Directory>, procedure: u16, r: &mut Reader) -> Result<Outcome, Malformed> {
+    // The agent comes last; read the arguments before it.
+    let agent = |r: &mut Reader| -> Result<Result<Agent, Outcome>, Malformed> {
+        let c = Credentials::read(r)?;
+        Ok(authentication::check(dir, &c).map_err(|p| Outcome::Abort { error: AUTHENTICATION_ERROR, args: Writer::default().word(p as u16).done() }))
+    };
+    macro_rules! agent {
         ($r:expr) => {
-            if let Some(refused) = agent($r)? {
-                return Ok(refused);
+            match agent($r)? {
+                Ok(a) => a,
+                Err(refused) => return Ok(refused),
             }
         };
     }
+    let db = &dir.db;
     Ok(match procedure {
         0 => Outcome::Return(dir.addresses()),
         // ListDomainsServed [domains: Sink, agent].
         1 => {
             let sink = r.bulk()?;
-            authorised!(r);
-            let mut two = Writer::default();
-            two.string(&dir.organization).string(&dir.domain);
-            stream(sink, vec![two.done()], Vec::new())
+            agent!(r);
+            match db.all_domains() {
+                Ok(v) => stream(sink, v.iter().map(|(o, d)| Writer::default().string(o).string(d).done()).collect(), Vec::new()),
+                Err(e) => error(e),
+            }
+        }
+        // CreateObject, DeleteObject [name, agent].
+        2 | 3 => {
+            let name = Name::read(r)?;
+            let a = agent!(r);
+            if !admin(dir, &a, &name) {
+                return Ok(denied());
+            }
+            let res = if procedure == 2 { db.create_object(&name) } else { db.delete_object(&name) };
+            match res {
+                Ok(_) => Outcome::Return(Vec::new()),
+                Err(e) => error(e),
+            }
         }
         // LookupObject [name, agent] -> distinguishedObject.
         4 => {
             let pattern = Name::read(r)?;
-            authorised!(r);
-            match dir.find(&pattern) {
-                Ok(o) => Outcome::Return(name_bytes(&dir.named(&o.name))),
-                Err(e) => e,
-            }
+            agent!(r);
+            result_name(db.lookup(&pattern))
         }
         // ListOrganizations [pattern, list, agent].
         5 => {
             let pattern = r.string()?;
             let sink = r.bulk()?;
-            authorised!(r);
-            let hit = matches(&pattern, &dir.organization).then(|| string(&dir.organization));
-            stream(sink, hit.into_iter().collect(), Vec::new())
+            agent!(r);
+            match db.organizations(&pattern) {
+                Ok(v) => stream(sink, v.iter().map(|o| string(o)).collect(), Vec::new()),
+                Err(e) => error(e),
+            }
         }
         // ListDomain(s) [pattern: TwoPartName, list, agent].
         6 => {
             let (org, domain) = (r.string()?, r.string()?);
             let sink = r.bulk()?;
-            authorised!(r);
-            if !org.is_empty() && !matches(&org, &dir.organization) {
-                return Ok(argument_error(NO_SUCH_ORGANIZATION));
+            agent!(r);
+            match db.domains(&org, &domain) {
+                Ok(v) => stream(sink, v.iter().map(|(_, d)| string(d)).collect(), Vec::new()),
+                Err(e) => error(e),
             }
-            let hit = matches(&domain, &dir.domain).then(|| string(&dir.domain));
-            stream(sink, hit.into_iter().collect(), Vec::new())
         }
         // ListObjects [pattern, property, list, agent].
         7 => {
             let pattern = Name::read(r)?;
-            let property = r.long()?;
+            let prop = r.long()?;
             let sink = r.bulk()?;
-            authorised!(r);
-            if let Err(p) = dir.check_domain(&pattern) {
-                return Ok(argument_error(p));
+            agent!(r);
+            match db.list_objects(&pattern, prop) {
+                Ok(v) => stream(sink, v.iter().map(|o| string(o)).collect(), Vec::new()),
+                Err(e) => error(e),
             }
-            let hits = dir
-                .objects
-                .iter()
-                .filter(|o| matches(&pattern.object, &o.name) && (property == ALL || o.properties.iter().any(|(p, _)| *p == property)))
-                .map(|o| string(&o.name))
-                .collect();
-            stream(sink, hits, Vec::new())
         }
-        // ListAliases [pattern, list, agent]: there are none.
+        // ListAliases [pattern, list, agent].
         8 => {
             let pattern = Name::read(r)?;
             let sink = r.bulk()?;
-            authorised!(r);
-            if let Err(p) = dir.check_domain(&pattern) {
-                return Ok(argument_error(p));
+            agent!(r);
+            match db.list_aliases(&pattern) {
+                Ok(v) => stream(sink, v.iter().map(|o| string(o)).collect(), Vec::new()),
+                Err(e) => error(e),
             }
-            stream(sink, Vec::new(), Vec::new())
         }
         // ListAliasesOf [pattern, list, agent] -> distinguishedObject.
         9 => {
             let pattern = Name::read(r)?;
             let sink = r.bulk()?;
-            authorised!(r);
-            match dir.find(&pattern) {
-                Ok(o) => stream(sink, Vec::new(), name_bytes(&dir.named(&o.name))),
-                Err(e) => e,
+            agent!(r);
+            match db.aliases_of(&pattern) {
+                Ok((n, v)) => stream(sink, v.iter().map(name_bytes).collect(), name_bytes(&n)),
+                Err(e) => error(e),
             }
+        }
+        // CreateAlias [alias, sameAs, agent] -> distinguishedObject.
+        10 => {
+            let alias = Name::read(r)?;
+            let same_as = Name::read(r)?;
+            let a = agent!(r);
+            if !admin(dir, &a, &alias) {
+                return Ok(denied());
+            }
+            result_name(db.create_alias(&alias, &same_as))
+        }
+        // DeleteAlias [alias, agent] -> distinguishedObject.
+        11 => {
+            let alias = Name::read(r)?;
+            let a = agent!(r);
+            if !admin(dir, &a, &alias) {
+                return Ok(denied());
+            }
+            result_name(db.delete_alias(&alias))
+        }
+        // AddGroupProperty [name, newProperty, membership: Source, agent].
+        12 => {
+            let name = Name::read(r)?;
+            let prop = r.long()?;
+            let source = r.bulk()?;
+            let a = agent!(r);
+            if !admin(dir, &a, &name) {
+                return Ok(denied());
+            }
+            match source {
+                Bulk::Null => result_name(db.add_group(&name, prop, &[])),
+                Bulk::Immediate => {
+                    let dir = dir.clone();
+                    Finish::outcome(move |data| match data.ok().and_then(|b| read_names(&b).ok()) {
+                        Some(members) => result_name(dir.db.add_group(&name, prop, &members)),
+                        None => Outcome::Reject(Reject::InvalidArguments),
+                    })
+                }
+                Bulk::Elsewhere => Outcome::Reject(Reject::InvalidArguments),
+            }
+        }
+        // AddItemProperty [name, newProperty, value, agent].
+        13 => {
+            let name = Name::read(r)?;
+            let prop = r.long()?;
+            let item = r.words()?;
+            let a = agent!(r);
+            if !admin(dir, &a, &name) {
+                return Ok(denied());
+            }
+            result_name(db.add_item(&name, prop, &item))
+        }
+        // DeleteProperty [name, property, agent].
+        14 => {
+            let name = Name::read(r)?;
+            let prop = r.long()?;
+            let a = agent!(r);
+            if !admin(dir, &a, &name) {
+                return Ok(denied());
+            }
+            result_name(db.delete_property(&name, prop))
         }
         // ListProperties [pattern, agent] -> distinguishedObject, properties.
         15 => {
             let pattern = Name::read(r)?;
-            authorised!(r);
-            match dir.find(&pattern) {
-                Ok(o) => {
+            agent!(r);
+            match db.properties(&pattern) {
+                Ok((n, props)) => {
                     let mut w = Writer::default();
-                    dir.named(&o.name).write(&mut w);
-                    w.word(o.properties.len() as u16);
-                    for (p, _) in &o.properties {
-                        w.long(*p);
+                    n.write(&mut w);
+                    let shown: Vec<u32> = props.into_iter().filter(|p| *p != property::AUTH_KEYS).collect();
+                    w.word(shown.len() as u16);
+                    for p in shown {
+                        w.long(p);
                     }
                     Outcome::Return(w.done())
                 }
-                Err(e) => e,
+                Err(e) => error(e),
             }
         }
         // RetrieveItem [pattern, property, agent] -> distinguishedObject, value.
         16 => {
             let pattern = Name::read(r)?;
-            let property = r.long()?;
-            authorised!(r);
-            if property == ALL {
-                return Ok(argument_error(ILLEGAL_PROPERTY));
-            }
-            let found = dir.find(&pattern).and_then(|o| Ok((o, dir.property(o, property)?)));
-            match found {
-                Ok((o, Value::Item(item))) => {
+            let prop = r.long()?;
+            agent!(r);
+            match db.retrieve_item(&pattern, prop) {
+                Ok((n, item)) => {
                     let mut w = Writer::default();
-                    dir.named(&o.name).write(&mut w);
-                    w.words(item);
+                    n.write(&mut w);
+                    w.words(&item);
                     Outcome::Return(w.done())
                 }
-                Ok((o, Value::Group(_))) => property_error(WRONG_TYPE, &dir.named(&o.name)),
-                Err(e) => e,
+                Err(e) => error(e),
             }
+        }
+        // ChangeItem [name, property, newValue, agent].
+        17 => {
+            let name = Name::read(r)?;
+            let prop = r.long()?;
+            let item = r.words()?;
+            let a = agent!(r);
+            if !admin(dir, &a, &name) {
+                return Ok(denied());
+            }
+            result_name(db.change_item(&name, prop, &item))
         }
         // RetrieveMembers [pattern, property, membership, agent] -> distinguishedObject.
         18 => {
             let pattern = Name::read(r)?;
-            let property = r.long()?;
+            let prop = r.long()?;
             let sink = r.bulk()?;
-            authorised!(r);
-            let found = dir.find(&pattern).and_then(|o| Ok((o, dir.property(o, property)?)));
-            match found {
-                Ok((o, Value::Group(members))) => stream(sink, members.iter().map(name_bytes).collect(), name_bytes(&dir.named(&o.name))),
-                Ok((o, Value::Item(_))) => property_error(WRONG_TYPE, &dir.named(&o.name)),
-                Err(e) => e,
+            agent!(r);
+            match db.retrieve_members(&pattern, prop) {
+                Ok((n, members)) => stream(sink, members.iter().map(name_bytes).collect(), name_bytes(&n)),
+                Err(e) => error(e),
             }
+        }
+        // AddMember, DeleteMember [name, property, member, agent].
+        19 | 21 => {
+            let name = Name::read(r)?;
+            let prop = r.long()?;
+            let member = Name::read(r)?;
+            let a = agent!(r);
+            let myself = a.name.as_ref().is_some_and(|w| w.same(&db.complete(&member)));
+            if !may_change_group(dir, &a, &name, prop, myself) {
+                return Ok(denied());
+            }
+            result_name(if procedure == 19 { db.add_member(&name, prop, &member) } else { db.delete_member(&name, prop, &member) })
+        }
+        // AddSelf, DeleteSelf [name, property, agent].
+        20 | 22 => {
+            let name = Name::read(r)?;
+            let prop = r.long()?;
+            let a = agent!(r);
+            let Some(me) = a.name.clone() else { return Ok(denied()) };
+            if !may_change_group(dir, &a, &name, prop, true) {
+                return Ok(denied());
+            }
+            result_name(if procedure == 20 { db.add_member(&name, prop, &me) } else { db.delete_member(&name, prop, &me) })
         }
         // IsMember [memberOf, property, secondaryProperty, name, agent] -> isMember, distinguishedObject.
         23 => {
             let pattern = Name::read(r)?;
-            let property = r.long()?;
-            let _secondary = r.long()?;
+            let prop = r.long()?;
+            let secondary = r.long()?;
             let name = Name::read(r)?;
-            authorised!(r);
-            let found = dir.find(&pattern).and_then(|o| Ok((o, dir.property(o, property)?)));
-            match found {
-                Ok((o, Value::Group(members))) => {
-                    let is = members.iter().any(|m| m.object.eq_ignore_ascii_case(&name.object));
+            agent!(r);
+            match db.is_member(&pattern, prop, secondary, &name) {
+                Ok((is, n)) => {
                     let mut w = Writer::default();
                     w.bool(is);
-                    dir.named(&o.name).write(&mut w);
+                    n.write(&mut w);
                     Outcome::Return(w.done())
                 }
-                Ok((o, Value::Item(_))) => property_error(WRONG_TYPE, &dir.named(&o.name)),
-                Err(e) => e,
+                Err(e) => error(e),
             }
         }
-        2 | 3 | 10..=14 | 17 | 19..=22 => Outcome::Abort { error: CALL_ERROR, args: Writer::default().word(ACCESS_RIGHTS_INSUFFICIENT).done() },
         _ => Outcome::Reject(Reject::NoSuchProcedure),
     })
 }
 
-pub fn call(dir: &Directory, version: u16, procedure: u16, args: &[u8]) -> Outcome {
+pub fn call(dir: &Arc<Directory>, version: u16, procedure: u16, args: &[u8]) -> Outcome {
     if !(VERSIONS.0..=VERSIONS.1).contains(&version) {
         return Outcome::Reject(Reject::NoSuchVersion { low: VERSIONS.0, high: VERSIONS.1 });
     }
     serve(dir, procedure, &mut Reader::new(args)).unwrap_or(Outcome::Reject(Reject::InvalidArguments))
 }
 
-#[cfg(test)]
-pub(crate) mod tests {
-    use super::*;
-    use crate::SERVER_MAC;
-
-    pub(crate) fn directory() -> Directory {
-        let address = Addr { net: [0, 0, 0, 1], host: SERVER_MAC, socket: 5 };
-        Directory::new("Xerox", "Dunnock", "Dunnock", address, Offered::default(), &[("John Smith".into(), "secret".into())])
-    }
-
-    pub(crate) fn agent(w: &mut Writer, user: &str, password: &str) {
-        let mut n = Writer::default();
-        Name::new(user, "Dunnock", "Xerox").write(&mut n);
-        let name = words(n.done());
-        w.word(0).words(&name).words(&[authentication::hash(password)]);
-    }
-
-    #[test]
-    fn patterns_match_with_stars_and_without_case() {
-        assert!(matches("j*", "John Smith"));
-        assert!(matches("*SMITH", "John Smith"));
-        assert!(matches("*", ""));
-        assert!(!matches("john", "John Smith"));
-    }
-
-    #[test]
-    fn a_user_is_looked_up_and_its_items_retrieved() {
-        let dir = directory();
-        let mut w = Writer::default();
-        Name::new("john*", "", "").write(&mut w);
-        agent(&mut w, "John Smith", "secret");
-        let Outcome::Return(r) = call(&dir, 2, 4, &w.done()) else { panic!("LookupObject returns") };
-        assert_eq!(Name::read(&mut Reader::new(&r)).unwrap(), Name::new("John Smith", "Dunnock", "Xerox"));
-
-        let mut w = Writer::default();
-        Name::new("John Smith", "Dunnock", "Xerox").write(&mut w);
-        w.long(USER_DATA);
-        agent(&mut w, "", "");
-        let Outcome::Return(r) = call(&dir, 3, 16, &w.done()) else { panic!("RetrieveItem returns") };
-        let mut r = Reader::new(&r);
-        Name::read(&mut r).unwrap();
-        assert_eq!(r.words().unwrap()[0], 5, "the last name starts at byte 5");
-    }
-
-    #[test]
-    fn a_wrong_password_or_domain_is_refused() {
-        let dir = directory();
-        let mut w = Writer::default();
-        Name::new("John Smith", "", "").write(&mut w);
-        agent(&mut w, "John Smith", "wrong");
-        assert_eq!(call(&dir, 2, 4, &w.done()), Outcome::Abort { error: AUTHENTICATION_ERROR, args: vec![0, 1] });
-        let mut w = Writer::default();
-        Name::new("John Smith", "Elsewhere", "Xerox").write(&mut w);
-        agent(&mut w, "", "");
-        assert_eq!(call(&dir, 2, 4, &w.done()), argument_error(NO_SUCH_DOMAIN));
-    }
-
-    #[test]
-    fn objects_with_a_property_are_listed_to_an_immediate_sink() {
-        let dir = directory();
-        let mut w = Writer::default();
-        Name::new("*", "Dunnock", "Xerox").write(&mut w);
-        w.long(CLEARINGHOUSE_SERVICE).word(1); // an immediate sink
-        agent(&mut w, "", "");
-        let Outcome::ReturnWithBulk { bulk, results } = call(&dir, 2, 7, &w.done()) else { panic!("ListObjects sends bulk data") };
-        assert!(results.is_empty());
-        let mut r = Reader::new(&bulk);
-        assert_eq!((r.word().unwrap(), r.word().unwrap(), r.string().unwrap()), (LAST_SEGMENT, 1, "Dunnock".to_string()));
-    }
-
-    #[test]
-    fn a_grapevine_account_becomes_its_name_without_the_registry() {
-        assert_eq!(Directory::user_object("Smith.pa"), "Smith");
-        assert_eq!(Directory::user_object("John Smith:Dunnock:Xerox"), "John Smith");
-        assert_eq!(Directory::user_object("John Smith"), "John Smith");
-    }
+/// The access-list procedures (CHACLOps1, 30 to 41).
+fn serve_acl(dir: &Directory, procedure: u16, r: &mut Reader) -> Result<Outcome, Malformed> {
+    let db = &dir.db;
+    // Each names its scope first: an object's property, a domain or an organization.
+    let (scope, admin_of): (Scope, Name) = match procedure {
+        30..=33 => {
+            let name = Name::read(r)?;
+            let prop = r.long()?;
+            let Some(d) = db.distinguished(&db.complete(&name)) else { return Ok(error(Error::Argument(chs::ArgumentProblem::NoSuchObject, chs::Which::First))) };
+            (Scope::Property(d.clone(), prop), d)
+        }
+        34..=37 => {
+            let (org, domain) = (r.string()?, r.string()?);
+            let n = db.complete(&Name::new("", &domain, &org));
+            if !db.domain_exists(&n.organization, &n.domain) {
+                return Ok(error(Error::Argument(chs::ArgumentProblem::NoSuchDomain, chs::Which::First)));
+            }
+            (Scope::Domain(n.organization.clone(), n.domain.clone()), n)
+        }
+        38..=41 => {
+            let org = r.string()?;
+            let n = db.complete(&Name::new("", "", &org));
+            if !db.organization_exists(&n.organization) {
+                return Ok(error(Error::Argument(chs::ArgumentProblem::NoSuchOrganization, chs::Which::First)));
+            }
+            (Scope::Organization(n.organization.clone()), n)
+        }
+        _ => return Ok(Outcome::Reject(Reject::NoSuchProcedure)),
+    };
+    let Some(list) = AccessList::from_word(r.word()?) else { return Ok(Outcome::Abort { error: LIST_NOT_FOUND, args: Vec::new() }) };
+    let kind = (procedure - 30) % 4;
+    let sink = if kind == 0 { Some(r.bulk()?) } else { None };
+    let secondary = if kind == 3 { Some(r.long()?) } else { None };
+    let member = if kind == 0 { None } else { Some(Name::read(r)?) };
+    let a = match authentication::check(dir, &Credentials::read(r)?) {
+        Ok(a) => a,
+        Err(p) => return Ok(authentication::auth_error(p)),
+    };
+    let property_result = |w: &mut Writer| {
+        if procedure < 34 {
+            admin_of.write(w);
+        }
+    };
+    Ok(match (kind, member) {
+        (0, _) => match db.acl(&scope, list) {
+            Ok(v) => {
+                let mut w = Writer::default();
+                if procedure < 38 {
+                    admin_of.write(&mut w);
+                }
+                stream(sink.unwrap_or(Bulk::Null), v.iter().map(name_bytes).collect(), w.done())
+            }
+            Err(e) => error(e),
+        },
+        (3, Some(m)) => {
+            let who = db.complete(&m);
+            let mut w = Writer::default();
+            w.bool(db.in_acl(&scope, list, &who) || secondary.is_some_and(|s| s != property::ALL && db.acl(&scope, list).unwrap_or_default().iter().any(|g| db.is_member(g, s, s, &who).is_ok_and(|(b, _)| b))));
+            property_result(&mut w);
+            Outcome::Return(w.done())
+        }
+        (k, Some(m)) => {
+            let allowed = match &scope {
+                Scope::Organization(o) => a.name.as_ref().is_some_and(|w| db.administers_organization(w, o)),
+                _ => admin(dir, &a, &admin_of) || matches!(&scope, Scope::Property(..)) && a.name.as_ref().is_some_and(|w| db.in_acl(&scope, AccessList::Administrators, w)),
+            };
+            if !allowed {
+                return Ok(denied());
+            }
+            match db.set_acl(&scope, list, &m, k == 1) {
+                Ok(_) => {
+                    let mut w = Writer::default();
+                    property_result(&mut w);
+                    Outcome::Return(w.done())
+                }
+                Err(e) => error(e),
+            }
+        }
+        (_, None) => Outcome::Reject(Reject::InvalidArguments),
+    })
 }
+
+pub fn call_acl(dir: &Directory, version: u16, procedure: u16, args: &[u8]) -> Outcome {
+    if version != ACL_VERSION {
+        return Outcome::Reject(Reject::NoSuchVersion { low: ACL_VERSION, high: ACL_VERSION });
+    }
+    serve_acl(dir, procedure, &mut Reader::new(args)).unwrap_or(Outcome::Reject(Reject::InvalidArguments))
+}
+
+#[cfg(test)]
+pub(crate) mod tests;

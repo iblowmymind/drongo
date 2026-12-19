@@ -1,0 +1,812 @@
+//! The Clearinghouse database: organizations, their domains, and each
+//! domain's objects, every object's properties (items, a sequence of
+//! words, or groups of names), aliases, access control lists, and the
+//! Authentication keys of users and services.
+//!
+//! It lives in a prefix's `chs/config.db` and changes while the server
+//! runs, by Courier calls (Clearinghouse 2, versions 2 and 3, and the ACL
+//! program 127) and by the Executive's CHS commands.  Keys are never
+//! kept in the clear: a password is turned into its simple key (the
+//! hash) and strong key (DES) when it is set, and both are sealed with
+//! the prefix's key.
+//!
+//! Names are three-part, `object:domain:organization`, compared without
+//! regard to case; a pattern's `*` matches any run of characters, in the
+//! object part only.  An empty domain or organization means the default
+//! (the server's).
+
+pub mod crypto;
+
+use crate::prefix::secret::Sealer;
+use crate::prefix::Db;
+use rusqlite::{params, OptionalExtension};
+use std::sync::Arc;
+
+/// Bytes of each part of a name (Clearinghouse2.cr).
+pub const MAX_ORGANIZATION: usize = 20;
+pub const MAX_DOMAIN: usize = 20;
+pub const MAX_OBJECT: usize = 40;
+/// An object's property limit and an item's word limit.
+pub const MAX_PROPERTIES: usize = 250;
+pub const MAX_ITEM_WORDS: usize = 500;
+
+/// Properties (CHEntries0.cr) the database itself uses.
+pub mod property {
+    pub const ALL: u32 = 0;
+    pub const MEMBERS: u32 = 3;
+    pub const ADDRESS_LIST: u32 = 4;
+    pub const AUTH_KEYS: u32 = 6;
+    pub const AUTHENTICATION_LEVEL: u32 = 8;
+    pub const MAILBOXES: u32 = 31;
+    pub const FILE_SERVICE: u32 = 10000;
+    pub const PRINT_SERVICE: u32 = 10001;
+    pub const INTERNETWORK_ROUTING_SERVICE: u32 = 10002;
+    pub const USER: u32 = 10003;
+    pub const MAIL_SERVICE: u32 = 10004;
+    pub const WORKSTATION: u32 = 10005;
+    pub const EXTERNAL_COMMUNICATIONS_SERVICE: u32 = 10006;
+    pub const RS232C_PORT: u32 = 10007;
+    pub const INTERACTIVE_TERMINAL_SERVICE: u32 = 10008;
+    pub const GATEWAY_SERVICE: u32 = 10009;
+    pub const IBM3270_HOST: u32 = 10010;
+    pub const MAIL_GATEWAY: u32 = 10011;
+    pub const REMOTE_BATCH_SERVICE: u32 = 10017;
+    pub const NETWORK: u32 = 10018;
+    pub const COMMUNICATIONS_INTERFACE_UNIT: u32 = 10020;
+    pub const CLEARINGHOUSE_SERVICE: u32 = 10021;
+    pub const USER_GROUP: u32 = 10022;
+    pub const AUTHENTICATION_SERVICE: u32 = 10016;
+    pub const USER_DATA: u32 = 20000;
+    pub const ASSOCIATED_WORKSTATION: u32 = 30005;
+    pub const USER_PASSWORD: u32 = 20101;
+    /// The Services 10 Boot Service and others with no CHEntries name.
+    pub const BOOT_SERVICE: u32 = 10025;
+}
+
+/// A string as an item holds it (Courier: its length, then its bytes).
+pub fn string_item(s: &str) -> Vec<u16> {
+    let b = s.as_bytes();
+    let mut w = vec![b.len() as u16];
+    w.extend(b.chunks(2).map(|c| u16::from_be_bytes([c[0], *c.get(1).unwrap_or(&0)])));
+    w
+}
+
+/// The string an item holds, if it is one.
+pub fn item_string(w: &[u16]) -> Option<String> {
+    let n = usize::from(*w.first()?);
+    let bytes: Vec<u8> = w[1..].iter().flat_map(|x| x.to_be_bytes()).collect();
+    bytes.get(..n).map(|b| String::from_utf8_lossy(b).into_owned())
+}
+
+/// A name as an item holds it (three strings: organization, domain, object).
+pub fn name_item(n: &Name) -> Vec<u16> {
+    let mut w = string_item(&n.organization);
+    w.extend(string_item(&n.domain));
+    w.extend(string_item(&n.object));
+    w
+}
+
+/// A three-part name.
+#[derive(Clone, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct Name {
+    pub organization: String,
+    pub domain: String,
+    pub object: String,
+}
+
+impl Name {
+    pub fn new(object: &str, domain: &str, organization: &str) -> Name {
+        Name { organization: organization.into(), domain: domain.into(), object: object.into() }
+    }
+
+    /// `object:domain:organization`, with missing parts from `default`.
+    pub fn parse(s: &str, default: &Name) -> Name {
+        let mut p = s.split(':').map(str::trim);
+        let object = p.next().unwrap_or("").to_string();
+        let domain = p.next().filter(|d| !d.is_empty()).unwrap_or(&default.domain).to_string();
+        let organization = p.next().filter(|o| !o.is_empty()).unwrap_or(&default.organization).to_string();
+        Name { organization, domain, object }
+    }
+
+    pub fn same(&self, o: &Name) -> bool {
+        self.organization.eq_ignore_ascii_case(&o.organization) && self.domain.eq_ignore_ascii_case(&o.domain) && self.object.eq_ignore_ascii_case(&o.object)
+    }
+}
+
+impl std::fmt::Display for Name {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{}:{}:{}", self.object, self.domain, self.organization)
+    }
+}
+
+/// `*` matches any run of characters; otherwise without regard to case.
+pub fn matches(pattern: &str, s: &str) -> bool {
+    let (p, s): (Vec<char>, Vec<char>) = (pattern.to_lowercase().chars().collect(), s.to_lowercase().chars().collect());
+    fn go(p: &[char], s: &[char]) -> bool {
+        match p.split_first() {
+            None => s.is_empty(),
+            Some(('*', rest)) => (0..=s.len()).any(|k| go(rest, &s[k..])),
+            Some((c, rest)) => s.first() == Some(c) && go(rest, &s[1..]),
+        }
+    }
+    go(&p, &s)
+}
+
+/// Whether a member pattern (which may have `*` in any part) covers a name.
+pub fn covers(pattern: &Name, n: &Name) -> bool {
+    matches(&pattern.organization, &n.organization) && matches(&pattern.domain, &n.domain) && matches(&pattern.object, &n.object)
+}
+
+/// Which argument a problem concerns.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Which {
+    First = 1,
+    Second = 2,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ArgumentProblem {
+    IllegalProperty = 10,
+    IllegalOrganizationName = 11,
+    IllegalDomainName = 12,
+    IllegalObjectName = 13,
+    NoSuchOrganization = 14,
+    NoSuchDomain = 15,
+    NoSuchObject = 16,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PropertyProblem {
+    Missing = 20,
+    WrongType = 21,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum UpdateProblem {
+    NoChange = 30,
+    OutOfDate = 31,
+    ObjectOverflow = 32,
+    DatabaseOverflow = 33,
+}
+
+/// Why a Clearinghouse operation failed, as its remote errors say.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Error {
+    Argument(ArgumentProblem, Which),
+    Property(PropertyProblem, Name),
+    Update { problem: UpdateProblem, found: bool, which: Which, name: Name },
+    /// CallError accessRightsInsufficient.
+    Access,
+    /// CallError other: the database failed.
+    Other(String),
+}
+
+impl From<rusqlite::Error> for Error {
+    fn from(e: rusqlite::Error) -> Error {
+        Error::Other(e.to_string())
+    }
+}
+
+pub type Result<T> = std::result::Result<T, Error>;
+
+/// A property's value.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Value {
+    Item(Vec<u16>),
+    Group(Vec<Name>),
+}
+
+/// The access control lists (CHACLOps1).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum AccessList {
+    Read = 0,
+    Administrators = 2,
+    SelfControl = 3,
+}
+
+impl AccessList {
+    pub fn from_word(w: u16) -> Option<AccessList> {
+        match w {
+            0 => Some(AccessList::Read),
+            2 => Some(AccessList::Administrators),
+            3 => Some(AccessList::SelfControl),
+            _ => None,
+        }
+    }
+}
+
+/// What an access list belongs to.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Scope {
+    Organization(String),
+    Domain(String, String),
+    /// A property of an object (by its distinguished name).
+    Property(Name, u32),
+}
+
+impl Scope {
+    fn key(&self) -> String {
+        match self {
+            Scope::Organization(o) => format!("O:{}", o.to_lowercase()),
+            Scope::Domain(o, d) => format!("D:{}:{}", o.to_lowercase(), d.to_lowercase()),
+            Scope::Property(n, p) => format!("P:{}:{}:{}:{p}", n.organization.to_lowercase(), n.domain.to_lowercase(), n.object.to_lowercase()),
+        }
+    }
+}
+
+const SCHEMA: &str = "
+CREATE TABLE IF NOT EXISTS organizations (
+    name TEXT PRIMARY KEY COLLATE NOCASE
+);
+CREATE TABLE IF NOT EXISTS domains (
+    organization TEXT NOT NULL COLLATE NOCASE,
+    name TEXT NOT NULL COLLATE NOCASE,
+    PRIMARY KEY (organization, name)
+);
+CREATE TABLE IF NOT EXISTS objects (
+    id INTEGER PRIMARY KEY,
+    organization TEXT NOT NULL COLLATE NOCASE,
+    domain TEXT NOT NULL COLLATE NOCASE,
+    name TEXT NOT NULL COLLATE NOCASE,
+    alias_of INTEGER REFERENCES objects(id) ON DELETE CASCADE,
+    UNIQUE (organization, domain, name)
+);
+CREATE TABLE IF NOT EXISTS properties (
+    object INTEGER NOT NULL REFERENCES objects(id) ON DELETE CASCADE,
+    property INTEGER NOT NULL,
+    item BLOB,
+    PRIMARY KEY (object, property)
+);
+CREATE TABLE IF NOT EXISTS members (
+    object INTEGER NOT NULL,
+    property INTEGER NOT NULL,
+    organization TEXT NOT NULL COLLATE NOCASE,
+    domain TEXT NOT NULL COLLATE NOCASE,
+    name TEXT NOT NULL COLLATE NOCASE,
+    PRIMARY KEY (object, property, organization, domain, name),
+    FOREIGN KEY (object, property) REFERENCES properties(object, property) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS acl (
+    scope TEXT NOT NULL,
+    list INTEGER NOT NULL,
+    organization TEXT NOT NULL COLLATE NOCASE,
+    domain TEXT NOT NULL COLLATE NOCASE,
+    name TEXT NOT NULL COLLATE NOCASE,
+    PRIMARY KEY (scope, list, organization, domain, name)
+);
+CREATE TABLE IF NOT EXISTS keys (
+    object INTEGER PRIMARY KEY REFERENCES objects(id) ON DELETE CASCADE,
+    simple BLOB,
+    strong BLOB
+);
+";
+
+fn item_blob(words: &[u16]) -> Vec<u8> {
+    words.iter().flat_map(|w| w.to_be_bytes()).collect()
+}
+
+fn blob_item(b: &[u8]) -> Vec<u16> {
+    b.chunks(2).map(|c| u16::from_be_bytes([c[0], *c.get(1).unwrap_or(&0)])).collect()
+}
+
+/// A part of a name that is to be created: its length and characters.
+fn check_part(s: &str, max: usize, problem: ArgumentProblem, which: Which) -> Result<()> {
+    let bad = |c: char| matches!(c, '*' | '[' | ']' | '<' | '>' | '#' | ',' | ';' | ':') || c.is_control();
+    if s.is_empty() || s.len() > max || s.chars().any(bad) {
+        return Err(Error::Argument(problem, which));
+    }
+    Ok(())
+}
+
+pub fn check_name(n: &Name, which: Which) -> Result<()> {
+    check_part(&n.organization, MAX_ORGANIZATION, ArgumentProblem::IllegalOrganizationName, which)?;
+    check_part(&n.domain, MAX_DOMAIN, ArgumentProblem::IllegalDomainName, which)?;
+    check_part(&n.object, MAX_OBJECT, ArgumentProblem::IllegalObjectName, which)
+}
+
+/// The Clearinghouse database.
+pub struct Database {
+    db: Db,
+    sealer: Arc<Sealer>,
+    /// The server's domain and organization, for names that leave them out.
+    pub default: Name,
+}
+
+/// An object found: its row and distinguished name.
+#[derive(Clone, Debug)]
+struct Found {
+    id: i64,
+    name: Name,
+}
+
+impl Database {
+    pub fn open(path: &std::path::Path, sealer: Arc<Sealer>, default: Name) -> std::result::Result<Database, crate::prefix::Error> {
+        Ok(Database { db: Db::open(path, SCHEMA)?, sealer, default })
+    }
+
+    pub fn memory(default: Name) -> Database {
+        let key = crate::prefix::secret::random::<32>().unwrap_or([7; 32]);
+        Database { db: Db::memory(SCHEMA).expect("in-memory database"), sealer: Arc::new(Sealer::from_key(key)), default }
+    }
+
+    /// A name as given, empty domain and organization made the default's.
+    pub fn complete(&self, n: &Name) -> Name {
+        Name {
+            organization: if n.organization.is_empty() { self.default.organization.clone() } else { n.organization.clone() },
+            domain: if n.domain.is_empty() { self.default.domain.clone() } else { n.domain.clone() },
+            object: n.object.clone(),
+        }
+    }
+
+    // --- Organizations and domains ---
+
+    pub fn create_organization(&self, org: &str) -> Result<bool> {
+        check_part(org, MAX_ORGANIZATION, ArgumentProblem::IllegalOrganizationName, Which::First)?;
+        Ok(self.db.lock().execute("INSERT OR IGNORE INTO organizations (name) VALUES (?1)", params![org])? > 0)
+    }
+
+    pub fn create_domain(&self, org: &str, domain: &str) -> Result<bool> {
+        check_part(domain, MAX_DOMAIN, ArgumentProblem::IllegalDomainName, Which::First)?;
+        if !self.organization_exists(org) {
+            return Err(Error::Argument(ArgumentProblem::NoSuchOrganization, Which::First));
+        }
+        Ok(self.db.lock().execute("INSERT OR IGNORE INTO domains (organization, name) VALUES (?1, ?2)", params![org, domain])? > 0)
+    }
+
+    /// Delete a domain and everything in it; the organization too if it
+    /// was its last.
+    pub fn delete_domain(&self, org: &str, domain: &str) -> Result<()> {
+        if !self.domain_exists(org, domain) {
+            return Err(Error::Argument(ArgumentProblem::NoSuchDomain, Which::First));
+        }
+        let c = self.db.lock();
+        c.execute("DELETE FROM objects WHERE organization = ?1 AND domain = ?2", params![org, domain])?;
+        c.execute("DELETE FROM domains WHERE organization = ?1 AND name = ?2", params![org, domain])?;
+        c.execute("DELETE FROM acl WHERE scope = ?1", params![Scope::Domain(org.into(), domain.into()).key()])?;
+        let left: i64 = c.query_row("SELECT COUNT(*) FROM domains WHERE organization = ?1", params![org], |r| r.get(0))?;
+        if left == 0 {
+            c.execute("DELETE FROM organizations WHERE name = ?1", params![org])?;
+            c.execute("DELETE FROM acl WHERE scope = ?1", params![Scope::Organization(org.into()).key()])?;
+        }
+        Ok(())
+    }
+
+    pub fn organization_exists(&self, org: &str) -> bool {
+        self.db.lock().query_row("SELECT 1 FROM organizations WHERE name = ?1", params![org], |_| Ok(())).optional().ok().flatten().is_some()
+    }
+
+    pub fn domain_exists(&self, org: &str, domain: &str) -> bool {
+        self.db.lock().query_row("SELECT 1 FROM domains WHERE organization = ?1 AND name = ?2", params![org, domain], |_| Ok(())).optional().ok().flatten().is_some()
+    }
+
+    pub fn organizations(&self, pattern: &str) -> Result<Vec<String>> {
+        let c = self.db.lock();
+        let mut q = c.prepare("SELECT name FROM organizations ORDER BY name COLLATE NOCASE")?;
+        let all: Vec<String> = q.query_map([], |r| r.get(0))?.collect::<std::result::Result<_, _>>()?;
+        Ok(all.into_iter().filter(|o| matches(pattern, o)).collect())
+    }
+
+    /// Domains matching `pattern` (wildcards in the domain only) of `org`
+    /// (empty: the default's).
+    pub fn domains(&self, org: &str, pattern: &str) -> Result<Vec<(String, String)>> {
+        let org = if org.is_empty() { self.default.organization.clone() } else { org.to_string() };
+        if !self.organization_exists(&org) {
+            return Err(Error::Argument(ArgumentProblem::NoSuchOrganization, Which::First));
+        }
+        let c = self.db.lock();
+        let mut q = c.prepare("SELECT organization, name FROM domains WHERE organization = ?1 ORDER BY name COLLATE NOCASE")?;
+        let all: Vec<(String, String)> = q.query_map(params![org], |r| Ok((r.get(0)?, r.get(1)?)))?.collect::<std::result::Result<_, _>>()?;
+        Ok(all.into_iter().filter(|(_, d)| matches(pattern, d)).collect())
+    }
+
+    /// Every domain this database holds (ListDomainsServed).
+    pub fn all_domains(&self) -> Result<Vec<(String, String)>> {
+        let c = self.db.lock();
+        let mut q = c.prepare("SELECT organization, name FROM domains ORDER BY organization COLLATE NOCASE, name COLLATE NOCASE")?;
+        let v = q.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?.collect::<std::result::Result<_, _>>()?;
+        Ok(v)
+    }
+
+    /// The domain of a name must exist (wildcards are not allowed there).
+    fn check_domain(&self, n: &Name, which: Which) -> Result<()> {
+        if n.organization.contains('*') || !self.organization_exists(&n.organization) {
+            return Err(Error::Argument(ArgumentProblem::NoSuchOrganization, which));
+        }
+        if n.domain.contains('*') || !self.domain_exists(&n.organization, &n.domain) {
+            return Err(Error::Argument(ArgumentProblem::NoSuchDomain, which));
+        }
+        Ok(())
+    }
+
+    // --- Objects and aliases ---
+
+    fn rows(&self, n: &Name) -> Result<Vec<(i64, String, Option<i64>)>> {
+        let c = self.db.lock();
+        let mut q = c.prepare("SELECT id, name, alias_of FROM objects WHERE organization = ?1 AND domain = ?2 ORDER BY name COLLATE NOCASE")?;
+        let v = q.query_map(params![n.organization, n.domain], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?.collect::<std::result::Result<_, _>>()?;
+        Ok(v)
+    }
+
+    fn name_of(&self, id: i64) -> Result<Name> {
+        Ok(self.db.lock().query_row("SELECT organization, domain, name FROM objects WHERE id = ?1", params![id], |r| Ok(Name { organization: r.get(0)?, domain: r.get(1)?, object: r.get(2)? }))?)
+    }
+
+    /// The first object (or alias, followed) a pattern names.
+    fn find(&self, pattern: &Name, which: Which) -> Result<Found> {
+        let p = self.complete(pattern);
+        self.check_domain(&p, which)?;
+        let hit = self.rows(&p)?.into_iter().find(|(_, n, _)| matches(&p.object, n));
+        match hit {
+            Some((_, _, Some(target))) => Ok(Found { id: target, name: self.name_of(target)? }),
+            Some((id, name, None)) => Ok(Found { id, name: Name { object: name, ..p } }),
+            None => Err(Error::Argument(ArgumentProblem::NoSuchObject, which)),
+        }
+    }
+
+    /// The object a literal name (or alias) names.
+    fn exact(&self, name: &Name, which: Which) -> Result<Found> {
+        if name.object.contains('*') {
+            return Err(Error::Argument(ArgumentProblem::IllegalObjectName, which));
+        }
+        self.find(name, which)
+    }
+
+    pub fn lookup(&self, pattern: &Name) -> Result<Name> {
+        Ok(self.find(pattern, Which::First)?.name)
+    }
+
+    pub fn create_object(&self, name: &Name) -> Result<Name> {
+        let n = self.complete(name);
+        check_name(&n, Which::First)?;
+        self.check_domain(&n, Which::First)?;
+        if let Ok(f) = self.find(&n, Which::First) {
+            return Err(Error::Update { problem: UpdateProblem::NoChange, found: true, which: Which::First, name: f.name });
+        }
+        self.db.lock().execute("INSERT INTO objects (organization, domain, name) VALUES (?1, ?2, ?3)", params![n.organization, n.domain, n.object])?;
+        Ok(n)
+    }
+
+    pub fn delete_object(&self, name: &Name) -> Result<Name> {
+        let f = self.exact(name, Which::First)?;
+        let c = self.db.lock();
+        c.execute("DELETE FROM objects WHERE id = ?1 OR alias_of = ?1", params![f.id])?;
+        c.execute("DELETE FROM acl WHERE scope LIKE ?1", params![format!("P:{}:{}:{}:%", f.name.organization.to_lowercase(), f.name.domain.to_lowercase(), f.name.object.to_lowercase())])?;
+        Ok(f.name)
+    }
+
+    /// Object names (not aliases) matching a pattern that have `property`
+    /// (or any, for ALL).
+    pub fn list_objects(&self, pattern: &Name, prop: u32) -> Result<Vec<String>> {
+        let p = self.complete(pattern);
+        self.check_domain(&p, Which::First)?;
+        let c = self.db.lock();
+        let sql = if prop == property::ALL {
+            "SELECT name FROM objects o WHERE organization = ?1 AND domain = ?2 AND alias_of IS NULL AND ?3 = ?3 ORDER BY name COLLATE NOCASE"
+        } else {
+            "SELECT name FROM objects o WHERE organization = ?1 AND domain = ?2 AND alias_of IS NULL AND EXISTS (SELECT 1 FROM properties p WHERE p.object = o.id AND p.property = ?3) ORDER BY name COLLATE NOCASE"
+        };
+        let mut q = c.prepare(sql)?;
+        let all: Vec<String> = q.query_map(params![p.organization, p.domain, prop], |r| r.get(0))?.collect::<std::result::Result<_, _>>()?;
+        Ok(all.into_iter().filter(|n| matches(&p.object, n)).collect())
+    }
+
+    pub fn create_alias(&self, alias: &Name, same_as: &Name) -> Result<Name> {
+        let a = self.complete(alias);
+        check_name(&a, Which::First)?;
+        self.check_domain(&a, Which::First)?;
+        let target = self.exact(same_as, Which::Second)?;
+        if let Ok(f) = self.find(&a, Which::First) {
+            return Err(Error::Update { problem: UpdateProblem::NoChange, found: true, which: Which::First, name: f.name });
+        }
+        self.db.lock().execute("INSERT INTO objects (organization, domain, name, alias_of) VALUES (?1, ?2, ?3, ?4)", params![a.organization, a.domain, a.object, target.id])?;
+        Ok(target.name)
+    }
+
+    pub fn delete_alias(&self, alias: &Name) -> Result<Name> {
+        let a = self.complete(alias);
+        self.check_domain(&a, Which::First)?;
+        let row = self.rows(&a)?.into_iter().find(|(_, n, t)| n.eq_ignore_ascii_case(&a.object) && t.is_some());
+        let Some((id, _, Some(target))) = row else { return Err(Error::Argument(ArgumentProblem::NoSuchObject, Which::First)) };
+        let name = self.name_of(target)?;
+        self.db.lock().execute("DELETE FROM objects WHERE id = ?1", params![id])?;
+        Ok(name)
+    }
+
+    /// Aliases matching a pattern.
+    pub fn list_aliases(&self, pattern: &Name) -> Result<Vec<String>> {
+        let p = self.complete(pattern);
+        self.check_domain(&p, Which::First)?;
+        Ok(self.rows(&p)?.into_iter().filter(|(_, n, t)| t.is_some() && matches(&p.object, n)).map(|(_, n, _)| n).collect())
+    }
+
+    /// The object a pattern names and its aliases.
+    pub fn aliases_of(&self, pattern: &Name) -> Result<(Name, Vec<Name>)> {
+        let f = self.find(pattern, Which::First)?;
+        let c = self.db.lock();
+        let mut q = c.prepare("SELECT organization, domain, name FROM objects WHERE alias_of = ?1 ORDER BY name COLLATE NOCASE")?;
+        let v = q.query_map(params![f.id], |r| Ok(Name { organization: r.get(0)?, domain: r.get(1)?, object: r.get(2)? }))?.collect::<std::result::Result<_, _>>()?;
+        Ok((f.name, v))
+    }
+
+    // --- Properties ---
+
+    pub fn properties(&self, pattern: &Name) -> Result<(Name, Vec<u32>)> {
+        let f = self.find(pattern, Which::First)?;
+        let c = self.db.lock();
+        let mut q = c.prepare("SELECT property FROM properties WHERE object = ?1 ORDER BY property")?;
+        let v = q.query_map(params![f.id], |r| r.get::<_, i64>(0).map(|p| p as u32))?.collect::<std::result::Result<_, _>>()?;
+        Ok((f.name, v))
+    }
+
+    fn value_of(&self, f: &Found, prop: u32) -> Result<Value> {
+        if prop == property::ALL {
+            return Err(Error::Argument(ArgumentProblem::IllegalProperty, Which::Second));
+        }
+        let c = self.db.lock();
+        let row: Option<Option<Vec<u8>>> = c.query_row("SELECT item FROM properties WHERE object = ?1 AND property = ?2", params![f.id, prop], |r| r.get(0)).optional()?;
+        match row {
+            None => Err(Error::Property(PropertyProblem::Missing, f.name.clone())),
+            Some(Some(item)) => Ok(Value::Item(blob_item(&item))),
+            Some(None) => {
+                let mut q = c.prepare("SELECT organization, domain, name FROM members WHERE object = ?1 AND property = ?2 ORDER BY organization COLLATE NOCASE, domain COLLATE NOCASE, name COLLATE NOCASE")?;
+                let v = q.query_map(params![f.id, prop], |r| Ok(Name { organization: r.get(0)?, domain: r.get(1)?, object: r.get(2)? }))?.collect::<std::result::Result<_, _>>()?;
+                Ok(Value::Group(v))
+            }
+        }
+    }
+
+    pub fn retrieve_item(&self, pattern: &Name, prop: u32) -> Result<(Name, Vec<u16>)> {
+        let f = self.find(pattern, Which::First)?;
+        match self.value_of(&f, prop)? {
+            Value::Item(w) => Ok((f.name, w)),
+            Value::Group(_) => Err(Error::Property(PropertyProblem::WrongType, f.name)),
+        }
+    }
+
+    pub fn retrieve_members(&self, pattern: &Name, prop: u32) -> Result<(Name, Vec<Name>)> {
+        let f = self.find(pattern, Which::First)?;
+        match self.value_of(&f, prop)? {
+            Value::Group(m) => Ok((f.name, m)),
+            Value::Item(_) => Err(Error::Property(PropertyProblem::WrongType, f.name)),
+        }
+    }
+
+    fn check_new_property(&self, f: &Found, prop: u32) -> Result<()> {
+        if prop == property::ALL || prop == property::AUTH_KEYS {
+            return Err(Error::Argument(ArgumentProblem::IllegalProperty, Which::Second));
+        }
+        let c = self.db.lock();
+        let exists = c.query_row("SELECT 1 FROM properties WHERE object = ?1 AND property = ?2", params![f.id, prop], |_| Ok(())).optional()?.is_some();
+        if exists {
+            return Err(Error::Update { problem: UpdateProblem::NoChange, found: true, which: Which::Second, name: f.name.clone() });
+        }
+        let n: i64 = c.query_row("SELECT COUNT(*) FROM properties WHERE object = ?1", params![f.id], |r| r.get(0))?;
+        if n as usize >= MAX_PROPERTIES {
+            return Err(Error::Update { problem: UpdateProblem::ObjectOverflow, found: false, which: Which::Second, name: f.name.clone() });
+        }
+        Ok(())
+    }
+
+    pub fn add_item(&self, name: &Name, prop: u32, item: &[u16]) -> Result<Name> {
+        let f = self.exact(name, Which::First)?;
+        self.check_new_property(&f, prop)?;
+        if item.len() > MAX_ITEM_WORDS {
+            return Err(Error::Update { problem: UpdateProblem::ObjectOverflow, found: false, which: Which::Second, name: f.name });
+        }
+        self.db.lock().execute("INSERT INTO properties (object, property, item) VALUES (?1, ?2, ?3)", params![f.id, prop, item_blob(item)])?;
+        Ok(f.name)
+    }
+
+    pub fn change_item(&self, name: &Name, prop: u32, item: &[u16]) -> Result<Name> {
+        let f = self.exact(name, Which::First)?;
+        match self.value_of(&f, prop)? {
+            Value::Group(_) => Err(Error::Property(PropertyProblem::WrongType, f.name)),
+            Value::Item(old) if old == item => Err(Error::Update { problem: UpdateProblem::NoChange, found: true, which: Which::Second, name: f.name }),
+            Value::Item(_) => {
+                self.db.lock().execute("UPDATE properties SET item = ?3 WHERE object = ?1 AND property = ?2", params![f.id, prop, item_blob(item)])?;
+                Ok(f.name)
+            }
+        }
+    }
+
+    /// Add an item, or change it if the object has it already.
+    pub fn set_item(&self, name: &Name, prop: u32, item: &[u16]) -> Result<Name> {
+        match self.add_item(name, prop, item) {
+            Err(Error::Update { problem: UpdateProblem::NoChange, .. }) => match self.change_item(name, prop, item) {
+                Err(Error::Update { problem: UpdateProblem::NoChange, name, .. }) => Ok(name),
+                r => r,
+            },
+            r => r,
+        }
+    }
+
+    pub fn delete_property(&self, name: &Name, prop: u32) -> Result<Name> {
+        let f = self.exact(name, Which::First)?;
+        if prop == property::ALL {
+            return Err(Error::Argument(ArgumentProblem::IllegalProperty, Which::Second));
+        }
+        let n = self.db.lock().execute("DELETE FROM properties WHERE object = ?1 AND property = ?2", params![f.id, prop])?;
+        if n == 0 {
+            return Err(Error::Property(PropertyProblem::Missing, f.name));
+        }
+        self.db.lock().execute("DELETE FROM acl WHERE scope = ?1", params![Scope::Property(f.name.clone(), prop).key()])?;
+        Ok(f.name)
+    }
+
+    pub fn add_group(&self, name: &Name, prop: u32, members: &[Name]) -> Result<Name> {
+        let f = self.exact(name, Which::First)?;
+        self.check_new_property(&f, prop)?;
+        let c = self.db.lock();
+        c.execute("INSERT INTO properties (object, property, item) VALUES (?1, ?2, NULL)", params![f.id, prop])?;
+        for m in members {
+            let m = self.complete(m);
+            c.execute("INSERT OR IGNORE INTO members (object, property, organization, domain, name) VALUES (?1, ?2, ?3, ?4, ?5)", params![f.id, prop, m.organization, m.domain, m.object])?;
+        }
+        Ok(f.name)
+    }
+
+    fn group_of(&self, name: &Name, prop: u32) -> Result<Found> {
+        let f = self.exact(name, Which::First)?;
+        match self.value_of(&f, prop)? {
+            Value::Group(_) => Ok(f),
+            Value::Item(_) => Err(Error::Property(PropertyProblem::WrongType, f.name)),
+        }
+    }
+
+    pub fn add_member(&self, name: &Name, prop: u32, member: &Name) -> Result<Name> {
+        let f = self.group_of(name, prop)?;
+        let m = self.complete(member);
+        let n = self.db.lock().execute("INSERT OR IGNORE INTO members (object, property, organization, domain, name) VALUES (?1, ?2, ?3, ?4, ?5)", params![f.id, prop, m.organization, m.domain, m.object])?;
+        if n == 0 {
+            return Err(Error::Update { problem: UpdateProblem::NoChange, found: true, which: Which::Second, name: f.name });
+        }
+        Ok(f.name)
+    }
+
+    pub fn delete_member(&self, name: &Name, prop: u32, member: &Name) -> Result<Name> {
+        let f = self.group_of(name, prop)?;
+        let m = self.complete(member);
+        let n = self.db.lock().execute("DELETE FROM members WHERE object = ?1 AND property = ?2 AND organization = ?3 AND domain = ?4 AND name = ?5", params![f.id, prop, m.organization, m.domain, m.object])?;
+        if n == 0 {
+            return Err(Error::Update { problem: UpdateProblem::NoChange, found: false, which: Which::Second, name: f.name });
+        }
+        Ok(f.name)
+    }
+
+    /// Whether `who` is in the group `prop` of the object a pattern names:
+    /// directly, by a member pattern, or (through `secondary`) as a member
+    /// of a member that is itself a group.
+    pub fn is_member(&self, pattern: &Name, prop: u32, secondary: u32, who: &Name) -> Result<(bool, Name)> {
+        let f = self.find(pattern, Which::First)?;
+        let Value::Group(members) = self.value_of(&f, prop)? else { return Err(Error::Property(PropertyProblem::WrongType, f.name)) };
+        let who = self.complete(who);
+        let mut seen = vec![f.name.clone()];
+        let is = self.in_group(&members, secondary, &who, &mut seen);
+        Ok((is, f.name))
+    }
+
+    fn in_group(&self, members: &[Name], secondary: u32, who: &Name, seen: &mut Vec<Name>) -> bool {
+        if members.iter().any(|m| covers(m, who)) {
+            return true;
+        }
+        if secondary == property::ALL || secondary == u32::MAX {
+            return false;
+        }
+        for m in members {
+            if m.object.contains('*') || seen.iter().any(|s| s.same(m)) || seen.len() > 64 {
+                continue;
+            }
+            seen.push(m.clone());
+            if let Ok((_, inner)) = self.retrieve_members(m, secondary) {
+                if self.in_group(&inner, secondary, who, seen) {
+                    return true;
+                }
+            }
+        }
+        false
+    }
+
+    // --- Access control ---
+
+    pub fn acl(&self, scope: &Scope, list: AccessList) -> Result<Vec<Name>> {
+        let c = self.db.lock();
+        let mut q = c.prepare("SELECT organization, domain, name FROM acl WHERE scope = ?1 AND list = ?2 ORDER BY organization COLLATE NOCASE, domain COLLATE NOCASE, name COLLATE NOCASE")?;
+        let v = q.query_map(params![scope.key(), list as i64], |r| Ok(Name { organization: r.get(0)?, domain: r.get(1)?, object: r.get(2)? }))?.collect::<std::result::Result<_, _>>()?;
+        Ok(v)
+    }
+
+    /// Add or take away a member of an access list; whether it changed.
+    pub fn set_acl(&self, scope: &Scope, list: AccessList, member: &Name, present: bool) -> Result<bool> {
+        let m = self.complete(member);
+        let c = self.db.lock();
+        let n = if present {
+            c.execute("INSERT OR IGNORE INTO acl (scope, list, organization, domain, name) VALUES (?1, ?2, ?3, ?4, ?5)", params![scope.key(), list as i64, m.organization, m.domain, m.object])?
+        } else {
+            c.execute("DELETE FROM acl WHERE scope = ?1 AND list = ?2 AND organization = ?3 AND domain = ?4 AND name = ?5", params![scope.key(), list as i64, m.organization, m.domain, m.object])?
+        };
+        Ok(n > 0)
+    }
+
+    pub fn in_acl(&self, scope: &Scope, list: AccessList, who: &Name) -> bool {
+        self.acl(scope, list).is_ok_and(|v| v.iter().any(|m| covers(m, who)))
+    }
+
+    /// Whether anyone administers anything yet; until then the server is
+    /// in Genesis and every operation is open.
+    pub fn genesis(&self) -> bool {
+        self.db.lock().query_row("SELECT COUNT(*) FROM acl WHERE list = ?1 AND (scope LIKE 'O:%' OR scope LIKE 'D:%')", params![AccessList::Administrators as i64], |r| r.get::<_, i64>(0)).map_or(true, |n| n == 0)
+    }
+
+    /// Whether `who` administers the domain of `n` (as a domain or an
+    /// organization administrator).
+    pub fn administers(&self, who: &Name, org: &str, domain: &str) -> bool {
+        self.genesis()
+            || self.in_acl(&Scope::Domain(org.into(), domain.into()), AccessList::Administrators, who)
+            || self.in_acl(&Scope::Organization(org.into()), AccessList::Administrators, who)
+    }
+
+    pub fn administers_organization(&self, who: &Name, org: &str) -> bool {
+        self.genesis() || self.in_acl(&Scope::Organization(org.into()), AccessList::Administrators, who)
+    }
+
+    // --- Keys ---
+
+    fn key_row(&self, name: &Name) -> Result<(i64, Option<Vec<u8>>, Option<Vec<u8>>)> {
+        let f = self.exact(name, Which::First)?;
+        let row = self.db.lock().query_row("SELECT simple, strong FROM keys WHERE object = ?1", params![f.id], |r| Ok((r.get(0)?, r.get(1)?))).optional()?;
+        let (simple, strong) = row.unwrap_or((None, None));
+        Ok((f.id, simple, strong))
+    }
+
+    /// Set a user's password: its simple and strong keys, sealed.
+    pub fn set_password(&self, name: &Name, password: &str) -> Result<()> {
+        self.set_simple_key(name, Some(crate::xns::authentication::hash(password)))?;
+        self.set_strong_key(name, Some(crypto::strong_key(password)))
+    }
+
+    pub fn set_simple_key(&self, name: &Name, key: Option<u16>) -> Result<()> {
+        let (id, _, _) = self.key_row(name)?;
+        let sealed = key.map(|k| self.sealer.seal(&k.to_be_bytes()));
+        let c = self.db.lock();
+        c.execute("INSERT OR IGNORE INTO keys (object) VALUES (?1)", params![id])?;
+        c.execute("UPDATE keys SET simple = ?2 WHERE object = ?1", params![id, sealed])?;
+        Ok(())
+    }
+
+    pub fn set_strong_key(&self, name: &Name, key: Option<crypto::Block>) -> Result<()> {
+        let (id, _, _) = self.key_row(name)?;
+        let sealed = key.map(|k| self.sealer.seal(&k));
+        let c = self.db.lock();
+        c.execute("INSERT OR IGNORE INTO keys (object) VALUES (?1)", params![id])?;
+        c.execute("UPDATE keys SET strong = ?2 WHERE object = ?1", params![id, sealed])?;
+        Ok(())
+    }
+
+    pub fn simple_key(&self, name: &Name) -> Option<u16> {
+        let (_, simple, _) = self.key_row(name).ok()?;
+        let b = self.sealer.open(&simple?)?;
+        Some(u16::from_be_bytes(b.get(..2)?.try_into().ok()?))
+    }
+
+    pub fn strong_key(&self, name: &Name) -> Option<crypto::Block> {
+        let (_, _, strong) = self.key_row(name).ok()?;
+        self.sealer.open(&strong?)?.try_into().ok()
+    }
+
+    /// Whether `password` is the user's: it gives the strong key if there
+    /// is one, else the simple key.
+    pub fn check_password(&self, name: &Name, password: &str) -> bool {
+        match (self.strong_key(name), self.simple_key(name)) {
+            (Some(k), _) => k == crypto::strong_key(password),
+            (None, Some(h)) => h == crate::xns::authentication::hash(password),
+            (None, None) => false,
+        }
+    }
+
+    pub fn distinguished(&self, name: &Name) -> Option<Name> {
+        self.exact(name, Which::First).ok().map(|f| f.name)
+    }
+}
+
+#[cfg(test)]
+mod tests;

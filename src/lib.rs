@@ -39,6 +39,7 @@
 mod boot;
 pub mod bsp;
 pub mod catalog;
+pub mod chs;
 pub mod clock;
 pub mod exec;
 pub mod fs;

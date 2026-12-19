@@ -1,0 +1,82 @@
+use super::*;
+use crate::xns::clearinghouse::tests::directory;
+
+#[test]
+fn the_simple_key_folds_case_and_takes_the_remainder_mod_65357() {
+    assert_eq!(hash(""), 0);
+    assert_eq!(hash("a"), 97);
+    assert_eq!(hash("A"), 97);
+    assert_eq!(u32::from(hash("ab")), (97u32 << 16 | 98) % 65357);
+}
+
+/// What a workstation does: get strong credentials for `user` to the
+/// server, open them with its own key, and make a verifier for now.
+fn strong(dir: &Directory, user: &str, password: &str, skew: i64) -> Credentials {
+    let mut w = Writer::default();
+    Name::new(user, "Dunnock", "Xerox").write(&mut w);
+    dir.server.write(&mut w);
+    w.long(0xfeed);
+    let Outcome::Return(r) = call(dir, 2, 1, &w.done()) else { panic!("GetStrongCredentials returns") };
+    let mut r = Reader::new(&r);
+    let sealed = bytes(&r.words().unwrap());
+    let pkg = crypto::cbcc_decrypt(&crypto::strong_key(password), &sealed).unwrap();
+    let mut p = Reader::new(&pkg);
+    assert_eq!(p.word().unwrap(), 1, "strong credentials");
+    let value = p.words().unwrap();
+    assert_eq!(p.long().unwrap(), 0xfeed, "the nonce comes back");
+    assert!(Name::read(&mut p).unwrap().same(&dir.server));
+    let ck = block(&[p.word().unwrap(), p.word().unwrap(), p.word().unwrap(), p.word().unwrap()]).unwrap();
+    let t = (now(dir) + skew) as u32;
+    let mut stamp = [0u8; 8];
+    stamp[..4].copy_from_slice(&t.to_be_bytes());
+    for (s, h) in stamp.iter_mut().zip(dir.address.host) {
+        *s ^= h;
+    }
+    let verifier = block_words(crypto::ecb_encrypt(&ck, stamp)).to_vec();
+    Credentials::Strong { value, verifier }
+}
+
+#[test]
+fn strong_credentials_from_the_service_prove_who_the_caller_is() {
+    let dir = directory();
+    let c = strong(&dir, "John Smith", "secret", 0);
+    let a = check(&dir, &c).unwrap();
+    assert_eq!(a.name, Some(Name::new("John Smith", "Dunnock", "Xerox")));
+    assert!(a.conversation.is_some());
+}
+
+#[test]
+fn a_stale_strong_verifier_or_tampered_credentials_are_refused() {
+    let dir = directory();
+    assert_eq!(check(&dir, &strong(&dir, "John Smith", "secret", -3600)), Err(Problem::VerifierExpired));
+    let Credentials::Strong { mut value, verifier } = strong(&dir, "John Smith", "secret", 0) else { unreachable!() };
+    value[0] ^= 0x40;
+    assert!(check(&dir, &Credentials::Strong { value, verifier }).is_err());
+}
+
+#[test]
+fn credentials_for_someone_without_a_strong_key_are_refused() {
+    let dir = directory();
+    let mut w = Writer::default();
+    Name::new("Nobody", "Dunnock", "Xerox").write(&mut w);
+    dir.server.write(&mut w);
+    w.long(1);
+    assert_eq!(call(&dir, 2, 1, &w.done()), call_error(CallProblem::StrongKeyDoesNotExist, WhichArg::Initiator));
+}
+
+#[test]
+fn a_user_changes_their_own_simple_key_but_not_anothers() {
+    let dir = directory();
+    let mut w = Writer::default();
+    w.word(0);
+    let mut n = Writer::default();
+    Name::new("John Smith", "Dunnock", "Xerox").write(&mut n);
+    let nb = n.done();
+    w.word((nb.len() / 2) as u16).bytes(&nb).word(1).word(hash("secret")).word(hash("newer"));
+    assert_eq!(call(&dir, 2, 7, &w.done()), Outcome::Return(Vec::new()));
+    assert_eq!(dir.db.simple_key(&Name::new("John Smith", "Dunnock", "Xerox")), Some(hash("newer")));
+    let mut w = Writer::default();
+    w.word(0).word((nb.len() / 2) as u16).bytes(&nb).word(1).word(hash("newer"));
+    Name::new("Tom Sawyer", "Dunnock", "Xerox").write(&mut w);
+    assert_eq!(call(&dir, 2, 8, &w.done()), call_error(CallProblem::AccessRightsInsufficient, WhichArg::Client));
+}

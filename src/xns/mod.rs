@@ -18,8 +18,8 @@ pub mod idp;
 pub mod spp;
 
 use super::{services::Services, PupNet, ET_XNS, SERVER_MAC};
-use clearinghouse::Directory;
-use courier::{Call, Dispatch, Outcome, Reject, Session};
+use crate::chs::{self, property, Name};
+use courier::{Call, Dispatch, Outcome, Reject, Session, Writer};
 use idp::{Addr, Packet};
 use std::collections::hash_map::Entry;
 use std::collections::HashMap;
@@ -32,6 +32,86 @@ const AUTHENTICATION_SOCKET: u16 = 21;
 /// The network number the servers give (as the routing server does).
 pub const NET: [u8; 4] = [0, 0, 0, 1];
 
+/// The Clearinghouse as the XNS programs reach it: the database, and
+/// this server's name and address in it.
+pub struct Directory {
+    pub db: Arc<chs::Database>,
+    /// The server's object, the recipient strong credentials are sealed for.
+    pub server: Name,
+    pub address: Addr,
+    /// The server's clock as an offset from host time (seconds), which
+    /// strong verifiers are checked against.
+    pub clock_offset: i64,
+}
+
+impl Directory {
+    /// RetrieveAddresses' results: this server's address list.
+    pub fn addresses(&self) -> Vec<u8> {
+        Writer::default().word(1).bytes(&self.address.bytes()).done()
+    }
+}
+
+/// The services a server offers, each a property of its object.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Offered {
+    pub filing: bool,
+    pub printing: bool,
+    pub mail: bool,
+}
+
+fn address_item(a: Addr) -> Vec<u16> {
+    let b = Writer::default().word(1).bytes(&a.bytes()).done();
+    b.chunks(2).map(|c| u16::from_be_bytes([c[0], *c.get(1).unwrap_or(&0)])).collect()
+}
+
+/// Register a server in the database, as Register Server does: its
+/// organization and domain, its object with its address and the services
+/// it offers, a strong key of its own, and the Authentication Service's
+/// well-known name.  What is there already is brought up to date.
+pub fn register(db: &chs::Database, server: &Name, address: Addr, offered: Offered, description: &str) -> chs::Result<()> {
+    let wk = authentication::well_known();
+    for n in [server, &wk] {
+        db.create_organization(&n.organization)?;
+        db.create_domain(&n.organization, &n.domain)?;
+        if db.distinguished(n).is_none() {
+            db.create_object(n)?;
+        }
+        db.set_item(n, property::ADDRESS_LIST, &address_item(address))?;
+        // AuthenticationLevelValue: simple and strong supported.
+        db.set_item(n, property::AUTHENTICATION_LEVEL, &[1, 1])?;
+        db.set_item(n, property::AUTHENTICATION_SERVICE, &chs::string_item(description))?;
+    }
+    db.set_item(server, property::CLEARINGHOUSE_SERVICE, &chs::string_item(description))?;
+    let services = [(offered.filing, property::FILE_SERVICE), (offered.printing, property::PRINT_SERVICE), (offered.mail, property::MAIL_SERVICE)];
+    for (on, p) in services {
+        if on {
+            db.set_item(server, p, &chs::string_item(description))?;
+        } else {
+            let _ = db.delete_property(server, p);
+        }
+    }
+    if db.strong_key(server).is_none() {
+        let k = crate::prefix::secret::random::<8>().map_err(|e| chs::Error::Other(e.to_string()))?;
+        db.set_strong_key(server, Some(chs::crypto::odd_parity(k)))?;
+    }
+    Ok(())
+}
+
+/// Add a user as Add User does: the object, its user and user data
+/// properties, and its keys from the password.
+pub fn add_user(db: &chs::Database, user: &Name, password: &str, home: Option<&Name>, description: &str) -> chs::Result<()> {
+    if db.distinguished(user).is_none() {
+        db.create_object(user)?;
+    }
+    let last = user.object.rfind(' ').map_or(0, |i| i + 1) as u16;
+    let mut data = vec![last];
+    data.extend(chs::name_item(home.unwrap_or(&Name::default())));
+    db.set_item(user, property::USER, &chs::string_item(description))?;
+    db.set_item(user, property::USER_DATA, &data)?;
+    db.set_item(user, property::AUTHENTICATION_LEVEL, &[1, 1])?;
+    db.set_password(user, password)
+}
+
 /// The programs a Courier call can reach.
 pub struct Programs {
     dir: Arc<Directory>,
@@ -42,6 +122,7 @@ impl Dispatch for Programs {
     fn call(&self, call: &Call) -> Outcome {
         match (call.program, &self.filing) {
             (clearinghouse::PROGRAM, _) => clearinghouse::call(&self.dir, call.version, call.procedure, &call.args),
+            (clearinghouse::ACL_PROGRAM, _) => clearinghouse::call_acl(&self.dir, call.version, call.procedure, &call.args),
             (authentication::PROGRAM, _) => authentication::call(&self.dir, call.version, call.procedure, &call.args),
             (filing::PROGRAM, Some(f)) => f.call(call.version, call.procedure, &call.args),
             _ => Outcome::Reject(Reject::NoSuchProgram),
@@ -65,6 +146,14 @@ impl spp::Client for Courier {
     }
 }
 
+/// The user object's name for a configured account: a Grapevine name's
+/// registry is dropped ("Smith.pa" is Smith), a three-part name keeps its
+/// object.
+pub fn user_object(account: &str) -> String {
+    let a = account.split(':').next().unwrap_or("");
+    if account.contains(':') { a.to_string() } else { a.rsplit_once('.').map_or(a, |(n, _)| n).to_string() }
+}
+
 pub struct Xns {
     programs: Arc<Programs>,
     /// Open connections, by the workstation's address and connection ID.
@@ -80,11 +169,29 @@ impl Xns {
         if !s.clearinghouse && !s.xns_filing {
             return None;
         }
-        let users: Vec<(String, String)> =
-            s.accounts.iter().filter(|a| a.on && !a.user.trim().is_empty()).map(|a| (Directory::user_object(a.user.trim()), a.password.clone())).collect();
         let address = Addr { net: NET, host: SERVER_MAC, socket: COURIER_SOCKET };
-        let offered = clearinghouse::Offered { filing: s.xns_filing, ..clearinghouse::Offered::default() };
-        let dir = Arc::new(Directory::new(&s.xns_organization, &s.xns_domain, "Dunnock", address, offered, &users));
+        let offered = Offered { filing: s.xns_filing, ..Offered::default() };
+        let object = if s.server_object.is_empty() { crate::services::DEFAULT_SERVER } else { &s.server_object };
+        let or = |v: &str, d: &str| if v.trim().is_empty() { d.to_string() } else { v.to_string() };
+        let domain = or(&s.xns_domain, crate::services::DEFAULT_DOMAIN);
+        let organization = or(&s.xns_organization, crate::services::DEFAULT_ORGANIZATION);
+        let server = Name::new(object, &domain, &organization);
+        let db = match &s.directory {
+            Some(db) => db.clone(),
+            None => {
+                // The machine's own accounts, in a database of its own.
+                let db = Arc::new(chs::Database::memory(Name::new("", &domain, &organization)));
+                for a in s.accounts.iter().filter(|a| a.on && !a.user.trim().is_empty()) {
+                    let user = Name::new(&user_object(a.user.trim()), &domain, &organization);
+                    let _ = register(&db, &server, address, offered, "").and_then(|()| add_user(&db, &user, &a.password, s.xns_filing.then_some(&server), &user.object));
+                }
+                db
+            }
+        };
+        // A failed registration leaves the database as it was; calls are
+        // answered from what is there.
+        let _ = register(&db, &server, address, offered, &format!("{} Clearinghouse", server.object));
+        let dir = Arc::new(Directory { db, server, address, clock_offset: crate::server_clock_offset(s.time_offset) });
         let filing = s.xns_filing.then(|| Arc::new(filing::Service::new(filing::tree::Tree::new(s.shares.clone()), dir.clone())));
         Some(Xns { programs: Arc::new(Programs { dir, filing }), conns: Mutex::new(HashMap::new()), next_id: Mutex::new((super::store::now_unix() as u16) | 1) })
     }
