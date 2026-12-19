@@ -289,8 +289,8 @@ Drongo: src/xns/filing
 | cour_register_helper | yes | yes | **open** |
 | cour_rem_addr_req |  | yes | **open** |
 | cour_reset_uid | yes | yes | **open** |
-| cour_retrieve_item | yes | yes | **open** |
 | Cour_Retrieve_Item | yes | yes | **open** |
+| cour_retrieve_item | yes | yes | **open** |
 | cour_send_call | yes | yes | **open** |
 | cour_send_call_get_ret | yes | yes | **open** |
 | cour_send_noproc_return | yes | yes | **open** |
@@ -1388,8 +1388,8 @@ Drongo: src/xns/filing
 | cour_register_helper | yes | yes | **open** |
 | cour_rem_addr_req |  | yes | **open** |
 | cour_reset_uid | yes | yes | **open** |
-| cour_retrieve_item | yes | yes | **open** |
 | Cour_Retrieve_Item | yes | yes | **open** |
+| cour_retrieve_item | yes | yes | **open** |
 | cour_send_call | yes | yes | **open** |
 | cour_send_call_get_ret | yes | yes | **open** |
 | cour_send_noproc_return | yes | yes | **open** |
@@ -2557,8 +2557,8 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | FetchExtAttribute |  | yes | **open** |
 | FileDate |  | yes | **open** |
 | FileDirName |  | yes | **open** |
-| fileExists |  | yes | **open** |
 | FileExists |  | yes | **open** |
+| fileExists |  | yes | **open** |
 | FileIDToAttr |  | yes | **open** |
 | FileInUse |  | yes | **open** |
 | FileNameFromPathname |  | yes | **open** |
@@ -3255,7 +3255,7 @@ Drongo: src/xns/gap.rs
 | cour_special_handoff_fork |  | yes | **open** |
 | cour_timer |  | yes | **open** |
 | Deallocate |  | yes | **open** |
-| Gap3_Create |  | yes | **open** |
+| Gap3_Create |  | yes | read (terminal session kinds, two transports, service, errors 0/2/17/19/20) |
 | Gap3_Delete |  | yes | **open** |
 | Gap3_Reset |  | yes | **open** |
 | get_pty_name |  | yes | **open** |

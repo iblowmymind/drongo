@@ -48,3 +48,5 @@ interprete_file_attributes_for_store	checked	unique names, missing name, limit
 AuthRecipientImpl	checked	verifier window 600 s, invalid ahead or past two days, expired behind
 AuthServerOpsImpl	read	credentials lifetime from AuthInternal (86400 s)
 AuthInternalImpl	read	lifetime global 86400 s
+TimeServerImpl	checked	response fields and order
+Gap3_Create	read	terminal session kinds, two transports, service, errors 0/2/17/19/20

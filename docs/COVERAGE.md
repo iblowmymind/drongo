@@ -450,6 +450,12 @@ Still to do: the serialized-file format against `deserialize_*`, and the File Se
 
 ### Remote System Administration (GAP, Greeter)
 
+- SDS 14 `p3.v3` (GAP 3) is a different service, a login gateway to a UNIX shell (`/bin/login` on a pty), but its Create shows how GAP requests are checked: the session parameters must be one of the terminal kinds (oldTtyHost 11 to tty 22), else unimplemented (0); the transport list must be two long, a service (7) then a teletype, else illegalTransport (2); a service type it does not offer is serviceNotFound (20); no pty is serviceTooBusy (17). Drongo checks the transports and service the same way. It takes any session parameters; the Services 11 Greeter (GreeterImpl, no symbols) has not been read to say whether Services refuses the non-terminal ones.
+
+### Time Service
+
+- Services 11.2 `TimeServerImpl` answers with version 2, type 2 (response), the time, then the zone direction, hours and minutes, the daylight-time start and end days (masked to 11 and 9 bits), whether the tolerance is known, and the tolerance as a long. Drongo's answer has the same fields in the same order. The tolerance value Services gives comes from `TimeServerClockImpl` and has not been read.
+
 ### Server Monitor
 
 ### Librarian

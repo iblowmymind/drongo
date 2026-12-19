@@ -783,11 +783,11 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | RS232CTestImpl | DiagnosticsConfig | 24 | src/exec/test.rs | **open** |
 | ShowEtherStatImpl | DiagnosticsConfig | 13 | src/exec/test.rs | **open** |
 
-## Time (0/3)
+## Time (1/3)
 
 | Module | Configuration | Entries | Drongo | Status |
 |---|---|---|---|---|
 | TimeServerClockImpl | ServicesBaseConfig/NSTimeServerImpl | 23 | src/time.rs, src/lib.rs | **open** |
-| TimeServerImpl | ServicesBaseConfig/NSTimeServerImpl | 30 | src/time.rs, src/lib.rs | **open** |
+| TimeServerImpl | ServicesBaseConfig/NSTimeServerImpl | 30 | src/time.rs, src/lib.rs | checked (response fields and order) |
 | TimeServerLogDummy | ServicesBaseConfig/NSTimeServerImpl | 8 | src/time.rs, src/lib.rs | **open** |
 
