@@ -1,0 +1,407 @@
+# Drongo coverage ledger
+
+This ledger shows, item by item, what Drongo has been checked against and what is still missing. It is kept with the code: a commit that adds or checks an item updates its row.
+
+## Sources
+
+| Source | Where it came from | What it is checked for |
+|---|---|---|
+| SDS 14 (GlobalView 2.1 CD) | bitsavers `bits/Xerox/XSoft/GVX`, decompiled with the gvx-port translator | Filing 4/5 server `p10.v4`/`p10.v5` (2542 functions, not stripped), `fsadm5`, GAP 3 server `gapbase/p3.v3`, Executive `scsx/58adm` and its command scripts, genesis `sdsbase/init_genesis`, message catalogs |
+| SDS 12 (GVX 1.0 CD) | bitsavers `300E45620_GVX_1.0.iso.gz`, same translator | the same programs one release older (`p10.v4`, `p10.v5`, `fsadmin5`, `scsx`), plus Interpress printer fonts |
+| Services 11.2 | bitsavers `Services_11.2_imd.zip`, unbooted and disassembled with mesatools | `ServicesTriDLion.boot`: ServicesBaseConfig (216 modules, Executive NSExecA–F/Z, NSTTYA–C, TextInputImpl, ServerCmdsImpl), Pilot, heads, diagnostics; the `.messages` files on the partial floppy set |
+| PARC archive | xeroxparcarchive.computerhistory.org | Courier `.cr` specs (Filing5, CHOps3, CHACLOps1, Authentication2, Printing3, MailTransport5, Inbasket2, Time2), the Cedar port of the Services Executive (NSExec, NSTTY, TextInput) |
+| bitsavers manuals | `pdf/xerox/xns_services` | Services 10 library (every service booklet and the cumulative index), Services 11 release document, 1988 installation, maintenance and administration guides, 1983 System Administrator Handbook |
+| devhawala/dodo | read only, last resort | only the network number parsing was looked at |
+
+Missing pieces of the sources: Services 11 `ServicesCommonSoftware.messages` (the Executive's own message texts) is not on the partial floppy set, so messages printed by key in NSExec (for example key 59 when `?` matches nothing) use the manuals' or SDS's words instead.
+
+## Status words
+
+- **checked**: compared with the code of the named source, with a test that fails without the behaviour.
+- **done**: implemented from the manuals and protocol specs, not yet compared with decompiled code.
+- **missing**: not in Drongo yet.
+- **n/a**: needs hardware Drongo does not have (a tape drive, a CIU line); said why in the row.
+
+## Executive command line
+
+| Item | Source | Status |
+|---|---|---|
+| Prompt `>`, `!` when enabled, context acronym first | Services 11 NSExecBImpl entry 29 | checked |
+| `?` echoes, lists, then refills prompt and line | NSExecBImpl entries 29, 10, 7 | checked (9ef9afe) |
+| Help layout: 8-space indent, `, ` joins, verbs-only when nothing typed, a line per verb otherwise, context group, blank line, server group, other contexts last, current context left out | NSExecBImpl entries 22, 26, 33, 34, 14, 20, 7; 1988 Guide to System Administration Activities p. 3-9 | checked (9ef9afe) |
+| Nothing matches `?` | SDS 14 `58adm` list_selected_commands "No such command available" | checked (Services 11 key 59 text not available) |
+| Flashing `?` (4 times) on what cannot be taken; line stays | NSExecBImpl entry 4; SDS `flash_qm` | checked (9ef9afe) |
+| SPACE completes, extends to the common prefix, ignored with no word begun | NSExecBImpl entries 24, 12, 17, 16 | checked (9ef9afe) |
+| ESC completes without running, RETURN completes and runs | NSExecBImpl entry 18; Handbook 1983 p. 1-17 | checked |
+| BACKSPACE/DEL, Ctrl-W, Ctrl-X, Ctrl-C | NSExecBImpl entry 29; Handbook p. 1-19 | checked |
+| "(more?)" at a full screen, any key goes on, Ctrl-C cancels | Handbook p. 1-19; NSTTY SetPagination | done (page length 23 assumed) |
+| Passwords echo `*` | TextInput GetText echoStars; Handbook p. 1-20 | checked (4e42768) |
+| Prompt defaults shown after the colon, first key replaces, editing keys keep | PARC TextInput.mesa | done |
+| `?` inside a prompt calls the prompt's help | PARC TextInput.mesa helpProc | **missing** |
+| Wrap of long help lines | NSTTY line width | done (wraps at 80 under the indent; Services wrapping code not decoded) |
+| SDS 14 Executive differences (3-space indent in its listings and command outputs) | `58adm`, scsx scripts | not followed: Drongo follows the Services Executive |
+
+## Genesis and server identity
+
+| Item | Source | Status |
+|---|---|---|
+| First boot asks network number, server name, description | Installation and Setup Guide 1988 step 7 | checked (4e42768) |
+| Network number forms: decimal, `1-034` groups, hex `H`, octal `B` | PARC TextInput GetNetworkNumber; SDS `Convert`; SDS `init_genesis` | checked (4e42768) |
+| First administrator and home File Service | SDS `init_genesis`, CHS genesis step 9 | done |
+| Server registration texts | SDS `RegServer`, `58boot` | done |
+
+## Courier programs
+
+| Program | Version | Procedures | Drongo | SDS code | Status |
+|---|---|---|---|---|---|
+| Clearinghouse (2) | 2, 3 | 0 RetrieveAddresses … 23 IsMember (24) | all 24 | `Clearinghouse3_*` in scsx `Register` | done, not yet compared procedure by procedure |
+| CHAccessControl (127) | 1 | 30 … 41 (12) | all 12 | `CHAccessControl1_*` | done |
+| Authentication (14) | 1, 2, 3 | 0, 1 GetStrongCredentials … 8 DeleteSimpleKey | all 9 | `Authentication3_*` | done; version 3 differences to check |
+| Filing (10) | 4, 5 | 0 Logon … 23 ReplaceBytes (24); 21 SetService v4 only | all; SetService on v4 only, as SDS p10.v5 has none | `FS_*`, `Filing5_*_Server` | done; procedure-by-procedure comparison with `p10.v5` open |
+| Filing (10) | 6 | | not served | none in SDS 14 | n/a until a client needs it |
+| Printing (4) | 3 | 0 Print … 3 GetPrinterStatus | all 4 | none (SDS has no print server) | done |
+| MailTransport (17) | 5 | 0 ServerPoll … 9 EndPost | all 10 | none | done |
+| Inbasket (18) | 2 | 0 ChangeMessageStatus … 10 GetSize | all 11 (MakePermanent added) | none | done |
+| GAP (3) | 2, 3 | Reset, Create, Delete | 0, 2, 3 | `gapbase/p3.v3` | done; compare with `p3.v3` open |
+| Time (15) | 2 | broadcast request | served | — | done |
+| Boot (SPP/Simple) | — | | served | — | done; 8010 and 6085 boot to the Network Executive |
+
+## Executive commands
+
+Every command named by the Services 10 manuals (cumulative index), the Services 11.2 code (server command strings in the boot file, command names in the `.messages` files) and the SDS 14 Executive's command scripts, against Drongo. Drongo-only commands are its additions in Xerox style.
+
+| Command | Services 10 manuals | Services 11.2 code | SDS 14 | Drongo |
+|---|---|---|---|---|
+| Activate Service | yes | yes |  | done |
+| Add Alias | yes |  |  | done |
+| Add Boot Preset |  |  |  | done |
+| Add Circuit | yes |  |  | done |
+| Add Communication Interface Unit | yes | yes |  | **missing** |
+| Add Configuration | yes |  |  | **missing** |
+| Add Domain | yes |  |  | done |
+| Add File Drawer | yes |  |  | done |
+| Add Foreign Domain | yes |  |  | **missing** |
+| Add Foreign Gateway | yes |  |  | **missing** |
+| Add Fujitsu 6650 Host |  | yes |  | **missing** |
+| Add Group | yes |  |  | done |
+| Add Hitachi 560 Host |  | yes |  | **missing** |
+| Add Host File Drawer |  |  |  | done |
+| Add IBM 3270 Host | yes | yes |  | **missing** |
+| Add Mailbox | yes |  |  | done |
+| Add Management Token |  |  |  | done |
+| Add Member | yes |  |  | done |
+| Add Monitored Server | yes | yes |  | **missing** |
+| Add NEC 6300 Host |  | yes |  | **missing** |
+| Add Partner | yes |  |  | **missing** |
+| Add Port | yes |  |  | **missing** |
+| Add Print Service | yes |  |  | **missing** |
+| Add RS232C Port | yes | yes |  | done |
+| Add Siemens 9750 Host |  | yes |  | **missing** |
+| Add Univac 50 Host |  | yes |  | **missing** |
+| Add User | yes |  |  | done |
+| Add User Notification | yes | yes |  | **missing** |
+| Add Workstation | yes |  |  | done |
+| Add X.25 Network | yes |  |  | **missing** |
+| Assign Fujitsu 6650 Host |  | yes |  | **missing** |
+| Assign Hitachi 560 Host |  | yes |  | **missing** |
+| Assign IBM 3270 Default Host |  | yes |  | **missing** |
+| Assign IBM 3270 Host | yes |  |  | **missing** |
+| Assign NEC 6300 Host |  | yes |  | **missing** |
+| Assign Siemens 9750 Default Host |  | yes |  | **missing** |
+| Assign Univac 50 Host |  | yes |  | **missing** |
+| Backup | yes |  |  | **missing** |
+| Backup Databases |  | yes |  | **missing** |
+| Backup File System | yes |  |  | **missing** |
+| Backup Server Monitor | yes | yes |  | **missing** |
+| Cancel Document | yes |  |  | done |
+| Change Circuit | yes |  |  | done |
+| Change Communication Interface Unit | yes | yes |  | **missing** |
+| Change Configuration | yes |  |  | **missing** |
+| Change Default | yes |  |  | done |
+| Change Domain Access | yes |  |  | done |
+| Change File Drawer | yes |  |  | done |
+| Change Foreign Gateway | yes |  |  | **missing** |
+| Change Fujitsu 6650 Host |  | yes |  | **missing** |
+| Change Group Access | yes |  |  | done |
+| Change Hitachi 560 Host |  | yes |  | **missing** |
+| Change IBM 3270 Host | yes | yes |  | **missing** |
+| Change NEC 6300 Host |  | yes |  | **missing** |
+| Change Organization Access | yes |  |  | done |
+| Change Partner | yes |  |  | **missing** |
+| Change Password | yes |  |  | done |
+| Change Port | yes |  |  | **missing** |
+| Change Print Service | yes |  |  | **missing** |
+| Change Profile | yes | yes | yes | done |
+| Change RS232C Port | yes | yes |  | done |
+| Change Sampling Rate | yes | yes |  | **missing** |
+| Change Siemens 9750 Host |  | yes |  | **missing** |
+| Change Univac 50 Host |  | yes |  | **missing** |
+| Change User | yes |  |  | done |
+| Change Volume | yes | yes |  | done |
+| Close Volume | yes | yes |  | done |
+| Compare Databases | yes |  |  | **missing** |
+| Copy Container | yes |  |  | **missing** |
+| Copy Volume | yes | yes |  | **missing** |
+| Create Database |  | yes |  | **missing** |
+| Create Volume | yes | yes |  | done |
+| Deactivate | yes |  |  | **missing** |
+| Deactivate Service | yes | yes |  | done |
+| Delete | yes |  |  | done |
+| Delete Alias | yes |  |  | done |
+| Delete Any RS232C Port |  | yes |  | **missing** |
+| Delete Circuit | yes |  |  | done |
+| Delete Communication Interface Unit | yes | yes |  | **missing** |
+| Delete Configuration | yes |  |  | **missing** |
+| Delete Desktop | yes |  |  | done |
+| Delete Domain | yes |  |  | done |
+| Delete File Drawer | yes |  |  | done |
+| Delete Files | yes | yes |  | done |
+| Delete Font | yes |  |  | done |
+| Delete Foreign Domain | yes |  |  | **missing** |
+| Delete Foreign Gateway | yes |  |  | **missing** |
+| Delete Fujitsu 6650 Host |  | yes |  | **missing** |
+| Delete Hitachi 560 Host |  | yes |  | **missing** |
+| Delete IBM 3270 Host | yes | yes |  | **missing** |
+| Delete Mailbox | yes |  |  | done |
+| Delete Management Token |  |  |  | done |
+| Delete Member | yes |  |  | done |
+| Delete NEC 6300 Host |  | yes |  | **missing** |
+| Delete Obsolete Backup Increments | yes |  |  | **missing** |
+| Delete Old Versions | yes |  |  | done |
+| Delete Partner | yes |  |  | **missing** |
+| Delete Port | yes |  |  | **missing** |
+| Delete Remote Files | yes | yes |  | **missing** |
+| Delete RS232C Port | yes | yes |  | done |
+| Delete Scavenger Log | yes | yes |  | done |
+| Delete Siemens 9750 Host |  | yes |  | **missing** |
+| Delete Test Pattern | yes |  |  | done |
+| Delete Trace |  |  | yes | **missing** |
+| Delete Univac 50 Host |  | yes |  | **missing** |
+| Delete Volume |  |  |  | done |
+| Delete X.25 Network | yes |  |  | **missing** |
+| Describe RS232C Port | yes | yes |  | done |
+| Disable | yes | yes |  | done |
+| Display Bad Page Table | yes |  |  | **missing** |
+| Display Summary Log |  | yes |  | **missing** |
+| Eject Floppy |  |  |  | done |
+| Enable | yes | yes | yes | done |
+| Enable Manual Registration | yes |  |  | **missing** |
+| Expunge Mail Gateway | yes |  |  | **missing** |
+| Expunge Service | yes | yes | yes | **missing** |
+| Force Backup | yes |  |  | done |
+| Insert Floppy |  |  |  | done |
+| Install Font |  |  |  | done |
+| Install From Floppy | yes |  |  | done |
+| Install Service | yes | yes | yes | **missing** |
+| Install Test Pattern |  |  |  | done |
+| List Aliases |  |  |  | done |
+| List All RS232C Ports | yes | yes |  | **missing** |
+| List Boot Files |  |  |  | done |
+| List Boot Presets |  |  |  | done |
+| List Boot Statistics | yes |  |  | done |
+| List Circuits | yes |  |  | done |
+| List Clearinghouse Services |  |  |  | done |
+| List Communication Interface Units | yes | yes |  | **missing** |
+| List Configuration | yes |  |  | **missing** |
+| List Contents | yes |  |  | **missing** |
+| List Databases |  | yes |  | **missing** |
+| List Desktops | yes |  |  | done |
+| List Documents | yes |  |  | done |
+| List Domains | yes |  |  | done |
+| List Executives | yes | yes |  | done |
+| List External Communication Services |  |  |  | done |
+| List File Attributes | yes |  |  | **missing** |
+| List File Drawers | yes |  |  | done |
+| List File Services |  |  |  | done |
+| List Files | yes | yes |  | done |
+| List Floppy Files | yes |  |  | done |
+| List Fonts | yes |  |  | done |
+| List Foreign Domains | yes |  |  | **missing** |
+| List Foreign Gateways | yes |  |  | **missing** |
+| List Fujitsu 6650 Host |  | yes |  | **missing** |
+| List Groups | yes |  |  | done |
+| List Hitachi 560 Host |  | yes |  | **missing** |
+| List IBM 3270 Hosts | yes | yes |  | **missing** |
+| List Interactive Terminal Services |  |  |  | done |
+| List Internetwork Routing Services |  |  |  | done |
+| List Local Domains |  |  |  | done |
+| List Local Organizations |  |  |  | done |
+| List Mail Services | yes |  |  | done |
+| List Mailboxes | yes |  |  | done |
+| List Management Tokens |  |  |  | done |
+| List Members |  |  |  | done |
+| List Monitored Servers |  | yes |  | **missing** |
+| List NEC 6300 Host |  | yes |  | **missing** |
+| List Organizations |  |  |  | done |
+| List Print Services |  |  |  | done |
+| List Remote Files |  | yes |  | **missing** |
+| List Routes |  |  |  | done |
+| List RS232C Ports |  | yes |  | done |
+| List Scavenger Logs |  | yes |  | done |
+| List Servers |  | yes |  | done |
+| List Services |  | yes | yes | done |
+| List Siemens 9750 Hosts |  | yes |  | **missing** |
+| List Software Options |  | yes |  | done |
+| List Stations |  |  |  | done |
+| List Test Patterns |  |  |  | done |
+| List Traces |  |  | yes | **missing** |
+| List Univac 50 Host |  | yes |  | **missing** |
+| List User Notifications |  | yes |  | **missing** |
+| List Users |  |  |  | done |
+| List Volumes |  | yes |  | done |
+| List Workstations |  |  |  | done |
+| List X.25 Network | yes |  |  | done |
+| Logoff | yes | yes | yes | done |
+| Logon | yes | yes | yes | done |
+| Offline Volume | yes |  |  | done |
+| Online Volume | yes |  |  | done |
+| Open Volume | yes | yes |  | done |
+| Print Test Pattern | yes |  |  | done |
+| Proceed | yes | yes |  | **missing** |
+| Quit Connection |  | yes | yes | done |
+| Register Database |  | yes |  | **missing** |
+| Register Server |  | yes | yes | **missing** |
+| Remove Monitored Server |  | yes |  | **missing** |
+| Remove User Notification |  | yes |  | **missing** |
+| Rename Print Service |  |  |  | done |
+| Rename Service |  | yes |  | **missing** |
+| Report Disk Usage |  |  |  | done |
+| Reset Context |  | yes |  | done |
+| Reset Statistics |  |  |  | done |
+| Restore Mail Service |  |  |  | done |
+| Retrieve Files | yes | yes |  | **missing** |
+| Retrieve Floppy Files | yes |  |  | done |
+| Retrieve Remote Files | yes |  |  | **missing** |
+| Run Files |  | yes |  | **missing** |
+| Run Scavenger |  | yes |  | **missing** |
+| Run Service | yes | yes |  | done |
+| Save Log | yes |  |  | **missing** |
+| Scavenge | yes | yes |  | **missing** |
+| Scavenge Volume | yes |  |  | **missing** |
+| Set Authentication Level |  | yes |  | **missing** |
+| Set Backup Parameters | yes |  |  | done |
+| Set Backup Path |  | yes |  | **missing** |
+| Set Banner | yes |  |  | done |
+| Set Default Substitution Font |  |  |  | done |
+| Set Flow Control | yes |  |  | **missing** |
+| Set Formatting Options | yes |  |  | **missing** |
+| Set Interpretation | yes |  |  | **missing** |
+| Set Log Attributes | yes |  |  | **missing** |
+| Set Log Name | yes |  |  | **missing** |
+| Set Monitoring Profile | yes |  |  | **missing** |
+| Set Parameters | yes |  |  | done |
+| Set Printing Options | yes |  |  | **missing** |
+| Set Protocol | yes |  |  | **missing** |
+| Set Readers |  | yes |  | **missing** |
+| Set Remote Directory | yes | yes |  | **missing** |
+| Set Remote Log Handling | yes |  |  | **missing** |
+| Set Software Options | yes | yes |  | **missing** |
+| Set Target Print Service | yes |  |  | **missing** |
+| Set Tracing | yes |  |  | **missing** |
+| Set Writers |  | yes |  | **missing** |
+| Show Active Log | yes |  |  | **missing** |
+| Show Activity | yes |  |  | done |
+| Show Backstop Log |  | yes |  | done |
+| Show Backup Index | yes |  |  | **missing** |
+| Show Backup Parameters | yes |  |  | done |
+| Show Connection Statistics | yes |  |  | **missing** |
+| Show Default | yes |  |  | done |
+| Show Delays | yes |  |  | done |
+| Show Domain | yes |  |  | done |
+| Show Ethernet Statistics | yes | yes |  | **missing** |
+| Show File Service |  |  |  | done |
+| Show Files | yes | yes |  | **missing** |
+| Show Foreign Gateway | yes |  |  | **missing** |
+| Show Group Access | yes |  |  | done |
+| Show History | yes |  |  | done |
+| Show Interpretation | yes |  |  | **missing** |
+| Show Log | yes |  |  | **missing** |
+| Show Logged On User | yes | yes | yes | done |
+| Show Mail Service |  |  |  | done |
+| Show Message Lengths | yes |  |  | done |
+| Show Monitored Server Statistics | yes | yes |  | **missing** |
+| Show Monitoring Profile | yes |  |  | **missing** |
+| Show Network |  |  |  | done |
+| Show Organization | yes |  |  | done |
+| Show Other Servers | yes |  |  | done |
+| Show Partner | yes |  |  | **missing** |
+| Show Port | yes |  |  | **missing** |
+| Show Print Service |  |  |  | done |
+| Show Profile | yes | yes |  | done |
+| Show RS232C Port Statistics | yes | yes |  | done |
+| Show Scavenger Log | yes | yes |  | done |
+| Show Server |  |  | yes | **missing** |
+| Show Server Log |  |  |  | done |
+| Show Server Monitor Configuration | yes | yes |  | **missing** |
+| Show Software Options | yes |  |  | **missing** |
+| Show Statistics | yes |  |  | done |
+| Show Status | yes |  |  | done |
+| Show Time | yes | yes | yes | done |
+| Show Usage | yes |  |  | done |
+| Show User | yes |  |  | done |
+| Shutdown Mail Service | yes |  |  | done |
+| Shutdown Printer | yes |  |  | done |
+| Start | yes |  |  | done |
+| Start Circuit | yes |  |  | done |
+| Start Communication | yes |  |  | **missing** |
+| Start Diagnostic |  |  |  | done |
+| Start Fujitsu 6650 Emulation |  | yes |  | **missing** |
+| Start Hitachi 560 Emulation |  | yes |  | **missing** |
+| Start IBM 3270 Emulation | yes | yes |  | **missing** |
+| Start Logging | yes |  |  | **missing** |
+| Start NEC 6300 Emulation |  | yes |  | **missing** |
+| Start Printing | yes |  |  | done |
+| Start Queuing | yes |  |  | done |
+| Start Service | yes | yes | yes | done |
+| Start Siemens 9750 Emulation |  | yes |  | **missing** |
+| Start Trace |  |  | yes | **missing** |
+| Start Univac 50 Emulation |  | yes |  | **missing** |
+| Stop | yes |  |  | done |
+| Stop Backup | yes |  |  | **missing** |
+| Stop Circuit | yes |  |  | done |
+| Stop Communication | yes |  |  | **missing** |
+| Stop Fujitsu 6650 Emulation |  | yes |  | **missing** |
+| Stop Hitachi 560 Emulation |  | yes |  | **missing** |
+| Stop IBM 3270 Emulation | yes | yes |  | **missing** |
+| Stop NEC 6300 Emulation |  | yes |  | **missing** |
+| Stop Printing |  |  |  | done |
+| Stop Queuing |  |  |  | done |
+| Stop Service |  | yes | yes | done |
+| Stop Siemens 9750 Emulation |  | yes |  | **missing** |
+| Stop Trace |  |  | yes | **missing** |
+| Stop Univac 50 Emulation |  | yes |  | **missing** |
+| Store Files |  | yes |  | **missing** |
+| Test |  | yes |  | **missing** |
+| Unload Service |  |  |  | done |
+| Unregister Server |  |  | yes | **missing** |
+| Verify Clearinghouse Entries |  | yes |  | done |
+| Verify Monitored Server |  | yes |  | **missing** |
+| Wakeup Printer |  |  |  | done |
+
+### Missing commands by service
+
+- Server: Copy Volume, Delete Remote Files, Display Summary Log, Expunge Service, Install Service, List Remote Files, Proceed, Register Server, Retrieve Files, Retrieve Remote Files, Run Files, Run Scavenger, Scavenge, Set Remote Directory, Set Software Options, Show Software Options, Show Connection Statistics, Show Ethernet Statistics, Show Files, Store Files, Test, Display Bad Page Table, Save Log.
+- Clearinghouse: Add/Change Print Service (Drongo has Rename Print Service), Backup, Compare Databases, Deactivate, Enable Manual Registration.
+- File Service: Backup File System, Copy Container, Delete Obsolete Backup Increments, Scavenge Volume, Show Backup Index, Stop Backup, List Contents, List File Attributes.
+- Mail Service: Add/Change/Delete/List/Show Foreign Gateway(s), Add/Delete/List Foreign Domain(s), Expunge Mail Gateway.
+- Print Service: Set Formatting Options, Set Printing Options, Set Target Print Service, Set/Show Interpretation.
+- External Communication Service: List All RS232C Ports, Delete Any RS232C Port, Set Flow Control, Set Protocol, Communication Interface Units, IBM 3270, Siemens 9750, Fujitsu 6650, Hitachi 560, NEC 6300 and Univac 50 hosts and emulation.
+- Internetwork Routing Service: Add/Delete X.25 Network.
+- Services not yet in Drongo: Server Monitor Service, Communications Monitoring Service, Remote Batch Service, Gateway Service, Librarian Service, Interactive Terminal Service (its own commands).
+- SDS 14 only: List/Start/Stop/Delete Trace, Show Server, Unregister Server.
+
+## Services 11.2 modules
+
+ServicesBaseConfig holds 216 modules. The Executive (NSExecA–F, Z), terminal (NSTTYA–C), prompts (TextInputImpl) and server commands (ServerCmdsImpl) are the ones Drongo mirrors; their state is in the sections above. The module-by-module list with what each does and its state is to come in this file.
+
+## SDS 12 and 14 programs
+
+| Program | Role | Status |
+|---|---|---|
+| `fileservice/p10.v4`, `p10.v5` | Filing 4 and 5 servers | Drongo serves both; comparison open |
+| `fileservice/fsadm5` (`fsadmin5` in SDS 12) | File Service administration (drawers, access lists, page limits) | messages compared; behaviour comparison open |
+| `gapbase/p3.v3` | GAP 3 server | comparison open |
+| `scsx/58adm` | Executive line editor and command dispatcher | help and flash compared (9ef9afe) |
+| `scsx/*` command scripts | Executive commands | listed above |
+| `sdsbase/init_genesis` | first-boot genesis | compared (4e42768) |
+| `etcxns/*` (courmux, xr, spcp_tcp, pexti, xpe_xr) | XNS transport on Unix | not needed: Drongo has its own transport |
