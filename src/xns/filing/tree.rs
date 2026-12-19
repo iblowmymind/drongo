@@ -39,7 +39,9 @@ pub type User = [String; 3];
 /// A file of the tree: the root, or a path under one of the drawers.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum Node {
-    Root,
+    /// The root of a volume (an index into the tree's volumes): its
+    /// children are the volume's file drawers.
+    Root(u16),
     /// The drawer `share` (an index into the service's shares) and the
     /// host path under it, empty for the drawer itself.
     In { share: usize, rel: PathBuf },
@@ -256,40 +258,67 @@ pub fn hashed_id(volume: &str, rel: &Path) -> FileId {
 /// The tree: the drawers' folders.
 pub struct Tree {
     pub shares: Vec<Share>,
+    /// The volumes (file services), by name: the shares' servers.
+    pub volumes: Vec<String>,
 }
 
 impl Tree {
     /// Plain folders only: an archive export (with a MANIFEST.tsv) is the
     /// Pup servers' alone.
     pub fn new(shares: Vec<Share>) -> Tree {
-        Tree { shares: shares.into_iter().filter(|s| !s.dir.join("MANIFEST.tsv").is_file()).collect() }
+        let shares: Vec<Share> = shares.into_iter().filter(|s| !s.dir.join("MANIFEST.tsv").is_file()).collect();
+        let mut volumes: Vec<String> = Vec::new();
+        for s in &shares {
+            if !volumes.iter().any(|v| v.eq_ignore_ascii_case(&s.server)) {
+                volumes.push(s.server.clone());
+            }
+        }
+        Tree { shares, volumes }
+    }
+
+    /// The volume whose object name is `name`.
+    pub fn volume_index(&self, name: &str) -> Option<u16> {
+        self.volumes.iter().position(|v| v.split(':').next().unwrap_or("").eq_ignore_ascii_case(name)).and_then(|i| u16::try_from(i).ok())
+    }
+
+    /// The volume a drawer is on.
+    fn volume_of(&self, share: usize) -> u16 {
+        let Some(s) = self.shares.get(share) else { return 0 };
+        self.volumes.iter().position(|v| v.eq_ignore_ascii_case(&s.server)).map_or(0, |i| i as u16)
+    }
+
+    /// Every volume's root.
+    pub fn roots(&self) -> impl Iterator<Item = Node> {
+        (0..self.volumes.len().max(1)).map(|v| Node::Root(v as u16))
     }
 
     pub fn path(&self, n: &Node) -> Option<PathBuf> {
         match n {
-            Node::Root => None,
+            Node::Root(_) => None,
             Node::In { share, rel } => Some(self.shares.get(*share)?.dir.join(rel)),
         }
     }
 
     pub fn is_dir(&self, n: &Node) -> bool {
         match n {
-            Node::Root => true,
+            Node::Root(_) => true,
             n @ Node::In { .. } => self.path(n).is_some_and(|p| p.is_dir()),
         }
     }
 
     pub fn parent(&self, n: &Node) -> Option<Node> {
         match n {
-            Node::Root => None,
-            Node::In { rel, .. } if rel.as_os_str().is_empty() => Some(Node::Root),
+            Node::Root(_) => None,
+            Node::In { share, rel } if rel.as_os_str().is_empty() => Some(Node::Root(self.volume_of(*share))),
             Node::In { share, rel } => Some(Node::In { share: *share, rel: rel.parent().map(Path::to_path_buf).unwrap_or_default() }),
         }
     }
 
     pub fn child_node(&self, dir: &Node, host: &str) -> Option<Node> {
         match dir {
-            Node::Root => self.shares.iter().position(|s| s.volume == host).map(|share| Node::In { share, rel: PathBuf::new() }),
+            Node::Root(v) => (0..self.shares.len())
+                .find(|&i| self.shares[i].volume == host && self.volume_of(i) == *v)
+                .map(|share| Node::In { share, rel: PathBuf::new() }),
             Node::In { share, rel } => Some(Node::In { share: *share, rel: rel.join(host) }),
         }
     }
@@ -318,17 +347,17 @@ impl Tree {
     /// The metadata of one node (the drawers' are kept in no sidecar).
     pub fn meta(&self, n: &Node) -> Meta {
         match (self.parent(n), n) {
-            (Some(Node::Root), _) | (None, _) => Meta::default(),
+            (Some(Node::Root(_)), _) | (None, _) => Meta::default(),
             (Some(parent), Node::In { rel, .. }) => {
                 let host = rel.file_name().map(|h| h.to_string_lossy().into_owned()).unwrap_or_default();
                 self.sidecar(&parent).remove(&host).unwrap_or_default()
             }
-            (Some(_), Node::Root) => Meta::default(),
+            (Some(_), Node::Root(_)) => Meta::default(),
         }
     }
 
     pub fn set_meta(&self, n: &Node, m: Meta) -> io::Result<()> {
-        let Some(parent) = self.parent(n).filter(|p| *p != Node::Root) else { return Ok(()) };
+        let Some(parent) = self.parent(n).filter(|p| !matches!(p, Node::Root(_))) else { return Ok(()) };
         let Node::In { rel, .. } = n else { return Ok(()) };
         let host = rel.file_name().map(|h| h.to_string_lossy().into_owned()).unwrap_or_default();
         let mut s = self.sidecar(&parent);
@@ -342,7 +371,8 @@ impl Tree {
 
     pub fn file_id(&self, n: &Node) -> FileId {
         match n {
-            Node::Root => ROOT_ID,
+            Node::Root(0) => ROOT_ID,
+            Node::Root(v) => [0, 0, 0, *v, 1],
             Node::In { share, rel } => self.meta(n).id.unwrap_or_else(|| hashed_id(&self.shares[*share].volume, rel)),
         }
     }
@@ -350,9 +380,12 @@ impl Tree {
     /// The children of a directory, in host name order.
     pub fn children(&self, dir: &Node) -> Vec<Child> {
         match dir {
-            Node::Root => self
+            Node::Root(v) => self
                 .shares
                 .iter()
+                .enumerate()
+                .filter(|(i, _)| self.volume_of(*i) == *v)
+                .map(|(_, s)| s)
                 .map(|s| Child {
                     host: s.volume.clone(),
                     path: s.dir.clone(),
@@ -398,7 +431,7 @@ impl Tree {
 
     pub fn volume(&self, n: &Node) -> Option<&str> {
         match n {
-            Node::Root => None,
+            Node::Root(_) => None,
             Node::In { share, .. } => Some(&self.shares.get(*share)?.volume),
         }
     }
@@ -406,7 +439,7 @@ impl Tree {
     /// The node's place under its drawer, for a hashed ID.
     pub fn rel<'a>(&self, n: &'a Node) -> Option<&'a Path> {
         match n {
-            Node::Root => None,
+            Node::Root(_) => None,
             Node::In { rel, .. } => Some(rel),
         }
     }

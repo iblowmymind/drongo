@@ -1,0 +1,244 @@
+//! The File Service's volumes and file drawers (`fs/config.db`), as the
+//! File Service booklet describes them.  A volume is a file service of its
+//! own, registered in the Clearinghouse under its name; its file drawers
+//! are the folders `fs/<volume>/<drawer>/`, each with an owner, a page
+//! limit and an access list.  The files in them are kept as the Filing
+//! tree keeps them (see `xns::filing::tree`).
+
+use crate::prefix::{Db, Error};
+use crate::xns::filing::tree::host_name;
+use rusqlite::{params, OptionalExtension};
+use std::path::{Path, PathBuf};
+
+pub type Result<T> = std::result::Result<T, Error>;
+
+/// Where a volume is: Create Volume leaves it open (mounted but not
+/// served), Online Volume serves it, Offline Volume takes it back, and
+/// Close Volume puts it away.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum State {
+    Closed,
+    Open,
+    Online,
+}
+
+impl State {
+    fn text(self) -> &'static str {
+        match self {
+            State::Closed => "closed",
+            State::Open => "open",
+            State::Online => "online",
+        }
+    }
+
+    fn parse(s: &str) -> State {
+        match s {
+            "online" => State::Online,
+            "open" => State::Open,
+            _ => State::Closed,
+        }
+    }
+}
+
+/// Access rights, as Filing's AccessType bits.
+pub mod rights {
+    pub const READ: u8 = 1;
+    pub const WRITE: u8 = 2;
+    /// Change the access list.
+    pub const OWNER: u8 = 4;
+    pub const ADD: u8 = 8;
+    pub const REMOVE: u8 = 16;
+    pub const ALL: u8 = READ | WRITE | OWNER | ADD | REMOVE;
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Volume {
+    /// The volume's name, "object:domain:organization".
+    pub name: String,
+    pub state: State,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Drawer {
+    pub name: String,
+    pub owner: String,
+    /// Disk pages; 0 is no limit.
+    pub page_limit: u32,
+    pub access: Vec<(String, u8)>,
+}
+
+const SCHEMA: &str = "
+CREATE TABLE IF NOT EXISTS volumes (
+    name TEXT PRIMARY KEY COLLATE NOCASE,
+    state TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS drawers (
+    volume TEXT NOT NULL COLLATE NOCASE REFERENCES volumes(name) ON DELETE CASCADE ON UPDATE CASCADE,
+    name TEXT NOT NULL COLLATE NOCASE,
+    owner TEXT NOT NULL,
+    page_limit INTEGER NOT NULL,
+    PRIMARY KEY (volume, name)
+);
+CREATE TABLE IF NOT EXISTS access (
+    volume TEXT NOT NULL COLLATE NOCASE,
+    drawer TEXT NOT NULL COLLATE NOCASE,
+    member TEXT NOT NULL COLLATE NOCASE,
+    rights INTEGER NOT NULL,
+    PRIMARY KEY (volume, drawer, member),
+    FOREIGN KEY (volume, drawer) REFERENCES drawers(volume, name) ON DELETE CASCADE ON UPDATE CASCADE
+);
+";
+
+/// The most volumes, and drawers on one, a prefix holds.
+pub const MAX_VOLUMES: usize = 64;
+pub const MAX_DRAWERS: usize = 10_000;
+
+pub struct Volumes {
+    db: Db,
+    root: PathBuf,
+}
+
+impl Volumes {
+    /// Open `fs/config.db` under the prefix folder `root` (`fs/`).
+    pub fn open(root: &Path) -> Result<Volumes> {
+        std::fs::create_dir_all(root)?;
+        Ok(Volumes { db: Db::open(&root.join("config.db"), SCHEMA)?, root: root.to_path_buf() })
+    }
+
+    /// The host folder of a volume.
+    pub fn dir(&self, volume: &str) -> PathBuf {
+        self.root.join(host_name(volume.as_bytes()))
+    }
+
+    /// The host folder of a file drawer.
+    pub fn drawer_dir(&self, volume: &str, drawer: &str) -> PathBuf {
+        self.dir(volume).join(host_name(drawer.as_bytes()))
+    }
+
+    pub fn volumes(&self) -> Result<Vec<Volume>> {
+        let c = self.db.lock();
+        let mut q = c.prepare("SELECT name, state FROM volumes ORDER BY name LIMIT ?1")?;
+        let v = q.query_map([MAX_VOLUMES as i64], |r| Ok(Volume { name: r.get(0)?, state: State::parse(&r.get::<_, String>(1)?) }))?.collect::<std::result::Result<_, _>>()?;
+        Ok(v)
+    }
+
+    pub fn volume(&self, name: &str) -> Result<Option<Volume>> {
+        let c = self.db.lock();
+        Ok(c.query_row("SELECT name, state FROM volumes WHERE name = ?1", [name], |r| Ok(Volume { name: r.get(0)?, state: State::parse(&r.get::<_, String>(1)?) })).optional()?)
+    }
+
+    /// Make a volume (open, with no drawers); false if there is one by that name.
+    pub fn create(&self, name: &str) -> Result<bool> {
+        if self.volume(name)?.is_some() || self.volumes()?.len() >= MAX_VOLUMES {
+            return Ok(false);
+        }
+        std::fs::create_dir_all(self.dir(name))?;
+        self.db.lock().execute("INSERT INTO volumes (name, state) VALUES (?1, ?2)", params![name, State::Open.text()])?;
+        Ok(true)
+    }
+
+    pub fn set_state(&self, name: &str, state: State) -> Result<()> {
+        self.db.lock().execute("UPDATE volumes SET state = ?2 WHERE name = ?1", params![name, state.text()])?;
+        Ok(())
+    }
+
+    pub fn drawers(&self, volume: &str) -> Result<Vec<Drawer>> {
+        let c = self.db.lock();
+        let mut q = c.prepare("SELECT name, owner, page_limit FROM drawers WHERE volume = ?1 ORDER BY name LIMIT ?2")?;
+        let mut v: Vec<Drawer> = q
+            .query_map(params![volume, MAX_DRAWERS as i64], |r| Ok(Drawer { name: r.get(0)?, owner: r.get(1)?, page_limit: r.get(2)?, access: Vec::new() }))?
+            .collect::<std::result::Result<_, _>>()?;
+        let mut a = c.prepare("SELECT member, rights FROM access WHERE volume = ?1 AND drawer = ?2 ORDER BY rowid")?;
+        for d in &mut v {
+            d.access = a.query_map(params![volume, d.name], |r| Ok((r.get(0)?, r.get(1)?)))?.collect::<std::result::Result<_, _>>()?;
+        }
+        Ok(v)
+    }
+
+    pub fn drawer(&self, volume: &str, name: &str) -> Result<Option<Drawer>> {
+        Ok(self.drawers(volume)?.into_iter().find(|d| d.name.eq_ignore_ascii_case(name)))
+    }
+
+    /// Add a drawer, its owner granted full access; false if it exists.
+    pub fn add_drawer(&self, volume: &str, name: &str, owner: &str, page_limit: u32) -> Result<bool> {
+        if self.drawer(volume, name)?.is_some() || self.drawers(volume)?.len() >= MAX_DRAWERS {
+            return Ok(false);
+        }
+        std::fs::create_dir_all(self.drawer_dir(volume, name))?;
+        let c = self.db.lock();
+        c.execute("INSERT INTO drawers (volume, name, owner, page_limit) VALUES (?1, ?2, ?3, ?4)", params![volume, name, owner, page_limit])?;
+        c.execute("INSERT INTO access (volume, drawer, member, rights) VALUES (?1, ?2, ?3, ?4)", params![volume, name, owner, rights::ALL])?;
+        Ok(true)
+    }
+
+    /// Rename a drawer (its folder too) and set its owner and page limit.
+    pub fn change_drawer(&self, volume: &str, name: &str, new_name: &str, owner: &str, page_limit: u32) -> Result<()> {
+        if !new_name.eq_ignore_ascii_case(name) || host_name(new_name.as_bytes()) != host_name(name.as_bytes()) {
+            std::fs::rename(self.drawer_dir(volume, name), self.drawer_dir(volume, new_name))?;
+        }
+        self.db.lock().execute(
+            "UPDATE drawers SET name = ?3, owner = ?4, page_limit = ?5 WHERE volume = ?1 AND name = ?2",
+            params![volume, name, new_name, owner, page_limit],
+        )?;
+        Ok(())
+    }
+
+    /// Give `member` `rights` to a drawer (none: take it off the list).
+    pub fn set_access(&self, volume: &str, drawer: &str, member: &str, r: u8) -> Result<()> {
+        let c = self.db.lock();
+        if r == 0 {
+            c.execute("DELETE FROM access WHERE volume = ?1 AND drawer = ?2 AND member = ?3", params![volume, drawer, member])?;
+        } else {
+            c.execute(
+                "INSERT INTO access (volume, drawer, member, rights) VALUES (?1, ?2, ?3, ?4) ON CONFLICT DO UPDATE SET rights = excluded.rights",
+                params![volume, drawer, member, r],
+            )?;
+        }
+        Ok(())
+    }
+
+    /// Remove a drawer and everything in it.
+    pub fn delete_drawer(&self, volume: &str, name: &str) -> Result<()> {
+        let d = self.drawer_dir(volume, name);
+        if d.exists() {
+            std::fs::remove_dir_all(d)?;
+        }
+        self.db.lock().execute("DELETE FROM drawers WHERE volume = ?1 AND name = ?2", params![volume, name])?;
+        Ok(())
+    }
+
+    /// Disk pages (512 bytes) a drawer's files take.
+    pub fn pages(&self, volume: &str, drawer: &str) -> u64 {
+        fn walk(p: &Path, depth: usize, files: &mut usize) -> u64 {
+            let Ok(rd) = std::fs::read_dir(p) else { return 0 };
+            let mut n = 0;
+            for e in rd.flatten() {
+                *files += 1;
+                if *files > 1_000_000 || depth > 64 {
+                    break;
+                }
+                match e.metadata() {
+                    Ok(m) if m.is_dir() => n += walk(&e.path(), depth + 1, files),
+                    Ok(m) => n += m.len().div_ceil(512),
+                    Err(_) => {}
+                }
+            }
+            n
+        }
+        walk(&self.drawer_dir(volume, drawer), 0, &mut 0)
+    }
+
+    /// The drawers of the online volumes, as the Filing tree serves them.
+    pub fn shares(&self) -> Vec<crate::store::Share> {
+        let mut v = Vec::new();
+        for vol in self.volumes().unwrap_or_default().into_iter().filter(|v| v.state == State::Online) {
+            for d in self.drawers(&vol.name).unwrap_or_default() {
+                v.push(crate::store::Share { server: vol.name.clone(), volume: d.name.clone(), dir: self.drawer_dir(&vol.name, &d.name) });
+            }
+        }
+        v
+    }
+}
+
+#[cfg(test)]
+mod tests;

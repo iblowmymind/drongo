@@ -316,3 +316,33 @@ fn a_third_party_source_is_refused_as_a_transfer_not_misread() {
     w.word(0).word(2).bytes(&[0; 20]).bytes(&sess);
     assert_eq!(s.call(5, 12, &w.done()), Fail::Transfer(TransferProblem::NoRendezvous).outcome(5));
 }
+
+/// Logon to the file service `service` (an object in Dunnock:Xerox).
+fn logon_to(s: &Arc<Service>, v: u16, service: &str) -> Outcome {
+    let mut w = Writer::default();
+    Name::new(service, "Dunnock", "Xerox").write(&mut w);
+    w.word(0).words(&name_value("John Smith"));
+    w.words(&[hash("secret")]);
+    s.call(v, 0, &w.done())
+}
+
+#[test]
+fn each_volume_is_a_file_service_of_its_own_whose_root_holds_only_its_drawers() {
+    let base = std::env::temp_dir().join(format!("dunnock-filing-volumes-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&base);
+    let share = |server: &str, drawer: &str| {
+        let dir = base.join(server).join(drawer);
+        std::fs::create_dir_all(&dir).unwrap();
+        Share { server: format!("{server}:Dunnock:Xerox"), volume: drawer.into(), dir }
+    };
+    let ch = crate::xns::clearinghouse::tests::directory_with(&[("John Smith", "secret")], Offered { filing: true, ..Offered::default() });
+    let s = Arc::new(Service::new(Tree::new(vec![share("Finance", "Ledgers"), share("Planning", "Plans")]), ch));
+    let Outcome::Return(sess) = logon_to(&s, 5, "Planning") else { panic!("logon") };
+    assert!(matches!(open(&s, 5, &sess, 0, &[attr(NAME, string_value(b"Plans"))]), Outcome::Return(_)));
+    assert!(matches!(open(&s, 5, &sess, 0, &[attr(NAME, string_value(b"Ledgers"))]), Outcome::Abort { .. }));
+    // With two volumes, a name that is neither is refused: ServiceError [serviceUnknown].
+    match logon_to(&s, 5, "Elsewhere") {
+        Outcome::Abort { error: 11, args } => assert_eq!(args, vec![0, 4]),
+        o => panic!("{o:?}"),
+    }
+}

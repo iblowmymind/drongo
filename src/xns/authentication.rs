@@ -132,6 +132,12 @@ fn now(dir: &Directory) -> i64 {
 
 /// Check credentials: who is calling, or why not.
 pub fn check(dir: &Directory, c: &Credentials) -> Result<Agent, Problem> {
+    check_for(dir, c, &dir.server)
+}
+
+/// Check credentials meant for `recipient` (strong ones are sealed with
+/// its key): a volume is a file service of its own.
+pub fn check_for(dir: &Directory, c: &Credentials, recipient: &Name) -> Result<Agent, Problem> {
     match c {
         Credentials::Simple { name, .. } if name.object.is_empty() => Ok(Agent { name: None, conversation: None }),
         Credentials::Simple { name, verifier } => {
@@ -143,7 +149,7 @@ pub fn check(dir: &Directory, c: &Credentials) -> Result<Agent, Problem> {
             }
         }
         Credentials::Strong { value, verifier } => {
-            let key = dir.db.strong_key(&dir.server).ok_or(Problem::CredentialsInvalid)?;
+            let key = dir.db.strong_key(recipient).ok_or(Problem::CredentialsInvalid)?;
             let plain = crypto::cbcc_decrypt(&key, &bytes(value)).ok_or(Problem::CredentialsInvalid)?;
             let mut r = Reader::new(&plain);
             let conversation = block(&[r.word(), r.word(), r.word(), r.word()].map(|w| w.unwrap_or(0))).ok_or(Problem::CredentialsInvalid)?;

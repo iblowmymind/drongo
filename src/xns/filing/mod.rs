@@ -90,6 +90,9 @@ pub enum InsertionProblem {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ServiceProblem {
     ServiceFull = 1,
+    ServiceUnavailable = 2,
+    /// Filing 5 and 6 only.
+    ServiceUnknown = 4,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -207,6 +210,8 @@ type Result<T, E = Fail> = std::result::Result<T, E>;
 struct Session {
     user: User,
     verifier: Vec<u16>,
+    /// The volume logged on to.
+    volume: u16,
 }
 
 /// The transient controls of an open handle.
@@ -432,7 +437,8 @@ impl Service {
     /// The file a handle names (the null handle: the root, if allowed).
     fn handle(&self, h: u32, session: u32, null_ok: bool) -> Result<Node> {
         if h == 0 {
-            return if null_ok { Ok(Node::Root) } else { Err(Fail::Handle(HandleProblem::NullDisallowed)) };
+            let volume = self.state.lock().unwrap().sessions.get(&session).map_or(0, |s| s.volume);
+            return if null_ok { Ok(Node::Root(volume)) } else { Err(Fail::Handle(HandleProblem::NullDisallowed)) };
         }
         let st = self.state.lock().unwrap();
         match st.handles.get(&h) {
@@ -498,10 +504,10 @@ impl Service {
                 return Some(n);
             }
         }
-        if self.tree.file_id(&Node::Root) == id {
-            return Some(Node::Root);
+        if let Some(root) = self.tree.roots().find(|r| self.tree.file_id(r) == id) {
+            return Some(root);
         }
-        let mut stack = vec![Node::Root];
+        let mut stack: Vec<Node> = self.tree.roots().collect();
         let mut seen = 0;
         while let Some(dir) = stack.pop() {
             for c in self.tree.children(&dir) {
@@ -593,9 +599,9 @@ impl Service {
             let host = match &at {
                 Node::In { rel, .. } if rel.as_os_str().is_empty() => self.tree.volume(&at).unwrap_or("").to_string(),
                 Node::In { rel, .. } => rel.file_name().map(|f| f.to_string_lossy().into_owned()).unwrap_or_default(),
-                Node::Root => break,
+                Node::Root(_) => break,
             };
-            let meta = if p == Node::Root { Meta::default() } else { self.tree.meta(&at) };
+            let meta = if matches!(p, Node::Root(_)) { Meta::default() } else { self.tree.meta(&at) };
             parts.push((meta.name.clone().unwrap_or_else(|| host.into_bytes()), meta.version.unwrap_or(1)));
             at = p;
         }
@@ -615,7 +621,7 @@ impl Service {
         let owned;
         let c = match (child, n) {
             (Some(c), _) => Some(c),
-            (None, Node::Root) => None,
+            (None, Node::Root(_)) => None,
             (None, Node::In { rel, .. }) => {
                 let path = self.tree.path(n)?;
                 let md = std::fs::metadata(&path).ok()?;
@@ -722,7 +728,7 @@ impl Service {
 
     /// Make a file or directory in `dir` from attributes; its node.
     fn create(&self, dir: &Node, attrs: &[Attribute], session: u32, content: Option<&[u8]>) -> Result<Node> {
-        if *dir == Node::Root {
+        if matches!(dir, Node::Root(_)) {
             return Err(Fail::Access(AccessProblem::AccessRightsInsufficient));
         }
         let is_dir = attrs.iter().find(|a| a.kind == IS_DIRECTORY).is_some_and(|a| a.value.first().is_some_and(|w| *w != 0))
@@ -768,7 +774,7 @@ impl Service {
 
     fn delete(&self, n: &Node) -> Result<()> {
         let path = self.tree.path(n).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient))?;
-        if self.tree.parent(n) == Some(Node::Root) {
+        if matches!(self.tree.parent(n), Some(Node::Root(_))) {
             // A drawer is the user's folder on the host: never removed.
             return Err(Fail::Access(AccessProblem::AccessRightsInsufficient));
         }
@@ -780,7 +786,7 @@ impl Service {
 
     /// Move or copy `n` into `dir`, with attributes changed; the new node.
     fn relocate(&self, n: &Node, dir: &Node, attrs: &[Attribute], copy: bool, session: u32) -> Result<Node> {
-        if *dir == Node::Root || matches!(self.tree.parent(n), Some(Node::Root) | None) {
+        if matches!(dir, Node::Root(_)) || matches!(self.tree.parent(n), Some(Node::Root(_)) | None) {
             return Err(Fail::Access(AccessProblem::AccessRightsInsufficient));
         }
         if let (Node::In { share: a, rel: r }, Node::In { share: b, rel: d }) = (n, dir) {
@@ -888,7 +894,7 @@ impl Service {
         Ok(Ok(match procedure {
             // Logon [service, credentials, verifier] -> session.
             0 => {
-                let _service = Name::read(r)?;
+                let service = Name::read(r)?;
                 let (kind, value) = (r.word()?, r.words()?);
                 if version >= 6 {
                     // Secondary credentials: none, simple items, or encrypted.
@@ -909,7 +915,15 @@ impl Service {
                 }
                 let verifier = r.words()?;
                 let creds = Credentials::from_parts(kind, &value, &verifier)?;
-                let agent = try_!(authentication::check(&self.dir, &creds).map_err(Fail::Authentication));
+                // The volume named; with one volume, whatever name a client gives.
+                let volume = match self.tree.volume_index(&service.object) {
+                    Some(v) => v,
+                    None if self.tree.volumes.len() <= 1 => 0,
+                    None if version >= 5 => return Ok(Err(Fail::Service(ServiceProblem::ServiceUnknown))),
+                    None => return Ok(Err(Fail::Service(ServiceProblem::ServiceUnavailable))),
+                };
+                let recipient = self.tree.volumes.get(usize::from(volume)).map_or_else(|| self.dir.server.clone(), |v| Name::parse(v, &self.dir.server));
+                let agent = try_!(authentication::check_for(&self.dir, &creds, &recipient).map_err(Fail::Authentication));
                 let who = agent.name.unwrap_or_else(|| self.dir.db.complete(&Name::default()));
                 let user = [who.organization, who.domain, who.object];
                 // A strong verifier differs on every call; simple ones repeat.
@@ -923,7 +937,7 @@ impl Service {
                     }
                 }
                 let token = st.fresh();
-                st.sessions.insert(token, Session { user, verifier: verifier_kept });
+                st.sessions.insert(token, Session { user, verifier: verifier_kept, volume });
                 let mut w = Writer::default();
                 w.long(token).words(&verifier);
                 Done::Return(w.done())

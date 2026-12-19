@@ -84,6 +84,8 @@ pub struct Server {
     pub prefix: Prefix,
     /// The Clearinghouse database (`chs/config.db`).
     pub chs: Arc<Database>,
+    /// The File Service's volumes and drawers (`fs/config.db`).
+    pub fs: Arc<crate::volumes::Volumes>,
     /// When the server started (Unix seconds).
     pub started: i64,
     state: Mutex<State>,
@@ -106,9 +108,16 @@ impl Server {
         let name = prefix.get_or(SERVER, "Server Name", "Drongo:Drongo:Xerox");
         let default = Name::parse(&name, &Name::default());
         let chs = Arc::new(Database::open(&prefix.path("chs/config.db"), prefix.sealer.clone(), Name::new("", &default.domain, &default.organization))?);
+        let fs = Arc::new(crate::volumes::Volumes::open(&prefix.path("fs"))?);
+        if fs.volumes()?.is_empty() {
+            // A new prefix serves one volume, named as the server is.
+            fs.create(&name)?;
+            fs.set_state(&name, crate::volumes::State::Online)?;
+        }
         let s = Arc::new(Server {
             prefix,
             chs,
+            fs,
             started: now_unix(),
             state: Mutex::new(State { run: BTreeMap::new(), attachment: Attachment::Detached("starting".into()), attached: None }),
             execs: Mutex::new(Vec::new()),
@@ -231,6 +240,13 @@ impl Server {
 
     /// Take up profile changes: the network attachment if it changed, and
     /// a fresh set of services.
+    /// Put the services back on the network as they are configured now
+    /// (after a volume or drawer changes), on the same attachment.
+    pub fn refresh_services(&self) {
+        let mut st = self.lock();
+        self.put_on_network(&mut st);
+    }
+
     pub fn reconfigure(&self) {
         let mut st = self.lock();
         if let Some(a) = st.attached.take() {
@@ -324,7 +340,7 @@ impl Server {
             boot_files: Vec::new(),
             file_server: on(Service::File) && pup,
             xns_filing: on(Service::File),
-            shares: self.volumes(&server),
+            shares: self.volumes(),
             pup_time: on(Service::Time) && pup,
             xns_time: on(Service::Time),
             time_offset: ClockOffset::parse(&self.profile(TIME, "Clock Offset")).unwrap_or_default(),
@@ -340,15 +356,8 @@ impl Server {
     }
 
     /// The File Service volumes: each folder in the prefix's `fs/`.
-    fn volumes(&self, server: &str) -> Vec<Share> {
-        let Ok(rd) = std::fs::read_dir(self.prefix.path("fs")) else { return Vec::new() };
-        let mut v: Vec<Share> = rd
-            .flatten()
-            .filter(|e| e.path().is_dir())
-            .map(|e| Share { server: server.to_string(), volume: e.file_name().to_string_lossy().into_owned(), dir: e.path() })
-            .collect();
-        v.sort_by(|a, b| a.volume.cmp(&b.volume));
-        v
+    fn volumes(&self) -> Vec<Share> {
+        self.fs.shares()
     }
 
     // --- Logon ---

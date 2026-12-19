@@ -44,6 +44,7 @@ pub mod clock;
 pub mod exec;
 pub mod fs;
 pub mod time;
+pub mod volumes;
 pub mod ftp;
 pub mod gv;
 pub mod leaf;

@@ -97,6 +97,24 @@ pub fn register(db: &chs::Database, server: &Name, address: Addr, offered: Offer
     Ok(())
 }
 
+/// Register a volume as the file service it is: its object, address,
+/// authentication levels, fileService property and a strong key.
+pub fn register_file_service(db: &chs::Database, volume: &Name, address: Addr) -> chs::Result<()> {
+    db.create_organization(&volume.organization)?;
+    db.create_domain(&volume.organization, &volume.domain)?;
+    if db.distinguished(volume).is_none() {
+        db.create_object(volume)?;
+    }
+    db.set_item(volume, property::ADDRESS_LIST, &address_item(address))?;
+    db.set_item(volume, property::AUTHENTICATION_LEVEL, &[1, 1])?;
+    db.set_item(volume, property::FILE_SERVICE, &chs::string_item(&volume.object))?;
+    if db.strong_key(volume).is_none() {
+        let k = crate::prefix::secret::random::<8>().map_err(|e| chs::Error::Other(e.to_string()))?;
+        db.set_strong_key(volume, Some(chs::crypto::odd_parity(k)))?;
+    }
+    Ok(())
+}
+
 /// Add a user as Add User does: the object, its user and user data
 /// properties, and its keys from the password.
 pub fn add_user(db: &chs::Database, user: &Name, password: &str, home: Option<&Name>, description: &str) -> chs::Result<()> {
@@ -170,8 +188,17 @@ impl Xns {
             return None;
         }
         let address = Addr { net: NET, host: SERVER_MAC, socket: COURIER_SOCKET };
-        let offered = Offered { filing: s.xns_filing, ..Offered::default() };
         let object = if s.server_object.is_empty() { crate::services::DEFAULT_SERVER } else { &s.server_object };
+        // The volumes are file services: the server is one if a volume is
+        // named as it is (or, with no volumes yet, as Dunnock's are).
+        let mut volumes: Vec<&str> = Vec::new();
+        for sh in &s.shares {
+            if !volumes.iter().any(|v| v.eq_ignore_ascii_case(&sh.server)) {
+                volumes.push(&sh.server);
+            }
+        }
+        let serves = |v: &&str| v.split(':').next().unwrap_or("").eq_ignore_ascii_case(object);
+        let offered = Offered { filing: s.xns_filing && (volumes.is_empty() || volumes.iter().any(serves)), ..Offered::default() };
         let or = |v: &str, d: &str| if v.trim().is_empty() { d.to_string() } else { v.to_string() };
         let domain = or(&s.xns_domain, crate::services::DEFAULT_DOMAIN);
         let organization = or(&s.xns_organization, crate::services::DEFAULT_ORGANIZATION);
@@ -191,6 +218,11 @@ impl Xns {
         // A failed registration leaves the database as it was; calls are
         // answered from what is there.
         let _ = register(&db, &server, address, offered, &format!("{} Clearinghouse", server.object));
+        if s.xns_filing {
+            for v in volumes.iter().filter(|v| !serves(v)) {
+                let _ = register_file_service(&db, &Name::parse(v, &server), address);
+            }
+        }
         let dir = Arc::new(Directory { db, server, address, clock_offset: crate::server_clock_offset(s.time_offset) });
         let filing = s.xns_filing.then(|| Arc::new(filing::Service::new(filing::tree::Tree::new(s.shares.clone()), dir.clone())));
         Some(Xns { programs: Arc::new(Programs { dir, filing }), conns: Mutex::new(HashMap::new()), next_id: Mutex::new((super::store::now_unix() as u16) | 1) })
