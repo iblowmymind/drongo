@@ -22,6 +22,7 @@
 //! The words, prompts and messages are those of Services 10 and 11 (the
 //! manuals and the messages in the Services 11.2 software).
 
+pub mod bs;
 pub mod chs;
 pub mod commands;
 pub mod fs;
@@ -173,6 +174,7 @@ impl<'a> Session<'a> {
     fn available(&self) -> Vec<&'static Command> {
         let mut v: Vec<&'static Command> = commands::ALL
             .iter()
+            .chain(bs::COMMANDS)
             .chain(chs::COMMANDS)
             .chain(fs::COMMANDS)
             .chain(ps::COMMANDS)
@@ -212,7 +214,7 @@ impl<'a> Session<'a> {
         let cmds = self.available();
         let contexts = self.server.contexts();
         let complete = |buf: &str, how: Complete| completion(&cmds, &contexts, buf, how);
-        let line = match edit(self.term, Echo::Plain, Some(&complete))? {
+        let line = match edit(self.term, Echo::Plain, Some(&complete), "")? {
             Edited::Help(buf) => {
                 self.term.put("?\n")?;
                 let text = help(&cmds, &contexts, &buf);
@@ -246,8 +248,18 @@ impl<'a> Session<'a> {
     }
 
     pub fn ask_with(&mut self, prompt: &str, echo: Echo) -> Result<String, Stop> {
+        self.ask_full(prompt, echo, "")
+    }
+
+    /// Ask with an answer already typed (`File List: *`): RETURN takes
+    /// it, and typing replaces it.
+    pub fn ask_default(&mut self, prompt: &str, default: &str) -> Result<String, Stop> {
+        self.ask_full(prompt, Echo::Plain, default)
+    }
+
+    fn ask_full(&mut self, prompt: &str, echo: Echo, default: &str) -> Result<String, Stop> {
         self.term.put(&format!("{prompt}: "))?;
-        let r = edit(self.term, echo, None)?;
+        let r = edit(self.term, echo, None, default)?;
         self.term.put("\n")?;
         match r {
             Edited::Line(l) | Edited::Help(l) => Ok(l.trim().to_string()),
@@ -369,6 +381,11 @@ fn completion(cmds: &[&'static Command], contexts: &[Service], buf: &str, how: C
     let mut words: Vec<&str> = found.iter().filter_map(|n| n.split(' ').nth(i)).collect();
     words.sort_unstable_by_key(|w| w.to_ascii_lowercase());
     words.dedup_by(|a, b| a.eq_ignore_ascii_case(b));
+    // A word typed in full is taken even when a longer one begins with
+    // it (File, not Files).
+    if let Some(w) = words.iter().find(|w| w.eq_ignore_ascii_case(typed[i])) {
+        words = vec![w];
+    }
     if words.len() != 1 {
         return None;
     }
@@ -429,8 +446,10 @@ fn columns(words: &[&str]) -> String {
 
 /// Edit a line: printable keys, BACKSPACE, Ctrl-W, Ctrl-X; RETURN ends
 /// it, Ctrl-C cancels, and with a completer SPACE, ESC and `?` work too.
-fn edit(term: &mut dyn Term, echo: Echo, complete: Option<&dyn Fn(&str, Complete) -> Option<String>>) -> Result<Edited, Stop> {
-    let mut buf = String::new();
+/// A `default` is shown already typed; the first printable key replaces it.
+fn edit(term: &mut dyn Term, echo: Echo, complete: Option<&dyn Fn(&str, Complete) -> Option<String>>, default: &str) -> Result<Edited, Stop> {
+    let mut buf = default.to_string();
+    let mut fresh = !default.is_empty();
     let shows = !term.echoes();
     let rub = |term: &mut dyn Term, n: usize| -> io::Result<()> {
         if shows && n > 0 {
@@ -447,8 +466,12 @@ fn edit(term: &mut dyn Term, echo: Echo, complete: Option<&dyn Fn(&str, Complete
         }
         Ok(())
     };
+    if shows {
+        term.put(default)?;
+    }
     loop {
         let k = term.key()?;
+        let first = std::mem::replace(&mut fresh, false);
         match k {
             term::RETURN => return Ok(Edited::Line(buf)),
             term::CTRL_C => {
@@ -492,6 +515,10 @@ fn edit(term: &mut dyn Term, echo: Echo, complete: Option<&dyn Fn(&str, Complete
                 }
             }
             0x20..=0x7e => {
+                if first {
+                    rub(term, buf.chars().count())?;
+                    buf.clear();
+                }
                 buf.push(k as char);
                 show(term, &(k as char).to_string())?;
             }

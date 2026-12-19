@@ -91,14 +91,14 @@ fn a_stopped_service_is_started_again_and_list_services_shows_it() {
 #[test]
 fn change_profile_walks_sections_and_entries_and_checks_values() {
     let srv = server("profile");
-    let sections = "Section to be changed\n1 Network\n2 Pup Service\n3 Server\n4 Time Service\nEnter choice number: ";
-    let out = session(&srv, "change profile\r3\r2\rOur server\r5\r99\r3\r\r\r", false);
+    let sections = "Section to be changed\n1 Boot Service\n2 Network\n3 Pup Service\n4 Server\n5 Time Service\nEnter choice number: ";
+    let out = session(&srv, "change profile\r4\r2\rOur server\r5\r99\r3\r\r\r", false);
     assert!(out.contains(sections), "{out}");
     assert!(out.contains("Server Description: Our server\n"), "{out}");
     assert!(out.contains("Number of Remote Execs: 99\nInvalid number.\nNumber of Remote Execs: 3\n"), "{out}");
     assert_eq!(srv.profile("Server", "Server Description"), "Our server");
     assert_eq!(srv.profile("Server", "Number of Remote Execs"), "3");
-    let out = session(&srv, "show profile\r3\r\r", false);
+    let out = session(&srv, "show profile\r4\r\r", false);
     assert!(out.contains("[Server]\nServer Version: ") && out.contains("Number of Remote Execs: 0-003\n"), "{out}");
     assert!(out.contains("Active Service: Clearinghouse Service\n"), "{out}");
 }

@@ -1,0 +1,206 @@
+//! The Boot Service: the files in its database (the server's working
+//! directory, the prefix's `boot/`), the configuration profile that
+//! numbers them, and the statistics List Boot Statistics shows.
+//!
+//! The profile (`BootService.profile` on the Standard Etherboot Files
+//! floppies, or the file the profile's Boot Service "Profile File" names)
+//! has an entry for each file, as the Boot Service booklet gives it:
+//!
+//! ```text
+//! -- comment
+//! Key: DLion Germ 25200000030 DLion.germ
+//! ```
+//!
+//! type of hardware, type of file (Microcode, Germ or Boot), the boot file
+//! number in octal, and the file's name.  It is read each time the service
+//! starts; an entry with a bad field, or whose file is not in the working
+//! directory, is left out with a message in the server log.
+//!
+//! Drongo adds hardware types for the Pup boot server: `Alto`, `Dolphin`
+//! and `Dorado` entries are EFTP boot files, numbered in octal as Alto
+//! boot files are (`Key: Alto Boot 10 NetExec.boot`).
+
+use crate::BootFile;
+use std::collections::HashSet;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::Mutex;
+
+/// The profile's name when the server profile names none.
+pub const PROFILE_FILE: &str = "BootService.profile";
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FileType {
+    Microcode,
+    Germ,
+    Boot,
+}
+
+/// One profile entry.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Entry {
+    pub hardware: String,
+    pub file_type: FileType,
+    /// XNS (48-bit) or Pup (16-bit) boot file number.
+    pub xns: bool,
+    pub number: u64,
+    pub name: String,
+}
+
+const XNS_HARDWARE: &[&str] = &["DLion", "DLionTrident", "Dove", "DLight"];
+const PUP_HARDWARE: &[&str] = &["Alto", "Dolphin", "Dorado"];
+
+/// The entries of a profile, and a message for each line left out.
+pub fn parse_profile(text: &str) -> (Vec<Entry>, Vec<String>) {
+    let (mut entries, mut problems) = (Vec::new(), Vec::new());
+    for line in text.split(['\r', '\n']) {
+        let line = line.split("--").next().unwrap_or("").trim();
+        if line.is_empty() {
+            continue;
+        }
+        let Some(rest) = line.strip_prefix("Key:").or_else(|| line.strip_prefix("key:")) else {
+            problems.push(format!("Invalid profile entry: {line}"));
+            continue;
+        };
+        let f: Vec<&str> = rest.split_whitespace().collect();
+        let [hardware, file_type, number, name] = f[..] else {
+            problems.push(format!("Invalid profile entry: {line}"));
+            continue;
+        };
+        let hardware = hardware.trim_end_matches(':');
+        let xns = if let Some(h) = XNS_HARDWARE.iter().find(|h| h.eq_ignore_ascii_case(hardware)) {
+            Some((true, *h))
+        } else {
+            PUP_HARDWARE.iter().find(|h| h.eq_ignore_ascii_case(hardware)).map(|h| (false, *h))
+        };
+        let Some((xns, hardware)) = xns else {
+            problems.push(format!("Invalid type of hardware in profile entry: {line}"));
+            continue;
+        };
+        let file_type = match file_type.to_ascii_lowercase().as_str() {
+            "microcode" => FileType::Microcode,
+            "germ" => FileType::Germ,
+            "boot" => FileType::Boot,
+            _ => {
+                problems.push(format!("Invalid type of file in profile entry: {line}"));
+                continue;
+            }
+        };
+        let max = if xns { 0xffff_ffff_ffff } else { 0xffff };
+        match u64::from_str_radix(number, 8).ok().filter(|n| *n <= max) {
+            Some(number) => entries.push(Entry { hardware: hardware.to_string(), file_type, xns, number, name: name.to_string() }),
+            None => problems.push(format!("Invalid boot file number format in profile entry. {line}")),
+        }
+    }
+    (entries, problems)
+}
+
+/// List Boot Statistics' counts, since the service started.
+#[derive(Debug, Default)]
+pub struct Stats {
+    pub boot_requested: AtomicU64,
+    pub boot_sent: AtomicU64,
+    pub microcode_requested: AtomicU64,
+    pub microcode_sent: AtomicU64,
+    microcode: Mutex<HashSet<(bool, u64)>>,
+}
+
+impl Stats {
+    /// A request for a boot file, and whether this server had it.
+    pub fn count(&self, xns: bool, number: u64, found: bool) {
+        let microcode = self.microcode.lock().unwrap_or_else(|p| p.into_inner()).contains(&(xns, number));
+        let (asked, sent) = if microcode { (&self.microcode_requested, &self.microcode_sent) } else { (&self.boot_requested, &self.boot_sent) };
+        asked.fetch_add(1, Ordering::Relaxed);
+        if found {
+            sent.fetch_add(1, Ordering::Relaxed);
+        }
+    }
+
+    fn reset(&self, microcode: HashSet<(bool, u64)>) {
+        for c in [&self.boot_requested, &self.boot_sent, &self.microcode_requested, &self.microcode_sent] {
+            c.store(0, Ordering::Relaxed);
+        }
+        *self.microcode.lock().unwrap_or_else(|p| p.into_inner()) = microcode;
+    }
+}
+
+pub struct BootService {
+    dir: PathBuf,
+    pub stats: std::sync::Arc<Stats>,
+    files: Mutex<Vec<BootFile>>,
+}
+
+impl BootService {
+    pub fn open(dir: &Path) -> std::io::Result<BootService> {
+        std::fs::create_dir_all(dir)?;
+        Ok(BootService { dir: dir.to_path_buf(), stats: Default::default(), files: Mutex::new(Vec::new()) })
+    }
+
+    /// The working directory.
+    pub fn dir(&self) -> &Path {
+        &self.dir
+    }
+
+    /// A working-directory file by name, without regard to case.
+    pub fn find(&self, name: &str) -> Option<PathBuf> {
+        self.list("*").into_iter().find(|(n, _, _)| n.eq_ignore_ascii_case(name)).map(|(n, _, _)| self.dir.join(n))
+    }
+
+    /// Working-directory files matching `pattern`: name, created (Unix
+    /// seconds) and bytes, by name.
+    pub fn list(&self, pattern: &str) -> Vec<(String, i64, u64)> {
+        let mut v: Vec<(String, i64, u64)> = std::fs::read_dir(&self.dir)
+            .into_iter()
+            .flatten()
+            .flatten()
+            .filter_map(|e| {
+                let m = e.metadata().ok().filter(std::fs::Metadata::is_file)?;
+                let name = e.file_name().into_string().ok()?;
+                let t = m.modified().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map_or(0, |d| d.as_secs() as i64);
+                crate::chs::matches(pattern, &name).then_some((name, t, m.len()))
+            })
+            .collect();
+        v.sort_by_key(|(n, _, _)| n.to_ascii_lowercase());
+        v
+    }
+
+    /// Read the profile and set up the database, as at Boot Service
+    /// startup; each message goes to `log`.
+    pub fn activate(&self, profile: &str, log: &dyn Fn(&str)) {
+        log("Activating Files In Database.");
+        let text = match self.find(profile).map(std::fs::read) {
+            Some(Ok(b)) => String::from_utf8_lossy(&b).into_owned(),
+            _ => {
+                log(&format!("{profile} is not on this disk."));
+                String::new()
+            }
+        };
+        let (entries, problems) = parse_profile(&text);
+        for p in problems {
+            log(&p);
+        }
+        let mut files = Vec::new();
+        let mut microcode = HashSet::new();
+        for e in entries {
+            let Some(path) = self.find(&e.name) else {
+                log(&format!("{} of (#{:o}) is not on this disk.", e.name, e.number));
+                continue;
+            };
+            if e.file_type == FileType::Microcode {
+                microcode.insert((e.xns, e.number));
+            }
+            files.retain(|f: &BootFile| !(f.xns == e.xns && f.number == e.number));
+            files.push(BootFile { xns: e.xns, number: e.number, file: path.to_string_lossy().into_owned() });
+        }
+        self.stats.reset(microcode);
+        *self.files.lock().unwrap_or_else(|p| p.into_inner()) = files;
+    }
+
+    /// The database as last activated.
+    pub fn files(&self) -> Vec<BootFile> {
+        self.files.lock().unwrap_or_else(|p| p.into_inner()).clone()
+    }
+}
+
+#[cfg(test)]
+mod tests;

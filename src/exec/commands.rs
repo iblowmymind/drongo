@@ -16,10 +16,14 @@ pub static ALL: &[Command] = &[
     cmd("Activate Service", Access::Enabled, always, activate),
     cmd("Change Profile", Access::Enabled, always, change_profile),
     cmd("Deactivate Service", Access::Enabled, always, deactivate),
+    cmd("Delete Files", Access::Enabled, always, delete_files),
     cmd("Delete Scavenger Log", Access::Enabled, always, no_scavenger_logs),
     cmd("Disable", Access::LoggedOn, is_enabled, disable),
+    cmd("Eject Floppy", Access::Enabled, always, eject_floppy),
     cmd("Enable", Access::LoggedOn, is_not_enabled, enable),
+    cmd("Insert Floppy", Access::Enabled, always, insert_floppy),
     cmd("List Executives", Access::Anyone, always, list_executives),
+    cmd("List Files", Access::LoggedOn, always, list_files),
     cmd("List Scavenger Logs", Access::Enabled, always, no_scavenger_logs),
     cmd("List Services", Access::Anyone, always, list_services),
     cmd("List Software Options", Access::Enabled, always, list_software_options),
@@ -405,5 +409,62 @@ fn change_profile(s: &mut Session) -> Outcome {
     } else {
         s.say("No changes made.")?;
     }
+    Ok(())
+}
+
+// --- The working directory and the floppy drive ---
+
+/// List Files: working-directory files matching a pattern, with dates.
+fn list_files(s: &mut Session) -> Outcome {
+    let pattern = s.ask_default("File List", "*")?;
+    for (name, t, _) in s.server.boot.list(&pattern) {
+        s.say(&format::file_line(&name, t))?;
+    }
+    Ok(())
+}
+
+fn delete_files(s: &mut Session) -> Outcome {
+    let pattern = s.ask("File List")?;
+    if pattern.is_empty() {
+        return Ok(());
+    }
+    let files = s.server.boot.list(&pattern);
+    let (mut n, mut pages) = (0, 0);
+    for (name, _, bytes) in files {
+        s.term.put(&format!("Deleting {name} ... "))?;
+        match std::fs::remove_file(s.server.boot.dir().join(&name)) {
+            Ok(()) => {
+                s.say("done")?;
+                n += 1;
+                pages += bytes.div_ceil(512) + 1;
+            }
+            Err(e) => s.say(&format!("not deleted: {e}"))?,
+        }
+    }
+    s.say(&format!("{n} file(s), {pages} disk pages deleted."))?;
+    Ok(())
+}
+
+/// Insert Floppy (Drongo's): put a floppy image (ImageDisk or raw) in
+/// the server's floppy drive, for the floppy commands to read.
+fn insert_floppy(s: &mut Session) -> Outcome {
+    let path = s.ask("Floppy image file")?;
+    if path.is_empty() {
+        return Ok(());
+    }
+    let path = std::path::PathBuf::from(path);
+    match crate::floppy::Floppy::open(&path) {
+        Ok(f) => {
+            *s.server.floppy.lock().unwrap_or_else(|p| p.into_inner()) = Some(path);
+            s.say(&format!("Floppy disk \"{}\" inserted.", f.label))?;
+        }
+        Err(p) => s.say(p.message())?,
+    }
+    Ok(())
+}
+
+fn eject_floppy(s: &mut Session) -> Outcome {
+    let had = s.server.floppy.lock().unwrap_or_else(|p| p.into_inner()).take();
+    s.say(if had.is_some() { "Floppy disk ejected." } else { "No floppy disk in drive." })?;
     Ok(())
 }

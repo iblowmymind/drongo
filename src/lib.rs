@@ -37,11 +37,13 @@
 //! [`fs::write_atomic`].
 
 mod boot;
+pub mod boot_service;
 pub mod bsp;
 pub mod catalog;
 pub mod chs;
 pub mod clock;
 pub mod exec;
+pub mod floppy;
 pub mod fs;
 pub mod time;
 pub mod volumes;
@@ -547,7 +549,7 @@ fn start_pup_services(
     }
 
     // Boot files.
-    let boot = Arc::new(Boot { files, store, busy: Mutex::new(Vec::new()), spp: Mutex::new(HashMap::new()) });
+    let boot = Arc::new(Boot { files, store, stats: s.boot_stats.clone(), busy: Mutex::new(Vec::new()), spp: Mutex::new(HashMap::new()) });
 
     // Gateway information and misc services on every host.
     let time_clock = time_clock_offset;

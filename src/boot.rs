@@ -12,6 +12,7 @@ use std::time::Duration;
 pub(super) struct Boot {
     pub(super) files: Vec<BootFile>,
     pub(super) store: Arc<store::FileStore>,
+    pub(super) stats: Option<Arc<crate::boot_service::Stats>>,
     pub(super) busy: Mutex<Vec<([u8; 6], u64)>>,
     /// SPP boot transfers in progress, by requester and its connection ID.
     pub(super) spp: Mutex<HashMap<([u8; 6], u16), SppBoot>>,
@@ -55,6 +56,14 @@ impl Boot {
     /// host file.  Archive folders serve here whether or not the file
     /// server is on.
     pub(super) fn read(&self, xns: bool, number: u64) -> Option<(String, Vec<u8>)> {
+        let found = self.file(xns, number);
+        if let Some(s) = &self.stats {
+            s.count(xns, number, found.is_some());
+        }
+        found
+    }
+
+    fn file(&self, xns: bool, number: u64) -> Option<(String, Vec<u8>)> {
         let bf = self.files.iter().find(|b| b.xns == xns && b.number == number)?;
         let path = bf.path(&self.store)?;
         let data = std::fs::read(&path).ok()?;

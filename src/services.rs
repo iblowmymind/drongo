@@ -246,6 +246,8 @@ pub struct Services {
     pub spooler: Option<std::sync::Arc<crate::print::spooler::Spooler>>,
     /// The Mail Service's mailboxes and messages; None serves no mail.
     pub mail: Option<std::sync::Arc<crate::mail::Store>>,
+    /// Where boot requests are counted (List Boot Statistics).
+    pub boot_stats: Option<std::sync::Arc<crate::boot_service::Stats>>,
 }
 
 /// What a file drawer allows, and to whom.
@@ -310,6 +312,7 @@ impl Services {
             drawer_policy: Vec::new(),
             spooler: None,
             mail: None,
+            boot_stats: None,
         }
     }
 

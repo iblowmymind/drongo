@@ -10,7 +10,7 @@ use crate::catalog::Service;
 use crate::chs::{Database, Name};
 use crate::exec::User;
 use crate::net::{self, hub::Hub, Port};
-use crate::prefix::profile::{self, NETWORK, PUP, SERVER, TIME};
+use crate::prefix::profile::{self, BOOT, NETWORK, PUP, SERVER, TIME};
 use crate::prefix::Prefix;
 use crate::services::{Account, Services};
 use crate::store::{now_unix, Share};
@@ -90,6 +90,10 @@ pub struct Server {
     pub spool: Arc<crate::print::spooler::Spooler>,
     /// The Mail Service's mailboxes and messages (`mail/config.db`).
     pub mail: Arc<crate::mail::Store>,
+    /// The Boot Service's working directory and database (`boot/`).
+    pub boot: Arc<crate::boot_service::BootService>,
+    /// The floppy image in the drive (Insert Floppy), if any.
+    pub floppy: Mutex<Option<std::path::PathBuf>>,
     /// When the server started (Unix seconds).
     pub started: i64,
     state: Mutex<State>,
@@ -125,12 +129,15 @@ impl Server {
         }
         spool.run();
         let mail = Arc::new(crate::mail::Store::open(&prefix.path("mail"))?);
+        let boot = Arc::new(crate::boot_service::BootService::open(&prefix.path("boot"))?);
         let s = Arc::new(Server {
             prefix,
             chs,
             fs,
             spool,
             mail,
+            boot,
+            floppy: Mutex::new(None),
             started: now_unix(),
             state: Mutex::new(State { run: BTreeMap::new(), attachment: Attachment::Detached("starting".into()), attached: None }),
             execs: Mutex::new(Vec::new()),
@@ -139,6 +146,7 @@ impl Server {
             let mut st = s.lock();
             st.attachment = s.attach_network();
             for svc in s.prefix.active() {
+                s.starting(svc);
                 st.run.insert(svc, Run::Started);
             }
             s.put_on_network(&mut st);
@@ -226,9 +234,19 @@ impl Server {
         if st.run.contains_key(&s) {
             return Err(Refused::AlreadyRun);
         }
+        self.starting(s);
         st.run.insert(s, Run::Started);
         self.put_on_network(&mut st);
         Ok(())
+    }
+
+    /// What a service does as it starts: the Boot Service reads its
+    /// profile.
+    fn starting(&self, s: Service) {
+        if s == Service::Boot {
+            let profile = self.profile(BOOT, "Profile File");
+            self.boot.activate(&profile, &|m| self.log("Boot Service", m));
+        }
     }
 
     pub fn start_service(&self, s: Service) -> Result<(), Refused> {
@@ -245,6 +263,9 @@ impl Server {
             None => return Err(Refused::NotRun),
             Some(r) if *r == to => return Err(if to == Run::Started { Refused::AlreadyStarted } else { Refused::AlreadyStopped }),
             Some(_) => {}
+        }
+        if to == Run::Started {
+            self.starting(s);
         }
         st.run.insert(s, to);
         self.put_on_network(&mut st);
@@ -350,7 +371,7 @@ impl Server {
         Services {
             pup_boot: on(Service::Boot) && pup,
             xns_boot: on(Service::Boot),
-            boot_files: Vec::new(),
+            boot_files: if on(Service::Boot) { self.boot.files() } else { Vec::new() },
             file_server: on(Service::File) && pup,
             xns_filing: on(Service::File),
             shares: self.volumes(),
@@ -368,6 +389,7 @@ impl Server {
             drawer_policy: self.fs.policy(),
             spooler: on(Service::Print).then(|| self.spool.clone()),
             mail: on(Service::Mail).then(|| self.mail.clone()),
+            boot_stats: Some(self.boot.stats.clone()),
         }
     }
 
