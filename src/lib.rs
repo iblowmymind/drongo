@@ -44,6 +44,8 @@ pub mod time;
 pub mod ftp;
 pub mod gv;
 pub mod leaf;
+pub mod net;
+pub mod prefix;
 pub mod print;
 pub mod services;
 pub mod store;
@@ -420,7 +422,9 @@ pub struct LocalLink {
     net: Arc<PupNet>,
     tx: Sender<Vec<u8>>,
     rx: Receiver<Vec<u8>>,
-    local: [u8; 6],
+    /// The machine's address: frames for others are not its (None: a
+    /// station on a shared network, which takes every frame).
+    local: Option<[u8; 6]>,
 }
 
 impl Drop for LocalLink {
@@ -441,7 +445,7 @@ impl LocalLink {
         self.net.clock.tick();
         while let Ok(f) = self.rx.try_recv() {
             let dst = &f[0..6];
-            if dst == self.local || dst[0] & 1 != 0 {
+            if self.local.is_none_or(|l| dst == l) || dst[0] & 1 != 0 {
                 return Some(f);
             }
         }
@@ -728,6 +732,14 @@ impl Drop for Pup3 {
 }
 
 impl LocalLink {
+    /// The services as one station of a shared network: they take frames
+    /// sent to them or to a group, from any machine.
+    pub fn shared(s: services::Services, time_clock_offset: i64) -> LocalLink {
+        let mut l = Self::start_with_time_clock(s, 0, time_clock_offset, SERVER_MAC);
+        l.local = None;
+        l
+    }
+
     pub fn start(s: services::Services, clock_offset: i64, local: [u8; 6]) -> LocalLink {
         Self::start_with_time_clock(s, clock_offset, clock_offset, local)
     }
@@ -738,7 +750,7 @@ impl LocalLink {
         let (tx_in, rx_in) = channel::<Vec<u8>>();
         let (tx_out, rx_out) = channel::<Vec<u8>>();
         let (net, boot) = start_pup_services(Output::Ethernet10(tx_out), PUP_NET, s, clock_offset, time_clock_offset, true);
-        let link = LocalLink { net: net.clone(), tx: tx_in, rx: rx_out, local };
+        let link = LocalLink { net: net.clone(), tx: tx_in, rx: rx_out, local: Some(local) };
         if let Some(x) = &xns {
             x.start_timer(&net);
         }

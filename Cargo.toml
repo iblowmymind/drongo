@@ -1,15 +1,45 @@
 [package]
-name = "dunnock-localnet"
-version.workspace = true
-edition.workspace = true
-license.workspace = true
-description = "Xerox local network services (Pup, XNS) as a library: boot, file, name, time and mail servers for emulated or real workstations"
+name = "drongo"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Xerox Network Services for modern platforms: a complete Services package (Clearinghouse, Authentication, File, Print, Mail, External Communication, Boot, Time and the Pup servers) run from a prefix"
+repository = "https://github.com/iblowmymind/drongo"
 
 [lib]
 path = "src/lib.rs"
 
-[lints]
-workspace = true
+[[bin]]
+name = "drongo"
+path = "src/bin/drongo.rs"
+
+[[bin]]
+name = "drongo-executive"
+path = "src/bin/drongo-executive.rs"
 
 [dependencies]
+chacha20poly1305 = "0.11.0"
+des = "0.9.0"
+getrandom = "0.3"
 miniz_oxide = "0.8"
+rusqlite = { version = "0.44", features = ["bundled"] }
+sha2 = "0.11.3"
+
+[lints.rust]
+unused_must_use = "deny"
+
+[lints.clippy]
+# No unfinished or debugging code, and no silent suppressions: a lint is
+# switched off only with `#[expect(.., reason = "..")]`.
+dbg_macro = "deny"
+todo = "deny"
+unimplemented = "deny"
+allow_attributes_without_reason = "deny"
+# A `_` arm that stands for exactly one variant hides the next one added.
+match_wildcard_for_single_variants = "deny"
+# Protocol handlers take the fields of a packet as arguments and keep
+# tables of raw wire values.
+too_many_arguments = "allow"
+needless_range_loop = "allow"
+type_complexity = "allow"
+large_enum_variant = "allow"
