@@ -198,7 +198,7 @@ fn listed(name: &str) -> String {
 
 fn list_fonts(s: &mut Session) -> Outcome {
     let Some(p) = select_printer(s)? else { return Ok(()) };
-    let files = font_files(&s.server.spool.fonts_dir(&p.name));
+    let files = s.server.spool.fonts(&p.name);
     if files.is_empty() {
         return s.say("No fonts installed.").map_err(Stop::from);
     }
@@ -209,7 +209,7 @@ fn list_fonts(s: &mut Session) -> Outcome {
 fn delete_font(s: &mut Session) -> Outcome {
     let Some(p) = select_printer(s)? else { return Ok(()) };
     let (mut files, mut pages) = (0, 0);
-    for (n, f) in font_files(&s.server.spool.fonts_dir(&p.name)) {
+    for (n, f) in s.server.spool.fonts(&p.name) {
         if s.confirm(&format!("Delete {}?", listed(&n)))? {
             let size = std::fs::metadata(&f).map_or(0, |m| m.len().div_ceil(512));
             s.term.put(&format!("Deleting {} ... ", listed(&n)))?;
@@ -240,18 +240,10 @@ fn install_font(s: &mut Session) -> Outcome {
         Ok(d) => d,
         Err(e) => return s.say(&format!("Problem: {e}")).map_err(Stop::from),
     };
-    if let Err(e) = crate::print::interpress::font_vector(&data) {
-        return s.say(&format!("Problem: Not an Interpress font: {e}")).map_err(Stop::from);
-    }
     let default = std::path::Path::new(&path).file_name().and_then(|f| f.to_str()).unwrap_or("Font").to_string();
     let typed = s.ask(&format!("Font name (as Xerox.XC1-1-1.Modern) [{default}]"))?;
     let name = if typed.is_empty() { default } else { format!("{typed}.ip") };
-    if name.contains(['/', '\\']) || name.starts_with('.') {
-        return s.say("Problem: Malformed font name").map_err(Stop::from);
-    }
-    let dir = s.server.spool.fonts_dir(&p.name);
-    let r = std::fs::create_dir_all(&dir).and_then(|()| crate::fs::write_atomic(&dir.join(&name), &data));
-    match r {
+    match s.server.spool.install_font(&p.name, &name, &data) {
         Ok(()) => s.say(&format!("Installed {}, {} disk pages.", name.trim_end_matches(".ip"), (data.len() as u64).div_ceil(512))).map_err(Stop::from),
         Err(e) => s.say(&format!("Problem: {e}")).map_err(Stop::from),
     }

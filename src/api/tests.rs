@@ -230,3 +230,90 @@ fn a_disabled_service_is_not_run_and_off_the_active_list_until_enabled() {
     assert_eq!(s.state(irs), Some(crate::server::Run::Started));
     assert!(s.prefix.active().contains(&irs));
 }
+
+#[test]
+fn the_manager_reads_version_metrics_sessions_and_tails_the_log_by_id() {
+    let s = server("metrics");
+    let read = token(&s, "Monitor", Scope::Read);
+    let v = call(&s, &read, "system.version", Value::Null);
+    assert_eq!(v["result"]["api"], methods::API_VERSION, "{v}");
+    assert_eq!(v["result"]["drongo"], env!("CARGO_PKG_VERSION"));
+    let m = call(&s, &read, "server.metrics", Value::Null);
+    for service in ["clearinghouse", "authentication", "file", "mail", "print", "boot", "ecs", "irs"] {
+        assert!(m["result"][service].is_object(), "{service} missing: {m}");
+    }
+    assert_eq!(call(&s, &read, "server.sessions", Value::Null)["result"], json!([]));
+    let last = call(&s, &read, "server.log", json!({"limit": 1}))["result"][0]["id"].as_u64().unwrap();
+    s.log("Test", "a line after the tail");
+    let tail = call(&s, &read, "server.log", json!({"after": last}));
+    let lines = tail["result"].as_array().unwrap();
+    assert_eq!(lines.len(), 1, "{tail}");
+    assert_eq!(lines[0]["message"], "a line after the tail");
+}
+
+#[test]
+fn domains_drawers_and_volumes_are_changed_and_browsed_through_the_api() {
+    let s = server("fsapi");
+    let admin = token(&s, "Admin", Scope::Admin);
+    let ok = |r: Value| assert!(r.get("error").is_none(), "{r}");
+    ok(call(&s, &admin, "chs.domain.add", json!({"domain": "Lab:Xerox"})));
+    assert!(s.chs.domain_exists("Xerox", "Lab"));
+    ok(call(&s, &admin, "chs.create", json!({"name": "Printer:Lab:Xerox"})));
+    let d = call(&s, &admin, "chs.objects", json!({"pattern": "*:Lab:Xerox", "detail": true}));
+    assert_eq!(d["result"][0]["name"], "Printer:Lab:Xerox", "{d}");
+    assert!(d["result"][0]["properties"].is_array());
+    ok(call(&s, &admin, "chs.domain.delete", json!({"domain": "Lab:Xerox"})));
+    assert!(!s.chs.domain_exists("Xerox", "Lab"));
+
+    ok(call(&s, &admin, "fs.volume.create", json!({"name": "Vol"})));
+    ok(call(&s, &admin, "fs.volume.state", json!({"name": "Vol", "state": "open"})));
+    ok(call(&s, &admin, "fs.drawer.add", json!({"volume": "Vol", "name": "Ada", "owner": "Ada"})));
+    ok(call(&s, &admin, "fs.drawer.set", json!({"volume": "Vol", "drawer": "Ada", "name": "Lovelace", "pageLimit": 500})));
+    ok(call(&s, &admin, "fs.drawer.access.set", json!({"volume": "Vol", "drawer": "Lovelace", "member": "Babbage", "rights": ["read", "add"]})));
+    let d = s.fs.drawer("Vol:Drongo:Xerox", "Lovelace").unwrap().unwrap();
+    assert_eq!(d.page_limit, 500);
+    assert!(d.access.iter().any(|(who, r)| who == "Babbage:Drongo:Xerox" && *r == crate::volumes::rights::READ | crate::volumes::rights::ADD), "{:?}", d.access);
+    let r = call(&s, &admin, "fs.drawer.access.set", json!({"volume": "Vol", "drawer": "Lovelace", "member": "Babbage", "rights": ["fly"]}));
+    assert_eq!(r["error"]["code"], methods::INVALID_PARAMS);
+
+    std::fs::write(s.fs.drawer_dir("Vol:Drongo:Xerox", "Lovelace").join("Notes"), b"engine").unwrap();
+    let b = call(&s, &admin, "fs.browse", json!({"volume": "Vol", "path": "Lovelace"}));
+    let files = b["result"].as_array().unwrap();
+    assert_eq!((files.len(), &files[0]["name"], &files[0]["size"]), (1, &json!("Notes"), &json!(6)), "{b}");
+    let top = call(&s, &admin, "fs.browse", json!({"volume": "Vol"}));
+    assert!(top["result"].as_array().unwrap().iter().any(|d| d["name"] == "Lovelace"), "{top}");
+
+    let r = call(&s, &admin, "fs.volume.delete", json!({"name": "Vol"}));
+    assert_eq!(r["error"]["code"], methods::REFUSED, "a volume with drawers needs force: {r}");
+    ok(call(&s, &admin, "fs.volume.delete", json!({"name": "Vol", "force": true})));
+    assert!(s.fs.volume("Vol:Drongo:Xerox").unwrap().is_none());
+}
+
+#[test]
+fn printers_fonts_boot_files_and_mail_are_managed_with_base64_payloads() {
+    let s = server("payloads");
+    let admin = token(&s, "Admin", Scope::Admin);
+    let r = call(&s, &admin, "print.printer.add", json!({"name": "Laser"}));
+    assert!(r.get("error").is_none(), "{r}");
+    let r = call(&s, &admin, "print.font.install", json!({"printer": "Laser", "name": "Junk", "data": methods::base64(b"not a font")}));
+    assert!(r["error"]["message"].as_str().unwrap().starts_with("Not an Interpress font"), "{r}");
+    let r = call(&s, &admin, "print.font.install", json!({"printer": "Laser", "name": "Junk", "data": "***"}));
+    assert_eq!(r["error"]["code"], methods::INVALID_PARAMS, "{r}");
+    assert_eq!(call(&s, &admin, "print.fonts", json!({"printer": "Laser"}))["result"], json!([]));
+    let r = call(&s, &admin, "print.document.pdf", json!({"id": 999}));
+    assert_eq!(r["error"]["message"], "No document 999.");
+    assert!(call(&s, &admin, "print.printer.delete", json!({"name": "Laser"})).get("error").is_none());
+    assert!(s.spool.printer("Laser:Drongo:Xerox").unwrap().is_none());
+
+    let r = call(&s, &admin, "boot.file.put", json!({"name": "Test.boot", "data": methods::base64(b"germ")}));
+    assert!(r.get("error").is_none(), "{r}");
+    let files = call(&s, &admin, "boot.files", Value::Null);
+    assert!(files["result"]["files"].as_array().unwrap().iter().any(|f| f["name"] == "Test.boot" && f["length"] == 4), "{files}");
+    assert!(call(&s, &admin, "boot.file.delete", json!({"name": "Test.boot"})).get("error").is_none());
+    assert_eq!(call(&s, &admin, "boot.file.delete", json!({"name": "Test.boot"}))["error"]["message"], "No boot file Test.boot.");
+
+    s.mail.add_mailbox("Ada:Drongo:Xerox").unwrap();
+    s.mail.post("Babbage:Drongo:Xerox", 0, &[], &[(1, b"hello".to_vec())], &["Ada:Drongo:Xerox".to_string()]).unwrap();
+    let m = call(&s, &admin, "mail.messages", json!({"mailbox": "Ada"}));
+    assert_eq!((&m["result"][0]["originator"], &m["result"][0]["bytes"]), (&json!("Babbage:Drongo:Xerox"), &json!(5)), "{m}");
+}

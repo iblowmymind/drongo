@@ -419,6 +419,44 @@ impl Spooler {
         Ok(true)
     }
 
+    /// Delete a printer, its documents, fonts, spool and history; false if
+    /// there is none.
+    pub fn delete_printer(&self, name: &str) -> Result<bool> {
+        let Some(p) = self.printer(name)? else { return Ok(false) };
+        {
+            let c = self.db.lock();
+            c.execute("DELETE FROM documents WHERE printer = ?1", [&p.name])?;
+            c.execute("DELETE FROM stats WHERE printer = ?1", [&p.name])?;
+            c.execute("DELETE FROM printers WHERE name = ?1", [&p.name])?;
+        }
+        let d = self.dir(&p.name);
+        if d.exists() {
+            std::fs::remove_dir_all(d)?;
+        }
+        Ok(true)
+    }
+
+    /// Install an Interpress font master as `name` (`Xerox.XC1-1-1.Modern`)
+    /// on a printer; Err says why it was refused.
+    pub fn install_font(&self, printer: &str, name: &str, data: &[u8]) -> std::result::Result<(), String> {
+        if data.len() > crate::print::interpress::font::MAX_FONT_BYTES {
+            return Err("The font file is too large.".into());
+        }
+        crate::print::interpress::font_vector(data).map_err(|e| format!("Not an Interpress font: {e}"))?;
+        let file = if name.to_ascii_lowercase().ends_with(".ip") { name.to_string() } else { format!("{name}.ip") };
+        if file.contains(['/', '\\']) || file.starts_with('.') || file.len() > 200 {
+            return Err("Malformed font name".into());
+        }
+        let dir = self.fonts_dir(printer);
+        std::fs::create_dir_all(&dir).and_then(|()| crate::fs::write_atomic(&dir.join(file), data)).map_err(|e| e.to_string())
+    }
+
+    /// The fonts installed on a printer: their names (`Xerox/XC1-1-1/Modern`)
+    /// and files.
+    pub fn fonts(&self, printer: &str) -> Vec<(String, PathBuf)> {
+        crate::print::interpress::font::font_files(&self.fonts_dir(printer))
+    }
+
     pub fn set_queuing(&self, name: &str, to: &Switch) -> Result<()> {
         let (by, why) = match to {
             Switch::Started => (None, None),

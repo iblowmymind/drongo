@@ -43,6 +43,16 @@ pub struct Directory {
     /// The server's clock as an offset from host time (seconds), which
     /// strong verifiers are checked against.
     pub clock_offset: i64,
+    /// Calls and credential checks, for the management API's metrics.
+    pub counters: Arc<Counters>,
+}
+
+/// What the Clearinghouse and Authentication programs have answered.
+#[derive(Debug, Default)]
+pub struct Counters {
+    pub clearinghouse_calls: std::sync::atomic::AtomicU64,
+    pub credentials_accepted: std::sync::atomic::AtomicU64,
+    pub credentials_refused: std::sync::atomic::AtomicU64,
 }
 
 impl Directory {
@@ -255,7 +265,8 @@ impl Xns {
             let _ = register_service(&db, &Name::parse(first, &server), address, property::PRINT_SERVICE);
         }
         let printing = s.spooler.clone().zip(printers.first().cloned()).map(|(spooler, printer)| Arc::new(printing::Service { spooler, printer }));
-        let dir = Arc::new(Directory { db, server, address, clock_offset: crate::server_clock_offset(s.time_offset) });
+        let counters = s.directory_counters.clone().unwrap_or_default();
+        let dir = Arc::new(Directory { db, server, address, clock_offset: crate::server_clock_offset(s.time_offset), counters });
         let filing = s.xns_filing.then(|| {
             let service = filing::Service::new(filing::tree::Tree::new(s.shares.clone()).with_policy(&s.drawer_policy), dir.clone());
             Arc::new(match &s.filing_activity {

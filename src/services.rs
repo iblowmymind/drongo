@@ -250,6 +250,8 @@ pub struct Services {
     pub drawer_policy: Vec<DrawerPolicy>,
     /// The File Service's connections and statistics, kept by the server.
     pub filing_activity: Option<std::sync::Arc<crate::xns::filing::activity::Activity>>,
+    /// The Clearinghouse and Authentication counters, kept by the server.
+    pub directory_counters: Option<std::sync::Arc<crate::xns::Counters>>,
     /// The Print Service's printers and queue; None serves no printing.
     pub spooler: Option<std::sync::Arc<crate::print::spooler::Spooler>>,
     /// The Mail Service's mailboxes and messages; None serves no mail.
@@ -332,6 +334,7 @@ impl Services {
             server_object: DEFAULT_SERVER.into(),
             drawer_policy: Vec::new(),
             filing_activity: None,
+            directory_counters: None,
             spooler: None,
             mail: None,
             boot_stats: None,

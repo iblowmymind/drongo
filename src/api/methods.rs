@@ -10,6 +10,9 @@ use crate::server::{Refused, Run, Server};
 use serde_json::{json, Map, Value};
 use std::sync::Arc;
 
+mod more;
+pub use more::{base64, unbase64, API_VERSION, MAX_PAYLOAD};
+
 /// A JSON-RPC error.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Fault {
@@ -110,7 +113,10 @@ pub static METHODS: &[Method] = &[
     m("system.methods", Scope::Read, "The methods, with the scope each needs.", methods),
     m("system.whoami", Scope::Read, "The calling token's name and scope.", whoami),
     m("server.info", Scope::Read, "The server's name, numbers, network and uptime.", server_info),
-    m("server.log", Scope::Read, "Server log lines, newest last {limit, before}.", server_log),
+    m("server.log", Scope::Read, "Server log lines, newest last {limit, before} or, for a live tail, the lines after an id {after}.", server_log),
+    m("system.version", Scope::Read, "Drongo's version and the API's {drongo, api}.", more::system_version),
+    m("server.metrics", Scope::Read, "Counters for every service, grouped by service.", more::server_metrics),
+    m("server.sessions", Scope::Read, "Open File Service, Mail Service and Executive sessions.", more::server_sessions),
     m("server.executives", Scope::Read, "The Executives open on the server.", executives),
     m("server.stations", Scope::Read, "Stations on the server's hosted NetHub.", stations),
     m("services.list", Scope::Read, "Every service: active, run, started.", services_list),
@@ -124,7 +130,9 @@ pub static METHODS: &[Method] = &[
     m("profile.get", Scope::Read, "Profile entries {section?}.", profile_get),
     m("profile.set", Scope::Admin, "Change a profile entry {section, entry, value}.", profile_set),
     m("chs.domains", Scope::Read, "Every organization and domain.", chs_domains),
-    m("chs.objects", Scope::Read, "Object names matching {pattern?, property?}.", chs_objects),
+    m("chs.domain.add", Scope::Admin, "Add a domain {domain: \"domain:organization\"}.", more::chs_domain_add),
+    m("chs.domain.delete", Scope::Admin, "Delete a domain and its objects {domain}.", more::chs_domain_delete),
+    m("chs.objects", Scope::Read, "Object names matching {pattern?, property?}; with detail: true, each with its property numbers.", chs_objects),
     m("chs.object", Scope::Read, "An object's aliases and properties {name}.", chs_object),
     m("chs.create", Scope::Admin, "Create an object {name}.", chs_create),
     m("chs.delete", Scope::Admin, "Delete an object {name}.", chs_delete),
@@ -141,13 +149,23 @@ pub static METHODS: &[Method] = &[
     m("fs.volume.state", Scope::Admin, "Set a volume closed, open or online {name, state}.", fs_volume_state),
     m("fs.drawer.add", Scope::Admin, "Add a file drawer {volume, name, owner, pageLimit?, path?}; with path, the drawer serves that host folder in place.", fs_drawer_add),
     m("fs.drawer.delete", Scope::Admin, "Delete a file drawer {volume, name}.", fs_drawer_delete),
+    m("fs.volume.delete", Scope::Admin, "Delete a volume that is not online {name, force?}.", more::fs_volume_delete),
+    m("fs.drawer.set", Scope::Admin, "Change a file drawer {volume, drawer, name?, owner?, pageLimit?}.", more::fs_drawer_set),
+    m("fs.drawer.access.set", Scope::Admin, "Set a member's rights on a drawer {volume, drawer, member, rights: [read, write, add, remove, owner]}.", more::fs_drawer_access_set),
+    m("fs.browse", Scope::Read, "Files in a volume's drawer {volume, path?}, with their attributes.", more::fs_browse),
     m("print.printers", Scope::Read, "Printers, their queues and paper.", print_printers),
     m("print.jobs", Scope::Read, "A printer's documents {printer, done?}.", print_jobs),
     m("print.cancel", Scope::Operate, "Cancel a document {id}.", print_cancel),
     m("print.printer.set", Scope::Operate, "Start or stop queuing and printing, change paper or substitution {name, queuing?, printing?, reason?, paper?, substitution?}.", print_printer_set),
+    m("print.printer.add", Scope::Admin, "Add a printer {name}.", more::print_printer_add),
+    m("print.printer.delete", Scope::Admin, "Delete a printer and its spool {name}.", more::print_printer_delete),
+    m("print.fonts", Scope::Read, "A printer's Interpress fonts {printer}.", more::print_fonts),
+    m("print.font.install", Scope::Admin, "Install an Interpress font {printer, name, data (base64)}.", more::print_font_install),
+    m("print.document.pdf", Scope::Read, "A printed document as PDF {id}; pdf is base64.", more::print_document_pdf),
     m("mail.mailboxes", Scope::Read, "Mailboxes and how many messages each holds.", mail_mailboxes),
     m("mail.mailbox.add", Scope::Admin, "Add a mailbox {name}.", mail_mailbox_add),
     m("mail.mailbox.delete", Scope::Admin, "Delete a mailbox and its messages {name}.", mail_mailbox_delete),
+    m("mail.messages", Scope::Read, "A mailbox's message envelopes {mailbox}.", more::mail_messages),
     m("ecs.ports", Scope::Read, "RS-232-C ports with their statistics.", ecs_ports),
     m("ecs.port.put", Scope::Admin, "Add or change a port while the service is stopped {port, was?}.", ecs_port_put),
     m("ecs.port.delete", Scope::Admin, "Delete a port while the service is stopped {name}.", ecs_port_delete),
@@ -159,6 +177,8 @@ pub static METHODS: &[Method] = &[
     m("irs.circuit.stop", Scope::Operate, "Stop a circuit {id}.", irs_circuit_stop),
     m("boot.files", Scope::Read, "Boot files in the working directory, and the profile's.", boot_files),
     m("boot.statistics", Scope::Read, "Boot and microcode requests.", boot_statistics),
+    m("boot.file.put", Scope::Admin, "Store a boot file in the working directory {name, data (base64)}.", more::boot_file_put),
+    m("boot.file.delete", Scope::Admin, "Delete a boot file {name}.", more::boot_file_delete),
     m("tokens.list", Scope::Admin, "Management tokens (never their secrets).", tokens_list),
     m("tokens.create", Scope::Admin, "Make a token {name, scope}; the secret is shown once.", tokens_create),
     m("tokens.delete", Scope::Admin, "Take a token away {name}.", tokens_delete),
@@ -212,6 +232,9 @@ fn server_info(c: &Call) -> Result<Value, Fault> {
 
 fn server_log(c: &Call) -> Result<Value, Fault> {
     let limit = c.number("limit")?.unwrap_or(100).clamp(1, 1000);
+    if let Some(after) = c.number("after")? {
+        return more::server_log_after(c, i64::try_from(after).unwrap_or(i64::MAX), limit as usize);
+    }
     let before = c.number("before")?.map_or(i64::MAX, |b| i64::try_from(b).unwrap_or(i64::MAX));
     let conn = c.server.prefix.config.lock();
     let mut q = conn.prepare("SELECT id, time, source, message FROM (SELECT * FROM log WHERE id < ?1 ORDER BY id DESC LIMIT ?2) ORDER BY id").map_err(|e| refused(e.to_string()))?;
@@ -365,6 +388,9 @@ fn chs_objects(c: &Call) -> Result<Value, Fault> {
         Some(p) => u32::try_from(p).map_err(|_| bad("\"property\" is out of range"))?,
     };
     let names = c.server.chs.list_objects(&pattern, prop).map_err(|e| ch(&e))?;
+    if c.flag("detail")?.unwrap_or(false) {
+        return more::chs_objects_detail(c, names.iter().map(|o| Name::new(o, &pattern.domain, &pattern.organization)).collect());
+    }
     Ok(Value::Array(names.into_iter().map(|o| Value::String(Name::new(&o, &pattern.domain, &pattern.organization).to_string())).collect()))
 }
 

@@ -33,6 +33,8 @@ use std::sync::Mutex;
 
 /// The profile's name when the server profile names none.
 pub const PROFILE_FILE: &str = "BootService.profile";
+/// The largest boot file the management API puts in the working directory.
+pub const MAX_BOOT_FILE: usize = 16 << 20;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum FileType {
@@ -172,6 +174,25 @@ impl BootService {
 
     /// Read the profile and set up the database, as at Boot Service
     /// startup; each message goes to `log`.
+    /// Put a boot file in the working directory (replacing one of that
+    /// name); Err says why it was refused.
+    pub fn put(&self, name: &str, data: &[u8]) -> Result<(), String> {
+        if name.is_empty() || name.contains(['/', '\\']) || name.starts_with('.') || name.len() > 100 {
+            return Err("a boot file name is 1 to 100 characters, without slashes".into());
+        }
+        if data.len() > MAX_BOOT_FILE {
+            return Err(format!("a boot file is at most {MAX_BOOT_FILE} bytes"));
+        }
+        crate::fs::write_atomic(&self.dir.join(name), data).map_err(|e| e.to_string())
+    }
+
+    /// Delete a boot file from the working directory; false if there is none.
+    pub fn delete(&self, name: &str) -> std::io::Result<bool> {
+        let Some(p) = self.find(name) else { return Ok(false) };
+        std::fs::remove_file(p)?;
+        Ok(true)
+    }
+
     pub fn activate(&self, profile: &str, log: &dyn Fn(&str)) {
         log("Activating Files In Database.");
         let text = match self.find(profile).map(std::fs::read) {

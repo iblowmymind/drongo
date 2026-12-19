@@ -138,6 +138,13 @@ pub fn check(dir: &Directory, c: &Credentials) -> Result<Agent, Problem> {
 /// Check credentials meant for `recipient` (strong ones are sealed with
 /// its key): a volume is a file service of its own.
 pub fn check_for(dir: &Directory, c: &Credentials, recipient: &Name) -> Result<Agent, Problem> {
+    let r = check_credentials(dir, c, recipient);
+    let counter = if r.is_ok() { &dir.counters.credentials_accepted } else { &dir.counters.credentials_refused };
+    counter.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    r
+}
+
+fn check_credentials(dir: &Directory, c: &Credentials, recipient: &Name) -> Result<Agent, Problem> {
     match c {
         Credentials::Simple { name, .. } if name.object.is_empty() => Ok(Agent { name: None, conversation: None }),
         Credentials::Simple { name, verifier } => {

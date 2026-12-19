@@ -100,6 +100,8 @@ pub struct Server {
     /// The File Service's connections and statistics (Show Activity,
     /// Show Statistics).
     pub filing_activity: Arc<crate::xns::filing::activity::Activity>,
+    /// Clearinghouse calls and credential checks.
+    pub directory_counters: Arc<crate::xns::Counters>,
     /// The floppy image in the drive (Insert Floppy), if any.
     pub floppy: Mutex<Option<std::path::PathBuf>>,
     /// When the server started (Unix seconds).
@@ -152,6 +154,7 @@ impl Server {
             ecs,
             irs,
             filing_activity: Arc::default(),
+            directory_counters: Arc::default(),
             floppy: Mutex::new(None),
             started: now_unix(),
             state: Mutex::new(State { run: BTreeMap::new(), attachment: Attachment::Detached("starting".into()), attached: None }),
@@ -476,6 +479,7 @@ impl Server {
             server_object: server.clone(),
             drawer_policy: self.fs.policy(),
             filing_activity: Some(self.filing_activity.clone()),
+            directory_counters: Some(self.directory_counters.clone()),
             spooler: on(Service::Print).then(|| self.spool.clone()),
             mail: on(Service::Mail).then(|| self.mail.clone()),
             boot_stats: Some(self.boot.stats.clone()),

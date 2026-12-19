@@ -17,7 +17,7 @@ pub(crate) fn directory_with(users: &[(&str, &str)], offered: Offered) -> Arc<Di
     if let Some((u, _)) = users.first() {
         db.set_acl(&Scope::Domain("Xerox".into(), "Dunnock".into()), AccessList::Administrators, &Name::new(u, "Dunnock", "Xerox"), true).unwrap();
     }
-    Arc::new(Directory { db, server, address, clock_offset: 0 })
+    Arc::new(Directory { db, server, address, clock_offset: 0, counters: Arc::default() })
 }
 
 pub(crate) fn directory() -> Arc<Directory> {

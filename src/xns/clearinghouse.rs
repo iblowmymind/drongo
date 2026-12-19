@@ -416,6 +416,7 @@ pub fn call(dir: &Arc<Directory>, version: u16, procedure: u16, args: &[u8]) -> 
     if !(VERSIONS.0..=VERSIONS.1).contains(&version) {
         return Outcome::Reject(Reject::NoSuchVersion { low: VERSIONS.0, high: VERSIONS.1 });
     }
+    dir.counters.clearinghouse_calls.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     serve(dir, procedure, &mut Reader::new(args)).unwrap_or(Outcome::Reject(Reject::InvalidArguments))
 }
 
