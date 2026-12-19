@@ -1,0 +1,41 @@
+[package]
+name = "drongo-manager"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Drongo Manager: a management console for Drongo servers, over their JSON-RPC management API"
+repository = "https://github.com/iblowmymind/drongo"
+
+[[bin]]
+name = "drongo-manager"
+path = "src/main.rs"
+
+[dependencies]
+eframe = { version = "0.37", default-features = false, features = ["glow", "default_fonts", "x11", "wayland"] }
+egui_extras = { version = "0.37", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[dev-dependencies]
+drongo = { path = ".." }
+
+[lints.rust]
+unused_must_use = "deny"
+unsafe_code = "forbid"
+
+[lints.clippy]
+# No unfinished or debugging code, and no silent suppressions: a lint is
+# switched off only with `#[expect(.., reason = "..")]`.
+dbg_macro = "deny"
+todo = "deny"
+unimplemented = "deny"
+allow_attributes_without_reason = "deny"
+# Nothing panics on what a server sends: no unwrap, no expect, no
+# indexing that can go out of bounds.
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+indexing_slicing = "deny"
+# A `_` arm hides the next variant added.
+wildcard_enum_match_arm = "deny"
+match_wildcard_for_single_variants = "deny"

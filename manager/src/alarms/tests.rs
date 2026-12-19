@@ -1,0 +1,54 @@
+use super::*;
+use crate::model::*;
+
+fn printer(printing: Switch, pending: u64) -> Printer {
+    Printer { name: "Raven".into(), queuing: Switch::Started, printing, paper: "Letter".into(), substitution: "Modern".into(), pending }
+}
+
+#[test]
+fn a_stopped_printer_and_a_long_queue_raise_alarms_and_a_healthy_server_none() {
+    let rules = Rules::default();
+    let healthy = Snapshot { printers: Some(vec![printer(Switch::Started, 0)]), ..Snapshot::default() };
+    assert_eq!(conditions(&Link::Online, Some(&healthy), &rules), vec![]);
+    let sick = Snapshot { printers: Some(vec![printer(Switch::Stopped { by: "blue".into(), reason: "toner".into() }, 25)]), ..Snapshot::default() };
+    let c = conditions(&Link::Online, Some(&sick), &rules);
+    assert_eq!(c.iter().map(|c| (c.key.as_str(), c.severity)).collect::<Vec<_>>(), vec![("print.printing:Raven", Severity::Major), ("print.queue:Raven", Severity::Warning)]);
+    assert_eq!(c[0].text, "Printing stopped by blue: toner.");
+}
+
+#[test]
+fn an_active_service_that_is_not_started_is_major_and_an_inactive_one_is_fine() {
+    let s = Snapshot {
+        services: vec![
+            Service { name: "Mail Service".into(), acronym: "MS".into(), active: true, state: RunState::Stopped },
+            Service { name: "Internetwork Routing Service".into(), acronym: "IRS".into(), active: false, state: RunState::NotRun },
+        ],
+        ..Snapshot::default()
+    };
+    let c = conditions(&Link::Online, Some(&s), &Rules::default());
+    assert_eq!(c.len(), 1);
+    assert_eq!((c[0].key.as_str(), c[0].severity), ("service:MS", Severity::Major));
+}
+
+#[test]
+fn an_unreachable_server_is_critical() {
+    let c = conditions(&Link::Unreachable("refused".into()), None, &Rules::default());
+    assert_eq!(c[0].severity, Severity::Critical);
+}
+
+#[test]
+fn an_alarm_keeps_its_start_and_acknowledgement_until_it_clears() {
+    let mut b = Book::default();
+    let cond = |text: &str| Condition { key: "k".into(), severity: Severity::Major, source: "s".into(), text: text.into() };
+    b.update("A", 10, vec![cond("one")]);
+    b.acknowledge("A", "k");
+    b.update("A", 20, vec![cond("two")]);
+    let open = b.open();
+    assert_eq!((open[0].since, open[0].acknowledged, open[0].condition.text.as_str()), (10, true, "two"));
+    assert!(b.counts().is_empty(), "acknowledged alarms are not counted");
+    b.update("B", 25, vec![cond("other server")]);
+    b.update("A", 30, vec![]);
+    assert_eq!(b.open().len(), 1, "B's alarm stays when A's clears");
+    assert_eq!(b.cleared.len(), 1);
+    assert_eq!(b.cleared[0].1, 30);
+}

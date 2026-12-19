@@ -1,0 +1,34 @@
+use super::*;
+use serde_json::json;
+
+#[test]
+fn every_state_drongo_sends_parses_to_its_variant() {
+    let s: Vec<Service> = parse("services.list", json!([
+        {"name": "File Service", "acronym": "FS", "active": true, "state": "started"},
+        {"name": "Mail Service", "acronym": "MS", "active": false, "state": "not run"},
+        {"name": "Boot Service", "acronym": "BS", "active": true, "state": "stopped"}])).unwrap();
+    assert_eq!(s.iter().map(|s| s.state).collect::<Vec<_>>(), vec![RunState::Started, RunState::NotRun, RunState::Stopped]);
+    let p: Switch = parse("x", json!({"state": "stopped", "by": "blue", "reason": "toner"})).unwrap();
+    assert_eq!(p, Switch::Stopped { by: "blue".into(), reason: "toner".into() });
+    let c: CircuitState = parse("x", json!({"state": "up", "router": "R", "address": "a", "network": 7})).unwrap();
+    assert!(matches!(c, CircuitState::Up { network: 7, .. }));
+    let k: Kind = parse("x", json!({"type": "number", "min": 1, "max": 4294967294u64})).unwrap();
+    assert_eq!(k, Kind::Number { min: 1, max: 4294967294 });
+    let j: JobStatus = parse("x", json!("Completed with warnings")).unwrap();
+    assert_eq!(j, JobStatus::CompletedWithWarnings);
+    let p: Property = parse("x", json!({"property": 4, "type": "group", "members": ["a:b:c"]})).unwrap();
+    assert_eq!(p.number(), 4);
+}
+
+#[test]
+fn something_unexpected_is_an_error_that_names_the_method() {
+    let e = parse::<Vec<Service>>("services.list", json!([{"name": 1}])).unwrap_err();
+    assert!(e.starts_with("services.list:"), "{e}");
+}
+
+#[test]
+fn rights_read_as_filing_names_them() {
+    assert_eq!(Rights(31).text(), "All");
+    assert_eq!(Rights(1 | 8).text(), "Read, Add");
+    assert_eq!(Rights(0).text(), "None");
+}

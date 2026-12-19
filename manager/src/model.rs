@@ -1,0 +1,506 @@
+//! What the management API answers, as types.  Each struct mirrors one
+//! method's JSON (see `drongo::api::methods`); states are enums, so a
+//! page matches every case.
+
+use serde::Deserialize;
+use serde_json::Value;
+
+/// `server.info`.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct ServerInfo {
+    pub name: String,
+    pub description: String,
+    pub version: String,
+    pub network_number: u64,
+    pub processor: String,
+    /// How the server is on the Ethernet ("Hosting NetHub at …").
+    pub network: String,
+    /// Unix seconds.
+    pub started: i64,
+    pub now: i64,
+    pub prefix: String,
+}
+
+impl ServerInfo {
+    pub fn uptime(&self) -> i64 {
+        (self.now - self.started).max(0)
+    }
+}
+
+/// Where a run service is.
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq, Hash)]
+pub enum RunState {
+    #[serde(rename = "not run")]
+    NotRun,
+    #[serde(rename = "started")]
+    Started,
+    #[serde(rename = "stopped")]
+    Stopped,
+}
+
+impl RunState {
+    pub fn text(self) -> &'static str {
+        match self {
+            RunState::NotRun => "Not run",
+            RunState::Started => "Started",
+            RunState::Stopped => "Stopped",
+        }
+    }
+}
+
+/// `services.list`.
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+pub struct Service {
+    pub name: String,
+    pub acronym: String,
+    pub active: bool,
+    pub state: RunState,
+}
+
+/// `chs.domains`.
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Domain {
+    pub organization: String,
+    pub domain: String,
+}
+
+/// A property of a Clearinghouse object (`chs.object`).
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+#[serde(tag = "type", rename_all = "lowercase")]
+pub enum Property {
+    Item { property: u32, words: Vec<u16>, text: String },
+    Group { property: u32, members: Vec<String> },
+}
+
+impl Property {
+    pub fn number(&self) -> u32 {
+        match self {
+            Property::Item { property, .. } | Property::Group { property, .. } => *property,
+        }
+    }
+}
+
+/// `chs.object`.
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+pub struct ChObject {
+    pub name: String,
+    pub aliases: Vec<String>,
+    pub properties: Vec<Property>,
+    /// Whether the object has a password (simple and strong keys).
+    pub password: bool,
+}
+
+/// A volume's state (`fs.volumes`).
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+pub enum VolumeState {
+    #[serde(rename = "closed", alias = "Closed")]
+    Closed,
+    #[serde(rename = "open", alias = "Open")]
+    Open,
+    #[serde(rename = "online", alias = "Online")]
+    Online,
+}
+
+impl VolumeState {
+    pub const ALL: [VolumeState; 3] = [VolumeState::Closed, VolumeState::Open, VolumeState::Online];
+    pub fn text(self) -> &'static str {
+        match self {
+            VolumeState::Closed => "closed",
+            VolumeState::Open => "open",
+            VolumeState::Online => "online",
+        }
+    }
+}
+
+/// Filing access rights, as the AccessType bits Drongo keeps.
+#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]
+#[serde(transparent)]
+pub struct Rights(pub u8);
+
+impl Rights {
+    pub const NAMES: [(u8, &'static str); 5] = [(1, "Read"), (2, "Write"), (4, "Owner"), (8, "Add"), (16, "Remove")];
+    pub fn text(self) -> String {
+        if self.0 & 31 == 31 {
+            return "All".into();
+        }
+        let names: Vec<&str> = Self::NAMES.iter().filter(|(bit, _)| self.0 & bit != 0).map(|(_, n)| *n).collect();
+        if names.is_empty() { "None".into() } else { names.join(", ") }
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+pub struct Access {
+    pub member: String,
+    pub rights: Rights,
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct Drawer {
+    pub name: String,
+    pub owner: String,
+    /// 0: no limit.
+    pub page_limit: u64,
+    pub pages: u64,
+    pub access: Vec<Access>,
+}
+
+impl Drawer {
+    /// How full the drawer is, 0 to 1, when it has a limit.
+    pub fn fill(&self) -> Option<f32> {
+        (self.page_limit > 0).then(|| (self.pages as f32 / self.page_limit as f32).min(1.))
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+pub struct Volume {
+    pub name: String,
+    pub state: VolumeState,
+    pub drawers: Vec<Drawer>,
+}
+
+/// A printer's queuing or printing switch.
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+#[serde(tag = "state", rename_all = "lowercase")]
+pub enum Switch {
+    Started,
+    Stopped { by: String, reason: String },
+}
+
+impl Switch {
+    pub fn started(&self) -> bool {
+        matches!(self, Switch::Started)
+    }
+}
+
+/// `print.printers`.
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+pub struct Printer {
+    pub name: String,
+    pub queuing: Switch,
+    pub printing: Switch,
+    pub paper: String,
+    pub substitution: String,
+    pub pending: u64,
+}
+
+/// Where a document is (the Print Service's status text).
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+pub enum JobStatus {
+    Queued,
+    Formatting,
+    Completed,
+    #[serde(rename = "Completed with warnings")]
+    CompletedWithWarnings,
+    Unknown,
+    Rejected,
+    Aborted,
+    Canceled,
+    Held,
+}
+
+impl JobStatus {
+    pub fn text(self) -> &'static str {
+        match self {
+            JobStatus::Queued => "Queued",
+            JobStatus::Formatting => "Formatting",
+            JobStatus::Completed => "Completed",
+            JobStatus::CompletedWithWarnings => "Completed with warnings",
+            JobStatus::Unknown => "Unknown",
+            JobStatus::Rejected => "Rejected",
+            JobStatus::Aborted => "Aborted",
+            JobStatus::Canceled => "Canceled",
+            JobStatus::Held => "Held",
+        }
+    }
+    /// Whether the document can still be canceled.
+    pub fn pending(self) -> bool {
+        match self {
+            JobStatus::Queued | JobStatus::Formatting | JobStatus::Held => true,
+            JobStatus::Completed | JobStatus::CompletedWithWarnings | JobStatus::Unknown | JobStatus::Rejected | JobStatus::Aborted | JobStatus::Canceled => false,
+        }
+    }
+}
+
+/// `print.jobs`.
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+pub struct Job {
+    pub id: i64,
+    pub name: String,
+    pub sender: String,
+    pub submitted: i64,
+    pub status: JobStatus,
+    pub message: String,
+    pub pages: u32,
+    pub copies: u32,
+}
+
+/// `mail.mailboxes`.
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+pub struct Mailbox {
+    pub name: String,
+    pub messages: u64,
+    pub new: u64,
+}
+
+#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct PortStatistics {
+    pub sent: u64,
+    pub received: u64,
+    pub connections: u64,
+    pub denied: u64,
+    pub in_use: u64,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+pub struct Flow {
+    pub xon: u8,
+    pub xoff: u8,
+}
+
+/// `ecs.ports`.
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct Port {
+    pub name: String,
+    pub description: String,
+    pub line: u16,
+    #[serde(rename = "use")]
+    pub usage: String,
+    pub data_bits: String,
+    pub parity: String,
+    pub stop_bits: String,
+    pub speed: String,
+    pub full_duplex: bool,
+    pub flow: Option<Flow>,
+    pub dce: bool,
+    pub autodialer: bool,
+    /// The group allowed to use the port; everyone when empty.
+    pub access: String,
+    pub auto_its: bool,
+    /// Where the line goes, `host:port`.
+    pub host: String,
+    pub statistics: PortStatistics,
+}
+
+/// Where an IRS circuit is.
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+#[serde(tag = "state", rename_all = "lowercase")]
+pub enum CircuitState {
+    Stopped,
+    /// Started, waiting for the other end.
+    Acquired,
+    Up { router: String, address: String, network: u32 },
+}
+
+impl CircuitState {
+    pub fn text(&self) -> String {
+        match self {
+            CircuitState::Stopped => "Stopped".into(),
+            CircuitState::Acquired => "Waiting for the other end".into(),
+            CircuitState::Up { router, network, .. } => format!("Up to {router} (network {network})"),
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct CircuitStatistics {
+    pub packets_sent: u64,
+    pub bytes_sent: u64,
+    pub packets_received: u64,
+    pub bytes_received: u64,
+    pub packets_rejected: u64,
+    pub connections: u64,
+    pub no_answer: u64,
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+pub struct Phone {
+    pub number: String,
+    pub description: String,
+}
+
+/// `irs.circuits`.
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct Circuit {
+    pub id: i64,
+    pub description: String,
+    pub kind: String,
+    pub autostart: bool,
+    pub speed: String,
+    pub full_duplex: bool,
+    pub line: String,
+    pub phones: Vec<Phone>,
+    pub clusternet: Option<u32>,
+    pub status: CircuitState,
+    pub statistics: CircuitStatistics,
+}
+
+/// `irs.routes`.
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+pub struct Route {
+    pub network: u32,
+    pub hops: u32,
+    pub circuit: i64,
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+pub struct BootFile {
+    pub name: String,
+    pub modified: i64,
+    pub length: u64,
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+pub struct BootEntry {
+    /// A 48-bit XNS boot file number, or a 16-bit Pup (EFTP) one.
+    pub number: u64,
+    pub xns: bool,
+    pub name: String,
+}
+
+/// `boot.files`.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
+pub struct BootFiles {
+    pub files: Vec<BootFile>,
+    pub profile: Vec<BootEntry>,
+}
+
+/// `boot.statistics`.
+#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct BootStatistics {
+    pub boot_requested: u64,
+    pub boot_sent: u64,
+    pub microcode_requested: u64,
+    pub microcode_sent: u64,
+}
+
+/// A token's scope, least to most.
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[serde(rename_all = "lowercase")]
+pub enum Scope {
+    Read,
+    Operate,
+    Admin,
+}
+
+impl Scope {
+    pub const ALL: [Scope; 3] = [Scope::Read, Scope::Operate, Scope::Admin];
+    pub fn name(self) -> &'static str {
+        match self {
+            Scope::Read => "read",
+            Scope::Operate => "operate",
+            Scope::Admin => "admin",
+        }
+    }
+    pub fn describe(self) -> &'static str {
+        match self {
+            Scope::Read => "See everything, change nothing.",
+            Scope::Operate => "Also start and stop services, printers, circuits; cancel documents.",
+            Scope::Admin => "Also change configuration, users, volumes and tokens.",
+        }
+    }
+}
+
+/// `system.whoami`.
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+pub struct Whoami {
+    pub name: String,
+    pub scope: Scope,
+}
+
+/// `system.methods`.
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+pub struct MethodInfo {
+    pub name: String,
+    pub scope: Scope,
+    pub summary: String,
+}
+
+/// `tokens.list`.
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct Token {
+    pub name: String,
+    pub scope: Scope,
+    pub created: i64,
+    pub last_used: Option<i64>,
+}
+
+/// `server.log`.
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+pub struct LogLine {
+    pub id: i64,
+    pub time: i64,
+    pub source: String,
+    pub message: String,
+}
+
+/// `server.executives`.
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct Executive {
+    pub host: String,
+    pub created: i64,
+    pub last_activity: i64,
+    pub user: Option<String>,
+    pub enabled: bool,
+}
+
+/// `server.stations`.
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+pub struct Station {
+    pub id: u64,
+    pub peer: String,
+}
+
+/// What a profile entry holds (`profile.get`).
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+#[serde(tag = "type", rename_all = "lowercase")]
+pub enum Kind {
+    Text,
+    Name,
+    Number { min: i64, max: i64 },
+    Choice { choices: Vec<String> },
+    Address,
+    Processor,
+    Offset,
+    Zone,
+}
+
+impl Kind {
+    pub fn hint(&self) -> String {
+        match self {
+            Kind::Text => "Text".into(),
+            Kind::Name => "A Clearinghouse name (object:domain:organization)".into(),
+            Kind::Number { min, max } => format!("A number from {min} to {max}"),
+            Kind::Choice { choices } => format!("One of: {}", choices.join(", ")),
+            Kind::Address => "A host:port address".into(),
+            Kind::Processor => "A processor number (as 2-852-126-854)".into(),
+            Kind::Offset => "A time offset from GMT (as +5:00)".into(),
+            Kind::Zone => "A time zone".into(),
+        }
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+pub struct ProfileEntry {
+    pub section: String,
+    pub entry: String,
+    pub value: String,
+    pub default: String,
+    pub kind: Kind,
+}
+
+/// Read a value as `T`, saying which method it came from when it is not.
+pub fn parse<T: serde::de::DeserializeOwned>(method: &str, v: Value) -> Result<T, String> {
+    serde_json::from_value(v).map_err(|e| format!("{method}: {e}"))
+}
+
+#[cfg(test)]
+mod tests;

@@ -194,6 +194,39 @@ The API speaks plain HTTP. Keep the Management Address on the loopback
 interface (the default), or reach it through an SSH tunnel or a TLS
 proxy.
 
+## Drongo Manager
+
+```
+cargo run --release -p drongo-manager
+drongo-manager --connect localhost:3335 --token drongo-…
+```
+
+A management console for any number of Drongo servers, over the
+management API (so it can manage servers on other machines and
+versions). Add a server with its Management Address and a token; the
+manager remembers both, in a settings file only you can read.
+
+- **Dashboard**: every server's health, services by server, open alarms
+  and trends (print queue, boot traffic, serial and routed traffic,
+  mail, file pages) collected as the manager polls.
+- **Alarms**: raised when a server is unreachable, an active service is
+  not started, a printer or queue is stopped, a volume is off line, a
+  drawer is nearly full or an automatic circuit is down; acknowledge
+  them, see the ones that cleared, set the thresholds.
+- **A server's pages**: Overview; Services (turn each on or off, start,
+  stop); Clearinghouse (domains, objects, properties, groups, aliases,
+  Add User, passwords); File Service (volumes, drawers, limits, access);
+  Print Service (printers, queuing and printing, paper, the queue and
+  history); Mail Service; Communication (RS-232-C ports); Internetwork
+  Routing (circuits, routes, topology); Boot Service; Network & Sessions;
+  Configuration (the whole profile, checked before it is sent);
+  Executive; Event Log (followed live); Security (tokens and scopes).
+- **Activity** lists every change made from the manager and how it
+  went; **API Console** calls any method by hand. Ctrl+K goes anywhere.
+
+What a token may not do shows as a disabled control that says which
+scope it needs.
+
 ## How it is checked
 
 Drongo's behaviour comes from the code of real Xerox servers wherever it

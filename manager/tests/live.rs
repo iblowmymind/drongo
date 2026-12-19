@@ -1,0 +1,159 @@
+//! The manager against a real Drongo server in this process: every part
+//! a poll reads parses, changes land, and the alarms follow.  These catch
+//! the manager and the API drifting apart.
+
+#![expect(clippy::unwrap_used, reason = "a test fails by panicking, its helpers included")]
+
+use drongo::api::tokens::{self, Scope};
+use drongo::prefix::Prefix;
+use drongo::server::Server;
+use drongo_manager::alarms::{self, Rules};
+use drongo_manager::client::{Client, Endpoint, Error, FaultKind};
+use drongo_manager::fleet::{Allowed, Connection, Link, Purpose};
+use drongo_manager::model::{self, RunState};
+use serde_json::{json, Value};
+use std::sync::Arc;
+use std::time::{Duration, Instant};
+
+/// A fresh server on loopback ports of its own, and a token of `scope`.
+fn server(tag: &str, scope: Scope) -> (Arc<Server>, Endpoint) {
+    let d = std::env::temp_dir().join(format!("drongo-manager-live-{tag}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    let p = Prefix::open(&d).unwrap();
+    p.set("Network", "NetHub Address", "127.0.0.1:0").unwrap();
+    p.set(drongo::prefix::profile::SERVER, "Management Address", "127.0.0.1:0").unwrap();
+    p.set(drongo::prefix::profile::SERVER, "Executive Address", "127.0.0.1:0").unwrap();
+    let secret = tokens::create(&p.config, "manager", scope).unwrap();
+    let s = Server::start(p).unwrap();
+    let addr = drongo::api::serve(&s).unwrap();
+    (s, Endpoint { address: addr.to_string(), token: secret })
+}
+
+fn wait_for(what: &str, mut ok: impl FnMut() -> bool) {
+    let t = Instant::now();
+    while !ok() {
+        assert!(t.elapsed() < Duration::from_secs(15), "timed out waiting for {what}");
+        std::thread::sleep(Duration::from_millis(50));
+    }
+}
+
+fn answer(c: &Connection, id: u64) -> Result<Value, Error> {
+    let mut got = None;
+    wait_for("an answer", || {
+        got = c.answer(id);
+        got.is_some()
+    });
+    got.unwrap()
+}
+
+fn open(ep: Endpoint) -> Connection {
+    let c = Connection::open("A".into(), ep, Duration::from_secs(60), Arc::new(|| {}));
+    wait_for("the first poll", || c.snapshot().is_some() || c.link() != Link::Connecting);
+    c
+}
+
+#[test]
+fn every_part_of_a_poll_parses_from_a_real_server() {
+    let (_s, ep) = server("poll", Scope::Admin);
+    let c = open(ep);
+    assert_eq!(c.link(), Link::Online);
+    let snap = c.snapshot().unwrap();
+    assert!(snap.problems.is_empty(), "parts that did not parse: {:?}", snap.problems);
+    assert_eq!(snap.whoami.as_ref().map(|w| w.scope), Some(model::Scope::Admin));
+    let parts = [
+        ("printers", snap.printers.is_some()),
+        ("volumes", snap.volumes.is_some()),
+        ("mailboxes", snap.mailboxes.is_some()),
+        ("ports", snap.ports.is_some()),
+        ("circuits", snap.circuits.is_some()),
+        ("routes", snap.routes.is_some()),
+        ("boot", snap.boot.is_some()),
+        ("executives", snap.executives.is_some()),
+        ("domains", snap.domains.is_some()),
+    ];
+    for (name, there) in parts {
+        assert!(there, "{name}: a part an admin token may read is missing");
+    }
+    assert!(snap.services.iter().any(|s| s.acronym == "IRS"));
+    assert!(!c.log().is_empty(), "the poll brings the server log");
+}
+
+#[test]
+fn the_reads_the_pages_make_parse_too() {
+    let (_s, ep) = server("reads", Scope::Admin);
+    let mut c = Client::new(ep);
+    let call = |c: &mut Client, m: &str, p: Value| c.call(m, p).unwrap_or_else(|e| panic!("{m}: {e}"));
+    model::parse::<Vec<model::ProfileEntry>>("profile.get", call(&mut c, "profile.get", json!({}))).unwrap();
+    model::parse::<Vec<model::Token>>("tokens.list", call(&mut c, "tokens.list", json!({}))).unwrap();
+    model::parse::<model::BootFiles>("boot.files", call(&mut c, "boot.files", json!({}))).unwrap();
+    model::parse::<Vec<model::MethodInfo>>("system.methods", call(&mut c, "system.methods", json!({}))).unwrap();
+    let names = model::parse::<Vec<String>>("chs.objects", call(&mut c, "chs.objects", json!({"pattern": "*"}))).unwrap();
+    let name = names.first().expect("the server's own object").clone();
+    model::parse::<model::ChObject>("chs.object", call(&mut c, "chs.object", json!({"name": name}))).unwrap();
+    let printers = model::parse::<Vec<model::Printer>>("print.printers", call(&mut c, "print.printers", json!({}))).unwrap();
+    let printer = printers.first().expect("a printer").name.clone();
+    model::parse::<Vec<model::Job>>("print.jobs", call(&mut c, "print.jobs", json!({"printer": printer, "done": true}))).unwrap();
+}
+
+#[test]
+fn a_user_added_from_the_manager_is_in_the_clearinghouse_with_a_password() {
+    let (_s, ep) = server("user", Scope::Admin);
+    let mut c = Client::new(ep);
+    c.call("chs.user.add", json!({"name": "Alice Ames", "password": "secret", "description": "Alice Ames"})).unwrap();
+    let names = model::parse::<Vec<String>>("chs.objects", c.call("chs.objects", json!({"pattern": "Alice*", "property": 10003})).unwrap()).unwrap();
+    let alice = names.iter().find(|n| n.starts_with("Alice Ames:")).expect("Alice is a user").clone();
+    let o = model::parse::<model::ChObject>("chs.object", c.call("chs.object", json!({"name": alice})).unwrap()).unwrap();
+    assert!(o.password);
+    assert!(o.properties.iter().any(|p| p.number() == 10003));
+}
+
+#[test]
+fn a_service_turned_off_is_not_run_raises_no_alarm_and_turns_back_on() {
+    let (_s, ep) = server("toggle", Scope::Admin);
+    let mut c = open(ep);
+    assert_eq!(c.can("services.disable"), Allowed::Yes);
+    let id = c.ask("services.disable", json!({"service": "IRS"}), Purpose::Change);
+    answer(&c, id).unwrap();
+    wait_for("IRS off", || c.snapshot().and_then(|s| s.service("IRS").cloned()).is_some_and(|s| !s.active && s.state == RunState::NotRun));
+    let snap = c.snapshot().unwrap();
+    assert!(alarms::conditions(&c.link(), Some(&snap), &Rules::default()).is_empty(), "a service turned off on purpose is not an alarm");
+    assert_eq!(c.activity().len(), 1, "the change is in Activity");
+    let id = c.ask("services.enable", json!({"service": "IRS"}), Purpose::Change);
+    answer(&c, id).unwrap();
+    wait_for("IRS started again", || c.snapshot().and_then(|s| s.service("IRS").cloned()).is_some_and(|s| s.active && s.state == RunState::Started));
+}
+
+#[test]
+fn a_stopped_active_service_raises_a_major_alarm() {
+    let (_s, ep) = server("alarm", Scope::Operate);
+    let mut c = open(ep);
+    let id = c.ask("services.stop", json!({"service": "MS"}), Purpose::Change);
+    answer(&c, id).unwrap();
+    wait_for("Mail stopped", || c.snapshot().and_then(|s| s.service("MS").cloned()).is_some_and(|s| s.state == RunState::Stopped));
+    let snap = c.snapshot().unwrap();
+    let cond = alarms::conditions(&c.link(), Some(&snap), &Rules::default());
+    assert!(cond.iter().any(|x| x.key == "service:MS" && x.severity == alarms::Severity::Major), "{cond:?}");
+}
+
+#[test]
+fn a_narrow_token_knows_what_it_may_not_do_before_trying() {
+    let (_s, ep) = server("scope", Scope::Read);
+    let mut c = open(ep);
+    assert_eq!(c.can("services.stop"), Allowed::Scope(model::Scope::Operate));
+    assert_eq!(c.can("profile.set"), Allowed::Scope(model::Scope::Admin));
+    assert_eq!(c.can("no.such.method"), Allowed::Missing);
+    let id = c.ask("services.stop", json!({"service": "MS"}), Purpose::Change);
+    assert!(matches!(answer(&c, id), Err(Error::Fault(f)) if f.kind == FaultKind::Forbidden));
+    assert!(c.activity().first().is_some_and(|a| a.outcome.is_err()), "a refused change is logged as refused");
+}
+
+#[test]
+fn a_wrong_token_and_a_dead_server_are_told_apart() {
+    let (_s, mut ep) = server("link", Scope::Read);
+    ep.token = "drongo-0000".into();
+    let c = open(ep);
+    assert_eq!(c.link(), Link::Unauthorized);
+    let dead = std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().to_string();
+    let c = open(Endpoint { address: dead, token: "x".into() });
+    assert!(matches!(c.link(), Link::Unreachable(_)));
+}

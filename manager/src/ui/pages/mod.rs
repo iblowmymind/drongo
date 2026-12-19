@@ -1,0 +1,230 @@
+//! The pages.  Fleet-wide ones (dashboard, alarms, activity, API
+//! console, preferences) take every server; a server's own pages take
+//! its `Here` and keep their state in `ServerPages`.
+
+pub mod activity;
+pub mod alarms;
+pub mod boot;
+pub mod chs;
+pub mod config;
+pub mod console;
+pub mod dashboard;
+pub mod ecs;
+pub mod executive;
+pub mod files;
+pub mod irs;
+pub mod log;
+pub mod mail;
+pub mod network;
+pub mod overview;
+pub mod preferences;
+pub mod print;
+pub mod security;
+pub mod services;
+
+use super::icons::Icon;
+use super::kit::Here;
+use super::{widgets, Managed, View};
+use crate::fleet::{Connection, Link};
+use eframe::egui;
+
+/// A server's pages.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Page {
+    Overview,
+    Services,
+    Clearinghouse,
+    Files,
+    Print,
+    Mail,
+    Communication,
+    Routing,
+    Boot,
+    Network,
+    Configuration,
+    Executive,
+    Log,
+    Security,
+}
+
+impl Page {
+    pub const ALL: [Page; 14] = [
+        Page::Overview,
+        Page::Services,
+        Page::Clearinghouse,
+        Page::Files,
+        Page::Print,
+        Page::Mail,
+        Page::Communication,
+        Page::Routing,
+        Page::Boot,
+        Page::Network,
+        Page::Configuration,
+        Page::Executive,
+        Page::Log,
+        Page::Security,
+    ];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Page::Overview => "Overview",
+            Page::Services => "Services",
+            Page::Clearinghouse => "Clearinghouse",
+            Page::Files => "File Service",
+            Page::Print => "Print Service",
+            Page::Mail => "Mail Service",
+            Page::Communication => "Communication",
+            Page::Routing => "Internetwork Routing",
+            Page::Boot => "Boot Service",
+            Page::Network => "Network & Sessions",
+            Page::Configuration => "Configuration",
+            Page::Executive => "Executive",
+            Page::Log => "Event Log",
+            Page::Security => "Security",
+        }
+    }
+
+    pub fn icon(self) -> Icon {
+        match self {
+            Page::Overview => Icon::Info,
+            Page::Services => Icon::Power,
+            Page::Clearinghouse => Icon::Search,
+            Page::Files => Icon::Folder,
+            Page::Print => Icon::File,
+            Page::Mail => Icon::Mail,
+            Page::Communication => Icon::Transfer,
+            Page::Routing => Icon::Network,
+            Page::Boot => Icon::Disk,
+            Page::Network => Icon::Activity,
+            Page::Configuration => Icon::Gear,
+            Page::Executive => Icon::Desktop,
+            Page::Log => Icon::List,
+            Page::Security => Icon::Wrench,
+        }
+    }
+
+    /// The service a page is about, by acronym, if any.
+    pub fn service(self) -> Option<&'static str> {
+        match self {
+            Page::Clearinghouse => Some("CHS"),
+            Page::Files => Some("FS"),
+            Page::Print => Some("PS"),
+            Page::Mail => Some("MS"),
+            Page::Communication => Some("ECS"),
+            Page::Routing => Some("IRS"),
+            Page::Boot => Some("BS"),
+            Page::Overview | Page::Services | Page::Network | Page::Configuration | Page::Executive | Page::Log | Page::Security => None,
+        }
+    }
+
+    /// Whether to leave a page out of the inventory: its service is off
+    /// (not run and not on the active list).
+    pub fn hidden(self, conn: &Connection) -> bool {
+        let (Some(acronym), Some(snap)) = (self.service(), conn.snapshot()) else { return false };
+        snap.service(acronym).is_some_and(|s| !s.active && s.state == crate::model::RunState::NotRun)
+    }
+}
+
+/// Every server page's state, kept while the manager runs.
+#[derive(Default)]
+pub struct ServerPages {
+    pub overview: overview::State,
+    pub services: services::State,
+    pub chs: chs::State,
+    pub files: files::State,
+    pub print: print::State,
+    pub mail: mail::State,
+    pub ecs: ecs::State,
+    pub irs: irs::State,
+    pub boot: boot::State,
+    pub network: network::State,
+    pub config: config::State,
+    pub executive: executive::State,
+    pub log: log::State,
+    pub security: security::State,
+}
+
+/// The fleet-wide pages' state.
+#[derive(Default)]
+pub struct Global {
+    pub dashboard: dashboard::State,
+    pub alarms: alarms::State,
+    pub activity: activity::State,
+    pub console: console::State,
+}
+
+pub fn show(ui: &mut egui::Ui, page: Page, here: &mut Here, s: &mut ServerPages) {
+    match page {
+        Page::Overview => overview::show(ui, here, &mut s.overview),
+        Page::Services => services::show(ui, here, &mut s.services),
+        Page::Clearinghouse => chs::show(ui, here, &mut s.chs),
+        Page::Files => files::show(ui, here, &mut s.files),
+        Page::Print => print::show(ui, here, &mut s.print),
+        Page::Mail => mail::show(ui, here, &mut s.mail),
+        Page::Communication => ecs::show(ui, here, &mut s.ecs),
+        Page::Routing => irs::show(ui, here, &mut s.irs),
+        Page::Boot => boot::show(ui, here, &mut s.boot),
+        Page::Network => network::show(ui, here, &mut s.network),
+        Page::Configuration => config::show(ui, here, &mut s.config),
+        Page::Executive => executive::show(ui, here, &mut s.executive),
+        Page::Log => log::show(ui, here, &mut s.log),
+        Page::Security => security::show(ui, here, &mut s.security),
+    }
+}
+
+/// A server page before the first poll has answered.
+pub fn waiting(ui: &mut egui::Ui, conn: &Connection) {
+    super::kit::header(ui, &conn.label, &conn.endpoint.address, |_| {});
+    match conn.link() {
+        Link::Connecting => {
+            ui.horizontal(|ui| {
+                ui.spinner();
+                widgets::quiet(ui, "Connecting…");
+            });
+        }
+        l @ (Link::Online | Link::Unauthorized | Link::Unreachable(_)) => {
+            widgets::card(ui, "Not connected", |ui| {
+                widgets::warning(ui, &l.text());
+                widgets::hint(ui, "The manager keeps trying at every poll. Check that the server is running, that its Management Address is the one given here (File › Edit Server…), and that the token was made on that server.");
+            });
+        }
+    }
+}
+
+/// One place the Go To palette can take you.
+pub struct Entry {
+    pub text: String,
+    pub view: View,
+}
+
+pub fn palette_entries(servers: &[Managed]) -> Vec<Entry> {
+    let mut out: Vec<Entry> = [("Dashboard", View::Dashboard), ("Alarms", View::Alarms), ("Activity", View::Activity), ("API Console", View::Console), ("Preferences", View::Preferences)]
+        .into_iter()
+        .map(|(t, v)| Entry { text: t.into(), view: v })
+        .collect();
+    for (i, m) in servers.iter().enumerate() {
+        let l = &m.conn.label;
+        for p in Page::ALL {
+            out.push(Entry { text: format!("{l} › {}", p.label()), view: View::Server(i, p) });
+        }
+        let Some(s) = m.conn.snapshot() else { continue };
+        for p in s.printers.iter().flatten() {
+            out.push(Entry { text: format!("{l} › Printer {}", p.name), view: View::Server(i, Page::Print) });
+        }
+        for v in s.volumes.iter().flatten() {
+            for d in &v.drawers {
+                out.push(Entry { text: format!("{l} › Drawer {} on {}", d.name, v.name), view: View::Server(i, Page::Files) });
+            }
+        }
+        for mb in s.mailboxes.iter().flatten() {
+            out.push(Entry { text: format!("{l} › Mailbox {}", mb.name), view: View::Server(i, Page::Mail) });
+        }
+        for p in s.ports.iter().flatten() {
+            out.push(Entry { text: format!("{l} › Port {}", p.name), view: View::Server(i, Page::Communication) });
+        }
+        for svc in &s.services {
+            out.push(Entry { text: format!("{l} › {}", svc.name), view: View::Server(i, Page::Services) });
+        }
+    }
+    out
+}

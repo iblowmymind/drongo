@@ -1,0 +1,761 @@
+//! What the pages share: the page context (`Here`), calls whose answers
+//! come later (`Fetch`), confirmations, notes in the corner, tables,
+//! graphs and the words for times and sizes.
+
+use super::icons::{self, Icon};
+use super::{style, widgets};
+use crate::alarms::Severity;
+use crate::fleet::{Allowed, Connection, Link, Purpose, Snapshot};
+use crate::model::Scope;
+use eframe::egui::{self, Color32, RichText};
+use serde::de::DeserializeOwned;
+use serde_json::Value;
+use std::sync::Arc;
+use std::time::{Duration, Instant};
+
+/// A change asked for and not yet answered.
+pub struct Pending {
+    pub server: String,
+    pub id: u64,
+    /// What it does, for the note when it is done ("Started Mail Service").
+    pub label: String,
+}
+
+/// A question before a change that is hard to take back.
+pub struct Confirm {
+    pub title: String,
+    pub text: String,
+    pub button: String,
+    pub destructive: bool,
+    pub server: String,
+    /// The calls to make when confirmed, in order.
+    pub calls: Vec<(String, Value)>,
+    /// The note when they are done.
+    pub done: String,
+    /// Not calls: take this server out of the manager.
+    pub forget: Option<String>,
+}
+
+impl Confirm {
+    pub fn forget(label: &str) -> Confirm {
+        Confirm {
+            title: "Remove Server".into(),
+            text: format!("Stop managing {label}? The server keeps running and nothing on it changes; its token is forgotten here."),
+            button: "Remove".into(),
+            destructive: true,
+            server: String::new(),
+            calls: Vec::new(),
+            done: String::new(),
+            forget: Some(label.to_string()),
+        }
+    }
+}
+
+/// What a page works with: its server's connection and latest poll.
+pub struct Here<'a> {
+    pub conn: &'a mut Connection,
+    pub snap: Arc<Snapshot>,
+    pending: &'a mut Vec<Pending>,
+    confirm: &'a mut Option<Confirm>,
+    /// Another page of this server to show next.
+    pub go: Option<super::pages::Page>,
+}
+
+impl<'a> Here<'a> {
+    pub fn new(conn: &'a mut Connection, snap: Arc<Snapshot>, pending: &'a mut Vec<Pending>, confirm: &'a mut Option<Confirm>) -> Here<'a> {
+        Here { conn, snap, pending, confirm, go: None }
+    }
+
+    /// Make a change now; a note says how it went.
+    pub fn change(&mut self, done: impl Into<String>, method: &str, params: Value) {
+        let id = self.conn.ask(method, params, Purpose::Change);
+        self.pending.push(Pending { server: self.conn.label.clone(), id, label: done.into() });
+    }
+
+    /// Ask before a change.
+    pub fn confirm(&mut self, title: &str, text: String, button: &str, destructive: bool, done: String, calls: Vec<(&str, Value)>) {
+        *self.confirm = Some(Confirm {
+            title: title.into(),
+            text,
+            button: button.into(),
+            destructive,
+            server: self.conn.label.clone(),
+            calls: calls.into_iter().map(|(m, p)| (m.to_string(), p)).collect(),
+            done,
+            forget: None,
+        });
+    }
+
+    pub fn allowed(&self, method: &str) -> Allowed {
+        self.conn.can(method)
+    }
+
+    pub fn may(&self, method: &str) -> bool {
+        self.allowed(method) == Allowed::Yes
+    }
+
+    /// Whether a change is waiting on this server.
+    pub fn busy(&self) -> bool {
+        self.pending.iter().any(|p| p.server == self.conn.label)
+    }
+
+    /// A button for a method: disabled, saying why, when the token may
+    /// not call it or the server does not offer it.
+    pub fn button(&self, ui: &mut egui::Ui, method: &str, text: &str) -> bool {
+        let allowed = self.allowed(method);
+        let r = ui.add_enabled(allowed == Allowed::Yes, egui::Button::new(text));
+        let r = match allowed {
+            Allowed::Yes => r,
+            Allowed::Scope(s) => r.on_disabled_hover_text(format!("Needs a token with {} scope.", s.name())),
+            Allowed::Missing => r.on_disabled_hover_text("This server's version of Drongo does not offer this."),
+            Allowed::Unknown => r.on_disabled_hover_text("Waiting for the server."),
+        };
+        r.clicked()
+    }
+
+    /// The same, in the accent colour (or destructive).
+    pub fn primary(&self, ui: &mut egui::Ui, method: &str, text: &str, destructive: bool) -> bool {
+        let allowed = self.allowed(method);
+        let b = widgets::primary_button(ui, text, destructive);
+        let r = ui.add_enabled(allowed == Allowed::Yes, b);
+        let r = match allowed {
+            Allowed::Yes => r,
+            Allowed::Scope(s) => r.on_disabled_hover_text(format!("Needs a token with {} scope.", s.name())),
+            Allowed::Missing => r.on_disabled_hover_text("This server's version of Drongo does not offer this."),
+            Allowed::Unknown => r.on_disabled_hover_text("Waiting for the server."),
+        };
+        r.clicked()
+    }
+
+    pub fn scope(&self) -> Option<Scope> {
+        self.snap.whoami.as_ref().map(|w| w.scope)
+    }
+}
+
+/// A read whose answer comes later, kept between frames.
+pub struct Fetch<T> {
+    id: Option<u64>,
+    method: String,
+    pub value: Option<Result<T, String>>,
+    /// When the answer came.
+    pub at: Option<Instant>,
+}
+
+impl<T> Default for Fetch<T> {
+    fn default() -> Self {
+        Fetch { id: None, method: String::new(), value: None, at: None }
+    }
+}
+
+impl<T: DeserializeOwned> Fetch<T> {
+    /// Ask (again).
+    pub fn request(&mut self, conn: &mut Connection, method: &str, params: Value) {
+        self.method = method.to_string();
+        self.id = Some(conn.ask(method, params, Purpose::Query));
+    }
+
+    /// Take the answer if it has come; true when it just did.
+    pub fn poll(&mut self, conn: &Connection) -> bool {
+        let Some(id) = self.id else { return false };
+        let Some(r) = conn.answer(id) else { return false };
+        self.id = None;
+        self.at = Some(Instant::now());
+        self.value = Some(r.map_err(|e| e.to_string()).and_then(|v| crate::model::parse(&self.method, v)));
+        true
+    }
+
+    pub fn loading(&self) -> bool {
+        self.id.is_some()
+    }
+
+    /// Ask when nothing was asked yet, or the answer is older than `age`.
+    pub fn keep_fresh(&mut self, conn: &mut Connection, method: &str, params: Value, age: Duration) {
+        self.poll(conn);
+        let stale = self.at.is_none_or(|t| t.elapsed() > age);
+        if !self.loading() && (self.value.is_none() || stale) {
+            self.request(conn, method, params);
+        }
+    }
+
+    pub fn ok(&self) -> Option<&T> {
+        self.value.as_ref().and_then(|r| r.as_ref().ok())
+    }
+
+    /// Show a failure, or a spinner while nothing has come; the value
+    /// when it is there.
+    pub fn show(&self, ui: &mut egui::Ui) -> Option<&T> {
+        match &self.value {
+            Some(Ok(v)) => Some(v),
+            Some(Err(e)) => {
+                widgets::warning(ui, e);
+                None
+            }
+            None => {
+                ui.horizontal(|ui| {
+                    ui.spinner();
+                    widgets::quiet(ui, "Asking the server…");
+                });
+                None
+            }
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ToastKind {
+    Done,
+    Error,
+}
+
+/// A note in the corner: what a change did, or why it failed.
+pub struct Toast {
+    kind: ToastKind,
+    text: String,
+    at: Instant,
+}
+
+impl Toast {
+    pub fn new(kind: ToastKind, text: String) -> Toast {
+        Toast { kind, text, at: Instant::now() }
+    }
+}
+
+/// Show the notes; each goes after a while (failures stay longer) or
+/// when clicked.
+pub fn toasts(ctx: &egui::Context, toasts: &mut Vec<Toast>) {
+    toasts.retain(|t| t.at.elapsed() < Duration::from_secs(if t.kind == ToastKind::Error { 20 } else { 6 }));
+    let over = toasts.len().saturating_sub(6);
+    toasts.drain(..over);
+    if toasts.is_empty() {
+        return;
+    }
+    let mut gone = None;
+    egui::Area::new(egui::Id::unique("drongo-manager-toasts")).anchor(egui::Align2::RIGHT_BOTTOM, [-16., -36.]).order(egui::Order::Foreground).show(ctx, |ui| {
+        ui.set_max_width(380.);
+        for (i, t) in toasts.iter().enumerate() {
+            let r = egui::Frame::popup(ui.style())
+                .inner_margin(egui::Margin::same(10))
+                .show(ui, |ui| {
+                    ui.set_width(360.);
+                    ui.horizontal(|ui| {
+                        let (icon, color) = match t.kind {
+                            ToastKind::Done => (Icon::Check, style::ok(ui.visuals())),
+                            ToastKind::Error => (Icon::Cross, style::error(ui.visuals())),
+                        };
+                        let (rect, _) = ui.allocate_exact_size(egui::vec2(16., 16.), egui::Sense::hover());
+                        icons::paint(ui.painter(), icon, rect.center(), 14., color);
+                        ui.add(egui::Label::new(&t.text).wrap());
+                    });
+                })
+                .response
+                .interact(egui::Sense::click());
+            if r.clicked() {
+                gone = Some(i);
+            }
+            ui.add_space(6.);
+        }
+    });
+    if let Some(i) = gone {
+        if i < toasts.len() {
+            toasts.remove(i);
+        }
+    }
+    ctx.request_repaint_after(Duration::from_millis(500));
+}
+
+/// The confirmation dialog; Some(true) when confirmed.
+pub fn confirm_dialog(ctx: &egui::Context, c: &Confirm) -> Option<bool> {
+    let mut open = true;
+    let mut decision = None;
+    widgets::dialog(&c.title, &mut open).default_width(400.).show(ctx, |ui| {
+        ui.set_max_width(400.);
+        ui.add(egui::Label::new(&c.text).wrap());
+        ui.add_space(12.);
+        decision = widgets::dialog_buttons(ui, &c.button, true, c.destructive);
+    });
+    if !open {
+        return Some(false);
+    }
+    decision
+}
+
+/// One row of the inventory: an icon, a title, maybe a count.
+pub fn nav_row(ui: &mut egui::Ui, icon: Icon, title: &str, indent: f32, selected: bool, badge: usize) -> egui::Response {
+    let (rect, response) = ui.allocate_exact_size(egui::vec2(ui.available_width(), 26.), egui::Sense::click());
+    response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Tab, true, selected, title));
+    if ui.is_rect_visible(rect) {
+        let v = ui.visuals();
+        let (fill, color) = if selected {
+            (v.selection.bg_fill, v.selection.stroke.color)
+        } else if response.hovered() {
+            (v.widgets.hovered.bg_fill, v.text_color())
+        } else {
+            (Color32::TRANSPARENT, v.text_color())
+        };
+        ui.painter().rect_filled(rect, style::RADIUS, fill);
+        let x = rect.left() + 8. + indent;
+        icons::paint(ui.painter(), icon, egui::pos2(x + 7., rect.center().y), 14., color);
+        ui.painter().text(egui::pos2(x + 22., rect.center().y), egui::Align2::LEFT_CENTER, title, egui::TextStyle::Body.resolve(ui.style()), color);
+        if badge > 0 {
+            badge_at(ui, egui::pos2(rect.right() - 8., rect.center().y), badge, style::error(ui.visuals()));
+        }
+    }
+    response
+}
+
+/// A count in a filled pill, right-aligned at `at`.
+pub fn badge_at(ui: &egui::Ui, at: egui::Pos2, n: usize, fill: Color32) {
+    let text = n.to_string();
+    let font = egui::FontId::proportional(11.);
+    let galley = ui.painter().layout_no_wrap(text, font, Color32::WHITE);
+    let w = (galley.size().x + 10.).max(18.);
+    let r = egui::Rect::from_center_size(egui::pos2(at.x - w / 2., at.y), egui::vec2(w, 16.));
+    ui.painter().rect_filled(r, 8., fill);
+    ui.painter().galley(r.center() - galley.size() / 2., galley, Color32::WHITE);
+}
+
+/// A server's row in the inventory: a disclosure triangle, its lamp and
+/// its name.
+pub struct TreeRow {
+    pub response: egui::Response,
+    pub toggled: bool,
+    pub clicked: bool,
+}
+
+pub fn tree_row(ui: &mut egui::Ui, expanded: bool, lamp: Option<Color32>, title: &str, selected: bool) -> TreeRow {
+    let (rect, response) = ui.allocate_exact_size(egui::vec2(ui.available_width(), 26.), egui::Sense::click());
+    let arrow = egui::Rect::from_min_size(rect.min, egui::vec2(22., rect.height()));
+    let on_arrow = response.interact_pointer_pos().is_some_and(|p| arrow.contains(p));
+    if ui.is_rect_visible(rect) {
+        let v = ui.visuals();
+        let (fill, color) = if selected {
+            (v.selection.bg_fill, v.selection.stroke.color)
+        } else if response.hovered() {
+            (v.widgets.hovered.bg_fill, v.strong_text_color())
+        } else {
+            (Color32::TRANSPARENT, v.strong_text_color())
+        };
+        ui.painter().rect_filled(rect, style::RADIUS, fill);
+        let c = egui::pos2(rect.left() + 11., rect.center().y);
+        let pts = if expanded { vec![c + egui::vec2(-4., -2.), c + egui::vec2(4., -2.), c + egui::vec2(0., 3.)] } else { vec![c + egui::vec2(-2., -4.), c + egui::vec2(3., 0.), c + egui::vec2(-2., 4.)] };
+        ui.painter().add(egui::Shape::convex_polygon(pts, style::secondary(v), egui::Stroke::NONE));
+        widgets::lamp(ui.painter(), egui::pos2(rect.left() + 28., rect.center().y), lamp, style::secondary(v));
+        ui.painter().text(egui::pos2(rect.left() + 38., rect.center().y), egui::Align2::LEFT_CENTER, title, egui::TextStyle::Body.resolve(ui.style()), color);
+    }
+    TreeRow { toggled: response.clicked() && on_arrow, clicked: response.clicked() && !on_arrow, response }
+}
+
+/// A server's lamp: green when online and well, amber with minor
+/// trouble, red with major trouble or no link, unlit while connecting.
+pub fn server_lamp(v: &egui::Visuals, link: &Link, worst: Option<Severity>) -> Option<Color32> {
+    match (link, worst) {
+        (Link::Connecting, _) => None,
+        (Link::Unauthorized | Link::Unreachable(_), _) | (Link::Online, Some(Severity::Critical | Severity::Major)) => Some(style::error(v)),
+        (Link::Online, Some(Severity::Minor | Severity::Warning)) => Some(style::amber(v)),
+        (Link::Online, None) => Some(style::ok(v)),
+    }
+}
+
+pub fn plural(n: usize) -> &'static str {
+    if n == 1 { "" } else { "s" }
+}
+
+/// A span of seconds in the largest two units: "4 h 12 m".
+pub fn duration(secs: i64) -> String {
+    let s = secs.max(0);
+    let (d, h, m, s) = (s / 86400, s / 3600 % 24, s / 60 % 60, s % 60);
+    match (d, h, m) {
+        (0, 0, 0) => format!("{s} s"),
+        (0, 0, m) => if s == 0 { format!("{m} m") } else { format!("{m} m {s} s") },
+        (0, h, m) => format!("{h} h {m} m"),
+        (d, h, _) => format!("{d} d {h} h"),
+    }
+}
+
+/// How long ago a Unix time was, from `now`.
+pub fn ago(time: i64, now: i64) -> String {
+    format!("{} ago", duration(now - time))
+}
+
+/// A Unix time as UTC "2026-12-19 21:04:11".
+pub fn stamp(time: i64) -> String {
+    let days = time.div_euclid(86400);
+    let secs = time.rem_euclid(86400);
+    // Howard Hinnant's civil_from_days.
+    let z = days + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    let y = yoe + era * 400 + i64::from(m <= 2);
+    format!("{y:04}-{m:02}-{d:02} {:02}:{:02}:{:02}", secs / 3600, secs / 60 % 60, secs % 60)
+}
+
+/// A count of bytes: "1.4 MB".
+pub fn bytes(n: f64) -> String {
+    let units = ["B", "KB", "MB", "GB", "TB"];
+    let mut v = n;
+    let mut u = 0;
+    while v >= 1000. && u + 1 < units.len() {
+        v /= 1000.;
+        u += 1;
+    }
+    let unit = units.get(u).copied().unwrap_or("B");
+    if u == 0 { format!("{v:.0} {unit}") } else { format!("{v:.1} {unit}") }
+}
+
+/// A count with thousands separated: "2,341".
+pub fn count(n: f64) -> String {
+    let whole = n.round() as i64;
+    let s = whole.unsigned_abs().to_string();
+    let mut out = String::new();
+    for (i, c) in s.chars().enumerate() {
+        if i > 0 && (s.len() - i).is_multiple_of(3) {
+            out.push(',');
+        }
+        out.push(c);
+    }
+    if whole < 0 { format!("-{out}") } else { out }
+}
+
+/// Which column a table is sorted by, and which way.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Sort {
+    pub column: usize,
+    pub descending: bool,
+}
+
+impl Sort {
+    /// Order rows by their text in the sorted column.
+    pub fn apply<T>(&self, rows: &mut [T], key: impl Fn(&T, usize) -> SortKey) {
+        rows.sort_by(|a, b| {
+            let o = key(a, self.column).cmp(&key(b, self.column));
+            if self.descending { o.reverse() } else { o }
+        });
+    }
+}
+
+/// What a cell sorts by.
+#[derive(Clone, Debug, PartialEq)]
+pub enum SortKey {
+    Text(String),
+    Number(f64),
+}
+
+impl Eq for SortKey {}
+
+impl PartialOrd for SortKey {
+    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl Ord for SortKey {
+    fn cmp(&self, other: &Self) -> std::cmp::Ordering {
+        match (self, other) {
+            (SortKey::Number(a), SortKey::Number(b)) => a.total_cmp(b),
+            (SortKey::Text(a), SortKey::Text(b)) => a.to_lowercase().cmp(&b.to_lowercase()),
+            (SortKey::Number(_), SortKey::Text(_)) => std::cmp::Ordering::Less,
+            (SortKey::Text(_), SortKey::Number(_)) => std::cmp::Ordering::Greater,
+        }
+    }
+}
+
+pub fn text_key(s: &str) -> SortKey {
+    SortKey::Text(s.to_string())
+}
+
+/// A table in a well: resizable columns, headers that sort, striped
+/// rows, one row selectable.  `cell(row, column, ui)` draws a cell.
+/// Returns the row clicked, if any.
+#[expect(clippy::too_many_arguments, reason = "a table's parts are each needed at every call, and a builder would only rename them")]
+pub fn table(
+    ui: &mut egui::Ui,
+    id: &str,
+    headers: &[&str],
+    sort: Option<&mut Sort>,
+    rows: usize,
+    selected: Option<usize>,
+    height: f32,
+    mut cell: impl FnMut(usize, usize, &mut egui::Ui),
+) -> Option<usize> {
+    use egui_extras::{Column, TableBuilder};
+    let mut clicked = None;
+    let mut sort = sort;
+    widgets::list_well(ui, |ui| {
+        ui.push_id(id, |ui| {
+            let n = headers.len();
+            let mut b = TableBuilder::new(ui).striped(true).resizable(true).sense(egui::Sense::click()).cell_layout(egui::Layout::left_to_right(egui::Align::Center)).max_scroll_height(height).auto_shrink([false, true]);
+            for i in 0..n {
+                b = b.column(if i + 1 == n { Column::remainder().at_least(40.) } else { Column::auto().at_least(32.).clip(true) });
+            }
+            b.header(22., |mut h| {
+                for (i, title) in headers.iter().enumerate() {
+                    h.col(|ui| {
+                        let mark = match &sort {
+                            Some(s) if s.column == i => Some(s.descending),
+                            Some(_) | None => None,
+                        };
+                        let color = style::secondary(ui.visuals());
+                        let r = ui.add(egui::Label::new(RichText::new(*title).small().color(color)).sense(egui::Sense::click()));
+                        if let Some(down) = mark {
+                            let (rect, _) = ui.allocate_exact_size(egui::vec2(8., 8.), egui::Sense::hover());
+                            let c = rect.center();
+                            let pts = if down { vec![c + egui::vec2(-3.5, -2.), c + egui::vec2(3.5, -2.), c + egui::vec2(0., 2.5)] } else { vec![c + egui::vec2(-3.5, 2.), c + egui::vec2(3.5, 2.), c + egui::vec2(0., -2.5)] };
+                            ui.painter().add(egui::Shape::convex_polygon(pts, color, egui::Stroke::NONE));
+                        }
+                        if r.clicked() {
+                            if let Some(s) = sort.as_deref_mut() {
+                                if s.column == i {
+                                    s.descending = !s.descending;
+                                } else {
+                                    *s = Sort { column: i, descending: false };
+                                }
+                            }
+                        }
+                    });
+                }
+            })
+            .body(|body| {
+                body.rows(24., rows, |mut row| {
+                    let r = row.index();
+                    row.set_selected(selected == Some(r));
+                    for c in 0..n {
+                        row.col(|ui| cell(r, c, ui));
+                    }
+                    if row.response().clicked() {
+                        clicked = Some(r);
+                    }
+                });
+            });
+        });
+    });
+    clicked
+}
+
+/// A line graph of one or more series over the same time span.
+pub fn graph(ui: &mut egui::Ui, height: f32, series: &[(&str, Vec<(i64, f64)>)], fmt: &dyn Fn(f64) -> String) {
+    let (rect, response) = ui.allocate_exact_size(egui::vec2(ui.available_width(), height), egui::Sense::hover());
+    let p = ui.painter_at(rect);
+    let v = ui.visuals();
+    let t0 = series.iter().flat_map(|(_, s)| s.first().map(|x| x.0)).min();
+    let t1 = series.iter().flat_map(|(_, s)| s.last().map(|x| x.0)).max();
+    let max = series.iter().flat_map(|(_, s)| s.iter().map(|x| x.1)).fold(0., f64::max);
+    p.hline(rect.x_range(), rect.bottom() - 0.5, style::hairline(v));
+    let (Some(t0), Some(t1)) = (t0, t1) else {
+        p.text(rect.center(), egui::Align2::CENTER_CENTER, "Collecting…", egui::FontId::proportional(11.), style::secondary(v));
+        return;
+    };
+    let span = (t1 - t0).max(1) as f32;
+    let top = if max <= 0. { 1. } else { max * 1.1 };
+    let at = |t: i64, y: f64| egui::pos2(rect.left() + (t - t0) as f32 / span * rect.width(), rect.bottom() - 2. - (y / top) as f32 * (rect.height() - 4.));
+    for (n, (_, s)) in series.iter().enumerate() {
+        let color = style::series(v, n);
+        let pts: Vec<egui::Pos2> = s.iter().map(|(t, y)| at(*t, *y)).collect();
+        if pts.len() == 1 {
+            if let Some(p0) = pts.first() {
+                p.circle_filled(*p0, 2., color);
+            }
+        } else {
+            p.add(egui::Shape::line(pts, egui::Stroke::new(1.5, color)));
+        }
+    }
+    p.text(rect.left_top() + egui::vec2(2., 0.), egui::Align2::LEFT_TOP, fmt(max), egui::FontId::proportional(10.), style::secondary(v));
+    if let Some(pos) = response.hover_pos() {
+        let t = t0 + ((pos.x - rect.left()) / rect.width() * span) as i64;
+        p.vline(pos.x, rect.y_range(), style::hairline(v));
+        let mut lines = vec![stamp(t)];
+        for (name, s) in series {
+            if let Some((_, y)) = s.iter().min_by_key(|(x, _)| (x - t).abs()) {
+                lines.push(format!("{name}: {}", fmt(*y)));
+            }
+        }
+        response.on_hover_text_at_pointer(lines.join("\n"));
+    }
+}
+
+/// A bar from 0 to 1, as a drawer's fill.
+pub fn meter(ui: &mut egui::Ui, width: f32, fill: f32) {
+    let (rect, _) = ui.allocate_exact_size(egui::vec2(width, 6.), egui::Sense::hover());
+    let v = ui.visuals();
+    ui.painter().rect_filled(rect, 3., style::hairline(v).color);
+    let f = fill.clamp(0., 1.);
+    let color = if f >= 0.9 { style::error(v) } else if f >= 0.75 { style::amber(v) } else { style::accent(v) };
+    let done = egui::Rect::from_min_size(rect.min, egui::vec2(rect.width() * f, rect.height()));
+    ui.painter().rect_filled(done, 3., color);
+}
+
+/// A lamp and a word: a service's or a switch's state.
+pub fn state(ui: &mut egui::Ui, lit: Option<Color32>, text: &str) {
+    ui.horizontal(|ui| {
+        let (rect, _) = ui.allocate_exact_size(egui::vec2(10., 16.), egui::Sense::hover());
+        widgets::lamp(ui.painter(), rect.center(), lit, style::secondary(ui.visuals()));
+        ui.label(text);
+    });
+}
+
+/// A figure on a tile: a label, a big value, a note.
+pub fn tile(ui: &mut egui::Ui, label: &str, value: &str, note: &str, color: Option<Color32>) -> egui::Response {
+    style::group_frame(ui.visuals())
+        .show(ui, |ui| {
+            ui.set_min_width(ui.available_width());
+            widgets::quiet(ui, RichText::new(label).small());
+            let mut t = RichText::new(value).size(22.).color(ui.visuals().strong_text_color());
+            if let Some(c) = color {
+                t = t.color(c);
+            }
+            ui.label(t);
+            widgets::quiet(ui, RichText::new(note).small());
+        })
+        .response
+        .interact(egui::Sense::click())
+}
+
+/// A page's title, with a note beside it and buttons at the right.
+pub fn header(ui: &mut egui::Ui, title: &str, note: &str, right: impl FnOnce(&mut egui::Ui)) {
+    ui.horizontal(|ui| {
+        ui.label(RichText::new(title).heading().color(ui.visuals().strong_text_color()));
+        ui.add_space(8.);
+        widgets::quiet(ui, note);
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), right);
+    });
+    ui.add_space(8.);
+}
+
+/// Tabs across a page.
+pub fn tabs<T: Copy + PartialEq>(ui: &mut egui::Ui, tabs: &[(T, &str)], current: &mut T) {
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 2.;
+        for &(t, title) in tabs {
+            let sel = *current == t;
+            if ui.add(egui::Button::selectable(sel, title).min_size(egui::vec2(0., style::CONTROL))).clicked() {
+                *current = t;
+            }
+        }
+    });
+    ui.add_space(8.);
+}
+
+/// Which side of a `split` is being drawn.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Side {
+    Left,
+    Right,
+}
+
+/// Two areas side by side, the left `fraction` of the width; `area` is
+/// called for each side in turn.
+pub fn split(ui: &mut egui::Ui, fraction: f32, mut area: impl FnMut(&mut egui::Ui, Side)) {
+    let w = ui.available_width();
+    let gap = style::PAD;
+    let lw = ((w - gap) * fraction).max(0.);
+    let rw = (w - gap - lw).max(0.);
+    ui.horizontal_top(|ui| {
+        ui.spacing_mut().item_spacing.x = 0.;
+        ui.allocate_ui_with_layout(egui::vec2(lw, 0.), egui::Layout::top_down(egui::Align::Min), |ui| {
+            ui.spacing_mut().item_spacing.x = style::GAP;
+            ui.set_width(lw);
+            area(ui, Side::Left);
+        });
+        ui.add_space(gap);
+        ui.allocate_ui_with_layout(egui::vec2(rw, 0.), egui::Layout::top_down(egui::Align::Min), |ui| {
+            ui.spacing_mut().item_spacing.x = style::GAP;
+            ui.set_width(rw);
+            area(ui, Side::Right);
+        });
+    });
+}
+
+/// An on/off switch; returns true when clicked (the caller flips it,
+/// usually by asking the server).
+pub fn switch(ui: &mut egui::Ui, on: bool, enabled: bool) -> egui::Response {
+    let size = egui::vec2(30., 16.);
+    let (rect, response) = ui.allocate_exact_size(size, if enabled { egui::Sense::click() } else { egui::Sense::hover() });
+    response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Switch, enabled, on, ""));
+    if ui.is_rect_visible(rect) {
+        let v = ui.visuals();
+        let t = ui.ctx().animate_bool_responsive(response.id, on);
+        let off = v.widgets.inactive.bg_fill;
+        let fill = if on { style::accent_fill(v) } else { off };
+        let fill = if enabled { fill } else { fill.gamma_multiply(0.5) };
+        ui.painter().rect(rect, 8., fill, style::field_stroke(v), egui::StrokeKind::Inside);
+        let x = egui::lerp((rect.left() + 8.)..=(rect.right() - 8.), t);
+        ui.painter().circle(egui::pos2(x, rect.center().y), 6., Color32::WHITE, egui::Stroke::new(1., style::field_stroke(v).color));
+    }
+    response
+}
+
+/// A filter field.
+pub fn filter(ui: &mut egui::Ui, text: &mut String, hint: &str, width: f32) {
+    ui.add(widgets::text_edit(text).hint_text(hint).desired_width(width));
+}
+
+/// Whether `text` matches every word of a filter.
+pub fn matches(filter: &str, text: &str) -> bool {
+    let t = text.to_lowercase();
+    filter.to_lowercase().split_whitespace().all(|w| t.contains(w))
+}
+
+/// Rows as CSV, quoted where needed.
+pub fn csv(headers: &[&str], rows: &[Vec<String>]) -> String {
+    let q = |s: &str| if s.contains([',', '"', '\n']) { format!("\"{}\"", s.replace('"', "\"\"")) } else { s.to_string() };
+    let mut out = headers.iter().map(|h| q(h)).collect::<Vec<_>>().join(",");
+    out.push('\n');
+    for r in rows {
+        out.push_str(&r.iter().map(|c| q(c)).collect::<Vec<_>>().join(","));
+        out.push('\n');
+    }
+    out
+}
+
+/// A note that a part is missing: the token may not read it, or the
+/// server does not offer it.
+pub fn unavailable(ui: &mut egui::Ui, what: &str, allowed: Allowed) {
+    let why = match allowed {
+        Allowed::Scope(s) => format!("Reading {what} needs a token with {} scope.", s.name()),
+        Allowed::Missing => format!("This server's version of Drongo does not report {what}."),
+        Allowed::Yes | Allowed::Unknown => format!("No {what} reported yet."),
+    };
+    widgets::hint(ui, &why);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn times_and_sizes_read_as_people_say_them() {
+        assert_eq!(duration(5), "5 s");
+        assert_eq!(duration(125), "2 m 5 s");
+        assert_eq!(duration(4 * 3600 + 12 * 60 + 9), "4 h 12 m");
+        assert_eq!(duration(2 * 86400 + 3 * 3600), "2 d 3 h");
+        assert_eq!(bytes(999.), "999 B");
+        assert_eq!(bytes(1_400_000.), "1.4 MB");
+        assert_eq!(count(2341.), "2,341");
+        assert_eq!(count(-1_000_000.), "-1,000,000");
+        assert_eq!(stamp(0), "1970-01-01 00:00:00");
+        assert_eq!(stamp(1_797_714_174), "2026-12-19 21:02:54");
+    }
+
+    #[test]
+    fn csv_quotes_only_what_needs_it() {
+        assert_eq!(csv(&["a", "b"], &[vec!["x,y".into(), "say \"hi\"".into()]]), "a,b\n\"x,y\",\"say \"\"hi\"\"\"\n");
+    }
+
+    #[test]
+    fn numbers_sort_before_text_and_numerically() {
+        let mut v = vec![SortKey::Text("b".into()), SortKey::Number(10.), SortKey::Number(9.), SortKey::Text("A".into())];
+        v.sort();
+        assert_eq!(v, vec![SortKey::Number(9.), SortKey::Number(10.), SortKey::Text("A".into()), SortKey::Text("b".into())]);
+    }
+
+    #[test]
+    fn a_filter_matches_every_word_in_any_order_and_case() {
+        assert!(matches("ames alice", "Alice Ames:PARC:Xerox"));
+        assert!(!matches("bob", "Alice Ames"));
+        assert!(matches("", "anything"));
+    }
+}

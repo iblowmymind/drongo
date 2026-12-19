@@ -1,0 +1,314 @@
+//! A Drongo server's management API, as a client: JSON-RPC 2.0 over
+//! plain HTTP/1.1 (`POST /rpc` with a bearer token), one call or a batch.
+//!
+//! The API speaks plain HTTP on purpose (see `drongo::api`): reach a
+//! server on the loopback interface, or through a TLS proxy.  Every
+//! answer is bounded, so a misbehaving server cannot fill memory.
+
+use serde_json::{json, Value};
+use std::io::{self, BufRead, BufReader, Read, Write};
+use std::net::{TcpStream, ToSocketAddrs};
+use std::time::Duration;
+
+/// The longest answer taken from a server.
+const MAX_BODY: usize = 32 * 1024 * 1024;
+/// The longest header line, and the most header lines.
+const MAX_LINE: usize = 8 * 1024;
+const MAX_HEADERS: usize = 64;
+/// How long to wait to connect, and for an answer.
+const CONNECT: Duration = Duration::from_secs(4);
+const ANSWER: Duration = Duration::from_secs(30);
+
+/// Where a server is and the token to call it with.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Endpoint {
+    /// `host:port`, as the server's Management Address.
+    pub address: String,
+    /// The management token's secret (`drongo-…`).
+    pub token: String,
+}
+
+/// Why a call did not come back with a result.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Error {
+    /// No connection to the server.
+    Unreachable(String),
+    /// The server does not know the token.
+    Unauthorized,
+    /// The answer was not JSON-RPC.
+    Protocol(String),
+    /// The server answered the call with a JSON-RPC error.
+    Fault(Fault),
+}
+
+impl std::fmt::Display for Error {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Error::Unreachable(why) => write!(f, "The server cannot be reached: {why}"),
+            Error::Unauthorized => f.write_str("The server does not accept this management token."),
+            Error::Protocol(why) => write!(f, "The server's answer was not understood: {why}"),
+            Error::Fault(fault) => f.write_str(&fault.message),
+        }
+    }
+}
+
+/// A JSON-RPC error, by kind.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Fault {
+    pub kind: FaultKind,
+    pub message: String,
+}
+
+/// The JSON-RPC error codes Drongo answers with.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FaultKind {
+    Parse,
+    InvalidRequest,
+    NoMethod,
+    InvalidParams,
+    /// The token's scope does not cover the method.
+    Forbidden,
+    Unauthorized,
+    /// The server refused or failed what was asked.
+    Refused,
+    Other(i64),
+}
+
+impl FaultKind {
+    pub fn from_code(code: i64) -> FaultKind {
+        match code {
+            -32700 => FaultKind::Parse,
+            -32600 => FaultKind::InvalidRequest,
+            -32601 => FaultKind::NoMethod,
+            -32602 => FaultKind::InvalidParams,
+            -32003 => FaultKind::Forbidden,
+            -32001 => FaultKind::Unauthorized,
+            -32000 => FaultKind::Refused,
+            other => FaultKind::Other(other),
+        }
+    }
+}
+
+fn fault_of(v: &Value) -> Fault {
+    let code = v.get("code").and_then(Value::as_i64).unwrap_or(0);
+    let message = v.get("message").and_then(Value::as_str).unwrap_or("The server gave no reason.").to_string();
+    Fault { kind: FaultKind::from_code(code), message }
+}
+
+/// A connection to one server, kept open between calls and opened again
+/// when the server has closed it.
+pub struct Client {
+    endpoint: Endpoint,
+    conn: Option<(BufReader<TcpStream>, TcpStream)>,
+    next_id: u64,
+}
+
+impl Client {
+    pub fn new(endpoint: Endpoint) -> Client {
+        Client { endpoint, conn: None, next_id: 1 }
+    }
+
+    pub fn endpoint(&self) -> &Endpoint {
+        &self.endpoint
+    }
+
+    /// Call one method.
+    pub fn call(&mut self, method: &str, params: Value) -> Result<Value, Error> {
+        let mut answers = self.batch(&[(method, params)])?;
+        answers.pop().unwrap_or_else(|| Err(Error::Protocol("no answer".into())))
+    }
+
+    /// Call several methods in one request; the answers come in the order
+    /// of the calls.
+    pub fn batch(&mut self, calls: &[(&str, Value)]) -> Result<Vec<Result<Value, Error>>, Error> {
+        if calls.is_empty() {
+            return Ok(Vec::new());
+        }
+        let first = self.next_id;
+        self.next_id += calls.len() as u64;
+        let body: Vec<Value> = calls
+            .iter()
+            .zip(first..)
+            .map(|((method, params), id)| json!({"jsonrpc": "2.0", "id": id, "method": method, "params": params}))
+            .collect();
+        let text = Value::Array(body).to_string();
+        let answer = self.post(&text)?;
+        let parsed: Value = serde_json::from_slice(&answer).map_err(|e| Error::Protocol(e.to_string()))?;
+        let list = match parsed {
+            Value::Array(list) => list,
+            // A whole batch refused with one error.
+            Value::Object(o) => match o.get("error") {
+                Some(e) => return Err(Error::Fault(fault_of(e))),
+                None => return Err(Error::Protocol("a batch was answered with one result".into())),
+            },
+            Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) => return Err(Error::Protocol("the answer is not a JSON-RPC response".into())),
+        };
+        let mut out: Vec<Result<Value, Error>> = (0..calls.len()).map(|_| Err(Error::Protocol("no answer to this call".into()))).collect();
+        for r in list {
+            let Some(id) = r.get("id").and_then(Value::as_u64) else { continue };
+            let Some(slot) = id.checked_sub(first).and_then(|i| usize::try_from(i).ok()).and_then(|i| out.get_mut(i)) else { continue };
+            *slot = match (r.get("result"), r.get("error")) {
+                (_, Some(e)) => Err(Error::Fault(fault_of(e))),
+                (Some(v), None) => Ok(v.clone()),
+                (None, None) => Err(Error::Protocol("an answer without a result".into())),
+            };
+        }
+        Ok(out)
+    }
+
+    /// POST a body to /rpc and return the answer's body, trying once more
+    /// on a fresh connection if a kept one was closed under us.
+    fn post(&mut self, body: &str) -> Result<Vec<u8>, Error> {
+        let reused = self.conn.is_some();
+        match self.exchange(body) {
+            Ok(r) => Ok(r),
+            Err(Exchange::Io(_)) if reused => {
+                self.conn = None;
+                self.exchange(body).map_err(Exchange::into_error)
+            }
+            Err(e) => Err(e.into_error()),
+        }
+    }
+
+    fn connect(&self) -> io::Result<(BufReader<TcpStream>, TcpStream)> {
+        let mut last = io::Error::new(io::ErrorKind::NotFound, "the address names no host");
+        for addr in self.endpoint.address.to_socket_addrs()? {
+            match TcpStream::connect_timeout(&addr, CONNECT) {
+                Ok(s) => {
+                    s.set_read_timeout(Some(ANSWER))?;
+                    s.set_write_timeout(Some(ANSWER))?;
+                    s.set_nodelay(true)?;
+                    let w = s.try_clone()?;
+                    return Ok((BufReader::new(s), w));
+                }
+                Err(e) => last = e,
+            }
+        }
+        Err(last)
+    }
+
+    fn exchange(&mut self, body: &str) -> Result<Vec<u8>, Exchange> {
+        if self.conn.is_none() {
+            self.conn = Some(self.connect().map_err(Exchange::Io)?);
+        }
+        let Some((r, w)) = self.conn.as_mut() else { return Err(Exchange::Io(io::Error::other("no connection"))) };
+        let request = format!(
+            "POST /rpc HTTP/1.1\r\nHost: {}\r\nAuthorization: Bearer {}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: keep-alive\r\n\r\n{}",
+            self.endpoint.address,
+            self.endpoint.token.trim(),
+            body.len(),
+            body
+        );
+        w.write_all(request.as_bytes()).map_err(Exchange::Io)?;
+        w.flush().map_err(Exchange::Io)?;
+        let response = read_response(r).map_err(Exchange::Io)?;
+        if response.close {
+            self.conn = None;
+        }
+        match response.status {
+            200 => Ok(response.body),
+            204 => Ok(b"[]".to_vec()),
+            401 => Err(Exchange::Answer(Error::Unauthorized)),
+            // An error body may still say what went wrong.
+            _ => match serde_json::from_slice::<Value>(&response.body).ok().and_then(|v| v.get("error").map(fault_of)) {
+                Some(f) => Err(Exchange::Answer(Error::Fault(f))),
+                None => Err(Exchange::Answer(Error::Protocol(format!("HTTP status {}", response.status)))),
+            },
+        }
+    }
+}
+
+enum Exchange {
+    Io(io::Error),
+    Answer(Error),
+}
+
+impl Exchange {
+    fn into_error(self) -> Error {
+        match self {
+            Exchange::Io(e) => Error::Unreachable(e.to_string()),
+            Exchange::Answer(e) => e,
+        }
+    }
+}
+
+struct Response {
+    status: u16,
+    body: Vec<u8>,
+    close: bool,
+}
+
+fn line(r: &mut impl BufRead) -> io::Result<String> {
+    let mut buf = Vec::new();
+    let n = r.by_ref().take(MAX_LINE as u64 + 1).read_until(b'\n', &mut buf)?;
+    if n == 0 {
+        return Err(io::Error::new(io::ErrorKind::UnexpectedEof, "the server closed the connection"));
+    }
+    if buf.len() > MAX_LINE {
+        return Err(io::Error::new(io::ErrorKind::InvalidData, "a header line is too long"));
+    }
+    Ok(String::from_utf8_lossy(&buf).trim_end().to_string())
+}
+
+/// Read one HTTP/1.1 response: status line, headers, a body by
+/// Content-Length or chunks.
+fn read_response(r: &mut impl BufRead) -> io::Result<Response> {
+    let status_line = line(r)?;
+    let mut parts = status_line.split_whitespace();
+    let version = parts.next().unwrap_or("");
+    if !version.starts_with("HTTP/1.") {
+        return Err(io::Error::new(io::ErrorKind::InvalidData, "not an HTTP/1 answer"));
+    }
+    let status: u16 = parts.next().and_then(|s| s.parse().ok()).ok_or_else(|| io::Error::new(io::ErrorKind::InvalidData, "no status code"))?;
+    let mut length: Option<usize> = None;
+    let mut chunked = false;
+    let mut close = version == "HTTP/1.0";
+    for _ in 0..=MAX_HEADERS {
+        let h = line(r)?;
+        if h.is_empty() {
+            let body = if chunked { read_chunks(r)? } else { read_exact_body(r, length.unwrap_or(0))? };
+            return Ok(Response { status, body, close });
+        }
+        let Some((name, value)) = h.split_once(':') else { continue };
+        let value = value.trim();
+        match name.trim().to_ascii_lowercase().as_str() {
+            "content-length" => length = Some(value.parse().map_err(|_| io::Error::new(io::ErrorKind::InvalidData, "a bad Content-Length"))?),
+            "transfer-encoding" => chunked = value.eq_ignore_ascii_case("chunked"),
+            "connection" => close = value.eq_ignore_ascii_case("close"),
+            _ => {}
+        }
+    }
+    Err(io::Error::new(io::ErrorKind::InvalidData, "too many header lines"))
+}
+
+fn read_exact_body(r: &mut impl BufRead, n: usize) -> io::Result<Vec<u8>> {
+    if n > MAX_BODY {
+        return Err(io::Error::new(io::ErrorKind::InvalidData, "the answer is too long"));
+    }
+    let mut body = vec![0; n];
+    r.read_exact(&mut body)?;
+    Ok(body)
+}
+
+fn read_chunks(r: &mut impl BufRead) -> io::Result<Vec<u8>> {
+    let mut body = Vec::new();
+    loop {
+        let size_line = line(r)?;
+        let size = usize::from_str_radix(size_line.split(';').next().unwrap_or("").trim(), 16).map_err(|_| io::Error::new(io::ErrorKind::InvalidData, "a bad chunk size"))?;
+        if size == 0 {
+            // Trailers, up to the blank line.
+            while !line(r)?.is_empty() {}
+            return Ok(body);
+        }
+        if body.len() + size > MAX_BODY {
+            return Err(io::Error::new(io::ErrorKind::InvalidData, "the answer is too long"));
+        }
+        let start = body.len();
+        body.resize(start + size, 0);
+        r.read_exact(body.get_mut(start..).unwrap_or_default())?;
+        line(r)?;
+    }
+}
+
+#[cfg(test)]
+mod tests;

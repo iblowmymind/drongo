@@ -1,3 +1,8 @@
+[workspace]
+# The management GUI is a crate of its own, so the services build without
+# a windowing stack.
+members = [".", "manager"]
+
 [package]
 name = "drongo"
 version = "0.1.0"

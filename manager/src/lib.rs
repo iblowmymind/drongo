@@ -1,0 +1,28 @@
+//! Drongo Manager: a management console for Drongo servers.  It talks
+//! to each server only through its JSON-RPC management API, so it can
+//! manage servers on other machines and of other versions.
+//!
+//! - `client`: the API over HTTP.
+//! - `model`: what the API answers, as types.
+//! - `fleet`: the servers watched, each polled on a thread of its own.
+//! - `history`, `alarms`: trends and conditions from the polls.
+//! - `saved`: the servers and preferences kept between runs.
+//! - `ui`: the window.
+//!
+//! Rules for the pages:
+//! - Nothing on the UI thread waits on the network: reads go through
+//!   `ui::kit::Fetch`, changes through `ui::kit::Here::change` (or
+//!   `confirm` when they are hard to take back), so every change is in
+//!   Activity and its outcome shown in a note.
+//! - A control that calls a method is made with `Here::button` or
+//!   `Here::primary`, so a token without the scope sees why it can't.
+//! - What a server sends is parsed into `model` types; a part that does
+//!   not parse is reported in the Overview, never unwrapped.
+
+pub mod alarms;
+pub mod client;
+pub mod fleet;
+pub mod history;
+pub mod model;
+pub mod saved;
+pub mod ui;
