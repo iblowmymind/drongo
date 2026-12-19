@@ -1,0 +1,793 @@
+# Services 11.2 modules
+
+Every module of the Services 11.2 configurations (697 modules), by service: the configuration it is bound in, its entry count, the Drongo code that answers for it, and how far it has been compared. Written by `tools/coverage-inventory.py` from `mesatools info`; statuses come from `docs/coverage/status.tsv`.
+
+Status: **open** (not yet read), **read** (disassembly read, behaviour noted in COVERAGE.md), **checked** (Drongo matches it, with a test), **n/a** (hardware or Pilot internals Drongo has no need of).
+
+## Authentication (0/4)
+
+| Module | Configuration | Entries | Drongo | Status |
+|---|---|---|---|---|
+| AuthRemoteProgramImpl | DistSvcConfig/AuthServer | 19 | src/xns/authentication.rs | **open** |
+| AuthServerOpsImpl | DistSvcConfig/AuthServer | 35 | src/xns/authentication.rs | **open** |
+| KeyStoreImpl | DistSvcConfig/AuthServer | 28 | src/xns/authentication.rs | **open** |
+| SharedKeysKeysImpl | DistSvcConfig/AuthServer | 1 | src/xns/authentication.rs | **open** |
+
+## Boot (0/5)
+
+| Module | Configuration | Entries | Drongo | Status |
+|---|---|---|---|---|
+| FloppyImplPrivate | ServicesBaseConfig/FloppyImpl | 24 | src/floppy.rs | **open** |
+| FloppyImplPublicA | ServicesBaseConfig/FloppyImpl | 42 | src/floppy.rs | **open** |
+| FloppyImplPublicB | ServicesBaseConfig/FloppyImpl | 9 | src/floppy.rs | **open** |
+| FloppyImplPublicC | ServicesBaseConfig/FloppyImpl | 16 | src/floppy.rs | **open** |
+| FloppyImplPublicD | ServicesBaseConfig/FloppyImpl | 9 | src/floppy.rs | **open** |
+
+## Clearinghouse (0/71)
+
+| Module | Configuration | Entries | Drongo | Status |
+|---|---|---|---|---|
+| CHADC | DistSvcConfig/CHServer | 33 | src/chs, src/xns/clearinghouse.rs | **open** |
+| CHAdminAImpl | DistSvcConfig/CHServer | 69 | src/chs, src/xns/clearinghouse.rs | **open** |
+| CHAdminBImpl | DistSvcConfig/CHServer | 20 | src/chs, src/xns/clearinghouse.rs | **open** |
+| CHAdminDataImpl | DistSvcConfig/CHServer | 10 | src/chs, src/xns/clearinghouse.rs | **open** |
+| CHAntiEntropyImpl | DistSvcConfig/CHServer | 51 | src/chs, src/xns/clearinghouse.rs | **open** |
+| CHConvertSupport1 | DistSvcConfig/RestartAndOrConvertDB | 14 | src/chs (SQLite) | **open** |
+| CHConvertSupport2 | DistSvcConfig/RestartAndOrConvertDB | 25 | src/chs (SQLite) | **open** |
+| CHDBImpl | DistSvcConfig/CHServer | 41 | src/chs, src/xns/clearinghouse.rs | **open** |
+| CHDBRestart | DistSvcConfig/RestartAndOrConvertDB | 10 | src/chs (SQLite) | **open** |
+| CHDomainAccessImpl | DistSvcConfig/CHServer | 26 | src/chs, src/xns/clearinghouse.rs | **open** |
+| CHEntryConvertImpl | DistSvcConfig/RestartAndOrConvertDB | 18 | src/chs (SQLite) | **open** |
+| CHIntentionImpl | DistSvcConfig/CHServer | 31 | src/chs, src/xns/clearinghouse.rs | **open** |
+| CHIsMemberClosureImpl | DistSvcConfig/CHServer | 30 | src/chs, src/xns/clearinghouse.rs | **open** |
+| CHLogImpl | DistSvcConfig/CHServer | 8 | src/chs, src/xns/clearinghouse.rs | **open** |
+| CHMailer | DistSvcConfig/CHServer | 25 | src/chs, src/xns/clearinghouse.rs | **open** |
+| CHMiscPolicyControls | DistSvcConfig/CHServer | 6 | src/chs, src/xns/clearinghouse.rs | **open** |
+| CHNetMgtCourierImpl | DistSvcConfig/CHServer | 17 | src/chs, src/xns/clearinghouse.rs | **open** |
+| CHNetMgtServerImpl | DistSvcConfig/CHServer | 20 | src/chs, src/xns/clearinghouse.rs | **open** |
+| CHObjectHandler | DistSvcConfig/CHServer | 52 | src/chs, src/xns/clearinghouse.rs | **open** |
+| CHObjectHandlerGroups | DistSvcConfig/CHServer | 48 | src/chs, src/xns/clearinghouse.rs | **open** |
+| CHPolicyImpl | DistSvcConfig/CHServer | 51 | src/chs, src/xns/clearinghouse.rs | **open** |
+| CHReader | DistSvcConfig/CHServer | 35 | src/chs, src/xns/clearinghouse.rs | **open** |
+| CHSAnnouncer | CHSAnnouncer | 1 | src/server.rs | **open** |
+| CHSMessagesBImpl | DistSvcConfig/CHServer | 6 | src/chs, src/xns/clearinghouse.rs | **open** |
+| CHServerDispatcher | DistSvcConfig/CHServer | 27 | src/chs, src/xns/clearinghouse.rs | **open** |
+| CHServerPacketExchanger | DistSvcConfig/CHServer | 9 | src/chs, src/xns/clearinghouse.rs | **open** |
+| CHTimeImpl | DistSvcConfig/CHServer | 16 | src/chs, src/xns/clearinghouse.rs | **open** |
+| ChSvcAddOrChangeCIU | DistSvcConfig/CHExtInterface | 9 | src/exec/chs.rs | **open** |
+| ChSvcAddOrChangeIBM3270Host | DistSvcConfig/CHExtInterface | 14 | src/exec/chs.rs | **open** |
+| ChSvcAddOrChangeMisc | DistSvcConfig/CHExtInterface | 13 | src/exec/chs.rs | **open** |
+| ChSvcAddOrChangeRS232CPort | DistSvcConfig/CHExtInterface | 34 | src/exec/chs.rs | **open** |
+| ChSvcAddOrChangeUser | DistSvcConfig/CHExtInterface | 14 | src/exec/chs.rs | **open** |
+| ChSvcAuthGlossImpl | DistSvcConfig/CHExtInterface | 4 | src/exec/chs.rs | **open** |
+| ChSvcAuthMessagesImpl | DistSvcConfig/CHExtInterface | 5 | src/exec/chs.rs | **open** |
+| ChSvcBackup | DistSvcConfig/CHExtInterface | 26 | src/exec/chs.rs | **open** |
+| ChSvcDatabase | DistSvcConfig/CHExtInterface | 13 | src/exec/chs.rs | **open** |
+| ChSvcDelete | DistSvcConfig/CHExtInterface | 5 | src/exec/chs.rs | **open** |
+| ChSvcGroups | DistSvcConfig/CHExtInterface | 26 | src/exec/chs.rs | **open** |
+| ChSvcList | DistSvcConfig/CHExtInterface | 17 | src/exec/chs.rs | **open** |
+| ChSvcMessagesAImpl | DistSvcConfig/CHExtInterface | 7 | src/exec/chs.rs | **open** |
+| ChSvcMessagesCImpl | DistSvcConfig/CHExtInterface | 5 | src/exec/chs.rs | **open** |
+| ChSvcMisc | DistSvcConfig/CHExtInterface | 11 | src/exec/chs.rs | **open** |
+| ChSvcQueries | DistSvcConfig/CHExtInterface | 13 | src/exec/chs.rs | **open** |
+| ChSvcShow | DistSvcConfig/CHExtInterface | 19 | src/exec/chs.rs | **open** |
+| ChSvcShowHostsAndPorts | DistSvcConfig/CHExtInterface | 14 | src/exec/chs.rs | **open** |
+| ChSvcTop | DistSvcConfig/CHExtInterface | 106 | src/exec/chs.rs | **open** |
+| ChSvcUtilities | DistSvcConfig/CHExtInterface | 58 | src/exec/chs.rs | **open** |
+| ClearinghouseSDF | ClearinghouseSDF | 2 | src/catalog.rs | **open** |
+| Compactor | DistSvcConfig/Objects | 19 | src/chs (SQLite) | **open** |
+| FileCommon | DistSvcConfig/VMConfig | 3 | src/chs (SQLite) | **open** |
+| HeapStringImpl | DistSvcConfig/SupportUtilities | 14 | src/chs | **open** |
+| MCHBitmapImpl | DistSvcConfig/SupportUtilities | 7 | src/chs | **open** |
+| NSFileSystem | DistSvcConfig/VMConfig | 29 | src/chs (SQLite) | **open** |
+| ObjectDirImpl | DistSvcConfig/Objects | 21 | src/chs (SQLite) | **open** |
+| OldCHEntriesImpl | DistSvcConfig/CHServer | 22 | src/chs, src/xns/clearinghouse.rs | **open** |
+| PatternsImpl | DistSvcConfig/SupportUtilities | 8 | src/chs | **open** |
+| Reader | DistSvcConfig/Objects | 10 | src/chs (SQLite) | **open** |
+| ReaderAlloc | DistSvcConfig/Objects | 15 | src/chs (SQLite) | **open** |
+| StableStorageImpl | DistSvcConfig/Objects | 25 | src/chs (SQLite) | **open** |
+| StableStorageRestart | DistSvcConfig/Objects | 12 | src/chs (SQLite) | **open** |
+| StubStarter | DistSvcConfig/CHServer | 1 | src/chs, src/xns/clearinghouse.rs | **open** |
+| VMCacheMgr | DistSvcConfig/VMConfig | 23 | src/chs (SQLite) | **open** |
+| VMCacheOps | DistSvcConfig/VMConfig | 21 | src/chs (SQLite) | **open** |
+| VMControl | DistSvcConfig/VMConfig | 3 | src/chs (SQLite) | **open** |
+| VMFile | DistSvcConfig/VMConfig | 24 | src/chs (SQLite) | **open** |
+| VMIO | DistSvcConfig/VMConfig | 13 | src/chs (SQLite) | **open** |
+| VMPageMgr | DistSvcConfig/VMConfig | 6 | src/chs (SQLite) | **open** |
+| VMPageOps | DistSvcConfig/VMConfig | 9 | src/chs (SQLite) | **open** |
+| Writer | DistSvcConfig/Objects | 29 | src/chs (SQLite) | **open** |
+| XNameImpl | DistSvcConfig/CHServer | 11 | src/chs, src/xns/clearinghouse.rs | **open** |
+| XPatternsImpl | DistSvcConfig/CHServer | 5 | src/chs, src/xns/clearinghouse.rs | **open** |
+
+## Clients (0/58)
+
+| Module | Configuration | Entries | Drongo | Status |
+|---|---|---|---|---|
+| ActivateStubsImpl | ServicesBaseConfig/NSStubsConfig | 2 | src/xns/client.rs | **open** |
+| AttributeConvertImpl | ServicesBaseConfig/Filing5Stub | 12 | src/xns/client/filing.rs | **open** |
+| AttributeConvertImpl8 | ServicesBaseConfig/Filing5Stub | 16 | src/xns/client/filing.rs | **open** |
+| AuthInitiatorImpl | ServicesBaseConfig/AuthStub | 13 | src/xns/client.rs | **open** |
+| AuthInitiatorInternalImpl | ServicesBaseConfig/AuthStub | 29 | src/xns/client.rs | **open** |
+| AuthInternalImpl | ServicesBaseConfig/AuthStub | 35 | src/xns/client.rs | **open** |
+| AuthProtocolImpl | ServicesBaseConfig/AuthStub | 29 | src/xns/client.rs | **open** |
+| AuthProxyImpl | ServicesBaseConfig/AuthStub | 2 | src/xns/client.rs | **open** |
+| AuthRecipientImpl | ServicesBaseConfig/AuthStub | 16 | src/xns/client.rs | **open** |
+| AuthServerCacheImpl | ServicesBaseConfig/AuthStub | 12 | src/xns/client.rs | **open** |
+| AuthStubOpsImpl | ServicesBaseConfig/AuthStub | 22 | src/xns/client.rs | **open** |
+| AuthTalkToServerImpl | ServicesBaseConfig/AuthStub | 26 | src/xns/client.rs | **open** |
+| AuthUtilitiesImpl | ServicesBaseConfig/AuthStub | 19 | src/xns/client.rs | **open** |
+| CHClientUtilities | ServicesBaseConfig/CHStub | 9 | src/xns/client/clearinghouse.rs | **open** |
+| CHCommonLookupsImpl | ServicesBaseConfig/CHStub | 6 | src/xns/client/clearinghouse.rs | **open** |
+| CHEntriesImpl | ServicesBaseConfig/CHStub | 9 | src/xns/client/clearinghouse.rs | **open** |
+| CHMUXer | ServicesBaseConfig/CHStub | 25 | src/xns/client/clearinghouse.rs | **open** |
+| CHNameToAddrMapper | ServicesBaseConfig/CHStub | 53 | src/xns/client/clearinghouse.rs | **open** |
+| CHSorter | ServicesBaseConfig/CHStub | 31 | src/xns/client/clearinghouse.rs | **open** |
+| CHStatsHot | ServicesBaseConfig/CHStub | 4 | src/xns/client/clearinghouse.rs | **open** |
+| CHStreamer | ServicesBaseConfig/CHStub | 18 | src/xns/client/clearinghouse.rs | **open** |
+| CHStubImpl2 | ServicesBaseConfig/CHStub | 40 | src/xns/client/clearinghouse.rs | **open** |
+| CredsCacheServerImpl | ServicesBaseConfig/CredentialsCache | 17 | src/xns/client.rs | **open** |
+| CredsCacheStubImpl | ServicesBaseConfig/AuthStub | 11 | src/xns/client.rs | **open** |
+| DESAux | ServicesBaseConfig/AuthStub | 8 | src/xns/client.rs | **open** |
+| DESSoft | ServicesBaseConfig/AuthStub | 11 | src/xns/client.rs | **open** |
+| DistributedSessionImpl | ServicesBaseConfig/NSFilingDistributedConfig | 44 | src/xns/client/filing.rs | **open** |
+| HandleManagerImpl | ServicesBaseConfig/NSFilingCommonConfig | 14 | src/xns/client/filing.rs | **open** |
+| LKAMImpl | ServicesBaseConfig/CredentialsCache | 31 | src/xns/client.rs | **open** |
+| MacroOpsImpl | ServicesBaseConfig/NSFilingCommonConfig | 18 | src/xns/client/filing.rs | **open** |
+| NSAddrImpl | ServicesBaseConfig/CHStub | 12 | src/xns/client/clearinghouse.rs | **open** |
+| NSFileCourierClientImpl | ServicesBaseConfig/NSFilingRemoteConfig | 65 | src/xns/client/filing.rs | **open** |
+| NSFileCourierClientImpl8 | ServicesBaseConfig/Filing5Stub | 45 | src/xns/client/filing.rs | **open** |
+| NSFileCourierServerImpl | ServicesBaseConfig/NSFilingRemoteConfig | 25 | src/xns/client/filing.rs | **open** |
+| NSFileCourierServerImpl5 | ServicesBaseConfig/Filing5Stub | 17 | src/xns/client/filing.rs | **open** |
+| NSFileCourierServerImpl8 | ServicesBaseConfig/Filing5Stub | 16 | src/xns/client/filing.rs | **open** |
+| NSFileCourierUtilityAImpl | ServicesBaseConfig/NSFilingRemoteConfig | 45 | src/xns/client/filing.rs | **open** |
+| NSFileCourierUtilityAImpl5 | ServicesBaseConfig/Filing5Stub | 56 | src/xns/client/filing.rs | **open** |
+| NSFileCourierUtilityAImpl8 | ServicesBaseConfig/Filing5Stub | 47 | src/xns/client/filing.rs | **open** |
+| NSFileCourierUtilityBImpl | ServicesBaseConfig/NSFilingRemoteConfig | 61 | src/xns/client/filing.rs | **open** |
+| NSFileCourierUtilityBImpl5 | ServicesBaseConfig/Filing5Stub | 100 | src/xns/client/filing.rs | **open** |
+| NSFileCourierUtilityBImpl8 | ServicesBaseConfig/Filing5Stub | 50 | src/xns/client/filing.rs | **open** |
+| NSFileDistImpl | ServicesBaseConfig/NSFilingDistributedConfig | 76 | src/xns/client/filing.rs | **open** |
+| NSFileNameImpl | ServicesBaseConfig/NSFilingCommonConfig | 11 | src/xns/client/filing.rs | **open** |
+| NSFileSecondariesImpl | ServicesBaseConfig/NSFilingRemoteConfig | 9 | src/xns/client/filing.rs | **open** |
+| NSFileStreamImpl | ServicesBaseConfig/NSFilingConfig | 32 | src/xns/client/filing.rs | **open** |
+| NSFilingControlAImpl | ServicesBaseConfig/NSFilingCommonConfig | 39 | src/xns/client/filing.rs | **open** |
+| NSFilingControlBImpl | ServicesBaseConfig/NSFilingCommonConfig | 24 | src/xns/client/filing.rs | **open** |
+| NSSegmentDistImpl | ServicesBaseConfig/NSFilingDistributedConfig | 35 | src/xns/client/filing.rs | **open** |
+| RemoteRandomAccessDistImpl | ServicesBaseConfig/NSFilingDistributedConfig | 13 | src/xns/client/filing.rs | **open** |
+| RemoteRandomAccessImpl | ServicesBaseConfig/NSFilingConfig | 31 | src/xns/client/filing.rs | **open** |
+| SerializedFile4Impl | ServicesBaseConfig/Filing5Stub | 12 | src/xns/client/filing.rs | **open** |
+| SerializedFile5Impl | ServicesBaseConfig/Filing5Stub | 14 | src/xns/client/filing.rs | **open** |
+| SerializedFile8Impl | ServicesBaseConfig/Filing5Stub | 18 | src/xns/client/filing.rs | **open** |
+| SharedKeysNamesImpl | ServicesBaseConfig/AuthStub | 1 | src/xns/client.rs | **open** |
+| StubImpl | ServicesBaseConfig/CHStub | 33 | src/xns/client/clearinghouse.rs | **open** |
+| TimerTomP | ServicesBaseConfig/TomStub | 3 | src/xns/client.rs | **open** |
+| TomPImpl | ServicesBaseConfig/TomStub | 43 | src/xns/client.rs | **open** |
+
+## ESR (0/7)
+
+| Module | Configuration | Entries | Drongo | Status |
+|---|---|---|---|---|
+| ESRImpl | ESRConfig | 45 | none yet | **open** |
+| ESRRegisterClient | ESRConfig | 14 | none yet | **open** |
+| ESRRegisterServer | ESRConfig | 20 | none yet | **open** |
+| ESRRegisterSupport | ESRConfig | 13 | none yet | **open** |
+| ESRStableDataImpl | ESRConfig | 5 | none yet | **open** |
+| ESRTransmitClient | ESRConfig | 11 | none yet | **open** |
+| ESRTransmitServer | ESRConfig | 13 | none yet | **open** |
+
+## Executive (1/38)
+
+| Module | Configuration | Entries | Drongo | Status |
+|---|---|---|---|---|
+| InterimToStandardKanjiMap | ServicesBaseConfig/NSStringConvertConfig | 0 | src/exec | **open** |
+| InterimToXC82Impl | ServicesBaseConfig/NSStringConvertConfig | 2 | src/exec | **open** |
+| NSExecAImpl | ServicesBaseConfig/NSExecConfig | 76 | src/exec | **open** |
+| NSExecBImpl | ServicesBaseConfig/NSExecConfig | 36 | src/exec | checked (key loop, help listing, flash, SPACE completion (9ef9afe)) |
+| NSExecCImpl | ServicesBaseConfig/NSExecConfig | 52 | src/exec | **open** |
+| NSExecClientImpl | ServicesBaseConfig/NSExecConfig | 2 | src/exec | **open** |
+| NSExecDImpl | ServicesBaseConfig/NSExecConfig | 65 | src/exec | **open** |
+| NSExecEImpl | ServicesBaseConfig/NSExecConfig | 42 | src/exec | **open** |
+| NSExecFImpl | ServicesBaseConfig/NSExecConfig | 9 | src/exec | **open** |
+| NSExecMessagesAImpl | ServicesBaseConfig/NSExecConfig | 5 | src/exec | **open** |
+| NSExecMessagesBImpl | ServicesBaseConfig/NSExecConfig | 5 | src/exec | **open** |
+| NSExecZImpl | ServicesBaseConfig/NSExecConfig | 24 | src/exec | **open** |
+| NSFileSupportAImpl | ServicesBaseConfig/NSExecConfig | 26 | src/exec | **open** |
+| NSFileSupportBImpl | ServicesBaseConfig/NSExecConfig | 25 | src/exec | **open** |
+| NSNameImpl | ServicesBaseConfig/NSStringConfig | 27 | src/exec | **open** |
+| NSRemoteExecImpl | ServicesBaseConfig/NSRemoteExecConfig | 6 | src/exec, src/xns/gap.rs | **open** |
+| NSServiceImpl | ServicesBaseConfig/NSExecConfig | 10 | src/exec | **open** |
+| NSStringConvertImpl | ServicesBaseConfig/NSStringConvertConfig | 6 | src/exec | **open** |
+| NSStringExtrasImpl | ServicesBaseConfig/NSStringConfig | 2 | src/exec | **open** |
+| NSStringImpl | ServicesBaseConfig/NSStringConfig | 37 | src/exec | **open** |
+| NSTTYAImpl | ServicesBaseConfig/NSTTYConfig | 63 | src/exec/term.rs | **open** |
+| NSTTYBImpl | ServicesBaseConfig/NSTTYConfig | 30 | src/exec/term.rs | **open** |
+| NSTTYCImpl | ServicesBaseConfig/NSTTYConfig | 7 | src/exec/term.rs | **open** |
+| NSTelnetStreamImpl | ServicesBaseConfig/NSRemoteExecConfig | 20 | src/exec, src/xns/gap.rs | **open** |
+| NSTranslateImpl | ServicesBaseConfig/NSTTYConfig | 30 | src/exec/term.rs | **open** |
+| Phase2ServerNotifier | ServicesBaseConfig/NSExecConfig | 2 | src/exec | **open** |
+| SCSCommonImpl | ServicesBaseConfig/NSExecConfig | 7 | src/exec | **open** |
+| SCSFileMgmtImpl | ServicesBaseConfig/NSExecConfig | 77 | src/exec | **open** |
+| SCSFileStreamImpl | ServicesBaseConfig/NSTTYConfig | 24 | src/exec/term.rs | **open** |
+| ScavengerLogMessagesImpl | ServicesBaseConfig/NSExecConfig | 3 | src/exec | **open** |
+| ServerCmdsImpl | ServicesBaseConfig/NSExecConfig | 49 | src/exec | read (message texts for server commands) |
+| ServicesFormatImpl | ServicesBaseConfig/NSStringConfig | 2 | src/exec | **open** |
+| StandardToInterimKanjiMap | ServicesBaseConfig/NSStringConvertConfig | 0 | src/exec | **open** |
+| StandardToXC82Impl | ServicesBaseConfig/NSStringConvertConfig | 2 | src/exec | **open** |
+| UserProfileNSExecEditorImpl | ServicesBaseConfig/NSExecConfig | 50 | src/exec | **open** |
+| XC82ToInterimImpl | ServicesBaseConfig/NSStringConvertConfig | 2 | src/exec | **open** |
+| XC82ToStandardImpl | ServicesBaseConfig/NSStringConvertConfig | 2 | src/exec | **open** |
+| XFormatSCSImpl | ServicesBaseConfig/NSStringConfig | 4 | src/exec | **open** |
+
+## External Communication (0/127)
+
+| Module | Configuration | Entries | Drongo | Status |
+|---|---|---|---|---|
+| AskPortInfoImpl | RS232CCommon/RS232CMisc | 55 | src/ecs.rs | **open** |
+| AskPortInfoMessagesImpl | RS232CCommon/RS232CMisc | 2 | src/ecs.rs | **open** |
+| BscBufferImpl | RS232CCommon/GateStreamBSCDriver | 5 | src/ecs.rs | **open** |
+| BscConvertImpl | RS232CCommon/GateStreamBSCDriver | 3 | src/ecs.rs | **open** |
+| BscDriverImpl | RS232CCommon/GateStreamBSCDriver | 6 | src/ecs.rs | **open** |
+| BscDriverObjectImpl | RS232CCommon/GateStreamBSCDriver | 16 | src/ecs.rs | **open** |
+| BscImpl1 | RS232CCommon/GateStreamBSCDriver | 11 | src/ecs.rs | **open** |
+| BscImpl2 | RS232CCommon/GateStreamBSCDriver | 2 | src/ecs.rs | **open** |
+| BscLoggerImpl | RS232CCommon/GateStreamBSCDriver | 4 | src/ecs.rs | **open** |
+| BscReceiveDriverImpl | RS232CCommon/GateStreamBSCDriver | 27 | src/ecs.rs | **open** |
+| BscSendDriverImpl | RS232CCommon/GateStreamBSCDriver | 5 | src/ecs.rs | **open** |
+| BscStateDriverImpl | RS232CCommon/GateStreamBSCDriver | 31 | src/ecs.rs | **open** |
+| BscStateDriverImpl2 | RS232CCommon/GateStreamBSCDriver | 32 | src/ecs.rs | **open** |
+| BscStateDriverImpl3 | RS232CCommon/GateStreamBSCDriver | 26 | src/ecs.rs | **open** |
+| BscStateDriverImpl4 | RS232CCommon/GateStreamBSCDriver | 35 | src/ecs.rs | **open** |
+| BscStateTableImpl1 | RS232CCommon/GateStreamBSCDriver | 10 | src/ecs.rs | **open** |
+| BscStateTableImpl2 | RS232CCommon/GateStreamBSCDriver | 8 | src/ecs.rs | **open** |
+| BscStateTableImpl3 | RS232CCommon/GateStreamBSCDriver | 2 | src/ecs.rs | **open** |
+| BscTimerImpl | RS232CCommon/GateStreamBSCDriver | 6 | src/ecs.rs | **open** |
+| CHKludgeImpl | RS232CCommon/RS232CMisc | 3 | src/ecs.rs | **open** |
+| CIUAlohaImpl | CIUMultiRS232CHeads/CIUComm | 37 | n/a (CIU hardware) | **open** |
+| CIUAlohaImpl | CIURS232CHeadsDLion/CIUComm | 37 | n/a (RS232C hardware) | **open** |
+| CIUBootInternalImpl | RS232CCommon/CIUBootImpl | 16 | src/ecs.rs | **open** |
+| CIUBootReadFileImpl | RS232CCommon/CIUBootImpl | 8 | src/ecs.rs | **open** |
+| CIUBootWriteFileImpl | ECServiceConfig | 6 | src/ecs.rs, src/exec/ecs.rs | **open** |
+| CIUBooterImpl | RS232CCommon/CIUBootImpl | 31 | src/ecs.rs | **open** |
+| CIUConfigureImpl | ECServiceConfig | 16 | src/ecs.rs, src/exec/ecs.rs | **open** |
+| CIUDialupMgrImpl | RS232CCommon/CIUDialupMgr | 4 | src/ecs.rs | **open** |
+| CIUHeadImpl | CIUMultiRS232CHeads/CIUHead | 32 | n/a (CIU hardware) | **open** |
+| CIUHeadImpl | CIURS232CHeadsDLion/CIUHead | 32 | n/a (RS232C hardware) | **open** |
+| CIUHeadMgrImpl | CIUMultiRS232CHeads/CIUHead | 33 | n/a (CIU hardware) | **open** |
+| CIUHeadMgrImpl | CIURS232CHeadsDLion/CIUHead | 33 | n/a (RS232C hardware) | **open** |
+| CIUNameLookupImpl | CIUMultiRS232CHeads/CIUComm | 12 | n/a (CIU hardware) | **open** |
+| CIUNameLookupImpl | CIURS232CHeadsDLion/CIUComm | 12 | n/a (RS232C hardware) | **open** |
+| CIUPacketsImpl | CIUMultiRS232CHeads/CIUComm | 15 | n/a (CIU hardware) | **open** |
+| CIUPacketsImpl | CIURS232CHeadsDLion/CIUComm | 15 | n/a (RS232C hardware) | **open** |
+| CIUStreamImpl | CIUMultiRS232CHeads/CIUComm | 23 | n/a (CIU hardware) | **open** |
+| CIUStreamImpl | CIURS232CHeadsDLion/CIUComm | 23 | n/a (RS232C hardware) | **open** |
+| DeletePorts | RS232CCommon/RS232CMisc | 10 | src/ecs.rs | **open** |
+| DialupImpl | RS232CCommon/RS232CIO | 39 | src/ecs.rs | **open** |
+| ECSMessagesImpl | ECServiceConfig | 3 | src/ecs.rs, src/exec/ecs.rs | **open** |
+| ECSOperator | ECServiceConfig | 55 | src/ecs.rs, src/exec/ecs.rs | **open** |
+| ECSOperatorCommandImpl1 | ECServiceConfig | 16 | src/ecs.rs, src/exec/ecs.rs | **open** |
+| ECSOperatorCommandImpl2 | ECServiceConfig | 30 | src/ecs.rs, src/exec/ecs.rs | **open** |
+| ECSOperatorCommandImpl3 | ECServiceConfig | 24 | src/ecs.rs, src/exec/ecs.rs | **open** |
+| ECSOperatorCommandImpl4 | ECServiceConfig | 15 | src/ecs.rs, src/exec/ecs.rs | **open** |
+| ECSOperatorCommandImpl5 | ECServiceConfig | 15 | src/ecs.rs, src/exec/ecs.rs | **open** |
+| ECSOperatorMonitor | ECServiceConfig | 1 | src/ecs.rs, src/exec/ecs.rs | **open** |
+| ECSOperatorPrivImpl | ECServiceConfig | 19 | src/ecs.rs, src/exec/ecs.rs | **open** |
+| ECSOperatorSupportImpl | ECServiceConfig | 35 | src/ecs.rs, src/exec/ecs.rs | **open** |
+| ECSOperatorSupportImpl2 | ECServiceConfig | 19 | src/ecs.rs, src/exec/ecs.rs | **open** |
+| ECSOperatorSupportImpl3 | ECServiceConfig | 8 | src/ecs.rs, src/exec/ecs.rs | **open** |
+| ECSOperatorSupportImpl4 | ECServiceConfig | 16 | src/ecs.rs, src/exec/ecs.rs | **open** |
+| ECSOperatorSupportImpl6 | ECServiceConfig | 20 | src/ecs.rs, src/exec/ecs.rs | **open** |
+| ECServiceDataImpl | ECServiceConfig | 10 | src/ecs.rs, src/exec/ecs.rs | **open** |
+| ExternalCommunicationSDF | ExternalCommunicationSDF | 2 | src/catalog.rs | **open** |
+| FujiHostMessagesImpl | ECServiceConfig | 2 | src/ecs.rs, src/exec/ecs.rs | **open** |
+| FujiHostPrivateImpl | ECServiceConfig | 16 | src/ecs.rs, src/exec/ecs.rs | **open** |
+| FujiHostStableDataImpl | ECServiceConfig | 30 | src/ecs.rs, src/exec/ecs.rs | **open** |
+| FujiHostSvcUserInterfaceImpl | ECServiceConfig | 59 | src/ecs.rs, src/exec/ecs.rs | **open** |
+| FujiHostSvcUtilitiesImpl | ECServiceConfig | 35 | src/ecs.rs, src/exec/ecs.rs | **open** |
+| GateFramerInstance | RS232CCommon/GateStreamBSCDriver | 30 | src/ecs.rs | **open** |
+| GateStreamMgr | RS232CCommon/GateStreamMisc | 39 | src/ecs.rs | **open** |
+| GateStreamMgrInstance | RS232CCommon/GateStreamMisc | 13 | src/ecs.rs | **open** |
+| GateStreamParametersImpl | RS232CCommon/GateDrivers | 3 | src/ecs.rs | **open** |
+| GateTeletype | RS232CCommon/GateStreamMisc | 15 | src/ecs.rs | **open** |
+| IBMHostMessagesImpl | ECServiceConfig | 2 | src/ecs.rs, src/exec/ecs.rs | **open** |
+| IBMHostSvcUserInterfaceImpl | ECServiceConfig | 32 | src/ecs.rs, src/exec/ecs.rs | **open** |
+| IBMHostSvcUtilitiesImpl | ECServiceConfig | 37 | src/ecs.rs, src/exec/ecs.rs | **open** |
+| IbmHostStableDataImpl | ECServiceConfig | 30 | src/ecs.rs, src/exec/ecs.rs | **open** |
+| ModemInitializeImpl | RS232CCommon | 12 | src/ecs.rs | **open** |
+| MultiIndividualRS232CHeadDLionImpl1 | CIUMultiRS232CHeads/MultiRS232CIOHeadsDLion | 33 | n/a (CIU hardware) | **open** |
+| MultiIndividualRS232CHeadDLionImpl2 | CIUMultiRS232CHeads/MultiRS232CIOHeadsDLion | 6 | n/a (CIU hardware) | **open** |
+| MultiRS232CHeadDLion | CIUMultiRS232CHeads/MultiRS232CIOHeadsDLion | 35 | n/a (CIU hardware) | **open** |
+| MultiRS366HeadDLion | CIUMultiRS232CHeads/MultiRS232CIOHeadsDLion | 4 | n/a (CIU hardware) | **open** |
+| MuxImpl | RS232CCommon/GateStreamPBSCDriver | 33 | src/ecs.rs | **open** |
+| PBSCDriverImpl | RS232CCommon/GateStreamPBSCDriver | 20 | src/ecs.rs | **open** |
+| PortCIUStableDataImpl | RS232CCommon/RS232CMisc | 72 | src/ecs.rs | **open** |
+| QImpl | RS232CCommon/GateStreamMisc | 23 | src/ecs.rs | **open** |
+| RS232CDriverA | RS232CCommon/RS232CIO | 11 | src/ecs.rs | **open** |
+| RS232CDriverB | RS232CCommon/RS232CIO | 17 | src/ecs.rs | **open** |
+| RS232CHeadDLion | CIURS232CHeadsDLion/RS232CIOHeadsDLion | 25 | n/a (RS232C hardware) | **open** |
+| RS232CLoader | RS232CCommon | 3 | src/ecs.rs | **open** |
+| RS232CSubDriver | CIURS232CHeadsDLion/RS232CIOHeadsDLion | 20 | n/a (RS232C hardware) | **open** |
+| RS366HeadDLion | CIURS232CHeadsDLion/RS232CIOHeadsDLion | 6 | n/a (RS232C hardware) | **open** |
+| RS366SubDriver | CIURS232CHeadsDLion/RS232CIOHeadsDLion | 4 | n/a (RS232C hardware) | **open** |
+| RSTransducerInstance | RS232CCommon/GateStreamMisc | 40 | src/ecs.rs | **open** |
+| RemoteLineMonitorServer | RS232CCommon/RemoteLineMonitorService | 28 | src/ecs.rs | **open** |
+| RemoteLineMonitorSupport | RS232CCommon/RemoteLineMonitorService | 7 | src/ecs.rs | **open** |
+| SDLCDriverImpl | RS232CCommon/SNADriver | 65 | src/ecs.rs | **open** |
+| SNA3270NetMgtImpl | RS232CCommon/SNADriver | 5 | src/ecs.rs | **open** |
+| SNABufferImpl | RS232CCommon/SNADriver | 9 | src/ecs.rs | **open** |
+| SNABufferMgr | RS232CCommon/SNADriver | 37 | src/ecs.rs | **open** |
+| SNADispatcherImpl | RS232CCommon/SNADriver | 36 | src/ecs.rs | **open** |
+| SNAEventImpl | RS232CCommon/SNADriver | 27 | src/ecs.rs | **open** |
+| SNALUExecImpl | RS232CCommon/SNADriver | 21 | src/ecs.rs | **open** |
+| SNALUManagerImpl | RS232CCommon/SNADriver | 18 | src/ecs.rs | **open** |
+| SNALUSessionImpl1 | RS232CCommon/SNADriver | 52 | src/ecs.rs | **open** |
+| SNALUSessionImpl2 | RS232CCommon/SNADriver | 41 | src/ecs.rs | **open** |
+| SNAPUImpl | RS232CCommon/SNADriver | 17 | src/ecs.rs | **open** |
+| SNAStateTableImpl | RS232CCommon/SNADriver | 9 | src/ecs.rs | **open** |
+| SNAStoppingImpl | RS232CCommon/SNADriver | 4 | src/ecs.rs | **open** |
+| SelectPollImpl | RS232CCommon/GateStreamPBSCDriver | 22 | src/ecs.rs | **open** |
+| ShowPortImpl | RS232CCommon/RS232CMisc | 21 | src/ecs.rs | **open** |
+| ShowPortMessagesImpl | RS232CCommon/RS232CMisc | 2 | src/ecs.rs | **open** |
+| SiemensHostMessagesImpl | ECServiceConfig | 2 | src/ecs.rs, src/exec/ecs.rs | **open** |
+| SiemensHostStableDataImpl | ECServiceConfig | 30 | src/ecs.rs, src/exec/ecs.rs | **open** |
+| SiemensHostSvcUserInterfaceImpl | ECServiceConfig | 29 | src/ecs.rs, src/exec/ecs.rs | **open** |
+| SiemensHostSvcUtilitiesImpl | ECServiceConfig | 35 | src/ecs.rs, src/exec/ecs.rs | **open** |
+| SiemensMSV1DriverImpl | RS232CCommon/GateStreamMSV1Driver | 28 | src/ecs.rs | **open** |
+| SiemensMuxImpl | RS232CCommon/GateStreamMSV1Driver | 32 | src/ecs.rs | **open** |
+| SiemensSelectPollImpl | RS232CCommon/GateStreamMSV1Driver | 18 | src/ecs.rs | **open** |
+| SiemensStateTableImpl | RS232CCommon/GateStreamMSV1Driver | 3 | src/ecs.rs | **open** |
+| StateTableImpl | RS232CCommon/GateStreamPBSCDriver | 3 | src/ecs.rs | **open** |
+| TellSccMicrocodeImpl | CIUMultiRS232CHeads/MultiRS232CIOHeadsDLion | 9 | n/a (CIU hardware) | **open** |
+| UpdateCHImpl | RS232CCommon/RS232CMisc | 16 | src/ecs.rs | **open** |
+| X873AsynDrv | ECServiceConfig | 0 | src/ecs.rs, src/exec/ecs.rs | **open** |
+| X873AsynNHdlcDrv | ECServiceConfig | 0 | src/ecs.rs, src/exec/ecs.rs | **open** |
+| X873HayesDial | ECServiceConfig | 0 | src/ecs.rs, src/exec/ecs.rs | **open** |
+| X873HdlcDrv | ECServiceConfig | 0 | src/ecs.rs, src/exec/ecs.rs | **open** |
+| X873LF1 | ECServiceConfig | 0 | src/ecs.rs, src/exec/ecs.rs | **open** |
+| X873LF2 | ECServiceConfig | 0 | src/ecs.rs, src/exec/ecs.rs | **open** |
+| X873LF3 | ECServiceConfig | 0 | src/ecs.rs, src/exec/ecs.rs | **open** |
+| X873LF4A | ECServiceConfig | 0 | src/ecs.rs, src/exec/ecs.rs | **open** |
+| X873LF4B | ECServiceConfig | 0 | src/ecs.rs, src/exec/ecs.rs | **open** |
+| X873RVadicDial | ECServiceConfig | 0 | src/ecs.rs, src/exec/ecs.rs | **open** |
+| X873VenTelDial | ECServiceConfig | 0 | src/ecs.rs, src/exec/ecs.rs | **open** |
+
+## File Service (0/18)
+
+| Module | Configuration | Entries | Drongo | Status |
+|---|---|---|---|---|
+| AccessListImpl8 | ServicesBaseConfig/ScavOpsConfig | 3 | src/volumes/scavenge.rs | **open** |
+| AutoCopyVolumeImpl | ServicesBaseConfig/NSVolumeSupport | 5 | src/volumes.rs | **open** |
+| BasicFileImpl | ServicesBaseConfig/BasicFileConfig | 69 | src/volumes.rs | **open** |
+| BasicFileScavImpl | ServicesBaseConfig/ScavOpsConfig | 27 | src/volumes/scavenge.rs | **open** |
+| CommonVolumeOpsImpl | ServicesBaseConfig/NSVolumeSupport | 33 | src/volumes.rs | **open** |
+| ContainedFileAImpl | ServicesBaseConfig/BasicFileConfig | 32 | src/volumes.rs | **open** |
+| ContainedFileBImpl | ServicesBaseConfig/BasicFileConfig | 49 | src/volumes.rs | **open** |
+| ContainedFileCImpl | ServicesBaseConfig/BasicFileConfig | 40 | src/volumes.rs | **open** |
+| ContainedFileDImpl | ServicesBaseConfig/BasicFileConfig | 50 | src/volumes.rs | **open** |
+| CopyFilesImpl | ServicesBaseConfig/CopyVolumeConfig | 11 | src/volumes.rs (copy_volume) | **open** |
+| CopyVolumeImpl | ServicesBaseConfig/CopyVolumeConfig | 5 | src/volumes.rs (copy_volume) | **open** |
+| NSFileNameInternalImpl | ServicesBaseConfig/BasicFileConfig | 10 | src/volumes.rs | **open** |
+| NSScavEnumImpl | ServicesBaseConfig/ScavOpsConfig | 13 | src/volumes/scavenge.rs | **open** |
+| NSScavIndexImpl | ServicesBaseConfig/ScavOpsConfig | 18 | src/volumes/scavenge.rs | **open** |
+| NSScavTableImpl | ServicesBaseConfig/ScavOpsConfig | 29 | src/volumes/scavenge.rs | **open** |
+| NSScavengerImpl | ServicesBaseConfig/ScavOpsConfig | 5 | src/volumes/scavenge.rs | **open** |
+| NSScavengerLogImpl | ServicesBaseConfig/ScavOpsConfig | 11 | src/volumes/scavenge.rs | **open** |
+| Services8ConvertImpl | ServicesBaseConfig/ScavOpsConfig | 4 | src/volumes/scavenge.rs | **open** |
+
+## Internetwork Routing (0/7)
+
+| Module | Configuration | Entries | Drongo | Status |
+|---|---|---|---|---|
+| CommSvcHeaps | ServicesBaseConfig/InrConfig | 7 | src/irs.rs | **open** |
+| INRImpl | ServicesBaseConfig/InrConfig | 37 | src/irs.rs | **open** |
+| IRSUtilityImpl | CommSvcComSoft | 19 | src/irs.rs | **open** |
+| InrRoutingTableImpl | ServicesBaseConfig/InrConfig | 25 | src/irs.rs | **open** |
+| NetMgtMailImpl | CommSvcComSoft | 14 | src/irs.rs | **open** |
+| PathOpsImpl | CommSvcComSoft/StableFileConfig | 4 | src/irs.rs | **open** |
+| StableFileImpl | CommSvcComSoft/StableFileConfig | 15 | src/irs.rs | **open** |
+
+## Librarian (0/15)
+
+| Module | Configuration | Entries | Drongo | Status |
+|---|---|---|---|---|
+| AccessCHImpl | LibrarianService/MesaServicesStubs | 18 | none yet | **open** |
+| AccessCHUserImpl | LibrarianService/MesaServicesStubs | 7 | none yet | **open** |
+| BackupImpl | LibrarianService/MesaServicesStubs | 20 | none yet | **open** |
+| LibBCImpl | LibrarianService | 29 | none yet | **open** |
+| LibBackupImpl | LibrarianService | 29 | none yet | **open** |
+| LibCourierServImpl | LibrarianService | 35 | none yet | **open** |
+| LibCourierSvcImpl | LibrarianService | 19 | none yet | **open** |
+| LibMessagesImpl | LibrarianService | 4 | none yet | **open** |
+| LibPropList | LibrarianService | 35 | none yet | **open** |
+| LibServControl | LibrarianService | 60 | none yet | **open** |
+| LibServFileImpl | LibrarianService | 35 | none yet | **open** |
+| LibServImpl | LibrarianService | 60 | none yet | **open** |
+| LibServUtils | LibrarianService | 16 | none yet | **open** |
+| LibrarianSDF | LibrarianSDF | 2 | none yet | **open** |
+| XStringHashTableImpl | LibrarianService | 31 | none yet | **open** |
+
+## Mail (0/51)
+
+| Module | Configuration | Entries | Drongo | Status |
+|---|---|---|---|---|
+| InbasketCourierImpl | MailStubConfig | 18 | src/xns/mail.rs | **open** |
+| InbasketExtrasImpl | MailStubConfig | 16 | src/xns/mail.rs | **open** |
+| InbasketOldCourierImpl | DistSvcConfig/ProtocolConfig | 15 | src/xns/mail.rs | **open** |
+| InbasketOldServerImpl | DistSvcConfig/ProtocolConfig | 52 | src/xns/mail.rs | **open** |
+| InbasketServerImpl | DistSvcConfig/ProtocolConfig | 36 | src/xns/mail.rs | **open** |
+| MSBackDoorImpl | DistSvcConfig/MSTransportConfig | 5 | src/mail.rs, src/xns/mail.rs | **open** |
+| MSBackupImpl | DistSvcConfig/MSCommandConfig | 34 | src/exec/ms.rs, src/mail | **open** |
+| MSDatabaseConversionImpl | DistSvcConfig/MSTransportConfig | 30 | src/mail.rs, src/xns/mail.rs | **open** |
+| MSExtInterfaceImpl | DistSvcConfig/MSCommandConfig | 68 | src/exec/ms.rs, src/mail | **open** |
+| MSFormatConversionImplA | DistSvcConfig/ProtocolConfig | 50 | src/xns/mail.rs | **open** |
+| MSFormatConversionImplB | DistSvcConfig/ProtocolConfig | 62 | src/xns/mail.rs | **open** |
+| MSFormatConversionImplC | DistSvcConfig/ProtocolConfig | 34 | src/xns/mail.rs | **open** |
+| MSFormatConversionImplD | DistSvcConfig/ProtocolConfig | 18 | src/xns/mail.rs | **open** |
+| MSHeapScavenger | DistSvcConfig/MSCommandConfig | 17 | src/exec/ms.rs, src/mail | **open** |
+| MSInterserverBCImpl | DistSvcConfig/ProtocolConfig | 33 | src/xns/mail.rs | **open** |
+| MSInterserverCourierImpl | DistSvcConfig/ProtocolConfig | 8 | src/xns/mail.rs | **open** |
+| MSInterserverImpl | DistSvcConfig/ProtocolConfig | 33 | src/xns/mail.rs | **open** |
+| MSLookupsImpl | DistSvcConfig/MSCommandConfig | 57 | src/exec/ms.rs, src/mail | **open** |
+| MSMessageKeysImpl | DistSvcConfig/MSCommandConfig | 6 | src/exec/ms.rs, src/mail | **open** |
+| MSMessageMgtImpl | DistSvcConfig/MSTransportConfig | 41 | src/mail.rs, src/xns/mail.rs | **open** |
+| MSNetMgtCourierImpl | DistSvcConfig/MSCommandConfig | 68 | src/exec/ms.rs, src/mail | **open** |
+| MSPatternsImpl | MailStubConfig | 9 | src/xns/mail.rs | **open** |
+| MSPolicyImpl | DistSvcConfig/MSTransportConfig | 31 | src/mail.rs, src/xns/mail.rs | **open** |
+| MSQueueImpl | DistSvcConfig/MSTransportConfig | 29 | src/mail.rs, src/xns/mail.rs | **open** |
+| MSQueueReaderImpl | DistSvcConfig/MSTransportConfig | 35 | src/mail.rs, src/xns/mail.rs | **open** |
+| MSRestartImpl | DistSvcConfig/MSCommandConfig | 28 | src/exec/ms.rs, src/mail | **open** |
+| MSScavengeImpl | DistSvcConfig/MSCommandConfig | 9 | src/exec/ms.rs, src/mail | **open** |
+| MSServerCacheImpl | DistSvcConfig/MSTransportConfig | 16 | src/mail.rs, src/xns/mail.rs | **open** |
+| MSSiteCacheImpl | DistSvcConfig/MSTransportConfig | 14 | src/mail.rs, src/xns/mail.rs | **open** |
+| MSSiteCacheInternalImpl | DistSvcConfig/MSTransportConfig | 15 | src/mail.rs, src/xns/mail.rs | **open** |
+| MSStatsImpl | DistSvcConfig/MSCommandConfig | 6 | src/exec/ms.rs, src/mail | **open** |
+| MTBCImpl | DistSvcConfig/ProtocolConfig | 21 | src/xns/mail.rs | **open** |
+| MailCommonCourierImpl | MailStubConfig | 7 | src/xns/mail.rs | **open** |
+| MailErrorsForBackwardCompatibilityImpl | DistSvcConfig/ProtocolConfig | 1 | src/xns/mail.rs | **open** |
+| MailErrorsForBackwardCompatibilityImpl | MailStubConfig | 1 | src/xns/mail.rs | **open** |
+| MailFormatImpl | MailStubConfig | 53 | src/xns/mail.rs | **open** |
+| MailServerDispatcherImpl | DistSvcConfig/ProtocolConfig | 6 | src/xns/mail.rs | **open** |
+| MailStreamImpl | MailStubConfig | 39 | src/xns/mail.rs | **open** |
+| MailStubDispatcherImpl | MailStubConfig | 16 | src/xns/mail.rs | **open** |
+| MailStubSvs8vs10Impl | MailStubConfig | 7 | src/xns/mail.rs | **open** |
+| MailTransportCourierImpl | MailStubConfig | 18 | src/xns/mail.rs | **open** |
+| MailTransportEnvelopeFormatImpl | MailStubConfig | 43 | src/xns/mail.rs | **open** |
+| MailTransportExtrasImpl | MailStubConfig | 39 | src/xns/mail.rs | **open** |
+| MailTransportServerImpl | DistSvcConfig/ProtocolConfig | 37 | src/xns/mail.rs | **open** |
+| MailTransportServerInternalImpl | DistSvcConfig/ProtocolConfig | 28 | src/xns/mail.rs | **open** |
+| MailboxConversionImpl | DistSvcConfig/MSTransportConfig | 37 | src/mail.rs, src/xns/mail.rs | **open** |
+| MailboxImpl | DistSvcConfig/MSTransportConfig | 82 | src/mail.rs, src/xns/mail.rs | **open** |
+| MailboxMgrImpl | DistSvcConfig/MSTransportConfig | 46 | src/mail.rs, src/xns/mail.rs | **open** |
+| RNameExtrasImpl | MailStubConfig | 8 | src/xns/mail.rs | **open** |
+| RNameImpl | MailStubConfig | 37 | src/xns/mail.rs | **open** |
+| XStreamImpl | MailStubConfig | 36 | src/xns/mail.rs | **open** |
+
+## Mail Gateway (0/37)
+
+| Module | Configuration | Entries | Drongo | Status |
+|---|---|---|---|---|
+| MGWBCImpl | DistSvcConfig/MailGatewayConfig | 20 | none yet | **open** |
+| MGWCHImplA | DistSvcConfig/MailGatewayConfig | 34 | none yet | **open** |
+| MGWCHImplB | DistSvcConfig/MailGatewayConfig | 35 | none yet | **open** |
+| MGWControlImplA | DistSvcConfig/MailGatewayConfig | 40 | none yet | **open** |
+| MGWControlImplB | DistSvcConfig/MailGatewayConfig | 34 | none yet | **open** |
+| MGWDescriptionsImpl | DistSvcConfig/MailGatewayConfig | 17 | none yet | **open** |
+| MGWExtInterfaceImplA | DistSvcConfig/MailGatewayConfig | 35 | none yet | **open** |
+| MGWExtInterfaceImplB | DistSvcConfig/MailGatewayConfig | 56 | none yet | **open** |
+| MGWExtInterfaceImplC | DistSvcConfig/MailGatewayConfig | 30 | none yet | **open** |
+| MGWExtInterfaceImplD | DistSvcConfig/MailGatewayConfig | 7 | none yet | **open** |
+| MGWForwardingMapImpl | DistSvcConfig/MailGatewayConfig | 27 | none yet | **open** |
+| MGWHayesImpl | DistSvcConfig/MailGatewayConfig | 21 | none yet | **open** |
+| MGWLogImpl | DistSvcConfig/MailGatewayConfig | 48 | none yet | **open** |
+| MGWMessageConversionImplA | DistSvcConfig/MailGatewayConfig | 54 | none yet | **open** |
+| MGWMessageConversionImplB | DistSvcConfig/MailGatewayConfig | 27 | none yet | **open** |
+| MGWMessageConversionImplC | DistSvcConfig/MailGatewayConfig | 42 | none yet | **open** |
+| MGWMessageConversionImplD | DistSvcConfig/MailGatewayConfig | 32 | none yet | **open** |
+| MGWMessageConversionImplE | DistSvcConfig/MailGatewayConfig | 30 | none yet | **open** |
+| MGWMessageConversionImplF | DistSvcConfig/MailGatewayConfig | 25 | none yet | **open** |
+| MGWMessageConversionImplG | DistSvcConfig/MailGatewayConfig | 24 | none yet | **open** |
+| MGWMessageConversionImplH | DistSvcConfig/MailGatewayConfig | 9 | none yet | **open** |
+| MGWMessageKeysImpl | DistSvcConfig/MailGatewayConfig | 6 | none yet | **open** |
+| MGWOSIControlImpl | DistSvcConfig/MailGatewayConfig | 25 | none yet | **open** |
+| MGWObjectImpl | DistSvcConfig/MailGatewayConfig | 28 | none yet | **open** |
+| MGWOrgCacheImpl | DistSvcConfig/MailGatewayConfig | 9 | none yet | **open** |
+| MGWRTSImplA | DistSvcConfig/MailGatewayConfig | 39 | none yet | **open** |
+| MGWRTSImplB | DistSvcConfig/MailGatewayConfig | 17 | none yet | **open** |
+| MGWRTSImplC | DistSvcConfig/MailGatewayConfig | 16 | none yet | **open** |
+| MGWStreamImpl | DistSvcConfig/MailGatewayConfig | 47 | none yet | **open** |
+| MGWUtilitiesImpl | DistSvcConfig/MailGatewayConfig | 34 | none yet | **open** |
+| MGWXNSBCImpl | DistSvcConfig/MailGatewayConfig | 20 | none yet | **open** |
+| MGWXNSPolicyImpl | DistSvcConfig/MailGatewayConfig | 24 | none yet | **open** |
+| MGWXNSQueueMgtImpl | DistSvcConfig/MailGatewayConfig | 17 | none yet | **open** |
+| MGWXNSQueueReaderImpl | DistSvcConfig/MailGatewayConfig | 25 | none yet | **open** |
+| MailGatewayImpl | DistSvcConfig/MailGatewayConfig | 53 | none yet | **open** |
+| P1Impl | DistSvcConfig/P1P2Config | 65 | none yet | **open** |
+| P2Impl | DistSvcConfig/P1P2Config | 45 | none yet | **open** |
+
+## Pilot (0/115)
+
+| Module | Configuration | Entries | Drongo | Status |
+|---|---|---|---|---|
+| BcdOpsImpl | ServicesPilotConfig/Loader | 14 | n/a (operating system) | **open** |
+| Boss | ServicesPilotConfig/Base | 15 | n/a (operating system) | **open** |
+| BufferMgr | ServicesPilotConfig/Base | 32 | n/a (operating system) | **open** |
+| ChecksumsImpl | ServicesPilotConfig/Level1 | 5 | n/a (operating system) | **open** |
+| CommunicationControl | ServicesPilotConfig/Base | 2 | n/a (operating system) | **open** |
+| CourierImplC | ServicesPilotConfig/SubCourierConfig | 52 | n/a (operating system) | **open** |
+| CourierImplF | ServicesPilotConfig/SubCourierConfig | 13 | n/a (operating system) | **open** |
+| CourierImplM | ServicesPilotConfig/SubCourierConfig | 30 | n/a (operating system) | **open** |
+| CourierImplN | ServicesPilotConfig/SubCourierConfig | 12 | n/a (operating system) | **open** |
+| CourierImplS | ServicesPilotConfig/SubCourierConfig | 7 | n/a (operating system) | **open** |
+| CourierImplU | ServicesPilotConfig/SubCourierConfig | 6 | n/a (operating system) | **open** |
+| DiskBackingStoreImpl | ServicesPilotConfig/FileBasics | 16 | n/a (operating system) | **open** |
+| DiskChannelResident | ServicesPilotConfig/DiskDrivers | 23 | n/a (operating system) | **open** |
+| DiskChannelSwappable | ServicesPilotConfig/DiskDrivers | 16 | n/a (operating system) | **open** |
+| DispatcherImpl | ServicesPilotConfig/Level0 | 23 | n/a (operating system) | **open** |
+| EarlyVMAllocImpl | ServicesPilotConfig/ResMemMgr | 9 | n/a (operating system) | **open** |
+| EchoServerImpl | ServicesPilotConfig/Level2 | 7 | n/a (operating system) | **open** |
+| ElevatorSchedulerImpl | ServicesPilotConfig/CoreCommonConfig | 9 | n/a (operating system) | **open** |
+| EthernetDriver | ServicesPilotConfig/Level0 | 26 | n/a (operating system) | **open** |
+| EthernetHeadDLion | BasicHeadsTriDLion | 13 | n/a (processor heads) | **open** |
+| EthernetOneHeadDLion | BasicHeadsTriDLion | 7 | n/a (processor heads) | **open** |
+| ExpeditedCourierImpl | ServicesPilotConfig/SubCourierConfig | 31 | n/a (operating system) | **open** |
+| FileImpl | ServicesPilotConfig/FileMgr | 54 | n/a (operating system) | **open** |
+| FloppyChannelImpl | ServicesPilotConfig/DiskDrivers | 49 | n/a (operating system) | **open** |
+| FloppyHeadDLion | BasicHeadsTriDLion | 28 | n/a (processor heads) | **open** |
+| FormatImpl | ServicesPilotConfig/CoreCommonConfig | 23 | n/a (operating system) | **open** |
+| FrameImpl | ServicesPilotConfig/ResMemMgr | 5 | n/a (operating system) | **open** |
+| HeadStartChainPlug | BasicHeadsTriDLion | 2 | n/a (processor heads) | **open** |
+| HeapCheckPack | ServicesPilotConfig/CoreCommonConfig | 6 | n/a (operating system) | **open** |
+| HeapImpl | ServicesPilotConfig/CoreCommonConfig | 67 | n/a (operating system) | **open** |
+| LabelTransferImpl | ServicesPilotConfig/FileBasics | 15 | n/a (operating system) | **open** |
+| LoadStateImpl | ServicesPilotConfig/MesaRuntime | 41 | n/a (operating system) | **open** |
+| LoadedMemImpl | ServicesPilotConfig/Loader | 34 | n/a (operating system) | **open** |
+| LoaderCoreImplA | ServicesPilotConfig/Loader | 37 | n/a (operating system) | **open** |
+| LoaderCoreImplB | ServicesPilotConfig/Loader | 27 | n/a (operating system) | **open** |
+| LoaderImpl | ServicesPilotConfig/Loader | 2 | n/a (operating system) | **open** |
+| MStoreImpl | ServicesPilotConfig/ResMemMgr | 27 | n/a (operating system) | **open** |
+| MapLogImpl | ServicesPilotConfig/VMMgr | 8 | n/a (operating system) | **open** |
+| NSDataStreamImpl | ServicesPilotConfig/SubCourierConfig | 52 | n/a (operating system) | **open** |
+| NetworkBindingClient | ServicesPilotConfig/SubCourierConfig | 37 | n/a (operating system) | **open** |
+| NetworkBindingServer | ServicesPilotConfig/SubCourierConfig | 15 | n/a (operating system) | **open** |
+| NetworkStreamImpl | ServicesPilotConfig/Level2 | 56 | n/a (operating system) | **open** |
+| NetworkStreamMgr | ServicesPilotConfig/Level2 | 15 | n/a (operating system) | **open** |
+| NewNetworkStreamImpl | ServicesPilotConfig/Level2 | 17 | n/a (operating system) | **open** |
+| ObjAllocImpl | ServicesPilotConfig/Misc | 13 | n/a (operating system) | **open** |
+| OthelloOpsImpl | ServicesPilotConfig | 23 | n/a (operating system) | **open** |
+| PacketExchangeImpl | ServicesPilotConfig/Level2 | 17 | n/a (operating system) | **open** |
+| PacketStreamMgr | ServicesPilotConfig/Level2 | 20 | n/a (operating system) | **open** |
+| PacketTimerImpl | ServicesPilotConfig/SubCourierConfig | 11 | n/a (operating system) | **open** |
+| PageFaultImpl | ServicesPilotConfig/VMDriver | 14 | n/a (operating system) | **open** |
+| PhysicalVolumeImpl | ServicesPilotConfig/FileMgr | 75 | n/a (operating system) | **open** |
+| PhysicalVolumeScavengerImpl | ServicesPilotConfig/FileMgr | 35 | n/a (operating system) | **open** |
+| PilotCommUtil | ServicesPilotConfig/Base | 11 | n/a (operating system) | **open** |
+| PilotControl | ServicesPilotConfig/Control | 13 | n/a (operating system) | **open** |
+| PilotNub | ServicesPilotConfig/ResMemMgr | 28 | n/a (operating system) | **open** |
+| PinningImpl | ServicesPilotConfig/VMDriver | 8 | n/a (operating system) | **open** |
+| Processes | ServicesPilotConfig/MesaRuntime | 32 | n/a (operating system) | **open** |
+| ProcessorHeadDLion | BasicHeadsTriDLion | 19 | n/a (processor heads) | **open** |
+| QuickSortImpl | ServicesPilotConfig/SubCourierConfig | 3 | n/a (operating system) | **open** |
+| RealMemoryImplDLion | BasicHeadsTriDLion | 9 | n/a (processor heads) | **open** |
+| ResidentHeapImpl | ServicesPilotConfig/ResMemMgr | 6 | n/a (operating system) | **open** |
+| ResidentMemoryImpl | ServicesPilotConfig/ResMemMgr | 5 | n/a (operating system) | **open** |
+| RouterImpl | ServicesPilotConfig/Level1 | 37 | n/a (operating system) | **open** |
+| RoutingTableImpl | ServicesPilotConfig/Level1 | 36 | n/a (operating system) | **open** |
+| RunElevatorScheduler | ServicesPilotConfig/CoreCommonConfig | 1 | n/a (operating system) | **open** |
+| RuntimeLoaderImpl | ServicesPilotConfig/Loader | 9 | n/a (operating system) | **open** |
+| ScavengerConversionImplA | ServicesPilotConfig/FileMgr | 33 | n/a (operating system) | **open** |
+| ScavengerConversionImplB | ServicesPilotConfig/FileMgr | 31 | n/a (operating system) | **open** |
+| ScavengerImplA | ServicesPilotConfig/FileMgr | 22 | n/a (operating system) | **open** |
+| ScavengerImplB | ServicesPilotConfig/FileMgr | 37 | n/a (operating system) | **open** |
+| ScavengerImplC | ServicesPilotConfig/FileMgr | 33 | n/a (operating system) | **open** |
+| ScavengerUtilitiesImpl | ServicesPilotConfig/FileMgr | 21 | n/a (operating system) | **open** |
+| SelectAdmOrLFImpl | ServicesPilotConfig/SelectAdmOrLFConfig | 3 | n/a (operating system) | **open** |
+| SetGMTUsingEthernet | BasicHeadsTriDLion | 6 | n/a (processor heads) | **open** |
+| Signals | ServicesPilotConfig/MesaRuntime | 12 | n/a (operating system) | **open** |
+| SimpleFileImpl | ServicesPilotConfig/FileBasics | 23 | n/a (operating system) | **open** |
+| SimpleTTY | ServicesPilotConfig/SelectAdmOrLFConfig | 20 | n/a (operating system) | **open** |
+| SnapshotImpl | ServicesPilotConfig/MesaRuntime | 24 | n/a (operating system) | **open** |
+| SocketImpl | ServicesPilotConfig/Level1 | 26 | n/a (operating system) | **open** |
+| SpaceAllocImpl | ServicesPilotConfig/VMMgr | 16 | n/a (operating system) | **open** |
+| SpaceCheckPack | ServicesPilotConfig/AugmentedPilotKernel | 7 | n/a (operating system) | **open** |
+| SpaceImpl | ServicesPilotConfig/VMMgr | 59 | n/a (operating system) | **open** |
+| StartChainPlug | ServicesPilotConfig/DiskDrivers | 2 | n/a (operating system) | **open** |
+| StartChainPlug | ServicesPilotConfig/UserTerminalDriver | 2 | n/a (operating system) | **open** |
+| StatsHot | ServicesPilotConfig/Base | 6 | n/a (operating system) | **open** |
+| StreamCoupleImpl | ServicesPilotConfig/SubCourierConfig | 11 | n/a (operating system) | **open** |
+| StreamImpl | ServicesPilotConfig/Misc | 20 | n/a (operating system) | **open** |
+| StringsImplA | ServicesPilotConfig/CoreCommonConfig | 16 | n/a (operating system) | **open** |
+| StringsImplB | ServicesPilotConfig/CoreCommonConfig | 17 | n/a (operating system) | **open** |
+| SubCourierImpl | ServicesPilotConfig/CourierConfig | 1 | n/a (operating system) | **open** |
+| SupervisorImpl | ServicesPilotConfig/CoreCommonConfig | 18 | n/a (operating system) | **open** |
+| SwapBufferImpl | ServicesPilotConfig/VMDriver | 5 | n/a (operating system) | **open** |
+| SystemImpl | ServicesPilotConfig/Control | 22 | n/a (operating system) | **open** |
+| TTYLearSiegler | ServicesPilotConfig/AdmConfig | 9 | n/a (operating system) | **open** |
+| TTYPortChannel | ServicesPilotConfig/AdmConfig | 17 | n/a (operating system) | **open** |
+| TTYPortHeadDLion | BasicHeadsTriDLion | 11 | n/a (processor heads) | **open** |
+| TimeImpl | ServicesPilotConfig/CoreCommonConfig | 12 | n/a (operating system) | **open** |
+| Traps | ServicesPilotConfig/MesaRuntime | 22 | n/a (operating system) | **open** |
+| TridentHeadDLion | BasicHeadsTriDLion | 28 | n/a (processor heads) | **open** |
+| Unformatter | ServicesPilotConfig | 8 | n/a (operating system) | **open** |
+| UnloaderCoreImpl | ServicesPilotConfig/Loader | 4 | n/a (operating system) | **open** |
+| UserTerminalHeadDLion | BasicHeadsTriDLion | 25 | n/a (processor heads) | **open** |
+| UserTerminalImpl | ServicesPilotConfig/UserTerminalDriver | 19 | n/a (operating system) | **open** |
+| VMDataImpl | ServicesPilotConfig/ResMemMgr | 20 | n/a (operating system) | **open** |
+| VMDataMapImpl | ServicesPilotConfig/ResMemMgr | 20 | n/a (operating system) | **open** |
+| VMDataUtilities | ServicesPilotConfig/ResMemMgr | 12 | n/a (operating system) | **open** |
+| VMImpl | ServicesPilotConfig/VMDriver | 58 | n/a (operating system) | **open** |
+| VMUtilities | ServicesPilotConfig/VMDriver | 14 | n/a (operating system) | **open** |
+| VolAllocMapImpl | ServicesPilotConfig/FileBasics | 15 | n/a (operating system) | **open** |
+| VolBackingStoreImpl | ServicesPilotConfig/FileBasics | 3 | n/a (operating system) | **open** |
+| VolFileMapImpl | ServicesPilotConfig/FileBasics | 37 | n/a (operating system) | **open** |
+| VolTableImpl | ServicesPilotConfig/FileBasics | 79 | n/a (operating system) | **open** |
+| VolumeImpl | ServicesPilotConfig/FileMgr | 69 | n/a (operating system) | **open** |
+| XStreamImpl | ServicesPilotConfig/SubCourierConfig | 36 | n/a (operating system) | **open** |
+| ZoneImpl | ServicesPilotConfig/ResMemMgr | 24 | n/a (operating system) | **open** |
+
+## Remote System Administration (0/8)
+
+| Module | Configuration | Entries | Drongo | Status |
+|---|---|---|---|---|
+| GateDispatcher | ServicesBaseConfig/GateService | 17 | src/xns/gap.rs | **open** |
+| GateStreamCourier | ServicesBaseConfig/GateStubConfig | 20 | src/xns/gap.rs | **open** |
+| GateStreamInstance | ServicesBaseConfig/GateStubConfig | 18 | src/xns/gap.rs | **open** |
+| GateStreamService | ServicesBaseConfig/GateService | 13 | src/xns/gap.rs | **open** |
+| GateStubImpl | ServicesBaseConfig/GateStubConfig | 22 | src/xns/gap.rs | **open** |
+| GreeterImpl | GreeterConfig | 14 | src/xns/gap.rs, src/exec | **open** |
+| GreeterMessagesImpl | GreeterConfig | 2 | src/xns/gap.rs, src/exec | **open** |
+| GreeterUserImpl | GreeterConfig | 31 | src/xns/gap.rs, src/exec | **open** |
+
+## Server (0/99)
+
+| Module | Configuration | Entries | Drongo | Status |
+|---|---|---|---|---|
+| AccessCacheImpl | ServicesBaseConfig/ClientOpsConfig | 27 | src/server.rs | **open** |
+| AccessFloppyImpl | ServicesBaseConfig | 15 | src/server.rs | **open** |
+| AccessListImpl | ServicesBaseConfig/ClientOpsConfig | 30 | src/server.rs | **open** |
+| BNodeImpl | ServicesBaseConfig/IndexConfig | 16 | src/volumes.rs | **open** |
+| BWSMessagesImpl | ServicesBaseConfig/PFConfig | 3 | src/volumes.rs | **open** |
+| BackstopNubImplNS | ServicesBaseConfig | 4 | src/server.rs | **open** |
+| CHAndAuthErrorMessagesImpl | ServicesBaseConfig/ServicesErrorConfig | 3 | src/server.rs | **open** |
+| CourierServerLogWatch | DistSvcConfig/LogConfig | 45 | src/server.rs (log) | **open** |
+| CpuIdleImpl | ServicesBaseConfig/NetMgtServiceConfig | 9 | src/exec (statistics commands) | **open** |
+| DMachineTypeHead | ServicesBaseConfig/NetMgtServiceConfig | 4 | src/exec (statistics commands) | **open** |
+| DateImpl | ServicesBaseConfig | 22 | src/server.rs | **open** |
+| DescribePFOptionsImpl | ServicesBaseConfig/ServicesPFSupportConfig | 4 | src/volumes.rs | **open** |
+| DummyPilotClientImpl | ServicesBaseConfig | 2 | src/server.rs | **open** |
+| ExtendedStringImpl | ServicesBaseConfig | 10 | src/server.rs | **open** |
+| FSAndVolErrorMessagesImpl | ServicesBaseConfig/ServicesErrorConfig | 3 | src/server.rs | **open** |
+| FileOpsAImpl | ServicesBaseConfig/ClientOpsConfig | 67 | src/server.rs | **open** |
+| FileOpsBImpl | ServicesBaseConfig/ClientOpsConfig | 68 | src/server.rs | **open** |
+| FileOpsCImpl | ServicesBaseConfig/ClientOpsConfig | 27 | src/server.rs | **open** |
+| FilingSessionAImpl | ServicesBaseConfig/LockConfig | 24 | src/server.rs | **open** |
+| FilingSessionBImpl | ServicesBaseConfig/LockConfig | 35 | src/server.rs | **open** |
+| IeeeFloatA | DistSvcConfig/RealImpl | 8 | n/a (Mesa floating point) | **open** |
+| IeeeFloatB | DistSvcConfig/RealImpl | 8 | n/a (Mesa floating point) | **open** |
+| IeeeIOA | DistSvcConfig/RealImpl | 6 | n/a (Mesa floating point) | **open** |
+| IeeeIOB | DistSvcConfig/RealImpl | 9 | n/a (Mesa floating point) | **open** |
+| IeeeMode | DistSvcConfig/RealImpl | 6 | n/a (Mesa floating point) | **open** |
+| IeeeUtil | DistSvcConfig/RealImpl | 22 | n/a (Mesa floating point) | **open** |
+| IndexAImpl | ServicesBaseConfig/IndexConfig | 19 | src/volumes.rs | **open** |
+| IndexBImpl | ServicesBaseConfig/IndexConfig | 20 | src/volumes.rs | **open** |
+| IndexEntryImpl | ServicesBaseConfig/IndexConfig | 18 | src/volumes.rs | **open** |
+| IndexMgrImpl | ServicesBaseConfig/IndexConfig | 47 | src/volumes.rs | **open** |
+| JobImpl | ServicesBaseConfig/LockConfig | 56 | src/server.rs | **open** |
+| ListenerImpl | ServicesBaseConfig/NetMgtServiceConfig | 14 | src/exec (statistics commands) | **open** |
+| LockImpl | ServicesBaseConfig/LockConfig | 20 | src/server.rs | **open** |
+| LogDisplayImpl | DistSvcConfig/LogConfig | 12 | src/server.rs (log) | **open** |
+| LogFileImpl | ServicesBaseConfig | 11 | src/server.rs | **open** |
+| LogImpl | ServicesBaseConfig | 19 | src/server.rs | **open** |
+| MemoryStreamImpl | ServicesBaseConfig | 11 | src/server.rs | **open** |
+| MessageImpl | ServicesBaseConfig/MessageConfig | 15 | src/exec | **open** |
+| MsgOpsAImpl | ServicesBaseConfig/ServicesErrorConfig | 24 | src/server.rs | **open** |
+| MsgOpsBImpl | ServicesBaseConfig/ServicesErrorConfig | 32 | src/server.rs | **open** |
+| MsgOpsCImpl | ServicesBaseConfig/ServicesErrorConfig | 12 | src/server.rs | **open** |
+| MsgOpsDImpl | ServicesBaseConfig/ServicesErrorConfig | 7 | src/server.rs | **open** |
+| MsgOpsMessagesImpl | ServicesBaseConfig/ServicesErrorConfig | 3 | src/server.rs | **open** |
+| NSAddressTranslationImpl | ServicesBaseConfig | 9 | src/server.rs | **open** |
+| NSBackstopCommonImpl | ServicesBaseConfig/SCSKernelConfig | 8 | src/server.rs | **open** |
+| NSBackstopMessagesImpl | ServicesBaseConfig/SCSKernelConfig | 3 | src/server.rs | **open** |
+| NSBackstopUserImpl | ServicesBaseConfig/SCSKernelConfig | 9 | src/server.rs | **open** |
+| NSHeraldImpl | ServicesBaseConfig | 8 | src/server.rs | **open** |
+| NSSessionImpl | ServicesBaseConfig/SCSComSoftConfig | 42 | src/server.rs | **open** |
+| NetMgtClientImpl | ServicesBaseConfig/NetMgtClientConfig | 4 | src/xns/client.rs | **open** |
+| NetMgtServiceImplA | ServicesBaseConfig/NetMgtServiceConfig | 19 | src/exec (statistics commands) | **open** |
+| NetMgtServiceImplB | ServicesBaseConfig/NetMgtServiceConfig | 13 | src/exec (statistics commands) | **open** |
+| NetMgtServiceImplC | ServicesBaseConfig/NetMgtServiceConfig | 12 | src/exec (statistics commands) | **open** |
+| NetMgtServiceImplD | ServicesBaseConfig/NetMgtServiceConfig | 19 | src/exec (statistics commands) | **open** |
+| NetMgtServiceImplE | ServicesBaseConfig/NetMgtServiceConfig | 10 | src/exec (statistics commands) | **open** |
+| NetMgtServiceSupportImpl | ServicesBaseConfig/NetMgtServiceConfig | 9 | src/exec (statistics commands) | **open** |
+| NetMgtSupport | ServicesBaseConfig/NetMgtServiceConfig | 34 | src/exec (statistics commands) | **open** |
+| OptionFileImpl | ServicesBaseConfig/PFConfig | 17 | src/volumes.rs | **open** |
+| OptionFileTextImpl | ServicesBaseConfig/PFConfig | 27 | src/volumes.rs | **open** |
+| PilotErrorMessagesImpl | ServicesBaseConfig/ServicesErrorConfig | 3 | src/server.rs | **open** |
+| ProductFactoringAImpl | ServicesBaseConfig/PFConfig | 20 | src/volumes.rs | **open** |
+| ProductFactoringBImpl | ServicesBaseConfig/PFConfig | 25 | src/volumes.rs | **open** |
+| ProductFactoringCImpl | ServicesBaseConfig/PFConfig | 12 | src/volumes.rs | **open** |
+| ProductFactoringDImpl | ServicesBaseConfig/PFConfig | 13 | src/volumes.rs | **open** |
+| RealControl | DistSvcConfig/RealImpl | 18 | n/a (Mesa floating point) | **open** |
+| RealFnsImpl | DistSvcConfig/RealImpl | 17 | n/a (Mesa floating point) | **open** |
+| SCSMsgsImpl | ServicesBaseConfig/SCSKernelConfig | 6 | src/server.rs | **open** |
+| SegmentOpsImpl | ServicesBaseConfig/ClientOpsConfig | 43 | src/server.rs | **open** |
+| SelfRegImpl | ServicesBaseConfig/SelfRegConfig | 43 | src/server.rs (register_server) | **open** |
+| SelfRegMessagesImpl | ServicesBaseConfig/SelfRegConfig | 3 | src/server.rs (register_server) | **open** |
+| ServerInfoImpl | ServicesBaseConfig/NetMgtClientConfig | 20 | src/xns/client.rs | **open** |
+| ServerLogImpl | DistSvcConfig/LogConfig | 20 | src/server.rs (log) | **open** |
+| ServerLogWatchImpl | DistSvcConfig/LogConfig | 8 | src/server.rs (log) | **open** |
+| ServiceDomainNamesImpl | ServicesBaseConfig/MessageConfig | 1 | src/exec | **open** |
+| ServicesErrorImpl | ServicesBaseConfig/ServicesErrorConfig | 9 | src/server.rs | **open** |
+| ServicesPFConverterImpl | ServicesBaseConfig/PFConfig | 3 | src/volumes.rs | **open** |
+| ServicesPFSupportImpl | ServicesBaseConfig/ServicesPFSupportConfig | 26 | src/volumes.rs | **open** |
+| ServicesPFSupportMessagesImpl | ServicesBaseConfig/ServicesPFSupportConfig | 5 | src/volumes.rs | **open** |
+| StableDataImpl | ServicesBaseConfig/UserProfileConfig | 16 | src/prefix/profile.rs | **open** |
+| StartIncludedBcds | StartServiceBcds | 4 | src/server.rs | **open** |
+| StartThem | StartServiceBcds | 2 | src/server.rs | **open** |
+| StreamOpsAImpl | ServicesBaseConfig/ClientOpsConfig | 59 | src/server.rs | **open** |
+| StreamOpsBImpl | ServicesBaseConfig/ClientOpsConfig | 47 | src/server.rs | **open** |
+| TextInputImpl | ServicesBaseConfig/SCSKernelConfig | 61 | src/server.rs | read (echo stars (4e42768); prompt help open) |
+| TextInputMessagesImpl | ServicesBaseConfig/SCSKernelConfig | 3 | src/server.rs | **open** |
+| TurnOnMPUsageDisplay | ServicesBaseConfig/NetMgtServiceConfig | 1 | src/exec (statistics commands) | **open** |
+| UserProfileImpl | ServicesBaseConfig/UserProfileConfig | 48 | src/prefix/profile.rs | **open** |
+| UserProfileStableDataImpl | ServicesBaseConfig/UserProfileConfig | 17 | src/prefix/profile.rs | **open** |
+| UserProfileTextImpl | ServicesBaseConfig/UserProfileConfig | 23 | src/prefix/profile.rs | **open** |
+| VolumeOpsImpl | ServicesBaseConfig/ClientOpsConfig | 42 | src/server.rs | **open** |
+| XComSoftMessageImpl | ServicesBaseConfig/SCSKernelConfig | 5 | src/server.rs | **open** |
+| XFormatImpl | ServicesBaseConfig/BWSComSoftConfig | 34 | src/server.rs | **open** |
+| XMessageImpl | ServicesBaseConfig/SCSKernelConfig | 16 | src/server.rs | **open** |
+| XStringCompareImpl | ServicesBaseConfig/BWSComSoftConfig | 24 | src/server.rs | **open** |
+| XStringCourierImpl | ServicesBaseConfig/BWSComSoftConfig | 4 | src/server.rs | **open** |
+| XStringImplA | ServicesBaseConfig/BWSComSoftConfig | 33 | src/server.rs | **open** |
+| XStringImplB | ServicesBaseConfig/BWSComSoftConfig | 23 | src/server.rs | **open** |
+| XTimeImpl | ServicesBaseConfig/BWSComSoftConfig | 12 | src/server.rs | **open** |
+| XTimeImplB | ServicesBaseConfig/BWSComSoftConfig | 27 | src/server.rs | **open** |
+
+## Server Monitor (0/12)
+
+| Module | Configuration | Entries | Drongo | Status |
+|---|---|---|---|---|
+| AsynMessagesImpl | SMServiceConfig/ServerMonitorConfig | 16 | none yet | **open** |
+| SMEventsIRSImpl | SMServiceConfig | 3 | none yet | **open** |
+| SMFunXMessagesImpl | SMServiceConfig/ServerMonitorConfig | 4 | none yet | **open** |
+| SMOperatorImpl | SMServiceConfig/SMOperatorConfig | 68 | none yet | **open** |
+| SMOperatorSupport | SMServiceConfig/SMOperatorConfig | 31 | none yet | **open** |
+| SMSPFImpl | SMServiceConfig/SMOperatorConfig | 16 | none yet | **open** |
+| SMXMessagesImplA | SMServiceConfig/SMOperatorConfig | 4 | none yet | **open** |
+| SMXMessagesImplB | SMServiceConfig/SMOperatorConfig | 2 | none yet | **open** |
+| ServerMonitorImpl | SMServiceConfig/ServerMonitorConfig | 50 | none yet | **open** |
+| ServerMonitorNotify | SMServiceConfig/ServerMonitorConfig | 16 | none yet | **open** |
+| ServerMonitorSDF | ServerMonitorSDF | 2 | none yet | **open** |
+| ServerMonitorSupport | SMServiceConfig/ServerMonitorConfig | 14 | none yet | **open** |
+
+## Test (0/22)
+
+| Module | Configuration | Entries | Drongo | Status |
+|---|---|---|---|---|
+| CIUTestImpl | DiagnosticsConfig | 7 | src/exec/test.rs | **open** |
+| DiagClient | DiagnosticsConfig/CommDiagClient | 28 | src/exec/test.rs | **open** |
+| DiagDescriptions | DiagnosticsConfig/CommDiagClient | 22 | src/exec/test.rs | **open** |
+| DiagDescriptions | DiagnosticsConfig/CommDiagServer | 22 | src/exec/test.rs | **open** |
+| DiagMessageImplA | DiagnosticsConfig | 9 | src/exec/test.rs | **open** |
+| DiagMessageImplB | DiagnosticsConfig | 4 | src/exec/test.rs | **open** |
+| DiagSDF | DiagnosticsConfig | 3 | src/exec/test.rs | **open** |
+| DiagServer | DiagnosticsConfig/CommDiagServer | 24 | src/exec/test.rs | **open** |
+| DiagnosticsImpl | DiagnosticsConfig | 17 | src/exec/test.rs | **open** |
+| DialerTestImpl | DiagnosticsConfig | 5 | src/exec/test.rs | **open** |
+| EchoTestImpl | DiagnosticsConfig | 22 | src/exec/test.rs | **open** |
+| EtherDiagEchoImpl | DiagnosticsConfig/CommDiagServer | 20 | src/exec/test.rs | **open** |
+| FloppyOnlineDiagnosticsImpl | DiagnosticsConfig/OnlineDiagnosticsConfig | 46 | src/exec/test.rs | **open** |
+| FloppyTestImpl | DiagnosticsConfig | 15 | src/exec/test.rs | **open** |
+| FloppyTestSupportImpl | DiagnosticsConfig | 5 | src/exec/test.rs | **open** |
+| ListNetworkServersImpl | DiagnosticsConfig | 3 | src/exec/test.rs | **open** |
+| ListServersImpl | DiagnosticsConfig | 8 | src/exec/test.rs | **open** |
+| OnlineKeyboardDiscriptionsImpl | DiagnosticsConfig/OnlineDiagnosticsConfig | 1 | src/exec/test.rs | **open** |
+| OnlineKeyboardDisplayDiagImpl | DiagnosticsConfig/OnlineDiagnosticsConfig | 16 | src/exec/test.rs | **open** |
+| RS232CDiagnosticImpl | DiagnosticsConfig/CommDiagServer | 22 | src/exec/test.rs | **open** |
+| RS232CTestImpl | DiagnosticsConfig | 24 | src/exec/test.rs | **open** |
+| ShowEtherStatImpl | DiagnosticsConfig | 13 | src/exec/test.rs | **open** |
+
+## Time (0/3)
+
+| Module | Configuration | Entries | Drongo | Status |
+|---|---|---|---|---|
+| TimeServerClockImpl | ServicesBaseConfig/NSTimeServerImpl | 23 | src/time.rs, src/lib.rs | **open** |
+| TimeServerImpl | ServicesBaseConfig/NSTimeServerImpl | 30 | src/time.rs, src/lib.rs | **open** |
+| TimeServerLogDummy | ServicesBaseConfig/NSTimeServerImpl | 8 | src/time.rs, src/lib.rs | **open** |
+

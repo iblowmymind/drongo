@@ -1,0 +1,9 @@
+# module or function	status	note
+NSExecBImpl	checked	key loop, help listing, flash, SPACE completion (9ef9afe)
+TextInputImpl	read	echo stars (4e42768); prompt help open
+ServerCmdsImpl	read	message texts for server commands
+list_all_commands	checked	help listing (9ef9afe)
+list_selected_commands	checked	"No such command available"
+flash_qm	checked	(9ef9afe)
+SPACE_expand	checked	(9ef9afe)
+CR_expand	read

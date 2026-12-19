@@ -4,19 +4,33 @@ This ledger shows, item by item, what Drongo has been checked against and what i
 
 ## Sources
 
-| Source | Where it came from | What it is checked for |
+| Source | Where it came from | Services whose code it holds |
 |---|---|---|
-| SDS 14 (GlobalView 2.1 CD) | bitsavers `bits/Xerox/XSoft/GVX`, decompiled with the gvx-port translator | Filing 4/5 server `p10.v4`/`p10.v5` (2542 functions, not stripped), `fsadm5`, GAP 3 server `gapbase/p3.v3`, Executive `scsx/58adm` and its command scripts, genesis `sdsbase/init_genesis`, message catalogs |
-| SDS 12 (GVX 1.0 CD) | bitsavers `300E45620_GVX_1.0.iso.gz`, same translator | the same programs one release older (`p10.v4`, `p10.v5`, `fsadmin5`, `scsx`), plus Interpress printer fonts |
-| Services 11.2 | bitsavers `Services_11.2_imd.zip`, unbooted and disassembled with mesatools | `ServicesTriDLion.boot`: ServicesBaseConfig (216 modules, Executive NSExecA–F/Z, NSTTYA–C, TextInputImpl, ServerCmdsImpl), Pilot, heads, diagnostics; the `.messages` files on the partial floppy set |
+| Services 11.2 | bitsavers `Services_11.2_imd.zip`; `ServicesTriDLion.boot` unbooted and every configuration BCD disassembled with mesatools (`mesatools info`, `mesatools dis`) | **ServicesBaseConfig** (215 modules: Executive, terminal, prompts, server commands, Filing/CH/Auth client stubs, time server, scavenger, Copy Volume, self registration, network management); **DistSvcConfig** (158: Clearinghouse server and its database, Authentication server, Mail Service with MailTransport, Inbasket and interserver forwarding, Mail Gateway with X.400 P1/P2 and Hayes dialing); **ECServiceConfig**, RS232CCommon, CIU heads (External Communication); **SMServiceConfig** (Server Monitor); **LibrarianService**; **ESRConfig**; **GreeterConfig** (TTY greeter); CommSvcComSoft (IRS utilities); DiagnosticsConfig (Test); the `.messages` files |
+| SDS 14 (GlobalView 2.1 CD) | bitsavers `bits/Xerox/XSoft/GVX`, Solaris ELF, translated to C with the gvx-port translator | Filing 4/5 servers `p10.v4`/`p10.v5`, `fsadm5`, GAP 3 server `p3.v3`, Executive `scsx/58adm` and its scripts, genesis `init_genesis`, message catalogs |
+| SDS 12 (GVX 1.0 CD) | bitsavers `300E45620_GVX_1.0.iso.gz`, SunOS a.out made ELF with `tools/aout2elf.py`, then the same translator | `p10.v4`, `p10.v5` (with symbols), `fsadmin5` and `p3.v3` (stripped), `scsx/58adm`, `init_genesis`, MailGV2Unix (`gvxsend`, `gvxdecode`), `xnshelper`, Interpress printer fonts |
 | PARC archive | xeroxparcarchive.computerhistory.org | Courier `.cr` specs (Filing5, CHOps3, CHACLOps1, Authentication2, Printing3, MailTransport5, Inbasket2, Time2), the Cedar port of the Services Executive (NSExec, NSTTY, TextInput) |
 | bitsavers manuals | `pdf/xerox/xns_services` | Services 10 library (every service booklet and the cumulative index), Services 11 release document, 1988 installation, maintenance and administration guides, 1983 System Administrator Handbook |
 | devhawala/dodo | read only, last resort | only the network number parsing was looked at |
 
-Missing pieces of the sources: Services 11 `ServicesCommonSoftware.messages` (the Executive's own message texts) is not on the partial floppy set, so messages printed by key in NSExec (for example key 59 when `?` matches nothing) use the manuals' or SDS's words instead.
+No code at all exists in these sources for the Print Service, the Internetwork Routing Service itself, the Remote Batch, Interactive Terminal and Gateway Services: for those Drongo follows the manuals and the protocol specs, and says so in their rows.
+
+Missing pieces: Services 11 `ServicesCommonSoftware.messages` (the Executive's own message texts) is not on the partial floppy set, so messages printed by key in NSExec use the manuals' or SDS's words.
+
+## How the check is tracked
+
+Commands are only one part of it. For each service, every module (Services 11) and every function (SDS 12, SDS 14) is listed in an inventory with the Drongo code that answers for it, and read for its protocol handling, state machines, errors, timings, storage and server behaviour:
+
+- [Services 11.2 modules](coverage/services11-modules.md), by service.
+- [SDS 12 and 14 programs](coverage/sds-programs.md), by program, SDS 12 and 14 side by side.
+- Statuses are kept in [coverage/status.tsv](coverage/status.tsv); `tools/coverage-inventory.py` writes both inventories from it.
+
+What each reading found, and what Drongo changed for it, is written under the service's heading in "Behaviour by service" below.
 
 ## Status words
 
+- **open**: not yet read in the sources' code.
+- **read**: the code was read and what it does is written down here; Drongo not yet changed to match where it differs.
 - **checked**: compared with the code of the named source, with a test that fails without the behaviour.
 - **done**: implemented from the manuals and protocol specs, not yet compared with decompiled code.
 - **missing**: not in Drongo yet.
@@ -396,18 +410,28 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 - Services not yet in Drongo: Server Monitor Service, Communications Monitoring Service, Remote Batch Service, Gateway Service, Librarian Service, Interactive Terminal Service (its own commands).
 - SDS 14 only: List/Start/Stop/Delete Trace, Show Server, Unregister Server.
 
-## Services 11.2 modules
+## Behaviour by service
 
-ServicesBaseConfig holds 216 modules. The Executive (NSExecA–F, Z), terminal (NSTTYA–C), prompts (TextInputImpl) and server commands (ServerCmdsImpl) are the ones Drongo mirrors; their state is in the sections above. The module-by-module list with what each does and its state is to come in this file.
+Each service's findings from its code, with the modules or functions they came from. A service with no entry here has not been read yet; its inventory rows say **open**.
 
-## SDS 12 and 14 programs
+### Clearinghouse
 
-| Program | Role | Status |
-|---|---|---|
-| `fileservice/p10.v4`, `p10.v5` | Filing 4 and 5 servers | Drongo serves both; comparison open |
-| `fileservice/fsadm5` (`fsadmin5` in SDS 12) | File Service administration (drawers, access lists, page limits) | messages compared; behaviour comparison open |
-| `gapbase/p3.v3` | GAP 3 server | comparison open |
-| `scsx/58adm` | Executive line editor and command dispatcher | help and flash compared (9ef9afe) |
-| `scsx/*` command scripts | Executive commands | listed above |
-| `sdsbase/init_genesis` | first-boot genesis | compared (4e42768) |
-| `etcxns/*` (courmux, xr, spcp_tcp, pexti, xpe_xr) | XNS transport on Unix | not needed: Drongo has its own transport |
+### Authentication
+
+### File Service (Filing 4/5)
+
+### Mail Service
+
+### Mail Gateway
+
+### External Communication Service
+
+### Remote System Administration (GAP, Greeter)
+
+### Server Monitor
+
+### Librarian
+
+### Server, Executive and clients
+
+### Time, Boot, Internetwork Routing, Test
