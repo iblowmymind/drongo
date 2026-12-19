@@ -267,6 +267,29 @@ impl Server {
         }
     }
 
+    /// Put a workstation (10 Mb Ethernet, address `local`) on the network
+    /// the services are on, named `name` in List Stations.  On a NetHub
+    /// Drongo hosts it is a station in this process; on a NetHub Drongo
+    /// joins it is a station of its own; an Ethernet adapter can't be shared.
+    pub fn attach(&self, name: &str, local: [u8; 6]) -> Result<net::Station, String> {
+        let st = self.lock();
+        match &st.attachment {
+            Attachment::Hub(h) => Ok(net::Station::new(h.attach(name), local)),
+            Attachment::Joined(addr) => net::hub::join(addr).map(|p| net::Station::new(p, local)).map_err(|e| e.to_string()),
+            Attachment::Adapter(d) => Err(format!("the services are on Ethernet adapter {d}: attach the workstation to that adapter")),
+            Attachment::Detached(why) => Err(why.clone()),
+        }
+    }
+
+    /// The started services on a 3 Mb Ethernet of their own, for an Alto,
+    /// Dolphin or Dorado: Pup frames in words, host numbers in word 0.
+    pub fn attach3(&self) -> crate::Pup3 {
+        let services = self.services(&self.lock().run);
+        let offset = crate::server_clock_offset(services.time_offset);
+        let net = self.profile(PUP, "Pup Network Number").parse().unwrap_or(crate::PUP_NET);
+        crate::Pup3::new(net, services, offset)
+    }
+
     /// Replace the services on the network with those started now.
     fn put_on_network(&self, st: &mut State) {
         if let Some(a) = st.attached.take() {
@@ -408,3 +431,6 @@ pub const LOCAL: &str = "Local";
 pub fn version() -> String {
     format!("Drongo Network Services. Version {}", env!("CARGO_PKG_VERSION"))
 }
+
+#[cfg(test)]
+mod tests;
