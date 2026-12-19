@@ -30,8 +30,9 @@ pub const MAX_DATA: usize = idp::MAX_PACKET - idp::HEADER - HEADER;
 const WINDOW: u16 = 7;
 const RESEND: Duration = Duration::from_secs(1);
 const IDLE: Duration = Duration::from_secs(300);
-/// The most packets kept for a connection before it is given up.
-const MAX_QUEUE: usize = 4096;
+/// The most packets kept for a connection before it is given up: room
+/// for the largest bulk transfer and its answer.
+const MAX_QUEUE: usize = super::courier::MAX_BULK / MAX_DATA + 64;
 
 /// Data for the other end: a subsequence type, bytes, end of message.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -45,6 +46,10 @@ pub struct Out {
 /// with data to send.
 pub trait Client {
     fn data(&mut self, sst: u8, data: &[u8], eom: bool) -> Vec<Out>;
+    /// An attention packet (its one byte of data): by default nothing.
+    fn attention(&mut self, _byte: u8) -> Vec<Out> {
+        Vec::new()
+    }
 }
 
 /// A packet of ours, sent or waiting for the workstation's allocation.
@@ -203,7 +208,10 @@ impl<C: Client> Connection<C> {
                     self.state = State::Closing;
                 }
                 SST_END_REPLY => self.state = State::Closed,
-                _ if cc & ATTENTION != 0 => {}
+                _ if cc & ATTENTION != 0 => {
+                    let out = self.client.attention(data.first().copied().unwrap_or(0));
+                    self.queue(out);
+                }
                 _ => {
                     let out = self.client.data(sst, data, cc & EOM != 0);
                     self.queue(out);

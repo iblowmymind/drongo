@@ -22,7 +22,7 @@ fn the_expanding_ring_broadcast_finds_this_server() {
     // PEX id, client type 2, versions 3-3, call tid 0, program 2 version 2 procedure 0.
     let body = Writer::default().long(0x1234).word(2).word(3).word(3).word(0).word(0).long(2).word(2).word(0).done();
     let p = idp::build(idp::PEX, Addr { net: [0; 4], host: [0xff; 6], socket: CLEARINGHOUSE_SOCKET }, ws(), &body);
-    let reply = courier::expedited(Packet::parse(&p).unwrap().data, &Programs(&x.dir)).unwrap();
+    let reply = courier::expedited(Packet::parse(&p).unwrap().data, x.programs.as_ref()).unwrap();
     let mut r = Reader::new(&reply);
     assert_eq!((r.long().unwrap(), r.word().unwrap(), r.word().unwrap(), r.word().unwrap()), (0x1234, 2, 3, 3));
     assert_eq!((r.word().unwrap(), r.word().unwrap(), r.word().unwrap()), (2, 0, 1), "a return with one address");
@@ -38,7 +38,7 @@ fn a_courier_call_over_spp_checks_a_password_and_retrieves_user_data() {
         let p = Packet::parse(&pkt).unwrap();
         let (theirs, _) = spp::ids(&p).unwrap();
         let c = conns.entry((p.src, theirs)).or_insert_with(|| {
-            spp::Connection::open(&p, 0x77, Courier { session: Session::default(), dir: x.dir.clone() }, now).unwrap()
+            spp::Connection::open(&p, 0x77, Courier { session: Session::default(), programs: x.programs.clone() }, now).unwrap()
         });
         c.receive(&p, now)
     };
@@ -63,4 +63,55 @@ fn a_courier_call_over_spp_checks_a_password_and_retrieves_user_data() {
     let mut r = Reader::new(&data);
     assert_eq!((r.word().unwrap(), r.word().unwrap()), (2, 2), "a return for tid 2");
     assert_eq!(Name::read(&mut r).unwrap(), Name::new("John Smith", "Dunnock", "Xerox"));
+}
+
+#[test]
+fn a_file_stored_over_spp_arrives_whole_from_its_bulk_data_packets() {
+    let dir = std::env::temp_dir().join(format!("dunnock-xns-store-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let s = Services {
+        xns_filing: true,
+        shares: vec![crate::store::Share { server: String::new(), volume: "Drawer".into(), dir: dir.clone() }],
+        accounts: vec![crate::services::Account { on: true, user: "John Smith".into(), password: "secret".into() }],
+        ..Default::default()
+    };
+    let x = Xns::for_services(&s).unwrap();
+    let now = Duration::ZERO;
+    let mut c = spp::Connection::open(&Packet::parse(&from_ws(0, 0, (0x4321, 0), 0, 0, 4, &[])).unwrap(), 0x77, Courier { session: Session::default(), programs: x.programs.clone() }, now).unwrap();
+    let mut seq = 0;
+    let mut send = |cc: u8, sst: u8, data: &[u8]| -> Vec<u8> {
+        let pkt = from_ws(cc, sst, (0x4321, 0x77), seq, 0, 4, data);
+        seq += 1;
+        let out = c.receive(&Packet::parse(&pkt).unwrap(), now);
+        out.iter().flat_map(|p| header(p).6).collect()
+    };
+    // Logon (Filing 6): versions first.
+    let mut w = Writer::default();
+    w.word(3).word(3).word(0).word(1).long(10).word(6).word(0);
+    Name::new("Dunnock", "", "").write(&mut w);
+    let mut user = Writer::default();
+    Name::new("John Smith", "", "").write(&mut user);
+    let user: Vec<u16> = user.done().chunks(2).map(|c| u16::from_be_bytes([c[0], c[1]])).collect();
+    w.word(0).words(&user).word(0).words(&[authentication::hash("secret")]);
+    let reply = send(0x10, 0, &w.done());
+    let mut r = Reader::new(&reply[4..]);
+    assert_eq!((r.word().unwrap(), r.word().unwrap()), (2, 1), "logon returns");
+    let session = r.rest().to_vec();
+    // Open the drawer.
+    let mut w = Writer::default();
+    w.word(0).word(2).long(10).word(6).word(2).word(1).long(9).words(&filing::attributes::string_value(b"Drawer")).long(0).word(0).bytes(&session);
+    let reply = send(0x10, 0, &w.done());
+    let drawer = Reader::new(&reply[4..]).long().unwrap();
+    // Store "Big" with 1200 bytes of bulk data in three packets.
+    let mut w = Writer::default();
+    w.word(0).word(3).long(10).word(6).word(12).long(drawer).word(1).long(9).words(&filing::attributes::string_value(b"Big")).word(0).word(1).bytes(&session);
+    assert!(send(0x10, 0, &w.done()).is_empty(), "nothing until the content is in");
+    let data: Vec<u8> = (0..1200u32).map(|i| i as u8).collect();
+    assert!(send(0, 1, &data[..500]).is_empty());
+    assert!(send(0, 1, &data[500..1000]).is_empty());
+    let reply = send(0x10, 1, &data[1000..]);
+    assert_eq!(&reply[..4], &[0, 2, 0, 3], "Store returns its handle");
+    assert_eq!(std::fs::read(dir.join("Big")).unwrap(), data);
+    let _ = std::fs::remove_dir_all(dir);
 }

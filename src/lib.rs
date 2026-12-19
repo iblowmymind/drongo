@@ -22,7 +22,10 @@
 //!   over the shared folders, each published as a volume of a named server
 //!   (Cyan, Ivy, ...), every server a Pup host of its own;
 //! - **Grapevine** (RSPoll 52b, RSEnquiry 50b), authenticating configured
-//!   users on both 3 Mb and 10 Mb Ethernet.
+//!   users on both 3 Mb and 10 Mb Ethernet;
+//! - **XNS services** ([`xns`]): Courier over SPP on socket 5 and the
+//!   expanding ring broadcast; the Clearinghouse, Authentication, and
+//!   Filing versions 4 to 6 over the shared folders, each a file drawer.
 //!
 //! The protocol behaviour follows the Cedar 6.1 sources these were written
 //! against (PupStreamImpl, STPImpl, GVLocateImpl, GVNamesImpl,

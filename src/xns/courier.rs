@@ -22,6 +22,8 @@ pub const SST_COURIER: u8 = 0;
 pub const SST_BULK: u8 = 1;
 /// The most bytes of a session's message kept before it is given up.
 const MAX_MESSAGE: usize = 64 * 1024;
+/// The most bulk data taken from a client for one call.
+pub const MAX_BULK: usize = 64 << 20;
 
 /// Reject reasons (Courier 4.3.3).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -34,7 +36,7 @@ pub enum Reject {
 }
 
 /// What a remote procedure did.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Debug, PartialEq)]
 pub enum Outcome {
     Return(Vec<u8>),
     /// Bulk data for the call's immediate sink, then the results.
@@ -42,6 +44,35 @@ pub enum Outcome {
     /// A remote error: its number and arguments.
     Abort { error: u16, args: Vec<u8> },
     Reject(Reject),
+    /// The call has an immediate source: take its bulk data, then finish
+    /// the call with it.
+    ReceiveBulk(Finish),
+}
+
+/// The client gave up sending bulk data (an attention, or too much of it).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Aborted;
+
+/// The rest of a call that takes bulk data from the client.
+pub struct Finish(pub Box<dyn FnOnce(Result<Vec<u8>, Aborted>) -> Outcome + Send>);
+
+impl Finish {
+    pub fn outcome(f: impl FnOnce(Result<Vec<u8>, Aborted>) -> Outcome + Send + 'static) -> Outcome {
+        Outcome::ReceiveBulk(Finish(Box::new(f)))
+    }
+}
+
+impl std::fmt::Debug for Finish {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.write_str("Finish")
+    }
+}
+
+/// Two calls still waiting for bulk data are never the same.
+impl PartialEq for Finish {
+    fn eq(&self, _: &Finish) -> bool {
+        false
+    }
 }
 
 /// A malformed argument (too short, or a value out of range).
@@ -171,6 +202,8 @@ pub fn answer(tid: u16, outcome: Outcome) -> (Option<Vec<u8>>, Vec<u8>) {
         Outcome::Return(results) => (None, w.word(RETURN).word(tid).bytes(&results).done()),
         Outcome::ReturnWithBulk { bulk, results } => (Some(bulk), w.word(RETURN).word(tid).bytes(&results).done()),
         Outcome::Abort { error, args } => (None, w.word(ABORT).word(tid).word(error).bytes(&args).done()),
+        // A call cannot wait for bulk data twice.
+        Outcome::ReceiveBulk(_) => (None, w.word(REJECT).word(tid).word(3).done()),
         Outcome::Reject(reason) => {
             w.word(REJECT).word(tid);
             match reason {
@@ -190,11 +223,13 @@ pub trait Dispatch {
 }
 
 /// Where a session has got to.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Phase {
     /// Waiting for the client's version pair.
     Versions,
     Open,
+    /// Taking a call's bulk data (subsequence type 1, to its end of
+    /// message) before finishing it.
+    Receiving { tid: u16, finish: Finish, data: Vec<u8> },
 }
 
 /// One Courier session on an SPP connection.
@@ -209,12 +244,35 @@ impl Default for Session {
     }
 }
 
+/// The packets that carry a call's answer.
+fn answer_out(tid: u16, outcome: Outcome, out: &mut Vec<Out>) {
+    let (bulk, reply) = answer(tid, outcome);
+    if let Some(bulk) = bulk {
+        out.push(Out { sst: SST_BULK, data: bulk, eom: true });
+    }
+    out.push(Out { sst: SST_COURIER, data: reply, eom: true });
+}
+
 impl Session {
     /// Data from the client; what to send back.
     pub fn data(&mut self, sst: u8, data: &[u8], eom: bool, programs: &dyn Dispatch) -> Vec<Out> {
         let mut out = Vec::new();
+        if let Phase::Receiving { data: bulk, .. } = &mut self.phase {
+            if sst == SST_BULK {
+                if bulk.len() + data.len() > MAX_BULK {
+                    self.finish_bulk(Err(Aborted), &mut out);
+                } else {
+                    bulk.extend_from_slice(data);
+                    if eom {
+                        let all = std::mem::take(bulk);
+                        self.finish_bulk(Ok(all), &mut out);
+                    }
+                }
+                return out;
+            }
+        }
         if sst != SST_COURIER {
-            // Bulk data from a client (a source): nothing here takes it.
+            // Bulk data no call asked for.
             return out;
         }
         if self.input.len() + data.len() > MAX_MESSAGE {
@@ -222,7 +280,7 @@ impl Session {
             return out;
         }
         self.input.extend_from_slice(data);
-        if self.phase == Phase::Versions && self.input.len() >= 4 {
+        if matches!(self.phase, Phase::Versions) && self.input.len() >= 4 {
             let mut r = Reader::new(&self.input);
             let (low, high) = (r.word().unwrap_or(0), r.word().unwrap_or(0));
             self.input.drain(..4);
@@ -232,17 +290,31 @@ impl Session {
             self.phase = Phase::Open;
             out.push(Out { sst: SST_COURIER, data: Writer::default().word(VERSION).word(VERSION).done(), eom: false });
         }
-        if eom && self.phase == Phase::Open {
+        if eom && matches!(self.phase, Phase::Open) {
             let msg = std::mem::take(&mut self.input);
             if let Some(call) = Call::parse(&msg) {
-                let (bulk, reply) = answer(call.tid, programs.call(&call));
-                if let Some(bulk) = bulk {
-                    out.push(Out { sst: SST_BULK, data: bulk, eom: true });
+                match programs.call(&call) {
+                    Outcome::ReceiveBulk(finish) => self.phase = Phase::Receiving { tid: call.tid, finish, data: Vec::new() },
+                    outcome => answer_out(call.tid, outcome, &mut out),
                 }
-                out.push(Out { sst: SST_COURIER, data: reply, eom: true });
             }
         }
         out
+    }
+
+    /// An attention from the client: a bulk data source giving up.
+    pub fn attention(&mut self) -> Vec<Out> {
+        let mut out = Vec::new();
+        if matches!(self.phase, Phase::Receiving { .. }) {
+            self.finish_bulk(Err(Aborted), &mut out);
+        }
+        out
+    }
+
+    fn finish_bulk(&mut self, got: Result<Vec<u8>, Aborted>, out: &mut Vec<Out>) {
+        if let Phase::Receiving { tid, finish, .. } = std::mem::replace(&mut self.phase, Phase::Open) {
+            answer_out(tid, (finish.0)(got), out);
+        }
     }
 }
 
@@ -274,6 +346,10 @@ mod tests {
             match call.procedure {
                 0 => Outcome::Return(call.args.clone()),
                 1 => Outcome::ReturnWithBulk { bulk: vec![1, 2], results: vec![] },
+                2 => Finish::outcome(|got| match got {
+                    Ok(data) => Outcome::Return(vec![0, data.len() as u8]),
+                    Err(Aborted) => Outcome::Abort { error: 14, args: vec![0, 0] },
+                }),
                 _ => Outcome::Reject(Reject::NoSuchProcedure),
             }
         }
@@ -299,6 +375,22 @@ mod tests {
         assert_eq!(out[1].data, vec![0, 2, 0, 8]);
         let out = s.data(0, &call(9, 5, &[]), true, &Echo);
         assert_eq!(out[0].data, vec![0, 1, 0, 9, 0, 2]);
+    }
+
+    #[test]
+    fn a_call_with_a_source_takes_its_bulk_data_before_it_returns() {
+        let mut s = Session::default();
+        assert_eq!(s.data(0, &[0, 3, 0, 3], false, &Echo).len(), 1);
+        assert!(s.data(0, &call(1, 2, &[]), true, &Echo).is_empty(), "no answer until the data is in");
+        assert!(s.data(SST_BULK, &[9; 5], false, &Echo).is_empty());
+        let out = s.data(SST_BULK, &[9; 3], true, &Echo);
+        assert_eq!(out, vec![Out { sst: 0, data: vec![0, 2, 0, 1, 0, 8], eom: true }]);
+        // A source that gives up with an attention.
+        assert!(s.data(0, &call(2, 2, &[]), true, &Echo).is_empty());
+        let out = s.attention();
+        assert_eq!(out[0].data, vec![0, 3, 0, 2, 0, 14, 0, 0], "an abort");
+        // And calls go on as before.
+        assert_eq!(s.data(0, &call(3, 0, &[]), true, &Echo)[0].data, vec![0, 2, 0, 3]);
     }
 
     #[test]

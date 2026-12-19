@@ -1,0 +1,448 @@
+//! The file service's tree on the host: the shared folders, each a file
+//! drawer in the service's root, their subfolders directories and their
+//! files files.
+//!
+//! A file's content is the host file, as it is.  What the host cannot hold
+//! (the Xerox name with any character, the version, the file type, the
+//! dates and users, and every attribute a client stores that the service
+//! does not interpret, such as ViewPoint's) is kept beside it, in the
+//! directory's `.xns-attributes`: one line a child, its host name and then
+//! `key=value` fields separated by tabs, with `%XX` escapes.  A file put in
+//! a folder on the host has no line: it is version 1 of its host name, of
+//! type unspecified, dated by its modification time, and its file ID comes
+//! from its place, so nothing is written until a client changes it.
+
+use crate::store::Share;
+use std::collections::BTreeMap;
+use std::io;
+use std::path::{Path, PathBuf};
+use std::time::UNIX_EPOCH;
+
+/// The directory file each directory keeps its children's attributes in.
+pub const SIDECAR: &str = ".xns-attributes";
+/// The most children read from one directory, and lines from its sidecar.
+pub const MAX_CHILDREN: usize = 20_000;
+/// The most bytes of a sidecar read.
+const MAX_SIDECAR: u64 = 16 << 20;
+/// Seconds between the Xerox epoch (1901) and the Unix epoch.
+pub const XEROX_EPOCH: i64 = 2_177_452_800;
+
+/// A file ID: five words, the first two zero (so it never equals a
+/// handle's words by accident), the rest a hash or a counter.
+pub type FileId = [u16; 5];
+pub const NULL_ID: FileId = [0; 5];
+const ROOT_ID: FileId = [0, 0, 0, 0, 1];
+
+/// A user's name as the service records it: organization, domain, object.
+pub type User = [String; 3];
+
+/// A file of the tree: the root, or a path under one of the drawers.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub enum Node {
+    Root,
+    /// The drawer `share` (an index into the service's shares) and the
+    /// host path under it, empty for the drawer itself.
+    In { share: usize, rel: PathBuf },
+}
+
+/// What the sidecar holds for one child.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Meta {
+    pub id: Option<FileId>,
+    /// The Xerox name, when it is not the host name.
+    pub name: Option<Vec<u8>>,
+    pub version: Option<u16>,
+    pub file_type: Option<u32>,
+    pub created_on: Option<u32>,
+    pub modified_on: Option<u32>,
+    pub read_on: Option<u32>,
+    pub created_by: Option<User>,
+    pub modified_by: Option<User>,
+    pub read_by: Option<User>,
+    pub temporary: bool,
+    /// Insertion order, for directories ordered by position.
+    pub seq: Option<u32>,
+    /// Attributes kept as the client gave them, by type.
+    pub extra: BTreeMap<u32, Vec<u16>>,
+}
+
+/// A directory's sidecar: its children's metadata by host name.
+pub type Sidecar = BTreeMap<String, Meta>;
+
+fn escape(b: &[u8]) -> String {
+    let mut s = String::new();
+    for &c in b {
+        if c.is_ascii_graphic() && c != b'%' && c != b'=' {
+            s.push(c as char);
+        } else {
+            s.push_str(&format!("%{c:02X}"));
+        }
+    }
+    s
+}
+
+fn unescape(s: &str) -> Option<Vec<u8>> {
+    let b = s.as_bytes();
+    let mut out = Vec::with_capacity(b.len());
+    let mut i = 0;
+    while i < b.len() {
+        if b[i] == b'%' {
+            let h = s.get(i + 1..i + 3)?;
+            out.push(u8::from_str_radix(h, 16).ok()?);
+            i += 3;
+        } else {
+            out.push(b[i]);
+            i += 1;
+        }
+    }
+    Some(out)
+}
+
+fn hex_words(w: &[u16]) -> String {
+    w.iter().map(|x| format!("{x:04x}")).collect()
+}
+
+fn parse_words(s: &str) -> Option<Vec<u16>> {
+    if !s.len().is_multiple_of(4) || s.len() > 4 * 0xffff {
+        return None;
+    }
+    (0..s.len()).step_by(4).map(|i| u16::from_str_radix(s.get(i..i + 4)?, 16).ok()).collect()
+}
+
+fn user_field(u: &User) -> String {
+    u.iter().map(|p| escape(p.as_bytes())).collect::<Vec<_>>().join(":")
+}
+
+fn parse_user(s: &str) -> Option<User> {
+    let mut parts = s.split(':').map(|p| unescape(p).map(|b| String::from_utf8_lossy(&b).into_owned()));
+    let u = [parts.next()??, parts.next()??, parts.next()??];
+    parts.next().is_none().then_some(u)
+}
+
+/// Parse a sidecar; a line that does not parse is skipped.
+pub fn parse_sidecar(text: &str) -> Sidecar {
+    let mut out = Sidecar::new();
+    for line in text.lines().take(MAX_CHILDREN) {
+        let mut fields = line.split('\t');
+        let Some(host) = fields.next().and_then(unescape).and_then(|b| String::from_utf8(b).ok()) else { continue };
+        if host.is_empty() || host.contains(['/', '\\']) || host == "." || host == ".." {
+            continue;
+        }
+        let mut m = Meta::default();
+        for f in fields {
+            let Some((k, v)) = f.split_once('=') else { continue };
+            let num = || v.parse::<u32>().ok();
+            match k {
+                "id" => m.id = parse_words(v).and_then(|w| <FileId>::try_from(w).ok()),
+                "name" => m.name = unescape(v).filter(|n| n.len() <= 100),
+                "version" => m.version = v.parse().ok(),
+                "type" => m.file_type = num(),
+                "createdOn" => m.created_on = num(),
+                "modifiedOn" => m.modified_on = num(),
+                "readOn" => m.read_on = num(),
+                "createdBy" => m.created_by = parse_user(v),
+                "modifiedBy" => m.modified_by = parse_user(v),
+                "readBy" => m.read_by = parse_user(v),
+                "temporary" => m.temporary = v == "1",
+                "seq" => m.seq = num(),
+                _ => {
+                    if let (Some(t), Some(w)) = (k.strip_prefix("attr.").and_then(|t| t.parse().ok()), parse_words(v)) {
+                        m.extra.insert(t, w);
+                    }
+                }
+            }
+        }
+        out.insert(host, m);
+    }
+    out
+}
+
+pub fn format_sidecar(s: &Sidecar) -> String {
+    let mut out = String::new();
+    for (host, m) in s {
+        out.push_str(&escape(host.as_bytes()));
+        let mut f = |k: &str, v: String| {
+            out.push('\t');
+            out.push_str(k);
+            out.push('=');
+            out.push_str(&v);
+        };
+        if let Some(id) = m.id {
+            f("id", hex_words(&id));
+        }
+        if let Some(n) = &m.name {
+            f("name", escape(n));
+        }
+        if let Some(v) = m.version {
+            f("version", v.to_string());
+        }
+        for (k, v) in [("type", m.file_type), ("createdOn", m.created_on), ("modifiedOn", m.modified_on), ("readOn", m.read_on), ("seq", m.seq)] {
+            if let Some(v) = v {
+                f(k, v.to_string());
+            }
+        }
+        for (k, u) in [("createdBy", &m.created_by), ("modifiedBy", &m.modified_by), ("readBy", &m.read_by)] {
+            if let Some(u) = u {
+                f(k, user_field(u));
+            }
+        }
+        if m.temporary {
+            f("temporary", "1".into());
+        }
+        for (t, w) in &m.extra {
+            f(&format!("attr.{t}"), hex_words(w));
+        }
+        out.push('\n');
+    }
+    out
+}
+
+/// A host name for a Xerox name: characters a host file system may not
+/// take, and `%` itself, as `%XX`.
+pub fn host_name(name: &[u8]) -> String {
+    let mut s = String::new();
+    for &c in name {
+        let bad = !(0x20..0x7f).contains(&c) || matches!(c, b'/' | b'\\' | b':' | b'*' | b'?' | b'"' | b'<' | b'>' | b'|' | b'%');
+        if bad {
+            s.push_str(&format!("%{c:02X}"));
+        } else {
+            s.push(c as char);
+        }
+    }
+    let s = s.trim_end_matches(['.', ' ']).to_string();
+    if s.is_empty() || s.starts_with('.') { format!("%2E{}", s.trim_start_matches('.')) } else { s }
+}
+
+/// A child of a directory, as the service sees it.
+#[derive(Clone, Debug)]
+pub struct Child {
+    pub host: String,
+    pub path: PathBuf,
+    pub is_dir: bool,
+    pub size: u64,
+    pub mtime: u32,
+    pub meta: Meta,
+}
+
+impl Child {
+    pub fn name(&self) -> Vec<u8> {
+        self.meta.name.clone().unwrap_or_else(|| self.host.as_bytes().to_vec())
+    }
+    pub fn version(&self) -> u16 {
+        self.meta.version.unwrap_or(1)
+    }
+}
+
+fn xerox_time(t: std::time::SystemTime) -> u32 {
+    let unix = t.duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64);
+    (unix + XEROX_EPOCH).clamp(0, u32::MAX as i64) as u32
+}
+
+pub fn now() -> u32 {
+    xerox_time(std::time::SystemTime::now())
+}
+
+/// A stable ID from a place: the drawer's name and the host path.
+pub fn hashed_id(volume: &str, rel: &Path) -> FileId {
+    // FNV-1a, 48 bits.
+    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+    for b in volume.to_ascii_lowercase().bytes().chain([0]).chain(rel.to_string_lossy().bytes()) {
+        h = (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3);
+    }
+    let w = |k: u32| (h >> (16 * k)) as u16;
+    [0, 0, w(2) | 0x8000, w(1), w(0)]
+}
+
+/// The tree: the drawers' folders.
+pub struct Tree {
+    pub shares: Vec<Share>,
+}
+
+impl Tree {
+    /// Plain folders only: an archive export (with a MANIFEST.tsv) is the
+    /// Pup servers' alone.
+    pub fn new(shares: Vec<Share>) -> Tree {
+        Tree { shares: shares.into_iter().filter(|s| !s.dir.join("MANIFEST.tsv").is_file()).collect() }
+    }
+
+    pub fn path(&self, n: &Node) -> Option<PathBuf> {
+        match n {
+            Node::Root => None,
+            Node::In { share, rel } => Some(self.shares.get(*share)?.dir.join(rel)),
+        }
+    }
+
+    pub fn is_dir(&self, n: &Node) -> bool {
+        match n {
+            Node::Root => true,
+            n @ Node::In { .. } => self.path(n).is_some_and(|p| p.is_dir()),
+        }
+    }
+
+    pub fn parent(&self, n: &Node) -> Option<Node> {
+        match n {
+            Node::Root => None,
+            Node::In { rel, .. } if rel.as_os_str().is_empty() => Some(Node::Root),
+            Node::In { share, rel } => Some(Node::In { share: *share, rel: rel.parent().map(Path::to_path_buf).unwrap_or_default() }),
+        }
+    }
+
+    pub fn child_node(&self, dir: &Node, host: &str) -> Option<Node> {
+        match dir {
+            Node::Root => self.shares.iter().position(|s| s.volume == host).map(|share| Node::In { share, rel: PathBuf::new() }),
+            Node::In { share, rel } => Some(Node::In { share: *share, rel: rel.join(host) }),
+        }
+    }
+
+    pub fn sidecar(&self, dir: &Node) -> Sidecar {
+        let Some(p) = self.path(dir) else { return Sidecar::new() };
+        let f = p.join(SIDECAR);
+        match std::fs::metadata(&f) {
+            Ok(m) if m.len() <= MAX_SIDECAR => std::fs::read_to_string(&f).map(|t| parse_sidecar(&t)).unwrap_or_default(),
+            _ => Sidecar::new(),
+        }
+    }
+
+    pub fn write_sidecar(&self, dir: &Node, s: &Sidecar) -> io::Result<()> {
+        let Some(p) = self.path(dir) else { return Err(io::Error::other("the root keeps no attributes")) };
+        let f = p.join(SIDECAR);
+        if s.is_empty() {
+            return match std::fs::remove_file(&f) {
+                Err(e) if e.kind() != io::ErrorKind::NotFound => Err(e),
+                _ => Ok(()),
+            };
+        }
+        crate::fs::write_atomic(&f, format_sidecar(s).as_bytes())
+    }
+
+    /// The metadata of one node (the drawers' are kept in no sidecar).
+    pub fn meta(&self, n: &Node) -> Meta {
+        match (self.parent(n), n) {
+            (Some(Node::Root), _) | (None, _) => Meta::default(),
+            (Some(parent), Node::In { rel, .. }) => {
+                let host = rel.file_name().map(|h| h.to_string_lossy().into_owned()).unwrap_or_default();
+                self.sidecar(&parent).remove(&host).unwrap_or_default()
+            }
+            (Some(_), Node::Root) => Meta::default(),
+        }
+    }
+
+    pub fn set_meta(&self, n: &Node, m: Meta) -> io::Result<()> {
+        let Some(parent) = self.parent(n).filter(|p| *p != Node::Root) else { return Ok(()) };
+        let Node::In { rel, .. } = n else { return Ok(()) };
+        let host = rel.file_name().map(|h| h.to_string_lossy().into_owned()).unwrap_or_default();
+        let mut s = self.sidecar(&parent);
+        if m == Meta::default() {
+            s.remove(&host);
+        } else {
+            s.insert(host, m);
+        }
+        self.write_sidecar(&parent, &s)
+    }
+
+    pub fn file_id(&self, n: &Node) -> FileId {
+        match n {
+            Node::Root => ROOT_ID,
+            Node::In { share, rel } => self.meta(n).id.unwrap_or_else(|| hashed_id(&self.shares[*share].volume, rel)),
+        }
+    }
+
+    /// The children of a directory, in host name order.
+    pub fn children(&self, dir: &Node) -> Vec<Child> {
+        match dir {
+            Node::Root => self
+                .shares
+                .iter()
+                .map(|s| Child {
+                    host: s.volume.clone(),
+                    path: s.dir.clone(),
+                    is_dir: true,
+                    size: 0,
+                    mtime: std::fs::metadata(&s.dir).and_then(|m| m.modified()).map_or(0, xerox_time),
+                    meta: Meta::default(),
+                })
+                .collect(),
+            Node::In { .. } => {
+                let Some(p) = self.path(dir) else { return Vec::new() };
+                let Ok(rd) = std::fs::read_dir(&p) else { return Vec::new() };
+                let mut side = self.sidecar(dir);
+                let mut out: Vec<Child> = rd
+                    .flatten()
+                    .take(MAX_CHILDREN)
+                    .filter_map(|e| {
+                        let host = e.file_name().to_str()?.to_string();
+                        if host.starts_with('.') {
+                            return None;
+                        }
+                        let md = e.metadata().ok()?;
+                        let meta = side.remove(&host).unwrap_or_default();
+                        Some(Child { host, path: e.path(), is_dir: md.is_dir(), size: md.len(), mtime: md.modified().map_or(0, xerox_time), meta })
+                    })
+                    .collect();
+                out.sort_by(|a, b| a.host.cmp(&b.host));
+                out
+            }
+        }
+    }
+
+    /// A host name for a new child named `name`, not yet used in `dir`.
+    pub fn new_host_name(&self, dir: &Node, name: &[u8], version: u16) -> Option<String> {
+        let p = self.path(dir)?;
+        let base = host_name(name);
+        let free = |h: &str| !p.join(h).exists() && h != SIDECAR;
+        if version <= 1 && free(&base) {
+            return Some(base);
+        }
+        (version.max(2)..=u16::MAX).map(|v| format!("{base}!{v}")).find(|h| free(h))
+    }
+
+    pub fn volume(&self, n: &Node) -> Option<&str> {
+        match n {
+            Node::Root => None,
+            Node::In { share, .. } => Some(&self.shares.get(*share)?.volume),
+        }
+    }
+
+    /// The node's place under its drawer, for a hashed ID.
+    pub fn rel<'a>(&self, n: &'a Node) -> Option<&'a Path> {
+        match n {
+            Node::Root => None,
+            Node::In { rel, .. } => Some(rel),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_sidecar_line_keeps_every_field_through_a_round_trip() {
+        let mut s = Sidecar::new();
+        let mut m = Meta { id: Some([0, 0, 1, 2, 3]), name: Some(b"Letters: 1986\t%".to_vec()), version: Some(3), file_type: Some(4353), ..Meta::default() };
+        m.created_by = Some(["Xerox".into(), "Dunnock".into(), "John Smith".into()]);
+        m.created_on = Some(2_700_000_000);
+        m.temporary = true;
+        m.seq = Some(7);
+        m.extra.insert(4938, vec![1, 0xffff]);
+        s.insert("Letters%3A 1986".into(), m);
+        assert_eq!(parse_sidecar(&format_sidecar(&s)), s);
+    }
+
+    #[test]
+    fn a_damaged_sidecar_line_is_skipped_and_bad_fields_dropped() {
+        let s = parse_sidecar("ok\tversion=2\tid=zz\n../x\tversion=1\n\tversion=1\nbad%G\n");
+        assert_eq!(s.len(), 1);
+        assert_eq!(s["ok"].version, Some(2));
+        assert_eq!(s["ok"].id, None);
+    }
+
+    #[test]
+    fn host_names_escape_what_a_host_cannot_hold() {
+        assert_eq!(host_name(b"Memo"), "Memo");
+        assert_eq!(host_name(b"a/b:c"), "a%2Fb%3Ac");
+        assert_eq!(host_name(b".hidden"), "%2Ehidden");
+        assert_eq!(host_name(b"..."), "%2E");
+        assert_eq!(host_name(&[0xe9]), "%E9");
+    }
+}

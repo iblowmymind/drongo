@@ -218,6 +218,8 @@ pub struct Services {
     pub xns_boot: bool,
     pub boot_files: Vec<BootFile>,
     pub file_server: bool,
+    /// XNS Filing over the same shared folders.
+    pub xns_filing: bool,
     pub shares: Vec<super::store::Share>,
     pub pup_time: bool,
     pub xns_time: bool,
@@ -239,6 +241,7 @@ impl Services {
         self.pup_boot &= caps.pup_boot;
         self.xns_boot &= caps.xns_boot;
         self.file_server &= caps.pup_ftp;
+        self.xns_filing &= caps.xns_file;
         self.pup_time &= caps.pup_time;
         self.xns_time &= caps.xns_time;
         self.grapevine &= caps.pup_grapevine;
@@ -266,6 +269,7 @@ impl Services {
             xns_boot: boot_on && flag(o, "xns_boot"),
             boot_files: custom_boot_rows(o).iter().filter_map(|r| BootFile::parse(r)).collect(),
             file_server: file_on && flag(o, "file_server"),
+            xns_filing: file_on && flag(o, "xns_filing"),
             shares,
             pup_time: time_on && flag_default(o, "pup_time", true),
             xns_time: time_on && flag_default(o, "xns_time", true),
@@ -280,7 +284,7 @@ impl Services {
     }
 
     pub fn any(&self) -> bool {
-        self.pup_boot || self.xns_boot || self.file_server || self.pup_time || self.xns_time || self.grapevine || self.clearinghouse
+        self.pup_boot || self.xns_boot || self.file_server || self.pup_time || self.xns_time || self.grapevine || self.clearinghouse || self.xns_filing
     }
 }
 

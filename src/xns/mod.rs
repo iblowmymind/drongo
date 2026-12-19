@@ -13,6 +13,7 @@
 pub mod authentication;
 pub mod clearinghouse;
 pub mod courier;
+pub mod filing;
 pub mod idp;
 pub mod spp;
 
@@ -32,13 +33,17 @@ const AUTHENTICATION_SOCKET: u16 = 21;
 pub const NET: [u8; 4] = [0, 0, 0, 1];
 
 /// The programs a Courier call can reach.
-struct Programs<'a>(&'a Directory);
+pub struct Programs {
+    dir: Arc<Directory>,
+    filing: Option<Arc<filing::Service>>,
+}
 
-impl Dispatch for Programs<'_> {
+impl Dispatch for Programs {
     fn call(&self, call: &Call) -> Outcome {
-        match call.program {
-            clearinghouse::PROGRAM => clearinghouse::call(self.0, call.version, call.procedure, &call.args),
-            authentication::PROGRAM => authentication::call(self.0, call.version, call.procedure, &call.args),
+        match (call.program, &self.filing) {
+            (clearinghouse::PROGRAM, _) => clearinghouse::call(&self.dir, call.version, call.procedure, &call.args),
+            (authentication::PROGRAM, _) => authentication::call(&self.dir, call.version, call.procedure, &call.args),
+            (filing::PROGRAM, Some(f)) => f.call(call.version, call.procedure, &call.args),
             _ => Outcome::Reject(Reject::NoSuchProgram),
         }
     }
@@ -47,17 +52,21 @@ impl Dispatch for Programs<'_> {
 /// A Courier session as an SPP connection's client.
 struct Courier {
     session: Session,
-    dir: Arc<Directory>,
+    programs: Arc<Programs>,
 }
 
 impl spp::Client for Courier {
     fn data(&mut self, sst: u8, data: &[u8], eom: bool) -> Vec<spp::Out> {
-        self.session.data(sst, data, eom, &Programs(&self.dir))
+        self.session.data(sst, data, eom, self.programs.as_ref())
+    }
+
+    fn attention(&mut self, _byte: u8) -> Vec<spp::Out> {
+        self.session.attention()
     }
 }
 
 pub struct Xns {
-    dir: Arc<Directory>,
+    programs: Arc<Programs>,
     /// Open connections, by the workstation's address and connection ID.
     conns: Mutex<HashMap<(Addr, u16), spp::Connection<Courier>>>,
     next_id: Mutex<u16>,
@@ -66,14 +75,18 @@ pub struct Xns {
 impl Xns {
     /// The services `s` turns on, if any.
     pub fn for_services(s: &Services) -> Option<Xns> {
-        if !s.clearinghouse {
+        // The Clearinghouse is how workstations find every other service,
+        // so it is served with any of them.
+        if !s.clearinghouse && !s.xns_filing {
             return None;
         }
         let users: Vec<(String, String)> =
             s.accounts.iter().filter(|a| a.on && !a.user.trim().is_empty()).map(|a| (Directory::user_object(a.user.trim()), a.password.clone())).collect();
         let address = Addr { net: NET, host: SERVER_MAC, socket: COURIER_SOCKET };
-        let dir = Directory::new(&s.xns_organization, &s.xns_domain, "Dunnock", address, clearinghouse::Offered::default(), &users);
-        Some(Xns { dir: Arc::new(dir), conns: Mutex::new(HashMap::new()), next_id: Mutex::new((super::store::now_unix() as u16) | 1) })
+        let offered = clearinghouse::Offered { filing: s.xns_filing, ..clearinghouse::Offered::default() };
+        let dir = Arc::new(Directory::new(&s.xns_organization, &s.xns_domain, "Dunnock", address, offered, &users));
+        let filing = s.xns_filing.then(|| Arc::new(filing::Service::new(filing::tree::Tree::new(s.shares.clone()), dir.clone())));
+        Some(Xns { programs: Arc::new(Programs { dir, filing }), conns: Mutex::new(HashMap::new()), next_id: Mutex::new((super::store::now_unix() as u16) | 1) })
     }
 
     /// An XNS frame for these services: answer it and say so.
@@ -82,7 +95,7 @@ impl Xns {
         let Ok(mac) = <[u8; 6]>::try_from(&f[6..12]) else { return false };
         match (p.ptype, p.dst.socket) {
             (idp::PEX, CLEARINGHOUSE_SOCKET | AUTHENTICATION_SOCKET) => {
-                if let Some(body) = courier::expedited(p.data, &Programs(&self.dir)) {
+                if let Some(body) = courier::expedited(p.data, self.programs.as_ref()) {
                     let src_net = (p.dst.net == [0; 4]).then_some(NET);
                     net.log(format!("xns: server location answered on socket {}", p.dst.socket));
                     net.frame(mac, ET_XNS, &idp::reply(&p, idp::PEX, src_net, &body));
@@ -113,7 +126,7 @@ impl Xns {
                     *n = n.wrapping_add(0x9e37) | 1;
                     *n
                 };
-                let courier = Courier { session: Session::default(), dir: self.dir.clone() };
+                let courier = Courier { session: Session::default(), programs: self.programs.clone() };
                 let Some(c) = spp::Connection::open(p, id, courier, now) else { return Vec::new() };
                 net.log(format!("xns: Courier connection from {:02x?} socket {}", p.src.host, p.src.socket));
                 e.insert(c)

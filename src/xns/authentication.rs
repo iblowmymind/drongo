@@ -44,10 +44,16 @@ pub enum Credentials {
 }
 
 impl Credentials {
+    /// Credentials then a verifier, as most calls carry them.
     pub fn read(r: &mut Reader) -> Result<Credentials, Malformed> {
         let kind = r.word()?;
         let value = r.words()?;
         let verifier = r.words()?;
+        Credentials::from_parts(kind, &value, &verifier)
+    }
+
+    /// Credentials from their type, value and the verifier with them.
+    pub fn from_parts(kind: u16, value: &[u16], verifier: &[u16]) -> Result<Credentials, Malformed> {
         match kind {
             0 if value.is_empty() => Ok(Credentials::Simple { name: Name::default(), verifier: verifier.first().copied() }),
             0 => {
