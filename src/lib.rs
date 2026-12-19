@@ -38,7 +38,9 @@
 
 mod boot;
 pub mod bsp;
+pub mod catalog;
 pub mod clock;
+pub mod exec;
 pub mod fs;
 pub mod time;
 pub mod ftp;
@@ -47,6 +49,7 @@ pub mod leaf;
 pub mod net;
 pub mod prefix;
 pub mod print;
+pub mod server;
 pub mod services;
 pub mod store;
 pub mod xns;

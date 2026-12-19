@@ -1,0 +1,67 @@
+//! The services a Drongo server offers, by the names the Services
+//! Executive gives them and the acronyms of their contexts.
+
+/// One service.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum Service {
+    /// The Clearinghouse, and Authentication with it, as on a Services
+    /// 10/11 server.
+    Clearinghouse,
+    File,
+    Print,
+    Mail,
+    ExternalCommunication,
+    Boot,
+    InternetworkRouting,
+    Time,
+    /// Pup (PARC Universal Packet) services: FTP, Leaf, Grapevine, name
+    /// and time lookup, EFTP boot.
+    Pup,
+}
+
+impl Service {
+    pub const ALL: [Service; 9] = [
+        Service::Clearinghouse,
+        Service::File,
+        Service::Print,
+        Service::Mail,
+        Service::ExternalCommunication,
+        Service::Boot,
+        Service::InternetworkRouting,
+        Service::Time,
+        Service::Pup,
+    ];
+
+    pub const fn name(self) -> &'static str {
+        match self {
+            Service::Clearinghouse => "Clearinghouse Service",
+            Service::File => "File Service",
+            Service::Print => "Print Service",
+            Service::Mail => "Mail Service",
+            Service::ExternalCommunication => "External Communication Service",
+            Service::Boot => "Boot Service",
+            Service::InternetworkRouting => "Internetwork Routing Service",
+            Service::Time => "Time Service",
+            Service::Pup => "Pup Service",
+        }
+    }
+
+    /// The acronym before a context's prompt (`CHS>`).
+    pub const fn acronym(self) -> &'static str {
+        match self {
+            Service::Clearinghouse => "CHS",
+            Service::File => "FS",
+            Service::Print => "PS",
+            Service::Mail => "MS",
+            Service::ExternalCommunication => "ECS",
+            Service::Boot => "BS",
+            Service::InternetworkRouting => "IRS",
+            Service::Time => "TS",
+            Service::Pup => "PUP",
+        }
+    }
+
+    pub fn parse(name: &str) -> Option<Service> {
+        Service::ALL.into_iter().find(|s| s.name().eq_ignore_ascii_case(name.trim()))
+    }
+}

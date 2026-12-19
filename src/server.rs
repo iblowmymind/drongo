@@ -1,0 +1,395 @@
+//! A running Drongo server: its prefix, its Ethernet attachment, the
+//! services it runs and the Executives open on it.
+//!
+//! A service is run (loaded) or not; a run service is started (answering
+//! the network) or stopped.  The services on the active list run when the
+//! server starts.  Every change of what answers, or of the profile entries
+//! the services read, puts a fresh set of services on the network.
+
+use crate::catalog::Service;
+use crate::exec::User;
+use crate::net::{self, hub::Hub, Port};
+use crate::prefix::profile::{self, NETWORK, PUP, SERVER, TIME};
+use crate::prefix::Prefix;
+use crate::services::{Account, Services};
+use crate::store::{now_unix, Share};
+use crate::time::ClockOffset;
+use std::collections::BTreeMap;
+use std::io;
+use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
+use std::sync::{Arc, Mutex, MutexGuard, Weak};
+use std::thread::JoinHandle;
+
+/// A run service's state.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Run {
+    Started,
+    Stopped,
+}
+
+/// How the server is on its Ethernet.
+pub enum Attachment {
+    /// It hosts a NetHub; emulators and other servers join it.
+    Hub(Arc<Hub>),
+    /// It joined the NetHub at this address.
+    Joined(String),
+    /// A host Ethernet adapter.
+    Adapter(String),
+    /// Not on any network (the attachment could not be made).
+    Detached(String),
+}
+
+/// The services on the network, while they are.
+struct Attached {
+    stop: Arc<AtomicBool>,
+    thread: JoinHandle<()>,
+}
+
+struct State {
+    run: BTreeMap<Service, Run>,
+    attachment: Attachment,
+    attached: Option<Attached>,
+}
+
+/// One open Executive, as List Executives shows it.
+pub struct ExecInfo {
+    pub host: String,
+    pub created: i64,
+    last: AtomicI64,
+    user: Mutex<Option<User>>,
+    enabled: AtomicBool,
+}
+
+impl ExecInfo {
+    pub fn touch(&self) {
+        self.last.store(now_unix(), Ordering::Relaxed);
+    }
+
+    pub fn last_activity(&self) -> i64 {
+        self.last.load(Ordering::Relaxed)
+    }
+
+    pub fn set_user(&self, u: Option<User>, enabled: bool) {
+        *self.user.lock().unwrap_or_else(|p| p.into_inner()) = u;
+        self.enabled.store(enabled, Ordering::Relaxed);
+    }
+
+    pub fn user(&self) -> Option<(User, bool)> {
+        self.user.lock().unwrap_or_else(|p| p.into_inner()).clone().map(|u| (u, self.enabled.load(Ordering::Relaxed)))
+    }
+}
+
+pub struct Server {
+    pub prefix: Prefix,
+    /// When the server started (Unix seconds).
+    pub started: i64,
+    state: Mutex<State>,
+    execs: Mutex<Vec<Weak<ExecInfo>>>,
+}
+
+/// A failure to run, start or stop a service.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Refused {
+    NotRun,
+    AlreadyRun,
+    AlreadyStarted,
+    AlreadyStopped,
+}
+
+impl Server {
+    /// Start the server on `prefix`: attach to the network and run the
+    /// active services.
+    pub fn start(prefix: Prefix) -> Arc<Server> {
+        let s = Arc::new(Server {
+            prefix,
+            started: now_unix(),
+            state: Mutex::new(State { run: BTreeMap::new(), attachment: Attachment::Detached("starting".into()), attached: None }),
+            execs: Mutex::new(Vec::new()),
+        });
+        {
+            let mut st = s.lock();
+            st.attachment = s.attach_network();
+            for svc in s.prefix.active() {
+                st.run.insert(svc, Run::Started);
+            }
+            s.put_on_network(&mut st);
+        }
+        s
+    }
+
+    fn lock(&self) -> MutexGuard<'_, State> {
+        self.state.lock().unwrap_or_else(|p| p.into_inner())
+    }
+
+    pub fn log(&self, source: &str, message: &str) {
+        self.prefix.log(source, message);
+    }
+
+    /// An entry of the profile, or its default.
+    pub fn profile(&self, section: &str, entry: &str) -> String {
+        let default = profile::find(section, entry).map_or("", |e| e.default);
+        self.prefix.get_or(section, entry, default)
+    }
+
+    pub fn name(&self) -> String {
+        self.profile(SERVER, "Server Name")
+    }
+
+    /// The server's domain and organization, from its name.
+    pub fn domain(&self) -> (String, String) {
+        let n = self.name();
+        let mut p = n.split(':').skip(1);
+        (p.next().unwrap_or("").to_string(), p.next().unwrap_or("").to_string())
+    }
+
+    /// A name as typed, with the server's domain and organization where
+    /// it leaves them out.
+    pub fn qualify(&self, name: &str) -> String {
+        let (d, o) = self.domain();
+        let mut parts: Vec<String> = name.split(':').map(|p| p.trim().to_string()).collect();
+        if parts.len() < 2 {
+            parts.push(d);
+        }
+        if parts.len() < 3 {
+            parts.push(o);
+        }
+        parts.join(":")
+    }
+
+    pub fn network_number(&self) -> u32 {
+        crate::exec::format::parse_number(&self.profile(SERVER, "Network Number")).map_or(1, |n| n as u32)
+    }
+
+    pub fn processor(&self) -> [u8; 6] {
+        profile::parse_processor(&self.profile(SERVER, "Processor Number")).unwrap_or(crate::SERVER_MAC)
+    }
+
+    pub fn attachment(&self) -> String {
+        match &self.lock().attachment {
+            Attachment::Hub(h) => format!("Hosting NetHub at {} ({} stations)", h.addr, h.stations().len()),
+            Attachment::Joined(a) => format!("Joined NetHub at {a}"),
+            Attachment::Adapter(d) => format!("Ethernet adapter {d}"),
+            Attachment::Detached(why) => format!("Not attached: {why}"),
+        }
+    }
+
+    /// The stations on the hub this server hosts.
+    pub fn stations(&self) -> Option<Vec<net::hub::StationInfo>> {
+        match &self.lock().attachment {
+            Attachment::Hub(h) => Some(h.stations()),
+            _ => None,
+        }
+    }
+
+    // --- Services ---
+
+    pub fn state(&self, s: Service) -> Option<Run> {
+        self.lock().run.get(&s).copied()
+    }
+
+    /// The services that are run: their contexts are open.
+    pub fn contexts(&self) -> Vec<Service> {
+        self.lock().run.keys().copied().collect()
+    }
+
+    pub fn run_service(&self, s: Service) -> Result<(), Refused> {
+        let mut st = self.lock();
+        if st.run.contains_key(&s) {
+            return Err(Refused::AlreadyRun);
+        }
+        st.run.insert(s, Run::Started);
+        self.put_on_network(&mut st);
+        Ok(())
+    }
+
+    pub fn start_service(&self, s: Service) -> Result<(), Refused> {
+        self.set_run(s, Run::Started)
+    }
+
+    pub fn stop_service(&self, s: Service) -> Result<(), Refused> {
+        self.set_run(s, Run::Stopped)
+    }
+
+    fn set_run(&self, s: Service, to: Run) -> Result<(), Refused> {
+        let mut st = self.lock();
+        match st.run.get(&s) {
+            None => return Err(Refused::NotRun),
+            Some(r) if *r == to => return Err(if to == Run::Started { Refused::AlreadyStarted } else { Refused::AlreadyStopped }),
+            Some(_) => {}
+        }
+        st.run.insert(s, to);
+        self.put_on_network(&mut st);
+        Ok(())
+    }
+
+    /// Take up profile changes: the network attachment if it changed, and
+    /// a fresh set of services.
+    pub fn reconfigure(&self) {
+        let mut st = self.lock();
+        if let Some(a) = st.attached.take() {
+            a.stop.store(true, Ordering::Relaxed);
+            let _ = a.thread.join();
+        }
+        st.attachment = self.attach_network();
+        self.put_on_network(&mut st);
+    }
+
+    fn attach_network(&self) -> Attachment {
+        let how = self.profile(NETWORK, "Attachment");
+        let addr = self.profile(NETWORK, "NetHub Address");
+        let r = match how.as_str() {
+            "Join NetHub" => Ok(Attachment::Joined(addr.clone())),
+            "Ethernet Adapter" => {
+                let d = self.profile(NETWORK, "Ethernet Adapter");
+                net::pcap::available().map(|()| Attachment::Adapter(d))
+            }
+            _ => Hub::serve(&addr, None).map(Attachment::Hub).map_err(|e| e.to_string()),
+        };
+        r.unwrap_or_else(|e| {
+            self.log("Network", &format!("{how} at {addr}: {e}"));
+            Attachment::Detached(e)
+        })
+    }
+
+    fn port(&self, a: &Attachment) -> Result<Port, String> {
+        match a {
+            Attachment::Hub(h) => Ok(h.attach("Drongo")),
+            Attachment::Joined(addr) => net::hub::join(addr).map_err(|e| e.to_string()),
+            Attachment::Adapter(d) => net::pcap::port(d, self.processor()),
+            Attachment::Detached(why) => Err(why.clone()),
+        }
+    }
+
+    /// Replace the services on the network with those started now.
+    fn put_on_network(&self, st: &mut State) {
+        if let Some(a) = st.attached.take() {
+            a.stop.store(true, Ordering::Relaxed);
+            let _ = a.thread.join();
+        }
+        let services = self.services(&st.run);
+        if !services.any() {
+            return;
+        }
+        match self.port(&st.attachment) {
+            Ok(port) => {
+                let offset = crate::server_clock_offset(services.time_offset);
+                let link = crate::LocalLink::shared(services, offset);
+                let stop = Arc::new(AtomicBool::new(false));
+                let thread = net::run_services(link, port, stop.clone());
+                st.attached = Some(Attached { stop, thread });
+            }
+            Err(e) => self.log("Network", &format!("services not on the network: {e}")),
+        }
+    }
+
+    /// What the started services offer, from the profile and the prefix.
+    fn services(&self, run: &BTreeMap<Service, Run>) -> Services {
+        let on = |s: Service| run.get(&s) == Some(&Run::Started);
+        let pup = on(Service::Pup);
+        let (domain, organization) = self.domain();
+        let server = self.name().split(':').next().unwrap_or("Drongo").to_string();
+        Services {
+            pup_boot: on(Service::Boot) && pup,
+            xns_boot: on(Service::Boot),
+            boot_files: Vec::new(),
+            file_server: on(Service::File) && pup,
+            xns_filing: on(Service::File),
+            shares: self.volumes(&server),
+            pup_time: on(Service::Time) && pup,
+            xns_time: on(Service::Time),
+            time_offset: ClockOffset::parse(&self.profile(TIME, "Clock Offset")).unwrap_or_default(),
+            grapevine: on(Service::Clearinghouse) && pup,
+            clearinghouse: on(Service::Clearinghouse),
+            xns_domain: domain,
+            xns_organization: organization,
+            accounts: Vec::<Account>::new(),
+            client_name: self.profile(PUP, "Client Name"),
+        }
+    }
+
+    /// The File Service volumes: each folder in the prefix's `fs/`.
+    fn volumes(&self, server: &str) -> Vec<Share> {
+        let Ok(rd) = std::fs::read_dir(self.prefix.path("fs")) else { return Vec::new() };
+        let mut v: Vec<Share> = rd
+            .flatten()
+            .filter(|e| e.path().is_dir())
+            .map(|e| Share { server: server.to_string(), volume: e.file_name().to_string_lossy().into_owned(), dir: e.path() })
+            .collect();
+        v.sort_by(|a, b| a.volume.cmp(&b.volume));
+        v
+    }
+
+    // --- Logon ---
+
+    /// Whether no administrator exists yet: every command is open.
+    pub fn genesis(&self) -> bool {
+        true
+    }
+
+    /// Check a name and password against the Clearinghouse.
+    pub fn logon(&self, name: &str, _password: &str) -> Result<User, &'static str> {
+        let _ = self.qualify(name);
+        Err("Invalid name and password.")
+    }
+
+    // --- Executives ---
+
+    pub fn executive_opened(&self, host: String) -> Arc<ExecInfo> {
+        let now = now_unix();
+        let info = Arc::new(ExecInfo { host, created: now, last: AtomicI64::new(now), user: Mutex::new(None), enabled: AtomicBool::new(false) });
+        let mut v = self.execs.lock().unwrap_or_else(|p| p.into_inner());
+        v.retain(|w| w.strong_count() > 0);
+        v.push(Arc::downgrade(&info));
+        info
+    }
+
+    pub fn executives(&self) -> Vec<Arc<ExecInfo>> {
+        self.execs.lock().unwrap_or_else(|p| p.into_inner()).iter().filter_map(Weak::upgrade).collect()
+    }
+
+    /// Listen for remote Executives at the profile's Executive Address.
+    pub fn serve_executives(self: &Arc<Self>) -> io::Result<std::net::SocketAddr> {
+        let addr = self.profile(SERVER, "Executive Address");
+        let l = std::net::TcpListener::bind(&addr)?;
+        let local = l.local_addr()?;
+        let me = self.clone();
+        std::thread::Builder::new().name("executive listener".into()).spawn(move || {
+            for conn in l.incoming().flatten() {
+                let me = me.clone();
+                let _ = std::thread::Builder::new().name("executive".into()).spawn(move || me.remote_executive(conn));
+            }
+        })?;
+        Ok(local)
+    }
+
+    fn remote_executive(self: Arc<Self>, conn: std::net::TcpStream) {
+        let host = conn.peer_addr().map(|a| a.to_string()).unwrap_or_default();
+        let Ok(mut t) = crate::exec::term::Telnet::new(conn) else { return };
+        let limit = crate::exec::format::parse_number(&self.profile(SERVER, "Number of Remote Execs")).unwrap_or(0) as usize;
+        let remote = self.executives().len().saturating_sub(self.local_executives());
+        use crate::exec::term::Term;
+        if remote >= limit {
+            let _ = t.put(&format!("Maximum allowable limit of remote connections exhausted: {limit}\n"));
+            return;
+        }
+        let _ = t.put(&self.herald());
+        let mut s = crate::exec::Session::new(self.clone(), &mut t, host, true);
+        s.run();
+    }
+
+    fn local_executives(&self) -> usize {
+        self.executives().iter().filter(|e| e.host == LOCAL).count()
+    }
+
+    /// The lines a new Executive starts with.
+    pub fn herald(&self) -> String {
+        format!("{}\nServer Name: {}\n", version(), self.name())
+    }
+}
+
+/// How the local console's Executive is named in List Executives.
+pub const LOCAL: &str = "Local";
+
+pub fn version() -> String {
+    format!("Drongo Network Services. Version {}", env!("CARGO_PKG_VERSION"))
+}

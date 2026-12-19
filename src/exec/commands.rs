@@ -1,0 +1,409 @@
+//! The server commands, available in every context, and each service's
+//! context commands.
+
+use super::{always, format, Access, Command, Echo, Logon, Outcome, Session, Stop};
+use crate::catalog::Service;
+use crate::prefix::profile::{self, Kind};
+use crate::server::{self, Refused, Run};
+use crate::time::{host_utc_offset, ClockOffset, DateTime};
+
+const fn cmd(words: &'static str, access: Access, when: fn(&Session) -> bool, run: fn(&mut Session) -> Outcome) -> Command {
+    Command { words, context: None, access, when, run }
+}
+
+/// Every command, server commands first.
+pub static ALL: &[Command] = &[
+    cmd("Activate Service", Access::Enabled, always, activate),
+    cmd("Change Profile", Access::Enabled, always, change_profile),
+    cmd("Deactivate Service", Access::Enabled, always, deactivate),
+    cmd("Delete Scavenger Log", Access::Enabled, always, no_scavenger_logs),
+    cmd("Disable", Access::LoggedOn, is_enabled, disable),
+    cmd("Enable", Access::LoggedOn, is_not_enabled, enable),
+    cmd("List Executives", Access::Anyone, always, list_executives),
+    cmd("List Scavenger Logs", Access::Enabled, always, no_scavenger_logs),
+    cmd("List Services", Access::Anyone, always, list_services),
+    cmd("List Software Options", Access::Enabled, always, list_software_options),
+    cmd("List Stations", Access::Anyone, always, list_stations),
+    cmd("Logoff", Access::LoggedOn, is_logged_on, logoff),
+    cmd("Logon", Access::LoggedOff, always, logon),
+    cmd("Quit Connection", Access::Anyone, is_remote, quit),
+    cmd("Reset Context", Access::Anyone, in_context, reset_context),
+    cmd("Run Service", Access::Enabled, always, run_service),
+    cmd("Show Backstop Log", Access::Enabled, always, show_backstop_log),
+    cmd("Show Logged On User", Access::Anyone, always, show_logged_on_user),
+    cmd("Show Network", Access::Anyone, always, show_network),
+    cmd("Show Profile", Access::Enabled, always, show_profile),
+    cmd("Show Scavenger Log", Access::Enabled, always, no_scavenger_logs),
+    cmd("Show Server Log", Access::Enabled, always, show_server_log),
+    cmd("Show Time", Access::Anyone, always, show_time),
+    cmd("Start Service", Access::Enabled, always, start_service),
+    cmd("Stop Service", Access::Enabled, always, stop_service),
+];
+
+fn is_enabled(s: &Session) -> bool {
+    matches!(s.logon, Logon::Enabled(_))
+}
+
+fn is_not_enabled(s: &Session) -> bool {
+    !is_enabled(s)
+}
+
+fn is_logged_on(s: &Session) -> bool {
+    s.logon != Logon::Off
+}
+
+fn is_remote(s: &Session) -> bool {
+    s.remote
+}
+
+fn in_context(s: &Session) -> bool {
+    s.context.is_some()
+}
+
+// --- Logon status ---
+
+fn logon(s: &mut Session) -> Outcome {
+    let name = s.ask("User name")?;
+    let password = s.ask_with("Password", Echo::Hidden)?;
+    match s.server.logon(&name, &password) {
+        Ok(u) => {
+            s.info.set_user(Some(u.clone()), false);
+            s.server.log("Executive", &format!("{} logged on", u.name));
+            s.logon = Logon::On(u);
+            Ok(())
+        }
+        Err(why) => s.say(why).map_err(Stop::from),
+    }
+}
+
+fn logoff(s: &mut Session) -> Outcome {
+    if let Some(u) = s.user().cloned() {
+        s.say(&format!("{} logged off", u.name))?;
+        s.server.log("Executive", &format!("{} logged off", u.name));
+    }
+    s.logon = Logon::Off;
+    s.info.set_user(None, false);
+    Ok(())
+}
+
+fn enable(s: &mut Session) -> Outcome {
+    match s.logon.clone() {
+        Logon::On(u) if u.admin => {
+            s.info.set_user(Some(u.clone()), true);
+            s.logon = Logon::Enabled(u);
+            Ok(())
+        }
+        _ => {
+            let (d, o) = s.server.domain();
+            s.say(&format!("You are not a domain administrator for {d}:{o}")).map_err(Stop::from)
+        }
+    }
+}
+
+fn disable(s: &mut Session) -> Outcome {
+    if let Logon::Enabled(u) = s.logon.clone() {
+        s.info.set_user(Some(u.clone()), false);
+        s.logon = Logon::On(u);
+    }
+    Ok(())
+}
+
+fn show_logged_on_user(s: &mut Session) -> Outcome {
+    let text = match &s.logon {
+        Logon::Off => "User:  None".to_string(),
+        Logon::On(u) | Logon::Enabled(u) => {
+            let status = if u.admin { "Status: System Administrator" } else { "Status: Non System Administrator" };
+            let enabled = if matches!(s.logon, Logon::Enabled(_)) { ", Enabled" } else { "" };
+            format!("User: {}\n{status}{enabled}", u.name)
+        }
+    };
+    s.say(&text).map_err(Stop::from)
+}
+
+fn quit(_: &mut Session) -> Outcome {
+    Err(Stop::Hangup)
+}
+
+fn reset_context(s: &mut Session) -> Outcome {
+    s.context = None;
+    Ok(())
+}
+
+// --- Server information ---
+
+/// The server's clock: host local time moved by the Time Service's offset.
+fn server_now(s: &Session) -> DateTime {
+    let offset = ClockOffset::parse(&s.server.profile(profile::TIME, "Clock Offset")).unwrap_or_default();
+    DateTime::from_unix(offset.apply(DateTime::now().unix_seconds()))
+}
+
+fn local_date(unix: i64) -> String {
+    format::date(DateTime::from_unix(unix + host_utc_offset()))
+}
+
+fn show_time(s: &mut Session) -> Outcome {
+    let line = format::show_time(server_now(s), host_utc_offset());
+    s.say(&line).map_err(Stop::from)
+}
+
+fn list_services(s: &mut Session) -> Outcome {
+    let srv = s.server.clone();
+    let mut out = format!(
+        "{}\nNetwork: {}, Processor: {}\nServer Name: {}\n",
+        server::version(),
+        format::number(u64::from(srv.network_number())),
+        format::processor(srv.processor()),
+        srv.name()
+    );
+    let names = |v: &[Service]| v.iter().map(|s| s.name()).collect::<Vec<_>>().join(", ");
+    out.push_str(&format!("Installed services: {}\n", names(&Service::ALL)));
+    let active = srv.prefix.active();
+    out.push_str(&format!("Activated services: {}\n", if active.is_empty() { "None".into() } else { names(&active) }));
+    let running = srv.contexts();
+    if running.is_empty() {
+        out.push_str("No services running\n");
+    } else {
+        out.push('\n');
+        for svc in running {
+            let status = match srv.state(svc) {
+                Some(Run::Started) => "Started",
+                Some(Run::Stopped) | None => "Stopped",
+            };
+            out.push_str(&format!("{}: {} Status: {status}\n", svc.name(), srv.name()));
+        }
+    }
+    s.term.put(&out).map_err(Stop::from)
+}
+
+fn list_executives(s: &mut Session) -> Outcome {
+    let mut out = String::new();
+    for e in s.server.executives() {
+        let (user, status) = match e.user() {
+            Some((u, enabled)) => {
+                let st = if u.admin { "System Administrator" } else { "Non System Administrator" };
+                (u.name, format!("{st}{}", if enabled { ", Enabled" } else { "" }))
+            }
+            None => ("None".to_string(), "Not logged on".to_string()),
+        };
+        out.push_str(&format!(
+            "\nUser: {user}\nStatus: {status}\nHost address: {}\nExecutive created: {}\nLast activity: {}\n",
+            e.host,
+            local_date(e.created),
+            local_date(e.last_activity())
+        ));
+    }
+    s.term.put(&out).map_err(Stop::from)
+}
+
+fn list_software_options(s: &mut Session) -> Outcome {
+    let mut out = "Standard Services Software\n".to_string();
+    for svc in Service::ALL {
+        out.push_str(&format!("   {}\n", svc.name()));
+    }
+    out.push_str(&format!("Processor: {}\n", format::processor(s.server.processor())));
+    s.term.put(&out).map_err(Stop::from)
+}
+
+fn no_scavenger_logs(s: &mut Session) -> Outcome {
+    s.say("No scavenger logs exist.").map_err(Stop::from)
+}
+
+fn show_backstop_log(s: &mut Session) -> Outcome {
+    s.say("No Backstop log exists.").map_err(Stop::from)
+}
+
+// --- Drongo's network ---
+
+fn show_network(s: &mut Session) -> Outcome {
+    let text = format!(
+        "Attachment: {}\nNetwork: {}, Processor: {}\nExecutive Address: {}",
+        s.server.attachment(),
+        format::number(u64::from(s.server.network_number())),
+        format::processor(s.server.processor()),
+        s.server.profile(profile::SERVER, "Executive Address"),
+    );
+    s.say(&text).map_err(Stop::from)
+}
+
+fn list_stations(s: &mut Session) -> Outcome {
+    let text = match s.server.stations() {
+        None => "This server does not host a NetHub.".to_string(),
+        Some(v) => v.iter().map(|st| format!("Station {}: {}", st.id, st.peer)).collect::<Vec<_>>().join("\n"),
+    };
+    s.say(&text).map_err(Stop::from)
+}
+
+fn show_server_log(s: &mut Session) -> Outcome {
+    let rows: Vec<(i64, String, String)> = {
+        let c = s.server.prefix.config.lock();
+        let q = c.prepare("SELECT time, source, message FROM (SELECT * FROM log ORDER BY id DESC LIMIT 50) ORDER BY id");
+        match q {
+            Ok(mut q) => q.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?))).map(|it| it.flatten().collect()).unwrap_or_default(),
+            Err(_) => Vec::new(),
+        }
+    };
+    let mut out = String::new();
+    for (t, src, msg) in rows {
+        out.push_str(&format!("{}  {src}: {msg}\n", local_date(t)));
+    }
+    out.push_str("End of log.\n");
+    s.term.put(&out).map_err(Stop::from)
+}
+
+// --- Services ---
+
+fn names(v: &[Service]) -> Vec<String> {
+    v.iter().map(|s| s.name().to_string()).collect()
+}
+
+/// Choose services from `v`, or say `none` if there are none.
+fn pick(s: &mut Session, v: Vec<Service>, none: &str) -> Result<Vec<Service>, Stop> {
+    if v.is_empty() {
+        s.say(none)?;
+        return Ok(Vec::new());
+    }
+    let chosen = s.choose_many(&names(&v))?;
+    Ok(chosen.into_iter().map(|i| v[i]).collect())
+}
+
+fn activate(s: &mut Session) -> Outcome {
+    let active = s.server.prefix.active();
+    let v: Vec<Service> = Service::ALL.into_iter().filter(|x| !active.contains(x)).collect();
+    for svc in pick(s, v, "No services are available for activation.")? {
+        if s.server.prefix.set_active(svc, true).is_ok() {
+            s.say(&format!("{} activated.", svc.name()))?;
+        }
+    }
+    Ok(())
+}
+
+fn deactivate(s: &mut Session) -> Outcome {
+    let v = s.server.prefix.active();
+    for svc in pick(s, v, "No services are available for deactivation.")? {
+        if s.server.prefix.set_active(svc, false).is_ok() {
+            s.say(&format!("{} deactivated.", svc.name()))?;
+        }
+    }
+    Ok(())
+}
+
+fn run_service(s: &mut Session) -> Outcome {
+    let running = s.server.contexts();
+    let v: Vec<Service> = Service::ALL.into_iter().filter(|x| !running.contains(x)).collect();
+    for svc in pick(s, v, "No services are available to run.")? {
+        s.say(&format!("Running {}.", svc.name()))?;
+        match s.server.run_service(svc) {
+            Ok(()) => s.say(&format!("{} run.", svc.name()))?,
+            Err(_) => s.say(&format!("{} not run.", svc.name()))?,
+        }
+    }
+    Ok(())
+}
+
+fn start_service(s: &mut Session) -> Outcome {
+    let v: Vec<Service> = s.server.contexts().into_iter().filter(|x| s.server.state(*x) == Some(Run::Stopped)).collect();
+    for svc in pick(s, v, "No services are available to start.")? {
+        s.say(&format!("Starting {}.", svc.name()))?;
+        if let Err(e) = s.server.start_service(svc) {
+            s.say(refusal(e))?;
+        }
+    }
+    Ok(())
+}
+
+fn stop_service(s: &mut Session) -> Outcome {
+    let v: Vec<Service> = s.server.contexts().into_iter().filter(|x| s.server.state(*x) == Some(Run::Started)).collect();
+    for svc in pick(s, v, "No services are available to stop.")? {
+        if !s.confirm(&format!("{}: Stop immediately?", svc.acronym()))? {
+            continue;
+        }
+        s.say(&format!("Stopping {}.", svc.name()))?;
+        if let Err(e) = s.server.stop_service(svc) {
+            s.say(refusal(e))?;
+        }
+    }
+    Ok(())
+}
+
+fn refusal(r: Refused) -> &'static str {
+    match r {
+        Refused::NotRun => "No services are available to start.",
+        Refused::AlreadyRun => "One or more services have already been run or loaded.",
+        Refused::AlreadyStarted => "No services are available to start.",
+        Refused::AlreadyStopped => "No services are available to stop.",
+    }
+}
+
+// --- Profile ---
+
+/// Sections in the order the Executive lists them.
+fn sections() -> Vec<String> {
+    let mut v: Vec<String> = profile::sections().into_iter().map(String::from).collect();
+    v.sort();
+    v
+}
+
+fn show_profile(s: &mut Session) -> Outcome {
+    let list = sections();
+    while let Some(i) = s.choose("Section to be shown", &list)? {
+        let section = &list[i];
+        let mut out = format!("[{section}]\n");
+        if section == profile::SERVER {
+            out.push_str(&format!("Server Version: {}\n", env!("CARGO_PKG_VERSION")));
+        }
+        for (entry, value) in s.server.prefix.section(section) {
+            let e = profile::find(section, entry);
+            let shown = match e.map(|e| e.kind) {
+                Some(Kind::Number { .. }) => value.parse::<u64>().map(format::number).unwrap_or(value),
+                _ => value,
+            };
+            out.push_str(&format!("{entry}: {shown}\n"));
+        }
+        if section == profile::SERVER {
+            for svc in s.server.prefix.active() {
+                out.push_str(&format!("Active Service: {}\n", svc.name()));
+            }
+        }
+        out.push('\n');
+        s.term.put(&out)?;
+    }
+    Ok(())
+}
+
+fn change_profile(s: &mut Session) -> Outcome {
+    let list = sections();
+    let mut changed = false;
+    while let Some(i) = s.choose("Section to be changed", &list)? {
+        let section = list[i].clone();
+        let entries: Vec<&profile::Entry> = profile::entries(&section).collect();
+        let labels: Vec<String> = entries.iter().map(|e| e.entry.to_string()).collect();
+        while let Some(j) = s.choose("Entry to be changed", &labels)? {
+            let e = entries[j];
+            let value = match e.kind {
+                Kind::Choice(options) => {
+                    let opts: Vec<String> = options.iter().map(|o| o.to_string()).collect();
+                    match s.choose(e.entry, &opts)? {
+                        Some(k) => opts[k].clone(),
+                        None => continue,
+                    }
+                }
+                _ => loop {
+                    let typed = s.ask(e.entry)?;
+                    match profile::check(e.kind, &typed) {
+                        Ok(v) => break v,
+                        Err(why) => s.say(why)?,
+                    }
+                },
+            };
+            if s.server.prefix.set(e.section, e.entry, &value).is_ok() {
+                changed = true;
+            }
+        }
+    }
+    if changed {
+        s.server.reconfigure();
+    } else {
+        s.say("No changes made.")?;
+    }
+    Ok(())
+}

@@ -17,8 +17,10 @@
 //! Server.profile: named sections of entries, shown and changed with the
 //! Executive's Show Profile and Change Profile.
 
+pub mod profile;
 pub mod secret;
 
+use crate::catalog::Service;
 use rusqlite::{params, Connection, OptionalExtension};
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard};
@@ -155,11 +157,12 @@ impl Prefix {
 
     /// The profile entries a new prefix starts with; existing ones stand.
     fn defaults(&self) -> Result<()> {
-        for (s, e, v) in DEFAULT_PROFILE {
-            self.config.lock().execute("INSERT OR IGNORE INTO profile (section, entry, value) VALUES (?1, ?2, ?3)", params![s, e, v])?;
+        let c = self.config.lock();
+        for e in profile::PROFILE {
+            c.execute("INSERT OR IGNORE INTO profile (section, entry, value) VALUES (?1, ?2, ?3)", params![e.section, e.entry, e.default])?;
         }
-        for (name, active) in DEFAULT_SERVICES {
-            self.config.lock().execute("INSERT OR IGNORE INTO services (name, active) VALUES (?1, ?2)", params![name, active])?;
+        for s in Service::ALL {
+            c.execute("INSERT OR IGNORE INTO services (name, active) VALUES (?1, 1)", params![s.name()])?;
         }
         Ok(())
     }
@@ -191,31 +194,23 @@ impl Prefix {
         Ok(self.config.lock().execute("DELETE FROM profile WHERE section = ?1 COLLATE NOCASE AND entry = ?2 COLLATE NOCASE", params![section, entry])? > 0)
     }
 
-    /// The profile's sections, in order.
-    pub fn sections(&self) -> Result<Vec<String>> {
-        let c = self.config.lock();
-        let mut q = c.prepare("SELECT DISTINCT section FROM profile ORDER BY section")?;
-        let v = q.query_map([], |r| r.get(0))?.collect::<std::result::Result<_, _>>()?;
-        Ok(v)
+    /// The entries of `section`, in the order the profile knows them.
+    pub fn section(&self, section: &str) -> Vec<(&'static str, String)> {
+        profile::entries(section).map(|e| (e.entry, self.get_or(e.section, e.entry, e.default))).collect()
     }
 
-    pub fn section(&self, section: &str) -> Result<Vec<(String, String)>> {
+    /// The services on the active list, which run when the server starts.
+    pub fn active(&self) -> Vec<Service> {
         let c = self.config.lock();
-        let mut q = c.prepare("SELECT entry, value FROM profile WHERE section = ?1 COLLATE NOCASE ORDER BY entry")?;
-        let v = q.query_map(params![section], |r| Ok((r.get(0)?, r.get(1)?)))?.collect::<std::result::Result<_, _>>()?;
-        Ok(v)
+        let Ok(mut q) = c.prepare("SELECT name FROM services WHERE active != 0") else { return Vec::new() };
+        let names: Vec<String> = q.query_map([], |r| r.get(0)).map(|rows| rows.flatten().collect()).unwrap_or_default();
+        let mut v: Vec<Service> = names.iter().filter_map(|n| Service::parse(n)).collect();
+        v.sort();
+        v
     }
 
-    /// Services and whether each is on the active list.
-    pub fn services(&self) -> Result<Vec<(String, bool)>> {
-        let c = self.config.lock();
-        let mut q = c.prepare("SELECT name, active FROM services ORDER BY name")?;
-        let v = q.query_map([], |r| Ok((r.get(0)?, r.get::<_, i64>(1)? != 0)))?.collect::<std::result::Result<_, _>>()?;
-        Ok(v)
-    }
-
-    pub fn set_active(&self, name: &str, active: bool) -> Result<()> {
-        self.config.lock().execute("UPDATE services SET active = ?2 WHERE name = ?1", params![name, i64::from(active)])?;
+    pub fn set_active(&self, s: Service, active: bool) -> Result<()> {
+        self.config.lock().execute("UPDATE services SET active = ?2 WHERE name = ?1", params![s.name(), i64::from(active)])?;
         Ok(())
     }
 
@@ -224,37 +219,6 @@ impl Prefix {
         let _ = self.config.lock().execute("INSERT INTO log (time, source, message) VALUES (?1, ?2, ?3)", params![crate::store::now_unix(), source, message]);
     }
 }
-
-/// What a new prefix's profile holds: (section, entry, value).
-pub const DEFAULT_PROFILE: [(&str, &str, &str); 14] = [
-    ("Server", "Name", "Drongo:Drongo:Xerox"),
-    ("Server", "Description", "Drongo server"),
-    ("Server", "Network Number", "1"),
-    ("Server", "Processor Number", "00-00-AA-00-00-86"),
-    ("NetHub", "Mode", "Host"),
-    ("NetHub", "Address", "localhost:3333"),
-    ("Pcap", "Device", ""),
-    ("Executive", "Address", "localhost:3334"),
-    ("Executive", "Number of Remote Execs", "8"),
-    ("API", "Address", "localhost:3335"),
-    ("Time", "Offset", ""),
-    ("Time", "Zone", "0"),
-    ("Pup", "Network Number", "5"),
-    ("Pup", "Client Name", "Workstation"),
-];
-
-/// The services a new prefix knows, and which run at first.
-pub const DEFAULT_SERVICES: [(&str, bool); 9] = [
-    ("Clearinghouse Service", true),
-    ("Authentication Service", true),
-    ("File Service", true),
-    ("Print Service", true),
-    ("Mail Service", true),
-    ("External Communication Service", true),
-    ("Boot Service", true),
-    ("Time Service", true),
-    ("Pup Services", true),
-];
 
 #[cfg(test)]
 mod tests {
@@ -274,8 +238,8 @@ mod tests {
             assert!(d.join(f).is_dir(), "{f}");
         }
         assert!(d.join("config.db").is_file() && d.join("secret.key").is_file());
-        assert_eq!(p.get("Server", "Name").as_deref(), Some("Drongo:Drongo:Xerox"));
-        assert!(p.services().unwrap().iter().any(|(n, a)| n == "Clearinghouse Service" && *a));
+        assert_eq!(p.get("Server", "Server Name").as_deref(), Some("Drongo:Drongo:Xerox"));
+        assert!(p.active().contains(&Service::Clearinghouse));
     }
 
     #[test]
@@ -283,11 +247,13 @@ mod tests {
         let d = temp("persist");
         {
             let p = Prefix::open(&d).unwrap();
-            p.set("server", "description", "Ours").unwrap();
-            p.set("NetHub", "Mode", "Client").unwrap();
+            p.set("server", "server description", "Ours").unwrap();
+            p.set("Network", "Attachment", "Join NetHub").unwrap();
+            p.set_active(Service::Mail, false).unwrap();
         }
         let p = Prefix::open(&d).unwrap();
-        assert_eq!(p.get("Server", "Description").as_deref(), Some("Ours"));
-        assert_eq!(p.get("NETHUB", "mode").as_deref(), Some("Client"));
+        assert_eq!(p.get("Server", "Server Description").as_deref(), Some("Ours"));
+        assert_eq!(p.get("NETWORK", "attachment").as_deref(), Some("Join NetHub"));
+        assert!(!p.active().contains(&Service::Mail));
     }
 }

@@ -1,0 +1,197 @@
+//! Terminals an Executive runs on: a Telnet connection in character mode,
+//! a line-at-a-time console, and a script for tests.
+
+use std::io::{self, BufRead, Read, Write};
+use std::net::TcpStream;
+
+pub const BELL: u8 = 7;
+pub const BACKSPACE: u8 = 8;
+pub const DELETE: u8 = 0x7f;
+pub const CTRL_C: u8 = 3;
+pub const CTRL_W: u8 = 0x17;
+pub const CTRL_X: u8 = 0x18;
+pub const ESCAPE: u8 = 0x1b;
+pub const RETURN: u8 = b'\r';
+
+pub trait Term {
+    /// Write text; `\n` becomes the terminal's line end.
+    fn put(&mut self, s: &str) -> io::Result<()>;
+    /// The next key typed; an error when the user has gone.
+    fn key(&mut self) -> io::Result<u8>;
+    /// Whether the terminal shows what is typed itself (a line-mode
+    /// console), so the Executive must not echo it.
+    fn echoes(&self) -> bool {
+        false
+    }
+}
+
+const IAC: u8 = 255;
+const DONT: u8 = 254;
+const DO: u8 = 253;
+const WONT: u8 = 252;
+const WILL: u8 = 251;
+const SB: u8 = 250;
+const SE: u8 = 240;
+const OPT_ECHO: u8 = 1;
+const OPT_SGA: u8 = 3;
+const OPT_LINEMODE: u8 = 34;
+/// The longest subnegotiation kept from a client (it is skipped).
+const MAX_SB: usize = 512;
+
+/// A Telnet connection: the Executive echoes and edits, the client sends
+/// each key as it is typed.
+pub struct Telnet {
+    s: TcpStream,
+    /// After a CR, a LF or NUL that belongs to it is skipped.
+    after_cr: bool,
+}
+
+impl Telnet {
+    pub fn new(s: TcpStream) -> io::Result<Telnet> {
+        let mut t = Telnet { s, after_cr: false };
+        t.s.write_all(&[IAC, WILL, OPT_ECHO, IAC, WILL, OPT_SGA, IAC, DO, OPT_SGA, IAC, DONT, OPT_LINEMODE])?;
+        Ok(t)
+    }
+
+    fn byte(&mut self) -> io::Result<u8> {
+        let mut b = [0u8; 1];
+        match self.s.read(&mut b)? {
+            0 => Err(io::ErrorKind::UnexpectedEof.into()),
+            _ => Ok(b[0]),
+        }
+    }
+}
+
+impl Term for Telnet {
+    fn put(&mut self, s: &str) -> io::Result<()> {
+        let mut out = Vec::with_capacity(s.len() + 8);
+        for b in s.bytes() {
+            match b {
+                b'\n' => out.extend_from_slice(b"\r\n"),
+                IAC => out.extend_from_slice(&[IAC, IAC]),
+                _ => out.push(b),
+            }
+        }
+        self.s.write_all(&out)
+    }
+
+    fn key(&mut self) -> io::Result<u8> {
+        loop {
+            let b = self.byte()?;
+            let was_cr = std::mem::replace(&mut self.after_cr, false);
+            match b {
+                IAC => match self.byte()? {
+                    IAC => return Ok(IAC),
+                    DO | DONT | WILL | WONT => {
+                        self.byte()?;
+                    }
+                    SB => {
+                        // Skip to IAC SE, bounded.
+                        let mut prev = 0;
+                        for _ in 0..MAX_SB {
+                            let c = self.byte()?;
+                            if prev == IAC && c == SE {
+                                break;
+                            }
+                            prev = c;
+                        }
+                    }
+                    _ => {}
+                },
+                b'\n' | 0 if was_cr => {}
+                b'\r' | b'\n' => {
+                    self.after_cr = b == b'\r';
+                    return Ok(RETURN);
+                }
+                _ => return Ok(b),
+            }
+        }
+    }
+}
+
+/// A console read a line at a time (standard input), which echoes and
+/// edits what is typed itself.
+pub struct Console<R: BufRead, W: Write> {
+    input: R,
+    output: W,
+    pending: std::collections::VecDeque<u8>,
+}
+
+impl<R: BufRead, W: Write> Console<R, W> {
+    pub fn new(input: R, output: W) -> Self {
+        Console { input, output, pending: Default::default() }
+    }
+}
+
+impl<R: BufRead, W: Write> Term for Console<R, W> {
+    fn put(&mut self, s: &str) -> io::Result<()> {
+        self.output.write_all(s.as_bytes())?;
+        self.output.flush()
+    }
+
+    fn key(&mut self) -> io::Result<u8> {
+        loop {
+            if let Some(b) = self.pending.pop_front() {
+                return Ok(b);
+            }
+            let mut line = String::new();
+            if self.input.read_line(&mut line)? == 0 {
+                return Err(io::ErrorKind::UnexpectedEof.into());
+            }
+            let line = line.trim_end_matches(['\r', '\n']);
+            self.pending.extend(line.bytes().filter(|&b| b != b'\r'));
+            self.pending.push_back(RETURN);
+        }
+    }
+
+    fn echoes(&self) -> bool {
+        true
+    }
+}
+
+/// Keys from a script; what is written is kept.
+#[derive(Default)]
+pub struct Script {
+    pub keys: std::collections::VecDeque<u8>,
+    pub out: String,
+}
+
+impl Script {
+    /// Keys as typed: `\r` is RETURN.
+    pub fn typing(s: &str) -> Script {
+        Script { keys: s.bytes().collect(), out: String::new() }
+    }
+}
+
+impl Term for Script {
+    fn put(&mut self, s: &str) -> io::Result<()> {
+        self.out.push_str(s);
+        Ok(())
+    }
+
+    fn key(&mut self) -> io::Result<u8> {
+        self.keys.pop_front().ok_or_else(|| io::ErrorKind::UnexpectedEof.into())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::net::TcpListener;
+
+    #[test]
+    fn telnet_options_are_skipped_and_cr_lf_is_one_return() {
+        let l = TcpListener::bind("127.0.0.1:0").unwrap();
+        let mut c = TcpStream::connect(l.local_addr().unwrap()).unwrap();
+        let (s, _) = l.accept().unwrap();
+        let mut t = Telnet::new(s).unwrap();
+        c.write_all(&[IAC, DO, OPT_ECHO, b'a', IAC, SB, 24, 0, b'x', IAC, SE, b'\r', b'\n', b'b', b'\r', 0, IAC, IAC]).unwrap();
+        let keys: Vec<u8> = (0..5).map(|_| t.key().unwrap()).collect();
+        assert_eq!(keys, [b'a', RETURN, b'b', RETURN, IAC]);
+        t.put("x\n").unwrap();
+        drop(t);
+        let mut got = Vec::new();
+        c.read_to_end(&mut got).unwrap();
+        assert!(got.ends_with(b"x\r\n"));
+    }
+}
