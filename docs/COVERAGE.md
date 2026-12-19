@@ -420,6 +420,18 @@ Each service's findings from its code, with the modules or functions they came f
 
 ### File Service (Filing 4/5)
 
+Read from SDS 12 and 14 `p10.v5` and `p10.v4` (one code base); the full notes are in [audit/filing.md](audit/filing.md). Changed to match, each with a test:
+
+- Every procedure refuses the attributes `check_for_forbidden_attributes` lists for it with AttributeTypeError [disallowed, first such]; Open passes over attributes it has no use for instead of refusing them.
+- Sessions are known by token alone (the verifier is never checked after Logon) and end after 3000 s without a call. Logon to an unknown volume is ServiceError [serviceUnavailable] in Filing 4 and 5; a strong verifier may be up to 36000 s old or from the future, and the one returned is the client's time plus one, sealed.
+- Access is per file: a file's own access list, else its directory's default, up to the drawer's list; an administrator of the server's domain has every right. Defaulted lists are shown expanded and marked defaulted. Delete needs write and remove on the directory, GetAttributes read on the file or its directory, Copy and Serialize read on the whole subtree, Move read, write, remove and add, Find and List read (List passes over subdirectories the caller may not read), ChangeAttributes the rights each change needs. GetControls gives the caller's rights as its access control.
+- A file another handle has open is AccessError [fileInUse] for Delete, Move and renames; locks conflict the same way.
+- Close deletes a temporary file. Replace and ReplaceBytes make the file created and modified now by the caller. A copy keeps its created time but not its version or position, and is unread and not temporary.
+- Only immediate bulk data is taken: a null or third-party source or sink is TransferError [aborted].
+- Filing 4 clients give and get access entries as one set word and storedSize, subtreeSize and subtreeSizeLimit in pages.
+
+Still to do: LF to CR for text files of a host drawer (IsXnsAsciiFile), the serialized-file format against `deserialize_*`, subtreeSizeLimit, and the File Service administration program (`fsadm5`).
+
 ### Mail Service
 
 ### Mail Gateway

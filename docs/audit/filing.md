@@ -1,0 +1,87 @@
+# Filing 4/5: what the SDS 12 and 14 servers do
+
+Read from the translated `p10.v5` and `p10.v4` of SDS 14 (Solaris) and SDS 12 (SunOS), function by function (`FS_*` and their helpers). SDS 12 and 14 agree on everything below unless a line says otherwise; `p10.v4` and `p10.v5` share the code. Access rights in the code are letters: `r` read, `w` write, `o` owner, `a` add, `d` remove. Drongo follows everything below, with tests in `src/xns/filing/tests.rs`, except LF to CR for host text files and the subtree size limit; COVERAGE.md "File Service" says what is left.
+
+## Every procedure
+
+- `check_session` first: an unknown session or wrong verifier is SessionError before anything else.
+- Attributes a procedure may not be given (`check_for_forbidden_attributes`, one table per procedure, identical in SDS 12/14 and v4/v5) give AttributeTypeError(disallowed, the first such attribute in the sequence). Attributes not in the table and not used by the procedure are ignored.
+  - Open: accessList, checksum, childrenUniquelyNamed, createdBy, createdOn, dataSize, defaultAccessList, isDirectory, isTemporary, modifiedBy, modifiedOn, numberOfChildren, ordering, position, readBy, readOn, storedSize, subtreeSize, subtreeSizeLimit, type.
+  - Create, Store: fileID, modifiedBy, modifiedOn, numberOfChildren, parentID, pathname, readBy, readOn, storedSize, subtreeSize.
+  - ChangeAttributes: fileID, isDirectory, isTemporary, modifiedBy, modifiedOn, numberOfChildren, parentID, pathname, readBy, readOn, storedSize, subtreeSize.
+  - Copy, Move, Deserialize: checksum, childrenUniquelyNamed, createdBy, createdOn, dataSize, fileID, isDirectory, modifiedBy, modifiedOn, numberOfChildren, ordering, parentID, pathname, readBy, readOn, storedSize, subtreeSize, type.
+  - Replace: accessList, childrenUniquelyNamed, defaultAccessList, fileID, isDirectory, isTemporary, modifiedBy, modifiedOn, name, numberOfChildren, ordering, parentID, pathname, position, readBy, readOn, storedSize, subtreeSize, subtreeSizeLimit, type, version.
+
+## Logon
+
+- Unknown volume, or a volume that is offline: ServiceError(serviceUnavailable = 2), not serviceUnknown, in v4 and v5.
+- Strong credentials: expired credentials give AuthenticationError(credentialsExpired = 4); a verifier whose time is more than 36000 s (10 hours) before the server's clock gives AuthenticationError(verifierExpired = 2). A verifier from the future is accepted. The verifier returned is the client's timestamp + 1, sealed with the conversation key.
+- Simple credentials are checked with the Authentication Service; the user's distinguished name comes from the Clearinghouse (failure: ServiceError(cannotAuthenticate = 0)).
+
+## Close
+
+- Closing a handle on a file whose isTemporary is TRUE deletes the file. Locks the handle held are released.
+
+## Open
+
+- A non-null directory handle with none of name, pathname, fileID: AttributeTypeError(missing = 5, fileID). A directory handle that is not a directory: HandleError(directoryRequired = 2). The null handle with none of them opens the root.
+- parentID names the directory to look in: unknown is AccessError(fileNotFound = 5), not a directory HandleError(directoryRequired).
+- fileID is looked up first, then name (with version) in the directory, then pathname relative to the directory (the root for the null handle). Not found: AccessError(fileNotFound).
+- Controls: a lock that cannot be had is AccessError(fileInUse = 4).
+
+## Create, Store
+
+- Defaults merged under what the client gives: access list defaulted, checksum, childrenUniquelyNamed FALSE, createdOn/By now/caller, isTemporary FALSE, modifiedOn/By now/caller, ordering, readOn/By null, type, subtreeSizeLimit null.
+- Needs add (`a`) on the directory. A non-directory: HandleError(directoryRequired).
+- Store with a source other than immediate (null included): TransferError(aborted = 0), checked before the directory handle ("bulk data transfert not immediate").
+- A drawer over its subtreeSizeLimit: SpaceError(allocationExceeded = 0); the disk full: SpaceError(mediumFull = 2).
+
+## Delete
+
+- Null handle: HandleError(nullDisallowed = 1). Needs write (`w`) on the file and remove (`d`) on its parent. A file another handle has open (or a directory with open files inside): AccessError(fileInUse = 4). Directories are deleted with everything in them.
+
+## GetAttributes
+
+- Null handle: HandleError(nullDisallowed). Allowed with read on the file or read on its parent. Defaulted access lists are expanded (the parent's list given).
+
+## ChangeAttributes
+
+- Null handle: HandleError(nullDisallowed). A name or version equal to the current one is dropped from the change. modifiedOn/By are set to now and the caller.
+- Needs write on the file; name, version, subtreeSizeLimit and position need write on the parent too; accessList and defaultAccessList need owner on the file or write on the parent.
+- Renaming a file that is open (or has open files inside): AccessError(fileInUse). childrenUniquelyNamed set TRUE on a directory with duplicate names, or a rename that makes a duplicate where names must be unique: AttributeTypeError(unreasonable = 2, childrenUniquelyNamed).
+
+## UnifyAccessLists
+
+- Null handle: HandleError(nullDisallowed); not a directory: HandleError(directoryRequired). Needs write. Every descendant's access list becomes defaulted.
+
+## Copy, Move
+
+- Copy: modifiedOn/By now, readOn/By null, isTemporary FALSE; version and position are not copied. Needs add on the destination and read on the whole source subtree. Copying a directory into itself or below: InsertionError(loopInHierarchy = 2).
+- Move: null handle HandleError(nullDisallowed); a file in use AccessError(fileInUse); needs add on the destination (else AccessError(accessRightsInsufficient = 0)), read and write on the file, remove on its old parent. A name already there where names are unique: InsertionError(fileNotUnique = 1). Into itself: InsertionError(loopInHierarchy).
+
+## Retrieve, RetrieveBytes
+
+- A sink other than immediate (null included): TransferError(aborted = 0). Needs read on the file. readOn/By are set.
+- A text file on a Unix volume (IsXnsAsciiFile) goes out with each LF turned into CR.
+- RetrieveBytes: a range past the end, or on a symbolic link: RangeError(unreasonable = 2); the size unreadable: AccessError(fileDamaged = 3).
+
+## Replace, ReplaceBytes
+
+- A source other than immediate: TransferError(aborted). Null handle: HandleError(nullDisallowed). Needs write.
+- Replace sets createdOn/By and modifiedOn/By to now and the caller (the content is new); ReplaceBytes sets them too and resets the checksum. The data goes to a temporary file first: an aborted transfer leaves the old content and is TransferError(aborted).
+- A drawer over its limit after the replace: SpaceError(allocationExceeded).
+
+## Sessions
+
+- `check_session` looks the session up by token (unknown: SessionError(tokenInvalid)) and never fails on the verifier: for strong credentials it keeps a newer one. The server process of a connection exits when its 3000 s alarm fires without a call (`set_continuance_timer`), and its sessions go with it. Continue answers 600 s.
+
+## Access rights
+
+- `CheckAccessRights`: an administrator of the domain has every right. Otherwise `CheckXNSAccessRights`: the file's own access list if it has one (not defaulted), else what it inherits from its directory, up the tree to the volume root. A list is checked names first (`UserMatches`, `*` patterns), then groups through the Clearinghouse (`IsMemberOfGroup`).
+- `GetControls` answers the access control with the caller's rights (`CheckEffectiveAccess` for each of r, w, o, a, d).
+- `List`: read on the directory; a subdirectory the caller may not read is passed over ("no read access to subdirectory %s, Continuing"). `Find`: read on the directory, nothing found AccessError(fileNotFound).
+
+## Filing 4
+
+- Access entries carry their rights as one word, a set: read 0x10, write 0x08, owner 0x04, add 0x02, remove 0x01, 0xffff all (`convert_access_entry_4to5`, `_5to4`).
+- storedSize (26), subtreeSize (27) and subtreeSizeLimit (28) are in 512-byte pages, rounded up going to Filing 4; all ones stays (`convert_attribute_size_4to5`, `_5to4`).

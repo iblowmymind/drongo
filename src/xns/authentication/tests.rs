@@ -80,3 +80,35 @@ fn a_user_changes_their_own_simple_key_but_not_anothers() {
     Name::new("Tom Sawyer", "Dunnock", "Xerox").write(&mut w);
     assert_eq!(call(&dir, 2, 8, &w.done()), call_error(CallProblem::AccessRightsInsufficient, WhichArg::Client));
 }
+
+/// The SDS File Service takes a verifier up to ten hours old and any from
+/// the future (ProcessStrongAuth); others keep the window either way.
+#[test]
+fn a_file_service_takes_a_verifier_hours_old_or_from_the_future_but_not_older_than_ten_hours() {
+    let dir = directory();
+    let fs = Freshness::NotOlderThan(36_000);
+    let at = |skew| check_for(&dir, &strong(&dir, "John Smith", "secret", skew), &dir.server, fs);
+    assert!(at(-3600).is_ok(), "an hour behind");
+    assert!(at(7200).is_ok(), "two hours ahead");
+    assert_eq!(at(-36_100), Err(Problem::VerifierExpired));
+    assert_eq!(check(&dir, &strong(&dir, "John Smith", "secret", 7200)), Err(Problem::VerifierExpired), "the usual window either way");
+}
+
+/// The verifier a server returns is the client's time plus one, sealed
+/// with the conversation key as the client sealed its own.
+#[test]
+fn the_returned_strong_verifier_is_the_clients_time_plus_one() {
+    let dir = directory();
+    let c = strong(&dir, "John Smith", "secret", 0);
+    let a = check(&dir, &c).unwrap();
+    let back = a.reply_verifier(&dir).unwrap();
+    let mut stamp = crypto::ecb_decrypt(&a.conversation.unwrap(), block(&back).unwrap());
+    for (s, h) in stamp.iter_mut().zip(dir.address.host) {
+        *s ^= h;
+    }
+    let sent = a.stamp.unwrap();
+    let t = |b: &Block| u32::from_be_bytes([b[0], b[1], b[2], b[3]]);
+    assert_eq!(t(&stamp), t(&sent) + 1);
+    assert_eq!(stamp[4..], sent[4..]);
+    assert_eq!(Agent { name: None, conversation: None, stamp: None }.reply_verifier(&dir), None, "simple credentials echo theirs");
+}

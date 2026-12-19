@@ -2,7 +2,7 @@
 
 Every behaviour function of the SDS programs (the generated Courier marshalling, allocators and debug printers left out), with whether SDS 12 (GVX 1.0, SunOS a.out, read through `tools/aout2elf.py`) and SDS 14 (GVX 2.1, Solaris ELF) have it, the Drongo code that answers for it, and its status. Written by `tools/coverage-inventory.py`; statuses from `docs/coverage/status.tsv`.
 
-## fileservice-p10.v5: Filing 5 server (0/1092)
+## fileservice-p10.v5: Filing 5 server (32/1092)
 
 Drongo: src/xns/filing
 
@@ -147,23 +147,23 @@ Drongo: src/xns/filing
 | check_configuration_file_time | yes | yes | **open** |
 | check_destination | yes | yes | **open** |
 | check_destination_old | yes | yes | **open** |
-| check_for_forbidden_attributes | yes | yes | **open** |
+| check_for_forbidden_attributes | yes | yes | checked (per-procedure tables (filing::forbidden)) |
 | check_locks | yes | yes | **open** |
 | check_not_failure | yes | yes | **open** |
 | check_serialize_version | yes | yes | **open** |
-| check_session | yes | yes | **open** |
+| check_session | yes | yes | checked (token only, verifier not checked; 3000 s idle (set_continuance_timer)) |
 | CheckAccelTableAttrs | yes | yes | **open** |
 | CheckAccessControl | yes | yes | **open** |
 | CheckAccessList | yes | yes | **open** |
 | CheckAccessListAliases | yes | yes | **open** |
 | CheckAccessListGroups | yes | yes | **open** |
 | CheckAccessListNames | yes | yes | **open** |
-| CheckAccessRights | yes | yes | **open** |
-| CheckAccessRightsToSubtree | yes | yes | **open** |
+| CheckAccessRights | yes | yes | checked (names then groups) |
+| CheckAccessRightsToSubtree | yes | yes | checked (Copy, Serialize) |
 | checkAllChildrenPids | yes | yes | **open** |
 | CheckAttribute | yes | yes | **open** |
 | CheckChildrenPids | yes | yes | **open** |
-| CheckEffectiveAccess | yes | yes | **open** |
+| CheckEffectiveAccess | yes | yes | checked (file list, else parent default, domain administrator all) |
 | CheckEntryPosition | yes | yes | **open** |
 | CheckFIDtableEntry | yes | yes | **open** |
 | CheckFileSizeConsistency | yes | yes | **open** |
@@ -183,7 +183,7 @@ Drongo: src/xns/filing
 | CheckUnixAccessRights | yes | yes | **open** |
 | CheckUserNameAttr | yes | yes | **open** |
 | CheckUserNameAttrInSeq | yes | yes | **open** |
-| CheckXNSAccessRights | yes | yes | **open** |
+| CheckXNSAccessRights | yes | yes | checked (defaulting up to the drawer) |
 | ChekAccelFileAttrSeq | yes | yes | **open** |
 | ChekKeyParityBits | yes | yes | **open** |
 | childProcessTermination | yes | yes | **open** |
@@ -245,13 +245,13 @@ Drongo: src/xns/filing
 | ConnectToNextCHServers | yes | yes | **open** |
 | console_message | yes | yes | **open** |
 | continuance_expiration | yes | yes | **open** |
-| convert_access_entry_4to5 | yes | yes | **open** |
-| convert_access_entry_5to4 | yes | yes | **open** |
+| convert_access_entry_4to5 | yes | yes | checked (Filing 4 access set word) |
+| convert_access_entry_5to4 | yes | yes | checked (Filing 4 access set word) |
 | Convert_ASCII_TO_XCC |  | yes | **open** |
 | convert_attribute_access_4to5 | yes | yes | **open** |
 | convert_attribute_access_5to4 | yes | yes | **open** |
-| convert_attribute_size_4to5 | yes | yes | **open** |
-| convert_attribute_size_5to4 | yes | yes | **open** |
+| convert_attribute_size_4to5 | yes | yes | checked (pages) |
+| convert_attribute_size_5to4 | yes | yes | checked (pages, rounded up) |
 | convert_attributes_4to5 | yes | yes | **open** |
 | convert_attributes_5to4 | yes | yes | **open** |
 | convert_buffer_to_cr | yes | yes | **open** |
@@ -381,7 +381,7 @@ Drongo: src/xns/filing
 | Expand_DomainName | yes | yes | **open** |
 | expand_hp | yes |  | **open** |
 | Expand_Name | yes | yes | **open** |
-| ExpandDefaultedAccessListAttr | yes | yes | **open** |
+| ExpandDefaultedAccessListAttr | yes | yes | checked (defaulted lists shown expanded) |
 | ExpandUnixPath | yes | yes | **open** |
 | ExtractAttributeFromSequence | yes | yes | **open** |
 | FetchExtAttribute | yes | yes | **open** |
@@ -500,33 +500,33 @@ Drongo: src/xns/filing
 | fs_bdt_write_end | yes |  | **open** |
 | fs_bdt_write_flush_buffer | yes |  | **open** |
 | fs_bdt_write_init | yes |  | **open** |
-| FS_ChangeAttributes | yes | yes | **open** |
+| FS_ChangeAttributes | yes | yes | checked (unchanged name/version dropped, rights, fileInUse, childrenUniquelyNamed) |
 | FS_ChangeControls | yes | yes | **open** |
-| FS_Close | yes | yes | **open** |
-| FS_Continue | yes | yes | **open** |
-| FS_Copy | yes | yes | **open** |
+| FS_Close | yes | yes | checked (temporary file deleted) |
+| FS_Continue | yes | yes | checked (600 s) |
+| FS_Copy | yes | yes | checked (read on subtree, add on destination, modified/read/temporary/version) |
 | fs_cour_bdt_read | yes |  | **open** |
 | fs_cour_bdt_write | yes |  | **open** |
-| FS_Create | yes | yes | **open** |
-| FS_Delete | yes | yes | **open** |
-| FS_Deserialize | yes | yes | **open** |
-| FS_Find | yes | yes | **open** |
-| FS_GetAttributes | yes | yes | **open** |
-| FS_GetControls | yes | yes | **open** |
-| FS_List | yes | yes | **open** |
+| FS_Create | yes | yes | checked (forbidden, add on directory) |
+| FS_Delete | yes | yes | checked (write on file, remove on parent, fileInUse) |
+| FS_Deserialize | yes | yes | read (forbidden, add; serialized format not compared yet) |
+| FS_Find | yes | yes | checked (read on directory) |
+| FS_GetAttributes | yes | yes | checked (read on file or parent, defaulted lists expanded) |
+| FS_GetControls | yes | yes | checked (access control = caller's rights) |
+| FS_List | yes | yes | checked (read on directory, immediate only, unreadable subdirectories skipped) |
 | FS_Logoff | yes | yes | **open** |
-| FS_Logon | yes | yes | **open** |
-| FS_Move | yes | yes | **open** |
-| FS_Open | yes | yes | **open** |
-| FS_Replace | yes | yes | **open** |
-| FS_ReplaceBytes | yes | yes | **open** |
-| FS_Retrieve | yes | yes | **open** |
-| FS_RetrieveBytes | yes | yes | **open** |
-| FS_Serialize | yes | yes | **open** |
+| FS_Logon | yes | yes | checked (unknown volume serviceUnavailable; strong verifier 36000 s, time+1 returned) |
+| FS_Move | yes | yes | checked (fileInUse, rights, loop) |
+| FS_Open | yes | yes | checked (missing fileID, directoryRequired, fileID/name/pathname order, locks fileInUse) |
+| FS_Replace | yes | yes | checked (forbidden, immediate only, write, created and modified renewed) |
+| FS_ReplaceBytes | yes | yes | checked (immediate only, write, created and modified renewed) |
+| FS_Retrieve | yes | yes | read (immediate only, read; LF to CR for Unix text files not done) |
+| FS_RetrieveBytes | yes | yes | checked (immediate only, read, range unreasonable, fileDamaged) |
+| FS_Serialize | yes | yes | checked (read on subtree, immediate only) |
 | fs_stat | yes | yes | **open** |
-| FS_Store | yes | yes | **open** |
+| FS_Store | yes | yes | checked (forbidden, immediate only, add on directory) |
 | fs_strtok | yes | yes | **open** |
-| FS_UnifyAccessLists | yes | yes | **open** |
+| FS_UnifyAccessLists | yes | yes | checked (descendants defaulted) |
 | garbage_collect_contexts | yes | yes | **open** |
 | GarbageCollectEntry | yes | yes | **open** |
 | gc_free | yes |  | **open** |
@@ -899,8 +899,8 @@ Drongo: src/xns/filing
 | PrintStringName | yes | yes | **open** |
 | Process_Clr3_ErrorCodes | yes | yes | **open** |
 | ProcessDirChildren | yes | yes | **open** |
-| ProcessSimpleAuth | yes | yes | **open** |
-| ProcessStrongAuth | yes | yes | **open** |
+| ProcessSimpleAuth | yes | yes | read (Auth service check, distinguished name) |
+| ProcessStrongAuth | yes | yes | checked (credentialsExpired, verifierExpired past-only, reply verifier) |
 | PromoteLock | yes | yes | **open** |
 | PropagateSubtreeChanges | yes | yes | **open** |
 | PurgeAccelTable | yes | yes | **open** |
@@ -1001,7 +1001,7 @@ Drongo: src/xns/filing
 | server_Filing5_UnifyAccessLists | yes |  | **open** |
 | ServerExit | yes | yes | **open** |
 | ServerStart | yes | yes | **open** |
-| set_access_to_defaulted | yes | yes | **open** |
+| set_access_to_defaulted | yes | yes | checked (UnifyAccessLists) |
 | Set_CHS_Address | yes | yes | **open** |
 | set_continuance_timer | yes | yes | **open** |
 | set_des_key_block | yes |  | **open** |
@@ -1101,7 +1101,7 @@ Drongo: src/xns/filing
 | XOR_64_Bit |  | yes | **open** |
 | xor_block | yes |  | **open** |
 
-## fileservice-p10.v4: Filing 4 server (0/1091)
+## fileservice-p10.v4: Filing 4 server (32/1091)
 
 Drongo: src/xns/filing
 
@@ -1246,23 +1246,23 @@ Drongo: src/xns/filing
 | check_configuration_file_time | yes | yes | **open** |
 | check_destination | yes | yes | **open** |
 | check_destination_old | yes | yes | **open** |
-| check_for_forbidden_attributes | yes | yes | **open** |
+| check_for_forbidden_attributes | yes | yes | checked (per-procedure tables (filing::forbidden)) |
 | check_locks | yes | yes | **open** |
 | check_not_failure | yes | yes | **open** |
 | check_serialize_version | yes | yes | **open** |
-| check_session | yes | yes | **open** |
+| check_session | yes | yes | checked (token only, verifier not checked; 3000 s idle (set_continuance_timer)) |
 | CheckAccelTableAttrs | yes | yes | **open** |
 | CheckAccessControl | yes | yes | **open** |
 | CheckAccessList | yes | yes | **open** |
 | CheckAccessListAliases | yes | yes | **open** |
 | CheckAccessListGroups | yes | yes | **open** |
 | CheckAccessListNames | yes | yes | **open** |
-| CheckAccessRights | yes | yes | **open** |
-| CheckAccessRightsToSubtree | yes | yes | **open** |
+| CheckAccessRights | yes | yes | checked (names then groups) |
+| CheckAccessRightsToSubtree | yes | yes | checked (Copy, Serialize) |
 | checkAllChildrenPids | yes | yes | **open** |
 | CheckAttribute | yes | yes | **open** |
 | CheckChildrenPids | yes | yes | **open** |
-| CheckEffectiveAccess | yes | yes | **open** |
+| CheckEffectiveAccess | yes | yes | checked (file list, else parent default, domain administrator all) |
 | CheckEntryPosition | yes | yes | **open** |
 | CheckFIDtableEntry | yes | yes | **open** |
 | CheckFileSizeConsistency | yes | yes | **open** |
@@ -1282,7 +1282,7 @@ Drongo: src/xns/filing
 | CheckUnixAccessRights | yes | yes | **open** |
 | CheckUserNameAttr | yes | yes | **open** |
 | CheckUserNameAttrInSeq | yes | yes | **open** |
-| CheckXNSAccessRights | yes | yes | **open** |
+| CheckXNSAccessRights | yes | yes | checked (defaulting up to the drawer) |
 | ChekAccelFileAttrSeq | yes | yes | **open** |
 | ChekKeyParityBits | yes | yes | **open** |
 | childProcessTermination | yes | yes | **open** |
@@ -1344,13 +1344,13 @@ Drongo: src/xns/filing
 | ConnectToNextCHServers | yes | yes | **open** |
 | console_message | yes | yes | **open** |
 | continuance_expiration | yes | yes | **open** |
-| convert_access_entry_4to5 | yes | yes | **open** |
-| convert_access_entry_5to4 | yes | yes | **open** |
+| convert_access_entry_4to5 | yes | yes | checked (Filing 4 access set word) |
+| convert_access_entry_5to4 | yes | yes | checked (Filing 4 access set word) |
 | Convert_ASCII_TO_XCC |  | yes | **open** |
 | convert_attribute_access_4to5 | yes | yes | **open** |
 | convert_attribute_access_5to4 | yes | yes | **open** |
-| convert_attribute_size_4to5 | yes | yes | **open** |
-| convert_attribute_size_5to4 | yes | yes | **open** |
+| convert_attribute_size_4to5 | yes | yes | checked (pages) |
+| convert_attribute_size_5to4 | yes | yes | checked (pages, rounded up) |
 | convert_attributes_4to5 | yes | yes | **open** |
 | convert_attributes_5to4 | yes | yes | **open** |
 | convert_buffer_to_cr | yes | yes | **open** |
@@ -1479,7 +1479,7 @@ Drongo: src/xns/filing
 | Expand_DomainName | yes | yes | **open** |
 | expand_hp | yes |  | **open** |
 | Expand_Name | yes | yes | **open** |
-| ExpandDefaultedAccessListAttr | yes | yes | **open** |
+| ExpandDefaultedAccessListAttr | yes | yes | checked (defaulted lists shown expanded) |
 | ExpandUnixPath | yes | yes | **open** |
 | ExtractAttributeFromSequence | yes | yes | **open** |
 | FetchExtAttribute | yes | yes | **open** |
@@ -1598,33 +1598,33 @@ Drongo: src/xns/filing
 | fs_bdt_write_end | yes |  | **open** |
 | fs_bdt_write_flush_buffer | yes |  | **open** |
 | fs_bdt_write_init | yes |  | **open** |
-| FS_ChangeAttributes | yes | yes | **open** |
+| FS_ChangeAttributes | yes | yes | checked (unchanged name/version dropped, rights, fileInUse, childrenUniquelyNamed) |
 | FS_ChangeControls | yes | yes | **open** |
-| FS_Close | yes | yes | **open** |
-| FS_Continue | yes | yes | **open** |
-| FS_Copy | yes | yes | **open** |
+| FS_Close | yes | yes | checked (temporary file deleted) |
+| FS_Continue | yes | yes | checked (600 s) |
+| FS_Copy | yes | yes | checked (read on subtree, add on destination, modified/read/temporary/version) |
 | fs_cour_bdt_read | yes |  | **open** |
 | fs_cour_bdt_write | yes |  | **open** |
-| FS_Create | yes | yes | **open** |
-| FS_Delete | yes | yes | **open** |
-| FS_Deserialize | yes | yes | **open** |
-| FS_Find | yes | yes | **open** |
-| FS_GetAttributes | yes | yes | **open** |
-| FS_GetControls | yes | yes | **open** |
-| FS_List | yes | yes | **open** |
+| FS_Create | yes | yes | checked (forbidden, add on directory) |
+| FS_Delete | yes | yes | checked (write on file, remove on parent, fileInUse) |
+| FS_Deserialize | yes | yes | read (forbidden, add; serialized format not compared yet) |
+| FS_Find | yes | yes | checked (read on directory) |
+| FS_GetAttributes | yes | yes | checked (read on file or parent, defaulted lists expanded) |
+| FS_GetControls | yes | yes | checked (access control = caller's rights) |
+| FS_List | yes | yes | checked (read on directory, immediate only, unreadable subdirectories skipped) |
 | FS_Logoff | yes | yes | **open** |
-| FS_Logon | yes | yes | **open** |
-| FS_Move | yes | yes | **open** |
-| FS_Open | yes | yes | **open** |
-| FS_Replace | yes | yes | **open** |
-| FS_ReplaceBytes | yes | yes | **open** |
-| FS_Retrieve | yes | yes | **open** |
-| FS_RetrieveBytes | yes | yes | **open** |
-| FS_Serialize | yes | yes | **open** |
+| FS_Logon | yes | yes | checked (unknown volume serviceUnavailable; strong verifier 36000 s, time+1 returned) |
+| FS_Move | yes | yes | checked (fileInUse, rights, loop) |
+| FS_Open | yes | yes | checked (missing fileID, directoryRequired, fileID/name/pathname order, locks fileInUse) |
+| FS_Replace | yes | yes | checked (forbidden, immediate only, write, created and modified renewed) |
+| FS_ReplaceBytes | yes | yes | checked (immediate only, write, created and modified renewed) |
+| FS_Retrieve | yes | yes | read (immediate only, read; LF to CR for Unix text files not done) |
+| FS_RetrieveBytes | yes | yes | checked (immediate only, read, range unreasonable, fileDamaged) |
+| FS_Serialize | yes | yes | checked (read on subtree, immediate only) |
 | fs_stat | yes | yes | **open** |
-| FS_Store | yes | yes | **open** |
+| FS_Store | yes | yes | checked (forbidden, immediate only, add on directory) |
 | fs_strtok | yes | yes | **open** |
-| FS_UnifyAccessLists | yes | yes | **open** |
+| FS_UnifyAccessLists | yes | yes | checked (descendants defaulted) |
 | garbage_collect_contexts | yes | yes | **open** |
 | GarbageCollectEntry | yes | yes | **open** |
 | gc_free | yes |  | **open** |
@@ -1997,8 +1997,8 @@ Drongo: src/xns/filing
 | PrintStringName | yes | yes | **open** |
 | Process_Clr3_ErrorCodes | yes | yes | **open** |
 | ProcessDirChildren | yes | yes | **open** |
-| ProcessSimpleAuth | yes | yes | **open** |
-| ProcessStrongAuth | yes | yes | **open** |
+| ProcessSimpleAuth | yes | yes | read (Auth service check, distinguished name) |
+| ProcessStrongAuth | yes | yes | checked (credentialsExpired, verifierExpired past-only, reply verifier) |
 | PromoteLock | yes | yes | **open** |
 | PropagateSubtreeChanges | yes | yes | **open** |
 | PurgeAccelTable | yes | yes | **open** |
@@ -2099,7 +2099,7 @@ Drongo: src/xns/filing
 | server_Filing4_UnifyAccessLists | yes |  | **open** |
 | ServerExit | yes | yes | **open** |
 | ServerStart | yes | yes | **open** |
-| set_access_to_defaulted | yes | yes | **open** |
+| set_access_to_defaulted | yes | yes | checked (UnifyAccessLists) |
 | Set_CHS_Address | yes | yes | **open** |
 | set_continuance_timer | yes | yes | **open** |
 | set_des_key_block | yes |  | **open** |
@@ -2199,7 +2199,7 @@ Drongo: src/xns/filing
 | XOR_64_Bit |  | yes | **open** |
 | xor_block | yes |  | **open** |
 
-## fileservice-fsadm5: File Service administration (SDS 14 fsadm5; SDS 12 fsadmin5 is stripped) (0/1008)
+## fileservice-fsadm5: File Service administration (SDS 14 fsadm5; SDS 12 fsadmin5 is stripped) (10/1008)
 
 Drongo: src/exec/fs.rs, src/volumes.rs
 
@@ -2337,20 +2337,20 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | check_configuration_file_time |  | yes | **open** |
 | Check_deb_out |  | yes | **open** |
 | check_not_failure |  | yes | **open** |
-| check_session |  | yes | **open** |
+| check_session |  | yes | checked (token only, verifier not checked; 3000 s idle (set_continuance_timer)) |
 | CheckAccelTableAttrs |  | yes | **open** |
 | CheckAccessControl |  | yes | **open** |
 | CheckAccessList |  | yes | **open** |
 | CheckAccessListAliases |  | yes | **open** |
 | CheckAccessListGroups |  | yes | **open** |
 | CheckAccessListNames |  | yes | **open** |
-| CheckAccessRights |  | yes | **open** |
-| CheckAccessRightsToSubtree |  | yes | **open** |
+| CheckAccessRights |  | yes | checked (names then groups) |
+| CheckAccessRightsToSubtree |  | yes | checked (Copy, Serialize) |
 | checkAllChildrenPids |  | yes | **open** |
 | CheckAndDeleteAttrFiles |  | yes | **open** |
 | CheckAttribute |  | yes | **open** |
 | CheckChildrenPids |  | yes | **open** |
-| CheckEffectiveAccess |  | yes | **open** |
+| CheckEffectiveAccess |  | yes | checked (file list, else parent default, domain administrator all) |
 | CheckEntryPosition |  | yes | **open** |
 | CheckFIDtableEntry |  | yes | **open** |
 | CheckFileSizeConsistency |  | yes | **open** |
@@ -2368,7 +2368,7 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | CheckUnixAccessRights |  | yes | **open** |
 | CheckVolumeRegistration |  | yes | **open** |
 | CheckWildcardValidity |  | yes | **open** |
-| CheckXNSAccessRights |  | yes | **open** |
+| CheckXNSAccessRights |  | yes | checked (defaulting up to the drawer) |
 | ChekAccelFileAttrSeq |  | yes | **open** |
 | childProcessTermination |  | yes | **open** |
 | CHServers_To_Address |  | yes | **open** |
@@ -2433,13 +2433,13 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | continuance_expiration |  | yes | **open** |
 | ConvAccessListToExt |  | yes | **open** |
 | ConvAccessListToInt |  | yes | **open** |
-| convert_access_entry_4to5 |  | yes | **open** |
-| convert_access_entry_5to4 |  | yes | **open** |
+| convert_access_entry_4to5 |  | yes | checked (Filing 4 access set word) |
+| convert_access_entry_5to4 |  | yes | checked (Filing 4 access set word) |
 | Convert_ASCII_TO_XCC |  | yes | **open** |
 | convert_attribute_access_4to5 |  | yes | **open** |
 | convert_attribute_access_5to4 |  | yes | **open** |
-| convert_attribute_size_4to5 |  | yes | **open** |
-| convert_attribute_size_5to4 |  | yes | **open** |
+| convert_attribute_size_4to5 |  | yes | checked (pages) |
+| convert_attribute_size_5to4 |  | yes | checked (pages, rounded up) |
 | convert_attributes_4to5 |  | yes | **open** |
 | convert_attributes_5to4 |  | yes | **open** |
 | Convert_String_Pas_To_Blocks |  | yes | **open** |
@@ -2472,8 +2472,8 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | cour_register_helper |  | yes | **open** |
 | cour_rem_addr_req |  | yes | **open** |
 | cour_reset_uid |  | yes | **open** |
-| cour_retrieve_item |  | yes | **open** |
 | Cour_Retrieve_Item |  | yes | **open** |
+| cour_retrieve_item |  | yes | **open** |
 | cour_send_call |  | yes | **open** |
 | cour_send_call_get_ret |  | yes | **open** |
 | cour_send_noproc_return |  | yes | **open** |
@@ -2550,7 +2550,7 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | ExistInAccelTable |  | yes | **open** |
 | Expand_DomainName |  | yes | **open** |
 | Expand_Name |  | yes | **open** |
-| ExpandDefaultedAccessListAttr |  | yes | **open** |
+| ExpandDefaultedAccessListAttr |  | yes | checked (defaulted lists shown expanded) |
 | ExpandUnixPath |  | yes | **open** |
 | ExtractAttributeFromSequence |  | yes | **open** |
 | ExtractNames |  | yes | **open** |

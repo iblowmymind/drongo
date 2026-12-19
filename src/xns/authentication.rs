@@ -64,6 +64,16 @@ pub enum WhichArg {
 const CREDENTIALS_LIFE: u32 = 12 * 3600;
 const VERIFIER_WINDOW: i64 = 15 * 60;
 
+/// How far a strong verifier's time may be from the server's clock.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Freshness {
+    /// Within this many seconds either way.
+    Around(i64),
+    /// No more than this many seconds behind; any time ahead is taken
+    /// (the SDS File Service: 36000 s, ProcessStrongAuth).
+    NotOlderThan(i64),
+}
+
 /// A password's simple key (XNSAuthImpl.SimpleKeyFromPassword): letters
 /// folded to lower case, each character taken into a remainder mod 65357.
 pub fn hash(password: &str) -> u16 {
@@ -90,6 +100,24 @@ pub struct Agent {
     pub name: Option<Name>,
     /// The conversation key of strong credentials.
     pub conversation: Option<Block>,
+    /// A strong verifier's time and ticks, unsealed.
+    pub stamp: Option<Block>,
+}
+
+impl Agent {
+    /// The verifier a server returns for strong credentials: the
+    /// client's time plus one, sealed again with the conversation key
+    /// (SDS FS_Logon); None for simple credentials.
+    pub fn reply_verifier(&self, dir: &Directory) -> Option<Vec<u16>> {
+        let (ck, mut stamp) = (self.conversation?, self.stamp?);
+        let at = u32::from_be_bytes([stamp[0], stamp[1], stamp[2], stamp[3]]).wrapping_add(1);
+        stamp[..4].copy_from_slice(&at.to_be_bytes());
+        for (s, p) in stamp.iter_mut().zip(dir.address.host) {
+            *s ^= p;
+        }
+        let sealed = crypto::ecb_encrypt(&ck, stamp);
+        Some(sealed.chunks(2).map(|c| u16::from_be_bytes([c[0], c[1]])).collect())
+    }
 }
 
 fn bytes(words: &[u16]) -> Vec<u8> {
@@ -132,26 +160,26 @@ fn now(dir: &Directory) -> i64 {
 
 /// Check credentials: who is calling, or why not.
 pub fn check(dir: &Directory, c: &Credentials) -> Result<Agent, Problem> {
-    check_for(dir, c, &dir.server)
+    check_for(dir, c, &dir.server, Freshness::Around(VERIFIER_WINDOW))
 }
 
 /// Check credentials meant for `recipient` (strong ones are sealed with
 /// its key): a volume is a file service of its own.
-pub fn check_for(dir: &Directory, c: &Credentials, recipient: &Name) -> Result<Agent, Problem> {
-    let r = check_credentials(dir, c, recipient);
+pub fn check_for(dir: &Directory, c: &Credentials, recipient: &Name, fresh: Freshness) -> Result<Agent, Problem> {
+    let r = check_credentials(dir, c, recipient, fresh);
     let counter = if r.is_ok() { &dir.counters.credentials_accepted } else { &dir.counters.credentials_refused };
     counter.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     r
 }
 
-fn check_credentials(dir: &Directory, c: &Credentials, recipient: &Name) -> Result<Agent, Problem> {
+fn check_credentials(dir: &Directory, c: &Credentials, recipient: &Name, fresh: Freshness) -> Result<Agent, Problem> {
     match c {
-        Credentials::Simple { name, .. } if name.object.is_empty() => Ok(Agent { name: None, conversation: None }),
+        Credentials::Simple { name, .. } if name.object.is_empty() => Ok(Agent { name: None, conversation: None, stamp: None }),
         Credentials::Simple { name, verifier } => {
             let n = dir.db.complete(name);
             match dir.db.simple_key(&n) {
                 None => Err(Problem::CredentialsInvalid),
-                Some(k) if Some(k) == *verifier => Ok(Agent { name: Some(dir.db.distinguished(&n).unwrap_or(n)), conversation: None }),
+                Some(k) if Some(k) == *verifier => Ok(Agent { name: Some(dir.db.distinguished(&n).unwrap_or(n)), conversation: None, stamp: None }),
                 Some(_) => Err(Problem::VerifierInvalid),
             }
         }
@@ -172,10 +200,15 @@ fn check_credentials(dir: &Directory, c: &Credentials, recipient: &Name) -> Resu
                 *s ^= p;
             }
             let at = u32::from_be_bytes([stamp[0], stamp[1], stamp[2], stamp[3]]);
-            if (i64::from(at) - t).abs() > VERIFIER_WINDOW {
+            let off = i64::from(at) - t;
+            let stale = match fresh {
+                Freshness::Around(w) => off.abs() > w,
+                Freshness::NotOlderThan(w) => off < -w,
+            };
+            if stale {
                 return Err(Problem::VerifierExpired);
             }
-            Ok(Agent { name: Some(dir.db.complete(&initiator)), conversation: Some(conversation) })
+            Ok(Agent { name: Some(dir.db.complete(&initiator)), conversation: Some(conversation), stamp: Some(stamp) })
         }
     }
 }

@@ -137,11 +137,142 @@ pub fn read_user(value: &[u16]) -> Result<User, Malformed> {
     Ok([r.string()?, r.string()?, r.string()?])
 }
 
+/// An access list's entries: names (patterns allowed) and their rights,
+/// as `volumes::rights` bits.
+pub type Entries = Vec<([String; 3], u8)>;
+
+/// `fullAccess`, the one-element AccessSequence that grants every right.
+const FULL_ACCESS: u16 = 0xffff;
+
+/// The rights an AccessType (Filing 5: read 0, write 1, owner 2, add 3,
+/// remove 4) grants.
+fn right(t: u16) -> u8 {
+    use crate::volumes::rights;
+    match t {
+        0 => rights::READ,
+        1 => rights::WRITE,
+        2 => rights::OWNER,
+        3 => rights::ADD,
+        4 => rights::REMOVE,
+        FULL_ACCESS => rights::ALL,
+        _ => 0,
+    }
+}
+
+/// A Filing 5 AccessList value: its entries and whether it is defaulted.
+pub fn read_access_list(value: &[u16]) -> Result<(Entries, bool), Malformed> {
+    let b = bytes(value);
+    let mut r = Reader::new(&b);
+    let n = r.word()?;
+    let mut out = Vec::new();
+    for _ in 0..n {
+        let name = [r.string()?, r.string()?, r.string()?];
+        let k = r.word()?;
+        let mut have = 0;
+        for _ in 0..k {
+            have |= right(r.word()?);
+        }
+        out.push((name, have));
+    }
+    Ok((out, r.word()? != 0))
+}
+
+/// A Filing 5 AccessList value.
+pub fn access_list_value(entries: &Entries, defaulted: bool) -> Vec<u16> {
+    use crate::volumes::rights;
+    let mut w = Writer::default();
+    w.word(entries.len().min(0xffff) as u16);
+    for (name, have) in entries.iter().take(0xffff) {
+        w.string(&name[0]).string(&name[1]).string(&name[2]);
+        if *have == rights::ALL {
+            w.word(1).word(FULL_ACCESS);
+        } else {
+            let types: Vec<u16> = (0..5).filter(|t| have & right(*t) != 0).collect();
+            w.word(types.len() as u16);
+            for t in types {
+                w.word(t);
+            }
+        }
+    }
+    w.bool(defaulted);
+    words(&w.done())
+}
+
 /// An access list granting everyone everything (`*:*:*`, fullAccess).
 pub fn open_access_list() -> Vec<u16> {
+    access_list_value(&vec![(["*".into(), "*".into(), "*".into()], crate::volumes::rights::ALL)], false)
+}
+
+/// Filing 4 gives an entry's rights as one word, a set with read in
+/// 0x10, write 0x08, owner 0x04, add 0x02 and remove 0x01, or 0xffff
+/// for all (SDS convert_access_entry_4to5, _5to4).
+const V4_BITS: [(u16, u8); 5] = [
+    (0x10, crate::volumes::rights::READ),
+    (0x08, crate::volumes::rights::WRITE),
+    (0x04, crate::volumes::rights::OWNER),
+    (0x02, crate::volumes::rights::ADD),
+    (0x01, crate::volumes::rights::REMOVE),
+];
+
+fn access_list_4to5(value: &[u16]) -> Result<Vec<u16>, Malformed> {
+    let b = bytes(value);
+    let mut r = Reader::new(&b);
+    let n = r.word()?;
+    let mut out = Vec::new();
+    for _ in 0..n {
+        let name = [r.string()?, r.string()?, r.string()?];
+        let set = r.word()?;
+        let have = if set == FULL_ACCESS { crate::volumes::rights::ALL } else { V4_BITS.iter().filter(|(bit, _)| set & bit != 0).fold(0, |h, (_, r)| h | r) };
+        out.push((name, have));
+    }
+    Ok(access_list_value(&out, r.word()? != 0))
+}
+
+fn access_list_5to4(value: &[u16]) -> Result<Vec<u16>, Malformed> {
+    let (entries, defaulted) = read_access_list(value)?;
     let mut w = Writer::default();
-    w.word(1).string("*").string("*").string("*").word(1).word(0xffff).bool(false);
-    words(&w.done())
+    w.word(entries.len() as u16);
+    for (name, have) in &entries {
+        w.string(&name[0]).string(&name[1]).string(&name[2]);
+        let set = if *have == crate::volumes::rights::ALL { FULL_ACCESS } else { V4_BITS.iter().filter(|(_, r)| have & r != 0).fold(0, |s, (bit, _)| s | bit) };
+        w.word(set);
+    }
+    w.bool(defaulted);
+    Ok(words(&w.done()))
+}
+
+/// Filing 4 counts storedSize, subtreeSize and subtreeSizeLimit in
+/// 512-byte pages, Filing 5 in bytes (nullSubtreeSizeLimit, all ones,
+/// stays as it is).
+fn is_size(kind: u32) -> bool {
+    matches!(kind, STORED_SIZE | SUBTREE_SIZE | SUBTREE_SIZE_LIMIT)
+}
+
+/// An attribute a Filing 4 client gave, as Filing 5 has it (the service
+/// keeps Filing 5's form).
+pub fn from_v4(a: Attribute) -> Attribute {
+    let value = match a.kind {
+        ACCESS_LIST | DEFAULT_ACCESS_LIST => access_list_4to5(&a.value).unwrap_or(a.value),
+        k if is_size(k) => match read_long(&a.value) {
+            Ok(u32::MAX) | Err(_) => a.value,
+            Ok(pages) => long_value(pages.saturating_mul(512)),
+        },
+        _ => a.value,
+    };
+    Attribute { kind: a.kind, value }
+}
+
+/// A Filing 5 attribute as a Filing 4 client takes it.
+pub fn to_v4(a: Attribute) -> Attribute {
+    let value = match a.kind {
+        ACCESS_LIST | DEFAULT_ACCESS_LIST => access_list_5to4(&a.value).unwrap_or(a.value),
+        k if is_size(k) => match read_long(&a.value) {
+            Ok(u32::MAX) | Err(_) => a.value,
+            Ok(n) => long_value(n.div_ceil(512)),
+        },
+        _ => a.value,
+    };
+    Attribute { kind: a.kind, value }
 }
 
 /// How a filter compares a value (Filing's Interpretation).

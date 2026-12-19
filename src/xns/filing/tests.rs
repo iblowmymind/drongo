@@ -213,10 +213,18 @@ fn folders_move_and_copy_keep_their_contents_and_a_moved_file_keeps_its_id() {
     let mut w = Writer::default();
     w.long(d).long(folder).word(0).bytes(&sess);
     assert!(matches!(s.call(6, 11, &w.done()), Outcome::Abort { error: 6, .. }), "a drawer stays where it is");
-    let inner = handle(open(&s, 6, &sess, folder, &[]));
+    // Doc's handles keep Folder in use: AccessError [fileInUse].
     let mut w = Writer::default();
-    w.long(folder).long(inner).word(0).bytes(&sess);
-    assert!(matches!(s.call(6, 11, &w.done()), Outcome::Abort { error: 10, args } if args == [0, 2]), "loopInHierarchy");
+    w.long(folder).long(folder).word(0).bytes(&sess);
+    assert_eq!(aborted(s.call(6, 11, &w.done())), (6, vec![0, 4]));
+    for h in [f, by_id] {
+        let mut w = Writer::default();
+        w.long(h).bytes(&sess);
+        returned(s.call(6, 3, &w.done()));
+    }
+    let mut w = Writer::default();
+    w.long(folder).long(folder).word(0).bytes(&sess);
+    assert_eq!(aborted(s.call(6, 11, &w.done())), (10, vec![0, 2]), "loopInHierarchy");
 }
 
 #[test]
@@ -314,7 +322,8 @@ fn a_third_party_source_is_refused_as_a_transfer_not_misread() {
     w.long(d);
     write_sequence(&mut w, &[attr(NAME, string_value(b"Elsewhere"))]);
     w.word(0).word(2).bytes(&[0; 20]).bytes(&sess);
-    assert_eq!(s.call(5, 12, &w.done()), Fail::Transfer(TransferProblem::NoRendezvous).outcome(5));
+    // The SDS server takes only immediate transfers: TransferError [aborted].
+    assert_eq!(s.call(5, 12, &w.done()), Fail::Transfer(TransferProblem::Aborted).outcome(5));
 }
 
 /// Logon to the file service `service` (an object in Dunnock:Xerox).
@@ -340,9 +349,10 @@ fn each_volume_is_a_file_service_of_its_own_whose_root_holds_only_its_drawers() 
     let Outcome::Return(sess) = logon_to(&s, 5, "Planning") else { panic!("logon") };
     assert!(matches!(open(&s, 5, &sess, 0, &[attr(NAME, string_value(b"Plans"))]), Outcome::Return(_)));
     assert!(matches!(open(&s, 5, &sess, 0, &[attr(NAME, string_value(b"Ledgers"))]), Outcome::Abort { .. }));
-    // With two volumes, a name that is neither is refused: ServiceError [serviceUnknown].
+    // With two volumes, a name that is neither is refused: ServiceError
+    // [serviceUnavailable], as SDS FS_Logon gives in Filing 4 and 5.
     match logon_to(&s, 5, "Elsewhere") {
-        Outcome::Abort { error: 11, args } => assert_eq!(args, vec![0, 4]),
+        Outcome::Abort { error: 11, args } => assert_eq!(args, vec![0, 2]),
         o => panic!("{o:?}"),
     }
 }
@@ -352,7 +362,9 @@ fn service_with_policy(tag: &str, access: &[(&str, u8)], page_limit: u32) -> Arc
     let (s, dir) = service(tag);
     let policy = crate::services::DrawerPolicy { dir: dir.clone(), access: access.iter().map(|(m, r)| (m.to_string(), *r)).collect(), page_limit };
     let tree = Tree::new(s.tree.shares.clone()).with_policy(&[policy]);
-    Arc::new(Service::new(tree, s.dir.clone()))
+    // The first user administers the domain; John Smith does not.
+    let ch = crate::xns::clearinghouse::tests::directory_with(&[("Ann Admin", "boss"), ("John Smith", "secret")], Offered { filing: true, ..Offered::default() });
+    Arc::new(Service::new(tree, ch))
 }
 
 fn aborted(o: Outcome) -> (u16, Vec<u8>) {
@@ -371,7 +383,7 @@ fn a_drawer_access_list_lets_a_reader_open_but_not_add_files() {
     let mut w = Writer::default();
     w.long(d);
     write_sequence(&mut w, &[attr(NAME, string_value(b"New"))]);
-    w.word(0).word(0).bytes(&sess);
+    w.word(0).word(1).bytes(&sess);
     // AccessError [accessRightsInsufficient].
     assert_eq!(aborted(s.call(5, 12, &w.done())), (6, vec![0, 0]));
 }
@@ -402,4 +414,206 @@ fn a_logon_is_shown_as_activity_until_logoff_and_its_calls_are_counted() {
     assert!(s.activity.connections().is_empty());
     assert_eq!(s.activity.statistics().connections, 1);
     let _ = std::fs::remove_dir_all(dir);
+}
+
+fn close(s: &Arc<Service>, v: u16, sess: &[u8], h: u32) -> Outcome {
+    let mut w = Writer::default();
+    w.long(h).bytes(sess);
+    s.call(v, 3, &w.done())
+}
+
+fn change_attributes(s: &Arc<Service>, v: u16, sess: &[u8], h: u32, attrs: &[Attribute]) -> Outcome {
+    let mut w = Writer::default();
+    w.long(h);
+    write_sequence(&mut w, attrs);
+    w.bytes(sess);
+    s.call(v, 9, &w.done())
+}
+
+fn access_list(entries: &[(&str, u8)], defaulted: bool) -> Vec<u16> {
+    let e = entries
+        .iter()
+        .map(|(n, r)| {
+            let n = Name::parse(n, &Name::new("", "Dunnock", "Xerox"));
+            ([n.object, n.domain, n.organization], *r)
+        })
+        .collect();
+    access_list_value(&e, defaulted)
+}
+
+/// Each procedure refuses the attributes SDS check_for_forbidden_attributes
+/// lists for it, naming the first, before anything else.
+#[test]
+fn a_procedure_refuses_the_attributes_the_sds_server_forbids_it_naming_the_first() {
+    let (s, _) = service("forbidden");
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let mut w = Writer::default();
+    w.long(d);
+    write_sequence(&mut w, &[attr(NAME, string_value(b"A")), attr(READ_ON, long_value(1)), attr(FILE_ID, vec![0; 5])]);
+    w.word(0).word(1).bytes(&sess);
+    // AttributeTypeError [disallowed, readOn].
+    assert_eq!(aborted(s.call(5, 12, &w.done())), (0, vec![0, 1, 0, 0, 0, 15]));
+    let f = store(&s, 5, &sess, d, &[attr(NAME, string_value(b"A"))], b"a");
+    assert_eq!(aborted(change_attributes(&s, 5, &sess, f, &[attr(IS_TEMPORARY, bool_value(true))])), (0, vec![0, 1, 0, 0, 0, 6]));
+    assert_eq!(aborted(open(&s, 5, &sess, d, &[attr(NAME, string_value(b"A")), attr(TYPE, long_value(0))])), (0, vec![0, 1, 0, 0, 0, 17]));
+}
+
+/// SDS FS_Open: a directory handle with nothing to look for is
+/// AttributeTypeError [missing, fileID]; an attribute Open has no use for
+/// (and does not forbid) is passed over.
+#[test]
+fn open_in_a_directory_needs_a_name_pathname_or_file_id_and_passes_over_other_attributes() {
+    let (s, _) = service("open");
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    store(&s, 5, &sess, d, &[attr(NAME, string_value(b"Memo"))], b"m");
+    assert_eq!(aborted(open(&s, 5, &sess, d, &[])), (0, vec![0, 5, 0, 0, 0, 4]));
+    let h = handle(open(&s, 5, &sess, d, &[attr(NAME, string_value(b"Memo")), attr(4711, vec![1, 2, 3])]));
+    assert_eq!(retrieve(&s, 5, &sess, h), b"m");
+    // A file is not a directory to open in: HandleError [directoryRequired].
+    assert_eq!(aborted(open(&s, 5, &sess, h, &[attr(NAME, string_value(b"X"))])), (9, vec![0, 2]));
+}
+
+#[test]
+fn closing_a_temporary_file_deletes_it() {
+    let (s, dir) = service("temporary");
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let h = store(&s, 5, &sess, d, &[attr(NAME, string_value(b"Scratch")), attr(IS_TEMPORARY, bool_value(true))], b"x");
+    assert!(dir.join("Scratch").exists());
+    returned(close(&s, 5, &sess, h));
+    assert!(!dir.join("Scratch").exists());
+}
+
+/// SDS FS_Delete and FS_Move refuse a file another handle has open, and
+/// an exclusive lock keeps others from locking it.
+#[test]
+fn a_file_open_elsewhere_is_in_use_for_delete_and_an_exclusive_lock() {
+    let (s, dir) = service("inuse");
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let h = store(&s, 5, &sess, d, &[attr(NAME, string_value(b"Shared"))], b"x");
+    let mut w = Writer::default();
+    write_sequence(&mut w, &[attr(NAME, string_value(b"Shared"))]);
+    w.long(d).word(1).word(0).word(2).bytes(&sess);
+    let exclusive = handle(s.call(5, 2, &w.done()));
+    let mut w = Writer::default();
+    w.long(h).bytes(&sess);
+    assert_eq!(aborted(s.call(5, 5, &w.done())), (6, vec![0, 4]), "fileInUse");
+    let mut w = Writer::default();
+    write_sequence(&mut w, &[attr(NAME, string_value(b"Shared"))]);
+    w.long(d).word(1).word(0).word(1).bytes(&sess);
+    assert_eq!(aborted(s.call(5, 2, &w.done())), (6, vec![0, 4]), "a share lock beside an exclusive one");
+    returned(close(&s, 5, &sess, exclusive));
+    let mut w = Writer::default();
+    w.long(h).bytes(&sess);
+    returned(s.call(5, 5, &w.done()));
+    assert!(!dir.join("Shared").exists());
+}
+
+/// A file's own access list rules it; one without takes its directory's
+/// default, shown expanded and marked defaulted (SDS CheckXNSAccessRights,
+/// ExpandDefaultedAccessListAttr).
+#[test]
+fn a_file_access_list_decides_and_one_without_takes_its_directorys_default() {
+    use crate::volumes::rights;
+    let s = service_with_policy("fileacl", &[("*:Dunnock:Xerox", rights::ALL)], 0);
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let mut w = Writer::default();
+    w.long(d);
+    let read_only = access_list(&[("*:Dunnock:Xerox", rights::READ)], false);
+    write_sequence(&mut w, &[attr(NAME, string_value(b"Folder")), attr(IS_DIRECTORY, bool_value(true)), attr(DEFAULT_ACCESS_LIST, read_only.clone())]);
+    w.word(0).bytes(&sess);
+    let folder = handle(s.call(5, 4, &w.done()));
+    let f = store(&s, 5, &sess, folder, &[attr(NAME, string_value(b"Inside"))], b"i");
+    assert_eq!(value(&get_attributes(&s, 5, &sess, f, &[ACCESS_LIST]), ACCESS_LIST), access_list(&[("*:Dunnock:Xerox", rights::READ)], true));
+    // Write is not in the default: AccessError [accessRightsInsufficient].
+    let mut w = Writer::default();
+    w.long(f);
+    write_sequence(&mut w, &[]);
+    w.word(1).bytes(&sess);
+    assert_eq!(aborted(s.call(5, 14, &w.done())), (6, vec![0, 0]));
+    // The drawer's own file has the drawer's list and may be replaced.
+    let g = store(&s, 5, &sess, d, &[attr(NAME, string_value(b"Outside")), attr(ACCESS_LIST, access_list(&[("John Smith:Dunnock:Xerox", rights::READ)], false))], b"o");
+    let mut w = Writer::default();
+    w.long(g);
+    write_sequence(&mut w, &[]);
+    w.word(1).bytes(&sess);
+    assert_eq!(aborted(s.call(5, 14, &w.done())), (6, vec![0, 0]), "its own list grants John read only");
+}
+
+/// Filing 4 gives an access entry's rights as one set word and sizes in
+/// pages (SDS convert_access_entry_4to5, convert_attribute_size_4to5).
+#[test]
+fn a_filing_4_client_gets_access_sets_and_sizes_in_pages() {
+    let (s, _) = service("v4");
+    let sess = session(&s, 4);
+    let d = drawer(&s, 4, &sess);
+    let mut w = Writer::default();
+    w.word(1).string("John Smith").string("Dunnock").string("Xerox").word(0x10 | 0x08).bool(false);
+    let v4_list = words(&w.done());
+    let f = store(&s, 4, &sess, d, &[attr(NAME, string_value(b"Old")), attr(ACCESS_LIST, v4_list.clone())], &[7; 600]);
+    let got = get_attributes(&s, 4, &sess, f, &[ACCESS_LIST, STORED_SIZE]);
+    assert_eq!(value(&got, ACCESS_LIST), v4_list);
+    assert_eq!(value(&got, STORED_SIZE), long_value(2), "600 bytes are two pages");
+    let sess5 = session(&s, 5);
+    let d5 = drawer(&s, 5, &sess5);
+    let f5 = handle(open(&s, 5, &sess5, d5, &[attr(NAME, string_value(b"Old"))]));
+    use crate::volumes::rights;
+    assert_eq!(value(&get_attributes(&s, 5, &sess5, f5, &[ACCESS_LIST]), ACCESS_LIST), access_list(&[("John Smith", rights::READ | rights::WRITE)], false));
+}
+
+/// The SDS server takes immediate bulk data only: a null sink is
+/// TransferError [aborted], not an empty answer.
+#[test]
+fn a_retrieve_or_list_to_a_null_sink_is_an_aborted_transfer() {
+    let (s, _) = service("nullsink");
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let f = store(&s, 5, &sess, d, &[attr(NAME, string_value(b"F"))], b"f");
+    let mut w = Writer::default();
+    w.long(f).word(0).bytes(&sess);
+    assert_eq!(aborted(s.call(5, 13, &w.done())), (14, vec![0, 0]));
+    let mut w = Writer::default();
+    w.long(d).word(0).word(0).word(0).bytes(&sess);
+    assert_eq!(aborted(s.call(5, 18, &w.done())), (14, vec![0, 0]));
+}
+
+/// SDS FS_Replace: new content is created and modified now by the
+/// caller; FS_Copy keeps when the file was made but not its version.
+#[test]
+fn replace_renews_created_and_a_copy_keeps_created_but_takes_the_next_version() {
+    let (s, _) = service("replace");
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let f = store(&s, 5, &sess, d, &[attr(NAME, string_value(b"Note")), attr(CREATED_ON, long_value(1000))], b"one");
+    let copy = {
+        let mut w = Writer::default();
+        w.long(f).long(d);
+        write_sequence(&mut w, &[]);
+        w.word(0).bytes(&sess);
+        handle(s.call(5, 10, &w.done()))
+    };
+    let c = get_attributes(&s, 5, &sess, copy, &[CREATED_ON, VERSION]);
+    assert_eq!((value(&c, CREATED_ON), value(&c, VERSION)), (long_value(1000), vec![2]));
+    let mut w = Writer::default();
+    w.long(f);
+    write_sequence(&mut w, &[]);
+    w.word(1).bytes(&sess);
+    let Outcome::ReceiveBulk(fin) = s.call(5, 14, &w.done()) else { panic!("replace") };
+    returned((fin.0)(Ok(b"two".to_vec())));
+    assert_ne!(value(&get_attributes(&s, 5, &sess, f, &[CREATED_ON]), CREATED_ON), long_value(1000));
+}
+
+/// The SDS server never checks a session's verifier after Logon
+/// (check_session): a changed one is not an error.
+#[test]
+fn a_session_is_known_by_its_token_whatever_verifier_comes_with_it() {
+    let (s, _) = service("verifier");
+    let mut sess = session(&s, 5);
+    let last = sess.len() - 1;
+    sess[last] ^= 0xff;
+    drawer(&s, 5, &sess);
 }
