@@ -617,3 +617,44 @@ fn a_session_is_known_by_its_token_whatever_verifier_comes_with_it() {
     sess[last] ^= 0xff;
     drawer(&s, 5, &sess);
 }
+
+/// SDS FS_Retrieve sends a file whose type is text with each LF as CR,
+/// so a text file written on the host reads as Xerox text.
+#[test]
+fn a_text_file_is_retrieved_with_line_feeds_as_carriage_returns() {
+    let (s, dir) = service("text");
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let t = store(&s, 5, &sess, d, &[attr(NAME, string_value(b"Lines")), attr(TYPE, long_value(T_TEXT))], b"a");
+    std::fs::write(dir.join("Lines"), b"one\ntwo\n").unwrap();
+    assert_eq!(retrieve(&s, 5, &sess, t), b"one\rtwo\r");
+    let u = store(&s, 5, &sess, d, &[attr(NAME, string_value(b"Bytes"))], b"x\ny");
+    assert_eq!(retrieve(&s, 5, &sess, u), b"x\ny", "an unspecified file goes as it is");
+}
+
+/// The drawer's subtreeSizeLimit holds what goes in it (SDS CheckLimit):
+/// a store past it is SpaceError [allocationExceeded]; subtreeSize counts
+/// pages; a directory whose children are uniquely named takes no second
+/// file of a name.
+#[test]
+fn a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused() {
+    let (s, _) = service("subtree");
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    returned(change_attributes(&s, 5, &sess, d, &[attr(SUBTREE_SIZE_LIMIT, long_value(1024)), attr(CHILDREN_UNIQUELY_NAMED, bool_value(true))]));
+    store(&s, 5, &sess, d, &[attr(NAME, string_value(b"Page"))], &[1; 500]);
+    assert_eq!(value(&get_attributes(&s, 5, &sess, d, &[SUBTREE_SIZE]), SUBTREE_SIZE), long_value(512));
+    let mut w = Writer::default();
+    w.long(d);
+    write_sequence(&mut w, &[attr(NAME, string_value(b"Big"))]);
+    w.word(0).word(1).bytes(&sess);
+    let Outcome::ReceiveBulk(f) = s.call(5, 12, &w.done()) else { panic!("store") };
+    assert_eq!(aborted((f.0)(Ok(vec![2; 1000]))), (13, vec![0, 0]));
+    let mut w = Writer::default();
+    w.long(d);
+    write_sequence(&mut w, &[attr(NAME, string_value(b"page"))]);
+    w.word(0).word(1).bytes(&sess);
+    let Outcome::ReceiveBulk(f) = s.call(5, 12, &w.done()) else { panic!("store") };
+    // InsertionError [fileNotUnique].
+    assert_eq!(aborted((f.0)(Ok(vec![3; 10]))), (10, vec![0, 1]));
+}

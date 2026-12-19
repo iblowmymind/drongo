@@ -1,6 +1,6 @@
 # Filing 4/5: what the SDS 12 and 14 servers do
 
-Read from the translated `p10.v5` and `p10.v4` of SDS 14 (Solaris) and SDS 12 (SunOS), function by function (`FS_*` and their helpers). SDS 12 and 14 agree on everything below unless a line says otherwise; `p10.v4` and `p10.v5` share the code. Access rights in the code are letters: `r` read, `w` write, `o` owner, `a` add, `d` remove. Drongo follows everything below, with tests in `src/xns/filing/tests.rs`, except LF to CR for host text files and the subtree size limit; COVERAGE.md "File Service" says what is left.
+Read from the translated `p10.v5` and `p10.v4` of SDS 14 (Solaris) and SDS 12 (SunOS), function by function (`FS_*` and their helpers). SDS 12 and 14 agree on everything below unless a line says otherwise; `p10.v4` and `p10.v5` share the code. Access rights in the code are letters: `r` read, `w` write, `o` owner, `a` add, `d` remove. Drongo follows everything below, with tests in `src/xns/filing/tests.rs`, except what COVERAGE.md lists as left; COVERAGE.md "File Service" says what is left.
 
 ## Every procedure
 
@@ -34,7 +34,8 @@ Read from the translated `p10.v5` and `p10.v4` of SDS 14 (Solaris) and SDS 12 (S
 - Defaults merged under what the client gives: access list defaulted, checksum, childrenUniquelyNamed FALSE, createdOn/By now/caller, isTemporary FALSE, modifiedOn/By now/caller, ordering, readOn/By null, type, subtreeSizeLimit null.
 - Needs add (`a`) on the directory. A non-directory: HandleError(directoryRequired).
 - Store with a source other than immediate (null included): TransferError(aborted = 0), checked before the directory handle ("bulk data transfert not immediate").
-- A drawer over its subtreeSizeLimit: SpaceError(allocationExceeded = 0); the disk full: SpaceError(mediumFull = 2).
+- The drawer's subtreeSizeLimit against its subtreeSize (`CheckLimit`, the drawer alone, not each directory): SpaceError(allocationExceeded = 0); the disk full (`CheckPartition`): SpaceError(mediumFull = 2).
+- A parent whose childrenUniquelyNamed is TRUE and already has the name: InsertionError(fileNotUnique = 1). No name (and, for Deserialize, no pathname): AttributeTypeError(missing, name).
 
 ## Delete
 
@@ -62,7 +63,7 @@ Read from the translated `p10.v5` and `p10.v4` of SDS 14 (Solaris) and SDS 12 (S
 ## Retrieve, RetrieveBytes
 
 - A sink other than immediate (null included): TransferError(aborted = 0). Needs read on the file. readOn/By are set.
-- A text file on a Unix volume (IsXnsAsciiFile) goes out with each LF turned into CR.
+- A file whose stored type attribute is 2 (text) (`IsXnsAsciiFile`) goes out with each LF turned into CR, in Retrieve, RetrieveBytes and Serialize. `convert_buffer_to_lf` exists but nothing calls it: Store keeps the bytes as given.
 - RetrieveBytes: a range past the end, or on a symbolic link: RangeError(unreasonable = 2); the size unreadable: AccessError(fileDamaged = 3).
 
 ## Replace, ReplaceBytes

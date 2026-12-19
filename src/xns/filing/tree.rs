@@ -20,6 +20,8 @@ use std::time::UNIX_EPOCH;
 
 /// The directory file each directory keeps its children's attributes in.
 pub const SIDECAR: &str = ".xns-attributes";
+/// The key a drawer's own metadata has in its sidecar.
+pub const DRAWER_SELF: &str = ".";
 /// The most children read from one directory, and lines from its sidecar.
 pub const MAX_CHILDREN: usize = 20_000;
 /// The most bytes of a sidecar read.
@@ -127,7 +129,8 @@ pub fn parse_sidecar(text: &str) -> Sidecar {
     for line in text.lines().take(MAX_CHILDREN) {
         let mut fields = line.split('\t');
         let Some(host) = fields.next().and_then(unescape).and_then(|b| String::from_utf8(b).ok()) else { continue };
-        if host.is_empty() || host.contains(['/', '\\']) || host == "." || host == ".." {
+        // "." is the drawer's own line (DRAWER_SELF); no child is named so.
+        if host.is_empty() || host.contains(['/', '\\']) || host == ".." {
             continue;
         }
         let mut m = Meta::default();
@@ -353,10 +356,12 @@ impl Tree {
         crate::fs::write_atomic(&f, format_sidecar(s).as_bytes())
     }
 
-    /// The metadata of one node (the drawers' are kept in no sidecar).
+    /// The metadata of one node; a drawer keeps its own in its sidecar,
+    /// under `DRAWER_SELF` (no child's host name).
     pub fn meta(&self, n: &Node) -> Meta {
         match (self.parent(n), n) {
-            (Some(Node::Root(_)), _) | (None, _) => Meta::default(),
+            (Some(Node::Root(_)), _) => self.sidecar(n).remove(DRAWER_SELF).unwrap_or_default(),
+            (None, _) => Meta::default(),
             (Some(parent), Node::In { rel, .. }) => {
                 let host = rel.file_name().map(|h| h.to_string_lossy().into_owned()).unwrap_or_default();
                 self.sidecar(&parent).remove(&host).unwrap_or_default()
@@ -366,9 +371,13 @@ impl Tree {
     }
 
     pub fn set_meta(&self, n: &Node, m: Meta) -> io::Result<()> {
-        let Some(parent) = self.parent(n).filter(|p| !matches!(p, Node::Root(_))) else { return Ok(()) };
+        let Some(parent) = self.parent(n) else { return Ok(()) };
         let Node::In { rel, .. } = n else { return Ok(()) };
-        let host = rel.file_name().map(|h| h.to_string_lossy().into_owned()).unwrap_or_default();
+        let (parent, host) = if matches!(parent, Node::Root(_)) {
+            (n.clone(), DRAWER_SELF.to_string())
+        } else {
+            (parent, rel.file_name().map(|h| h.to_string_lossy().into_owned()).unwrap_or_default())
+        };
         let mut s = self.sidecar(&parent);
         if m == Meta::default() {
             s.remove(&host);
@@ -394,14 +403,13 @@ impl Tree {
                 .iter()
                 .enumerate()
                 .filter(|(i, _)| self.volume_of(*i) == *v)
-                .map(|(_, s)| s)
-                .map(|s| Child {
+                .map(|(i, s)| Child {
                     host: s.volume.clone(),
                     path: s.dir.clone(),
                     is_dir: true,
                     size: 0,
                     mtime: std::fs::metadata(&s.dir).and_then(|m| m.modified()).map_or(0, xerox_time),
-                    meta: Meta::default(),
+                    meta: self.meta(&Node::In { share: i, rel: PathBuf::new() }),
                 })
                 .collect(),
             Node::In { .. } => {

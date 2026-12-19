@@ -2,7 +2,7 @@
 
 Every behaviour function of the SDS programs (the generated Courier marshalling, allocators and debug printers left out), with whether SDS 12 (GVX 1.0, SunOS a.out, read through `tools/aout2elf.py`) and SDS 14 (GVX 2.1, Solaris ELF) have it, the Drongo code that answers for it, and its status. Written by `tools/coverage-inventory.py`; statuses from `docs/coverage/status.tsv`.
 
-## fileservice-p10.v5: Filing 5 server (32/1092)
+## fileservice-p10.v5: Filing 5 server (36/1092)
 
 Drongo: src/xns/filing
 
@@ -169,7 +169,7 @@ Drongo: src/xns/filing
 | CheckFileSizeConsistency | yes | yes | **open** |
 | CheckFsSharedMemID | yes | yes | **open** |
 | CheckGracePeriod | yes | yes | **open** |
-| CheckLimit | yes | yes | **open** |
+| CheckLimit | yes | yes | checked (drawer subtreeSizeLimit) |
 | CheckMainServersPids | yes | yes | **open** |
 | CheckMembershipCache | yes | yes | **open** |
 | CheckOrderingAttr | yes | yes | **open** |
@@ -289,8 +289,8 @@ Drongo: src/xns/filing
 | cour_register_helper | yes | yes | **open** |
 | cour_rem_addr_req |  | yes | **open** |
 | cour_reset_uid | yes | yes | **open** |
-| Cour_Retrieve_Item | yes | yes | **open** |
 | cour_retrieve_item | yes | yes | **open** |
+| Cour_Retrieve_Item | yes | yes | **open** |
 | cour_send_call | yes | yes | **open** |
 | cour_send_call_get_ret | yes | yes | **open** |
 | cour_send_noproc_return | yes | yes | **open** |
@@ -520,7 +520,7 @@ Drongo: src/xns/filing
 | FS_Open | yes | yes | checked (missing fileID, directoryRequired, fileID/name/pathname order, locks fileInUse) |
 | FS_Replace | yes | yes | checked (forbidden, immediate only, write, created and modified renewed) |
 | FS_ReplaceBytes | yes | yes | checked (immediate only, write, created and modified renewed) |
-| FS_Retrieve | yes | yes | read (immediate only, read; LF to CR for Unix text files not done) |
+| FS_Retrieve | yes | yes | checked (immediate only, read, LF to CR for text) |
 | FS_RetrieveBytes | yes | yes | checked (immediate only, read, range unreasonable, fileDamaged) |
 | FS_Serialize | yes | yes | checked (read on subtree, immediate only) |
 | fs_stat | yes | yes | **open** |
@@ -686,7 +686,7 @@ Drongo: src/xns/filing
 | interprete_authentication_error | yes | yes | **open** |
 | interprete_authentication_problem | yes | yes | **open** |
 | interprete_controls | yes | yes | **open** |
-| interprete_file_attributes_for_store | yes | yes | **open** |
+| interprete_file_attributes_for_store | yes | yes | checked (unique names, missing name, limit) |
 | interprete_scope | yes | yes | **open** |
 | invisible_file_p | yes | yes | **open** |
 | iRenameHandles | yes | yes | **open** |
@@ -728,7 +728,7 @@ Drongo: src/xns/filing
 | IsUserAttrType | yes | yes | **open** |
 | IsVolumeOnline | yes | yes | **open** |
 | isxdigit | yes |  | **open** |
-| IsXnsAsciiFile | yes | yes | **open** |
+| IsXnsAsciiFile | yes | yes | checked (type text: LF to CR on the way out) |
 | ItemToString | yes | yes | **open** |
 | l_allfeat | yes | yes | **open** |
 | l_any_set | yes | yes | **open** |
@@ -1101,7 +1101,7 @@ Drongo: src/xns/filing
 | XOR_64_Bit |  | yes | **open** |
 | xor_block | yes |  | **open** |
 
-## fileservice-p10.v4: Filing 4 server (32/1091)
+## fileservice-p10.v4: Filing 4 server (36/1091)
 
 Drongo: src/xns/filing
 
@@ -1268,7 +1268,7 @@ Drongo: src/xns/filing
 | CheckFileSizeConsistency | yes | yes | **open** |
 | CheckFsSharedMemID | yes | yes | **open** |
 | CheckGracePeriod | yes | yes | **open** |
-| CheckLimit | yes | yes | **open** |
+| CheckLimit | yes | yes | checked (drawer subtreeSizeLimit) |
 | CheckMainServersPids | yes | yes | **open** |
 | CheckMembershipCache | yes | yes | **open** |
 | CheckOrderingAttr | yes | yes | **open** |
@@ -1388,8 +1388,8 @@ Drongo: src/xns/filing
 | cour_register_helper | yes | yes | **open** |
 | cour_rem_addr_req |  | yes | **open** |
 | cour_reset_uid | yes | yes | **open** |
-| Cour_Retrieve_Item | yes | yes | **open** |
 | cour_retrieve_item | yes | yes | **open** |
+| Cour_Retrieve_Item | yes | yes | **open** |
 | cour_send_call | yes | yes | **open** |
 | cour_send_call_get_ret | yes | yes | **open** |
 | cour_send_noproc_return | yes | yes | **open** |
@@ -1618,7 +1618,7 @@ Drongo: src/xns/filing
 | FS_Open | yes | yes | checked (missing fileID, directoryRequired, fileID/name/pathname order, locks fileInUse) |
 | FS_Replace | yes | yes | checked (forbidden, immediate only, write, created and modified renewed) |
 | FS_ReplaceBytes | yes | yes | checked (immediate only, write, created and modified renewed) |
-| FS_Retrieve | yes | yes | read (immediate only, read; LF to CR for Unix text files not done) |
+| FS_Retrieve | yes | yes | checked (immediate only, read, LF to CR for text) |
 | FS_RetrieveBytes | yes | yes | checked (immediate only, read, range unreasonable, fileDamaged) |
 | FS_Serialize | yes | yes | checked (read on subtree, immediate only) |
 | fs_stat | yes | yes | **open** |
@@ -1784,7 +1784,7 @@ Drongo: src/xns/filing
 | interprete_authentication_error | yes | yes | **open** |
 | interprete_authentication_problem | yes | yes | **open** |
 | interprete_controls | yes | yes | **open** |
-| interprete_file_attributes_for_store | yes | yes | **open** |
+| interprete_file_attributes_for_store | yes | yes | checked (unique names, missing name, limit) |
 | interprete_scope | yes | yes | **open** |
 | invisible_file_p | yes | yes | **open** |
 | iRenameHandles | yes | yes | **open** |
@@ -1826,7 +1826,7 @@ Drongo: src/xns/filing
 | IsUserAttrType | yes | yes | **open** |
 | IsVolumeOnline | yes | yes | **open** |
 | isxdigit | yes |  | **open** |
-| IsXnsAsciiFile | yes | yes | **open** |
+| IsXnsAsciiFile | yes | yes | checked (type text: LF to CR on the way out) |
 | ItemToString | yes | yes | **open** |
 | l_allfeat | yes | yes | **open** |
 | l_any_set | yes | yes | **open** |
@@ -2199,7 +2199,7 @@ Drongo: src/xns/filing
 | XOR_64_Bit |  | yes | **open** |
 | xor_block | yes |  | **open** |
 
-## fileservice-fsadm5: File Service administration (SDS 14 fsadm5; SDS 12 fsadmin5 is stripped) (10/1008)
+## fileservice-fsadm5: File Service administration (SDS 14 fsadm5; SDS 12 fsadmin5 is stripped) (11/1008)
 
 Drongo: src/exec/fs.rs, src/volumes.rs
 
@@ -2472,8 +2472,8 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | cour_register_helper |  | yes | **open** |
 | cour_rem_addr_req |  | yes | **open** |
 | cour_reset_uid |  | yes | **open** |
-| Cour_Retrieve_Item |  | yes | **open** |
 | cour_retrieve_item |  | yes | **open** |
+| Cour_Retrieve_Item |  | yes | **open** |
 | cour_send_call |  | yes | **open** |
 | cour_send_call_get_ret |  | yes | **open** |
 | cour_send_noproc_return |  | yes | **open** |
@@ -2557,8 +2557,8 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | FetchExtAttribute |  | yes | **open** |
 | FileDate |  | yes | **open** |
 | FileDirName |  | yes | **open** |
-| FileExists |  | yes | **open** |
 | fileExists |  | yes | **open** |
+| FileExists |  | yes | **open** |
 | FileIDToAttr |  | yes | **open** |
 | FileInUse |  | yes | **open** |
 | FileNameFromPathname |  | yes | **open** |
@@ -2816,7 +2816,7 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | IsNullCompInChNameStr |  | yes | **open** |
 | IsSymbolicLink |  | yes | **open** |
 | isValidChar |  | yes | **open** |
-| IsXnsAsciiFile |  | yes | **open** |
+| IsXnsAsciiFile |  | yes | checked (type text: LF to CR on the way out) |
 | isYNdefault |  | yes | **open** |
 | ItemToString |  | yes | **open** |
 | itoa |  | yes | **open** |

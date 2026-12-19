@@ -406,6 +406,31 @@ fn pick(children: Vec<Child>, name: &[u8], wanted: u16) -> Option<Child> {
 }
 
 
+/// The bytes the files under `dir` take, in whole 512-byte pages, the
+/// service's own attribute files left out (subtreeSize and its limit).
+fn subtree_bytes(dir: &Path) -> u64 {
+    fn walk(p: &Path, depth: usize, seen: &mut usize) -> u64 {
+        let Ok(rd) = std::fs::read_dir(p) else { return 0 };
+        let mut n = 0;
+        for e in rd.flatten() {
+            *seen += 1;
+            if *seen > MAX_SEARCH || depth > 64 {
+                break;
+            }
+            if e.file_name() == tree::SIDECAR {
+                continue;
+            }
+            match e.metadata() {
+                Ok(m) if m.is_dir() => n += walk(&e.path(), depth + 1, seen),
+                Ok(m) => n += m.len().div_ceil(512) * 512,
+                Err(_) => {}
+            }
+        }
+        n
+    }
+    walk(dir, 0, &mut 0)
+}
+
 /// Bytes a file has, at most MAX_BULK.
 fn read_content(p: &Path) -> Result<Vec<u8>> {
     let md = std::fs::metadata(p)?;
@@ -542,16 +567,16 @@ impl Service {
     /// in (CheckAccessListNames, CheckAccessListGroups).
     fn rights(&self, n: &Node, who: &Name) -> u8 {
         let all = crate::volumes::rights::ALL;
-        let Node::In { .. } = n else {
-            // The root lists the drawers; nothing is made or changed there.
-            return crate::volumes::rights::READ;
-        };
         let (org, domain) = (&self.dir.server.organization, &self.dir.server.domain);
         let db = &self.dir.db;
         let admin = crate::chs::Scope::Domain(org.clone(), domain.clone());
         if db.in_acl(&admin, crate::chs::AccessList::Administrators, who) || db.in_acl(&crate::chs::Scope::Organization(org.clone()), crate::chs::AccessList::Administrators, who) {
             return all;
         }
+        let Node::In { .. } = n else {
+            // The root lists the drawers.
+            return crate::volumes::rights::READ;
+        };
         let (entries, _) = self.access_entries(n);
         let names: Vec<(Name, u8)> = entries.into_iter().map(|([o, d, g], r)| (Name::new(&o, &d, &g), r)).collect();
         let mut have = names.iter().filter(|(m, _)| crate::chs::covers(m, who)).fold(0, |h, (_, r)| h | r);
@@ -620,6 +645,23 @@ impl Service {
         }
         let used = crate::volumes::pages_under(&p.dir);
         if used + (more as u64).div_ceil(512) > u64::from(p.page_limit) {
+            return Err(Fail::Space(SpaceProblem::AllocationExceeded));
+        }
+        Ok(())
+    }
+
+    /// Fail if `more` bytes in `n` would take its drawer past the
+    /// drawer's subtreeSizeLimit (SDS CheckLimit, which looks at the
+    /// drawer alone: SpaceError [allocationExceeded]).
+    fn subtree_room(&self, n: &Node, more: usize) -> Result<()> {
+        let Node::In { share, .. } = n else { return Ok(()) };
+        let drawer = Node::In { share: *share, rel: PathBuf::new() };
+        let limit = self.tree.meta(&drawer).extra.get(&SUBTREE_SIZE_LIMIT).and_then(|v| read_long(v).ok()).unwrap_or(u32::MAX);
+        if limit == u32::MAX {
+            return Ok(());
+        }
+        let used = self.tree.path(&drawer).map_or(0, |p| subtree_bytes(&p));
+        if used + (more as u64).div_ceil(512) * 512 > u64::from(limit) {
             return Err(Fail::Space(SpaceProblem::AllocationExceeded));
         }
         Ok(())
@@ -853,7 +895,7 @@ impl Service {
         let m = c.map(|c| &c.meta);
         Some(match kind {
             CHECKSUM => vec![0xffff],
-            CHILDREN_UNIQUELY_NAMED => bool_value(false),
+            CHILDREN_UNIQUELY_NAMED => m.and_then(|m| m.extra.get(&CHILDREN_UNIQUELY_NAMED).cloned()).unwrap_or_else(|| bool_value(false)),
             CREATED_BY => user_value(&m.and_then(|m| m.created_by.clone()).unwrap_or_else(server)),
             MODIFIED_BY => user_value(&m.and_then(|m| m.modified_by.clone()).unwrap_or_else(server)),
             READ_BY => user_value(&m.and_then(|m| m.read_by.clone()).unwrap_or_else(server)),
@@ -870,8 +912,12 @@ impl Service {
             POSITION => long_value(m.and_then(|m| m.seq).unwrap_or(0)),
             DATA_SIZE => long_value(if is_dir { 0 } else { c.map_or(0, |c| c.size.min(u32::MAX as u64) as u32) }),
             STORED_SIZE => long_value(if is_dir { 0 } else { c.map_or(0, |c| (c.size.div_ceil(512) * 512).min(u32::MAX as u64) as u32) }),
-            SUBTREE_SIZE => long_value(c.map_or(0, |c| if c.is_dir { 0 } else { c.size.min(u32::MAX as u64) as u32 })),
-            SUBTREE_SIZE_LIMIT => long_value(u32::MAX),
+            SUBTREE_SIZE => long_value(match c {
+                Some(c) if c.is_dir => subtree_bytes(&c.path).min(u64::from(u32::MAX)) as u32,
+                Some(c) => (c.size.div_ceil(512) * 512).min(u64::from(u32::MAX)) as u32,
+                None => 0,
+            }),
+            SUBTREE_SIZE_LIMIT => m.and_then(|m| m.extra.get(&SUBTREE_SIZE_LIMIT).cloned()).unwrap_or_else(|| long_value(u32::MAX)),
             TYPE => long_value(m.and_then(|m| m.file_type).unwrap_or(if is_dir { T_DIRECTORY } else { T_UNSPECIFIED })),
             VERSION => vec![c.map_or(1, Child::version)],
             // A defaulted list is given expanded, still marked defaulted
@@ -963,6 +1009,12 @@ impl Service {
         let name = meta.name.clone().ok_or(Fail::AttributeType(Problem::Missing, NAME))?;
         let siblings = self.tree.children(dir);
         let same: Vec<u16> = siblings.iter().filter(|c| c.name().eq_ignore_ascii_case(&name)).map(Child::version).collect();
+        // A directory whose children are uniquely named takes no second
+        // file of a name (SDS interprete_file_attributes_for_store, FileUnique).
+        let unique = self.attribute(dir, CHILDREN_UNIQUELY_NAMED, None).is_some_and(|v| v.first().is_some_and(|w| *w != 0));
+        if unique && !same.is_empty() {
+            return Err(Fail::Insertion(InsertionProblem::FileNotUnique));
+        }
         let version = match meta.version {
             None | Some(VERSION_HIGHEST) => same.iter().max().map_or(1, |v| v.saturating_add(1)),
             Some(v) if same.contains(&v) => return Err(Fail::Insertion(InsertionProblem::FileNotUnique)),
@@ -997,6 +1049,23 @@ impl Service {
 
     /// A file's content was written: created and modified are now and
     /// the caller (SDS FS_Replace, FS_ReplaceBytes).
+    /// A file's content as Retrieve, RetrieveBytes and Serialize send it:
+    /// a file whose stored type is text goes with each LF turned into CR
+    /// (SDS IsXnsAsciiFile, convert_buffer_to_cr: "Unix Ascii file : NL
+    /// converted to CR"); Store keeps what it is given.
+    fn content(&self, n: &Node) -> Result<Vec<u8>> {
+        let path = self.tree.path(n).ok_or(Fail::Access(AccessProblem::FileNotFound))?;
+        let mut data = read_content(&path)?;
+        if self.tree.meta(n).file_type == Some(T_TEXT) {
+            for b in &mut data {
+                if *b == b'\n' {
+                    *b = b'\r';
+                }
+            }
+        }
+        Ok(data)
+    }
+
     fn touch_content(&self, meta: &mut Meta, session: u32) {
         let (now, user) = (tree::now(), self.user(session));
         meta.created_on = Some(now);
@@ -1469,6 +1538,7 @@ impl Service {
                 try_!(self.require(&d, s, crate::volumes::rights::ADD));
                 Done::Receive(Box::new(move |me: &Service, data: Vec<u8>| -> Result<Vec<u8>> {
                     me.room(&d, data.len())?;
+                    me.subtree_room(&d, data.len())?;
                     let n = if serialized { serial::deserialize(me, &d, &attrs, &data, s)? } else { me.create(&d, &attrs, s, Some(&data))? };
                     me.open_handle(n, s, controls)
                 }))
@@ -1485,7 +1555,7 @@ impl Service {
                     try_!(serial::serialize(self, &n))
                 } else {
                     try_!(self.require(&n, s, crate::volumes::rights::READ));
-                    let data = try_!(read_content(&try_!(self.tree.path(&n).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient)))));
+                    let data = try_!(self.content(&n));
                     let mut meta = self.tree.meta(&n);
                     meta.read_on = Some(tree::now());
                     meta.read_by = Some(self.user(s));
@@ -1510,8 +1580,10 @@ impl Service {
                 }
                 try_!(self.require(&n, s, crate::volumes::rights::WRITE));
                 Done::Receive(Box::new(move |me: &Service, data: Vec<u8>| -> Result<Vec<u8>> {
-                    me.room(&n, data.len())?;
                     let path = me.tree.path(&n).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient))?;
+                    let growth = data.len().saturating_sub(path.metadata().map_or(0, |m| m.len() as usize));
+                    me.room(&n, growth)?;
+                    me.subtree_room(&n, growth)?;
                     let mut meta = me.tree.meta(&n);
                     me.apply(&mut meta, &attrs, false)?;
                     crate::fs::write_atomic(&path, &data)?;
@@ -1601,7 +1673,7 @@ impl Service {
                 if path.symlink_metadata().is_ok_and(|m| m.file_type().is_symlink()) {
                     return Ok(Err(Fail::Range(Problem::Unreasonable)));
                 }
-                let data = try_!(read_content(&path).map_err(|f| if f == Fail::Access(AccessProblem::FileNotFound) { f } else { Fail::Access(AccessProblem::FileDamaged) }));
+                let data = try_!(self.content(&n).map_err(|f| if f == Fail::Access(AccessProblem::FileNotFound) { f } else { Fail::Access(AccessProblem::FileDamaged) }));
                 let start = first as usize;
                 if start > data.len() {
                     return Ok(Err(Fail::Range(Problem::Unreasonable)));
@@ -1638,7 +1710,9 @@ impl Service {
                     }
                     let n_copy = bytes.len().min(count);
                     data[start..start + n_copy].copy_from_slice(&bytes[..n_copy]);
-                    me.room(&n, data.len())?;
+                    let growth = data.len().saturating_sub(path.metadata().map_or(0, |m| m.len() as usize));
+                    me.room(&n, growth)?;
+                    me.subtree_room(&n, growth)?;
                     crate::fs::write_atomic(&path, &data)?;
                     let mut meta = me.tree.meta(&n);
                     me.touch_content(&mut meta, s);

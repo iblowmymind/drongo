@@ -24,7 +24,7 @@ FS_ChangeAttributes	checked	unchanged name/version dropped, rights, fileInUse, c
 FS_UnifyAccessLists	checked	descendants defaulted
 FS_Copy	checked	read on subtree, add on destination, modified/read/temporary/version
 FS_Move	checked	fileInUse, rights, loop
-FS_Retrieve	read	immediate only, read; LF to CR for Unix text files not done
+FS_Retrieve	checked	immediate only, read, LF to CR for text
 FS_RetrieveBytes	checked	immediate only, read, range unreasonable, fileDamaged
 FS_Replace	checked	forbidden, immediate only, write, created and modified renewed
 FS_ReplaceBytes	checked	immediate only, write, created and modified renewed
@@ -42,3 +42,6 @@ convert_access_entry_4to5	checked	Filing 4 access set word
 convert_access_entry_5to4	checked	Filing 4 access set word
 convert_attribute_size_4to5	checked	pages
 convert_attribute_size_5to4	checked	pages, rounded up
+IsXnsAsciiFile	checked	type text: LF to CR on the way out
+CheckLimit	checked	drawer subtreeSizeLimit
+interprete_file_attributes_for_store	checked	unique names, missing name, limit

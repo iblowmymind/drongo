@@ -70,7 +70,7 @@ fn tree(me: &Service, n: &Node, w: &mut Writer, depth: usize) -> Result<()> {
     let attrs = me.attributes(n, &kinds, None);
     write_sequence(w, &attrs);
     let is_dir = me.tree.is_dir(n);
-    let data = if is_dir { Vec::new() } else { super::read_content(&me.tree.path(n).ok_or(Fail::Access(super::AccessProblem::FileNotFound))?)? };
+    let data = if is_dir { Vec::new() } else { me.content(n)? };
     write_stream(w, &words(&data));
     w.bool(data.len() % 2 == 0);
     let kids: Vec<Node> = if is_dir { me.tree.children(n).iter().filter_map(|c| me.tree.child_node(n, &c.host)).collect() } else { Vec::new() };

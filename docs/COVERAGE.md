@@ -430,7 +430,10 @@ Read from SDS 12 and 14 `p10.v5` and `p10.v4` (one code base); the full notes ar
 - Only immediate bulk data is taken: a null or third-party source or sink is TransferError [aborted].
 - Filing 4 clients give and get access entries as one set word and storedSize, subtreeSize and subtreeSizeLimit in pages.
 
-Still to do: LF to CR for text files of a host drawer (IsXnsAsciiFile), the serialized-file format against `deserialize_*`, subtreeSizeLimit, and the File Service administration program (`fsadm5`).
+- A file whose stored type is text is retrieved (and serialized) with each LF as CR (`IsXnsAsciiFile`); Store keeps what it is given.
+- The drawer's subtreeSizeLimit bounds what goes in it (`CheckLimit` looks at the drawer alone); subtreeSize counts whole pages; a directory whose children are uniquely named takes no second file of a name (InsertionError [fileNotUnique]). A drawer keeps its own attributes now (they were dropped).
+
+Still to do: the serialized-file format against `deserialize_*`, and the File Service administration program (`fsadm5`).
 
 ### Mail Service
 
