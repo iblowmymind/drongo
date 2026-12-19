@@ -75,6 +75,17 @@ fn a_posted_message_reaches_the_inbasket_with_its_envelope_and_body() {
     let mut w = Writer::default();
     w.bytes(&ib);
     assert_eq!(returned(s.call_inbasket(2, 6, &w.done())), vec![0, 0, 0, 1]);
+    // MakePermanent keeps what the session changed; after Logoff the
+    // session is gone and MakePermanent is a session error.
+    let mut w = Writer::default();
+    w.bytes(&ib);
+    assert_eq!(returned(s.call_inbasket(2, 9, &w.done())), Vec::<u8>::new());
+    let mut w = Writer::default();
+    w.bytes(&ib);
+    returned(s.call_inbasket(2, 4, &w.done()));
+    let mut w = Writer::default();
+    w.bytes(&ib);
+    assert!(matches!(s.call_inbasket(2, 9, &w.done()), Outcome::Abort { .. }));
 }
 
 #[test]

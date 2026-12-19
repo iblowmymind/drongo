@@ -617,6 +617,15 @@ impl Service {
                 }
                 Outcome::Return(Vec::new())
             }
+            // MakePermanent [session]: status changes and deletions are
+            // kept as they are made, so there is nothing left to keep.
+            9 => {
+                let t = Self::read_session(r)?;
+                if self.session_mailbox(t).is_none() {
+                    return Ok(abort(SESSION, &[0]));
+                }
+                Outcome::Return(Vec::new())
+            }
             _ => Outcome::Reject(Reject::NoSuchProcedure),
         })
     }
