@@ -944,6 +944,10 @@ impl crate::exec::term::Term for Script {
     fn echoes(&self) -> bool {
         true
     }
+
+    fn page(&self) -> usize {
+        0
+    }
 }
 
 fn executive_run(c: &Call) -> Result<Value, Fault> {

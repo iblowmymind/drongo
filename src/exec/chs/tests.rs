@@ -44,8 +44,10 @@ fn genesis_adds_the_first_user_and_domain_access_then_logon_and_enable_work() {
     assert!(out.contains("Done. Tom Sawyer:Drongo:Xerox granted Admin access to Drongo:Xerox."), "{out}");
     assert!(!srv.genesis());
     // Out of Genesis, an administrator's command is refused until Enable.
+    // Add User isn't there to be typed: SPACE and RETURN flash a "?" and
+    // the line stays.
     let out = session(&srv, "clearinghouse\radd user\r");
-    assert!(out.contains("user ?"), "{out}");
+    assert!(out.ends_with("CHS>adduser") && !out.contains("First Name"), "{out}");
     let out = session(&srv, "logon\rTom Sawyer\rfence\renable\rclearinghouse\rshow user\rTom Sawyer\r");
     assert!(out.contains("CHS!Show user"), "{out}");
     assert!(out.contains("Full name: Tom Sawyer:Drongo:Xerox\nDescription: System Administrator"), "{out}");
@@ -54,7 +56,7 @@ fn genesis_adds_the_first_user_and_domain_access_then_logon_and_enable_work() {
 #[test]
 fn a_new_domain_in_a_new_organization_is_confirmed_twice_and_listed() {
     let srv = server("domain");
-    let out = session(&srv, &format!("{GENESIS}logon\rTom Sawyer\rfence\renable\rclearinghouse\radd domain\rSales:Acme\ry\rorgpw\ry\rlist domains\r*:Acme\r"));
+    let out = session(&srv, &format!("{GENESIS}logon\rTom Sawyer\rfence\renable\radd domain\rSales:Acme\ry\rorgpw\ry\rlist domains\r*:Acme\r"));
     assert!(out.contains("Organization Acme does not exist.\nCreating new Organization Acme on this CHS. Confirm? (Y/N): "), "{out}");
     assert!(out.contains("Domain Sales:Acme does not exist.\nCreating new Domain Sales:Acme on this CHS. Confirm? (Y/N): "), "{out}");
     assert!(out.contains("Pattern: *:Acme\nSales:Acme\n"), "{out}");
@@ -64,13 +66,13 @@ fn a_new_domain_in_a_new_organization_is_confirmed_twice_and_listed() {
 fn groups_take_members_and_a_user_may_change_only_their_own_password() {
     let srv = server("group");
     let keys = format!(
-        "{GENESIS}logon\rTom Sawyer\rfence\renable\rclearinghouse\r\
+        "{GENESIS}logon\rTom Sawyer\rfence\renable\r\
          add user\rJohn\rSmith\rsecret\r\r\r\ry\rn\r\
          add group\rSysAdmin\rAdministrators\r\
          add member\rSysAdmin\rJohn Smith\rn\r\
          list members\rSysAdmin\r\
          logoff\rlogon\rJohn Smith\rsecret\r\
-         clearinghouse\rchange password\rTom Sawyer\r\
+         change password\rTom Sawyer\r\
          change password\r\rnewpw\ry\r"
     );
     let out = session(&srv, &keys);
@@ -86,7 +88,7 @@ fn groups_take_members_and_a_user_may_change_only_their_own_password() {
 fn an_alias_stands_for_its_user_until_deleted() {
     let srv = server("alias");
     let keys = format!(
-        "{GENESIS}logon\rTom Sawyer\rfence\renable\rclearinghouse\r\
+        "{GENESIS}logon\rTom Sawyer\rfence\renable\r\
          add alias\rTom Sawyer\rTS\rn\r\
          show user\rTS\r\
          delete alias\rTS\ry\r\

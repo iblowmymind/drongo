@@ -42,32 +42,101 @@ fn a_command_is_typed_as_far_as_each_word_is_unique() {
     assert!(out.contains("Server Name: Drongo:Drongo:Xerox"));
 }
 
+/// Type `keys` and return what was written, before any BACKSPACE.
+fn raw(srv: &Arc<Server>, keys: &str) -> String {
+    let mut t = Script::typing(keys);
+    {
+        let mut s = Session::new(srv.clone(), &mut t, "test".into(), false);
+        s.run();
+    }
+    t.out
+}
+
+/// The flashing question mark: shown and taken back four times.
+const FLASH: &str = "?\x08 \x08?\x08 \x08?\x08 \x08?\x08 \x08";
+
 #[test]
 fn space_completes_a_word_and_escape_the_whole_command() {
     let srv = server("complete");
-    let out = session(&srv, "sh \x1b\x03", false);
-    // "sh" is Show; ESC alone can't finish (Show has several objects): bell.
-    assert!(out.starts_with(">Show \x07\nCommand Cancelled"), "{out:?}");
+    // "sh" SPACE is Show; ESC can't finish (Show has several objects), so
+    // the question mark flashes and the line stays for Ctrl-C.
+    let out = raw(&srv, "sh \x1b\x03");
+    assert!(out.starts_with(&format!(">sh\x08 \x08\x08 \x08Show {FLASH}\nCommand Cancelled\n>")), "{out:?}");
     let out = session(&srv, "sh ti\x1b\r", false);
     assert!(out.contains("Show Time\n") && out.contains("(offset from GMT: "), "{out:?}");
+    // SPACE with no word begun does nothing.
+    let out = raw(&srv, " \x03");
+    assert!(out.starts_with(">\nCommand Cancelled"), "{out:?}");
 }
 
 #[test]
-fn input_the_executive_cannot_take_is_answered_with_a_question_mark() {
+fn space_on_a_word_several_begin_goes_as_far_as_they_agree() {
+    let srv = server("agree");
+    // Show Server Log and Show Scavenger Log: "s" agrees no further, so it
+    // flashes; "se" is only Server.
+    let out = raw(&srv, "sh s \x03");
+    assert!(out.starts_with(&format!(">sh\x08 \x08\x08 \x08Show s{FLASH}\n")), "{out:?}");
+    let out = session(&srv, "sh se \x03", false);
+    assert!(out.starts_with(">Show Server \n"), "{out:?}");
+}
+
+#[test]
+fn input_the_executive_cannot_take_flashes_a_question_mark_and_stays_to_be_put_right() {
     let srv = server("unknown");
-    let out = session(&srv, "frobnicate\r", false);
-    assert!(out.starts_with(">frobnicate ?\n>"), "{out}");
+    // RETURN on a line that names no command: the "?" flashes, the line
+    // stays; Ctrl-X takes it back to the prompt and RETURN gives a new one.
+    let out = raw(&srv, "frobnicate\r\x18\r");
+    assert!(out.starts_with(&format!(">frobnicate{FLASH}{}\n>", "\x08 \x08".repeat(10))), "{out:?}");
+    // Put right with BACKSPACE, the same line runs.
+    let out = session(&srv, "list servicesx\r\x08\r", false);
+    assert!(out.starts_with(">List services\nDrongo Network Services. Version"), "{out}");
     // Quit Connection exists only on a remote Executive.
-    assert!(session(&srv, "quit\r", false).contains("quit ?"));
+    assert!(raw(&srv, "quit\r").starts_with(&format!(">quit{FLASH}")));
 }
 
 #[test]
-fn a_question_mark_lists_the_verbs_and_after_a_verb_its_objects() {
+fn a_question_mark_lists_the_verbs_then_puts_the_prompt_and_the_line_back() {
     let srv = server("help");
+    // Nothing typed: the verbs and the contexts' first words, eight in,
+    // joined by commas; then the prompt again.
     let out = session(&srv, "?", false);
-    assert!(out.contains("Activate") && out.contains("Logon") && out.contains("Clearinghouse"), "{out}");
-    let out = session(&srv, "list ?", false);
-    assert!(out.contains("Executives") && out.contains("Services") && !out.contains("Logon"), "{out}");
+    assert!(out.starts_with(">?\n        Activate, Add, Change, "), "{out}");
+    assert!(out.contains(" Boot, Clearinghouse, External,\n        File, ") && out.ends_with("Pup, Time\n>"), "{out}");
+    // After a letter, each verb's commands on a line: the first in full,
+    // the rest by their objects; the line comes back to be finished.
+    let out = session(&srv, "l?ist se\r", false);
+    assert!(out.starts_with(">l?\n        List Executives, Files, Management Tokens, Scavenger Logs, Services,\n        Software Options, Stations\n        Logon\n>List se\n"), "{out}");
+    assert!(out.contains("Drongo Network Services. Version"), "{out}");
+    // Nothing matches: so the Executive says.
+    let out = session(&srv, "zz?", false);
+    assert!(out.starts_with(">zz?\nNo such command available\n>zz"), "{out}");
+}
+
+#[test]
+fn in_a_context_its_verbs_come_first_a_blank_line_then_the_servers_but_not_its_own_name() {
+    let srv = server("help-context");
+    let out = session(&srv, "clearinghouse\r?", false);
+    assert!(out.contains("CHS>?\n        Add, Change, Delete, List, Show\n\n        Activate, "), "{out}");
+    let listing = &out[out.find("CHS>?").unwrap()..];
+    assert!(!listing.contains("Clearinghouse"), "{listing}");
+    let out = session(&srv, "clearinghouse\rl?", false);
+    assert!(out.contains("CHS>l?\n        List Aliases, Clearinghouse Services, Domains,\n"), "{out}");
+    assert!(out.contains("Workstations\n\n        List Executives, "), "{out}");
+}
+
+#[test]
+fn a_long_listing_stops_at_more_until_a_key_and_ctrl_c_there_cancels() {
+    let srv = server("more");
+    let mut t = Script::typing("show profile\r \x03");
+    t.page = 5;
+    {
+        let mut s = Session::new(srv.clone(), &mut t, "test".into(), false);
+        s.run();
+    }
+    let first = t.out.find("(more?)").expect("a (more?)");
+    assert_eq!(t.out[..first].matches('\n').count(), 5, "{:?}", t.out);
+    assert!(t.out.contains(&format!("(more?){}", "\x08 \x08".repeat(7))), "{:?}", t.out);
+    assert!(t.out.contains("Command Cancelled\n>"), "{:?}", t.out);
 }
 
 #[test]
@@ -151,3 +220,5 @@ fn an_unloaded_service_is_not_run_and_stays_off_the_active_list() {
     assert!(out.contains("Clearinghouse Service activated.") && out.contains("Clearinghouse Service run."), "{out}");
     assert_eq!(srv.state(Service::Clearinghouse), Some(crate::server::Run::Started));
 }
+
+

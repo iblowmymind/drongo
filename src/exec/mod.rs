@@ -1,15 +1,20 @@
 //! The Services Executive: the command interpreter a Xerox server offers
 //! at its console and, remotely, to System Administrators.
 //!
-//! As the Server Operation and Maintenance booklet describes it: commands
-//! are a verb and an object ("List Services"), each word typed only as far
-//! as it is unique; SPACE completes a word and ESC the whole command,
-//! RETURN runs it, and input the Executive can't take is answered with a
-//! question mark.  `?` lists the verbs available (the context's, a blank
-//! line, then the server's and the context names), and after a verb, its
-//! objects.  BACKSPACE (Ctrl-H) deletes a character, Ctrl-W a word,
-//! Ctrl-X the line, and Ctrl-C cancels.  Commands ask for what they need
-//! ("User name:", "Enter choice number:").
+//! As the Server Operation and Maintenance booklet describes it, and as
+//! the Services 11 Executive's command reader does it: commands are a verb
+//! and an object ("List Services"), each word typed only as far as it is
+//! unique; SPACE completes a word (or takes it as far as the words it
+//! begins agree), ESC the whole command, RETURN runs it, and what can't be
+//! taken flashes a `?` and stays on the line to be put right.  `?` lists
+//! what can be typed eight spaces in (with nothing typed, the context's
+//! verbs, a blank line, then the server's and the first words of the
+//! other contexts; after a word or part of one, each verb's commands on a
+//! line, "List Executives, Services, Volumes"), then puts the prompt and
+//! the line back.  BACKSPACE (Ctrl-H) deletes a character, Ctrl-W a word,
+//! Ctrl-X the line, and Ctrl-C cancels.  Output stops at each screenful
+//! with "(more?)" until a key.  Commands ask for what they need ("User
+//! name:", "Enter choice number:").
 //!
 //! The prompt is `>`, or `!` once a System Administrator has enabled;
 //! in a service's context the service's acronym comes first (`CHS>`).
@@ -75,8 +80,13 @@ pub enum Stop {
 }
 
 impl From<io::Error> for Stop {
-    fn from(_: io::Error) -> Stop {
-        Stop::Hangup
+    /// Ctrl-C at "(more?)" cancels the command; any other failure means
+    /// the user has gone.
+    fn from(e: io::Error) -> Stop {
+        match e.get_ref().is_some_and(|x| x.is::<MoreCancelled>()) {
+            true => Stop::Cancel,
+            false => Stop::Hangup,
+        }
     }
 }
 
@@ -110,17 +120,9 @@ pub enum Echo {
 /// with an answer already typed if `default` is given; Ctrl-C cancels.
 pub fn ask_on(term: &mut dyn Term, prompt: &str, echo: Echo, default: &str) -> Result<String, Stop> {
     term.put(&format!("{prompt}: "))?;
-    let r = edit(term, echo, None, default)?;
+    let l = edit(term, echo, None, default)?;
     term.put("\n")?;
-    match r {
-        Edited::Line(l) | Edited::Help(l) => Ok(l.trim().to_string()),
-    }
-}
-
-/// What the line editor ended with.
-enum Edited {
-    Line(String),
-    Help(String),
+    Ok(l.trim().to_string())
 }
 
 /// What SPACE or ESC asks to complete.
@@ -130,10 +132,112 @@ enum Complete {
     Command,
 }
 
+/// What the command line's keys work over: the prompt it is refilled
+/// after, and what is listed, completed and taken.
+struct CommandLine<'c> {
+    prompt: &'c str,
+    cmds: &'c [&'static Command],
+    contexts: &'c [Service],
+}
+
+impl CommandLine<'_> {
+    fn complete(&self, buf: &str, how: Complete) -> Option<String> {
+        completion(self.cmds, self.contexts, buf, how)
+    }
+
+    /// Whether RETURN can take the line: nothing, a context, or one command.
+    fn takes(&self, buf: &str) -> bool {
+        let typed: Vec<&str> = buf.split_whitespace().collect();
+        typed.is_empty() || self.contexts.iter().any(|s| matches_words(s.name(), &typed, true)) || resolve(self.cmds, &typed).is_some()
+    }
+}
+
+/// A terminal that stops at each screenful with "(more?)" until a key
+/// (Ctrl-C there cancels the command), as the Services Executive does.
+pub struct Pager<'a> {
+    inner: &'a mut dyn Term,
+    /// Lines written since the user last typed.
+    lines: usize,
+}
+
+/// The error a Ctrl-C at "(more?)" ends output with.
+#[derive(Debug)]
+struct MoreCancelled;
+
+impl std::fmt::Display for MoreCancelled {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("cancelled at (more?)")
+    }
+}
+
+impl std::error::Error for MoreCancelled {}
+
+impl<'a> Pager<'a> {
+    pub fn new(inner: &'a mut dyn Term) -> Pager<'a> {
+        Pager { inner, lines: 0 }
+    }
+
+    pub fn put(&mut self, s: &str) -> io::Result<()> {
+        let page = self.inner.page();
+        if page == 0 {
+            return self.inner.put(s);
+        }
+        let mut rest = s;
+        while let Some(i) = rest.find('\n') {
+            self.inner.put(&rest[..=i])?;
+            rest = &rest[i + 1..];
+            self.lines += 1;
+            if self.lines >= page {
+                self.more()?;
+            }
+        }
+        self.inner.put(rest)
+    }
+
+    pub fn key(&mut self) -> io::Result<u8> {
+        self.lines = 0;
+        self.inner.key()
+    }
+
+    pub fn echoes(&self) -> bool {
+        self.inner.echoes()
+    }
+
+    fn more(&mut self) -> io::Result<()> {
+        const MORE: &str = "(more?)";
+        self.inner.put(MORE)?;
+        let k = self.inner.key()?;
+        self.inner.put(&"\x08 \x08".repeat(MORE.len()))?;
+        self.lines = 0;
+        if k == term::CTRL_C {
+            return Err(io::Error::other(MoreCancelled));
+        }
+        Ok(())
+    }
+}
+
+impl Term for Pager<'_> {
+    fn put(&mut self, s: &str) -> io::Result<()> {
+        Pager::put(self, s)
+    }
+
+    fn key(&mut self) -> io::Result<u8> {
+        Pager::key(self)
+    }
+
+    fn echoes(&self) -> bool {
+        Pager::echoes(self)
+    }
+
+    fn page(&self) -> usize {
+        self.inner.page()
+    }
+}
+
 /// An Executive session on one terminal.
 pub struct Session<'a> {
     pub server: Arc<Server>,
-    pub term: &'a mut dyn Term,
+    pub term: Pager<'a>,
     pub logon: Logon,
     pub context: Option<Service>,
     /// This Executive as List Executives shows it.
@@ -147,7 +251,7 @@ pub struct Session<'a> {
 impl<'a> Session<'a> {
     pub fn new(server: Arc<Server>, term: &'a mut dyn Term, host: String, remote: bool) -> Session<'a> {
         let info = server.executive_opened(host);
-        Session { server, term, logon: Logon::Off, context: None, info, remote, chs_default: None }
+        Session { server, term: Pager::new(term), logon: Logon::Off, context: None, info, remote, chs_default: None }
     }
 
     pub fn say(&mut self, s: &str) -> io::Result<()> {
@@ -200,6 +304,12 @@ impl<'a> Session<'a> {
         v
     }
 
+    /// The contexts that can be set: the services running, but not the
+    /// one already set.
+    fn contexts(&self) -> Vec<Service> {
+        self.server.contexts().into_iter().filter(|s| Some(*s) != self.context).collect()
+    }
+
     /// Run commands until the user goes.
     pub fn run(&mut self) {
         loop {
@@ -227,18 +337,11 @@ impl<'a> Session<'a> {
     /// Read and run one command line.
     fn command(&mut self) -> Outcome {
         let cmds = self.available();
-        let contexts = self.server.contexts();
-        let complete = |buf: &str, how: Complete| completion(&cmds, &contexts, buf, how);
-        let line = match edit(self.term, Echo::Plain, Some(&complete), "")? {
-            Edited::Help(buf) => {
-                self.term.put("?\n")?;
-                let text = help(&cmds, &contexts, &buf);
-                self.term.put(&text)?;
-                return Ok(());
-            }
-            Edited::Line(l) => l,
-        };
-        let typed: Vec<&str> = line.split_whitespace().collect();
+        let contexts = self.contexts();
+        let prompt = self.prompt();
+        let line = CommandLine { prompt: &prompt, cmds: &cmds, contexts: &contexts };
+        let typed_line = edit(&mut self.term, Echo::Plain, Some(&line), "")?;
+        let typed: Vec<&str> = typed_line.split_whitespace().collect();
         if typed.is_empty() {
             self.term.put("\n")?;
             return Ok(());
@@ -253,6 +356,8 @@ impl<'a> Session<'a> {
                 self.term.put("\n")?;
                 (c.run)(self)
             }
+            // Only a terminal that shows what is typed itself gets here:
+            // the line has gone, so the question mark ends it.
             None => self.term.put(" ?\n").map_err(Stop::from),
         }
     }
@@ -273,7 +378,7 @@ impl<'a> Session<'a> {
     }
 
     fn ask_full(&mut self, prompt: &str, echo: Echo, default: &str) -> Result<String, Stop> {
-        ask_on(self.term, prompt, echo, default)
+        ask_on(&mut self.term, prompt, echo, default)
     }
 
     /// A yes-or-no question: `Confirm? (Y/N): `.
@@ -377,7 +482,8 @@ fn names<'c>(cmds: &'c [&'static Command], contexts: &'c [Service]) -> impl Iter
 }
 
 /// The line SPACE (one word) or ESC (the whole command) completes `buf`
-/// to, or None (the bell) if what is typed is not unique.
+/// to, or None (a flashing `?`) if what is typed names nothing or
+/// several.  SPACE on a word several begin takes it as far as they agree.
 fn completion(cmds: &[&'static Command], contexts: &[Service], buf: &str, how: Complete) -> Option<String> {
     let typed: Vec<&str> = buf.split_whitespace().collect();
     if typed.is_empty() {
@@ -396,68 +502,144 @@ fn completion(cmds: &[&'static Command], contexts: &[Service], buf: &str, how: C
     if let Some(w) = words.iter().find(|w| w.eq_ignore_ascii_case(typed[i])) {
         words = vec![w];
     }
-    if words.len() != 1 {
-        return None;
-    }
     let mut done: Vec<&str> = typed[..i].to_vec();
     // Earlier words as their commands spell them.
     if let Some(n) = found.first() {
         done = n.split(' ').take(i).collect();
     }
-    done.push(words[0]);
-    Some(format!("{} ", done.join(" ")))
+    match words.as_slice() {
+        [] => None,
+        [w] => {
+            done.push(w);
+            Some(format!("{} ", done.join(" ")))
+        }
+        [first, rest @ ..] if how == Complete::Word => {
+            let agree = rest.iter().fold(first.len(), |n, w| first.bytes().zip(w.bytes()).take(n).take_while(|(a, b)| a.eq_ignore_ascii_case(b)).count());
+            (agree > typed[i].len()).then(|| {
+                done.push(&first[..agree]);
+                done.join(" ")
+            })
+        }
+        _ => None,
+    }
 }
 
-/// What `?` shows after `buf`: with nothing typed, the context's verbs, a
-/// blank line, then the server's verbs and the context names; after a
-/// verb, the words that can follow it.
+/// Help lines start this far in.
+const INDENT: &str = "        ";
+/// Help lines wrap before this column.
+const WIDTH: usize = 80;
+
+/// What `?` lists after `buf`, as the Services 11 Executive does: with
+/// nothing typed, the verbs, the context's on a line of their own, a
+/// blank line, then the server's and the first words of the contexts that
+/// can be set; after a word or part of one, each verb's commands that
+/// match on a line, the first in full and the rest by what follows the
+/// verb ("List Executives, Services, Volumes").  Every line starts a new
+/// one; empty when nothing matches.
 fn help(cmds: &[&'static Command], contexts: &[Service], buf: &str) -> String {
     let typed: Vec<&str> = buf.split_whitespace().collect();
-    // A word typed in full (followed by a space) asks for what follows it.
-    let complete_words = if buf.ends_with(' ') { typed.len() } else { typed.len().saturating_sub(1) };
-    let pos = complete_words;
-    let next = |group: &mut dyn Iterator<Item = &'static str>| -> Vec<&'static str> {
-        let mut v: Vec<&'static str> = group.filter(|n| matches_words(n, &typed, false)).filter_map(|n| n.split(' ').nth(pos)).collect();
-        v.sort_unstable();
+    let own: Vec<&'static str> = cmds.iter().filter(|c| c.context.is_some()).map(|c| c.words).collect();
+    let server: Vec<&'static str> = cmds.iter().filter(|c| c.context.is_none()).map(|c| c.words).collect();
+    let ctx: Vec<&'static str> = contexts.iter().map(|s| s.name()).collect();
+    let sorted = |mut v: Vec<&'static str>| {
+        v.sort_unstable_by_key(|w| w.to_ascii_lowercase());
         v.dedup();
         v
     };
-    let own = next(&mut cmds.iter().filter(|c| c.context.is_some()).map(|c| c.words));
-    let server = next(&mut cmds.iter().filter(|c| c.context.is_none()).map(|c| c.words).chain(if pos == 0 { contexts.iter().map(|s| s.name()).collect::<Vec<_>>() } else { Vec::new() }));
+    let first = |v: &[&'static str]| sorted(v.iter().filter_map(|n| n.split(' ').next()).collect());
     let mut out = String::new();
-    if !own.is_empty() {
-        out.push_str(&columns(&own));
-        out.push('\n');
+    if typed.is_empty() {
+        let own = first(&own);
+        let mut rest = first(&server);
+        rest.extend(first(&ctx));
+        if !own.is_empty() {
+            out.push_str(&help_line(&own));
+            if !rest.is_empty() {
+                out.push('\n');
+            }
+        }
+        if !rest.is_empty() {
+            out.push_str(&help_line(&rest));
+        }
+        return out;
     }
-    out.push_str(&columns(&server));
-    out
-}
-
-fn columns(words: &[&str]) -> String {
-    let mut out = String::new();
-    let mut col = 0;
-    for w in words {
-        if col > 0 && col + w.len() + 2 > 72 {
+    let matching = |v: &[&'static str]| -> Vec<&'static str> { sorted(v.iter().copied().filter(|n| matches_words(n, &typed, false)).collect()) };
+    for (pass, group) in [matching(&own), matching(&server), matching(&ctx)].into_iter().enumerate() {
+        if pass == 1 && !out.is_empty() && !group.is_empty() {
             out.push('\n');
-            col = 0;
         }
-        if col > 0 {
-            out.push_str("  ");
-            col += 2;
+        let mut verbs: Vec<&str> = group.iter().filter_map(|n| n.split(' ').next()).collect();
+        verbs.dedup_by(|a, b| a.eq_ignore_ascii_case(b));
+        for verb in verbs {
+            let mut items: Vec<String> = Vec::new();
+            for n in group.iter().filter(|n| n.split(' ').next() == Some(verb)) {
+                match items.is_empty() {
+                    true => items.push((*n).to_string()),
+                    false => items.push(n.split_once(' ').map_or(*n, |(_, r)| r).to_string()),
+                }
+            }
+            let items: Vec<&str> = items.iter().map(String::as_str).collect();
+            out.push_str(&help_line(&items));
         }
-        out.push_str(w);
-        col += w.len();
-    }
-    if col > 0 {
-        out.push('\n');
     }
     out
 }
 
-/// Edit a line: printable keys, BACKSPACE, Ctrl-W, Ctrl-X; RETURN ends
-/// it, Ctrl-C cancels, and with a completer SPACE, ESC and `?` work too.
-/// A `default` is shown already typed; the first printable key replaces it.
-fn edit(term: &mut dyn Term, echo: Echo, complete: Option<&dyn Fn(&str, Complete) -> Option<String>>, default: &str) -> Result<Edited, Stop> {
+/// One help line: a new line, the indent, then the items joined by
+/// commas, wrapped under the first.
+fn help_line(items: &[&str]) -> String {
+    let mut out = format!("\n{INDENT}");
+    let mut col = INDENT.len();
+    for (i, it) in items.iter().enumerate() {
+        let last = i + 1 == items.len();
+        let need = it.len() + usize::from(!last);
+        if i > 0 {
+            if col + 1 + need > WIDTH {
+                out.push_str(&format!("\n{INDENT}"));
+                col = INDENT.len();
+            } else {
+                out.push(' ');
+                col += 1;
+            }
+        }
+        out.push_str(it);
+        col += it.len();
+        if !last {
+            out.push(',');
+            col += 1;
+        }
+    }
+    out
+}
+
+/// What `?` shows when nothing matches.
+const NO_COMMAND: &str = "No such command available";
+
+/// Flash a question mark, as the Executive does when it cannot take what
+/// was typed: `?` shown and taken back four times; the line stays.
+fn flash(term: &mut dyn Term) -> io::Result<()> {
+    for _ in 0..4 {
+        term.put("?")?;
+        pause(133);
+        term.put("\x08 \x08")?;
+        pause(67);
+    }
+    Ok(())
+}
+
+fn pause(ms: u64) {
+    if !cfg!(test) {
+        std::thread::sleep(std::time::Duration::from_millis(ms));
+    }
+}
+
+/// Edit a line: printable keys, BACKSPACE (Ctrl-H, DEL), Ctrl-W, Ctrl-X;
+/// RETURN ends it and Ctrl-C cancels.  On the command line SPACE completes
+/// a word, ESC the command, `?` lists what can be typed and puts the
+/// prompt and the line back, and what can't be taken (RETURN on a line
+/// that names no command) flashes a `?` and stays to be put right.  A
+/// `default` is shown already typed; the first printable key replaces it.
+fn edit(term: &mut dyn Term, echo: Echo, line: Option<&CommandLine>, default: &str) -> Result<String, Stop> {
     let mut buf = default.to_string();
     let mut fresh = !default.is_empty();
     let shows = !term.echoes();
@@ -483,7 +665,18 @@ fn edit(term: &mut dyn Term, echo: Echo, complete: Option<&dyn Fn(&str, Complete
         let k = term.key()?;
         let first = std::mem::replace(&mut fresh, false);
         match k {
-            term::RETURN => return Ok(Edited::Line(buf)),
+            term::RETURN => match line {
+                Some(l) if shows && !l.takes(&buf) => match l.complete(&buf, Complete::Command).filter(|new| l.takes(new)) {
+                    Some(new) => {
+                        let same = buf.bytes().zip(new.bytes()).take_while(|(a, b)| a == b).count();
+                        rub(term, buf.len() - same)?;
+                        show(term, &new[same..])?;
+                        return Ok(new);
+                    }
+                    None => flash(term)?,
+                },
+                _ => return Ok(buf),
+            },
             term::CTRL_C => {
                 if shows {
                     term.put("\n")?;
@@ -506,20 +699,41 @@ fn edit(term: &mut dyn Term, echo: Echo, complete: Option<&dyn Fn(&str, Complete
                 buf.clear();
                 rub(term, n)?;
             }
-            b'?' if complete.is_some() => return Ok(Edited::Help(buf)),
-            b' ' | term::ESCAPE if complete.is_some() && !buf.trim().is_empty() && (k == term::ESCAPE || !buf.ends_with(' ')) => {
+            b'?' if line.is_some() => {
+                let Some(l) = line else { continue };
+                if shows {
+                    term.put("?")?;
+                }
+                let text = help(l.cmds, l.contexts, &buf);
+                match text.is_empty() {
+                    true => term.put(&format!("\n{NO_COMMAND}"))?,
+                    false => term.put(&text)?,
+                }
+                term.put("\n")?;
+                term.put(l.prompt)?;
+                if shows {
+                    term.put(&buf)?;
+                } else {
+                    // A line-mode console can't keep the line: it starts again.
+                    buf.clear();
+                }
+            }
+            // SPACE with no word begun does nothing.
+            b' ' if line.is_some() && shows && (buf.is_empty() || buf.ends_with(' ')) => {}
+            b' ' | term::ESCAPE if line.is_some() && !buf.trim().is_empty() && (k == term::ESCAPE || !buf.ends_with(' ')) => {
+                let Some(l) = line else { continue };
                 let how = if k == b' ' { Complete::Word } else { Complete::Command };
-                match complete.and_then(|f| f(&buf, how)).filter(|new| *new != buf) {
+                match l.complete(&buf, how).filter(|new| *new != buf) {
                     Some(new) => {
                         let same = buf.bytes().zip(new.bytes()).take_while(|(a, b)| a == b).count();
                         rub(term, buf.len() - same)?;
                         show(term, &new[same..])?;
                         buf = new;
                     }
-                    None if k == b' ' && term.echoes() => buf.push(' '),
+                    None if k == b' ' && !shows => buf.push(' '),
                     None => {
                         if shows {
-                            term.put("\x07")?;
+                            flash(term)?;
                         }
                     }
                 }

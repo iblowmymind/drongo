@@ -23,7 +23,15 @@ pub trait Term {
     fn echoes(&self) -> bool {
         false
     }
+    /// Lines in a screenful: after so many, output stops at "(more?)"
+    /// until a key (0: never, for scripts and line-mode consoles).
+    fn page(&self) -> usize {
+        PAGE
+    }
 }
+
+/// A 24-line terminal's screenful, with the last line for "(more?)".
+pub const PAGE: usize = 23;
 
 const IAC: u8 = 255;
 const DONT: u8 = 254;
@@ -147,6 +155,10 @@ impl<R: BufRead, W: Write> Term for Console<R, W> {
     fn echoes(&self) -> bool {
         true
     }
+
+    fn page(&self) -> usize {
+        0
+    }
 }
 
 /// The process's own terminal, a key at a time: the Executive echoes and
@@ -266,12 +278,14 @@ impl Term for Channels {
 pub struct Script {
     pub keys: std::collections::VecDeque<u8>,
     pub out: String,
+    /// Lines before "(more?)"; 0 (the default) never stops.
+    pub page: usize,
 }
 
 impl Script {
     /// Keys as typed: `\r` is RETURN.
     pub fn typing(s: &str) -> Script {
-        Script { keys: s.bytes().collect(), out: String::new() }
+        Script { keys: s.bytes().collect(), out: String::new(), page: 0 }
     }
 }
 
@@ -283,6 +297,10 @@ impl Term for Script {
 
     fn key(&mut self) -> io::Result<u8> {
         self.keys.pop_front().ok_or_else(|| io::ErrorKind::UnexpectedEof.into())
+    }
+
+    fn page(&self) -> usize {
+        self.page
     }
 }
 
