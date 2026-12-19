@@ -37,6 +37,7 @@ pub mod ms;
 pub mod ps;
 pub mod format;
 pub mod term;
+pub mod test;
 
 use crate::catalog::Service;
 use crate::server::{ExecInfo, Server};
@@ -246,12 +247,14 @@ pub struct Session<'a> {
     pub remote: bool,
     /// The Clearinghouse context's default domain (Change Default).
     pub chs_default: Option<crate::chs::Name>,
+    /// The diagnostics, once Test has made them available.
+    pub diagnostics: Option<test::Diagnostics>,
 }
 
 impl<'a> Session<'a> {
     pub fn new(server: Arc<Server>, term: &'a mut dyn Term, host: String, remote: bool) -> Session<'a> {
         let info = server.executive_opened(host);
-        Session { server, term: Pager::new(term), logon: Logon::Off, context: None, info, remote, chs_default: None }
+        Session { server, term: Pager::new(term), logon: Logon::Off, context: None, info, remote, chs_default: None, diagnostics: None }
     }
 
     pub fn say(&mut self, s: &str) -> io::Result<()> {
@@ -298,6 +301,7 @@ impl<'a> Session<'a> {
             .chain(fs::COMMANDS)
             .chain(ps::COMMANDS)
             .chain(ms::COMMANDS)
+            .chain(test::COMMANDS)
             .filter(|c| (c.context.is_none() || c.context == self.context) && self.allowed(c.access) && (c.when)(self))
             .collect();
         v.sort_by_key(|c| c.context.is_none());

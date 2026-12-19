@@ -238,6 +238,8 @@ pub struct PupNet {
     router: Option<Arc<dyn services::Router>>,
     /// The zone time answers give.
     zone: Option<time::Zone>,
+    /// Where frames in and out are counted.
+    stats: Option<Arc<net::EtherStats>>,
 }
 
 impl PupNet {
@@ -280,6 +282,9 @@ impl PupNet {
         }
         if self.trace {
             self.log(format!("out {} > {} {:02x}{:02x} {} bytes {}", hex(&f[6..12]), hex(&f[0..6]), f[12], f[13], f.len(), hex(&f[14..f.len().min(40)])));
+        }
+        if let Some(st) = &self.stats {
+            st.frame_out(f.len());
         }
         if let Output::Ethernet10(tx) = &self.out {
             let _ = tx.send(f);
@@ -325,6 +330,9 @@ impl PupNet {
     fn receive(&self, f: &[u8], xns: &dyn Fn(&[u8])) {
         if f.len() < 14 {
             return;
+        }
+        if let Some(st) = &self.stats {
+            st.frame_in(f.len());
         }
         if self.trace {
             self.log(format!("in  {} > {} {:02x}{:02x} {} bytes {}", hex(&f[6..12]), hex(&f[0..6]), f[12], f[13], f.len(), hex(&f[14..f.len().min(40)])));
@@ -551,6 +559,7 @@ fn start_pup_services(
         trace: std::env::var("DUNNOCK_NETLOG").is_ok_and(|v| v.trim() == "2"),
         router: s.router.clone(),
         zone: s.zone,
+        stats: s.ethernet.clone(),
     });
     let primary = ours[0];
     let mut names: Vec<(String, u8, u32)> = servers.iter().zip(&ours).map(|(n, &h)| (n.clone(), h, 0)).collect();
@@ -627,6 +636,10 @@ fn start_pup_services(
 }
 
 const IDP_RIP: u8 = 1;
+pub(crate) const IDP_ECHO: u8 = 2;
+pub(crate) const XNS_ECHO_SOCKET: u16 = 2;
+pub(crate) const ECHO_REQUEST: u16 = 1;
+pub(crate) const ECHO_REPLY: u16 = 2;
 const IDP_PEX: u8 = 4;
 const IDP_OLD_PEX: u8 = 0o173;
 const XNS_RIP_SOCKET: u16 = 1;
@@ -650,6 +663,15 @@ pub(crate) fn xns_rip_or_time(idp: &[u8], here: xns::idp::Here, routes: &[([u8; 
     let dst_socket = u16::from_be_bytes([idp[16], idp[17]]);
     let payload = &idp[30..ln];
 
+    // Echo (socket 2, packet type 2): an echo request (1) comes back as a
+    // reply (2) with the rest of the data as it came.
+    if ptype == IDP_ECHO && dst_socket == XNS_ECHO_SOCKET && payload.len() >= 2 && u16::from_be_bytes([payload[0], payload[1]]) == ECHO_REQUEST {
+        let req = xns::idp::Packet::parse(idp)?;
+        let mut body = payload.to_vec();
+        body[..2].copy_from_slice(&ECHO_REPLY.to_be_bytes());
+        let src = xns::idp::Addr { net: here.net, host: here.host, socket: XNS_ECHO_SOCKET };
+        return Some(xns::idp::build(IDP_ECHO, req.src, src, &body));
+    }
     if ptype == IDP_RIP && dst_socket == XNS_RIP_SOCKET && payload.len() >= 2 && u16::from_be_bytes([payload[0], payload[1]]) == RIP_REQUEST {
         let mut body = Vec::with_capacity(8);
         body.extend_from_slice(&RIP_RESPONSE.to_be_bytes());
@@ -862,6 +884,11 @@ impl LocalLink {
                     if f[0..6] == net.here.host && net.routed(&f[14..]) {
                         // For another network, through the router.
                     } else if let Some(reply) = xns_rip_or_time(&f[14..], net.here, &routes, xns_time, time_clock_offset, net.zone, &|l| net.log(l)) {
+                        if reply.get(5) == Some(&IDP_ECHO) {
+                            if let Some(st) = &net.stats {
+                                st.echo(reply.len());
+                            }
+                        }
                         net.frame(f[6..12].try_into().unwrap(), ET_XNS, &reply);
                     } else if !xns.as_ref().is_some_and(|x| x.receive(&net, f)) {
                         boot.xns(&net, f);

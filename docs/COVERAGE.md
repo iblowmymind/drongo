@@ -64,6 +64,7 @@ Missing pieces of the sources: Services 11 `ServicesCommonSoftware.messages` (th
 | Inbasket (18) | 2 | 0 ChangeMessageStatus … 10 GetSize | all 11 (MakePermanent added) | none | done |
 | GAP (3) | 2, 3 | Reset, Create, Delete | 0, 2, 3 | `gapbase/p3.v3` | done; compare with `p3.v3` open |
 | Time (15) | 2 | broadcast request | served | — | done |
+| Echo (IDP type 2, socket 2) | — | echo request → reply | served, counted for Show Ethernet Statistics | — | done |
 | Boot (SPP/Simple) | — | | served | — | done; 8010 and 6085 boot to the Network Executive |
 
 ## Executive commands
@@ -308,7 +309,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Show Default | yes |  |  | done |
 | Show Delays | yes |  |  | done |
 | Show Domain | yes |  |  | done |
-| Show Ethernet Statistics | yes | yes |  | **missing** |
+| Show Ethernet Statistics | yes | yes |  | done (Test) |
 | Show File Service |  |  |  | done |
 | Show Files | yes | yes |  | **missing** |
 | Show Foreign Gateway | yes |  |  | **missing** |
@@ -371,7 +372,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Stop Trace |  |  | yes | **missing** |
 | Stop Univac 50 Emulation |  | yes |  | **missing** |
 | Store Files |  | yes |  | **missing** |
-| Test |  | yes |  | **missing** |
+| Test |  | yes |  | done |
 | Unload Service |  |  |  | done |
 | Unregister Server |  |  | yes | **missing** |
 | Verify Clearinghouse Entries |  | yes |  | done |
@@ -380,7 +381,8 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 
 ### Missing commands by service
 
-- Server: Copy Volume, Delete Remote Files, Display Summary Log, Expunge Service, Install Service, List Remote Files, Proceed, Register Server, Retrieve Files, Retrieve Remote Files, Run Files, Run Scavenger, Scavenge, Set Remote Directory, Set Software Options, Show Software Options, Show Connection Statistics, Show Ethernet Statistics, Show Files, Store Files, Test, Display Bad Page Table, Save Log.
+- Test (diagnostics): Echo, CIU, Floppy (and its Display Summary Log), Terminal. Done: Test, Show Ethernet Statistics, Dialer and RS232C (answer that the hardware is absent).
+- Server: Copy Volume, Delete Remote Files, Display Summary Log, Expunge Service, Install Service, List Remote Files, Proceed, Register Server, Retrieve Files, Retrieve Remote Files, Run Files, Run Scavenger, Scavenge, Set Remote Directory, Set Software Options, Show Software Options, Show Connection Statistics, Show Files, Store Files, Display Bad Page Table, Save Log.
 - Clearinghouse: Add/Change Print Service (Drongo has Rename Print Service), Backup, Compare Databases, Deactivate, Enable Manual Registration.
 - File Service: Backup File System, Copy Container, Delete Obsolete Backup Increments, Scavenge Volume, Show Backup Index, Stop Backup, List Contents, List File Attributes.
 - Mail Service: Add/Change/Delete/List/Show Foreign Gateway(s), Add/Delete/List Foreign Domain(s), Expunge Mail Gateway.

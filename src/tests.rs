@@ -385,6 +385,26 @@ fn multihost_ftp_over_three_megabit_ethernet() {
 }
 
 #[test]
+fn an_xns_echo_request_comes_back_as_a_reply_with_its_data() {
+    let mut echo = vec![0u8; 36];
+    echo[2..4].copy_from_slice(&36u16.to_be_bytes());
+    echo[5] = IDP_ECHO;
+    echo[16..18].copy_from_slice(&XNS_ECHO_SOCKET.to_be_bytes());
+    echo[22..28].copy_from_slice(&[0x00, 0x00, 0xaa, 0x11, 0x22, 0x33]);
+    echo[28..30].copy_from_slice(&0x4000u16.to_be_bytes());
+    echo[30..32].copy_from_slice(&ECHO_REQUEST.to_be_bytes());
+    echo[32..36].copy_from_slice(b"ping");
+    let reply = xns_rip_or_time(&echo, xns::idp::Here::default(), &[], false, 0, None, &|_| {}).expect("an echo reply");
+    assert_eq!(reply[5], IDP_ECHO);
+    assert_eq!(u16::from_be_bytes([reply[30], reply[31]]), ECHO_REPLY);
+    assert_eq!(&reply[32..36], b"ping");
+    assert_eq!(&reply[10..16], &[0x00, 0x00, 0xaa, 0x11, 0x22, 0x33], "back to the sender");
+    // A reply is not answered again.
+    echo[30..32].copy_from_slice(&ECHO_REPLY.to_be_bytes());
+    assert!(xns_rip_or_time(&echo, xns::idp::Here::default(), &[], false, 0, None, &|_| {}).is_none());
+}
+
+#[test]
 fn xns_rip_and_time_v1_v2_responses() {
     // RIP request on socket 1
     let mut rip = vec![0u8; 32];

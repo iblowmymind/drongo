@@ -101,7 +101,7 @@ fn a_question_mark_lists_the_verbs_then_puts_the_prompt_and_the_line_back() {
     // joined by commas; then the prompt again.
     let out = session(&srv, "?", false);
     assert!(out.starts_with(">?\n        Activate, Add, Change, "), "{out}");
-    assert!(out.contains(" Boot, Clearinghouse, External,\n        File, ") && out.ends_with("Pup, Time\n>"), "{out}");
+    assert!(out.contains(" Test, Unload, Boot, Clearinghouse,\n        External, File, ") && out.ends_with("Pup, Time\n>"), "{out}");
     // After a letter, each verb's commands on a line: the first in full,
     // the rest by their objects; the line comes back to be finished.
     let out = session(&srv, "l?ist se\r", false);
