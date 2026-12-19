@@ -409,6 +409,39 @@ impl Server {
         }
     }
 
+    /// Keep an RS-232-C port's configuration (replacing the port named
+    /// `was`) and its Clearinghouse entry: rs232CPort (its description),
+    /// the RS232CData record and the server's address.  A renamed port's
+    /// old entry goes.  The outer error is the configuration's, the inner
+    /// one the Clearinghouse's.
+    pub fn put_port(&self, was: Option<&str>, p: &crate::ecs::Port) -> Result<crate::chs::Result<()>, crate::prefix::Error> {
+        self.ecs.put(was, p)?;
+        if let Some(w) = was.filter(|w| !w.eq_ignore_ascii_case(&p.name)) {
+            let _ = self.chs.delete_object(&Name::parse(w, &Name::default()));
+        }
+        let n = Name::parse(&p.name, &Name::default());
+        let db = &self.chs;
+        Ok((|| {
+            db.create_organization(&n.organization)?;
+            db.create_domain(&n.organization, &n.domain)?;
+            if db.distinguished(&n).is_none() {
+                db.create_object(&n)?;
+            }
+            db.set_item(&n, crate::chs::property::RS232C_PORT, &crate::chs::string_item(&p.description))?;
+            db.set_item(&n, crate::chs::property::RS232C_DATA, &crate::ecs::data_item(p))?;
+            db.set_item(&n, crate::chs::property::ADDRESS_LIST, &crate::xns::address_item(self.courier_address()))?;
+            Ok(())
+        })())
+    }
+
+    /// Delete a port and its Clearinghouse entry; the error is the
+    /// Clearinghouse's, when the entry stays.
+    pub fn delete_port(&self, name: &str) -> crate::chs::Result<()> {
+        let r = self.chs.delete_object(&Name::parse(name, &Name::default())).map(|_| ());
+        let _ = self.ecs.delete(name);
+        r
+    }
+
     /// What the started services offer now.
     pub fn services_now(&self) -> Services {
         let run = self.lock().run.clone();

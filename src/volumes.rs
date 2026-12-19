@@ -23,7 +23,9 @@ pub enum State {
 }
 
 impl State {
-    fn text(self) -> &'static str {
+    pub const ALL: [State; 3] = [State::Closed, State::Open, State::Online];
+
+    pub fn text(self) -> &'static str {
         match self {
             State::Closed => "closed",
             State::Open => "open",
@@ -37,6 +39,11 @@ impl State {
             "open" => State::Open,
             _ => State::Closed,
         }
+    }
+
+    /// A state as typed, if it is one.
+    pub fn named(s: &str) -> Option<State> {
+        State::ALL.into_iter().find(|x| x.text().eq_ignore_ascii_case(s.trim()))
     }
 }
 

@@ -7,7 +7,6 @@
 
 use super::{Access, Command, Outcome, Session, Stop};
 use crate::catalog::Service;
-use crate::chs::{self, property, Name};
 use crate::ecs::{Port, DATA_BITS, PARITIES, SPEEDS, STOP_BITS, USES};
 use crate::server::Run;
 use std::sync::atomic::Ordering;
@@ -119,33 +118,15 @@ fn save(s: &mut Session, was: Option<&str>, p: &Port, done: &str) -> Outcome {
     if !s.confirm(&format!("Confirm this {PORT} information"))? {
         return Ok(());
     }
-    if let Err(e) = s.server.ecs.put(was, p) {
-        s.say(&e.to_string())?;
-        return Ok(());
-    }
-    if let Some(w) = was.filter(|w| !w.eq_ignore_ascii_case(&p.name)) {
-        let _ = s.server.chs.delete_object(&Name::parse(w, &Name::default()));
-    }
-    if let Err(e) = register(s, p) {
-        s.say(&format!("Name could not be updated in Clearinghouse: Clearinghouse reports {}", super::chs::problem(&e)))?;
+    match s.server.put_port(was, p) {
+        Err(e) => {
+            s.say(&e.to_string())?;
+            return Ok(());
+        }
+        Ok(Err(e)) => s.say(&format!("Name could not be updated in Clearinghouse: Clearinghouse reports {}", super::chs::problem(&e)))?,
+        Ok(Ok(())) => {}
     }
     s.say(&format!("Done.  {PORT} {} has been {done}.", p.name))?;
-    Ok(())
-}
-
-/// The port's Clearinghouse entry: rs232CPort (its description), the
-/// RS232CData record, and the server's address.
-fn register(s: &Session, p: &Port) -> chs::Result<()> {
-    let n = Name::parse(&p.name, &Name::default());
-    let db = &s.server.chs;
-    db.create_organization(&n.organization)?;
-    db.create_domain(&n.organization, &n.domain)?;
-    if db.distinguished(&n).is_none() {
-        db.create_object(&n)?;
-    }
-    db.set_item(&n, property::RS232C_PORT, &chs::string_item(&p.description))?;
-    db.set_item(&n, property::RS232C_DATA, &crate::ecs::data_item(p))?;
-    db.set_item(&n, property::ADDRESS_LIST, &crate::xns::address_item(s.server.courier_address()))?;
     Ok(())
 }
 
@@ -193,10 +174,9 @@ fn delete_port(s: &mut Session) -> Outcome {
         return Ok(());
     }
     s.say(&format!("Attempting to Delete RS232C Port entry for {} from Clearinghouse.", p.name))?;
-    if s.server.chs.delete_object(&Name::parse(&p.name, &Name::default())).is_err() {
+    if s.server.delete_port(&p.name).is_err() {
         s.say(&format!("You MUST manually delete the entry {} from the Clearinghouse Data.", p.name))?;
     }
-    let _ = s.server.ecs.delete(&p.name);
     s.say(&format!("Done.  {PORT} {} has been deleted.", p.name))?;
     Ok(())
 }
@@ -266,7 +246,7 @@ fn verify(s: &mut Session) -> Outcome {
     let _all = s.confirm("Should all entries be verified?")?;
     for p in s.server.ecs.ports().unwrap_or_default() {
         s.say(&format!("Attempting to update entry for {}, {}.", PORT, p.name))?;
-        if let Err(e) = register(s, &p) {
+        if let Ok(Err(e)) = s.server.put_port(Some(&p.name), &p) {
             s.say(&format!("Name could not be updated in Clearinghouse: Clearinghouse reports {}", super::chs::problem(&e)))?;
         }
     }

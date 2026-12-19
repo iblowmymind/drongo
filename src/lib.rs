@@ -1,17 +1,20 @@
-//! Local network services: the servers a Xerox workstation found on its
-//! Ethernet at PARC.  Dunnock uses them as the Ethernet attachment "Local
-//! network services", where they take the place of a network and answer
-//! the emulated machine directly; nothing here knows about the emulator,
-//! so a stand-alone server can use them as they are.  A client hands frames
-//! in and takes frames out through [`LocalLink`] (10 Mb Ethernet) or
-//! [`Pup3`] (3 Mb Ethernet), with the [`services::Services`] it wants on:
+//! Drongo: Xerox network services, the servers a Xerox workstation found
+//! on its Ethernet.  A server runs on a prefix folder ([`prefix`]) that
+//! holds its configuration and data, attaches to a NetHub or a host
+//! Ethernet adapter, and is managed at its Services Executive ([`exec`])
+//! or through the management API ([`api`]).  Emulators use the same
+//! services as an Ethernet attachment of their own, handing frames in and
+//! taking frames out through [`LocalLink`] (10 Mb Ethernet) or [`Pup3`]
+//! (3 Mb Ethernet), with the [`services::Services`] they want on:
 //!
 //! - **XNS boot** (Boot protocol SimpleRequest/SimpleData, packet type 9,
 //!   socket 10): the Ethernet ("6") boot, sending a boot file by its 48-bit
 //!   number in 512-byte pages, germs with their checksum word set as
 //!   BootSmash -c does; and its SPP variant (sppRequest), the file in SPP
 //!   data packets each pulled by the requester's acknowledgement, as the
-//!   XGV-PC (ViewBoard) germ asks for its boot file;
+//!   XGV-PC (ViewBoard) germ asks for its boot file.  The Boot Service
+//!   ([`boot_service`]) finds files through BootService.profile and loads
+//!   them from Etherboot floppies ([`floppy`]);
 //! - **Pup on the 10 Mb Ethernet**: Pup host numbers for the workstation
 //!   (XNS socket 9, as MiniEthernetDriverDLion asks, and 10 Mb Pup address
 //!   translation, Ethernet type 1001b); the Pup misc services (socket 4:
@@ -24,8 +27,11 @@
 //! - **Grapevine** (RSPoll 52b, RSEnquiry 50b), authenticating configured
 //!   users on both 3 Mb and 10 Mb Ethernet;
 //! - **XNS services** ([`xns`]): Courier over SPP on socket 5 and the
-//!   expanding ring broadcast; the Clearinghouse, Authentication, and
-//!   Filing versions 4 to 6 over the shared folders, each a file drawer.
+//!   expanding ring broadcast; the Clearinghouse and Authentication, Filing
+//!   4 to 6, Printing 3 (Interpress printed as a 4045 would, kept as PDF),
+//!   MailTransport 5 and Inbasket 2, and GAP 2 and 3 for Remote System
+//!   Administration and the External Communication Service's RS-232-C
+//!   ports ([`ecs`]), each line reaching a host over TCP.
 //!
 //! The protocol behaviour follows the Cedar 6.1 sources these were written
 //! against (PupStreamImpl, STPImpl, GVLocateImpl, GVNamesImpl,
@@ -36,6 +42,7 @@
 //! paused), [`time`] (calendar dates and clock offsets) and
 //! [`fs::write_atomic`].
 
+pub mod api;
 mod boot;
 pub mod boot_service;
 pub mod bsp;
@@ -542,7 +549,7 @@ fn start_pup_services(
             let ftp = Arc::new(ftp::Ftp {
                 store: store.clone(),
                 server: server.clone(),
-                herald: format!("{name} Pup FTP Server (Dunnock)"),
+                herald: format!("{name} Pup FTP Server (Drongo)"),
                 clock_offset,
             });
             let net2 = net.clone();

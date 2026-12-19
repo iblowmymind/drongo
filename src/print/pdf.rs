@@ -129,7 +129,7 @@ pub fn write(job: &Job) -> Vec<u8> {
     for off in &w.offsets[1..] {
         x.push_str(&format!("{off:010} 00000 n \n"));
     }
-    x.push_str(&format!("trailer\n<< /Size {count} /Root 1 0 R /Info << /Producer (Dunnock) /Title {} >> >>\nstartxref\n{xref}\n%%EOF\n", pdf_string(&job.title)));
+    x.push_str(&format!("trailer\n<< /Size {count} /Root 1 0 R /Info << /Producer (Drongo) /Title {} >> >>\nstartxref\n{xref}\n%%EOF\n", pdf_string(&job.title)));
     w.out.extend_from_slice(x.as_bytes());
     w.out
 }

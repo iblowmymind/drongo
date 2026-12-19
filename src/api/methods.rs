@@ -1,0 +1,810 @@
+//! The management API's methods: everything the Executive can see and
+//! change, as JSON.  Each method names the scope it needs.
+
+use super::tokens::{self, Scope, Token};
+use crate::catalog::Service;
+use crate::chs::{self, property, Name};
+use crate::exec::format;
+use crate::prefix::profile::{self, Kind};
+use crate::server::{Refused, Run, Server};
+use serde_json::{json, Map, Value};
+use std::sync::Arc;
+
+/// A JSON-RPC error.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Fault {
+    pub code: i64,
+    pub message: String,
+}
+
+pub const PARSE_ERROR: i64 = -32700;
+pub const INVALID_REQUEST: i64 = -32600;
+pub const NO_METHOD: i64 = -32601;
+pub const INVALID_PARAMS: i64 = -32602;
+/// The token may not call the method.
+pub const FORBIDDEN: i64 = -32003;
+/// The token is missing or unknown.
+pub const UNAUTHORIZED: i64 = -32001;
+/// The server refused or failed what was asked.
+pub const REFUSED: i64 = -32000;
+
+impl Fault {
+    pub fn new(code: i64, message: impl Into<String>) -> Fault {
+        Fault { code, message: message.into() }
+    }
+}
+
+fn bad(message: impl Into<String>) -> Fault {
+    Fault::new(INVALID_PARAMS, message)
+}
+
+fn refused(message: impl Into<String>) -> Fault {
+    Fault::new(REFUSED, message)
+}
+
+/// One call: the server, who calls and with what.
+pub struct Call<'a> {
+    pub server: &'a Arc<Server>,
+    pub token: &'a Token,
+    pub params: &'a Value,
+}
+
+impl Call<'_> {
+    fn text(&self, key: &str) -> Result<&str, Fault> {
+        self.params.get(key).and_then(Value::as_str).ok_or_else(|| bad(format!("\"{key}\" (a string) is required")))
+    }
+
+    fn text_or<'b>(&'b self, key: &str, default: &'b str) -> Result<&'b str, Fault> {
+        match self.params.get(key) {
+            None | Some(Value::Null) => Ok(default),
+            Some(v) => v.as_str().ok_or_else(|| bad(format!("\"{key}\" must be a string"))),
+        }
+    }
+
+    fn number(&self, key: &str) -> Result<Option<u64>, Fault> {
+        match self.params.get(key) {
+            None | Some(Value::Null) => Ok(None),
+            Some(v) => v.as_u64().map(Some).ok_or_else(|| bad(format!("\"{key}\" must be a whole number"))),
+        }
+    }
+
+    fn flag(&self, key: &str) -> Result<Option<bool>, Fault> {
+        match self.params.get(key) {
+            None | Some(Value::Null) => Ok(None),
+            Some(v) => v.as_bool().map(Some).ok_or_else(|| bad(format!("\"{key}\" must be true or false"))),
+        }
+    }
+
+    fn service(&self) -> Result<Service, Fault> {
+        let v = self.text("service")?;
+        Service::ALL.into_iter().find(|s| s.name().eq_ignore_ascii_case(v.trim()) || s.acronym().eq_ignore_ascii_case(v.trim())).ok_or_else(|| bad(format!("no service \"{v}\"")))
+    }
+
+    /// A Clearinghouse name from a parameter, completed with the server's
+    /// domain and organization.
+    fn name(&self, key: &str) -> Result<Name, Fault> {
+        let v = self.text(key)?;
+        if v.trim().is_empty() {
+            return Err(bad(format!("\"{key}\" is empty")));
+        }
+        Ok(Name::parse(&self.server.qualify(v), &Name::default()))
+    }
+
+    fn property(&self) -> Result<u32, Fault> {
+        self.number("property")?.and_then(|p| u32::try_from(p).ok()).ok_or_else(|| bad("\"property\" (a Clearinghouse property number) is required"))
+    }
+}
+
+pub struct Method {
+    pub name: &'static str,
+    pub scope: Scope,
+    pub summary: &'static str,
+    pub run: fn(&Call) -> Result<Value, Fault>,
+}
+
+const fn m(name: &'static str, scope: Scope, summary: &'static str, run: fn(&Call) -> Result<Value, Fault>) -> Method {
+    Method { name, scope, summary, run }
+}
+
+pub static METHODS: &[Method] = &[
+    m("system.methods", Scope::Read, "The methods, with the scope each needs.", methods),
+    m("system.whoami", Scope::Read, "The calling token's name and scope.", whoami),
+    m("server.info", Scope::Read, "The server's name, numbers, network and uptime.", server_info),
+    m("server.log", Scope::Read, "Server log lines, newest last {limit, before}.", server_log),
+    m("server.executives", Scope::Read, "The Executives open on the server.", executives),
+    m("server.stations", Scope::Read, "Stations on the server's hosted NetHub.", stations),
+    m("services.list", Scope::Read, "Every service: active, run, started.", services_list),
+    m("services.run", Scope::Operate, "Run a service {service}.", services_run),
+    m("services.start", Scope::Operate, "Start a run service {service}.", services_start),
+    m("services.stop", Scope::Operate, "Stop a run service {service}.", services_stop),
+    m("services.activate", Scope::Admin, "Put a service on the active list {service}.", services_activate),
+    m("services.deactivate", Scope::Admin, "Take a service off the active list {service}.", services_deactivate),
+    m("profile.get", Scope::Read, "Profile entries {section?}.", profile_get),
+    m("profile.set", Scope::Admin, "Change a profile entry {section, entry, value}.", profile_set),
+    m("chs.domains", Scope::Read, "Every organization and domain.", chs_domains),
+    m("chs.objects", Scope::Read, "Object names matching {pattern?, property?}.", chs_objects),
+    m("chs.object", Scope::Read, "An object's aliases and properties {name}.", chs_object),
+    m("chs.create", Scope::Admin, "Create an object {name}.", chs_create),
+    m("chs.delete", Scope::Admin, "Delete an object {name}.", chs_delete),
+    m("chs.alias.add", Scope::Admin, "Add an alias {alias, name}.", chs_alias_add),
+    m("chs.alias.delete", Scope::Admin, "Delete an alias {alias}.", chs_alias_delete),
+    m("chs.item.set", Scope::Admin, "Set an item property {name, property, text | words}.", chs_item_set),
+    m("chs.property.delete", Scope::Admin, "Delete a property {name, property}.", chs_property_delete),
+    m("chs.member.add", Scope::Admin, "Add a group member {name, property, member}.", chs_member_add),
+    m("chs.member.delete", Scope::Admin, "Delete a group member {name, property, member}.", chs_member_delete),
+    m("chs.password.set", Scope::Admin, "Set a user's password (simple and strong keys) {name, password}.", chs_password_set),
+    m("chs.user.add", Scope::Admin, "Add a user as Add User does {name, password, fileService?, description?}.", chs_user_add),
+    m("fs.volumes", Scope::Read, "File Service volumes and their drawers.", fs_volumes),
+    m("fs.volume.create", Scope::Admin, "Create a volume {name}.", fs_volume_create),
+    m("fs.volume.state", Scope::Admin, "Set a volume closed, open or online {name, state}.", fs_volume_state),
+    m("fs.drawer.add", Scope::Admin, "Add a file drawer {volume, name, owner, pageLimit?}.", fs_drawer_add),
+    m("fs.drawer.delete", Scope::Admin, "Delete a file drawer {volume, name}.", fs_drawer_delete),
+    m("print.printers", Scope::Read, "Printers, their queues and paper.", print_printers),
+    m("print.jobs", Scope::Read, "A printer's documents {printer, done?}.", print_jobs),
+    m("print.cancel", Scope::Operate, "Cancel a document {id}.", print_cancel),
+    m("print.printer.set", Scope::Operate, "Start or stop queuing and printing, change paper or substitution {name, queuing?, printing?, reason?, paper?, substitution?}.", print_printer_set),
+    m("mail.mailboxes", Scope::Read, "Mailboxes and how many messages each holds.", mail_mailboxes),
+    m("mail.mailbox.add", Scope::Admin, "Add a mailbox {name}.", mail_mailbox_add),
+    m("mail.mailbox.delete", Scope::Admin, "Delete a mailbox and its messages {name}.", mail_mailbox_delete),
+    m("ecs.ports", Scope::Read, "RS-232-C ports with their statistics.", ecs_ports),
+    m("ecs.port.put", Scope::Admin, "Add or change a port while the service is stopped {port, was?}.", ecs_port_put),
+    m("ecs.port.delete", Scope::Admin, "Delete a port while the service is stopped {name}.", ecs_port_delete),
+    m("boot.files", Scope::Read, "Boot files in the working directory, and the profile's.", boot_files),
+    m("boot.statistics", Scope::Read, "Boot and microcode requests.", boot_statistics),
+    m("tokens.list", Scope::Admin, "Management tokens (never their secrets).", tokens_list),
+    m("tokens.create", Scope::Admin, "Make a token {name, scope}; the secret is shown once.", tokens_create),
+    m("tokens.delete", Scope::Admin, "Take a token away {name}.", tokens_delete),
+    m("executive.run", Scope::Admin, "Type into an enabled Executive and return what it shows {input}.", executive_run),
+];
+
+/// Call a method as a token.
+pub fn dispatch(server: &Arc<Server>, token: &Token, method: &str, params: &Value) -> Result<Value, Fault> {
+    let Some(m) = METHODS.iter().find(|m| m.name == method) else { return Err(Fault::new(NO_METHOD, format!("no method \"{method}\""))) };
+    if token.scope < m.scope {
+        return Err(Fault::new(FORBIDDEN, format!("{} needs a token with {} scope", m.name, m.scope.name())));
+    }
+    if !(params.is_object() || params.is_null()) {
+        return Err(bad("params must be an object"));
+    }
+    let r = (m.run)(&Call { server, token, params });
+    if m.scope > Scope::Read {
+        let outcome = match &r {
+            Ok(_) => "done".to_string(),
+            Err(f) => format!("refused: {}", f.message),
+        };
+        server.log("Management", &format!("{} called {} ({outcome})", token.name, m.name));
+    }
+    r
+}
+
+// --- System and server ---
+
+fn methods(_: &Call) -> Result<Value, Fault> {
+    Ok(Value::Array(METHODS.iter().map(|m| json!({"name": m.name, "scope": m.scope.name(), "summary": m.summary})).collect()))
+}
+
+fn whoami(c: &Call) -> Result<Value, Fault> {
+    Ok(json!({"name": c.token.name, "scope": c.token.scope.name()}))
+}
+
+fn server_info(c: &Call) -> Result<Value, Fault> {
+    let s = c.server;
+    Ok(json!({
+        "name": s.name(),
+        "description": s.profile(profile::SERVER, "Server Description"),
+        "version": env!("CARGO_PKG_VERSION"),
+        "networkNumber": s.network_number(),
+        "processor": format::processor(s.processor()),
+        "network": s.attachment(),
+        "started": s.started,
+        "now": crate::store::now_unix(),
+        "prefix": s.prefix.root.display().to_string(),
+    }))
+}
+
+fn server_log(c: &Call) -> Result<Value, Fault> {
+    let limit = c.number("limit")?.unwrap_or(100).clamp(1, 1000);
+    let before = c.number("before")?.map_or(i64::MAX, |b| i64::try_from(b).unwrap_or(i64::MAX));
+    let conn = c.server.prefix.config.lock();
+    let mut q = conn.prepare("SELECT id, time, source, message FROM (SELECT * FROM log WHERE id < ?1 ORDER BY id DESC LIMIT ?2) ORDER BY id").map_err(|e| refused(e.to_string()))?;
+    let rows = q
+        .query_map(rusqlite::params![before, limit as i64], |r| Ok(json!({"id": r.get::<_, i64>(0)?, "time": r.get::<_, i64>(1)?, "source": r.get::<_, String>(2)?, "message": r.get::<_, String>(3)?})))
+        .map_err(|e| refused(e.to_string()))?;
+    Ok(Value::Array(rows.flatten().collect()))
+}
+
+fn executives(c: &Call) -> Result<Value, Fault> {
+    Ok(Value::Array(
+        c.server
+            .executives()
+            .iter()
+            .map(|e| {
+                let user = e.user();
+                json!({"host": e.host, "created": e.created, "lastActivity": e.last_activity(), "user": user.as_ref().map(|(u, _)| u.name.clone()), "enabled": user.is_some_and(|(_, en)| en)})
+            })
+            .collect(),
+    ))
+}
+
+fn stations(c: &Call) -> Result<Value, Fault> {
+    Ok(match c.server.stations() {
+        Some(v) => Value::Array(v.iter().map(|s| json!({"id": s.id, "peer": s.peer})).collect()),
+        None => Value::Null,
+    })
+}
+
+// --- Services ---
+
+fn services_list(c: &Call) -> Result<Value, Fault> {
+    let active = c.server.prefix.active();
+    Ok(Value::Array(
+        Service::ALL
+            .iter()
+            .map(|&s| {
+                let state = match c.server.state(s) {
+                    None => "not run",
+                    Some(Run::Started) => "started",
+                    Some(Run::Stopped) => "stopped",
+                };
+                json!({"name": s.name(), "acronym": s.acronym(), "active": active.contains(&s), "state": state})
+            })
+            .collect(),
+    ))
+}
+
+fn refusal(s: Service, r: Refused) -> Fault {
+    refused(match r {
+        Refused::NotRun => format!("{} is not run.", s.name()),
+        Refused::AlreadyRun => format!("{} is already run.", s.name()),
+        Refused::AlreadyStarted => format!("{} is already started.", s.name()),
+        Refused::AlreadyStopped => format!("{} is already stopped.", s.name()),
+    })
+}
+
+fn services_run(c: &Call) -> Result<Value, Fault> {
+    let s = c.service()?;
+    c.server.run_service(s).map_err(|r| refusal(s, r))?;
+    Ok(Value::Null)
+}
+
+fn services_start(c: &Call) -> Result<Value, Fault> {
+    let s = c.service()?;
+    c.server.start_service(s).map_err(|r| refusal(s, r))?;
+    Ok(Value::Null)
+}
+
+fn services_stop(c: &Call) -> Result<Value, Fault> {
+    let s = c.service()?;
+    c.server.stop_service(s).map_err(|r| refusal(s, r))?;
+    Ok(Value::Null)
+}
+
+fn set_active(c: &Call, on: bool) -> Result<Value, Fault> {
+    let s = c.service()?;
+    c.server.prefix.set_active(s, on).map_err(|e| refused(e.to_string()))?;
+    Ok(Value::Null)
+}
+
+fn services_activate(c: &Call) -> Result<Value, Fault> {
+    set_active(c, true)
+}
+
+fn services_deactivate(c: &Call) -> Result<Value, Fault> {
+    set_active(c, false)
+}
+
+// --- Profile ---
+
+fn kind(k: Kind) -> Value {
+    match k {
+        Kind::Text => json!({"type": "text"}),
+        Kind::Name => json!({"type": "name"}),
+        Kind::Number { min, max } => json!({"type": "number", "min": min, "max": max}),
+        Kind::Choice(list) => json!({"type": "choice", "choices": list}),
+        Kind::Address => json!({"type": "address"}),
+        Kind::Processor => json!({"type": "processor"}),
+        Kind::Offset => json!({"type": "offset"}),
+    }
+}
+
+fn profile_get(c: &Call) -> Result<Value, Fault> {
+    let section = c.text_or("section", "")?;
+    let entries = profile::PROFILE.iter().filter(|e| section.is_empty() || e.section.eq_ignore_ascii_case(section));
+    Ok(Value::Array(
+        entries
+            .map(|e| json!({"section": e.section, "entry": e.entry, "value": c.server.profile(e.section, e.entry), "default": e.default, "kind": kind(e.kind)}))
+            .collect(),
+    ))
+}
+
+fn profile_set(c: &Call) -> Result<Value, Fault> {
+    let (section, entry) = (c.text("section")?, c.text("entry")?);
+    let e = profile::entries(section).find(|e| e.entry.eq_ignore_ascii_case(entry)).ok_or_else(|| bad(format!("no profile entry \"{section}\" / \"{entry}\"")))?;
+    let value = profile::check(e.kind, c.text("value")?).map_err(bad)?;
+    c.server.prefix.set(e.section, e.entry, &value).map_err(|err| refused(err.to_string()))?;
+    c.server.reconfigure();
+    Ok(json!({"section": e.section, "entry": e.entry, "value": value}))
+}
+
+// --- Clearinghouse ---
+
+fn ch(e: &chs::Error) -> Fault {
+    refused(crate::exec::chs::problem(e))
+}
+
+fn chs_domains(c: &Call) -> Result<Value, Fault> {
+    let all = c.server.chs.all_domains().map_err(|e| ch(&e))?;
+    Ok(Value::Array(all.into_iter().map(|(o, d)| json!({"organization": o, "domain": d})).collect()))
+}
+
+fn chs_objects(c: &Call) -> Result<Value, Fault> {
+    let pattern = Name::parse(&c.server.qualify(c.text_or("pattern", "*")?), &Name::default());
+    let prop = match c.number("property")? {
+        None => property::ALL,
+        Some(p) => u32::try_from(p).map_err(|_| bad("\"property\" is out of range"))?,
+    };
+    let names = c.server.chs.list_objects(&pattern, prop).map_err(|e| ch(&e))?;
+    Ok(Value::Array(names.into_iter().map(|o| Value::String(Name::new(&o, &pattern.domain, &pattern.organization).to_string())).collect()))
+}
+
+fn chs_object(c: &Call) -> Result<Value, Fault> {
+    let db = &c.server.chs;
+    let (name, props) = db.properties(&c.name("name")?).map_err(|e| ch(&e))?;
+    let aliases = db.aliases_of(&name).map(|(_, a)| a).unwrap_or_default();
+    let mut out = Vec::new();
+    for p in props {
+        if let Ok((_, members)) = db.retrieve_members(&name, p) {
+            out.push(json!({"property": p, "type": "group", "members": members.iter().map(ToString::to_string).collect::<Vec<_>>()}));
+        } else if let Ok((_, words)) = db.retrieve_item(&name, p) {
+            out.push(json!({"property": p, "type": "item", "words": words, "text": chs::item_string(&words)}));
+        }
+    }
+    Ok(json!({"name": name.to_string(), "aliases": aliases.iter().map(ToString::to_string).collect::<Vec<_>>(), "properties": out, "password": db.simple_key(&name).is_some()}))
+}
+
+fn done(r: chs::Result<Name>) -> Result<Value, Fault> {
+    r.map(|n| Value::String(n.to_string())).map_err(|e| ch(&e))
+}
+
+fn chs_create(c: &Call) -> Result<Value, Fault> {
+    let n = c.name("name")?;
+    let db = &c.server.chs;
+    if !db.domain_exists(&n.organization, &n.domain) {
+        return Err(refused(format!("No domain {}:{}.", n.domain, n.organization)));
+    }
+    done(db.create_object(&n))
+}
+
+fn chs_delete(c: &Call) -> Result<Value, Fault> {
+    done(c.server.chs.delete_object(&c.name("name")?))
+}
+
+fn chs_alias_add(c: &Call) -> Result<Value, Fault> {
+    done(c.server.chs.create_alias(&c.name("alias")?, &c.name("name")?))
+}
+
+fn chs_alias_delete(c: &Call) -> Result<Value, Fault> {
+    done(c.server.chs.delete_alias(&c.name("alias")?))
+}
+
+fn chs_item_set(c: &Call) -> Result<Value, Fault> {
+    let item = match (c.params.get("text").and_then(Value::as_str), c.params.get("words").and_then(Value::as_array)) {
+        (Some(t), None) => chs::string_item(t),
+        (None, Some(ws)) => ws.iter().map(|w| w.as_u64().and_then(|w| u16::try_from(w).ok())).collect::<Option<Vec<u16>>>().ok_or_else(|| bad("\"words\" are 16-bit numbers"))?,
+        _ => return Err(bad("give one of \"text\" or \"words\"")),
+    };
+    if item.len() > 500 {
+        return Err(bad("an item is at most 500 words"));
+    }
+    done(c.server.chs.set_item(&c.name("name")?, c.property()?, &item))
+}
+
+fn chs_property_delete(c: &Call) -> Result<Value, Fault> {
+    done(c.server.chs.delete_property(&c.name("name")?, c.property()?))
+}
+
+fn chs_member_add(c: &Call) -> Result<Value, Fault> {
+    let (n, p, who) = (c.name("name")?, c.property()?, c.name("member")?);
+    let db = &c.server.chs;
+    match db.retrieve_members(&n, p) {
+        Ok(_) => done(db.add_member(&n, p, &who)),
+        // No group yet: make one with this member.
+        Err(chs::Error::Property(chs::PropertyProblem::Missing, _)) => done(db.add_group(&n, p, &[who])),
+        Err(e) => Err(ch(&e)),
+    }
+}
+
+fn chs_member_delete(c: &Call) -> Result<Value, Fault> {
+    done(c.server.chs.delete_member(&c.name("name")?, c.property()?, &c.name("member")?))
+}
+
+fn chs_password_set(c: &Call) -> Result<Value, Fault> {
+    let n = c.server.chs.distinguished(&c.name("name")?).ok_or_else(|| refused("No such name."))?;
+    c.server.chs.set_password(&n, c.text("password")?).map_err(|e| ch(&e))?;
+    Ok(Value::String(n.to_string()))
+}
+
+fn chs_user_add(c: &Call) -> Result<Value, Fault> {
+    let n = c.name("name")?;
+    let home = match c.params.get("fileService") {
+        None | Some(Value::Null) => None,
+        Some(_) => Some(c.name("fileService")?),
+    };
+    let description = c.text_or("description", &n.object)?.to_string();
+    crate::xns::add_user(&c.server.chs, &n, c.text("password")?, home.as_ref(), &description).map_err(|e| ch(&e))?;
+    Ok(Value::String(n.to_string()))
+}
+
+// --- File Service ---
+
+fn fs_volumes(c: &Call) -> Result<Value, Fault> {
+    let fs = &c.server.fs;
+    let volumes = fs.volumes().map_err(|e| refused(e.to_string()))?;
+    Ok(Value::Array(
+        volumes
+            .iter()
+            .map(|v| {
+                let drawers: Vec<Value> = fs
+                    .drawers(&v.name)
+                    .unwrap_or_default()
+                    .iter()
+                    .map(|d| {
+                        let access: Vec<Value> = d.access.iter().map(|(who, r)| json!({"member": who, "rights": r})).collect();
+                        json!({"name": d.name, "owner": d.owner, "pageLimit": d.page_limit, "pages": fs.pages(&v.name, &d.name), "access": access})
+                    })
+                    .collect();
+                json!({"name": v.name, "state": v.state.text(), "drawers": drawers})
+            })
+            .collect(),
+    ))
+}
+
+fn fs_volume_create(c: &Call) -> Result<Value, Fault> {
+    let n = c.name("name")?.to_string();
+    if !c.server.fs.create(&n).map_err(|e| refused(e.to_string()))? {
+        return Err(refused(format!("Volume {n} already exists.")));
+    }
+    c.server.refresh_services();
+    Ok(Value::String(n))
+}
+
+fn fs_volume_state(c: &Call) -> Result<Value, Fault> {
+    let n = c.name("name")?.to_string();
+    let to = crate::volumes::State::named(c.text("state")?).ok_or_else(|| bad("\"state\" is closed, open or online"))?;
+    if c.server.fs.volume(&n).map_err(|e| refused(e.to_string()))?.is_none() {
+        return Err(refused(format!("No volume {n}.")));
+    }
+    c.server.fs.set_state(&n, to).map_err(|e| refused(e.to_string()))?;
+    c.server.refresh_services();
+    Ok(Value::Null)
+}
+
+fn fs_drawer_add(c: &Call) -> Result<Value, Fault> {
+    let volume = c.name("volume")?.to_string();
+    let owner = c.name("owner")?.to_string();
+    let limit = u32::try_from(c.number("pageLimit")?.unwrap_or(0)).map_err(|_| bad("\"pageLimit\" is out of range"))?;
+    let name = c.text("name")?;
+    if name.trim().is_empty() || name.contains(['/', '\\']) || name.len() > 100 {
+        return Err(bad("a drawer name is 1 to 100 characters, without slashes"));
+    }
+    if !c.server.fs.add_drawer(&volume, name.trim(), &owner, limit).map_err(|e| refused(e.to_string()))? {
+        return Err(refused(format!("Drawer {name} already exists.")));
+    }
+    c.server.refresh_services();
+    Ok(Value::Null)
+}
+
+fn fs_drawer_delete(c: &Call) -> Result<Value, Fault> {
+    let volume = c.name("volume")?.to_string();
+    c.server.fs.delete_drawer(&volume, c.text("name")?).map_err(|e| refused(e.to_string()))?;
+    c.server.refresh_services();
+    Ok(Value::Null)
+}
+
+// --- Print Service ---
+
+fn switch(s: &crate::print::spooler::Switch) -> Value {
+    match s {
+        crate::print::spooler::Switch::Started => json!({"state": "started"}),
+        crate::print::spooler::Switch::Stopped { by, reason } => json!({"state": "stopped", "by": by, "reason": reason}),
+    }
+}
+
+fn print_printers(c: &Call) -> Result<Value, Fault> {
+    let sp = &c.server.spool;
+    let printers = sp.printers().map_err(|e| refused(e.to_string()))?;
+    Ok(Value::Array(
+        printers
+            .iter()
+            .map(|p| json!({"name": p.name, "queuing": switch(&p.queuing), "printing": switch(&p.printing), "paper": p.paper, "substitution": p.substitution, "pending": sp.documents(&p.name, false).map(|d| d.len()).unwrap_or(0)}))
+            .collect(),
+    ))
+}
+
+fn print_jobs(c: &Call) -> Result<Value, Fault> {
+    let printer = c.name("printer")?.to_string();
+    let docs = c.server.spool.documents(&printer, c.flag("done")?.unwrap_or(false)).map_err(|e| refused(e.to_string()))?;
+    Ok(Value::Array(
+        docs.iter()
+            .map(|d| json!({"id": d.id, "name": d.name, "sender": d.sender, "submitted": d.submitted, "status": d.status.text(), "message": d.message, "pages": d.pages, "copies": d.copies}))
+            .collect(),
+    ))
+}
+
+fn print_cancel(c: &Call) -> Result<Value, Fault> {
+    let id = c.number("id")?.and_then(|i| i64::try_from(i).ok()).ok_or_else(|| bad("\"id\" (a document number) is required"))?;
+    if !c.server.spool.cancel(id).map_err(|e| refused(e.to_string()))? {
+        return Err(refused(format!("Document {id} cannot be canceled.")));
+    }
+    Ok(Value::Null)
+}
+
+fn print_printer_set(c: &Call) -> Result<Value, Fault> {
+    use crate::print::spooler::Switch;
+    let name = c.name("name")?.to_string();
+    let sp = &c.server.spool;
+    if sp.printer(&name).map_err(|e| refused(e.to_string()))?.is_none() {
+        return Err(refused(format!("No printer {name}.")));
+    }
+    let reason = c.text_or("reason", "")?.to_string();
+    let to = |key: &str| -> Result<Option<Switch>, Fault> {
+        match c.text_or(key, "")? {
+            "" => Ok(None),
+            v if v.eq_ignore_ascii_case("start") => Ok(Some(Switch::Started)),
+            v if v.eq_ignore_ascii_case("stop") => Ok(Some(Switch::Stopped { by: c.token.name.clone(), reason: reason.clone() })),
+            _ => Err(bad(format!("\"{key}\" is start or stop"))),
+        }
+    };
+    let fail = |e: crate::prefix::Error| refused(e.to_string());
+    if let Some(s) = to("queuing")? {
+        sp.set_queuing(&name, &s).map_err(fail)?;
+    }
+    if let Some(s) = to("printing")? {
+        sp.set_printing(&name, &s).map_err(fail)?;
+    }
+    if let Some(p) = c.params.get("paper").and_then(Value::as_str) {
+        let p = ["Letter", "Legal", "A4"].into_iter().find(|x| x.eq_ignore_ascii_case(p)).ok_or_else(|| bad("\"paper\" is Letter, Legal or A4"))?;
+        sp.set_paper(&name, p).map_err(fail)?;
+    }
+    if let Some(f) = c.params.get("substitution").and_then(Value::as_str) {
+        let f = ["Modern", "Classic"].into_iter().find(|x| x.eq_ignore_ascii_case(f)).ok_or_else(|| bad("\"substitution\" is Modern or Classic"))?;
+        sp.set_substitution(&name, f).map_err(fail)?;
+    }
+    Ok(Value::Null)
+}
+
+// --- Mail Service ---
+
+fn mail_mailboxes(c: &Call) -> Result<Value, Fault> {
+    let store = &c.server.mail;
+    let names = store.mailboxes().map_err(|e| refused(e.to_string()))?;
+    Ok(Value::Array(
+        names
+            .iter()
+            .map(|n| {
+                let d = store.deliveries(n).unwrap_or_default();
+                json!({"name": n, "messages": d.len(), "new": d.iter().filter(|m| !m.known).count()})
+            })
+            .collect(),
+    ))
+}
+
+fn mail_mailbox_add(c: &Call) -> Result<Value, Fault> {
+    let n = c.name("name")?.to_string();
+    if !c.server.mail.add_mailbox(&n).map_err(|e| refused(e.to_string()))? {
+        return Err(refused(format!("{n} already has a mailbox.")));
+    }
+    Ok(Value::String(n))
+}
+
+fn mail_mailbox_delete(c: &Call) -> Result<Value, Fault> {
+    let n = c.name("name")?.to_string();
+    if !c.server.mail.has_mailbox(&n) {
+        return Err(refused(format!("{n} has no mailbox.")));
+    }
+    c.server.mail.delete_mailbox(&n).map_err(|e| refused(e.to_string()))?;
+    Ok(Value::Null)
+}
+
+// --- External Communication Service ---
+
+fn port_json(p: &crate::ecs::Port, stats: &crate::ecs::Statistics) -> Value {
+    use crate::ecs::{DATA_BITS, PARITIES, SPEEDS, STOP_BITS, USES};
+    use std::sync::atomic::Ordering::Relaxed;
+    let label = |t: &[&'static str], i: u8| -> &'static str { t.get(usize::from(i)).copied().unwrap_or("") };
+    json!({
+        "name": p.name, "description": p.description, "line": p.line,
+        "use": label(USES, p.usage), "dataBits": label(DATA_BITS, p.data_bits), "parity": label(PARITIES, p.parity),
+        "stopBits": label(STOP_BITS, p.stop_bits), "speed": label(SPEEDS, p.speed), "fullDuplex": p.full_duplex,
+        "flow": p.flow.map(|(on, off)| json!({"xon": on, "xoff": off})), "dce": p.dce, "autodialer": p.autodialer,
+        "access": p.access, "autoIts": p.auto_its, "host": p.host,
+        "statistics": {"sent": stats.sent.load(Relaxed), "received": stats.received.load(Relaxed), "connections": stats.connections.load(Relaxed), "denied": stats.denied.load(Relaxed), "inUse": stats.in_use.load(Relaxed)},
+    })
+}
+
+fn ecs_ports(c: &Call) -> Result<Value, Fault> {
+    let ports = c.server.ecs.ports().map_err(|e| refused(e.to_string()))?;
+    Ok(Value::Array(ports.iter().map(|p| port_json(p, &c.server.ecs.statistics(p.line))).collect()))
+}
+
+/// A port from JSON: what is not given keeps `base`'s value.
+fn port_from(v: &Map<String, Value>, base: crate::ecs::Port, qualify: &dyn Fn(&str) -> String) -> Result<crate::ecs::Port, Fault> {
+    use crate::ecs::{DATA_BITS, PARITIES, SPEEDS, STOP_BITS, USES};
+    let mut p = base;
+    let text = |k: &str| -> Result<Option<&str>, Fault> { v.get(k).map(|x| x.as_str().ok_or_else(|| bad(format!("\"{k}\" must be a string")))).transpose() };
+    let flag = |k: &str| -> Result<Option<bool>, Fault> { v.get(k).map(|x| x.as_bool().ok_or_else(|| bad(format!("\"{k}\" must be true or false")))).transpose() };
+    let pick = |k: &str, t: &[&str]| -> Result<Option<u8>, Fault> {
+        let Some(s) = text(k)? else { return Ok(None) };
+        t.iter().position(|x| x.eq_ignore_ascii_case(s.trim())).and_then(|i| u8::try_from(i).ok()).map(Some).ok_or_else(|| bad(format!("\"{k}\" is one of: {}", t.join(", "))))
+    };
+    if let Some(n) = text("name")? {
+        p.name = qualify(n);
+    }
+    if let Some(d) = text("description")? {
+        p.description = d.chars().take(100).collect();
+    }
+    if let Some(l) = v.get("line") {
+        p.line = l.as_u64().and_then(|l| u16::try_from(l).ok()).ok_or_else(|| bad("\"line\" is a port number"))?;
+    }
+    p.usage = pick("use", USES)?.unwrap_or(p.usage);
+    p.data_bits = pick("dataBits", DATA_BITS)?.unwrap_or(p.data_bits);
+    p.parity = pick("parity", PARITIES)?.unwrap_or(p.parity);
+    p.stop_bits = pick("stopBits", STOP_BITS)?.unwrap_or(p.stop_bits);
+    p.speed = pick("speed", SPEEDS)?.unwrap_or(p.speed);
+    p.full_duplex = flag("fullDuplex")?.unwrap_or(p.full_duplex);
+    p.dce = flag("dce")?.unwrap_or(p.dce);
+    p.autodialer = flag("autodialer")?.unwrap_or(p.autodialer);
+    p.auto_its = flag("autoIts")?.unwrap_or(p.auto_its);
+    match v.get("flow") {
+        None => {}
+        Some(Value::Null) => p.flow = None,
+        Some(f) => {
+            let ch = |k: &str| f.get(k).and_then(Value::as_u64).and_then(|x| u8::try_from(x).ok()).ok_or_else(|| bad("\"flow\" is {xon, xoff} or null"));
+            p.flow = Some((ch("xon")?, ch("xoff")?));
+        }
+    }
+    if let Some(a) = text("access")? {
+        p.access = if a.trim().is_empty() { String::new() } else { qualify(a) };
+    }
+    if let Some(h) = text("host")? {
+        p.host = h.trim().to_string();
+    }
+    if p.name.is_empty() || p.name.starts_with(':') {
+        return Err(bad("\"name\" is required"));
+    }
+    if p.line == 0 {
+        return Err(bad("\"line\" (the local port number, from 1) is required"));
+    }
+    Ok(p)
+}
+
+fn ecs_stopped(c: &Call) -> Result<(), Fault> {
+    if c.server.state(Service::ExternalCommunication) == Some(Run::Started) {
+        return Err(refused("Can't change configuration data file while External Communication Service is running."));
+    }
+    Ok(())
+}
+
+fn ecs_port_put(c: &Call) -> Result<Value, Fault> {
+    ecs_stopped(c)?;
+    let v = c.params.get("port").and_then(Value::as_object).ok_or_else(|| bad("\"port\" (an object) is required"))?;
+    let was = match c.params.get("was") {
+        None | Some(Value::Null) => None,
+        Some(_) => Some(c.name("was")?.to_string()),
+    };
+    let base = match &was {
+        Some(w) => c.server.ecs.port(w).map_err(|e| refused(e.to_string()))?.ok_or_else(|| refused(format!("No port {w}.")))?,
+        None => crate::ecs::Port::default(),
+    };
+    let q = |n: &str| c.server.qualify(n);
+    let p = port_from(v, base, &q)?;
+    let renamed = was.as_deref().is_none_or(|w| !w.eq_ignore_ascii_case(&p.name));
+    if renamed && c.server.ecs.port(&p.name).map_err(|e| refused(e.to_string()))?.is_some() {
+        return Err(refused("Duplicate name."));
+    }
+    if c.server.ecs.line_taken(p.line, was.as_deref()).map_err(|e| refused(e.to_string()))? {
+        return Err(refused(format!("Port {} is already in use.", p.line)));
+    }
+    match c.server.put_port(was.as_deref(), &p) {
+        Err(e) => Err(refused(e.to_string())),
+        Ok(Err(e)) => Err(refused(format!("Name could not be updated in Clearinghouse: Clearinghouse reports {}", crate::exec::chs::problem(&e)))),
+        Ok(Ok(())) => Ok(port_json(&p, &c.server.ecs.statistics(p.line))),
+    }
+}
+
+fn ecs_port_delete(c: &Call) -> Result<Value, Fault> {
+    ecs_stopped(c)?;
+    let n = c.name("name")?.to_string();
+    if c.server.ecs.port(&n).map_err(|e| refused(e.to_string()))?.is_none() {
+        return Err(refused(format!("No port {n}.")));
+    }
+    c.server.delete_port(&n).map_err(|e| ch(&e))?;
+    Ok(Value::Null)
+}
+
+// --- Boot Service ---
+
+fn boot_files(c: &Call) -> Result<Value, Fault> {
+    let b = &c.server.boot;
+    let files: Vec<Value> = b.list("*").into_iter().map(|(name, mtime, len)| json!({"name": name, "modified": mtime, "length": len})).collect();
+    let profile: Vec<Value> = b.files().iter().map(|f| json!({"number": f.number, "xns": f.xns, "name": f.file})).collect();
+    Ok(json!({"files": files, "profile": profile}))
+}
+
+fn boot_statistics(c: &Call) -> Result<Value, Fault> {
+    use std::sync::atomic::Ordering::Relaxed;
+    let s = &c.server.boot.stats;
+    Ok(json!({"bootRequested": s.boot_requested.load(Relaxed), "bootSent": s.boot_sent.load(Relaxed), "microcodeRequested": s.microcode_requested.load(Relaxed), "microcodeSent": s.microcode_sent.load(Relaxed)}))
+}
+
+// --- Tokens ---
+
+fn token_json(t: &Token) -> Value {
+    json!({"name": t.name, "scope": t.scope.name(), "created": t.created, "lastUsed": t.last_used})
+}
+
+fn tokens_list(c: &Call) -> Result<Value, Fault> {
+    Ok(Value::Array(tokens::list(&c.server.prefix.config).iter().map(token_json).collect()))
+}
+
+fn tokens_create(c: &Call) -> Result<Value, Fault> {
+    let scope = Scope::parse(c.text("scope")?).ok_or_else(|| bad("\"scope\" is read, operate or admin"))?;
+    let name = c.text("name")?;
+    let secret = tokens::create(&c.server.prefix.config, name, scope).map_err(|r| refused(r.message()))?;
+    Ok(json!({"name": name.trim(), "scope": scope.name(), "secret": secret}))
+}
+
+fn tokens_delete(c: &Call) -> Result<Value, Fault> {
+    let name = c.text("name")?;
+    if name.trim() == c.token.name {
+        return Err(refused("A token cannot take itself away."));
+    }
+    if !tokens::delete(&c.server.prefix.config, name) {
+        return Err(refused(format!("No token {name}.")));
+    }
+    Ok(Value::Null)
+}
+
+// --- The Executive ---
+
+/// Keys typed from a string, and what the Executive shows.
+struct Script {
+    keys: std::collections::VecDeque<u8>,
+    out: String,
+}
+
+impl crate::exec::term::Term for Script {
+    fn put(&mut self, s: &str) -> std::io::Result<()> {
+        if self.out.len() + s.len() > 4 * 1024 * 1024 {
+            return Err(std::io::Error::other("output too long"));
+        }
+        self.out.push_str(s);
+        Ok(())
+    }
+
+    fn key(&mut self) -> std::io::Result<u8> {
+        self.keys.pop_front().ok_or_else(|| std::io::Error::from(std::io::ErrorKind::UnexpectedEof))
+    }
+
+    fn echoes(&self) -> bool {
+        true
+    }
+}
+
+fn executive_run(c: &Call) -> Result<Value, Fault> {
+    let input = c.text("input")?;
+    if input.len() > 64 * 1024 {
+        return Err(bad("\"input\" is at most 64 KiB"));
+    }
+    // A line ends with RETURN, as typed at a terminal.
+    let keys = input.bytes().map(|b| if b == b'\n' { b'\r' } else { b }).collect();
+    let mut t = Script { keys, out: String::new() };
+    {
+        let mut s = crate::exec::Session::new(c.server.clone(), &mut t, format!("management API ({})", c.token.name), true);
+        let user = crate::exec::User { name: format!("{} (token)", c.token.name), admin: true };
+        s.info.set_user(Some(user.clone()), true);
+        s.logon = crate::exec::Logon::Enabled(user);
+        s.run();
+    }
+    Ok(json!({"output": t.out}))
+}

@@ -55,6 +55,31 @@ pub struct Port {
     pub host: String,
 }
 
+impl Default for Port {
+    /// A port as Add RS232C Port offers it before anything is typed:
+    /// terminal emulation, eight bits, no parity, one stop bit, 9600 bps,
+    /// full duplex, a terminal (DTE), open to everyone.
+    fn default() -> Port {
+        Port {
+            name: String::new(),
+            description: String::new(),
+            line: 0,
+            usage: 0,
+            data_bits: 3,
+            parity: 0,
+            stop_bits: 0,
+            speed: 12,
+            full_duplex: true,
+            flow: None,
+            dce: false,
+            autodialer: false,
+            access: String::new(),
+            auto_its: false,
+            host: String::new(),
+        }
+    }
+}
+
 impl Port {
     pub fn emulation(&self) -> bool {
         self.usage != 1

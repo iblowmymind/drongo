@@ -14,9 +14,11 @@ const fn cmd(words: &'static str, access: Access, when: fn(&Session) -> bool, ru
 /// Every command, server commands first.
 pub static ALL: &[Command] = &[
     cmd("Activate Service", Access::Enabled, always, activate),
+    cmd("Add Management Token", Access::Enabled, always, add_token),
     cmd("Change Profile", Access::Enabled, always, change_profile),
     cmd("Deactivate Service", Access::Enabled, always, deactivate),
     cmd("Delete Files", Access::Enabled, always, delete_files),
+    cmd("Delete Management Token", Access::Enabled, always, delete_token),
     cmd("Delete Scavenger Log", Access::Enabled, always, no_scavenger_logs),
     cmd("Disable", Access::LoggedOn, is_enabled, disable),
     cmd("Eject Floppy", Access::Enabled, always, eject_floppy),
@@ -24,6 +26,7 @@ pub static ALL: &[Command] = &[
     cmd("Insert Floppy", Access::Enabled, always, insert_floppy),
     cmd("List Executives", Access::Anyone, always, list_executives),
     cmd("List Files", Access::LoggedOn, always, list_files),
+    cmd("List Management Tokens", Access::Enabled, always, list_tokens),
     cmd("List Scavenger Logs", Access::Enabled, always, no_scavenger_logs),
     cmd("List Services", Access::Anyone, always, list_services),
     cmd("List Software Options", Access::Enabled, always, list_software_options),
@@ -408,6 +411,63 @@ fn change_profile(s: &mut Session) -> Outcome {
         s.server.reconfigure();
     } else {
         s.say("No changes made.")?;
+    }
+    Ok(())
+}
+
+// --- Management tokens (Drongo's) ---
+
+/// Add Management Token: a token for the management API; its secret is
+/// shown this once.
+fn add_token(s: &mut Session) -> Outcome {
+    use crate::api::tokens::{self, Scope};
+    let name = s.ask("Token name")?;
+    if name.is_empty() {
+        return Ok(());
+    }
+    let scopes: Vec<String> = ["Read (see configuration and statistics)", "Operate (also run, start and stop services, cancel print jobs)", "Admin (also change anything, run Executive commands)"]
+        .into_iter()
+        .map(String::from)
+        .collect();
+    let Some(i) = s.choose("Scope", &scopes)? else { return Ok(()) };
+    match tokens::create(&s.server.prefix.config, &name, Scope::ALL[i]) {
+        Ok(secret) => {
+            s.server.log("Executive", &format!("management token {} added", name.trim()));
+            s.say(&format!("Done.  Management token {} has been added.", name.trim()))?;
+            s.say(&format!("Secret: {secret}"))?;
+            s.say("Record the secret now; it is not shown again.")?;
+        }
+        Err(r) => s.say(&r.message())?,
+    }
+    Ok(())
+}
+
+fn list_tokens(s: &mut Session) -> Outcome {
+    let all = crate::api::tokens::list(&s.server.prefix.config);
+    if all.is_empty() {
+        return s.say("No management tokens.").map_err(Stop::from);
+    }
+    let mut out = format!("{:<24}{:<10}{:<24}{}\n", "Token", "Scope", "Added", "Last used");
+    for t in all {
+        let last = t.last_used.map_or_else(|| "Never".to_string(), local_date);
+        out.push_str(&format!("{:<24}{:<10}{:<24}{last}\n", t.name, t.scope.name(), local_date(t.created)));
+    }
+    s.term.put(&out).map_err(Stop::from)
+}
+
+fn delete_token(s: &mut Session) -> Outcome {
+    let name = s.ask("Token name")?;
+    if name.is_empty() {
+        return Ok(());
+    }
+    if !s.confirm("Delete this token")? {
+        return Ok(());
+    }
+    if crate::api::tokens::delete(&s.server.prefix.config, &name) {
+        s.server.log("Executive", &format!("management token {} deleted", name.trim()));
+        s.say(&format!("Done.  Management token {} has been deleted.", name.trim()))?;
+    } else {
+        s.say("No such token.")?;
     }
     Ok(())
 }
