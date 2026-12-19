@@ -119,6 +119,8 @@ pub static METHODS: &[Method] = &[
     m("services.stop", Scope::Operate, "Stop a run service {service}.", services_stop),
     m("services.activate", Scope::Admin, "Put a service on the active list {service}.", services_activate),
     m("services.deactivate", Scope::Admin, "Take a service off the active list {service}.", services_deactivate),
+    m("services.enable", Scope::Admin, "Turn a service on {service}: activate, run and start it.", services_enable),
+    m("services.disable", Scope::Admin, "Turn a service off {service}: stop it, close its context and deactivate it.", services_disable),
     m("profile.get", Scope::Read, "Profile entries {section?}.", profile_get),
     m("profile.set", Scope::Admin, "Change a profile entry {section, entry, value}.", profile_set),
     m("chs.domains", Scope::Read, "Every organization and domain.", chs_domains),
@@ -297,6 +299,18 @@ fn services_activate(c: &Call) -> Result<Value, Fault> {
 
 fn services_deactivate(c: &Call) -> Result<Value, Fault> {
     set_active(c, false)
+}
+
+fn services_enable(c: &Call) -> Result<Value, Fault> {
+    let s = c.service()?;
+    c.server.enable_service(s).map_err(|e| refused(e.to_string()))?;
+    Ok(Value::Null)
+}
+
+fn services_disable(c: &Call) -> Result<Value, Fault> {
+    let s = c.service()?;
+    c.server.disable_service(s).map_err(|e| refused(e.to_string()))?;
+    Ok(Value::Null)
 }
 
 // --- Profile ---

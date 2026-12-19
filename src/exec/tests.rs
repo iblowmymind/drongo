@@ -138,3 +138,15 @@ fn choices_are_read_as_lists_and_ranges() {
     assert_eq!(parse_choices("5", 4), None);
     assert_eq!(parse_choices("", 4), Some(vec![]));
 }
+
+#[test]
+fn an_unloaded_service_is_not_run_and_stays_off_the_active_list() {
+    let srv = server("unload");
+    let out = session(&srv, "unload service\r1\ry\rlist services\r", false);
+    assert!(out.contains("CHS: Unload? It will not run until activated and run again. (Y/N): y\nClearinghouse Service unloaded."), "{out}");
+    assert_eq!(srv.state(Service::Clearinghouse), None);
+    assert!(!srv.prefix.active().contains(&Service::Clearinghouse));
+    let out = session(&srv, "activate service\r1\rrun service\r1\r", false);
+    assert!(out.contains("Clearinghouse Service activated.") && out.contains("Clearinghouse Service run."), "{out}");
+    assert_eq!(srv.state(Service::Clearinghouse), Some(crate::server::Run::Started));
+}

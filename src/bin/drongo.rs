@@ -16,13 +16,35 @@ use drongo::server::{Server, LOCAL};
 use std::io::IsTerminal;
 use std::path::PathBuf;
 
+const USAGE: &str = "\
+usage: drongo <prefix>
+       drongo <prefix> --add-token <name> <read|operate|admin>
+       drongo --help | --version
+
+Runs the Xerox network services kept in the prefix folder, setting up an
+empty prefix first. The prefix's profile says where the server attaches
+(by default it hosts a NetHub at localhost:3333), where remote Executives
+connect (drongo-executive <host:port>) and where the management API
+listens. On a terminal, the server's own Executive runs here.
+
+--add-token makes a management API token and prints its secret.
+";
+
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let (root, token) = match args.as_slice() {
-        [root] => (root, None),
-        [root, flag, name, scope] if flag == "--add-token" => (root, Some((name, scope))),
+        [flag] if flag == "-h" || flag == "--help" => {
+            print!("{USAGE}");
+            return;
+        }
+        [flag] if flag == "-V" || flag == "--version" => {
+            println!("drongo {}", env!("CARGO_PKG_VERSION"));
+            return;
+        }
+        [root] if !root.starts_with('-') => (root, None),
+        [root, flag, name, scope] if flag == "--add-token" && !root.starts_with('-') => (root, Some((name, scope))),
         _ => {
-            eprintln!("usage: drongo <prefix> [--add-token <name> <read|operate|admin>]");
+            eprint!("{USAGE}");
             std::process::exit(2);
         }
     };

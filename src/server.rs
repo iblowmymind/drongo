@@ -302,6 +302,30 @@ impl Server {
         crate::xns::idp::Here { net: self.network_number().to_be_bytes(), host: self.processor() }
     }
 
+    /// Turn a service off for good: stop it, close its context (it is no
+    /// longer run, and its sockets are released) and take it off the
+    /// active list, so it stays off when the server starts again.
+    pub fn disable_service(&self, s: Service) -> Result<(), crate::prefix::Error> {
+        self.prefix.set_active(s, false)?;
+        let mut st = self.lock();
+        if st.run.remove(&s) == Some(Run::Started) {
+            self.stopping(s);
+        }
+        self.put_on_network(&mut st);
+        drop(st);
+        self.log("Server", &format!("{} disabled.", s.name()));
+        Ok(())
+    }
+
+    /// Turn a service back on: put it on the active list and run it.
+    pub fn enable_service(&self, s: Service) -> Result<(), crate::prefix::Error> {
+        self.prefix.set_active(s, true)?;
+        let _ = self.run_service(s);
+        let _ = self.start_service(s);
+        self.log("Server", &format!("{} enabled.", s.name()));
+        Ok(())
+    }
+
     pub fn start_service(&self, s: Service) -> Result<(), Refused> {
         self.set_run(s, Run::Started)
     }

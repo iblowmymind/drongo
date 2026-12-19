@@ -45,6 +45,7 @@ pub static ALL: &[Command] = &[
     cmd("Show Time", Access::Anyone, always, show_time),
     cmd("Start Service", Access::Enabled, always, start_service),
     cmd("Stop Service", Access::Enabled, always, stop_service),
+    cmd("Unload Service", Access::Enabled, always, unload_service),
 ];
 
 fn is_enabled(s: &Session) -> bool {
@@ -327,6 +328,25 @@ fn stop_service(s: &mut Session) -> Outcome {
         s.say(&format!("Stopping {}.", svc.name()))?;
         if let Err(e) = s.server.stop_service(svc) {
             s.say(refusal(e))?;
+        }
+    }
+    Ok(())
+}
+
+/// Unload Service (Drongo's): turn a service off for good, as if it
+/// were not installed: it is stopped, no longer run and taken off the
+/// active list. Activate Service and Run Service bring it back.
+fn unload_service(s: &mut Session) -> Outcome {
+    let active = s.server.prefix.active();
+    let running = s.server.contexts();
+    let v: Vec<Service> = Service::ALL.into_iter().filter(|x| active.contains(x) || running.contains(x)).collect();
+    for svc in pick(s, v, "No services are available to unload.")? {
+        if !s.confirm(&format!("{}: Unload? It will not run until activated and run again.", svc.acronym()))? {
+            continue;
+        }
+        match s.server.disable_service(svc) {
+            Ok(()) => s.say(&format!("{} unloaded.", svc.name()))?,
+            Err(_) => s.say(&format!("{} not unloaded.", svc.name()))?,
         }
     }
     Ok(())

@@ -212,3 +212,21 @@ fn add_management_token_at_the_executive_shows_a_secret_that_then_opens_the_api(
     assert_eq!((t.name.as_str(), t.scope), ("Watcher", Scope::Read));
     assert!(out.contains("Watcher                 read"), "{out}");
 }
+
+#[test]
+fn a_disabled_service_is_not_run_and_off_the_active_list_until_enabled() {
+    let s = server("disable");
+    let admin = token(&s, "Admin", Scope::Admin);
+    let irs = crate::catalog::Service::InternetworkRouting;
+    let r = call(&s, &admin, "services.disable", json!({"service": "Internetwork Routing Service"}));
+    assert_eq!(r["result"], Value::Null, "{r}");
+    assert_eq!(s.state(irs), None);
+    assert!(!s.prefix.active().contains(&irs));
+    let list = call(&s, &admin, "services.list", Value::Null);
+    let row = list["result"].as_array().unwrap().iter().find(|v| v["acronym"] == "IRS").unwrap().clone();
+    assert_eq!((row["active"].clone(), row["state"].clone()), (json!(false), json!("not run")));
+    let r = call(&s, &admin, "services.enable", json!({"service": "irs"}));
+    assert_eq!(r["result"], Value::Null, "{r}");
+    assert_eq!(s.state(irs), Some(crate::server::Run::Started));
+    assert!(s.prefix.active().contains(&irs));
+}
