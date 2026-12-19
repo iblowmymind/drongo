@@ -163,7 +163,22 @@ impl Server {
             }
             s.put_on_network(&mut st);
         }
+        s.keep_schedules();
         Ok(s)
+    }
+
+    /// What runs by the clock: the Mail Service's automatic backups.
+    fn keep_schedules(&self) {
+        let me = self.me.clone();
+        std::thread::spawn(move || loop {
+            std::thread::sleep(std::time::Duration::from_secs(300));
+            let Some(s) = me.upgrade() else { break };
+            let now = now_unix();
+            let hour = crate::time::DateTime::from_unix(now + crate::time::host_utc_offset()).hour as u8;
+            if s.state(Service::Mail) == Some(Run::Started) && s.mail.backup_due(now, hour) {
+                let _ = crate::exec::ms::backup_now(&s);
+            }
+        });
     }
 
     fn lock(&self) -> MutexGuard<'_, State> {
@@ -479,6 +494,25 @@ impl Server {
     }
 
     /// What the started services offer now.
+    /// The host folder of a file drawer of one of this server's own file
+    /// services (volumes), as a backup names it: or why not.
+    pub fn drawer_path(&self, file_service: &str, drawer: &str) -> Result<std::path::PathBuf, &'static str> {
+        let wanted = Name::parse(&self.qualify(file_service), &Name::default());
+        let here = Name::parse(&self.name(), &Name::default());
+        let vols = self.fs.volumes().unwrap_or_default();
+        let v = vols.iter().find(|v| {
+            let n = Name::parse(&self.qualify(&v.name), &here);
+            n.object.eq_ignore_ascii_case(&wanted.object) && n.domain.eq_ignore_ascii_case(&wanted.domain) && n.organization.eq_ignore_ascii_case(&wanted.organization)
+        });
+        let Some(v) = v else {
+            return Err(if self.chs.lookup(&wanted).is_ok() { "Cannot contact File Service." } else { "No such File Service in Clearinghouse." });
+        };
+        match self.fs.drawer(&v.name, drawer) {
+            Ok(Some(_)) => Ok(self.fs.drawer_dir(&v.name, drawer)),
+            _ => Err("File drawer not found."),
+        }
+    }
+
     pub fn services_now(&self) -> Services {
         let run = self.lock().run.clone();
         self.services(&run)

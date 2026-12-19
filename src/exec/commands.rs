@@ -144,7 +144,7 @@ fn server_now(s: &Session) -> DateTime {
     DateTime::from_unix(offset.apply(DateTime::now().unix_seconds()))
 }
 
-fn local_date(unix: i64) -> String {
+pub(super) fn local_date(unix: i64) -> String {
     format::date(DateTime::from_unix(unix + host_utc_offset()))
 }
 

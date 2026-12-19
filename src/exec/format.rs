@@ -70,6 +70,17 @@ pub fn file_line(name: &str, unix: i64) -> String {
     format!("{name:<32}{}", long_date(t))
 }
 
+/// A length of time: `hh:mm:ss`, after the days if any.
+pub fn duration(seconds: i64) -> String {
+    let s = seconds.max(0);
+    let (d, h, m, x) = (s / 86_400, s / 3600 % 24, s / 60 % 60, s % 60);
+    match d {
+        0 => format!("{h:02}:{m:02}:{x:02}"),
+        1 => format!("1 day {h:02}:{m:02}:{x:02}"),
+        _ => format!("{d} days {h:02}:{m:02}:{x:02}"),
+    }
+}
+
 /// Show Time's line: the time, and its zone as an offset from GMT.
 pub fn show_time(t: DateTime, offset_seconds: i64) -> String {
     let sign = if offset_seconds < 0 { '-' } else { '+' };
@@ -103,6 +114,8 @@ mod tests {
     fn dates_are_day_month_year_and_show_time_gives_the_zone() {
         let t = DateTime::new(1987, 4, 6, 14, 1, 51);
         assert_eq!(date(t), "6-Apr-87 14:01:51");
+        assert_eq!(duration(3 * 86_400 + 4 * 3600 + 5 * 60 + 6), "3 days 04:05:06");
+        assert_eq!(duration(59), "00:00:59");
         assert_eq!(show_time(t, -8 * 3600), "6-Apr-87 14:01:51   (offset from GMT: - 8 hours 0 minutes)");
     }
 }

@@ -9,6 +9,7 @@ use super::authentication::{self, Credentials};
 use super::courier::{Aborted, Bulk, Finish, Malformed, Outcome, Reader, Reject, Writer};
 use super::Directory;
 use crate::chs::{property, Name};
+use crate::mail::stats::Op;
 use crate::mail::{Delivery, Store};
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
@@ -140,12 +141,24 @@ impl Service {
         if g.1.len() >= MAX_SESSIONS {
             if let Some(&old) = g.1.keys().min() {
                 g.1.remove(&old);
+                self.store.stats.closed(old);
             }
         }
+        let (kind, mailbox) = match &s {
+            Session::Post(p) => ("Post", p.originator.to_string()),
+            Session::Retrieve { mailbox, .. } => ("Retrieve", mailbox.clone()),
+            Session::Inbasket { mailbox } => ("Inbasket", mailbox.clone()),
+        };
         g.0 = g.0.wrapping_add(1).max(1);
         let t = g.0;
         g.1.insert(t, s);
+        self.store.stats.opened(t, kind, &mailbox);
         t
+    }
+
+    fn close(&self, t: u32) -> Option<Session> {
+        self.store.stats.closed(t);
+        self.sessions.lock().unwrap_or_else(|p| p.into_inner()).1.remove(&t)
     }
 
     fn write_session(w: &mut Writer, token: u32) {
@@ -361,13 +374,19 @@ impl Service {
             9 => {
                 let t = Self::read_session(r)?;
                 let abort_post = r.bool()?;
-                let s = self.sessions.lock().unwrap_or_else(|p| p.into_inner()).1.remove(&t);
+                let s = self.close(t);
                 let Some(Session::Post(p)) = s else { return Ok(abort(SESSION, &[0])) };
                 let id = if abort_post {
                     0
                 } else {
                     match self.store.post(&p.originator.to_string(), p.contents_type, &p.optional, &p.parts, &p.mailboxes) {
-                        Ok(id) => id,
+                        Ok(id) => {
+                            self.store.stats.count(Op::Post);
+                            for _ in &p.mailboxes {
+                                self.store.stats.count(Op::Deliver);
+                            }
+                            id
+                        }
                         Err(_) => return Ok(abort(SERVICE, &[3])),
                     }
                 };
@@ -390,8 +409,10 @@ impl Service {
                     Err(p) => return Ok(abort(ACCESS, &[p])),
                 };
                 if procedure == 7 {
+                    self.store.stats.count(Op::SlotPoll);
                     return Ok(Outcome::Return(Writer::default().bool(self.state(&mailbox).1 > 0).done()));
                 }
+                self.store.stats.count(Op::Logon);
                 let t = self.open(Session::Retrieve { mailbox, taken: Vec::new() });
                 let mut w = Writer::default();
                 Self::write_session(&mut w, t);
@@ -424,6 +445,7 @@ impl Service {
                 let Some(&last) = taken.last() else { return Ok(abort(SESSION, &[1])) };
                 let d = self.store.deliveries(mailbox).unwrap_or_default().into_iter().find(|d| d.index == last);
                 let data = d.and_then(|d| self.store.content(&d.message, &[]).ok()).unwrap_or_default();
+                self.store.stats.count(Op::Retrieve);
                 match sink {
                     Bulk::Immediate => Outcome::ReturnWithBulk { bulk: data, results: Vec::new() },
                     Bulk::Null => Outcome::Return(Vec::new()),
@@ -433,7 +455,7 @@ impl Service {
             // AbortRetrieval [session]: the messages stay; EndRetrieval: they go.
             3 | 6 => {
                 let t = Self::read_session(r)?;
-                let s = self.sessions.lock().unwrap_or_else(|p| p.into_inner()).1.remove(&t);
+                let s = self.close(t);
                 let Some(Session::Retrieve { mailbox, taken }) = s else { return Ok(abort(SESSION, &[0])) };
                 if procedure == 6 {
                     for i in taken {
@@ -482,6 +504,7 @@ impl Service {
                 let mut w = Writer::default();
                 match procedure {
                     5 => {
+                        self.store.stats.count(Op::Logon);
                         let t = self.open(Session::Inbasket { mailbox: mailbox.clone() });
                         Self::write_session(&mut w, t);
                         state(&mut w, self.state(&mailbox));
@@ -489,7 +512,10 @@ impl Service {
                             w.word(x);
                         }
                     }
-                    7 => state(&mut w, self.state(&mailbox)),
+                    7 => {
+                        self.store.stats.count(Op::InbasketPoll);
+                        state(&mut w, self.state(&mailbox));
+                    }
                     _ => {
                         let size: u32 = self.store.deliveries(&mailbox).unwrap_or_default().iter().map(|d| d.message.parts.iter().map(|p| p.1).sum::<u32>()).sum();
                         w.long(size);
@@ -500,7 +526,7 @@ impl Service {
             // Logoff [session].
             4 => {
                 let t = Self::read_session(r)?;
-                if self.sessions.lock().unwrap_or_else(|p| p.into_inner()).1.remove(&t).is_none() {
+                if self.close(t).is_none() {
                     return Ok(abort(SESSION, &[0]));
                 }
                 Outcome::Return(Vec::new())
@@ -547,6 +573,7 @@ impl Service {
                     return Ok(abort(INDEX, &[1]));
                 }
                 let Ok(data) = self.store.content(&d.message, &parts) else { return Ok(abort(SERVICE, &[2])) };
+                self.store.stats.count(Op::Retrieve);
                 let _ = self.store.set_status(&m, index, None, true);
                 match sink {
                     Bulk::Immediate => Outcome::ReturnWithBulk { bulk: data, results: Vec::new() },

@@ -9,6 +9,9 @@ use crate::prefix::{Db, Error};
 use rusqlite::{params, OptionalExtension};
 use std::path::{Path, PathBuf};
 
+pub mod backup;
+pub mod stats;
+
 pub type Result<T> = std::result::Result<T, Error>;
 
 /// The most mailboxes, messages in one, body parts of a message, and
@@ -71,6 +74,8 @@ CREATE TABLE IF NOT EXISTS deliveries (
 pub struct Store {
     db: Db,
     root: PathBuf,
+    /// What the service has done since boot.
+    pub stats: stats::Stats,
 }
 
 fn parts_text(p: &[(u32, u32)]) -> String {
@@ -85,7 +90,7 @@ impl Store {
     /// Open `mail/config.db` under the prefix folder `root` (`mail/`).
     pub fn open(root: &Path) -> Result<Store> {
         std::fs::create_dir_all(root.join("msg"))?;
-        Ok(Store { db: Db::open(&root.join("config.db"), SCHEMA)?, root: root.to_path_buf() })
+        Ok(Store { db: Db::open(&root.join("config.db"), &format!("{SCHEMA}{}", backup::SCHEMA))?, root: root.to_path_buf(), stats: stats::Stats::default() })
     }
 
     pub fn mailboxes(&self) -> Result<Vec<String>> {
@@ -145,6 +150,7 @@ impl Store {
             crate::fs::write_atomic(&self.part_file(id, n), b)?;
         }
         let c = self.db.lock();
+        let mut delivered = 0;
         for m in to {
             let full: i64 = c.query_row("SELECT COUNT(*) FROM deliveries WHERE mailbox = ?1", [m], |r| r.get(0))?;
             if full as usize >= MAX_MESSAGES {
@@ -153,8 +159,13 @@ impl Store {
             let Some(idx): Option<i64> = c.query_row("SELECT next_index FROM mailboxes WHERE name = ?1", [m], |r| r.get(0)).optional()? else { continue };
             c.execute("UPDATE mailboxes SET next_index = next_index + 1 WHERE name = ?1", [m])?;
             c.execute("INSERT INTO deliveries (mailbox, idx, message) VALUES (?1, ?2, ?3)", params![m, idx, id])?;
+            delivered += 1;
         }
         drop(c);
+        self.stats.received(size, delivered);
+        for _ in 0..delivered {
+            self.stats.waited(stats::Fate::Delivered, 0);
+        }
         self.collect(id)?;
         Ok(id)
     }
@@ -186,6 +197,7 @@ impl Store {
 
     /// The body parts `which` (all if empty) of a message, one after another.
     pub fn content(&self, m: &Message, which: &[usize]) -> Result<Vec<u8>> {
+        self.stats.waited(stats::Fate::Read, crate::store::now_unix() - m.posted);
         let all: Vec<usize> = (0..m.parts.len()).collect();
         let mut out = Vec::new();
         for &n in if which.is_empty() { &all } else { which } {
@@ -209,12 +221,35 @@ impl Store {
 
     /// Take messages `low..=high` out of a mailbox.
     pub fn delete(&self, mailbox: &str, low: u32, high: u32) -> Result<()> {
-        let ids: Vec<i64> = self.deliveries(mailbox)?.into_iter().filter(|d| (low..=high).contains(&d.index)).map(|d| d.message.id).collect();
+        let gone: Vec<Message> = self.deliveries(mailbox)?.into_iter().filter(|d| (low..=high).contains(&d.index)).map(|d| d.message).collect();
         self.db.lock().execute("DELETE FROM deliveries WHERE mailbox = ?1 AND idx BETWEEN ?2 AND ?3", params![mailbox, low, high])?;
+        let now = crate::store::now_unix();
+        for m in &gone {
+            self.stats.waited(stats::Fate::Deleted, now - m.posted);
+        }
+        let ids: Vec<i64> = gone.into_iter().map(|m| m.id).collect();
         for id in ids {
             self.collect(id)?;
         }
         Ok(())
+    }
+
+    /// The pages the database and the message files take.
+    pub fn pages(&self) -> u64 {
+        crate::volumes::pages_under(&self.root)
+    }
+
+    /// The number of messages held, in all mailboxes.
+    pub fn messages(&self) -> u64 {
+        self.db.lock().query_row("SELECT COUNT(*) FROM messages", [], |r| r.get::<_, i64>(0)).map_or(0, |n| n as u64)
+    }
+
+    pub fn root(&self) -> &Path {
+        &self.root
+    }
+
+    pub(crate) fn db(&self) -> &Db {
+        &self.db
     }
 
     /// Remove a message no mailbox holds.
