@@ -205,14 +205,14 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | List Clearinghouse Services |  |  |  | done |
 | List Communication Interface Units | yes | yes |  | **missing** |
 | List Configuration | yes |  |  | **missing** |
-| List Contents | yes |  |  | **missing** |
+| List Contents | yes |  |  | **missing** (Remote Batch Service) |
 | List Databases |  | yes |  | **missing** |
 | List Desktops | yes |  |  | done |
 | List Documents | yes |  |  | done |
 | List Domains | yes |  |  | done |
 | List Executives | yes | yes |  | done |
 | List External Communication Services |  |  |  | done |
-| List File Attributes | yes |  |  | **missing** |
+| List File Attributes | yes |  |  | **missing** (Interactive Terminal Service) |
 | List File Drawers | yes |  |  | done |
 | List File Services |  |  |  | done |
 | List Files | yes | yes |  | done |
@@ -388,7 +388,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 - Test (diagnostics): Echo, CIU, Floppy (and its Display Summary Log), Terminal. Done: Test, Show Ethernet Statistics, Dialer and RS232C (answer that the hardware is absent).
 - Server: remote directories on another server (needs a Filing client); Display Summary Log goes with Test's Floppy, Save Log with the Communications Monitoring Service.
 - Clearinghouse: Compare Databases (needs a Clearinghouse client to reach another CHS). Deactivate is the Services 10 booklet's name for Deactivate Service (done).
-- File Service: List Contents, List File Attributes.
+- File Service: none left (List Contents is a Remote Batch Service command, List File Attributes an Interactive Terminal Service one).
 - Mail Service: Add/Change/Delete/List/Show Foreign Gateway(s), Add/Delete/List Foreign Domain(s), Expunge Mail Gateway.
 - Print Service: Set Formatting Options, Set Printing Options, Set Target Print Service, Set/Show Interpretation.
 - External Communication Service: List All RS232C Ports, Delete Any RS232C Port, Set Flow Control, Set Protocol, Communication Interface Units, IBM 3270, Siemens 9750, Fujitsu 6650, Hitachi 560, NEC 6300 and Univac 50 hosts and emulation.
