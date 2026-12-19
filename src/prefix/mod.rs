@@ -17,6 +17,7 @@
 //! Server.profile: named sections of entries, shown and changed with the
 //! Executive's Show Profile and Change Profile.
 
+pub mod options;
 pub mod profile;
 pub mod secret;
 

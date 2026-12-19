@@ -170,7 +170,7 @@ impl Server {
         {
             let mut st = s.lock();
             st.attachment = s.attach_network();
-            for svc in s.prefix.active() {
+            for svc in s.prefix.active().into_iter().filter(|x| s.prefix.licensed(*x)) {
                 s.starting(svc);
                 st.run.insert(svc, Run::Started);
             }

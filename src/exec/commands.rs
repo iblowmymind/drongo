@@ -29,7 +29,6 @@ pub static ALL: &[Command] = &[
     cmd("List Management Tokens", Access::Enabled, always, list_tokens),
     cmd("List Scavenger Logs", Access::Enabled, always, no_scavenger_logs),
     cmd("List Services", Access::Anyone, always, list_services),
-    cmd("List Software Options", Access::Enabled, always, list_software_options),
     cmd("List Stations", Access::Anyone, always, list_stations),
     cmd("Logoff", Access::LoggedOn, is_logged_on, logoff),
     cmd("Logon", Access::LoggedOff, always, logon),
@@ -203,15 +202,6 @@ fn list_executives(s: &mut Session) -> Outcome {
     s.term.put(&out).map_err(Stop::from)
 }
 
-fn list_software_options(s: &mut Session) -> Outcome {
-    let mut out = "Standard Services Software\n".to_string();
-    for svc in Service::ALL {
-        out.push_str(&format!("   {}\n", svc.name()));
-    }
-    out.push_str(&format!("Processor: {}\n", format::processor(s.server.processor())));
-    s.term.put(&out).map_err(Stop::from)
-}
-
 fn no_scavenger_logs(s: &mut Session) -> Outcome {
     s.say("No scavenger logs exist.").map_err(Stop::from)
 }
@@ -278,6 +268,10 @@ fn activate(s: &mut Session) -> Outcome {
     let active = s.server.prefix.active();
     let v: Vec<Service> = Service::ALL.into_iter().filter(|x| !active.contains(x)).collect();
     for svc in pick(s, v, "No services are available for activation.")? {
+        if let Some(why) = super::options::refused(s, svc) {
+            s.say(&why)?;
+            continue;
+        }
         if s.server.prefix.set_active(svc, true).is_ok() {
             s.say(&format!("{} activated.", svc.name()))?;
         }
@@ -299,6 +293,10 @@ fn run_service(s: &mut Session) -> Outcome {
     let running = s.server.contexts();
     let v: Vec<Service> = Service::ALL.into_iter().filter(|x| !running.contains(x)).collect();
     for svc in pick(s, v, "No services are available to run.")? {
+        if let Some(why) = super::options::refused(s, svc) {
+            s.say(&why)?;
+            continue;
+        }
         s.say(&format!("Running {}.", svc.name()))?;
         match s.server.run_service(svc) {
             Ok(()) => s.say(&format!("{} run.", svc.name()))?,

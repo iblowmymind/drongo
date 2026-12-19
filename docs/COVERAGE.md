@@ -296,7 +296,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Set Readers |  | yes |  | **missing** |
 | Set Remote Directory | yes | yes |  | **missing** |
 | Set Remote Log Handling | yes |  |  | **missing** |
-| Set Software Options | yes | yes |  | **missing** |
+| Set Software Options | yes | yes |  | done |
 | Set Target Print Service | yes |  |  | **missing** |
 | Set Tracing | yes |  |  | **missing** |
 | Set Writers |  | yes |  | **missing** |
@@ -334,7 +334,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Show Server |  |  | yes | **missing** |
 | Show Server Log |  |  |  | done |
 | Show Server Monitor Configuration | yes | yes |  | **missing** |
-| Show Software Options | yes |  |  | **missing** |
+| Show Software Options | yes |  |  | done |
 | Show Statistics | yes |  |  | done |
 | Show Status | yes |  |  | done |
 | Show Time | yes | yes | yes | done |
@@ -382,7 +382,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 ### Missing commands by service
 
 - Test (diagnostics): Echo, CIU, Floppy (and its Display Summary Log), Terminal. Done: Test, Show Ethernet Statistics, Dialer and RS232C (answer that the hardware is absent).
-- Server: Copy Volume, Delete Remote Files, Display Summary Log, Expunge Service, Install Service, List Remote Files, Proceed, Register Server, Retrieve Files, Retrieve Remote Files, Run Files, Run Scavenger, Scavenge, Set Remote Directory, Set Software Options, Show Software Options, Show Connection Statistics, Show Files, Store Files, Display Bad Page Table, Save Log.
+- Server: Copy Volume, Delete Remote Files, Display Summary Log, Expunge Service, Install Service, List Remote Files, Proceed, Register Server, Retrieve Files, Retrieve Remote Files, Run Files, Run Scavenger, Scavenge, Set Remote Directory, Show Connection Statistics, Show Files, Store Files, Display Bad Page Table, Save Log.
 - Clearinghouse: Add/Change Print Service (Drongo has Rename Print Service), Backup, Compare Databases, Deactivate, Enable Manual Registration.
 - File Service: Backup File System, Copy Container, Delete Obsolete Backup Increments, Scavenge Volume, Show Backup Index, Stop Backup, List Contents, List File Attributes.
 - Mail Service: Add/Change/Delete/List/Show Foreign Gateway(s), Add/Delete/List Foreign Domain(s), Expunge Mail Gateway.
