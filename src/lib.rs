@@ -44,6 +44,7 @@ pub mod time;
 pub mod ftp;
 pub mod gv;
 pub mod leaf;
+pub mod print;
 pub mod services;
 pub mod store;
 pub mod xns;
