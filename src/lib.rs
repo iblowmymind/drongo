@@ -67,6 +67,7 @@ pub mod mail;
 pub mod net;
 pub mod prefix;
 pub mod print;
+mod pup_telnet;
 pub mod server;
 pub mod services;
 pub mod store;
@@ -585,6 +586,11 @@ fn start_pup_services(
         gv::listen(&net, &s.accounts, s.directory.clone(), servers.iter().zip(&ours).map(|(name, &host)| (name.as_str(), host)));
     }
 
+    // A terminal on the server's Executive.
+    if let Some(g) = &s.gateway {
+        pup_telnet::listen(&net, ours[0], g.clone());
+    }
+
     // Boot files.
     let boot = Arc::new(Boot { files, store, stats: s.boot_stats.clone(), busy: Mutex::new(Vec::new()), spp: Mutex::new(HashMap::new()) });
 
@@ -607,6 +613,13 @@ fn start_pup_services(
         }));
         let (net2, names, boot, client_name) = (net.clone(), names.clone(), boot.clone(), client_name.clone());
         net.listen(h, 4, Arc::new(move |p: &Pup| misc(&net2, h, p, &names, &client_name, time_clock, pup_time, &boot)));
+        // Echo (socket 5): echoMe (1) comes back as iAmEcho (2).
+        let net2 = net.clone();
+        net.listen(h, 5, Arc::new(move |p: &Pup| {
+            if p.ptype == 1 {
+                net2.send(2, p.id, p.src, h, 5, &p.data);
+            }
+        }));
     }
 
     (net, boot)

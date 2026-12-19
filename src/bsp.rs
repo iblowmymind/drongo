@@ -137,6 +137,26 @@ impl Conn {
         }
     }
 
+    /// The next token from the user if one comes within `wait`: for a
+    /// connection that may be quiet for long (Telnet).
+    pub fn token_within(&self, wait: Duration) -> Result<Option<Token>, Closed> {
+        let deadline = self.net.clock.now() + wait;
+        let mut st = self.st.lock().unwrap();
+        loop {
+            if let Some(t) = st.inq.pop_front() {
+                return Ok(Some(t));
+            }
+            if st.closed || self.net.gone() {
+                return Err(Closed);
+            }
+            if self.net.clock.now() > deadline {
+                return Ok(None);
+            }
+            st = self.cv.wait_timeout(st, POLL).unwrap().0;
+            self.retransmit_if_due(&mut st);
+        }
+    }
+
     /// The next token from the user.
     pub fn next_token(&self) -> Result<Token, Closed> {
         let mut st = self.wait_until(self.st.lock().unwrap(), |st| !st.inq.is_empty())?;
