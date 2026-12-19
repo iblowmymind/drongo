@@ -1,0 +1,284 @@
+//! The External Communication Service's RS-232-C ports (`ecs/config.db`),
+//! as Add RS232C Port configures them, and the sessions through them.
+//!
+//! A Drongo server has no serial hardware: each port's line reaches a
+//! host over TCP instead (its host address), so a workstation's
+//! asynchronous terminal emulation through the port talks to that host.
+//! Telnet option requests from the host are refused, but for the host
+//! echoing and suppressing go-ahead, so a Telnet server serves as an
+//! ordinary character host.
+
+use crate::prefix::{Db, Error};
+use rusqlite::{params, OptionalExtension};
+use std::collections::HashMap;
+use std::io::{Read, Write};
+use std::path::Path;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, Mutex};
+
+pub type Result<T> = std::result::Result<T, Error>;
+
+/// What a port is for ("Type of use for which port is intended").
+pub const USES: &[&str] = &["Asynchronous Terminal Emulation", "Asynchronous Dial-in", "Asynchronous Terminal Emulation and Dial-in"];
+pub const DATA_BITS: &[&str] = &["five", "six", "seven", "eight"];
+pub const PARITIES: &[&str] = &["none", "odd", "even"];
+pub const STOP_BITS: &[&str] = &["one", "two"];
+pub const SPEEDS: &[&str] = &[
+    "50 bps", "75 bps", "110 bps", "134.5 bps", "150 bps", "300 bps", "600 bps", "1200 bps", "2400 bps", "3600 bps", "4800 bps", "7200 bps", "9600 bps", "19200 bps", "28800 bps", "38400 bps", "48000 bps",
+    "56000 bps", "57600 bps",
+];
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Port {
+    /// Its Clearinghouse name, "object:domain:organization".
+    pub name: String,
+    pub description: String,
+    /// The local port (line) number.
+    pub line: u16,
+    /// An index into USES.
+    pub usage: u8,
+    pub data_bits: u8,
+    pub parity: u8,
+    pub stop_bits: u8,
+    pub speed: u8,
+    pub full_duplex: bool,
+    /// XOn and XOff characters, if the equipment does that flow control.
+    pub flow: Option<(u8, u8)>,
+    /// The port behaves as a modem (DCE) rather than a terminal (DTE).
+    pub dce: bool,
+    pub autodialer: bool,
+    /// The group allowed to use the port; everyone if empty.
+    pub access: String,
+    /// Dial-in users go straight to the local ITS.
+    pub auto_its: bool,
+    /// Where the line goes: `host:port`.
+    pub host: String,
+}
+
+impl Port {
+    pub fn emulation(&self) -> bool {
+        self.usage != 1
+    }
+}
+
+/// The port's RS232CData record (CHEntries rs232CData, 20001), as the
+/// Clearinghouse keeps it for workstations.
+pub fn data_item(p: &Port) -> Vec<u16> {
+    let mut w = crate::xns::courier::Writer::default();
+    // Dial-in ports belong to the ITS (2), the rest to terminal emulation (6).
+    let owner = if p.usage == 1 { 2 } else { 6 };
+    w.bool(false).word(owner).bool(false).word(p.line).word(0);
+    w.word(u16::from(!p.full_duplex)).word(if p.autodialer { 4 } else { 0 }).word(u16::from(p.data_bits));
+    w.word(u16::from(p.full_duplex)).long(0).word(u16::from(p.flow.is_some()));
+    w.word(u16::from(p.speed)).word(u16::from(p.parity)).word(u16::from(p.stop_bits)).bool(p.dce);
+    crate::chs::Name::parse(&p.access, &crate::chs::Name::default()).write(&mut w);
+    w.word(1).word(u16::from(p.speed));
+    w.done().chunks(2).map(|c| u16::from_be_bytes([c[0], *c.get(1).unwrap_or(&0)])).collect()
+}
+
+/// A port's use since the service started.
+#[derive(Debug, Default)]
+pub struct Statistics {
+    pub sent: AtomicU64,
+    pub received: AtomicU64,
+    pub connections: AtomicU64,
+    pub denied: AtomicU64,
+    pub in_use: AtomicU64,
+}
+
+pub struct Ports {
+    db: Db,
+    stats: Mutex<HashMap<u16, Arc<Statistics>>>,
+}
+
+const SCHEMA: &str = "CREATE TABLE IF NOT EXISTS ports (
+    name TEXT PRIMARY KEY COLLATE NOCASE, description TEXT NOT NULL, line INTEGER NOT NULL UNIQUE, usage INTEGER NOT NULL,
+    data_bits INTEGER NOT NULL, parity INTEGER NOT NULL, stop_bits INTEGER NOT NULL, speed INTEGER NOT NULL,
+    full_duplex INTEGER NOT NULL, xon INTEGER, xoff INTEGER, dce INTEGER NOT NULL, autodialer INTEGER NOT NULL,
+    access TEXT NOT NULL, auto_its INTEGER NOT NULL, host TEXT NOT NULL);";
+
+impl Ports {
+    pub fn open(dir: &Path) -> Result<Ports> {
+        std::fs::create_dir_all(dir)?;
+        Ok(Ports { db: Db::open(&dir.join("config.db"), SCHEMA)?, stats: Mutex::new(HashMap::new()) })
+    }
+
+    pub fn ports(&self) -> Result<Vec<Port>> {
+        let c = self.db.lock();
+        let mut q = c.prepare("SELECT name, description, line, usage, data_bits, parity, stop_bits, speed, full_duplex, xon, xoff, dce, autodialer, access, auto_its, host FROM ports ORDER BY line")?;
+        let rows = q.query_map([], |r| {
+            let flow = match (r.get::<_, Option<u8>>(9)?, r.get::<_, Option<u8>>(10)?) {
+                (Some(a), Some(b)) => Some((a, b)),
+                _ => None,
+            };
+            Ok(Port {
+                name: r.get(0)?,
+                description: r.get(1)?,
+                line: r.get(2)?,
+                usage: r.get(3)?,
+                data_bits: r.get(4)?,
+                parity: r.get(5)?,
+                stop_bits: r.get(6)?,
+                speed: r.get(7)?,
+                full_duplex: r.get(8)?,
+                flow,
+                dce: r.get(11)?,
+                autodialer: r.get(12)?,
+                access: r.get(13)?,
+                auto_its: r.get(14)?,
+                host: r.get(15)?,
+            })
+        })?;
+        Ok(rows.collect::<std::result::Result<_, _>>()?)
+    }
+
+    pub fn port(&self, name: &str) -> Result<Option<Port>> {
+        Ok(self.ports()?.into_iter().find(|p| p.name.eq_ignore_ascii_case(name)))
+    }
+
+    pub fn by_line(&self, line: u16) -> Result<Option<Port>> {
+        Ok(self.ports()?.into_iter().find(|p| p.line == line))
+    }
+
+    /// Add a port, or replace the one named `was`.
+    pub fn put(&self, was: Option<&str>, p: &Port) -> Result<()> {
+        let c = self.db.lock();
+        if let Some(w) = was {
+            c.execute("DELETE FROM ports WHERE name = ?1", params![w])?;
+        }
+        let (xon, xoff) = p.flow.map_or((None, None), |(a, b)| (Some(a), Some(b)));
+        c.execute(
+            "INSERT INTO ports VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16)",
+            params![p.name, p.description, p.line, p.usage, p.data_bits, p.parity, p.stop_bits, p.speed, p.full_duplex, xon, xoff, p.dce, p.autodialer, p.access, p.auto_its, p.host],
+        )?;
+        Ok(())
+    }
+
+    pub fn delete(&self, name: &str) -> Result<bool> {
+        Ok(self.db.lock().execute("DELETE FROM ports WHERE name = ?1", params![name])? > 0)
+    }
+
+    pub fn line_taken(&self, line: u16, except: Option<&str>) -> Result<bool> {
+        let c = self.db.lock();
+        let other: Option<String> = c.query_row("SELECT name FROM ports WHERE line = ?1", params![line], |r| r.get(0)).optional()?;
+        Ok(other.is_some_and(|o| except.is_none_or(|e| !o.eq_ignore_ascii_case(e))))
+    }
+
+    pub fn statistics(&self, line: u16) -> Arc<Statistics> {
+        self.stats.lock().unwrap_or_else(|p| p.into_inner()).entry(line).or_default().clone()
+    }
+}
+
+/// Bridge a terminal session to a host: keys go to it, what it sends comes
+/// back, counted in `stats`.  A host that can't be reached is said so,
+/// as the Communication Services messages word it.
+pub fn bridge(host: String, keys: std::sync::mpsc::Receiver<u8>, out: std::sync::mpsc::Sender<Vec<u8>>, stats: Arc<Statistics>) {
+    let addr = std::net::ToSocketAddrs::to_socket_addrs(&host.as_str()).ok().and_then(|mut a| a.next());
+    let conn = addr.and_then(|a| std::net::TcpStream::connect_timeout(&a, std::time::Duration::from_secs(10)).ok());
+    let Some(conn) = conn else {
+        let _ = out.send(b"\r\nmedium connection failed (bad phone number or no answer)\r\n".to_vec());
+        return;
+    };
+    stats.connections.fetch_add(1, Ordering::Relaxed);
+    stats.in_use.store(1, Ordering::Relaxed);
+    let _ = conn.set_nodelay(true);
+    let Ok(mut to_host) = conn.try_clone() else { return };
+    let stats2 = stats.clone();
+    let writer = std::thread::spawn(move || {
+        while let Ok(k) = keys.recv() {
+            let mut b = vec![k];
+            b.extend(keys.try_iter());
+            stats2.sent.fetch_add(b.len() as u64, Ordering::Relaxed);
+            if to_host.write_all(&b).is_err() {
+                break;
+            }
+        }
+        let _ = to_host.shutdown(std::net::Shutdown::Both);
+    });
+    let mut from_host = conn;
+    let mut telnet = Telnet::default();
+    let mut buf = [0u8; 1024];
+    loop {
+        match from_host.read(&mut buf) {
+            Ok(0) | Err(_) => break,
+            Ok(n) => {
+                let (data, answer) = telnet.filter(&buf[..n]);
+                if !answer.is_empty() && from_host.write_all(&answer).is_err() {
+                    break;
+                }
+                stats.received.fetch_add(data.len() as u64, Ordering::Relaxed);
+                if !data.is_empty() && out.send(data).is_err() {
+                    break;
+                }
+            }
+        }
+    }
+    let _ = from_host.shutdown(std::net::Shutdown::Both);
+    stats.in_use.store(0, Ordering::Relaxed);
+    drop(out);
+    let _ = writer.join();
+}
+
+/// The Telnet commands in what a host sends: taken out, and option
+/// requests answered (the host may echo and suppress go-ahead; nothing
+/// else is agreed to).
+#[derive(Default)]
+struct Telnet {
+    state: TelnetState,
+}
+
+#[derive(Clone, Copy, Default, PartialEq, Eq)]
+enum TelnetState {
+    #[default]
+    Data,
+    Iac,
+    Option(u8),
+    Sub,
+    SubIac,
+}
+
+const IAC: u8 = 255;
+const DONT: u8 = 254;
+const DO: u8 = 253;
+const WONT: u8 = 252;
+const WILL: u8 = 251;
+const SB: u8 = 250;
+const SE: u8 = 240;
+
+impl Telnet {
+    fn filter(&mut self, input: &[u8]) -> (Vec<u8>, Vec<u8>) {
+        let (mut data, mut answer) = (Vec::new(), Vec::new());
+        for &b in input {
+            self.state = match (self.state, b) {
+                (TelnetState::Data, IAC) => TelnetState::Iac,
+                (TelnetState::Data, _) => {
+                    data.push(b);
+                    TelnetState::Data
+                }
+                (TelnetState::Iac, IAC) => {
+                    data.push(IAC);
+                    TelnetState::Data
+                }
+                (TelnetState::Iac, WILL | WONT | DO | DONT) => TelnetState::Option(b),
+                (TelnetState::Iac, SB) => TelnetState::Sub,
+                (TelnetState::Iac, _) => TelnetState::Data,
+                (TelnetState::Option(verb), option) => {
+                    match verb {
+                        WILL => answer.extend([IAC, if matches!(option, 1 | 3) { DO } else { DONT }, option]),
+                        DO => answer.extend([IAC, WONT, option]),
+                        _ => {}
+                    }
+                    TelnetState::Data
+                }
+                (TelnetState::Sub, IAC) => TelnetState::SubIac,
+                (TelnetState::Sub, _) => TelnetState::Sub,
+                (TelnetState::SubIac, SE) => TelnetState::Data,
+                (TelnetState::SubIac, _) => TelnetState::Sub,
+            };
+        }
+        (data, answer)
+    }
+}
+
+#[cfg(test)]
+mod tests;

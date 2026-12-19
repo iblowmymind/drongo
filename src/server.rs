@@ -93,6 +93,8 @@ pub struct Server {
     pub mail: Arc<crate::mail::Store>,
     /// The Boot Service's working directory and database (`boot/`).
     pub boot: Arc<crate::boot_service::BootService>,
+    /// The External Communication Service's RS-232-C ports (`ecs/`).
+    pub ecs: Arc<crate::ecs::Ports>,
     /// The floppy image in the drive (Insert Floppy), if any.
     pub floppy: Mutex<Option<std::path::PathBuf>>,
     /// When the server started (Unix seconds).
@@ -133,6 +135,7 @@ impl Server {
         spool.run();
         let mail = Arc::new(crate::mail::Store::open(&prefix.path("mail"))?);
         let boot = Arc::new(crate::boot_service::BootService::open(&prefix.path("boot"))?);
+        let ecs = Arc::new(crate::ecs::Ports::open(&prefix.path("ecs"))?);
         let s = Arc::new_cyclic(|me| Server {
             prefix,
             chs,
@@ -140,6 +143,7 @@ impl Server {
             spool,
             mail,
             boot,
+            ecs,
             floppy: Mutex::new(None),
             started: now_unix(),
             state: Mutex::new(State { run: BTreeMap::new(), attachment: Attachment::Detached("starting".into()), attached: None }),
@@ -195,6 +199,11 @@ impl Server {
             parts.push(o);
         }
         parts.join(":")
+    }
+
+    /// Where workstations reach this server's Courier programs.
+    pub fn courier_address(&self) -> crate::xns::idp::Addr {
+        crate::xns::idp::Addr { net: self.network_number().to_be_bytes(), host: self.processor(), socket: crate::xns::COURIER_SOCKET }
     }
 
     pub fn network_number(&self) -> u32 {
@@ -399,6 +408,12 @@ impl Server {
         }
     }
 
+    /// What the started services offer now.
+    pub fn services_now(&self) -> Services {
+        let run = self.lock().run.clone();
+        self.services(&run)
+    }
+
     /// The File Service volumes: each folder in the prefix's `fs/`.
     fn volumes(&self) -> Vec<Share> {
         self.fs.shares()
@@ -511,7 +526,28 @@ impl crate::xns::gap::Gateway for Gateway {
                     .map_err(|_| Refusal::ServiceTooBusy)?;
                 Ok(Terminal { keys, output })
             }
-            Gate::Line(_) => Err(Refusal::NoCommunicationHardware),
+            Gate::Line(n) => {
+                if server.state(crate::catalog::Service::ExternalCommunication) != Some(Run::Started) {
+                    return Err(Refusal::TransmissionMediumUnavailable);
+                }
+                let port = server.ecs.by_line(n).ok().flatten().filter(|p| p.emulation() && !p.host.is_empty()).ok_or(Refusal::NoCommunicationHardware)?;
+                let stats = server.ecs.statistics(n);
+                if stats.in_use.swap(1, std::sync::atomic::Ordering::Relaxed) != 0 {
+                    stats.denied.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                    return Err(Refusal::TerminalAddressInUse);
+                }
+                let (keys, key_rx) = std::sync::mpsc::channel();
+                let (out_tx, output) = std::sync::mpsc::channel();
+                server.log("External Communication Service", &format!("{from} connected through {}", port.name));
+                std::thread::Builder::new()
+                    .name("rs232c line".into())
+                    .spawn(move || {
+                        crate::ecs::bridge(port.host, key_rx, out_tx, stats.clone());
+                        stats.in_use.store(0, std::sync::atomic::Ordering::Relaxed);
+                    })
+                    .map_err(|_| Refusal::ServiceTooBusy)?;
+                Ok(Terminal { keys, output })
+            }
         }
     }
 }

@@ -42,6 +42,7 @@ pub mod bsp;
 pub mod catalog;
 pub mod chs;
 pub mod clock;
+pub mod ecs;
 pub mod exec;
 pub mod floppy;
 pub mod fs;

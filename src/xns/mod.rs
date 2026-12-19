@@ -60,7 +60,7 @@ pub struct Offered {
     pub mail: bool,
 }
 
-fn address_item(a: Addr) -> Vec<u16> {
+pub(crate) fn address_item(a: Addr) -> Vec<u16> {
     let b = Writer::default().word(1).bytes(&a.bytes()).done();
     b.chunks(2).map(|c| u16::from_be_bytes([c[0], *c.get(1).unwrap_or(&0)])).collect()
 }

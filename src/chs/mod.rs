@@ -57,6 +57,7 @@ pub mod property {
     pub const USER_GROUP: u32 = 10022;
     pub const AUTHENTICATION_SERVICE: u32 = 10016;
     pub const USER_DATA: u32 = 20000;
+    pub const RS232C_DATA: u32 = 20001;
     pub const ASSOCIATED_WORKSTATION: u32 = 30005;
     pub const USER_PASSWORD: u32 = 20101;
     /// The Services 10 Boot Service and others with no CHEntries name.
