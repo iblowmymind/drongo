@@ -1,0 +1,99 @@
+use super::super::term::Script;
+use super::super::Session;
+use crate::prefix::Prefix;
+use crate::server::Server;
+use std::sync::Arc;
+
+fn server(tag: &str) -> Arc<Server> {
+    let d = std::env::temp_dir().join(format!("drongo-chs-{tag}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    let p = Prefix::open(&d).unwrap();
+    p.set("Network", "NetHub Address", "127.0.0.1:0").unwrap();
+    Server::start(p).unwrap()
+}
+
+fn session(srv: &Arc<Server>, keys: &str) -> String {
+    let mut t = Script::typing(keys);
+    {
+        let mut s = Session::new(srv.clone(), &mut t, "test".into(), true);
+        s.run();
+    }
+    let mut out = String::new();
+    for c in t.out.chars() {
+        if c == '\x08' {
+            out.pop();
+        } else {
+            out.push(c);
+        }
+    }
+    out
+}
+
+/// Genesis: the first user, made a domain administrator, ends Genesis.
+const GENESIS: &str = "clearinghouse\r\
+    add user\rTom\rSawyer\rfence\rSystem Administrator\r\r\ry\rn\r\
+    change domain access\rDrongo:Xerox\rTom Sawyer\ry\r";
+
+#[test]
+fn genesis_adds_the_first_user_and_domain_access_then_logon_and_enable_work() {
+    let srv = server("genesis");
+    assert!(srv.genesis());
+    let out = session(&srv, GENESIS);
+    assert!(out.contains("Done.  Tom Sawyer:Drongo:Xerox (User) added."), "{out}");
+    assert!(out.contains("Done. Tom Sawyer:Drongo:Xerox granted Admin access to Drongo:Xerox."), "{out}");
+    assert!(!srv.genesis());
+    // Out of Genesis, an administrator's command is refused until Enable.
+    let out = session(&srv, "clearinghouse\radd user\r");
+    assert!(out.contains("user ?"), "{out}");
+    let out = session(&srv, "logon\rTom Sawyer\rfence\renable\rclearinghouse\rshow user\rTom Sawyer\r");
+    assert!(out.contains("CHS!Show user"), "{out}");
+    assert!(out.contains("Full name: Tom Sawyer:Drongo:Xerox\nDescription: System Administrator"), "{out}");
+}
+
+#[test]
+fn a_new_domain_in_a_new_organization_is_confirmed_twice_and_listed() {
+    let srv = server("domain");
+    let out = session(&srv, &format!("{GENESIS}logon\rTom Sawyer\rfence\renable\rclearinghouse\radd domain\rSales:Acme\ry\rorgpw\ry\rlist domains\r*:Acme\r"));
+    assert!(out.contains("Organization Acme does not exist.\nCreating new Organization Acme on this CHS. Confirm? (Y/N): "), "{out}");
+    assert!(out.contains("Domain Sales:Acme does not exist.\nCreating new Domain Sales:Acme on this CHS. Confirm? (Y/N): "), "{out}");
+    assert!(out.contains("Pattern: *:Acme\nSales:Acme\n"), "{out}");
+}
+
+#[test]
+fn groups_take_members_and_a_user_may_change_only_their_own_password() {
+    let srv = server("group");
+    let keys = format!(
+        "{GENESIS}logon\rTom Sawyer\rfence\renable\rclearinghouse\r\
+         add user\rJohn\rSmith\rsecret\r\r\r\ry\rn\r\
+         add group\rSysAdmin\rAdministrators\r\
+         add member\rSysAdmin\rJohn Smith\rn\r\
+         list members\rSysAdmin\r\
+         logoff\rlogon\rJohn Smith\rsecret\r\
+         clearinghouse\rchange password\rTom Sawyer\r\
+         change password\r\rnewpw\ry\r"
+    );
+    let out = session(&srv, &keys);
+    assert!(out.contains("Done. SysAdmin:Drongo:Xerox (Group) added."), "{out}");
+    assert!(out.contains("Done. John Smith:Drongo:Xerox added to SysAdmin:Drongo:Xerox."), "{out}");
+    assert!(out.contains("Group: SysAdmin\nJohn Smith:Drongo:Xerox\n"), "{out}");
+    assert!(out.contains("Problem: You must be a Domain Administrator to change passwords other than your own."), "{out}");
+    assert!(out.contains("Changing User: John Smith:Drongo:Xerox.\nPassword: *****\nConfirm new password? (Y/N): y\nDone. Password changed."), "{out}");
+    assert!(srv.logon("John Smith", "newpw").is_ok());
+}
+
+#[test]
+fn an_alias_stands_for_its_user_until_deleted() {
+    let srv = server("alias");
+    let keys = format!(
+        "{GENESIS}logon\rTom Sawyer\rfence\renable\rclearinghouse\r\
+         add alias\rTom Sawyer\rTS\rn\r\
+         show user\rTS\r\
+         delete alias\rTS\ry\r\
+         show user\rTS\r"
+    );
+    let out = session(&srv, &keys);
+    assert!(out.contains("Adding alias for Tom Sawyer\nNew alias to be added: TS\nDone. TS:Drongo:Xerox now stands for Tom Sawyer:Drongo:Xerox."), "{out}");
+    assert!(out.contains("Alias: TS:Drongo:Xerox"), "{out}");
+    assert!(out.contains("Deleting alias TS, which stands for Tom Sawyer:Drongo:Xerox.\nConfirm? (Y/N): y\nDone."), "{out}");
+    assert!(out.contains("TS:Drongo:Xerox is not registered."), "{out}");
+}

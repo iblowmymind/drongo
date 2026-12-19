@@ -22,6 +22,7 @@
 //! The words, prompts and messages are those of Services 10 and 11 (the
 //! manuals and the messages in the Services 11.2 software).
 
+pub mod chs;
 pub mod commands;
 pub mod format;
 pub mod term;
@@ -122,12 +123,14 @@ pub struct Session<'a> {
     pub info: Arc<ExecInfo>,
     /// Whether the session is remote (Quit Connection ends it).
     pub remote: bool,
+    /// The Clearinghouse context's default domain (Change Default).
+    pub chs_default: Option<crate::chs::Name>,
 }
 
 impl<'a> Session<'a> {
     pub fn new(server: Arc<Server>, term: &'a mut dyn Term, host: String, remote: bool) -> Session<'a> {
         let info = server.executive_opened(host);
-        Session { server, term, logon: Logon::Off, context: None, info, remote }
+        Session { server, term, logon: Logon::Off, context: None, info, remote, chs_default: None }
     }
 
     pub fn say(&mut self, s: &str) -> io::Result<()> {
@@ -167,6 +170,7 @@ impl<'a> Session<'a> {
     fn available(&self) -> Vec<&'static Command> {
         let mut v: Vec<&'static Command> = commands::ALL
             .iter()
+            .chain(chs::COMMANDS)
             .filter(|c| (c.context.is_none() || c.context == self.context) && self.allowed(c.access) && (c.when)(self))
             .collect();
         v.sort_by_key(|c| c.context.is_none());
