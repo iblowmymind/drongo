@@ -418,10 +418,6 @@ fn activate(s: &mut Session) -> Outcome {
     let active = s.server.prefix.active();
     let v: Vec<Service> = Service::ALL.into_iter().filter(|x| !active.contains(x) && s.server.prefix.installed(*x)).collect();
     for svc in pick(s, v, "No services are available for activation.")? {
-        if let Some(why) = super::options::refused(s, svc) {
-            s.say(&why)?;
-            continue;
-        }
         if s.server.prefix.set_active(svc, true).is_ok() {
             s.say(&format!("{} activated.", svc.name()))?;
         }
@@ -443,10 +439,6 @@ fn run_service(s: &mut Session) -> Outcome {
     let running = s.server.contexts();
     let v: Vec<Service> = Service::ALL.into_iter().filter(|x| !running.contains(x) && s.server.prefix.installed(*x)).collect();
     for svc in pick(s, v, "No services are available to run.")? {
-        if let Some(why) = super::options::refused(s, svc) {
-            s.say(&why)?;
-            continue;
-        }
         s.say(&format!("Running {}.", svc.name()))?;
         match s.server.run_service(svc) {
             Ok(()) => s.say(&format!("{} run.", svc.name()))?,
@@ -511,10 +503,6 @@ fn install_service(s: &mut Session) -> Outcome {
     }
     for i in s.choose_many_as("Installation choices", &names(&v))? {
         let svc = v[i];
-        if super::options::refused(s, svc).is_some() {
-            s.say(&format!("Software option not enabled.  Cannot install {}.", svc.name()))?;
-            continue;
-        }
         s.term.put(&format!("Installing {}... ", svc.name()))?;
         match s.server.prefix.set_installed(svc, true) {
             Ok(()) => s.say("done.")?,
@@ -539,17 +527,15 @@ fn expunge_service(s: &mut Session) -> Outcome {
         if !s.confirm(&format!("{}: Confirm?", svc.acronym()))? {
             continue;
         }
-        let domains = match svc {
-            Service::Clearinghouse => s.confirm("Verify: DESTROY the domains known only to this server?")?,
-            Service::Print => {
-                if !s.confirm("Ready to delete all Print Service data, INCLUDING font files?")? {
-                    continue;
-                }
-                false
-            }
-            _ => false,
-        };
+        if svc == Service::Print && !s.confirm("Ready to delete all Print Service data, INCLUDING font files?")? {
+            continue;
+        }
         s.say(&format!("Expunging {}.", svc.name()))?;
+        let domains = svc == Service::Clearinghouse && {
+            let me = crate::chs::Name::parse(&s.server.name(), &crate::chs::Name::default());
+            s.say(&format!("Expunging database for Clearinghouse server {}.", me.object))?;
+            s.confirm("Verify: DESTROY the domains known only to this server?")?
+        };
         if domains {
             s.say("Expunging database ...")?;
         }

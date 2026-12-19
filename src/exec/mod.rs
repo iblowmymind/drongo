@@ -34,7 +34,6 @@ pub mod commands;
 pub mod fs;
 pub mod irs;
 pub mod ms;
-pub mod options;
 pub mod ps;
 pub mod remote;
 pub mod format;
@@ -253,6 +252,9 @@ pub struct Session<'a> {
     pub diagnostics: Option<test::Diagnostics>,
     /// The remote directory Set Remote Directory named.
     pub remote_dir: Option<String>,
+    /// Enable Manual Registration was given: the next Add or Change Print
+    /// Service may run.
+    pub manual_registration: bool,
 }
 
 impl Drop for Session<'_> {
@@ -264,7 +266,7 @@ impl Drop for Session<'_> {
 impl<'a> Session<'a> {
     pub fn new(server: Arc<Server>, term: &'a mut dyn Term, host: String, remote: bool) -> Session<'a> {
         let info = server.executive_opened(host);
-        Session { server, term: Pager::new(term), logon: Logon::Off, context: None, info, remote, chs_default: None, diagnostics: None, remote_dir: None }
+        Session { server, term: Pager::new(term), logon: Logon::Off, context: None, info, remote, chs_default: None, diagnostics: None, remote_dir: None, manual_registration: false }
     }
 
     pub fn say(&mut self, s: &str) -> io::Result<()> {
@@ -313,7 +315,6 @@ impl<'a> Session<'a> {
             .chain(ms::COMMANDS)
             .chain(remote::COMMANDS)
             .chain(test::COMMANDS)
-            .chain(options::COMMANDS)
             .filter(|c| (c.context.is_none() || c.context == self.context) && self.allowed(c.access) && (c.when)(self))
             .collect();
         v.sort_by_key(|c| c.context.is_none());

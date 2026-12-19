@@ -105,7 +105,7 @@ fn a_question_mark_lists_the_verbs_then_puts_the_prompt_and_the_line_back() {
     // After a letter, each verb's commands on a line: the first in full,
     // the rest by their objects; the line comes back to be finished.
     let out = session(&srv, "l?ist se\r", false);
-    assert!(out.starts_with(">l?\n        List Executives, Files, Management Tokens, Remote Files, Scavenger Logs,\n        Services, Software Options, Stations\n        Logon\n>List se\n"), "{out}");
+    assert!(out.starts_with(">l?\n        List Executives, Files, Management Tokens, Remote Files, Scavenger Logs,\n        Services, Stations\n        Logon\n>List se\n"), "{out}");
     assert!(out.contains("Drongo Network Services. Version"), "{out}");
     // Nothing matches: so the Executive says.
     let out = session(&srv, "zz?", false);
@@ -116,7 +116,7 @@ fn a_question_mark_lists_the_verbs_then_puts_the_prompt_and_the_line_back() {
 fn in_a_context_its_verbs_come_first_a_blank_line_then_the_servers_but_not_its_own_name() {
     let srv = server("help-context");
     let out = session(&srv, "clearinghouse\r?", false);
-    assert!(out.contains("CHS>?\n        Add, Change, Delete, List, Show\n\n        Activate, "), "{out}");
+    assert!(out.contains("CHS>?\n        Add, Backup, Change, Delete, Enable, List, Restore, Show\n\n        Activate, "), "{out}");
     let listing = &out[out.find("CHS>?").unwrap()..];
     assert!(!listing.contains("Clearinghouse"), "{listing}");
     let out = session(&srv, "clearinghouse\rl?", false);

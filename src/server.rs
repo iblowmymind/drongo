@@ -329,9 +329,9 @@ impl Server {
     }
 
     /// The services a server runs as it starts: the active ones that are
-    /// installed and licensed.
+    /// installed.
     fn run_active(&self, st: &mut State) -> Vec<Service> {
-        let v: Vec<Service> = self.prefix.active().into_iter().filter(|x| self.prefix.installed(*x) && self.prefix.licensed(*x)).collect();
+        let v: Vec<Service> = self.prefix.active().into_iter().filter(|x| self.prefix.installed(*x)).collect();
         for svc in &v {
             self.starting(*svc);
             st.run.insert(*svc, Run::Started);
