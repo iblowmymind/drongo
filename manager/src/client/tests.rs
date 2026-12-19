@@ -83,7 +83,7 @@ fn an_unknown_token_and_a_closed_port_are_told_apart() {
 
 #[test]
 fn a_connection_the_server_closed_is_opened_again_for_the_next_call() {
-    let addr = fake(vec![ok(r#"{"jsonrpc":"2.0","id":1,"result":1}"#), ok(r#"[{"jsonrpc":"2.0","id":2,"result":2}]"#)], true);
+    let addr = fake(vec![ok(r#"{"jsonrpc":"2.0","id":1,"result":1}"#), ok(r#"{"jsonrpc":"2.0","id":2,"result":2}"#)], true);
     let mut c = Client::new(Endpoint { address: addr, token: "t".into() });
     assert_eq!(c.batch(&[("a", json!({}))]).map(|_| ()), Err(Error::Protocol("a batch was answered with one result".into())));
     assert_eq!(c.call("b", json!({})), Ok(json!(2)));

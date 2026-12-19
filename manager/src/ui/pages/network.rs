@@ -21,7 +21,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         widgets::card(ui, "Ethernet", |ui| {
             widgets::form(ui, "net", |ui| {
                 widgets::row(ui, "Attachment", |ui| ui.label(&s.info.network));
-                widgets::row(ui, "Network number", |ui| ui.label(format!("{} ({:o}B)", s.info.network_number, s.info.network_number)));
+                widgets::row(ui, "Network number", |ui| ui.label(format!("{} ({:o}B)", kit::xerox_number(s.info.network_number), s.info.network_number)));
                 widgets::row(ui, "Processor number", |ui| ui.label(&s.info.processor));
             });
             widgets::hint(ui, "Change how the server is attached (host a NetHub, join one, or a host adapter) on the Configuration page, under Network.");

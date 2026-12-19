@@ -58,7 +58,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     let routes = here.snap.routes.clone().unwrap_or_default();
     let started = here.snap.service("IRS").is_some_and(|s| s.state == RunState::Started);
     let up = circuits.iter().filter(|c| matches!(c.status, CircuitState::Up { .. })).count();
-    kit::header(ui, "Internetwork Routing", &format!("{up} of {} circuit{} up · {} network{} reached · this is network {}", circuits.len(), kit::plural(circuits.len()), routes.len(), kit::plural(routes.len()), here.snap.info.network_number), |ui| {
+    kit::header(ui, "Internetwork Routing", &format!("{up} of {} circuit{} up · {} network{} reached · this is network {}", circuits.len(), kit::plural(circuits.len()), routes.len(), kit::plural(routes.len()), kit::xerox_number(here.snap.info.network_number)), |ui| {
         if here.button(ui, "irs.circuit.put", "Add Circuit…") {
             st.edit = Some(Edit::new());
         }
@@ -134,7 +134,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
                 kit::table(ui, "routes", &["Network", "Hops", "Through circuit"], None, routes.len(), None, 240., |r, c, ui| {
                     let Some(x) = routes.get(r) else { return };
                     match c {
-                        0 => drop(ui.label(format!("{} ({:o}B)", x.network, x.network))),
+                        0 => drop(ui.label(format!("{} ({:o}B)", kit::xerox_number(u64::from(x.network)), x.network))),
                         1 => drop(ui.label(x.hops.to_string())),
                         _ => drop(ui.label(circuits.iter().find(|c| c.id == x.circuit).map_or_else(|| x.circuit.to_string(), |c| c.description.clone()))),
                     }

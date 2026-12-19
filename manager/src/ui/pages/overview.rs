@@ -31,7 +31,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, _st: &mut State) {
                                 Some(v) => format!("{} (API {})", v.drongo, v.api),
                                 None => info.version.clone(),
                             }),
-                            ("Network number", info.network_number.to_string()),
+                            ("Network number", kit::xerox_number(info.network_number)),
                             ("Processor number", info.processor.clone()),
                             ("Ethernet", info.network.clone()),
                             ("Prefix", info.prefix.clone()),

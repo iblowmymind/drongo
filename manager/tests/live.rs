@@ -20,6 +20,9 @@ fn server(tag: &str, scope: Scope) -> (Arc<Server>, Endpoint) {
     let d = std::env::temp_dir().join(format!("drongo-manager-live-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
     let p = Prefix::open(&d).unwrap();
+    // A prefix already through genesis (its name is what marks that).
+    p.set(drongo::prefix::profile::SERVER, "Network Number", "1").unwrap();
+    p.set(drongo::prefix::profile::SERVER, "Server Name", "Drongo:Drongo:Xerox").unwrap();
     p.set("Network", "NetHub Address", "127.0.0.1:0").unwrap();
     p.set(drongo::prefix::profile::SERVER, "Management Address", "127.0.0.1:0").unwrap();
     p.set(drongo::prefix::profile::SERVER, "Executive Address", "127.0.0.1:0").unwrap();
@@ -208,4 +211,59 @@ fn the_api_2_reads_parse_and_its_changes_take_the_managers_parameters() {
     let boxes = model::parse::<Vec<model::Mailbox>>("mail.mailboxes", call(&mut c, "mail.mailboxes", json!({}))).unwrap();
     let name = boxes.first().expect("a mailbox").name.clone();
     model::parse::<Vec<model::Envelope>>("mail.messages", call(&mut c, "mail.messages", json!({"mailbox": name}))).unwrap();
+}
+
+#[test]
+fn a_new_prefix_is_set_up_from_the_manager_and_then_managed_with_the_token_genesis_gave() {
+    let d = std::env::temp_dir().join(format!("drongo-manager-live-genesis-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    let p = Prefix::open(&d).unwrap();
+    p.set(drongo::prefix::profile::SERVER, "Management Address", "127.0.0.1:0").unwrap();
+    drop(p);
+    let setup = drongo::api::setup::serve(&d).unwrap();
+    let address = setup.addr.to_string();
+    let c = open(Endpoint { address: address.clone(), token: setup.token.clone() });
+    assert_eq!(c.link(), Link::NotSetUp, "an empty prefix is shown as not set up, not as unreachable");
+    let mut client = Client::new(Endpoint { address: address.clone(), token: setup.token.clone() });
+
+    // The network number is read by the server as the user types it.
+    let n = model::parse::<model::NetworkNumber>("genesis.parseNetwork", client.call("genesis.parseNetwork", json!({"text": "1-34"})).unwrap()).unwrap();
+    assert_eq!((n.network, n.text.as_str()), (1034, "1-034"));
+
+    // A refused field is named, so the form can mark it.
+    let mut form = drongo_manager::ui::pages::genesis::State::default();
+    for (field, value) in [
+        (&mut form.network, "1-5000"),
+        (&mut form.server, "Drongo"),
+        (&mut form.domain, "Engineering"),
+        (&mut form.organization, "Xerox"),
+        (&mut form.admin, "Alice Ames"),
+        (&mut form.password, "secret"),
+        (&mut form.again, "secret"),
+        (&mut form.file_service, "Drongo"),
+    ] {
+        *field = value.into();
+    }
+    let refused = client.call("genesis.run", form.params());
+    assert!(matches!(&refused, Err(Error::Fault(f)) if f.field.as_deref() == Some("network")), "{refused:?}");
+
+    form.network = "1-34".into();
+    let g = model::parse::<model::Genesis>("genesis.run", client.call("genesis.run", form.params()).unwrap()).unwrap();
+    assert_eq!((g.server.as_str(), g.network), ("Drongo:Engineering:Xerox", 1034));
+    assert!(!d.join("setup-token").exists(), "the setup token is gone once used");
+    setup.close();
+
+    // The server starts on the same address and takes the new token.
+    let p = Prefix::open(&d).unwrap();
+    p.set(drongo::prefix::profile::SERVER, "Management Address", &address).unwrap();
+    p.set("Network", "NetHub Address", "127.0.0.1:0").unwrap();
+    p.set(drongo::prefix::profile::SERVER, "Executive Address", "127.0.0.1:0").unwrap();
+    let s = Server::start(p).unwrap();
+    drongo::api::serve(&s).unwrap();
+    let c = open(Endpoint { address, token: g.token });
+    assert_eq!(c.link(), Link::Online);
+    let snap = c.snapshot().unwrap();
+    assert_eq!(snap.info.name, "Drongo:Engineering:Xerox");
+    assert_eq!(snap.whoami.as_ref().map(|w| w.scope), Some(model::Scope::Admin));
+    assert!(snap.volumes.iter().flatten().any(|v| v.name.starts_with("Drongo")), "the administrator's file service has its volume");
 }

@@ -201,7 +201,7 @@ impl App {
         }
         self.view = View::Server(i, Page::Overview);
         let note = if kept { "its admin token is saved in place of the setup token" } else { "its admin token is used for this run only; add the server to keep it" };
-        self.toast(ToastKind::Done, format!("{label} is set up as {} on network {}; {note}.", g.server, g.network));
+        self.toast(ToastKind::Done, format!("{label} is set up as {} on network {}; {note}.", g.server, kit::xerox_number(u64::from(g.network))));
     }
 
     fn remove_server(&mut self, i: usize) {

@@ -408,6 +408,25 @@ pub fn bytes(n: f64) -> String {
 }
 
 /// A count with thousands separated: "2,341".
+/// A network or processor number as Xerox writes it: groups of three
+/// digits joined by dashes, at least two groups (1034 → "1-034",
+/// 66 → "0-066"), as the Executive shows them.
+pub fn xerox_number(n: u64) -> String {
+    let digits = format!("{n:03}");
+    let mut groups: Vec<&str> = Vec::new();
+    let mut end = digits.len();
+    while end > 3 {
+        groups.push(digits.get(end - 3..end).unwrap_or(""));
+        end -= 3;
+    }
+    groups.push(digits.get(..end).unwrap_or(""));
+    if groups.len() == 1 {
+        groups.push("0");
+    }
+    groups.reverse();
+    groups.join("-")
+}
+
 pub fn count(n: f64) -> String {
     let whole = n.round() as i64;
     let s = whole.unsigned_abs().to_string();
@@ -724,6 +743,14 @@ pub fn unavailable(ui: &mut egui::Ui, what: &str, allowed: Allowed) {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn numbers_are_written_in_xerox_groups_as_the_executive_writes_them() {
+        assert_eq!(super::xerox_number(1034), "1-034");
+        assert_eq!(super::xerox_number(66), "0-066");
+        assert_eq!(super::xerox_number(4_294_967_294), "4-294-967-294");
+        assert_eq!(super::xerox_number(1), "0-001");
+    }
+
     use super::*;
 
     #[test]

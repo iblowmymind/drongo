@@ -95,6 +95,15 @@ impl FaultKind {
     }
 }
 
+/// One JSON-RPC response's result, or its error.
+fn result_of(r: &Value) -> Result<Value, Error> {
+    match (r.get("result"), r.get("error")) {
+        (_, Some(e)) => Err(Error::Fault(fault_of(e))),
+        (Some(v), None) => Ok(v.clone()),
+        (None, None) => Err(Error::Protocol("an answer without a result".into())),
+    }
+}
+
 fn fault_of(v: &Value) -> Fault {
     let code = v.get("code").and_then(Value::as_i64).unwrap_or(0);
     let message = v.get("message").and_then(Value::as_str).unwrap_or("The server gave no reason.").to_string();
@@ -119,10 +128,14 @@ impl Client {
         &self.endpoint
     }
 
-    /// Call one method.
+    /// Call one method, as a single request rather than a batch of one,
+    /// since a server not yet set up takes no batches.
     pub fn call(&mut self, method: &str, params: Value) -> Result<Value, Error> {
-        let mut answers = self.batch(&[(method, params)])?;
-        answers.pop().unwrap_or_else(|| Err(Error::Protocol("no answer".into())))
+        let id = self.next_id;
+        self.next_id += 1;
+        let answer = self.post(&json!({"jsonrpc": "2.0", "id": id, "method": method, "params": params}).to_string())?;
+        let r: Value = serde_json::from_slice(&answer).map_err(|e| Error::Protocol(e.to_string()))?;
+        result_of(&r)
     }
 
     /// Call several methods in one request; the answers come in the order
@@ -154,11 +167,7 @@ impl Client {
         for r in list {
             let Some(id) = r.get("id").and_then(Value::as_u64) else { continue };
             let Some(slot) = id.checked_sub(first).and_then(|i| usize::try_from(i).ok()).and_then(|i| out.get_mut(i)) else { continue };
-            *slot = match (r.get("result"), r.get("error")) {
-                (_, Some(e)) => Err(Error::Fault(fault_of(e))),
-                (Some(v), None) => Ok(v.clone()),
-                (None, None) => Err(Error::Protocol("an answer without a result".into())),
-            };
+            *slot = result_of(&r);
         }
         Ok(out)
     }
