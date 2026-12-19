@@ -100,3 +100,37 @@ fn an_alias_stands_for_its_user_until_deleted() {
     assert!(out.contains("Deleting alias TS, which stands for Tom Sawyer:Drongo:Xerox.\nConfirm? (Y/N): y\nDone."), "{out}");
     assert!(out.contains("TS:Drongo:Xerox is not registered."), "{out}");
 }
+
+#[test]
+fn a_printer_that_cannot_register_itself_is_added_after_enable_manual_registration() {
+    let srv = server("manual");
+    let out = session(
+        &srv,
+        &format!("{GENESIS}logon\rTom Sawyer\rfence\renable\renable manual registration\radd print service\rBig 9700\rThe 9700 in Building 1\r1-034\r2-852-126-854\ry\rshow print service\rBig 9700\r"),
+    );
+    assert!(out.contains("Done.  Big 9700:Drongo:Xerox (Print Service) added."), "{out}");
+    assert!(out.contains("Full Name: Big 9700:Drongo:Xerox\nDescription: The 9700 in Building 1\nNetwork Number: 1-034\nProcessor Number: 2-852-126-854\n"), "{out}");
+    // Each manual registration needs its own Enable Manual Registration.
+    let out = session(&srv, "logon\rTom Sawyer\rfence\renable\rclearinghouse\rchange print service\r");
+    assert!(out.ends_with("printservice") && !out.contains("Name:"), "{out}");
+    let out = session(&srv, "logon\rTom Sawyer\rfence\renable\rclearinghouse\renable manual registration\rchange print service\rBig 9700\r\r\r2-852-126-855\ry\r");
+    assert!(out.contains("Description: The 9700 in Building 1") && out.contains("Done.  Big 9700:Drongo:Xerox (Print Service) changed."), "{out}");
+}
+
+#[test]
+fn backup_keeps_the_database_in_the_clearinghouse_drawer_and_restore_brings_it_back() {
+    let srv = server("backup");
+    let vol = srv.fs.volumes().unwrap()[0].name.clone();
+    let out = session(&srv, &format!("{GENESIS}logon\rTom Sawyer\rfence\renable\rbackup\r\r"));
+    assert!(out.contains("Opening connection to File Service ... Failed!  No \"Clearinghouse\" file drawer.\nCould not complete backup."), "{out}");
+    srv.fs.add_drawer(&vol, "Clearinghouse", "", 0).unwrap();
+    let out = session(&srv, "logon\rTom Sawyer\rfence\renable\rclearinghouse\rbackup\r\rbackup\r\rbackup\r\r");
+    assert_eq!(out.matches("Storing this database on the File Service ... Done\nDatabase backed up.").count(), 3, "{out}");
+    let kept = std::fs::read_dir(srv.fs.drawer_dir(&vol, "Clearinghouse")).unwrap().flatten().filter(|e| !e.file_name().to_string_lossy().starts_with('.')).count();
+    assert_eq!(kept, 2, "two versions are kept");
+    let out = session(&srv, "logon\rTom Sawyer\rfence\renable\rclearinghouse\radd group\rCrew\rThe crew\rdisable\rrestore\r\r\r");
+    assert!(out.contains("Retrieving database from the File Service ... Done\nRestarting the Clearinghouse Service with the new database.\nDatabase restored."), "{out}");
+    let crew = crate::chs::Name::new("Crew", "Drongo", "Xerox");
+    assert!(srv.chs.distinguished(&crew).is_none(), "the group added after the backup is gone");
+    assert!(srv.chs.check_password(&crate::chs::Name::new("Tom Sawyer", "Drongo", "Xerox"), "fence"), "the user and password are back");
+}

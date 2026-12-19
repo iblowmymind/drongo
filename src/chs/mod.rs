@@ -334,6 +334,39 @@ impl Database {
         d
     }
 
+    /// Write the whole database to `path` (a new file), as Backup does.
+    pub fn backup_to(&self, path: &std::path::Path) -> std::result::Result<(), crate::prefix::Error> {
+        let _ = std::fs::remove_file(path);
+        self.db.lock().execute("VACUUM INTO ?1", [path.to_string_lossy()])?;
+        Ok(())
+    }
+
+    /// Replace every entry with those of the database at `path` (one
+    /// Backup wrote), as Restore does; nothing changes if it cannot be
+    /// read.  Secrets stay sealed with the prefix key they were sealed
+    /// with, so a backup restores whole only into the prefix it came from.
+    pub fn restore_from(&self, path: &std::path::Path) -> std::result::Result<(), crate::prefix::Error> {
+        let mut c = self.db.lock();
+        c.execute("ATTACH DATABASE ?1 AS backup", [path.to_string_lossy()])?;
+        let r = (|| -> rusqlite::Result<()> {
+            let t = c.transaction()?;
+            for table in ["members", "acl", "keys", "properties", "objects", "domains", "organizations"] {
+                t.execute(&format!("DELETE FROM main.{table}"), [])?;
+            }
+            for table in ["organizations", "domains", "objects", "properties", "members", "acl"] {
+                t.execute(&format!("INSERT INTO main.{table} SELECT * FROM backup.{table}"), [])?;
+            }
+            // A backup from before the Grapevine key has no such column.
+            if t.execute("INSERT INTO main.keys (object, simple, strong, grapevine) SELECT object, simple, strong, grapevine FROM backup.keys", []).is_err() {
+                t.execute("INSERT INTO main.keys (object, simple, strong) SELECT object, simple, strong FROM backup.keys", [])?;
+            }
+            t.commit()
+        })();
+        let _ = c.execute("DETACH DATABASE backup", []);
+        r?;
+        Ok(())
+    }
+
     /// Columns later versions added: the Grapevine key.
     fn upgrade(&self) {
         let c = self.db.lock();

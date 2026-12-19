@@ -14,11 +14,20 @@ fn any(_: &Session) -> bool {
     true
 }
 
+/// After Enable Manual Registration, for one manual registration command.
+fn manual(s: &Session) -> bool {
+    s.manual_registration
+}
+
 pub static COMMANDS: &[Command] = &[
+    cmd("Backup", Access::Enabled, any, backup),
+    cmd("Enable Manual Registration", Access::Enabled, any, enable_manual_registration),
+    cmd("Restore", Access::LoggedOn, any, restore),
     cmd("Add Alias", Access::Enabled, any, add_alias),
     cmd("Add Domain", Access::Enabled, any, add_domain),
     cmd("Add Group", Access::Enabled, any, add_group),
     cmd("Add Member", Access::LoggedOn, any, add_member),
+    cmd("Add Print Service", Access::Enabled, manual, add_print_service),
     cmd("Add User", Access::Enabled, any, add_user),
     cmd("Add Workstation", Access::Enabled, any, add_workstation),
     cmd("Change Default", Access::LoggedOn, any, change_default),
@@ -26,6 +35,7 @@ pub static COMMANDS: &[Command] = &[
     cmd("Change Group Access", Access::LoggedOn, any, change_group_access),
     cmd("Change Organization Access", Access::Enabled, any, change_organization_access),
     cmd("Change Password", Access::LoggedOn, any, change_password),
+    cmd("Change Print Service", Access::Enabled, manual, change_print_service),
     cmd("Change User", Access::Enabled, any, change_user),
     cmd("Delete", Access::Enabled, any, delete),
     cmd("Delete Alias", Access::Enabled, any, delete_alias),
@@ -783,6 +793,188 @@ fn show_print_service(s: &mut Session) -> Outcome {
 
 fn show_mail_service(s: &mut Session) -> Outcome {
     show_service(s, property::MAIL_SERVICE, "Mail Service")
+}
+
+// --- Manual registration ---
+
+fn enable_manual_registration(s: &mut Session) -> Outcome {
+    s.manual_registration = true;
+    s.say("Done.").map_err(Stop::from)
+}
+
+/// Ask for a service's description, network and processor numbers (the
+/// current ones offered), confirm and register it as a Print Service.
+fn register_print_service(s: &mut Session, n: &Name, verb: &str) -> Outcome {
+    s.manual_registration = false;
+    let db = s.server.chs.clone();
+    let description = db.retrieve_item(n, property::PRINT_SERVICE).ok().and_then(|(_, d)| chs::item_string(&d)).unwrap_or_default();
+    let (net, host) = db
+        .retrieve_item(n, property::ADDRESS_LIST)
+        .ok()
+        .filter(|(_, a)| a.len() >= 7)
+        .map(|(_, a)| (super::format::number(u64::from(u32::from(a[1]) << 16 | u32::from(a[2]))), super::format::processor(a[3..6].iter().flat_map(|w| w.to_be_bytes()).collect::<Vec<u8>>().try_into().unwrap_or([0; 6]))))
+        .unwrap_or_default();
+    let description = s.ask_default("Description", &description)?;
+    let net = loop {
+        let t = s.ask_default("Network Number", &net)?;
+        match crate::genesis::parse_network(&t) {
+            Ok(v) => break v,
+            Err(why) => s.say(why)?,
+        }
+    };
+    let host = loop {
+        let t = s.ask_default("Processor Number", &host)?;
+        match crate::prefix::profile::parse_processor(&t) {
+            Some(h) => break h,
+            None => s.say("Invalid processor number.")?,
+        }
+    };
+    if !s.confirm("Confirm this Print Service information?")? {
+        return s.say("Database unchanged").map_err(Stop::from);
+    }
+    let addr = crate::xns::idp::Addr { net: net.to_be_bytes(), host, socket: crate::xns::COURIER_SOCKET };
+    let r = (|| {
+        if db.distinguished(n).is_none() {
+            db.create_object(n)?;
+        }
+        db.set_item(n, property::PRINT_SERVICE, &chs::string_item(&description))?;
+        db.set_item(n, property::ADDRESS_LIST, &xns::address_item(addr))?;
+        db.set_item(n, property::AUTHENTICATION_LEVEL, &[1, 0])
+    })();
+    match r {
+        Ok(_) => s.say(&format!("Done.  {n} (Print Service) {verb}.")).map_err(Stop::from),
+        Err(e) => say_problem(s, &e),
+    }
+}
+
+/// Add Print Service: register a printer that cannot register itself
+/// (a 9700 Electronic Printing System), after Enable Manual Registration.
+fn add_print_service(s: &mut Session) -> Outcome {
+    let typed = s.ask("Name")?;
+    if typed.is_empty() {
+        s.manual_registration = false;
+        return Ok(());
+    }
+    let n = parse(s, &typed);
+    if !may(s, &n.organization, &n.domain) {
+        s.manual_registration = false;
+        return denied(s);
+    }
+    if s.server.chs.distinguished(&n).is_some() {
+        s.manual_registration = false;
+        return s.say(&format!("{n} is already a registered {}.", kind_of(s, &n))).map_err(Stop::from);
+    }
+    register_print_service(s, &n, "added")
+}
+
+fn change_print_service(s: &mut Session) -> Outcome {
+    let Some(n) = ask_object(s, "Name")? else {
+        s.manual_registration = false;
+        return Ok(());
+    };
+    if !may(s, &n.organization, &n.domain) {
+        s.manual_registration = false;
+        return denied(s);
+    }
+    if s.server.chs.retrieve_item(&n, property::PRINT_SERVICE).is_err() {
+        s.manual_registration = false;
+        return s.say(&format!("Warning:  No Print Service named {n} is registered.")).map_err(Stop::from);
+    }
+    register_print_service(s, &n, "changed")
+}
+
+// --- Backup and Restore (a single Clearinghouse's database, kept in the
+// "Clearinghouse" file drawer of a File Service) ---
+
+/// The drawer backups go in.
+const BACKUP_DRAWER: &str = "Clearinghouse";
+
+/// The "Clearinghouse" drawer of the File Service the user names, or the
+/// reason it cannot be had.
+fn backup_drawer(s: &mut Session) -> Result<Option<super::remote::Found>, Stop> {
+    let (d, o) = s.server.domain();
+    let default = s.server.fs.volumes().unwrap_or_default().first().map(|v| v.name.clone()).unwrap_or_default();
+    let typed = s.ask_default("File Service", &default)?;
+    if typed.is_empty() {
+        return Ok(None);
+    }
+    let n = Name::parse(&typed, &Name::new("", &d, &o));
+    s.term.put("Opening connection to File Service ... ")?;
+    match super::remote::resolve(s, &format!("({n}){BACKUP_DRAWER}")) {
+        Ok(f) => {
+            s.say("Done")?;
+            Ok(Some(f))
+        }
+        Err("File not found.") => {
+            s.say("Failed!  No \"Clearinghouse\" file drawer.")?;
+            Ok(None)
+        }
+        Err(why) => {
+            s.say(&format!("Failed!  {why}"))?;
+            Ok(None)
+        }
+    }
+}
+
+/// This Clearinghouse Service's name, which names its backup file.
+fn service_name(s: &Session) -> String {
+    Name::parse(&s.server.name(), &Name::default()).object
+}
+
+fn backup(s: &mut Session) -> Outcome {
+    let Some(f) = backup_drawer(s)? else { return s.say("Could not complete backup.").map_err(Stop::from) };
+    s.term.put("Storing this database on the File Service ... ")?;
+    let tmp = s.server.prefix.path("chs/backup.tmp");
+    let who = super::remote::filing_user(s);
+    let r = s
+        .server
+        .chs
+        .backup_to(&tmp)
+        .map_err(|e| e.to_string())
+        .and_then(|()| std::fs::read(&tmp).map_err(|e| e.to_string()))
+        .and_then(|data| super::remote::store_version(&f, &service_name(s), &data, crate::xns::filing::tree::now(), who, 2));
+    let _ = std::fs::remove_file(&tmp);
+    match r {
+        Ok(()) => {
+            s.say("Done")?;
+            s.server.log("Clearinghouse Service", "Database backed up.");
+            s.say("Database backed up.").map_err(Stop::from)
+        }
+        Err(why) => {
+            s.say(&format!("Failed!  {why}"))?;
+            s.say("Could not complete backup.").map_err(Stop::from)
+        }
+    }
+}
+
+fn restore(s: &mut Session) -> Outcome {
+    let Some(f) = backup_drawer(s)? else { return s.say("Database not restored.").map_err(Stop::from) };
+    s.say("Enter the name of the service to be restored.")?;
+    let name = s.ask_default("Service name", &service_name(s))?;
+    let Some(file) = super::remote::highest(&f, &name) else {
+        s.say("No backed up database for this domain on given File Service.")?;
+        return s.say("Database not restored.").map_err(Stop::from);
+    };
+    s.term.put("Retrieving database from the File Service ... ")?;
+    let tmp = s.server.prefix.path("chs/restore.tmp");
+    if let Err(e) = std::fs::copy(&file.path, &tmp) {
+        s.say(&format!("Failed!  {e}"))?;
+        return s.say("Could not complete restore.").map_err(Stop::from);
+    }
+    s.say("Done")?;
+    s.say("Restarting the Clearinghouse Service with the new database.")?;
+    let r = s.server.chs.restore_from(&tmp);
+    let _ = std::fs::remove_file(&tmp);
+    match r {
+        Ok(()) => {
+            s.server.log("Clearinghouse Service", "Database restored.");
+            s.say("Database restored.").map_err(Stop::from)
+        }
+        Err(_) => {
+            s.say("The database that was restored is corrupt.")?;
+            s.say("Clearinghouse Service still running with old database.").map_err(Stop::from)
+        }
+    }
 }
 
 #[cfg(test)]

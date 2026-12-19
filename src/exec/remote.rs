@@ -177,6 +177,51 @@ fn retrieve(s: &mut Session) -> Outcome {
     Ok(())
 }
 
+/// A remote file: the highest version of `name` in `f`'s directory.
+pub fn highest(f: &Found, name: &str) -> Option<Child> {
+    child(&f.tree, &f.dir, name.as_bytes()).filter(|c| !c.is_dir)
+}
+
+/// Put `data` in `f`'s directory as a new version of `name`, created on
+/// `created` (Xerox time) by `who`; then keep at most `keep` versions
+/// of it (0: all).  Err says why not.
+pub fn store_version(f: &Found, name: &str, data: &[u8], created: u32, who: Option<tree::User>, keep: usize) -> Result<(), String> {
+    let version = child(&f.tree, &f.dir, name.as_bytes()).map_or(1, |c| c.version().saturating_add(1));
+    let host = f.tree.new_host_name(&f.dir, name.as_bytes(), version).ok_or("A file by that name already exists in the directory.")?;
+    let dir = f.tree.path(&f.dir).ok_or("A directory is required for that operation.")?;
+    crate::fs::write_atomic(&dir.join(&host), data).map_err(|e| e.to_string())?;
+    let meta = Meta {
+        name: (host != name).then(|| name.as_bytes().to_vec()),
+        version: Some(version),
+        created_on: Some(created),
+        modified_on: Some(tree::now()),
+        created_by: who.clone(),
+        modified_by: who,
+        ..Meta::default()
+    };
+    let node = f.tree.child_node(&f.dir, &host).ok_or("File not found.")?;
+    f.tree.set_meta(&node, meta).map_err(|e| e.to_string())?;
+    if keep > 0 {
+        let mut same: Vec<Child> = f.tree.children(&f.dir).into_iter().filter(|c| !c.is_dir && c.name().eq_ignore_ascii_case(name.as_bytes())).collect();
+        same.sort_by_key(Child::version);
+        let mut side = f.tree.sidecar(&f.dir);
+        for old in same.iter().take(same.len().saturating_sub(keep)) {
+            let _ = std::fs::remove_file(&old.path);
+            side.remove(&old.host);
+        }
+        f.tree.write_sidecar(&f.dir, &side).map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
+/// The logged-on user as Filing records a file's creator.
+pub fn filing_user(s: &Session) -> Option<tree::User> {
+    s.user().map(|u| {
+        let n = Name::parse(&u.name, &Name::default());
+        [n.organization, n.domain, n.object]
+    })
+}
+
 /// Store Files: copy working-directory files to the remote directory,
 /// each as a new version of its name there.
 fn store(s: &mut Session) -> Outcome {
@@ -186,30 +231,10 @@ fn store(s: &mut Session) -> Outcome {
     if files.is_empty() {
         return s.say(&format!("{pattern} not found on Working Directory")).map_err(Stop::from);
     }
-    let who = s.user().map(|u| {
-        let n = Name::parse(&u.name, &Name::default());
-        [n.organization, n.domain, n.object]
-    });
+    let who = filing_user(s);
     for (name, t, _) in files {
-        let r = (|| -> Result<(), String> {
-            let data = std::fs::read(s.server.boot.dir().join(&name)).map_err(|e| e.to_string())?;
-            let version = child(&f.tree, &f.dir, name.as_bytes()).map_or(1, |c| c.version().saturating_add(1));
-            let host = f.tree.new_host_name(&f.dir, name.as_bytes(), version).ok_or("A file by that name already exists in the directory.")?;
-            let dir = f.tree.path(&f.dir).ok_or("A directory is required for that operation.")?;
-            crate::fs::write_atomic(&dir.join(&host), &data).map_err(|e| e.to_string())?;
-            let created = u32::try_from(t + tree::XEROX_EPOCH).unwrap_or_else(|_| tree::now());
-            let meta = Meta {
-                name: (host != name).then(|| name.as_bytes().to_vec()),
-                version: Some(version),
-                created_on: Some(created),
-                modified_on: Some(tree::now()),
-                created_by: who.clone(),
-                modified_by: who.clone(),
-                ..Meta::default()
-            };
-            let node = f.tree.child_node(&f.dir, &host).ok_or("File not found.")?;
-            f.tree.set_meta(&node, meta).map_err(|e| e.to_string())
-        })();
+        let created = u32::try_from(t + tree::XEROX_EPOCH).unwrap_or_else(|_| tree::now());
+        let r = std::fs::read(s.server.boot.dir().join(&name)).map_err(|e| e.to_string()).and_then(|data| store_version(&f, &name, &data, created, who.clone(), 0));
         match r {
             Ok(()) => s.say(&format!("{name} ... stored"))?,
             Err(why) => s.say(&format!("{name} ... {why}"))?,

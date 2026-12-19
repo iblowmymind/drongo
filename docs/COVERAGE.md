@@ -21,6 +21,7 @@ Missing pieces of the sources: Services 11 `ServicesCommonSoftware.messages` (th
 - **done**: implemented from the manuals and protocol specs, not yet compared with decompiled code.
 - **missing**: not in Drongo yet.
 - **n/a**: needs hardware Drongo does not have (a tape drive, a CIU line); said why in the row.
+- **out of scope**: the owner chose not to have it (Services software options: product factoring, option passwords and licensing).
 
 ## Executive command line
 
@@ -95,7 +96,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Add NEC 6300 Host |  | yes |  | **missing** |
 | Add Partner | yes |  |  | **missing** |
 | Add Port | yes |  |  | **missing** |
-| Add Print Service | yes |  |  | **missing** |
+| Add Print Service | yes |  |  | done (after Enable Manual Registration) |
 | Add RS232C Port | yes | yes |  | done |
 | Add Siemens 9750 Host |  | yes |  | **missing** |
 | Add Univac 50 Host |  | yes |  | **missing** |
@@ -110,7 +111,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Assign NEC 6300 Host |  | yes |  | **missing** |
 | Assign Siemens 9750 Default Host |  | yes |  | **missing** |
 | Assign Univac 50 Host |  | yes |  | **missing** |
-| Backup | yes |  |  | **missing** |
+| Backup | yes |  |  | done (CHS: to a coresident File Service's Clearinghouse drawer, two versions kept) |
 | Backup Databases |  | yes |  | **missing** |
 | Backup File System | yes |  |  | **missing** |
 | Backup Server Monitor | yes | yes |  | **missing** |
@@ -131,7 +132,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Change Partner | yes |  |  | **missing** |
 | Change Password | yes |  |  | done |
 | Change Port | yes |  |  | **missing** |
-| Change Print Service | yes |  |  | **missing** |
+| Change Print Service | yes |  |  | done (after Enable Manual Registration) |
 | Change Profile | yes | yes | yes | done |
 | Change RS232C Port | yes | yes |  | done |
 | Change Sampling Rate | yes | yes |  | **missing** |
@@ -145,7 +146,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Copy Volume | yes | yes |  | done (volume onto volume; neither online) |
 | Create Database |  | yes |  | **missing** |
 | Create Volume | yes | yes |  | done |
-| Deactivate | yes |  |  | **missing** |
+| Deactivate | yes |  |  | n/a (Services 10 booklet's name for Deactivate Service) |
 | Deactivate Service | yes | yes |  | done |
 | Delete | yes |  |  | done |
 | Delete Alias | yes |  |  | done |
@@ -186,7 +187,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Display Summary Log |  | yes |  | **missing** (Test's Floppy diagnostic) |
 | Eject Floppy |  |  |  | done |
 | Enable | yes | yes | yes | done |
-| Enable Manual Registration | yes |  |  | **missing** |
+| Enable Manual Registration | yes |  |  | done |
 | Expunge Mail Gateway | yes |  |  | **missing** |
 | Expunge Service | yes | yes | yes | done (at `drongo <prefix> --interrupt`; deletes CH domains, printers, mailboxes, ports, circuits; FS keeps drawers as Services did) |
 | Force Backup | yes |  |  | done |
@@ -242,7 +243,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | List Servers |  | yes |  | done |
 | List Services |  | yes | yes | done |
 | List Siemens 9750 Hosts |  | yes |  | **missing** |
-| List Software Options |  | yes |  | done |
+| List Software Options |  | yes |  | out of scope (owner: no software options) |
 | List Stations |  |  |  | done |
 | List Test Patterns |  |  |  | done |
 | List Traces |  |  | yes | **missing** |
@@ -269,6 +270,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Report Disk Usage |  |  |  | done |
 | Reset Context |  | yes |  | done |
 | Reset Statistics |  |  |  | done |
+| Restore | yes |  |  | done (CHS: from the Clearinghouse drawer) |
 | Restore Mail Service |  |  |  | done |
 | Retrieve Files | yes | yes |  | done (coresident File Service) |
 | Retrieve Floppy Files | yes |  |  | done |
@@ -296,7 +298,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Set Readers |  | yes |  | **missing** |
 | Set Remote Directory | yes | yes |  | done (coresident File Service) |
 | Set Remote Log Handling | yes |  |  | **missing** |
-| Set Software Options | yes | yes |  | done |
+| Set Software Options | yes | yes |  | out of scope (owner: no software options) |
 | Set Target Print Service | yes |  |  | **missing** |
 | Set Tracing | yes |  |  | **missing** |
 | Set Writers |  | yes |  | **missing** |
@@ -334,7 +336,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Show Server |  |  | yes | **missing** |
 | Show Server Log |  |  |  | done |
 | Show Server Monitor Configuration | yes | yes |  | **missing** |
-| Show Software Options | yes |  |  | done |
+| Show Software Options | yes |  |  | out of scope (owner: no software options) |
 | Show Statistics | yes |  |  | done |
 | Show Status | yes |  |  | done |
 | Show Time | yes | yes | yes | done |
@@ -383,7 +385,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 
 - Test (diagnostics): Echo, CIU, Floppy (and its Display Summary Log), Terminal. Done: Test, Show Ethernet Statistics, Dialer and RS232C (answer that the hardware is absent).
 - Server: remote directories on another server (needs a Filing client); Display Summary Log goes with Test's Floppy, Save Log with the Communications Monitoring Service.
-- Clearinghouse: Add/Change Print Service (Drongo has Rename Print Service), Backup, Compare Databases, Deactivate, Enable Manual Registration.
+- Clearinghouse: Compare Databases (needs a Clearinghouse client to reach another CHS). Deactivate is the Services 10 booklet's name for Deactivate Service (done).
 - File Service: Backup File System, Copy Container, Delete Obsolete Backup Increments, Show Backup Index, Stop Backup, List Contents, List File Attributes.
 - Mail Service: Add/Change/Delete/List/Show Foreign Gateway(s), Add/Delete/List Foreign Domain(s), Expunge Mail Gateway.
 - Print Service: Set Formatting Options, Set Printing Options, Set Target Print Service, Set/Show Interpretation.
