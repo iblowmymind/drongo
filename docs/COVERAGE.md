@@ -418,6 +418,13 @@ Each service's findings from its code, with the modules or functions they came f
 
 ### Authentication
 
+Read from Services 11.2 (`AuthRecipientImpl`, `AuthServerOpsImpl`, `AuthInternalImpl`; no symbols, so names below are module entries and globals):
+
+- A strong verifier's time may be ten minutes either way of the server's clock (`AuthRecipientImpl` main body sets a global of 600 s). Further ahead is verifierInvalid; further behind is verifierExpired, unless more than two days (0x2A300 s) behind, which is verifierInvalid again. Drongo had 15 minutes and always said verifierExpired; changed, with a test. The SDS File Service is looser (see File Service).
+- Strong credentials expire a day after they are made: `AuthServerOpsImpl` entry 10 adds AuthInternal's lifetime to now, and `AuthInternalImpl`'s main body sets that global to 86400 s (read from the code; the link from the export to the global is inferred). Drongo had 12 hours; changed.
+
+Still to do: the CallProblem each Authentication procedure raises, and the key store rules (`KeyStoreImpl`).
+
 ### File Service (Filing 4/5)
 
 Read from SDS 12 and 14 `p10.v5` and `p10.v4` (one code base); the full notes are in [audit/filing.md](audit/filing.md). Changed to match, each with a test:

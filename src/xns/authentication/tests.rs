@@ -91,7 +91,21 @@ fn a_file_service_takes_a_verifier_hours_old_or_from_the_future_but_not_older_th
     assert!(at(-3600).is_ok(), "an hour behind");
     assert!(at(7200).is_ok(), "two hours ahead");
     assert_eq!(at(-36_100), Err(Problem::VerifierExpired));
-    assert_eq!(check(&dir, &strong(&dir, "John Smith", "secret", 7200)), Err(Problem::VerifierExpired), "the usual window either way");
+    assert_eq!(check(&dir, &strong(&dir, "John Smith", "secret", 7200)), Err(Problem::VerifierInvalid), "the usual window either way");
+}
+
+/// Services 11.2 AuthRecipientImpl: ten minutes either way; a verifier
+/// from further ahead, or more than two days behind, is invalid rather
+/// than expired.
+#[test]
+fn a_verifier_ten_minutes_off_passes_later_ones_are_invalid_and_earlier_ones_expired() {
+    let dir = directory();
+    let at = |skew| check(&dir, &strong(&dir, "John Smith", "secret", skew)).map(|_| ());
+    assert_eq!(at(-590), Ok(()));
+    assert_eq!(at(590), Ok(()));
+    assert_eq!(at(700), Err(Problem::VerifierInvalid));
+    assert_eq!(at(-700), Err(Problem::VerifierExpired));
+    assert_eq!(at(-3 * 24 * 3600), Err(Problem::VerifierInvalid));
 }
 
 /// The verifier a server returns is the client's time plus one, sealed

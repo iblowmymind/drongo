@@ -58,16 +58,22 @@ pub enum WhichArg {
     Client = 3,
 }
 
-/// How long strong credentials last, and how far a verifier's time may
-/// be from the server's (a workstation's clock is set from the server's
-/// Time Service, but not to the second).
-const CREDENTIALS_LIFE: u32 = 12 * 3600;
-const VERIFIER_WINDOW: i64 = 15 * 60;
+/// How long strong credentials last: a day (Services 11.2
+/// AuthServerOpsImpl adds AuthInternal's lifetime, 86400 s set by
+/// AuthInternalImpl's main body, to now). How far a verifier's time may
+/// be from the server's: ten minutes either way (AuthRecipientImpl, a
+/// global of 600 s set by its main body).
+const CREDENTIALS_LIFE: u32 = 24 * 3600;
+const VERIFIER_WINDOW: i64 = 600;
+/// A verifier more than two days off is not a late one but a wrong one.
+const VERIFIER_NONSENSE: i64 = 2 * 24 * 3600;
 
 /// How far a strong verifier's time may be from the server's clock.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Freshness {
-    /// Within this many seconds either way.
+    /// Within this many seconds either way (Services 11.2
+    /// AuthRecipientImpl): later than that is verifierInvalid, earlier
+    /// verifierExpired, and more than two days either way verifierInvalid.
     Around(i64),
     /// No more than this many seconds behind; any time ahead is taken
     /// (the SDS File Service: 36000 s, ProcessStrongAuth).
@@ -201,12 +207,11 @@ fn check_credentials(dir: &Directory, c: &Credentials, recipient: &Name, fresh: 
             }
             let at = u32::from_be_bytes([stamp[0], stamp[1], stamp[2], stamp[3]]);
             let off = i64::from(at) - t;
-            let stale = match fresh {
-                Freshness::Around(w) => off.abs() > w,
-                Freshness::NotOlderThan(w) => off < -w,
-            };
-            if stale {
-                return Err(Problem::VerifierExpired);
+            match fresh {
+                Freshness::Around(w) if off.abs() > w && (off > 0 || -off > VERIFIER_NONSENSE) => return Err(Problem::VerifierInvalid),
+                Freshness::Around(w) if off.abs() > w => return Err(Problem::VerifierExpired),
+                Freshness::NotOlderThan(w) if off < -w => return Err(Problem::VerifierExpired),
+                _ => {}
             }
             Ok(Agent { name: Some(dir.db.complete(&initiator)), conversation: Some(conversation), stamp: Some(stamp) })
         }

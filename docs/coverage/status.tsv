@@ -45,3 +45,6 @@ convert_attribute_size_5to4	checked	pages, rounded up
 IsXnsAsciiFile	checked	type text: LF to CR on the way out
 CheckLimit	checked	drawer subtreeSizeLimit
 interprete_file_attributes_for_store	checked	unique names, missing name, limit
+AuthRecipientImpl	checked	verifier window 600 s, invalid ahead or past two days, expired behind
+AuthServerOpsImpl	read	credentials lifetime from AuthInternal (86400 s)
+AuthInternalImpl	read	lifetime global 86400 s

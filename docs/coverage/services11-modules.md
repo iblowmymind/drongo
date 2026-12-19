@@ -9,7 +9,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | Module | Configuration | Entries | Drongo | Status |
 |---|---|---|---|---|
 | AuthRemoteProgramImpl | DistSvcConfig/AuthServer | 19 | src/xns/authentication.rs | **open** |
-| AuthServerOpsImpl | DistSvcConfig/AuthServer | 35 | src/xns/authentication.rs | **open** |
+| AuthServerOpsImpl | DistSvcConfig/AuthServer | 35 | src/xns/authentication.rs | read (credentials lifetime from AuthInternal (86400 s)) |
 | KeyStoreImpl | DistSvcConfig/AuthServer | 28 | src/xns/authentication.rs | **open** |
 | SharedKeysKeysImpl | DistSvcConfig/AuthServer | 1 | src/xns/authentication.rs | **open** |
 
@@ -99,7 +99,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | XNameImpl | DistSvcConfig/CHServer | 11 | src/chs, src/xns/clearinghouse.rs | **open** |
 | XPatternsImpl | DistSvcConfig/CHServer | 5 | src/chs, src/xns/clearinghouse.rs | **open** |
 
-## Clients (0/58)
+## Clients (1/58)
 
 | Module | Configuration | Entries | Drongo | Status |
 |---|---|---|---|---|
@@ -108,10 +108,10 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | AttributeConvertImpl8 | ServicesBaseConfig/Filing5Stub | 16 | src/xns/client/filing.rs | **open** |
 | AuthInitiatorImpl | ServicesBaseConfig/AuthStub | 13 | src/xns/client.rs | **open** |
 | AuthInitiatorInternalImpl | ServicesBaseConfig/AuthStub | 29 | src/xns/client.rs | **open** |
-| AuthInternalImpl | ServicesBaseConfig/AuthStub | 35 | src/xns/client.rs | **open** |
+| AuthInternalImpl | ServicesBaseConfig/AuthStub | 35 | src/xns/client.rs | read (lifetime global 86400 s) |
 | AuthProtocolImpl | ServicesBaseConfig/AuthStub | 29 | src/xns/client.rs | **open** |
 | AuthProxyImpl | ServicesBaseConfig/AuthStub | 2 | src/xns/client.rs | **open** |
-| AuthRecipientImpl | ServicesBaseConfig/AuthStub | 16 | src/xns/client.rs | **open** |
+| AuthRecipientImpl | ServicesBaseConfig/AuthStub | 16 | src/xns/client.rs | checked (verifier window 600 s, invalid ahead or past two days, expired behind) |
 | AuthServerCacheImpl | ServicesBaseConfig/AuthStub | 12 | src/xns/client.rs | **open** |
 | AuthStubOpsImpl | ServicesBaseConfig/AuthStub | 22 | src/xns/client.rs | **open** |
 | AuthTalkToServerImpl | ServicesBaseConfig/AuthStub | 26 | src/xns/client.rs | **open** |
