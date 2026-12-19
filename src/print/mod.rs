@@ -9,6 +9,7 @@
 pub mod interpress;
 pub mod laser4045;
 pub mod pdf;
+pub mod spooler;
 
 use std::sync::Arc;
 

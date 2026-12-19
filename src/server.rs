@@ -86,6 +86,8 @@ pub struct Server {
     pub chs: Arc<Database>,
     /// The File Service's volumes and drawers (`fs/config.db`).
     pub fs: Arc<crate::volumes::Volumes>,
+    /// The Print Service's printers and queue (`print/config.db`).
+    pub spool: Arc<crate::print::spooler::Spooler>,
     /// When the server started (Unix seconds).
     pub started: i64,
     state: Mutex<State>,
@@ -114,10 +116,17 @@ impl Server {
             fs.create(&name)?;
             fs.set_state(&name, crate::volumes::State::Online)?;
         }
+        let spool = crate::print::spooler::Spooler::open(&prefix.path("print"))?;
+        if spool.printers()?.is_empty() {
+            // A new prefix has one printer, named as the server is.
+            spool.add_printer(&name)?;
+        }
+        spool.run();
         let s = Arc::new(Server {
             prefix,
             chs,
             fs,
+            spool,
             started: now_unix(),
             state: Mutex::new(State { run: BTreeMap::new(), attachment: Attachment::Detached("starting".into()), attached: None }),
             execs: Mutex::new(Vec::new()),
@@ -353,6 +362,7 @@ impl Server {
             directory: Some(self.chs.clone()),
             server_object: server.clone(),
             drawer_policy: self.fs.policy(),
+            spooler: on(Service::Print).then(|| self.spool.clone()),
         }
     }
 

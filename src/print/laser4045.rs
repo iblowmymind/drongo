@@ -28,6 +28,47 @@ use super::{Job, Page, Paper, Sink};
 
 const ESC: u8 = 0x1b;
 
+/// Pages (bits as `Page::Raster` holds them: rows of `width.div_ceil(8)`
+/// bytes, 1 black) as Local Laser Printing sends them: bitmap mode, each
+/// scan line as runs of white, black and literal words, each page ended,
+/// then back to text mode and a reset.
+pub fn bitmap_stream(pages: &[(usize, usize, &[u8])]) -> Vec<u8> {
+    let mut out = vec![ESC, b'+', 0x01, 0x26, 0xff, 0xff];
+    for (k, &(width, height, bits)) in pages.iter().enumerate() {
+        let row = width.div_ceil(8);
+        for y in 0..height {
+            let line = bits.get(y * row..(y + 1) * row).unwrap_or(&[]);
+            let words: Vec<[u8; 2]> = line.chunks(2).map(|c| [c[0], *c.get(1).unwrap_or(&0)]).collect();
+            let mut i = 0;
+            while i < words.len() {
+                let w = words[i];
+                let run = words[i..].iter().take(31).take_while(|x| **x == w).count();
+                if w == [0, 0] || w == [0xff, 0xff] {
+                    out.push((run as u8) << 3 | u8::from(w != [0, 0]));
+                    i += run;
+                } else {
+                    // Literal words up to the next run of white or black.
+                    let lit = words[i..].iter().take(31).take_while(|x| **x != [0, 0] && **x != [0xff, 0xff]).count();
+                    out.push((lit as u8) << 3 | 4);
+                    for x in &words[i..i + lit] {
+                        out.extend(x);
+                    }
+                    i += lit;
+                }
+            }
+            out.push(6);
+        }
+        let page = (k + 1) as u16;
+        let last = k + 1 == pages.len();
+        out.push(if last { 0x46 } else { 0x16 });
+        out.extend(page.to_be_bytes());
+    }
+    out.extend([0x26]);
+    out.extend((pages.len() as u16).to_be_bytes());
+    out.extend([0x36, 0xff, 0xff, ESC, 0x0d, b'P']);
+    out
+}
+
 /// The 4045's resolution.
 pub const DPI: f32 = 300.0;
 

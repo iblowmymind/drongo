@@ -1,0 +1,214 @@
+//! The Printing service, program 4 version 3 (Printing3.cr): Print takes
+//! an Interpress master as bulk data and queues it on the printer; the
+//! status procedures report the printer and each request.  Requests go to
+//! the server's first printer (the one its Courier address serves).
+
+use super::courier::{Aborted, Bulk, Finish, Malformed, Outcome, Reader, Reject, Writer};
+use crate::print::spooler::{Spooler, Status, Switch};
+use std::sync::Arc;
+
+pub const PROGRAM: u32 = 4;
+pub const VERSION: u16 = 3;
+
+/// Remote errors (Printing3.cr).
+const SPOOLING_DISABLED: u16 = 6;
+const SPOOLING_QUEUE_FULL: u16 = 7;
+const SYSTEM_ERROR: u16 = 8;
+const INVALID_PRINT_PARAMETERS: u16 = 2;
+const MASTER_TOO_LARGE: u16 = 3;
+const SERVICE_UNAVAILABLE: u16 = 4;
+const TRANSFER_ERROR: u16 = 12;
+
+/// The paper sizes Printing knows, by its KnownPaperSize numbers.
+fn paper_number(paper: &str) -> u16 {
+    match paper {
+        "Legal" => 2,
+        "A4" => 7,
+        _ => 1,
+    }
+}
+
+pub struct Service {
+    pub spooler: Arc<Spooler>,
+    /// The printer Print requests go to.
+    pub printer: String,
+}
+
+fn abort(error: u16) -> Outcome {
+    Outcome::Abort { error, args: Vec::new() }
+}
+
+/// What a Print call asked for.
+#[derive(Debug, Default, PartialEq)]
+struct Request {
+    name: String,
+    sender: String,
+    copies: u32,
+}
+
+fn read_request(r: &mut Reader) -> Result<Option<Request>, Malformed> {
+    let mut q = Request { copies: 1, ..Request::default() };
+    let attrs = r.word()?;
+    if attrs > 3 {
+        return Ok(None);
+    }
+    for _ in 0..attrs {
+        match r.word()? {
+            0 => q.name = r.string()?,
+            1 => {
+                r.long()?;
+            }
+            2 => q.sender = r.string()?,
+            _ => return Ok(None),
+        }
+    }
+    let options = r.word()?;
+    if options > 10 {
+        return Ok(None);
+    }
+    for _ in 0..options {
+        match r.word()? {
+            0 => {
+                r.long()?;
+            }
+            1 | 2 => {
+                r.string()?;
+            }
+            3 => q.copies = u32::from(r.word()?).max(1),
+            4 => {
+                r.word()?;
+                r.word()?;
+            }
+            // mediumHint: Medium (paper) of Paper (unknown, known size, other size).
+            5 => {
+                if r.word()? != 0 {
+                    return Ok(None);
+                }
+                match r.word()? {
+                    0 => {}
+                    1 => {
+                        r.word()?;
+                    }
+                    2 => {
+                        r.word()?;
+                        r.word()?;
+                    }
+                    _ => return Ok(None),
+                }
+            }
+            6 | 7 => {
+                r.word()?;
+            }
+            8 | 9 => {
+                r.bool()?;
+            }
+            _ => return Ok(None),
+        }
+    }
+    Ok(Some(q))
+}
+
+/// A request ID: five words, the document's ID in the last two.
+fn request_id(id: i64) -> [u16; 5] {
+    [0x4452, 0, 0, (id >> 16) as u16, id as u16]
+}
+
+impl Service {
+    fn media(&self, w: &mut Writer) {
+        let paper = self.spooler.printer(&self.printer).ok().flatten().map_or_else(|| "Letter".to_string(), |p| p.paper);
+        // Media: one medium, paper of a known size.
+        w.word(1).word(0).word(1).word(paper_number(&paper));
+    }
+
+    pub fn call(self: &Arc<Self>, version: u16, procedure: u16, args: &[u8]) -> Outcome {
+        if version != VERSION {
+            return Outcome::Reject(Reject::NoSuchVersion { low: VERSION, high: VERSION });
+        }
+        let mut r = Reader::new(args);
+        match self.serve(procedure, &mut r) {
+            Ok(o) => o,
+            Err(Malformed) => Outcome::Reject(Reject::InvalidArguments),
+        }
+    }
+
+    fn serve(self: &Arc<Self>, procedure: u16, r: &mut Reader) -> Result<Outcome, Malformed> {
+        let Ok(Some(printer)) = self.spooler.printer(&self.printer) else { return Ok(abort(SERVICE_UNAVAILABLE)) };
+        Ok(match procedure {
+            // Print [master, printAttributes, printOptions] -> printRequestID.
+            0 => {
+                let source = r.bulk()?;
+                let Some(q) = read_request(r)? else { return Ok(abort(INVALID_PRINT_PARAMETERS)) };
+                if printer.queuing != Switch::Started {
+                    return Ok(abort(SPOOLING_DISABLED));
+                }
+                let me = self.clone();
+                let queue = move |master: Vec<u8>| -> Outcome {
+                    if master.len() > crate::print::spooler::MAX_MASTER {
+                        return abort(MASTER_TOO_LARGE);
+                    }
+                    let name = if q.name.is_empty() { "Untitled".to_string() } else { q.name.clone() };
+                    match me.spooler.submit(&me.printer, &master, &name, &q.sender, q.copies) {
+                        Ok(id) => {
+                            let mut w = Writer::default();
+                            for x in request_id(id) {
+                                w.word(x);
+                            }
+                            Outcome::Return(w.done())
+                        }
+                        Err(crate::prefix::Error::Io(e)) if e.to_string().contains("full") => abort(SPOOLING_QUEUE_FULL),
+                        Err(_) => abort(SYSTEM_ERROR),
+                    }
+                };
+                match source {
+                    Bulk::Immediate => Finish::outcome(move |got| match got {
+                        Ok(master) => queue(master),
+                        Err(Aborted) => Outcome::Abort { error: TRANSFER_ERROR, args: vec![0, 0] },
+                    }),
+                    Bulk::Null => queue(Vec::new()),
+                    // noRendezvous: this server makes no third-party transfers.
+                    Bulk::Elsewhere => Outcome::Abort { error: TRANSFER_ERROR, args: vec![0, 3] },
+                }
+            }
+            // GetPrinterProperties -> [media, staple, twoSided].
+            1 => {
+                let mut w = Writer::default();
+                w.word(3).word(0);
+                self.media(&mut w);
+                w.word(1).bool(false).word(2).bool(false);
+                Outcome::Return(w.done())
+            }
+            // GetPrintRequestStatus [printRequestID] -> [status, statusMessage].
+            2 => {
+                let id: Vec<u16> = (0..5).map(|_| r.word()).collect::<Result<_, _>>()?;
+                let doc = if id[0] == 0x4452 { self.spooler.document(i64::from(id[3]) << 16 | i64::from(id[4])).ok().flatten() } else { None };
+                let (status, message) = doc.map_or((Status::Unknown, String::new()), |d| (d.status, d.message));
+                let mut w = Writer::default();
+                w.word(2).word(0).word(status as u16).word(1).string(&message);
+                Outcome::Return(w.done())
+            }
+            // GetPrinterStatus -> [spooler, formatter, printer, media].
+            3 => {
+                let spooler = match (&printer.queuing, self.spooler.documents(&self.printer, false).map_or(0, |d| d.len())) {
+                    (Switch::Stopped { .. }, _) => 2,
+                    (_, n) if n >= crate::print::spooler::MAX_QUEUE => 3,
+                    _ => 0,
+                };
+                let busy = self.spooler.documents(&self.printer, false).is_ok_and(|d| d.iter().any(|d| d.status == Status::InProgress));
+                let formatter = match (&printer.printing, busy) {
+                    (Switch::Stopped { .. }, _) => 2,
+                    (_, true) => 1,
+                    _ => 0,
+                };
+                let engine = if printer.printing == Switch::Started { 0 } else { 2 };
+                let mut w = Writer::default();
+                w.word(4).word(0).word(spooler).word(1).word(formatter).word(2).word(engine).word(3);
+                self.media(&mut w);
+                Outcome::Return(w.done())
+            }
+            _ => Outcome::Reject(Reject::NoSuchProcedure),
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests;

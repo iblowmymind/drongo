@@ -242,6 +242,8 @@ pub struct Services {
     /// Access lists and page limits of file drawers; a drawer with none
     /// is open to everyone without limit.
     pub drawer_policy: Vec<DrawerPolicy>,
+    /// The Print Service's printers and queue; None serves no printing.
+    pub spooler: Option<std::sync::Arc<crate::print::spooler::Spooler>>,
 }
 
 /// What a file drawer allows, and to whom.
@@ -304,11 +306,12 @@ impl Services {
             directory: None,
             server_object: DEFAULT_SERVER.into(),
             drawer_policy: Vec::new(),
+            spooler: None,
         }
     }
 
     pub fn any(&self) -> bool {
-        self.pup_boot || self.xns_boot || self.file_server || self.pup_time || self.xns_time || self.grapevine || self.clearinghouse || self.xns_filing
+        self.pup_boot || self.xns_boot || self.file_server || self.pup_time || self.xns_time || self.grapevine || self.clearinghouse || self.xns_filing || self.spooler.is_some()
     }
 }
 

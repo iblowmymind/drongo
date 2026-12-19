@@ -140,11 +140,19 @@ impl Builtin {
         CELLS[self as usize].get_or_init(|| parse_hershey(self.source()))
     }
 
-    /// The face for a font's name: its family and weight or slant.
-    pub fn for_name(name: &str) -> Builtin {
+    /// The face for a font's name: its family (or, for a family it does
+    /// not know, the printer's substitution face) and weight or slant.
+    pub fn for_name(name: &str, substitution: Builtin) -> Builtin {
         let n = name.to_ascii_lowercase();
         let last = n.rsplit('/').next().unwrap_or("");
-        let serif = ["times", "classic", "century", "roman", "bodoni", "optima", "palatino"].iter().any(|f| n.contains(f)) && !n.contains("helvetica");
+        let has = |fs: &[&str]| fs.iter().any(|f| n.contains(f));
+        let serif = if has(&["helvetica", "modern", "gacha", "terminal", "titan", "futura", "logo", "vintage"]) {
+            false
+        } else if has(&["times", "classic", "century", "roman", "bodoni", "optima", "palatino", "elite", "pica"]) {
+            true
+        } else {
+            matches!(substitution, Builtin::Serif | Builtin::SerifItalic)
+        };
         // Press font faces end in weight, slant, width: "-mir" is italic, "-brr" bold.
         let suffix = last.rsplit('-').next().filter(|s| s.len() == 3 && last.contains('-')).unwrap_or("");
         let bold = n.contains("bold") || suffix.starts_with('b');
@@ -191,6 +199,8 @@ fn parse_hershey(src: &str) -> Vec<Glyph> {
 #[derive(Clone, Debug, Default)]
 pub struct FontLibrary {
     fonts: HashMap<String, Rc<[u8]>>,
+    /// The face for families the printer has no font of (Modern or Classic).
+    substitution: Option<Builtin>,
 }
 
 impl FontLibrary {
@@ -205,19 +215,12 @@ impl FontLibrary {
     }
 
     /// The fonts in a folder (`print/<printer>/fnt/`): each file a font
-    /// whose name is the file's stem with `-` between the name's parts
-    /// ("Xerox-XC1-1-1-Modern.ip"), or, after `=`, as written
-    /// ("Xerox_XC1-1-1_Modern.ipfont" is taken with `_` between them).
+    /// whose universal name is its file name with `.` between the name's
+    /// parts, as the Print Service lists them ("Xerox.XC1-1-1.Modern"),
+    /// less an extension `.ip`, `.ipfont` or `.interpress`.
     pub fn load_dir(dir: &std::path::Path) -> FontLibrary {
         let mut lib = FontLibrary::default();
-        let Ok(rd) = std::fs::read_dir(dir) else { return lib };
-        for e in rd.flatten().take(MAX_FONTS) {
-            let p = e.path();
-            let Some(stem) = p.file_stem().and_then(|s| s.to_str()) else { continue };
-            if !p.is_file() || std::fs::metadata(&p).map_or(true, |m| m.len() > MAX_FONT_BYTES as u64) {
-                continue;
-            }
-            let name = if stem.contains('_') { stem.replace('_', "/") } else { stem.to_string() };
+        for (name, p) in font_files(dir) {
             if let Ok(b) = std::fs::read(&p) {
                 lib.add(&name, b);
             }
@@ -225,11 +228,35 @@ impl FontLibrary {
         lib
     }
 
+    /// The default substitution font: "Classic" (serif) or "Modern".
+    pub fn with_substitution(mut self, face: &str) -> FontLibrary {
+        self.substitution = Some(if face.eq_ignore_ascii_case("classic") { Builtin::Serif } else { Builtin::Sans });
+        self
+    }
+
     pub fn names(&self) -> Vec<String> {
         let mut v: Vec<String> = self.fonts.keys().cloned().collect();
         v.sort();
         v
     }
+}
+
+/// The font files in a folder and their universal names ("Xerox/XC1-1-1/Modern").
+pub fn font_files(dir: &std::path::Path) -> Vec<(String, std::path::PathBuf)> {
+    let Ok(rd) = std::fs::read_dir(dir) else { return Vec::new() };
+    let mut v: Vec<(String, std::path::PathBuf)> = rd
+        .flatten()
+        .take(MAX_FONTS)
+        .filter(|e| e.metadata().is_ok_and(|m| m.is_file() && m.len() <= MAX_FONT_BYTES as u64))
+        .filter_map(|e| {
+            let file = e.file_name().to_str()?.to_string();
+            let lower = file.to_ascii_lowercase();
+            let stem = [".ipfont", ".interpress", ".ip"].iter().find_map(|x| lower.ends_with(x).then(|| &file[..file.len() - x.len()])).unwrap_or(&file);
+            Some((stem.replace('.', "/"), e.path()))
+        })
+        .collect();
+    v.sort();
+    v
 }
 
 /// The faces a job has found, so each font master runs once.
@@ -253,7 +280,7 @@ impl Cache {
                 return (f, None);
             }
         }
-        let b = Builtin::for_name(name);
+        let b = Builtin::for_name(name, lib.substitution.unwrap_or(Builtin::Sans));
         let f = Rc::new(Face::Stroke(b));
         self.faces.insert(key, f.clone());
         (f, Some(format!("font {name} is not installed: drawn with a built-in face")))

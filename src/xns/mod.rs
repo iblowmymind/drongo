@@ -14,6 +14,7 @@ pub mod authentication;
 pub mod clearinghouse;
 pub mod courier;
 pub mod filing;
+pub mod printing;
 pub mod idp;
 pub mod spp;
 
@@ -97,9 +98,10 @@ pub fn register(db: &chs::Database, server: &Name, address: Addr, offered: Offer
     Ok(())
 }
 
-/// Register a volume as the file service it is: its object, address,
-/// authentication levels, fileService property and a strong key.
-pub fn register_file_service(db: &chs::Database, volume: &Name, address: Addr) -> chs::Result<()> {
+/// Register a service of the server's under a name of its own (a volume
+/// as a file service, a printer as a print service): its object, address,
+/// authentication levels, the service's property and a strong key.
+pub fn register_service(db: &chs::Database, volume: &Name, address: Addr, prop: u32) -> chs::Result<()> {
     db.create_organization(&volume.organization)?;
     db.create_domain(&volume.organization, &volume.domain)?;
     if db.distinguished(volume).is_none() {
@@ -107,7 +109,7 @@ pub fn register_file_service(db: &chs::Database, volume: &Name, address: Addr) -
     }
     db.set_item(volume, property::ADDRESS_LIST, &address_item(address))?;
     db.set_item(volume, property::AUTHENTICATION_LEVEL, &[1, 1])?;
-    db.set_item(volume, property::FILE_SERVICE, &chs::string_item(&volume.object))?;
+    db.set_item(volume, prop, &chs::string_item(&volume.object))?;
     if db.strong_key(volume).is_none() {
         let k = crate::prefix::secret::random::<8>().map_err(|e| chs::Error::Other(e.to_string()))?;
         db.set_strong_key(volume, Some(chs::crypto::odd_parity(k)))?;
@@ -134,6 +136,7 @@ pub fn add_user(db: &chs::Database, user: &Name, password: &str, home: Option<&N
 pub struct Programs {
     dir: Arc<Directory>,
     filing: Option<Arc<filing::Service>>,
+    printing: Option<Arc<printing::Service>>,
 }
 
 impl Dispatch for Programs {
@@ -143,6 +146,7 @@ impl Dispatch for Programs {
             (clearinghouse::ACL_PROGRAM, _) => clearinghouse::call_acl(&self.dir, call.version, call.procedure, &call.args),
             (authentication::PROGRAM, _) => authentication::call(&self.dir, call.version, call.procedure, &call.args),
             (filing::PROGRAM, Some(f)) => f.call(call.version, call.procedure, &call.args),
+            (printing::PROGRAM, _) if self.printing.is_some() => self.printing.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |p| p.call(call.version, call.procedure, &call.args)),
             _ => Outcome::Reject(Reject::NoSuchProgram),
         }
     }
@@ -184,7 +188,7 @@ impl Xns {
     pub fn for_services(s: &Services) -> Option<Xns> {
         // The Clearinghouse is how workstations find every other service,
         // so it is served with any of them.
-        if !s.clearinghouse && !s.xns_filing {
+        if !s.clearinghouse && !s.xns_filing && s.spooler.is_none() {
             return None;
         }
         let address = Addr { net: NET, host: SERVER_MAC, socket: COURIER_SOCKET };
@@ -198,7 +202,14 @@ impl Xns {
             }
         }
         let serves = |v: &&str| v.split(':').next().unwrap_or("").eq_ignore_ascii_case(object);
-        let offered = Offered { filing: s.xns_filing && (volumes.is_empty() || volumes.iter().any(serves)), ..Offered::default() };
+        // Print requests go to the first printer; it is the server's own
+        // print service if named as the server is.
+        let printers: Vec<String> = s.spooler.as_ref().and_then(|sp| sp.printers().ok()).unwrap_or_default().into_iter().map(|p| p.name).collect();
+        let offered = Offered {
+            filing: s.xns_filing && (volumes.is_empty() || volumes.iter().any(serves)),
+            printing: printers.first().is_some_and(|p| serves(&p.as_str())),
+            ..Offered::default()
+        };
         let or = |v: &str, d: &str| if v.trim().is_empty() { d.to_string() } else { v.to_string() };
         let domain = or(&s.xns_domain, crate::services::DEFAULT_DOMAIN);
         let organization = or(&s.xns_organization, crate::services::DEFAULT_ORGANIZATION);
@@ -220,12 +231,16 @@ impl Xns {
         let _ = register(&db, &server, address, offered, &format!("{} Clearinghouse", server.object));
         if s.xns_filing {
             for v in volumes.iter().filter(|v| !serves(v)) {
-                let _ = register_file_service(&db, &Name::parse(v, &server), address);
+                let _ = register_service(&db, &Name::parse(v, &server), address, property::FILE_SERVICE);
             }
         }
+        if let Some(first) = printers.first().filter(|p| !serves(&p.as_str())) {
+            let _ = register_service(&db, &Name::parse(first, &server), address, property::PRINT_SERVICE);
+        }
+        let printing = s.spooler.clone().zip(printers.first().cloned()).map(|(spooler, printer)| Arc::new(printing::Service { spooler, printer }));
         let dir = Arc::new(Directory { db, server, address, clock_offset: crate::server_clock_offset(s.time_offset) });
         let filing = s.xns_filing.then(|| Arc::new(filing::Service::new(filing::tree::Tree::new(s.shares.clone()).with_policy(&s.drawer_policy), dir.clone())));
-        Some(Xns { programs: Arc::new(Programs { dir, filing }), conns: Mutex::new(HashMap::new()), next_id: Mutex::new((super::store::now_unix() as u16) | 1) })
+        Some(Xns { programs: Arc::new(Programs { dir, filing, printing }), conns: Mutex::new(HashMap::new()), next_id: Mutex::new((super::store::now_unix() as u16) | 1) })
     }
 
     /// An XNS frame for these services: answer it and say so.

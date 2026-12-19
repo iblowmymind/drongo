@@ -76,11 +76,13 @@ fn a_master_with_text_and_a_rectangle_images_both_and_warns_of_the_built_in_face
 #[test]
 fn a_font_name_picks_a_built_in_face_by_family_weight_and_slant() {
     use font::Builtin;
-    assert_eq!(Builtin::for_name("Xerox/XC1-1-1/Classic"), Builtin::Serif);
-    assert_eq!(Builtin::for_name("Xerox/XC1-1-1/Classic-Italic"), Builtin::SerifItalic);
-    assert_eq!(Builtin::for_name("Xerox/PressFonts/TimesRoman-mir"), Builtin::SerifItalic);
-    assert_eq!(Builtin::for_name("Xerox/PressFonts/Helvetica-brr"), Builtin::SansBold);
-    assert_eq!(Builtin::for_name("Xerox/XC1-1-1/Modern"), Builtin::Sans);
+    assert_eq!(Builtin::for_name("Xerox/XC1-1-1/Classic", Builtin::Sans), Builtin::Serif);
+    assert_eq!(Builtin::for_name("Xerox/XC1-1-1/Classic-Italic", Builtin::Sans), Builtin::SerifItalic);
+    assert_eq!(Builtin::for_name("Xerox/PressFonts/TimesRoman-mir", Builtin::Sans), Builtin::SerifItalic);
+    assert_eq!(Builtin::for_name("Xerox/PressFonts/Helvetica-brr", Builtin::Serif), Builtin::SansBold);
+    assert_eq!(Builtin::for_name("Xerox/XC1-1-1/Modern", Builtin::Serif), Builtin::Sans);
+    // A family it does not know is the printer's substitution face.
+    assert_eq!(Builtin::for_name("Xerox/XC1-1-1/Unheard", Builtin::Serif), Builtin::Serif);
     // Every printable ASCII character has a glyph.
     assert_eq!(Builtin::Sans.glyphs().len(), 96);
 }

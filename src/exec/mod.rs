@@ -25,6 +25,7 @@
 pub mod chs;
 pub mod commands;
 pub mod fs;
+pub mod ps;
 pub mod format;
 pub mod term;
 
@@ -173,6 +174,7 @@ impl<'a> Session<'a> {
             .iter()
             .chain(chs::COMMANDS)
             .chain(fs::COMMANDS)
+            .chain(ps::COMMANDS)
             .filter(|c| (c.context.is_none() || c.context == self.context) && self.allowed(c.access) && (c.when)(self))
             .collect();
         v.sort_by_key(|c| c.context.is_none());
