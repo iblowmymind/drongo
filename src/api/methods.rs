@@ -310,6 +310,7 @@ fn kind(k: Kind) -> Value {
         Kind::Address => json!({"type": "address"}),
         Kind::Processor => json!({"type": "processor"}),
         Kind::Offset => json!({"type": "offset"}),
+        Kind::Zone => json!({"type": "zone"}),
     }
 }
 

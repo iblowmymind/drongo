@@ -19,6 +19,8 @@ pub enum Kind {
     Processor,
     /// A clock offset (`-40y+2d-3h`), or nothing.
     Offset,
+    /// A time zone (`-8:00`), or nothing for the host's.
+    Zone,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -58,6 +60,9 @@ pub const PROFILE: &[Entry] = &[
     e(NETWORK, "NetHub Address", "localhost:3333", Kind::Address),
     e(NETWORK, "Ethernet Adapter", "", Kind::Text),
     e(TIME, "Clock Offset", "", Kind::Offset),
+    e(TIME, "Time Zone", "", Kind::Zone),
+    e(TIME, "Daylight Savings Start", "0", Kind::Number { min: 0, max: 366 }),
+    e(TIME, "Daylight Savings End", "0", Kind::Number { min: 0, max: 366 }),
     e(BOOT, "Profile File", crate::boot_service::PROFILE_FILE, Kind::Text),
     e(PUP, "Pup Network Number", "5", Kind::Number { min: 1, max: 0o377 }),
     e(PUP, "Client Name", "Workstation", Kind::Text),
@@ -114,6 +119,10 @@ pub fn check(kind: Kind, value: &str) -> Result<String, &'static str> {
                 Err("Offset is like -40y+2d-3h.")
             }
         }
+        Kind::Zone => match crate::time::Zone::parse(v) {
+            Some(_) => Ok(v.to_string()),
+            None => Err("Time zone is like -8:00 (west) or +1:00 (east)."),
+        },
     }
 }
 

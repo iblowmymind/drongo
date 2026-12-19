@@ -322,12 +322,25 @@ struct Found {
 
 impl Database {
     pub fn open(path: &std::path::Path, sealer: Arc<Sealer>, default: Name) -> std::result::Result<Database, crate::prefix::Error> {
-        Ok(Database { db: Db::open(path, SCHEMA)?, sealer, default })
+        let d = Database { db: Db::open(path, SCHEMA)?, sealer, default };
+        d.upgrade();
+        Ok(d)
     }
 
     pub fn memory(default: Name) -> Database {
         let key = crate::prefix::secret::random::<32>().unwrap_or([7; 32]);
-        Database { db: Db::memory(SCHEMA).expect("in-memory database"), sealer: Arc::new(Sealer::from_key(key)), default }
+        let d = Database { db: Db::memory(SCHEMA).expect("in-memory database"), sealer: Arc::new(Sealer::from_key(key)), default };
+        d.upgrade();
+        d
+    }
+
+    /// Columns later versions added: the Grapevine key.
+    fn upgrade(&self) {
+        let c = self.db.lock();
+        let has = c.prepare("SELECT grapevine FROM keys LIMIT 0").is_ok();
+        if !has {
+            let _ = c.execute_batch("ALTER TABLE keys ADD COLUMN grapevine BLOB");
+        }
     }
 
     /// A name as given, empty domain and organization made the default's.
@@ -759,10 +772,25 @@ impl Database {
         Ok((f.id, simple, strong))
     }
 
-    /// Set a user's password: its simple and strong keys, sealed.
+    /// Set a user's password: its simple and strong keys, and the key
+    /// Grapevine checks (GVBasics.MakeKey), sealed.
     pub fn set_password(&self, name: &Name, password: &str) -> Result<()> {
         self.set_simple_key(name, Some(crate::xns::authentication::hash(password)))?;
-        self.set_strong_key(name, Some(crypto::strong_key(password)))
+        self.set_strong_key(name, Some(crypto::strong_key(password)))?;
+        let (id, _, _) = self.key_row(name)?;
+        let gv: Vec<u8> = crate::gv::make_key(password).iter().flat_map(|w| w.to_be_bytes()).collect();
+        self.db.lock().execute("UPDATE keys SET grapevine = ?2 WHERE object = ?1", params![id, self.sealer.seal(&gv)])?;
+        Ok(())
+    }
+
+    /// The key Grapevine checks for a user, if their password was set
+    /// since Drongo kept one.
+    pub fn grapevine_key(&self, name: &Name) -> Option<[u16; 4]> {
+        let f = self.exact(name, Which::First).ok()?;
+        let sealed: Vec<u8> = self.db.lock().query_row("SELECT grapevine FROM keys WHERE object = ?1", params![f.id], |r| r.get(0)).optional().ok()??;
+        let b = self.sealer.open(&sealed)?;
+        let w: Vec<u16> = b.chunks_exact(2).map(|c| u16::from_be_bytes([c[0], c[1]])).collect();
+        w.try_into().ok()
     }
 
     pub fn set_simple_key(&self, name: &Name, key: Option<u16>) -> Result<()> {

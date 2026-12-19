@@ -227,6 +227,12 @@ pub struct Services {
     pub xns_time: bool,
     /// The Time server clock's signed offset from host local time.
     pub time_offset: ClockOffset,
+    /// The folder of the 3 Mb Ethernet boot server: `<octal>.eb` and
+    /// `<octal>.boot` files, BootDirectory, BreathOfLife.
+    pub boot_dir: Option<std::path::PathBuf>,
+    /// The zone time answers give; None gives Pup Pacific time and XNS
+    /// Greenwich time, as before there was a setting.
+    pub zone: Option<crate::time::Zone>,
     pub grapevine: bool,
     /// The XNS Clearinghouse and Authentication services, for the domain
     /// and organization named.
@@ -312,6 +318,8 @@ impl Services {
             pup_time: time_on && flag_default(o, "pup_time", true),
             xns_time: time_on && flag_default(o, "xns_time", true),
             time_offset: o.get("localnet.time_offset").and_then(|v| ClockOffset::parse(v)).unwrap_or_default(),
+            zone: None,
+            boot_dir: None,
             grapevine: auth_on && flag(o, "grapevine"),
             clearinghouse: auth_on && flag(o, "xns_clearinghouse"),
             xns_domain: Some(get("xns_domain")).filter(|n| !n.trim().is_empty()).unwrap_or_else(|| DEFAULT_DOMAIN.into()),

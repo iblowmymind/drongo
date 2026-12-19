@@ -1,0 +1,121 @@
+use super::*;
+use crate::store::Share;
+
+fn folder(tag: &str) -> PathBuf {
+    let dir = std::env::temp_dir().join(format!("drongo-boot3-{tag}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    dir
+}
+
+/// A Pup from host 0o105, socket 0o777, to the boot server's `socket`.
+fn request(ptype: u16, socket: u16, id: [u16; 2]) -> Frame {
+    vec![(1 << 8) | 0o105, PUP, 0o26, ptype, id[0], id[1], 1, 0, socket, 0o105, 0, 0o777, 0xffff]
+}
+
+#[test]
+fn boot_list_files_coexist_with_folder_files_and_resolve_versions() {
+    let dir = folder("list");
+    std::fs::write(dir.join("BootDirectory"), "10 NetExec.boot\n200 Old.boot\n").unwrap();
+    std::fs::write(dir.join("10.boot"), [1, 2]).unwrap();
+    std::fs::write(dir.join("200.boot"), [3, 4]).unwrap();
+    std::fs::write(dir.join("New.boot!1"), [5, 6]).unwrap();
+    std::fs::write(dir.join("New.boot!2"), [7, 8]).unwrap();
+    let share = Share::parse(&format!("TEST={}", dir.display())).unwrap();
+    let files = [
+        BootFile::parse("pup 200 [Cyan]<TEST>New.boot").unwrap(),
+        BootFile::parse("xns 10 missing").unwrap(),
+        BootFile::parse(&format!("pup 201 {}", dir.join("New.boot!1").display())).unwrap(),
+    ];
+    let b = Boot3::new(1, Some(dir.clone()), &files, FileStore::new(vec![share]), 0);
+    assert_eq!(b.file(0o10), Some(vec![0x0102]));
+    assert_eq!(b.file(0o200), Some(vec![0x0708]), "the newest version of a boot list file");
+    assert_eq!(b.file(0o201), Some(vec![0x0506]));
+    let names: Vec<u8> = b.directory().into_iter().flatten().flat_map(u16::to_be_bytes).collect();
+    let names = String::from_utf8_lossy(&names);
+    assert!(names.contains("NetExec.boot") && names.contains("New.boot"));
+    assert!(!names.contains("Old.boot") && !names.contains("!1"), "the boot list's entry replaces the folder's");
+    assert_eq!(ether_boot(b"-- 31 -- 0B\n-- 33 -- 1B\n"), None, "a gap in the loader's addresses");
+    assert_eq!(ether_boot(&[0xff, 0, b'-', b'-']), None);
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn microcode_goes_out_in_paced_3n_word_answers_after_its_first_256_words() {
+    let dir = folder("microcode");
+    // Boot file 3000b + 5: 256 words of header, then 300 words.
+    let words: Vec<u8> = (0..556u16).flat_map(u16::to_be_bytes).collect();
+    std::fs::write(dir.join("3005.eb"), words).unwrap();
+    let mut b = Boot3::new(1, Some(dir.clone()), &[], FileStore::new(Vec::new()), 0);
+    assert!(b.receive(&request(MICROCODE_REQUEST, MISC_SOCKET, [7, 5]), 0));
+    let mut answers = Vec::new();
+    let mut now = 0;
+    while answers.len() < 3 {
+        now += 100_000;
+        assert!(now < 1_000_000_000, "the answers never came");
+        if let Some(f) = b.poll(now) {
+            answers.push((now, f));
+        }
+    }
+    let (t0, a) = &answers[0];
+    assert_eq!((a[3], a[4], a[5]), (MICROCODE_ANSWER, 7, 0), "PupID is the request's id,,packet number");
+    assert_eq!(a[12], 256, "the first data word is word 256");
+    assert_eq!(a.len() - 13, CHUNK);
+    let (t1, a) = &answers[1];
+    assert_eq!((a[5], a.len() - 13), (1, 300 - CHUNK));
+    assert!(t1 - t0 >= (CHUNK as u64 + 20) * WORD_NS + 2_000_000, "answers are paced for the 3 Mb Ethernet");
+    assert_eq!((answers[2].1[5], answers[2].1.len() - 13), (2, 0), "an empty answer ends it");
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn eftp_sends_each_packet_after_the_last_is_acknowledged_and_resends_when_it_is_not() {
+    let dir = folder("eftp");
+    std::fs::write(dir.join("10.boot"), vec![9u8; 600]).unwrap();
+    let mut b = Boot3::new(1, Some(dir.clone()), &[], FileStore::new(Vec::new()), 0);
+    assert!(b.receive(&request(BOOT_FILE_REQUEST, MISC_SOCKET, [0, 0o10]), 0));
+    assert_eq!(b.poll(EFTP_TURNAROUND_NS - 1), None, "a turnaround before the first packet");
+    let first = b.poll(EFTP_TURNAROUND_NS).unwrap();
+    assert_eq!((first[3], first[5], first.len() - 13), (EFTP_DATA, 0, 256));
+    let again = b.poll(EFTP_TURNAROUND_NS + EFTP_RETRY_NS).unwrap();
+    assert_eq!(again, first, "unacknowledged, it is sent again");
+    let ack = |seq| vec![(1 << 8) | 0o105, PUP, 0o26, EFTP_ACK, 0, seq, 1, 0, EFTP_SOCKET, 0o105, 0, 0o777, 0xffff];
+    let t = 2 * EFTP_RETRY_NS;
+    assert!(b.receive(&ack(0), t));
+    let second = b.poll(t + EFTP_TURNAROUND_NS).unwrap();
+    assert_eq!((second[3], second[5], second.len() - 13), (EFTP_DATA, 1, 44));
+    assert!(b.receive(&ack(1), t + EFTP_RETRY_NS / 2));
+    let end = b.poll(t + EFTP_RETRY_NS).unwrap();
+    assert_eq!((end[3], end[5]), (EFTP_END, 2));
+    assert!(b.receive(&ack(2), t + EFTP_RETRY_NS + 1));
+    assert_eq!(b.next_event(), u64::MAX, "done, nothing more to send");
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn a_dolphin_gets_the_boot_directory_and_breath_of_life_through_pup3() {
+    let dir = folder("pup3");
+    std::fs::write(dir.join("BootDirectory"), "10 NetExec.boot\n").unwrap();
+    std::fs::write(dir.join("10.boot"), [1, 2]).unwrap();
+    let mut loader = vec![0u8, 0, 0o1, 0o202];
+    loader.extend(vec![0o17u8; 508]);
+    std::fs::write(dir.join("BreathOfLife"), &loader).unwrap();
+    let s = crate::services::Services { pup_boot: true, boot_dir: Some(dir.clone()), ..Default::default() };
+    let mut p = crate::Pup3::new(1, s, 0);
+    assert!(p.receive(&request(BOOT_DIRECTORY_REQUEST, MISC_SOCKET, [0, 1]), 0));
+    let mut now = 0;
+    let mut got = Vec::new();
+    while now < BOL_PERIOD_NS + 1_000_000 {
+        now += 1_000_000;
+        if let Some(f) = p.poll(now) {
+            got.push(f);
+        }
+    }
+    let dir_reply = got.iter().find(|f| f[1] == PUP && f[3] == BOOT_DIRECTORY_REPLY).expect("a boot directory reply");
+    assert_eq!(dir_reply[12], 0o10);
+    let name: Vec<u8> = dir_reply[15..dir_reply.len() - 1].iter().flat_map(|w| w.to_be_bytes()).collect();
+    assert_eq!(&name[..13], b"\x0cNetExec.boot");
+    let bol = got.iter().find(|f| f[1] == BREATH_OF_LIFE).expect("Breath of Life every five seconds");
+    assert_eq!((bol.len(), bol[2]), (256, 0x0F0F), "the loader after its two encapsulation words");
+    std::fs::remove_dir_all(dir).unwrap();
+}

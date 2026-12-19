@@ -229,3 +229,44 @@ impl std::fmt::Display for DateTime {
         write!(f, "{:04}-{:02}-{:02} {:02}:{:02}:{:02}", self.year, self.month, self.day, self.hour, self.minute, self.second)
     }
 }
+
+/// The local time a time server gives with the time: the zone's offset
+/// and the days of the year daylight time begins and ends (0: none).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Zone {
+    /// Minutes east of Greenwich (west is negative).
+    pub east_minutes: i32,
+    pub dst_start: u16,
+    pub dst_end: u16,
+}
+
+impl Zone {
+    /// Pacific time with daylight time from day 121 to 305, as Pup time
+    /// servers at PARC gave it.
+    pub const PACIFIC: Zone = Zone { east_minutes: -8 * 60, dst_start: 121, dst_end: 305 };
+
+    /// `+1:00`, `-8`, `-3:30`; empty is the host's zone (without daylight
+    /// time, which the host already counts in).
+    pub fn parse(s: &str) -> Option<i32> {
+        let s = s.trim();
+        if s.is_empty() {
+            return Some((host_utc_offset() / 60) as i32);
+        }
+        let (sign, rest) = match s.as_bytes()[0] {
+            b'+' => (1, &s[1..]),
+            b'-' => (-1, &s[1..]),
+            _ => (1, s),
+        };
+        let (h, m) = rest.split_once(':').unwrap_or((rest, "0"));
+        let (h, m): (i32, i32) = (h.trim().parse().ok()?, m.trim().parse().ok()?);
+        ((0..=14).contains(&h) && (0..60).contains(&m)).then_some(sign * (h * 60 + m))
+    }
+
+    /// West or east, hours and minutes, as time protocols send them.
+    pub fn parts(self) -> (bool, u8, u8) {
+        let east = self.east_minutes > 0;
+        let m = self.east_minutes.unsigned_abs();
+        (east, (m / 60) as u8, (m % 60) as u8)
+    }
+}
+

@@ -392,7 +392,7 @@ fn xns_rip_and_time_v1_v2_responses() {
     rip[22..28].copy_from_slice(&[0x00, 0x00, 0xaa, 0x11, 0x22, 0x33]);
     rip[28..30].copy_from_slice(&0x4000u16.to_be_bytes());
     rip[30..32].copy_from_slice(&RIP_REQUEST.to_be_bytes());
-    let reply = xns_rip_or_time(&rip, xns::idp::Here::default(), &[], false, 0, &|_| {}).expect("RIP should reply even with xns_time off");
+    let reply = xns_rip_or_time(&rip, xns::idp::Here::default(), &[], false, 0, None, &|_| {}).expect("RIP should reply even with xns_time off");
     assert_eq!(reply[5], IDP_RIP);
     assert_eq!(u16::from_be_bytes([reply[30], reply[31]]), RIP_RESPONSE);
     assert_eq!(u16::from_be_bytes([reply[0], reply[1]]), xns_checksum(&reply[2..]));
@@ -408,13 +408,21 @@ fn xns_rip_and_time_v1_v2_responses() {
     t2[34..36].copy_from_slice(&PEX_CLIENT_TIME.to_be_bytes());
     t2[36..38].copy_from_slice(&2u16.to_be_bytes());
     t2[38..40].copy_from_slice(&1u16.to_be_bytes());
-    assert!(xns_rip_or_time(&t2, xns::idp::Here::default(), &[], false, 0, &|_| {}).is_none());
-    let reply = xns_rip_or_time(&t2, xns::idp::Here::default(), &[], true, 0, &|_| {}).expect("XNS Time v2 should reply");
+    assert!(xns_rip_or_time(&t2, xns::idp::Here::default(), &[], false, 0, None, &|_| {}).is_none());
+    let reply = xns_rip_or_time(&t2, xns::idp::Here::default(), &[], true, 0, None, &|_| {}).expect("XNS Time v2 should reply");
     assert_eq!(reply.len(), 30 + 6 + 24);
     assert_eq!(u16::from_be_bytes([reply[34], reply[35]]), PEX_CLIENT_TIME);
     assert_eq!(u16::from_be_bytes([reply[36], reply[37]]), 2);
     assert_eq!(u16::from_be_bytes([reply[38], reply[39]]), 2);
     assert_eq!(u16::from_be_bytes([reply[0], reply[1]]), xns_checksum(&reply[2..]));
+    // The profile's zone: east 1:30, daylight time from day 90 to 300.
+    let zone = time::Zone { east_minutes: 90, dst_start: 90, dst_end: 300 };
+    let reply = xns_rip_or_time(&t2, xns::idp::Here::default(), &[], true, 0, Some(zone), &|_| {}).unwrap();
+    let w = |i: usize| u16::from_be_bytes([reply[i], reply[i + 1]]);
+    assert_eq!([w(44), w(46), w(48), w(50), w(52)], [1, 1, 30, 90, 300]);
+    assert_eq!(time::Zone::parse("-8:00"), Some(-480));
+    assert_eq!(time::Zone::parse("+5:45"), Some(345));
+    assert_eq!(time::Zone::parse("east"), None);
 
     // Legacy Pilot 10 Time v1 request (IDP_OLD_PEX)
     let mut t1 = vec![0u8; 36];
@@ -422,7 +430,7 @@ fn xns_rip_and_time_v1_v2_responses() {
     t1[5] = IDP_OLD_PEX;
     t1[16..18].copy_from_slice(&XNS_TIME_SOCKET.to_be_bytes());
     t1[34..36].copy_from_slice(&PEX_CLIENT_TIME.to_be_bytes());
-    let reply = xns_rip_or_time(&t1, xns::idp::Here::default(), &[], true, 0, &|_| {}).expect("XNS Time v1 should reply");
+    let reply = xns_rip_or_time(&t1, xns::idp::Here::default(), &[], true, 0, None, &|_| {}).expect("XNS Time v1 should reply");
     assert_eq!(reply.len(), 30 + 6 + 16);
     assert_eq!(u16::from_be_bytes([reply[34], reply[35]]), 2);
 }

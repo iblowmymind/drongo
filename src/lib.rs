@@ -47,6 +47,7 @@
 
 pub mod api;
 mod boot;
+pub mod boot3;
 pub mod boot_service;
 pub mod bsp;
 pub mod catalog;
@@ -233,6 +234,8 @@ pub struct PupNet {
     trace: bool,
     /// Where XNS packets for other networks go.
     router: Option<Arc<dyn services::Router>>,
+    /// The zone time answers give.
+    zone: Option<time::Zone>,
 }
 
 impl PupNet {
@@ -545,6 +548,7 @@ fn start_pup_services(
         logging,
         trace: std::env::var("DUNNOCK_NETLOG").is_ok_and(|v| v.trim() == "2"),
         router: s.router.clone(),
+        zone: s.zone,
     });
     let primary = ours[0];
     let mut names: Vec<(String, u8, u32)> = servers.iter().zip(&ours).map(|(n, &h)| (n.clone(), h, 0)).collect();
@@ -578,7 +582,7 @@ fn start_pup_services(
 
     // Grapevine.
     if s.grapevine {
-        gv::listen(&net, &s.accounts, servers.iter().zip(&ours).map(|(name, &host)| (name.as_str(), host)));
+        gv::listen(&net, &s.accounts, s.directory.clone(), servers.iter().zip(&ours).map(|(name, &host)| (name.as_str(), host)));
     }
 
     // Boot files.
@@ -620,7 +624,7 @@ const PEX_CLIENT_TIME: u16 = 1;
 /// Answer an XNS Routing Information Protocol (socket 1) or XNS Time Protocol
 /// v1/v2 (socket 8, PEX client type 1) IDP packet, shared by 10 Mb/s and 3 Mb/s
 /// local networks.
-pub(crate) fn xns_rip_or_time(idp: &[u8], here: xns::idp::Here, routes: &[([u8; 4], u16)], xns_time: bool, clock_offset: i64, log: &dyn Fn(String)) -> Option<Vec<u8>> {
+pub(crate) fn xns_rip_or_time(idp: &[u8], here: xns::idp::Here, routes: &[([u8; 4], u16)], xns_time: bool, clock_offset: i64, zone: Option<time::Zone>, log: &dyn Fn(String)) -> Option<Vec<u8>> {
     if idp.len() < 32 {
         return None;
     }
@@ -674,8 +678,11 @@ pub(crate) fn xns_rip_or_time(idp: &[u8], here: xns::idp::Here, routes: &[([u8; 
         body.extend_from_slice(&[0u8; 12]);
     } else {
         // Time Protocol v2 response: version 2, type 2 (response), time,
-        // zone west 0:00, DST none (0, 0), accuracy known (1), tolerance 10 ms.
-        for w in [2u16, 2, (t >> 16) as u16, t as u16, 0, 0, 0, 0, 0, 1, 0, 10] {
+        // the zone (west 0, east 1; hours, minutes), the daylight time
+        // days, accuracy known (1), tolerance 10 ms.
+        let z = zone.unwrap_or(time::Zone { east_minutes: 0, dst_start: 0, dst_end: 0 });
+        let (east, hours, minutes) = z.parts();
+        for w in [2u16, 2, (t >> 16) as u16, t as u16, u16::from(east), u16::from(hours), u16::from(minutes), z.dst_start, z.dst_end, 1, 0, 10] {
             body.extend_from_slice(&w.to_be_bytes());
         }
     }
@@ -693,6 +700,8 @@ pub struct Pup3 {
     next_poll: u64,
     xns_time: bool,
     time_clock_offset: i64,
+    /// The boot server, when Pup boot is on.
+    pub boot: Option<boot3::Boot3>,
 }
 
 impl Pup3 {
@@ -702,9 +711,11 @@ impl Pup3 {
 
     pub fn with_time_clock(pup_net: u8, s: services::Services, clock_offset: i64, time_clock_offset: i64) -> Self {
         let xns_time = s.xns_time;
+        let boot = s.pup_boot.then(|| (s.boot_dir.clone(), s.boot_files.clone(), s.shares.clone()));
         let (tx, replies) = channel();
         let (net, _) = start_pup_services(Output::Ethernet3(tx), pup_net, s, clock_offset, time_clock_offset, false);
-        Self { net, replies, next_poll: 0, xns_time, time_clock_offset }
+        let boot = boot.map(|(dir, files, shares)| boot3::Boot3::new(net.ours[0], dir, &files, store::FileStore::new(shares), time_clock_offset));
+        Self { net, replies, next_poll: 0, xns_time, time_clock_offset, boot }
     }
 
     pub fn has_host(&self, host: u8) -> bool {
@@ -718,7 +729,7 @@ impl Pup3 {
             return false;
         }
         let idp: Vec<u8> = frame[2..].iter().flat_map(|w| w.to_be_bytes()).collect();
-        let Some(reply) = xns_rip_or_time(&idp, self.net.here, &[], self.xns_time, self.time_clock_offset, &|l| self.net.log(l)) else {
+        let Some(reply) = xns_rip_or_time(&idp, self.net.here, &[], self.xns_time, self.time_clock_offset, self.net.zone, &|l| self.net.log(l)) else {
             return false;
         };
         let from = frame[0] as u8;
@@ -733,6 +744,9 @@ impl Pup3 {
 
     pub fn receive(&mut self, frame: &[u16], now: u64) -> bool {
         self.net.clock.tick();
+        if self.boot.as_mut().is_some_and(|b| b.receive(frame, now)) {
+            return true;
+        }
         let bytes: Vec<u8> = frame[2..].iter().flat_map(|w| w.to_be_bytes()).collect();
         let Some(p) = parse_pup(&bytes) else {
             self.net.log("pup: bad checksum".into());
@@ -756,6 +770,9 @@ impl Pup3 {
 
     pub fn poll(&mut self, now: u64) -> Option<Vec<u16>> {
         self.net.clock.tick();
+        if let Some(f) = self.boot.as_mut().and_then(|b| b.poll(now)) {
+            return Some(f);
+        }
         if now < self.next_poll {
             return None;
         }
@@ -765,7 +782,7 @@ impl Pup3 {
     }
 
     pub fn next_event(&self) -> u64 {
-        self.next_poll
+        self.next_poll.min(self.boot.as_ref().map_or(u64::MAX, boot3::Boot3::next_event))
     }
 }
 
@@ -830,7 +847,7 @@ impl LocalLink {
                     let routes = router.as_ref().map(|r| r.routes()).unwrap_or_default();
                     if f[0..6] == net.here.host && net.routed(&f[14..]) {
                         // For another network, through the router.
-                    } else if let Some(reply) = xns_rip_or_time(&f[14..], net.here, &routes, xns_time, time_clock_offset, &|l| net.log(l)) {
+                    } else if let Some(reply) = xns_rip_or_time(&f[14..], net.here, &routes, xns_time, time_clock_offset, net.zone, &|l| net.log(l)) {
                         net.frame(f[6..12].try_into().unwrap(), ET_XNS, &reply);
                     } else if !xns.as_ref().is_some_and(|x| x.receive(&net, f)) {
                         boot.xns(&net, f);
@@ -845,11 +862,16 @@ impl LocalLink {
 fn misc(net: &Arc<PupNet>, h: u8, p: &Pup, names: &[(String, u8, u32)], client_name: &str, clock: i64, pup_time: bool, boot: &Arc<Boot>) {
     match p.ptype {
         0o206 if pup_time => {
-            // Time: seconds since 1901 GMT, then the zone (west, 8 hours:
-            // Pacific) and the daylight-time days (121-305), as an IFS.
+            // Time: seconds since 1901 GMT, then the zone (a sign bit set
+            // for east, the hours; the minutes) and the daylight-time
+            // days, as an IFS gives them (Pacific, 121-305, by default).
             let t = (store::now_unix() + clock + SECONDS_1901_TO_1970) as u32;
+            let z = net.zone.unwrap_or(time::Zone::PACIFIC);
+            let (east, hours, minutes) = z.parts();
             let mut d = t.to_be_bytes().to_vec();
-            d.extend_from_slice(&[8, 0, 0, 121, 1, 49]);
+            d.extend_from_slice(&[if east { 0x80 | hours } else { hours }, minutes]);
+            d.extend_from_slice(&z.dst_start.to_be_bytes());
+            d.extend_from_slice(&z.dst_end.to_be_bytes());
             net.send(0o207, p.id, p.src, h, 4, &d);
             net.log(format!("time to {:o}#{:o}#", p.src.net, p.src.host));
         }

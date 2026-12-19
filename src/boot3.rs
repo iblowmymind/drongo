@@ -1,0 +1,354 @@
+//! Booting on the 3 Mb Ethernet: the Pup boot server a Dolphin, Dorado or
+//! Alto finds at power-on, run on the emulated machine's own time so its
+//! pacing matches what the machine's microcode and germ expect.
+//!
+//! - **D0 microcode** (MiscServices, Pup type 264b): the file for boot
+//!   number BFI + 3000b, its first 256 words skipped, in answers of type
+//!   265b of 3 x 84 words (PupID = 1,,packet number), then an empty one;
+//! - **EFTP boot** (bootFileSend, 244b): the boot file in EFTPData (30b)
+//!   packets of 512 bytes, each acknowledged (31b), then EFTPEnd (32b);
+//! - **BootDirectory** (257b on socket 4): 260b answers listing each boot
+//!   file's number, creation date (seconds since 1901) and BCPL name;
+//! - **Breath of Life**: the Alto EtherBoot loader (Ethernet type 602b)
+//!   broadcast every five seconds.
+//!
+//! Boot files come from the Pup entries of the boot file list and from
+//! the boot folder: `<octal>.eb` (microcode and Pilot boot files in
+//! Ethernet format) or `<octal>.boot` (Alto boot files), named by a
+//! `BootDirectory` file in the format of [Indigo]<Portola>BootDirectory.txt.
+//! The loader is the folder's `BreathOfLife` file, or the words of
+//! [Indigo]<PupGateway>Calaveras>Private>EtherBoot.mesa.
+
+use crate::store::FileStore;
+use crate::BootFile;
+use std::collections::{BTreeMap, VecDeque};
+use std::path::PathBuf;
+
+/// A 3 Mb Ethernet frame in words: [dst,,src host], type, then the packet.
+pub type Frame = Vec<u16>;
+
+const PUP: u16 = 0o1000;
+const MICROCODE_REQUEST: u16 = 0o264;
+const MICROCODE_ANSWER: u16 = 0o265;
+const BOOT_FILE_REQUEST: u16 = 0o244;
+const BOOT_DIRECTORY_REQUEST: u16 = 0o257;
+const BOOT_DIRECTORY_REPLY: u16 = 0o260;
+const EFTP_DATA: u16 = 0o30;
+const EFTP_ACK: u16 = 0o31;
+const EFTP_END: u16 = 0o32;
+/// The server's socket for EFTP boot transfers.
+const EFTP_SOCKET: u16 = 0o1234;
+/// Words of file data per EFTP packet (512 bytes).
+const EFTP_CHUNK: usize = 256;
+/// How long the server takes to answer an acknowledgement.  A real server
+/// (an Alto or IFS) took milliseconds, and the germ arms its receiver only
+/// after its own packet has gone, so an instant answer would be missed.
+const EFTP_TURNAROUND_NS: u64 = 10_000_000;
+/// Resending an unacknowledged EFTP packet, up to EFTP_TRIES times.
+const EFTP_RETRY_NS: u64 = 1_000_000_000;
+const EFTP_TRIES: u32 = 20;
+const MISC_SOCKET: u16 = 4;
+const BREATH_OF_LIFE: u16 = 0o602;
+const BOL_PERIOD_NS: u64 = 5_000_000_000;
+const EPOCH_1901_TO_1970: i64 = 2_177_452_800;
+const BFI_OFFSET: u16 = 0o3000;
+/// Words of file data per microcode answer (3N for the EPROM loader).
+const CHUNK: usize = 3 * 84;
+/// A word's time on the 3 Mb Ethernet (2.94 Mb/s, 16 bits).
+const WORD_NS: u64 = 5440;
+/// The most data one BootDirectory reply carries.
+const DIRECTORY_BYTES: usize = 532;
+
+/// An EFTP transfer under way.
+struct Eftp {
+    dst: u8,
+    socket: [u16; 2],
+    data: Vec<u16>,
+    seq: u16,
+    /// The end packet has been sent (and is what awaits an ack).
+    ending: bool,
+    tries: u32,
+}
+
+pub struct Boot3 {
+    pub host: u8,
+    dir: Option<PathBuf>,
+    files: BTreeMap<u16, BootFile>,
+    store: FileStore,
+    /// Seconds the network's clock runs from the host's: boot file dates
+    /// in the host's era are moved by it.
+    clock_offset: i64,
+    /// Frames to send: when, the frame, and whether it is an EFTP packet
+    /// to resend until acknowledged.
+    pending: VecDeque<(u64, Frame, bool)>,
+    eftp: Option<Eftp>,
+    bol: Option<Vec<u16>>,
+    bol_next: u64,
+    pub log: Vec<String>,
+}
+
+impl Boot3 {
+    /// The boot server for host `host`: the Pup boot files (`xns` false)
+    /// of `files`, found through `store`, and those in `dir`.
+    pub fn new(host: u8, dir: Option<PathBuf>, files: &[BootFile], store: FileStore, clock_offset: i64) -> Boot3 {
+        let mut by_number = BTreeMap::new();
+        for f in files.iter().filter(|f| !f.xns) {
+            if let Ok(n) = u16::try_from(f.number) {
+                by_number.entry(n).or_insert_with(|| f.clone());
+            }
+        }
+        let bol = dir
+            .as_ref()
+            .and_then(|d| std::fs::read(d.join("BreathOfLife")).ok())
+            .filter(|b| b.len() <= 4096)
+            .map(|b| b.chunks(2).map(|c| u16::from_be_bytes([c[0], *c.get(1).unwrap_or(&0)])).collect())
+            .or_else(|| {
+                let path = BootFile::resolve("[Indigo]<PupGateway>Calaveras>Private>EtherBoot.mesa", &store)?;
+                ether_boot(&std::fs::read(path).ok()?)
+            });
+        Boot3 { host, dir, files: by_number, store, clock_offset, pending: VecDeque::new(), eftp: None, bol, bol_next: BOL_PERIOD_NS, log: Vec::new() }
+    }
+
+    /// Whether there is anything to boot from.
+    pub fn any(&self) -> bool {
+        !self.files.is_empty() || self.dir.as_ref().is_some_and(|d| d.is_dir())
+    }
+
+    /// Boot file `bfn`: the boot file list's, or the folder's `<bfn>.eb`
+    /// or `<bfn>.boot`.
+    pub fn path(&self, bfn: u16) -> Option<PathBuf> {
+        if let Some(f) = self.files.get(&bfn) {
+            return f.path(&self.store);
+        }
+        let d = self.dir.as_ref()?;
+        ["eb", "boot"].iter().map(|x| d.join(format!("{bfn:o}.{x}"))).find(|p| p.is_file())
+    }
+
+    pub fn file(&self, bfn: u16) -> Option<Vec<u16>> {
+        let p = self.path(bfn)?;
+        // Boot files are at most a few hundred kilobytes.
+        if std::fs::metadata(&p).ok()?.len() > 8 << 20 {
+            return None;
+        }
+        let b = std::fs::read(p).ok()?;
+        Some(b.chunks(2).map(|c| u16::from_be_bytes([c[0], *c.get(1).unwrap_or(&0)])).collect())
+    }
+
+    /// The boot directory, as the replies' data: for each boot file, its
+    /// number, creation date and BCPL name, at most 532 bytes a reply.
+    pub fn directory(&self) -> Vec<Vec<u16>> {
+        let text = self.dir.as_ref().and_then(|d| std::fs::read_to_string(d.join("BootDirectory")).ok()).unwrap_or_default();
+        let mut entries: Vec<(u16, String)> = Vec::new();
+        for line in text.lines() {
+            let line = line.split(';').next().unwrap_or("").split("--").next().unwrap_or("");
+            let mut it = line.split_whitespace();
+            let (Some(n), Some(name)) = (it.next(), it.next()) else { continue };
+            let Ok(bfn) = u16::from_str_radix(n, 8) else { continue };
+            if !self.files.contains_key(&bfn) {
+                entries.push((bfn, name.to_string()));
+            }
+        }
+        for (&bfn, file) in &self.files {
+            let leaf = file.file.rsplit(['>', '/', '\\']).next().unwrap_or_default();
+            let name = leaf.split('!').next().unwrap_or_default();
+            // CedarNetExec's name would also match its "Cedar" command.
+            let name = if bfn == 0o200 && name.eq_ignore_ascii_case("CedarNetExec.boot") { "NetCedar.boot" } else { name };
+            entries.push((bfn, name.to_string()));
+        }
+        let mut packets = Vec::new();
+        let mut out = Vec::new();
+        for (bfn, name) in entries {
+            let Some(meta) = self.path(bfn).and_then(|p| std::fs::metadata(p).ok()) else { continue };
+            let name = name.as_bytes();
+            if name.len() > 255 {
+                continue;
+            }
+            let record = 3 + 1 + name.len() / 2;
+            if (out.len() + record) * 2 > DIRECTORY_BYTES {
+                packets.push(std::mem::take(&mut out));
+            }
+            let unix = meta.modified().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map_or(0, |d| d.as_secs() as i64);
+            // Dates already in the network's era (mirrored archives) stand.
+            let shifted = unix + self.clock_offset;
+            let t = (if self.clock_offset < 0 && unix < -self.clock_offset { unix } else { shifted.max(0) } + EPOCH_1901_TO_1970) as u32;
+            out.extend_from_slice(&[bfn, (t >> 16) as u16, t as u16]);
+            let mut b = vec![name.len() as u8];
+            b.extend_from_slice(name);
+            if b.len() % 2 == 1 {
+                b.push(0);
+            }
+            out.extend(b.chunks(2).map(|c| u16::from_be_bytes([c[0], c[1]])));
+        }
+        packets.push(out);
+        packets
+    }
+
+    /// A Pup from this host's `src_socket` to `dst`'s `socket`.
+    fn pup(&self, dst: u8, socket: [u16; 2], src_socket: u16, ptype: u16, id: [u16; 2], data: &[u16]) -> Frame {
+        let mut f = vec![u16::from(dst) << 8 | u16::from(self.host), PUP];
+        f.push((data.len() * 2) as u16 + 0o26);
+        f.push(ptype);
+        f.extend_from_slice(&id);
+        f.push(u16::from(dst));
+        f.extend_from_slice(&socket);
+        f.push(u16::from(self.host));
+        f.push(0);
+        f.push(src_socket);
+        f.extend_from_slice(data);
+        // No checksum.
+        f.push(0xffff);
+        f
+    }
+
+    /// Take a frame meant for the boot server: whether it was one.
+    pub fn receive(&mut self, frame: &[u16], now: u64) -> bool {
+        if frame.len() < 13 || frame[1] != PUP {
+            return false;
+        }
+        let dst = (frame[0] >> 8) as u8;
+        if dst != 0 && dst != self.host {
+            return false;
+        }
+        let ptype = frame[3] & 0xff;
+        let from = frame[0] as u8;
+        let socket = [frame[10], frame[11]];
+        let to_misc = frame[7] == 0 && frame[8] == MISC_SOCKET;
+        match ptype {
+            BOOT_DIRECTORY_REQUEST if to_misc => {
+                // A directory longer than one Pup goes out as several
+                // replies, 5 ms apart; the NetExec takes every reply that
+                // comes while it listens.
+                let packets = self.directory();
+                self.log.push(format!("boot directory request from {from:o}: {} packets", packets.len()));
+                for (k, data) in packets.into_iter().enumerate() {
+                    let f = self.pup(from, socket, MISC_SOCKET, BOOT_DIRECTORY_REPLY, [frame[4], frame[5]], &data);
+                    self.pending.push_back((now + 2_000_000 + k as u64 * 5_000_000, f, false));
+                }
+                true
+            }
+            MICROCODE_REQUEST => {
+                let (id, bfi) = (frame[4], frame[5]);
+                let bfn = bfi.wrapping_add(BFI_OFFSET);
+                let Some(words) = self.file(bfn) else {
+                    self.log.push(format!("microcode request for {bfn:o} from {from:o}: no such file"));
+                    return true;
+                };
+                self.log.push(format!("microcode request for {bfn:o} from {from:o}: {} words", words.len()));
+                self.pending.clear();
+                let body = &words[words.len().min(256)..];
+                let mut t = now + 1_000_000;
+                for (k, c) in body.chunks(CHUNK).enumerate() {
+                    self.pending.push_back((t, self.pup(from, socket, MISC_SOCKET, MICROCODE_ANSWER, [id, k as u16], c), false));
+                    t += (c.len() as u64 + 20) * WORD_NS + 2_000_000;
+                }
+                let n = body.len().div_ceil(CHUNK) as u16;
+                self.pending.push_back((t, self.pup(from, socket, MISC_SOCKET, MICROCODE_ANSWER, [id, n], &[]), false));
+                true
+            }
+            BOOT_FILE_REQUEST => {
+                let bfn = frame[5];
+                let Some(words) = self.file(bfn) else {
+                    self.log.push(format!("boot file request for {bfn:o} from {from:o}: no such file"));
+                    return true;
+                };
+                // A repeated request restarts a transfer to the same requester.
+                self.log.push(format!("boot file request for {bfn:o} from {from:o}: {} words", words.len()));
+                self.eftp = Some(Eftp { dst: from, socket, data: words, seq: 0, ending: false, tries: 0 });
+                self.eftp_send(now);
+                true
+            }
+            EFTP_ACK if frame[7..9] == [0, EFTP_SOCKET] => {
+                let Some(e) = &mut self.eftp else { return true };
+                if from != e.dst || frame[5] != e.seq {
+                    return true;
+                }
+                if e.ending {
+                    self.log.push(format!("boot file sent to {from:o}"));
+                    self.eftp = None;
+                    self.pending.retain(|p| !p.2);
+                } else {
+                    e.seq += 1;
+                    self.eftp_send(now);
+                }
+                true
+            }
+            _ => false,
+        }
+    }
+
+    /// Queue the EFTP packet the transfer waits to have acknowledged.
+    fn eftp_send(&mut self, now: u64) {
+        let Some(e) = &self.eftp else { return };
+        let off = usize::from(e.seq) * EFTP_CHUNK;
+        let ending = off >= e.data.len();
+        let f = if ending {
+            self.pup(e.dst, e.socket, EFTP_SOCKET, EFTP_END, [0, e.seq], &[])
+        } else {
+            let end = (off + EFTP_CHUNK).min(e.data.len());
+            self.pup(e.dst, e.socket, EFTP_SOCKET, EFTP_DATA, [0, e.seq], &e.data[off..end])
+        };
+        if let Some(e) = self.eftp.as_mut() {
+            e.ending = ending;
+            e.tries = 0;
+        }
+        self.pending.retain(|p| !p.2);
+        self.pending.push_back((now + EFTP_TURNAROUND_NS, f, true));
+    }
+
+    /// The next frame due by `now`.
+    pub fn poll(&mut self, now: u64) -> Option<Frame> {
+        if now >= self.bol_next {
+            if let Some(loader) = &self.bol {
+                self.bol_next = now + BOL_PERIOD_NS;
+                if self.eftp.is_none() {
+                    let mut f = vec![u16::from(self.host), BREATH_OF_LIFE];
+                    f.extend_from_slice(&loader[2.min(loader.len())..]);
+                    f.resize(256, 0);
+                    return Some(f);
+                }
+            }
+        }
+        if !self.pending.front().is_some_and(|p| p.0 <= now) {
+            return None;
+        }
+        let (_, f, eftp) = self.pending.pop_front()?;
+        if let (true, Some(e)) = (eftp, &mut self.eftp) {
+            // Keep a copy to resend if no acknowledgement comes.
+            e.tries += 1;
+            if e.tries <= EFTP_TRIES {
+                self.pending.push_back((now + EFTP_RETRY_NS, f.clone(), true));
+            } else {
+                self.log.push("boot file transfer abandoned".into());
+                self.eftp = None;
+            }
+        }
+        Some(f)
+    }
+
+    /// When the next frame is due.
+    pub fn next_event(&self) -> u64 {
+        let bol = if self.bol.is_some() { self.bol_next } else { u64::MAX };
+        self.pending.front().map_or(u64::MAX, |p| p.0).min(bol)
+    }
+}
+
+/// EtherBoot.mesa's bootLoaderProgram: an octal array with a commented
+/// address before each word.  Every address is checked, so an incomplete
+/// source cannot put a truncated loader on the wire.
+pub fn ether_boot(bytes: &[u8]) -> Option<Vec<u16>> {
+    let mut packet = Vec::new();
+    let text = String::from_utf8_lossy(bytes);
+    for line in text.split(['\r', '\n']) {
+        let Some((address, data)) = line.trim().strip_prefix("--").and_then(|s| s.split_once("--")) else { continue };
+        let Ok(index) = usize::from_str_radix(address.trim(), 8) else { continue };
+        if index != 0o31 + packet.len() {
+            return None;
+        }
+        let (word, _) = data.trim().split_once('B')?;
+        packet.push(u16::from_str_radix(word, 8).ok()?);
+    }
+    (packet.len() == 0o426 - 0o31 + 1 && packet.starts_with(&[0, 0o602])).then_some(packet)
+}
+
+#[cfg(test)]
+mod tests;
