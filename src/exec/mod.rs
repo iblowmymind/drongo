@@ -311,6 +311,7 @@ impl<'a> Session<'a> {
             .chain(ecs::COMMANDS)
             .chain(irs::COMMANDS)
             .chain(fs::COMMANDS)
+            .chain(fs::BACKUP_COMMANDS)
             .chain(ps::COMMANDS)
             .chain(ms::COMMANDS)
             .chain(remote::COMMANDS)

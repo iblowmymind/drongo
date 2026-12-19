@@ -113,7 +113,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Assign Univac 50 Host |  | yes |  | **missing** |
 | Backup | yes |  |  | done (CHS: to a coresident File Service's Clearinghouse drawer, two versions kept) |
 | Backup Databases |  | yes |  | **missing** |
-| Backup File System | yes |  |  | **missing** |
+| Backup File System | yes |  |  | done (increments to a rigid backup volume; Stop Backup ends one early) |
 | Backup Server Monitor | yes | yes |  | **missing** |
 | Cancel Document | yes |  |  | done |
 | Change Circuit | yes |  |  | done |
@@ -142,7 +142,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Change Volume | yes | yes |  | done |
 | Close Volume | yes | yes |  | done |
 | Compare Databases | yes |  |  | **missing** |
-| Copy Container | yes |  |  | **missing** |
+| Copy Container | yes |  |  | n/a (copies a floppy increment; Drongo backs up to rigid volumes only: "No floppy drive can be found.") |
 | Copy Volume | yes | yes |  | done (volume onto volume; neither online) |
 | Create Database |  | yes |  | **missing** |
 | Create Volume | yes | yes |  | done |
@@ -168,7 +168,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Delete Management Token |  |  |  | done |
 | Delete Member | yes |  |  | done |
 | Delete NEC 6300 Host |  | yes |  | **missing** |
-| Delete Obsolete Backup Increments | yes |  |  | **missing** |
+| Delete Obsolete Backup Increments | yes |  |  | done |
 | Delete Old Versions | yes |  |  | done |
 | Delete Partner | yes |  |  | **missing** |
 | Delete Port | yes |  |  | **missing** |
@@ -271,6 +271,8 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Reset Context |  | yes |  | done |
 | Reset Statistics |  |  |  | done |
 | Restore | yes |  |  | done (CHS: from the Clearinghouse drawer) |
+| Restore Container | yes |  |  | done (one increment back onto its volume) |
+| Restore File System | yes |  |  | done (every increment of the current cycle, oldest first) |
 | Restore Mail Service |  |  |  | done |
 | Retrieve Files | yes | yes |  | done (coresident File Service) |
 | Retrieve Floppy Files | yes |  |  | done |
@@ -282,7 +284,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Scavenge | yes | yes |  | done (Drongo volume checks; logs in fs/scavenger/) |
 | Scavenge Volume | yes |  |  | n/a (Services 10 name of Scavenge) |
 | Set Authentication Level |  | yes |  | **missing** |
-| Set Backup Parameters | yes |  |  | done |
+| Set Backup Parameters | yes |  |  | done (Mail and File Service) |
 | Set Backup Path |  | yes |  | **missing** |
 | Set Banner | yes |  |  | done |
 | Set Default Substitution Font |  |  |  | done |
@@ -305,8 +307,8 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Show Active Log | yes |  |  | **missing** |
 | Show Activity | yes |  |  | done |
 | Show Backstop Log |  | yes |  | done |
-| Show Backup Index | yes |  |  | **missing** |
-| Show Backup Parameters | yes |  |  | done |
+| Show Backup Index | yes |  |  | done |
+| Show Backup Parameters | yes |  |  | done (Mail and File Service) |
 | Show Connection Statistics | yes |  |  | done |
 | Show Default | yes |  |  | done |
 | Show Delays | yes |  |  | done |
@@ -360,7 +362,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Start Trace |  |  | yes | **missing** |
 | Start Univac 50 Emulation |  | yes |  | **missing** |
 | Stop | yes |  |  | done |
-| Stop Backup | yes |  |  | **missing** |
+| Stop Backup | yes |  |  | done |
 | Stop Circuit | yes |  |  | done |
 | Stop Communication | yes |  |  | **missing** |
 | Stop Fujitsu 6650 Emulation |  | yes |  | **missing** |
@@ -386,7 +388,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 - Test (diagnostics): Echo, CIU, Floppy (and its Display Summary Log), Terminal. Done: Test, Show Ethernet Statistics, Dialer and RS232C (answer that the hardware is absent).
 - Server: remote directories on another server (needs a Filing client); Display Summary Log goes with Test's Floppy, Save Log with the Communications Monitoring Service.
 - Clearinghouse: Compare Databases (needs a Clearinghouse client to reach another CHS). Deactivate is the Services 10 booklet's name for Deactivate Service (done).
-- File Service: Backup File System, Copy Container, Delete Obsolete Backup Increments, Show Backup Index, Stop Backup, List Contents, List File Attributes.
+- File Service: List Contents, List File Attributes.
 - Mail Service: Add/Change/Delete/List/Show Foreign Gateway(s), Add/Delete/List Foreign Domain(s), Expunge Mail Gateway.
 - Print Service: Set Formatting Options, Set Printing Options, Set Target Print Service, Set/Show Interpretation.
 - External Communication Service: List All RS232C Ports, Delete Any RS232C Port, Set Flow Control, Set Protocol, Communication Interface Units, IBM 3270, Siemens 9750, Fujitsu 6650, Hitachi 560, NEC 6300 and Univac 50 hosts and emulation.

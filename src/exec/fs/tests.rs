@@ -121,3 +121,45 @@ fn a_disk_usage_report_is_stored_as_a_document_in_the_location_given() {
     let text = std::fs::read_to_string(report.path()).unwrap();
     assert!(text.starts_with("Volume Drongo:Drongo:Xerox\rDisk Usage Report-") && text.contains("Reports"), "{text}");
 }
+
+/// Wait for a volume's running backup to end.
+fn backed_up(srv: &Arc<Server>) {
+    for _ in 0..500 {
+        if srv.file_backups().is_empty() {
+            return;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+    panic!("the backup did not end");
+}
+
+#[test]
+fn a_volume_is_backed_up_in_increments_to_a_backup_volume_and_restored_from_them() {
+    let srv = server("backup");
+    srv.fs.create("Spare:Drongo:Xerox").unwrap();
+    srv.fs.add_drawer("Spare:Drongo:Xerox", "FSBackup", "", 0).unwrap();
+    srv.fs.add_drawer("Drongo:Drongo:Xerox", "Tom", "", 0).unwrap();
+    let tom = srv.fs.drawer_dir("Drongo:Drongo:Xerox", "Tom");
+    std::fs::write(tom.join("Fence"), b"whitewash").unwrap();
+    let out = session(&srv, "file\rset backup parameters\r1\r2\rSpare\rFSBackup\r\r\r\r7\rn\rshow backup parameters\r1\r");
+    assert!(out.contains("Backup medium: Rigid disk\nBackup volume group: Spare\nBackup file drawer: FSBackup\n"), "{out}");
+    let out = session(&srv, "file\rbackup file system\r1\ry\r");
+    assert!(out.contains("Backup of Drongo:Drongo:Xerox started."), "{out}");
+    backed_up(&srv);
+    let incs = srv.fs.increments("Drongo:Drongo:Xerox");
+    assert_eq!(incs.len(), 1);
+    assert!(incs[0].complete && incs[0].files >= 1 && incs[0].backup_volume == "Spare:Drongo:Xerox", "{incs:?}");
+    // The next increment takes only what changed.
+    let _ = session(&srv, "file\rbackup file system\r1\ry\r");
+    backed_up(&srv);
+    assert_eq!(srv.fs.increments("Drongo:Drongo:Xerox")[1].files, 0);
+    let out = session(&srv, "file\rshow backup index\r1\r1\r\r");
+    assert!(out.contains("Increment 1  ") && out.contains("complete") && out.contains("Tom/Fence"), "{out}");
+    std::fs::remove_file(tom.join("Fence")).unwrap();
+    let out = session(&srv, "file\rrestore container\rTom\r1\ry\r");
+    assert!(out.contains("Tom/Fence restored.\n1 files restored.\nDone"), "{out}");
+    assert_eq!(std::fs::read(tom.join("Fence")).unwrap(), b"whitewash");
+    // Floppies and a second run at once are refused.
+    let out = session(&srv, "file\rbackup file system\r1\rn\r1\r\r7\rcopy container\r");
+    assert!(out.matches("No floppy drive can be found.").count() == 2, "{out}");
+}

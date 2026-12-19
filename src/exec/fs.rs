@@ -10,7 +10,10 @@ use crate::catalog::Service;
 use crate::volumes::{rights, State, DESKTOPS};
 use super::format;
 
-const fn cmd(words: &'static str, access: Access, run: fn(&mut Session) -> Outcome) -> Command {
+mod backup;
+pub use backup::COMMANDS as BACKUP_COMMANDS;
+
+pub(super) const fn cmd(words: &'static str, access: Access, run: fn(&mut Session) -> Outcome) -> Command {
     Command { words, context: Some(Service::File), access, when: super::always, run }
 }
 
@@ -40,13 +43,13 @@ pub static COMMANDS: &[Command] = &[
 /// The most a page limit may be.
 const MAX_PAGES: u64 = 2_147_483_647;
 
-fn problem(s: &mut Session, e: &impl std::fmt::Display) -> Outcome {
+pub(super) fn problem(s: &mut Session, e: &impl std::fmt::Display) -> Outcome {
     s.say(&format!("Problem: {e}")).map_err(Stop::from)
 }
 
 /// The volume to work on, of those in `states`: chosen from a list, or
 /// the only one.  None if there is none or none was chosen.
-fn select_volume(s: &mut Session, states: &[State]) -> Result<Option<String>, Stop> {
+pub(super) fn select_volume(s: &mut Session, states: &[State]) -> Result<Option<String>, Stop> {
     let v: Vec<String> = s.server.fs.volumes().unwrap_or_default().into_iter().filter(|v| states.contains(&v.state)).map(|v| v.name).collect();
     match v.len() {
         0 => {

@@ -10,7 +10,9 @@ use crate::xns::filing::tree::host_name;
 use rusqlite::{params, OptionalExtension};
 use std::path::{Path, PathBuf};
 
+mod backup;
 mod scavenge;
+pub use backup::{Increment, Medium, Params as BackupParams, Stopped};
 mod usage;
 pub use scavenge::{read_log, Fault, Log, Problem, Report};
 pub use usage::{Desktop, OldVersion, Usage};
@@ -134,6 +136,7 @@ impl Volumes {
             if !has {
                 c.execute("ALTER TABLE drawers ADD COLUMN host TEXT", [])?;
             }
+            c.execute_batch(backup::SCHEMA)?;
         }
         let v = Volumes { db, root: root.to_path_buf() };
         // Volumes made before the desktop directory have none.
