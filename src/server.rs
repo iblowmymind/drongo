@@ -22,6 +22,11 @@ use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, Weak};
 use std::thread::JoinHandle;
 
+/// The most Executive sessions remembered.
+const MAX_SESSIONS: usize = 256;
+/// The most users remembered for one session.
+const MAX_SESSION_USERS: usize = 64;
+
 /// A run service's state.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Run {
@@ -63,6 +68,11 @@ pub struct ExecInfo {
     last: AtomicI64,
     user: Mutex<Option<User>>,
     enabled: AtomicBool,
+    /// Everyone who logged on to it, in order (Show Connection
+    /// Statistics).
+    users: Mutex<Vec<String>>,
+    /// When it was closed; 0 while it is open.
+    ended: AtomicI64,
 }
 
 impl ExecInfo {
@@ -75,8 +85,29 @@ impl ExecInfo {
     }
 
     pub fn set_user(&self, u: Option<User>, enabled: bool) {
+        if let Some(u) = &u {
+            let mut v = self.users.lock().unwrap_or_else(|p| p.into_inner());
+            if v.last() != Some(&u.name) && v.len() < MAX_SESSION_USERS {
+                v.push(u.name.clone());
+            }
+        }
         *self.user.lock().unwrap_or_else(|p| p.into_inner()) = u;
         self.enabled.store(enabled, Ordering::Relaxed);
+    }
+
+    /// Everyone who logged on to it.
+    pub fn users(&self) -> Vec<String> {
+        self.users.lock().unwrap_or_else(|p| p.into_inner()).clone()
+    }
+
+    /// The Executive is closed.
+    pub fn close(&self) {
+        self.ended.store(now_unix(), Ordering::Relaxed);
+    }
+
+    /// When it was closed, if it is.
+    pub fn ended(&self) -> Option<i64> {
+        Some(self.ended.load(Ordering::Relaxed)).filter(|t| *t != 0)
     }
 
     pub fn user(&self) -> Option<(User, bool)> {
@@ -112,7 +143,9 @@ pub struct Server {
     /// When the server started (Unix seconds).
     pub started: i64,
     state: Mutex<State>,
-    execs: Mutex<Vec<Weak<ExecInfo>>>,
+    /// The Executives opened since the server started, the latest
+    /// MAX_SESSIONS of them.
+    execs: Mutex<std::collections::VecDeque<Arc<ExecInfo>>>,
     /// The server itself, for the sessions it starts (GAP).
     me: Weak<Server>,
 }
@@ -186,7 +219,7 @@ impl Server {
             floppy: Mutex::new(None),
             started: now_unix(),
             state: Mutex::new(State { run: BTreeMap::new(), attachment: Attachment::Detached("starting".into()), attached: None, held: startup == Startup::Interrupted }),
-            execs: Mutex::new(Vec::new()),
+            execs: Mutex::new(std::collections::VecDeque::new()),
             me: me.clone(),
         });
         {
@@ -714,15 +747,26 @@ impl Server {
 
     pub fn executive_opened(&self, host: String) -> Arc<ExecInfo> {
         let now = now_unix();
-        let info = Arc::new(ExecInfo { host, created: now, last: AtomicI64::new(now), user: Mutex::new(None), enabled: AtomicBool::new(false) });
+        let info = Arc::new(ExecInfo { host, created: now, last: AtomicI64::new(now), user: Mutex::new(None), enabled: AtomicBool::new(false), users: Mutex::default(), ended: AtomicI64::new(0) });
         let mut v = self.execs.lock().unwrap_or_else(|p| p.into_inner());
-        v.retain(|w| w.strong_count() > 0);
-        v.push(Arc::downgrade(&info));
+        // The oldest closed ones go first; open ones stay.
+        while v.len() >= MAX_SESSIONS {
+            let Some(i) = v.iter().position(|e| e.ended().is_some()) else { break };
+            v.remove(i);
+        }
+        v.push_back(info.clone());
         info
     }
 
+    /// The open Executives.
     pub fn executives(&self) -> Vec<Arc<ExecInfo>> {
-        self.execs.lock().unwrap_or_else(|p| p.into_inner()).iter().filter_map(Weak::upgrade).collect()
+        self.execs.lock().unwrap_or_else(|p| p.into_inner()).iter().filter(|e| e.ended().is_none()).cloned().collect()
+    }
+
+    /// Every Executive opened since the server started (the latest
+    /// MAX_SESSIONS), open or closed.
+    pub fn executive_sessions(&self) -> Vec<Arc<ExecInfo>> {
+        self.execs.lock().unwrap_or_else(|p| p.into_inner()).iter().cloned().collect()
     }
 
     /// Listen for remote Executives at the profile's Executive Address.

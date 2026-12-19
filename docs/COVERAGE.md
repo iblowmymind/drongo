@@ -142,7 +142,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Close Volume | yes | yes |  | done |
 | Compare Databases | yes |  |  | **missing** |
 | Copy Container | yes |  |  | **missing** |
-| Copy Volume | yes | yes |  | **missing** |
+| Copy Volume | yes | yes |  | done (volume onto volume; neither online) |
 | Create Database |  | yes |  | **missing** |
 | Create Volume | yes | yes |  | done |
 | Deactivate | yes |  |  | **missing** |
@@ -182,8 +182,8 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Delete X.25 Network | yes |  |  | **missing** |
 | Describe RS232C Port | yes | yes |  | done |
 | Disable | yes | yes |  | done |
-| Display Bad Page Table | yes |  |  | **missing** |
-| Display Summary Log |  | yes |  | **missing** |
+| Display Bad Page Table | yes |  |  | n/a (offline disk diagnostics; Drongo has no disk packs) |
+| Display Summary Log |  | yes |  | **missing** (Test's Floppy diagnostic) |
 | Eject Floppy |  |  |  | done |
 | Enable | yes | yes | yes | done |
 | Enable Manual Registration | yes |  |  | **missing** |
@@ -276,7 +276,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Run Files |  | yes |  | done (refuses: Drongo runs no Mesa programs) |
 | Run Scavenger |  | yes |  | done (at the interrupt) |
 | Run Service | yes | yes |  | done |
-| Save Log | yes |  |  | **missing** |
+| Save Log | yes |  |  | **missing** (Communications Monitoring Service, not yet in Drongo) |
 | Scavenge | yes | yes |  | done (Drongo volume checks; logs in fs/scavenger/) |
 | Scavenge Volume | yes |  |  | n/a (Services 10 name of Scavenge) |
 | Set Authentication Level |  | yes |  | **missing** |
@@ -305,7 +305,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Show Backstop Log |  | yes |  | done |
 | Show Backup Index | yes |  |  | **missing** |
 | Show Backup Parameters | yes |  |  | done |
-| Show Connection Statistics | yes |  |  | **missing** |
+| Show Connection Statistics | yes |  |  | done |
 | Show Default | yes |  |  | done |
 | Show Delays | yes |  |  | done |
 | Show Domain | yes |  |  | done |
@@ -382,7 +382,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 ### Missing commands by service
 
 - Test (diagnostics): Echo, CIU, Floppy (and its Display Summary Log), Terminal. Done: Test, Show Ethernet Statistics, Dialer and RS232C (answer that the hardware is absent).
-- Server: Copy Volume, Display Summary Log, Show Connection Statistics, Display Bad Page Table, Save Log; remote directories on another server (needs a Filing client).
+- Server: remote directories on another server (needs a Filing client); Display Summary Log goes with Test's Floppy, Save Log with the Communications Monitoring Service.
 - Clearinghouse: Add/Change Print Service (Drongo has Rename Print Service), Backup, Compare Databases, Deactivate, Enable Manual Registration.
 - File Service: Backup File System, Copy Container, Delete Obsolete Backup Increments, Show Backup Index, Stop Backup, List Contents, List File Attributes.
 - Mail Service: Add/Change/Delete/List/Show Foreign Gateway(s), Add/Delete/List Foreign Domain(s), Expunge Mail Gateway.

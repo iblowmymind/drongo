@@ -364,18 +364,6 @@ fn pick(children: Vec<Child>, name: &[u8], wanted: u16) -> Option<Child> {
     }
 }
 
-/// Copy a host tree.
-fn copy_tree(from: &Path, to: &Path) -> io::Result<()> {
-    if from.is_dir() {
-        std::fs::create_dir(to)?;
-        for e in std::fs::read_dir(from)?.flatten().take(tree::MAX_CHILDREN) {
-            copy_tree(&e.path(), &to.join(e.file_name()))?;
-        }
-        Ok(())
-    } else {
-        std::fs::copy(from, to).map(|_| ())
-    }
-}
 
 /// Bytes a file has, at most MAX_BULK.
 fn read_content(p: &Path) -> Result<Vec<u8>> {
@@ -856,7 +844,7 @@ impl Service {
         let to = self.tree.child_node(dir, &host).ok_or(Fail::Access(AccessProblem::FileNotFound))?;
         let (from_path, to_path) = (self.tree.path(n).unwrap_or_default(), self.tree.path(&to).unwrap_or_default());
         if copy {
-            copy_tree(&from_path, &to_path)?;
+            crate::fs::copy_tree(&from_path, &to_path)?;
             let rel = self.tree.rel(&to).map(Path::to_path_buf).unwrap_or_default();
             meta.id = Some(tree::hashed_id(self.tree.volume(&to).unwrap_or(""), &rel));
             let user = self.user(session);
@@ -865,7 +853,7 @@ impl Service {
         } else {
             if std::fs::rename(&from_path, &to_path).is_err() {
                 // Across drawers on different host volumes.
-                copy_tree(&from_path, &to_path)?;
+                crate::fs::copy_tree(&from_path, &to_path)?;
                 if from_path.is_dir() { std::fs::remove_dir_all(&from_path)? } else { std::fs::remove_file(&from_path)? }
             }
             meta.id = Some(self.tree.file_id(n));

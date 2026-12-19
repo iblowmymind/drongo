@@ -7,7 +7,7 @@
 use super::{Result, Store};
 use crate::prefix::Error;
 use rusqlite::{params, OptionalExtension};
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 pub(super) const SCHEMA: &str = "
 CREATE TABLE IF NOT EXISTS backup (
@@ -106,7 +106,7 @@ impl Store {
         std::fs::create_dir_all(&new)?;
         let db = new.join("config.db");
         self.db().lock().execute("VACUUM INTO ?1", [db.to_string_lossy()])?;
-        copy_tree(&self.root().join("msg"), &new.join("msg"))?;
+        crate::fs::copy_tree(&self.root().join("msg"), &new.join("msg"))?;
         let done = drawer.join(FOLDER);
         let _ = std::fs::remove_dir_all(&done);
         std::fs::rename(&new, &done)?;
@@ -139,22 +139,8 @@ impl Store {
         }
         let msg = self.root().join("msg");
         let _ = std::fs::remove_dir_all(&msg);
-        copy_tree(&from.join("msg"), &msg)?;
+        crate::fs::copy_tree(&from.join("msg"), &msg)?;
         Ok(())
     }
 }
 
-/// Copy a folder of folders of files (bounded: the store's own layout).
-fn copy_tree(from: &Path, to: &Path) -> std::io::Result<()> {
-    std::fs::create_dir_all(to)?;
-    let Ok(entries) = std::fs::read_dir(from) else { return Ok(()) };
-    for e in entries.flatten() {
-        let (src, dst): (PathBuf, PathBuf) = (e.path(), to.join(e.file_name()));
-        if e.file_type()?.is_dir() {
-            copy_tree(&src, &dst)?;
-        } else {
-            std::fs::copy(&src, &dst)?;
-        }
-    }
-    Ok(())
-}

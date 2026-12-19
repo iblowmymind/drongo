@@ -255,6 +255,12 @@ pub struct Session<'a> {
     pub remote_dir: Option<String>,
 }
 
+impl Drop for Session<'_> {
+    fn drop(&mut self) {
+        self.info.close();
+    }
+}
+
 impl<'a> Session<'a> {
     pub fn new(server: Arc<Server>, term: &'a mut dyn Term, host: String, remote: bool) -> Session<'a> {
         let info = server.executive_opened(host);

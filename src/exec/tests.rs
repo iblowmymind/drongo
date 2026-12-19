@@ -321,3 +321,32 @@ fn scavenge_puts_a_damaged_volume_right_and_its_log_names_each_problem() {
     assert!(out.contains("No problems found."), "{out}");
     assert!(out.contains("done") && !out.contains("No scavenger logs exist."), "one log is left: {out}");
 }
+
+#[test]
+fn copy_volume_makes_the_destination_a_copy_of_the_source() {
+    let srv = server("copy-volume");
+    let a = srv.fs.volumes().unwrap()[0].name.clone();
+    srv.fs.set_state(&a, crate::volumes::State::Open).unwrap();
+    srv.fs.create("Spare:Drongo:Xerox").unwrap();
+    srv.fs.add_drawer("Spare:Drongo:Xerox", "Old", "", 0).unwrap();
+    srv.fs.add_drawer(&a, "Tom", "Tom Sawyer:Drongo:Xerox", 100).unwrap();
+    std::fs::write(srv.fs.drawer_dir(&a, "Tom").join("Fence"), vec![7u8; 600]).unwrap();
+    let out = session(&srv, "copy volume\r1\r1\rcopy volume\r1\r2\ry\r", false);
+    assert!(out.contains("Destination must differ from source."), "{out}");
+    assert!(out.contains("WARNING: This operation will destroy all previous contents of the destination volume.\nAre you sure? (Y/N): y\nCopy Volume started at "), "{out}");
+    assert!(out.contains("1 files copied.   2 total pages.   Elapsed time to complete copy: 00:00:0"), "{out}");
+    let names: Vec<String> = srv.fs.drawers("Spare:Drongo:Xerox").unwrap().into_iter().map(|d| d.name).collect();
+    assert!(names.contains(&"Tom".to_string()) && !names.contains(&"Old".to_string()), "{names:?}");
+    let tom = srv.fs.drawer("Spare:Drongo:Xerox", "Tom").unwrap().unwrap();
+    assert_eq!((tom.owner.as_str(), tom.page_limit), ("Tom Sawyer:Drongo:Xerox", 100));
+    assert_eq!(std::fs::read(srv.fs.drawer_dir("Spare:Drongo:Xerox", "Tom").join("Fence")).unwrap().len(), 600);
+}
+
+#[test]
+fn connection_statistics_list_every_executive_since_boot_with_who_logged_on() {
+    let srv = server("connections");
+    let _ = session(&srv, "show time\r", true);
+    let out = session(&srv, "show connection statistics\r", false);
+    assert!(out.contains("Host address: test\nExecutive created: ") && out.contains("Executive disconnected: ") && out.contains("Last activity: "), "{out}");
+    assert!(out.contains("Users: None"), "{out}");
+}

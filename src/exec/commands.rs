@@ -17,6 +17,7 @@ pub static ALL: &[Command] = &[
     cmd("Add Management Token", Access::Enabled, always, add_token),
     cmd("Change Profile", Access::Enabled, always, change_profile),
     cmd("Deactivate Service", Access::Enabled, always, deactivate),
+    cmd("Copy Volume", Access::Enabled, always, copy_volume),
     cmd("Delete Files", Access::Enabled, always, delete_files),
     cmd("Delete Management Token", Access::Enabled, always, delete_token),
     cmd("Delete Scavenger Log", Access::Enabled, always, delete_scavenger_log),
@@ -42,6 +43,7 @@ pub static ALL: &[Command] = &[
     cmd("Run Service", Access::Enabled, always, run_service),
     cmd("Scavenge", Access::Enabled, always, scavenge),
     cmd("Show Backstop Log", Access::Enabled, always, show_backstop_log),
+    cmd("Show Connection Statistics", Access::Anyone, always, show_connection_statistics),
     cmd("Show Logged On User", Access::Anyone, always, show_logged_on_user),
     cmd("Show Network", Access::Anyone, always, show_network),
     cmd("Show Profile", Access::Enabled, always, show_profile),
@@ -211,6 +213,55 @@ fn list_executives(s: &mut Session) -> Outcome {
         ));
     }
     s.term.put(&out).map_err(Stop::from)
+}
+
+/// Show Connection Statistics (Services 10): every Executive session
+/// since the server started, with who logged on to it.
+fn show_connection_statistics(s: &mut Session) -> Outcome {
+    let mut out = String::new();
+    for e in s.server.executive_sessions() {
+        let users = e.users();
+        out.push_str(&format!("\nHost address: {}\nExecutive created: {}\n", e.host, local_date(e.created)));
+        match e.ended() {
+            Some(t) => out.push_str(&format!("Executive disconnected: {}\n", local_date(t))),
+            None => out.push_str(&format!("Last activity: {}\n", local_date(e.last_activity()))),
+        }
+        out.push_str(&format!("Users: {}\n", if users.is_empty() { "None".to_string() } else { users.join(", ") }));
+    }
+    s.term.put(&out).map_err(Stop::from)
+}
+
+/// Copy Volume: copy one volume onto another; neither may be online.
+fn copy_volume(s: &mut Session) -> Outcome {
+    let vols: Vec<String> = s.server.fs.volumes().unwrap_or_default().into_iter().filter(|v| v.state != crate::volumes::State::Online).map(|v| v.name).collect();
+    if vols.len() < 2 {
+        return s.say(if vols.is_empty() { "No open volumes." } else { "Destination must differ from source." }).map_err(Stop::from);
+    }
+    let Some(from) = s.choose("Enter source volume", &vols)? else { return Ok(()) };
+    let Some(to) = s.choose("Enter destination volume", &vols)? else { return Ok(()) };
+    if from == to {
+        return s.say("Destination must differ from source.").map_err(Stop::from);
+    }
+    s.say("WARNING: This operation will destroy all previous contents of the destination volume.")?;
+    if !s.confirm("Are you sure?")? {
+        return s.say("Command aborted.").map_err(Stop::from);
+    }
+    let start = crate::store::now_unix();
+    s.say(&format!("Copy Volume started at {}", local_date(start)))?;
+    s.say(&format!("Copying volume {} to {}", vols[from], vols[to]))?;
+    match s.server.fs.copy_volume(&vols[from], &vols[to]) {
+        Ok(c) => {
+            let end = crate::store::now_unix();
+            s.say(&format!("{} files copied.   {} total pages.   Elapsed time to complete copy: {}", c.files, c.bytes.div_ceil(512), format::duration(end - start)))?;
+            s.say(&format!("Copy volume finished at {}", local_date(end)))?;
+            s.server.log("Server", &format!("{} copied to {}.", vols[from], vols[to]));
+        }
+        Err(e) => {
+            s.say("Unexpected Error.  Command aborted.")?;
+            s.server.log("Server", &format!("Copy Volume failed: {e}"));
+        }
+    }
+    Ok(())
 }
 
 // --- The scavenger ---

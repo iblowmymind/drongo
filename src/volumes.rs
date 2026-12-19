@@ -313,6 +313,27 @@ impl Volumes {
         Ok(())
     }
 
+    /// Copy Volume: make `to` a copy of `from`, its drawers (with owners,
+    /// page limits and access lists) and their files; what `to` held is
+    /// destroyed.  A host drawer is copied into a folder of `to`'s own.
+    pub fn copy_volume(&self, from: &str, to: &str) -> Result<crate::fs::Copied> {
+        for d in self.drawers(to)? {
+            self.delete_drawer(to, &d.name)?;
+        }
+        let mut total = crate::fs::Copied::default();
+        for d in self.drawers(from)? {
+            let c = crate::fs::copy_tree(&self.drawer_dir(from, &d.name), &self.own_dir(to, &d.name))?;
+            total.files += c.files;
+            total.bytes += c.bytes;
+            let db = self.db.lock();
+            db.execute("INSERT INTO drawers (volume, name, owner, page_limit) VALUES (?1, ?2, ?3, ?4)", params![to, d.name, d.owner, d.page_limit])?;
+            for (member, r) in &d.access {
+                db.execute("INSERT OR REPLACE INTO access (volume, drawer, member, rights) VALUES (?1, ?2, ?3, ?4)", params![to, d.name, member, r])?;
+            }
+        }
+        Ok(total)
+    }
+
     /// Disk pages (512 bytes) a drawer's files take.
     pub fn pages(&self, volume: &str, drawer: &str) -> u64 {
         pages_under(&self.drawer_dir(volume, drawer))
