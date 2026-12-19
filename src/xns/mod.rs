@@ -11,6 +11,7 @@
 //! XNSServerLocationImpl, XNSAuthImpl, CrRPCSImpl).
 
 pub mod authentication;
+pub mod client;
 pub mod clearinghouse;
 pub mod courier;
 pub mod filing;

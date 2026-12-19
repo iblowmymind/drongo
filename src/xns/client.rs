@@ -1,0 +1,531 @@
+//! The active end of XNS: Sequenced Packet Protocol connections this
+//! server opens to another (XSIS 028112, section 7), and Courier calls
+//! over them (XSIS 038112) — what Drongo uses to reach another server's
+//! Clearinghouse, File or Mail Service.
+//!
+//! An [`Endpoint`] belongs to a server and outlives its time on the
+//! network: each time the services go on the network it is attached to
+//! that network, and packets for its sockets come to it.  Packets for
+//! another network go through the Internetwork Routing Service's
+//! circuits, or to the router on the Ethernet that last said it reaches
+//! that network (routing information responses are listened to for that).
+
+use super::courier::{Reader, Writer, SST_BULK, SST_COURIER, VERSION};
+use super::idp::{self, Addr, Here, Packet};
+use super::spp::{MAX_DATA, SST_END, SST_END_REPLY};
+use crate::chs::Name;
+use crate::{PupNet, ET_XNS};
+use std::collections::{HashMap, VecDeque};
+use std::sync::mpsc::{channel, Receiver, RecvTimeoutError, Sender};
+use std::sync::{Arc, Mutex, Weak};
+use std::time::{Duration, Instant};
+
+const SYSTEM: u8 = 0x80;
+const SEND_ACK: u8 = 0x40;
+const ATTENTION: u8 = 0x20;
+const EOM: u8 = 0x10;
+const HEADER: usize = 12;
+/// Packets the other end may send beyond the next one expected.
+const WINDOW: u16 = 7;
+const RESEND: Duration = Duration::from_secs(1);
+/// How long a connection waits for the other end to answer it at all.
+const CONNECT: Duration = Duration::from_secs(10);
+/// How long the other end may say nothing in an open connection.
+const SILENCE: Duration = Duration::from_secs(30);
+/// Sockets for connections this server opens: above the well-known ones.
+const FIRST_SOCKET: u16 = 0x4000;
+/// The most connections open at once.
+const MAX_SOCKETS: usize = 64;
+/// The most bytes of one Courier message or bulk transfer taken.
+const MAX_MESSAGE: usize = super::courier::MAX_BULK;
+const RIP_SOCKET: u16 = 1;
+const RIP_RESPONSE: u16 = 2;
+
+/// Why a connection or a call failed.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Error {
+    /// The services are not on a network.
+    Detached,
+    /// Too many connections are open.
+    Busy,
+    /// Nothing answered.
+    NoAnswer,
+    /// The other end stopped answering, or closed the connection.
+    Lost,
+    /// What came back was not the protocol.
+    Protocol(&'static str),
+    /// Too much data came back.
+    TooLong,
+}
+
+impl std::fmt::Display for Error {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+            Error::Detached => "the services are not on a network",
+            Error::Busy => "too many connections are open",
+            Error::NoAnswer => "no answer",
+            Error::Lost => "the connection was lost",
+            Error::Protocol(p) => p,
+            Error::TooLong => "too much data came back",
+        })
+    }
+}
+
+pub type Result<T> = std::result::Result<T, Error>;
+
+/// A packet that came for one of the endpoint's sockets.
+type Inbox = Sender<Vec<u8>>;
+
+/// Where this server's own connections start from.
+#[derive(Default)]
+pub struct Endpoint {
+    net: Mutex<Option<Weak<PupNet>>>,
+    sockets: Mutex<HashMap<u16, Inbox>>,
+    next_socket: Mutex<u16>,
+    /// Routers on the Ethernet: for each network, the router's Ethernet
+    /// address and its delay.
+    routers: Mutex<HashMap<[u8; 4], ([u8; 6], u16)>>,
+}
+
+fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
+    m.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+impl Endpoint {
+    pub fn new() -> Arc<Endpoint> {
+        Arc::new(Endpoint::default())
+    }
+
+    /// The network the services are on now.
+    pub(crate) fn attach(&self, net: &Arc<PupNet>) {
+        *lock(&self.net) = Some(Arc::downgrade(net));
+    }
+
+    fn network(&self) -> Option<Arc<PupNet>> {
+        lock(&self.net).as_ref().and_then(Weak::upgrade).filter(|n| !n.gone())
+    }
+
+    /// Where this server is, while it is on a network.
+    pub fn here(&self) -> Option<Here> {
+        self.network().map(|n| n.here)
+    }
+
+    /// An Ethernet frame: take it if it is for one of the endpoint's
+    /// sockets, and learn the routes a router's response names.
+    pub(crate) fn receive(&self, here: Here, f: &[u8]) -> bool {
+        let Some(p) = f.get(14..).and_then(Packet::parse) else { return false };
+        let Ok(mac) = <[u8; 6]>::try_from(&f[6..12]) else { return false };
+        if p.ptype == idp::ROUTING && p.src.socket == RIP_SOCKET {
+            self.learn(here, mac, p.data);
+            return false;
+        }
+        if p.dst.host != here.host || p.dst.socket < FIRST_SOCKET {
+            return false;
+        }
+        let inbox = lock(&self.sockets).get(&p.dst.socket).cloned();
+        match inbox {
+            Some(tx) => {
+                let _ = tx.send(f[14..].to_vec());
+                true
+            }
+            None => false,
+        }
+    }
+
+    fn learn(&self, here: Here, router: [u8; 6], data: &[u8]) {
+        if data.len() < 2 || u16::from_be_bytes([data[0], data[1]]) != RIP_RESPONSE {
+            return;
+        }
+        let mut routers = lock(&self.routers);
+        for e in data[2..].chunks_exact(6).take(256) {
+            let net = [e[0], e[1], e[2], e[3]];
+            let delay = u16::from_be_bytes([e[4], e[5]]);
+            if net == here.net || net == [0; 4] || net == [0xff; 4] || delay >= 16 {
+                continue;
+            }
+            if routers.get(&net).is_none_or(|&(_, d)| delay <= d) {
+                routers.insert(net, (router, delay));
+            }
+        }
+    }
+
+    /// Send an IDP packet: on this network to its host, otherwise through
+    /// the router that reaches its network.
+    fn send(&self, idp: &[u8]) -> Result<()> {
+        let net = self.network().ok_or(Error::Detached)?;
+        let p = Packet::parse(idp).ok_or(Error::Protocol("bad packet"))?;
+        let mac = if p.dst.net == net.here.net || p.dst.net == [0; 4] {
+            p.dst.host
+        } else {
+            // The routing service takes it if it has a circuit there;
+            // otherwise a router on the Ethernet.
+            lock(&self.routers).get(&p.dst.net).map_or(p.dst.host, |&(m, _)| m)
+        };
+        net.frame(mac, ET_XNS, idp);
+        Ok(())
+    }
+
+    fn open_socket(&self) -> Result<(u16, Receiver<Vec<u8>>)> {
+        let mut sockets = lock(&self.sockets);
+        if sockets.len() >= MAX_SOCKETS {
+            return Err(Error::Busy);
+        }
+        let mut next = lock(&self.next_socket);
+        loop {
+            *next = if *next < FIRST_SOCKET { FIRST_SOCKET } else { next.wrapping_add(1).max(FIRST_SOCKET) };
+            if !sockets.contains_key(&*next) {
+                break;
+            }
+        }
+        let (tx, rx) = channel();
+        sockets.insert(*next, tx);
+        Ok((*next, rx))
+    }
+
+    fn close_socket(&self, socket: u16) {
+        lock(&self.sockets).remove(&socket);
+    }
+}
+
+/// Sequence numbers wrap: a is before b.
+fn before(a: u16, b: u16) -> bool {
+    (b.wrapping_sub(a) as i16) > 0
+}
+
+/// A packet of ours not yet acknowledged.
+struct Unacked {
+    seq: u16,
+    cc: u8,
+    sst: u8,
+    data: Vec<u8>,
+    sent: bool,
+}
+
+/// What came from the other end, in order.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Data {
+    pub sst: u8,
+    pub data: Vec<u8>,
+    pub eom: bool,
+    pub attention: bool,
+}
+
+/// An SPP connection this server opened.
+pub struct Spp {
+    ep: Arc<Endpoint>,
+    rx: Receiver<Vec<u8>>,
+    local: Addr,
+    pub remote: Addr,
+    mine: u16,
+    theirs: u16,
+    next_out: u16,
+    next_in: u16,
+    alloc: u16,
+    unacked: VecDeque<Unacked>,
+    inbox: VecDeque<Data>,
+    last_sent: Instant,
+    closed: bool,
+}
+
+impl Drop for Spp {
+    fn drop(&mut self) {
+        self.ep.close_socket(self.local.socket);
+    }
+}
+
+impl Spp {
+    /// Open a connection to `remote`; the other end answers or it fails.
+    pub fn connect(ep: &Arc<Endpoint>, remote: Addr) -> Result<Spp> {
+        let here = ep.here().ok_or(Error::Detached)?;
+        let (socket, rx) = ep.open_socket()?;
+        let mine = ((crate::store::now_unix() as u16).wrapping_mul(0x9e37) ^ socket) | 1;
+        let mut c = Spp {
+            ep: ep.clone(),
+            rx,
+            local: Addr { net: here.net, host: here.host, socket },
+            remote,
+            mine,
+            theirs: 0,
+            next_out: 0,
+            next_in: 0,
+            alloc: 0,
+            unacked: VecDeque::new(),
+            inbox: VecDeque::new(),
+            last_sent: Instant::now(),
+            closed: false,
+        };
+        let start = Instant::now();
+        while c.theirs == 0 {
+            if start.elapsed() > CONNECT {
+                return Err(Error::NoAnswer);
+            }
+            c.system(true)?;
+            let until = Instant::now() + RESEND;
+            while c.theirs == 0 {
+                let left = until.saturating_duration_since(Instant::now());
+                match c.rx.recv_timeout(left) {
+                    Ok(pkt) => c.take(&pkt)?,
+                    Err(RecvTimeoutError::Timeout) => break,
+                    Err(RecvTimeoutError::Disconnected) => return Err(Error::Detached),
+                }
+            }
+        }
+        Ok(c)
+    }
+
+    fn packet(&self, cc: u8, sst: u8, seq: u16, data: &[u8]) -> Vec<u8> {
+        let mut body = Vec::with_capacity(HEADER + data.len());
+        body.extend_from_slice(&[cc, sst]);
+        for w in [self.mine, self.theirs, seq, self.next_in, self.next_in.wrapping_add(WINDOW)] {
+            body.extend_from_slice(&w.to_be_bytes());
+        }
+        body.extend_from_slice(data);
+        idp::build(idp::SPP, self.remote, self.local, &body)
+    }
+
+    /// A system packet: an acknowledgement, or with `ask` a probe.
+    fn system(&mut self, ask: bool) -> Result<()> {
+        let pkt = self.packet(SYSTEM | if ask { SEND_ACK } else { 0 }, 0, self.next_out, &[]);
+        self.ep.send(&pkt)
+    }
+
+    /// A packet from the other end.
+    fn take(&mut self, pkt: &[u8]) -> Result<()> {
+        let Some(p) = Packet::parse(pkt) else { return Ok(()) };
+        if p.ptype != idp::SPP || p.src.host != self.remote.host || p.src.net != self.remote.net && self.remote.net != [0; 4] {
+            return Ok(());
+        }
+        let Some(h) = p.data.get(..HEADER) else { return Ok(()) };
+        let rd = |i: usize| u16::from_be_bytes([h[i], h[i + 1]]);
+        let (cc, sst, src_id, dst_id, seq, ack, alloc) = (h[0], h[1], rd(2), rd(4), rd(6), rd(8), rd(10));
+        if dst_id != self.mine {
+            return Ok(());
+        }
+        if self.theirs == 0 {
+            // The answer to the first packet: the other end's ID and the
+            // socket it serves the connection from.
+            self.theirs = src_id;
+            self.remote.socket = p.src.socket;
+        } else if src_id != self.theirs {
+            return Ok(());
+        }
+        if !before(ack, self.unacked.front().map_or(self.next_out, |u| u.seq)) {
+            self.alloc = alloc;
+        }
+        while self.unacked.front().is_some_and(|u| before(u.seq, ack)) {
+            self.unacked.pop_front();
+        }
+        if cc & SYSTEM != 0 {
+            if cc & SEND_ACK != 0 {
+                self.system(false)?;
+            }
+            return Ok(());
+        }
+        if seq == self.next_in {
+            self.next_in = self.next_in.wrapping_add(1);
+            let data = p.data[HEADER..].to_vec();
+            match sst {
+                SST_END => {
+                    self.closed = true;
+                    self.queue(SST_END_REPLY, &[], false, false);
+                    self.transmit(false)?;
+                }
+                SST_END_REPLY => self.closed = true,
+                _ => self.inbox.push_back(Data { sst, data, eom: cc & EOM != 0, attention: cc & ATTENTION != 0 }),
+            }
+        }
+        // In order or not, say what has come.
+        self.system(false)
+    }
+
+    fn queue(&mut self, sst: u8, data: &[u8], eom: bool, attention: bool) {
+        let chunks: Vec<&[u8]> = if data.is_empty() { vec![&[]] } else { data.chunks(MAX_DATA).collect() };
+        let last = chunks.len() - 1;
+        for (k, chunk) in chunks.into_iter().enumerate() {
+            let cc = if eom && k == last { EOM } else { 0 } | if attention { ATTENTION } else { 0 };
+            self.unacked.push_back(Unacked { seq: self.next_out, cc, sst, data: chunk.to_vec(), sent: false });
+            self.next_out = self.next_out.wrapping_add(1);
+        }
+    }
+
+    /// Send what the allocation allows; with `again`, what went and was
+    /// not acknowledged too.  The last asks for an acknowledgement.
+    fn transmit(&mut self, again: bool) -> Result<()> {
+        let alloc = self.alloc;
+        let go: Vec<usize> = (0..self.unacked.len()).filter(|&i| (again || !self.unacked[i].sent) && !before(alloc, self.unacked[i].seq)).collect();
+        let n = go.len();
+        for (k, i) in go.into_iter().enumerate() {
+            let u = &self.unacked[i];
+            let pkt = self.packet(u.cc | if k + 1 == n { SEND_ACK } else { 0 }, u.sst, u.seq, &u.data);
+            self.ep.send(&pkt)?;
+            self.unacked[i].sent = true;
+            self.last_sent = Instant::now();
+        }
+        Ok(())
+    }
+
+    /// Wait for packets until `done`, resending what goes unacknowledged
+    /// and giving up after the other end is silent too long.
+    fn pump(&mut self, done: impl Fn(&Spp) -> bool) -> Result<()> {
+        let mut heard = Instant::now();
+        while !done(self) {
+            if self.closed {
+                return Err(Error::Lost);
+            }
+            self.transmit(false)?;
+            match self.rx.recv_timeout(RESEND) {
+                Ok(pkt) => {
+                    heard = Instant::now();
+                    self.take(&pkt)?;
+                }
+                Err(RecvTimeoutError::Timeout) => {
+                    if heard.elapsed() > SILENCE {
+                        return Err(Error::Lost);
+                    }
+                    if self.unacked.iter().any(|u| u.sent) {
+                        self.transmit(true)?;
+                    } else {
+                        self.system(true)?;
+                    }
+                }
+                Err(RecvTimeoutError::Disconnected) => return Err(Error::Detached),
+            }
+        }
+        Ok(())
+    }
+
+    /// Send data and wait until the other end has it all.
+    pub fn send(&mut self, sst: u8, data: &[u8], eom: bool) -> Result<()> {
+        self.queue(sst, data, eom, false);
+        self.pump(|c| c.unacked.is_empty())
+    }
+
+    /// The next data from the other end.
+    pub fn recv(&mut self) -> Result<Data> {
+        self.pump(|c| !c.inbox.is_empty())?;
+        self.inbox.pop_front().ok_or(Error::Lost)
+    }
+
+    /// Close the connection as SPP closes: end, end reply.
+    pub fn close(mut self) {
+        if self.closed {
+            return;
+        }
+        self.queue(SST_END, &[], false, false);
+        let _ = self.pump(|c| c.closed);
+        let pkt = self.packet(0, SST_END_REPLY, self.next_out, &[]);
+        let _ = self.ep.send(&pkt);
+    }
+}
+
+/// How a Courier call ended.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Reply {
+    /// The results, and the bulk data that came before them for the
+    /// call's immediate sink, if any.
+    Return { results: Vec<u8>, bulk: Option<Vec<u8>> },
+    /// A remote error: its number and arguments.
+    Abort { error: u16, args: Vec<u8> },
+    /// The call was refused: the reason and what follows it.
+    Reject { reason: u16, args: Vec<u8> },
+}
+
+/// A Courier session this server opened.
+pub struct Courier {
+    spp: Spp,
+    tid: u16,
+    /// Courier bytes taken from the connection and not yet read.
+    input: Vec<u8>,
+}
+
+impl Courier {
+    /// Open a session with the Courier server at `remote` (socket 5).
+    pub fn open(ep: &Arc<Endpoint>, remote: Addr) -> Result<Courier> {
+        let mut spp = Spp::connect(ep, remote)?;
+        spp.send(SST_COURIER, &Writer::default().word(VERSION).word(VERSION).done(), false)?;
+        let mut c = Courier { spp, tid: 0, input: Vec::new() };
+        while c.input.len() < 4 {
+            let d = c.spp.recv()?;
+            if d.sst == SST_COURIER {
+                c.input.extend_from_slice(&d.data);
+            }
+        }
+        let mut r = Reader::new(&c.input);
+        let (low, high) = (r.word().unwrap_or(0), r.word().unwrap_or(0));
+        c.input.drain(..4);
+        if !(low..=high).contains(&VERSION) {
+            return Err(Error::Protocol("no common Courier version"));
+        }
+        Ok(c)
+    }
+
+    /// Call a remote procedure.  `source` is the bulk data for the call's
+    /// immediate source, sent after the call.
+    pub fn call(&mut self, program: u32, version: u16, procedure: u16, args: &[u8], source: Option<&[u8]>) -> Result<Reply> {
+        self.tid = self.tid.wrapping_add(1);
+        let tid = self.tid;
+        let msg = Writer::default().word(0).word(tid).long(program).word(version).word(procedure).bytes(args).done();
+        self.spp.send(SST_COURIER, &msg, true)?;
+        if let Some(data) = source {
+            self.spp.send(SST_BULK, data, true)?;
+        }
+        let mut bulk: Option<Vec<u8>> = None;
+        loop {
+            let d = self.spp.recv()?;
+            let into = match d.sst {
+                SST_BULK => bulk.get_or_insert_with(Vec::new),
+                SST_COURIER => &mut self.input,
+                _ => continue,
+            };
+            if into.len() + d.data.len() > MAX_MESSAGE {
+                return Err(Error::TooLong);
+            }
+            into.extend_from_slice(&d.data);
+            if d.sst != SST_COURIER || !d.eom {
+                continue;
+            }
+            let msg = std::mem::take(&mut self.input);
+            let mut r = Reader::new(&msg);
+            let (kind, got) = (r.word().map_err(|_| Error::Protocol("short reply"))?, r.word().map_err(|_| Error::Protocol("short reply"))?);
+            if got != tid {
+                continue;
+            }
+            return Ok(match kind {
+                1 => {
+                    let reason = r.word().unwrap_or(0);
+                    Reply::Reject { reason, args: r.rest().to_vec() }
+                }
+                2 => Reply::Return { results: r.rest().to_vec(), bulk },
+                3 => {
+                    let error = r.word().map_err(|_| Error::Protocol("short abort"))?;
+                    Reply::Abort { error, args: r.rest().to_vec() }
+                }
+                _ => return Err(Error::Protocol("not a Courier reply")),
+            });
+        }
+    }
+
+    pub fn close(self) {
+        self.spp.close();
+    }
+}
+
+/// Simple credentials and their verifier, as a call carries them: the
+/// name (or nobody, for `None`) and the password's simple key.
+pub fn simple_credentials(w: &mut Writer, who: Option<(&Name, &str)>) {
+    w.word(0);
+    match who {
+        Some((name, password)) => {
+            let mut n = Writer::default();
+            name.write(&mut n);
+            let words: Vec<u16> = n.done().chunks(2).map(|c| u16::from_be_bytes([c[0], *c.get(1).unwrap_or(&0)])).collect();
+            w.words(&words).words(&[super::authentication::hash(password)]);
+        }
+        None => {
+            w.words(&[]).words(&[]);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests;

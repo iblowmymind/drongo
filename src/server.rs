@@ -138,6 +138,8 @@ pub struct Server {
     pub directory_counters: Arc<crate::xns::Counters>,
     /// The services' Ethernet frames (Show Ethernet Statistics).
     pub ethernet: Arc<crate::net::EtherStats>,
+    /// Where this server's own connections to other servers start.
+    pub client: Arc<crate::xns::client::Endpoint>,
     /// The floppy image in the drive (Insert Floppy), if any.
     pub floppy: Mutex<Option<std::path::PathBuf>>,
     /// The File Service backups running, by volume: their stop flags.
@@ -218,6 +220,7 @@ impl Server {
             filing_activity: Arc::default(),
             directory_counters: Arc::default(),
             ethernet: Arc::default(),
+            client: Arc::default(),
             floppy: Mutex::new(None),
             backups: Mutex::default(),
             started: now_unix(),
@@ -752,6 +755,7 @@ impl Server {
             drawer_policy: self.fs.policy(),
             filing_activity: Some(self.filing_activity.clone()),
             ethernet: Some(self.ethernet.clone()),
+            client: Some(self.client.clone()),
             directory_counters: Some(self.directory_counters.clone()),
             spooler: on(Service::Print).then(|| self.spool.clone()),
             mail: on(Service::Mail).then(|| self.mail.clone()),

@@ -848,6 +848,7 @@ impl LocalLink {
         let (tx_in, rx_in) = channel::<Vec<u8>>();
         let (tx_out, rx_out) = channel::<Vec<u8>>();
         let router = s.router.clone();
+        let client = s.client.clone();
         let wire = tx_out.clone();
         let (net, boot) = start_pup_services(Output::Ethernet10(tx_out), PUP_NET, s, clock_offset, time_clock_offset, true);
         if let Some(r) = &router {
@@ -873,6 +874,9 @@ impl LocalLink {
             }));
         }
         let link = LocalLink { net: net.clone(), tx: tx_in, rx: rx_out, local: Some(local) };
+        if let Some(c) = &client {
+            c.attach(&net);
+        }
         if let Some(x) = &xns {
             x.start_timer(&net);
         }
@@ -880,6 +884,9 @@ impl LocalLink {
         std::thread::spawn(move || {
             while let Ok(f) = rx_in.recv() {
                 net.receive(&f, &|f| {
+                    if client.as_ref().is_some_and(|c| c.receive(net.here, f)) {
+                        return;
+                    }
                     let routes = router.as_ref().map(|r| r.routes()).unwrap_or_default();
                     if f[0..6] == net.here.host && net.routed(&f[14..]) {
                         // For another network, through the router.

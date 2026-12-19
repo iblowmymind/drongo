@@ -264,6 +264,8 @@ pub struct Services {
     /// The Internetwork Routing Service's router, while it is started:
     /// packets for other networks go through it.
     pub router: Option<std::sync::Arc<dyn Router>>,
+    /// Where this server's own connections to other servers start.
+    pub client: Option<std::sync::Arc<crate::xns::client::Endpoint>>,
     /// The External Communication Service is started: the server is
     /// registered as one, so workstations find its RS-232-C ports.
     pub external_communication: bool,
@@ -345,6 +347,7 @@ impl Services {
             gateway: None,
             external_communication: false,
             router: None,
+            client: None,
         }
     }
 
