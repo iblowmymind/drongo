@@ -81,14 +81,16 @@ fn xns_boot_over_spp() {
     l.send(&idp([0xff; 6], 9, &req));
     let open = recv(&mut l);
     check(&open);
-    assert_eq!((open[30], open[31], rd(&open, 34), rd(&open, 36)), (SPP_SYSTEM, 0, 0x4321, 0));
+    assert_eq!((open[30], open[31], rd(&open, 34), rd(&open, 36)), (SPP_SYSTEM | SPP_SEND_ACK, 0, 0x4321, 0));
     let mine = rd(&open, 32);
     let mut got = Vec::new();
-    let mut page = recv(&mut l);
     let ack = |seq: u16| -> Vec<u8> {
         let body: Vec<u8> = [0x8000u16, 0x4321, mine, 0, seq, 4].iter().flat_map(|w| w.to_be_bytes()).collect();
         idp(SERVER_MAC, 5, &body)
     };
+    // The requester's acknowledgement of the connection pulls page 0.
+    l.send(&ack(0));
+    let mut page = recv(&mut l);
     for seq in 0..3u16 {
         check(&page);
         assert_eq!((page[30] & SPP_SEND_ACK, page[31], rd(&page, 36)), (SPP_SEND_ACK, 0, seq));
@@ -529,19 +531,54 @@ fn an_spp_boot_closes_right_after_its_last_page_without_being_asked() {
             .collect()
     };
     let opened = sent(&rx);
-    assert_eq!(opened.iter().map(|p| (p.0, p.1, p.2, p.3)).collect::<Vec<_>>(), [(0x80, 0, 0, 0), (0x40, 0, 0, 512)]);
+    assert_eq!(opened.iter().map(|p| (p.0, p.1, p.2, p.3)).collect::<Vec<_>>(), [(0xC0, 0, 0, 0)]);
     let mine = opened[0].4;
+    let ack = |n: u16| {
+        let mut ack = vec![0u8; 42];
+        ack[2..4].copy_from_slice(&42u16.to_be_bytes());
+        ack[5] = 5;
+        ack[30] = 0x80;
+        ack[32..34].copy_from_slice(&theirs.to_be_bytes());
+        ack[34..36].copy_from_slice(&mine.to_be_bytes());
+        ack[38..40].copy_from_slice(&n.to_be_bytes());
+        ack[40..42].copy_from_slice(&5u16.to_be_bytes());
+        frame(ack)
+    };
+    boot.xns(&net, &ack(0));
+    assert_eq!(sent(&rx).iter().map(|p| (p.0, p.1, p.2, p.3)).collect::<Vec<_>>(), [(0x40, 0, 0, 512)]);
     // The requester acknowledges page 0, asking for page 1, the last.
-    let mut ack = vec![0u8; 42];
-    ack[2..4].copy_from_slice(&42u16.to_be_bytes());
-    ack[5] = 5;
-    ack[30] = 0x80;
-    ack[32..34].copy_from_slice(&theirs.to_be_bytes());
-    ack[34..36].copy_from_slice(&mine.to_be_bytes());
-    ack[38..40].copy_from_slice(&1u16.to_be_bytes());
-    ack[40..42].copy_from_slice(&5u16.to_be_bytes());
-    boot.xns(&net, &frame(ack));
+    boot.xns(&net, &ack(1));
     let tail = sent(&rx);
     assert_eq!(tail.iter().map(|p| (p.0, p.1, p.2, p.3)).collect::<Vec<_>>(), [(0x40, 0, 1, 512), (0, 254, 2, 0)]);
+    std::fs::remove_dir_all(&dir).ok();
+}
+
+/// The 8010 germ is still turning its receive buffer round when the
+/// connection's system packet arrives, so a page sent right behind it was
+/// lost and the germ asked again for ever: the netboot stalled at
+/// SimpleNetExecDlion.boot. The server now sends the system packet alone,
+/// asking for an acknowledgement, and that acknowledgement pulls page 0.
+#[test]
+fn an_spp_boot_sends_no_page_until_the_requester_acknowledges_the_connection() {
+    let dir = std::env::temp_dir().join(format!("dunnock-sppopen-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("Test.boot");
+    std::fs::write(&path, [7u8; 4096]).unwrap();
+    let bf = BootFile::parse(&format!("xns AA000E20 {}", path.display())).unwrap();
+    let s = services::Services { xns_boot: true, boot_files: vec![bf], ..Default::default() };
+    let (tx, rx) = channel();
+    let (net, boot) = start_pup_services(Output::Ethernet10(tx), PUP_NET, s, 0, 0, true);
+    let mut f = vec![0xff; 6];
+    f.extend_from_slice(&[0, 0, 0xaa, 1, 2, 3]);
+    f.extend_from_slice(&ET_XNS);
+    let mut request = vec![0u8; 30];
+    request[2..4].copy_from_slice(&42u16.to_be_bytes());
+    request[5] = 9;
+    f.extend(request);
+    f.extend([3u16, 0, 0xAA00, 0x0E20, 0x4321, 0].iter().flat_map(|w| w.to_be_bytes()));
+    boot.xns(&net, &f);
+    std::thread::sleep(Duration::from_millis(50));
+    let sent: Vec<(u8, usize)> = rx.try_iter().map(|f| (f[14 + 30], usize::from(u16::from_be_bytes([f[16], f[17]])))).collect();
+    assert_eq!(sent, [(SPP_SYSTEM | SPP_SEND_ACK, 42)]);
     std::fs::remove_dir_all(&dir).ok();
 }

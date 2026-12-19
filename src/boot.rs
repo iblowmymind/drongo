@@ -137,8 +137,8 @@ impl Boot {
 
     /// XNS Boot sppRequest (BootServerPacket type 3: file number, the
     /// requester's connection ID): open the connection with a system
-    /// packet and send page 0 at once, as Dodo's BootResponder does; the
-    /// requester's acknowledgements then pull the following pages.
+    /// packet that asks for an acknowledgement; the requester's
+    /// acknowledgements then pull every page, page 0 included.
     pub(super) fn spp_request(self: &Arc<Self>, net: &Arc<PupNet>, f: &[u8], bfn: u64, theirs: u16) {
         let idp = &f[14..];
         let src_mac: [u8; 6] = f[6..12].try_into().unwrap();
@@ -162,14 +162,13 @@ impl Boot {
         }
         let s = spp.get_mut(&(src_mac, theirs)).unwrap();
         s.sent = 0;
+        // Only the system packet, asking for an acknowledgement: that
+        // acknowledgement pulls page 0. A page sent right behind the
+        // system packet is lost on an 8010, whose germ is still turning
+        // its receive buffer round, and the germ then repeats its request
+        // for ever.
         let ids = (s.mine, theirs);
-        net.frame(src_mac, ET_XNS, &spp_reply(net.here, idp, SPP_SYSTEM, 0, ids, 0, 0, &[]));
-        let page = &s.data[..s.data.len().min(512)];
-        net.frame(src_mac, ET_XNS, &spp_reply(net.here, idp, SPP_SEND_ACK, 0, ids, 0, 0, page));
-        s.sent = 1;
-        if s.data.len() == 512 {
-            net.frame(src_mac, ET_XNS, &spp_reply(net.here, idp, 0, SST_CLOSE_REQUEST, ids, 1, 0, &[]));
-        }
+        net.frame(src_mac, ET_XNS, &spp_reply(net.here, idp, SPP_SYSTEM | SPP_SEND_ACK, 0, ids, 0, 0, &[]));
     }
 
     /// An SPP packet of a boot transfer: an acknowledgement asks for the
