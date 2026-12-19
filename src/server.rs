@@ -88,6 +88,8 @@ pub struct Server {
     pub fs: Arc<crate::volumes::Volumes>,
     /// The Print Service's printers and queue (`print/config.db`).
     pub spool: Arc<crate::print::spooler::Spooler>,
+    /// The Mail Service's mailboxes and messages (`mail/config.db`).
+    pub mail: Arc<crate::mail::Store>,
     /// When the server started (Unix seconds).
     pub started: i64,
     state: Mutex<State>,
@@ -122,11 +124,13 @@ impl Server {
             spool.add_printer(&name)?;
         }
         spool.run();
+        let mail = Arc::new(crate::mail::Store::open(&prefix.path("mail"))?);
         let s = Arc::new(Server {
             prefix,
             chs,
             fs,
             spool,
+            mail,
             started: now_unix(),
             state: Mutex::new(State { run: BTreeMap::new(), attachment: Attachment::Detached("starting".into()), attached: None }),
             execs: Mutex::new(Vec::new()),
@@ -363,6 +367,7 @@ impl Server {
             server_object: server.clone(),
             drawer_policy: self.fs.policy(),
             spooler: on(Service::Print).then(|| self.spool.clone()),
+            mail: on(Service::Mail).then(|| self.mail.clone()),
         }
     }
 

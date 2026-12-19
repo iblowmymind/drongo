@@ -244,6 +244,8 @@ pub struct Services {
     pub drawer_policy: Vec<DrawerPolicy>,
     /// The Print Service's printers and queue; None serves no printing.
     pub spooler: Option<std::sync::Arc<crate::print::spooler::Spooler>>,
+    /// The Mail Service's mailboxes and messages; None serves no mail.
+    pub mail: Option<std::sync::Arc<crate::mail::Store>>,
 }
 
 /// What a file drawer allows, and to whom.
@@ -307,11 +309,12 @@ impl Services {
             server_object: DEFAULT_SERVER.into(),
             drawer_policy: Vec::new(),
             spooler: None,
+            mail: None,
         }
     }
 
     pub fn any(&self) -> bool {
-        self.pup_boot || self.xns_boot || self.file_server || self.pup_time || self.xns_time || self.grapevine || self.clearinghouse || self.xns_filing || self.spooler.is_some()
+        self.pup_boot || self.xns_boot || self.file_server || self.pup_time || self.xns_time || self.grapevine || self.clearinghouse || self.xns_filing || self.spooler.is_some() || self.mail.is_some()
     }
 }
 

@@ -1,0 +1,36 @@
+use super::*;
+
+fn store(tag: &str) -> Store {
+    let d = std::env::temp_dir().join(format!("drongo-mail-{tag}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    Store::open(&d).unwrap()
+}
+
+#[test]
+fn a_message_posted_to_two_mailboxes_stays_until_both_delete_it() {
+    let s = store("post");
+    s.add_mailbox("Tom:D:O").unwrap();
+    s.add_mailbox("Ann:D:O").unwrap();
+    let to = vec!["Tom:D:O".to_string(), "Ann:D:O".to_string(), "Nobody:D:O".to_string()];
+    let id = s.post("Ann:D:O", 4, &[], &[(1, b"Subject: Hi".to_vec()), (2, b"Body".to_vec())], &to).unwrap();
+    let tom = s.deliveries("Tom:D:O").unwrap();
+    assert_eq!((tom.len(), tom[0].index, tom[0].known), (1, 1, false));
+    assert_eq!(tom[0].message.parts, vec![(1, 11), (2, 4)]);
+    assert_eq!(s.content(&tom[0].message, &[1]).unwrap(), b"Body");
+    assert_eq!(s.content(&tom[0].message, &[]).unwrap(), b"Subject: HiBody");
+    s.delete("Tom:D:O", 1, 1).unwrap();
+    assert!(s.message(id).unwrap().is_some());
+    s.delete_mailbox("Ann:D:O").unwrap();
+    assert!(s.message(id).unwrap().is_none());
+}
+
+#[test]
+fn indexes_keep_rising_so_a_deleted_message_is_never_named_again() {
+    let s = store("index");
+    s.add_mailbox("Tom:D:O").unwrap();
+    let to = vec!["Tom:D:O".to_string()];
+    s.post("x", 4, &[], &[(1, vec![1])], &to).unwrap();
+    s.delete("Tom:D:O", 1, 1).unwrap();
+    s.post("x", 4, &[], &[(1, vec![2])], &to).unwrap();
+    assert_eq!(s.deliveries("Tom:D:O").unwrap()[0].index, 2);
+}

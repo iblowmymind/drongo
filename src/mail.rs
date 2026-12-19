@@ -1,0 +1,233 @@
+//! The Mail Service's store (`mail/config.db`): mailboxes, the messages
+//! posted to them and each mailbox's deliveries.  A message's body parts
+//! are files `mail/msg/<id>/<n>`; its envelope is kept as posted, with
+//! the items the service adds (postmark, message ID, originator, ...)
+//! made when it is read.  A message goes when the last mailbox holding it
+//! lets it go.
+
+use crate::prefix::{Db, Error};
+use rusqlite::{params, OptionalExtension};
+use std::path::{Path, PathBuf};
+
+pub type Result<T> = std::result::Result<T, Error>;
+
+/// The most mailboxes, messages in one, body parts of a message, and
+/// bytes of one message.
+pub const MAX_MAILBOXES: usize = 10_000;
+pub const MAX_MESSAGES: usize = 5_000;
+pub const MAX_PARTS: usize = 500;
+pub const MAX_MESSAGE: usize = 32 << 20;
+
+/// A posted message.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Message {
+    pub id: i64,
+    /// Unix seconds.
+    pub posted: i64,
+    /// "object:domain:organization".
+    pub originator: String,
+    pub contents_type: u32,
+    /// The optional envelope items the poster gave, as Courier encodes
+    /// them (a sequence of items).
+    pub optional: Vec<u8>,
+    /// Each body part's type and size.
+    pub parts: Vec<(u32, u32)>,
+}
+
+/// A message as one mailbox holds it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Delivery {
+    /// The message's index in the mailbox (from 1).
+    pub index: u32,
+    pub message: Message,
+    pub user_status: u16,
+    /// Whether the owner has seen it (Inbasket's known, against new).
+    pub known: bool,
+}
+
+const SCHEMA: &str = "
+CREATE TABLE IF NOT EXISTS mailboxes (
+    name TEXT PRIMARY KEY COLLATE NOCASE,
+    next_index INTEGER NOT NULL DEFAULT 1
+);
+CREATE TABLE IF NOT EXISTS messages (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    posted INTEGER NOT NULL,
+    originator TEXT NOT NULL,
+    contents_type INTEGER NOT NULL,
+    optional BLOB NOT NULL,
+    parts TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS deliveries (
+    mailbox TEXT NOT NULL COLLATE NOCASE REFERENCES mailboxes(name) ON DELETE CASCADE,
+    idx INTEGER NOT NULL,
+    message INTEGER NOT NULL REFERENCES messages(id),
+    user_status INTEGER NOT NULL DEFAULT 0,
+    known INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (mailbox, idx)
+);
+";
+
+pub struct Store {
+    db: Db,
+    root: PathBuf,
+}
+
+fn parts_text(p: &[(u32, u32)]) -> String {
+    p.iter().map(|(t, n)| format!("{t}:{n}")).collect::<Vec<_>>().join(",")
+}
+
+fn parse_parts(s: &str) -> Vec<(u32, u32)> {
+    s.split(',').filter_map(|p| p.split_once(':')).filter_map(|(t, n)| Some((t.parse().ok()?, n.parse().ok()?))).take(MAX_PARTS).collect()
+}
+
+impl Store {
+    /// Open `mail/config.db` under the prefix folder `root` (`mail/`).
+    pub fn open(root: &Path) -> Result<Store> {
+        std::fs::create_dir_all(root.join("msg"))?;
+        Ok(Store { db: Db::open(&root.join("config.db"), SCHEMA)?, root: root.to_path_buf() })
+    }
+
+    pub fn mailboxes(&self) -> Result<Vec<String>> {
+        let c = self.db.lock();
+        let mut q = c.prepare("SELECT name FROM mailboxes ORDER BY name LIMIT ?1")?;
+        let v = q.query_map([MAX_MAILBOXES as i64], |r| r.get(0))?.collect::<std::result::Result<_, _>>()?;
+        Ok(v)
+    }
+
+    pub fn has_mailbox(&self, name: &str) -> bool {
+        self.db.lock().query_row("SELECT 1 FROM mailboxes WHERE name = ?1", [name], |_| Ok(())).optional().ok().flatten().is_some()
+    }
+
+    /// Add a mailbox; false if there is one.
+    pub fn add_mailbox(&self, name: &str) -> Result<bool> {
+        if self.has_mailbox(name) || self.mailboxes()?.len() >= MAX_MAILBOXES {
+            return Ok(false);
+        }
+        self.db.lock().execute("INSERT INTO mailboxes (name) VALUES (?1)", [name])?;
+        Ok(true)
+    }
+
+    /// Remove a mailbox and its deliveries.
+    pub fn delete_mailbox(&self, name: &str) -> Result<()> {
+        let ids: Vec<i64> = self.deliveries(name)?.into_iter().map(|d| d.message.id).collect();
+        let c = self.db.lock();
+        c.execute("DELETE FROM deliveries WHERE mailbox = ?1", [name])?;
+        c.execute("DELETE FROM mailboxes WHERE name = ?1", [name])?;
+        drop(c);
+        for id in ids {
+            self.collect(id)?;
+        }
+        Ok(())
+    }
+
+    fn part_file(&self, id: i64, n: usize) -> PathBuf {
+        self.root.join("msg").join(id.to_string()).join(n.to_string())
+    }
+
+    /// Post a message to mailboxes: its ID.
+    pub fn post(&self, originator: &str, contents_type: u32, optional: &[u8], parts: &[(u32, Vec<u8>)], to: &[String]) -> Result<i64> {
+        let size: usize = parts.iter().map(|(_, b)| b.len()).sum();
+        if size > MAX_MESSAGE || parts.len() > MAX_PARTS {
+            return Err(Error::Io(std::io::Error::other("message too large")));
+        }
+        let toc: Vec<(u32, u32)> = parts.iter().map(|(t, b)| (*t, b.len() as u32)).collect();
+        let id = {
+            let c = self.db.lock();
+            c.execute(
+                "INSERT INTO messages (posted, originator, contents_type, optional, parts) VALUES (?1, ?2, ?3, ?4, ?5)",
+                params![crate::store::now_unix(), originator, contents_type, optional, parts_text(&toc)],
+            )?;
+            c.last_insert_rowid()
+        };
+        std::fs::create_dir_all(self.root.join("msg").join(id.to_string()))?;
+        for (n, (_, b)) in parts.iter().enumerate() {
+            crate::fs::write_atomic(&self.part_file(id, n), b)?;
+        }
+        let c = self.db.lock();
+        for m in to {
+            let full: i64 = c.query_row("SELECT COUNT(*) FROM deliveries WHERE mailbox = ?1", [m], |r| r.get(0))?;
+            if full as usize >= MAX_MESSAGES {
+                continue;
+            }
+            let Some(idx): Option<i64> = c.query_row("SELECT next_index FROM mailboxes WHERE name = ?1", [m], |r| r.get(0)).optional()? else { continue };
+            c.execute("UPDATE mailboxes SET next_index = next_index + 1 WHERE name = ?1", [m])?;
+            c.execute("INSERT INTO deliveries (mailbox, idx, message) VALUES (?1, ?2, ?3)", params![m, idx, id])?;
+        }
+        drop(c);
+        self.collect(id)?;
+        Ok(id)
+    }
+
+    pub fn message(&self, id: i64) -> Result<Option<Message>> {
+        let c = self.db.lock();
+        Ok(c.query_row("SELECT id, posted, originator, contents_type, optional, parts FROM messages WHERE id = ?1", [id], |r| {
+            Ok(Message { id: r.get(0)?, posted: r.get(1)?, originator: r.get(2)?, contents_type: r.get(3)?, optional: r.get(4)?, parts: parse_parts(&r.get::<_, String>(5)?) })
+        })
+        .optional()?)
+    }
+
+    /// A mailbox's messages, in index order.
+    pub fn deliveries(&self, mailbox: &str) -> Result<Vec<Delivery>> {
+        let rows: Vec<(u32, i64, u16, bool)> = {
+            let c = self.db.lock();
+            let mut q = c.prepare("SELECT idx, message, user_status, known FROM deliveries WHERE mailbox = ?1 ORDER BY idx LIMIT ?2")?;
+            let v = q.query_map(params![mailbox, MAX_MESSAGES as i64], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)))?.collect::<std::result::Result<_, _>>()?;
+            v
+        };
+        let mut out = Vec::new();
+        for (index, id, user_status, known) in rows {
+            if let Some(message) = self.message(id)? {
+                out.push(Delivery { index, message, user_status, known });
+            }
+        }
+        Ok(out)
+    }
+
+    /// The body parts `which` (all if empty) of a message, one after another.
+    pub fn content(&self, m: &Message, which: &[usize]) -> Result<Vec<u8>> {
+        let all: Vec<usize> = (0..m.parts.len()).collect();
+        let mut out = Vec::new();
+        for &n in if which.is_empty() { &all } else { which } {
+            if n < m.parts.len() {
+                out.extend(std::fs::read(self.part_file(m.id, n))?);
+            }
+        }
+        Ok(out)
+    }
+
+    pub fn set_status(&self, mailbox: &str, index: u32, user_status: Option<u16>, known: bool) -> Result<()> {
+        let c = self.db.lock();
+        if let Some(s) = user_status {
+            c.execute("UPDATE deliveries SET user_status = ?3 WHERE mailbox = ?1 AND idx = ?2", params![mailbox, index, s])?;
+        }
+        if known {
+            c.execute("UPDATE deliveries SET known = 1 WHERE mailbox = ?1 AND idx = ?2", params![mailbox, index])?;
+        }
+        Ok(())
+    }
+
+    /// Take messages `low..=high` out of a mailbox.
+    pub fn delete(&self, mailbox: &str, low: u32, high: u32) -> Result<()> {
+        let ids: Vec<i64> = self.deliveries(mailbox)?.into_iter().filter(|d| (low..=high).contains(&d.index)).map(|d| d.message.id).collect();
+        self.db.lock().execute("DELETE FROM deliveries WHERE mailbox = ?1 AND idx BETWEEN ?2 AND ?3", params![mailbox, low, high])?;
+        for id in ids {
+            self.collect(id)?;
+        }
+        Ok(())
+    }
+
+    /// Remove a message no mailbox holds.
+    fn collect(&self, id: i64) -> Result<()> {
+        let c = self.db.lock();
+        let held: i64 = c.query_row("SELECT COUNT(*) FROM deliveries WHERE message = ?1", [id], |r| r.get(0))?;
+        if held == 0 {
+            c.execute("DELETE FROM messages WHERE id = ?1", [id])?;
+            let _ = std::fs::remove_dir_all(self.root.join("msg").join(id.to_string()));
+        }
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests;

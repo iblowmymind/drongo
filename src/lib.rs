@@ -48,6 +48,7 @@ pub mod volumes;
 pub mod ftp;
 pub mod gv;
 pub mod leaf;
+pub mod mail;
 pub mod net;
 pub mod prefix;
 pub mod print;

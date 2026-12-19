@@ -1,0 +1,113 @@
+use super::*;
+use crate::xns::clearinghouse::tests::{agent, directory_with};
+use crate::xns::Offered;
+
+fn service(tag: &str) -> Arc<Service> {
+    let d = std::env::temp_dir().join(format!("drongo-xmail-{tag}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    let store = Arc::new(Store::open(&d).unwrap());
+    let dir = directory_with(&[("Tom Sawyer", "fence"), ("John Smith", "secret")], Offered::default());
+    for u in ["Tom Sawyer:Dunnock:Xerox", "John Smith:Dunnock:Xerox"] {
+        store.add_mailbox(u).unwrap();
+    }
+    Arc::new(Service::new(store, dir))
+}
+
+fn returned(o: Outcome) -> Vec<u8> {
+    match o {
+        Outcome::Return(b) => b,
+        o => panic!("expected a return, got {o:?}"),
+    }
+}
+
+/// BeginPost to `to` (with recipient IDs 1, 2, ...), as Tom.
+fn begin_post(s: &Arc<Service>, to: &[&str], post_anyway: bool) -> Outcome {
+    let mut w = Writer::default();
+    w.word(to.len() as u16);
+    for (i, n) in to.iter().enumerate() {
+        w.word(0);
+        Name::new(n, "Dunnock", "Xerox").write(&mut w);
+        w.word(i as u16 + 1).word(0);
+    }
+    w.long(4).long(5).word(1).long(1);
+    w.bool(post_anyway).bool(true).word(0);
+    agent(&mut w, "Tom Sawyer", "fence");
+    s.call_transport(5, 1, &w.done())
+}
+
+fn session_of(b: &[u8]) -> Vec<u8> {
+    let mut w = Writer::default();
+    w.bytes(&b[..4]).word(0);
+    w.done()
+}
+
+#[test]
+fn a_posted_message_reaches_the_inbasket_with_its_envelope_and_body() {
+    let s = service("post");
+    let b = returned(begin_post(&s, &["John Smith"], false));
+    let sess = session_of(&b);
+    let mut w = Writer::default();
+    w.bytes(&sess).long(1).word(1);
+    let Outcome::ReceiveBulk(f) = s.call_transport(5, 8, &w.done()) else { panic!("body part takes bulk") };
+    returned((f.0)(Ok(b"Hello".to_vec())));
+    let mut w = Writer::default();
+    w.bytes(&sess).bool(false);
+    let id = returned(s.call_transport(5, 9, &w.done()));
+    assert_eq!(&id[..2], &[0x4d, 0x53]);
+
+    // Inbasket: Logon as John, one new message.
+    let mut w = Writer::default();
+    Name::new("John Smith", "Dunnock", "Xerox").write(&mut w);
+    agent(&mut w, "John Smith", "secret");
+    let logon = returned(s.call_inbasket(2, 5, &w.done()));
+    assert_eq!(&logon[6..10], &[0, 1, 0, 1], "state: one new, one in all");
+    let ib = session_of(&logon);
+    let mut w = Writer::default();
+    w.long(0).word(1).bytes(&ib);
+    let env = returned(s.call_inbasket(2, 2, &w.done()));
+    // The envelope names Tom as originator somewhere in it.
+    assert!(env.windows(10).any(|x| x == b"Tom Sawyer"));
+    let mut w = Writer::default();
+    w.long(1).word(1).word(0).word(1).bytes(&ib);
+    let Outcome::ReturnWithBulk { bulk, .. } = s.call_inbasket(2, 8, &w.done()) else { panic!("body parts") };
+    assert_eq!(bulk, b"Hello");
+    // Now seen: no new messages.
+    let mut w = Writer::default();
+    w.bytes(&ib);
+    assert_eq!(returned(s.call_inbasket(2, 6, &w.done())), vec![0, 0, 0, 1]);
+}
+
+#[test]
+fn an_unknown_recipient_is_refused_unless_the_poster_posts_anyway() {
+    let s = service("invalid");
+    match begin_post(&s, &["John Smith", "Nobody"], false) {
+        // InvalidRecipients [[id 2, noSuchRecipient]].
+        Outcome::Abort { error: 3, args } => assert_eq!(args, vec![0, 1, 0, 2, 0, 0]),
+        o => panic!("{o:?}"),
+    }
+    let b = returned(begin_post(&s, &["John Smith", "Nobody"], true));
+    assert_eq!(&b[6..], &[0, 1, 0, 2, 0, 0]);
+}
+
+#[test]
+fn a_user_may_not_open_another_users_inbasket() {
+    let s = service("access");
+    let mut w = Writer::default();
+    Name::new("John Smith", "Dunnock", "Xerox").write(&mut w);
+    agent(&mut w, "Tom Sawyer", "fence");
+    assert!(matches!(s.call_inbasket(2, 5, &w.done()), Outcome::Abort { error: 0, .. }));
+}
+
+#[test]
+fn mail_calls_with_random_arguments_never_panic() {
+    let s = service("random");
+    let mut seed = 99u32;
+    for _ in 0..400 {
+        seed = seed.wrapping_mul(1_103_515_245).wrapping_add(12_345);
+        let args: Vec<u8> = (0..(seed >> 8) % 48).map(|i| (seed >> (i % 24)) as u8).collect();
+        for p in 0..11 {
+            let _ = s.call_transport(5, p, &args);
+            let _ = s.call_inbasket(2, p, &args);
+        }
+    }
+}
