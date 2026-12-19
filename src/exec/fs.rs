@@ -1,11 +1,14 @@
-//! The File Service context (FS): volumes and file drawers, as the File
-//! Service booklet and the Services Maintenance Guide show them.  Drongo's
-//! volumes are folders, not disk drives, so Create Volume and Open Volume
-//! ask for no drive; List Volumes is Drongo's own.
+//! The File Service context (FS): volumes, file drawers, desktops and the
+//! activity commands, as the File Service 10.0 booklet and the Services
+//! Maintenance Guide show them, with SDS 14's fsadm5 messages where the
+//! booklet shows none (Delete Volume is SDS's).  Drongo's volumes are
+//! folders, not disk drives, so Create Volume and Open Volume ask for no
+//! drive; List Volumes is Drongo's own.
 
 use super::{Access, Command, Outcome, Session, Stop};
 use crate::catalog::Service;
-use crate::volumes::{rights, State};
+use crate::volumes::{rights, State, DESKTOPS};
+use super::format;
 
 const fn cmd(words: &'static str, access: Access, run: fn(&mut Session) -> Outcome) -> Command {
     Command { words, context: Some(Service::File), access, when: super::always, run }
@@ -15,14 +18,23 @@ pub static COMMANDS: &[Command] = &[
     cmd("Add File Drawer", Access::Enabled, add_file_drawer),
     cmd("Add Host File Drawer", Access::Enabled, add_host_file_drawer),
     cmd("Change File Drawer", Access::Enabled, change_file_drawer),
+    cmd("Change Volume", Access::Enabled, change_volume),
     cmd("Close Volume", Access::Enabled, close_volume),
     cmd("Create Volume", Access::Enabled, create_volume),
+    cmd("Delete Desktop", Access::LoggedOn, delete_desktop),
     cmd("Delete File Drawer", Access::Enabled, delete_file_drawer),
+    cmd("Delete Old Versions", Access::Enabled, delete_old_versions),
+    cmd("Delete Volume", Access::Enabled, delete_volume),
+    cmd("List Desktops", Access::LoggedOn, list_desktops),
     cmd("List File Drawers", Access::LoggedOn, list_file_drawers),
     cmd("List Volumes", Access::LoggedOn, list_volumes),
     cmd("Offline Volume", Access::Enabled, offline_volume),
     cmd("Online Volume", Access::Enabled, online_volume),
     cmd("Open Volume", Access::Enabled, open_volume),
+    cmd("Report Disk Usage", Access::Enabled, report_disk_usage),
+    cmd("Reset Statistics", Access::Enabled, reset_statistics),
+    cmd("Show Activity", Access::Anyone, show_activity),
+    cmd("Show Statistics", Access::Anyone, show_statistics),
 ];
 
 /// The most a page limit may be.
@@ -247,7 +259,11 @@ fn change_file_drawer(s: &mut Session) -> Outcome {
 fn delete_file_drawer(s: &mut Session) -> Outcome {
     let Some(v) = select_volume(s, SERVED)? else { return Ok(()) };
     let pattern = s.ask("File drawer name")?;
-    let found: Vec<String> = s.server.fs.drawers(&v).unwrap_or_default().into_iter().filter(|d| crate::chs::matches(&pattern, &d.name)).map(|d| d.name).collect();
+    if pattern.eq_ignore_ascii_case(DESKTOPS) {
+        return s.say("Desktops cannot be deleted.").map_err(Stop::from);
+    }
+    let found: Vec<String> =
+        s.server.fs.drawers(&v).unwrap_or_default().into_iter().filter(|d| crate::chs::matches(&pattern, &d.name) && !d.name.eq_ignore_ascii_case(DESKTOPS)).map(|d| d.name).collect();
     if found.is_empty() {
         return s.say(&format!("No file drawer matching {pattern}.")).map_err(Stop::from);
     }
@@ -307,6 +323,231 @@ fn list_file_drawers(s: &mut Session) -> Outcome {
         out.push('\n');
     }
     s.term.put(&out).map_err(Stop::from)
+}
+
+// --- Volumes (Change Volume: booklet; Delete Volume: SDS 14) ---
+
+/// Change Volume: rename a volume that is open and off-line.
+fn change_volume(s: &mut Session) -> Outcome {
+    let Some(v) = select_volume(s, &[State::Open])? else { return Ok(()) };
+    let typed = s.ask("New volume name")?;
+    if typed.is_empty() {
+        return s.say("No changes made.").map_err(Stop::from);
+    }
+    let new = s.server.qualify(&typed);
+    if !s.confirm(&format!("Confirm {v} -> {new}"))? {
+        return s.say("No changes made.").map_err(Stop::from);
+    }
+    match s.server.fs.rename(&v, &new) {
+        Ok(true) => {
+            s.server.refresh_services();
+            s.say("Done.").map_err(Stop::from)
+        }
+        Ok(false) => s.say("The specified volume already exists.").map_err(Stop::from),
+        Err(e) => problem(s, &e),
+    }
+}
+
+/// Delete Volume (SDS 14): an off-line volume and every file on it.
+fn delete_volume(s: &mut Session) -> Outcome {
+    let v: Vec<String> = s.server.fs.volumes().unwrap_or_default().into_iter().filter(|v| v.state != State::Online).map(|v| v.name).collect();
+    if v.is_empty() {
+        return s.say("No offline volumes.").map_err(Stop::from);
+    }
+    let Some(i) = s.choose("Select volume", &v)? else { return Ok(()) };
+    let name = v[i].clone();
+    if !s.server.fs.is_empty(&name) && !s.confirm("Volume is not empty.  Delete it anyway?")? {
+        return s.say("The specified volume was not deleted.").map_err(Stop::from);
+    }
+    if !s.confirm(&format!("Confirm delete {name}"))? {
+        return s.say("The specified volume was not deleted.").map_err(Stop::from);
+    }
+    match s.server.fs.delete(&name) {
+        Ok(()) => {
+            s.server.refresh_services();
+            s.say("Volume deleted.").map_err(Stop::from)
+        }
+        Err(e) => problem(s, &e),
+    }
+}
+
+// --- Desktops ---
+
+/// List Desktops: SDS 14's columns (Desktop Name, Pages, Created) and total.
+fn list_desktops(s: &mut Session) -> Outcome {
+    let Some(v) = select_volume(s, SERVED)? else { return Ok(()) };
+    let list = s.server.fs.desktops(&v);
+    if list.is_empty() {
+        return s.say("No desktops.").map_err(Stop::from);
+    }
+    let width = list.iter().map(|d| d.name.len()).max().unwrap_or(0).max("Desktop Name".len());
+    let mut out = format!("{:<width$}  {:>8}  Created\n", "Desktop Name", "Pages");
+    let mut total = 0;
+    for d in &list {
+        total += d.pages;
+        out.push_str(&format!("{:<width$}  {:>8}  {}\n", d.name, d.pages, super::commands::local_date(d.created)));
+    }
+    out.push_str(&format!("Total space used by listed desktops: {total} disk pages\n"));
+    s.term.put(&out).map_err(Stop::from)
+}
+
+/// Delete Desktop: any user their own desktop, an enabled user anyone's.
+fn delete_desktop(s: &mut Session) -> Outcome {
+    let Some(v) = select_volume(s, SERVED)? else { return Ok(()) };
+    let typed = s.ask("Desktop Name")?;
+    if typed.is_empty() {
+        return Ok(());
+    }
+    let Some(d) = s.server.fs.desktops(&v).into_iter().find(|d| d.name.eq_ignore_ascii_case(&typed)) else {
+        return s.say("The specified desktop name was not found.").map_err(Stop::from);
+    };
+    let enabled = matches!(s.logon, super::Logon::Enabled(_)) || s.genesis();
+    let own = match &s.logon {
+        super::Logon::On(u) | super::Logon::Enabled(u) => u.name.eq_ignore_ascii_case(&d.name) || u.name.split(':').next().is_some_and(|o| o.eq_ignore_ascii_case(&d.name)),
+        super::Logon::Off => false,
+    };
+    if !own && !enabled {
+        return s.say("Insufficient access rights.").map_err(Stop::from);
+    }
+    if !s.confirm(&format!("Delete {}?", d.name))? {
+        return Ok(());
+    }
+    match s.server.fs.delete_desktop(&v, &d.name) {
+        Ok(true) => s.say("Done.").map_err(Stop::from),
+        Ok(false) => s.say("The specified desktop name was not found.").map_err(Stop::from),
+        Err(_) => s.say("That desktop is in use.  Please try again later.").map_err(Stop::from),
+    }
+}
+
+// --- File Service activity commands ---
+
+/// Show Activity: each remote connection's user, volume, start and last
+/// action (SDS 14's columns); "No Activity." if there is none.
+fn show_activity(s: &mut Session) -> Outcome {
+    let list = s.server.filing_activity.connections();
+    if list.is_empty() {
+        return s.say("No Activity.").map_err(Stop::from);
+    }
+    let uw = list.iter().map(|c| c.user.len()).max().unwrap_or(0).max("User Name".len());
+    let vw = list.iter().map(|c| c.volume.len()).max().unwrap_or(0).max("Volume Name".len());
+    let mut out = format!("{:<uw$}  {:<vw$}  {:<20}  Last Action\n", "User Name", "Volume Name", "Start Time");
+    for c in list {
+        out.push_str(&format!("{:<uw$}  {:<vw$}  {:<20}  {}\n", c.user, c.volume, super::commands::local_date(c.start), super::commands::local_date(c.last)));
+    }
+    s.term.put(&out).map_err(Stop::from)
+}
+
+/// Show Statistics: what the booklet lists, since the last reset or start.
+fn show_statistics(s: &mut Session) -> Outcome {
+    let st = s.server.filing_activity.statistics();
+    let length = |x: i64| format::duration(x);
+    let out = format!(
+        "Statistics since {}\n\
+         Total number of connections: {}\n\
+         Maximum length of connection: {}\n\
+         Minimum length of connection: {}\n\
+         Average length of connection: {}\n\
+         Total number of Open operations: {}\n\
+         Number of files deleted: {}\n\
+         Number of files stored: {}\n\
+         Number of files retrieved: {}\n\
+         Number of List operations: {}\n",
+        super::commands::local_date(st.since),
+        st.connections,
+        length(st.longest),
+        length(st.shortest.unwrap_or(0)),
+        length(st.average()),
+        st.opens,
+        st.deletes,
+        st.stores,
+        st.retrieves,
+        st.lists,
+    );
+    s.term.put(&out).map_err(Stop::from)
+}
+
+fn reset_statistics(s: &mut Session) -> Outcome {
+    if s.confirm("Reset statistics")? {
+        s.server.filing_activity.reset();
+        s.say("Done.")?;
+    }
+    Ok(())
+}
+
+/// Delete Old Versions: the booklet's prompts (Container, file name or
+/// pattern, versions to keep, all levels, confirm each delete).
+fn delete_old_versions(s: &mut Session) -> Outcome {
+    let Some(v) = select_volume(s, SERVED)? else { return Ok(()) };
+    let container = s.ask("Container")?;
+    if container.is_empty() {
+        return Ok(());
+    }
+    let pattern = s.ask_default("File name", "*")?;
+    let keep = loop {
+        let a = s.ask("Number of versions to keep")?;
+        match format::parse_number(&a) {
+            Some(n) if (1..=u64::from(u16::MAX)).contains(&n) => break n as usize,
+            _ => s.say("Please try again.")?,
+        }
+    };
+    let all = s.confirm("Consider All Levels")?;
+    let each = s.confirm("Confirm each delete")?;
+    let Some(old) = s.server.fs.old_versions(&v, &container, &pattern, keep, all) else {
+        return s.say("The specified file drawer was not found.").map_err(Stop::from);
+    };
+    let mut n = 0;
+    for o in &old {
+        if each && !s.confirm(&format!("Delete {}", o.path))? {
+            continue;
+        }
+        match s.server.fs.delete_version(o) {
+            Ok(()) => {
+                n += 1;
+                if !each {
+                    s.say(&format!("{} deleted.", o.path))?;
+                }
+            }
+            Err(e) => problem(s, &e)?,
+        }
+    }
+    s.say(&format!("{n} {} deleted.", if n == 1 { "file" } else { "files" })).map_err(Stop::from)
+}
+
+/// Report Disk Usage: the booklet's report, stored as a document in the
+/// report location, `(File Service)File Drawer/Folder` on this server.
+fn report_disk_usage(s: &mut Session) -> Outcome {
+    let Some(v) = select_volume(s, SERVED)? else { return Ok(()) };
+    let pattern = s.ask_default("File drawer name", "*")?;
+    let min = loop {
+        let a = s.ask(&format!("Minimum file drawer size (0 .. {MAX_PAGES})"))?;
+        match format::parse_number(if a.is_empty() { "0" } else { &a }) {
+            Some(n) if n <= MAX_PAGES => break n,
+            _ => s.say("Please try again.")?,
+        }
+    };
+    let location = s.ask("Report location")?;
+    let Some((service, container)) = location.strip_prefix('(').and_then(|r| r.split_once(')')) else {
+        return s.say("Type the location as (File Service)File Drawer/Folder.").map_err(Stop::from);
+    };
+    let service = s.server.qualify(service);
+    if s.server.fs.volume(&service).ok().flatten().is_none() {
+        return s.say(&format!("{service} is not a volume of this server.")).map_err(Stop::from);
+    }
+    let now = crate::store::now_unix();
+    let when = super::commands::local_date(now);
+    let mut text = format!("Volume {v}\nDisk Usage Report-{when}\n\n");
+    text.push_str(&format!("{:<24}{:>8}{:>8}  {:>8}{:>8}  {:>8}{:>8}{:>8}{:>8}{:>8}\n", "File Drawer", "Total", "", "Old Vers", "ions", "Pages vs", ". days", " since l", "ast ref", "erence"));
+    text.push_str(&format!("{:<24}{:>8}{:>8}  {:>8}{:>8}  {:>8}{:>8}{:>8}{:>8}{:>8}\n", "", "files", "pages", "files", "pages", "< 30", "< 60", "< 90", "<180", "< Never"));
+    for u in s.server.fs.disk_usage(&v, &pattern, min, now) {
+        text.push_str(&format!(
+            "{:<24}{:>8}{:>8}  {:>8}{:>8}  {:>8}{:>8}{:>8}{:>8}{:>8}\n",
+            u.drawer, u.files, u.pages, u.old_files, u.old_pages, u.by_age[0], u.by_age[1], u.by_age[2], u.by_age[3], u.by_age[4]
+        ));
+    }
+    match s.server.fs.write_report(&service, container, &format!("Disk Usage Report {when}"), &text) {
+        Some(()) => s.say("Done.").map_err(Stop::from),
+        None => s.say("The specified file drawer was not found.").map_err(Stop::from),
+    }
 }
 
 #[cfg(test)]

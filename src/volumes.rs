@@ -10,6 +10,9 @@ use crate::xns::filing::tree::host_name;
 use rusqlite::{params, OptionalExtension};
 use std::path::{Path, PathBuf};
 
+mod usage;
+pub use usage::{Desktop, OldVersion, Usage};
+
 pub type Result<T> = std::result::Result<T, Error>;
 
 /// Where a volume is: Create Volume leaves it open (mounted but not
@@ -99,6 +102,15 @@ CREATE TABLE IF NOT EXISTS access (
 );
 ";
 
+/// The directory at each volume's root that holds the 6085/8010
+/// desktops users store on the File Service. SDS 14's fsadm5 makes it
+/// with every volume (CreateDesktopsDirAttributes): created by
+/// Administrator:System Dom:System Org, `*:*:*` may read, add and
+/// remove, and it cannot be deleted.
+pub const DESKTOPS: &str = "Desktops";
+pub const DESKTOPS_OWNER: &str = "Administrator:System Dom:System Org";
+pub const DESKTOPS_RIGHTS: u8 = rights::READ | rights::ADD | rights::REMOVE;
+
 /// The most volumes, and drawers on one, a prefix holds.
 pub const MAX_VOLUMES: usize = 64;
 pub const MAX_DRAWERS: usize = 10_000;
@@ -121,7 +133,49 @@ impl Volumes {
                 c.execute("ALTER TABLE drawers ADD COLUMN host TEXT", [])?;
             }
         }
-        Ok(Volumes { db, root: root.to_path_buf() })
+        let v = Volumes { db, root: root.to_path_buf() };
+        // Volumes made before the desktop directory have none.
+        for vol in v.volumes()? {
+            v.ensure_desktops(&vol.name)?;
+        }
+        Ok(v)
+    }
+
+    /// Give a volume its desktop directory if it has none.
+    pub fn ensure_desktops(&self, volume: &str) -> Result<()> {
+        if self.drawer(volume, DESKTOPS)?.is_none() && self.add_drawer(volume, DESKTOPS, DESKTOPS_OWNER, 0)? {
+            self.set_access(volume, DESKTOPS, "*:*:*", DESKTOPS_RIGHTS)?;
+        }
+        Ok(())
+    }
+
+    /// Rename a volume and its folder.
+    pub fn rename(&self, name: &str, new_name: &str) -> Result<bool> {
+        if self.volume(name)?.is_none() || (self.volume(new_name)?.is_some() && !name.eq_ignore_ascii_case(new_name)) {
+            return Ok(false);
+        }
+        let (from, to) = (self.dir(name), self.dir(new_name));
+        if from != to && from.exists() {
+            std::fs::rename(&from, &to)?;
+        }
+        self.db.lock().execute("UPDATE volumes SET name = ?2 WHERE name = ?1", params![name, new_name])?;
+        Ok(true)
+    }
+
+    /// Delete a volume, its drawers and its own files; host drawers' folders
+    /// are left as they are.
+    pub fn delete(&self, name: &str) -> Result<()> {
+        let d = self.dir(name);
+        if d.exists() {
+            std::fs::remove_dir_all(d)?;
+        }
+        self.db.lock().execute("DELETE FROM volumes WHERE name = ?1", [name])?;
+        Ok(())
+    }
+
+    /// Whether a volume holds any file: a drawer's or a desktop.
+    pub fn is_empty(&self, name: &str) -> bool {
+        self.drawers(name).unwrap_or_default().iter().all(|d| std::fs::read_dir(self.drawer_dir(name, &d.name)).map(|mut r| r.all(|e| e.is_ok_and(|e| e.file_name() == crate::xns::filing::tree::SIDECAR))).unwrap_or(true))
     }
 
     /// The host folder of a volume.
@@ -163,6 +217,7 @@ impl Volumes {
         }
         std::fs::create_dir_all(self.dir(name))?;
         self.db.lock().execute("INSERT INTO volumes (name, state) VALUES (?1, ?2)", params![name, State::Open.text()])?;
+        self.ensure_desktops(name)?;
         Ok(true)
     }
 

@@ -20,7 +20,8 @@ fn a_drawer_is_a_folder_on_its_volume_with_its_owner_granted_full_access() {
     // Only an online volume is served.
     assert!(v.shares().is_empty());
     v.set_state("Finance:Unit 3:Acme", State::Online).unwrap();
-    assert_eq!(v.shares().len(), 1);
+    // Jansen's drawer and the volume's desktop directory.
+    assert_eq!(v.shares().len(), 2);
 }
 
 #[test]
@@ -35,7 +36,7 @@ fn renaming_a_drawer_moves_its_folder_and_keeps_its_access_list() {
     assert_eq!((d.page_limit, d.access.len()), (100, 2));
     assert_eq!(v.pages("F:D:O", "Documentation 1988"), 2);
     v.delete_drawer("F:D:O", "Documentation 1988").unwrap();
-    assert!(v.drawers("F:D:O").unwrap().is_empty() && !v.drawer_dir("F:D:O", "Documentation 1988").exists());
+    assert!(v.drawers("F:D:O").unwrap().iter().all(|d| d.name == DESKTOPS) && !v.drawer_dir("F:D:O", "Documentation 1988").exists());
 }
 
 #[test]
@@ -57,4 +58,21 @@ fn a_host_drawer_serves_an_outside_folder_in_place_and_deleting_it_leaves_the_fo
     assert!(outside.join("Cedar").join("Readme.tioga").is_file());
     assert!(v.drawer("Indigo:PARC:Xerox", "Cedar 5.3").unwrap().is_none());
     let _ = std::fs::remove_dir_all(&outside);
+}
+
+#[test]
+fn every_volume_has_a_desktop_directory_anyone_may_add_to_and_renaming_or_deleting_the_volume_carries_it() {
+    let v = volumes("desktops");
+    v.create("F:D:O").unwrap();
+    let d = v.drawer("F:D:O", "Desktops").unwrap().unwrap();
+    assert_eq!(d.owner, DESKTOPS_OWNER);
+    assert!(d.access.contains(&("*:*:*".to_string(), rights::READ | rights::ADD | rights::REMOVE)), "{:?}", d.access);
+    assert!(v.is_empty("F:D:O"));
+    std::fs::write(v.drawer_dir("F:D:O", "Desktops").join("Jim"), [1; 10]).unwrap();
+    assert!(!v.is_empty("F:D:O"));
+    assert!(v.rename("F:D:O", "G:D:O").unwrap());
+    assert!(v.drawer_dir("G:D:O", "Desktops").join("Jim").is_file());
+    assert!(v.volume("F:D:O").unwrap().is_none());
+    v.delete("G:D:O").unwrap();
+    assert!(v.volumes().unwrap().is_empty() && !v.dir("G:D:O").exists());
 }

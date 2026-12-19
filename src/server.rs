@@ -97,6 +97,9 @@ pub struct Server {
     pub ecs: Arc<crate::ecs::Ports>,
     /// The Internetwork Routing Service's circuits and router (`irs/`).
     pub irs: Arc<crate::irs::Router>,
+    /// The File Service's connections and statistics (Show Activity,
+    /// Show Statistics).
+    pub filing_activity: Arc<crate::xns::filing::activity::Activity>,
     /// The floppy image in the drive (Insert Floppy), if any.
     pub floppy: Mutex<Option<std::path::PathBuf>>,
     /// When the server started (Unix seconds).
@@ -148,6 +151,7 @@ impl Server {
             boot,
             ecs,
             irs,
+            filing_activity: Arc::default(),
             floppy: Mutex::new(None),
             started: now_unix(),
             state: Mutex::new(State { run: BTreeMap::new(), attachment: Attachment::Detached("starting".into()), attached: None }),
@@ -471,6 +475,7 @@ impl Server {
             directory: Some(self.chs.clone()),
             server_object: server.clone(),
             drawer_policy: self.fs.policy(),
+            filing_activity: Some(self.filing_activity.clone()),
             spooler: on(Service::Print).then(|| self.spool.clone()),
             mail: on(Service::Mail).then(|| self.mail.clone()),
             boot_stats: Some(self.boot.stats.clone()),

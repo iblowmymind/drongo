@@ -10,6 +10,7 @@
 //! only to and from immediate sinks and sources (the call's own
 //! connection), as workstations use them.
 
+pub mod activity;
 pub mod attributes;
 pub mod serial;
 pub mod tree;
@@ -254,6 +255,9 @@ pub struct Service {
     pub tree: Tree,
     dir: Arc<Directory>,
     state: Mutex<State>,
+    /// The connections and statistics the activity commands show; the
+    /// server's, kept while the service is put back on the network.
+    pub activity: Arc<activity::Activity>,
 }
 
 fn handle_value(h: u32) -> [u16; 2] {
@@ -387,7 +391,12 @@ fn read_content(p: &Path) -> Result<Vec<u8>> {
 
 impl Service {
     pub fn new(tree: Tree, dir: Arc<Directory>) -> Service {
-        Service { tree, dir, state: Mutex::new(State { next: (crate::store::now_unix() as u32) << 8, ..State::default() }) }
+        Service { tree, dir, state: Mutex::new(State { next: (crate::store::now_unix() as u32) << 8, ..State::default() }), activity: Arc::default() }
+    }
+
+    pub fn with_activity(mut self, activity: Arc<activity::Activity>) -> Service {
+        self.activity = activity;
+        self
     }
 
     pub fn call(self: &Arc<Self>, version: u16, procedure: u16, args: &[u8]) -> Outcome {
@@ -915,7 +924,10 @@ impl Service {
         macro_rules! session {
             () => {
                 match self.session(r)? {
-                    Ok(s) => s,
+                    Ok(s) => {
+                        self.activity.called(s, procedure);
+                        s
+                    }
                     Err(f) => return Ok(Err(f)),
                 }
             };
@@ -972,10 +984,14 @@ impl Service {
                     if let Some(&old) = st.sessions.keys().min() {
                         st.sessions.remove(&old);
                         st.handles.retain(|_, h| h.session != old);
+                        self.activity.closed(old);
                     }
                 }
                 let token = st.fresh();
+                let shown = format!("{}:{}:{}", user[2], user[1], user[0]);
+                let volume_name = self.tree.volumes.get(usize::from(volume)).cloned().unwrap_or_default();
                 st.sessions.insert(token, Session { user, verifier: verifier_kept, volume });
+                self.activity.opened(token, shown, volume_name);
                 let mut w = Writer::default();
                 w.long(token).words(&verifier);
                 Done::Return(w.done())
@@ -986,6 +1002,7 @@ impl Service {
                 let mut st = self.state.lock().unwrap();
                 st.sessions.remove(&s);
                 st.handles.retain(|_, h| h.session != s);
+                self.activity.closed(s);
                 Done::Return(empty())
             }
             // Open [attributes, directory, controls, session] -> file.

@@ -256,7 +256,13 @@ impl Xns {
         }
         let printing = s.spooler.clone().zip(printers.first().cloned()).map(|(spooler, printer)| Arc::new(printing::Service { spooler, printer }));
         let dir = Arc::new(Directory { db, server, address, clock_offset: crate::server_clock_offset(s.time_offset) });
-        let filing = s.xns_filing.then(|| Arc::new(filing::Service::new(filing::tree::Tree::new(s.shares.clone()).with_policy(&s.drawer_policy), dir.clone())));
+        let filing = s.xns_filing.then(|| {
+            let service = filing::Service::new(filing::tree::Tree::new(s.shares.clone()).with_policy(&s.drawer_policy), dir.clone());
+            Arc::new(match &s.filing_activity {
+                Some(a) => service.with_activity(a.clone()),
+                None => service,
+            })
+        });
         let mail = s.mail.clone().map(|store| Arc::new(mail::Service::new(store, dir.clone())));
         Some(Xns { programs: Arc::new(Programs { dir, filing, printing, mail, gateway: s.gateway.clone() }), conns: Mutex::new(HashMap::new()), next_id: Mutex::new((super::store::now_unix() as u16) | 1) })
     }

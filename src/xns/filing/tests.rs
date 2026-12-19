@@ -391,3 +391,15 @@ fn a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded() {
     // SpaceError [allocationExceeded].
     assert_eq!(aborted((f.0)(Ok(vec![2; 600]))), (13, vec![0, 0]));
 }
+
+#[test]
+fn a_logon_is_shown_as_activity_until_logoff_and_its_calls_are_counted() {
+    let (s, dir) = service("activity");
+    let sess = session(&s, 6);
+    let c = s.activity.connections();
+    assert_eq!((c.len(), c[0].user.as_str()), (1, "John Smith:Dunnock:Xerox"));
+    let _ = s.call(6, 1, &sess);
+    assert!(s.activity.connections().is_empty());
+    assert_eq!(s.activity.statistics().connections, 1);
+    let _ = std::fs::remove_dir_all(dir);
+}
