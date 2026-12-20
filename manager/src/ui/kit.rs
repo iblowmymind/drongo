@@ -75,6 +75,12 @@ impl<'a> Here<'a> {
         self.pending.push(Pending { server: self.conn.label.clone(), id, label: done.into() });
     }
 
+    /// Whether this server's changes are all answered and no question
+    /// about one is open: when a page can read again what they changed.
+    pub fn settled(&self) -> bool {
+        self.confirm.is_none() && !self.pending.iter().any(|p| p.server == self.conn.label)
+    }
+
     /// Ask before a change.
     pub fn confirm(&mut self, title: &str, text: String, button: &str, destructive: bool, done: String, calls: Vec<(&str, Value)>) {
         *self.confirm = Some(Confirm {
@@ -517,9 +523,10 @@ pub fn text_key(s: &str) -> SortKey {
     SortKey::Text(s.to_string())
 }
 
-/// Every table's column widths, by the table's id: what `table` starts
-/// each table with, and what it notes as they are dragged.  The app
-/// loads them from its settings and saves them when they change.
+/// Every table's column widths as dragged, by the table's id: what
+/// `table` starts each table with, and what it notes as they are
+/// dragged.  The app loads them from its settings and saves them when
+/// they change.
 pub fn column_widths(ctx: &egui::Context) -> BTreeMap<String, Vec<f32>> {
     ctx.data(|d| d.get_temp::<BTreeMap<String, Vec<f32>>>(widths_id())).unwrap_or_default()
 }
@@ -532,16 +539,21 @@ fn widths_id() -> egui::Id {
     egui::Id::unique("drongo-manager-column-widths")
 }
 
-/// The widths a table's columns start at, every one but the last: those
-/// saved for it, else the first column twice as wide as each other, out
-/// of `width`.  Its columns keep these whatever rows it shows.
-fn start_widths(saved: Option<&Vec<f32>>, columns: usize, width: f32) -> Vec<f32> {
+/// How a table's columns start, every one but the last (which takes the
+/// rest): at the widths dragged to before; else fitted once to the rows
+/// first shown; else, with no rows, an even share of `width`.  After
+/// that they keep their widths whatever rows the table shows.
+#[derive(Clone, Debug, PartialEq)]
+enum Start {
+    Widths(Vec<f32>),
+    Fit,
+}
+
+fn start_widths(saved: Option<&Vec<f32>>, columns: usize, rows: usize, width: f32) -> Start {
     match saved {
-        Some(w) if w.len() + 1 == columns => w.clone(),
-        Some(_) | None => {
-            let share = (width / (columns + 1) as f32).max(40.);
-            (0..columns.saturating_sub(1)).map(|i| if i == 0 { share * 2. } else { share }).collect()
-        }
+        Some(w) if w.len() + 1 == columns => Start::Widths(w.clone()),
+        Some(_) | None if rows > 0 => Start::Fit,
+        Some(_) | None => Start::Widths(vec![(width / columns as f32).max(40.); columns.saturating_sub(1)]),
     }
 }
 
@@ -569,12 +581,17 @@ pub fn table(
             let ctx = ui.ctx().clone();
             let hover_id = ui.scope_id().with("hover");
             let mut all = column_widths(&ctx);
-            let start = start_widths(all.get(id), n, ui.available_width());
+            let start = start_widths(all.get(id), n, rows, ui.available_width());
+            let shown_id = ui.scope_id().with("shown-widths");
+            // Room between columns, so ones fitted to their text don't touch.
+            const GAP: f32 = 14.;
+            ui.spacing_mut().item_spacing.x = GAP;
             let mut b = TableBuilder::new(ui).striped(true).resizable(true).cell_layout(egui::Layout::left_to_right(egui::Align::Center)).max_scroll_height(height).auto_shrink([false, true]);
             for i in 0..n {
-                b = b.column(match start.get(i) {
-                    Some(w) => Column::initial(*w).at_least(32.).clip(true),
-                    None => Column::remainder().at_least(40.).clip(true).resizable(false),
+                b = b.column(match &start {
+                    _ if i + 1 == n => Column::remainder().at_least(40.).clip(true).resizable(false),
+                    Start::Widths(w) => Column::initial(w.get(i).copied().unwrap_or(80.)).at_least(32.).clip(true),
+                    Start::Fit => Column::auto().at_least(32.).clip(true),
                 });
             }
             b.header(22., |mut h| {
@@ -609,12 +626,15 @@ pub fn table(
                 // dragged over and copied; the row is chosen by a click (a
                 // press and release without a drag) anywhere in it, and the
                 // row under the pointer last frame is shaded here.
-                // Note the widths dragged to, every column but the last.
+                // Note the widths when a drag changes them, every column
+                // but the last; widths fitted to the rows are not kept.
                 let now_widths: Vec<f32> = body.widths().iter().take(n.saturating_sub(1)).map(|w| w.round()).collect();
-                if all.get(id) != Some(&now_widths) && !now_widths.is_empty() {
-                    all.insert(id.to_string(), now_widths);
+                let before = ctx.data(|d| d.get_temp::<Vec<f32>>(shown_id));
+                if before.as_ref().is_some_and(|b| b != &now_widths) && ctx.input(|i| i.pointer.primary_down()) && !now_widths.is_empty() {
+                    all.insert(id.to_string(), now_widths.clone());
                     set_column_widths(&ctx, all);
                 }
+                ctx.data_mut(|d| d.insert_temp(shown_id, now_widths));
                 let was = ctx.data(|d| d.get_temp::<usize>(hover_id));
                 let mut now = None;
                 body.rows(24., rows, |mut row| {
@@ -625,7 +645,7 @@ pub fn table(
                     for c in 0..n {
                         let (_, cell_response) = row.col(|ui| {
                             if shade {
-                                let rect = ui.max_rect().expand2(0.5 * ui.spacing().item_spacing);
+                                let rect = ui.max_rect().expand2(0.5 * egui::vec2(GAP, ui.spacing().item_spacing.y));
                                 ui.painter().rect_filled(rect, 0., ui.visuals().widgets.hovered.bg_fill);
                             }
                             cell(r, c, ui);
@@ -958,14 +978,14 @@ mod tests {
 
     use super::*;
 
-    /// Rule: a table's columns start at the widths saved for it, else
-    /// the first twice as wide as each other; the last takes the rest.
+    /// Rule: a table's columns start at the widths dragged to before,
+    /// else fitted once to its rows, else an even share.
     #[test]
     fn a_tables_columns_start_at_their_saved_widths_or_an_even_share() {
-        assert_eq!(start_widths(None, 3, 400.), vec![200., 100.]);
-        assert_eq!(start_widths(Some(&vec![150., 90.]), 3, 400.), vec![150., 90.]);
-        assert_eq!(start_widths(Some(&vec![150.]), 3, 400.), vec![200., 100.], "widths saved for other columns are not used");
-        assert!(start_widths(None, 1, 400.).is_empty());
+        assert_eq!(start_widths(None, 4, 0, 400.), Start::Widths(vec![100., 100., 100.]));
+        assert_eq!(start_widths(None, 4, 5, 400.), Start::Fit, "fitted once to the rows first shown");
+        assert_eq!(start_widths(Some(&vec![150., 90.]), 3, 5, 400.), Start::Widths(vec![150., 90.]));
+        assert_eq!(start_widths(Some(&vec![150.]), 3, 5, 400.), Start::Fit, "widths saved for other columns are not used");
     }
 
     #[test]

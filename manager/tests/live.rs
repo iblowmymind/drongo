@@ -242,6 +242,10 @@ fn the_api_2_reads_parse_and_its_changes_take_the_managers_parameters() {
     let e = files.profile.iter().find(|e| e.name == "Test.boot").expect("the number given");
     assert_eq!((e.number, e.hardware.as_str(), e.kind.as_str(), e.here), (0xAA00_0820, "Dove", "Boot", true));
     assert!(files.profile.iter().any(|e| e.name == "Dove.germ" && !e.here));
+    // Remove from Mapping takes the number out, as the page sends it.
+    call(&mut c, "boot.number.delete", json!({"number": e.number, "xns": e.xns}));
+    let files = model::parse::<model::BootFiles>("boot.files", call(&mut c, "boot.files", json!({}))).unwrap();
+    assert!(!files.profile.iter().any(|e| e.name == "Test.boot"));
     call(&mut c, "boot.file.delete", json!({"name": "Test.boot"}));
 
     // Mailboxes, for registered users only.
