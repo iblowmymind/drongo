@@ -101,3 +101,39 @@ fn a_server_reaches_a_server_on_another_network_through_a_circuit() {
     let Reply::Return { results, .. } = c.call(clearinghouse::PROGRAM, 3, 0, &[], None).unwrap() else { panic!("not a return") };
     assert_eq!(&results[2..6], &[0, 0, 0, 2], "network 2's server answered");
 }
+
+#[test]
+fn compare_databases_copies_what_each_clearinghouse_lacks_both_ways() {
+    let a = server("cmp-a", "1", "00-00-AA-00-00-4A", None);
+    let b = server("cmp-b", "1", "00-00-AA-00-00-4B", Some(&hub(&a)));
+    let ada = Name::new("Ada", "Drongo", "Xerox");
+    let team = Name::new("Team", "Drongo", "Xerox");
+    a.chs.create_object(&ada).unwrap();
+    a.chs.add_item(&ada, 10000, &[1, 2, 3]).unwrap();
+    b.chs.create_object(&team).unwrap();
+    b.chs.add_group(&team, 3, std::slice::from_ref(&ada)).unwrap();
+    // Both have Shared, with different descriptions.
+    let shared = Name::new("Shared", "Drongo", "Xerox");
+    for s in [&a, &b] {
+        s.chs.create_object(&shared).unwrap();
+    }
+    a.chs.add_item(&shared, 10005, &[1]).unwrap();
+    b.chs.add_item(&shared, 10005, &[2]).unwrap();
+    // The comparing administrator is known to the other Clearinghouse.
+    let admin = Name::new("Admin", "Drongo", "Xerox");
+    crate::xns::add_user(&b.chs, &admin, "secret", None, "Admin").unwrap();
+    let who = || Some(Who::new(admin.clone(), "secret"));
+    let mut r = crate::xns::client::clearinghouse::Remote::open(&a.client, courier_at([0, 0, 0, 1], [0, 0, 0xAA, 0, 0, 0x4B]), who()).unwrap();
+    let o = crate::chs::compare::compare(&a.chs, &mut r).unwrap();
+    r.close();
+    assert!(o.domains >= 1, "{o:?}");
+    assert_eq!(a.chs.retrieve_members(&team, 3).unwrap().1, vec![ada.clone()], "the group came here");
+    assert_eq!(b.chs.retrieve_item(&ada, 10000).unwrap().1, vec![1, 2, 3], "the user went there");
+    assert_eq!(o.refused, 0, "{o:?}");
+    assert_eq!(a.chs.retrieve_item(&shared, 10005).unwrap().1, vec![1], "a differing value is left alone");
+    // A second comparison finds only the difference.
+    let mut r = crate::xns::client::clearinghouse::Remote::open(&a.client, courier_at([0, 0, 0, 1], [0, 0, 0xAA, 0, 0, 0x4B]), who()).unwrap();
+    let again = crate::chs::compare::compare(&a.chs, &mut r).unwrap();
+    assert_eq!((again.pulled, again.pushed), (0, 0), "{again:?}");
+    assert_eq!(again.differing, o.differing, "only the differences stay: the shared entry and each server's own entry");
+}

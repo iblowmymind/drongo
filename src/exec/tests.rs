@@ -116,7 +116,7 @@ fn a_question_mark_lists_the_verbs_then_puts_the_prompt_and_the_line_back() {
 fn in_a_context_its_verbs_come_first_a_blank_line_then_the_servers_but_not_its_own_name() {
     let srv = server("help-context");
     let out = session(&srv, "clearinghouse\r?", false);
-    assert!(out.contains("CHS>?\n        Add, Backup, Change, Delete, Enable, List, Restore, Show\n\n        Activate, "), "{out}");
+    assert!(out.contains("CHS>?\n        Add, Backup, Change, Compare, Delete, Enable, List, Restore, Show\n\n        Activate, "), "{out}");
     let listing = &out[out.find("CHS>?").unwrap()..];
     assert!(!listing.contains("Clearinghouse"), "{listing}");
     let out = session(&srv, "clearinghouse\rl?", false);

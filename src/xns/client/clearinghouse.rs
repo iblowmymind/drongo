@@ -89,3 +89,131 @@ pub fn locate(ep: &Arc<Endpoint>, db: &Database, name: &Name, who: Option<&Who>)
     }
     None
 }
+
+/// One Courier session with another Clearinghouse, for many calls
+/// (Compare Databases).
+pub struct Remote {
+    c: Courier,
+    who: Option<Who>,
+}
+
+const NEXT_SEGMENT: u16 = 0;
+const MAX_LISTED: usize = 100_000;
+
+/// A StreamOf whose items `item` reads, from a sink's bulk data.
+fn read_stream<T>(b: &[u8], mut item: impl FnMut(&mut Reader) -> Option<T>) -> Option<Vec<T>> {
+    let mut r = Reader::new(b);
+    let mut v = Vec::new();
+    loop {
+        let kind = r.word().ok()?;
+        let n = r.word().ok()?;
+        for _ in 0..n {
+            v.push(item(&mut r)?);
+            if v.len() > MAX_LISTED {
+                return None;
+            }
+        }
+        if kind != NEXT_SEGMENT {
+            return Some(v);
+        }
+    }
+}
+
+impl Remote {
+    pub fn open(ep: &Arc<Endpoint>, at: Addr, who: Option<Who>) -> Result<Remote, Error> {
+        Ok(Remote { c: Courier::open(ep, at)?, who })
+    }
+
+    pub fn close(self) {
+        self.c.close();
+    }
+
+    /// Call `procedure` with `args` then the agent; the results and any
+    /// sink's data, or None for an error the Clearinghouse reported.
+    fn call(&mut self, procedure: u16, args: Writer, source: Option<&[u8]>) -> Result<Option<(Vec<u8>, Vec<u8>)>, Error> {
+        let mut w = args;
+        simple_credentials(&mut w, self.who.as_ref());
+        Ok(match self.c.call(PROGRAM, 3, procedure, &w.done(), source)? {
+            Reply::Return { results, bulk } => Some((results, bulk.unwrap_or_default())),
+            Reply::Abort { .. } => None,
+            Reply::Reject { .. } => return Err(Error::Protocol("call rejected")),
+        })
+    }
+
+    /// ListDomainsServed: (organization, domain).
+    pub fn domains_served(&mut self) -> Result<Vec<(String, String)>, Error> {
+        let mut w = Writer::default();
+        w.word(1);
+        let Some((_, bulk)) = self.call(1, w, None)? else { return Ok(Vec::new()) };
+        read_stream(&bulk, |r| Some((r.string().ok()?, r.string().ok()?))).ok_or(Error::Protocol("bad domain list"))
+    }
+
+    /// ListObjects of every object in a domain, under any property.
+    pub fn objects(&mut self, organization: &str, domain: &str) -> Result<Vec<String>, Error> {
+        let mut w = Writer::default();
+        Name::new("*", domain, organization).write(&mut w);
+        w.long(0).word(1);
+        let Some((_, bulk)) = self.call(7, w, None)? else { return Ok(Vec::new()) };
+        read_stream(&bulk, |r| r.string().ok()).ok_or(Error::Protocol("bad object list"))
+    }
+
+    /// ListProperties of an object.
+    pub fn properties(&mut self, name: &Name) -> Result<Vec<u32>, Error> {
+        let mut w = Writer::default();
+        name.write(&mut w);
+        let Some((results, _)) = self.call(15, w, None)? else { return Ok(Vec::new()) };
+        let mut r = Reader::new(&results);
+        Name::read(&mut r).map_err(|_| Error::Protocol("bad name"))?;
+        let n = r.word().map_err(|_| Error::Protocol("bad properties"))?;
+        (0..n.min(250)).map(|_| r.long().map_err(|_| Error::Protocol("bad properties"))).collect()
+    }
+
+    /// RetrieveItem: the item, or None if the property is not an item.
+    pub fn item(&mut self, name: &Name, prop: u32) -> Result<Option<Vec<u16>>, Error> {
+        let mut w = Writer::default();
+        name.write(&mut w);
+        w.long(prop);
+        let Some((results, _)) = self.call(16, w, None)? else { return Ok(None) };
+        let mut r = Reader::new(&results);
+        Name::read(&mut r).map_err(|_| Error::Protocol("bad name"))?;
+        r.words().map(Some).map_err(|_| Error::Protocol("bad item"))
+    }
+
+    /// RetrieveMembers: the group, or None if the property is not a group.
+    pub fn members(&mut self, name: &Name, prop: u32) -> Result<Option<Vec<Name>>, Error> {
+        let mut w = Writer::default();
+        name.write(&mut w);
+        w.long(prop).word(1);
+        let Some((_, bulk)) = self.call(18, w, None)? else { return Ok(None) };
+        read_stream(&bulk, |r| Name::read(r).ok()).map(Some).ok_or(Error::Protocol("bad member list"))
+    }
+
+    /// CreateObject; false if the Clearinghouse refused it.
+    pub fn create(&mut self, name: &Name) -> Result<bool, Error> {
+        let mut w = Writer::default();
+        name.write(&mut w);
+        Ok(self.call(2, w, None)?.is_some())
+    }
+
+    /// AddItemProperty; false if refused.
+    pub fn add_item(&mut self, name: &Name, prop: u32, item: &[u16]) -> Result<bool, Error> {
+        let mut w = Writer::default();
+        name.write(&mut w);
+        w.long(prop).words(item);
+        Ok(self.call(13, w, None)?.is_some())
+    }
+
+    /// AddGroupProperty with its members sent as an immediate source;
+    /// false if refused.
+    pub fn add_group(&mut self, name: &Name, prop: u32, members: &[Name]) -> Result<bool, Error> {
+        let mut w = Writer::default();
+        name.write(&mut w);
+        w.long(prop).word(1);
+        let mut s = Writer::default();
+        s.word(1).word(members.len().min(usize::from(u16::MAX)) as u16);
+        for m in members.iter().take(usize::from(u16::MAX)) {
+            m.write(&mut s);
+        }
+        Ok(self.call(12, w, Some(&s.done()))?.is_some())
+    }
+}

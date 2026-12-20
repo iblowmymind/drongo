@@ -44,6 +44,39 @@ pub fn parse_number(s: &str) -> Option<u64> {
     groups.concat().parse().ok()
 }
 
+/// A network address as the Formatting Print Service takes one:
+/// `network.host.`, each number decimal (in groups of three digits joined
+/// by hyphens, or not), octal with a `B` or hexadecimal with an `H`, the
+/// final period optional (Print Service 10.0, Changing the Target Print
+/// Service).
+pub fn parse_address(text: &str) -> Option<(u32, [u8; 6])> {
+    let t = text.trim();
+    let t = t.strip_suffix('.').unwrap_or(t);
+    let (net, host) = t.split_once('.')?;
+    let number = |p: &str| -> Option<u64> {
+        let p = p.trim();
+        if let Some(h) = p.strip_suffix(['h', 'H']) {
+            // A hexadecimal number starts with a numeral.
+            return if h.starts_with(|c: char| c.is_ascii_digit()) { u64::from_str_radix(h.trim(), 16).ok() } else { None };
+        }
+        if let Some(o) = p.strip_suffix(['b', 'B']) {
+            return u64::from_str_radix(o.trim(), 8).ok();
+        }
+        let groups: Vec<&str> = p.split('-').collect();
+        if groups.iter().any(|g| g.is_empty() || g.len() > 3 && groups.len() > 1 || !g.bytes().all(|b| b.is_ascii_digit())) {
+            return None;
+        }
+        groups.iter().try_fold(0u64, |n, g| n.checked_mul(1000)?.checked_add(g.parse().ok()?))
+    };
+    let net = u32::try_from(number(net)?).ok()?;
+    let host = number(host)?;
+    if host >> 48 != 0 {
+        return None;
+    }
+    let b = host.to_be_bytes();
+    Some((net, [b[2], b[3], b[4], b[5], b[6], b[7]]))
+}
+
 pub fn processor(b: [u8; 6]) -> String {
     number(b.iter().fold(0u64, |n, &x| n << 8 | u64::from(x)))
 }

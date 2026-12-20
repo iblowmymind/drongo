@@ -15,6 +15,7 @@
 //! object part only.  An empty domain or organization means the default
 //! (the server's).
 
+pub mod compare;
 pub mod crypto;
 
 use crate::prefix::secret::Sealer;

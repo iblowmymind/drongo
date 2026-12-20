@@ -31,6 +31,7 @@ pub static COMMANDS: &[Command] = &[
     cmd("Add User", Access::Enabled, any, add_user),
     cmd("Add Workstation", Access::Enabled, any, add_workstation),
     cmd("Change Default", Access::LoggedOn, any, change_default),
+    cmd("Compare Databases", Access::Enabled, any, compare_databases),
     cmd("Change Domain Access", Access::Enabled, any, change_domain_access),
     cmd("Change Group Access", Access::LoggedOn, any, change_group_access),
     cmd("Change Organization Access", Access::Enabled, any, change_organization_access),
@@ -919,6 +920,52 @@ fn backup_drawer(s: &mut Session) -> Result<Option<super::remote::Place>, Stop> 
 /// This Clearinghouse Service's name, which names its backup file.
 fn service_name(s: &Session) -> String {
     Name::parse(&s.server.name(), &Name::default()).object
+}
+
+/// Compare Databases: reconcile the domains this Clearinghouse shares
+/// with another, named or (RETURN) given by network address.
+fn compare_databases(s: &mut Session) -> Outcome {
+    s.say("Warning:  Use only according to instructions.")?;
+    let typed = s.ask("Remote CHS name")?;
+    let at = if typed.is_empty() {
+        let a = s.ask("Enter Remote CHS address")?;
+        match super::format::parse_address(&a) {
+            Some((net, host)) => crate::xns::idp::Addr { net: net.to_be_bytes(), host, socket: crate::xns::COURIER_SOCKET },
+            None => return s.say("Database Compare Aborted.").map_err(Stop::from),
+        }
+    } else {
+        let (d, o) = s.server.domain();
+        let n = Name::parse(&typed, &Name::new("", &d, &o));
+        match crate::xns::client::clearinghouse::locate(&s.server.client, &s.server.chs, &n, who(s).as_ref()) {
+            Some((_, at)) => at,
+            None => {
+                s.say(&format!("Cannot find \"{n}\" in the Clearinghouse."))?;
+                return s.say("Database Compare Aborted.").map_err(Stop::from);
+            }
+        }
+    };
+    s.say("Comparing Databases.")?;
+    let r = crate::xns::client::clearinghouse::Remote::open(&s.server.client, at, who(s)).and_then(|mut r| {
+        let o = crate::chs::compare::compare(&s.server.chs, &mut r);
+        r.close();
+        o
+    });
+    match r {
+        Ok(o) => {
+            s.server.log("Clearinghouse Service", &format!("Compare Databases: {} domain(s), {} copied here, {} copied there, {} differing, {} refused.", o.domains, o.pulled, o.pushed, o.differing, o.refused));
+            if o.differing > 0 || o.refused > 0 {
+                s.say(&format!("Done. {} entries differ and {} could not be copied.", o.differing, o.refused)).map_err(Stop::from)
+            } else {
+                s.say("Done. Databases are consistent.").map_err(Stop::from)
+            }
+        }
+        Err(_) => s.say("Database Compare Aborted.").map_err(Stop::from),
+    }
+}
+
+/// The logged-on user as a Clearinghouse client presents them.
+fn who(s: &Session) -> Option<crate::xns::client::Who> {
+    s.user().and_then(|u| u.key.map(|key| crate::xns::client::Who { name: Name::parse(&u.name, &Name::default()), key }))
 }
 
 fn backup(s: &mut Session) -> Outcome {

@@ -155,7 +155,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Change User | yes |  |  | done |
 | Change Volume | yes | yes |  | done |
 | Close Volume | yes | yes |  | done |
-| Compare Databases | yes |  |  | **missing** |
+| Compare Databases | yes |  |  | done (both ways over the Clearinghouse protocol; see Clearinghouse below) |
 | Copy Container | yes |  |  | n/a (copies a floppy increment; Drongo backs up to rigid volumes only: "No floppy drive can be found.") |
 | Copy Volume | yes | yes |  | done (volume onto volume; neither online) |
 | Create Database |  | yes |  | **missing** |
@@ -407,7 +407,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 
 - Test (diagnostics): Echo, CIU, Floppy (and its Display Summary Log), Terminal. Done: Test, Show Ethernet Statistics, Dialer and RS232C (answer that the hardware is absent).
 - Server: Display Summary Log goes with Test's Floppy, Save Log with the Communications Monitoring Service.
-- Clearinghouse: Compare Databases (needs a Clearinghouse client to reach another CHS). Deactivate is the Services 10 booklet's name for Deactivate Service (done).
+- Clearinghouse: none left. Deactivate is the Services 10 booklet's name for Deactivate Service (done).
 - File Service: none left (List Contents is a Remote Batch Service command).
 - Mail Service: Add/Change/Delete/List/Show Foreign Gateway(s), Add/Delete/List Foreign Domain(s), Expunge Mail Gateway.
 - Print Service: none left.
@@ -431,6 +431,8 @@ Read from Services 11.2 (`CHServerDispatcher`, `CHADC`, `CHReader`; no symbols).
 - Read access lists are kept but not enforced: the Services 8.0 Programmer's Guide (3.10) says so, and Drongo does the same.
 
 Still to do: `CHReader` entries for RetrieveItem/RetrieveMembers/IsMember in detail, the internal cases 24-43 (CH 3 and interserver), and `CHPolicyImpl`.
+
+- Compare Databases (Services 10 Clearinghouse booklet; texts from ClearinghouseService.messages 187-192): the warning, "Remote CHS name" or, on RETURN, "Enter Remote CHS address", "Comparing Databases.", then "Done. Databases are consistent." or "Database Compare Aborted.". Services reconciles replicas with the interserver protocol and update stamps, which Drongo does not have (no domain replication yet); Drongo compares every domain both serve over the public protocol (ListDomainsServed, ListObjects, ListProperties, RetrieveItem, RetrieveMembers), copies an object or property one side lacks to it (CreateObject, AddItemProperty, AddGroupProperty with the enabled user's credentials), and counts but leaves values that differ, saying how many. Passwords are not copied (the protocol does not give out keys).
 
 ### Authentication
 
