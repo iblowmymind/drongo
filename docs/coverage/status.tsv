@@ -135,7 +135,7 @@ CHTimeImpl	n/a	update timestamps [GMT, host, sequence] for replication, zombie d
 StubStarter	n/a	starts the Clearinghouse stub (no procedures)
 ChSvcAuthMessagesFileImpl	n/a	reads the Authentication message file (no procedures)
 ChSvcAuthGlossImpl	read	Executive text for Authentication call and authentication problems
-ChSvcDatabase	checked	Add Domain: organization password from MakePassword, creator administers the new organization and domain
+ChSvcDatabase	checked	Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
 ChSvcTop	read	command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
 ChSvcUtilities	read	name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
 ChSvcAddOrChangeMisc	read	Add Alias/Service/Workstation/Server, Change Workstation, Change Password (UserOk compares the name with the server's own)

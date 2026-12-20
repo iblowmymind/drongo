@@ -15,6 +15,9 @@ done, missing or open) and the other notes in `docs/audit/`.
   master-key backdoor (a simple verifier of the single word 0x0F0F gives local admin).
 - Also deliberately not copied from SDS: filter type `none` evaluating TRUE, List count overrun
   with depth > 1, ChangeControls with an invalid lock setting the timeout, the 3 s lock-retry sleeps.
+- **Never implement the organization password** (owner, 2026-12-20): SDS 14 checks a password
+  derived from a new organization's name in Add Domain; Drongo does not, and must not, derive,
+  set or check one.
 
 ## State
 
@@ -109,7 +112,7 @@ The container's `/home/user/ref` is gone with the container. Everything needed i
 - `fsdec-scsx-file-server.tgz`: SDS file server p10.v5/p10.v4/fsadm5 decompiled (SPARC `unimp`
   words patched to nop first, `notes.md` has the findings).
 - `sds14-c-and-txt.tgz`, `svc11-binaries-and-messages.tgz`, `xde5-projmgmt.tgz`.
-- Scripts: `ann.py` (objdump with strings), `orgpw.py` (Services org password), `dn.sh`/`st.sh`
+- Scripts: `ann.py` (objdump with strings), `dn.sh`/`st.sh`
   (Dunnock harness for the live Services 11.2 server), `regionstr.py`, `dmk2imd.py`, `xprobe.py`.
 - GlobalView 2.3 Mesa sources: the owner's `fx_sources.zip` (CR line ends; `tr '\r' '\n'`).
   Courier client notes: APilot `Courier.mesa`; Filing client `AServices/NSFileCourierClientImpl`.

@@ -40,7 +40,7 @@ Status: **open** (not yet read), **read** (read, behaviour noted in COVERAGE.md)
 | ChSvcAuthGlossImpl | 3 | read (Executive text for Authentication call and authentication problems) |
 | ChSvcAuthMessagesFileImpl | 0 | n/a (reads the Authentication message file (no procedures)) |
 | ChSvcBackup | 24 | read (Backup and Restore to a file service, two versions kept, as Drongo) |
-| ChSvcDatabase | 34 | checked (Add Domain: organization password from MakePassword, creator administers the new organization and domain) |
+| ChSvcDatabase | 34 | checked (Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)) |
 | ChSvcDelete | 4 | read (Delete Alias, Delete (object)) |
 | ChSvcGroups | 39 | read (groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)) |
 | ChSvcList | 22 | read (List Aliases, Domains, Organizations, Objects, Services, Hosts) |

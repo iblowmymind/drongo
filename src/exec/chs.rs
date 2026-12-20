@@ -170,10 +170,10 @@ fn add_domain(s: &mut Session) -> Outcome {
             return Ok(());
         }
         if !s.genesis() && !me(s).is_some_and(|m| db.administers_organization(&m, &n.organization)) {
-            let typed = s.ask_with("Enter password for creating this organization", Echo::Hidden)?;
-            if !typed.eq_ignore_ascii_case(&organization_password(&n.organization)) {
-                return s.say("Illegal Password").map_err(Stop::from);
-            }
+            // SDS checks a password derived from the organization's name
+            // here; Drongo deliberately does not (owner's instruction): the
+            // answer is not checked.
+            s.ask_with("Enter password for creating this organization", Echo::Hidden)?;
         }
         if let Err(e) = db.create_organization(&n.organization) {
             return say_problem(s, &e);
@@ -207,28 +207,6 @@ fn add_domain(s: &mut Session) -> Outcome {
         }
         Err(e) => say_problem(s, &e),
     }
-}
-
-/// The password that creates an organization (SDS 14 GVDS
-/// `ChSvcDatabase.MakePassword`): the first eight bytes of its name,
-/// padded with "A", read five bits at a time (the last four) as letters
-/// and digits without I, O, 0 and 1, and written in fours after the
-/// first character ("J FTY4 3LBJ FAWB" for Acme).
-pub fn organization_password(org: &str) -> String {
-    const ALPHABET: &[u8; 32] = b"ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-    let mut block = [b'A'; 8];
-    for (b, c) in block.iter_mut().zip(org.bytes()) {
-        *b = c;
-    }
-    let bits = u64::from_be_bytes(block);
-    let mut chars: Vec<u8> = (0..12).map(|i| ALPHABET[((bits >> (59 - 5 * i)) & 31) as usize]).collect();
-    chars.push(ALPHABET[(bits & 15) as usize]);
-    let mut out = String::from(chars[0] as char);
-    for group in chars[1..].chunks(4) {
-        out.push(' ');
-        out.extend(group.iter().map(|&c| c as char));
-    }
-    out
 }
 
 fn delete_domain(s: &mut Session) -> Outcome {

@@ -56,7 +56,7 @@ fn genesis_adds_the_first_user_and_domain_access_then_logon_and_enable_work() {
 #[test]
 fn a_new_domain_in_a_new_organization_is_confirmed_twice_and_listed() {
     let srv = server("domain");
-    let out = session(&srv, &format!("{GENESIS}logon\rTom Sawyer\rfence\renable\radd domain\rSales:Acme\ry\rj fty4 3lbj fawb\ry\rlist domains\r*:Acme\r"));
+    let out = session(&srv, &format!("{GENESIS}logon\rTom Sawyer\rfence\renable\radd domain\rSales:Acme\ry\rorgpw\ry\rlist domains\r*:Acme\r"));
     assert!(out.contains("Organization Acme does not exist.\nCreating new Organization Acme on this CHS. Confirm? (Y/N): "), "{out}");
     assert!(out.contains("Domain Sales:Acme does not exist.\nCreating new Domain Sales:Acme on this CHS. Confirm? (Y/N): "), "{out}");
     assert!(out.contains("Pattern:  *:Acme\nSales:Acme\n"), "{out}");
@@ -173,21 +173,16 @@ fn stop_server_asks_first_and_only_stops_a_server_its_program_can_stop() {
     assert!(srv.stop_requested());
 }
 
-/// SDS 14 GVDS `ChSvcDatabase`: a new organization takes the password
-/// `MakePassword` forms from its name (`SheKnowsTheOrgPassword`, case
-/// ignored), else "Illegal Password"; `AddOrgAndDomainToDatabase` then
-/// makes the user who added them an administrator of the new
-/// organization and the new domain.
+/// SDS 14 GVDS `ChSvcDatabase.AddOrgAndDomainToDatabase`: the user who
+/// adds an organization and domain becomes an administrator of both. The
+/// organization password SDS checks is deliberately not checked: any
+/// answer creates the organization.
 #[test]
-fn a_new_organization_takes_its_password_and_its_creator_administers_it() {
-    assert_eq!(super::organization_password("Acme"), "J FTY4 3LBJ FAWB");
-    assert_eq!(super::organization_password("Xerox"), "M BUZE 552J FAWB");
-    assert_eq!(super::organization_password("Xerox Corporation"), super::organization_password("Xerox Co"), "eight characters count");
-    let srv = server("orgpw");
-    let out = session(&srv, &format!("{GENESIS}logon\rTom Sawyer\rfence\renable\radd domain\rSales:Acme\ry\rorgpw\r"));
-    assert!(out.contains("Illegal Password"), "{out}");
-    assert!(!srv.chs.organization_exists("Acme"));
-    session(&srv, "logon\rTom Sawyer\rfence\renable\rclearinghouse\radd domain\rSales:Acme\ry\rJ FTY4 3LBJ FAWB\ry\r");
+fn the_creator_of_a_new_organization_administers_it_and_its_password_is_not_checked() {
+    let srv = server("orgadmin");
+    let out = session(&srv, &format!("{GENESIS}logon\rTom Sawyer\rfence\renable\radd domain\rSales:Acme\ry\ranything\ry\r"));
+    assert!(!out.contains("Illegal Password"), "{out}");
+    assert!(srv.chs.organization_exists("Acme"), "any answer creates the organization");
     let tom = crate::chs::Name::new("Tom Sawyer", "Drongo", "Xerox");
     assert!(srv.chs.acl(&crate::chs::Scope::Organization("Acme".into()), crate::chs::AccessList::Administrators).unwrap().iter().any(|n| n.same(&tom)), "the creator administers the new organization");
     assert!(srv.chs.acl(&crate::chs::Scope::Domain("Acme".into(), "Sales".into()), crate::chs::AccessList::Administrators).unwrap().iter().any(|n| n.same(&tom)), "and the new domain");

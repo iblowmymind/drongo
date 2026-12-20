@@ -62,7 +62,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | ChSvcAuthGlossImpl | DistSvcConfig/CHExtInterface | 4 | src/exec/chs.rs | read (Executive text for Authentication call and authentication problems) |
 | ChSvcAuthMessagesImpl | DistSvcConfig/CHExtInterface | 5 | src/exec/chs.rs | **open** |
 | ChSvcBackup | DistSvcConfig/CHExtInterface | 26 | src/exec/chs.rs | read (Backup and Restore to a file service, two versions kept, as Drongo) |
-| ChSvcDatabase | DistSvcConfig/CHExtInterface | 13 | src/exec/chs.rs | checked (Add Domain: organization password from MakePassword, creator administers the new organization and domain) |
+| ChSvcDatabase | DistSvcConfig/CHExtInterface | 13 | src/exec/chs.rs | checked (Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)) |
 | ChSvcDelete | DistSvcConfig/CHExtInterface | 5 | src/exec/chs.rs | read (Delete Alias, Delete (object)) |
 | ChSvcGroups | DistSvcConfig/CHExtInterface | 26 | src/exec/chs.rs | read (groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)) |
 | ChSvcList | DistSvcConfig/CHExtInterface | 17 | src/exec/chs.rs | read (List Aliases, Domains, Organizations, Objects, Services, Hosts) |
