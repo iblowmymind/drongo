@@ -200,8 +200,6 @@ enum Dialog {
     None,
     Add(Box<AddForm>),
     Password { password: String, again: String },
-    Description { text: String },
-    Home { file_service: String },
     Alias { alias: String },
     Join { group: String },
     Item { property: u32, text: String },
@@ -221,6 +219,32 @@ pub struct State {
     groups: Fetch<Vec<String>>,
     sort: Sort,
     dialog: Dialog,
+    /// The text being typed in the inspector's Description and Home File
+    /// Service fields, with the object it is for; None shows the server's.
+    description: Option<(String, String)>,
+    home: Option<(String, String)>,
+}
+
+/// A field in the inspector edited in place: shows `current` until
+/// typed in, and returns the new text, trimmed, when the field is left
+/// (Return or a click elsewhere) changed; Escape puts it back.
+fn inline_field(ui: &mut egui::Ui, enabled: bool, object: &str, current: &str, hint: &str, draft: &mut Option<(String, String)>) -> Option<String> {
+    let mut text = match draft {
+        Some((o, t)) if o == object => t.clone(),
+        Some(_) | None => current.to_string(),
+    };
+    let r = ui.add_enabled(enabled, widgets::text_edit(&mut text).hint_text(hint).desired_width(ui.available_width().min(320.)));
+    if r.has_focus() {
+        *draft = Some((object.to_string(), text.clone()));
+    }
+    if r.lost_focus() {
+        *draft = None;
+        let typed = text.trim();
+        if !ui.input(|i| i.key_pressed(egui::Key::Escape)) && typed != current {
+            return Some(typed.to_string());
+        }
+    }
+    None
 }
 
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
@@ -339,21 +363,35 @@ fn inspector(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         widgets::form(ui, "ch-obj", |ui| {
             widgets::row(ui, &t!("chs-full-name-label"), |ui| ui.label(&name));
             widgets::row(ui, &t!("chs-kind-label"), |ui| ui.label(o.kind.clone().unwrap_or_else(|| t!("chs-kind-other"))));
+            let mut changed = false;
             if o.kind.is_some() {
                 widgets::row(ui, &t!("chs-description-label"), |ui| {
-                    ui.label(o.description.clone().filter(|d| !d.is_empty()).unwrap_or_else(|| t!("chs-description-none")));
-                    if here.button(ui, "chs.description.set", &t!("chs-change-button")) {
-                        st.dialog = Dialog::Description { text: o.description.clone().unwrap_or_default() };
+                    let current = o.description.clone().unwrap_or_default();
+                    if let Some(text) = inline_field(ui, here.may("chs.description.set"), &name, &current, &t!("chs-description-none"), &mut st.description) {
+                        here.change(t!("chs-changed-description", name = name), "chs.description.set", json!({"name": name, "description": text}));
+                        changed = true;
                     }
                 });
             }
             if user {
                 widgets::row(ui, &t!("chs-home-label"), |ui| {
-                    ui.label(o.home.clone().unwrap_or_else(|| t!("chs-home-none")));
-                    if here.button(ui, "chs.home.set", &t!("chs-change-button")) {
-                        st.dialog = Dialog::Home { file_service: o.home.clone().unwrap_or_default() };
+                    let current = o.home.clone().unwrap_or_default();
+                    if let Some(text) = inline_field(ui, here.may("chs.home.set"), &name, &current, &t!("chs-home-none"), &mut st.home) {
+                        // A File Service named without its domain is in the
+                        // domain shown, as the Add dialog takes it.
+                        let fs = match &st.domain {
+                            Some(d) if !text.is_empty() && !text.contains(':') => format!("{text}:{}:{}", d.domain, d.organization),
+                            Some(_) | None => text,
+                        };
+                        if fs != current {
+                            here.change(t!("chs-changed-home", name = name), "chs.home.set", json!({"name": name, "fileService": fs}));
+                            changed = true;
+                        }
                     }
                 });
+            }
+            if changed {
+                st.object = Fetch::default();
             }
             if user || o.password {
                 widgets::row(ui, &t!("chs-password-label"), |ui| {
@@ -619,19 +657,6 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
                 },
                 &mut || (t!("chs-set-password-done", name = name), "chs.password.set", json!({"name": name, "password": p})),
             );
-        }
-        Dialog::Description { text } => {
-            let t = text.trim().to_string();
-            simple("Change Description", &t!("chs-change-description-title"), &t!("chs-change-confirm"), true, &mut |ui| { widgets::row(ui, &t!("chs-description-label"), |ui| ui.add(widgets::text_edit(text).desired_width(300.))); }, &mut || {
-                (t!("chs-changed-description", name = name), "chs.description.set", json!({"name": name, "description": t}))
-            });
-        }
-        Dialog::Home { file_service } => {
-            let fs = file_service.trim().to_string();
-            let fs = if fs.is_empty() { fs } else { qualify(&fs) };
-            simple("Change Home File Service", &t!("chs-change-home-title"), &t!("chs-change-confirm"), true, &mut |ui| { widgets::row(ui, &t!("chs-home-label"), |ui| ui.add(widgets::text_edit(file_service).hint_text(t!("chs-home-hint")).desired_width(260.))); }, &mut || {
-                (t!("chs-changed-home", name = name), "chs.home.set", json!({"name": name, "fileService": fs}))
-            });
         }
         Dialog::Alias { alias } => {
             let full = qualify(alias);
