@@ -23,7 +23,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | FloppyImplPublicC | ServicesBaseConfig/FloppyImpl | 16 | src/floppy.rs | **open** |
 | FloppyImplPublicD | ServicesBaseConfig/FloppyImpl | 9 | src/floppy.rs | **open** |
 
-## Clearinghouse (3/71)
+## Clearinghouse (5/71)
 
 | Module | Configuration | Entries | Drongo | Status |
 |---|---|---|---|---|
@@ -37,7 +37,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | CHDBImpl | DistSvcConfig/CHServer | 41 | src/chs, src/xns/clearinghouse.rs | **open** |
 | CHDBRestart | DistSvcConfig/RestartAndOrConvertDB | 10 | src/chs (SQLite) | **open** |
 | CHDomainAccessImpl | DistSvcConfig/CHServer | 26 | src/chs, src/xns/clearinghouse.rs | **open** |
-| CHEntryConvertImpl | DistSvcConfig/RestartAndOrConvertDB | 18 | src/chs (SQLite) | read (old property numbers for ListObjects; RetrieveItem old layouts open) |
+| CHEntryConvertImpl | DistSvcConfig/RestartAndOrConvertDB | 18 | src/chs (SQLite) | checked (old property numbers for ListObjects and RetrieveItem; old value layouts rebuilt (27/28/54 passed as new)) |
 | CHIntentionImpl | DistSvcConfig/CHServer | 31 | src/chs, src/xns/clearinghouse.rs | **open** |
 | CHIsMemberClosureImpl | DistSvcConfig/CHServer | 30 | src/chs, src/xns/clearinghouse.rs | **open** |
 | CHLogImpl | DistSvcConfig/CHServer | 8 | src/chs, src/xns/clearinghouse.rs | **open** |
@@ -81,7 +81,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | MCHBitmapImpl | DistSvcConfig/SupportUtilities | 7 | src/chs | **open** |
 | NSFileSystem | DistSvcConfig/VMConfig | 29 | src/chs (SQLite) | **open** |
 | ObjectDirImpl | DistSvcConfig/Objects | 21 | src/chs (SQLite) | **open** |
-| OldCHEntriesImpl | DistSvcConfig/CHServer | 22 | src/chs, src/xns/clearinghouse.rs | **open** |
+| OldCHEntriesImpl | DistSvcConfig/CHServer | 22 | src/chs, src/xns/clearinghouse.rs | checked (UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open) |
 | PatternsImpl | DistSvcConfig/SupportUtilities | 8 | src/chs | **open** |
 | Reader | DistSvcConfig/Objects | 10 | src/chs (SQLite) | **open** |
 | ReaderAlloc | DistSvcConfig/Objects | 15 | src/chs (SQLite) | **open** |

@@ -148,6 +148,55 @@ fn may_change_group(dir: &Directory, a: &Agent, name: &Name, prop: u32, myself: 
     dir.db.in_acl(&scope, AccessList::Administrators, who) || (myself && dir.db.in_acl(&scope, AccessList::SelfControl, who))
 }
 
+/// RetrieveItem with a property number from before Services 10 gives the
+/// value in its old layout, built from the new properties as SDS 14 GVDS
+/// `CHEntryConvertImpl.LookupOldValueProperty` builds it (layouts:
+/// `OldCHEntriesImpl`).  `None`: the number is not an old one, or its old
+/// layout is not built here and the value goes as it is.
+fn old_value(db: &chs::Database, pattern: &Name, prop: u32) -> Option<chs::Result<(Name, Vec<u16>)>> {
+    let new = property::renumbered(prop)?;
+    let words = |s: Option<String>| chs::string_item(&s.unwrap_or_default());
+    Some(match prop {
+        // A service, workstation or gateway: [address, description], the
+        // first address of the object's address list (zeros if none).
+        10 | 11 | 12 | 15 | 17 | 20 | 23 | 24 => db.retrieve_item(pattern, new).map(|(n, item)| {
+            let mut v: Vec<u16> = db.retrieve_item(&n, property::ADDRESS_LIST).ok().and_then(|(_, a)| (a.first() > Some(&0)).then(|| a[1..].iter().take(6).copied().collect())).unwrap_or_default();
+            v.resize(6, 0);
+            v.extend(words(chs::item_string(&item)));
+            (n, v)
+        }),
+        // A user: [lastNameIndex, a string Drongo leaves empty (SDS fills
+        // it from property 20101, which Drongo keeps secret), FALSE, the
+        // file service twice, the description, two empty strings, FALSE].
+        14 => db.retrieve_item(pattern, new).map(|(n, item)| {
+            let data = db.retrieve_item(&n, property::USER_DATA).map(|d| d.1).unwrap_or_default();
+            let last = data.first().copied().unwrap_or(0);
+            let file = Name::read(&mut Reader::new(&data.iter().skip(1).flat_map(|w| w.to_be_bytes()).collect::<Vec<u8>>())).unwrap_or_default();
+            let mut v = vec![last];
+            v.extend(words(None));
+            v.push(0);
+            v.extend(chs::name_item(&file));
+            v.extend(chs::name_item(&file));
+            v.extend(words(chs::item_string(&item)));
+            v.extend(words(None));
+            v.extend(words(None));
+            v.push(0);
+            (n, v)
+        }),
+        // Mailboxes: the first mail service of the new value [time,
+        // mailService] as one name.
+        30 => db.retrieve_item(pattern, new).map(|(n, item)| {
+            let bytes: Vec<u8> = item.iter().skip(3).flat_map(|w| w.to_be_bytes()).collect();
+            let first = (item.get(2) > Some(&0)).then(|| Name::read(&mut Reader::new(&bytes)).ok()).flatten().unwrap_or_default();
+            (n, chs::name_item(&first))
+        }),
+        // The clearinghouse service property is as it was; RS232C ports,
+        // communications interface units and IBM 3270 hosts have old
+        // layouts not built here.
+        _ => db.retrieve_item(pattern, new),
+    })
+}
+
 fn result_name(r: chs::Result<Name>) -> Outcome {
     match r {
         Ok(n) => Outcome::Return(name_bytes(&n)),
@@ -339,7 +388,7 @@ fn serve(dir: &Arc<Directory>, procedure: u16, r: &mut Reader) -> Result<Outcome
             let pattern = Name::read(r)?;
             let prop = r.long()?;
             agent!(r);
-            match db.retrieve_item(&pattern, prop) {
+            match old_value(db, &pattern, prop).unwrap_or_else(|| db.retrieve_item(&pattern, prop)) {
                 Ok((n, item)) => {
                     let mut w = Writer::default();
                     n.write(&mut w);

@@ -192,3 +192,55 @@ fn an_update_naming_property_all_or_all_ones_is_an_illegal_first_property() {
         }
     }
 }
+
+fn retrieve(dir: &Arc<Directory>, o: &str, prop: u32) -> Vec<u8> {
+    let Outcome::Return(r) = call_as(dir, 16, |w| { name(o).write(w); w.long(prop); }, "", "") else { panic!("RetrieveItem returns") };
+    let mut r = Reader::new(&r);
+    Name::read(&mut r).unwrap();
+    r.words().unwrap().iter().flat_map(|w| w.to_be_bytes()).collect()
+}
+
+#[test]
+fn an_old_service_property_number_answers_address_then_description() {
+    let dir = directory();
+    let server = Name::new("Files", "Dunnock", "Xerox");
+    dir.db.create_object(&server).unwrap();
+    dir.db.set_item(&server, property::FILE_SERVICE, &chs::string_item("Big disk")).unwrap();
+    let address = Addr { net: [0, 0, 0, 7], host: [2, 0, 0, 0, 0, 9], socket: 5 };
+    dir.db.set_item(&server, property::ADDRESS_LIST, &crate::xns::address_item(address)).unwrap();
+    // 10 was the file service property before Services 10.
+    let v = retrieve(&dir, "Files", 10);
+    assert_eq!(&v[..12], &address.bytes()[..12]);
+    assert_eq!(Reader::new(&v[12..]).string().unwrap(), "Big disk");
+    dir.db.delete_property(&server, property::ADDRESS_LIST).unwrap();
+    assert_eq!(&retrieve(&dir, "Files", 10)[..12], &[0; 12], "no address list: a zero address");
+}
+
+#[test]
+fn an_old_user_property_number_answers_the_old_user_record() {
+    let dir = directory();
+    let home = name("Files");
+    add_user(&dir.db, &name("Ann Lee"), "pw", Some(&home), "Ann").unwrap();
+    let v = retrieve(&dir, "Ann Lee", 14);
+    let mut r = Reader::new(&v);
+    assert_eq!(r.word().unwrap(), 4, "the last name starts at byte 4");
+    assert_eq!(r.string().unwrap(), "");
+    assert_eq!(r.word().unwrap(), 0);
+    assert_eq!(Name::read(&mut r).unwrap(), home);
+    assert_eq!(Name::read(&mut r).unwrap(), home);
+    assert_eq!(r.string().unwrap(), "Ann");
+    assert_eq!((r.string().unwrap(), r.string().unwrap(), r.word().unwrap()), (String::new(), String::new(), 0));
+    assert!(r.rest().is_empty());
+}
+
+#[test]
+fn an_old_mailboxes_property_number_answers_the_first_mail_service() {
+    let dir = directory();
+    let ms = name("Post");
+    let mut w = Writer::default();
+    w.long(1).word(1);
+    ms.write(&mut w);
+    let item: Vec<u16> = w.done().chunks(2).map(|c| u16::from_be_bytes([c[0], c[1]])).collect();
+    dir.db.set_item(&name("John Smith"), property::MAILBOXES, &item).unwrap();
+    assert_eq!(Name::read(&mut Reader::new(&retrieve(&dir, "John Smith", 30))).unwrap(), ms);
+}
