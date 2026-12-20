@@ -64,3 +64,77 @@ fn bytes_that_are_not_interpress_are_refused_and_broken_masters_do_not_panic() {
         let _ = render(&b[..(seed as usize) % b.len()], &FontLibrary::default(), Medium::LETTER);
     }
 }
+
+
+/// A font master as the Xerox print fonts are made: characterMasks a
+/// property vector of code and mask, here one character, the XC1-3-3
+/// hyphen (167055B), a one-em square.
+fn square_font() -> Vec<u8> {
+    use op::*;
+    let m = Master::new().op(BEGIN).op(LBRACE).id("characterMasks").r(0xEE2D, 1);
+    let m = m.op(MAKESIMPLECO).op(LBRACE).n(0).n(0).n(1).n(1).op(MASKRECTANGLE).op(RBRACE);
+    m.n(2).op(MAKEVEC).n(2).op(MAKEVEC).op(RBRACE).op(END).0
+}
+
+/// A page showing a hyphen (55B) in `font` at 24 points, an inch in and up.
+fn hyphen_in(font: &[&str]) -> Vec<u8> {
+    use op::*;
+    let mut m = Master::new().op(BEGIN).op(LBRACE).op(RBRACE).op(LBRACE);
+    for part in font {
+        m = m.id(part);
+    }
+    let m = m.n(font.len() as i32).op(MAKEVEC).op(FINDFONT);
+    let m = m.r(254, 30000).op(SCALE).op(MODIFYFONT).n(0).op(FSET).n(0).op(SETFONT);
+    let m = m.r(254, 10000).r(254, 10000).op(SETXY).string("-").op(SHOW);
+    m.op(RBRACE).op(END).0
+}
+
+/// SDS 14 Imaging Basics: a name in XC1-1-1 prints with the same face in
+/// XC1-3-3 when only that is installed, with the hyphen's code mapped
+/// (MapXC111ToXC133), and no warning: it is the same typeface.
+#[test]
+fn a_name_in_one_character_code_version_prints_with_the_installed_one() {
+    let mut lib = FontLibrary::default();
+    assert!(lib.add("Xerox/XC1-3-3/Modern", square_font()));
+    let lib = lib.with_substitution("Modern");
+    let r = render(&hyphen_in(&["Xerox", "XC1-1-1", "Modern"]), &lib, Medium::LETTER).unwrap();
+    assert!(r.warnings.is_empty(), "{:?}", r.warnings);
+    assert!(black(&r.pages[0], 300, 2900, 400, 3000) > 90 * 90, "the square is the hyphen");
+}
+
+/// The lookup order of SDS 14 Imaging Basics (ImagerTypefaceImpl.Create):
+/// the name; its face in another character code version, XC1-3-3 first;
+/// a PostScript-compatible face of the same design; the substitution
+/// font in the weight and slant asked for; nothing past that.
+#[test]
+fn a_font_name_is_looked_for_in_the_order_sds_looks() {
+    use font::Found;
+    let lib = |names: &[&str]| {
+        let mut l = FontLibrary::default();
+        for n in names {
+            l.add(n, vec![0]);
+        }
+        l.with_substitution("Modern")
+    };
+    let l = lib(&["Xerox/XC1-1-1/Modern-Bold", "Xerox/XC1-2-2/Modern-Bold", "Xerox/XC1-3-3/Modern-Bold", "Xerox/XC1K/Classic"]);
+    assert_eq!(l.resolve("xerox/xc1-1-1/modern-bold"), Some(Found::Font("xerox/xc1-1-1/modern-bold".into())));
+    assert_eq!(l.resolve("Xerox/XC2/Modern-Bold"), Some(Found::Font("xerox/xc1-3-3/modern-bold".into())), "XC1-3-3 before XC1-2-2");
+    assert_eq!(l.resolve("xerox/xc1-1-1/classic"), None, "a Kanji set is not taken for a name that is not Kanji");
+    let l = lib(&["Xerox/XC1-3-3/BS-Dutch801-PS", "Xerox/XC2/LT-Times-Roman-PS"]);
+    assert_eq!(l.resolve("xerox/xc2/cg-cstimes-roman-ps"), Some(Found::Comparable("xerox/xc1-3-3/bs-dutch801-ps".into())), "the table's last first");
+    let l = lib(&["Xerox/XC1-3-3/Modern", "Xerox/XC1-3-3/Modern-Bold-Italic"]);
+    assert_eq!(l.resolve("xerox/xc1-1-1/classic-bold-italic"), Some(Found::Substitute("xerox/xc1-3-3/modern-bold-italic".into())));
+    assert_eq!(l.resolve("xerox/xc1-1-1/classic"), Some(Found::Substitute("xerox/xc1-3-3/modern".into())));
+    assert_eq!(l.resolve("xerox/xc1-1-1/classic-bold"), None, "no Modern-Bold to substitute");
+    assert_eq!(FontLibrary::default().resolve("xerox/xc1-1-1/modern"), None);
+}
+
+/// MapXC111ToXC133 and MapXC133ToXC111 change the hyphen and nothing else.
+#[test]
+fn the_character_code_versions_differ_in_the_hyphen() {
+    use font::CodeMap;
+    assert_eq!(CodeMap::Xc111ToXc133.code(0x2D), 0xEE2D);
+    assert_eq!(CodeMap::Xc133ToXc111.code(0xEE2D), 0x2D);
+    assert_eq!(CodeMap::Xc111ToXc133.code(0x41), 0x41);
+    assert_eq!(CodeMap::Same.code(0x2D), 0x2D);
+}

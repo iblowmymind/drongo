@@ -19,8 +19,9 @@ pub const MAX_FONT_BYTES: usize = 8 << 20;
 pub enum Face {
     /// No characters (a font nothing could be found for).
     Empty,
-    /// Character operators and metrics from a font description.
-    Masks { masks: Rc<Vector>, metrics: Option<Rc<Vector>>, t: Tf },
+    /// Character operators and metrics from a font description, and how
+    /// the codes a master shows become the font's codes.
+    Masks { masks: Rc<Codes>, metrics: Option<Rc<Codes>>, t: Tf, map: CodeMap },
     /// A built-in stroke face.
     Stroke(Builtin),
 }
@@ -30,18 +31,27 @@ impl Face {
     pub fn from_vector(fd: Rc<Vector>) -> Face {
         let get = |n: &str| prop(&fd, &Value::Id(n.into()));
         let masks = match get("charactermasks") {
-            Some(Value::Vec(v)) => v,
+            Some(Value::Vec(v)) => Rc::new(Codes::new(v, |x| matches!(x, Value::Op(_)))),
             _ => return Face::Empty,
         };
         let metrics = match get("charactermetrics") {
-            Some(Value::Vec(v)) => Some(v),
+            Some(Value::Vec(v)) => Some(Rc::new(Codes::new(v, |x| matches!(x, Value::Vec(_))))),
             _ => None,
         };
         let t = match get("transformation") {
             Some(Value::T(t)) => t,
             _ => Tf::IDENTITY,
         };
-        Face::Masks { masks, metrics, t }
+        Face::Masks { masks, metrics, t, map: CodeMap::Same }
+    }
+
+    /// The same characters, shown through `map`.
+    fn mapped(&self, map: CodeMap) -> Face {
+        match self {
+            Face::Masks { masks, metrics, t, .. } => Face::Masks { masks: masks.clone(), metrics: metrics.clone(), t: *t, map },
+            Face::Empty => Face::Empty,
+            Face::Stroke(b) => Face::Stroke(*b),
+        }
     }
 
     /// Show the character `code` with `f` at the current position, then
@@ -52,10 +62,10 @@ impl Face {
         let at = Tf { c: me.st.cpx.round(), f: me.st.cpy.round(), ..me.st.t };
         let (to_master, escapement) = match self {
             Face::Empty => return Ok(()),
-            Face::Masks { masks, metrics, t } => {
+            Face::Masks { masks, metrics, t, map } => {
+                let c = map.code(c);
                 let to_master = t.then(&f.m);
-                let op = usize::try_from(c - masks.lower).ok().and_then(|i| masks.items.get(i)).cloned();
-                if let Some(Value::Op(op)) = op {
+                if let Some(Value::Op(op)) = masks.get(c).cloned() {
                     me.st.t = to_master.then(&at);
                     me.call(&op, Save::None)?;
                 }
@@ -82,9 +92,40 @@ impl Face {
     }
 }
 
+/// A font description's characters by code: a vector indexed by code
+/// from its lower bound, or a property vector of code and value pairs, as
+/// the Xerox print fonts have them (characterMasks and characterMetrics
+/// in Xerox.XC1-3-3.Modern: [41B, mask, 42B, mask, ...]).
+#[derive(Debug)]
+pub enum Codes {
+    Indexed(Rc<Vector>),
+    Pairs(HashMap<i64, Value>),
+}
+
+impl Codes {
+    /// `entry` tells a character's value from a code: a vector whose
+    /// items go number, value, number, value is a property vector.
+    fn new(v: Rc<Vector>, entry: impl Fn(&Value) -> bool) -> Codes {
+        let pairs = v.items.len() >= 2
+            && v.items.len().is_multiple_of(2)
+            && v.items.chunks(2).all(|p| matches!(p[0], Value::Num(_)) && entry(&p[1]));
+        if !pairs {
+            return Codes::Indexed(v);
+        }
+        Codes::Pairs(v.items.chunks(2).filter_map(|p| if let Value::Num(c) = p[0] { Some((c as i64, p[1].clone())) } else { None }).collect())
+    }
+
+    fn get(&self, c: i64) -> Option<&Value> {
+        match self {
+            Codes::Indexed(v) => usize::try_from(c - v.lower).ok().and_then(|i| v.items.get(i)),
+            Codes::Pairs(m) => m.get(&c),
+        }
+    }
+}
+
 /// A character's escapement from its metrics (escapementX, escapementY).
-fn escapement_of(metrics: Option<&Vector>, c: i64) -> (f64, f64) {
-    let m = metrics.and_then(|m| usize::try_from(c - m.lower).ok().and_then(|i| m.items.get(i)));
+fn escapement_of(metrics: Option<&Codes>, c: i64) -> (f64, f64) {
+    let m = metrics.and_then(|m| m.get(c));
     let Some(Value::Vec(m)) = m else { return (0.0, 0.0) };
     let num = |n: &str| match prop(m, &Value::Id(n.into())) {
         Some(Value::Num(x)) => x,
@@ -192,6 +233,111 @@ fn parse_hershey(src: &str) -> Vec<Glyph> {
         .collect()
 }
 
+/// How a code a master shows becomes a code of the font found for it,
+/// when the font is of another version of the Xerox Character Code
+/// Standard than the name asked for (SDS 14 Imaging Basics,
+/// ImagerTypefaceImpl.GetCharMappingProc and ImagerTypefaceJDExtras
+/// MapXC111ToXC133, MapXC133ToXC111: the one code they change is the
+/// hyphen, 55B in XC1-1-1 and 167055B in XC1-3-3).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CodeMap {
+    Same,
+    Xc111ToXc133,
+    Xc133ToXc111,
+}
+
+const XC111_HYPHEN: i64 = 0x2D;
+const XC133_HYPHEN: i64 = 0xEE2D;
+
+impl CodeMap {
+    pub fn code(self, c: i64) -> i64 {
+        match self {
+            CodeMap::Xc111ToXc133 if c == XC111_HYPHEN => XC133_HYPHEN,
+            CodeMap::Xc133ToXc111 if c == XC133_HYPHEN => XC111_HYPHEN,
+            _ => c,
+        }
+    }
+
+    /// From the version a name asks for to the version of the font found.
+    fn between(asked: &str, found: &str) -> CodeMap {
+        match (Version::of(asked), Version::of(found)) {
+            (Version::Xc111, Version::Xc133) => CodeMap::Xc111ToXc133,
+            (Version::Xc133, Version::Xc111) => CodeMap::Xc133ToXc111,
+            _ => CodeMap::Same,
+        }
+    }
+}
+
+/// The character code versions GetCharMappingProc tells apart: XC1-1-1,
+/// and XC1-3-3 with XC1-2-2, XC1 and XC2 (the same codes).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Version {
+    Xc111,
+    Xc133,
+    Other,
+}
+
+impl Version {
+    fn of(name: &str) -> Version {
+        match name.split('/').nth(1).unwrap_or("") {
+            v if v.eq_ignore_ascii_case("xc1-1-1") => Version::Xc111,
+            v if ["xc1-3-3", "xc1-2-2", "xc1", "xc2"].iter().any(|x| v.eq_ignore_ascii_case(x)) => Version::Xc133,
+            _ => Version::Other,
+        }
+    }
+}
+
+/// A universal name's three parts: "xerox", the character code version
+/// ("xc1-1-1") and the face ("modern-bold"), lower case.
+fn parts(name: &str) -> Option<(String, String, String)> {
+    let n = name.to_ascii_lowercase();
+    let mut it = n.splitn(3, '/');
+    let (a, b, c) = (it.next()?, it.next()?, it.next()?);
+    (!a.is_empty() && !b.is_empty() && !c.is_empty()).then(|| (a.to_string(), b.to_string(), c.to_string()))
+}
+
+/// The PostScript-compatible faces SDS 14 takes for one it has not got
+/// (ImagerTypefaceJDExtras.GetComparableFont: its table, each list tried
+/// from its last entry).
+const COMPARABLE: [(&str, &[&str]); 16] = [
+    ("cg-cscourier-medium-ps", &["bs-monospace850-ps", "ad-courier-ps"]),
+    ("cg-cscourier-oblique-ps", &["ad-courier-oblique-ps"]),
+    ("cg-cscourier-bold-ps", &["bs-monospace850-bold-ps", "ad-courier-bold-ps"]),
+    ("cg-cscourier-bold-oblique-ps", &["ad-courier-bold-oblique-ps"]),
+    ("cg-cstimes-roman-ps", &["bs-dutch801-ps", "lt-times-roman-ps"]),
+    ("cg-cstimes-italic-ps", &["bs-dutch801-italic-ps", "lt-times-italic-ps"]),
+    ("cg-cstimes-bold-ps", &["bs-dutch801-bold-ps", "lt-times-bold-ps"]),
+    ("cg-cstimes-bold-italic-ps", &["bs-dutch801-bold-italic-ps", "lt-times-bold-italic-ps"]),
+    ("cg-cstriumvirate-regular-ps", &["bs-swiss721-ps", "lt-helvetica-ps"]),
+    ("cg-cstriumvirate-italic-ps", &["lt-helvetica-oblique-ps"]),
+    ("cg-cstriumvirate-bold-ps", &["bs-swiss721-bold-ps", "lt-helvetica-bold-ps"]),
+    ("cg-cstriumvirate-bold-italic-ps", &["lt-helvetica-bold-italic-ps"]),
+    ("cg-cstriumvirate-condensed-regular-ps", &["lt-helvetica-condensed-ps"]),
+    ("cg-cstriumvirate-condensed-italic-ps", &["lt-helvetica-condensed-oblique-ps"]),
+    ("cg-cstriumvirate-condensed-bold-ps", &["lt-helvetica-condensed-bold-ps"]),
+    ("cg-cstriumvirate-condensed-bold-italic-ps", &["lt-helvetica-condensed-bold-oblique-ps"]),
+];
+
+/// How a name came to the font that prints it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Found {
+    /// The font of that name, or of that face in another character code
+    /// version (the same typeface).
+    Font(String),
+    /// A PostScript-compatible face of the same design.
+    Comparable(String),
+    /// The printer's substitution font, in the weight and slant asked for.
+    Substitute(String),
+}
+
+impl Found {
+    fn name(&self) -> &str {
+        match self {
+            Found::Font(n) | Found::Comparable(n) | Found::Substitute(n) => n,
+        }
+    }
+}
+
 // --- The printer's fonts ---
 
 /// The print fonts installed on a printer: Interpress masters that leave a
@@ -201,6 +347,9 @@ pub struct FontLibrary {
     fonts: HashMap<String, Rc<[u8]>>,
     /// The face for families the printer has no font of (Modern or Classic).
     substitution: Option<Builtin>,
+    /// The substitution font's family ("Modern"), as Set Default
+    /// Substitution Font chose it.
+    family: Option<String>,
 }
 
 impl FontLibrary {
@@ -231,7 +380,68 @@ impl FontLibrary {
     /// The default substitution font: "Classic" (serif) or "Modern".
     pub fn with_substitution(mut self, face: &str) -> FontLibrary {
         self.substitution = Some(if face.eq_ignore_ascii_case("classic") { Builtin::Serif } else { Builtin::Sans });
+        self.family = Some(face.to_string());
         self
+    }
+
+    /// The installed font a name prints with, looked for as SDS 14's
+    /// Imaging Basics looks (ImagerTypefaceImpl.Create, FindTypeface):
+    ///
+    /// 1. the font of that name;
+    /// 2. the same face in another character code version (the raster
+    ///    font creator's second pass matches "xerox/xc*/<face>": a name
+    ///    in XC1-1-1 prints with the XC1-3-3 font, its codes mapped);
+    /// 3. a PostScript-compatible face of the same design, in either way
+    ///    (GetComparableFont);
+    /// 4. the substitution font: "Xerox/XC1-3-3/" and the family chosen
+    ///    for the printer, with "-Bold" if the name has "-Bold" and
+    ///    "-Italic" if it has "-Italic" (SetSubstitutionFont, Create).
+    ///
+    /// None when not even the substitution font is installed (SDS: "Unable
+    /// to find substitute for font").
+    pub fn resolve(&self, name: &str) -> Option<Found> {
+        if let Some(n) = self.same_face(name) {
+            return Some(Found::Font(n));
+        }
+        if let Some((x, v, face)) = parts(name) {
+            if let Some((_, alike)) = COMPARABLE.iter().find(|(k, _)| *k == face) {
+                if let Some(n) = alike.iter().find_map(|a| self.same_face(&format!("{x}/{v}/{a}"))) {
+                    return Some(Found::Comparable(n));
+                }
+            }
+        }
+        let family = self.family.as_deref()?;
+        let n = name.to_ascii_lowercase();
+        let mut sub = format!("xerox/xc1-3-3/{}", family.to_ascii_lowercase());
+        for style in ["-bold", "-italic"] {
+            if n.contains(style) {
+                sub.push_str(style);
+            }
+        }
+        self.same_face(&sub).map(Found::Substitute)
+    }
+
+    /// The installed font of this name, or of its face in another
+    /// character code version: XC1-3-3 first, then XC1-2-2, XC1-1-1 and
+    /// any other XC version (the Kanji sets only for a Kanji name).
+    fn same_face(&self, name: &str) -> Option<String> {
+        let key = name.to_ascii_lowercase();
+        if self.fonts.contains_key(&key) {
+            return Some(key);
+        }
+        let (x, v, face) = parts(&key)?;
+        if !v.starts_with("xc") {
+            return None;
+        }
+        let kanji = v.ends_with('k');
+        let rank = |cs: &str| ["xc1-3-3", "xc1-2-2", "xc1-1-1"].iter().position(|r| *r == cs).unwrap_or(3);
+        let mut alike: Vec<&String> = self
+            .fonts
+            .keys()
+            .filter(|k| parts(k).is_some_and(|(kx, kv, kf)| kx == x && kf == face && kv != v && kv.starts_with("xc") && kv.ends_with('k') == kanji))
+            .collect();
+        alike.sort_by_key(|k| (rank(&parts(k).map(|p| p.1).unwrap_or_default()), (*k).clone()));
+        alike.first().map(|k| (*k).clone())
     }
 
     pub fn names(&self) -> Vec<String> {
@@ -263,6 +473,9 @@ pub fn font_files(dir: &std::path::Path) -> Vec<(String, std::path::PathBuf)> {
 #[derive(Default)]
 pub struct Cache {
     faces: HashMap<String, Rc<Face>>,
+    /// Installed masters already run, by their own names (None: the
+    /// master leaves no font).
+    masters: HashMap<String, Option<Rc<Face>>>,
 }
 
 impl Cache {
@@ -273,16 +486,31 @@ impl Cache {
         if let Some(f) = self.faces.get(&key) {
             return (f.clone(), None);
         }
-        if let Some(m) = lib.fonts.get(&key) {
-            if let Ok(fd) = font_vector(m) {
-                let f = Rc::new(Face::from_vector(fd));
+        if let Some(found) = lib.resolve(name) {
+            if let Some(face) = self.master(lib, found.name()) {
+                let f = Rc::new(face.mapped(CodeMap::between(&key, found.name())));
                 self.faces.insert(key, f.clone());
-                return (f, None);
+                let warning = match &found {
+                    Found::Font(_) => None,
+                    Found::Comparable(n) => Some(format!("font {name} is not installed: printed with {n}")),
+                    Found::Substitute(n) => Some(format!("font {name} is not installed: printed with the substitution font {n}")),
+                };
+                return (f, warning);
             }
         }
         let b = Builtin::for_name(name, lib.substitution.unwrap_or(Builtin::Sans));
         let f = Rc::new(Face::Stroke(b));
         self.faces.insert(key, f.clone());
         (f, Some(format!("font {name} is not installed: drawn with a built-in face")))
+    }
+
+    /// The face an installed master leaves, run once a job.
+    fn master(&mut self, lib: &FontLibrary, found: &str) -> Option<Rc<Face>> {
+        if let Some(f) = self.masters.get(found) {
+            return f.clone();
+        }
+        let f = lib.fonts.get(found).and_then(|m| font_vector(m).ok()).map(|fd| Rc::new(Face::from_vector(fd)));
+        self.masters.insert(found.to_string(), f.clone());
+        f
     }
 }
