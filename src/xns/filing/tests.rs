@@ -1,4 +1,5 @@
 //! The file service through its Courier calls, on a folder of the host.
+use crate::xns::courier::give_bulk;
 
 use super::*;
 use crate::store::Share;
@@ -79,7 +80,7 @@ fn store(s: &Arc<Service>, v: u16, sess: &[u8], dir: u32, attrs: &[Attribute], d
     write_sequence(&mut w, attrs);
     w.word(0).word(1).bytes(sess);
     match s.call(v, 12, &w.done()) {
-        Outcome::ReceiveBulk(f) => handle((f.0)(Ok(data.to_vec()))),
+        o @ (Outcome::ReceiveBulk(_) | Outcome::ReceiveSpool(_)) => handle(give_bulk(o, data)),
         o => panic!("store: {o:?}"),
     }
 }
@@ -256,12 +257,12 @@ fn a_serialized_folder_deserializes_into_the_same_tree() {
     write_sequence(&mut w, &[attr(NAME, string_value(b"Proj Again"))]);
     w.word(0).word(1).bytes(&sess);
     let args = w.done();
-    let Outcome::ReceiveBulk(f) = s.call(6, 16, &args) else { panic!("deserialize") };
-    handle((f.0)(Ok(bulk)));
+    let f = s.call(6, 16, &args);
+    handle(give_bulk(f, &bulk));
     assert_eq!(std::fs::read(dir.join("Proj Again/odd")).unwrap(), b"abc", "an odd length keeps its last byte out");
     assert_eq!(std::fs::read(dir.join("Proj Again/even")).unwrap(), b"abcd");
-    let Outcome::ReceiveBulk(f) = s.call(6, 16, &args) else { panic!("deserialize") };
-    assert!(matches!((f.0)(Ok(vec![0, 0, 0, 3, 0xff])), Outcome::Abort { error: 14, args } if args == [0, 2]), "formatIncorrect");
+    let f = s.call(6, 16, &args);
+    assert!(matches!(give_bulk(f, &[0, 0, 0, 3, 0xff]), Outcome::Abort { error: 14, args } if args == [0, 2]), "formatIncorrect");
 }
 
 #[test]
@@ -282,12 +283,12 @@ fn byte_ranges_read_and_write_in_filing_four_and_five_with_each_ones_end_of_file
         assert!(matches!(got, Outcome::ReturnWithBulk { ref bulk, .. } if bulk == b"789"), "version {v} reads to the end");
         let mut w = Writer::default();
         w.long(f).long(8).long(4).word(1).bytes(&sess);
-        let Outcome::ReceiveBulk(fin) = s.call(v, 23, &w.done()) else { panic!("replace bytes") };
-        returned((fin.0)(Ok(b"ABCD".to_vec())));
+        let fin = s.call(v, 23, &w.done());
+        returned(give_bulk(fin, b"ABCD"));
         let mut w = Writer::default();
         w.long(f).long(eof).long(1).word(1).bytes(&sess);
-        let Outcome::ReceiveBulk(fin) = s.call(v, 23, &w.done()) else { panic!("append bytes") };
-        returned((fin.0)(Ok(b"!".to_vec())));
+        let fin = s.call(v, 23, &w.done());
+        returned(give_bulk(fin, b"!"));
         assert_eq!(std::fs::read(dir.join(&name)).unwrap(), b"01234567ABCD!");
     }
 }
@@ -431,9 +432,9 @@ fn a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded() {
     w.long(d);
     write_sequence(&mut w, &[attr(NAME, string_value(b"Big"))]);
     w.word(0).word(1).bytes(&sess);
-    let Outcome::ReceiveBulk(f) = s.call(5, 12, &w.done()) else { panic!("store") };
+    let f = s.call(5, 12, &w.done());
     // SpaceError [allocationExceeded].
-    assert_eq!(aborted((f.0)(Ok(vec![2; 600]))), (13, vec![0, 0]));
+    assert_eq!(aborted(give_bulk(f, &[2; 600])), (13, vec![0, 0]));
 }
 
 #[test]
@@ -656,8 +657,8 @@ fn replace_renews_created_and_a_copy_keeps_created_but_takes_the_next_version() 
     w.long(f);
     write_sequence(&mut w, &[]);
     w.word(1).bytes(&sess);
-    let Outcome::ReceiveBulk(fin) = s.call(5, 14, &w.done()) else { panic!("replace") };
-    returned((fin.0)(Ok(b"two".to_vec())));
+    let fin = s.call(5, 14, &w.done());
+    returned(give_bulk(fin, b"two"));
     assert_ne!(value(&get_attributes(&s, 5, &sess, f, &[CREATED_ON]), CREATED_ON), long_value(1000));
 }
 
@@ -728,15 +729,15 @@ fn a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused() {
     w.long(d);
     write_sequence(&mut w, &[attr(NAME, string_value(b"Big"))]);
     w.word(0).word(1).bytes(&sess);
-    let Outcome::ReceiveBulk(f) = s.call(5, 12, &w.done()) else { panic!("store") };
-    assert_eq!(aborted((f.0)(Ok(vec![2; 1000]))), (13, vec![0, 0]));
+    let f = s.call(5, 12, &w.done());
+    assert_eq!(aborted(give_bulk(f, &[2; 1000])), (13, vec![0, 0]));
     let mut w = Writer::default();
     w.long(d);
     write_sequence(&mut w, &[attr(NAME, string_value(b"page"))]);
     w.word(0).word(1).bytes(&sess);
-    let Outcome::ReceiveBulk(f) = s.call(5, 12, &w.done()) else { panic!("store") };
+    let f = s.call(5, 12, &w.done());
     // InsertionError [fileNotUnique].
-    assert_eq!(aborted((f.0)(Ok(vec![3; 10]))), (10, vec![0, 1]));
+    assert_eq!(aborted(give_bulk(f, &[3; 10])), (10, vec![0, 1]));
 }
 
 /// GlobalView lists a volume's root with the filter type = 4098, and the
@@ -1055,8 +1056,8 @@ fn a_byte_range_starts_inside_the_file_marks_it_read_and_a_write_takes_every_byt
     // ReplaceBytes [first 1, count 1] with three bytes: all three go in.
     let mut w = Writer::default();
     w.long(f).long(1).long(1).word(1).bytes(&sess);
-    let Outcome::ReceiveBulk(fin) = s.call(5, 23, &w.done()) else { panic!("replace bytes") };
-    returned((fin.0)(Ok(b"abc".to_vec())));
+    let fin = s.call(5, 23, &w.done());
+    returned(give_bulk(fin, b"abc"));
     assert_eq!(std::fs::read(dir.join("Digits")).unwrap(), b"0abc");
 }
 
@@ -1070,8 +1071,8 @@ fn replace_keeps_a_created_date_the_client_gives_and_a_type_of_directory_makes_n
     w.long(f);
     write_sequence(&mut w, &[attr(CREATED_ON, long_value(2_600_000_000))]);
     w.word(1).bytes(&sess);
-    let Outcome::ReceiveBulk(fin) = s.call(5, 14, &w.done()) else { panic!("replace") };
-    returned((fin.0)(Ok(b"new".to_vec())));
+    let fin = s.call(5, 14, &w.done());
+    returned(give_bulk(fin, b"new"));
     assert_eq!(value(&get_attributes(&s, 5, &sess, f, &[CREATED_ON]), CREATED_ON), long_value(2_600_000_000));
     let mut w = Writer::default();
     w.long(d);
@@ -1227,7 +1228,49 @@ fn replace_with_a_data_size_writes_the_content_and_keeps_its_size() {
     w.long(f);
     write_sequence(&mut w, &[attr(DATA_SIZE, long_value(1024))]);
     w.word(1).bytes(&sess);
-    let Outcome::ReceiveBulk(fin) = s.call(5, 14, &w.done()) else { panic!("replace") };
-    returned((fin.0)(Ok(b"three".to_vec())));
+    let fin = s.call(5, 14, &w.done());
+    returned(give_bulk(fin, b"three"));
     assert_eq!(value(&get_attributes(&s, 5, &sess, f, &[DATA_SIZE]), DATA_SIZE), long_value(5));
+}
+
+#[test]
+fn a_store_larger_than_memory_bulk_data_goes_to_disk_whole_and_an_abandoned_one_leaves_nothing() {
+    use crate::xns::courier::{Call, Dispatch, Session, SST_BULK};
+    struct Filing(Arc<Service>);
+    impl Dispatch for Filing {
+        fn call(&self, c: &Call) -> Outcome {
+            self.0.call(c.version, c.procedure, &c.args)
+        }
+    }
+    let (s, dir) = service("bigstore");
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let message = |tid: u16, name: &[u8]| {
+        let mut w = Writer::default();
+        w.word(0).word(tid).long(PROGRAM).word(5).word(12).long(d);
+        write_sequence(&mut w, &[attr(NAME, string_value(name))]);
+        w.word(0).word(1).bytes(&sess);
+        w.done()
+    };
+    let f = Filing(s.clone());
+    let mut c = Session::default();
+    c.data(0, &[0, 3, 0, 3], false, &f);
+    assert!(c.data(0, &message(1, b"Big"), true, &f).is_empty(), "bulk data to come");
+    // SDS FS_Store has no limit: more than the memory bound arrives whole.
+    let chunk = vec![5u8; 1 << 20];
+    let total = MAX_BULK + chunk.len();
+    for _ in 0..total / chunk.len() - 1 {
+        assert!(c.data(SST_BULK, &chunk, false, &f).is_empty());
+    }
+    let out = c.data(SST_BULK, &chunk, true, &f);
+    assert_eq!(out[0].data[..2], [0, 2], "a return: {:?}", &out[0].data[..4.min(out[0].data.len())]);
+    assert_eq!(std::fs::metadata(dir.join("Big")).unwrap().len(), total as u64);
+    // A transfer given up mid-way leaves no file and no spool behind.
+    assert!(c.data(0, &message(2, b"Gone"), true, &f).is_empty());
+    c.data(SST_BULK, &chunk, false, &f);
+    let out = c.attention(1);
+    assert_eq!(out[0].data[..2], [0, 3], "an abort");
+    let left: Vec<String> = std::fs::read_dir(&dir).unwrap().flatten().map(|e| e.file_name().to_string_lossy().into_owned()).filter(|n| n != "Big" && !n.starts_with(".xns")).collect();
+    assert!(left.is_empty(), "{left:?}");
+    let _ = std::fs::remove_dir_all(&dir);
 }

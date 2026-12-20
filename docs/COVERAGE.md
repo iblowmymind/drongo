@@ -553,6 +553,7 @@ Read from SDS 12 and 14 `p10.v5` and `p10.v4` (one code base); the full notes ar
 - A file another handle has open is AccessError [fileInUse] for Delete, Move and renames; locks conflict the same way.
 - Close deletes a temporary file. Replace and ReplaceBytes make the file created and modified now by the caller. A copy keeps its created time but not its version or position, and is unread and not temporary.
 - Only immediate bulk data is taken: a null or third-party source or sink is TransferError [aborted].
+- Store and Replace write their bulk data to disk as it arrives, with no limit but the disk's (SDS FS_Store reads the stream 10000 bytes at a time into the file and drops dataSize); space is checked once it has all landed, and a transfer given up leaves nothing. A source that goes back to Courier packets before its end of message, or sends an attention, has given up (GlobalView NSDataStreamImpl): TransferError [aborted]. Deserialize still reads the serialized tree into memory, at most 64 MiB, and ReplaceBytes the file it changes.
 - Filing 4 clients give and get access entries as one set word and storedSize, subtreeSize and subtreeSizeLimit in pages.
 
 - A file whose stored type is text is retrieved (and serialized) with each LF as CR (`IsXnsAsciiFile`); Store keeps what it is given.

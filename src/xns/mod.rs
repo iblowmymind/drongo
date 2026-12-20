@@ -24,10 +24,11 @@ pub mod mail;
 pub mod netmgt;
 pub mod wsinfo;
 pub mod spp;
+pub mod spool;
 
 use super::{services::Services, PupNet, ET_XNS};
 use crate::chs::{self, property, Name};
-use courier::{Call, Dispatch, Finish, Outcome, Reject, Session, Writer};
+use courier::{Call, Dispatch, Finish, Outcome, Reject, Session, SpoolFinish, Writer};
 use idp::{Addr, Packet};
 use std::collections::hash_map::Entry;
 use std::collections::HashMap;
@@ -273,7 +274,7 @@ impl Dispatch for Programs {
     fn call(&self, call: &Call) -> Outcome {
         let mut outcome = self.answer(call);
         // A call that takes bulk data ends later: trace how, then.
-        if let (true, Some(t)) = (matches!(outcome, Outcome::ReceiveBulk(_)), &self.traces) {
+        if let (true, Some(t)) = (matches!(outcome, Outcome::ReceiveBulk(_) | Outcome::ReceiveSpool(_)), &self.traces) {
             outcome = traced_bulk_end(outcome, t.clone(), call);
         }
         if let Some(t) = &self.traces {
@@ -311,17 +312,26 @@ fn ended_connection(c: &spp::Connection<Courier>, how: &str, now: Duration) -> S
 /// A call taking bulk data, with how it ends written to the Courier
 /// trace: how many bytes came, or that the source gave up, and the answer.
 fn traced_bulk_end(outcome: Outcome, t: Arc<crate::trace::Traces>, call: &Call) -> Outcome {
-    let Outcome::ReceiveBulk(finish) = outcome else { return outcome };
     let head = format!("program {} version {} procedure {}", call.program, call.version, call.procedure);
-    Finish::outcome(move |got| {
-        let took = match &got {
-            Ok(b) => format!("bulk data {} bytes taken", b.len()),
-            Err(_) => "bulk data aborted".to_string(),
-        };
-        let end = (finish.0)(got);
-        t.write(crate::trace::COURIER, &format!("{head}: {took}; {}", ended(&end)));
-        end
-    })
+    let took = |got: Result<u64, &courier::Aborted>| match got {
+        Ok(n) => format!("bulk data {n} bytes taken"),
+        Err(_) => "bulk data aborted".to_string(),
+    };
+    match outcome {
+        Outcome::ReceiveBulk(finish) => Finish::outcome(move |got| {
+            let took = took(got.as_ref().map(|b| b.len() as u64));
+            let end = (finish.0)(got);
+            t.write(crate::trace::COURIER, &format!("{head}: {took}; {}", ended(&end)));
+            end
+        }),
+        Outcome::ReceiveSpool(SpoolFinish(spool, finish)) => SpoolFinish::outcome(spool, move |got| {
+            let took = took(got.as_ref().map(spool::Spool::len));
+            let end = finish(got);
+            t.write(crate::trace::COURIER, &format!("{head}: {took}; {}", ended(&end)));
+            end
+        }),
+        other => other,
+    }
 }
 
 /// The arguments the Courier trace shows, as hexadecimal words (the
@@ -355,7 +365,7 @@ fn ended(o: &Outcome) -> String {
             if words.is_empty() { format!("abort {error}") } else { format!("abort {error} [{}]", words.join(", ")) }
         }
         Outcome::Reject(r) => format!("reject {r:?}"),
-        Outcome::ReceiveBulk(_) => "bulk data to come".into(),
+        Outcome::ReceiveBulk(_) | Outcome::ReceiveSpool(_) => "bulk data to come".into(),
         Outcome::Stream { .. } => "return, stream follows".into(),
     }
 }

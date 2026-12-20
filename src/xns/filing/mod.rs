@@ -18,7 +18,8 @@ pub mod tree;
 use super::authentication::{self, Credentials};
 use super::Directory;
 use crate::chs::Name;
-use super::courier::{Aborted, Bulk, Finish, Malformed, Outcome, Reader, Reject, Writer, MAX_BULK};
+use super::courier::{Aborted, Bulk, Finish, Malformed, Outcome, Reader, Reject, SpoolFinish, Writer, MAX_BULK};
+use super::spool::Spool;
 use attributes::*;
 use std::collections::HashMap;
 use std::io;
@@ -247,6 +248,8 @@ enum Done {
     Return(Vec<u8>),
     Bulk(Vec<u8>, Vec<u8>),
     Receive(Box<dyn FnOnce(&Service, Vec<u8>) -> Result<Vec<u8>, Fail> + Send>),
+    /// Bulk data onto disk as it comes (into the spool), then the rest.
+    Spool(Spool, Box<dyn FnOnce(&Service, Spool) -> Result<Vec<u8>, Fail> + Send>),
     NoSuchProcedure,
 }
 
@@ -561,6 +564,18 @@ impl Service {
                         Ok(results) => Outcome::Return(results),
                         Err(f) => f.outcome(version),
                     },
+                    Err(Aborted) => Fail::Transfer(TransferProblem::Aborted).outcome(version),
+                })
+            }
+            Done::Spool(spool, then) => {
+                let me = self.clone();
+                SpoolFinish::outcome(spool, move |got| match got {
+                    Ok(spool) => match then(&me, spool) {
+                        Ok(results) => Outcome::Return(results),
+                        Err(f) => f.outcome(version),
+                    },
+                    // SDS FS_Store: "BDT transfer aborted", and the file
+                    // is deleted (the spool goes when dropped).
                     Err(Aborted) => Fail::Transfer(TransferProblem::Aborted).outcome(version),
                 })
             }
@@ -1810,13 +1825,24 @@ impl Service {
                 let d = try_!(self.directory(dir, s));
                 try_!(self.effective(dir, &d, s, crate::volumes::rights::ADD));
                 try_!(self.implicit(&[Some(&d)], s, true));
-                Done::Receive(Box::new(move |me: &Service, data: Vec<u8>| -> Result<Vec<u8>> {
-                    me.room(&d, data.len())?;
-                    me.subtree_room(&d, data.len())?;
+                // SDS FS_Store writes the stream to disk as it comes, with
+                // no limit; space is looked at once it has all landed.
+                let spool = try_!(self.tree.path(&d).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient)).and_then(|p| Ok(Spool::create(&p)?)));
+                Done::Spool(spool, Box::new(move |me: &Service, mut spool: Spool| -> Result<Vec<u8>> {
+                    let len = usize::try_from(spool.len()).unwrap_or(usize::MAX);
+                    me.room(&d, len)?;
+                    me.subtree_room(&d, len)?;
                     if serialized {
+                        // A serialized tree is read whole: it is held in
+                        // memory, so it is bounded.
+                        let data = spool.read(MAX_BULK)?.ok_or(Fail::Space(SpaceProblem::MediumFull))?;
                         me.open_handle(serial::deserialize(me, &d, &attrs, &data, s)?, s, controls)
                     } else {
-                        me.created_handle(me.create(&d, &attrs, s, Some(&data))?, s, controls)
+                        let n = me.create(&d, &attrs, s, None)?;
+                        if !me.tree.is_dir(&n) {
+                            spool.keep(&me.tree.path(&n).ok_or(Fail::Access(AccessProblem::FileNotFound))?)?;
+                        }
+                        me.created_handle(n, s, controls)
                     }
                 }))
             }
@@ -1864,9 +1890,11 @@ impl Service {
                 }
                 try_!(immediate(source));
                 try_!(self.implicit(&[Some(&n), self.tree.parent(&n).as_ref()], s, true));
-                Done::Receive(Box::new(move |me: &Service, data: Vec<u8>| -> Result<Vec<u8>> {
+                let spool = try_!(self.tree.path(&n).and_then(|p| p.parent().map(Path::to_path_buf)).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient)).and_then(|p| Ok(Spool::create(&p)?)));
+                Done::Spool(spool, Box::new(move |me: &Service, spool: Spool| -> Result<Vec<u8>> {
                     let path = me.tree.path(&n).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient))?;
-                    let growth = data.len().saturating_sub(path.metadata().map_or(0, |m| m.len() as usize));
+                    let len = usize::try_from(spool.len()).unwrap_or(usize::MAX);
+                    let growth = len.saturating_sub(path.metadata().map_or(0, |m| m.len() as usize));
                     me.room(&n, growth)?;
                     me.subtree_room(&n, growth)?;
                     // Created and modified are now and the caller unless
@@ -1875,7 +1903,7 @@ impl Service {
                     let mut meta = me.tree.meta(&n);
                     me.touch_content(&mut meta, s);
                     me.apply(&mut meta, &attrs, Applied::WithContent)?;
-                    crate::fs::write_atomic(&path, &data)?;
+                    spool.keep(&path)?;
                     me.tree.set_meta(&n, meta)?;
                     Ok(Vec::new())
                 }))

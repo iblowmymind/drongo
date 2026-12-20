@@ -43,9 +43,9 @@ fn temp(tag: &str) -> std::path::PathBuf {
 
 /// A finished bulk transfer, for calls that receive one.
 fn finish(o: Outcome, random: &mut Random) {
-    if let Outcome::ReceiveBulk(finish) = o {
+    if matches!(o, Outcome::ReceiveBulk(_) | Outcome::ReceiveSpool(_)) {
         let n = random.next() as usize % 400;
-        let _ = (finish.0)(Ok(random.bytes(n)));
+        let _ = crate::xns::courier::give_bulk(o, &random.bytes(n));
     }
 }
 

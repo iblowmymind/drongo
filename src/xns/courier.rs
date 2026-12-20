@@ -10,6 +10,7 @@
 //! between the call and its return, in subsequence type 1 ending with an
 //! end of message (CrRPCSImpl's ServerSendBulkData).
 
+use super::spool::Spool;
 use super::spp::Out;
 
 pub const VERSION: u16 = 3;
@@ -22,7 +23,8 @@ pub const SST_COURIER: u8 = 0;
 pub const SST_BULK: u8 = 1;
 /// The most bytes of a session's message kept before it is given up.
 const MAX_MESSAGE: usize = 64 * 1024;
-/// The most bulk data taken from a client for one call.
+/// The most bulk data taken into memory from a client for one call (a
+/// call that spools it to disk has no limit).
 pub const MAX_BULK: usize = 64 << 20;
 
 /// Reject reasons (Courier 4.3.3).
@@ -47,6 +49,8 @@ pub enum Outcome {
     /// The call has an immediate source: take its bulk data, then finish
     /// the call with it.
     ReceiveBulk(Finish),
+    /// The same, with the bulk data written to disk as it comes.
+    ReceiveSpool(SpoolFinish),
     /// Return the results, and the connection carries the stream from
     /// then on (GAP: a terminal session after Create).
     Stream { results: Vec<u8>, stream: Box<dyn Stream> },
@@ -250,6 +254,42 @@ impl Call {
     }
 }
 
+/// The rest of a call that takes bulk data onto disk: the spool it
+/// goes into, and what is done with it once it is all there.
+pub struct SpoolFinish(pub Spool, pub Box<dyn FnOnce(Result<Spool, Aborted>) -> Outcome + Send>);
+
+impl SpoolFinish {
+    pub fn outcome(spool: Spool, f: impl FnOnce(Result<Spool, Aborted>) -> Outcome + Send + 'static) -> Outcome {
+        Outcome::ReceiveSpool(SpoolFinish(spool, Box::new(f)))
+    }
+}
+
+impl std::fmt::Debug for SpoolFinish {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "SpoolFinish({:?})", self.0)
+    }
+}
+
+impl PartialEq for SpoolFinish {
+    fn eq(&self, _: &SpoolFinish) -> bool {
+        false
+    }
+}
+
+/// A call waiting for bulk data, given `data` as all of it: for tests
+/// that drive procedures without a connection.
+#[cfg(test)]
+pub fn give_bulk(o: Outcome, data: &[u8]) -> Outcome {
+    match o {
+        Outcome::ReceiveBulk(f) => (f.0)(Ok(data.to_vec())),
+        Outcome::ReceiveSpool(SpoolFinish(mut spool, f)) => match spool.write(data) {
+            Ok(()) => f(Ok(spool)),
+            Err(_) => f(Err(Aborted)),
+        },
+        o => panic!("no bulk data was asked for: {o:?}"),
+    }
+}
+
 /// The message answering call `tid` with `outcome`, and the bulk data that
 /// goes before it.
 pub fn answer(tid: u16, outcome: Outcome) -> (Option<Vec<u8>>, Vec<u8>) {
@@ -259,7 +299,7 @@ pub fn answer(tid: u16, outcome: Outcome) -> (Option<Vec<u8>>, Vec<u8>) {
         Outcome::ReturnWithBulk { bulk, results } => (Some(bulk), w.word(RETURN).word(tid).bytes(&results).done()),
         Outcome::Abort { error, args } => (None, w.word(ABORT).word(tid).word(error).bytes(&args).done()),
         // A call cannot wait for bulk data twice.
-        Outcome::ReceiveBulk(_) => (None, w.word(REJECT).word(tid).word(3).done()),
+        Outcome::ReceiveBulk(_) | Outcome::ReceiveSpool(_) => (None, w.word(REJECT).word(tid).word(3).done()),
         Outcome::Stream { results, .. } => (None, w.word(RETURN).word(tid).bytes(&results).done()),
         Outcome::Reject(reason) => {
             w.word(REJECT).word(tid);
@@ -286,9 +326,47 @@ enum Phase {
     Open,
     /// Taking a call's bulk data (subsequence type 1, to its end of
     /// message) before finishing it.
-    Receiving { tid: u16, finish: Finish, data: Vec<u8> },
+    Receiving { tid: u16, into: Into },
     /// The connection is a stream now.
     Stream(Box<dyn Stream>),
+}
+
+/// Where bulk data being taken goes.
+enum Into {
+    Memory { finish: Finish, data: Vec<u8> },
+    Disk(SpoolFinish),
+}
+
+impl Into {
+    fn len(&self) -> u64 {
+        match self {
+            Into::Memory { data, .. } => data.len() as u64,
+            Into::Disk(s) => s.0.len(),
+        }
+    }
+
+    /// Take more; Err when it cannot be (too much for memory, or the disk
+    /// refused it).
+    fn take(&mut self, more: &[u8]) -> Result<(), Aborted> {
+        match self {
+            Into::Memory { data, .. } if data.len() + more.len() > MAX_BULK => Err(Aborted),
+            Into::Memory { data, .. } => {
+                data.extend_from_slice(more);
+                Ok(())
+            }
+            Into::Disk(s) => s.0.write(more).map_err(|_| Aborted),
+        }
+    }
+
+    fn finish(self, got: Result<(), Aborted>) -> Outcome {
+        match self {
+            Into::Memory { finish, data } => (finish.0)(got.map(|()| data)),
+            Into::Disk(SpoolFinish(mut spool, finish)) => {
+                let got = got.and_then(|()| spool.close().map_err(|_| Aborted));
+                finish(got.map(|()| spool))
+            }
+        }
+    }
 }
 
 /// One Courier session on an SPP connection.
@@ -319,20 +397,17 @@ impl Session {
             return s.data(sst, data, eom);
         }
         let mut out = Vec::new();
-        if let Phase::Receiving { data: bulk, .. } = &mut self.phase {
+        if let Phase::Receiving { into, .. } = &mut self.phase {
             if sst != SST_BULK {
                 // The subsequence type changed before the end of the
                 // message: the source gave the transfer up (GlobalView
                 // NSDataStreamImpl), and what follows is Courier again.
                 self.finish_bulk(Err(Aborted), &mut out);
-            } else if bulk.len() + data.len() > MAX_BULK {
-                self.finish_bulk(Err(Aborted), &mut out);
-                return out;
             } else {
-                bulk.extend_from_slice(data);
-                if eom {
-                    let all = std::mem::take(bulk);
-                    self.finish_bulk(Ok(all), &mut out);
+                match into.take(data) {
+                    Err(Aborted) => self.finish_bulk(Err(Aborted), &mut out),
+                    Ok(()) if eom => self.finish_bulk(Ok(()), &mut out),
+                    Ok(()) => {}
                 }
                 return out;
             }
@@ -360,7 +435,8 @@ impl Session {
             let msg = std::mem::take(&mut self.input);
             if let Some(call) = Call::parse(&msg) {
                 match programs.call(&call) {
-                    Outcome::ReceiveBulk(finish) => self.phase = Phase::Receiving { tid: call.tid, finish, data: Vec::new() },
+                    Outcome::ReceiveBulk(finish) => self.phase = Phase::Receiving { tid: call.tid, into: Into::Memory { finish, data: Vec::new() } },
+                    Outcome::ReceiveSpool(s) => self.phase = Phase::Receiving { tid: call.tid, into: Into::Disk(s) },
                     Outcome::Stream { results, mut stream } => {
                         answer_out(call.tid, Outcome::Return(results), &mut out);
                         out.extend(stream.poll());
@@ -382,9 +458,9 @@ impl Session {
     }
 
     /// The bytes a bulk transfer under way has brought so far.
-    pub fn receiving(&self) -> Option<usize> {
+    pub fn receiving(&self) -> Option<u64> {
         match &self.phase {
-            Phase::Receiving { data, .. } => Some(data.len()),
+            Phase::Receiving { into, .. } => Some(into.len()),
             _ => None,
         }
     }
@@ -406,9 +482,9 @@ impl Session {
         out
     }
 
-    fn finish_bulk(&mut self, got: Result<Vec<u8>, Aborted>, out: &mut Vec<Out>) {
-        if let Phase::Receiving { tid, finish, .. } = std::mem::replace(&mut self.phase, Phase::Open) {
-            answer_out(tid, (finish.0)(got), out);
+    fn finish_bulk(&mut self, got: Result<(), Aborted>, out: &mut Vec<Out>) {
+        if let Phase::Receiving { tid, into } = std::mem::replace(&mut self.phase, Phase::Open) {
+            answer_out(tid, into.finish(got), out);
         }
     }
 }
