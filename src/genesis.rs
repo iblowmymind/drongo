@@ -222,7 +222,16 @@ pub fn dialog(p: &Prefix, term: &mut dyn Term) -> Result<(), Stop> {
             }
         };
         let admin_description = ask(term, "Description", Echo::Plain)?;
-        let file_service = ask(term, "\"Home\" File Service", Echo::Plain)?;
+        // Services gives this question no help; genesis also makes the
+        // File Service it names, so "?" says so (a Drongo addition).
+        let help = format!("The File Service that keeps this administrator's files. Genesis makes it on this server\nwith its first volume. Type any name, such as the server's own name ({}); a name\nwithout a domain and organization is in {}:{}.", here.object, here.domain, here.organization);
+        let file_service = loop {
+            match exec::ask_helped(term, "\"Home\" File Service", Echo::Plain, "", &mut |t| t.put(&format!("{help}\n"))) {
+                Err(Stop::Cancel) => continue,
+                Ok(name) if name.is_empty() => continue,
+                r => break r?,
+            }
+        };
         if !yes(term, "Confirm this User information? (Y/N)")? {
             continue;
         }
@@ -314,6 +323,18 @@ mod tests {
         assert!(!t.out.contains("secret"), "{}", t.out);
         assert!(done(&p));
         assert_eq!(p.get(SERVER, "Network Number").as_deref(), Some("134"));
+    }
+
+    #[test]
+    fn a_question_mark_at_the_home_file_service_says_what_to_type_and_an_empty_answer_asks_again() {
+        let p = Prefix::open(&temp("homefs")).unwrap();
+        let keys = "1050\rServices:Home:Chaos\rservices server\ry\rBlue\r\rsecret\rsecret\rblue\r?\rServices\ry\r";
+        let mut t = exec::term::Script::typing(keys);
+        let r = dialog(&p, &mut t);
+        assert!(r.is_ok(), "{}", t.out);
+        assert!(t.out.contains("\"Home\" File Service:  ?\nThe File Service that keeps this administrator's files."), "{}", t.out);
+        assert!(t.out.contains("such as the server's own name (Services); a name\nwithout a domain and organization is in Home:Chaos.\n\"Home\" File Service:  \n\"Home\" File Service:  Services\n"), "{}", t.out);
+        assert!(done(&p));
     }
 
     #[test]
