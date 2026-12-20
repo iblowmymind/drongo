@@ -145,7 +145,7 @@ fn a_3270_device_session_reaches_the_hosts_tn3270_server_while_emulation_runs() 
     while t.output.recv_timeout(Duration::from_secs(3)).is_ok() {}
     assert!(matches!(gw.open(dev(1), "WS"), Err(Refusal::TransmissionMediumUnavailable)));
 
-    let out = run(&srv, "external communication service\rdelete ibm 3270 host\rDevelopment\ry\r");
+    let out = run(&srv, "external communication service\rdelete ibm 3270 host\r1\ry\r");
     assert!(out.contains("Warning: Development is the default host for a port. Delete it? (Y/N)"), "{out}");
     assert!(out.contains("The IBM 3270 Host named Development has been deleted."), "{out}");
     assert!(srv.chs.lookup(&Name::new("Development", "Drongo", "Xerox")).is_err());
@@ -155,14 +155,13 @@ fn a_3270_device_session_reaches_the_hosts_tn3270_server_while_emulation_runs() 
 fn every_family_has_its_own_commands_and_the_later_ones_keep_their_words() {
     let srv = server("families");
     srv.stop_service(Service::ExternalCommunication).unwrap();
-    let out = run(&srv, "external communication service\radd rs232c port\rNecLine\rNEC\r9\r1\r4\rn\r1\r1\r1\r13\ry\rn\radd nec 6300 host\rTokyo\rNEC host\r1\rn\r5\r100\r2\rn\r9\ry\rn\ry\rn\rlist nec 6300 host\rlist siemens 9750 hosts\rdelete nec 6300 host\rOsaka\rdelete nec 6300 host\rTokyo\r");
+    let out = run(&srv, "external communication service\radd rs232c port\rNecLine\rNEC\r9\r1\r4\rn\r1\r1\r1\r13\ry\rn\radd nec 6300 host\rTokyo\rNEC host\r1\rn\r5\r100\r2\rn\r9\ry\rn\ry\rn\rlist nec 6300 host\rlist siemens 9750 hosts\rdelete nec 6300 host\r1\r");
     for want in [
         "Language supported by this Emulated 6300 Controller\n",
         "Add Another Emurated 6300 Controller to this NEC 6300 Host? (Y/N)",
         "Done.  Tokyo (NEC 6300 Host) added.",
         "Name   Tokyo\n",
         "No Siemens 9750 Hosts found.",
-        "A NEC 6300 Host entry for Osaka cannot be found in configuration data file.",
         "The NEC 6300 Host named Tokyo has been deleted\n",
     ] {
         assert!(out.contains(want), "{want:?} in {out}");
@@ -213,4 +212,26 @@ fn a_siemens_9750_host_takes_addresses_0_to_7_one_buffer_size_and_is_registered_
     let munich = Name::new("Munich", "Drongo", "Xerox");
     assert_eq!(srv.chs.retrieve_item(&munich, property::SIEMENS_9750_HOST_DATA).unwrap().1, want);
     assert_eq!(crate::chs::item_string(&srv.chs.retrieve_item(&munich, property::SIEMENS_9750_HOST).unwrap().1).as_deref(), Some("BS2000"));
+}
+
+#[test]
+fn delete_chooses_the_host_from_the_list_and_takes_its_clearinghouse_entry_before_asking_about_a_default_host() {
+    let srv = server("delete");
+    srv.stop_service(Service::ExternalCommunication).unwrap();
+    run(&srv, &format!("external communication service\r{SNA_PORT}"));
+    // No hosts yet: IBM says so; Siemens, as its catch phrase does, says
+    // there are no ports.
+    let out = run(&srv, "external communication service\rdelete ibm 3270 host\rdelete siemens 9750 host\r");
+    assert!(out.contains("No IBM 3270 Hosts found.\n") && out.contains("No RS232C ports found.\n"), "{out}");
+    let typed = "external communication service\radd ibm 3270 host\rDevelopment\rDev\r1\rn\r193\r265\r2\rn\r9\ry\rn\r\ry\rn\rassign ibm 3270 default host\r1\r1\r";
+    run(&srv, typed);
+    // Delete offers the hosts as Change does, and never asks for a name;
+    // the Clearinghouse entry is gone before the default host is asked
+    // about, so a No keeps the configuration's entry only.
+    let out = run(&srv, "external communication service\rdelete ibm 3270 host\r1\rn\r");
+    assert!(out.contains("        Possible IBM 3270 Hosts are\n        1    Development\n"), "{out}");
+    assert!(!out.contains("Enter the name of the IBM 3270 Host to delete"), "{out}");
+    assert!(out.contains("Warning: Development is the default host for a port. Delete it? (Y/N)"), "{out}");
+    assert!(srv.chs.lookup(&Name::new("Development", "Drongo", "Xerox")).is_err(), "the Clearinghouse entry goes first");
+    assert!(srv.ecs.host(Family::Ibm3270, "Development:Drongo:Xerox").unwrap().is_some());
 }

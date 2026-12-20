@@ -98,11 +98,6 @@ fn exists(f: Family, name: &str) -> String {
     }
 }
 
-fn not_found(f: Family, name: &str) -> String {
-    let article = if f == Family::Ibm3270 { "An" } else { "A" };
-    format!("{article} {} entry for {name} cannot be found in configuration data file.", kind(f))
-}
-
 fn none_found(f: Family) -> String {
     format!("No {} Hosts found.", f.name())
 }
@@ -323,11 +318,13 @@ fn add<const F: u8>(s: &mut Session) -> Outcome {
     }
 }
 
-/// Choose one of a family's hosts from the list.
-fn choose_host(s: &mut Session, f: Family) -> Result<Option<Host>, Stop> {
+/// Choose one of a family's hosts from the list ("Possible ... Hosts
+/// are"), as Change, Delete and Assign do; `none` is said when the family
+/// has none.
+fn choose_host(s: &mut Session, f: Family, none: &str) -> Result<Option<Host>, Stop> {
     let all = s.server.ecs.hosts(f).unwrap_or_default();
     if all.is_empty() {
-        s.say(&none_found(f))?;
+        s.say(none)?;
         return Ok(None);
     }
     let names: Vec<String> = all.iter().map(|h| short(&h.name).to_string()).collect();
@@ -336,42 +333,47 @@ fn choose_host(s: &mut Session, f: Family) -> Result<Option<Host>, Stop> {
 
 fn change<const F: u8>(s: &mut Session) -> Outcome {
     let f = family::<F>();
-    let Some(was) = choose_host(s, f)? else { return Ok(()) };
+    let Some(was) = choose_host(s, f, &none_found(f))? else { return Ok(()) };
     if let Some(h) = ask_host(s, f, Some(&was))? {
         save(s, Some(&was), &h, "changed")?;
     }
     Ok(())
 }
 
+/// Delete ... Host (ECServiceConfig's IBMHostSvcUserInterfaceImpl entry
+/// 9, SiemensHostSvcUserInterfaceImpl entry 7, FujiHostSvcUserInterfaceImpl
+/// entries 18, 15, 12 and 22): the host is chosen from the family's list
+/// (the "Enter the name of the ... Host to delete" texts are never used);
+/// its Clearinghouse entry is deleted first, then the configuration's,
+/// which asks before deleting a port's default host.  When the
+/// Clearinghouse entry cannot be deleted, IBM and Siemens ask whether to
+/// delete the configuration's anyway, and the later families ask with
+/// their warning.  Siemens says "No RS232C ports found." when it has no
+/// hosts, as its catch phrase does.
 fn delete<const F: u8>(s: &mut Session) -> Outcome {
     let f = family::<F>();
-    let typed = s.ask(&format!("Enter the name of the {} to delete", kind(f)))?;
-    let typed = typed.trim();
-    if typed.is_empty() {
-        return Ok(());
-    }
-    let name = s.server.qualify(typed);
-    let Some(h) = s.server.ecs.host(f, &name).ok().flatten() else { return say(s, &not_found(f, typed)) };
-    if s.server.ecs.is_default_host(&h.name).unwrap_or(false) && !s.confirm(&format!("Warning: {typed} is the default host for a port. Delete it?"))? {
-        return Ok(());
-    }
+    let none = if f == Family::Siemens9750 { "No RS232C ports found.".to_string() } else { none_found(f) };
+    let Some(h) = choose_host(s, f, &none)? else { return Ok(()) };
+    let name = short(&h.name).to_string();
     if f.property().is_some() {
         let n = crate::chs::Name::parse(&h.name, &crate::chs::Name::default());
         if s.server.chs.delete_object(&n).is_err() && s.server.chs.lookup(&n).is_ok() {
             let anyway = if f.western() {
-                s.confirm(&format!("{typed} can't be deleted from Clearinghouse. Delete from configuration data file anyway?"))?
+                format!("{name} can't be deleted from Clearinghouse. Delete from configuration data file anyway?")
             } else {
-                s.say(&format!("Warning: The {} Host entry for {typed} could not be deleted from the Clearinghouse", f.name().split(' ').next().unwrap_or("")))?;
-                true
+                format!("Warning: The {} Host entry for {name} could not be deleted from the Clearinghouse", f.name().split(' ').next().unwrap_or(""))
             };
-            if !anyway {
+            if !s.confirm(&anyway)? {
                 return Ok(());
             }
         }
     }
+    if s.server.ecs.is_default_host(&h.name).unwrap_or(false) && !s.confirm(&format!("Warning: {name} is the default host for a port. Delete it?"))? {
+        return Ok(());
+    }
     let _ = s.server.ecs.delete_host(&h.name);
     let period = if f.western() { "." } else { "" };
-    say(s, &format!("The {} named {typed} has been deleted{period}", kind(f)))
+    say(s, &format!("The {} named {name} has been deleted{period}", kind(f)))
 }
 
 /// Make one of a port's hosts the one it reaches by default.
