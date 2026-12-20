@@ -17,6 +17,17 @@ use std::time::Duration;
 const HARDWARE: &[&str] = &["DLion", "DLionTrident", "Dove", "DLight", "Duke", "Bounty", "Alto", "Dolphin", "Dorado"];
 const KINDS: &[&str] = &["Boot", "Germ", "Microcode"];
 
+/// A boot file kind's label; the kind sent to the server (and any the
+/// server sends that isn't known here) stays as it is.
+fn kind_label(kind: &str) -> String {
+    match kind {
+        "Boot" => t!("boot-kind-boot"),
+        "Germ" => t!("boot-kind-germ"),
+        "Microcode" => t!("boot-kind-microcode"),
+        other => other.to_string(),
+    }
+}
+
 /// A boot file waiting for its number.
 #[derive(Clone, Debug, Default)]
 struct Numbering {
@@ -102,16 +113,16 @@ fn plan(picked: Vec<PathBuf>) -> (Vec<kit::Job>, Vec<String>) {
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     st.files.keep_fresh(here.conn, "boot.files", json!({}), Duration::from_secs(10));
     let stats = here.snap.boot.unwrap_or_default();
-    super::services::header(ui, here, "BS", "Boot Service", "", |ui, here| {
-        if !st.adding.running() && here.button(ui, "boot.file.put", "Add Boot Files…") {
-            let picked = kit::pick_files("Add Boot Files");
+    super::services::header(ui, here, "BS", &t!("boot-title"), "", |ui, here| {
+        if !st.adding.running() && here.button(ui, "boot.file.put", &t!("boot-add-files")) {
+            let picked = kit::pick_files(&t!("boot-add-files-title"));
             if !picked.is_empty() {
                 let (jobs, alone) = plan(picked);
                 st.numbering.extend(alone.into_iter().map(|file| Numbering { file, ..Numbering::default() }));
-                st.adding = kit::Batch::new("Adding boot files", jobs);
+                st.adding = kit::Batch::new(&t!("boot-adding-files"), jobs);
             }
         }
-        if ui.button("Reload").clicked() {
+        if ui.button(t!("boot-reload")).clicked() {
             st.files.request(here.conn, "boot.files", json!({}));
         }
     });
@@ -121,52 +132,52 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     widgets::page(ui, |ui| {
         let added = st.adding.answers().iter().filter(|(j, _)| j.method == "boot.file.put").count();
         let missing: Vec<String> = st.adding.answers().iter().flat_map(|(_, v)| v.get("missing").and_then(Value::as_array).cloned().unwrap_or_default()).filter_map(|m| m.as_str().map(str::to_string)).collect();
-        let mut text = format!("Added {added} boot file{}.", kit::plural(added));
-        if !missing.is_empty() {
-            text.push_str(&format!(" The profile also names {} that weren't beside it: {}.", missing.len(), missing.join(", ")));
-        }
+        let text = if missing.is_empty() { t!("boot-added-files", count = added) } else { t!("boot-added-files-missing", count = added, missing = missing.len(), names = missing.join(", ")) };
         if st.adding.show(ui, &text) {
             st.adding = kit::Batch::default();
         }
         numbering(ui, here, st);
         let tiles = [
-            ("Boot files asked for", stats.boot_requested),
-            ("Boot files sent", stats.boot_sent),
-            ("Microcode asked for", stats.microcode_requested),
-            ("Microcode sent", stats.microcode_sent),
+            (t!("boot-tile-boot-requested"), stats.boot_requested),
+            (t!("boot-tile-boot-sent"), stats.boot_sent),
+            (t!("boot-tile-microcode-requested"), stats.microcode_requested),
+            (t!("boot-tile-microcode-sent"), stats.microcode_sent),
         ];
         ui.columns(4, |c| {
             for (ui, (l, n)) in c.iter_mut().zip(tiles) {
-                kit::tile(ui, l, &kit::count(n as f64), "", None);
+                kit::tile(ui, &l, &kit::count(n as f64), "", None);
             }
         });
         ui.add_space(8.);
         let since = crate::fleet::now_unix() - 3600;
-        widgets::card(ui, "Boot files sent per second", |ui| {
+        widgets::card(ui, &t!("boot-sent-per-second"), |ui| {
             let s = here.conn.history(|h| h.rate("boot.sent", since));
-            kit::graph(ui, 70., &[("sent/s", s)], &|v| format!("{v:.2}"));
+            let series = t!("boot-graph-sent");
+            kit::graph(ui, 70., &[(series.as_str(), s)], &|v| format!("{v:.2}"));
         });
         let Some(files) = st.files.show(ui).cloned() else { return };
         kit::split(ui, 0.55, |ui, side| match side {
-            kit::Side::Left => widgets::card(ui, "Boot mapping", |ui| {
+            kit::Side::Left => widgets::card(ui, &t!("boot-mapping"), |ui| {
                 if files.profile.is_empty() {
-                    widgets::hint(ui, "No boot numbers are set up yet. Add a BootService.profile, or give a boot file a number.");
+                    widgets::hint(ui, &t!("boot-mapping-empty"));
                     return;
                 }
                 let missing = ui.visuals().warn_fg_color;
-                kit::table(ui, "boot-profile", &["Number", "Machine", "Kind", "File"], None, files.profile.len(), None, 320., |r, c, ui| {
+                let headers = [t!("boot-col-number"), t!("boot-col-machine"), t!("boot-col-kind"), t!("boot-col-file")];
+                let headers: Vec<&str> = headers.iter().map(String::as_str).collect();
+                kit::table(ui, "boot-profile", &headers, None, files.profile.len(), None, 320., |r, c, ui| {
                     let Some(e) = files.profile.get(r) else { return };
                     match c {
                         0 => drop(ui.label(RichText::new(if e.xns { kit::boot_number(e.number) } else { format!("{:o}B", e.number) }).monospace())),
                         1 => drop(ui.label(&e.hardware)),
-                        2 => drop(ui.label(&e.kind)),
+                        2 => drop(ui.label(kind_label(&e.kind))),
                         _ if e.here => drop(ui.label(&e.name)),
-                        _ => drop(ui.label(RichText::new(&e.name).color(missing)).on_hover_text("Not in the working directory: add it with Add Boot Files.")),
+                        _ => drop(ui.label(RichText::new(&e.name).color(missing)).on_hover_text(t!("boot-file-missing"))),
                     }
                 });
             }),
-            kit::Side::Right => widgets::card(ui, "Boot files", |ui| {
-                kit::filter(ui, &mut st.filter, "Filter files", 220.);
+            kit::Side::Right => widgets::card(ui, &t!("boot-files"), |ui| {
+                kit::filter(ui, &mut st.filter, &t!("boot-filter-hint"), 220.);
                 let mut rows: Vec<_> = files.files.iter().filter(|f| kit::matches(&st.filter, &f.name)).collect();
                 st.sort.apply(&mut rows, |f, c| match c {
                     0 => kit::text_key(&f.name),
@@ -174,7 +185,9 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
                     _ => kit::SortKey::Number(f.modified as f64),
                 });
                 let selected = rows.iter().position(|f| st.selected.as_ref() == Some(&f.name));
-                let clicked = kit::table(ui, "boot-files", &["File", "Size", "Modified"], Some(&mut st.sort), rows.len(), selected, 320., |r, c, ui| {
+                let headers = [t!("boot-col-file"), t!("boot-col-size"), t!("boot-col-modified")];
+                let headers: Vec<&str> = headers.iter().map(String::as_str).collect();
+                let clicked = kit::table(ui, "boot-files", &headers, Some(&mut st.sort), rows.len(), selected, 320., |r, c, ui| {
                     let Some(f) = rows.get(r) else { return };
                     match c {
                         0 => drop(ui.label(&f.name)),
@@ -187,11 +200,11 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
                 }
                 if let Some(name) = st.selected.clone().filter(|n| rows.iter().any(|f| &f.name == n)) {
                     ui.horizontal(|ui| {
-                        if here.button(ui, "boot.number.set", "Give a Number…") && !st.numbering.iter().any(|n| n.file == name) {
+                        if here.button(ui, "boot.number.set", &t!("boot-give-number")) && !st.numbering.iter().any(|n| n.file == name) {
                             st.numbering.push(Numbering { file: name.clone(), ..Numbering::default() });
                         }
-                        if here.primary(ui, "boot.file.delete", &format!("Delete {name}"), true) {
-                            here.confirm("Delete Boot File", format!("Delete {name}? Workstations that start from it won't start."), "Delete", true, format!("Deleted boot file {name}"), vec![("boot.file.delete", json!({"name": name}))]);
+                        if here.primary(ui, "boot.file.delete", &t!("boot-delete-file", name = name.as_str()), true) {
+                            here.confirm(&t!("boot-delete-file-title"), t!("boot-delete-file-text", name = name.as_str()), &t!("boot-delete-button"), true, t!("boot-deleted-file", name = name.as_str()), vec![("boot.file.delete", json!({"name": name}))]);
                             st.files = Fetch::default();
                         }
                     });
@@ -209,19 +222,21 @@ fn numbering(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     }
     let mut set = None;
     let mut drop_at = None;
-    widgets::card(ui, "Give boot file numbers", |ui| {
-        widgets::hint(ui, "Type a number in hexadecimal, ending in H or starting with 0x (AA000200H), or in octal, ending in B (25200001000B).");
+    widgets::card(ui, &t!("boot-numbering-title"), |ui| {
+        widgets::hint(ui, &t!("boot-numbering-hint"));
+        let (machine, kind) = (t!("boot-machine-placeholder"), t!("boot-kind-placeholder"));
         egui::Grid::new("boot-numbering").num_columns(6).spacing([10., 6.]).show(ui, |ui| {
             for (i, n) in st.numbering.iter_mut().enumerate() {
                 ui.label(&n.file);
-                for (id, list, value, empty) in [("hw", HARDWARE, &mut n.hardware, "Machine"), ("kind", KINDS, &mut n.kind, "Kind")] {
-                    egui::ComboBox::from_id_salt((id, i)).selected_text(value.unwrap_or(empty)).show_ui(ui, |ui| {
+                // Machines are named as they are; kinds show their label.
+                for (id, list, value, empty, label) in [("hw", HARDWARE, &mut n.hardware, &machine, str::to_string as fn(&str) -> String), ("kind", KINDS, &mut n.kind, &kind, kind_label as fn(&str) -> String)] {
+                    egui::ComboBox::from_id_salt((id, i)).selected_text(value.map_or_else(|| empty.clone(), label)).show_ui(ui, |ui| {
                         for x in list {
-                            ui.selectable_value(value, Some(*x), *x);
+                            ui.selectable_value(value, Some(*x), label(x));
                         }
                     });
                 }
-                ui.add(widgets::text_edit(&mut n.number).desired_width(150.).hint_text("AA000200H"));
+                ui.add(widgets::text_edit(&mut n.number).desired_width(150.).hint_text(t!("boot-number-hint")));
                 let parsed = kit::parse_boot_number(&n.number);
                 match &parsed {
                     _ if n.number.trim().is_empty() => drop(ui.label("")),
@@ -230,12 +245,12 @@ fn numbering(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
                 }
                 ui.horizontal(|ui| {
                     let ready = n.hardware.is_some() && n.kind.is_some() && parsed.is_ok();
-                    if ui.add_enabled(ready && here.may("boot.number.set"), egui::Button::new("Set")).clicked() {
+                    if ui.add_enabled(ready && here.may("boot.number.set"), egui::Button::new(t!("boot-set-number"))).clicked() {
                         if let (Some(h), Some(k), Ok(v)) = (n.hardware, n.kind, parsed) {
                             set = Some((i, json!({"hardware": h, "type": k, "number": v, "file": n.file})));
                         }
                     }
-                    if ui.button("Later").on_hover_text("Leave it without a number").clicked() {
+                    if ui.button(t!("boot-later")).on_hover_text(t!("boot-later-tip")).clicked() {
                         drop_at = Some(i);
                     }
                 });
@@ -245,7 +260,7 @@ fn numbering(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     });
     if let Some((i, params)) = set {
         let file = st.numbering.get(i).map(|n| n.file.clone()).unwrap_or_default();
-        here.change(format!("Gave {file} a boot file number"), "boot.number.set", params);
+        here.change(t!("boot-gave-number", file = file), "boot.number.set", params);
         st.numbering.remove(i);
         st.files = Fetch::default();
     } else if let Some(i) = drop_at {
