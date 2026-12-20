@@ -1242,6 +1242,14 @@ impl Service {
         Ok(data)
     }
 
+    /// The file was read now by the caller (SDS get_read_attributes).
+    fn mark_read(&self, n: &Node, session: u32) {
+        let mut meta = self.tree.meta(n);
+        meta.read_on = Some(tree::now());
+        meta.read_by = Some(self.user(session));
+        let _ = self.tree.set_meta(n, meta);
+    }
+
     fn touch_content(&self, meta: &mut Meta, session: u32) {
         let (now, user) = (tree::now(), self.user(session));
         meta.created_on = Some(now);
@@ -1824,14 +1832,11 @@ impl Service {
                 try_!(self.implicit(&[Some(&n)], s, false));
                 let data = if procedure == 15 {
                     try_!(self.require_subtree(&n, s, crate::volumes::rights::READ));
-                    try_!(serial::serialize(self, &n))
+                    try_!(serial::serialize(self, &n, Some(s)))
                 } else {
                     try_!(self.effective(h, &n, s, crate::volumes::rights::READ));
                     let data = try_!(self.content(&n));
-                    let mut meta = self.tree.meta(&n);
-                    meta.read_on = Some(tree::now());
-                    meta.read_by = Some(self.user(s));
-                    let _ = self.tree.set_meta(&n, meta);
+                    self.mark_read(&n, s);
                     data
                 };
                 Done::Bulk(data, empty())
@@ -1975,10 +1980,7 @@ impl Service {
                     return Ok(Err(Fail::Range(Problem::Unreasonable)));
                 }
                 let end = if count == u32::MAX { data.len() } else { start.saturating_add(count as usize).min(data.len()) };
-                let mut meta = self.tree.meta(&n);
-                meta.read_on = Some(tree::now());
-                meta.read_by = Some(self.user(s));
-                let _ = self.tree.set_meta(&n, meta);
+                self.mark_read(&n, s);
                 Done::Bulk(data[start..end].to_vec(), empty())
             }
             // ReplaceBytes [file, range, source, session].

@@ -247,7 +247,7 @@ impl Place {
             (Place::Local(f), Some(c)) => {
                 let node = f.tree.child_node(&f.dir, &c.host).ok_or("File not found.")?;
                 let me = local_filing(server);
-                crate::xns::filing::serial::serialize(&me, &node).map_err(|_| "Cannot serialize that file.".to_string())
+                crate::xns::filing::serial::serialize(&me, &node, None).map_err(|_| "Cannot serialize that file.".to_string())
             }
             (Place::Remote { filing, dir }, _) => {
                 let h = filing.open_in(*dir, &e.name, e.version).map_err(|e| e.message().to_string())?;

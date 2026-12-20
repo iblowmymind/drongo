@@ -1168,3 +1168,19 @@ fn a_file_id_opens_its_file_whatever_parent_id_comes_with_it() {
     let h = handle(open(&s, 5, &sess, 0, &[attr(FILE_ID, id), attr(PARENT_ID, other)]));
     assert_eq!(retrieve(&s, 5, &sess, h), b"memo");
 }
+
+#[test]
+fn a_serialized_file_carries_the_sds_attributes_in_their_order_and_is_read_by_serializing() {
+    let (s, _dir) = service("serialattrs");
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let f = store(&s, 5, &sess, d, &[attr(NAME, string_value(b"Memo")), attr(VERSION, vec![4])], b"hi");
+    let mut w = Writer::default();
+    w.long(f).word(1).bytes(&sess);
+    let Outcome::ReturnWithBulk { bulk, .. } = s.call(5, 15, &w.done()) else { panic!("serialize") };
+    let mut r = Reader::new(&bulk);
+    assert_eq!(r.long().unwrap(), 3);
+    let kinds: Vec<u32> = read_sequence(&mut r).unwrap().iter().map(|a| a.kind).collect();
+    assert_eq!(kinds, [ACCESS_LIST, CHECKSUM, CREATED_BY, CREATED_ON, DATA_SIZE, IS_DIRECTORY, NAME, TYPE], "no version, modified, read or ordering");
+    assert_ne!(value(&get_attributes(&s, 5, &sess, f, &[READ_ON]), READ_ON), long_value(0), "serializing reads it");
+}
