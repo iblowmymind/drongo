@@ -3,10 +3,12 @@
 //! its `Here` and keep their state in `ServerPages`.
 
 pub mod activity;
+pub mod adobe;
 pub mod alarms;
 pub mod boot;
 pub mod browse;
 pub mod chs;
+pub mod cms;
 pub mod config;
 pub mod console;
 pub mod dashboard;
@@ -14,6 +16,7 @@ pub mod ecs;
 pub mod executive;
 pub mod files;
 pub mod genesis;
+pub mod gws;
 pub mod irs;
 pub mod librarian;
 pub mod log;
@@ -22,6 +25,7 @@ pub mod network;
 pub mod overview;
 pub mod preferences;
 pub mod print;
+pub mod rbs;
 pub mod security;
 pub mod services;
 pub mod sms;
@@ -48,6 +52,10 @@ pub enum Page {
     ServerMonitor,
     InteractiveTerminal,
     Librarian,
+    RemoteBatch,
+    Gateway,
+    CommsMonitoring,
+    Adobe,
     Network,
     Configuration,
     Executive,
@@ -56,7 +64,7 @@ pub enum Page {
 }
 
 impl Page {
-    pub const ALL: [Page; 17] = [
+    pub const ALL: [Page; 21] = [
         Page::Overview,
         Page::Services,
         Page::Clearinghouse,
@@ -69,6 +77,10 @@ impl Page {
         Page::ServerMonitor,
         Page::InteractiveTerminal,
         Page::Librarian,
+        Page::RemoteBatch,
+        Page::Gateway,
+        Page::CommsMonitoring,
+        Page::Adobe,
         Page::Network,
         Page::Configuration,
         Page::Executive,
@@ -90,6 +102,10 @@ impl Page {
             Page::ServerMonitor => t!("pages-server-monitor"),
             Page::InteractiveTerminal => t!("pages-interactive-terminal"),
             Page::Librarian => t!("pages-librarian"),
+            Page::RemoteBatch => t!("pages-remote-batch"),
+            Page::Gateway => t!("pages-gateway"),
+            Page::CommsMonitoring => t!("pages-comms-monitoring"),
+            Page::Adobe => t!("pages-adobe"),
             Page::Network => t!("pages-network"),
             Page::Configuration => t!("pages-configuration"),
             Page::Executive => t!("pages-executive"),
@@ -112,6 +128,10 @@ impl Page {
             Page::ServerMonitor => Icon::Clock,
             Page::InteractiveTerminal => Icon::Desktop,
             Page::Librarian => Icon::Grid,
+            Page::RemoteBatch => Icon::Download,
+            Page::Gateway => Icon::Mail,
+            Page::CommsMonitoring => Icon::Search,
+            Page::Adobe => Icon::Check,
             Page::Network => Icon::Activity,
             Page::Configuration => Icon::Gear,
             Page::Executive => Icon::Desktop,
@@ -133,6 +153,10 @@ impl Page {
             Page::ServerMonitor => Some("SMS"),
             Page::InteractiveTerminal => Some("ITS"),
             Page::Librarian => Some("LS"),
+            Page::RemoteBatch => Some("RBS"),
+            Page::Gateway => Some("GWS"),
+            Page::CommsMonitoring => Some("CMS"),
+            Page::Adobe => Some("Adobe"),
             Page::Overview | Page::Services | Page::Network | Page::Configuration | Page::Executive | Page::Log | Page::Security => None,
         }
     }
@@ -164,6 +188,10 @@ pub struct ServerPages {
     pub sms: sms::State,
     pub terminal: terminal::State,
     pub librarian: librarian::State,
+    pub rbs: rbs::State,
+    pub gws: gws::State,
+    pub cms: cms::State,
+    pub adobe: adobe::State,
     pub network: network::State,
     pub config: config::State,
     pub executive: executive::State,
@@ -195,6 +223,10 @@ pub fn show(ui: &mut egui::Ui, page: Page, here: &mut Here, s: &mut ServerPages)
         Page::ServerMonitor => sms::show(ui, here, &mut s.sms),
         Page::InteractiveTerminal => terminal::show(ui, here, &mut s.terminal),
         Page::Librarian => librarian::show(ui, here, &mut s.librarian),
+        Page::RemoteBatch => rbs::show(ui, here, &mut s.rbs),
+        Page::Gateway => gws::show(ui, here, &mut s.gws),
+        Page::CommsMonitoring => cms::show(ui, here, &mut s.cms),
+        Page::Adobe => adobe::show(ui, here, &mut s.adobe),
         Page::Network => network::show(ui, here, &mut s.network),
         Page::Configuration => config::show(ui, here, &mut s.config),
         Page::Executive => executive::show(ui, here, &mut s.executive),

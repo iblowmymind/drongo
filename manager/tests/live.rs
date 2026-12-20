@@ -488,3 +488,47 @@ fn the_server_monitor_terminal_and_librarian_pages_reads_parse_and_their_changes
     call(&mut c, "services.stop", json!({"service": "LS"}));
     call(&mut c, "librarian.database.destroy", json!({"name": "Sources"}));
 }
+
+#[test]
+fn the_remote_batch_gateway_monitoring_and_adobe_pages_reads_parse_and_their_changes_take_the_pages_parameters() {
+    let (s, ep) = server("svc-b", Scope::Admin);
+    let mut c = Client::new(ep);
+    let call = |c: &mut Client, m: &str, p: Value| c.call(m, p).unwrap_or_else(|e| panic!("{m}: {e}"));
+
+    // Remote Batch: the port as the page's dialog sends it.
+    call(&mut c, "rbs.port.put", json!({"port": {"name": "Line A", "description": "", "duplex": "full", "speed": "9600 bps", "autodialer": false, "autostart": false, "address": "127.0.0.1:3780"}}));
+    let st = model::parse::<model::RbsStatus>("rbs.status", call(&mut c, "rbs.status", json!({}))).unwrap();
+    assert_eq!(st.port.map(|p| (p.name, p.speed)), Some(("Line A".to_string(), "9600 bps".to_string())));
+    model::parse::<Vec<model::RbsPartner>>("rbs.partners", call(&mut c, "rbs.partners", json!({}))).unwrap();
+    let stats = model::parse::<model::RbsStatistics>("rbs.statistics", call(&mut c, "rbs.statistics", json!({"sinceReset": true}))).unwrap();
+    assert!(stats.counts.contains_key("jobsSent") && stats.text.starts_with("REMOTE BATCH SERVICE STATISTICS"));
+    call(&mut c, "rbs.port.delete", json!({}));
+
+    // 850/860 Gateway.
+    call(&mut c, "gws.config.put", json!({"clerk": "Mail Clerk", "duplex": "half", "speed": "1200 bps", "address": "127.0.0.1:8600"}));
+    let g = model::parse::<model::GwsStatus>("gws.status", call(&mut c, "gws.status", json!({}))).unwrap();
+    assert_eq!(g.config.map(|x| (x.clerk, x.duplex)), Some(("Mail Clerk:Drongo:Xerox".to_string(), "half".to_string())));
+    assert_eq!(g.statistics.len(), 32);
+
+    // Comms Monitoring: the profile as the page's dialog sends it, then a log.
+    let profile = json!({"protocol": "rs232c", "level": "pathLuPu", "statistics": false, "line": 0, "bytes": 80, "entries": 150, "format": "ascii", "logName": "Wire", "comment": "", "remote": null});
+    call(&mut c, "cms.profile.set", json!({"profile": profile}));
+    call(&mut c, "cms.logging.start", json!({}));
+    let m = model::parse::<model::CmsStatus>("cms.status", call(&mut c, "cms.status", json!({}))).unwrap();
+    assert_eq!((m.profile.bytes, m.profile.log_name.as_str(), m.active.map(|a| a.logging)), (80, "Wire", Some(true)));
+    let log = model::parse::<model::CmsLog>("cms.log", call(&mut c, "cms.log", json!({"log": 1, "format": "hex"}))).unwrap();
+    assert!(log.text.contains("RS232C monitor log of"), "{}", log.text);
+    call(&mut c, "cms.logging.stop", json!({}));
+
+    // Adobe: a system, changed and queued as the page asks.
+    let d = drongo::adobe::parse_description("[SystemParams]\nSystemName: \"Bugs:Drongo:Xerox\"\nHost: \"Drongo:Drongo:Xerox\"\nDirectory: \"Bugs\"\nVersion: 1\nNumberOfFields: 2\n\n[Number]\nType: ARid\n\n[Title]\nType: BoundedString\nMaxLength: 60\n").unwrap();
+    assert!(s.adobe.put(&d).unwrap());
+    call(&mut c, "adobe.system.set", json!({"name": "Bugs:Drongo:Xerox", "host": "Drongo:Drongo:Xerox", "directory": "Bugs", "nextSubmit": 12, "start": "23:00"}));
+    call(&mut c, "adobe.system.update", json!({"name": "Bugs:Drongo:Xerox", "first": 1, "last": 5}));
+    call(&mut c, "adobe.system.register", json!({"name": "Bugs:Drongo:Xerox"}));
+    let a = model::parse::<model::AdobeSystems>("adobe.systems", call(&mut c, "adobe.systems", json!({}))).unwrap();
+    let x = a.systems.first().expect("the system");
+    assert_eq!((x.next_submit, x.start.as_deref(), x.updates.as_str(), x.registered), (12, Some("23:00:00"), "1-5", true));
+    assert_eq!(x.fields.get(1).map(|f| (f.kind.as_str(), f.max_length)), Some(("bounded", Some(60))));
+    model::parse::<model::Text>("adobe.system.description", call(&mut c, "adobe.system.description", json!({"name": "Bugs:Drongo:Xerox"}))).unwrap();
+}

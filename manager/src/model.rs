@@ -950,6 +950,320 @@ pub struct LibBackup {
     pub error: Option<String>,
 }
 
+// --- Remote Batch, 850/860 Gateway, Communications Monitoring, Adobe ---
+
+/// `rbs.status`'s RS-232-C port.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
+pub struct RbsPort {
+    pub name: String,
+    #[serde(default)]
+    pub description: String,
+    /// `full` or `half`.
+    pub duplex: String,
+    pub autodialer: bool,
+    /// As "9600 bps".
+    pub speed: String,
+    pub autostart: bool,
+    pub address: String,
+}
+
+/// Print and punch data's interpretations, when a component selection
+/// code comes first.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
+pub struct Dcn {
+    pub print: String,
+    pub punch: String,
+}
+
+/// How received data is taken: each interpretation is `dp`, `wp`, `xns`
+/// or `uninterpreted`.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct Interpretation {
+    pub default: String,
+    /// `text`, `unspecified` or a number.
+    #[serde(default)]
+    pub file_type: Value,
+    #[serde(default)]
+    pub dcn: Option<Dcn>,
+    #[serde(default)]
+    pub etx: bool,
+}
+
+/// `rbs.status`.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq)]
+pub struct RbsStatus {
+    #[serde(default)]
+    pub name: String,
+    #[serde(default)]
+    pub description: String,
+    #[serde(default)]
+    pub port: Option<RbsPort>,
+    /// The partner the service runs with.
+    #[serde(default)]
+    pub current: Option<String>,
+    #[serde(default)]
+    pub interpretation: Option<Interpretation>,
+    #[serde(default)]
+    pub partners: usize,
+}
+
+/// A partner's hours of operation, as "7:15".
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
+pub struct Hours {
+    pub start: String,
+    pub end: String,
+}
+
+#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]
+pub struct Recreate {
+    pub jobs: u32,
+    pub minutes: u32,
+}
+
+/// `rbs.partners`.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct RbsPartner {
+    pub name: String,
+    #[serde(default)]
+    pub description: String,
+    #[serde(default)]
+    pub modified: i64,
+    pub file_service: String,
+    pub submission: String,
+    /// Minutes between checks of the submission drawer.
+    pub check: u32,
+    pub output: String,
+    pub usage: String,
+    #[serde(default)]
+    pub hours: Option<Hours>,
+    #[serde(default)]
+    pub recreate: Recreate,
+    #[serde(default)]
+    pub inactivity: Option<u32>,
+    #[serde(default)]
+    pub phone: String,
+    #[serde(default)]
+    pub terminal: Option<String>,
+    #[serde(default)]
+    pub security: Option<String>,
+    pub station: String,
+    pub device: String,
+    pub peer: String,
+    #[serde(default)]
+    pub spooler: Option<String>,
+    #[serde(default)]
+    pub bid: Option<String>,
+    /// The SIGNON statement, or `true` when the token may not see it.
+    #[serde(default)]
+    pub signon: Option<Value>,
+    #[serde(default)]
+    pub signoff: Option<String>,
+    pub block: u32,
+    pub interpretation: Interpretation,
+    /// Started with the service without asking.
+    #[serde(default)]
+    pub default: bool,
+}
+
+/// `rbs.statistics`: the counts by name (`jobsSent`), and Show
+/// Statistics' report.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct RbsStatistics {
+    pub started: i64,
+    pub since: i64,
+    pub now: i64,
+    #[serde(default)]
+    pub connected_since: Option<i64>,
+    pub counts: std::collections::BTreeMap<String, u64>,
+    pub text: String,
+}
+
+impl RbsStatistics {
+    pub fn count(&self, name: &str) -> u64 {
+        self.counts.get(name).copied().unwrap_or(0)
+    }
+}
+
+/// The 850/860 Gateway's line.
+#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum GatewayLine {
+    #[default]
+    Idle,
+    Awaiting,
+    Active,
+}
+
+/// `gws.status`'s configuration.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
+pub struct GwsConfig {
+    pub clerk: String,
+    pub duplex: String,
+    pub speed: String,
+    pub address: String,
+}
+
+/// A statistic by name.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
+pub struct Statistic {
+    pub name: String,
+    pub value: u64,
+}
+
+/// `gws.status`.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
+pub struct GwsStatus {
+    #[serde(default)]
+    pub name: String,
+    #[serde(default)]
+    pub description: String,
+    #[serde(default)]
+    pub config: Option<GwsConfig>,
+    pub line: GatewayLine,
+    pub statistics: Vec<Statistic>,
+}
+
+/// Auto-logging: where logs are copied, how many and how often.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct CmsRemote {
+    pub dir: String,
+    pub max_logs: u32,
+    pub every: u32,
+}
+
+/// The monitoring profile: the protocol (`sna`, `x25`, `rs232c`), its
+/// level, the display format (`hex`, `octal`, `ascii`, `ebcdic`)…
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct CmsProfile {
+    pub protocol: String,
+    pub level: String,
+    pub bytes: u32,
+    pub entries: u32,
+    #[serde(default)]
+    pub comment: String,
+    #[serde(default)]
+    pub statistics: bool,
+    pub format: String,
+    pub line: u32,
+    pub log_name: String,
+    #[serde(default)]
+    pub remote: Option<CmsRemote>,
+    #[serde(default)]
+    pub filed: u32,
+    #[serde(default)]
+    pub threshold: bool,
+    #[serde(default)]
+    pub set_by: String,
+}
+
+/// A port the CMS can watch.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
+pub struct CmsPort {
+    pub line: u32,
+    pub label: String,
+}
+
+/// The current working log (1 or 2) and whether logging into it.
+#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]
+pub struct ActiveLog {
+    pub log: u32,
+    pub logging: bool,
+}
+
+/// `cms.status`.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
+pub struct CmsStatus {
+    #[serde(default)]
+    pub name: String,
+    #[serde(default)]
+    pub description: String,
+    pub profile: CmsProfile,
+    pub ports: Vec<CmsPort>,
+    #[serde(default)]
+    pub active: Option<ActiveLog>,
+    #[serde(default)]
+    pub filing: bool,
+    /// Each working log's entries.
+    #[serde(default)]
+    pub entries: Vec<u64>,
+}
+
+/// `cms.log`.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
+pub struct CmsLog {
+    pub log: u32,
+    pub entries: u64,
+    pub text: String,
+}
+
+/// A field of an AR system: its type is `arId`, `dateTime`, `numeric`,
+/// `bounded`, `enumerated` or `unbounded`.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct ArField {
+    pub name: String,
+    #[serde(rename = "type")]
+    pub kind: String,
+    #[serde(default)]
+    pub max_length: Option<u32>,
+    /// An enumerated field's items.
+    #[serde(default)]
+    pub items: u32,
+}
+
+/// Who is using a system's accelerators.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
+pub struct ArActivity {
+    pub readers: u32,
+    /// `open`, `readerIn`, `writerIn` or `writerWaiting`.
+    pub status: String,
+}
+
+/// An AR system (`adobe.systems`).
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct ArSystem {
+    pub name: String,
+    pub host: String,
+    pub directory: String,
+    pub version: u32,
+    pub next_submit: u32,
+    pub last_ar: u32,
+    /// The daily update's window, as "23:00:00".
+    #[serde(default)]
+    pub start: Option<String>,
+    #[serde(default)]
+    pub stop: Option<String>,
+    pub registered: bool,
+    pub fields: Vec<ArField>,
+    /// The update list, as "4-24,50".
+    #[serde(default)]
+    pub updates: String,
+    #[serde(default)]
+    pub update_count: u64,
+    #[serde(default)]
+    pub activity: ArActivity,
+}
+
+/// `adobe.systems`.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
+pub struct AdobeSystems {
+    #[serde(default)]
+    pub clients: u32,
+    pub systems: Vec<ArSystem>,
+}
+
+/// `adobe.system.description`, and other calls that answer `{text}`.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
+pub struct Text {
+    pub text: String,
+}
+
 /// Read a value as `T`, saying which method it came from when it is not.
 pub fn parse<T: serde::de::DeserializeOwned>(method: &str, v: Value) -> Result<T, String> {
     serde_json::from_value(v).map_err(|e| format!("{method}: {e}"))
