@@ -2,7 +2,7 @@
 
 Every behaviour function of the SDS programs (the generated Courier marshalling, allocators and debug printers left out), with whether SDS 12 (GVX 1.0, SunOS a.out, read through `tools/aout2elf.py`) and SDS 14 (GVX 2.1, Solaris ELF) have it, the Drongo code that answers for it, and its status. Written by `tools/coverage-inventory.py`; statuses from `docs/coverage/status.tsv`.
 
-## fileservice-p10.v5: Filing 5 server (39/1092)
+## fileservice-p10.v5: Filing 5 server (51/1092)
 
 Drongo: src/xns/filing
 
@@ -65,7 +65,7 @@ Drongo: src/xns/filing
 | AttrDirName | yes | yes | **open** |
 | AttrFileAccess | yes | yes | **open** |
 | AttrFileName | yes | yes | **open** |
-| attribute_file_p | yes | yes | **open** |
+| attribute_file_p | yes | yes | n/a (SDS attribute files; Drongo keeps attributes in .xns-attributes, hidden as clutter) |
 | attribute_here | yes | yes | **open** |
 | AttributeFileDate | yes | yes | **open** |
 | AttrInAccelFile | yes | yes | **open** |
@@ -161,7 +161,7 @@ Drongo: src/xns/filing
 | CheckAccessRights | yes | yes | checked (names then groups) |
 | CheckAccessRightsToSubtree | yes | yes | checked (Copy, Serialize) |
 | checkAllChildrenPids | yes | yes | **open** |
-| CheckAttribute | yes | yes | **open** |
+| CheckAttribute | yes | yes | checked (no value: AttributeValueError [disallowed, type]) |
 | CheckChildrenPids | yes | yes | **open** |
 | CheckEffectiveAccess | yes | yes | checked (file list, else parent default, domain administrator all) |
 | CheckEntryPosition | yes | yes | **open** |
@@ -330,7 +330,7 @@ Drongo: src/xns/filing
 | DeleteTree | yes | yes | **open** |
 | deserialize_contents | yes | yes | **open** |
 | deserialize_data_file | yes | yes | **open** |
-| deserialize_directory | yes | yes | **open** |
+| deserialize_directory | yes | yes | checked (directory content kept, children made) |
 | deserialize_file | yes | yes | **open** |
 | deserialize_main_file | yes | yes | **open** |
 | DetachChildServer | yes | yes | **open** |
@@ -522,7 +522,7 @@ Drongo: src/xns/filing
 | FS_ReplaceBytes | yes | yes | checked (immediate only, write, created and modified renewed; Filing 4 too, end of file 0x1FFFFFFF) |
 | FS_Retrieve | yes | yes | checked (immediate only, read, LF to CR for text) |
 | FS_RetrieveBytes | yes | yes | checked (immediate only, read, range unreasonable, fileDamaged; Filing 4 too, end of file 0x1FFFFFFF) |
-| FS_Serialize | yes | yes | checked (read on subtree, immediate only) |
+| FS_Serialize | yes | yes | checked (subtree read first, null sink returns, each file share-locked, read marked) |
 | fs_stat | yes | yes | **open** |
 | FS_Store | yes | yes | checked (forbidden, immediate only, add on directory) |
 | fs_strtok | yes | yes | **open** |
@@ -544,7 +544,7 @@ Drongo: src/xns/filing
 | Get_CHS_Members | yes | yes | **open** |
 | get_created_attributes | yes | yes | **open** |
 | get_current_sp | yes |  | **open** |
-| get_data_filename | yes | yes | **open** |
+| get_data_filename | yes | yes | checked (directory content in .XNSDirContent (Drongo .xns-content)) |
 | get_default_access_list_attributes | yes | yes | **open** |
 | get_default_checksum_attributes | yes | yes | **open** |
 | get_default_is_temporaty_attributes | yes | yes | **open** |
@@ -586,7 +586,7 @@ Drongo: src/xns/filing
 | GetChildrenCount | yes | yes | **open** |
 | GetContextAccessRights | yes | yes | **open** |
 | GetCurrentUser | yes | yes | **open** |
-| GetDataFile | yes | yes | **open** |
+| GetDataFile | yes | yes | checked (directory content file) |
 | GetDirectoryTable | yes | yes | **open** |
 | GetEmptyAttributeSequence | yes | yes | **open** |
 | GetEntryPosition | yes | yes | **open** |
@@ -630,7 +630,7 @@ Drongo: src/xns/filing
 | GetPathFromNode | yes | yes | **open** |
 | GetPidsCount | yes | yes | **open** |
 | GetPositionInAccelTable | yes | yes | **open** |
-| GetSerAttributes | yes | yes | **open** |
+| GetSerAttributes | yes | yes | checked (kept/dropped attributes (serial::KEPT, DROPPED)) |
 | GetSerInterpretedAttributes | yes | yes | **open** |
 | GetSizeFromNode | yes | yes | **open** |
 | GetSizeLimit | yes | yes | **open** |
@@ -688,7 +688,7 @@ Drongo: src/xns/filing
 | interprete_controls | yes | yes | checked (defaults lock none, timeout 20, all access; invalid lock or access type ControlValueError [illegal, type]) |
 | interprete_file_attributes_for_store | yes | yes | checked (unique names, missing name, limit) |
 | interprete_scope | yes | yes | **open** |
-| invisible_file_p | yes | yes | **open** |
+| invisible_file_p | yes | yes | checked (.XNSDirContent and attribute files are no children (tree::is_clutter)) |
 | iRenameHandles | yes | yes | **open** |
 | is_correct_login | yes |  | **open** |
 | is_current_context_locked | yes | yes | **open** |
@@ -904,13 +904,13 @@ Drongo: src/xns/filing
 | PromoteLock | yes | yes | **open** |
 | PropagateSubtreeChanges | yes | yes | **open** |
 | PurgeAccelTable | yes | yes | **open** |
-| put_attributes | yes | yes | **open** |
-| put_contents | yes | yes | **open** |
+| put_attributes | yes | yes | checked (the attribute sequence) |
+| put_contents | yes | yes | checked (content in segments, text LF to CR, last byte flag; symbolic link null (not copied)) |
 | put_last_attribute_sequence | yes | yes | **open** |
 | put_last_segment | yes | yes | **open** |
 | put_mark_stack_bottom | yes |  | **open** |
-| put_null_contents | yes | yes | **open** |
-| put_number_of_children | yes | yes | **open** |
+| put_null_contents | yes | yes | checked (empty last segment, TRUE) |
+| put_number_of_children | yes | yes | checked (CARDINAL after the content) |
 | put_segment | yes | yes | **open** |
 | put_version_in_handle | yes | yes | **open** |
 | raise | yes |  | **open** |
@@ -974,7 +974,7 @@ Drongo: src/xns/filing
 | Search_For_Member |  | yes | **open** |
 | SegViolationSignalHandler | yes | yes | **open** |
 | send_attributes | yes | yes | **open** |
-| serialize_file | yes | yes | **open** |
+| serialize_file | yes | yes | checked (attributes, content (dir: .XNSDirContent or null), children count; read marked) |
 | server_Filing5_ChangeAttributes | yes |  | **open** |
 | server_Filing5_ChangeControls | yes |  | **open** |
 | server_Filing5_Close | yes |  | **open** |
@@ -1101,7 +1101,7 @@ Drongo: src/xns/filing
 | XOR_64_Bit |  | yes | **open** |
 | xor_block | yes |  | **open** |
 
-## fileservice-p10.v4: Filing 4 server (39/1091)
+## fileservice-p10.v4: Filing 4 server (51/1091)
 
 Drongo: src/xns/filing
 
@@ -1164,7 +1164,7 @@ Drongo: src/xns/filing
 | AttrDirName | yes | yes | **open** |
 | AttrFileAccess | yes | yes | **open** |
 | AttrFileName | yes | yes | **open** |
-| attribute_file_p | yes | yes | **open** |
+| attribute_file_p | yes | yes | n/a (SDS attribute files; Drongo keeps attributes in .xns-attributes, hidden as clutter) |
 | attribute_here | yes | yes | **open** |
 | AttributeFileDate | yes | yes | **open** |
 | AttrInAccelFile | yes | yes | **open** |
@@ -1260,7 +1260,7 @@ Drongo: src/xns/filing
 | CheckAccessRights | yes | yes | checked (names then groups) |
 | CheckAccessRightsToSubtree | yes | yes | checked (Copy, Serialize) |
 | checkAllChildrenPids | yes | yes | **open** |
-| CheckAttribute | yes | yes | **open** |
+| CheckAttribute | yes | yes | checked (no value: AttributeValueError [disallowed, type]) |
 | CheckChildrenPids | yes | yes | **open** |
 | CheckEffectiveAccess | yes | yes | checked (file list, else parent default, domain administrator all) |
 | CheckEntryPosition | yes | yes | **open** |
@@ -1429,7 +1429,7 @@ Drongo: src/xns/filing
 | DeleteTree | yes | yes | **open** |
 | deserialize_contents | yes | yes | **open** |
 | deserialize_data_file | yes | yes | **open** |
-| deserialize_directory | yes | yes | **open** |
+| deserialize_directory | yes | yes | checked (directory content kept, children made) |
 | deserialize_file | yes | yes | **open** |
 | deserialize_main_file | yes | yes | **open** |
 | DetachChildServer | yes | yes | **open** |
@@ -1620,7 +1620,7 @@ Drongo: src/xns/filing
 | FS_ReplaceBytes | yes | yes | checked (immediate only, write, created and modified renewed; Filing 4 too, end of file 0x1FFFFFFF) |
 | FS_Retrieve | yes | yes | checked (immediate only, read, LF to CR for text) |
 | FS_RetrieveBytes | yes | yes | checked (immediate only, read, range unreasonable, fileDamaged; Filing 4 too, end of file 0x1FFFFFFF) |
-| FS_Serialize | yes | yes | checked (read on subtree, immediate only) |
+| FS_Serialize | yes | yes | checked (subtree read first, null sink returns, each file share-locked, read marked) |
 | fs_stat | yes | yes | **open** |
 | FS_Store | yes | yes | checked (forbidden, immediate only, add on directory) |
 | fs_strtok | yes | yes | **open** |
@@ -1642,7 +1642,7 @@ Drongo: src/xns/filing
 | Get_CHS_Members | yes | yes | **open** |
 | get_created_attributes | yes | yes | **open** |
 | get_current_sp | yes |  | **open** |
-| get_data_filename | yes | yes | **open** |
+| get_data_filename | yes | yes | checked (directory content in .XNSDirContent (Drongo .xns-content)) |
 | get_default_access_list_attributes | yes | yes | **open** |
 | get_default_checksum_attributes | yes | yes | **open** |
 | get_default_is_temporaty_attributes | yes | yes | **open** |
@@ -1684,7 +1684,7 @@ Drongo: src/xns/filing
 | GetChildrenCount | yes | yes | **open** |
 | GetContextAccessRights | yes | yes | **open** |
 | GetCurrentUser | yes | yes | **open** |
-| GetDataFile | yes | yes | **open** |
+| GetDataFile | yes | yes | checked (directory content file) |
 | GetDirectoryTable | yes | yes | **open** |
 | GetEmptyAttributeSequence | yes | yes | **open** |
 | GetEntryPosition | yes | yes | **open** |
@@ -1728,7 +1728,7 @@ Drongo: src/xns/filing
 | GetPathFromNode | yes | yes | **open** |
 | GetPidsCount | yes | yes | **open** |
 | GetPositionInAccelTable | yes | yes | **open** |
-| GetSerAttributes | yes | yes | **open** |
+| GetSerAttributes | yes | yes | checked (kept/dropped attributes (serial::KEPT, DROPPED)) |
 | GetSerInterpretedAttributes | yes | yes | **open** |
 | GetSizeFromNode | yes | yes | **open** |
 | GetSizeLimit | yes | yes | **open** |
@@ -1786,7 +1786,7 @@ Drongo: src/xns/filing
 | interprete_controls | yes | yes | checked (defaults lock none, timeout 20, all access; invalid lock or access type ControlValueError [illegal, type]) |
 | interprete_file_attributes_for_store | yes | yes | checked (unique names, missing name, limit) |
 | interprete_scope | yes | yes | **open** |
-| invisible_file_p | yes | yes | **open** |
+| invisible_file_p | yes | yes | checked (.XNSDirContent and attribute files are no children (tree::is_clutter)) |
 | iRenameHandles | yes | yes | **open** |
 | is_correct_login | yes |  | **open** |
 | is_current_context_locked | yes | yes | **open** |
@@ -2002,13 +2002,13 @@ Drongo: src/xns/filing
 | PromoteLock | yes | yes | **open** |
 | PropagateSubtreeChanges | yes | yes | **open** |
 | PurgeAccelTable | yes | yes | **open** |
-| put_attributes | yes | yes | **open** |
-| put_contents | yes | yes | **open** |
+| put_attributes | yes | yes | checked (the attribute sequence) |
+| put_contents | yes | yes | checked (content in segments, text LF to CR, last byte flag; symbolic link null (not copied)) |
 | put_last_attribute_sequence | yes | yes | **open** |
 | put_last_segment | yes | yes | **open** |
 | put_mark_stack_bottom | yes |  | **open** |
-| put_null_contents | yes | yes | **open** |
-| put_number_of_children | yes | yes | **open** |
+| put_null_contents | yes | yes | checked (empty last segment, TRUE) |
+| put_number_of_children | yes | yes | checked (CARDINAL after the content) |
 | put_segment | yes | yes | **open** |
 | put_version_in_handle | yes | yes | **open** |
 | raise | yes |  | **open** |
@@ -2072,7 +2072,7 @@ Drongo: src/xns/filing
 | Search_For_Member |  | yes | **open** |
 | SegViolationSignalHandler | yes | yes | **open** |
 | send_attributes | yes | yes | **open** |
-| serialize_file | yes | yes | **open** |
+| serialize_file | yes | yes | checked (attributes, content (dir: .XNSDirContent or null), children count; read marked) |
 | server_Filing4_ChangeAttributes | yes |  | **open** |
 | server_Filing4_ChangeControls | yes |  | **open** |
 | server_Filing4_Close | yes |  | **open** |
@@ -2199,7 +2199,7 @@ Drongo: src/xns/filing
 | XOR_64_Bit |  | yes | **open** |
 | xor_block | yes |  | **open** |
 
-## fileservice-fsadm5: File Service administration (SDS 14 fsadm5; SDS 12 fsadmin5 is stripped) (11/1008)
+## fileservice-fsadm5: File Service administration (SDS 14 fsadm5; SDS 12 fsadmin5 is stripped) (16/1008)
 
 Drongo: src/exec/fs.rs, src/volumes.rs
 
@@ -2262,7 +2262,7 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | AttrDirName |  | yes | **open** |
 | AttrFileAccess |  | yes | **open** |
 | AttrFileName |  | yes | **open** |
-| attribute_file_p |  | yes | **open** |
+| attribute_file_p |  | yes | n/a (SDS attribute files; Drongo keeps attributes in .xns-attributes, hidden as clutter) |
 | attribute_here |  | yes | **open** |
 | AttributeFileDate |  | yes | **open** |
 | AttrInAccelFile |  | yes | **open** |
@@ -2348,7 +2348,7 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | CheckAccessRightsToSubtree |  | yes | checked (Copy, Serialize) |
 | checkAllChildrenPids |  | yes | **open** |
 | CheckAndDeleteAttrFiles |  | yes | **open** |
-| CheckAttribute |  | yes | **open** |
+| CheckAttribute |  | yes | checked (no value: AttributeValueError [disallowed, type]) |
 | CheckChildrenPids |  | yes | **open** |
 | CheckEffectiveAccess |  | yes | checked (file list, else parent default, domain administrator all) |
 | CheckEntryPosition |  | yes | **open** |
@@ -2646,7 +2646,7 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | get_auth_err_msg |  | yes | **open** |
 | get_auth_pblm_msg |  | yes | **open** |
 | Get_CHS_Members |  | yes | **open** |
-| get_data_filename |  | yes | **open** |
+| get_data_filename |  | yes | checked (directory content in .XNSDirContent (Drongo .xns-content)) |
 | get_directory_name |  | yes | **open** |
 | get_home_address |  | yes | **open** |
 | get_is_directory |  | yes | **open** |
@@ -2679,7 +2679,7 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | getCurrentLoggedInUserName |  | yes | **open** |
 | getCurrentLoggedInUserPasswd |  | yes | **open** |
 | GetCurrentUser |  | yes | **open** |
-| GetDataFile |  | yes | **open** |
+| GetDataFile |  | yes | checked (directory content file) |
 | GetDecimal |  | yes | **open** |
 | GetDirectoryTable |  | yes | **open** |
 | GetDistNameStr |  | yes | **open** |
@@ -2780,7 +2780,7 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | interprete_authentication_error |  | yes | **open** |
 | interprete_authentication_problem |  | yes | **open** |
 | InterpretFilingError |  | yes | **open** |
-| invisible_file_p |  | yes | **open** |
+| invisible_file_p |  | yes | checked (.XNSDirContent and attribute files are no children (tree::is_clutter)) |
 | iRenameHandles |  | yes | **open** |
 | is3PartName |  | yes | **open** |
 | is_current_context_locked |  | yes | **open** |

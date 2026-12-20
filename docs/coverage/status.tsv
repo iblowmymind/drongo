@@ -165,3 +165,4 @@ GetDataFile	checked	directory content file
 deserialize_directory	checked	directory content kept, children made
 invisible_file_p	checked	.XNSDirContent and attribute files are no children (tree::is_clutter)
 attribute_file_p	n/a	SDS attribute files; Drongo keeps attributes in .xns-attributes, hidden as clutter
+CheckAttribute	checked	no value: AttributeValueError [disallowed, type]

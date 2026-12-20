@@ -1628,3 +1628,21 @@ fn a_directory_keeps_the_content_it_is_stored_with_through_replace_serialize_and
     assert_eq!(retrieve(&s, 5, &sess, again), b"new");
     assert_eq!(list(&s, 5, &sess, again, &[NAME]).len(), 1);
 }
+
+#[test]
+fn an_attribute_with_no_value_is_disallowed_and_a_wrong_one_illegal() {
+    let (s, _dir) = service("novalue");
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let create = |attrs: &[Attribute]| {
+        let mut w = Writer::default();
+        w.long(d);
+        write_sequence(&mut w, attrs);
+        w.word(0).bytes(&sess);
+        s.call(5, 4, &w.done())
+    };
+    // SDS CheckAttribute: AttributeValueError [disallowed, type].
+    assert_eq!(aborted(create(&[attr(NAME, vec![])])), (1, vec![0, 1, 0, 0, 0, NAME as u8]));
+    assert_eq!(aborted(open(&s, 5, &sess, d, &[attr(FILE_ID, vec![])])), (1, vec![0, 1, 0, 0, 0, FILE_ID as u8]));
+    assert_eq!(aborted(create(&[attr(NAME, vec![9])])), (1, vec![0, 0, 0, 0, 0, NAME as u8]));
+}

@@ -946,7 +946,9 @@ impl Service {
         let mut path = None;
         let mut version = VERSION_HIGHEST;
         for a in attrs {
-            let bad = || Fail::AttributeValue(Problem::Illegal, a.kind);
+            // An attribute with no value at all is AttributeValueError
+            // [disallowed] (SDS CheckAttribute: "No value attribute").
+            let bad = || Fail::AttributeValue(if a.value.is_empty() { Problem::Disallowed } else { Problem::Illegal }, a.kind);
             match a.kind {
                 FILE_ID => id = Some(read_file_id(&a.value).map_err(|_| bad())?),
                 PARENT_ID => parent = Some(read_file_id(&a.value).map_err(|_| bad())?),
@@ -1137,7 +1139,9 @@ impl Service {
     /// Apply attributes a client gives (to a new file or one it changes).
     fn apply(&self, meta: &mut Meta, attrs: &[Attribute], how: Applied) -> Result<()> {
         for a in attrs {
-            let bad = || Fail::AttributeValue(Problem::Illegal, a.kind);
+            // An attribute with no value at all is AttributeValueError
+            // [disallowed] (SDS CheckAttribute: "No value attribute").
+            let bad = || Fail::AttributeValue(if a.value.is_empty() { Problem::Disallowed } else { Problem::Illegal }, a.kind);
             match a.kind {
                 NAME => {
                     let n = read_string(&a.value).map_err(|_| bad())?;
