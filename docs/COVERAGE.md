@@ -573,6 +573,8 @@ Key procedures (Create/Change/Delete Strong/Simple Key), from SDS 14 GVDS `AuthS
 
 - Move checks, in order: the file's null handle (HandleError [nullDisallowed]), the destination a directory (HandleError [directoryRequired]), the file in use by another session (AccessError [fileInUse]), add on the destination, read and write on the file, remove on its directory, then a loop (`FS_Move`). Drongo looked at the file's use before the destination: fixed (test `move_to_a_file_is_directory_required_before_the_file_is_in_use`).
 
+- The bulk data comes before access in the transfers: Retrieve and RetrieveBytes answer a null sink with nothing before read is looked at (`FS_Retrieve`, `FS_RetrieveBytes`: the sink's tag, then not immediate TransferError, then `CheckEffectiveAccess` read); Replace and ReplaceBytes answer a null source with nothing, and a source not immediate with TransferError [aborted], before the handle is even looked at (`FS_Replace`, then `check_against_null_handle` and write; `FS_ReplaceBytes`). Drongo checked the handle and the right first: fixed (test `byte_and_whole_transfers_look_at_their_bulk_data_before_access`).
+
 Read from SDS 12 and 14 `p10.v5` and `p10.v4` (one code base); the full notes are in [audit/filing.md](audit/filing.md). Changed to match, each with a test:
 
 - Every procedure refuses the attributes `check_for_forbidden_attributes` lists for it with AttributeTypeError [disallowed, first such]; Open passes over attributes it has no use for instead of refusing them.

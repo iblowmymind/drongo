@@ -1694,3 +1694,32 @@ fn move_to_a_file_is_directory_required_before_the_file_is_in_use() {
     w.bytes(&sess);
     assert_eq!(aborted(s.call(5, 11, &w.done())), (9, vec![0, 2]), "HandleError [directoryRequired] first (SDS FS_Move)");
 }
+
+#[test]
+fn byte_and_whole_transfers_look_at_their_bulk_data_before_access() {
+    use crate::volumes::rights;
+    let s = service_with_policy("bulkorder", &[("*:Dunnock:Xerox", rights::ALL)], 0);
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let f = store(&s, 5, &sess, d, &[attr(NAME, string_value(b"Locked")), attr(ACCESS_LIST, access_list(&[("Someone Else:Dunnock:Xerox", rights::ALL)], false))], b"x");
+    // Retrieve and RetrieveBytes to a null sink: nothing, and no access needed.
+    let mut w = Writer::default();
+    w.long(f).word(0).bytes(&sess);
+    assert_eq!(returned(s.call(5, 13, &w.done())), b"");
+    let mut w = Writer::default();
+    w.long(f).long(0).long(1).word(0).bytes(&sess);
+    assert_eq!(returned(s.call(5, 22, &w.done())), b"");
+    // Replace and ReplaceBytes from a null source: nothing, even on an invalid handle.
+    let mut w = Writer::default();
+    w.long(0x7777_7777);
+    write_sequence(&mut w, &[]);
+    w.word(0).bytes(&sess);
+    returned(s.call(5, 14, &w.done()));
+    let mut w = Writer::default();
+    w.long(0x7777_7777).long(0).long(1).word(0).bytes(&sess);
+    returned(s.call(5, 23, &w.done()));
+    // An immediate sink still needs read.
+    let mut w = Writer::default();
+    w.long(f).word(1).bytes(&sess);
+    assert_eq!(aborted(s.call(5, 13, &w.done())), (6, vec![0, 0]));
+}

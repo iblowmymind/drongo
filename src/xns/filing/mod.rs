@@ -1910,9 +1910,9 @@ impl Service {
                 let sink = r.bulk()?;
                 let s = session!();
                 let n = try_!(self.handle(h, s, false));
-                // SDS FS_Retrieve: a null sink takes nothing, and that is all.
+                // SDS FS_Retrieve: a null sink takes nothing, and that is
+                // all, before any access is looked at.
                 if procedure == 13 && sink == Bulk::Null {
-                    try_!(self.effective(h, &n, s, crate::volumes::rights::READ));
                     return Ok(Ok(Done::Return(empty())));
                 }
                 // SDS FS_Serialize: read on the whole subtree first, then
@@ -1949,13 +1949,15 @@ impl Service {
                 let source = r.bulk()?;
                 let s = session!();
                 try_!(forbidden::check(forbidden::REPLACE, &attrs));
-                let n = try_!(self.handle(h, s, false));
-                try_!(self.effective(h, &n, s, crate::volumes::rights::WRITE));
-                // SDS FS_Replace: a null source gives nothing, and that is all.
+                // SDS FS_Replace: a null source gives nothing, and that is
+                // all; another not immediate is TransferError; only then the
+                // handle and write on it.
                 if source == Bulk::Null {
                     return Ok(Ok(Done::Return(empty())));
                 }
                 try_!(immediate(source));
+                let n = try_!(self.handle(h, s, false));
+                try_!(self.effective(h, &n, s, crate::volumes::rights::WRITE));
                 try_!(self.implicit(&[Some(&n), self.tree.parent(&n).as_ref()], s, true));
                 let spool = try_!(self.tree.path(&n).and_then(|p| p.parent().map(Path::to_path_buf)).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient)).and_then(|p| Ok(Spool::create(&p)?)));
                 Done::Spool(spool, Box::new(move |me: &Service, spool: Spool| -> Result<Vec<u8>> {
@@ -2065,11 +2067,12 @@ impl Service {
                 let sink = r.bulk()?;
                 let s = session!();
                 let n = try_!(self.handle(h, s, false));
-                try_!(self.effective(h, &n, s, crate::volumes::rights::READ));
+                // SDS FS_RetrieveBytes: the sink before read on the file.
                 if sink == Bulk::Null {
                     return Ok(Ok(Done::Return(empty())));
                 }
                 try_!(immediate(sink));
+                try_!(self.effective(h, &n, s, crate::volumes::rights::READ));
                 try_!(self.implicit(&[Some(&n)], s, false));
                 let path = try_!(self.tree.path(&n).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient)));
                 if path.symlink_metadata().is_ok_and(|m| m.file_type().is_symlink()) {
@@ -2095,12 +2098,14 @@ impl Service {
                 let (first, _count) = (r.long()?, r.long()?);
                 let source = r.bulk()?;
                 let s = session!();
-                let n = try_!(self.handle(h, s, false));
-                try_!(self.effective(h, &n, s, crate::volumes::rights::WRITE));
+                // SDS FS_ReplaceBytes: the source before the handle and
+                // write on it.
                 if source == Bulk::Null {
                     return Ok(Ok(Done::Return(empty())));
                 }
                 try_!(immediate(source));
+                let n = try_!(self.handle(h, s, false));
+                try_!(self.effective(h, &n, s, crate::volumes::rights::WRITE));
                 // SDS FS_ReplaceBytes takes only a shared implicit lock.
                 try_!(self.implicit(&[Some(&n)], s, false));
                 // The bytes go to a spool as they come, then into the file
