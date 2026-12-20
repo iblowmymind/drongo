@@ -14,7 +14,7 @@ use crate::chs::Name;
 use crate::server::Run;
 use crate::xns::client::filing::{Filing, Handle};
 use crate::xns::client::{clearinghouse, Who};
-use crate::xns::filing::attributes::{long_value, read_long, read_string, read_word, string_value, Attribute, CREATED_ON, DATA_SIZE, IS_DIRECTORY, MODIFIED_ON, NAME, TYPE, T_DIRECTORY, T_UNSPECIFIED, VERSION};
+use crate::xns::filing::attributes::{long_value, read_long, read_string, read_word, string_value, Attribute, CREATED_BY, CREATED_ON, DATA_SIZE, IS_DIRECTORY, MODIFIED_ON, NAME, TYPE, T_DIRECTORY, T_UNSPECIFIED, VERSION};
 use crate::xns::filing::tree::{self, Child, Meta, Node, Tree};
 
 const fn cmd(words: &'static str, run: fn(&mut Session) -> Outcome) -> Command {
@@ -60,7 +60,24 @@ pub struct Entry {
     pub size: u64,
     pub file_type: u32,
     pub modified: u32,
+    /// Who made it (`object:domain:organization`), if known.
+    pub created_by: String,
     local: Option<Child>,
+}
+
+/// A Courier Clearinghouse name (organization, domain, object) as
+/// `object:domain:organization`.
+fn name_value(v: &[u16]) -> Option<String> {
+    let mut parts = Vec::new();
+    let mut at = 0;
+    for _ in 0..3 {
+        let n = usize::from(*v.get(at)?);
+        let words = v.get(at + 1..at + 1 + n.div_ceil(2))?;
+        let bytes: Vec<u8> = words.iter().flat_map(|w| w.to_be_bytes()).take(n).collect();
+        parts.push(String::from_utf8_lossy(&bytes).into_owned());
+        at += 1 + n.div_ceil(2);
+    }
+    Some(format!("{}:{}:{}", parts[2], parts[1], parts[0]))
 }
 
 impl Entry {
@@ -74,6 +91,7 @@ impl Entry {
             size: c.size,
             file_type,
             modified: c.meta.modified_on.unwrap_or(c.mtime),
+            created_by: c.meta.created_by.as_ref().map(|u| format!("{}:{}:{}", u[2], u[1], u[0])).unwrap_or_default(),
             local: Some(c),
         }
     }
@@ -88,6 +106,7 @@ impl Entry {
             size: get(DATA_SIZE).and_then(|v| read_long(v).ok()).map_or(0, u64::from),
             file_type: get(TYPE).and_then(|v| read_long(v).ok()).unwrap_or(T_UNSPECIFIED),
             modified: get(MODIFIED_ON).and_then(|v| read_long(v).ok()).unwrap_or(0),
+            created_by: get(CREATED_BY).and_then(name_value).unwrap_or_default(),
             local: None,
         })
     }
@@ -99,7 +118,7 @@ impl Place {
         match self {
             Place::Local(f) => Ok(f.tree.children(&f.dir).into_iter().map(Entry::from_child).collect()),
             Place::Remote { filing, dir } => {
-                let v = filing.list(*dir, &[NAME, VERSION, CREATED_ON, IS_DIRECTORY, DATA_SIZE, TYPE, MODIFIED_ON]).map_err(|e| e.message().to_string())?;
+                let v = filing.list(*dir, &[NAME, VERSION, CREATED_ON, IS_DIRECTORY, DATA_SIZE, TYPE, MODIFIED_ON, CREATED_BY]).map_err(|e| e.message().to_string())?;
                 Ok(v.iter().filter_map(|a| Entry::from_attributes(a)).collect())
             }
         }
@@ -221,6 +240,42 @@ impl Place {
         }
     }
 
+    /// A file or directory with everything in it, in Filing's serialized
+    /// form (Filing's Serialize).
+    pub fn serialize(&mut self, server: &crate::server::Server, e: &Entry) -> Result<Vec<u8>, String> {
+        match (self, &e.local) {
+            (Place::Local(f), Some(c)) => {
+                let node = f.tree.child_node(&f.dir, &c.host).ok_or("File not found.")?;
+                let me = local_filing(server);
+                crate::xns::filing::serial::serialize(&me, &node).map_err(|_| "Cannot serialize that file.".to_string())
+            }
+            (Place::Remote { filing, dir }, _) => {
+                let h = filing.open_in(*dir, &e.name, e.version).map_err(|e| e.message().to_string())?;
+                let r = filing.serialize(h).map_err(|e| e.message().to_string());
+                let _ = filing.close(h);
+                r
+            }
+            (Place::Local(_), None) => Err("File not found.".into()),
+        }
+    }
+
+    /// Make a serialized file in the directory (Filing's Deserialize),
+    /// named `name` when given.
+    pub fn deserialize(&mut self, server: &crate::server::Server, name: Option<&str>, data: &[u8]) -> Result<(), String> {
+        let over: Vec<Attribute> = name.map(|n| Attribute { kind: NAME, value: string_value(n.as_bytes()) }).into_iter().collect();
+        match self {
+            Place::Local(f) => {
+                let me = local_filing(server);
+                crate::xns::filing::serial::deserialize(&me, &f.dir, &over, data, 0).map(|_| ()).map_err(|_| "Cannot store that serialized file.".to_string())
+            }
+            Place::Remote { filing, dir } => {
+                let h = filing.deserialize(*dir, &over, data).map_err(|e| e.message().to_string())?;
+                let _ = filing.close(h);
+                Ok(())
+            }
+        }
+    }
+
     /// Done with the directory: log off another server's File Service.
     pub fn finish(self) {
         if let Place::Remote { filing, .. } = self {
@@ -246,6 +301,18 @@ fn store_local(f: &Found, name: &str, data: &[u8], created: u32, who: Option<tre
     };
     let node = f.tree.child_node(&f.dir, &host).ok_or("File not found.")?;
     f.tree.set_meta(&node, meta).map_err(|e| e.to_string())
+}
+
+/// This server's own File Service, for serializing on its volumes.
+fn local_filing(server: &crate::server::Server) -> crate::xns::filing::Service {
+    let dir = crate::xns::Directory {
+        db: server.chs.clone(),
+        server: Name::parse(&server.name(), &Name::default()),
+        address: server.courier_address(),
+        clock_offset: 0,
+        counters: std::sync::Arc::default(),
+    };
+    crate::xns::filing::Service::new(Tree::new(server.fs.shares()), std::sync::Arc::new(dir))
 }
 
 /// Find `path`, or the Services message for why not.

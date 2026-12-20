@@ -119,8 +119,8 @@ texts are copied word for word into `src/exec/rbs.rs`.
   only listens, manual dialing waits for Start.
 - BSC per IBM GA27-3004: ENQ bid, ACK0/ACK1 alternation, WACK, NAK and
   retransmit, EOT, DLE transparency (XNS and Foreign), ETB/ETX blocks,
-  CRC-16 BCC for EBCDIC, the 2780 IRS/record limits and 3780 IGS/IRS
-  compression.
+  IRS records and 3780 IGS compression; no BCC, as Hercules carries it
+  (below).
 - The 860 instructions/JCL documents: an 860 parser is not known to exist;
   Drongo reads text documents (and the text of a ViewPoint document when
   that can be got) and says so in COVERAGE.md.

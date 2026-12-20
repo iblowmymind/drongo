@@ -73,6 +73,7 @@ pub mod server;
 pub mod services;
 pub mod sms;
 pub mod its;
+pub mod rbs;
 pub mod store;
 pub mod xns;
 

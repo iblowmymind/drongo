@@ -135,6 +135,8 @@ pub struct Server {
     pub sms: Arc<crate::sms::Monitor>,
     /// The Interactive Terminal Service's user profiles (`its/`).
     pub its: crate::its::Store,
+    /// The Remote Batch Service's name, port and partners (`rbs/`).
+    pub rbs: crate::rbs::Store,
     /// The File Service's connections and statistics (Show Activity,
     /// Show Statistics).
     pub filing_activity: Arc<crate::xns::filing::activity::Activity>,
@@ -214,6 +216,7 @@ impl Server {
         let irs = crate::irs::Router::open(&prefix.path("irs"))?;
         let sms = Arc::new(crate::sms::Monitor::open(&prefix.path("sms"))?);
         let its = crate::its::Store::open(&prefix.path("its"))?;
+        let rbs = crate::rbs::Store::open(&prefix.path("rbs"))?;
         let s = Arc::new_cyclic(|me| Server {
             prefix,
             chs,
@@ -225,6 +228,7 @@ impl Server {
             irs,
             sms,
             its,
+            rbs,
             filing_activity: Arc::default(),
             directory_counters: Arc::default(),
             ethernet: Arc::default(),
@@ -620,6 +624,7 @@ impl Server {
                 self.log("Interactive Terminal Service", &format!("ITS: This Interactive Terminal Service is configured for {users} users and {pages} file pages per user."));
                 self.log("Interactive Terminal Service", "ITS: Interactive Terminal Service is started.");
             }
+            Service::RemoteBatch => self.rbs_starting(),
             _ => {}
         }
     }
@@ -632,6 +637,34 @@ impl Server {
         }
         if s == Service::InteractiveTerminal {
             self.its.end_all();
+        }
+        if s == Service::RemoteBatch {
+            // The worker takes the server's lock: it is not waited for.
+            self.rbs.end(false);
+            self.log("Remote Batch Service", "RBS: Remote Batch Service is stopped.");
+        }
+    }
+
+    /// The Remote Batch Service starts by itself (not from an Executive,
+    /// which asks): its entry registered again, and the default partner
+    /// (or the only one) run with; otherwise it is idle.
+    fn rbs_starting(&self) {
+        let log = |m: &str| self.log("Remote Batch Service", m);
+        self.rbs.starting(now_unix());
+        let Some((name, description)) = self.rbs.name() else {
+            log("RBS: Remote Batch Service needs profile information.");
+            return log("RBS: Remote Batch Service is idle.");
+        };
+        let _ = crate::exec::rbs::register(self, &Name::parse(&name, &Name::default()), &description);
+        let partners = self.rbs.partners();
+        let pick = partners.iter().find(|p| p.default_option).or(if partners.len() == 1 { partners.first() } else { None });
+        match (self.rbs.port(), pick, self.me.upgrade()) {
+            (Some(_), Some(p), Some(me)) => {
+                log(&format!("Communication partner: {}", p.name));
+                self.rbs.begin(me, p.clone());
+                log("RBS: Remote Batch Service is started.");
+            }
+            _ => log("RBS: Remote Batch Service is idle."),
         }
     }
 

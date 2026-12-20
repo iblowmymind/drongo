@@ -108,8 +108,8 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Add Member | yes |  |  | done |
 | Add Monitored Server | yes | yes |  | done |
 | Add NEC 6300 Host |  | yes |  | **missing** |
-| Add Partner | yes |  |  | **missing** |
-| Add Port | yes |  |  | **missing** |
+| Add Partner | yes |  |  | done (Remote Batch Service, manual-sourced) |
+| Add Port | yes |  |  | done (Remote Batch Service, manual-sourced) |
 | Add Print Service | yes |  |  | done (after Enable Manual Registration) |
 | Add RS232C Port | yes | yes |  | done |
 | Add Siemens 9750 Host |  | yes |  | **missing** |
@@ -143,9 +143,9 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Change IBM 3270 Host | yes | yes |  | **missing** |
 | Change NEC 6300 Host |  | yes |  | **missing** |
 | Change Organization Access | yes |  |  | done |
-| Change Partner | yes |  |  | **missing** |
+| Change Partner | yes |  |  | done (Remote Batch Service, manual-sourced) |
 | Change Password | yes |  |  | done |
-| Change Port | yes |  |  | **missing** |
+| Change Port | yes |  |  | done (Remote Batch Service, manual-sourced) |
 | Change Print Service | yes |  |  | done (after Enable Manual Registration) |
 | Change Profile | yes | yes | yes | done |
 | Change RS232C Port | yes | yes |  | done |
@@ -185,8 +185,8 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Delete NEC 6300 Host |  | yes |  | **missing** |
 | Delete Obsolete Backup Increments | yes |  |  | done |
 | Delete Old Versions | yes |  |  | done |
-| Delete Partner | yes |  |  | **missing** |
-| Delete Port | yes |  |  | **missing** |
+| Delete Partner | yes |  |  | done (Remote Batch Service, manual-sourced) |
+| Delete Port | yes |  |  | done (Remote Batch Service, manual-sourced) |
 | Delete Remote Files | yes | yes |  | done (coresident File Service directly, another server's through Filing 5/4) |
 | Delete RS232C Port | yes | yes |  | done |
 | Delete Scavenger Log | yes | yes |  | done |
@@ -220,7 +220,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | List Clearinghouse Services |  |  |  | done |
 | List Communication Interface Units | yes | yes |  | **missing** |
 | List Configuration | yes |  |  | **missing** |
-| List Contents | yes |  |  | **missing** (Remote Batch Service) |
+| List Contents | yes |  |  | done (Remote Batch Service, manual-sourced) |
 | List Databases |  | yes |  | **missing** |
 | List Desktops | yes |  |  | done |
 | List Documents | yes |  |  | done |
@@ -283,7 +283,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Remove User Notification |  | yes |  | done |
 | Rename Print Service |  |  |  | done |
 | Rename |  |  |  | done (ITS context, Maintenance Guide 1988 wording) |
-| Rename Service |  | yes |  | **missing** |
+| Rename Service |  | yes |  | done (Remote Batch Service, manual-sourced) |
 | Report Disk Usage |  |  |  | done |
 | Reset Context |  | yes |  | done |
 | Reset Statistics |  |  |  | done |
@@ -307,7 +307,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Set Default Substitution Font |  |  |  | done |
 | Set Flow Control | yes |  |  | done (Interactive Terminal Service user command) |
 | Set Formatting Options | yes |  |  | done (Interactive Terminal Service user command) |
-| Set Interpretation | yes |  |  | **missing** |
+| Set Interpretation | yes |  |  | done (Remote Batch Service, manual-sourced) |
 | Set Log Attributes | yes |  |  | **missing** |
 | Set Log Name | yes |  |  | **missing** |
 | Set Monitoring Profile | yes |  |  | **missing** |
@@ -337,7 +337,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Show Foreign Gateway | yes |  |  | **missing** |
 | Show Group Access | yes |  |  | done |
 | Show History | yes |  |  | done |
-| Show Interpretation | yes |  |  | **missing** |
+| Show Interpretation | yes |  |  | done (Remote Batch Service, manual-sourced) |
 | Show Log | yes |  |  | **missing** |
 | Show Logged On User | yes | yes | yes | done |
 | Show Mail Service |  |  |  | done |
@@ -347,8 +347,8 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Show Network |  |  |  | done |
 | Show Organization | yes |  |  | done |
 | Show Other Servers | yes |  |  | done |
-| Show Partner | yes |  |  | **missing** |
-| Show Port | yes |  |  | **missing** |
+| Show Partner | yes |  |  | done (Remote Batch Service, manual-sourced) |
+| Show Port | yes |  |  | done (Remote Batch Service, manual-sourced) |
 | Show Print Service |  |  |  | done |
 | Show Profile | yes | yes |  | done |
 | Show RS232C Port Statistics | yes | yes |  | done |
@@ -408,10 +408,10 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 - Clearinghouse: Compare Databases (needs a Clearinghouse client to reach another CHS). Deactivate is the Services 10 booklet's name for Deactivate Service (done).
 - File Service: none left (List Contents is a Remote Batch Service command).
 - Mail Service: Add/Change/Delete/List/Show Foreign Gateway(s), Add/Delete/List Foreign Domain(s), Expunge Mail Gateway.
-- Print Service: Set Target Print Service, Set/Show Interpretation (Remote Batch).
+- Print Service: Set Target Print Service.
 - External Communication Service: List All RS232C Ports, Delete Any RS232C Port, Set Flow Control, Set Protocol, Communication Interface Units, IBM 3270, Siemens 9750, Fujitsu 6650, Hitachi 560, NEC 6300 and Univac 50 hosts and emulation.
 - Internetwork Routing Service: Add/Delete X.25 Network.
-- Services not yet in Drongo: Communications Monitoring Service, Remote Batch Service, Gateway Service, Librarian Service.
+- Services not yet in Drongo: Communications Monitoring Service, Gateway Service, Librarian Service.
 - SDS 14 only: List/Start/Stop/Delete Trace, Show Server, Unregister Server.
 
 ## Behaviour by service
@@ -480,6 +480,16 @@ No ITS code exists in any source (Services 11.2 floppies, SDS 12, SDS 14), so th
 - Profile: a file named for the user in the "ITS User Profiles" drawer of their home File Service (booklet), else `its/config.db`.
 - Executive (ITS>): List Users, Rename, Set Tracing with the Maintenance Guide's texts; Set Resources (Drongo).
 - Not done: Xerox 860 and Memorywriter files (no file type numbers or formats in the sources); "Send as Xerox 860"; mail to mailboxes on other servers (needs interserver mail); printing to another server's Print Service (needs a Printing client); the note of a text file is asked for but not kept; the CTRL-F CTRL-F pattern key is a guess (the guide names the pattern prompt but not its key).
+
+### Remote Batch Service
+
+No RBS code exists in any source (Services 11.2 floppies, SDS 12, SDS 14), so this follows the Services Maintenance Guide and Installation and Setup Guide (May 1988, chapter 13) and the Guide to System Administration Activities (chapter 14); the notes are in `docs/audit/rbs.md`. Code check: none possible; recorded as manual-sourced.
+
+- The line: the RS-232-C port is a TCP connection carrying BSC characters as Hercules' 2703 BSC adapter does (no SYN fill, no BCC; DLE doubled in transparent text), so an emulated MVS/JES2 or VM/RSCS RJE line is the partner. Dedicated lines call the port's line address (Drongo's question), automatic dialing calls the phone number (`host:port`, or Hercules' `ip*ip*ip*ip*port`), answer-only and manual-dialing lines listen at the line address.
+- BSC (IBM GA27-3004): ENQ bid with primary/secondary contention, ACK0/ACK1 alternation, NAK resend, WACK then ENQ, ENQ for a lost answer, EOT; non-transparent records split at IRS, 3780 IGS blank compression on send and expansion on receive, DC1/DC2 component selection; transparent DLE STX for XNS and Foreign data. Waits are 3 s for an answer and 20 s for the next block, the usual BSC timeouts; the retry counts are Drongo's.
+- Tasks: a folder in the job submission drawer, checked every N minutes; its "Instructions..." document's lines `DP:`, `WP:`, `XNS:` (Filing Serialize), `Foreign:`; sent tasks are deleted, failed ones are copied to "Error Folder" in the drawer and their creator gets a mail note. ETX after each file or only after the last (Allow to insert ETX). SIGNON/SIGNOFF records for mainframes. Received files go to the output drawer as `<hh:mm:ss> (<DP|WP|XNS|Foreign>) <partner>` unless `RBSRECEIVEDFILENAME:(n) name` is in the first 100 lines or a `//*RBSRECEIVEDFILENAME:` comment was sent in JCL; XNS data is Filing Deserialize.
+- Executive (RBS>): Add/Change/Delete Partner, Add/Change/Delete/Show Port, List Contents, Rename Service, Set/Show Interpretation, Show Partner, Show Statistics (every section of the guide's report), and the start screens (initializing, validating, scratch space, port and partner checks, the default partner, the partner choice) with the guides' words. Set Interpretation lasts until the service stops, as the guide says.
+- Not done: 860 document conversion (Tables 14-1 and 14-2 of the Activities Guide; no 860 format in any source): DP and WP send text files only; the "answer within 30 sec." timeout (the question waits); the initial bid response (Drongo always answers a bid with ACK0, never WACK); hardware line speed and duplex are recorded but mean nothing over TCP.
 
 ### Server Monitor
 

@@ -441,7 +441,12 @@ fn run_service(s: &mut Session) -> Outcome {
     for svc in pick(s, v, "No services are available to run.")? {
         s.say(&format!("Running {}.", svc.name()))?;
         match s.server.run_service(svc) {
-            Ok(()) => s.say(&format!("{} run.", svc.name()))?,
+            Ok(()) => {
+                s.say(&format!("{} run.", svc.name()))?;
+                if svc == Service::RemoteBatch {
+                    super::rbs::on_start(s)?;
+                }
+            }
             Err(_) => s.say(&format!("{} not run.", svc.name()))?,
         }
     }
@@ -452,8 +457,10 @@ fn start_service(s: &mut Session) -> Outcome {
     let v: Vec<Service> = s.server.contexts().into_iter().filter(|x| s.server.state(*x) == Some(Run::Stopped)).collect();
     for svc in pick(s, v, "No services are available to start.")? {
         s.say(&format!("Starting {}.", svc.name()))?;
-        if let Err(e) = s.server.start_service(svc) {
-            s.say(refusal(e))?;
+        match s.server.start_service(svc) {
+            Ok(()) if svc == Service::RemoteBatch => super::rbs::on_start(s)?,
+            Ok(()) => {}
+            Err(e) => s.say(refusal(e))?,
         }
     }
     Ok(())

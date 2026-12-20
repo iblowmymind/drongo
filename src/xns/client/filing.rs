@@ -157,6 +157,22 @@ impl Filing {
         Ok(bulk.unwrap_or_default())
     }
 
+    /// A file with everything in it, serialized (Serialize).
+    pub fn serialize(&mut self, file: Handle) -> Result<Vec<u8>> {
+        let (_, bulk) = self.call(15, Writer::default().long(file).word(1), None)?;
+        Ok(bulk.unwrap_or_default())
+    }
+
+    /// Make a serialized file in `dir` (Deserialize).
+    pub fn deserialize(&mut self, dir: Handle, attributes: &[Attribute], data: &[u8]) -> Result<Handle> {
+        let mut w = Writer::default();
+        w.long(dir);
+        write_sequence(&mut w, attributes);
+        w.word(0).word(1);
+        let (results, _) = self.call(16, &mut w, Some(data))?;
+        Self::handle(&results)
+    }
+
     /// Store `data` as a new file in `dir` with `attributes`.
     pub fn store(&mut self, dir: Handle, attributes: &[Attribute], data: &[u8]) -> Result<Handle> {
         let mut w = Writer::default();

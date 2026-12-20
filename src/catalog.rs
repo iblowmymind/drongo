@@ -17,13 +17,15 @@ pub enum Service {
     ServerMonitor,
     /// Mail, filing and printing for plain terminals.
     InteractiveTerminal,
+    /// Jobs to and from IBM hosts over a bisync line.
+    RemoteBatch,
     /// Pup (PARC Universal Packet) services: FTP, Leaf, Grapevine, name
     /// and time lookup, EFTP boot.
     Pup,
 }
 
 impl Service {
-    pub const ALL: [Service; 11] = [
+    pub const ALL: [Service; 12] = [
         Service::Clearinghouse,
         Service::File,
         Service::Print,
@@ -34,6 +36,7 @@ impl Service {
         Service::Time,
         Service::ServerMonitor,
         Service::InteractiveTerminal,
+        Service::RemoteBatch,
         Service::Pup,
     ];
 
@@ -49,6 +52,7 @@ impl Service {
             Service::Time => "Time Service",
             Service::ServerMonitor => "Server Monitor Service",
             Service::InteractiveTerminal => "Interactive Terminal Service",
+            Service::RemoteBatch => "Remote Batch Service",
             Service::Pup => "Pup Service",
         }
     }
@@ -66,6 +70,7 @@ impl Service {
             Service::Time => "TS",
             Service::ServerMonitor => "SMS",
             Service::InteractiveTerminal => "ITS",
+            Service::RemoteBatch => "RBS",
             Service::Pup => "PUP",
         }
     }

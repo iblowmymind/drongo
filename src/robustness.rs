@@ -83,6 +83,38 @@ fn text_parsers_refuse_what_they_cannot_read() {
         let _ = crate::its::files::split(&s);
         let _ = crate::its::print::page_list(&s);
         let _ = crate::its::mail::wrap(&s, 7);
+        let _ = crate::rbs::Partner::parse(&s);
+        let _ = crate::rbs::run::instructions(&s);
+        let _ = crate::rbs::run::dial_address(&s);
+        let _ = crate::rbs::parse_time(&s);
+    }
+}
+
+/// A bisync line's characters, whatever they are, read as frames or
+/// refused (Hercules passes the guest's bytes through untouched).
+#[test]
+fn bisync_characters_from_a_line_are_framed_or_refused_never_a_panic() {
+    use crate::rbs::bsc;
+    struct Bytes(std::collections::VecDeque<u8>);
+    impl bsc::Line for Bytes {
+        fn send(&mut self, _: &[u8]) -> std::io::Result<()> {
+            Ok(())
+        }
+        fn next(&mut self, _: std::time::Duration) -> std::io::Result<Option<u8>> {
+            Ok(self.0.pop_front())
+        }
+    }
+    let mut random = Random(0x5bd1_e995_9e37_79b9);
+    let specials = [bsc::DLE, bsc::STX, bsc::ETX, bsc::ETB, bsc::ENQ, bsc::EOT, bsc::NAK, bsc::IRS, bsc::IGS, bsc::SOH, bsc::ACK0, bsc::ACK1];
+    for _ in 0..4000 {
+        let len = random.next() as usize % 64;
+        let b: Vec<u8> = random.bytes(len).into_iter().map(|x| if x % 3 == 0 { specials[x as usize % specials.len()] } else { x }).collect();
+        let _ = bsc::records(std::slice::from_ref(&b));
+        let mut line = Bytes(b.clone().into());
+        while let Ok(Some(_)) = bsc::read_frame(&mut line, std::time::Duration::ZERO) {}
+        let mut line = Bytes(b.into());
+        let mut st = bsc::Station { line: &mut line, primary: false, counts: bsc::Counts::default() };
+        let _ = st.receive();
     }
 }
 
