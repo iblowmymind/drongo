@@ -568,7 +568,16 @@ fn unload_service(s: &mut Session) -> Outcome {
 /// Install Service: put back a service Expunge Service removed.  A
 /// Services server copied its files from the installation floppies;
 /// Drongo carries every service, so the choices are those not installed.
+/// NSExecEImpl entries 15 and 19: refused, in four lines, once any
+/// service has been run; "Installing <1>..." and "done"; then
+/// "<1>: Activate?" with Y offered, or "<1>: Already activated.".
 fn install_service(s: &mut Session) -> Outcome {
+    if !s.server.contexts().is_empty() {
+        for line in ["Cannot install any services.", "One or more services have already been run or loaded.", "Please re-boot the server and attempt installation", "before running any services."] {
+            s.say(line)?;
+        }
+        return Ok(());
+    }
     let v: Vec<Service> = Service::ALL.into_iter().filter(|x| !s.server.prefix.installed(*x)).collect();
     if v.is_empty() {
         s.say("No services were found on this floppy.")?;
@@ -576,16 +585,18 @@ fn install_service(s: &mut Session) -> Outcome {
     }
     for i in s.choose_many_as("Installation choices:", &names(&v))? {
         let svc = v[i];
-        s.term.put(&format!("Installing {}... ", svc.name()))?;
+        s.term.put(&format!("Installing {}...", svc.name()))?;
         match s.server.prefix.set_installed(svc, true) {
-            Ok(()) => s.say("done.")?,
+            Ok(()) => s.say("done")?,
             Err(_) => {
                 s.say("")?;
                 s.say("Install Service aborted")?;
                 continue;
             }
         }
-        if s.confirm(&format!("{}: Activate?", svc.name()))? && s.server.prefix.set_active(svc, true).is_ok() {
+        if s.server.prefix.active().contains(&svc) {
+            s.say(&format!("{}: Already activated.", svc.name()))?;
+        } else if s.confirm_default(&format!("{}: Activate?", svc.name()), true)? && s.server.prefix.set_active(svc, true).is_ok() {
             s.say(&format!("{} activated.", svc.name()))?;
         }
     }

@@ -344,12 +344,29 @@ fn at_the_interrupt_a_service_is_expunged_with_its_data_proceed_runs_the_rest_an
     let out = session(&srv, "e?\x03run service\r", false);
     assert!(out.contains("Eject Floppy\n        Enable\n") && !out.contains("Expunge"), "{out}");
     assert!(!out.contains("Print Service"), "{out}");
-    let out = session(&srv, "install service\r1\ry\rrun service\r1\r", false);
+    // NSExecEImpl entry 15: once a service has been run, nothing can be
+    // installed.
+    let out = session(&srv, "install service\r", false);
+    assert!(out.contains("Cannot install any services.\nOne or more services have already been run or loaded.\nPlease re-boot the server and attempt installation\nbefore running any services.\n"), "{out}");
+}
+
+#[test]
+fn install_service_at_the_interrupt_puts_an_expunged_service_back() {
+    let d = std::env::temp_dir().join(format!("drongo-exec-install-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    let p = Prefix::open(&d).unwrap();
+    crate::genesis::for_tests(&p);
+    p.set("Network", "NetHub Address", "127.0.0.1:0").unwrap();
+    let srv = Server::start_with(p, crate::server::Startup::Interrupted).unwrap();
+    let _ = session(&srv, "expunge service\r3\ry\ry\r", false);
+    let out = session(&srv, "install service\r1\r\rproceed\r", false);
     assert!(out.contains("        Installation choices:\n        1    Print Service\n"), "{out}");
-    assert!(out.contains("Installing Print Service... done.\nPrint Service: Activate? (Y/N):  y\nPrint Service activated."), "{out}");
+    // NSExecEImpl entry 19: "Installing <1>..." then "done"; "Activate?"
+    // with Y offered.
+    assert!(out.contains("Installing Print Service...done\nPrint Service: Activate? (Y/N):  Y\nPrint Service activated."), "{out}");
     assert!(out.contains("Print Service run."), "{out}");
     let out = session(&srv, "install service\r", false);
-    assert!(out.contains("No services were found on this floppy."), "{out}");
+    assert!(out.contains("Cannot install any services."), "{out}");
 }
 
 #[test]

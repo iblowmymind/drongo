@@ -270,7 +270,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Insert Floppy |  |  |  | done |
 | Install Font |  |  |  | done |
 | Install From Floppy | yes |  |  | done |
-| Install Service | yes | yes | yes | done (no floppy: lists expunged services) |
+| Install Service | yes | yes | yes | checked (no floppy: lists expunged services). NSExecEImpl entries 15, 19: once any service has been run it says "Cannot install any services.", "One or more services have already been run or loaded.", "Please re-boot the server and attempt installation", "before running any services." (Drongo installed at any time); "Installing <1>..." then "done" (Drongo had a blank and "done."); "<1>: Activate?" with Y offered, or "<1>: Already activated."; tests `install_service_at_the_interrupt_puts_an_expunged_service_back`, `at_the_interrupt_a_service_is_expunged_with_its_data_proceed_runs_the_rest_and_install_puts_it_back`. The floppy prompts (insert, label, hardware errors) are n/a |
 | Install Test Pattern |  |  |  | done |
 | List Aliases |  |  |  | done |
 | List All RS232C Ports | yes | yes |  | done (Communication Services messages; CIU ports are TCP lines like the server's own) |
