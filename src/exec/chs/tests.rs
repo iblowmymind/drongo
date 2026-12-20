@@ -136,7 +136,7 @@ fn backup_keeps_the_database_in_the_clearinghouse_drawer_and_restore_brings_it_b
 }
 
 /// Rule: a server registers itself with the server property (10024) and
-/// its description, as Services 11.2 SelfRegImpl does; GlobalView's
+/// its description, and salientServer (10066), as SelfRegImpl does; GlobalView's
 /// Network Management divider lists servers by it, and so does List
 /// Servers.
 #[test]
@@ -151,6 +151,8 @@ fn a_server_registers_as_a_server_with_its_description_and_list_servers_finds_it
     let me = crate::chs::Name::parse(&srv.name(), &crate::chs::Name::default());
     let (_, item) = srv.chs.retrieve_item(&me, crate::chs::property::SERVER).expect("registered as a server");
     assert_eq!(item, crate::chs::string_item("Building 35 server"));
+    let (_, salient) = srv.chs.retrieve_item(&me, crate::chs::property::SALIENT_SERVER).expect("a salient server");
+    assert_eq!(salient, crate::chs::string_item("SalientServer"));
     let out = session(&srv, "clearinghouse\rlist servers\r\r");
     assert!(out.contains(&me.object), "{out}");
 }

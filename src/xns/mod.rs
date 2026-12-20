@@ -76,6 +76,9 @@ pub struct Offered {
     pub terminal: bool,
 }
 
+/// The salientServer item SelfRegImpl writes.
+const SALIENT: &str = "SalientServer";
+
 pub(crate) fn address_item(a: Addr) -> Vec<u16> {
     let b = Writer::default().word(1).bytes(&a.bytes()).done();
     b.chunks(2).map(|c| u16::from_be_bytes([c[0], *c.get(1).unwrap_or(&0)])).collect()
@@ -103,6 +106,7 @@ pub fn register(db: &chs::Database, server: &Name, address: Addr, offered: Offer
     }
     db.set_item(server, property::CLEARINGHOUSE_SERVICE, &chs::string_item(description))?;
     db.set_item(server, property::SERVER, &chs::string_item(if server_description.is_empty() { description } else { server_description }))?;
+    db.set_item(server, property::SALIENT_SERVER, &chs::string_item(SALIENT))?;
     let services = [(offered.filing, property::FILE_SERVICE), (offered.printing, property::PRINT_SERVICE), (offered.mail, property::MAIL_SERVICE), (offered.communication, property::EXTERNAL_COMMUNICATIONS_SERVICE), (offered.routing, property::INTERNETWORK_ROUTING_SERVICE), (offered.terminal, property::INTERACTIVE_TERMINAL_SERVICE)];
     for (on, p) in services {
         if on {
@@ -130,6 +134,7 @@ pub fn register_service(db: &chs::Database, volume: &Name, address: Addr, prop: 
     db.set_item(volume, property::ADDRESS_LIST, &address_item(address))?;
     db.set_item(volume, property::AUTHENTICATION_LEVEL, &[1, 1])?;
     db.set_item(volume, prop, &chs::string_item(&volume.object))?;
+    db.set_item(volume, property::SALIENT_SERVER, &chs::string_item(SALIENT))?;
     if db.strong_key(volume).is_none() {
         let k = crate::prefix::secret::random::<8>().map_err(|e| chs::Error::Other(e.to_string()))?;
         db.set_strong_key(volume, Some(chs::crypto::odd_parity(k)))?;

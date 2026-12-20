@@ -72,6 +72,11 @@ pub mod property {
     /// have it in a domain's Network Management divider
     /// (SetUpRSADivider). No CHEntries file names it.
     pub const SERVER: u32 = 10024;
+    /// Every object a Services server registers for itself carries this,
+    /// with the String "SalientServer" (SDS 14 SE Core SelfRegImpl,
+    /// AddSalientServer); Remote System Administration asks for it
+    /// beside each Network Management divider's property.
+    pub const SALIENT_SERVER: u32 = 10066;
     /// Drongo's number for the Communications Monitoring Service, which
     /// Services 11 names but no CHEntries list numbers.
     pub const COMMUNICATIONS_MONITORING_SERVICE: u32 = 10026;
