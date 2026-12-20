@@ -1,0 +1,101 @@
+name: Release
+
+# Two kinds of release:
+#
+# - nightly: every push to main whose CI passes replaces the "nightly"
+#   pre-release with archives built from that commit;
+# - vX.Y.Z: a tag of that form, matching the version in Cargo.toml, is
+#   tested, built and published as a regular release marked Latest, with
+#   the commits since the previous tag.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.event_name == 'push' && github.ref || 'nightly' }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    name: Version
+    # A nightly comes only from a passing CI run of a push to this
+    # repository's main (not a pull request from a fork's "main").
+    if: >-
+      github.event_name == 'push' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    outputs:
+      sha: ${{ steps.version.outputs.sha }}
+      label: ${{ steps.version.outputs.label }}
+      version: ${{ steps.version.outputs.version }}
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+      - id: version
+        name: Name the release
+        env:
+          EVENT: ${{ github.event_name }}
+          TAG: ${{ github.ref_name }}
+          SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: bash scripts/release-version.sh "$EVENT" "$TAG" "$SHA" >> "$GITHUB_OUTPUT"
+
+  # A tagged commit is tested here; a nightly's CI has already passed.
+  ci:
+    name: CI
+    needs: prepare
+    if: github.event_name == 'push'
+    uses: ./.github/workflows/ci.yml
+
+  package:
+    name: Package
+    needs: [prepare, ci]
+    if: >-
+      !cancelled() && needs.prepare.result == 'success' &&
+      (needs.ci.result == 'success' || needs.ci.result == 'skipped')
+    uses: ./.github/workflows/package.yml
+    with:
+      sha: ${{ needs.prepare.outputs.sha }}
+      label: ${{ needs.prepare.outputs.label }}
+      version: ${{ needs.prepare.outputs.version }}
+
+  publish:
+    name: Publish GitHub release
+    needs: [prepare, package]
+    if: ${{ !cancelled() && needs.package.result == 'success' }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: drongo-*-${{ needs.prepare.outputs.sha }}
+          path: dist
+          merge-multiple: true
+      - name: Create or replace the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SHA: ${{ needs.prepare.outputs.sha }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: bash scripts/release-publish.sh "$TAG" "$SHA" "$VERSION" dist

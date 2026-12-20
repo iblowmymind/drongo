@@ -1,0 +1,105 @@
+name: CI
+
+# Every branch push and pull request.  A vX.Y.Z tag runs it through the
+# Release workflow instead, and a push to main starts the nightly release
+# once it passes.
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_INCREMENTAL: "0"
+  CARGO_PROFILE_TEST_DEBUG: "0"
+  CARGO_BUILD_JOBS: "2"
+
+jobs:
+  test:
+    name: Linux tests
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            .
+            manager
+      - name: Linux build dependencies (Drongo Manager)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libgtk-3-dev libxkbcommon-dev libwayland-dev libgl1-mesa-dev pkg-config
+      - name: Drongo tests
+        run: cargo test --locked --lib --bins
+      - name: Drongo Manager tests
+        run: cargo test --locked --all-targets
+        working-directory: manager
+      # The services alone, as a program that embeds Drongo builds them.
+      - name: Build the server and the Executive
+        run: cargo build --locked --release --bins
+
+  # A job of its own: a new Rust release brings new lints, and one of
+  # those must not keep the tests from running.  The policy is in each
+  # Cargo.toml ([lints]).  The manager has its own Cargo.lock (Drongo
+  # declares no workspace, so that Dunnock can build it inside its own).
+  lints:
+    name: Lints
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            .
+            manager
+      - name: Linux build dependencies (Drongo Manager)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libgtk-3-dev libxkbcommon-dev libwayland-dev libgl1-mesa-dev pkg-config
+      - name: Drongo
+        run: cargo clippy --locked --all-targets -- -D warnings
+      - name: Drongo Manager
+        run: cargo clippy --locked --all-targets -- -D warnings
+        working-directory: manager
+
+  build:
+    name: Build (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, windows-2022, ubuntu-22.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            .
+            manager
+      - name: Linux build dependencies (Drongo Manager)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libgtk-3-dev libxkbcommon-dev libwayland-dev libgl1-mesa-dev pkg-config
+      # The platform code (native menus, file dialogs, pcap loading) only
+      # compiles here.
+      - name: Build the server
+        run: cargo build --locked --release --bin drongo
+      - name: Build the Drongo Manager
+        run: cargo build --locked --release --bin drongo-manager
+        working-directory: manager

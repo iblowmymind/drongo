@@ -1,0 +1,127 @@
+#!/usr/bin/env bash
+# Build the release archives for one platform into dist/:
+#
+#   drongo-server-LABEL-PLATFORM.tar.gz    drongo (drongo.exe on Windows)
+#   drongo-manager-LABEL-PLATFORM.tar.gz   drongo-manager (drongo-manager.exe),
+#                                          or Drongo Manager.app on macOS
+#
+# Usage: scripts/package.sh PLATFORM LABEL [VERSION]
+#   PLATFORM  linux-x86_64, linux-arm64, macos-universal or windows-x86_64
+#   LABEL     the archives' version: nightly-<commit> or X.Y.Z
+#   VERSION   the Manager app's version on macOS: nightly.<commit> or X.Y.Z
+#             (default: LABEL)
+#
+# The Executive client (drongo-executive) is left out: any Telnet client
+# reaches the Executive.  `cargo build --release` still builds it.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+if [ $# -lt 2 ] || [ $# -gt 3 ]; then
+  echo "usage: $0 PLATFORM LABEL [VERSION]" >&2
+  exit 2
+fi
+platform=$1
+label=$2
+version=${3:-$2}
+case "$label$version" in
+  */* | *' '* | '') echo "LABEL and VERSION must be plain names" >&2; exit 2 ;;
+esac
+
+root=$PWD
+dist=$root/dist
+stage=$root/target/package/$platform
+rm -rf "$stage"
+mkdir -p "$stage/server" "$stage/manager" "$dist"
+
+# The manager has its own Cargo.lock and target folder, and shows
+# VERSION (DRONGO_BUILD_VERSION, read by its build.rs).
+build() {
+  cargo build --locked --release "$@" --bin drongo
+  DRONGO_BUILD_VERSION=$version cargo build --locked --release "$@" \
+    --manifest-path manager/Cargo.toml --bin drongo-manager
+}
+
+# A Linux archive is built on its own architecture, so that a mislabelled
+# runner shows here rather than in a user's download.
+linux_on() {
+  local machine
+  machine=$(uname -m)
+  if [ "$machine" != "$1" ]; then
+    echo "$platform must be built on $1; this machine is $machine" >&2
+    exit 1
+  fi
+}
+
+case "$platform" in
+  linux-x86_64 | linux-arm64)
+    if [ "$platform" = linux-x86_64 ]; then linux_on x86_64; else linux_on aarch64; fi
+    build
+    cp target/release/drongo "$stage/server/drongo"
+    cp manager/target/release/drongo-manager "$stage/manager/drongo-manager"
+    server_files=(drongo)
+    manager_files=(drongo-manager)
+    ;;
+
+  macos-universal)
+    export MACOSX_DEPLOYMENT_TARGET="${MACOSX_DEPLOYMENT_TARGET:-11.0}"
+    for target in aarch64-apple-darwin x86_64-apple-darwin; do
+      rustup target add "$target"
+      build --target "$target"
+    done
+    lipo -create target/aarch64-apple-darwin/release/drongo target/x86_64-apple-darwin/release/drongo \
+      -output "$stage/server/drongo"
+    codesign --force --sign - "$stage/server/drongo"
+
+    app="$stage/manager/Drongo Manager.app"
+    mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
+    lipo -create manager/target/aarch64-apple-darwin/release/drongo-manager manager/target/x86_64-apple-darwin/release/drongo-manager \
+      -output "$app/Contents/MacOS/drongo-manager"
+    cat > "$app/Contents/Info.plist" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleExecutable</key><string>drongo-manager</string>
+<key>CFBundleIdentifier</key><string>io.iblowmymind.drongo-manager</string>
+<key>CFBundleName</key><string>Drongo Manager</string>
+<key>CFBundleDisplayName</key><string>Drongo Manager</string>
+<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleShortVersionString</key><string>$version</string>
+<key>CFBundleVersion</key><string>$version</string>
+<key>LSMinimumSystemVersion</key><string>$MACOSX_DEPLOYMENT_TARGET</string>
+<key>NSHighResolutionCapable</key><true/>
+</dict></plist>
+PLIST
+    plutil -lint "$app/Contents/Info.plist"
+    codesign --force --sign - "$app"
+    codesign --verify --deep --strict "$app"
+    server_files=(drongo)
+    manager_files=("Drongo Manager.app")
+    ;;
+
+  windows-x86_64)
+    # The MSVC runtime linked in, so neither program needs the VC++
+    # redistributable.
+    export CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS="${CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS:-} -C target-feature=+crt-static"
+    rustup target add x86_64-pc-windows-msvc
+    build --target x86_64-pc-windows-msvc
+    cp target/x86_64-pc-windows-msvc/release/drongo.exe "$stage/server/drongo.exe"
+    cp manager/target/x86_64-pc-windows-msvc/release/drongo-manager.exe "$stage/manager/drongo-manager.exe"
+    server_files=(drongo.exe)
+    manager_files=(drongo-manager.exe)
+    ;;
+
+  *)
+    echo "unknown platform $platform (linux-x86_64, linux-arm64, macos-universal, windows-x86_64)" >&2
+    exit 2
+    ;;
+esac
+
+# tar keeps the executable bit and the app bundle's layout; Windows 10 and
+# later open .tar.gz with tar or File Explorer.
+tar -czf "$dist/drongo-server-$label-$platform.tar.gz" -C "$stage/server" "${server_files[@]}"
+tar -czf "$dist/drongo-manager-$label-$platform.tar.gz" -C "$stage/manager" "${manager_files[@]}"
+for f in "$dist/drongo-server-$label-$platform.tar.gz" "$dist/drongo-manager-$label-$platform.tar.gz"; do
+  echo "Built $f:"
+  tar -tzvf "$f"
+done

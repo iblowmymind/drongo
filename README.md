@@ -41,6 +41,14 @@ This builds two programs, `drongo` (the server) and `drongo-executive`
 put the server on a real Ethernet, libpcap (Linux, macOS) or Npcap
 (Windows) is loaded when it is first needed.
 
+Prebuilt archives are on the
+[Releases](https://github.com/iblowmymind/drongo/releases) page for
+Windows x64, macOS (universal), Linux x64 and Linux arm64: the server
+(`drongo-server-…`) and the Drongo Manager (`drongo-manager-…`, an app
+on macOS). `nightly` is rebuilt from every commit to main that passes
+CI; each `vX.Y.Z` tag is a release of its own. The Executive client is
+not in them: any Telnet client reaches the Executive.
+
 ## First run: genesis
 
 ```
@@ -261,7 +269,21 @@ cd manager && cargo test && cargo clippy --all-targets -- -D warnings
 
 The manager is a workspace of its own, with its own `Cargo.lock`, so
 that Drongo declares no workspace and can be a path dependency of
-another one (Dunnock takes it as a submodule).
+another one (Dunnock takes it as a submodule). It has no version of its
+own: `manager/build.rs` takes Drongo's from the top `Cargo.toml`.
+
+### Releases
+
+GitHub Actions run CI (`.github/workflows/ci.yml`) on every branch and
+pull request: the tests and clippy on Linux, and builds on macOS, Windows
+and Linux arm64. When CI passes on main, the Release workflow replaces
+the `nightly` pre-release with archives of that commit. To make a
+release, set the version in `Cargo.toml`, refresh both lock files
+(`cargo update -p drongo`, and the same in `manager/`), commit, and push
+a tag `vX.Y.Z` of it: the workflow checks that the two agree, runs CI on
+the tagged commit and publishes it as the latest release, with the
+commits since the previous tag. `scripts/package.sh` builds one
+platform's archives by hand.
 
 The tests are named for the behaviour they check. Everything read from a
 file or the network is bounded and checked; parsers have robustness
