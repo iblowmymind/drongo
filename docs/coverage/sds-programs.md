@@ -2557,8 +2557,8 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | FetchExtAttribute |  | yes | **open** |
 | FileDate |  | yes | **open** |
 | FileDirName |  | yes | **open** |
-| fileExists |  | yes | **open** |
 | FileExists |  | yes | **open** |
+| fileExists |  | yes | **open** |
 | FileIDToAttr |  | yes | **open** |
 | FileInUse |  | yes | **open** |
 | FileNameFromPathname |  | yes | **open** |
@@ -3214,7 +3214,7 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | XNSVolumeLocation |  | yes | **open** |
 | XOR_64_Bit |  | yes | **open** |
 
-## gapbase-p3.v3: GAP 3 server (SDS 12 copy stripped) (0/52)
+## gapbase-p3.v3: GAP 3 server (SDS 12 copy stripped) (1/52)
 
 Drongo: src/xns/gap.rs
 
@@ -3255,7 +3255,7 @@ Drongo: src/xns/gap.rs
 | cour_special_handoff_fork |  | yes | **open** |
 | cour_timer |  | yes | **open** |
 | Deallocate |  | yes | **open** |
-| Gap3_Create |  | yes | read (terminal session kinds, two transports, service, errors 0/2/17/19/20) |
+| Gap3_Create |  | yes | checked (terminal session kinds, two transports, service, errors 0/2/17/19/20) |
 | Gap3_Delete |  | yes | **open** |
 | Gap3_Reset |  | yes | **open** |
 | get_pty_name |  | yes | **open** |

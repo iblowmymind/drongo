@@ -49,7 +49,7 @@ AuthRecipientImpl	checked	verifier window 600 s, invalid ahead or past two days,
 AuthServerOpsImpl	read	credentials lifetime from AuthInternal (86400 s)
 AuthInternalImpl	read	lifetime global 86400 s
 TimeServerImpl	checked	response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
-Gap3_Create	read	terminal session kinds, two transports, service, errors 0/2/17/19/20
+Gap3_Create	checked	terminal session kinds, two transports, service, errors 0/2/17/19/20
 CHServerDispatcher	checked	procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
 CHADC	checked	update order: arguments and lookups before rights; illegal properties (this commit)
 CHReader	checked	access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
