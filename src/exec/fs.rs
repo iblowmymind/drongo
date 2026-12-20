@@ -112,15 +112,51 @@ fn close_volume(s: &mut Session) -> Outcome {
     set_state(s, &[State::Open], State::Closed, "Closing volume ...", "Done")
 }
 
+/// Go to column `col` of the listing's last line as NSTTY's SetColumn
+/// does (Services 11.2 NSTTYBImpl entry 14): blanks up to it, or, past
+/// it, a new line and `col` blanks.
+pub fn to_column(out: &mut String, col: usize) {
+    let at = out.len() - out.rfind('\n').map_or(0, |i| i + 1);
+    if at > col {
+        out.push('\n');
+        out.push_str(&" ".repeat(col));
+    } else {
+        out.push_str(&" ".repeat(col - at));
+    }
+}
+
+/// List Volumes (Services 11.2 ServerCmdsImpl entries 29 and 45): the
+/// heading "Volume name", "Used/available (%)" at column 17 and "Status"
+/// at 40, then a row per volume: its name (the local name alone when its
+/// domain and organization are the server's, entry 45's comparison), at 17 its pages used and
+/// available and the percentage used, or "?" while it is being copied or
+/// scavenged, and at 40 "online", "open", "scavenging" or "copying".
+/// Services adds "Drive" at 51 for volumes on a drive; Drongo's are host
+/// folders.  Drongo keeps no volume size, so its usage is "?"; a closed
+/// volume, which Services cannot read the name of, keeps its name here
+/// and has no status word.
 fn list_volumes(s: &mut Session) -> Outcome {
-    let mut out = String::new();
+    let mut out = String::from("Volume name");
+    to_column(&mut out, 17);
+    out.push_str("Used/available (%)");
+    to_column(&mut out, 40);
+    out.push_str("Status\n");
+    let (domain, organization) = s.server.domain();
     for v in s.server.fs.volumes().unwrap_or_default() {
-        let state = match v.state {
-            State::Closed => "closed",
-            State::Open => "open, offline",
+        let parts: Vec<&str> = v.name.split(':').collect();
+        match parts.as_slice() {
+            [local, d, o] if d.eq_ignore_ascii_case(&domain) && o.eq_ignore_ascii_case(&organization) => out.push_str(local),
+            _ => out.push_str(&v.name),
+        }
+        to_column(&mut out, 17);
+        out.push('?');
+        to_column(&mut out, 40);
+        out.push_str(match v.state {
+            State::Closed => "",
+            State::Open => "open",
             State::Online => "online",
-        };
-        out.push_str(&format!("{}  ({state})\n", v.name));
+        });
+        out.push('\n');
     }
     s.term.put(&out).map_err(Stop::from)
 }

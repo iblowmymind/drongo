@@ -34,7 +34,22 @@ fn session(srv: &Arc<Server>, keys: &str) -> String {
 fn a_new_prefix_serves_one_volume_named_as_the_server() {
     let srv = server("default");
     let out = session(&srv, "file\rlist volumes\r");
-    assert!(out.contains("Drongo:Drongo:Xerox  (online)"), "{out}");
+    // Laid out as Services 11.2 ServerCmdsImpl entries 29 and 45; a
+    // volume in the server's domain is named by its local name.
+    assert!(out.contains("Volume name      Used/available (%)     Status\nDrongo           ?                      online\n"), "{out}");
+}
+
+#[test]
+fn set_column_pads_or_starts_a_new_line_past_it() {
+    let mut s = String::from("ab");
+    super::to_column(&mut s, 5);
+    assert_eq!(s, "ab   ");
+    let mut s = String::from("x\nabcdef");
+    super::to_column(&mut s, 3);
+    assert_eq!(s, "x\nabcdef\n   ");
+    let mut s = String::from("abc");
+    super::to_column(&mut s, 3);
+    assert_eq!(s, "abc");
 }
 
 #[test]
