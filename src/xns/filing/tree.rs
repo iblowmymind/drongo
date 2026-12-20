@@ -282,6 +282,17 @@ impl Tree {
         Tree { shares, volumes, policy }
     }
 
+    /// The tree with these volumes too, drawers or not: an empty volume
+    /// is a File Service with nothing in it yet.
+    pub fn with_volumes(mut self, names: &[String]) -> Tree {
+        for n in names {
+            if !self.volumes.iter().any(|v| v.eq_ignore_ascii_case(n)) {
+                self.volumes.push(n.clone());
+            }
+        }
+        self
+    }
+
     /// The tree with each drawer's access list and page limit.
     pub fn with_policy(mut self, policy: &[crate::services::DrawerPolicy]) -> Tree {
         self.policy = self.shares.iter().map(|s| policy.iter().find(|p| p.dir == s.dir).cloned()).collect();

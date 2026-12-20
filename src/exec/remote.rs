@@ -305,7 +305,8 @@ fn store_local(f: &Found, name: &str, data: &[u8], created: u32, who: Option<tre
 
 /// This server's own File Service, for serializing on its volumes.
 fn local_filing(server: &crate::server::Server) -> crate::xns::filing::Service {
-    filing_over(server, Tree::new(server.fs.shares()))
+    let online: Vec<String> = server.fs.volumes().unwrap_or_default().into_iter().filter(|v| v.state == crate::volumes::State::Online).map(|v| v.name).collect();
+    filing_over(server, Tree::new(server.fs.shares()).with_volumes(&online))
 }
 
 /// This server's File Service over `tree`, for work done on the server's

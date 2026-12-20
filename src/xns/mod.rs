@@ -264,6 +264,11 @@ impl Xns {
         // The volumes are file services: the server is one if a volume is
         // named as it is (or, with no volumes yet, as Dunnock's are).
         let mut volumes: Vec<&str> = Vec::new();
+        for v in &s.online_volumes {
+            if !volumes.iter().any(|x| x.eq_ignore_ascii_case(v)) {
+                volumes.push(v);
+            }
+        }
         for sh in &s.shares {
             if !volumes.iter().any(|v| v.eq_ignore_ascii_case(&sh.server)) {
                 volumes.push(&sh.server);
@@ -312,7 +317,7 @@ impl Xns {
         let counters = s.directory_counters.clone().unwrap_or_default();
         let dir = Arc::new(Directory { db, server, address, clock_offset: crate::server_clock_offset(s.time_offset), counters });
         let filing = s.xns_filing.then(|| {
-            let service = filing::Service::new(filing::tree::Tree::new(s.shares.clone()).with_policy(&s.drawer_policy), dir.clone());
+            let service = filing::Service::new(filing::tree::Tree::new(s.shares.clone()).with_volumes(&s.online_volumes).with_policy(&s.drawer_policy), dir.clone());
             Arc::new(match &s.filing_activity {
                 Some(a) => service.with_activity(a.clone()),
                 None => service,

@@ -947,6 +947,7 @@ impl Server {
             directory: Some(self.chs.clone()),
             server_object: server.clone(),
             server_description: self.profile(SERVER, "Server Description"),
+            online_volumes: self.fs.volumes().unwrap_or_default().into_iter().filter(|v| v.state == crate::volumes::State::Online).map(|v| v.name).collect(),
             drawer_policy: self.fs.policy(),
             filing_activity: Some(self.filing_activity.clone()),
             traces: Some(self.traces.clone()),

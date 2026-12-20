@@ -357,6 +357,23 @@ fn each_volume_is_a_file_service_of_its_own_whose_root_holds_only_its_drawers() 
     }
 }
 
+/// Rule: an online volume with no drawer yet is still a File Service of
+/// its own (genesis makes one so): a workstation logs on to it, not to
+/// another volume, and its root is empty.
+#[test]
+fn a_volume_with_no_drawers_is_still_a_file_service_to_log_on_to() {
+    let base = std::env::temp_dir().join(format!("dunnock-filing-empty-volume-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&base);
+    let dir = base.join("Finance").join("Ledgers");
+    std::fs::create_dir_all(&dir).unwrap();
+    let ch = crate::xns::clearinghouse::tests::directory_with(&[("John Smith", "secret")], Offered { filing: true, ..Offered::default() });
+    let tree = Tree::new(vec![Share { server: "Finance:Dunnock:Xerox".into(), volume: "Ledgers".into(), dir }]).with_volumes(&["Home:Dunnock:Xerox".to_string()]);
+    let s = Arc::new(Service::new(tree, ch));
+    let Outcome::Return(sess) = logon_to(&s, 5, "Home") else { panic!("logon to the empty volume") };
+    assert!(list(&s, 5, &sess, 0, &[NAME]).is_empty(), "its root holds no drawers");
+    assert!(matches!(open(&s, 5, &sess, 0, &[attr(NAME, string_value(b"Ledgers"))]), Outcome::Abort { .. }), "another volume's drawer is not here");
+}
+
 /// A service whose drawer has `policy`'s access list and page limit.
 fn service_with_policy(tag: &str, access: &[(&str, u8)], page_limit: u32) -> Arc<Service> {
     let (s, dir) = service(tag);

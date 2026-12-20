@@ -247,6 +247,9 @@ pub struct Services {
     pub server_object: String,
     /// The server's description, as its Clearinghouse entry gives it.
     pub server_description: String,
+    /// Online volumes, drawers or not: a volume with no drawer yet is
+    /// still a File Service a workstation can log on to.
+    pub online_volumes: Vec<String>,
     /// Access lists and page limits of file drawers; a drawer with none
     /// is open to everyone without limit.
     pub drawer_policy: Vec<DrawerPolicy>,
@@ -347,6 +350,7 @@ impl Services {
             directory: None,
             server_object: DEFAULT_SERVER.into(),
             server_description: String::new(),
+            online_volumes: Vec::new(),
             drawer_policy: Vec::new(),
             filing_activity: None,
             traces: None,
