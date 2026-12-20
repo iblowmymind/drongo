@@ -26,12 +26,18 @@ pub const REFUSED: u16 = 2;
 /// (`MSPolicy.CheckLengthHint`'s first refusal).
 pub const ACCEPTED: u16 = 0;
 pub const TOO_LONG: u16 = 22;
-/// `DoRemoteCreateMailbox`'s answers: done; the policy refuses; the
-/// caller's credentials or the check failed (the client takes any answer
-/// other than 0 and 1 as a failure).
+/// `DoRemoteCreateMailbox`'s answers, `Mailbox.RemoteCreateMailbox`'s
+/// (MailboxMgrImpl, Mailbox item 14): the mailbox is made here; refused
+/// (the policy, the caller's credentials or session, or an individual
+/// whose first two mailbox servers are both other servers); the name is
+/// not an individual with mailboxes.  The client (`MSInterserver.
+/// RemoteCreateMailbox`) keeps 0 and 1 and takes anything else as 2.
 pub const CREATED: u16 = 0;
-pub const POLICY_REFUSED: u16 = 1;
-pub const FAILED: u16 = 2;
+pub const NOT_CREATED: u16 = 1;
+pub const NOT_INDIVIDUAL: u16 = 2;
+/// How many of an individual's mailbox servers `MSLookups.Expand` gives
+/// `RemoteCreateMailbox` to check.
+const MAILBOX_SITES: u16 = 2;
 
 /// A MessageID's length in words (`DescribeMessageID`: ten bytes).
 const MESSAGE_ID_WORDS: usize = 5;
@@ -242,9 +248,11 @@ impl Service {
 
     /// RemoteCreateMailbox [name, NetworkAddress, AuthPair]
     /// (`DoRemoteCreateMailbox` opens a mail session with the caller's
-    /// AuthPair, then `Mailbox.ValidateMailbox`): the name's mailbox is
-    /// made to agree with the Clearinghouse, so a user whose mailboxes
-    /// property names this server gets the mailbox here.
+    /// AuthPair, then calls `Mailbox.RemoteCreateMailbox`): an individual
+    /// whose first or second mailbox server is this one gets its mailbox
+    /// here (0); one whose mailboxes are elsewhere is 1, as is a caller
+    /// whose credentials fail; a name that is not an individual with
+    /// mailboxes (a group, an unknown name) is 2.
     fn remote_create_mailbox(&self, r: &mut Reader) -> Result<Outcome, Malformed> {
         let name = Name::read(r)?;
         for _ in 0..6 {
@@ -253,15 +261,19 @@ impl Service {
         let caller = self.credentials(r)?;
         let answer = |c: u16| Ok(Outcome::Return(Writer::default().word(c).done()));
         if caller.is_err() {
-            return answer(FAILED);
+            return answer(NOT_CREATED);
         }
         let db = &self.dir.db;
-        let Ok((user, item)) = db.retrieve_item(&db.complete(&name), property::MAILBOXES) else { return answer(FAILED) };
+        let Ok((user, item)) = db.retrieve_item(&db.complete(&name), property::MAILBOXES) else { return answer(NOT_INDIVIDUAL) };
         let bytes: Vec<u8> = item.iter().flat_map(|w| w.to_be_bytes()).collect();
         let mut v = Reader::new(&bytes);
-        let here = v.long().and_then(|_| v.word()).map(|n| (0..n.min(5)).filter_map(|_| Name::read(&mut v).ok()).any(|s| self.is_this_server(&s))).unwrap_or(false);
-        if here && self.store.add_mailbox(&user.to_string()).is_err() {
-            return answer(FAILED);
+        let here = v.long().and_then(|_| v.word()).map(|n| (0..n.min(MAILBOX_SITES)).filter_map(|_| Name::read(&mut v).ok()).any(|s| self.is_this_server(&s))).unwrap_or(false);
+        if !here {
+            return answer(NOT_CREATED);
+        }
+        let user = user.to_string();
+        if !self.store.has_mailbox(&user) && self.store.add_mailbox(&user).is_err() {
+            return answer(NOT_CREATED);
         }
         answer(CREATED)
     }

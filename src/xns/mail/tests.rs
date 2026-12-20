@@ -308,32 +308,51 @@ fn interserver_query_up_answers_for_this_mail_service_only() {
 }
 
 /// RemoteCreateMailbox is procedure 3 (the client `RemoteCreateMailbox`
-/// calls 3, `DescribeArguments` 3 is [Name, NetworkAddress, AuthPair]):
-/// with good credentials, a user whose mailboxes property names this
-/// server gets the mailbox here (`Mailbox.ValidateMailbox`); bad
-/// credentials fail.
+/// calls 3, `DescribeArguments` 3 is [Name, NetworkAddress, AuthPair]).
+/// `DoRemoteCreateMailbox` answers what `Mailbox.RemoteCreateMailbox`
+/// (Mailbox item 14) does: an individual whose first or second mailbox
+/// server is this one gets the mailbox (0); bad credentials, or mailboxes
+/// only on other servers (a third one here is not looked at), are 1; a
+/// group or an unknown name is 2.
 #[test]
 fn interserver_remote_create_mailbox_makes_the_mailbox_the_clearinghouse_names() {
     let s = service("isc");
     let me = s.dir.server.clone();
-    let alice = Name::new("Tom Sawyer", "Dunnock", "Xerox");
-    let mut item = Writer::default();
-    item.long(0).word(1);
-    me.write(&mut item);
-    let item: Vec<u16> = item.done().chunks(2).map(|c| u16::from_be_bytes([c[0], c[1]])).collect();
-    s.dir.db.set_item(&alice, crate::chs::property::MAILBOXES, &item).unwrap();
+    let other = Name::new("Elsewhere", "Dunnock", "Xerox");
+    let third = Name::new("Third", "Dunnock", "Xerox");
+    let tom = Name::new("Tom Sawyer", "Dunnock", "Xerox");
+    let set_mailboxes = |servers: &[&Name]| {
+        let mut item = Writer::default();
+        item.long(0).word(servers.len() as u16);
+        for n in servers {
+            n.write(&mut item);
+        }
+        let item: Vec<u16> = item.done().chunks(2).map(|c| u16::from_be_bytes([c[0], c[1]])).collect();
+        s.dir.db.set_item(&tom, crate::chs::property::MAILBOXES, &item).unwrap();
+    };
+    set_mailboxes(&[&other, &me]);
     s.store.delete_mailbox("Tom Sawyer:Dunnock:Xerox").unwrap();
-    let call = |pw: &str| {
+    let call = |who: &Name, pw: &str| {
         let mut w = Writer::default();
-        alice.write(&mut w);
+        who.write(&mut w);
         w.long(0).word(0).word(0).word(0).word(26);
         agent(&mut w, "John Smith", pw);
         s.call_interserver(3, 3, &w.done())
     };
-    assert_eq!(returned(call("wrong")), [0, 2]);
+    assert_eq!(returned(call(&tom, "wrong")), [0, 1], "bad credentials");
     assert!(!s.store.has_mailbox("Tom Sawyer:Dunnock:Xerox"));
-    assert_eq!(returned(call("secret")), [0, 0]);
+    assert_eq!(returned(call(&tom, "secret")), [0, 0]);
     assert!(s.store.has_mailbox("Tom Sawyer:Dunnock:Xerox"));
+    assert_eq!(returned(call(&tom, "secret")), [0, 0], "again: the mailbox is there");
+    set_mailboxes(&[&other, &third, &me]);
+    s.store.delete_mailbox("Tom Sawyer:Dunnock:Xerox").unwrap();
+    assert_eq!(returned(call(&tom, "secret")), [0, 1], "this server is only the third");
+    assert!(!s.store.has_mailbox("Tom Sawyer:Dunnock:Xerox"));
+    let group = Name::new("Fence Crew", "Dunnock", "Xerox");
+    s.dir.db.create_object(&group).unwrap();
+    s.dir.db.add_group(&group, crate::chs::property::MEMBERS, std::slice::from_ref(&tom)).unwrap();
+    assert_eq!(returned(call(&group, "secret")), [0, 2], "a group");
+    assert_eq!(returned(call(&Name::new("Nobody", "Dunnock", "Xerox"), "secret")), [0, 2], "an unknown name");
 }
 
 /// ForwardMessage version 3's arguments: [server, SLInfo [Name, length
