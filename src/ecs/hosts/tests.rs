@@ -43,13 +43,16 @@ fn emulation_is_kept_per_family_and_a_device_is_had_once() {
     p.set_emulating(Family::Ibm3270, true).unwrap();
     assert!(p.emulating(Family::Ibm3270) && !p.emulating(Family::Univac50));
     let s = p.sessions(Family::Ibm3270);
-    let stop = s.take("Dev", 1).unwrap();
-    assert!(s.take("dev", 1).is_none());
+    let stop = s.take("Dev", 1, "Jones", 100).unwrap();
+    assert!(s.take("dev", 1, "Smith", 110).is_none());
     assert_eq!(s.active(), 1);
     s.stop();
     assert!(stop.load(Ordering::Relaxed));
-    s.give_back("Dev", 1);
+    s.give_back("Dev", 1, 160);
     assert_eq!(s.active(), 0);
+    // The device keeps its last user, the session's times and the busy
+    // reject.
+    assert_eq!(s.devices("DEV"), [(1, Device { user: "Jones".into(), start: 100, end: Some(160), busy_rejects: 1 })]);
 }
 
 #[test]

@@ -101,11 +101,14 @@ fn answer(server: &Arc<Server>, c: std::net::TcpStream, port: &Port) {
         return;
     }
     stats.connections.fetch_add(1, Ordering::Relaxed);
+    // A caller is nobody known until they log on somewhere.
+    stats.begin("", crate::time::DateTime::now().unix_seconds());
     let _ = c.set_nonblocking(false);
     if let Ok(mut t) = Telnet::new(c) {
         let mut t = crate::cms::TappedTerm { inner: &mut t, tap: crate::cms::Tap::new(server.cms.clone(), port.line) };
         let _ = greet(server, &mut t, port);
     }
+    stats.end(crate::time::DateTime::now().unix_seconds());
     stats.in_use.store(0, Ordering::Relaxed);
 }
 

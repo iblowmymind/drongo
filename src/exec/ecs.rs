@@ -500,19 +500,107 @@ fn describe_port(s: &mut Session) -> Outcome {
     Ok(())
 }
 
+/// Show RS232C Port Statistics (Services 11.2 ECServiceConfig): the
+/// ports for asynchronous use and host emulation, with "All ports" after
+/// them; an asynchronous port's session and since-boot statistics, a host
+/// port's controller and device statistics.
 fn show_statistics(s: &mut Session) -> Outcome {
-    let Some(p) = choose_port(s, "Which port")? else { return Ok(()) };
+    let ports: Vec<Port> = s.server.ecs.ports().unwrap_or_default().into_iter().filter(|p| p.emulation() || p.dial_in() || p.family().is_some()).collect();
+    if ports.is_empty() {
+        s.say("No RS232C ports found.")?;
+        return Ok(());
+    }
+    let mut names: Vec<String> = ports.iter().map(|p| p.name.split(':').next().unwrap_or("").to_string()).collect();
+    names.push("All ports".to_string());
+    let Some(i) = s.choose("Which port", &names)? else { return Ok(()) };
+    let all = i == ports.len();
+    let now = crate::time::DateTime::now().unix_seconds();
+    for p in ports.iter().enumerate().filter(|(n, _)| all || *n == i).map(|(_, p)| p) {
+        let mut lines = Vec::new();
+        // Drongo's words for the port's header (Services' are not known).
+        if all || p.family().is_some() {
+            lines.push(format!("Name: {}", p.name));
+        }
+        lines.extend(match p.family() {
+            Some(f) => host_statistics(s, p, f, now),
+            None => line_statistics(s, p, now),
+        });
+        s.say(&lines.join("\n"))?;
+    }
+    Ok(())
+}
+
+/// Whole minutes in `seconds`, with " minute" or " minutes".
+fn minutes(seconds: i64) -> String {
+    let m = seconds.max(0) / 60;
+    format!("{m}{}", if m == 1 { " minute" } else { " minutes" })
+}
+
+/// An asynchronous port: its state, its present or last session, then
+/// its use since the server started.  A Drongo line has no parity
+/// errors, and "Percent utilized" is the connect time's share of the time
+/// since boot (Drongo's reading).
+fn line_statistics(s: &Session, p: &Port, now: i64) -> Vec<String> {
     let st = s.server.ecs.statistics(p.line);
     let n = |c: &std::sync::atomic::AtomicU64| c.load(Ordering::Relaxed);
-    let state = if n(&st.in_use) > 0 { "in use" } else { "idle" };
-    s.say(&format!(
-        "Current state: {state}\nTotal characters sent: {}. Total characters received: {}.\nNumber of connections: {}.\nNumber of denied requests: {}. Dialing failures: 0.",
-        n(&st.sent),
-        n(&st.received),
-        n(&st.connections),
-        n(&st.denied)
-    ))?;
-    Ok(())
+    let listening = p.dial_in() && !p.dial_in.is_empty() && s.server.state(Service::ExternalCommunication) == Some(Run::Started);
+    let state = match n(&st.in_use) {
+        0 if listening => "listening",
+        0 => "idle",
+        _ => "in use",
+    };
+    let mut lines = vec![format!("Current state: {state}")];
+    let session = st.session.lock().unwrap_or_else(|p| p.into_inner()).clone();
+    let current = session.as_ref().filter(|x| x.end.is_none()).map_or(0, |x| now - x.start);
+    match session {
+        None => lines.push("No session statistics available.".to_string()),
+        Some(x) => {
+            let user = if x.user.is_empty() { "no user" } else { &x.user };
+            let (sent, received) = x.at_end.unwrap_or((n(&st.sent), n(&st.received)));
+            lines.push(format!("User: {user}. Session Length: {}", minutes(x.end.unwrap_or(now) - x.start)));
+            lines.push(format!("Total characters sent: {}. Total characters received: {}.", sent - x.at_start.0, received - x.at_start.1));
+            lines.push("Parity errors: 0. Percentage of characters with parity error: 0%.".to_string());
+        }
+    }
+    let c = *st.connect.lock().unwrap_or_else(|p| p.into_inner());
+    let up = (now - s.server.started).max(1);
+    let used = i64::try_from(c.total).unwrap_or(i64::MAX).saturating_add(current);
+    lines.push(format!("Since boot: Total time: {}. Number of connections: {}. Percent utilized: {}%", minutes(up), n(&st.connections), (used * 100 / up).min(100)));
+    let secs = |t: u64| minutes(i64::try_from(t).unwrap_or(i64::MAX));
+    lines.push(format!("Connect time: Total: {}. Minimum: {}. Maximum: {}.", secs(c.total), secs(c.min.unwrap_or(0)), secs(c.max)));
+    lines.push(format!("Total characters sent: {}. Total characters received: {}.", n(&st.sent), n(&st.received)));
+    lines.push("Parity errors: 0. Percentage of characters with parity error: 0%.".to_string());
+    lines
+}
+
+/// A host emulation port, as Services gives an SNA, BSC or Siemens line:
+/// the controller's time since the emulation started, its users (out of
+/// 8 devices, in Services' integer arithmetic) and errors (none on a
+/// Drongo line), then each device used since the server started.  Only
+/// while the family's emulation runs.
+fn host_statistics(s: &Session, p: &Port, f: crate::ecs::hosts::Family, now: i64) -> Vec<String> {
+    if s.server.state(Service::ExternalCommunication) != Some(Run::Started) || !s.server.ecs.emulating(f) {
+        return vec!["No statistics available.".to_string()];
+    }
+    let sessions = s.server.ecs.sessions(f);
+    let devices: Vec<(u16, crate::ecs::hosts::Device)> = s.server.ecs.hosts_on(&p.name).unwrap_or_default().iter().filter(|h| h.family == f).flat_map(|h| sessions.devices(&h.name)).collect();
+    let users = devices.iter().filter(|(_, d)| d.end.is_none()).count();
+    let since = sessions.started().unwrap_or(s.server.started);
+    let mut lines = vec![
+        format!("Controller: Total time: {}. Current number of users: {users}. Percent utilized: {}%", minutes(now - since), users * 1000 / 80),
+        "Errors: 0, Percent transmission errors 0%.".to_string(),
+    ];
+    for (address, d) in devices {
+        // An idle device's user has gone.
+        let (user, state) = match d.end {
+            None if !d.user.is_empty() => (d.user.as_str(), "in use"),
+            None => ("no user", "in use"),
+            Some(_) => ("no user", "idle"),
+        };
+        lines.push(format!("Device {address}: Display. User: {user}. Current state: {state}"));
+        lines.push(format!("Total session time: {}. Number of busy rejects: {}", minutes(d.end.unwrap_or(now) - d.start), d.busy_rejects));
+    }
+    lines
 }
 
 fn verify(s: &mut Session) -> Outcome {

@@ -393,6 +393,9 @@ impl Ports {
     }
 
     pub fn set_emulating(&self, family: Family, on: bool) -> Result<()> {
+        if on {
+            self.sessions(family).started_at(crate::time::DateTime::now().unix_seconds());
+        }
         self.db.lock().execute(
             "INSERT INTO emulation (family, started) VALUES (?1, ?2) ON CONFLICT (family) DO UPDATE SET started = ?2",
             params![family.index(), on],
@@ -430,18 +433,39 @@ impl Ports {
 }
 
 /// A family's open sessions: the devices in use, and the sessions'
-/// stop flags.
+/// stop flags; and each device's use since the server started.
 #[derive(Debug, Default)]
 pub struct Sessions {
     open: std::sync::Mutex<Vec<(String, u16, Arc<std::sync::atomic::AtomicBool>)>>,
     count: AtomicU32,
+    devices: std::sync::Mutex<Vec<(String, u16, Device)>>,
+    /// When the emulation was last started in this run (Unix seconds); 0
+    /// if it has not been.
+    started: std::sync::atomic::AtomicI64,
+}
+
+/// One device's use, as Show RS232C Port Statistics gives it: its
+/// present or last user, that session's start and end (Unix seconds), and
+/// the sessions refused because it was in use.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Device {
+    pub user: String,
+    pub start: i64,
+    pub end: Option<i64>,
+    pub busy_rejects: u64,
 }
 
 impl Sessions {
-    /// Take a device of a host; None if it is in use.
-    pub fn take(&self, host: &str, terminal: u16) -> Option<Arc<std::sync::atomic::AtomicBool>> {
+    /// Take a device of a host for `user`; None if it is in use (a busy
+    /// reject).
+    pub fn take(&self, host: &str, terminal: u16, user: &str, now: i64) -> Option<Arc<std::sync::atomic::AtomicBool>> {
         let mut open = self.open.lock().unwrap_or_else(|p| p.into_inner());
-        if open.iter().any(|(h, t, _)| h.eq_ignore_ascii_case(host) && *t == terminal) {
+        let busy = open.iter().any(|(h, t, _)| h.eq_ignore_ascii_case(host) && *t == terminal);
+        self.with_device(host, terminal, |d| match busy {
+            true => d.busy_rejects += 1,
+            false => *d = Device { user: user.to_string(), start: now, end: None, busy_rejects: d.busy_rejects },
+        });
+        if busy {
             return None;
         }
         let stop = Arc::new(std::sync::atomic::AtomicBool::new(false));
@@ -450,10 +474,40 @@ impl Sessions {
         Some(stop)
     }
 
-    pub fn give_back(&self, host: &str, terminal: u16) {
+    pub fn give_back(&self, host: &str, terminal: u16, now: i64) {
         let mut open = self.open.lock().unwrap_or_else(|p| p.into_inner());
         open.retain(|(h, t, _)| !(h.eq_ignore_ascii_case(host) && *t == terminal));
         self.count.store(open.len() as u32, Ordering::Relaxed);
+        self.with_device(host, terminal, |d| d.end = d.end.or(Some(now)));
+    }
+
+    fn with_device(&self, host: &str, terminal: u16, f: impl FnOnce(&mut Device)) {
+        let mut devices = self.devices.lock().unwrap_or_else(|p| p.into_inner());
+        match devices.iter_mut().find(|(h, t, _)| h.eq_ignore_ascii_case(host) && *t == terminal) {
+            Some((_, _, d)) => f(d),
+            None => {
+                let mut d = Device::default();
+                f(&mut d);
+                devices.push((host.to_string(), terminal, d));
+            }
+        }
+    }
+
+    /// The devices of `host` used since the server started, by address.
+    pub fn devices(&self, host: &str) -> Vec<(u16, Device)> {
+        let mut v: Vec<(u16, Device)> = self.devices.lock().unwrap_or_else(|p| p.into_inner()).iter().filter(|(h, _, _)| h.eq_ignore_ascii_case(host)).map(|(_, t, d)| (*t, d.clone())).collect();
+        v.sort_by_key(|(t, _)| *t);
+        v
+    }
+
+    /// Note that the emulation was started now.
+    pub fn started_at(&self, now: i64) {
+        self.started.store(now, Ordering::Relaxed);
+    }
+
+    /// When the emulation was last started in this run.
+    pub fn started(&self) -> Option<i64> {
+        Some(self.started.load(Ordering::Relaxed)).filter(|t| *t != 0)
     }
 
     pub fn active(&self) -> u32 {

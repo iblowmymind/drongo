@@ -88,3 +88,19 @@ fn typed_characters_go_to_a_telnet_host_as_telnet_data() {
     assert_eq!(telnet_data(b"a\r\nb"), b"a\r\nb");
     assert_eq!(telnet_data(&[1, 255, 2]), [1, 255, 255, 2]);
 }
+
+#[test]
+fn a_lines_sessions_count_their_characters_and_connect_times() {
+    let st = Statistics::default();
+    st.sent.store(5, Ordering::Relaxed);
+    st.begin("Jones", 1000);
+    st.sent.store(12, Ordering::Relaxed);
+    st.received.store(30, Ordering::Relaxed);
+    st.end(1180);
+    st.end(2000);
+    let s = st.session.lock().unwrap().clone().unwrap();
+    assert_eq!((s.user.as_str(), s.end, s.at_start, s.at_end), ("Jones", Some(1180), (5, 0), Some((12, 30))), "a second end changes nothing");
+    st.begin("", 3000);
+    st.end(3060);
+    assert_eq!(*st.connect.lock().unwrap(), ConnectTimes { total: 240, min: Some(60), max: 180 });
+}

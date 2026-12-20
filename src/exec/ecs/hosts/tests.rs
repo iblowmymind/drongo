@@ -126,6 +126,12 @@ fn a_3270_device_session_reaches_the_hosts_tn3270_server_while_emulation_runs() 
     let t = gw.open(dev(1), "WS").unwrap();
     let (mut c, _) = l.accept().unwrap();
     assert!(matches!(gw.open(dev(1), "WS2"), Err(Refusal::TerminalAddressInUse)));
+    // The port's statistics are the controller's and its devices', not an
+    // asynchronous line's.
+    let out = run(&srv, "external communication service\rshow rs232c port statistics\r1\r");
+    assert!(out.contains("        Which port\n        1    Sna\n        2    All ports\n"), "{out}");
+    assert!(out.contains("Name: Sna:Drongo:Xerox\nController: Total time: 0 minutes. Current number of users: 1. Percent utilized: 12%\nErrors: 0, Percent transmission errors 0%.\nDevice 1: Display. User: WS. Current state: in use\nTotal session time: 0 minutes. Number of busy rejects: 1\n"), "{out}");
+    assert!(!out.contains("Total characters sent"), "{out}");
     c.write_all(&[0xF5, 0xC3, 0xFF, 0xEF]).unwrap();
     assert_eq!(t.output.recv_timeout(Duration::from_secs(3)).unwrap(), [0xF5, 0xC3]);
     let Keys::Records(keys) = &t.keys else { panic!("a 3270 device takes records") };

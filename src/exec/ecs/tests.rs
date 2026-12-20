@@ -60,6 +60,14 @@ fn a_port_added_while_stopped_is_registered_and_its_line_reaches_its_host() {
     let mut b = [0u8; 1];
     c.read_exact(&mut b).unwrap();
     assert_eq!(&b, b"x");
+
+    // Its statistics, as Services gives an asynchronous line: the state,
+    // the session, then the use since boot; "All ports" is offered last.
+    let out = run(&srv, "external communication service\rshow rs232c port statistics\r1\r");
+    assert!(out.contains("        Which port\n        1    Vax\n        2    All ports\n"), "{out}");
+    assert!(out.contains("Current state: in use\nUser: WS. Session Length: 0 minutes\nTotal characters sent: 1. Total characters received: 11.\nParity errors: 0. Percentage of characters with parity error: 0%.\nSince boot: Total time: "), "{out}");
+    assert!(out.contains(" minutes. Number of connections: 1. Percent utilized: ") && out.contains("Connect time: Total: 0 minutes. Minimum: 0 minutes. Maximum: 0 minutes.\n"), "{out}");
+    assert!(!out.contains("denied requests") && !out.contains("Dialing failures"), "{out}");
     let _ = std::fs::remove_dir_all(&d);
 }
 
@@ -94,4 +102,14 @@ fn server(tag: &str) -> Arc<Server> {
     crate::genesis::for_tests(&p);
     p.set("Network", "NetHub Address", "127.0.0.1:0").unwrap();
     Server::start(p).unwrap()
+}
+
+#[test]
+fn an_unused_line_has_no_session_statistics_and_all_ports_shows_each() {
+    let srv = server("stats");
+    srv.stop_service(Service::ExternalCommunication).ok();
+    run(&srv, "external communication service\radd rs232c port\rVax\rThe VAX\r1\r1\r2\r4\r1\r1\r13\r1\ry\r\r\r2\rn\rn\rlocalhost:23\ry\rn\r");
+    let out = run(&srv, "external communication service\rshow rs232c port statistics\r2\r");
+    assert!(out.contains("Name: Vax:Drongo:Xerox\nCurrent state: idle\nNo session statistics available.\nSince boot: Total time: "), "{out}");
+    assert!(out.contains("Total characters sent: 0. Total characters received: 0.\nParity errors: 0. Percentage of characters with parity error: 0%.\n"), "{out}");
 }

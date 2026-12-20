@@ -1378,6 +1378,7 @@ impl crate::xns::gap::Gateway for Gateway {
                     stats.denied.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
                     return Err(Refusal::TerminalAddressInUse);
                 }
+                stats.begin(from, crate::time::DateTime::now().unix_seconds());
                 let (keys, key_rx) = std::sync::mpsc::channel();
                 let (out_tx, output) = std::sync::mpsc::channel();
                 server.log("External Communication Service", &format!("{from} connected through {}", port.name));
@@ -1385,6 +1386,7 @@ impl crate::xns::gap::Gateway for Gateway {
                     .name("rs232c line".into())
                     .spawn(move || {
                         crate::ecs::bridge(port.host, key_rx, out_tx, stats.clone(), crate::cms::Tap::new(server.cms.clone(), n));
+                        stats.end(crate::time::DateTime::now().unix_seconds());
                         stats.in_use.store(0, std::sync::atomic::Ordering::Relaxed);
                     })
                     .map_err(|_| Refusal::ServiceTooBusy)?;
@@ -1422,7 +1424,7 @@ impl Server {
         }
         let line = self.ecs.port(&host.port).ok().flatten().map_or(0, |p| p.line);
         let sessions = self.ecs.sessions(host.family);
-        let stop = sessions.take(&host.name, address).ok_or(Refusal::TerminalAddressInUse)?;
+        let stop = sessions.take(&host.name, address, from, crate::time::DateTime::now().unix_seconds()).ok_or(Refusal::TerminalAddressInUse)?;
         let (keys, records) = std::sync::mpsc::channel();
         let (out_tx, output) = std::sync::mpsc::channel();
         self.log("External Communication Service", &format!("{from} connected to {} device {address}", host.name));
@@ -1432,7 +1434,7 @@ impl Server {
             .spawn(move || {
                 let stats = server.ecs.statistics(line);
                 crate::ecs::tn3270::bridge(&host.address, records, out_tx, stop, stats, crate::cms::Tap::new(server.cms.clone(), line));
-                server.ecs.sessions(host.family).give_back(&host.name, address);
+                server.ecs.sessions(host.family).give_back(&host.name, address, crate::time::DateTime::now().unix_seconds());
             })
             .map_err(|_| Refusal::ServiceTooBusy)?;
         Ok(Terminal { keys: crate::xns::gap::Keys::Records(keys), output })

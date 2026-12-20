@@ -155,6 +155,62 @@ pub struct Statistics {
     pub connections: AtomicU64,
     pub denied: AtomicU64,
     pub in_use: AtomicU64,
+    /// The line's present or last session, for Show RS232C Port
+    /// Statistics.
+    pub session: Mutex<Option<LineSession>>,
+    /// The ended sessions' connect times in seconds: total, shortest and
+    /// longest.
+    pub connect: Mutex<ConnectTimes>,
+}
+
+/// One session on an asynchronous line.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct LineSession {
+    /// Who has the line; empty when nobody is known (a dial-in caller).
+    pub user: String,
+    /// When it began and ended, in Unix seconds.
+    pub start: i64,
+    pub end: Option<i64>,
+    /// The line's characters sent and received when it began, and when
+    /// it ended.
+    pub at_start: (u64, u64),
+    pub at_end: Option<(u64, u64)>,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct ConnectTimes {
+    pub total: u64,
+    pub min: Option<u64>,
+    pub max: u64,
+}
+
+fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
+    m.lock().unwrap_or_else(|p| p.into_inner())
+}
+
+impl Statistics {
+    fn counts(&self) -> (u64, u64) {
+        (self.sent.load(Ordering::Relaxed), self.received.load(Ordering::Relaxed))
+    }
+
+    /// A session begins on the line, for `user` (empty if not known).
+    pub fn begin(&self, user: &str, now: i64) {
+        *lock(&self.session) = Some(LineSession { user: user.to_string(), start: now, end: None, at_start: self.counts(), at_end: None });
+    }
+
+    /// The line's session ends: its connect time is counted.
+    pub fn end(&self, now: i64) {
+        let counts = self.counts();
+        let mut session = lock(&self.session);
+        let Some(s) = session.as_mut().filter(|s| s.end.is_none()) else { return };
+        s.end = Some(now);
+        s.at_end = Some(counts);
+        let t = u64::try_from(now - s.start).unwrap_or(0);
+        let mut c = lock(&self.connect);
+        c.total += t;
+        c.min = Some(c.min.map_or(t, |m| m.min(t)));
+        c.max = c.max.max(t);
+    }
 }
 
 pub mod hosts;
