@@ -240,6 +240,9 @@ fn terminal(ui: &mut egui::Ui, st: &mut State, open: bool) {
             }
         });
     });
+    // The terminal takes focus as a widget does, so it must be one each
+    // frame; sensing no clicks, it leaves the screen's text selectable.
+    let _ = ui.interact(frame.response.rect, id, egui::Sense::focusable_noninteractive());
     if super::super::kit::clicked_in(ui, &frame.response) {
         ui.memory_mut(|m| m.request_focus(id));
     }
@@ -267,6 +270,29 @@ fn terminal(ui: &mut egui::Ui, st: &mut State, open: bool) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The terminal drawn for one frame with `events`, as an open
+    /// Executive.
+    fn frame(ctx: &egui::Context, st: &mut State, events: Vec<egui::Event>) {
+        let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(600., 400.))), events, ..Default::default() };
+        let mut out = ctx.run_ui(input, |ui| terminal(ui, st, true));
+        out.textures_delta.clear();
+    }
+
+    #[test]
+    fn a_click_on_the_terminal_lets_it_take_what_is_typed() {
+        let ctx = egui::Context::default();
+        let mut st = State::default();
+        let at = egui::pos2(100., 100.);
+        let button = |pressed| egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed, modifiers: egui::Modifiers::NONE };
+        frame(&ctx, &mut st, vec![]);
+        frame(&ctx, &mut st, vec![egui::Event::PointerMoved(at)]);
+        frame(&ctx, &mut st, vec![button(true)]);
+        frame(&ctx, &mut st, vec![button(false)]);
+        frame(&ctx, &mut st, vec![]);
+        frame(&ctx, &mut st, vec![egui::Event::Text("list services".into()), egui::Event::Key { key: egui::Key::Enter, physical_key: None, pressed: true, repeat: false, modifiers: egui::Modifiers::NONE }]);
+        assert_eq!(st.keys, "list services\r");
+    }
 
     #[test]
     fn the_executives_backspaces_erase_what_it_echoed() {
