@@ -122,3 +122,23 @@ fn mail_calls_with_random_arguments_never_panic() {
         }
     }
 }
+
+#[test]
+fn a_recipient_in_a_foreign_domain_is_accepted_and_put_on_the_gateway_queue() {
+    let s = service("foreign");
+    s.store.add_foreign_gateway("far:1", &[crate::mail::gateway::Interval { start: 0, stop: 1440 }]).unwrap().unwrap();
+    s.store.add_foreign_domain("Far:Xerox", "far:1").unwrap().unwrap();
+    let mut w = Writer::default();
+    w.word(1).word(0);
+    Name::new("Jim", "Far", "Xerox").write(&mut w);
+    w.word(1).word(0);
+    w.long(4).long(5).word(1).long(1);
+    w.bool(false).bool(true).word(0);
+    agent(&mut w, "Tom Sawyer", "fence");
+    let b = returned(s.call_transport(5, 1, &w.done()));
+    assert_eq!(&b[6..], &[0, 0], "no invalid recipients");
+    let mut w = Writer::default();
+    w.bytes(&session_of(&b)).bool(false);
+    returned(s.call_transport(5, 9, &w.done()));
+    assert_eq!(s.store.gateway_queue_length(), 1);
+}

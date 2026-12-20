@@ -96,8 +96,8 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Add Configuration | yes |  |  | done (850/860 Gateway Service, manual-sourced) |
 | Add Domain | yes |  |  | done |
 | Add File Drawer | yes |  |  | done |
-| Add Foreign Domain | yes |  |  | **missing** |
-| Add Foreign Gateway | yes |  |  | **missing** |
+| Add Foreign Domain | yes |  |  | done (External Mail Gateway, manual-sourced) |
+| Add Foreign Gateway | yes |  |  | done (External Mail Gateway, manual-sourced) |
 | Add Fujitsu 6650 Host |  | yes |  | **missing** |
 | Add Group | yes |  |  | done |
 | Add Hitachi 560 Host |  | yes |  | **missing** |
@@ -136,7 +136,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Change Default | yes |  |  | done |
 | Change Domain Access | yes |  |  | done |
 | Change File Drawer | yes |  |  | done |
-| Change Foreign Gateway | yes |  |  | **missing** |
+| Change Foreign Gateway | yes |  |  | done (External Mail Gateway, manual-sourced) |
 | Change Fujitsu 6650 Host |  | yes |  | **missing** |
 | Change Group Access | yes |  |  | done |
 | Change Hitachi 560 Host |  | yes |  | **missing** |
@@ -175,8 +175,8 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Delete File Drawer | yes |  |  | done |
 | Delete Files | yes | yes |  | done |
 | Delete Font | yes |  |  | done |
-| Delete Foreign Domain | yes |  |  | **missing** |
-| Delete Foreign Gateway | yes |  |  | **missing** |
+| Delete Foreign Domain | yes |  |  | done (External Mail Gateway, manual-sourced) |
+| Delete Foreign Gateway | yes |  |  | done (External Mail Gateway, manual-sourced) |
 | Delete Fujitsu 6650 Host |  | yes |  | **missing** |
 | Delete Hitachi 560 Host |  | yes |  | **missing** |
 | Delete IBM 3270 Host | yes | yes |  | **missing** |
@@ -206,7 +206,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Eject Floppy |  |  |  | done |
 | Enable | yes | yes | yes | done |
 | Enable Manual Registration | yes |  |  | done |
-| Expunge Mail Gateway | yes |  |  | **missing** |
+| Expunge Mail Gateway | yes |  |  | done (External Mail Gateway, manual-sourced) |
 | Expunge Service | yes | yes | yes | done (at `drongo <prefix> --interrupt`; deletes CH domains, printers, mailboxes, ports, circuits; FS keeps drawers as Services did) |
 | Floppy | yes | yes |  | done (Test: the inserted image, never written) |
 | Force Backup | yes |  |  | done |
@@ -237,8 +237,8 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | List Files | yes | yes |  | done |
 | List Floppy Files | yes |  |  | done |
 | List Fonts | yes |  |  | done |
-| List Foreign Domains | yes |  |  | **missing** |
-| List Foreign Gateways | yes |  |  | **missing** |
+| List Foreign Domains | yes |  |  | done (External Mail Gateway, manual-sourced) |
+| List Foreign Gateways | yes |  |  | done (External Mail Gateway, manual-sourced) |
 | List Fujitsu 6650 Host |  | yes |  | **missing** |
 | List Groups | yes |  |  | done |
 | List Hitachi 560 Host |  | yes |  | **missing** |
@@ -339,7 +339,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Show Ethernet Statistics | yes | yes |  | done (Test) |
 | Show File Service |  |  |  | done |
 | Show Files | yes | yes |  | done |
-| Show Foreign Gateway | yes |  |  | **missing** |
+| Show Foreign Gateway | yes |  |  | done (External Mail Gateway, manual-sourced) |
 | Show Group Access | yes |  |  | done |
 | Show History | yes |  |  | done |
 | Show Interpretation | yes |  |  | done (Remote Batch Service, manual-sourced) |
@@ -412,7 +412,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 - Test (diagnostics): none left. Echo, List Servers, Floppy (the inserted image), CIU and Terminal were added; Dialer and RS232C answer that the hardware is absent.
 - Clearinghouse: none left. Deactivate is the Services 10 booklet's name for Deactivate Service (done).
 - File Service: none left (List Contents is a Remote Batch Service command).
-- Mail Service: Add/Change/Delete/List/Show Foreign Gateway(s), Add/Delete/List Foreign Domain(s), Expunge Mail Gateway.
+- Mail Service: none left (the X.400 Mail Gateway commands of Services 11 are listed below).
 - Print Service: none left.
 - External Communication Service: IBM 3270, Siemens 9750, Fujitsu 6650, Hitachi 560, NEC 6300 and Univac 50 hosts and emulation.
 - Internetwork Routing Service: Add/Delete X.25 Network.
@@ -466,6 +466,13 @@ Still to do: the serialized-file format against `deserialize_*`, and the File Se
 ### Mail Service
 
 ### Mail Gateway
+
+The XNS External Mail Gateway. Services 11.2 has its code in `DistSvcConfig` (no symbols; not read) and its texts in the MailGateway message file; this follows the Mail Service 10.0 booklet (610E02820) and those texts. Code check: the texts only; recorded as manual-sourced.
+
+- Commands (MS>): Add Foreign Gateway ("Phone number", "Start time of calling interval", "Stop time of calling interval", the Services 11 start and stop rather than the 10.0 booklet's length), Change Foreign Gateway ("Select one of the following": Add, Change, Delete calling interval, Change foreign gateway phone number; "Start time of new/existing calling interval", "Delete final calling interval.  Confirm", "New number"), Delete Foreign Gateway (a second confirmation when domains are attached; the warning's words are Drongo's), Add and Delete Foreign Domain ("Foreign Domain name", "Must be of the form Domain:Organization", "Foreign Gateway (phone number)", "Message domain is served locally.", "Message domain already served by some mail service.", "No such message domain is known to this mail service."), List Foreign Domains ("Foreign Domains:", eight in, with the gateway's number), List Foreign Gateways, Show Foreign Gateway (intervals as "Start time: hh:mm;  Stop time: hh:mm", domains, "Transfer in progress.", "Last attempted transfer:", " Last attempted transfer failed:", "Failure reason:", "Last successful transfer:"), Change RS232C Port ("Local gateway phone number", "Select dialer type" RS366 or Hayes command set, "Confirm the above changes"), Show RS232C Port Statistics ("Select type of statistics": Mail Gateway Statistics, HDLC Statistics), Expunge Mail Gateway (Mail Service stopped; "The local gateway has been expunged."). Show Status adds the gateway queue and "Gateway Status:". Intervals that run past midnight are split ("Interval had to be split in two at midnight."); overlapping ones are refused.
+- Routing: a recipient whose domain is a foreign domain of this Mail Service is accepted by MailTransport Post and put on the gateway queue; during one of the foreign gateway's calling intervals the gateway calls about every 15 minutes while mail waits (booklet). Inbound calls are answered at the local gateway number while the Mail Service runs, and each message goes to the recipients' mailboxes here.
+- Drongo's, not Services': a phone number is `host:port` (or Hercules dial digits), and two Drongo gateways speak Drongo's framing ("XNS-MGW1", then length-prefixed messages each acknowledged), not the Services gateway protocol (X.25 over the dial-up line, which was not read). Foreign domains are kept in the Mail Service's database only; how Services registered them in the Clearinghouse for other Mail Services of the internetwork is not known, so only mail posted to the gateway Mail Service itself is routed. HDLC statistics show only what a TCP line has.
+- Not done: the Services 11 X.400 Mail Gateway (Add/Change/Delete/List/Show Partner, Message Domain, Mail Gateway Info, Change Code Name, Observe Gateway Log): no command rows for them yet.
 
 ### External Communication Service
 

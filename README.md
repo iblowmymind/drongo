@@ -114,7 +114,7 @@ prefix's `secret.key`.
 | Authentication | Simple and strong credentials for every service. |
 | File Service | Filing 4, 5 and 6: volumes, file drawers, folders, versions, access lists per file, serialize and deserialize, byte ranges; backup and restore. |
 | Print Service | Printing 3: Interpress masters rendered through an emulated Xerox 4045 laser printer, kept as PDFs. Interpress printer fonts can be installed per printer. A printer can instead be a Formatting Print Service that forwards its documents to a Target Print Service on another server. |
-| Mail Service | Mail Transport and Inbasket: posting, delivery, mailboxes, distribution lists. |
+| Mail Service | Mail Transport and Inbasket: posting, delivery, mailboxes, distribution lists. The External Mail Gateway carries mail for foreign domains to other gateways in calling intervals (a phone number is `host:port`). |
 | External Communication Service | RS-232-C ports a workstation's terminal emulator reaches through GAP; a port can be a bridge to a TCP host (Telnet). Dial-in ports take Telnet callers at their own address and greet them with the Services Greeter (Interactive Terminal Service or Services Executive). |
 | Remote System Administration | The Services Executive over GAP, from a workstation's terminal emulator. |
 | Boot Service | Network booting and network installation for the 8010 and 6085 (Pilot boot files, microcode, germs; floppies read in place). |

@@ -126,8 +126,22 @@ fn show_status(s: &mut Session) -> Outcome {
     out.push_str(&format!("Mailboxes: {}\n;   Messages: {}\n", m.mailboxes().unwrap_or_default().len(), m.messages()));
     out.push_str(&format!("Database Used: {pages} disk pages used out of {disk} ({}% full)\n", pages * 100 / disk));
     out.push_str(&format!("Queue Status:\n  Input: {}\n  Forward: {}\n  Pending: {}\n", c.input.current, c.forward.current, c.pending.current));
+    if m.is_gateway() {
+        out.push_str(&format!("  Gateway: {}\n", m.gateway_queue_length()));
+    }
     out.push_str("Backup Status:\n");
     out.push_str(&backup_status(m));
+    if m.is_gateway() {
+        out.push_str("Gateway Status:\n");
+        for phone in m.foreign_gateways().unwrap_or_default() {
+            if let Ok(Some(f)) = m.foreign_gateway(&phone) {
+                out.push_str(&format!("  Mail Gateway to {phone}:\n"));
+                for l in gateway::transfer_text(m, &f).lines() {
+                    out.push_str(&format!("    {}\n", l.trim_start()));
+                }
+            }
+        }
+    }
     s.term.put(&out).map_err(Stop::from)
 }
 
@@ -315,6 +329,8 @@ fn shutdown(s: &mut Session) -> Outcome {
     let _ = s.server.stop_service(Service::Mail);
     s.say("Mail Service has stopped.\\nMS Shutdown finished.  Reboot and Expunge.").map_err(Stop::from)
 }
+
+pub mod gateway;
 
 #[cfg(test)]
 mod tests;

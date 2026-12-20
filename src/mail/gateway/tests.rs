@@ -1,0 +1,62 @@
+use super::*;
+
+#[test]
+fn times_are_read_in_hours_and_minutes_and_midnight_splits_an_interval() {
+    assert_eq!(parse_time("1:30"), Some(90));
+    assert_eq!(parse_time("24:00"), Some(1440));
+    assert_eq!(parse_time("24:01"), None);
+    assert_eq!(parse_time("12:60"), None);
+    assert_eq!(parse_time("noon"), None);
+    assert_eq!(intervals(22 * 60, 2 * 60), Some(vec![Interval { start: 1320, stop: 1440 }, Interval { start: 0, stop: 120 }]));
+    assert_eq!(intervals(60, 0), Some(vec![Interval { start: 60, stop: 1440 }]), "a stop of 00:00 is midnight");
+    assert_eq!(intervals(60, 60), None);
+    assert_eq!(time_text(1440), "24:00");
+}
+
+#[test]
+fn a_message_crosses_the_line_whole_and_a_damaged_frame_is_refused() {
+    let m = Message { id: 1, posted: 0, originator: "Ann:Drongo:Xerox".into(), contents_type: 4, optional: vec![0, 1], parts: vec![(0, 3), (5, 2)] };
+    let b = encode(&m, &["Jim:Far:Xerox".into()], &[b"abc".to_vec(), b"hi".to_vec()]);
+    let got = decode(&b).unwrap();
+    assert_eq!(got, Incoming { originator: m.originator.clone(), contents_type: 4, optional: vec![0, 1], to: vec!["Jim:Far:Xerox".into()], parts: vec![(0, b"abc".to_vec()), (5, b"hi".to_vec())] });
+    for n in 0..b.len() {
+        assert!(decode(&b[..n]).is_none(), "cut at {n}");
+    }
+}
+
+fn store(tag: &str) -> Store {
+    let d = std::env::temp_dir().join(format!("drongo-mgw-{tag}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    Store::open(&d).unwrap()
+}
+
+#[test]
+fn mail_for_a_foreign_domain_waits_on_the_gateway_queue_and_is_kept_until_sent() {
+    let s = store("queue");
+    s.add_foreign_gateway("far:1", &[Interval { start: 0, stop: 1440 }]).unwrap().unwrap();
+    assert_eq!(s.add_foreign_domain("Far:Xerox", "nowhere:2").unwrap(), Err(Refused::UnknownGateway));
+    s.add_foreign_domain("Far:Xerox", "far:1").unwrap().unwrap();
+    assert_eq!(s.add_foreign_domain("far:xerox", "far:1").unwrap(), Err(Refused::DomainServed));
+    let id = s.post("Ann:Drongo:Xerox", 4, &[], &[(0, b"x".to_vec())], &[format!("{QUEUED}Jim:Far:Xerox"), format!("{QUEUED}Bob:Near:Xerox")]).unwrap();
+    assert_eq!(s.gateway_queue_length(), 1, "only the foreign domain's recipient is queued");
+    assert!(s.message(id).unwrap().is_some(), "the queue keeps the message");
+    let w = s.waiting("far:1").unwrap();
+    assert_eq!((w.len(), w[0].1.clone()), (1, vec!["Jim:Far:Xerox".to_string()]));
+    s.sent("far:1", id).unwrap();
+    assert!(s.message(id).unwrap().is_none(), "sent and held by nobody, it goes");
+}
+
+#[test]
+fn overlapping_intervals_are_refused_and_a_renumbered_gateway_keeps_its_domains() {
+    let s = store("intervals");
+    s.add_foreign_gateway("far:1", &[Interval { start: 60, stop: 120 }]).unwrap().unwrap();
+    assert_eq!(s.add_intervals("far:1", &[Interval { start: 90, stop: 200 }]).unwrap(), Err(Refused::Overlaps));
+    s.add_intervals("far:1", &[Interval { start: 120, stop: 200 }]).unwrap().unwrap();
+    assert_eq!(s.delete_interval("far:1", 61).unwrap(), Err(Refused::NoSuchInterval));
+    s.add_foreign_domain("Far:Xerox", "far:1").unwrap().unwrap();
+    s.renumber_foreign_gateway("far:1", "far:2").unwrap().unwrap();
+    assert_eq!(s.foreign_domain("Far:Xerox").as_deref(), Some("far:2"));
+    assert_eq!(s.foreign_gateway("far:2").unwrap().unwrap().intervals.len(), 2);
+    s.expunge_gateway().unwrap();
+    assert!(s.foreign_gateways().unwrap().is_empty() && s.foreign_domains().unwrap().is_empty() && !s.is_gateway());
+}

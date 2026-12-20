@@ -196,7 +196,16 @@ impl Service {
     /// The mailboxes a recipient's mail goes to, or why it can't.
     fn resolve(&self, n: &Name, lists: bool, out: &mut Vec<String>, depth: usize) -> Result<(), Invalid> {
         let db = &self.dir.db;
-        let Ok(found) = db.lookup(&db.complete(n)) else { return Err(Invalid::NoSuchRecipient) };
+        // A recipient in a foreign domain waits on the gateway queue.
+        let full = db.complete(n);
+        if self.store.foreign_domain(&format!("{}:{}", full.domain, full.organization)).is_some() {
+            let q = format!("{}{full}", crate::mail::gateway::QUEUED);
+            if !out.contains(&q) {
+                out.push(q);
+            }
+            return Ok(());
+        }
+        let Ok(found) = db.lookup(&full) else { return Err(Invalid::NoSuchRecipient) };
         let full = found.to_string();
         if self.store.has_mailbox(&full) {
             if !out.contains(&full) {

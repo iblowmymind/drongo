@@ -1,0 +1,596 @@
+//! The External Mail Gateway: mail between this internetwork and foreign
+//! ones (other Xerox Network Mail Systems) over dial-up lines.  A foreign
+//! gateway is known by its phone number; foreign domains are attached to
+//! one; mail for a recipient in a foreign domain waits on the gateway
+//! queue until one of the foreign gateway's calling intervals, when the
+//! gateway calls about every 15 minutes while mail waits.  Inbound mail
+//! arrives on calls the foreign gateways make to this one's number.
+//!
+//! The Services 11 gateway code (DistSvcConfig) has no symbols and was
+//! not read; this follows the Mail Service 10.0 booklet (610E02820) and
+//! the Services 11.2 MailGateway message texts.  Drongo's lines are TCP:
+//! a phone number is a `host:port`, and two Drongo gateways exchange
+//! messages in Drongo's own framing (below), not the Services one.
+
+use super::{Message, Result, Store};
+use crate::server::Server;
+use rusqlite::{params, OptionalExtension};
+use std::io::{Read, Write};
+use std::net::{TcpListener, TcpStream};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
+
+pub(super) const SCHEMA: &str = "
+CREATE TABLE IF NOT EXISTS gateway (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS foreign_gateways (
+    phone TEXT PRIMARY KEY COLLATE NOCASE,
+    last_attempt INTEGER, last_success INTEGER, failure TEXT
+);
+CREATE TABLE IF NOT EXISTS calling_intervals (
+    phone TEXT NOT NULL COLLATE NOCASE, start INTEGER NOT NULL, stop INTEGER NOT NULL,
+    PRIMARY KEY (phone, start)
+);
+CREATE TABLE IF NOT EXISTS foreign_domains (domain TEXT PRIMARY KEY COLLATE NOCASE, phone TEXT NOT NULL COLLATE NOCASE);
+CREATE TABLE IF NOT EXISTS gateway_queue (message INTEGER NOT NULL, recipient TEXT NOT NULL, phone TEXT NOT NULL COLLATE NOCASE);
+";
+
+/// What a recipient on the gateway queue is written as among a
+/// posting's mailboxes.
+pub const QUEUED: &str = "gateway!";
+/// The greeting a call opens with.
+const GREETING: &[u8] = b"XNS-MGW1";
+/// The most messages one call carries, and recipients of one message.
+const MAX_PER_CALL: usize = 500;
+const MAX_RECIPIENTS: usize = 1000;
+/// How often the gateway calls while mail waits in a calling interval.
+pub const RETRY: i64 = 15 * 60;
+const MINUTES_A_DAY: u32 = 24 * 60;
+
+/// A calling interval, in minutes after midnight (local time); stop after
+/// start, at most midnight (1440).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Interval {
+    pub start: u32,
+    pub stop: u32,
+}
+
+impl Interval {
+    pub fn contains(&self, minute: u32) -> bool {
+        (self.start..self.stop).contains(&minute)
+    }
+}
+
+/// `hh:mm`, as the gateway's prompts take and show times.
+pub fn time_text(minute: u32) -> String {
+    format!("{:02}:{:02}", minute / 60, minute % 60)
+}
+
+/// A time typed as `h:mm` or `hh:mm` (24 hours; `24:00` is midnight at
+/// the end of the day).
+pub fn parse_time(t: &str) -> Option<u32> {
+    let (h, m) = t.trim().split_once(':')?;
+    let (h, m): (u32, u32) = (h.trim().parse().ok()?, m.trim().parse().ok()?);
+    (m < 60 && (h < 24 || (h == 24 && m == 0))).then_some(h * 60 + m)
+}
+
+/// The intervals a typed start and stop make: one, or two when it runs
+/// past midnight.
+pub fn intervals(start: u32, stop: u32) -> Option<Vec<Interval>> {
+    let start = start % MINUTES_A_DAY;
+    match stop {
+        s if s == start => None,
+        s if s > start => Some(vec![Interval { start, stop: s }]),
+        0 => Some(vec![Interval { start, stop: MINUTES_A_DAY }]),
+        s => Some(vec![Interval { start, stop: MINUTES_A_DAY }, Interval { start: 0, stop: s }]),
+    }
+}
+
+/// A foreign gateway as Show Foreign Gateway shows it.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Foreign {
+    pub phone: String,
+    pub intervals: Vec<Interval>,
+    pub domains: Vec<String>,
+    pub last_attempt: Option<i64>,
+    pub last_success: Option<i64>,
+    pub failure: Option<String>,
+}
+
+/// Why a change to the gateway was refused, in the message texts.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Refused {
+    Overlaps,
+    NoSuchInterval,
+    UnknownGateway,
+    Known,
+    DomainServed,
+}
+
+impl Refused {
+    pub fn text(self) -> &'static str {
+        match self {
+            Refused::Overlaps => "Calling interval overlaps another interval.",
+            Refused::NoSuchInterval => "No such calling interval exists.",
+            Refused::UnknownGateway => "No such foreign gateway is known to this Mail Service.",
+            Refused::Known => "That foreign gateway is already known to this Mail Service.",
+            Refused::DomainServed => "Message domain already served by some mail service.",
+        }
+    }
+}
+
+/// While the Mail Service runs: the inbound line and the counts Show
+/// RS232C Port Statistics gives.
+#[derive(Default)]
+pub struct Runtime {
+    listening: Mutex<Option<Arc<AtomicBool>>>,
+    /// Calls in progress, by phone number.
+    calling: Mutex<Vec<String>>,
+    pub messages_sent: AtomicU64,
+    pub messages_received: AtomicU64,
+    pub bytes_sent: AtomicU64,
+    pub bytes_received: AtomicU64,
+    pub link_failures: AtomicU64,
+}
+
+fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
+    m.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
+impl Store {
+    fn gateway_setting(&self, k: &str) -> Option<String> {
+        self.db.lock().query_row("SELECT value FROM gateway WHERE key = ?1", [k], |r| r.get(0)).optional().ok().flatten()
+    }
+
+    fn set_gateway_setting(&self, k: &str, v: &str) -> Result<()> {
+        self.db.lock().execute("INSERT OR REPLACE INTO gateway (key, value) VALUES (?1, ?2)", params![k, v])?;
+        Ok(())
+    }
+
+    /// This gateway's own number (the address it answers at) and dialer
+    /// type, once Change RS232C Port has set them.
+    pub fn local_gateway(&self) -> Option<(String, String)> {
+        Some((self.gateway_setting("phone")?, self.gateway_setting("dialer").unwrap_or_default()))
+    }
+
+    pub fn set_local_gateway(&self, phone: &str, dialer: &str) -> Result<()> {
+        self.set_gateway_setting("phone", phone)?;
+        self.set_gateway_setting("dialer", dialer)
+    }
+
+    /// Whether this Mail Service is an External Mail Gateway.
+    pub fn is_gateway(&self) -> bool {
+        self.local_gateway().is_some() || !self.foreign_gateways().unwrap_or_default().is_empty()
+    }
+
+    pub fn foreign_gateways(&self) -> Result<Vec<String>> {
+        let c = self.db.lock();
+        let mut q = c.prepare("SELECT phone FROM foreign_gateways ORDER BY phone LIMIT 1000")?;
+        let v = q.query_map([], |r| r.get(0))?.collect::<std::result::Result<_, _>>()?;
+        Ok(v)
+    }
+
+    /// One foreign gateway, if known.
+    pub fn foreign_gateway(&self, phone: &str) -> Result<Option<Foreign>> {
+        let c = self.db.lock();
+        let Some((phone, last_attempt, last_success, failure)) = c
+            .query_row("SELECT phone, last_attempt, last_success, failure FROM foreign_gateways WHERE phone = ?1", [phone], |r| Ok((r.get::<_, String>(0)?, r.get(1)?, r.get(2)?, r.get(3)?)))
+            .optional()?
+        else {
+            return Ok(None);
+        };
+        let mut q = c.prepare("SELECT start, stop FROM calling_intervals WHERE phone = ?1 ORDER BY start")?;
+        let intervals = q.query_map([&phone], |r| Ok(Interval { start: r.get(0)?, stop: r.get(1)? }))?.collect::<std::result::Result<_, _>>()?;
+        let mut q = c.prepare("SELECT domain FROM foreign_domains WHERE phone = ?1 ORDER BY domain")?;
+        let domains = q.query_map([&phone], |r| r.get(0))?.collect::<std::result::Result<_, _>>()?;
+        Ok(Some(Foreign { phone, intervals, domains, last_attempt, last_success, failure }))
+    }
+
+    /// Add a foreign gateway with its first calling interval(s).
+    pub fn add_foreign_gateway(&self, phone: &str, first: &[Interval]) -> Result<std::result::Result<(), Refused>> {
+        if self.foreign_gateway(phone)?.is_some() {
+            return Ok(Err(Refused::Known));
+        }
+        let c = self.db.lock();
+        c.execute("INSERT INTO foreign_gateways (phone) VALUES (?1)", [phone])?;
+        for i in first {
+            c.execute("INSERT INTO calling_intervals (phone, start, stop) VALUES (?1, ?2, ?3)", params![phone, i.start, i.stop])?;
+        }
+        Ok(Ok(()))
+    }
+
+    /// Add intervals to a foreign gateway; none if one overlaps.
+    pub fn add_intervals(&self, phone: &str, new: &[Interval]) -> Result<std::result::Result<(), Refused>> {
+        let Some(f) = self.foreign_gateway(phone)? else { return Ok(Err(Refused::UnknownGateway)) };
+        if new.iter().any(|n| f.intervals.iter().any(|i| n.start < i.stop && i.start < n.stop)) {
+            return Ok(Err(Refused::Overlaps));
+        }
+        let c = self.db.lock();
+        for i in new {
+            c.execute("INSERT INTO calling_intervals (phone, start, stop) VALUES (?1, ?2, ?3)", params![f.phone, i.start, i.stop])?;
+        }
+        Ok(Ok(()))
+    }
+
+    /// Remove the interval starting at `start`.
+    pub fn delete_interval(&self, phone: &str, start: u32) -> Result<std::result::Result<(), Refused>> {
+        let n = self.db.lock().execute("DELETE FROM calling_intervals WHERE phone = ?1 AND start = ?2", params![phone, start])?;
+        Ok(if n == 0 { Err(Refused::NoSuchInterval) } else { Ok(()) })
+    }
+
+    /// Give a foreign gateway a new number; its domains and queued mail
+    /// follow it.
+    pub fn renumber_foreign_gateway(&self, phone: &str, new: &str) -> Result<std::result::Result<(), Refused>> {
+        if self.foreign_gateway(new)?.is_some() {
+            return Ok(Err(Refused::Known));
+        }
+        let c = self.db.lock();
+        for t in ["foreign_gateways", "calling_intervals", "foreign_domains", "gateway_queue"] {
+            c.execute(&format!("UPDATE {t} SET phone = ?1 WHERE phone = ?2"), params![new, phone])?;
+        }
+        Ok(Ok(()))
+    }
+
+    /// Delete a foreign gateway with its intervals and domains; mail
+    /// waiting for it is returned to nobody (the booklet warns not to
+    /// delete a gateway with mail on the queue).
+    pub fn delete_foreign_gateway(&self, phone: &str) -> Result<()> {
+        let ids: Vec<i64> = {
+            let c = self.db.lock();
+            let mut q = c.prepare("SELECT DISTINCT message FROM gateway_queue WHERE phone = ?1")?;
+            let v = q.query_map([phone], |r| r.get(0))?.collect::<std::result::Result<_, _>>()?;
+            for t in ["foreign_gateways", "calling_intervals", "foreign_domains", "gateway_queue"] {
+                c.execute(&format!("DELETE FROM {t} WHERE phone = ?1"), [phone])?;
+            }
+            v
+        };
+        for id in ids {
+            self.collect(id)?;
+        }
+        Ok(())
+    }
+
+    /// Foreign domains (`domain:organization`) and their gateways.
+    pub fn foreign_domains(&self) -> Result<Vec<(String, String)>> {
+        let c = self.db.lock();
+        let mut q = c.prepare("SELECT domain, phone FROM foreign_domains ORDER BY domain LIMIT 10000")?;
+        let v = q.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?.collect::<std::result::Result<_, _>>()?;
+        Ok(v)
+    }
+
+    /// The foreign gateway serving `domain:organization`, if it is foreign.
+    pub fn foreign_domain(&self, domain: &str) -> Option<String> {
+        self.db.lock().query_row("SELECT phone FROM foreign_domains WHERE domain = ?1", [domain], |r| r.get(0)).optional().ok().flatten()
+    }
+
+    pub fn add_foreign_domain(&self, domain: &str, phone: &str) -> Result<std::result::Result<(), Refused>> {
+        let Some(f) = self.foreign_gateway(phone)? else { return Ok(Err(Refused::UnknownGateway)) };
+        if self.foreign_domain(domain).is_some() {
+            return Ok(Err(Refused::DomainServed));
+        }
+        self.db.lock().execute("INSERT INTO foreign_domains (domain, phone) VALUES (?1, ?2)", params![domain, f.phone])?;
+        Ok(Ok(()))
+    }
+
+    pub fn delete_foreign_domain(&self, domain: &str) -> Result<bool> {
+        Ok(self.db.lock().execute("DELETE FROM foreign_domains WHERE domain = ?1", [domain])? > 0)
+    }
+
+    /// Remove every foreign gateway and domain and the local gateway's
+    /// number (Expunge Mail Gateway).
+    pub fn expunge_gateway(&self) -> Result<()> {
+        for p in self.foreign_gateways()? {
+            self.delete_foreign_gateway(&p)?;
+        }
+        self.db.lock().execute("DELETE FROM gateway", [])?;
+        Ok(())
+    }
+
+    /// Recipients on the gateway queue.
+    pub fn gateway_queue_length(&self) -> u64 {
+        self.db.lock().query_row("SELECT COUNT(*) FROM gateway_queue", [], |r| r.get::<_, i64>(0)).map_or(0, |n| n.max(0) as u64)
+    }
+
+    /// Put a recipient of message `id` on the gateway queue; false if the
+    /// domain is no longer foreign.
+    pub(super) fn queue_for_gateway(&self, id: i64, recipient: &str) -> Result<bool> {
+        let domain = recipient.split_once(':').map_or("", |(_, d)| d);
+        let Some(phone) = self.foreign_domain(domain) else { return Ok(false) };
+        self.db.lock().execute("INSERT INTO gateway_queue (message, recipient, phone) VALUES (?1, ?2, ?3)", params![id, recipient, phone])?;
+        Ok(true)
+    }
+
+    /// The messages waiting for `phone`, with their recipients.
+    fn waiting(&self, phone: &str) -> Result<Vec<(Message, Vec<String>)>> {
+        let rows: Vec<(i64, String)> = {
+            let c = self.db.lock();
+            let mut q = c.prepare("SELECT message, recipient FROM gateway_queue WHERE phone = ?1 ORDER BY message")?;
+            let v = q.query_map([phone], |r| Ok((r.get(0)?, r.get(1)?)))?.collect::<std::result::Result<_, _>>()?;
+            v
+        };
+        let mut out: Vec<(Message, Vec<String>)> = Vec::new();
+        for (id, r) in rows {
+            if let Some((_, v)) = out.last_mut().filter(|(m, _)| m.id == id) {
+                v.push(r);
+                continue;
+            }
+            if out.len() >= MAX_PER_CALL {
+                break;
+            }
+            if let Some(m) = self.message(id)? {
+                out.push((m, vec![r]));
+            }
+        }
+        Ok(out)
+    }
+
+    fn sent(&self, phone: &str, id: i64) -> Result<()> {
+        self.db.lock().execute("DELETE FROM gateway_queue WHERE phone = ?1 AND message = ?2", params![phone, id])?;
+        self.collect(id)
+    }
+
+    fn record_call(&self, phone: &str, now: i64, failure: Option<&str>) -> Result<()> {
+        let c = self.db.lock();
+        match failure {
+            None => c.execute("UPDATE foreign_gateways SET last_attempt = ?2, last_success = ?2, failure = NULL WHERE phone = ?1", params![phone, now])?,
+            Some(f) => c.execute("UPDATE foreign_gateways SET last_attempt = ?2, failure = ?3 WHERE phone = ?1", params![phone, now, f])?,
+        };
+        Ok(())
+    }
+
+    /// Whether a call to `phone` is in progress.
+    pub fn calling(&self, phone: &str) -> bool {
+        lock(&self.gateway.calling).iter().any(|p| p.eq_ignore_ascii_case(phone))
+    }
+}
+
+/// The minute of the day now, in local time.
+pub fn minute_now(now: i64) -> u32 {
+    ((now + crate::time::host_utc_offset()).rem_euclid(86_400) / 60) as u32
+}
+
+/// Call each foreign gateway that has mail waiting, is in a calling
+/// interval and was not called in the last 15 minutes.
+pub fn call_due(server: &Arc<Server>, now: i64) {
+    let m = &server.mail;
+    let minute = minute_now(now);
+    for phone in m.foreign_gateways().unwrap_or_default() {
+        let Ok(Some(f)) = m.foreign_gateway(&phone) else { continue };
+        let recent = f.last_attempt.is_some_and(|t| now - t < RETRY && now >= t);
+        let waiting = m.db.lock().query_row("SELECT COUNT(*) FROM gateway_queue WHERE phone = ?1", [&phone], |r| r.get::<_, i64>(0)).unwrap_or(0) > 0;
+        if waiting && !recent && f.intervals.iter().any(|i| i.contains(minute)) && !m.calling(&phone) {
+            let s = server.clone();
+            std::thread::spawn(move || {
+                let _ = call(&s, &phone);
+            });
+        }
+    }
+}
+
+/// Call a foreign gateway now and send what waits for it; the failure's
+/// words (the MailGateway message texts) if the transfer failed.
+pub fn call(server: &Server, phone: &str) -> std::result::Result<usize, String> {
+    let m = &server.mail;
+    {
+        let mut c = lock(&m.gateway.calling);
+        if c.iter().any(|p| p.eq_ignore_ascii_case(phone)) {
+            return Err("Transfer in progress.".into());
+        }
+        c.push(phone.to_string());
+    }
+    let r = transfer(server, phone);
+    lock(&m.gateway.calling).retain(|p| !p.eq_ignore_ascii_case(phone));
+    let now = crate::store::now_unix();
+    let _ = m.record_call(phone, now, r.as_ref().err().map(String::as_str));
+    if r.is_err() {
+        m.gateway.link_failures.fetch_add(1, Ordering::Relaxed);
+    }
+    let words = match &r {
+        Ok(n) => format!("Mail Gateway transfer to {phone}: {n} message(s) sent."),
+        Err(why) => format!("Mail Gateway transfer to {phone} failed: {why}"),
+    };
+    server.log("Mail Service", &words);
+    r
+}
+
+fn transfer(server: &Server, phone: &str) -> std::result::Result<usize, String> {
+    let m = &server.mail;
+    let dial = crate::rbs::run::dial_address(phone).ok_or("Invalid address")?;
+    let addr = std::net::ToSocketAddrs::to_socket_addrs(dial.as_str()).ok().and_then(|mut a| a.next()).ok_or("Invalid address")?;
+    let mut line = TcpStream::connect_timeout(&addr, Duration::from_secs(30)).map_err(|_| "Connection rejected")?;
+    let _ = line.set_read_timeout(Some(Duration::from_secs(120)));
+    line.write_all(GREETING).map_err(|_| "Link failed")?;
+    let mut sent = 0;
+    for (msg, to) in m.waiting(phone).map_err(|_| "Unexpected problem.")? {
+        let parts: Vec<Vec<u8>> = (0..msg.parts.len()).map(|n| m.part(&msg, n).unwrap_or_default()).collect();
+        let frame = encode(&msg, &to, &parts);
+        line.write_all(&(frame.len() as u32).to_be_bytes()).and_then(|()| line.write_all(&frame)).map_err(|_| "Link failed")?;
+        let mut ack = [0u8; 1];
+        line.read_exact(&mut ack).map_err(|_| "Connection timed out")?;
+        if ack[0] != b'A' {
+            return Err("Protocol error".into());
+        }
+        m.gateway.bytes_sent.fetch_add(frame.len() as u64, Ordering::Relaxed);
+        m.gateway.messages_sent.fetch_add(1, Ordering::Relaxed);
+        m.sent(phone, msg.id).map_err(|_| "Mail Service database full")?;
+        sent += 1;
+    }
+    let _ = line.write_all(&0u32.to_be_bytes());
+    Ok(sent)
+}
+
+fn put_str(out: &mut Vec<u8>, s: &[u8]) {
+    let n = s.len().min(u16::MAX as usize);
+    out.extend_from_slice(&(n as u16).to_be_bytes());
+    out.extend_from_slice(&s[..n]);
+}
+
+/// A message on the line: originator, contents type, the optional
+/// envelope, the recipients, then each body part (type, bytes).
+fn encode(m: &Message, to: &[String], parts: &[Vec<u8>]) -> Vec<u8> {
+    let mut out = Vec::new();
+    put_str(&mut out, m.originator.as_bytes());
+    out.extend_from_slice(&m.contents_type.to_be_bytes());
+    out.extend_from_slice(&(m.optional.len() as u32).to_be_bytes());
+    out.extend_from_slice(&m.optional);
+    out.extend_from_slice(&(to.len() as u16).to_be_bytes());
+    for r in to {
+        put_str(&mut out, r.as_bytes());
+    }
+    out.extend_from_slice(&(parts.len() as u16).to_be_bytes());
+    for ((t, _), b) in m.parts.iter().zip(parts) {
+        out.extend_from_slice(&t.to_be_bytes());
+        out.extend_from_slice(&(b.len() as u32).to_be_bytes());
+        out.extend_from_slice(b);
+    }
+    out
+}
+
+/// A message received on the line.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Incoming {
+    pub originator: String,
+    pub contents_type: u32,
+    pub optional: Vec<u8>,
+    pub to: Vec<String>,
+    pub parts: Vec<(u32, Vec<u8>)>,
+}
+
+/// Read one message's frame; None if it is malformed.
+pub fn decode(b: &[u8]) -> Option<Incoming> {
+    let mut at = 0usize;
+    let mut take = |n: usize| -> Option<&[u8]> {
+        let s = b.get(at..at.checked_add(n)?)?;
+        at += n;
+        Some(s)
+    };
+    let word = |s: &[u8]| u16::from_be_bytes([s[0], s[1]]);
+    let long = |s: &[u8]| u32::from_be_bytes([s[0], s[1], s[2], s[3]]);
+    let n = usize::from(word(take(2)?));
+    let originator = String::from_utf8_lossy(take(n)?).into_owned();
+    let contents_type = long(take(4)?);
+    let n = long(take(4)?) as usize;
+    let optional = take(n)?.to_vec();
+    let count = usize::from(word(take(2)?));
+    if count > MAX_RECIPIENTS {
+        return None;
+    }
+    let mut to = Vec::with_capacity(count);
+    for _ in 0..count {
+        let n = usize::from(word(take(2)?));
+        to.push(String::from_utf8_lossy(take(n)?).into_owned());
+    }
+    let count = usize::from(word(take(2)?));
+    if count > super::MAX_PARTS {
+        return None;
+    }
+    let mut parts = Vec::with_capacity(count);
+    for _ in 0..count {
+        let t = long(take(4)?);
+        let n = long(take(4)?) as usize;
+        parts.push((t, take(n)?.to_vec()));
+    }
+    Some(Incoming { originator, contents_type, optional, to, parts })
+}
+
+/// Answer calls from foreign gateways at the local gateway number while
+/// the Mail Service runs.
+pub fn listen(server: &Arc<Server>) {
+    let m = &server.mail;
+    stop_listening(m);
+    let Some((phone, _)) = m.local_gateway() else { return };
+    let Ok(l) = TcpListener::bind(phone.as_str()) else {
+        server.log("Mail Service", &format!("Mail Gateway: cannot answer at {phone}."));
+        return;
+    };
+    let _ = l.set_nonblocking(true);
+    let stop = Arc::new(AtomicBool::new(false));
+    *lock(&m.gateway.listening) = Some(stop.clone());
+    let me = Arc::downgrade(server);
+    std::thread::spawn(move || {
+        while !stop.load(Ordering::SeqCst) {
+            match l.accept() {
+                Ok((c, _)) => {
+                    let Some(s) = me.upgrade() else { break };
+                    std::thread::spawn(move || answer(&s, c));
+                }
+                Err(_) => std::thread::sleep(Duration::from_millis(200)),
+            }
+        }
+    });
+}
+
+pub fn stop_listening(m: &Store) {
+    if let Some(f) = lock(&m.gateway.listening).take() {
+        f.store(true, Ordering::SeqCst);
+    }
+}
+
+/// One call from a foreign gateway: each message is delivered to the
+/// mailboxes here its recipients have, and acknowledged.
+fn answer(server: &Server, mut c: TcpStream) {
+    let _ = c.set_nonblocking(false);
+    let _ = c.set_read_timeout(Some(Duration::from_secs(120)));
+    let mut hello = [0u8; GREETING.len()];
+    if c.read_exact(&mut hello).is_err() || hello != GREETING {
+        return;
+    }
+    for _ in 0..MAX_PER_CALL {
+        let mut n = [0u8; 4];
+        if c.read_exact(&mut n).is_err() {
+            return;
+        }
+        let n = u32::from_be_bytes(n) as usize;
+        if n == 0 || n > super::MAX_MESSAGE + 64 * 1024 {
+            return;
+        }
+        let mut b = vec![0u8; n];
+        if c.read_exact(&mut b).is_err() {
+            return;
+        }
+        let Some(msg) = decode(&b) else {
+            let _ = c.write_all(b"N");
+            return;
+        };
+        server.mail.gateway.bytes_received.fetch_add(n as u64, Ordering::Relaxed);
+        let mailboxes = local_mailboxes(server, &msg.to);
+        if !mailboxes.is_empty() && server.mail.post(&msg.originator, msg.contents_type, &msg.optional, &msg.parts, &mailboxes).is_err() {
+            let _ = c.write_all(b"N");
+            return;
+        }
+        if mailboxes.is_empty() {
+            server.log("Mail Service", &format!("Mail Gateway: a message from {} had no recipients here.", msg.originator));
+        }
+        server.mail.gateway.messages_received.fetch_add(1, Ordering::Relaxed);
+        if c.write_all(b"A").is_err() {
+            return;
+        }
+    }
+}
+
+/// The mailboxes here of a message's recipients (users, or groups
+/// expanded one level).
+fn local_mailboxes(server: &Server, to: &[String]) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for r in to.iter().take(MAX_RECIPIENTS) {
+        let n = server.chs.complete(&crate::chs::Name::parse(r, &crate::chs::Name::default()));
+        let Ok(found) = server.chs.lookup(&n) else { continue };
+        let full = found.to_string();
+        if server.mail.has_mailbox(&full) {
+            if !out.contains(&full) {
+                out.push(full);
+            }
+        } else if let Ok((_, members)) = server.chs.retrieve_members(&found, crate::chs::property::MEMBERS) {
+            for m in members.iter().filter(|m| !m.object.contains('*')).take(MAX_RECIPIENTS) {
+                let full = m.to_string();
+                if server.mail.has_mailbox(&full) && !out.contains(&full) {
+                    out.push(full);
+                }
+            }
+        }
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests;

@@ -11,6 +11,7 @@ use std::path::{Path, PathBuf};
 
 pub mod backup;
 pub mod format;
+pub mod gateway;
 pub mod stats;
 
 pub type Result<T> = std::result::Result<T, Error>;
@@ -93,6 +94,8 @@ pub struct Store {
     root: PathBuf,
     /// What the service has done since boot.
     pub stats: stats::Stats,
+    /// The External Mail Gateway's line and counts.
+    pub gateway: gateway::Runtime,
 }
 
 fn parts_text(p: &[(u32, u32)]) -> String {
@@ -107,7 +110,7 @@ impl Store {
     /// Open `mail/config.db` under the prefix folder `root` (`mail/`).
     pub fn open(root: &Path) -> Result<Store> {
         std::fs::create_dir_all(root.join("msg"))?;
-        Ok(Store { db: Db::open(&root.join("config.db"), &format!("{SCHEMA}{}", backup::SCHEMA))?, root: root.to_path_buf(), stats: stats::Stats::default() })
+        Ok(Store { db: Db::open(&root.join("config.db"), &format!("{SCHEMA}{}{}", backup::SCHEMA, gateway::SCHEMA))?, root: root.to_path_buf(), stats: stats::Stats::default(), gateway: gateway::Runtime::default() })
     }
 
     pub fn mailboxes(&self) -> Result<Vec<String>> {
@@ -166,9 +169,15 @@ impl Store {
         for (n, (_, b)) in parts.iter().enumerate() {
             crate::fs::write_atomic(&self.part_file(id, n), b)?;
         }
+        let mut queued = 0;
+        for r in to.iter().filter_map(|m| m.strip_prefix(gateway::QUEUED)) {
+            if self.queue_for_gateway(id, r)? {
+                queued += 1;
+            }
+        }
         let c = self.db.lock();
         let mut delivered = 0;
-        for m in to {
+        for m in to.iter().filter(|m| !m.starts_with(gateway::QUEUED)) {
             let full: i64 = c.query_row("SELECT COUNT(*) FROM deliveries WHERE mailbox = ?1", [m], |r| r.get(0))?;
             if full as usize >= MAX_MESSAGES {
                 continue;
@@ -180,6 +189,7 @@ impl Store {
         }
         drop(c);
         self.stats.received(size, delivered);
+        let _ = queued;
         for _ in 0..delivered {
             self.stats.waited(stats::Fate::Delivered, 0);
         }
@@ -297,7 +307,7 @@ impl Store {
     /// Remove a message no mailbox holds.
     fn collect(&self, id: i64) -> Result<()> {
         let c = self.db.lock();
-        let held: i64 = c.query_row("SELECT COUNT(*) FROM deliveries WHERE message = ?1", [id], |r| r.get(0))?;
+        let held: i64 = c.query_row("SELECT (SELECT COUNT(*) FROM deliveries WHERE message = ?1) + (SELECT COUNT(*) FROM gateway_queue WHERE message = ?1)", [id], |r| r.get(0))?;
         if held == 0 {
             c.execute("DELETE FROM messages WHERE id = ?1", [id])?;
             let _ = std::fs::remove_dir_all(self.root.join("msg").join(id.to_string()));

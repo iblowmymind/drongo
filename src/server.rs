@@ -271,7 +271,8 @@ impl Server {
         Ok(s)
     }
 
-    /// What runs by the clock: the Mail Service's automatic backups.
+    /// What runs by the clock: Server Monitor polls, External Mail Gateway
+    /// calls, the Mail Service's automatic backups and File Service backups.
     fn keep_schedules(&self) {
         let me = self.me.clone();
         std::thread::spawn(move || loop {
@@ -279,6 +280,9 @@ impl Server {
             let Some(s) = me.upgrade() else { break };
             if s.state(Service::ServerMonitor) == Some(Run::Started) {
                 s.monitor_servers(now_unix());
+            }
+            if s.state(Service::Mail) == Some(Run::Started) {
+                crate::mail::gateway::call_due(&s, now_unix());
             }
         });
         let me = self.me.clone();
@@ -659,6 +663,11 @@ impl Server {
                     }
                 });
             }
+            Service::Mail => {
+                if let Some(me) = self.me.upgrade() {
+                    crate::mail::gateway::listen(&me);
+                }
+            }
             Service::CommunicationsMonitoring => {
                 // Logging never starts by itself, even after a restart.
                 if let Some((name, description)) = self.cms.name() {
@@ -687,6 +696,9 @@ impl Server {
         }
         if s == Service::Gateway {
             self.gws.stop(false);
+        }
+        if s == Service::Mail {
+            crate::mail::gateway::stop_listening(&self.mail);
         }
         if s == Service::CommunicationsMonitoring {
             self.cms.stop_logging();

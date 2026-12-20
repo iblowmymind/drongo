@@ -327,6 +327,7 @@ impl<'a> Session<'a> {
             .chain(fs::BACKUP_COMMANDS)
             .chain(ps::COMMANDS)
             .chain(ms::COMMANDS)
+            .chain(ms::gateway::COMMANDS)
             .chain(remote::COMMANDS)
             .chain(test::COMMANDS)
             .filter(|c| (c.context.is_none() || c.context == self.context) && self.allowed(c.access) && (c.when)(self))
