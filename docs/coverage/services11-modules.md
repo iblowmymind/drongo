@@ -635,7 +635,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | GreeterMessagesImpl | GreeterConfig | 2 | src/xns/gap.rs, src/exec | **open** |
 | GreeterUserImpl | GreeterConfig | 31 | src/xns/gap.rs, src/exec | **open** |
 
-## Server (0/99)
+## Server (2/99)
 
 | Module | Configuration | Entries | Drongo | Status |
 |---|---|---|---|---|
@@ -670,7 +670,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | IndexEntryImpl | ServicesBaseConfig/IndexConfig | 18 | src/volumes.rs | **open** |
 | IndexMgrImpl | ServicesBaseConfig/IndexConfig | 47 | src/volumes.rs | **open** |
 | JobImpl | ServicesBaseConfig/LockConfig | 56 | src/server.rs | **open** |
-| ListenerImpl | ServicesBaseConfig/NetMgtServiceConfig | 14 | src/exec (statistics commands) | **open** |
+| ListenerImpl | ServicesBaseConfig/NetMgtServiceConfig | 14 | src/exec (statistics commands) | read (socket 24 request codes 1, 3, 5; layout open) |
 | LockImpl | ServicesBaseConfig/LockConfig | 20 | src/server.rs | **open** |
 | LogDisplayImpl | DistSvcConfig/LogConfig | 12 | src/server.rs (log) | **open** |
 | LogFileImpl | ServicesBaseConfig | 11 | src/server.rs | **open** |
@@ -688,9 +688,9 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | NSBackstopUserImpl | ServicesBaseConfig/SCSKernelConfig | 9 | src/server.rs | **open** |
 | NSHeraldImpl | ServicesBaseConfig | 8 | src/server.rs | **open** |
 | NSSessionImpl | ServicesBaseConfig/SCSComSoftConfig | 42 | src/server.rs | **open** |
-| NetMgtClientImpl | ServicesBaseConfig/NetMgtClientConfig | 4 | src/xns/client.rs | **open** |
-| NetMgtServiceImplA | ServicesBaseConfig/NetMgtServiceConfig | 19 | src/exec (statistics commands) | **open** |
-| NetMgtServiceImplB | ServicesBaseConfig/NetMgtServiceConfig | 13 | src/exec (statistics commands) | **open** |
+| NetMgtClientImpl | ServicesBaseConfig/NetMgtClientConfig | 4 | src/xns/client.rs | checked (Create program 30 version 0; poll call) |
+| NetMgtServiceImplA | ServicesBaseConfig/NetMgtServiceConfig | 19 | src/exec (statistics commands) | checked (Courier program 30 v0 export and dispatcher table) |
+| NetMgtServiceImplB | ServicesBaseConfig/NetMgtServiceConfig | 13 | src/exec (statistics commands) | read (procedures 1 and 2 served; 3, 6-8, 13, 14, 18 not) |
 | NetMgtServiceImplC | ServicesBaseConfig/NetMgtServiceConfig | 12 | src/exec (statistics commands) | **open** |
 | NetMgtServiceImplD | ServicesBaseConfig/NetMgtServiceConfig | 19 | src/exec (statistics commands) | **open** |
 | NetMgtServiceImplE | ServicesBaseConfig/NetMgtServiceConfig | 10 | src/exec (statistics commands) | **open** |
@@ -739,7 +739,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | XTimeImpl | ServicesBaseConfig/BWSComSoftConfig | 12 | src/server.rs | **open** |
 | XTimeImplB | ServicesBaseConfig/BWSComSoftConfig | 27 | src/server.rs | **open** |
 
-## Server Monitor (0/12)
+## Server Monitor (1/12)
 
 | Module | Configuration | Entries | Drongo | Status |
 |---|---|---|---|---|
@@ -751,7 +751,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | SMSPFImpl | SMServiceConfig/SMOperatorConfig | 16 | none yet | **open** |
 | SMXMessagesImplA | SMServiceConfig/SMOperatorConfig | 4 | none yet | **open** |
 | SMXMessagesImplB | SMServiceConfig/SMOperatorConfig | 2 | none yet | **open** |
-| ServerMonitorImpl | SMServiceConfig/ServerMonitorConfig | 50 | none yet | read (polls through Socket/Router; registration via ESRRegistrar (not built)) |
+| ServerMonitorImpl | SMServiceConfig/ServerMonitorConfig | 50 | none yet | checked (poll by Network Management procedure 1; poll states (entry 23); Last restart) |
 | ServerMonitorNotify | SMServiceConfig/ServerMonitorConfig | 16 | none yet | **open** |
 | ServerMonitorSDF | ServerMonitorSDF | 2 | none yet | **open** |
 | ServerMonitorSupport | SMServiceConfig/ServerMonitorConfig | 14 | none yet | **open** |

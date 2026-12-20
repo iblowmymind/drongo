@@ -44,9 +44,9 @@ fn a_change_of_state_is_mailed_to_the_users_with_a_mailbox() {
     let w = crate::sms::Watched { name: "Lark:Drongo:Xerox".into(), net: 1, host: [0, 0, 0xAA, 0, 0, 1], rate: 1 };
     srv.sms.add(&w, 0).unwrap();
     srv.sms.add_notification(&crate::sms::Notification { server: w.name.clone(), user: "Ann Admin:Drongo:Xerox".into(), workstation: String::new() }).unwrap();
-    srv.sms.polled(&w.name, true, 0);
-    srv.sms.polled(&w.name, false, 60);
-    let c = srv.sms.polled(&w.name, false, 120).unwrap();
+    srv.sms.polled(&w.name, Some(0), 0);
+    srv.sms.polled(&w.name, None, 60);
+    let c = srv.sms.polled(&w.name, None, 120).unwrap();
     srv.notify_monitor_change(&c);
     let got = srv.mail.deliveries("Ann Admin:Drongo:Xerox").unwrap();
     assert_eq!(got.len(), 1);

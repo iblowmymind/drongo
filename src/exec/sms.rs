@@ -277,6 +277,7 @@ fn statistics(s: &mut Session) -> Outcome {
         out.push_str(&format!("Total down time: {}\n", format::duration(down)));
         out.push_str(&format!("Last response: {}\n", when(r.last_response)));
         out.push_str(&format!("Last checked: {}\n", when(r.last_checked)));
+        out.push_str(&format!("Last restart: {}\n", when(r.last_restart)));
     }
     s.term.put(&out).map_err(Stop::from)
 }
@@ -351,9 +352,8 @@ fn verify(s: &mut Session) -> Outcome {
         }
     };
     for w in &chosen {
-        let to = crate::xns::idp::Addr { net: w.net.to_be_bytes(), host: w.host, socket: 0 };
-        let answered = (0..3).any(|_| s.server.client.echo(to, std::time::Duration::from_secs(2)));
-        if let Some(c) = s.server.sms.polled(&w.name, answered, crate::store::now_unix()) {
+        let booted = s.server.poll(w);
+        if let Some(c) = s.server.sms.polled(&w.name, booted, crate::store::now_unix()) {
             s.server.notify_monitor_change(&c);
         }
         s.say(&format!("Verify {} failed. Server does not have event reporting service, but SMS monitors it.", w.name))?;

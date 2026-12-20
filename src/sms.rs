@@ -3,8 +3,11 @@
 //!
 //! What it says comes from Services 11.2 (`SMS.messages`); its commands
 //! and behaviour from the Server Monitor Service 10.0 booklet.  A server
-//! is polled with an XNS Echo, every sampling period; one missed poll
-//! makes it "not sure yet", a second "not responding".  Services also
+//! is polled every sampling period with Network Management's procedure 1
+//! (`crate::xns::netmgt`), which answers its boot time, as Services 11.2
+//! `ServerMonitorImpl` polls (entry 16).  How a poll moves the state is
+//! `ServerMonitorImpl` entry 23's: an answer is responding; a miss after
+//! responding is "not sure yet", and otherwise "not responding".  Services also
 //! registers itself as an event recipient with the server's event
 //! reporting service (ESR, Courier program 34 for the reports); Drongo
 //! has no event reporting service to register with, so, as Services does
@@ -66,13 +69,14 @@ impl Health {
         }
     }
 
-    /// After a poll that was or was not answered: one miss is not sure
-    /// yet, the next not responding.
+    /// After a poll that was or was not answered: a miss after an answer
+    /// is not sure yet; any other miss, the first of a session included,
+    /// is not responding (`ServerMonitorImpl` entry 23).
     pub const fn next(self, answered: bool) -> Health {
         match (self, answered) {
             (_, true) => Health::Responding,
-            (Health::Unknown | Health::Responding, false) => Health::NotSure,
-            (Health::NotSure | Health::NotResponding, false) => Health::NotResponding,
+            (Health::Responding, false) => Health::NotSure,
+            (Health::Unknown | Health::NotSure | Health::NotResponding, false) => Health::NotResponding,
         }
     }
 
@@ -99,6 +103,9 @@ pub struct Record {
     pub last_checked: Option<i64>,
     pub last_response: Option<i64>,
     pub up_down_count: u32,
+    /// When the server last started, as it last answered ("Last
+    /// restart").
+    pub last_restart: Option<i64>,
     /// Seconds up and down before `since`.
     pub up_before: i64,
     pub down_before: i64,
@@ -227,15 +234,17 @@ impl Monitor {
             .collect()
     }
 
-    /// Take a poll's result; a change between up and down is returned for
-    /// the users to hear of (the first answer of a session is not one).
-    pub fn polled(&self, name: &str, answered: bool, now: i64) -> Option<Change> {
+    /// Take a poll's result: the server's boot time when it answered.  A
+    /// change between up and down is returned for the users to hear of
+    /// (the first answer of a session is not one).
+    pub fn polled(&self, name: &str, booted: Option<i64>, now: i64) -> Option<Change> {
         let mut all = self.records();
         let r = all.entry(key(name)).or_insert_with(|| Record { session_start: now, since: now, ..Record::default() });
-        r.health = r.health.next(answered);
+        r.health = r.health.next(booted.is_some());
         r.last_checked = Some(now);
-        if answered {
+        if let Some(b) = booted {
             r.last_response = Some(now);
+            r.last_restart = Some(b);
         }
         let up = r.health.up().filter(|&u| r.up != Some(u))?;
         let (up_total, down_total) = r.totals(now);

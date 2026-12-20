@@ -21,6 +21,7 @@ pub mod idp;
 pub mod librarian;
 pub mod adobe;
 pub mod mail;
+pub mod netmgt;
 pub mod spp;
 
 use super::{services::Services, PupNet, ET_XNS};
@@ -166,6 +167,8 @@ pub struct Programs {
     gateway: Option<Arc<dyn gap::Gateway>>,
     librarian: Option<Arc<librarian::Service>>,
     adobe: Option<Arc<adobe::Service>>,
+    /// When the server started (Unix seconds), for Network Management.
+    started: i64,
     traces: Option<Arc<crate::trace::Traces>>,
 }
 
@@ -207,6 +210,7 @@ impl Programs {
             (librarian::PROGRAM, _) if self.librarian.is_some() => self.librarian.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |l| l.call(call.version, call.procedure, &call.args)),
             (adobe::PROGRAM, _) if self.adobe.is_some() => self.adobe.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |a| a.call(call.version, call.procedure, &call.args)),
             (printing::PROGRAM, _) if self.printing.is_some() => self.printing.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |p| p.call(call.version, call.procedure, &call.args)),
+            (netmgt::PROGRAM, _) => netmgt::call(self.started, super::store::now_unix() + self.dir.clock_offset, call.version, call.procedure),
             _ => Outcome::Reject(Reject::NoSuchProgram),
         }
     }
@@ -326,7 +330,7 @@ impl Xns {
         let mail = s.mail.clone().map(|store| Arc::new(mail::Service::new(store, dir.clone())));
         let librarian = s.librarian.clone().map(|store| Arc::new(librarian::Service::new(store, dir.clone())));
         let adobe = s.adobe.clone().map(|store| Arc::new(adobe::Service::new(store)));
-        Some(Xns { programs: Arc::new(Programs { dir, filing, printing, mail, gateway: s.gateway.clone(), librarian, adobe, traces: s.traces.clone() }), conns: Mutex::new(HashMap::new()), next_id: Mutex::new((super::store::now_unix() as u16) | 1) })
+        Some(Xns { programs: Arc::new(Programs { dir, filing, printing, mail, gateway: s.gateway.clone(), librarian, adobe, started: s.started, traces: s.traces.clone() }), conns: Mutex::new(HashMap::new()), next_id: Mutex::new((super::store::now_unix() as u16) | 1) })
     }
 
     /// An XNS frame for these services: answer it and say so.

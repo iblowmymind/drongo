@@ -286,6 +286,9 @@ pub struct Services {
     pub here: crate::xns::idp::Here,
     /// Where boot requests are counted (List Boot Statistics).
     pub boot_stats: Option<std::sync::Arc<crate::boot_service::Stats>>,
+    /// When the server started (Unix seconds): the boot time Network
+    /// Management reports.
+    pub started: i64,
 }
 
 /// What a file drawer allows, and to whom.
@@ -361,6 +364,7 @@ impl Services {
             librarian: None,
             adobe: None,
             boot_stats: None,
+            started: 0,
             here: Default::default(),
             gateway: None,
             external_communication: false,

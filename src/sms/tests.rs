@@ -22,15 +22,15 @@ fn watched(name: &str) -> Watched {
 }
 
 #[test]
-fn a_server_is_not_sure_after_one_missed_poll_and_down_after_two() {
+fn a_server_is_not_sure_after_a_missed_poll_and_down_after_the_next() {
     let (_d, m) = monitor();
     m.add(&watched("Lark:Dunnock:Xerox"), 0).unwrap();
-    assert_eq!(m.polled("Lark:Dunnock:Xerox", true, 60), None, "the first answer is no change to tell of");
-    assert_eq!(m.polled("Lark:Dunnock:Xerox", false, 360), None);
+    assert_eq!(m.polled("Lark:Dunnock:Xerox", Some(0), 60), None, "the first answer is no change to tell of");
+    assert_eq!(m.polled("Lark:Dunnock:Xerox", None, 360), None);
     assert_eq!(m.record("Lark:Dunnock:Xerox").unwrap().health, Health::NotSure);
-    let down = m.polled("Lark:Dunnock:Xerox", false, 660).unwrap();
+    let down = m.polled("Lark:Dunnock:Xerox", None, 660).unwrap();
     assert!(!down.up);
-    let back = m.polled("Lark:Dunnock:Xerox", true, 960).unwrap();
+    let back = m.polled("Lark:Dunnock:Xerox", Some(0), 960).unwrap();
     assert!(back.up);
     let r = m.record("Lark:Dunnock:Xerox").unwrap();
     assert_eq!(r.up_down_count, 2);
@@ -42,7 +42,7 @@ fn a_server_is_due_when_its_sampling_period_has_passed() {
     let (_d, m) = monitor();
     m.add(&watched("Lark:Dunnock:Xerox"), 0).unwrap();
     assert_eq!(m.due(0).len(), 1, "never polled");
-    m.polled("Lark:Dunnock:Xerox", true, 0);
+    m.polled("Lark:Dunnock:Xerox", Some(0), 0);
     assert!(m.due(299).is_empty());
     assert_eq!(m.due(300).len(), 1);
     m.set_rate("Lark:Dunnock:Xerox", 0).unwrap();
@@ -72,4 +72,12 @@ fn removing_a_server_removes_its_users() {
     assert!(m.remove("Lark:Dunnock:Xerox").unwrap());
     assert!(m.notifications("Lark:Dunnock:Xerox").unwrap().is_empty());
     assert!(!m.remove("Lark:Dunnock:Xerox").unwrap());
+}
+
+#[test]
+fn a_first_poll_that_goes_unanswered_is_not_responding_and_a_miss_after_an_answer_not_sure_yet() {
+    assert_eq!(Health::Unknown.next(false), Health::NotResponding);
+    assert_eq!(Health::Responding.next(false), Health::NotSure);
+    assert_eq!(Health::NotSure.next(false), Health::NotResponding);
+    assert_eq!(Health::NotResponding.next(true), Health::Responding);
 }

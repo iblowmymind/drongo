@@ -348,16 +348,21 @@ impl Server {
     }
 
     /// The Server Monitor Service's polls: each server whose sampling
-    /// period has passed is sent an Echo (three tries); its users hear by
-    /// mail when it goes down or comes back.
+    /// period has passed is asked its boot time (`crate::xns::netmgt`);
+    /// its users hear by mail when it goes down or comes back.
     pub fn monitor_servers(&self, now: i64) {
         for w in self.sms.due(now) {
-            let to = crate::xns::idp::Addr { net: w.net.to_be_bytes(), host: w.host, socket: 0 };
-            let answered = (0..3).any(|_| self.client.echo(to, std::time::Duration::from_secs(2)));
-            if let Some(c) = self.sms.polled(&w.name, answered, now) {
+            if let Some(c) = self.sms.polled(&w.name, self.poll(&w), now) {
                 self.notify_monitor_change(&c);
             }
         }
+    }
+
+    /// Poll a monitored server: its boot time, or None if it does not
+    /// answer.
+    pub fn poll(&self, w: &crate::sms::Watched) -> Option<i64> {
+        let to = crate::xns::idp::Addr { net: w.net.to_be_bytes(), host: w.host, socket: crate::xns::COURIER_SOCKET };
+        crate::xns::netmgt::times(&self.client, to).map(|(booted, _)| booted)
     }
 
     pub fn notify_monitor_change(&self, c: &crate::sms::Change) {
@@ -1000,6 +1005,7 @@ impl Server {
             librarian: on(Service::Librarian).then(|| self.librarian.clone()),
             adobe: on(Service::Adobe).then(|| self.adobe.clone()),
             boot_stats: Some(self.boot.stats.clone()),
+            started: self.started,
             gateway: Some(Arc::new(Gateway(self.me.clone()))),
             external_communication: on(Service::ExternalCommunication),
             interactive_terminal: on(Service::InteractiveTerminal) && self.its.name().is_none(),
