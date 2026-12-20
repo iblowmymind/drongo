@@ -42,6 +42,7 @@
 pub mod alarms;
 pub mod base64;
 pub mod client;
+pub mod file_types;
 pub mod fleet;
 pub mod history;
 pub mod model;

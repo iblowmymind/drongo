@@ -624,13 +624,6 @@ impl FileEntry {
     }
 }
 
-/// NSFile types the browser names; others show as numbers.
-pub const FILE_TYPES: [(u64, &str); 4] = [(0, "Unspecified"), (1, "Folder"), (2, "Text"), (0x1123, "Application")];
-
-pub fn file_type_name(t: u64) -> String {
-    FILE_TYPES.iter().find(|(n, _)| *n == t).map_or_else(|| t.to_string(), |(_, name)| (*name).to_string())
-}
-
 /// How a file crosses to or from the manager.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum FileFormat {

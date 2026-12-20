@@ -18,7 +18,8 @@ use super::super::icons::{self, Icon};
 use super::super::kit::{self, Fetch, Here};
 use super::super::{style, widgets};
 use crate::fleet::Allowed;
-use crate::model::{self, FileData, FileEntry, FileFormat, Stored, Volume};
+use crate::file_types;
+use crate::model::{FileData, FileEntry, FileFormat, Stored, Volume};
 use eframe::egui;
 use serde_json::{json, Value};
 use std::collections::BTreeSet;
@@ -160,10 +161,11 @@ pub fn server_item(e: &FileEntry, top: bool) -> Item {
         (false, _, _, Some(b)) => Size::Bytes(b),
         (true, _, None, _) | (false, _, _, None) => Size::Unknown,
     };
-    let kind = match (top, e.is_directory) {
-        (true, _) => "Drawer".to_string(),
-        (false, true) => "Folder".to_string(),
-        (false, false) => e.file_type.map_or_else(|| "File".to_string(), model::file_type_name),
+    let kind = match (top, e.is_directory, e.file_type) {
+        (true, _, _) => "Drawer".to_string(),
+        (false, _, Some(t)) if t != 1 && file_types::is_container(t) => file_types::name(t),
+        (false, true, _) => "Folder".to_string(),
+        (false, false, t) => t.map_or_else(|| "File".to_string(), file_types::name),
     };
     Item { key: e.path_name(), name: e.name.clone(), folder: e.is_directory || top, size, kind, version: e.version, modified: e.modified_on, source: Source::Server(Box::new(e.clone())) }
 }
@@ -176,9 +178,10 @@ fn host_item(path: &Path) -> Option<Item> {
     let kind = if folder {
         "Folder".to_string()
     } else {
-        match path.extension().map(|e| e.to_string_lossy().to_uppercase()) {
-            Some(e) if !e.is_empty() => format!("{e} file"),
-            Some(_) | None => "File".to_string(),
+        match (file_types::for_file_name(&name), path.extension().map(|e| e.to_string_lossy().to_uppercase())) {
+            (Some(t), _) => file_types::name(t),
+            (None, Some(e)) if !e.is_empty() => format!("{e} file"),
+            (None, Some(_) | None) => "File".to_string(),
         }
     };
     let modified = meta.modified().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).and_then(|d| i64::try_from(d.as_secs()).ok());
@@ -560,12 +563,16 @@ pub fn plan(source: &Place, to: &Place, item: &Item, export: FileFormat) -> Resu
 }
 
 /// `fs.file.put`'s parameters for a file of this computer: PCFA when it
-/// carries the NSInterop seal, else plain under its own name.
+/// carries the NSInterop seal, else plain under its own name, with the
+/// type GlobalView gives its suffix.
 pub fn import_params(volume: &str, folder: &str, name: &str, bytes: &[u8]) -> Value {
     let format = FileFormat::sniff(bytes);
     let mut p = json!({"volume": volume, "path": folder, "format": format.api(), "data": crate::base64::encode(bytes)});
     if let (FileFormat::Raw, Some(o)) = (format, p.as_object_mut()) {
         o.insert("name".into(), json!(name));
+        if let Some(t) = file_types::for_file_name(name) {
+            o.insert("type".into(), json!(t));
+        }
     }
     p
 }
@@ -1587,7 +1594,7 @@ fn inspector(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
                 });
             });
             if let Ok(Some(t)) = parse_type(&a.file_type) {
-                widgets::quiet(ui, format!("Type: {}", model::file_type_name(t)));
+                widgets::quiet(ui, format!("Type: {}", file_types::name(t)));
             }
             if let Some(err) = &a.error {
                 widgets::warning(ui, err);
@@ -1719,7 +1726,7 @@ pub struct Attributes {
 impl Attributes {
     pub fn new(path: String, e: &FileEntry) -> Attributes {
         let time = |t: Option<i64>| t.map(kit::stamp).unwrap_or_default();
-        Attributes { path, was: e.clone(), name: e.name.clone(), file_type: e.file_type.map(model::file_type_name).unwrap_or_default(), created_on: time(e.created_on), modified_on: time(e.modified_on), error: None }
+        Attributes { path, was: e.clone(), name: e.name.clone(), file_type: e.file_type.map(file_types::name).unwrap_or_default(), created_on: time(e.created_on), modified_on: time(e.modified_on), error: None }
     }
 
     /// `fs.file.attributes.set`'s parameters: only what changed.  None
@@ -1756,14 +1763,14 @@ impl Attributes {
 }
 
 /// An NSFile type as typed: a number (decimal, or octal with B, hex with
-/// H) or one of `model::FILE_TYPES`' names; empty is no change.
+/// H) or one of `file_types::NAMES`; empty is no change.
 pub fn parse_type(text: &str) -> Result<Option<u64>, String> {
     let t = text.trim();
     if t.is_empty() {
         return Ok(None);
     }
-    if let Some((n, _)) = model::FILE_TYPES.iter().find(|(_, name)| name.eq_ignore_ascii_case(t)) {
-        return Ok(Some(*n));
+    if let Some(n) = file_types::by_name(t) {
+        return Ok(Some(n));
     }
     let n = if let Some(h) = t.strip_suffix(['h', 'H']) {
         u64::from_str_radix(h, 16).ok()
@@ -1826,6 +1833,28 @@ mod tests {
         assert!(pcfa.get("name").is_none(), "a PCFA file names itself");
         let plain = import_params("Vol", "Plans", "Memo.txt", b"%!PS");
         assert_eq!((plain["format"].as_str(), plain["name"].as_str(), plain["path"].as_str()), (Some("raw"), Some("Memo.txt"), Some("Plans")));
+    }
+
+    #[test]
+    fn a_plain_file_takes_the_type_its_suffix_has_in_globalview() {
+        assert_eq!(import_params("Vol", "Plans", "Memo.txt", b"hi")["type"], 2);
+        assert_eq!(import_params("Vol", "Plans", "Sheet.XLS", b"hi")["type"], 257_034);
+        assert!(import_params("Vol", "Plans", "Notes", b"hi").get("type").is_none(), "no suffix, no type");
+        assert!(import_params("Vol", "Plans", "Memo.txt", &[0x17, 0xEE, 0, 1]).get("type").is_none(), "a PCFA file keeps its own type");
+    }
+
+    #[test]
+    fn a_folder_of_a_container_type_says_what_it_is() {
+        let mut e = entry();
+        e.is_directory = true;
+        e.file_type = Some(4417);
+        let item = server_item(&e, false);
+        assert_eq!((item.kind.as_str(), item.folder), ("Mail Folder", true));
+        e.file_type = Some(1);
+        assert_eq!(server_item(&e, false).kind, "Folder");
+        e.is_directory = false;
+        e.file_type = Some(4353);
+        assert_eq!(server_item(&e, false).kind, "Document");
     }
 
     #[test]
