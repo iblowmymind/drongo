@@ -180,6 +180,11 @@ fn a_stopped_service_is_started_again_and_list_services_shows_it() {
     let out = session(&srv, "stop service\r1\ry\rlist services\r", false);
     assert!(out.contains("        Select choices:\n        1    Clearinghouse Service"), "{out}");
     assert!(out.contains("CHS: Stop immediately? (Y/N):  y\nStopping Clearinghouse Service."), "{out}");
+    // NSExecDImpl entry 31: Y is offered, and N only means not at once:
+    // the service still stops.
+    let out = session(&srv, "start service\r1\rstop service\r1\r\x08n\rlist services\r", false);
+    assert!(out.contains("CHS: Stop immediately? (Y/N):  n\nStopping Clearinghouse Service."), "{out}");
+    assert!(out.contains("Clearinghouse Service: Drongo:Drongo:Xerox Status: Stopped"), "{out}");
     assert!(out.contains("Clearinghouse Service: Drongo:Drongo:Xerox Status: Stopped"), "{out}");
     let out = session(&srv, "start service\r1\r", false);
     assert!(out.contains("Starting Clearinghouse Service."), "{out}");
@@ -329,7 +334,7 @@ fn at_the_interrupt_a_service_is_expunged_with_its_data_proceed_runs_the_rest_an
     // Before the interrupt is left, Expunge Service lists every service.
     let out = session(&srv, "expunge service\r3\ry\ry\r", false);
     assert!(out.contains("        Select choices:\n        1    Clearinghouse Service\n        2    File Service\n        3    Print Service"), "{out}");
-    assert!(out.contains("PS: Confirm? (Y/N):  y\nReady to delete all Print Service data, INCLUDING font files? (Y/N):  y\nExpunging Print Service.\nPrint Service expunged."), "{out}");
+    assert!(out.contains("PS: Confirm (Y/N):  y\nReady to delete all Print Service data, INCLUDING font files? (Y/N):  y\nExpunging Print Service.\nPrint Service expunged."), "{out}");
     assert!(srv.spool.printers().unwrap().is_empty(), "the printers, queues and fonts are gone");
     assert!(!srv.prefix.installed(Service::Print) && !srv.prefix.active().contains(&Service::Print));
     let out = session(&srv, "proceed\r", false);
@@ -396,7 +401,11 @@ fn scavenge_puts_a_damaged_volume_right_and_its_log_names_each_problem() {
     std::fs::write(tom.join(crate::xns::filing::tree::SIDECAR), format!("Here\tversion=2\nMissing\tversion=1\n%ZZbad\tversion=1\nHere2\tname={}\n", "N".repeat(120))).unwrap();
     std::fs::remove_dir_all(srv.fs.drawer_dir(&vol, "Gone")).unwrap();
     std::fs::create_dir_all(srv.fs.dir(&vol).join("Stray")).unwrap();
-    let out = session(&srv, "scavenge\r1\rn\r2\r", false);
+    let out = session(&srv, "scavenge\r1\rn\r2\r\r", false);
+    // NSFileSupportAImpl entries 24 and 9: "Select Volume", what will be
+    // done, then "Confirm" with Y offered.
+    assert!(out.contains("        Select Volume\n"), "{out}");
+    assert!(out.contains("The File System will be scavenged.\nThe page-level scavenge option will be applied during this scavenge.\nConfirm (Y/N):  Y\nScavenge started "), "{out}");
     assert!(out.contains("        Additional scavenge option(s) to be applied:\n        1    Extended scavenge\n        2    Page-level scavenge\n"), "{out}");
     assert!(out.contains("Scavenging each page...\nScavenging directories...\nRebuilding directories...\nWriting log...\nThe scavenge was complete\nSee scavenger log for problems found.\nTotal elapsed time for scavenge: 00:00:0"), "{out}");
     assert!(srv.fs.drawer_dir(&vol, "Gone").is_dir(), "the drawer's folder is made again");
@@ -405,12 +414,13 @@ fn scavenge_puts_a_damaged_volume_right_and_its_log_names_each_problem() {
     let orphans = srv.fs.drawers(&vol).unwrap().into_iter().find(|d| d.name.starts_with("Scavenge of ")).expect("an orphan drawer");
     assert!(srv.fs.drawer_dir(&vol, &orphans.name).join("Stray").is_dir());
     let out = session(&srv, "list scavenger logs\rshow scavenger log\r1\r", false);
+    assert!(out.contains("        Select Scavenger Log\n"), "{out}");
     assert!(out.contains(&format!("Scavenge of {vol} ")) && out.contains("A page-level scavenge was requested."), "{out}");
     for line in ["Name: Gone\nType: fileDrawer\nTotal problems: 1\nError 16 - missing pages", "Error 8 - invalid attribute value", "Error 31 - wrong number of children\n  Old count: 3\n  New count: 2", "Error 27 - string is too long\n  attribute type: name", "Error 38 - orphan directory created", "Error 17 - orphan file"] {
         assert!(out.contains(line), "{line}: {out}");
     }
     // A second scavenge finds the volume sound.
-    let out = session(&srv, "scavenge\r1\ry\rdelete scavenger log\r1\ry\rlist scavenger logs\r", false);
+    let out = session(&srv, "scavenge\r1\ry\r\rdelete scavenger log\r1\ry\rlist scavenger logs\r", false);
     assert!(out.contains("No problems found."), "{out}");
     assert!(out.contains("done") && !out.contains("No scavenger logs exist."), "one log is left: {out}");
 }

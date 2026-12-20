@@ -302,10 +302,13 @@ fn scavenge(s: &mut Session) -> Outcome {
     if vols.is_empty() {
         return s.say("No open volumes.").map_err(Stop::from);
     }
-    let Some(i) = s.choose("Select choice", &vols)? else { return Ok(()) };
+    let Some(i) = s.choose("Select Volume", &vols)? else { return Ok(()) };
     let volume = vols[i].clone();
     let (mut page_level, mut extended) = (false, false);
-    if !s.confirm("Normal scavenge?")? {
+    // NSFileSupportAImpl entry 9: "Normal scavenge?" with Y offered; the
+    // options; what will be done; "Confirm" with Y offered, a no ending
+    // the command without a word.
+    if !s.confirm_default("Normal scavenge?", true)? {
         let opts = ["Extended scavenge".to_string(), "Page-level scavenge".to_string()];
         for o in s.choose_many_as("Additional scavenge option(s) to be applied:", &opts)? {
             match o {
@@ -313,6 +316,16 @@ fn scavenge(s: &mut Session) -> Outcome {
                 _ => page_level = true,
             }
         }
+    }
+    s.say("The File System will be scavenged.")?;
+    match (page_level, extended) {
+        (true, true) => s.say("The page-level and extended scavenge options will be applied during this scavenge.")?,
+        (false, true) => s.say("The extended scavenge option will be applied during this scavenge.")?,
+        (true, false) => s.say("The page-level scavenge option will be applied during this scavenge.")?,
+        (false, false) => {}
+    }
+    if !s.confirm_default("Confirm", true)? {
+        return Ok(());
     }
     s.say(&format!("Scavenge started {}", log_date(crate::store::now_unix())))?;
     s.say("Building data structures...")?;
@@ -357,7 +370,8 @@ fn list_scavenger_logs(s: &mut Session) -> Outcome {
 fn show_scavenger_log(s: &mut Session) -> Outcome {
     let Some(logs) = scavenger_logs(s)? else { return Ok(()) };
     let titles: Vec<String> = logs.iter().map(|l| l.title.clone()).collect();
-    let Some(i) = s.choose("Select choice", &titles)? else { return Ok(()) };
+    // NSFileSupportBImpl entry 6.
+    let Some(i) = s.choose("Select Scavenger Log", &titles)? else { return Ok(()) };
     match crate::volumes::read_log(&logs[i].path) {
         Ok(text) => s.term.put(&text)?,
         Err(_) => s.say("Show Scavenger Log aborted")?,
@@ -520,9 +534,10 @@ fn start_service(s: &mut Session) -> Outcome {
 fn stop_service(s: &mut Session) -> Outcome {
     let v: Vec<Service> = s.server.contexts().into_iter().filter(|x| s.server.state(*x) == Some(Run::Started)).collect();
     for svc in pick(s, v, "No services are available to stop.")? {
-        if !s.confirm(&format!("{}: Stop immediately?", svc.acronym()))? {
-            continue;
-        }
+        // NSExecDImpl entry 31: Y is offered, and the answer only says
+        // whether to stop at once or once current work is done; the
+        // service stops either way.  Drongo's services stop at once.
+        let _immediately = s.confirm_default(&format!("{}: Stop immediately?", svc.acronym()), true)?;
         s.say(&format!("Stopping {}.", svc.name()))?;
         if let Err(e) = s.server.stop_service(svc) {
             s.say(refusal(e))?;
@@ -582,7 +597,8 @@ fn install_service(s: &mut Session) -> Outcome {
 fn expunge_service(s: &mut Session) -> Outcome {
     let v: Vec<Service> = Service::ALL.into_iter().filter(|x| s.server.prefix.installed(*x) && s.server.state(*x).is_none()).collect();
     for svc in pick(s, v, "No services are available to expunge.")? {
-        if !s.confirm(&format!("{}: Confirm?", svc.acronym()))? {
+        // NSExecDImpl entry 32: "Confirm" (no question mark), Y offered.
+        if !s.confirm_default(&format!("{}: Confirm", svc.acronym()), true)? {
             continue;
         }
         if svc == Service::Print && !s.confirm("Ready to delete all Print Service data, INCLUDING font files?")? {

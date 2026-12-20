@@ -262,7 +262,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Enable Manual Registration | yes |  |  | done |
 | Examine UpdateList |  |  |  | done (Adobe Service: XDE 5.0 AdobeService.bcd command name and texts; questions in the order of 610E00220 chapter 2) |
 | Expunge Mail Gateway | yes |  |  | done (External Mail Gateway, manual-sourced) |
-| Expunge Service | yes | yes | yes | done (at `drongo <prefix> --interrupt`; deletes CH domains, printers, mailboxes, ports, circuits; FS keeps drawers as Services did) |
+| Expunge Service | yes | yes | yes | done (at `drongo <prefix> --interrupt`; deletes CH domains, printers, mailboxes, ports, circuits; FS keeps drawers as Services did). Checked against NSExecDImpl entry 32: the question is "<acronym>: Confirm" with no question mark and Y offered (Drongo asked "Confirm?" with nothing offered); "Expunging <1>." and "<1> expunged." as Drongo |
 | Find DataBase/Service |  |  |  | done (Adobe Service: XDE 5.0 AdobeService.bcd command name and texts; questions in the order of 610E00220 chapter 2) |
 | Floppy | yes | yes |  | done (Test: the inserted image, never written) |
 | Force Backup | yes |  |  | done |
@@ -328,7 +328,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | List Univac 50 Host |  | yes |  | done (Services 11.2 ECServiceConfig read: each of the family's hosts as "name   description", "None" when there are none; the "None" text's mapping is inferred) |
 | List User Notifications |  | yes |  | done |
 | List Users |  |  |  | done |
-| List Volumes |  | yes |  | done |
+| List Volumes |  | yes |  | done. Read in ServerCmdsImpl entry 29: a server command (Drongo has it in the FS context, as with Open, Close, Create and Change Volume, which ServerCmdsImpl entry 13 also registers as server commands; not moved), headed "Volume name", "Used/available (%)" at column 17, "Status" at 40 and "Drive" at 51, a row per volume from CommonVolumeOpsImpl (not read); Drongo's listing is its own |
 | List Workstations |  |  |  | done |
 | List X.25 Network | yes |  |  | done (Internetwork Routing Service booklet's Form IRS1 screen, manual-sourced: no IRS code exists) |
 | Logoff | yes | yes | yes | done |
@@ -366,10 +366,10 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Retrieve Floppy Files | yes |  |  | done |
 | Retrieve Remote Files | yes |  |  | n/a (Services 10 name of Retrieve Files) |
 | Run Files |  | yes |  | done (refuses: Drongo runs no Mesa programs) |
-| Run Scavenger |  | yes |  | done (at the interrupt) |
+| Run Scavenger |  | yes |  | done (at the interrupt; the Scavenge dialogue below) |
 | Run Service | yes | yes |  | done |
 | Save Log | yes |  |  | done (Communications Monitoring Service, manual-sourced) |
-| Scavenge | yes | yes |  | done (Drongo volume checks; logs in fs/scavenger/) |
+| Scavenge | yes | yes |  | done (Drongo volume checks; logs in fs/scavenger/). Checked against NSFileSupportAImpl entries 24 and 9: the volume chosen under "Select Volume", "Normal scavenge?" with Y offered, then "The File System will be scavenged.", the line naming the options chosen and "Confirm" with Y offered, a no ending the command silently (Drongo had "Select choice", nothing offered and no confirmation); test `scavenge_puts_a_damaged_volume_right_and_its_log_names_each_problem`. Not followed: Services' "<n> files found." count, and the order of the two options in the list (the array's order was not traced) |
 | Scavenge Volume | yes |  |  | n/a (Services 10 name of Scavenge) |
 | Set Authentication Level |  | yes |  | done (Services 11.2 LibrarianService.messages words; texts per command read from LibServControl) |
 | Set Backup Parameters | yes |  |  | done (Mail and File Service) |
@@ -427,7 +427,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Show Print Service |  |  |  | done |
 | Show Profile | yes | yes |  | done |
 | Show RS232C Port Statistics | yes | yes |  | done (ECS: Services 11.2 ECServiceConfig read: asynchronous and host ports with "All ports", a host port's controller and devices) |
-| Show Scavenger Log | yes | yes |  | done |
+| Show Scavenger Log | yes | yes |  | checked (NSFileSupportBImpl entry 6: the log chosen under "Select Scavenger Log"; entry 18 ends with "End of log.") |
 | Show Server |  |  | yes | checked, done (SDS 14 scsx ShowServer and Register -s; the Network Number grouping follows Services, not read from Register) |
 | Show Server Log |  |  |  | done |
 | Show Server Monitor Configuration | yes | yes |  | done |
@@ -465,7 +465,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Stop NEC 6300 Emulation |  | yes |  | done (Services 11.2 ECServiceConfig read: "Disconnect active users"; No says quiescing at once; offered again while quiescing; says "Stop ... Emulation" when stopped; Services' setting of all four families stopped is not copied) |
 | Stop Printing |  |  |  | done |
 | Stop Queuing |  |  |  | done |
-| Stop Service |  | yes | yes | done |
+| Stop Service |  | yes | yes | checked (NSExecDImpl entry 31: "<acronym>: Stop immediately?" with Y offered; the answer only says whether to stop at once or after current work, and the service stops either way. Drongo took N as "do not stop"; its services stop at once; test `a_stopped_service_is_started_again_and_list_services_shows_it`) |
 | Stop Siemens 9750 Emulation |  | yes |  | done (Services 11.2 ECServiceConfig read: "Disconnect active users"; No says quiescing at once; offered again while quiescing; "... is stopped." once nobody is on, not said later when the last user leaves) |
 | Stop Trace |  |  | yes | checked, done (SDS 14 scsx StopTrace, which offers names without comments) |
 | Stop Univac 50 Emulation |  | yes |  | done (Services 11.2 ECServiceConfig read: "Disconnect active users"; No says quiescing at once; offered again while quiescing; says "Stop ... Emulation" when stopped; Services' setting of all four families stopped is not copied) |
