@@ -818,7 +818,10 @@ impl Database {
     /// of a member that is itself a group.
     pub fn is_member(&self, pattern: &Name, prop: u32, secondary: u32, who: &Name) -> Result<(bool, Name)> {
         let f = self.find(pattern, Which::First)?;
-        let Value::Group(members) = self.value_of(&f, prop)? else { return Err(Error::Property(PropertyProblem::WrongType, f.name)) };
+        // SDS 14 `CHIsMemberClosureImpl.IsMemberClosure` turns only the
+        // group lookup's noSuchObject (0x10) and missing (0x14) into errors;
+        // an item property's wrongType (0x15) leaves the answer FALSE.
+        let Value::Group(members) = self.value_of(&f, prop)? else { return Ok((false, f.name)) };
         let who = self.complete(who);
         let mut seen = vec![f.name.clone()];
         let is = self.in_group(&members, secondary, &who, &mut seen);

@@ -59,6 +59,9 @@ fn items_are_added_retrieved_changed_and_deleted() {
     d.change_item(&n("Printer"), property::PRINT_SERVICE, &[4]).unwrap();
     assert_eq!(d.properties(&n("Printer")).unwrap().1, [property::PRINT_SERVICE]);
     assert_eq!(d.retrieve_members(&n("Printer"), property::PRINT_SERVICE), Err(Error::Property(PropertyProblem::WrongType, n("Printer"))));
+    // SDS 14 CHIsMemberClosureImpl reports only noSuchObject and missing
+    // from the group's lookup; wrongType (0x15) is no member.
+    assert_eq!(d.is_member(&n("Printer"), property::PRINT_SERVICE, property::PRINT_SERVICE, &n("Printer")), Ok((false, n("Printer"))));
     d.delete_property(&n("Printer"), property::PRINT_SERVICE).unwrap();
     assert_eq!(d.retrieve_item(&n("Printer"), property::PRINT_SERVICE), Err(Error::Property(PropertyProblem::Missing, n("Printer"))));
 }
