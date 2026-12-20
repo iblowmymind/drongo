@@ -188,3 +188,22 @@ fn the_creator_of_a_new_organization_administers_it_and_no_password_is_asked() {
     assert!(srv.chs.acl(&crate::chs::Scope::Organization("Acme".into()), crate::chs::AccessList::Administrators).unwrap().iter().any(|n| n.same(&tom)), "the creator administers the new organization");
     assert!(srv.chs.acl(&crate::chs::Scope::Domain("Acme".into(), "Sales".into()), crate::chs::AccessList::Administrators).unwrap().iter().any(|n| n.same(&tom)), "and the new domain");
 }
+
+#[test]
+fn a_name_with_a_refused_character_is_asked_for_again() {
+    // Services 11.2 `ChSvcQueries` entries 6 and 7: controls, `[ ] < > # , ;`,
+    // `*` outside a pattern's first part and `:` in a first or last name
+    // give text 96 and the question again.
+    let srv = server("badchars");
+    let out = session(&srv, "clearinghouse\radd user\rTom#\rTom\rSaw:yer\rSawyer\rfence\r\r\r\ry\rn\r");
+    let refused = "Name may not contain any of these characters:  * [ ] < > # , ; :";
+    assert!(out.contains(&format!("Tom#\n{refused}\nFirst Name")), "{out}");
+    assert!(out.contains(&format!("Saw:yer\n{refused}\nLast Name")), "{out}");
+    assert!(out.contains("Done.  Tom Sawyer:Drongo:Xerox (User) added."), "{out}");
+    let out = session(&srv, "clearinghouse\rlist users\r*:Dr*ngo\r*\r");
+    assert!(out.contains(&format!("*:Dr*ngo\n{refused}\nPattern")), "{out}");
+    assert!(super::legal_name("Tom Sawyer:Drongo:Xerox", super::Typed::Name));
+    assert!(!super::legal_name("T*m", super::Typed::Name));
+    assert!(super::legal_name("T*m:Drongo", super::Typed::Pattern));
+    assert!(!super::legal_name("Tom\u{7}", super::Typed::Pattern));
+}

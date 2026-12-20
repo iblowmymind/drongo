@@ -345,7 +345,8 @@ fn shutdown(s: &mut Session) -> Outcome {
     }
     s.say("Stopping the Mail Service processes")?;
     let _ = s.server.stop_service(Service::Mail);
-    s.say("Mail Service has stopped.\\nMS Shutdown finished.  Reboot and Expunge.").map_err(Stop::from)
+    s.say("Mail Service has stopped.")?;
+    s.say("MS Shutdown finished.  Reboot and Expunge.").map_err(Stop::from)
 }
 
 pub mod gateway;

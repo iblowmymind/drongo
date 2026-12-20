@@ -118,9 +118,49 @@ fn say_problem(s: &mut Session, e: &Error) -> Outcome {
     s.say(&problem(e)).map_err(Stop::from)
 }
 
+/// How a typed name is checked (Services 11.2 `ChSvcQueries` entries 6
+/// and 7, which every Clearinghouse command's name prompt goes through).
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Typed {
+    /// A full name, `object:domain:organization` or less.
+    Name,
+    /// A name that may have `*` in its first part.
+    Pattern,
+    /// One part on its own (a user's first or last name): no `:` either.
+    Part,
+}
+
+/// Whether a typed name has none of the characters the Executive refuses:
+/// controls, `[ ] < > # , ;`, `*` unless a pattern is asked for (and then
+/// only before the first `:`), and `:` in a part on its own.
+fn legal_name(typed: &str, how: Typed) -> bool {
+    let mut first_part = true;
+    typed.chars().all(|c| match c {
+        c if (c as u32) < 32 => false,
+        '[' | ']' | '<' | '>' | '#' | ',' | ';' => false,
+        '*' => how == Typed::Pattern && first_part,
+        ':' => {
+            first_part = false;
+            how != Typed::Part
+        }
+        _ => true,
+    })
+}
+
+/// Ask for a name until one without refused characters is typed.
+fn ask_name(s: &mut Session, prompt: &str, how: Typed) -> Result<String, Stop> {
+    loop {
+        let typed = s.ask(prompt)?;
+        if legal_name(&typed, how) {
+            return Ok(typed);
+        }
+        s.say("Name may not contain any of these characters:  * [ ] < > # , ; :")?;
+    }
+}
+
 /// Ask for a name and find the object it names (an alias is followed).
 fn ask_object(s: &mut Session, prompt: &str) -> Result<Option<Name>, Stop> {
-    let typed = s.ask(prompt)?;
+    let typed = ask_name(s, prompt, Typed::Name)?;
     if typed.is_empty() {
         return Ok(None);
     }
@@ -161,7 +201,7 @@ fn kind_of(s: &Session, n: &Name) -> &'static str {
 // --- Domains and organizations ---
 
 fn add_domain(s: &mut Session) -> Outcome {
-    let typed = s.ask("Domain Name")?;
+    let typed = ask_name(s, "Domain Name", Typed::Name)?;
     let n = parse(s, &format!("x:{typed}"));
     let db = s.server.chs.clone();
     if !db.organization_exists(&n.organization) {
@@ -206,7 +246,7 @@ fn add_domain(s: &mut Session) -> Outcome {
 }
 
 fn delete_domain(s: &mut Session) -> Outcome {
-    let typed = s.ask("Domain Name")?;
+    let typed = ask_name(s, "Domain Name", Typed::Name)?;
     let n = parse(s, &format!("x:{typed}"));
     let db = s.server.chs.clone();
     if !db.domain_exists(&n.organization, &n.domain) {
@@ -229,7 +269,7 @@ fn delete_domain(s: &mut Session) -> Outcome {
 }
 
 fn change_default(s: &mut Session) -> Outcome {
-    let typed = s.ask("Default Domain")?;
+    let typed = ask_name(s, "Default Domain", Typed::Name)?;
     if typed.is_empty() {
         return Ok(());
     }
@@ -251,7 +291,7 @@ fn names_list(v: &[Name]) -> String {
 }
 
 fn show_domain(s: &mut Session) -> Outcome {
-    let typed = s.ask("Name")?;
+    let typed = ask_name(s, "Name", Typed::Name)?;
     let n = parse(s, &format!("x:{typed}"));
     let db = s.server.chs.clone();
     if !db.domain_exists(&n.organization, &n.domain) {
@@ -269,7 +309,7 @@ fn show_domain(s: &mut Session) -> Outcome {
 }
 
 fn show_organization(s: &mut Session) -> Outcome {
-    let typed = s.ask("Organization Name")?;
+    let typed = ask_name(s, "Organization Name", Typed::Name)?;
     let org = if typed.is_empty() { default(s).organization } else { typed };
     let db = s.server.chs.clone();
     if !db.organization_exists(&org) {
@@ -292,7 +332,7 @@ fn change_access(s: &mut Session, scope: Scope, what: String) -> Outcome {
 }
 
 fn change_domain_access(s: &mut Session) -> Outcome {
-    let typed = s.ask("Domain Name")?;
+    let typed = ask_name(s, "Domain Name", Typed::Name)?;
     let n = parse(s, &format!("x:{typed}"));
     if !s.server.chs.domain_exists(&n.organization, &n.domain) {
         return s.say(&format!("Domain {}:{} does not exist.", n.domain, n.organization)).map_err(Stop::from);
@@ -304,7 +344,7 @@ fn change_domain_access(s: &mut Session) -> Outcome {
 }
 
 fn change_organization_access(s: &mut Session) -> Outcome {
-    let typed = s.ask("Organization Name")?;
+    let typed = ask_name(s, "Organization Name", Typed::Name)?;
     let org = if typed.is_empty() { default(s).organization } else { typed };
     if !s.server.chs.organization_exists(&org) {
         return s.say(&format!("Organization {org} does not exist.")).map_err(Stop::from);
@@ -319,8 +359,8 @@ fn change_organization_access(s: &mut Session) -> Outcome {
 
 fn add_user(s: &mut Session) -> Outcome {
     loop {
-        let first = s.ask("First Name (and Middle Name, if desired)")?;
-        let last = s.ask("Last Name")?;
+        let first = ask_name(s, "First Name (and Middle Name, if desired)", Typed::Part)?;
+        let last = ask_name(s, "Last Name", Typed::Part)?;
         let full = [first.trim(), last.trim()].iter().filter(|p| !p.is_empty()).copied().collect::<Vec<_>>().join(" ");
         if full.len() > chs::MAX_OBJECT {
             s.say("First, Middle, and Last names together (including blanks) must total 40 characters or less.")?;
@@ -336,10 +376,10 @@ fn add_user(s: &mut Session) -> Outcome {
         }
         let password = s.ask_with("Password", Echo::Hidden)?;
         let description = s.ask("Description")?;
-        let home = s.ask("\"Home\" File Service")?;
+        let home = ask_name(s, "\"Home\" File Service", Typed::Name)?;
         let mut aliases = Vec::new();
         loop {
-            let a = s.ask("Alias")?;
+            let a = ask_name(s, "Alias", Typed::Name)?;
             if a.is_empty() {
                 break;
             }
@@ -385,7 +425,7 @@ fn change_user(s: &mut Session) -> Outcome {
             return say_problem(s, &e);
         }
     }
-    let home = s.ask("\"Home\" File Service")?;
+    let home = ask_name(s, "\"Home\" File Service", Typed::Name)?;
     if !home.is_empty() {
         let h = parse(s, &home);
         if let Err(e) = xns::set_home(&db, &user, Some(&h)) {
@@ -397,7 +437,7 @@ fn change_user(s: &mut Session) -> Outcome {
 
 fn change_password(s: &mut Session) -> Outcome {
     let mine = me(s);
-    let typed = s.ask("Name")?;
+    let typed = ask_name(s, "Name", Typed::Name)?;
     let user = if typed.is_empty() {
         match &mine {
             Some(m) => m.clone(),
@@ -451,7 +491,7 @@ pub(crate) fn home_of(w: &[u16]) -> Option<Name> {
 }
 
 fn add_workstation(s: &mut Session) -> Outcome {
-    let typed = s.ask("Name")?;
+    let typed = ask_name(s, "Name", Typed::Name)?;
     let n = parse(s, &typed);
     if !may(s, &n.organization, &n.domain) {
         return denied(s);
@@ -477,7 +517,7 @@ fn add_alias(s: &mut Session) -> Outcome {
         s.say(&format!("Existing aliases are: {}", existing.iter().map(ToString::to_string).collect::<Vec<_>>().join(", ")))?;
     }
     loop {
-        let typed = s.ask("New alias to be added")?;
+        let typed = ask_name(s, "New alias to be added", Typed::Name)?;
         if typed.is_empty() {
             return Ok(());
         }
@@ -494,7 +534,7 @@ fn add_alias(s: &mut Session) -> Outcome {
 }
 
 fn delete_alias(s: &mut Session) -> Outcome {
-    let typed = s.ask("Alias")?;
+    let typed = ask_name(s, "Alias", Typed::Name)?;
     let a = parse(s, &typed);
     let db = s.server.chs.clone();
     let Ok(target) = db.lookup(&a) else { return s.say(&format!("Warning:  {a} is not registered.")).map_err(Stop::from) };
@@ -529,7 +569,7 @@ fn delete(s: &mut Session) -> Outcome {
 // --- Groups ---
 
 fn add_group(s: &mut Session) -> Outcome {
-    let typed = s.ask("Name")?;
+    let typed = ask_name(s, "Name", Typed::Name)?;
     let n = parse(s, &typed);
     if !may(s, &n.organization, &n.domain) {
         return denied(s);
@@ -554,7 +594,7 @@ fn may_change_group(s: &Session, group: &Name, myself: bool) -> bool {
 fn add_member(s: &mut Session) -> Outcome {
     let Some(group) = ask_object(s, "Group")? else { return Ok(()) };
     loop {
-        let typed = s.ask("Member")?;
+        let typed = ask_name(s, "Member", Typed::Pattern)?;
         if typed.is_empty() {
             return Ok(());
         }
@@ -578,7 +618,7 @@ fn add_member(s: &mut Session) -> Outcome {
 
 fn delete_member(s: &mut Session) -> Outcome {
     let Some(group) = ask_object(s, "Group")? else { return Ok(()) };
-    let typed = s.ask("Member")?;
+    let typed = ask_name(s, "Member", Typed::Pattern)?;
     let typed_name = parse(s, &typed);
     let member = if typed.contains('*') { typed_name } else { s.server.chs.lookup(&typed_name).unwrap_or(typed_name) };
     let myself = me(s).is_some_and(|m| m.same(&member));
@@ -612,7 +652,7 @@ fn change_group_access(s: &mut Session) -> Outcome {
     }
     let scope = Scope::Property(group.clone(), property::MEMBERS);
     loop {
-        let typed = s.ask("Access by")?;
+        let typed = ask_name(s, "Access by", Typed::Pattern)?;
         let who = parse(s, &typed);
         let who = if typed.contains('*') { who } else { s.server.chs.lookup(&who).unwrap_or(who) };
         let admin = s.confirm("Admin Access?")?;
@@ -648,7 +688,7 @@ fn show_group_access(s: &mut Session) -> Outcome {
 // --- Listing ---
 
 fn ask_pattern(s: &mut Session) -> Result<Name, Stop> {
-    let typed = s.ask("Pattern")?;
+    let typed = ask_name(s, "Pattern", Typed::Pattern)?;
     Ok(parse(s, if typed.is_empty() { "*" } else { &typed }))
 }
 
@@ -725,7 +765,7 @@ fn list_aliases(s: &mut Session) -> Outcome {
 }
 
 fn list_domains(s: &mut Session) -> Outcome {
-    let typed = s.ask("Pattern")?;
+    let typed = ask_name(s, "Pattern", Typed::Pattern)?;
     let p = parse(s, &format!("x:{}", if typed.is_empty() { "*" } else { &typed }));
     match s.server.chs.domains(&p.organization, &p.domain) {
         Ok(v) if v.is_empty() => s.say(&format!("No Domain matching {}:{} is registered.", p.domain, p.organization)).map_err(Stop::from),
@@ -740,7 +780,7 @@ fn list_local_domains(s: &mut Session) -> Outcome {
 }
 
 fn list_organizations(s: &mut Session) -> Outcome {
-    let typed = s.ask("Pattern")?;
+    let typed = ask_name(s, "Pattern", Typed::Pattern)?;
     let p = if typed.is_empty() { "*".to_string() } else { typed };
     match s.server.chs.organizations(&p) {
         Ok(v) if v.is_empty() => s.say(&format!("No Organization matching {p} is registered.")).map_err(Stop::from),
@@ -847,7 +887,7 @@ fn register_print_service(s: &mut Session, n: &Name, verb: &str) -> Outcome {
 /// Add Print Service: register a printer that cannot register itself
 /// (a 9700 Electronic Printing System), after Enable Manual Registration.
 fn add_print_service(s: &mut Session) -> Outcome {
-    let typed = s.ask("Name")?;
+    let typed = ask_name(s, "Name", Typed::Name)?;
     if typed.is_empty() {
         s.manual_registration = false;
         return Ok(());
@@ -922,7 +962,7 @@ fn service_name(s: &Session) -> String {
 /// with another, named or (RETURN) given by network address.
 fn compare_databases(s: &mut Session) -> Outcome {
     s.say("Warning:  Use only according to instructions.")?;
-    let typed = s.ask("Remote CHS name")?;
+    let typed = ask_name(s, "Remote CHS name", Typed::Name)?;
     let at = if typed.is_empty() {
         let a = s.ask("Enter Remote CHS address")?;
         match super::format::parse_address(&a) {

@@ -81,3 +81,13 @@ fn the_statistics_count_what_was_posted_and_how_long_it_was() {
     assert!(out.contains("Interserver Forward:"), "{out}");
     assert!(out.contains("Queue History:"), "{out}");
 }
+
+#[test]
+fn shutdown_says_the_service_stopped_and_shutdown_finished_on_two_lines() {
+    // Services 11.2 MSMessageKeysImpl: "Mail Service has stopped." and
+    // "MS Shutdown finished.  Reboot and Expunge." are two texts.
+    let srv = server("shutdown");
+    let out = run(&srv, "mail\rshutdown mail service\ry\r");
+    assert!(out.contains("Mail Service has stopped.\nMS Shutdown finished.  Reboot and Expunge."), "{out}");
+    assert!(!out.contains("\\n"), "{out}");
+}
