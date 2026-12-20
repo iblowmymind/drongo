@@ -376,7 +376,7 @@ fn collect(dir: &Path, path: &str, depth: usize, out: &mut Vec<(String, PathBuf)
         return;
     }
     let Ok(rd) = std::fs::read_dir(dir) else { return };
-    let mut entries: Vec<_> = rd.flatten().filter(|e| !e.file_name().to_string_lossy().starts_with('.')).collect();
+    let mut entries: Vec<_> = rd.flatten().filter(|e| !crate::xns::filing::tree::is_clutter(&e.file_name().to_string_lossy())).collect();
     entries.sort_by_key(std::fs::DirEntry::file_name);
     for e in entries {
         let p = format!("{path}/{}", e.file_name().to_string_lossy());

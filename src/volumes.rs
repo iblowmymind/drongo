@@ -180,7 +180,7 @@ impl Volumes {
 
     /// Whether a volume holds any file: a drawer's or a desktop.
     pub fn is_empty(&self, name: &str) -> bool {
-        self.drawers(name).unwrap_or_default().iter().all(|d| std::fs::read_dir(self.drawer_dir(name, &d.name)).map(|mut r| r.all(|e| e.is_ok_and(|e| e.file_name() == crate::xns::filing::tree::SIDECAR))).unwrap_or(true))
+        self.drawers(name).unwrap_or_default().iter().all(|d| std::fs::read_dir(self.drawer_dir(name, &d.name)).map(|mut r| r.all(|e| e.is_ok_and(|e| crate::xns::filing::tree::is_clutter(&e.file_name().to_string_lossy())))).unwrap_or(true))
     }
 
     /// The host folder of a volume.

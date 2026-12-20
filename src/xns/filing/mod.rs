@@ -449,7 +449,7 @@ fn subtree_bytes(dir: &Path) -> u64 {
             if *seen > MAX_SEARCH || depth > 64 {
                 break;
             }
-            if e.file_name() == tree::SIDECAR {
+            if tree::is_clutter(&e.file_name().to_string_lossy()) {
                 continue;
             }
             match e.metadata() {

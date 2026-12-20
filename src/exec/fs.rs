@@ -274,7 +274,7 @@ fn delete_file_drawer(s: &mut Session) -> Outcome {
         if !s.confirm(&format!("Delete {d}?"))? {
             continue;
         }
-        let empty = std::fs::read_dir(s.server.fs.drawer_dir(&v, &d)).map(|mut r| r.next().is_none()).unwrap_or(true);
+        let empty = std::fs::read_dir(s.server.fs.drawer_dir(&v, &d)).map(|mut r| r.all(|e| e.is_ok_and(|e| crate::xns::filing::tree::is_clutter(&e.file_name().to_string_lossy())))).unwrap_or(true);
         if empty {
             s.say("This file drawer is empty. Deleting ...")?;
         } else {

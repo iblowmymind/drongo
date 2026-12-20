@@ -202,6 +202,19 @@ pub fn format_sidecar(s: &Sidecar) -> String {
     out
 }
 
+/// Files and folders the host's own systems leave in a folder, which no
+/// workstation or manager should see: anything starting with "." (the
+/// service's attribute file, macOS's .DS_Store and ._ AppleDouble files,
+/// .Spotlight-V100, .Trashes, .fseventsd, .TemporaryItems, Linux's
+/// .directory and .Trash-*, editors' .swp files), and by name, in any case,
+/// Windows's Thumbs.db, ehthumbs.db, ehthumbs_vista.db, desktop.ini,
+/// $RECYCLE.BIN and System Volume Information, macOS's Icon\r, Network
+/// Trash Folder and Temporary Items, and lost+found.
+pub fn is_clutter(host: &str) -> bool {
+    const NAMES: [&str; 10] = ["thumbs.db", "ehthumbs.db", "ehthumbs_vista.db", "desktop.ini", "$recycle.bin", "system volume information", "icon\r", "network trash folder", "temporary items", "lost+found"];
+    host.starts_with('.') || NAMES.iter().any(|n| n.eq_ignore_ascii_case(host))
+}
+
 /// A host name for a Xerox name: characters a host file system may not
 /// take, and `%` itself, as `%XX`.
 pub fn host_name(name: &[u8]) -> String {
@@ -215,7 +228,15 @@ pub fn host_name(name: &[u8]) -> String {
         }
     }
     let s = s.trim_end_matches(['.', ' ']).to_string();
-    if s.is_empty() || s.starts_with('.') { format!("%2E{}", s.trim_start_matches('.')) } else { s }
+    if s.is_empty() || s.starts_with('.') {
+        return format!("%2E{}", s.trim_start_matches('.'));
+    }
+    // A Xerox file named like host clutter ("Thumbs.db") is kept under a
+    // name the listings don't leave out.
+    match s.chars().next() {
+        Some(c) if is_clutter(&s) => format!("%{:02X}{}", u32::from(c), &s[c.len_utf8()..]),
+        Some(_) | None => s,
+    }
 }
 
 /// A child of a directory, as the service sees it.
@@ -432,7 +453,7 @@ impl Tree {
                     .take(MAX_CHILDREN)
                     .filter_map(|e| {
                         let host = e.file_name().to_str()?.to_string();
-                        if host.starts_with('.') {
+                        if is_clutter(&host) {
                             return None;
                         }
                         let md = e.metadata().ok()?;
@@ -505,5 +526,32 @@ mod tests {
         assert_eq!(host_name(b".hidden"), "%2Ehidden");
         assert_eq!(host_name(b"..."), "%2E");
         assert_eq!(host_name(&[0xe9]), "%E9");
+        assert_eq!(host_name(b"Thumbs.db"), "%54humbs.db", "a Xerox file named like host clutter is still listed");
+        assert_eq!(host_name(b"desktop.ini"), "%64esktop.ini");
+        assert!(!is_clutter(&host_name(b"Thumbs.db")));
+    }
+
+    /// Rule: what macOS, Windows and Linux leave in a folder is never a
+    /// file of the File Service: listings (and so enumerate, serialize,
+    /// copy and the manager's Browse Files) leave it out.
+    #[test]
+    fn host_clutter_in_a_drawer_is_not_listed() {
+        let dir = std::env::temp_dir().join(format!("drongo-clutter-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("Plans")).unwrap();
+        for f in [".DS_Store", "._Memo", "Thumbs.db", "THUMBS.DB", "ehthumbs.db", "desktop.ini", "Icon\r", ".directory", ".swp", "Memo", "Plans/.DS_Store", "Plans/Desktop.ini", "Plans/Report"] {
+            std::fs::write(dir.join(f), b"x").unwrap();
+        }
+        for d in [".Spotlight-V100", ".Trashes", ".fseventsd", ".TemporaryItems", ".Trash-1000", "$RECYCLE.BIN", "System Volume Information", "lost+found", "Network Trash Folder", "Temporary Items"] {
+            std::fs::create_dir_all(dir.join(d)).unwrap();
+        }
+        let tree = Tree::new(vec![Share { server: String::new(), volume: "Drawer".into(), dir: dir.clone() }]);
+        let top = Node::In { share: 0, rel: PathBuf::new() };
+        let names: Vec<String> = tree.children(&top).into_iter().map(|c| c.host).collect();
+        assert_eq!(names, ["Memo", "Plans"]);
+        let plans = Node::In { share: 0, rel: PathBuf::from("Plans") };
+        let names: Vec<String> = tree.children(&plans).into_iter().map(|c| c.host).collect();
+        assert_eq!(names, ["Report"]);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

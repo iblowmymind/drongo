@@ -252,7 +252,7 @@ fn walk(dir: &Path, name: &str, page_level: bool, depth: usize, r: &mut Report) 
         r.problems.push(Problem { name: name.to_string(), kind: if depth == 0 { "fileDrawer" } else { "directory" }, faults });
     }
     let Ok(rd) = std::fs::read_dir(dir) else { return };
-    let mut entries: Vec<_> = rd.flatten().filter(|e| !e.file_name().to_string_lossy().starts_with('.')).take(tree::MAX_CHILDREN).collect();
+    let mut entries: Vec<_> = rd.flatten().filter(|e| !tree::is_clutter(&e.file_name().to_string_lossy())).take(tree::MAX_CHILDREN).collect();
     entries.sort_by_key(std::fs::DirEntry::file_name);
     for e in entries {
         let child = format!("{name}/{}", e.file_name().to_string_lossy());
