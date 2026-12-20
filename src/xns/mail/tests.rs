@@ -142,3 +142,34 @@ fn a_recipient_in_a_foreign_domain_is_accepted_and_put_on_the_gateway_queue() {
     returned(s.call_transport(5, 9, &w.done()));
     assert_eq!(s.store.gateway_queue_length(), 1);
 }
+
+#[test]
+fn members_of_a_group_may_open_its_mailbox_and_others_may_not() {
+    let s = service("group");
+    let group = Name::new("Fence Crew", "Dunnock", "Xerox");
+    s.dir.db.create_object(&group).unwrap();
+    s.dir.db.add_group(&group, crate::chs::property::MEMBERS, &[Name::new("John Smith", "Dunnock", "Xerox")]).unwrap();
+    s.store.add_mailbox("Fence Crew:Dunnock:Xerox").unwrap();
+    let logon = |user: &str, password: &str| {
+        let mut w = Writer::default();
+        group.write(&mut w);
+        agent(&mut w, user, password);
+        s.call_inbasket(2, 5, &w.done())
+    };
+    assert!(matches!(logon("John Smith", "secret"), Outcome::Return(_)), "a member opens it");
+    assert!(matches!(logon("Tom Sawyer", "fence"), Outcome::Abort { error: 0, .. }), "a non-member may not");
+}
+
+#[test]
+fn mail_poll_says_whether_a_slot_has_mail_without_asking_who_owns_it() {
+    let s = service("poll");
+    returned(begin_post(&s, &["John Smith"], false));
+    let ask = |procedure: u16| {
+        let mut w = Writer::default();
+        Name::new("John Smith", "Dunnock", "Xerox").write(&mut w);
+        agent(&mut w, "Tom Sawyer", "fence");
+        s.call_transport(5, procedure, &w.done())
+    };
+    assert_eq!(returned(ask(7)), [0, 0], "nothing posted yet: BeginPost alone delivers nothing");
+    assert!(matches!(ask(2), Outcome::Abort { error: 0, .. }), "BeginRetrieval still needs the owner");
+}

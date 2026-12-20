@@ -215,15 +215,20 @@ impl Service {
                     Ok(n) => n,
                     Err(p) => return Ok(abort(AUTHENTICATION, &[p as u16])),
                 };
+                if procedure == 7 {
+                    // [mailPresent, TRUE] (`ConvertToOldRes`); as version
+                    // 5, only whether the slot is here.
+                    let mailbox = match self.slot(&slot) {
+                        Ok((_, m)) => m,
+                        Err(p) => return Ok(abort(ACCESS, &[p])),
+                    };
+                    self.store.stats.count(Op::SlotPoll);
+                    return Ok(Outcome::Return(Writer::default().bool(self.state(&mailbox).1 > 0).bool(true).done()));
+                }
                 let mailbox = match self.mailbox(&slot, &who) {
                     Ok(m) => m,
                     Err(p) => return Ok(abort(ACCESS, &[p])),
                 };
-                if procedure == 7 {
-                    // [mailPresent, TRUE] (`ConvertToOldRes`).
-                    self.store.stats.count(Op::SlotPoll);
-                    return Ok(Outcome::Return(Writer::default().bool(self.state(&mailbox).1 > 0).bool(true).done()));
-                }
                 self.store.stats.count(Op::Logon);
                 let t = self.open(Session::Retrieve { mailbox, taken: Vec::new() });
                 let mut w = Writer::default();

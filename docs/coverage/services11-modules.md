@@ -404,7 +404,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | LibrarianSDF | LibrarianSDF | 2 | none yet | **open** |
 | XStringHashTableImpl | LibrarianService | 31 | none yet | **open** |
 
-## Mail (3/51)
+## Mail (6/51)
 
 | Module | Configuration | Entries | Drongo | Status |
 |---|---|---|---|---|
@@ -430,7 +430,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | MSMessageMgtImpl | DistSvcConfig/MSTransportConfig | 41 | src/mail.rs, src/xns/mail.rs | **open** |
 | MSNetMgtCourierImpl | DistSvcConfig/MSCommandConfig | 68 | src/exec/ms.rs, src/mail | **open** |
 | MSPatternsImpl | MailStubConfig | 9 | src/xns/mail.rs | **open** |
-| MSPolicyImpl | DistSvcConfig/MSTransportConfig | 31 | src/mail.rs, src/xns/mail.rs | read (willingness formula) |
+| MSPolicyImpl | DistSvcConfig/MSTransportConfig | 31 | src/mail.rs, src/xns/mail.rs | checked (willingness formula (Drongo at no load)) |
 | MSQueueImpl | DistSvcConfig/MSTransportConfig | 29 | src/mail.rs, src/xns/mail.rs | **open** |
 | MSQueueReaderImpl | DistSvcConfig/MSTransportConfig | 35 | src/mail.rs, src/xns/mail.rs | **open** |
 | MSRestartImpl | DistSvcConfig/MSCommandConfig | 28 | src/exec/ms.rs, src/mail | **open** |
@@ -451,11 +451,11 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | MailTransportCourierImpl | MailStubConfig | 18 | src/xns/mail.rs | **open** |
 | MailTransportEnvelopeFormatImpl | MailStubConfig | 43 | src/xns/mail.rs | **open** |
 | MailTransportExtrasImpl | MailStubConfig | 39 | src/xns/mail.rs | **open** |
-| MailTransportServerImpl | DistSvcConfig/ProtocolConfig | 37 | src/xns/mail.rs | read (procedures, ServerPoll, MailPoll (SDS 14 GVDS)) |
+| MailTransportServerImpl | DistSvcConfig/ProtocolConfig | 37 | src/xns/mail.rs | checked (procedures, ServerPoll, MailPoll asks only for the slot) |
 | MailTransportServerInternalImpl | DistSvcConfig/ProtocolConfig | 28 | src/xns/mail.rs | **open** |
 | MailboxConversionImpl | DistSvcConfig/MSTransportConfig | 37 | src/mail.rs, src/xns/mail.rs | **open** |
 | MailboxImpl | DistSvcConfig/MSTransportConfig | 82 | src/mail.rs, src/xns/mail.rs | **open** |
-| MailboxMgrImpl | DistSvcConfig/MSTransportConfig | 46 | src/mail.rs, src/xns/mail.rs | **open** |
+| MailboxMgrImpl | DistSvcConfig/MSTransportConfig | 46 | src/mail.rs, src/xns/mail.rs | checked (ActOnACL: owner, alias, group members) |
 | RNameExtrasImpl | MailStubConfig | 8 | src/xns/mail.rs | **open** |
 | RNameImpl | MailStubConfig | 37 | src/xns/mail.rs | **open** |
 | XStreamImpl | MailStubConfig | 36 | src/xns/mail.rs | **open** |

@@ -185,17 +185,30 @@ impl Service {
         Ok(authentication::check(&self.dir, &c).map(|a| a.name.unwrap_or_default()))
     }
 
-    /// The mailbox a delivery slot or inbasket names, if the caller may open it.
-    fn mailbox(&self, slot: &Name, who: &Name) -> Result<String, u16> {
+    /// The mailbox a delivery slot names, if there is one here
+    /// (AccessProblem noSuchDeliverySlot 3 otherwise).
+    fn slot(&self, slot: &Name) -> Result<(Name, String), u16> {
         let Some(n) = self.dir.db.lookup(&self.dir.db.complete(slot)).ok() else { return Err(3) };
         let full = n.to_string();
         if !self.store.has_mailbox(&full) {
             return Err(3);
         }
-        if !n.same(who) {
-            return Err(0);
+        Ok((n, full))
+    }
+
+    /// The mailbox a delivery slot or inbasket names, if the caller may
+    /// open it (`Mailbox.ActOnACL`): its owner, an alias of the owner, or
+    /// a member (closure) of the mailbox's name as a group.
+    fn mailbox(&self, slot: &Name, who: &Name) -> Result<String, u16> {
+        let (n, full) = self.slot(slot)?;
+        let db = &self.dir.db;
+        let real = db.distinguished(&db.complete(who));
+        let member = || matches!(db.is_member(&n, property::MEMBERS, property::MEMBERS, who), Ok((true, _)));
+        if n.same(who) || real.is_some_and(|r| n.same(&r)) || member() {
+            Ok(full)
+        } else {
+            Err(0)
         }
-        Ok(full)
     }
 
     /// The mailboxes a recipient's mail goes to, or why it can't.
@@ -421,14 +434,20 @@ impl Service {
                     Ok(n) => n,
                     Err(p) => return Ok(abort(AUTHENTICATION, &[p as u16])),
                 };
+                // MailPoll asks only whether the slot is here, not whether
+                // the caller may open it (`MailTransportServerImpl`).
+                if procedure == 7 {
+                    let mailbox = match self.slot(&slot) {
+                        Ok((_, m)) => m,
+                        Err(p) => return Ok(abort(ACCESS, &[p])),
+                    };
+                    self.store.stats.count(Op::SlotPoll);
+                    return Ok(Outcome::Return(Writer::default().bool(self.state(&mailbox).1 > 0).done()));
+                }
                 let mailbox = match self.mailbox(&slot, &who) {
                     Ok(m) => m,
                     Err(p) => return Ok(abort(ACCESS, &[p])),
                 };
-                if procedure == 7 {
-                    self.store.stats.count(Op::SlotPoll);
-                    return Ok(Outcome::Return(Writer::default().bool(self.state(&mailbox).1 > 0).done()));
-                }
                 self.store.stats.count(Op::Logon);
                 let t = self.open(Session::Retrieve { mailbox, taken: Vec::new() });
                 let mut w = Writer::default();
