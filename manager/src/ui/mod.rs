@@ -26,6 +26,9 @@ use std::time::{Duration, Instant};
 pub struct Launch {
     /// A server to add for this run (`--connect host:port --token …`).
     pub connect: Option<SavedServer>,
+    /// The file that keeps saved servers and preferences (`saved::path()`
+    /// for the manager's own window); None keeps nothing between runs.
+    pub settings: Option<PathBuf>,
 }
 
 /// Open the manager; returns when it is closed.
@@ -88,14 +91,33 @@ pub struct App {
     judged: Option<Instant>,
     /// The About window is open.
     about: bool,
+    /// Where the menus are, and so whether the manager owns the window's look.
+    bar: menu::Bar,
     #[cfg(target_os = "macos")]
     native_menu: Option<menu::NativeMenu>,
 }
 
 impl App {
+    /// The manager in its own window: it installs its style and fonts, the
+    /// chosen appearance and, on macOS, the system menu bar.
     pub fn new(ctx: &egui::Context, launch: Launch) -> App {
         style::install(ctx);
-        let path = saved::path();
+        let app = App::build(ctx, launch, menu::Bar::own());
+        style::set_appearance(ctx, app.settings.appearance);
+        #[cfg(target_os = "macos")]
+        let app = App { native_menu: menu::NativeMenu::install(ctx, &app.menu_state()), ..app };
+        app
+    }
+
+    /// The manager inside another program's window, drawn with `show`
+    /// each frame. It leaves the context's style, fonts, zoom and the
+    /// system menu bar to that program, and offers no appearance choice.
+    pub fn embedded(ctx: &egui::Context, launch: Launch) -> App {
+        App::build(ctx, launch, menu::Bar::Embedded)
+    }
+
+    fn build(ctx: &egui::Context, launch: Launch, bar: menu::Bar) -> App {
+        let path = launch.settings;
         let mut toasts = Vec::new();
         let settings = match path.as_deref().map(saved::load) {
             Some(Ok(s)) => s,
@@ -105,7 +127,6 @@ impl App {
             }
             None => Settings::default(),
         };
-        style::set_appearance(ctx, settings.appearance);
         let repaint = ctx.clone();
         let wake: Waker = Arc::new(move || repaint.request_repaint());
         let mut app = App {
@@ -123,13 +144,10 @@ impl App {
             wake,
             judged: None,
             about: false,
+            bar,
             #[cfg(target_os = "macos")]
             native_menu: None,
         };
-        #[cfg(target_os = "macos")]
-        {
-            app.native_menu = menu::NativeMenu::install(ctx, &app.menu_state());
-        }
         for s in app.settings.servers.clone() {
             app.open(&s);
         }
@@ -229,7 +247,7 @@ impl App {
 
     /// What the menus need to know.
     fn menu_state(&self) -> menu::MenuState {
-        menu::MenuState { server: matches!(self.view, View::Server(..)), appearance: self.settings.appearance }
+        menu::MenuState { server: matches!(self.view, View::Server(..)), appearance: self.settings.appearance, bar: self.bar }
     }
 
     /// Do what a menu command (or its shortcut) asks.
@@ -288,7 +306,7 @@ impl App {
             m.refresh(&st);
             chosen.extend(m.take_actions());
         }
-        if !menu::NATIVE_MENU {
+        if self.bar != menu::Bar::Native {
             egui::Panel::top("menu").show(root, |ui| chosen.extend(menu::menu_bar(ui, &st)));
         }
         if ctx.input(|i| i.focused) && self.add.is_none() && self.confirm.is_none() {
@@ -486,11 +504,14 @@ impl App {
             View::Activity => pages::activity::show(ui, &self.servers, &mut self.global),
             View::Console => pages::console::show(ui, &mut self.servers, &mut self.global),
             View::Preferences => {
-                if pages::preferences::show(ui, &mut self.settings) {
+                let own_look = self.bar != menu::Bar::Embedded;
+                if pages::preferences::show(ui, &mut self.settings, self.path.as_deref(), own_look) {
                     for m in &self.servers {
                         m.conn.set_interval(self.interval());
                     }
-                    style::set_appearance(ui.ctx(), self.settings.appearance);
+                    if own_look {
+                        style::set_appearance(ui.ctx(), self.settings.appearance);
+                    }
                     self.save();
                 }
             }
@@ -661,6 +682,14 @@ impl App {
 
 impl eframe::App for App {
     fn ui(&mut self, root: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        self.show(root);
+    }
+}
+
+impl App {
+    /// Draw the whole manager in `root` (a window's or a viewport's) and
+    /// handle what happened since the last frame.
+    pub fn show(&mut self, root: &mut egui::Ui) {
         let ctx = root.ctx().clone();
         menu::edit_events(&ctx);
         self.collect();
@@ -676,5 +705,31 @@ impl eframe::App for App {
         kit::toasts(&ctx, &mut self.toasts);
         // Ages ("2 s ago") move on even when nothing arrives.
         ctx.request_repaint_after(Duration::from_secs(1));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn frame(ctx: &egui::Context, app: &mut App) {
+        let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1280., 800.))), ..Default::default() };
+        let mut out = ctx.run_ui(input, |ui| app.show(ui));
+        out.textures_delta.clear();
+    }
+
+    #[test]
+    fn inside_another_program_the_manager_leaves_its_style_alone_and_keeps_its_menus_in_view() {
+        let ctx = egui::Context::default();
+        let before = ctx.global_style();
+        let mut app = App::embedded(&ctx, Launch::default());
+        frame(&ctx, &mut app);
+        frame(&ctx, &mut app);
+        assert_eq!(*ctx.global_style(), *before, "the host program's style is kept");
+        assert!(app.path.is_none(), "with no settings file nothing is read or written");
+        let st = app.menu_state();
+        assert_eq!(st.bar, menu::Bar::Embedded);
+        let own = App::new(&egui::Context::default(), Launch::default());
+        assert_ne!(own.bar, menu::Bar::Embedded);
     }
 }

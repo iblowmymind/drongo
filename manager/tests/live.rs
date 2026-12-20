@@ -249,7 +249,7 @@ fn the_api_2_reads_parse_and_its_changes_take_the_managers_parameters() {
 }
 
 #[test]
-fn a_new_prefix_is_set_up_from_the_manager_and_then_managed_with_the_token_genesis_gave() {
+fn a_new_prefix_is_set_up_from_the_manager_which_reaches_the_server_when_it_starts_on_the_same_address() {
     let d = std::env::temp_dir().join(format!("drongo-manager-live-genesis-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
     let p = Prefix::open(&d).unwrap();
@@ -288,6 +288,12 @@ fn a_new_prefix_is_set_up_from_the_manager_and_then_managed_with_the_token_genes
     assert!(!d.join("setup-token").exists(), "the setup token is gone once used");
     setup.close();
 
+    // The manager goes on with the new token at once, as it does after
+    // genesis; nothing answers there until the server starts.
+    let c = Connection::open("A".into(), Endpoint { address: address.clone(), token: g.token }, Duration::from_secs(1), Arc::new(|| {}));
+    wait_for("the first poll", || c.link() != Link::Connecting);
+    assert_ne!(c.link(), Link::Online, "the setup listener is closed");
+
     // The server starts on the same address and takes the new token.
     let p = Prefix::open(&d).unwrap();
     p.set(drongo::prefix::profile::SERVER, "Management Address", &address).unwrap();
@@ -295,8 +301,7 @@ fn a_new_prefix_is_set_up_from_the_manager_and_then_managed_with_the_token_genes
     p.set(drongo::prefix::profile::SERVER, "Executive Address", "127.0.0.1:0").unwrap();
     let s = Server::start(p).unwrap();
     drongo::api::serve(&s).unwrap();
-    let c = open(Endpoint { address, token: g.token });
-    assert_eq!(c.link(), Link::Online);
+    wait_for("the manager to reach the started server", || c.link() == Link::Online && c.snapshot().is_some_and(|s| s.whoami.is_some()));
     let snap = c.snapshot().unwrap();
     assert_eq!(snap.info.name, "Drongo:Engineering:Xerox");
     assert_eq!(snap.whoami.as_ref().map(|w| w.scope), Some(model::Scope::Admin));

@@ -11,8 +11,27 @@ use super::widgets;
 use crate::saved::Appearance;
 use eframe::egui;
 
-/// On macOS the menu lives in the system menu bar.
+/// On macOS the manager's own window keeps its menu in the system menu bar.
 pub const NATIVE_MENU: bool = cfg!(target_os = "macos");
+
+/// Where the menus are.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Bar {
+    /// The system menu bar (the manager's own window on macOS).
+    Native,
+    /// The manager's own window's menu bar.
+    InWindow,
+    /// A menu bar inside another program's window: that program owns the
+    /// look, the system menu bar and quitting.
+    Embedded,
+}
+
+impl Bar {
+    /// The bar for the manager's own window on this system.
+    pub const fn own() -> Bar {
+        if NATIVE_MENU { Bar::Native } else { Bar::InWindow }
+    }
+}
 
 /// A menu command (from the window's menu bar or the macOS menu bar).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -96,6 +115,7 @@ pub struct MenuState {
     /// A server's page is shown, so the server commands apply to it.
     pub server: bool,
     pub appearance: Appearance,
+    pub bar: Bar,
 }
 
 /// How an item shows its state.
@@ -128,9 +148,17 @@ fn menus(st: &MenuState) -> Vec<(&'static str, Vec<Node>)> {
         item(MenuAction::EditServer, "Edit Server…", st.server),
         item(MenuAction::RemoveServer, "Remove Server…", st.server),
         Node::Separator,
-        item(MenuAction::Preferences, if NATIVE_MENU { "Settings…" } else { "Preferences…" }, true),
+        item(MenuAction::Preferences, if st.bar == Bar::Native { "Settings…" } else { "Preferences…" }, true),
         Node::Separator,
-        item(MenuAction::Quit, if NATIVE_MENU { "Quit Drongo Manager" } else { "Quit" }, true),
+        item(
+            MenuAction::Quit,
+            match st.bar {
+                Bar::Native => "Quit Drongo Manager",
+                Bar::InWindow => "Quit",
+                Bar::Embedded => "Close Drongo Manager",
+            },
+            true,
+        ),
     ];
     let mut view = vec![
         item(MenuAction::Dashboard, "Dashboard", true),
@@ -141,7 +169,11 @@ fn menus(st: &MenuState) -> Vec<(&'static str, Vec<Node>)> {
         item(MenuAction::Refresh, "Refresh", true),
         Node::Separator,
     ];
-    view.extend([(Appearance::System, "Follow the System"), (Appearance::Light, "Light"), (Appearance::Dark, "Dark")].map(|(a, t)| radio(MenuAction::Appearance(a), t, st.appearance == a)));
+    if st.bar != Bar::Embedded {
+        view.extend([(Appearance::System, "Follow the System"), (Appearance::Light, "Light"), (Appearance::Dark, "Dark")].map(|(a, t)| radio(MenuAction::Appearance(a), t, st.appearance == a)));
+    } else {
+        view.pop();
+    }
     let server = Page::ALL.iter().map(|&p| item(MenuAction::Page(p), p.label(), st.server)).collect();
     let tools = vec![item(MenuAction::ApiConsole, "API Console", true), item(MenuAction::CopyAlarms, "Copy Alarms as CSV", true)];
     let help = vec![item(MenuAction::About, "About Drongo Manager", true)];
@@ -160,7 +192,7 @@ fn enabled_items(nodes: &[Node], out: &mut Vec<MenuAction>) {
 /// The in-window menus' shortcut pressed in this frame, if any. Only where
 /// the menu is in the window: the native menu handles its own keys.
 pub fn shortcut(ctx: &egui::Context, st: &MenuState) -> Option<MenuAction> {
-    if NATIVE_MENU {
+    if st.bar == Bar::Native {
         return None;
     }
     let mut actions = Vec::new();
@@ -618,7 +650,7 @@ mod tests {
     }
 
     fn state() -> MenuState {
-        MenuState { server: false, appearance: Appearance::System }
+        MenuState { server: false, appearance: Appearance::System, bar: Bar::own() }
     }
 
     fn all_items(nodes: &[Node], out: &mut Vec<MenuAction>) {
@@ -627,6 +659,19 @@ mod tests {
                 out.push(*action);
             }
         }
+    }
+
+    #[test]
+    fn inside_another_program_the_menus_offer_no_appearance_and_close_rather_than_quit() {
+        let st = MenuState { bar: Bar::Embedded, ..state() };
+        let mut actions = Vec::new();
+        for (_, nodes) in menus(&st) {
+            all_items(&nodes, &mut actions);
+        }
+        assert!(!actions.iter().any(|a| matches!(a, MenuAction::Appearance(_))));
+        let file = menus(&st).into_iter().next().map(|(_, n)| n).unwrap_or_default();
+        assert!(file.iter().any(|n| matches!(n, Node::Item { action: MenuAction::Quit, text, .. } if text == "Close Drongo Manager")));
+        assert!(matches!(menus(&st).get(1).and_then(|(_, n)| n.last()), Some(Node::Item { .. })), "no separator left at the end of View");
     }
 
     #[test]

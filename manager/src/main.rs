@@ -7,7 +7,7 @@ use drongo_manager::ui::{self, Launch};
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    let mut launch = Launch::default();
+    let mut launch = Launch { settings: drongo_manager::saved::path(), ..Launch::default() };
     match args.as_slice() {
         [] => {}
         [c, address, t, token] if c == "--connect" && t == "--token" => {

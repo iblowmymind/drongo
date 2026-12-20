@@ -4,8 +4,11 @@ use super::super::kit;
 use super::super::widgets;
 use crate::saved::{Appearance, Settings};
 use eframe::egui;
+use std::path::Path;
 
-pub fn show(ui: &mut egui::Ui, s: &mut Settings) -> bool {
+/// `file` is where settings are kept; `appearance` offers the light/dark
+/// choice (not when the manager is inside another program's window).
+pub fn show(ui: &mut egui::Ui, s: &mut Settings, file: Option<&Path>, appearance: bool) -> bool {
     let before = s.clone();
     kit::header(ui, "Preferences", "", |_| {});
     widgets::page(ui, |ui| {
@@ -17,13 +20,15 @@ pub fn show(ui: &mut egui::Ui, s: &mut Settings) -> bool {
             });
             widgets::hint(ui, "Graphs keep the last 720 checks.");
         });
-        widgets::card(ui, "Appearance", |ui| {
-            ui.horizontal(|ui| {
-                for (a, t) in [(Appearance::System, "Follow the system"), (Appearance::Light, "Light"), (Appearance::Dark, "Dark")] {
-                    ui.radio_value(&mut s.appearance, a, t);
-                }
+        if appearance {
+            widgets::card(ui, "Appearance", |ui| {
+                ui.horizontal(|ui| {
+                    for (a, t) in [(Appearance::System, "Follow the system"), (Appearance::Light, "Light"), (Appearance::Dark, "Dark")] {
+                        ui.radio_value(&mut s.appearance, a, t);
+                    }
+                });
             });
-        });
+        }
         widgets::card(ui, "Alarm thresholds", |ui| {
             widgets::form(ui, "prefs-rules", |ui| {
                 widgets::row(ui, "Drawer full at", |ui| {
@@ -37,9 +42,13 @@ pub fn show(ui: &mut egui::Ui, s: &mut Settings) -> bool {
             });
         });
         widgets::card(ui, "Where settings are kept", |ui| {
-            let p = crate::saved::path().map(|p| p.display().to_string()).unwrap_or_else(|| "nowhere (no home folder)".into());
-            widgets::command(ui, &p);
-            widgets::hint(ui, "The file holds your servers' tokens and is readable only by you.");
+            match file {
+                Some(p) => {
+                    widgets::command(ui, &p.display().to_string());
+                    widgets::hint(ui, "The file holds your servers' tokens and is readable only by you.");
+                }
+                None => widgets::hint(ui, "Nowhere: these settings last until the manager is closed."),
+            }
         });
     });
     *s != before
