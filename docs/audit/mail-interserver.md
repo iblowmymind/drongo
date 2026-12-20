@@ -83,6 +83,23 @@ bytes (site, n); +0x3c sequence (site, element size, maximum, description); +0x4
 - `DescribeSLName`: the tag (+0x10), a `MailTransportCourier` item 9 record, then by tag: 0 an
   RName, 1 a LONG CARDINAL, 2 an enumeration.
 
-Resume at: what `MailTransportCourier` item 9 describes (its export in Common Software elf0,
-`XR_install_MailTransportCourierImpl`), then the message object's layout (`MSMessageMgt`,
-`ObjectStream`, `CopyTOC`, `CheckOutTOC`).
+`MailTransportCourier` item 9 is `DescribeRecipient` (its export, desc 0x253e4, is what
+`DescribeRecipArray` gives each element): [RName, recipientID CARDINAL, report enumeration]. So an
+`SLName` on the wire is: the variant's tag, a Recipient, then by the tag an RName (0), a LONG
+CARDINAL (1) or an enumeration (2). An RName is a choice: 0 an XName (three strings, 0x30 bytes in
+memory; an all-empty one reads back as NIL), 1 another 0x54-byte form. The end marker is the
+sender's empty `SLName`: the receiver stops at one whose Recipient name reads back NIL.
+
+The message object (`MSMessageMgt`): Post (`MailTransportServerImpl`) computes
+`SizeOfVariantEnvelope`, `BeginWriteMessage` makes a kind-1 object and writes that many zero
+words, the posted bulk data goes in after them as it comes, and `EndWriteMessage` goes back to
+position 0 and writes the envelope there (`EncodeVariantEnvelope`, then `DescribeEncodedList`:
+MailTransport's encoded attribute list), and writes the queue entry (kind 20) with its SL header.
+`EnvelopeFromStream` reads it back the same way. So a stored message, and the tail of a
+forwarded stream, is the Courier-encoded envelope followed straight by the content as posted.
+
+The forwarded stream is then complete: `SLName`s, an empty `SLName`, the encoded envelope, the
+content. Not yet read: `DoRemoteCreateMailbox`, the result enumerations' names, version 2's
+layouts (`MSInterserverBC`), and when a Mail Service forwards rather than delivers
+(`DoesRemoteWantOldVersion`, the `MSQueueReader` routing). Drongo does not serve or send program
+126 yet.
