@@ -1249,13 +1249,18 @@ impl Service {
                 let o = o.then_with(|| a.version().cmp(&b.version()));
                 if order.ascending { o } else { o.reverse() }
             });
+            let mut highest: std::collections::HashMap<Vec<u8>, u16> = std::collections::HashMap::new();
+            for (_, c) in &kids {
+                let v = highest.entry(c.name().to_ascii_lowercase()).or_insert(0);
+                *v = (*v).max(c.version());
+            }
             for (n, c) in kids {
                 // A subdirectory the caller may not read is passed over
                 // ("no read access to subdirectory %s, Continuing").
                 if c.is_dir && (scope.depth == 0xffff || depth < scope.depth) && self.require(&n, session, crate::volumes::rights::READ).is_ok() {
                     stack.push((n.clone(), depth + 1));
                 }
-                let pass = scope.filter.passes(&|k| self.attribute(&n, k, Some(&c)));
+                let pass = scope.filter.passes(&|k| self.attribute(&n, k, Some(&c)), &|| highest.get(&c.name().to_ascii_lowercase()).copied());
                 if pass {
                     out.push((n, c));
                 }

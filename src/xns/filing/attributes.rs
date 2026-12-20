@@ -371,14 +371,18 @@ impl Filter {
         })
     }
 
-    /// Whether a file passes, given a way to find its attributes.
-    pub fn passes(&self, get: &dyn Fn(u32) -> Option<Vec<u16>>) -> bool {
+    /// Whether a file passes, given a way to find its attributes and the
+    /// highest version of its name in its directory. A version relation
+    /// on highestVersion (177777B) compares with that version, as the SDS
+    /// File Service's evalue_version_filter does: ViewPoint's Installer
+    /// lists "*.Dovescript" files whose version equals highestVersion.
+    pub fn passes(&self, get: &dyn Fn(u32) -> Option<Vec<u16>>, highest: &dyn Fn() -> Option<u16>) -> bool {
         match self {
             Filter::All => true,
             Filter::None => false,
-            Filter::And(v) => v.iter().all(|f| f.passes(get)),
-            Filter::Or(v) => v.iter().any(|f| f.passes(get)),
-            Filter::Not(f) => !f.passes(get),
+            Filter::And(v) => v.iter().all(|f| f.passes(get, highest)),
+            Filter::Or(v) => v.iter().any(|f| f.passes(get, highest)),
+            Filter::Not(f) => !f.passes(get, highest),
             Filter::Matches(a) => {
                 let (Some(have), Ok(pattern)) = (get(a.kind), read_string(&a.value)) else { return false };
                 read_string(&have).is_ok_and(|s| matches(&pattern, &s))
@@ -386,7 +390,11 @@ impl Filter {
             Filter::Relation { op, attr, interpretation } => {
                 let Some(have) = get(attr.kind) else { return false };
                 let how = if interpreted(attr.kind) { Interpretation::of(attr.kind) } else { *interpretation };
-                let Some(o) = how.compare(&have, &attr.value) else { return *op == 3 };
+                let wanted = match (attr.kind, attr.value.as_slice()) {
+                    (VERSION, [VERSION_HIGHEST]) => highest().map_or_else(|| attr.value.clone(), |v| vec![v]),
+                    _ => attr.value.clone(),
+                };
+                let Some(o) = how.compare(&have, &wanted) else { return *op == 3 };
                 match op {
                     0 => o == Ordering::Less,
                     1 => o != Ordering::Greater,
@@ -558,12 +566,26 @@ mod tests {
             _ => None,
         };
         let rel = |op, kind, value| Filter::Relation { op, attr: Attribute { kind, value }, interpretation: Interpretation::None };
-        assert!(rel(2, NAME, string_value(b"LETTERS")).passes(&get));
-        assert!(rel(5, VERSION, vec![2]).passes(&get));
-        assert!(rel(0, CREATED_ON, long_value(2_800_000_000)).passes(&get));
-        assert!(!Filter::And(vec![Filter::All, rel(2, VERSION, vec![1])]).passes(&get));
-        assert!(Filter::Not(Box::new(Filter::Matches(Attribute { kind: NAME, value: string_value(b"X*") }))).passes(&get));
-        assert!(!rel(2, 4938, vec![1]).passes(&get), "a missing attribute never equals");
+        assert!(rel(2, NAME, string_value(b"LETTERS")).passes(&get, &|| None));
+        assert!(rel(5, VERSION, vec![2]).passes(&get, &|| None));
+        assert!(rel(0, CREATED_ON, long_value(2_800_000_000)).passes(&get, &|| None));
+        assert!(!Filter::And(vec![Filter::All, rel(2, VERSION, vec![1])]).passes(&get, &|| None));
+        assert!(Filter::Not(Box::new(Filter::Matches(Attribute { kind: NAME, value: string_value(b"X*") }))).passes(&get, &|| None));
+        assert!(!rel(2, 4938, vec![1]).passes(&get, &|| None), "a missing attribute never equals");
+    }
+
+    #[test]
+    fn a_version_filter_on_highest_version_means_the_highest_version_of_that_name() {
+        // ViewPoint 2.0's Installer lists its menus with
+        // name matches "*.Dovescript" and version = highestVersion.
+        let get = |k: u32| match k {
+            VERSION => Some(vec![3]),
+            _ => None,
+        };
+        let rel = |op, value| Filter::Relation { op, attr: Attribute { kind: VERSION, value }, interpretation: Interpretation::None };
+        assert!(rel(2, vec![VERSION_HIGHEST]).passes(&get, &|| Some(3)));
+        assert!(!rel(2, vec![VERSION_HIGHEST]).passes(&get, &|| Some(4)), "an older version is not the highest");
+        assert!(rel(0, vec![VERSION_HIGHEST]).passes(&get, &|| Some(4)));
     }
 
     #[test]
