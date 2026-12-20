@@ -59,3 +59,9 @@ model-kind-address = A host:port address
 model-kind-processor = A processor number (as 2-852-126-854)
 model-kind-offset = A time offset from GMT (as +5:00)
 model-kind-zone = A time zone
+
+## How a monitored server answered its last polls (Server Monitor).
+model-health-unknown = Unknown
+model-health-responding = Responding
+model-health-not-sure = Not sure yet
+model-health-not-responding = Not responding

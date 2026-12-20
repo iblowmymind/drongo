@@ -442,3 +442,49 @@ fn a_folder_of_fonts_installs_one_file_after_another_with_one_summary() {
     let fonts = model::parse::<Vec<model::Font>>("print.fonts", answer(&c, q).unwrap()).unwrap();
     assert_eq!(fonts.len(), files.len() - wrong);
 }
+
+#[test]
+fn the_server_monitor_terminal_and_librarian_pages_reads_parse_and_their_changes_land() {
+    let (s, ep) = server("svc-a", Scope::Admin);
+    let mut c = Client::new(ep);
+    let call = |c: &mut Client, m: &str, p: Value| c.call(m, p).unwrap_or_else(|e| panic!("{m}: {e}"));
+
+    // The Server Monitor, watching this server itself.
+    let added = model::parse::<model::Monitoring>("sms.server.add", call(&mut c, "sms.server.add", json!({"name": "Drongo", "rate": 10}))).unwrap();
+    assert_eq!(added.warning, None);
+    call(&mut c, "sms.server.rate", json!({"name": "Drongo:Drongo:Xerox", "rate": 15}));
+    call(&mut c, "sms.notification.add", json!({"server": "Drongo:Drongo:Xerox", "user": "Alice Ames", "workstation": ""}));
+    let servers = model::parse::<Vec<model::Monitored>>("sms.servers", call(&mut c, "sms.servers", json!({}))).unwrap();
+    let w = servers.first().expect("the monitored server");
+    assert_eq!((w.name.as_str(), w.rate, w.health), ("Drongo:Drongo:Xerox", 15, model::Health::Unknown));
+    assert_eq!(w.notifications.first().map(|n| n.user.as_str()), Some("Alice Ames:Drongo:Xerox"));
+    let esr = model::parse::<Vec<model::EsrEntity>>("esr.recipients", call(&mut c, "esr.recipients", json!({}))).unwrap();
+    assert!(esr.iter().any(|e| e.recipients.iter().any(|r| r.server == "Drongo:Drongo:Xerox")), "{esr:?}");
+    call(&mut c, "sms.notification.remove", json!({"server": "Drongo:Drongo:Xerox", "user": "Alice Ames:Drongo:Xerox"}));
+    model::parse::<model::Monitoring>("sms.server.remove", call(&mut c, "sms.server.remove", json!({"name": "Drongo:Drongo:Xerox"}))).unwrap();
+
+    // The Interactive Terminal Service.
+    call(&mut c, "its.resources.set", json!({"users": 4, "pages": 300}));
+    let t = model::parse::<model::Terminal>("its.status", call(&mut c, "its.status", json!({}))).unwrap();
+    assert_eq!((t.max_users, t.pages_per_user, t.users_limit, t.pages_limit), (4, 300, 8, 1250));
+    call(&mut c, "its.rename", json!({"name": "Terminals", "description": "Lab terminals"}));
+    let t = model::parse::<model::Terminal>("its.status", call(&mut c, "its.status", json!({}))).unwrap();
+    assert_eq!((t.name.as_str(), t.renamed), ("Terminals:Drongo:Xerox", true));
+
+    // The Librarian.
+    call(&mut c, "librarian.database.create", json!({"name": "Sources"}));
+    call(&mut c, "librarian.database.set", json!({"name": "Sources", "readers": "*", "writers": "Staff", "authentication": "strong", "backupPath": "", "versions": 3}));
+    call(&mut c, "librarian.database.register", json!({"name": "Sources"}));
+    let dbs = model::parse::<Vec<model::LibDatabase>>("librarian.databases", call(&mut c, "librarian.databases", json!({}))).unwrap();
+    let d = dbs.first().expect("the database");
+    assert_eq!((d.writers.as_str(), d.authentication.as_str(), d.registered), ("Staff:Drongo:Xerox", "strong", true));
+    s.librarian.put_libject("Sources", "Defs.mesa", b"x").unwrap();
+    s.librarian.check_out("Sources", "Defs.mesa", "Alice Ames:Drongo:Xerox").unwrap();
+    let l = model::parse::<model::Libjects>("librarian.libjects", call(&mut c, "librarian.libjects", json!({"database": "Sources", "limit": 200}))).unwrap();
+    assert_eq!(l.libjects.first().and_then(|l| l.checked_out_by.as_deref()), Some("Alice Ames:Drongo:Xerox"));
+    call(&mut c, "librarian.libject.checkin", json!({"database": "Sources", "name": "Defs.mesa"}));
+    let b = model::parse::<Vec<model::LibBackup>>("librarian.backup", call(&mut c, "librarian.backup", json!({}))).unwrap();
+    assert!(b.is_empty(), "no database has a backup path");
+    call(&mut c, "services.stop", json!({"service": "LS"}));
+    call(&mut c, "librarian.database.destroy", json!({"name": "Sources"}));
+}

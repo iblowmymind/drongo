@@ -15,6 +15,7 @@ pub mod executive;
 pub mod files;
 pub mod genesis;
 pub mod irs;
+pub mod librarian;
 pub mod log;
 pub mod mail;
 pub mod network;
@@ -23,6 +24,8 @@ pub mod preferences;
 pub mod print;
 pub mod security;
 pub mod services;
+pub mod sms;
+pub mod terminal;
 
 use super::icons::Icon;
 use super::kit::Here;
@@ -42,6 +45,9 @@ pub enum Page {
     Communication,
     Routing,
     Boot,
+    ServerMonitor,
+    InteractiveTerminal,
+    Librarian,
     Network,
     Configuration,
     Executive,
@@ -50,7 +56,7 @@ pub enum Page {
 }
 
 impl Page {
-    pub const ALL: [Page; 14] = [
+    pub const ALL: [Page; 17] = [
         Page::Overview,
         Page::Services,
         Page::Clearinghouse,
@@ -60,6 +66,9 @@ impl Page {
         Page::Communication,
         Page::Routing,
         Page::Boot,
+        Page::ServerMonitor,
+        Page::InteractiveTerminal,
+        Page::Librarian,
         Page::Network,
         Page::Configuration,
         Page::Executive,
@@ -78,6 +87,9 @@ impl Page {
             Page::Communication => t!("pages-communication"),
             Page::Routing => t!("pages-routing"),
             Page::Boot => t!("pages-boot"),
+            Page::ServerMonitor => t!("pages-server-monitor"),
+            Page::InteractiveTerminal => t!("pages-interactive-terminal"),
+            Page::Librarian => t!("pages-librarian"),
             Page::Network => t!("pages-network"),
             Page::Configuration => t!("pages-configuration"),
             Page::Executive => t!("pages-executive"),
@@ -97,6 +109,9 @@ impl Page {
             Page::Communication => Icon::Transfer,
             Page::Routing => Icon::Network,
             Page::Boot => Icon::Disk,
+            Page::ServerMonitor => Icon::Clock,
+            Page::InteractiveTerminal => Icon::Desktop,
+            Page::Librarian => Icon::Grid,
             Page::Network => Icon::Activity,
             Page::Configuration => Icon::Gear,
             Page::Executive => Icon::Desktop,
@@ -115,6 +130,9 @@ impl Page {
             Page::Communication => Some("ECS"),
             Page::Routing => Some("IRS"),
             Page::Boot => Some("BS"),
+            Page::ServerMonitor => Some("SMS"),
+            Page::InteractiveTerminal => Some("ITS"),
+            Page::Librarian => Some("LS"),
             Page::Overview | Page::Services | Page::Network | Page::Configuration | Page::Executive | Page::Log | Page::Security => None,
         }
     }
@@ -143,6 +161,9 @@ pub struct ServerPages {
     pub ecs: ecs::State,
     pub irs: irs::State,
     pub boot: boot::State,
+    pub sms: sms::State,
+    pub terminal: terminal::State,
+    pub librarian: librarian::State,
     pub network: network::State,
     pub config: config::State,
     pub executive: executive::State,
@@ -171,6 +192,9 @@ pub fn show(ui: &mut egui::Ui, page: Page, here: &mut Here, s: &mut ServerPages)
         Page::Communication => ecs::show(ui, here, &mut s.ecs),
         Page::Routing => irs::show(ui, here, &mut s.irs),
         Page::Boot => boot::show(ui, here, &mut s.boot),
+        Page::ServerMonitor => sms::show(ui, here, &mut s.sms),
+        Page::InteractiveTerminal => terminal::show(ui, here, &mut s.terminal),
+        Page::Librarian => librarian::show(ui, here, &mut s.librarian),
         Page::Network => network::show(ui, here, &mut s.network),
         Page::Configuration => config::show(ui, here, &mut s.config),
         Page::Executive => executive::show(ui, here, &mut s.executive),

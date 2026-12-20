@@ -779,6 +779,177 @@ pub struct NetworkNumber {
     pub text: String,
 }
 
+/// How a monitored server answered its last polls (`sms.servers`).
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+pub enum Health {
+    #[serde(rename = "unknown")]
+    Unknown,
+    #[serde(rename = "responding")]
+    Responding,
+    #[serde(rename = "not sure yet")]
+    NotSure,
+    #[serde(rename = "not responding")]
+    NotResponding,
+}
+
+impl Health {
+    pub fn text(self) -> String {
+        match self {
+            Health::Unknown => t!("model-health-unknown"),
+            Health::Responding => t!("model-health-responding"),
+            Health::NotSure => t!("model-health-not-sure"),
+            Health::NotResponding => t!("model-health-not-responding"),
+        }
+    }
+}
+
+/// A user told when a monitored server goes up or down.
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+pub struct Notification {
+    pub user: String,
+    /// The workstation told at once; empty for mail only.
+    #[serde(default)]
+    pub workstation: String,
+}
+
+/// A server the Server Monitor watches, and its record since the
+/// monitoring session started (`sms.servers`).
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct Monitored {
+    pub name: String,
+    pub network: u32,
+    pub processor: String,
+    /// Minutes between polls.
+    pub rate: u32,
+    pub health: Health,
+    /// Unix seconds.
+    pub session_start: i64,
+    #[serde(default)]
+    pub last_checked: Option<i64>,
+    #[serde(default)]
+    pub last_response: Option<i64>,
+    #[serde(default)]
+    pub last_restart: Option<i64>,
+    pub up_down_count: u32,
+    /// Seconds up and down this session.
+    pub up_time: i64,
+    pub down_time: i64,
+    #[serde(default)]
+    pub notifications: Vec<Notification>,
+}
+
+/// What `sms.server.add` and `sms.server.remove` answer: what the
+/// Executive would have said when registering with the server (or
+/// unregistering) failed.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
+pub struct Monitoring {
+    #[serde(default)]
+    pub warning: Option<String>,
+}
+
+/// One server's `sms.server.verify` answer.
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+pub struct Verified {
+    pub name: String,
+    pub result: String,
+}
+
+/// A client entity's event recipients (`esr.recipients`).
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+pub struct EsrEntity {
+    pub entity: u16,
+    pub recipients: Vec<EsrRecipient>,
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+pub struct EsrRecipient {
+    pub name: String,
+    pub server: String,
+    pub privileged: bool,
+    pub network: u32,
+    pub processor: String,
+}
+
+/// A session on the Interactive Terminal Service.
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+pub struct TerminalSession {
+    pub session: u32,
+    /// None until someone logs on.
+    #[serde(default)]
+    pub user: Option<String>,
+    /// Unix seconds.
+    pub since: i64,
+    /// Stop Service asked it to end.
+    #[serde(default)]
+    pub ending: bool,
+}
+
+/// `its.status`.
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct Terminal {
+    pub name: String,
+    #[serde(default)]
+    pub description: String,
+    /// Registered under a name of its own (Rename), not the server's.
+    #[serde(default)]
+    pub renamed: bool,
+    /// Where terminals call (the profile's ITS Address).
+    #[serde(default)]
+    pub address: String,
+    pub max_users: u32,
+    pub pages_per_user: u32,
+    pub users_limit: u32,
+    pub pages_limit: u32,
+    pub sessions: Vec<TerminalSession>,
+}
+
+/// A Librarian database (`librarian.databases`).
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct LibDatabase {
+    pub name: String,
+    /// A group, or `*` for anyone.
+    pub readers: String,
+    pub writers: String,
+    /// "strong" or "simple".
+    pub authentication: String,
+    /// Empty: no backups.
+    pub backup_path: String,
+    pub versions: u32,
+    pub registered: bool,
+    #[serde(default)]
+    pub bytes: Option<u64>,
+    #[serde(default)]
+    pub modified: Option<i64>,
+}
+
+/// A libject and who has it checked out.
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct Libject {
+    pub name: String,
+    #[serde(default)]
+    pub checked_out_by: Option<String>,
+}
+
+/// `librarian.libjects`: a page of libjects, and whether more follow.
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+pub struct Libjects {
+    pub libjects: Vec<Libject>,
+    pub more: bool,
+}
+
+/// One database's `librarian.backup` answer.
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+pub struct LibBackup {
+    pub database: String,
+    pub ok: bool,
+    #[serde(default)]
+    pub error: Option<String>,
+}
+
 /// Read a value as `T`, saying which method it came from when it is not.
 pub fn parse<T: serde::de::DeserializeOwned>(method: &str, v: Value) -> Result<T, String> {
     serde_json::from_value(v).map_err(|e| format!("{method}: {e}"))

@@ -807,6 +807,9 @@ pub enum Subject {
     Sessions,
     Tokens,
     Volumes,
+    MonitoredServers,
+    Terminal,
+    Databases,
 }
 
 impl Subject {
@@ -826,6 +829,9 @@ impl Subject {
             Subject::Sessions => "sessions",
             Subject::Tokens => "tokens",
             Subject::Volumes => "volumes",
+            Subject::MonitoredServers => "monitored",
+            Subject::Terminal => "terminal",
+            Subject::Databases => "databases",
         }
     }
 }

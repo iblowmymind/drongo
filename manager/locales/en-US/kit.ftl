@@ -48,6 +48,9 @@ kit-unavailable-scope = { $subject ->
     [sessions] Your token can't see client sessions. It needs { $scope } access.
     [tokens] Your token can't see tokens. It needs { $scope } access.
     [volumes] Your token can't see volumes. It needs { $scope } access.
+    [monitored] Your token can't see monitored servers. It needs { $scope } access.
+    [terminal] Your token can't see the Interactive Terminal Service. It needs { $scope } access.
+    [databases] Your token can't see Librarian databases. It needs { $scope } access.
    *[other] Your token can't see this. It needs { $scope } access.
 }
 kit-unavailable-old = { $subject ->
@@ -63,6 +66,9 @@ kit-unavailable-old = { $subject ->
     [sessions] This server's Drongo is too old to show client sessions.
     [tokens] This server's Drongo is too old to show tokens.
     [volumes] This server's Drongo is too old to show volumes.
+    [monitored] This server's Drongo is too old to show monitored servers.
+    [terminal] This server's Drongo is too old to show the Interactive Terminal Service.
+    [databases] This server's Drongo is too old to show Librarian databases.
    *[other] This server's Drongo is too old to show this.
 }
 kit-unavailable-none = { $subject ->
@@ -78,6 +84,9 @@ kit-unavailable-none = { $subject ->
     [sessions] No client sessions reported yet.
     [tokens] No tokens reported yet.
     [volumes] No volumes reported yet.
+    [monitored] No monitored servers reported yet.
+    [terminal] Nothing reported yet about the Interactive Terminal Service.
+    [databases] No Librarian databases reported yet.
    *[other] Nothing reported yet.
 }
 
