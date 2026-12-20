@@ -411,7 +411,14 @@ fn an_open_executive_hides_a_typed_password_and_belongs_to_its_token() {
     assert!(r["error"].is_object(), "another token cannot type into it: {r}");
     call(&s, &admin, "executive.send", json!({"id": id, "keys": "logoff\r"}));
     let r = call(&s, &admin, "executive.send", json!({"id": id, "keys": "logon\rSomeone\rsecret\r"}));
-    let out = r["result"]["output"].as_str().unwrap();
+    let mut out = r["result"]["output"].as_str().unwrap().to_string();
+    // A busy machine may answer after the call returns: read the rest.
+    for _ in 0..50 {
+        if out.contains("Password:  ******") {
+            break;
+        }
+        out.push_str(call(&s, &admin, "executive.read", json!({"id": id, "wait": 100}))["result"]["output"].as_str().unwrap_or(""));
+    }
     assert!(out.contains("Password:  ******"), "stars for the password: {out}");
     assert!(!out.contains("secret"), "{out}");
 }
