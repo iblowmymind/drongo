@@ -8,7 +8,36 @@ use std::sync::Arc;
 /// A context started at `started`, `now` a minute later, answering
 /// `programs`.
 fn cx(started: i64, programs: &[Exported]) -> Context<'_> {
-    Context { started, now: started + 60, programs }
+    Context { started, now: started + 60, programs, host: None }
+}
+
+/// A server with two Executives, Ann logged on to the second, the File
+/// Service started and the Mail Service stopped; it keeps what is shown
+/// on its console.
+#[derive(Default)]
+struct Fake(std::sync::Mutex<Vec<String>>);
+
+impl Host for Fake {
+    fn console(&self, text: &str) {
+        self.0.lock().unwrap().push(text.to_string());
+    }
+    fn executives(&self) -> Vec<Option<String>> {
+        vec![None, Some("Ann:Drongo:Xerox".into())]
+    }
+    fn services(&self) -> Vec<(&'static str, bool)> {
+        vec![("File Service", true), ("Mail Service", false)]
+    }
+    fn logged_on(&self) -> Option<String> {
+        Some("Ann:Drongo:Xerox".into())
+    }
+}
+
+fn with<'a>(host: &'a Fake) -> Context<'a> {
+    Context { host: Some(host), ..cx(0, &[]) }
+}
+
+fn string_arg(s: &str) -> Vec<u8> {
+    Writer::default().string(s).done()
 }
 
 fn returned(o: Outcome) -> Vec<u8> {
@@ -77,9 +106,13 @@ fn procedure_5_lists_the_courier_programs_the_server_answers() {
 /// Network Management's call `procedure` answered by the services `s`
 /// put on the network.
 fn through_services(s: &crate::services::Services, procedure: u16) -> Outcome {
+    through_services_with(s, procedure, Vec::new())
+}
+
+fn through_services_with(s: &crate::services::Services, procedure: u16, args: Vec<u8>) -> Outcome {
     use crate::xns::courier::{Call, Dispatch};
     let x = crate::xns::Xns::for_services(s).unwrap();
-    x.programs.call(&Call { tid: 0, program: PROGRAM, version: VERSION, procedure, args: Vec::new() })
+    x.programs.call(&Call { tid: 0, program: PROGRAM, version: VERSION, procedure, args })
 }
 
 #[test]
@@ -96,6 +129,70 @@ fn procedure_5_lists_what_the_server_dispatches() {
     assert_eq!(numbers, [2, 127, 14, 10, 3, 30], "Clearinghouse, CHAccessControl, Authentication, Filing, GAP, Network Management; no mail, printing, Librarian or Adobe");
     assert_eq!(listed[3], (10, 4, 6, "Filing".to_string()));
     assert_eq!(listed[5], (30, 0, 0, "Network Management".to_string()));
+}
+
+#[test]
+fn procedure_18_shows_the_text_on_the_console() {
+    let h = Fake::default();
+    assert_eq!(call(&with(&h), VERSION, CONSOLE_MESSAGE, &string_arg("Back in five minutes")), Outcome::Return(Vec::new()));
+    assert_eq!(*h.0.lock().unwrap(), ["Back in five minutes"]);
+    assert_eq!(call(&cx(0, &[]), VERSION, CONSOLE_MESSAGE, &string_arg("nobody")), Outcome::Return(Vec::new()), "no Executive: nowhere to show it, no error");
+    assert_eq!(call(&with(&h), VERSION, CONSOLE_MESSAGE, &[]), Outcome::Reject(Reject::InvalidArguments));
+}
+
+#[test]
+fn procedures_21_to_24_raise_error_4_without_an_executive() {
+    for p in [EXECUTIVE_SESSIONS, SERVICES, ANY_SERVICE_IN_STATE, LOGGED_ON_USER] {
+        assert_eq!(call(&cx(0, &[]), VERSION, p, &[0, 1]), Outcome::Abort { error: 4, args: vec![0, 1] }, "procedure {p}");
+    }
+}
+
+#[test]
+fn procedure_21_lists_the_open_executives_with_who_is_logged_on() {
+    let h = Fake::default();
+    let r = returned(call(&with(&h), VERSION, EXECUTIVE_SESSIONS, &[]));
+    let mut r = Reader::new(&r);
+    assert_eq!(r.word().unwrap(), 2);
+    let session = |r: &mut Reader| ((0..3).map(|_| r.word().unwrap()).collect::<Vec<_>>(), (0..3).map(|_| r.string().unwrap()).collect::<Vec<_>>());
+    assert_eq!(session(&mut r), (vec![0, 0, 0], vec![String::new(), String::new(), String::new()]), "nobody logged on: an empty Name");
+    assert_eq!(session(&mut r), (vec![1, 0, 0], vec!["Xerox".to_string(), "Drongo".into(), "Ann".into()]), "a Name, organization first");
+    assert!(r.rest().is_empty());
+}
+
+#[test]
+fn procedure_22_lists_the_services_run_with_their_states() {
+    let h = Fake::default();
+    let r = returned(call(&with(&h), VERSION, SERVICES, &[]));
+    let mut r = Reader::new(&r);
+    assert_eq!(r.word().unwrap(), 2);
+    for (name, state) in [("File Service", STARTED), ("Mail Service", STOPPED)] {
+        assert_eq!(r.string().unwrap(), name);
+        assert_eq!(r.string().unwrap(), "", "no second text");
+        assert_eq!(r.word().unwrap(), state);
+        assert_eq!((r.long().unwrap(), r.long().unwrap(), r.word().unwrap(), r.word().unwrap()), (0, 0, 0, 0));
+        assert_eq!(r.string().unwrap(), "");
+    }
+    assert!(r.rest().is_empty());
+    assert_ne!(STARTED, UNREGISTERED);
+}
+
+#[test]
+fn procedure_23_says_whether_any_service_is_in_a_state() {
+    let h = Fake::default();
+    let any = |state: u16| returned(call(&with(&h), VERSION, ANY_SERVICE_IN_STATE, &state.to_be_bytes()));
+    assert_eq!(any(STARTED), [0, 1]);
+    assert_eq!(any(STOPPED), [0, 1]);
+    assert_eq!(any(UNREGISTERED), [0, 0]);
+    assert_eq!(call(&with(&h), VERSION, ANY_SERVICE_IN_STATE, &[]), Outcome::Reject(Reject::InvalidArguments));
+}
+
+#[test]
+fn procedure_24_answers_the_user_logged_on_at_the_executive() {
+    let h = Fake::default();
+    let r = returned(call(&with(&h), VERSION, LOGGED_ON_USER, &[]));
+    let mut r = Reader::new(&r);
+    assert_eq!((0..3).map(|_| r.string().unwrap()).collect::<Vec<_>>(), ["Xerox", "Drongo", "Ann"]);
+    assert!(r.rest().is_empty());
 }
 
 #[test]
@@ -143,4 +240,52 @@ fn a_server_monitor_polls_another_server_for_its_boot_time() {
     assert_eq!(a.poll(&watched), Some(b.started));
     let nobody = crate::sms::Watched { host: [0, 0, 0xAA, 0, 0, 0x1C], ..watched };
     assert_eq!(a.poll(&nobody), None, "a server that is not there does not answer");
+}
+
+#[test]
+fn a_servers_executives_services_and_log_answer_network_management() {
+    let a = server("exec", "00-00-AA-00-00-2A", None);
+    let remote = a.executive_opened("10.0.0.9:4000".into());
+    remote.set_user(Some(crate::exec::User { name: "Bob:Drongo:Xerox".into(), admin: false, key: None }), false);
+    let local = a.executive_opened(crate::server::LOCAL.into());
+    let services = a.services_now();
+
+    let user = || {
+        let r = returned(through_services(&services, LOGGED_ON_USER));
+        let mut r = Reader::new(&r);
+        (0..3).map(|_| r.string().unwrap()).collect::<Vec<_>>()
+    };
+    assert_eq!(user(), ["Xerox", "Drongo", "Bob"], "nobody at the local Executive: the remote one's user");
+    local.set_user(Some(crate::exec::User { name: "Ann:Drongo:Xerox".into(), admin: true, key: None }), true);
+    assert_eq!(user(), ["Xerox", "Drongo", "Ann"], "the local Executive's user first");
+
+    let r = returned(through_services(&services, EXECUTIVE_SESSIONS));
+    assert_eq!(u16::from_be_bytes([r[0], r[1]]), 2, "both open Executives");
+    local.close();
+    let r = returned(through_services(&services, EXECUTIVE_SESSIONS));
+    assert_eq!(u16::from_be_bytes([r[0], r[1]]), 1, "a closed one is not listed");
+
+    let r = returned(through_services(&services, SERVICES));
+    let mut r = Reader::new(&r);
+    let mut listed = Vec::new();
+    for _ in 0..r.word().unwrap() {
+        let (name, _, state) = (r.string().unwrap(), r.string().unwrap(), r.word().unwrap());
+        let _ = (r.long(), r.long(), r.word(), r.word(), r.string());
+        listed.push((name, state));
+    }
+    let run: Vec<(String, u16)> = a.contexts().into_iter().map(|s| (s.name().to_string(), if a.state(s) == Some(crate::server::Run::Started) { STARTED } else { STOPPED })).collect();
+    assert!(!run.is_empty(), "the test server runs services");
+    assert_eq!(listed, run);
+    let first = a.contexts()[0];
+    a.stop_service(first).unwrap();
+    let any_stopped = returned(through_services_with(&a.services_now(), ANY_SERVICE_IN_STATE, STOPPED.to_be_bytes().to_vec()));
+    assert_eq!(any_stopped, [0, 1], "{} stopped", first.name());
+
+    assert_eq!(through_services_with(&services, CONSOLE_MESSAGE, Writer::default().string("Shutting down at noon").done()), Outcome::Return(Vec::new()));
+    let logged: Vec<(String, String)> = {
+        let c = a.prefix.config.lock();
+        let mut q = c.prepare("SELECT source, message FROM log ORDER BY id DESC LIMIT 1").unwrap();
+        q.query_map([], |r| Ok((r.get(0)?, r.get(1)?))).unwrap().flatten().collect()
+    };
+    assert_eq!(logged, [("Network Management".to_string(), "Shutting down at noon".to_string())], "Show Server Log shows it");
 }

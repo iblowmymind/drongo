@@ -302,6 +302,8 @@ pub struct Programs {
     adobe: Option<Arc<adobe::Service>>,
     /// When the server started (Unix seconds), for Network Management.
     started: i64,
+    /// The server, for Network Management's Executive and service calls.
+    netmgt: Option<Arc<dyn netmgt::Host>>,
     traces: Option<Arc<crate::trace::Traces>>,
     /// Where messages and event reports go.
     events: Option<Arc<dyn Events>>,
@@ -499,7 +501,7 @@ impl Programs {
             (printing::PROGRAM, _) if self.printing.is_some() => self.printing.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |p| p.call(call.version, call.procedure, &call.args)),
             (netmgt::PROGRAM, _) => {
                 let exported = self.exported();
-                let cx = netmgt::Context { started: self.started, now: super::store::now_unix() + self.dir.clock_offset, programs: &exported };
+                let cx = netmgt::Context { started: self.started, now: super::store::now_unix() + self.dir.clock_offset, programs: &exported, host: self.netmgt.as_deref() };
                 netmgt::call(&cx, call.version, call.procedure, &call.args)
             }
             (esr::REGISTRATION, _) if self.esr.is_some() => self.esr.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |e| esr::call(&self.dir, e, from, call.version, call.procedure, &call.args)),
@@ -630,7 +632,7 @@ impl Xns {
         let mail = s.mail.clone().map(|store| Arc::new(mail::Service::new(store, dir.clone())));
         let librarian = s.librarian.clone().map(|store| Arc::new(librarian::Service::new(store, dir.clone())));
         let adobe = s.adobe.clone().map(|store| Arc::new(adobe::Service::new(store)));
-        Some(Xns { programs: Arc::new(Programs { dir, filing, printing, mail, gateway: s.gateway.clone(), librarian, adobe, started: s.started, traces: s.traces.clone(), events: s.events.clone(), esr: s.esr.clone() }), conns: Mutex::new(HashMap::new()), next_id: Mutex::new((super::store::now_unix() as u16) | 1) })
+        Some(Xns { programs: Arc::new(Programs { dir, filing, printing, mail, gateway: s.gateway.clone(), librarian, adobe, started: s.started, traces: s.traces.clone(), events: s.events.clone(), esr: s.esr.clone(), netmgt: s.netmgt.clone() }), conns: Mutex::new(HashMap::new()), next_id: Mutex::new((super::store::now_unix() as u16) | 1) })
     }
 
     /// An XNS frame for these services: answer it and say so.

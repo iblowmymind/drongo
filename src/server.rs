@@ -1060,6 +1060,7 @@ impl Server {
             gateway: Some(Arc::new(Gateway(self.me.clone()))),
             events: Some(Arc::new(Events(self.me.clone()))),
             esr: Some(self.esr.clone()),
+            netmgt: Some(Arc::new(NetMgt(self.me.clone()))),
             external_communication: on(Service::ExternalCommunication),
             interactive_terminal: on(Service::InteractiveTerminal) && self.its.name().is_none(),
             router: on(Service::InternetworkRouting).then(|| {
@@ -1292,6 +1293,36 @@ impl crate::xns::Events for Events {
 
     fn event_notice(&self, from: Option<crate::xns::idp::Addr>, source: &Name, line: &str, short: &str) -> bool {
         self.0.upgrade().is_some_and(|s| s.notify_monitor_event(from, source, line, short))
+    }
+}
+
+/// The server as Network Management reads it (procedures 18 and 21-24).
+struct NetMgt(Weak<Server>);
+
+impl crate::xns::netmgt::Host for NetMgt {
+    /// The text goes to the server log, which Show Server Log shows.
+    fn console(&self, text: &str) {
+        if let Some(s) = self.0.upgrade() {
+            s.log("Network Management", text);
+        }
+    }
+
+    fn executives(&self) -> Vec<Option<String>> {
+        self.0.upgrade().map_or_else(Vec::new, |s| s.executives().iter().map(|e| e.user().map(|(u, _)| u.name)).collect())
+    }
+
+    fn services(&self) -> Vec<(&'static str, bool)> {
+        self.0.upgrade().map_or_else(Vec::new, |s| s.lock().run.iter().map(|(svc, run)| (svc.name(), *run == Run::Started)).collect())
+    }
+
+    /// Services has one Executive at its console; Drongo's are local and
+    /// remote alike, so the user of the local one is given, or else of
+    /// the first open one someone is logged on to.
+    fn logged_on(&self) -> Option<String> {
+        let s = self.0.upgrade()?;
+        let open = s.executives();
+        let user = |e: &Arc<ExecInfo>| e.user().map(|(u, _)| u.name);
+        open.iter().filter(|e| e.host == LOCAL).find_map(user).or_else(|| open.iter().find_map(user))
     }
 }
 

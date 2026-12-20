@@ -21,6 +21,13 @@
 //! - 5 (A.11): no arguments; the Courier programs the server exports.
 //! - 6, 7, 8 (B.9, B.7, B.10): drives, logical volumes and their boot
 //!   files, answered as a diskless Services server answers them.
+//! - 18 (B.8): a STRING shown at the Executive; Drongo writes it to the
+//!   server log (Show Server Log).
+//! - 21-24 (E.2-E.5): the Executive sessions, the services and their
+//!   states, whether any service is in a state, and who is logged on at
+//!   the Executive.  Services raises error 4 [1] when its Executive is not
+//!   loaded; a Drongo server's Executive always is, so only services put
+//!   on the network without a server (Dunnock's) raise it.
 //!
 //! Not served: 10-12 (CPU and I/O reports sent to an address: no client
 //! of them is known), 13-17, 31 and 32 (debugger, reboot, loading a boot
@@ -42,6 +49,36 @@ pub const PROGRAMS: u16 = 5;
 pub const NEXT_DRIVE: u16 = 6;
 pub const NEXT_VOLUME: u16 = 7;
 pub const NEXT_BOOT_FILES: u16 = 8;
+pub const CONSOLE_MESSAGE: u16 = 18;
+pub const EXECUTIVE_SESSIONS: u16 = 21;
+pub const SERVICES: u16 = 22;
+pub const ANY_SERVICE_IN_STATE: u16 = 23;
+pub const LOGGED_ON_USER: u16 = 24;
+
+/// Services' error 4 with argument 1: the Executive is not loaded.
+pub const NO_EXECUTIVE: u16 = 4;
+/// The state procedure 22 gives a service no record is registered for
+/// (`NetMgtServiceSupportImpl`), read from Services' code.
+pub const UNREGISTERED: u16 = 32;
+/// The states Drongo gives a started and a stopped service.  Services'
+/// own state values are not read (services register them through
+/// NetMgtServiceSupport); these are Drongo's choice.
+pub const STARTED: u16 = 1;
+pub const STOPPED: u16 = 2;
+
+/// What procedures 18 and 21-24 read from the server: its Executive,
+/// its services and its log.
+pub trait Host: Send + Sync {
+    /// Show `text` at the Executive.
+    fn console(&self, text: &str);
+    /// The open Executives: who is logged on to each, a fully qualified
+    /// name.
+    fn executives(&self) -> Vec<Option<String>>;
+    /// The services run (loaded), with whether each is started.
+    fn services(&self) -> Vec<(&'static str, bool)>;
+    /// Who is logged on at the server's Executive.
+    fn logged_on(&self) -> Option<String>;
+}
 
 /// System.gmtEpoch, the null time: the fourth field of procedure 4's
 /// record, a constant in Services' code.
@@ -68,6 +105,8 @@ pub struct Context<'a> {
     pub now: i64,
     /// The Courier programs this server answers.
     pub programs: &'a [Exported],
+    /// The server with its Executive; None when there is none.
+    pub host: Option<&'a dyn Host>,
 }
 
 /// Unix seconds as a Courier time (seconds since 1901).
@@ -141,6 +180,59 @@ fn words(args: &[u8], n: usize) -> Option<Vec<u16>> {
     (0..n).map(|_| r.word().ok()).collect()
 }
 
+/// A Clearinghouse Name from a fully qualified name; three empty
+/// strings for None.
+fn name(w: &mut Writer, n: Option<&str>) {
+    match n {
+        Some(n) => crate::chs::Name::parse(n, &crate::chs::Name::default()).write(w),
+        None => {
+            w.string("").string("").string("");
+        }
+    }
+}
+
+/// Procedure 21 (`NetMgtSupport` entries 29 and 3): a SEQUENCE of
+/// [three words, Name], one per open Executive.  Services' three words
+/// come from `NSExecCImpl` 4, the first non-zero when someone is logged
+/// on; Drongo gives [1, 0, 0] then and [0, 0, 0] otherwise, and the
+/// user's Name only then.
+fn sessions(host: &dyn Host) -> Vec<u8> {
+    let list = host.executives();
+    let mut w = Writer::default();
+    w.word(list.len() as u16);
+    for user in &list {
+        w.word(u16::from(user.is_some())).word(0).word(0);
+        name(&mut w, user.as_deref());
+    }
+    w.done()
+}
+
+/// Drongo's state for a service, see [`STARTED`].
+fn state(started: bool) -> u16 {
+    if started { STARTED } else { STOPPED }
+}
+
+/// Procedure 22 (`NetMgtSupport` entries 30 and 2): a SEQUENCE of
+/// [STRING name, STRING second text, CARDINAL state, LONG CARDINAL,
+/// LONG CARDINAL, CARDINAL, CARDINAL, STRING], one per service run.
+/// The second text and its word (w13) are what Services gives a service
+/// without one (empty, 0); the two LONGs, which come from a service's
+/// NetMgtServiceSupport record, are 0; the last STRING is always empty.
+/// The second LONG is not noted in Services' description, so it goes on
+/// the wire low word first.
+fn services(host: &dyn Host) -> Vec<u8> {
+    let list = host.services();
+    let mut w = Writer::default();
+    w.word(list.len() as u16);
+    for (service, started) in &list {
+        let (first, second) = (0u32, 0u32);
+        w.string(service).string("").word(state(*started)).long(first);
+        w.word(second as u16).word((second >> 16) as u16);
+        w.word(0).word(0).string("");
+    }
+    w.done()
+}
+
 /// Answer a call.
 pub fn call(cx: &Context, version: u16, procedure: u16, args: &[u8]) -> Outcome {
     if version != VERSION {
@@ -181,6 +273,33 @@ pub fn call(cx: &Context, version: u16, procedure: u16, args: &[u8]) -> Outcome 
             }
             None => bad,
         },
+        // With no Executive, Services prints the text on its display;
+        // services without a server have neither.
+        CONSOLE_MESSAGE => match Reader::new(args).string() {
+            Ok(text) => {
+                if let Some(h) = cx.host {
+                    h.console(&text);
+                }
+                Outcome::Return(Vec::new())
+            }
+            Err(_) => bad,
+        },
+        EXECUTIVE_SESSIONS | SERVICES | ANY_SERVICE_IN_STATE | LOGGED_ON_USER => {
+            let Some(h) = cx.host else { return Outcome::Abort { error: NO_EXECUTIVE, args: Writer::default().word(1).done() } };
+            match procedure {
+                EXECUTIVE_SESSIONS => Outcome::Return(sessions(h)),
+                SERVICES => Outcome::Return(services(h)),
+                ANY_SERVICE_IN_STATE => match Reader::new(args).word() {
+                    Ok(wanted) => Outcome::Return(Writer::default().bool(h.services().iter().any(|(_, started)| state(*started) == wanted)).done()),
+                    Err(_) => bad,
+                },
+                _ => {
+                    let mut w = Writer::default();
+                    name(&mut w, h.logged_on().as_deref());
+                    Outcome::Return(w.done())
+                }
+            }
+        }
         _ => Outcome::Reject(Reject::NoSuchProcedure),
     }
 }

@@ -278,6 +278,9 @@ pub struct Services {
     /// The event recipients Event Site Registration keeps; None serves no
     /// Event Site Registration.
     pub esr: Option<std::sync::Arc<crate::esr::Store>>,
+    /// The server's Executive, services and log, for Network Management;
+    /// None when there is no Executive.
+    pub netmgt: Option<std::sync::Arc<dyn crate::xns::netmgt::Host>>,
     /// The Internetwork Routing Service's router, while it is started:
     /// packets for other networks go through it.
     pub router: Option<std::sync::Arc<dyn Router>>,
@@ -378,6 +381,7 @@ impl Services {
             gateway: None,
             events: None,
             esr: None,
+            netmgt: None,
             external_communication: false,
             interactive_terminal: false,
             router: None,
