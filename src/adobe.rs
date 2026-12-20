@@ -1091,7 +1091,14 @@ impl Store {
         if on {
             self.clients.fetch_add(1, Ordering::Relaxed);
         } else {
-            let _ = self.clients.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |n| n.checked_sub(1));
+            // Down by one, never below none.
+            let mut n = self.clients.load(Ordering::Relaxed);
+            while n > 0 {
+                match self.clients.compare_exchange_weak(n, n - 1, Ordering::Relaxed, Ordering::Relaxed) {
+                    Ok(_) => break,
+                    Err(now) => n = now,
+                }
+            }
         }
     }
 

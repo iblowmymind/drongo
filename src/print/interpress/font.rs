@@ -235,7 +235,7 @@ fn parse_hershey(src: &str) -> Vec<Glyph> {
             let (left, right) = (v(b[8]), v(b[9]));
             let mut strokes = Vec::new();
             let mut cur: Vec<(f64, f64)> = Vec::new();
-            for p in b[10..].chunks_exact(2) {
+            for p in b[10..].as_chunks::<2>().0 {
                 if p == b" R" {
                     strokes.push(std::mem::take(&mut cur));
                 } else {

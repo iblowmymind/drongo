@@ -929,7 +929,7 @@ impl Database {
         let f = self.exact(name, Which::First).ok()?;
         let sealed: Vec<u8> = self.db.lock().query_row("SELECT grapevine FROM keys WHERE object = ?1", params![f.id], |r| r.get(0)).optional().ok()??;
         let b = self.sealer.open(&sealed)?;
-        let w: Vec<u16> = b.chunks_exact(2).map(|c| u16::from_be_bytes([c[0], c[1]])).collect();
+        let w: Vec<u16> = b.as_chunks::<2>().0.iter().map(|c| u16::from_be_bytes(*c)).collect();
         w.try_into().ok()
     }
 

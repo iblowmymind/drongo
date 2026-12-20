@@ -114,10 +114,8 @@ impl State {
             "fileService": self.file_service.trim(),
         });
         if let Some(o) = p.as_object_mut() {
-            for (key, v) in [("description", &self.description)] {
-                if !v.trim().is_empty() {
-                    o.insert(key.into(), json!(v.trim()));
-                }
+            if !self.description.trim().is_empty() {
+                o.insert("description".into(), json!(self.description.trim()));
             }
         }
         p

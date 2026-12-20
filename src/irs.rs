@@ -684,7 +684,7 @@ impl Router {
         let (here, _) = self.here();
         let now = Instant::now();
         let mut routes = lock(&self.routes);
-        for e in data[2..].chunks_exact(6) {
+        for e in data[2..].as_chunks::<6>().0 {
             let net = [e[0], e[1], e[2], e[3]];
             let delay = u16::from_be_bytes([e[4], e[5]]).saturating_add(1).min(INFINITY);
             if net == here.net || net == [0; 4] || net == [0xff; 4] {
