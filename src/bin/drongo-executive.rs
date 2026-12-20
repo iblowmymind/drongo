@@ -19,7 +19,7 @@ impl Raw {
         let saved = std::process::Command::new("stty").arg("-g").stdin(std::process::Stdio::inherit()).output().ok();
         let saved = saved.filter(|o| o.status.success()).map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string());
         if saved.is_some() {
-            let _ = std::process::Command::new("stty").args(["raw", "-echo"]).stdin(std::process::Stdio::inherit()).status();
+            let _ = std::process::Command::new("stty").args(drongo::exec::term::RAW_MODE).stdin(std::process::Stdio::inherit()).status();
         }
         Raw(saved)
     }

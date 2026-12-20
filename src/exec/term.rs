@@ -233,6 +233,12 @@ pub struct Tty {
 /// terminal's usual quit key, which raw mode delivers as a key).
 pub const QUIT: u8 = 0x1c;
 
+/// How the process's terminal is set while Drongo runs on it: keys come
+/// one at a time and unechoed, but output keeps its processing, so a line
+/// ended with LF goes back to the left margin; whatever else prints on the
+/// terminal (the banner, a log line) would stair-step otherwise.
+pub const RAW_MODE: [&str; 4] = ["raw", "-echo", "opost", "onlcr"];
+
 fn stty(args: &[&str]) -> Option<String> {
     let o = std::process::Command::new("stty").args(args).stdin(std::process::Stdio::inherit()).output().ok()?;
     o.status.success().then(|| String::from_utf8_lossy(&o.stdout).trim().to_string())
@@ -247,7 +253,7 @@ impl Tty {
             return None;
         }
         let saved = stty(&["-g"])?;
-        stty(&["raw", "-echo"])?;
+        stty(&RAW_MODE)?;
         let (tx, rx) = std::sync::mpsc::channel();
         std::thread::Builder::new()
             .name("terminal keys".into())
@@ -281,8 +287,9 @@ impl Drop for Tty {
 
 impl Term for Tty {
     fn put(&mut self, s: &str) -> io::Result<()> {
+        // The terminal turns each LF into CR LF itself (RAW_MODE).
         let mut out = io::stdout();
-        out.write_all(s.replace('\n', "\r\n").as_bytes())?;
+        out.write_all(s.as_bytes())?;
         out.flush()
     }
 
@@ -388,5 +395,19 @@ mod tests {
         let mut got = Vec::new();
         c.read_to_end(&mut got).unwrap();
         assert!(got.ends_with(b"x\r\n"));
+    }
+
+    /// The terminal in RAW_MODE ends every printed line at the left
+    /// margin, whoever prints it (needs `script` and `stty`, Linux only).
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn lines_printed_on_a_raw_terminal_start_at_the_left_margin() {
+        let cmd = format!("stty {}; printf 'one\\ntwo\\n'", RAW_MODE.join(" "));
+        let Ok(o) = std::process::Command::new("script").args(["-qec", &cmd, "/dev/null"]).stdin(std::process::Stdio::null()).output() else { return };
+        if !o.status.success() {
+            return;
+        }
+        let out = String::from_utf8_lossy(&o.stdout);
+        assert!(out.ends_with("one\r\ntwo\r\n"), "{out:?}");
     }
 }
