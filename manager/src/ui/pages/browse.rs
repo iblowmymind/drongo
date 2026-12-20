@@ -336,6 +336,9 @@ pub enum Task {
     Copy { volume: String, path: String, to_volume: String, folder: String },
     /// A file of this computer into another of its folders.
     Local { file: PathBuf, into: PathBuf },
+    /// A folder of this computer into a server folder: the folder is made
+    /// there, then what is in it is queued.
+    Folder { dir: PathBuf, volume: String, folder: String },
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -359,6 +362,7 @@ enum Running {
     Idle,
     Getting(usize, Fetch<FileData>),
     Putting(usize, Fetch<Stored>),
+    Making(usize, Fetch<Value>),
 }
 
 /// The New Folder dialog: the pane it is for, and the name typed.
@@ -383,6 +387,9 @@ pub struct State {
     /// The attributes of the one server entry selected, as edited.
     inspecting: Option<Attributes>,
     new_folder: Option<NewFolder>,
+    /// Entries of this computer waiting for the person to confirm their
+    /// deletion.
+    deleting: Option<Vec<Item>>,
     /// Whether a change was waiting on the server last frame: when the
     /// last one is answered, the server panes are listed again.
     was_busy: bool,
@@ -405,6 +412,7 @@ impl Default for State {
             running: Running::Idle,
             inspecting: None,
             new_folder: None,
+            deleting: None,
             was_busy: false,
             pane_rects: [egui::Rect::NOTHING; 2],
         }
@@ -529,18 +537,12 @@ impl State {
 pub fn plan(source: &Place, to: &Place, item: &Item, export: FileFormat) -> Result<(String, Task), (String, String)> {
     match (source, to, &item.source) {
         (Place::Host(_), Place::Host(into), Source::Host(file)) => {
-            let label = format!("Copy {}", item.name);
-            if item.folder {
-                return Err((label, "Folders on this computer are copied with its own file manager.".into()));
-            }
-            Ok((label, Task::Local { file: file.clone(), into: into.clone() }))
+            Ok((format!("Copy {}", item.name), Task::Local { file: file.clone(), into: into.clone() }))
         }
         (Place::Host(_), Place::Server { volume, path }, Source::Host(file)) => {
             let label = format!("Copy {} to {}", item.name, path.join(" › "));
-            if item.folder {
-                return Err((label, "A folder goes to the server as one PCFA file. Pack it as PCFA first, then copy that.".into()));
-            }
-            Ok((label, Task::Import { file: file.clone(), volume: volume.clone(), folder: path.join("/") }))
+            let (volume, folder) = (volume.clone(), path.join("/"));
+            Ok((label, if item.folder { Task::Folder { dir: file.clone(), volume, folder } } else { Task::Import { file: file.clone(), volume, folder } }))
         }
         (Place::Server { volume, path }, Place::Host(into), Source::Server(_)) => {
             let format = if item.folder { FileFormat::Pcfa } else { export };
@@ -601,7 +603,7 @@ fn pump(here: &mut Here, st: &mut State) {
                     st.running = Running::Putting(n, put);
                 }
                 (Some(Err(e)), _) => st.finish(n, JobState::Failed(e)),
-                (Some(Ok(_)) | None, Some(Task::Import { .. } | Task::Local { .. }) | None) | (None, Some(Task::Export { .. } | Task::Copy { .. })) => st.finish(n, JobState::Failed("The server did not answer.".into())),
+                (Some(Ok(_)) | None, Some(Task::Import { .. } | Task::Local { .. } | Task::Folder { .. }) | None) | (None, Some(Task::Export { .. } | Task::Copy { .. })) => st.finish(n, JobState::Failed("The server did not answer.".into())),
             }
         }
         Running::Putting(n, mut f) => {
@@ -618,6 +620,29 @@ fn pump(here: &mut Here, st: &mut State) {
             let task = st.jobs.get(n).and_then(|j| j.task.clone());
             if let Some(Task::Import { volume, folder, .. } | Task::Copy { to_volume: volume, folder, .. }) = task {
                 st.relist(&Place::Server { volume, path: folder.split('/').map(str::to_string).collect() });
+            }
+        }
+        Running::Making(n, mut f) => {
+            if !f.poll(here.conn) {
+                st.running = Running::Making(n, f);
+                return;
+            }
+            let task = st.jobs.get(n).and_then(|j| j.task.clone());
+            let Some(Task::Folder { dir, volume, folder }) = task else { return };
+            match f.value.take() {
+                Some(Ok(made)) => {
+                    let name = made.get("name").and_then(Value::as_str).map_or_else(|| dir.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default(), str::to_string);
+                    let inside = format!("{folder}/{name}");
+                    let queued = queue_folder(st, &dir, &volume, &inside);
+                    st.finish(n, match queued {
+                        Ok(0) => JobState::Done(format!("Made the folder {name}; it was empty")),
+                        Ok(k) => JobState::Done(format!("Made the folder {name}; {k} entr{} queued", if k == 1 { "y" } else { "ies" })),
+                        Err(e) => JobState::Failed(e),
+                    });
+                    st.relist(&Place::Server { volume, path: folder.split('/').map(str::to_string).collect() });
+                }
+                Some(Err(e)) => st.finish(n, JobState::Failed(e)),
+                None => st.finish(n, JobState::Failed("The server did not answer.".into())),
             }
         }
     }
@@ -648,16 +673,76 @@ fn start_next(here: &mut Here, st: &mut State) {
             st.running = Running::Getting(n, get);
         }
         Task::Local { file, into } => {
-            let name = file.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-            let done = kit::create_new(&into, &name).and_then(|(path, mut out)| {
-                let mut input = std::fs::File::open(&file).map_err(|e| format!("{} cannot be read: {e}", file.display()))?;
-                std::io::copy(&mut input, &mut out).map_err(|e| format!("The copy could not be written: {e}"))?;
-                Ok(format!("Saved as {}", path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()))
-            });
+            let done = copy_local(&file, &into).map(|p| format!("Saved as {}", p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()));
             st.finish(n, done.map_or_else(JobState::Failed, JobState::Done));
             st.relist(&Place::Host(into));
         }
+        Task::Folder { dir, volume, folder } => {
+            let name = dir.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+            let mut make = Fetch::default();
+            make.change(here.conn, "fs.folder.add", json!({"volume": volume, "path": folder, "name": name}));
+            st.running = Running::Making(n, make);
+        }
     }
+}
+
+/// Queue what is in the folder `dir` of this computer into the server
+/// folder `folder`, which was just made for it; how many entries.
+fn queue_folder(st: &mut State, dir: &Path, volume: &str, folder: &str) -> Result<usize, String> {
+    let mut entries = list_host(dir)?;
+    entries.sort_by(|a, b| a.name.cmp(&b.name));
+    let to = Place::Server { volume: volume.to_string(), path: folder.split('/').map(str::to_string).collect() };
+    let source = Place::Host(dir.to_path_buf());
+    for item in &entries {
+        match plan(&source, &to, item, FileFormat::Raw) {
+            Ok((label, task)) => st.jobs.push(Job { label, task: Some(task), state: JobState::Queued }),
+            Err((label, why)) => st.jobs.push(Job { label, task: None, state: JobState::Failed(why) }),
+        }
+    }
+    Ok(entries.len())
+}
+
+/// Copy a file or a folder of this computer into the folder `into`, under
+/// its own name or "name (1)" and on; where it went.
+pub fn copy_local(from: &Path, into: &Path) -> Result<PathBuf, String> {
+    let name = from.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+    if !from.is_dir() {
+        let (path, mut out) = kit::create_new(into, &name)?;
+        let mut input = std::fs::File::open(from).map_err(|e| format!("{} cannot be read: {e}", from.display()))?;
+        std::io::copy(&mut input, &mut out).map_err(|e| format!("The copy could not be written: {e}"))?;
+        return Ok(path);
+    }
+    if into.starts_with(from) {
+        return Err(format!("{name} cannot be copied into itself."));
+    }
+    let made = (0..1000)
+        .map(|n| into.join(if n == 0 { name.clone() } else { format!("{name} ({n})") }))
+        .find_map(|p| match std::fs::create_dir(&p) {
+            Ok(()) => Some(Ok(p)),
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => None,
+            Err(e) => Some(Err(format!("The folder could not be made in {}: {e}", into.display()))),
+        })
+        .unwrap_or_else(|| Err(format!("Too many copies of {name} in {}.", into.display())))?;
+    let entries = std::fs::read_dir(from).map_err(|e| format!("{} cannot be read: {e}", from.display()))?;
+    for e in entries.filter_map(Result::ok) {
+        copy_local(&e.path(), &made)?;
+    }
+    Ok(made)
+}
+
+/// Delete entries of this computer: files, and folders with everything in
+/// them. What could not be deleted, and why.
+pub fn remove_local(items: &[Item]) -> Vec<String> {
+    items
+        .iter()
+        .filter_map(|i| match &i.source {
+            Source::Host(p) => {
+                let r = if p.is_dir() { std::fs::remove_dir_all(p) } else { std::fs::remove_file(p) };
+                r.err().map(|e| format!("{} could not be deleted: {e}", i.name))
+            }
+            Source::Server(_) => None,
+        })
+        .collect()
 }
 
 fn job_progress(job: &Job) -> String {
@@ -739,6 +824,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[Volum
     status_line(&mut line, st);
     dropped_files(ui.ctx(), st);
     new_folder_dialog(ui.ctx(), here, st);
+    delete_dialog(ui.ctx(), st);
 }
 
 fn toolbar_ui(ui: &mut egui::Ui, st: &mut State) {
@@ -1310,10 +1396,18 @@ fn item_response(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side,
                 ui.ctx().copy_text(path.display().to_string());
             }
         }
-        if let (Place::Server { volume, path }, Source::Server(_)) = (st.pane(side).place.clone(), &item.source) {
-            if ui.add_enabled(!path.is_empty() && here.may("fs.file.delete"), egui::Button::new("Delete…")).clicked() {
-                delete(here, st, side, &volume, &path);
+        match (st.pane(side).place.clone(), &item.source) {
+            (Place::Server { volume, path }, Source::Server(_)) => {
+                if ui.add_enabled(!path.is_empty() && here.may("fs.file.delete"), egui::Button::new("Delete…")).clicked() {
+                    delete(here, st, side, &volume, &path);
+                }
             }
+            (Place::Host(_), Source::Host(_)) => {
+                if ui.button("Delete…").clicked() {
+                    st.deleting = Some(st.selected_items(side));
+                }
+            }
+            (Place::Host(_), Source::Server(_)) | (Place::Server { .. }, Source::Host(_)) => {}
         }
     });
 }
@@ -1542,6 +1636,46 @@ fn grid(ui: &mut egui::Ui, rows: impl FnOnce(&mut dyn FnMut(&str, String))) {
     });
 }
 
+/// Ask before deleting entries of this computer, which cannot be undone.
+fn delete_dialog(ctx: &egui::Context, st: &mut State) {
+    let Some(items) = &st.deleting else { return };
+    let what = match items.as_slice() {
+        [one] if one.folder => format!("the folder {} and everything in it", one.name),
+        [one] => one.name.clone(),
+        many => format!("these {}", selection_name(many)),
+    };
+    let mut answer = None;
+    egui::Modal::new(egui::Id::unique("browse-delete")).show(ctx, |ui| {
+        ui.set_width(360.);
+        ui.label(widgets::strong(ui, format!("Delete {what}?")));
+        ui.add_space(style::GAP);
+        widgets::hint(ui, "This deletes from this computer for good; nothing goes to the bin.");
+        ui.add_space(style::GAP);
+        answer = widgets::dialog_buttons_here(ui, "Delete", true, true);
+        if ui.input(|i| i.key_pressed(egui::Key::Escape)) {
+            answer = Some(false);
+        }
+    });
+    match answer {
+        Some(true) => {
+            let items = st.deleting.take().unwrap_or_default();
+            for why in remove_local(&items) {
+                st.jobs.push(Job { label: "Delete".into(), task: None, state: JobState::Failed(why) });
+                st.activity = true;
+            }
+            for side in Side::BOTH {
+                if matches!(st.pane(side).place, Place::Host(_)) {
+                    let pane = st.pane_mut(side);
+                    pane.selected.clear();
+                    pane.relist();
+                }
+            }
+        }
+        Some(false) => st.deleting = None,
+        None => {}
+    }
+}
+
 fn new_folder_dialog(ctx: &egui::Context, here: &mut Here, st: &mut State) {
     let Some(side) = st.new_folder.as_ref().map(|n| n.side) else { return };
     let Some((volume, folder)) = st.pane(side).place.drop_folder() else {
@@ -1707,7 +1841,7 @@ mod tests {
         assert!(matches!(plan(&host, &host, &file, FileFormat::Raw), Ok((_, Task::Local { .. }))));
         let mut host_folder = file.clone();
         host_folder.folder = true;
-        assert!(plan(&host, &server(&["Plans"]), &host_folder, FileFormat::Raw).is_err(), "a folder of this computer is refused, saying why");
+        assert!(matches!(plan(&host, &server(&["Plans"]), &host_folder, FileFormat::Raw), Ok((_, Task::Folder { ref folder, .. })) if folder == "Plans"), "a folder of this computer is made on the server, then filled");
     }
 
     #[test]
@@ -1756,5 +1890,37 @@ mod tests {
         assert_eq!(FileFormat::sniff(&[0x17, 0xEE]), FileFormat::Pcfa);
         assert_eq!(FileFormat::sniff(b"%!PS"), FileFormat::Raw);
         assert_eq!(entry().path_name(), "Report!3");
+    }
+
+    #[test]
+    fn folders_of_this_computer_copy_whole_and_delete_whole() {
+        let root = std::env::temp_dir().join(format!("browse-local-{}", std::process::id()));
+        let (from, into) = (root.join("Plans"), root.join("Out"));
+        std::fs::create_dir_all(from.join("Sub")).unwrap();
+        std::fs::create_dir_all(&into).unwrap();
+        std::fs::write(from.join("a.txt"), b"abc").unwrap();
+        std::fs::write(from.join("Sub").join("b.txt"), b"de").unwrap();
+        let made = copy_local(&from, &into).unwrap();
+        assert_eq!(std::fs::read(made.join("Sub").join("b.txt")).unwrap(), b"de");
+        let again = copy_local(&from, &into).unwrap();
+        assert_eq!(again.file_name().unwrap(), "Plans (1)", "a second copy never lands on the first");
+        assert!(copy_local(&from, &from.join("Sub")).is_err(), "a folder is not copied into itself");
+        let items: Vec<Item> = [made.clone(), again.clone()].iter().filter_map(|p| host_item(p)).collect();
+        assert!(remove_local(&items).is_empty());
+        assert!(!made.exists() && !again.exists());
+        std::fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn a_folder_made_on_the_server_queues_what_is_in_it() {
+        let dir = std::env::temp_dir().join(format!("browse-queue-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("Sub")).unwrap();
+        std::fs::write(dir.join("a.txt"), b"abc").unwrap();
+        let mut st = State::default();
+        assert_eq!(queue_folder(&mut st, &dir, "Vol", "Plans/Reports"), Ok(2));
+        let tasks: Vec<_> = st.jobs.iter().filter_map(|j| j.task.clone()).collect();
+        assert!(tasks.iter().any(|t| matches!(t, Task::Folder { folder, .. } if folder == "Plans/Reports")), "the subfolder is made inside the new folder");
+        assert!(tasks.iter().any(|t| matches!(t, Task::Import { folder, .. } if folder == "Plans/Reports")));
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 }
