@@ -349,28 +349,28 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | X873RVadicDial | ECServiceConfig | 0 | src/ecs.rs, src/exec/ecs.rs | n/a (873 CIU dialer microcode (data only)) |
 | X873VenTelDial | ECServiceConfig | 0 | src/ecs.rs, src/exec/ecs.rs | n/a (873 CIU dialer microcode (data only)) |
 
-## File Service (0/18)
+## File Service (16/18)
 
 | Module | Configuration | Entries | Drongo | Status |
 |---|---|---|---|---|
-| AccessListImpl8 | ServicesBaseConfig/ScavOpsConfig | 3 | src/volumes/scavenge.rs | **open** |
-| AutoCopyVolumeImpl | ServicesBaseConfig/NSVolumeSupport | 5 | src/volumes.rs | **open** |
-| BasicFileImpl | ServicesBaseConfig/BasicFileConfig | 69 | src/volumes.rs | **open** |
-| BasicFileScavImpl | ServicesBaseConfig/ScavOpsConfig | 27 | src/volumes/scavenge.rs | **open** |
-| CommonVolumeOpsImpl | ServicesBaseConfig/NSVolumeSupport | 33 | src/volumes.rs | **open** |
-| ContainedFileAImpl | ServicesBaseConfig/BasicFileConfig | 32 | src/volumes.rs | **open** |
-| ContainedFileBImpl | ServicesBaseConfig/BasicFileConfig | 49 | src/volumes.rs | **open** |
-| ContainedFileCImpl | ServicesBaseConfig/BasicFileConfig | 40 | src/volumes.rs | **open** |
-| ContainedFileDImpl | ServicesBaseConfig/BasicFileConfig | 50 | src/volumes.rs | **open** |
-| CopyFilesImpl | ServicesBaseConfig/CopyVolumeConfig | 11 | src/volumes.rs (copy_volume) | **open** |
-| CopyVolumeImpl | ServicesBaseConfig/CopyVolumeConfig | 5 | src/volumes.rs (copy_volume) | **open** |
-| NSFileNameInternalImpl | ServicesBaseConfig/BasicFileConfig | 10 | src/volumes.rs | **open** |
-| NSScavEnumImpl | ServicesBaseConfig/ScavOpsConfig | 13 | src/volumes/scavenge.rs | **open** |
-| NSScavIndexImpl | ServicesBaseConfig/ScavOpsConfig | 18 | src/volumes/scavenge.rs | **open** |
-| NSScavTableImpl | ServicesBaseConfig/ScavOpsConfig | 29 | src/volumes/scavenge.rs | **open** |
-| NSScavengerImpl | ServicesBaseConfig/ScavOpsConfig | 5 | src/volumes/scavenge.rs | **open** |
-| NSScavengerLogImpl | ServicesBaseConfig/ScavOpsConfig | 11 | src/volumes/scavenge.rs | **open** |
-| Services8ConvertImpl | ServicesBaseConfig/ScavOpsConfig | 4 | src/volumes/scavenge.rs | **open** |
+| AccessListImpl8 | ServicesBaseConfig/ScavOpsConfig | 3 | src/volumes/scavenge.rs | n/a (Services 8 access-list layout, used only to convert old volumes) |
+| AutoCopyVolumeImpl | ServicesBaseConfig/NSVolumeSupport | 5 | src/volumes.rs | read (copies one physical drive onto another ("Copy Volume started at", "Copying volume on drive <n> to drive <m>", "<n> files copied.   <m> total pages.", "Copy volume finished at", "Command aborted.", "Unexpected Error.  Command aborted."); Drongo's Copy Volume copies one volume folder onto another with the same texts, naming volumes for drives) |
+| BasicFileImpl | ServicesBaseConfig/BasicFileConfig | 69 | src/volumes.rs | n/a (NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes) |
+| BasicFileScavImpl | ServicesBaseConfig/ScavOpsConfig | 27 | src/volumes/scavenge.rs | n/a (scavenger repair of NS file records on a Pilot volume; Drongo's scavenger checks its host folders and sidecars) |
+| CommonVolumeOpsImpl | ServicesBaseConfig/NSVolumeSupport | 33 | src/volumes.rs | n/a (Pilot volume open/close/size helpers for the NS file system; Drongo's volumes are host folders) |
+| ContainedFileAImpl | ServicesBaseConfig/BasicFileConfig | 32 | src/volumes.rs | n/a (NS file system contained-file storage (Pilot); Drongo keeps files on the host) |
+| ContainedFileBImpl | ServicesBaseConfig/BasicFileConfig | 49 | src/volumes.rs | n/a (NS file system contained-file storage (Pilot); Drongo keeps files on the host) |
+| ContainedFileCImpl | ServicesBaseConfig/BasicFileConfig | 40 | src/volumes.rs | n/a (NS file system contained-file storage (Pilot); Drongo keeps files on the host) |
+| ContainedFileDImpl | ServicesBaseConfig/BasicFileConfig | 50 | src/volumes.rs | n/a (NS file system contained-file storage (Pilot); Drongo keeps files on the host) |
+| CopyFilesImpl | ServicesBaseConfig/CopyVolumeConfig | 11 | src/volumes.rs (copy_volume) | n/a (page-level copy of Pilot files between volumes (File, Space, SpecialFile)) |
+| CopyVolumeImpl | ServicesBaseConfig/CopyVolumeConfig | 5 | src/volumes.rs (copy_volume) | n/a (Pilot physical/logical volume copy (Volume, OthelloOps, SpecialVolume); Drongo copies a volume folder (Volumes::copy_volume)) |
+| NSFileNameInternalImpl | ServicesBaseConfig/BasicFileConfig | 10 | src/volumes.rs | n/a (path names to NS file system file IDs inside a volume; Drongo resolves names in host directories) |
+| NSScavEnumImpl | ServicesBaseConfig/ScavOpsConfig | 13 | src/volumes/scavenge.rs | n/a (scavenger file enumeration over the Pilot volume) |
+| NSScavIndexImpl | ServicesBaseConfig/ScavOpsConfig | 18 | src/volumes/scavenge.rs | n/a (scavenger rebuild of the NS file index (B-tree)) |
+| NSScavTableImpl | ServicesBaseConfig/ScavOpsConfig | 29 | src/volumes/scavenge.rs | n/a (scavenger file table) |
+| NSScavengerImpl | ServicesBaseConfig/ScavOpsConfig | 5 | src/volumes/scavenge.rs | read (Scavenge of a Services volume (index, table, enumeration passes over Pilot files, "Volume Root"); Drongo's Scavenge checks its own folder layout and logs with ScavengerLogMessagesImpl's error numbers (volumes/scavenge tests)) |
+| NSScavengerLogImpl | ServicesBaseConfig/ScavOpsConfig | 11 | src/volumes/scavenge.rs | n/a (writes the scavenger log file through NSSegment; Drongo writes its log as text) |
+| Services8ConvertImpl | ServicesBaseConfig/ScavOpsConfig | 4 | src/volumes/scavenge.rs | n/a (converts Services 8 file records on a volume to Services 10/11 form) |
 
 ## Internetwork Routing (4/7)
 

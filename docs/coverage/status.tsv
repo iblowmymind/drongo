@@ -1779,3 +1779,21 @@ RS232CSubDriver	n/a	RS-232-C sub-driver (hardware)
 RS366HeadDLion	n/a	RS-366 dialer head (hardware)
 RS366SubDriver	n/a	RS-366 sub-driver (hardware)
 TellSccMicrocodeImpl	n/a	SCC microcode for the multi-port head (hardware)
+AutoCopyVolumeImpl	read	copies one physical drive onto another ("Copy Volume started at", "Copying volume on drive <n> to drive <m>", "<n> files copied.   <m> total pages.", "Copy volume finished at", "Command aborted.", "Unexpected Error.  Command aborted."); Drongo's Copy Volume copies one volume folder onto another with the same texts, naming volumes for drives
+CopyVolumeImpl	n/a	Pilot physical/logical volume copy (Volume, OthelloOps, SpecialVolume); Drongo copies a volume folder (Volumes::copy_volume)
+CopyFilesImpl	n/a	page-level copy of Pilot files between volumes (File, Space, SpecialFile)
+CommonVolumeOpsImpl	n/a	Pilot volume open/close/size helpers for the NS file system; Drongo's volumes are host folders
+BasicFileImpl	n/a	NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
+ContainedFileAImpl	n/a	NS file system contained-file storage (Pilot); Drongo keeps files on the host
+ContainedFileBImpl	n/a	NS file system contained-file storage (Pilot); Drongo keeps files on the host
+ContainedFileCImpl	n/a	NS file system contained-file storage (Pilot); Drongo keeps files on the host
+ContainedFileDImpl	n/a	NS file system contained-file storage (Pilot); Drongo keeps files on the host
+NSFileNameInternalImpl	n/a	path names to NS file system file IDs inside a volume; Drongo resolves names in host directories
+BasicFileScavImpl	n/a	scavenger repair of NS file records on a Pilot volume; Drongo's scavenger checks its host folders and sidecars
+NSScavengerImpl	read	Scavenge of a Services volume (index, table, enumeration passes over Pilot files, "Volume Root"); Drongo's Scavenge checks its own folder layout and logs with ScavengerLogMessagesImpl's error numbers (volumes/scavenge tests)
+NSScavEnumImpl	n/a	scavenger file enumeration over the Pilot volume
+NSScavIndexImpl	n/a	scavenger rebuild of the NS file index (B-tree)
+NSScavTableImpl	n/a	scavenger file table
+NSScavengerLogImpl	n/a	writes the scavenger log file through NSSegment; Drongo writes its log as text
+AccessListImpl8	n/a	Services 8 access-list layout, used only to convert old volumes
+Services8ConvertImpl	n/a	converts Services 8 file records on a volume to Services 10/11 form
