@@ -53,84 +53,84 @@ Status: **open** (not yet read), **read** (read, behaviour noted in COVERAGE.md)
 | OldCHEntriesImpl | 24 | checked (UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open) |
 | StubStarter | 0 | n/a (starts the Clearinghouse stub (no procedures)) |
 
-## Distributed Services Common Software (8/74)
+## Distributed Services Common Software (9/74)
 
 | Module | Procedures | Status |
 |---|---|---|
-| CompactorImpl | 29 | **open** |
-| FileCommon | 2 | **open** |
+| CompactorImpl | 29 | n/a (heap compactor) |
+| FileCommon | 2 | n/a (file helpers) |
 | InbasketCourierImpl | 68 | checked (Inbasket 2 argument descriptions by procedure (GetSize at 9 with Logon's arguments)) |
-| InbasketImpl | 15 | **open** |
+| InbasketImpl | 15 | read (client stub; calls GetSize as procedure 9 (see InbasketServerImpl)) |
 | InbasketOldCourierImpl | 21 | checked (Inbasket 1 layouts, List stream) |
 | InbasketOldServerImpl | 52 | checked (Inbasket 1 served (src/xns/mail/old.rs)) |
 | InbasketServerImpl | 82 | checked (procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize's missing credentials check not copied) |
-| LKAMImpl | 28 | **open** |
+| LKAMImpl | 28 | n/a (keyed access method (name hash, key pages)) |
 | LogDisplayImpl | 10 | read (log by name and LogWatch export (entries 2-4 only)) |
-| MCHBitmapImpl | 6 | **open** |
-| MCHVolumeImpl | 24 | **open** |
-| MGWCHImplA | 29 | **open** |
-| MGWCHImplB | 30 | **open** |
-| MGWControlImplA | 7 | **open** |
-| MGWDescriptionsImpl | 19 | **open** |
-| MGWUtilitiesImpl | 3 | **open** |
-| MSBackDoorImpl | 4 | **open** |
-| MSBackupImpl | 41 | **open** |
-| MSBucketsImpl | 24 | **open** |
-| MSCommandExtrasImpl | 14 | **open** |
-| MSExtInterfaceImpl | 103 | **open** |
+| MCHBitmapImpl | 6 | n/a (volume page bitmap) |
+| MCHVolumeImpl | 24 | n/a (Mail/CH volume on UNIX (scavenge, desktop post)) |
+| MGWCHImplA | 29 | read (X.400 gateway Clearinghouse routing (squashed names, org lists)) |
+| MGWCHImplB | 30 | read (X.400 gateway Clearinghouse routing (continued)) |
+| MGWControlImplA | 7 | read (well-known gateway names) |
+| MGWDescriptionsImpl | 19 | read (X.400 gateway descriptions) |
+| MGWUtilitiesImpl | 3 | read (X.400 gateway utilities) |
+| MSBackDoorImpl | 4 | read (internal PostMail/ReadMail for the server's own mail (CH mailer)) |
+| MSBackupImpl | 41 | read (backup to a File Service: parameters, force, auto, restore (Drongo: src/mail/backup.rs, Services 11.2 command names)) |
+| MSBucketsImpl | 24 | n/a (per-server delivery buckets for forwarding) |
+| MSCommandExtrasImpl | 14 | read (Set/Show Parameters: read-mail wait, 300-3000, 1-500, 1-7, 1-4 (meanings in external texts); not in Drongo) |
+| MSExtInterfaceImpl | 103 | read (SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set) |
 | MSFormatConversionImplA | 0 | read (old message to new (crate::mail::old::to_new)) |
 | MSFormatConversionImplB | 0 | read (new message to old; forwarded headings and report texts not done) |
-| MSFormatConversionImplC | 0 | **open** |
-| MSFormatConversionImplD | 0 | **open** |
-| MSHeapScavenger | 16 | **open** |
-| MSHelpImpl | 22 | **open** |
-| MSInterserverBCImpl | 34 | **open** |
-| MSInterserverCourierImpl | 0 | **open** |
-| MSInterserverImpl | 45 | **open** |
-| MSLookupsImpl | 51 | **open** |
-| MSMessageMgtImpl | 39 | **open** |
-| MSMsgsImpl | 9 | **open** |
+| MSFormatConversionImplC | 0 | checked (FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)) |
+| MSFormatConversionImplD | 0 | read (format conversion helpers (within the C/D frames)) |
+| MSHeapScavenger | 16 | n/a (Mail Service heap file repair) |
+| MSHelpImpl | 22 | read (help for the 21 SDS Mail Service commands (texts external)) |
+| MSInterserverBCImpl | 34 | read (program 126 v2 (see Courier programs, 126)) |
+| MSInterserverCourierImpl | 0 | read (program 126 descriptions (see Courier programs, 126)) |
+| MSInterserverImpl | 45 | read (program 126 v3 (see Courier programs, 126)) |
+| MSLookupsImpl | 51 | read (Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)) |
+| MSMessageMgtImpl | 39 | read (postmark, message ID, delivery and non-delivery reports, remail; Drongo reports only at Post) |
+| MSMsgsImpl | 9 | n/a (loads the external Mail Service message files 1-4) |
 | MSNetMgtCourierImpl | 75 | read (program 135 v2 layouts recorded (SDS 14 GVDS); not served (no client)) |
 | MSPolicyImpl | 53 | checked (willingness formula (Drongo at no load)) |
-| MSQueueImpl | 37 | **open** |
-| MSQueueReaderImpl | 41 | **open** |
-| MSRestartImpl | 77 | **open** |
-| MSScavengeImpl | 6 | **open** |
-| MSServerCacheImpl | 15 | **open** |
-| MSSiteCacheImpl | 30 | **open** |
-| MSSiteCacheInternalImpl | 0 | **open** |
-| MSStatsImpl | 7 | **open** |
+| MSQueueImpl | 37 | n/a (input, pending and forward queue files) |
+| MSQueueReaderImpl | 41 | read (delivery by site kind, DL expansion, moderated lists, timeouts, forwarding (see Mail Service; Drongo delivers locally only)) |
+| MSRestartImpl | 77 | read (start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge) |
+| MSScavengeImpl | 6 | n/a (Mail Service file check and rebuild) |
+| MSServerCacheImpl | 15 | read (other Mail Services' up/down cache (Show Other Servers)) |
+| MSSiteCacheImpl | 30 | read (recipient site cache (local, forward, gateway, pending, bad) and cache flush) |
+| MSSiteCacheInternalImpl | 0 | n/a (site cache storage (within MSSiteCacheImpl)) |
+| MSStatsImpl | 7 | read (delay and message-length statistics (Drongo: src/mail/stats.rs)) |
 | MTBCImpl | 22 | checked (MailTransport 4 served (src/xns/mail/old.rs)) |
-| MailCommonCourierImpl | 31 | **open** |
-| MailErrorsForBCImpl | 192 | **open** |
-| MailFormatImpl | 54 | **open** |
-| MailGatewayImpl | 47 | **open** |
-| MailServerDispatcherImpl | 0 | **open** |
-| MailStreamImpl | 40 | **open** |
-| MailStubDispatcherImpl | 16 | **open** |
-| MailTransportCourierImpl | 0 | **open** |
-| MailTransportEnvelopeFormatImpl | 0 | **open** |
-| MailTransportImpl | 43 | **open** |
+| MailCommonCourierImpl | 31 | read (mail socket 26 (GetSocket), mailbox property description, shared descriptions) |
+| MailErrorsForBCImpl | 192 | read (new-to-old error and reason mapping for MailTransport 4 and Inbasket 1 (old.rs keeps version 5's numbers, as GetErrorInfo)) |
+| MailFormatImpl | 54 | read (heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same) |
+| MailGatewayImpl | 47 | read (X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done) |
+| MailServerDispatcherImpl | 0 | read (exports MailTransport 4-5 and Inbasket 1-2 (see Mail Service)) |
+| MailStreamImpl | 40 | read (message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)) |
+| MailStubDispatcherImpl | 16 | read (client calls with and without a session, expedited calls, local short-cut) |
+| MailTransportCourierImpl | 0 | read (MailTransport 5 descriptions and GetError (within MailCommonCourierImpl's frame)) |
+| MailTransportEnvelopeFormatImpl | 0 | read (envelope and report encoding (X.400 report items read past by Drongo)) |
+| MailTransportImpl | 43 | read (client stub: Post, retrieval, ServerPoll broadcast and direct poll, GetLocations (see Mail Service)) |
 | MailTransportServerImpl | 0 | checked (procedures, ServerPoll, MailPoll asks only for the slot) |
-| MailTransportServerInternalImpl | 0 | **open** |
-| MailboxImpl | 77 | **open** |
+| MailTransportServerInternalImpl | 0 | read (internal plumbing of MailTransportServerImpl (no own wire behaviour)) |
+| MailboxImpl | 77 | read (mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store) |
 | MailboxMgrImpl | 51 | checked (ActOnACL: owner, alias, group members) |
-| NSFileSystem | 36 | **open** |
-| ObjectDirImpl | 20 | **open** |
-| RNameImpl | 46 | **open** |
-| Reader | 11 | **open** |
-| ReaderAlloc | 14 | **open** |
-| SharedKeysKeysImpl | 0 | **open** |
-| StableStorageImpl | 25 | **open** |
-| StableStorageRestart | 11 | **open** |
-| VMCacheMgr | 22 | **open** |
-| VMCacheOps | 21 | **open** |
-| VMControl | 2 | **open** |
-| VMFile | 29 | **open** |
-| VMPageMgr | 3 | **open** |
-| VMPageOps | 8 | **open** |
-| Writer | 29 | **open** |
-| XPatternsImpl | 4 | **open** |
+| NSFileSystem | 36 | n/a (Mail Service file system on UNIX files) |
+| ObjectDirImpl | 20 | n/a (heap object directory) |
+| RNameImpl | 46 | read (RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same) |
+| Reader | 11 | n/a (heap reader) |
+| ReaderAlloc | 14 | n/a (heap reader allocation) |
+| SharedKeysKeysImpl | 0 | n/a (shared keys holder) |
+| StableStorageImpl | 25 | n/a (stable storage) |
+| StableStorageRestart | 11 | n/a (stable storage restart) |
+| VMCacheMgr | 22 | n/a (virtual memory cache) |
+| VMCacheOps | 21 | n/a (virtual memory cache) |
+| VMControl | 2 | n/a (virtual memory for the heap files) |
+| VMFile | 29 | n/a (virtual memory files) |
+| VMPageMgr | 3 | n/a (virtual memory pages) |
+| VMPageOps | 8 | n/a (virtual memory pages) |
+| Writer | 29 | n/a (heap writer) |
+| XPatternsImpl | 4 | read (wildcard matching of strings and names (Drongo: chs patterns)) |
 
 ## Mail Service (0/1)
 

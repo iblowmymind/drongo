@@ -289,8 +289,8 @@ Drongo: src/xns/filing
 | cour_register_helper | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_rem_addr_req |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_reset_uid | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
-| Cour_Retrieve_Item | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_retrieve_item | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Cour_Retrieve_Item | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_send_call | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_send_call_get_ret | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_send_noproc_return | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
@@ -1388,8 +1388,8 @@ Drongo: src/xns/filing
 | cour_register_helper | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_rem_addr_req |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_reset_uid | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
-| Cour_Retrieve_Item | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_retrieve_item | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Cour_Retrieve_Item | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_send_call | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_send_call_get_ret | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_send_noproc_return | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
@@ -2472,8 +2472,8 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | cour_register_helper |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_rem_addr_req |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_reset_uid |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
-| cour_retrieve_item |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | Cour_Retrieve_Item |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_retrieve_item |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_send_call |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_send_call_get_ret |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_send_noproc_return |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |

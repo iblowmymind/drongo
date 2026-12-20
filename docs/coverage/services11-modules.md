@@ -4,14 +4,14 @@ Every module of the Services 11.2 configurations (697 modules), by service: the 
 
 Status: **open** (not yet read), **read** (disassembly read, behaviour noted in COVERAGE.md), **checked** (Drongo matches it, with a test), **n/a** (hardware or Pilot internals Drongo has no need of).
 
-## Authentication (3/4)
+## Authentication (4/4)
 
 | Module | Configuration | Entries | Drongo | Status |
 |---|---|---|---|---|
 | AuthRemoteProgramImpl | DistSvcConfig/AuthServer | 19 | src/xns/authentication.rs | checked (internal to Courier CallProblem (GenerateCallError)) |
 | AuthServerOpsImpl | DistSvcConfig/AuthServer | 35 | src/xns/authentication.rs | checked (CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s) |
 | KeyStoreImpl | DistSvcConfig/AuthServer | 28 | src/xns/authentication.rs | checked (key procedures' CallErrors (SDS 14 GVDS RaiseCallError)) |
-| SharedKeysKeysImpl | DistSvcConfig/AuthServer | 1 | src/xns/authentication.rs | **open** |
+| SharedKeysKeysImpl | DistSvcConfig/AuthServer | 1 | src/xns/authentication.rs | n/a (shared keys holder) |
 
 ## Boot (0/5)
 
@@ -23,7 +23,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | FloppyImplPublicC | ServicesBaseConfig/FloppyImpl | 16 | src/floppy.rs | **open** |
 | FloppyImplPublicD | ServicesBaseConfig/FloppyImpl | 9 | src/floppy.rs | **open** |
 
-## Clearinghouse (16/71)
+## Clearinghouse (31/71)
 
 | Module | Configuration | Entries | Drongo | Status |
 |---|---|---|---|---|
@@ -76,30 +76,30 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | ChSvcUtilities | DistSvcConfig/CHExtInterface | 58 | src/exec/chs.rs | read (name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming) |
 | ClearinghouseSDF | ClearinghouseSDF | 2 | src/catalog.rs | **open** |
 | Compactor | DistSvcConfig/Objects | 19 | src/chs (SQLite) | **open** |
-| FileCommon | DistSvcConfig/VMConfig | 3 | src/chs (SQLite) | **open** |
+| FileCommon | DistSvcConfig/VMConfig | 3 | src/chs (SQLite) | n/a (file helpers) |
 | HeapStringImpl | DistSvcConfig/SupportUtilities | 14 | src/chs | **open** |
-| MCHBitmapImpl | DistSvcConfig/SupportUtilities | 7 | src/chs | **open** |
-| NSFileSystem | DistSvcConfig/VMConfig | 29 | src/chs (SQLite) | **open** |
-| ObjectDirImpl | DistSvcConfig/Objects | 21 | src/chs (SQLite) | **open** |
+| MCHBitmapImpl | DistSvcConfig/SupportUtilities | 7 | src/chs | n/a (volume page bitmap) |
+| NSFileSystem | DistSvcConfig/VMConfig | 29 | src/chs (SQLite) | n/a (Mail Service file system on UNIX files) |
+| ObjectDirImpl | DistSvcConfig/Objects | 21 | src/chs (SQLite) | n/a (heap object directory) |
 | OldCHEntriesImpl | DistSvcConfig/CHServer | 22 | src/chs, src/xns/clearinghouse.rs | checked (UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open) |
 | PatternsImpl | DistSvcConfig/SupportUtilities | 8 | src/chs | **open** |
-| Reader | DistSvcConfig/Objects | 10 | src/chs (SQLite) | **open** |
-| ReaderAlloc | DistSvcConfig/Objects | 15 | src/chs (SQLite) | **open** |
-| StableStorageImpl | DistSvcConfig/Objects | 25 | src/chs (SQLite) | **open** |
-| StableStorageRestart | DistSvcConfig/Objects | 12 | src/chs (SQLite) | **open** |
+| Reader | DistSvcConfig/Objects | 10 | src/chs (SQLite) | n/a (heap reader) |
+| ReaderAlloc | DistSvcConfig/Objects | 15 | src/chs (SQLite) | n/a (heap reader allocation) |
+| StableStorageImpl | DistSvcConfig/Objects | 25 | src/chs (SQLite) | n/a (stable storage) |
+| StableStorageRestart | DistSvcConfig/Objects | 12 | src/chs (SQLite) | n/a (stable storage restart) |
 | StubStarter | DistSvcConfig/CHServer | 1 | src/chs, src/xns/clearinghouse.rs | n/a (starts the Clearinghouse stub (no procedures)) |
-| VMCacheMgr | DistSvcConfig/VMConfig | 23 | src/chs (SQLite) | **open** |
-| VMCacheOps | DistSvcConfig/VMConfig | 21 | src/chs (SQLite) | **open** |
-| VMControl | DistSvcConfig/VMConfig | 3 | src/chs (SQLite) | **open** |
-| VMFile | DistSvcConfig/VMConfig | 24 | src/chs (SQLite) | **open** |
+| VMCacheMgr | DistSvcConfig/VMConfig | 23 | src/chs (SQLite) | n/a (virtual memory cache) |
+| VMCacheOps | DistSvcConfig/VMConfig | 21 | src/chs (SQLite) | n/a (virtual memory cache) |
+| VMControl | DistSvcConfig/VMConfig | 3 | src/chs (SQLite) | n/a (virtual memory for the heap files) |
+| VMFile | DistSvcConfig/VMConfig | 24 | src/chs (SQLite) | n/a (virtual memory files) |
 | VMIO | DistSvcConfig/VMConfig | 13 | src/chs (SQLite) | **open** |
-| VMPageMgr | DistSvcConfig/VMConfig | 6 | src/chs (SQLite) | **open** |
-| VMPageOps | DistSvcConfig/VMConfig | 9 | src/chs (SQLite) | **open** |
-| Writer | DistSvcConfig/Objects | 29 | src/chs (SQLite) | **open** |
+| VMPageMgr | DistSvcConfig/VMConfig | 6 | src/chs (SQLite) | n/a (virtual memory pages) |
+| VMPageOps | DistSvcConfig/VMConfig | 9 | src/chs (SQLite) | n/a (virtual memory pages) |
+| Writer | DistSvcConfig/Objects | 29 | src/chs (SQLite) | n/a (heap writer) |
 | XNameImpl | DistSvcConfig/CHServer | 11 | src/chs, src/xns/clearinghouse.rs | **open** |
-| XPatternsImpl | DistSvcConfig/CHServer | 5 | src/chs, src/xns/clearinghouse.rs | **open** |
+| XPatternsImpl | DistSvcConfig/CHServer | 5 | src/chs, src/xns/clearinghouse.rs | read (wildcard matching of strings and names (Drongo: chs patterns)) |
 
-## Clients (1/58)
+## Clients (2/58)
 
 | Module | Configuration | Entries | Drongo | Status |
 |---|---|---|---|---|
@@ -131,7 +131,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | DESSoft | ServicesBaseConfig/AuthStub | 11 | src/xns/client.rs | **open** |
 | DistributedSessionImpl | ServicesBaseConfig/NSFilingDistributedConfig | 44 | src/xns/client/filing.rs | **open** |
 | HandleManagerImpl | ServicesBaseConfig/NSFilingCommonConfig | 14 | src/xns/client/filing.rs | **open** |
-| LKAMImpl | ServicesBaseConfig/CredentialsCache | 31 | src/xns/client.rs | **open** |
+| LKAMImpl | ServicesBaseConfig/CredentialsCache | 31 | src/xns/client.rs | n/a (keyed access method (name hash, key pages)) |
 | MacroOpsImpl | ServicesBaseConfig/NSFilingCommonConfig | 18 | src/xns/client/filing.rs | **open** |
 | NSAddrImpl | ServicesBaseConfig/CHStub | 12 | src/xns/client/clearinghouse.rs | **open** |
 | NSFileCourierClientImpl | ServicesBaseConfig/NSFilingRemoteConfig | 65 | src/xns/client/filing.rs | **open** |
@@ -404,7 +404,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | LibrarianSDF | LibrarianSDF | 2 | none yet | **open** |
 | XStringHashTableImpl | LibrarianService | 31 | none yet | **open** |
 
-## Mail (8/51)
+## Mail (13/51)
 
 | Module | Configuration | Entries | Drongo | Status |
 |---|---|---|---|---|
@@ -413,51 +413,51 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | InbasketOldCourierImpl | DistSvcConfig/ProtocolConfig | 15 | src/xns/mail.rs | checked (Inbasket 1 layouts, List stream) |
 | InbasketOldServerImpl | DistSvcConfig/ProtocolConfig | 52 | src/xns/mail.rs | checked (Inbasket 1 served (src/xns/mail/old.rs)) |
 | InbasketServerImpl | DistSvcConfig/ProtocolConfig | 36 | src/xns/mail.rs | checked (procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize's missing credentials check not copied) |
-| MSBackDoorImpl | DistSvcConfig/MSTransportConfig | 5 | src/mail.rs, src/xns/mail.rs | **open** |
-| MSBackupImpl | DistSvcConfig/MSCommandConfig | 34 | src/exec/ms.rs, src/mail | **open** |
+| MSBackDoorImpl | DistSvcConfig/MSTransportConfig | 5 | src/mail.rs, src/xns/mail.rs | read (internal PostMail/ReadMail for the server's own mail (CH mailer)) |
+| MSBackupImpl | DistSvcConfig/MSCommandConfig | 34 | src/exec/ms.rs, src/mail | read (backup to a File Service: parameters, force, auto, restore (Drongo: src/mail/backup.rs, Services 11.2 command names)) |
 | MSDatabaseConversionImpl | DistSvcConfig/MSTransportConfig | 30 | src/mail.rs, src/xns/mail.rs | **open** |
-| MSExtInterfaceImpl | DistSvcConfig/MSCommandConfig | 68 | src/exec/ms.rs, src/mail | **open** |
+| MSExtInterfaceImpl | DistSvcConfig/MSCommandConfig | 68 | src/exec/ms.rs, src/mail | read (SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set) |
 | MSFormatConversionImplA | DistSvcConfig/ProtocolConfig | 50 | src/xns/mail.rs | read (old message to new (crate::mail::old::to_new)) |
 | MSFormatConversionImplB | DistSvcConfig/ProtocolConfig | 62 | src/xns/mail.rs | read (new message to old; forwarded headings and report texts not done) |
-| MSFormatConversionImplC | DistSvcConfig/ProtocolConfig | 34 | src/xns/mail.rs | **open** |
-| MSFormatConversionImplD | DistSvcConfig/ProtocolConfig | 18 | src/xns/mail.rs | **open** |
-| MSHeapScavenger | DistSvcConfig/MSCommandConfig | 17 | src/exec/ms.rs, src/mail | **open** |
-| MSInterserverBCImpl | DistSvcConfig/ProtocolConfig | 33 | src/xns/mail.rs | **open** |
-| MSInterserverCourierImpl | DistSvcConfig/ProtocolConfig | 8 | src/xns/mail.rs | **open** |
-| MSInterserverImpl | DistSvcConfig/ProtocolConfig | 33 | src/xns/mail.rs | **open** |
-| MSLookupsImpl | DistSvcConfig/MSCommandConfig | 57 | src/exec/ms.rs, src/mail | **open** |
+| MSFormatConversionImplC | DistSvcConfig/ProtocolConfig | 34 | src/xns/mail.rs | checked (FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)) |
+| MSFormatConversionImplD | DistSvcConfig/ProtocolConfig | 18 | src/xns/mail.rs | read (format conversion helpers (within the C/D frames)) |
+| MSHeapScavenger | DistSvcConfig/MSCommandConfig | 17 | src/exec/ms.rs, src/mail | n/a (Mail Service heap file repair) |
+| MSInterserverBCImpl | DistSvcConfig/ProtocolConfig | 33 | src/xns/mail.rs | read (program 126 v2 (see Courier programs, 126)) |
+| MSInterserverCourierImpl | DistSvcConfig/ProtocolConfig | 8 | src/xns/mail.rs | read (program 126 descriptions (see Courier programs, 126)) |
+| MSInterserverImpl | DistSvcConfig/ProtocolConfig | 33 | src/xns/mail.rs | read (program 126 v3 (see Courier programs, 126)) |
+| MSLookupsImpl | DistSvcConfig/MSCommandConfig | 57 | src/exec/ms.rs, src/mail | read (Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)) |
 | MSMessageKeysImpl | DistSvcConfig/MSCommandConfig | 6 | src/exec/ms.rs, src/mail | **open** |
-| MSMessageMgtImpl | DistSvcConfig/MSTransportConfig | 41 | src/mail.rs, src/xns/mail.rs | **open** |
+| MSMessageMgtImpl | DistSvcConfig/MSTransportConfig | 41 | src/mail.rs, src/xns/mail.rs | read (postmark, message ID, delivery and non-delivery reports, remail; Drongo reports only at Post) |
 | MSNetMgtCourierImpl | DistSvcConfig/MSCommandConfig | 68 | src/exec/ms.rs, src/mail | read (program 135 v2 layouts recorded (SDS 14 GVDS); not served (no client)) |
 | MSPatternsImpl | MailStubConfig | 9 | src/xns/mail.rs | **open** |
 | MSPolicyImpl | DistSvcConfig/MSTransportConfig | 31 | src/mail.rs, src/xns/mail.rs | checked (willingness formula (Drongo at no load)) |
-| MSQueueImpl | DistSvcConfig/MSTransportConfig | 29 | src/mail.rs, src/xns/mail.rs | **open** |
-| MSQueueReaderImpl | DistSvcConfig/MSTransportConfig | 35 | src/mail.rs, src/xns/mail.rs | **open** |
-| MSRestartImpl | DistSvcConfig/MSCommandConfig | 28 | src/exec/ms.rs, src/mail | **open** |
-| MSScavengeImpl | DistSvcConfig/MSCommandConfig | 9 | src/exec/ms.rs, src/mail | **open** |
-| MSServerCacheImpl | DistSvcConfig/MSTransportConfig | 16 | src/mail.rs, src/xns/mail.rs | **open** |
-| MSSiteCacheImpl | DistSvcConfig/MSTransportConfig | 14 | src/mail.rs, src/xns/mail.rs | **open** |
-| MSSiteCacheInternalImpl | DistSvcConfig/MSTransportConfig | 15 | src/mail.rs, src/xns/mail.rs | **open** |
-| MSStatsImpl | DistSvcConfig/MSCommandConfig | 6 | src/exec/ms.rs, src/mail | **open** |
+| MSQueueImpl | DistSvcConfig/MSTransportConfig | 29 | src/mail.rs, src/xns/mail.rs | n/a (input, pending and forward queue files) |
+| MSQueueReaderImpl | DistSvcConfig/MSTransportConfig | 35 | src/mail.rs, src/xns/mail.rs | read (delivery by site kind, DL expansion, moderated lists, timeouts, forwarding (see Mail Service; Drongo delivers locally only)) |
+| MSRestartImpl | DistSvcConfig/MSCommandConfig | 28 | src/exec/ms.rs, src/mail | read (start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge) |
+| MSScavengeImpl | DistSvcConfig/MSCommandConfig | 9 | src/exec/ms.rs, src/mail | n/a (Mail Service file check and rebuild) |
+| MSServerCacheImpl | DistSvcConfig/MSTransportConfig | 16 | src/mail.rs, src/xns/mail.rs | read (other Mail Services' up/down cache (Show Other Servers)) |
+| MSSiteCacheImpl | DistSvcConfig/MSTransportConfig | 14 | src/mail.rs, src/xns/mail.rs | read (recipient site cache (local, forward, gateway, pending, bad) and cache flush) |
+| MSSiteCacheInternalImpl | DistSvcConfig/MSTransportConfig | 15 | src/mail.rs, src/xns/mail.rs | n/a (site cache storage (within MSSiteCacheImpl)) |
+| MSStatsImpl | DistSvcConfig/MSCommandConfig | 6 | src/exec/ms.rs, src/mail | read (delay and message-length statistics (Drongo: src/mail/stats.rs)) |
 | MTBCImpl | DistSvcConfig/ProtocolConfig | 21 | src/xns/mail.rs | checked (MailTransport 4 served (src/xns/mail/old.rs)) |
-| MailCommonCourierImpl | MailStubConfig | 7 | src/xns/mail.rs | **open** |
+| MailCommonCourierImpl | MailStubConfig | 7 | src/xns/mail.rs | read (mail socket 26 (GetSocket), mailbox property description, shared descriptions) |
 | MailErrorsForBackwardCompatibilityImpl | DistSvcConfig/ProtocolConfig | 1 | src/xns/mail.rs | **open** |
 | MailErrorsForBackwardCompatibilityImpl | MailStubConfig | 1 | src/xns/mail.rs | **open** |
-| MailFormatImpl | MailStubConfig | 53 | src/xns/mail.rs | **open** |
-| MailServerDispatcherImpl | DistSvcConfig/ProtocolConfig | 6 | src/xns/mail.rs | **open** |
-| MailStreamImpl | MailStubConfig | 39 | src/xns/mail.rs | **open** |
-| MailStubDispatcherImpl | MailStubConfig | 16 | src/xns/mail.rs | **open** |
+| MailFormatImpl | MailStubConfig | 53 | src/xns/mail.rs | read (heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same) |
+| MailServerDispatcherImpl | DistSvcConfig/ProtocolConfig | 6 | src/xns/mail.rs | read (exports MailTransport 4-5 and Inbasket 1-2 (see Mail Service)) |
+| MailStreamImpl | MailStubConfig | 39 | src/xns/mail.rs | read (message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)) |
+| MailStubDispatcherImpl | MailStubConfig | 16 | src/xns/mail.rs | read (client calls with and without a session, expedited calls, local short-cut) |
 | MailStubSvs8vs10Impl | MailStubConfig | 7 | src/xns/mail.rs | **open** |
-| MailTransportCourierImpl | MailStubConfig | 18 | src/xns/mail.rs | **open** |
-| MailTransportEnvelopeFormatImpl | MailStubConfig | 43 | src/xns/mail.rs | **open** |
+| MailTransportCourierImpl | MailStubConfig | 18 | src/xns/mail.rs | read (MailTransport 5 descriptions and GetError (within MailCommonCourierImpl's frame)) |
+| MailTransportEnvelopeFormatImpl | MailStubConfig | 43 | src/xns/mail.rs | read (envelope and report encoding (X.400 report items read past by Drongo)) |
 | MailTransportExtrasImpl | MailStubConfig | 39 | src/xns/mail.rs | **open** |
 | MailTransportServerImpl | DistSvcConfig/ProtocolConfig | 37 | src/xns/mail.rs | checked (procedures, ServerPoll, MailPoll asks only for the slot) |
-| MailTransportServerInternalImpl | DistSvcConfig/ProtocolConfig | 28 | src/xns/mail.rs | **open** |
+| MailTransportServerInternalImpl | DistSvcConfig/ProtocolConfig | 28 | src/xns/mail.rs | read (internal plumbing of MailTransportServerImpl (no own wire behaviour)) |
 | MailboxConversionImpl | DistSvcConfig/MSTransportConfig | 37 | src/mail.rs, src/xns/mail.rs | **open** |
-| MailboxImpl | DistSvcConfig/MSTransportConfig | 82 | src/mail.rs, src/xns/mail.rs | **open** |
+| MailboxImpl | DistSvcConfig/MSTransportConfig | 82 | src/mail.rs, src/xns/mail.rs | read (mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store) |
 | MailboxMgrImpl | DistSvcConfig/MSTransportConfig | 46 | src/mail.rs, src/xns/mail.rs | checked (ActOnACL: owner, alias, group members) |
 | RNameExtrasImpl | MailStubConfig | 8 | src/xns/mail.rs | **open** |
-| RNameImpl | MailStubConfig | 37 | src/xns/mail.rs | **open** |
+| RNameImpl | MailStubConfig | 37 | src/xns/mail.rs | read (RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same) |
 | XStreamImpl | MailStubConfig | 36 | src/xns/mail.rs | **open** |
 
 ## Mail Gateway (0/37)
@@ -465,11 +465,11 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | Module | Configuration | Entries | Drongo | Status |
 |---|---|---|---|---|
 | MGWBCImpl | DistSvcConfig/MailGatewayConfig | 20 | none yet | **open** |
-| MGWCHImplA | DistSvcConfig/MailGatewayConfig | 34 | none yet | **open** |
-| MGWCHImplB | DistSvcConfig/MailGatewayConfig | 35 | none yet | **open** |
-| MGWControlImplA | DistSvcConfig/MailGatewayConfig | 40 | none yet | **open** |
+| MGWCHImplA | DistSvcConfig/MailGatewayConfig | 34 | none yet | read (X.400 gateway Clearinghouse routing (squashed names, org lists)) |
+| MGWCHImplB | DistSvcConfig/MailGatewayConfig | 35 | none yet | read (X.400 gateway Clearinghouse routing (continued)) |
+| MGWControlImplA | DistSvcConfig/MailGatewayConfig | 40 | none yet | read (well-known gateway names) |
 | MGWControlImplB | DistSvcConfig/MailGatewayConfig | 34 | none yet | **open** |
-| MGWDescriptionsImpl | DistSvcConfig/MailGatewayConfig | 17 | none yet | **open** |
+| MGWDescriptionsImpl | DistSvcConfig/MailGatewayConfig | 17 | none yet | read (X.400 gateway descriptions) |
 | MGWExtInterfaceImplA | DistSvcConfig/MailGatewayConfig | 35 | none yet | **open** |
 | MGWExtInterfaceImplB | DistSvcConfig/MailGatewayConfig | 56 | none yet | **open** |
 | MGWExtInterfaceImplC | DistSvcConfig/MailGatewayConfig | 30 | none yet | **open** |
@@ -493,12 +493,12 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | MGWRTSImplB | DistSvcConfig/MailGatewayConfig | 17 | none yet | **open** |
 | MGWRTSImplC | DistSvcConfig/MailGatewayConfig | 16 | none yet | **open** |
 | MGWStreamImpl | DistSvcConfig/MailGatewayConfig | 47 | none yet | **open** |
-| MGWUtilitiesImpl | DistSvcConfig/MailGatewayConfig | 34 | none yet | **open** |
+| MGWUtilitiesImpl | DistSvcConfig/MailGatewayConfig | 34 | none yet | read (X.400 gateway utilities) |
 | MGWXNSBCImpl | DistSvcConfig/MailGatewayConfig | 20 | none yet | **open** |
 | MGWXNSPolicyImpl | DistSvcConfig/MailGatewayConfig | 24 | none yet | **open** |
 | MGWXNSQueueMgtImpl | DistSvcConfig/MailGatewayConfig | 17 | none yet | **open** |
 | MGWXNSQueueReaderImpl | DistSvcConfig/MailGatewayConfig | 25 | none yet | **open** |
-| MailGatewayImpl | DistSvcConfig/MailGatewayConfig | 53 | none yet | **open** |
+| MailGatewayImpl | DistSvcConfig/MailGatewayConfig | 53 | none yet | read (X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done) |
 | P1Impl | DistSvcConfig/P1P2Config | 65 | none yet | **open** |
 | P2Impl | DistSvcConfig/P1P2Config | 45 | none yet | **open** |
 
