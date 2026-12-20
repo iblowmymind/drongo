@@ -76,7 +76,10 @@ In the order I would do them (mail first, since GlobalView uses it now):
 8. **LogWatch** (program 32, GVDS native p32.v1), **ESR** (139/140, ESRConfig), **Server Monitor**
    (34) procedures.
 9. **ECS**: host procedures (rows say "procedures not yet read"), SNA/BSC statistics;
-   `siemens9750HostData` layout from scsx `Register`.
+   `siemens9750HostData` layout. *The layout is in ECServiceConfig (SiemensHostSvcUtilitiesImpl), not
+   scsx, which has no Clearinghouse properties or Siemens code. Done 2026-12-20: Siemens add, IBM buffer
+   prompt, Siemens List, 20002/20003 layout and Show RS232C Port Statistics read and followed. Still open:
+   Change/Delete/Assign/Start/Stop flows, the Fujitsu-family flows and property 60, 20103.*
 10. **49** remote line monitor, **50/51** diagnostics, the time surveyor, Services 11 Executive texts
     and prompt help where only manual words are used.
 11. Cannot be done (no code anywhere): X.400 gateway commands, 850/860 Memorywriter, FPS
