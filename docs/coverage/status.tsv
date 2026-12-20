@@ -48,7 +48,7 @@ interprete_file_attributes_for_store	checked	unique names, missing name, limit
 AuthRecipientImpl	checked	verifier window 600 s, invalid ahead or past two days, expired behind
 AuthServerOpsImpl	read	credentials lifetime from AuthInternal (86400 s)
 AuthInternalImpl	read	lifetime global 86400 s
-TimeServerImpl	checked	response fields and order
+TimeServerImpl	checked	response fields and order; wedged before 1968; packet types (SDS 14 GVDS)
 Gap3_Create	read	terminal session kinds, two transports, service, errors 0/2/17/19/20
 CHServerDispatcher	checked	procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
 CHADC	checked	update order: arguments and lookups before rights; illegal properties (this commit)
@@ -59,3 +59,4 @@ SMOperatorImpl	read	commands and prompts from SMS.messages (Drongo sms)
 KeyStoreImpl	checked	key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
 AuthRemoteProgramImpl	checked	internal to Courier CallProblem (GenerateCallError)
 CHEntryConvertImpl	read	old property numbers for ListObjects; RetrieveItem old layouts open
+TimeServerClockImpl	read	tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)

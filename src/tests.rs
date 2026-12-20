@@ -457,6 +457,29 @@ fn xns_rip_and_time_v1_v2_responses() {
     assert_eq!(u16::from_be_bytes([reply[34], reply[35]]), 2);
 }
 
+/// A Services time server whose clock reads before 1968 is wedged: it
+/// still answers a workstation that asks it by address, but no longer
+/// answers broadcasts, so workstations take their time from a server
+/// whose clock is right.
+#[test]
+fn a_time_server_with_a_clock_before_1968_answers_only_requests_sent_to_it() {
+    let mut t2 = vec![0u8; 40];
+    t2[2..4].copy_from_slice(&40u16.to_be_bytes());
+    t2[5] = IDP_PEX;
+    t2[16..18].copy_from_slice(&XNS_TIME_SOCKET.to_be_bytes());
+    t2[22..28].copy_from_slice(&[0x00, 0x00, 0xaa, 0x11, 0x22, 0x33]);
+    t2[34..36].copy_from_slice(&PEX_CLIENT_TIME.to_be_bytes());
+    t2[36..38].copy_from_slice(&2u16.to_be_bytes());
+    t2[38..40].copy_from_slice(&1u16.to_be_bytes());
+    let before_1968 = i64::from(WEDGED_BEFORE) - SECONDS_1901_TO_1970 - store::now_unix() - 1;
+    let ask = |p: &[u8], offset| xns_rip_or_time(p, xns::idp::Here::default(), &[], true, offset, None, &|_| {});
+    assert!(ask(&t2, before_1968).is_some());
+    let mut broadcast = t2.clone();
+    broadcast[18..24].copy_from_slice(&[0xff; 6]);
+    assert!(ask(&broadcast, 0).is_some());
+    assert!(ask(&broadcast, before_1968).is_none());
+}
+
 /// Whatever a guest puts on the wire, the servers stay up: a frame that
 /// made a server panic would end the thread every later frame goes to,
 /// and the machine would be off the network until it was reset.

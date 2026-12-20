@@ -787,7 +787,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 
 | Module | Configuration | Entries | Drongo | Status |
 |---|---|---|---|---|
-| TimeServerClockImpl | ServicesBaseConfig/NSTimeServerImpl | 23 | src/time.rs, src/lib.rs | **open** |
-| TimeServerImpl | ServicesBaseConfig/NSTimeServerImpl | 30 | src/time.rs, src/lib.rs | checked (response fields and order) |
+| TimeServerClockImpl | ServicesBaseConfig/NSTimeServerImpl | 23 | src/time.rs, src/lib.rs | read (tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)) |
+| TimeServerImpl | ServicesBaseConfig/NSTimeServerImpl | 30 | src/time.rs, src/lib.rs | checked (response fields and order; wedged before 1968; packet types (SDS 14 GVDS)) |
 | TimeServerLogDummy | ServicesBaseConfig/NSTimeServerImpl | 8 | src/time.rs, src/lib.rs | **open** |
 

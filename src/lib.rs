@@ -657,6 +657,8 @@ const XNS_TIME_SOCKET: u16 = 8;
 const RIP_REQUEST: u16 = 1;
 const RIP_RESPONSE: u16 = 2;
 const PEX_CLIENT_TIME: u16 = 1;
+/// 1968-01-01 in seconds since 1901: a time server's clock before this is not valid.
+const WEDGED_BEFORE: u32 = 0x7e05_9280;
 
 /// Answer an XNS Routing Information Protocol (socket 1) or XNS Time Protocol
 /// v1/v2 (socket 8, PEX client type 1) IDP packet, shared by 10 Mb/s and 3 Mb/s
@@ -714,6 +716,13 @@ pub(crate) fn xns_rip_or_time(idp: &[u8], here: xns::idp::Here, routes: &[([u8; 
     }
 
     let t = (store::now_unix() + clock_offset + SECONDS_1901_TO_1970) as u32;
+    // A time server whose clock reads before 1968 is wedged: it answers
+    // only requests sent to it, not broadcasts (SDS 14 GVDS
+    // TimeServerImpl.ReadValidTime and HandleTimeRequest).
+    if t < WEDGED_BEFORE && idp[18..24] == [0xff; 6] {
+        log("xns: time request broadcast while the clock is before 1968: no answer".into());
+        return None;
+    }
     let mut body = Vec::with_capacity(30);
     body.extend_from_slice(&payload[0..4]); // PEX ID
     body.extend_from_slice(&(if old { 2u16 } else { PEX_CLIENT_TIME }).to_be_bytes());

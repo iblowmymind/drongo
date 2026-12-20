@@ -546,7 +546,10 @@ The XNS External Mail Gateway. Services 11.2 has its code in `DistSvcConfig` (no
 
 ### Time Service
 
-- Services 11.2 `TimeServerImpl` answers with version 2, type 2 (response), the time, then the zone direction, hours and minutes, the daylight-time start and end days (masked to 11 and 9 bits), whether the tolerance is known, and the tolerance as a long. Drongo's answer has the same fields in the same order. The tolerance value Services gives comes from `TimeServerClockImpl` and has not been read.
+- Services 11.2 `TimeServerImpl` answers with version 2, type 2 (response), the time, then the zone direction, hours and minutes, the daylight-time start and end days (masked to 11 and 9 bits), whether the tolerance is known, and the tolerance as a long. Drongo's answer has the same fields in the same order.
+- SDS 14 GVDS `TimeServerImpl` (named) answers only version 2; Drongo also answers the old Pilot form (packet type 173B), for older clients. Its packet types: 1 time request (2 reply), 3 statistics (4), 5 reset (6), 7 stop (8), 9 start (10), 11 internal time request (12, between time servers), 13 note new version. Reset, stop and start are taken only when sent to the server, not broadcast, and carry no credentials; they and the surveyor (`TimeServerClockImpl.SurveyorProcess`, which sets the clock from other time servers) are how Time Servers keep each other right. Drongo's clock is the host's, so it serves only the time request; the others are not answered.
+- A server whose clock reads before 1968 (0x7E059280 seconds from 1901) is wedged (`ReadValidTime`, admin message 4) and answers only requests sent to it, not broadcasts, until the clock is right again (message 5). Drongo does the same (test); only a large Clock Offset can bring it about.
+- The tolerance: `TimeServerClockImpl.ErrorInternal` gives the error when the clock was last set plus a drift of 1000 ms a day and a wobble of up to 1000 ms over the first hour; a server whose clock has never been set by reset or survey says the tolerance is unknown. Drongo's clock is the host's (kept by the host), so it says known, 10 ms: a deliberate difference.
 
 ### Interactive Terminal Service
 
