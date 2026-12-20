@@ -18,6 +18,7 @@ pub mod filing;
 pub mod gap;
 pub mod printing;
 pub mod idp;
+pub mod librarian;
 pub mod mail;
 pub mod spp;
 
@@ -153,6 +154,7 @@ pub struct Programs {
     printing: Option<Arc<printing::Service>>,
     mail: Option<Arc<mail::Service>>,
     gateway: Option<Arc<dyn gap::Gateway>>,
+    librarian: Option<Arc<librarian::Service>>,
     traces: Option<Arc<crate::trace::Traces>>,
 }
 
@@ -188,6 +190,7 @@ impl Programs {
             (mail::TRANSPORT, _) if self.mail.is_some() => self.mail.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |m| m.call_transport(call.version, call.procedure, &call.args)),
             (mail::INBASKET, _) if self.mail.is_some() => self.mail.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |m| m.call_inbasket(call.version, call.procedure, &call.args)),
             (gap::PROGRAM, _) => gap::call(&self.dir, self.gateway.as_deref(), call.version, call.procedure, &call.args),
+            (librarian::PROGRAM, _) if self.librarian.is_some() => self.librarian.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |l| l.call(call.version, call.procedure, &call.args)),
             (printing::PROGRAM, _) if self.printing.is_some() => self.printing.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |p| p.call(call.version, call.procedure, &call.args)),
             _ => Outcome::Reject(Reject::NoSuchProgram),
         }
@@ -238,7 +241,7 @@ impl Xns {
     pub fn for_services(s: &Services) -> Option<Xns> {
         // The Clearinghouse is how workstations find every other service,
         // so it is served with any of them.
-        if !s.clearinghouse && !s.xns_filing && s.spooler.is_none() && s.mail.is_none() && s.gateway.is_none() {
+        if !s.clearinghouse && !s.xns_filing && s.spooler.is_none() && s.mail.is_none() && s.gateway.is_none() && s.librarian.is_none() {
             return None;
         }
         let address = Addr { net: s.here.net, host: s.here.host, socket: COURIER_SOCKET };
@@ -301,7 +304,8 @@ impl Xns {
             })
         });
         let mail = s.mail.clone().map(|store| Arc::new(mail::Service::new(store, dir.clone())));
-        Some(Xns { programs: Arc::new(Programs { dir, filing, printing, mail, gateway: s.gateway.clone(), traces: s.traces.clone() }), conns: Mutex::new(HashMap::new()), next_id: Mutex::new((super::store::now_unix() as u16) | 1) })
+        let librarian = s.librarian.clone().map(|store| Arc::new(librarian::Service::new(store, dir.clone())));
+        Some(Xns { programs: Arc::new(Programs { dir, filing, printing, mail, gateway: s.gateway.clone(), librarian, traces: s.traces.clone() }), conns: Mutex::new(HashMap::new()), next_id: Mutex::new((super::store::now_unix() as u16) | 1) })
     }
 
     /// An XNS frame for these services: answer it and say so.

@@ -260,6 +260,8 @@ pub struct Services {
     pub spooler: Option<std::sync::Arc<crate::print::spooler::Spooler>>,
     /// The Mail Service's mailboxes and messages; None serves no mail.
     pub mail: Option<std::sync::Arc<crate::mail::Store>>,
+    /// The Librarian Service's databases, when it is started.
+    pub librarian: Option<std::sync::Arc<crate::librarian::Store>>,
     /// Where GAP terminal sessions go (Remote System Administration, RS-232C
     /// lines); None refuses them.
     pub gateway: Option<std::sync::Arc<dyn crate::xns::gap::Gateway>>,
@@ -347,6 +349,7 @@ impl Services {
             directory_counters: None,
             spooler: None,
             mail: None,
+            librarian: None,
             boot_stats: None,
             here: Default::default(),
             gateway: None,
@@ -358,7 +361,7 @@ impl Services {
     }
 
     pub fn any(&self) -> bool {
-        self.pup_boot || self.xns_boot || self.file_server || self.pup_time || self.xns_time || self.grapevine || self.clearinghouse || self.xns_filing || self.spooler.is_some() || self.mail.is_some() || self.gateway.is_some()
+        self.pup_boot || self.xns_boot || self.file_server || self.pup_time || self.xns_time || self.grapevine || self.clearinghouse || self.xns_filing || self.spooler.is_some() || self.mail.is_some() || self.gateway.is_some() || self.librarian.is_some()
     }
 }
 

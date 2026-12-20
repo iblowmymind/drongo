@@ -145,7 +145,7 @@ pub struct Server {
     /// The File Service's connections and statistics (Show Activity,
     /// Show Statistics).
     /// The Librarian Service's databases.
-    pub librarian: crate::librarian::Store,
+    pub librarian: Arc<crate::librarian::Store>,
     /// The traces in the prefix's trace folder (Start Trace).
     pub traces: Arc<crate::trace::Traces>,
     pub filing_activity: Arc<crate::xns::filing::activity::Activity>,
@@ -228,7 +228,7 @@ impl Server {
         let rbs = crate::rbs::Store::open(&prefix.path("rbs"))?;
         let gws = crate::gws::Store::open(&prefix.path("gws"))?;
         let cms = Arc::new(crate::cms::Store::open(&prefix.path("cms"))?);
-        let librarian = crate::librarian::Store::open(&prefix.path("lib"))?;
+        let librarian = Arc::new(crate::librarian::Store::open(&prefix.path("lib"))?);
         let traces = Arc::new(crate::trace::Traces::open(&prefix.path("trace"))?);
         let s = Arc::new_cyclic(|me| Server {
             prefix,
@@ -934,6 +934,7 @@ impl Server {
             directory_counters: Some(self.directory_counters.clone()),
             spooler: on(Service::Print).then(|| self.spool.clone()),
             mail: on(Service::Mail).then(|| self.mail.clone()),
+            librarian: on(Service::Librarian).then(|| self.librarian.clone()),
             boot_stats: Some(self.boot.stats.clone()),
             gateway: Some(Arc::new(Gateway(self.me.clone()))),
             external_communication: on(Service::ExternalCommunication),

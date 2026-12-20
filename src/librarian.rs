@@ -3,13 +3,15 @@
 //! LibrarianService configuration serves.  Its Executive commands and
 //! texts are those of `LibrarianService.messages` and LibServControl.
 //!
-//! The service's Courier program is 20, versions 1 and 2, with 13
-//! procedures (LibCourierServImpl's dispatcher); their arguments are not
-//! read yet, so Drongo does not answer it: docs/COVERAGE.md says what is
-//! missing.
+//! The service's Courier program (20, versions 1 and 2) is answered by
+//! `crate::xns::librarian`.  A libject is a name with a property list:
+//! each property is an atom (a number standing for a property name, kept
+//! in `lib/config.db`'s atom table) and a value, kept as the bytes of its
+//! Courier CHOICE.  Checking a libject out locks it and sets its
+//! CheckOutUser property; checking it in unlocks it and sets ChangeTime.
 //!
 //! Each database is a SQLite file `lib/<name>.db` holding its libjects;
-//! `lib/config.db` holds the databases' settings.
+//! `lib/config.db` holds the databases' settings and the atoms.
 
 use crate::prefix::{Db, Error};
 use rusqlite::{params, OptionalExtension};
@@ -37,7 +39,19 @@ CREATE TABLE IF NOT EXISTS databases (
     versions INTEGER NOT NULL DEFAULT 3,
     registered INTEGER NOT NULL DEFAULT 0
 );
+CREATE TABLE IF NOT EXISTS atoms (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL UNIQUE COLLATE NOCASE
+);
+INSERT OR IGNORE INTO atoms (id, name) VALUES (1, 'ChangeTime'), (2, 'CheckOutUser');
 ";
+
+/// The atoms LibServUtils registers at start: the time a libject last
+/// changed (a LONG CARDINAL) and who checked it out (an XString).
+pub const CHANGE_TIME: u16 = 1;
+pub const CHECK_OUT_USER: u16 = 2;
+/// The most atoms (each a CARDINAL).
+pub const MAX_ATOMS: i64 = 0xFFFF;
 
 const LIBJECTS: &str = "
 CREATE TABLE IF NOT EXISTS libjects (
@@ -186,6 +200,72 @@ impl Store {
         let db = self.libjects_db(database)?;
         db.lock().execute("UPDATE libjects SET checked_out_by = NULL WHERE name = ?1", params![name])?;
         Ok(())
+    }
+
+    /// The atom standing for a property name, made if new; None when the
+    /// table is full.
+    pub fn atom(&self, name: &str) -> Result<Option<u16>, Error> {
+        let c = self.db.lock();
+        if let Some(id) = c.query_row("SELECT id FROM atoms WHERE name = ?1", params![name], |r| r.get::<_, i64>(0)).optional()? {
+            return Ok(u16::try_from(id).ok());
+        }
+        let top: i64 = c.query_row("SELECT COALESCE(MAX(id), 0) FROM atoms", [], |r| r.get(0))?;
+        if top >= MAX_ATOMS {
+            return Ok(None);
+        }
+        c.execute("INSERT INTO atoms (id, name) VALUES (?1, ?2)", params![top + 1, name])?;
+        Ok(u16::try_from(top + 1).ok())
+    }
+
+    /// The property name an atom stands for.
+    pub fn atom_name(&self, atom: u16) -> Result<Option<String>, Error> {
+        Ok(self.db.lock().query_row("SELECT name FROM atoms WHERE id = ?1", params![atom], |r| r.get(0)).optional()?)
+    }
+
+    /// Make a libject with the given properties: false if one of that
+    /// name exists.
+    pub fn create_libject(&self, database: &str, name: &str, properties: &[u8]) -> Result<bool, Error> {
+        let db = self.libjects_db(database)?;
+        let n = db.lock().execute("INSERT OR IGNORE INTO libjects (name, properties) VALUES (?1, ?2)", params![name, properties])?;
+        Ok(n == 1)
+    }
+
+    /// Destroy a libject: false if there is none.
+    pub fn destroy_libject(&self, database: &str, name: &str) -> Result<bool, Error> {
+        let db = self.libjects_db(database)?;
+        let n = db.lock().execute("DELETE FROM libjects WHERE name = ?1", params![name])?;
+        Ok(n == 1)
+    }
+
+    /// A libject's property list (Courier bytes) and who has it checked
+    /// out.
+    pub fn properties(&self, database: &str, name: &str) -> Result<Option<(Vec<u8>, Option<String>)>, Error> {
+        let db = self.libjects_db(database)?;
+        let c = db.lock();
+        Ok(c.query_row("SELECT properties, checked_out_by FROM libjects WHERE name = ?1", params![name], |r| Ok((r.get(0)?, r.get(1)?))).optional()?)
+    }
+
+    /// Replace a libject's property list and who has it checked out.
+    pub fn set_properties(&self, database: &str, name: &str, properties: &[u8], checked_out_by: Option<&str>) -> Result<(), Error> {
+        let db = self.libjects_db(database)?;
+        db.lock().execute("UPDATE libjects SET properties = ?2, checked_out_by = ?3 WHERE name = ?1", params![name, properties, checked_out_by])?;
+        Ok(())
+    }
+
+    /// The first libject name after `after` (by name, case ignored) that
+    /// `keep` accepts, with its checkout.
+    pub fn next_libject(&self, database: &str, after: &str, keep: &mut dyn FnMut(&str, Option<&str>, &[u8]) -> bool) -> Result<Option<String>, Error> {
+        let db = self.libjects_db(database)?;
+        let c = db.lock();
+        let mut q = c.prepare("SELECT name, checked_out_by, properties FROM libjects WHERE name > ?1 COLLATE NOCASE ORDER BY name COLLATE NOCASE")?;
+        let mut rows = q.query(params![after])?;
+        while let Some(r) = rows.next()? {
+            let (n, by, p): (String, Option<String>, Vec<u8>) = (r.get(0)?, r.get(1)?, r.get(2)?);
+            if keep(&n, by.as_deref(), &p) {
+                return Ok(Some(n));
+            }
+        }
+        Ok(None)
     }
 
     /// A database's file as one block, for a backup.

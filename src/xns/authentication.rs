@@ -126,6 +126,20 @@ impl Agent {
     }
 }
 
+/// The verifier to return for a later call of a session `agent` opened:
+/// for strong credentials, the call's own verifier unsealed with the
+/// conversation key and answered as `reply_verifier` does; empty for
+/// simple credentials or a verifier that does not unseal.
+pub fn reply_to(dir: &Directory, agent: &Agent, verifier: &[u16]) -> Vec<u16> {
+    let Some(ck) = agent.conversation else { return Vec::new() };
+    let Some(v) = verifier.get(..4).and_then(block) else { return Vec::new() };
+    let mut stamp = crypto::ecb_decrypt(&ck, v);
+    for (s, p) in stamp.iter_mut().zip(dir.address.host) {
+        *s ^= p;
+    }
+    Agent { stamp: Some(stamp), ..agent.clone() }.reply_verifier(dir).unwrap_or_default()
+}
+
 fn bytes(words: &[u16]) -> Vec<u8> {
     words.iter().flat_map(|w| w.to_be_bytes()).collect()
 }

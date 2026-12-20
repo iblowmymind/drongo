@@ -186,6 +186,12 @@ fn courier_calls_from_a_client_are_refused_or_answered_never_a_panic() {
     let mail_store = Arc::new(crate::mail::Store::open(&dir.join("mail")).unwrap());
     let _ = mail_store.add_mailbox("U:Dunnock:Xerox");
     let mail = Arc::new(crate::xns::mail::Service::new(mail_store, ch.clone()));
+    let lib_store = Arc::new(crate::librarian::Store::open(&dir.join("lib")).unwrap());
+    lib_store.create("Tools").unwrap();
+    let lib = crate::xns::librarian::Service::new(lib_store, ch.clone());
+    let mut lib_logon = Writer::default();
+    lib_logon.string("Tools").word(0).words(&user).word(1).word(hash("p"));
+    let Outcome::Return(lib_session) = lib.call(2, 8, &lib_logon.done()) else { panic!("librarian logon") };
     for round in 0..4000 {
         let len = random.next() as usize % 160;
         let mut args = random.bytes(len);
@@ -203,6 +209,9 @@ fn courier_calls_from_a_client_are_refused_or_answered_never_a_panic() {
         let _ = crate::xns::gap::call(&ch, None, 2 + version % 2, procedure, &args);
         finish(mail.call_transport(4 + version % 2, procedure, &args), &mut random);
         finish(mail.call_inbasket(1 + version % 2, procedure, &args), &mut random);
+        // Half the Librarian calls start with a valid session.
+        let lib_args = if round % 2 == 0 { [lib_session.as_slice(), &args].concat() } else { args.clone() };
+        let _ = lib.call(1 + version % 2, procedure % 14, &lib_args);
         let _ = attributes::read_scope(&mut Reader::new(&args));
         let _ = attributes::Filter::read(&mut Reader::new(&args));
         let _ = serial::read_stream(&mut Reader::new(&args), 1000);
