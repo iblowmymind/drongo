@@ -1797,3 +1797,56 @@ NSScavTableImpl	n/a	scavenger file table
 NSScavengerLogImpl	n/a	writes the scavenger log file through NSSegment; Drongo writes its log as text
 AccessListImpl8	n/a	Services 8 access-list layout, used only to convert old volumes
 Services8ConvertImpl	n/a	converts Services 8 file records on a volume to Services 10/11 form
+NSFileCourierServerImpl	read	Filing (program 10) server dispatch, procedures 0-23, and the version table the older dispatchers register in (entry 13 takes versions below 5); Drongo's Filing 4/5 checked against SDS p10.v4/p10.v5
+NSFileCourierServerImpl5	read	older Filing dispatcher (22 procedures, 0-21), registered for versions 2 and 3 (inferred from its main body's constants); Drongo serves Filing 4-6 and answers 2 and 3 NoSuchVersion: not built
+NSFileCourierServerImpl8	read	Filing dispatcher registered for version 4; Drongo's Filing 4 follows SDS p10.v4
+NSFileCourierUtilityAImpl	read	Filing argument/result descriptions and error raising for the server and client; Drongo's marshalling is checked against SDS (xns/filing tests)
+NSFileCourierUtilityBImpl	read	Filing attribute and bulk data helpers for the server and client
+NSFileCourierUtilityAImpl5	read	Filing 2/3 argument/result descriptions (Drongo serves neither)
+NSFileCourierUtilityBImpl5	read	Filing 2/3 attribute helpers (Drongo serves neither)
+NSFileCourierUtilityAImpl8	read	Filing 4 argument/result descriptions; Drongo's Filing 4 marshalling follows SDS p10.v4
+NSFileCourierUtilityBImpl8	read	Filing 4 attribute helpers
+AttributeConvertImpl	read	attribute conversion between the Filing versions the server answers; Drongo converts Filing 4 attributes (convert_attributes_4to5, as SDS)
+AttributeConvertImpl8	read	Filing 4 attribute conversion
+SerializedFile4Impl	read	serialized-file reading/writing for an older format; Drongo reads and writes serialized-file versions 2 and 3 (xns/filing serial tests)
+SerializedFile5Impl	read	serialized-file format, as above
+SerializedFile8Impl	read	serialized-file format, as above
+NSFileCourierClientImpl	read	Filing client (the same module as GlobalView 2.3's NSFileCourierClientImpl, read from its sources: COVERAGE File Service); Drongo's client (xns/client/filing) logs on with simple credentials, Filing 5 or 4
+NSFileCourierClientImpl8	read	Filing 4 client side for an older server; Drongo's client falls back to Filing 4 likewise
+DistributedSessionImpl	read	client sessions to remote File Services (probe after 540 s idle with files open; GlobalView sources); Drongo's client holds a session only for one operation
+NSFileDistImpl	read	client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
+NSSegmentDistImpl	read	client-side segment (bulk data) transfers; Drongo's client sends immediate bulk data
+RemoteRandomAccessDistImpl	read	client-side byte-range access (RetrieveBytes/ReplaceBytes); Drongo's client does not use it
+RemoteRandomAccessImpl	read	byte-range access over NSFile; served as RetrieveBytes/ReplaceBytes (xns/filing tests)
+NSFileStreamImpl	n/a	NSFile stream plumbing (Mesa streams)
+HandleManagerImpl	n/a	client and server handle tables (Drongo keeps handles per session)
+MacroOpsImpl	n/a	compound NSFile operations for local callers (Executive)
+NSFileNameImpl	n/a	NSFile path name parsing for local callers; Drongo parses Filing pathnames in xns/filing
+NSFilingControlAImpl	read	starts the Filing server and exports program 10; session handling
+NSFilingControlBImpl	read	Filing session table and timeouts (sessions end after inactivity; Drongo 3000 s, as SDS)
+NSFileSecondariesImpl	n/a	secondary-file (copies) bookkeeping inside the NS file system
+ActivateStubsImpl	n/a	activates the client stubs at boot
+AuthInitiatorImpl	read	client credentials: simple from a password hash, strong by asking the Authentication Service; Drongo's client sends simple credentials only
+AuthInitiatorInternalImpl	read	strong credentials and verifiers for outgoing calls (conversation keys, timestamps); Drongo's client makes none
+AuthProtocolImpl	read	Authentication program 14 client calls (GetStrongCredentials, CheckSimpleCredentials); Drongo checks credentials in-process
+AuthProxyImpl	n/a	proxy hookup for local Authentication
+AuthServerCacheImpl	n/a	cache of Authentication Service addresses; Drongo's Authentication is in-process
+AuthStubOpsImpl	read	credential checks for servers: simple through the Authentication Service, strong verifiers by decryption and timestamp; Drongo checks them in-process (xns/authentication tests)
+AuthTalkToServerImpl	n/a	locating and calling an Authentication Service (expedited Courier); in-process in Drongo
+AuthUtilitiesImpl	read	server-side checks of call credentials (used by the Filing server's Logon); Drongo checks simple and strong credentials as SDS's Filing server does
+CredsCacheServerImpl	n/a	credentials cache shared by local services
+CredsCacheStubImpl	n/a	credentials cache client
+DESAux	n/a	DES key schedule helpers
+DESSoft	read	software DES used for strong credentials; Drongo's own DES does the same encryption (strong credentials tests in xns/authentication)
+SharedKeysNamesImpl	n/a	names of shared keys (one entry)
+CHClientUtilities	read	Clearinghouse client helpers (name defaults, credentials); Drongo's client (xns/client/clearinghouse) does without
+CHCommonLookupsImpl	read	lookups of a service's address list and mailboxes; Drongo's locate reads its own Clearinghouse first, then others
+CHEntriesImpl	checked	Clearinghouse entry layouts (CHEntries items: host data, controllers, ports, address list); the ECS host data layout matches (the_later_families_hosts_are_registered_with_their_type_and_property_60_but_not_verified)
+CHMUXer	read	runs Clearinghouse client calls to several Clearinghouses at once; Drongo asks them in turn
+CHNameToAddrMapper	read	finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only
+CHSorter	read	orders Clearinghouse addresses by distance; Drongo takes them in the order they answer
+CHStatsHot	n/a	client statistics counters
+CHStreamer	n/a	stream plumbing for list results
+CHStubImpl2	read	Clearinghouse client stub (program 2 calls and their errors); Drongo's client calls RetrieveItem, list and add procedures (xns/client tests)
+NSAddrImpl	n/a	network address formatting helpers
+StubImpl	read	Clearinghouse client stub core (retries on another Clearinghouse, WrongServer hints); Drongo's client asks the next Clearinghouse found

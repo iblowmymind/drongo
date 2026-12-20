@@ -99,66 +99,66 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | XNameImpl | DistSvcConfig/CHServer | 11 | src/chs, src/xns/clearinghouse.rs | read (three-part names: make, copy (parts at most 20, 20 and 40, as chs::MAX_*), compare part by part, free) |
 | XPatternsImpl | DistSvcConfig/CHServer | 5 | src/chs, src/xns/clearinghouse.rs | read (wildcard matching of strings and names (Drongo: chs patterns)) |
 
-## Clients (2/58)
+## Clients (19/58)
 
 | Module | Configuration | Entries | Drongo | Status |
 |---|---|---|---|---|
-| ActivateStubsImpl | ServicesBaseConfig/NSStubsConfig | 2 | src/xns/client.rs | **open** |
-| AttributeConvertImpl | ServicesBaseConfig/Filing5Stub | 12 | src/xns/client/filing.rs | **open** |
-| AttributeConvertImpl8 | ServicesBaseConfig/Filing5Stub | 16 | src/xns/client/filing.rs | **open** |
-| AuthInitiatorImpl | ServicesBaseConfig/AuthStub | 13 | src/xns/client.rs | **open** |
-| AuthInitiatorInternalImpl | ServicesBaseConfig/AuthStub | 29 | src/xns/client.rs | **open** |
+| ActivateStubsImpl | ServicesBaseConfig/NSStubsConfig | 2 | src/xns/client.rs | n/a (activates the client stubs at boot) |
+| AttributeConvertImpl | ServicesBaseConfig/Filing5Stub | 12 | src/xns/client/filing.rs | read (attribute conversion between the Filing versions the server answers; Drongo converts Filing 4 attributes (convert_attributes_4to5, as SDS)) |
+| AttributeConvertImpl8 | ServicesBaseConfig/Filing5Stub | 16 | src/xns/client/filing.rs | read (Filing 4 attribute conversion) |
+| AuthInitiatorImpl | ServicesBaseConfig/AuthStub | 13 | src/xns/client.rs | read (client credentials: simple from a password hash, strong by asking the Authentication Service; Drongo's client sends simple credentials only) |
+| AuthInitiatorInternalImpl | ServicesBaseConfig/AuthStub | 29 | src/xns/client.rs | read (strong credentials and verifiers for outgoing calls (conversation keys, timestamps); Drongo's client makes none) |
 | AuthInternalImpl | ServicesBaseConfig/AuthStub | 35 | src/xns/client.rs | read (lifetime global 86400 s) |
-| AuthProtocolImpl | ServicesBaseConfig/AuthStub | 29 | src/xns/client.rs | **open** |
-| AuthProxyImpl | ServicesBaseConfig/AuthStub | 2 | src/xns/client.rs | **open** |
+| AuthProtocolImpl | ServicesBaseConfig/AuthStub | 29 | src/xns/client.rs | read (Authentication program 14 client calls (GetStrongCredentials, CheckSimpleCredentials); Drongo checks credentials in-process) |
+| AuthProxyImpl | ServicesBaseConfig/AuthStub | 2 | src/xns/client.rs | n/a (proxy hookup for local Authentication) |
 | AuthRecipientImpl | ServicesBaseConfig/AuthStub | 16 | src/xns/client.rs | checked (verifier window 600 s, invalid ahead or past two days, expired behind) |
-| AuthServerCacheImpl | ServicesBaseConfig/AuthStub | 12 | src/xns/client.rs | **open** |
-| AuthStubOpsImpl | ServicesBaseConfig/AuthStub | 22 | src/xns/client.rs | **open** |
-| AuthTalkToServerImpl | ServicesBaseConfig/AuthStub | 26 | src/xns/client.rs | **open** |
-| AuthUtilitiesImpl | ServicesBaseConfig/AuthStub | 19 | src/xns/client.rs | **open** |
-| CHClientUtilities | ServicesBaseConfig/CHStub | 9 | src/xns/client/clearinghouse.rs | **open** |
-| CHCommonLookupsImpl | ServicesBaseConfig/CHStub | 6 | src/xns/client/clearinghouse.rs | **open** |
-| CHEntriesImpl | ServicesBaseConfig/CHStub | 9 | src/xns/client/clearinghouse.rs | **open** |
-| CHMUXer | ServicesBaseConfig/CHStub | 25 | src/xns/client/clearinghouse.rs | **open** |
-| CHNameToAddrMapper | ServicesBaseConfig/CHStub | 53 | src/xns/client/clearinghouse.rs | **open** |
-| CHSorter | ServicesBaseConfig/CHStub | 31 | src/xns/client/clearinghouse.rs | **open** |
-| CHStatsHot | ServicesBaseConfig/CHStub | 4 | src/xns/client/clearinghouse.rs | **open** |
-| CHStreamer | ServicesBaseConfig/CHStub | 18 | src/xns/client/clearinghouse.rs | **open** |
-| CHStubImpl2 | ServicesBaseConfig/CHStub | 40 | src/xns/client/clearinghouse.rs | **open** |
-| CredsCacheServerImpl | ServicesBaseConfig/CredentialsCache | 17 | src/xns/client.rs | **open** |
-| CredsCacheStubImpl | ServicesBaseConfig/AuthStub | 11 | src/xns/client.rs | **open** |
-| DESAux | ServicesBaseConfig/AuthStub | 8 | src/xns/client.rs | **open** |
-| DESSoft | ServicesBaseConfig/AuthStub | 11 | src/xns/client.rs | **open** |
-| DistributedSessionImpl | ServicesBaseConfig/NSFilingDistributedConfig | 44 | src/xns/client/filing.rs | **open** |
-| HandleManagerImpl | ServicesBaseConfig/NSFilingCommonConfig | 14 | src/xns/client/filing.rs | **open** |
+| AuthServerCacheImpl | ServicesBaseConfig/AuthStub | 12 | src/xns/client.rs | n/a (cache of Authentication Service addresses; Drongo's Authentication is in-process) |
+| AuthStubOpsImpl | ServicesBaseConfig/AuthStub | 22 | src/xns/client.rs | read (credential checks for servers: simple through the Authentication Service, strong verifiers by decryption and timestamp; Drongo checks them in-process (xns/authentication tests)) |
+| AuthTalkToServerImpl | ServicesBaseConfig/AuthStub | 26 | src/xns/client.rs | n/a (locating and calling an Authentication Service (expedited Courier); in-process in Drongo) |
+| AuthUtilitiesImpl | ServicesBaseConfig/AuthStub | 19 | src/xns/client.rs | read (server-side checks of call credentials (used by the Filing server's Logon); Drongo checks simple and strong credentials as SDS's Filing server does) |
+| CHClientUtilities | ServicesBaseConfig/CHStub | 9 | src/xns/client/clearinghouse.rs | read (Clearinghouse client helpers (name defaults, credentials); Drongo's client (xns/client/clearinghouse) does without) |
+| CHCommonLookupsImpl | ServicesBaseConfig/CHStub | 6 | src/xns/client/clearinghouse.rs | read (lookups of a service's address list and mailboxes; Drongo's locate reads its own Clearinghouse first, then others) |
+| CHEntriesImpl | ServicesBaseConfig/CHStub | 9 | src/xns/client/clearinghouse.rs | checked (Clearinghouse entry layouts (CHEntries items: host data, controllers, ports, address list); the ECS host data layout matches (the_later_families_hosts_are_registered_with_their_type_and_property_60_but_not_verified)) |
+| CHMUXer | ServicesBaseConfig/CHStub | 25 | src/xns/client/clearinghouse.rs | read (runs Clearinghouse client calls to several Clearinghouses at once; Drongo asks them in turn) |
+| CHNameToAddrMapper | ServicesBaseConfig/CHStub | 53 | src/xns/client/clearinghouse.rs | read (finds the Clearinghouse serving a domain by expedited RetrieveAddresses, wider each round (Router hop counts), sorted by CHSorter; Drongo broadcasts on its own network only) |
+| CHSorter | ServicesBaseConfig/CHStub | 31 | src/xns/client/clearinghouse.rs | read (orders Clearinghouse addresses by distance; Drongo takes them in the order they answer) |
+| CHStatsHot | ServicesBaseConfig/CHStub | 4 | src/xns/client/clearinghouse.rs | n/a (client statistics counters) |
+| CHStreamer | ServicesBaseConfig/CHStub | 18 | src/xns/client/clearinghouse.rs | n/a (stream plumbing for list results) |
+| CHStubImpl2 | ServicesBaseConfig/CHStub | 40 | src/xns/client/clearinghouse.rs | read (Clearinghouse client stub (program 2 calls and their errors); Drongo's client calls RetrieveItem, list and add procedures (xns/client tests)) |
+| CredsCacheServerImpl | ServicesBaseConfig/CredentialsCache | 17 | src/xns/client.rs | n/a (credentials cache shared by local services) |
+| CredsCacheStubImpl | ServicesBaseConfig/AuthStub | 11 | src/xns/client.rs | n/a (credentials cache client) |
+| DESAux | ServicesBaseConfig/AuthStub | 8 | src/xns/client.rs | n/a (DES key schedule helpers) |
+| DESSoft | ServicesBaseConfig/AuthStub | 11 | src/xns/client.rs | read (software DES used for strong credentials; Drongo's own DES does the same encryption (strong credentials tests in xns/authentication)) |
+| DistributedSessionImpl | ServicesBaseConfig/NSFilingDistributedConfig | 44 | src/xns/client/filing.rs | read (client sessions to remote File Services (probe after 540 s idle with files open; GlobalView sources); Drongo's client holds a session only for one operation) |
+| HandleManagerImpl | ServicesBaseConfig/NSFilingCommonConfig | 14 | src/xns/client/filing.rs | n/a (client and server handle tables (Drongo keeps handles per session)) |
 | LKAMImpl | ServicesBaseConfig/CredentialsCache | 31 | src/xns/client.rs | n/a (keyed access method (name hash, key pages)) |
-| MacroOpsImpl | ServicesBaseConfig/NSFilingCommonConfig | 18 | src/xns/client/filing.rs | **open** |
-| NSAddrImpl | ServicesBaseConfig/CHStub | 12 | src/xns/client/clearinghouse.rs | **open** |
-| NSFileCourierClientImpl | ServicesBaseConfig/NSFilingRemoteConfig | 65 | src/xns/client/filing.rs | **open** |
-| NSFileCourierClientImpl8 | ServicesBaseConfig/Filing5Stub | 45 | src/xns/client/filing.rs | **open** |
-| NSFileCourierServerImpl | ServicesBaseConfig/NSFilingRemoteConfig | 25 | src/xns/client/filing.rs | **open** |
-| NSFileCourierServerImpl5 | ServicesBaseConfig/Filing5Stub | 17 | src/xns/client/filing.rs | **open** |
-| NSFileCourierServerImpl8 | ServicesBaseConfig/Filing5Stub | 16 | src/xns/client/filing.rs | **open** |
-| NSFileCourierUtilityAImpl | ServicesBaseConfig/NSFilingRemoteConfig | 45 | src/xns/client/filing.rs | **open** |
-| NSFileCourierUtilityAImpl5 | ServicesBaseConfig/Filing5Stub | 56 | src/xns/client/filing.rs | **open** |
-| NSFileCourierUtilityAImpl8 | ServicesBaseConfig/Filing5Stub | 47 | src/xns/client/filing.rs | **open** |
-| NSFileCourierUtilityBImpl | ServicesBaseConfig/NSFilingRemoteConfig | 61 | src/xns/client/filing.rs | **open** |
-| NSFileCourierUtilityBImpl5 | ServicesBaseConfig/Filing5Stub | 100 | src/xns/client/filing.rs | **open** |
-| NSFileCourierUtilityBImpl8 | ServicesBaseConfig/Filing5Stub | 50 | src/xns/client/filing.rs | **open** |
-| NSFileDistImpl | ServicesBaseConfig/NSFilingDistributedConfig | 76 | src/xns/client/filing.rs | **open** |
-| NSFileNameImpl | ServicesBaseConfig/NSFilingCommonConfig | 11 | src/xns/client/filing.rs | **open** |
-| NSFileSecondariesImpl | ServicesBaseConfig/NSFilingRemoteConfig | 9 | src/xns/client/filing.rs | **open** |
-| NSFileStreamImpl | ServicesBaseConfig/NSFilingConfig | 32 | src/xns/client/filing.rs | **open** |
-| NSFilingControlAImpl | ServicesBaseConfig/NSFilingCommonConfig | 39 | src/xns/client/filing.rs | **open** |
-| NSFilingControlBImpl | ServicesBaseConfig/NSFilingCommonConfig | 24 | src/xns/client/filing.rs | **open** |
-| NSSegmentDistImpl | ServicesBaseConfig/NSFilingDistributedConfig | 35 | src/xns/client/filing.rs | **open** |
-| RemoteRandomAccessDistImpl | ServicesBaseConfig/NSFilingDistributedConfig | 13 | src/xns/client/filing.rs | **open** |
-| RemoteRandomAccessImpl | ServicesBaseConfig/NSFilingConfig | 31 | src/xns/client/filing.rs | **open** |
-| SerializedFile4Impl | ServicesBaseConfig/Filing5Stub | 12 | src/xns/client/filing.rs | **open** |
-| SerializedFile5Impl | ServicesBaseConfig/Filing5Stub | 14 | src/xns/client/filing.rs | **open** |
-| SerializedFile8Impl | ServicesBaseConfig/Filing5Stub | 18 | src/xns/client/filing.rs | **open** |
-| SharedKeysNamesImpl | ServicesBaseConfig/AuthStub | 1 | src/xns/client.rs | **open** |
-| StubImpl | ServicesBaseConfig/CHStub | 33 | src/xns/client/clearinghouse.rs | **open** |
+| MacroOpsImpl | ServicesBaseConfig/NSFilingCommonConfig | 18 | src/xns/client/filing.rs | n/a (compound NSFile operations for local callers (Executive)) |
+| NSAddrImpl | ServicesBaseConfig/CHStub | 12 | src/xns/client/clearinghouse.rs | n/a (network address formatting helpers) |
+| NSFileCourierClientImpl | ServicesBaseConfig/NSFilingRemoteConfig | 65 | src/xns/client/filing.rs | read (Filing client (the same module as GlobalView 2.3's NSFileCourierClientImpl, read from its sources: COVERAGE File Service); Drongo's client (xns/client/filing) logs on with simple credentials, Filing 5 or 4) |
+| NSFileCourierClientImpl8 | ServicesBaseConfig/Filing5Stub | 45 | src/xns/client/filing.rs | read (Filing 4 client side for an older server; Drongo's client falls back to Filing 4 likewise) |
+| NSFileCourierServerImpl | ServicesBaseConfig/NSFilingRemoteConfig | 25 | src/xns/client/filing.rs | read (Filing (program 10) server dispatch, procedures 0-23, and the version table the older dispatchers register in (entry 13 takes versions below 5); Drongo's Filing 4/5 checked against SDS p10.v4/p10.v5) |
+| NSFileCourierServerImpl5 | ServicesBaseConfig/Filing5Stub | 17 | src/xns/client/filing.rs | read (older Filing dispatcher (22 procedures, 0-21), registered for versions 2 and 3 (inferred from its main body's constants); Drongo serves Filing 4-6 and answers 2 and 3 NoSuchVersion: not built) |
+| NSFileCourierServerImpl8 | ServicesBaseConfig/Filing5Stub | 16 | src/xns/client/filing.rs | read (Filing dispatcher registered for version 4; Drongo's Filing 4 follows SDS p10.v4) |
+| NSFileCourierUtilityAImpl | ServicesBaseConfig/NSFilingRemoteConfig | 45 | src/xns/client/filing.rs | read (Filing argument/result descriptions and error raising for the server and client; Drongo's marshalling is checked against SDS (xns/filing tests)) |
+| NSFileCourierUtilityAImpl5 | ServicesBaseConfig/Filing5Stub | 56 | src/xns/client/filing.rs | read (Filing 2/3 argument/result descriptions (Drongo serves neither)) |
+| NSFileCourierUtilityAImpl8 | ServicesBaseConfig/Filing5Stub | 47 | src/xns/client/filing.rs | read (Filing 4 argument/result descriptions; Drongo's Filing 4 marshalling follows SDS p10.v4) |
+| NSFileCourierUtilityBImpl | ServicesBaseConfig/NSFilingRemoteConfig | 61 | src/xns/client/filing.rs | read (Filing attribute and bulk data helpers for the server and client) |
+| NSFileCourierUtilityBImpl5 | ServicesBaseConfig/Filing5Stub | 100 | src/xns/client/filing.rs | read (Filing 2/3 attribute helpers (Drongo serves neither)) |
+| NSFileCourierUtilityBImpl8 | ServicesBaseConfig/Filing5Stub | 50 | src/xns/client/filing.rs | read (Filing 4 attribute helpers) |
+| NSFileDistImpl | ServicesBaseConfig/NSFilingDistributedConfig | 76 | src/xns/client/filing.rs | read (client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly) |
+| NSFileNameImpl | ServicesBaseConfig/NSFilingCommonConfig | 11 | src/xns/client/filing.rs | n/a (NSFile path name parsing for local callers; Drongo parses Filing pathnames in xns/filing) |
+| NSFileSecondariesImpl | ServicesBaseConfig/NSFilingRemoteConfig | 9 | src/xns/client/filing.rs | n/a (secondary-file (copies) bookkeeping inside the NS file system) |
+| NSFileStreamImpl | ServicesBaseConfig/NSFilingConfig | 32 | src/xns/client/filing.rs | n/a (NSFile stream plumbing (Mesa streams)) |
+| NSFilingControlAImpl | ServicesBaseConfig/NSFilingCommonConfig | 39 | src/xns/client/filing.rs | read (starts the Filing server and exports program 10; session handling) |
+| NSFilingControlBImpl | ServicesBaseConfig/NSFilingCommonConfig | 24 | src/xns/client/filing.rs | read (Filing session table and timeouts (sessions end after inactivity; Drongo 3000 s, as SDS)) |
+| NSSegmentDistImpl | ServicesBaseConfig/NSFilingDistributedConfig | 35 | src/xns/client/filing.rs | read (client-side segment (bulk data) transfers; Drongo's client sends immediate bulk data) |
+| RemoteRandomAccessDistImpl | ServicesBaseConfig/NSFilingDistributedConfig | 13 | src/xns/client/filing.rs | read (client-side byte-range access (RetrieveBytes/ReplaceBytes); Drongo's client does not use it) |
+| RemoteRandomAccessImpl | ServicesBaseConfig/NSFilingConfig | 31 | src/xns/client/filing.rs | read (byte-range access over NSFile; served as RetrieveBytes/ReplaceBytes (xns/filing tests)) |
+| SerializedFile4Impl | ServicesBaseConfig/Filing5Stub | 12 | src/xns/client/filing.rs | read (serialized-file reading/writing for an older format; Drongo reads and writes serialized-file versions 2 and 3 (xns/filing serial tests)) |
+| SerializedFile5Impl | ServicesBaseConfig/Filing5Stub | 14 | src/xns/client/filing.rs | read (serialized-file format, as above) |
+| SerializedFile8Impl | ServicesBaseConfig/Filing5Stub | 18 | src/xns/client/filing.rs | read (serialized-file format, as above) |
+| SharedKeysNamesImpl | ServicesBaseConfig/AuthStub | 1 | src/xns/client.rs | n/a (names of shared keys (one entry)) |
+| StubImpl | ServicesBaseConfig/CHStub | 33 | src/xns/client/clearinghouse.rs | read (Clearinghouse client stub core (retries on another Clearinghouse, WrongServer hints); Drongo's client asks the next Clearinghouse found) |
 | TimerTomP | ServicesBaseConfig/TomStub | 3 | src/xns/client.rs | read (the one TomP object, "Timer") |
 | TomPImpl | ServicesBaseConfig/TomStub | 43 | src/xns/client.rs | read (program 35 decoded; not served (no client)) |
 
