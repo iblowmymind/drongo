@@ -9,6 +9,7 @@ use crate::fleet::{Allowed, Connection, Link, Purpose, Snapshot};
 use crate::model::Scope;
 use eframe::egui::{self, Color32, RichText};
 use serde::de::DeserializeOwned;
+use std::collections::BTreeMap;
 use serde_json::Value;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -516,9 +517,38 @@ pub fn text_key(s: &str) -> SortKey {
     SortKey::Text(s.to_string())
 }
 
-/// A table in a well: resizable columns, headers that sort, striped
-/// rows, one row selectable.  `cell(row, column, ui)` draws a cell.
-/// Returns the row clicked, if any.
+/// Every table's column widths, by the table's id: what `table` starts
+/// each table with, and what it notes as they are dragged.  The app
+/// loads them from its settings and saves them when they change.
+pub fn column_widths(ctx: &egui::Context) -> BTreeMap<String, Vec<f32>> {
+    ctx.data(|d| d.get_temp::<BTreeMap<String, Vec<f32>>>(widths_id())).unwrap_or_default()
+}
+
+pub fn set_column_widths(ctx: &egui::Context, widths: BTreeMap<String, Vec<f32>>) {
+    ctx.data_mut(|d| d.insert_temp(widths_id(), widths));
+}
+
+fn widths_id() -> egui::Id {
+    egui::Id::unique("drongo-manager-column-widths")
+}
+
+/// The widths a table's columns start at, every one but the last: those
+/// saved for it, else the first column twice as wide as each other, out
+/// of `width`.  Its columns keep these whatever rows it shows.
+fn start_widths(saved: Option<&Vec<f32>>, columns: usize, width: f32) -> Vec<f32> {
+    match saved {
+        Some(w) if w.len() + 1 == columns => w.clone(),
+        Some(_) | None => {
+            let share = (width / (columns + 1) as f32).max(40.);
+            (0..columns.saturating_sub(1)).map(|i| if i == 0 { share * 2. } else { share }).collect()
+        }
+    }
+}
+
+/// A table in a well: columns that keep their widths and are resized by
+/// dragging the header dividers (remembered by `id`), headers that sort,
+/// striped rows, one row selectable.  `cell(row, column, ui)` draws a
+/// cell.  Returns the row clicked, if any.
 #[expect(clippy::too_many_arguments, reason = "a table's parts are each needed at every call, and a builder would only rename them")]
 pub fn table(
     ui: &mut egui::Ui,
@@ -538,9 +568,14 @@ pub fn table(
             let n = headers.len();
             let ctx = ui.ctx().clone();
             let hover_id = ui.scope_id().with("hover");
-            let mut b = TableBuilder::new(ui).striped(true).resizable(false).cell_layout(egui::Layout::left_to_right(egui::Align::Center)).max_scroll_height(height).auto_shrink([false, true]);
+            let mut all = column_widths(&ctx);
+            let start = start_widths(all.get(id), n, ui.available_width());
+            let mut b = TableBuilder::new(ui).striped(true).resizable(true).cell_layout(egui::Layout::left_to_right(egui::Align::Center)).max_scroll_height(height).auto_shrink([false, true]);
             for i in 0..n {
-                b = b.column(if i + 1 == n { Column::remainder().at_least(40.) } else { Column::auto().at_least(32.) });
+                b = b.column(match start.get(i) {
+                    Some(w) => Column::initial(*w).at_least(32.).clip(true),
+                    None => Column::remainder().at_least(40.).clip(true).resizable(false),
+                });
             }
             b.header(22., |mut h| {
                 for (i, title) in headers.iter().enumerate() {
@@ -574,6 +609,12 @@ pub fn table(
                 // dragged over and copied; the row is chosen by a click (a
                 // press and release without a drag) anywhere in it, and the
                 // row under the pointer last frame is shaded here.
+                // Note the widths dragged to, every column but the last.
+                let now_widths: Vec<f32> = body.widths().iter().take(n.saturating_sub(1)).map(|w| w.round()).collect();
+                if all.get(id) != Some(&now_widths) && !now_widths.is_empty() {
+                    all.insert(id.to_string(), now_widths);
+                    set_column_widths(&ctx, all);
+                }
                 let was = ctx.data(|d| d.get_temp::<usize>(hover_id));
                 let mut now = None;
                 body.rows(24., rows, |mut row| {
@@ -916,6 +957,16 @@ mod tests {
     }
 
     use super::*;
+
+    /// Rule: a table's columns start at the widths saved for it, else
+    /// the first twice as wide as each other; the last takes the rest.
+    #[test]
+    fn a_tables_columns_start_at_their_saved_widths_or_an_even_share() {
+        assert_eq!(start_widths(None, 3, 400.), vec![200., 100.]);
+        assert_eq!(start_widths(Some(&vec![150., 90.]), 3, 400.), vec![150., 90.]);
+        assert_eq!(start_widths(Some(&vec![150.]), 3, 400.), vec![200., 100.], "widths saved for other columns are not used");
+        assert!(start_widths(None, 1, 400.).is_empty());
+    }
 
     #[test]
     fn times_and_sizes_read_as_people_say_them() {

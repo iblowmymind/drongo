@@ -106,6 +106,7 @@ impl App {
     pub fn new(ctx: &egui::Context, launch: Launch) -> App {
         style::install(ctx);
         let app = App::build(ctx, launch, menu::Bar::own());
+        kit::set_column_widths(ctx, app.settings.column_widths.clone());
         style::set_appearance(ctx, app.settings.appearance);
         #[cfg(target_os = "macos")]
         let app = App { native_menu: menu::NativeMenu::install(ctx, &app.menu_state()), ..app };
@@ -702,6 +703,14 @@ impl App {
         self.dialogs(&ctx);
         self.about_window(&ctx);
         kit::toasts(&ctx, &mut self.toasts);
+        // Column widths dragged are saved once the drag ends.
+        if !ctx.input(|i| i.pointer.any_down()) {
+            let widths = kit::column_widths(&ctx);
+            if !widths.is_empty() && widths != self.settings.column_widths {
+                self.settings.column_widths = widths;
+                self.save();
+            }
+        }
         // Ages ("2 s ago") move on even when nothing arrives.
         ctx.request_repaint_after(Duration::from_secs(1));
     }

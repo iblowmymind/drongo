@@ -53,11 +53,14 @@ pub struct Settings {
     /// Each printer's default action, by server and printer name; a
     /// printer not here does nothing.
     pub printer_actions: std::collections::BTreeMap<String, std::collections::BTreeMap<String, PrinterAction>>,
+    /// Each table's column widths as last dragged, by the table's id,
+    /// every column but the last (which takes the rest).
+    pub column_widths: std::collections::BTreeMap<String, Vec<f32>>,
 }
 
 impl Default for Settings {
     fn default() -> Settings {
-        Settings { servers: Vec::new(), interval: 5, appearance: Appearance::System, rules: crate::alarms::Rules::default(), language: None, printer_actions: std::collections::BTreeMap::new() }
+        Settings { servers: Vec::new(), interval: 5, appearance: Appearance::System, rules: crate::alarms::Rules::default(), language: None, printer_actions: std::collections::BTreeMap::new(), column_widths: std::collections::BTreeMap::new() }
     }
 }
 
