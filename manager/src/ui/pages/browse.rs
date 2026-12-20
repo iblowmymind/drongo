@@ -153,6 +153,16 @@ pub struct Item {
     pub source: Source,
 }
 
+impl Item {
+    /// A GlobalView application: a server folder of the Application
+    /// Folder type. It acts as a file: it doesn't open, and copies as one
+    /// application, except a raw copy to this computer, which makes it a
+    /// folder of its files.
+    pub fn application(&self) -> bool {
+        matches!(&self.source, Source::Server(e) if e.is_directory && e.file_type == Some(file_types::APPLICATION))
+    }
+}
+
 /// An entry of a server folder; `top` when it is a volume's drawer.
 pub fn server_item(e: &FileEntry, top: bool) -> Item {
     let size = match (e.is_directory, e.pages, e.number_of_children, e.size) {
@@ -161,13 +171,15 @@ pub fn server_item(e: &FileEntry, top: bool) -> Item {
         (false, _, _, Some(b)) => Size::Bytes(b),
         (true, _, None, _) | (false, _, _, None) => Size::Unknown,
     };
+    let application = !top && e.is_directory && e.file_type == Some(file_types::APPLICATION);
     let kind = match (top, e.is_directory, e.file_type) {
         (true, _, _) => "Drawer".to_string(),
+        _ if application => "Application".to_string(),
         (false, _, Some(t)) if t != 1 && file_types::is_container(t) => file_types::name(t),
         (false, true, _) => "Folder".to_string(),
         (false, false, t) => t.map_or_else(|| "File".to_string(), file_types::name),
     };
-    Item { key: e.path_name(), name: e.name.clone(), folder: e.is_directory || top, size, kind, version: e.version, modified: e.modified_on, source: Source::Server(Box::new(e.clone())) }
+    Item { key: e.path_name(), name: e.name.clone(), folder: (e.is_directory && !application) || top, size, kind, version: e.version, modified: e.modified_on, source: Source::Server(Box::new(e.clone())) }
 }
 
 /// An entry of a folder of this computer; None when it cannot be read.
@@ -342,6 +354,10 @@ pub enum Task {
     /// A folder of this computer into a server folder: the folder is made
     /// there, then what is in it is queued.
     Folder { dir: PathBuf, volume: String, folder: String },
+    /// A server folder (an application copied raw) into a folder of this
+    /// computer, as a folder: it is made here, then what is in it is
+    /// queued, raw.
+    ExportFolder { volume: String, path: String, name: String, into: PathBuf },
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -366,6 +382,9 @@ enum Running {
     Getting(usize, Fetch<FileData>),
     Putting(usize, Fetch<Stored>),
     Making(usize, Fetch<Value>),
+    /// The server folder an `ExportFolder` copies, and the folder of this
+    /// computer made for it.
+    Listing(usize, Fetch<Vec<FileEntry>>, PathBuf),
 }
 
 /// The New Folder dialog: the pane it is for, and the name typed.
@@ -547,6 +566,9 @@ pub fn plan(source: &Place, to: &Place, item: &Item, export: FileFormat) -> Resu
             let (volume, folder) = (volume.clone(), path.join("/"));
             Ok((label, if item.folder { Task::Folder { dir: file.clone(), volume, folder } } else { Task::Import { file: file.clone(), volume, folder } }))
         }
+        (Place::Server { volume, path }, Place::Host(into), Source::Server(_)) if item.application() && export == FileFormat::Raw => {
+            Ok((format!("Save {} as a folder", item.name), Task::ExportFolder { volume: volume.clone(), path: server_path(path, &item.key), name: item.name.clone(), into: into.clone() }))
+        }
         (Place::Server { volume, path }, Place::Host(into), Source::Server(_)) => {
             let format = if item.folder { FileFormat::Pcfa } else { export };
             let label = match format {
@@ -610,7 +632,7 @@ fn pump(here: &mut Here, st: &mut State) {
                     st.running = Running::Putting(n, put);
                 }
                 (Some(Err(e)), _) => st.finish(n, JobState::Failed(e)),
-                (Some(Ok(_)) | None, Some(Task::Import { .. } | Task::Local { .. } | Task::Folder { .. }) | None) | (None, Some(Task::Export { .. } | Task::Copy { .. })) => st.finish(n, JobState::Failed("The server did not answer.".into())),
+                (Some(Ok(_)) | None, Some(Task::Import { .. } | Task::Local { .. } | Task::Folder { .. } | Task::ExportFolder { .. }) | None) | (None, Some(Task::Export { .. } | Task::Copy { .. })) => st.finish(n, JobState::Failed("The server did not answer.".into())),
             }
         }
         Running::Putting(n, mut f) => {
@@ -628,6 +650,35 @@ fn pump(here: &mut Here, st: &mut State) {
             if let Some(Task::Import { volume, folder, .. } | Task::Copy { to_volume: volume, folder, .. }) = task {
                 st.relist(&Place::Server { volume, path: folder.split('/').map(str::to_string).collect() });
             }
+        }
+        Running::Listing(n, mut f, made) => {
+            if !f.poll(here.conn) {
+                st.running = Running::Listing(n, f, made);
+                return;
+            }
+            let task = st.jobs.get(n).and_then(|j| j.task.clone());
+            let Some(Task::ExportFolder { volume, path, into, .. }) = task else { return };
+            let name = made.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+            match f.value.take() {
+                Some(Ok(entries)) => {
+                    for e in &entries {
+                        let inside = format!("{path}/{}", e.path_name());
+                        let task = if e.is_directory {
+                            Task::ExportFolder { volume: volume.clone(), path: inside, name: e.name.clone(), into: made.clone() }
+                        } else {
+                            Task::Export { volume: volume.clone(), path: inside, format: FileFormat::Raw, into: made.clone() }
+                        };
+                        st.jobs.push(Job { label: format!("Save {}", e.name), task: Some(task), state: JobState::Queued });
+                    }
+                    st.finish(n, JobState::Done(match entries.len() {
+                        0 => format!("Made the folder {name}; it was empty"),
+                        k => format!("Made the folder {name}; {k} entr{} queued", if k == 1 { "y" } else { "ies" }),
+                    }));
+                }
+                Some(Err(e)) => st.finish(n, JobState::Failed(e)),
+                None => st.finish(n, JobState::Failed("The server did not answer.".into())),
+            }
+            st.relist(&Place::Host(into));
         }
         Running::Making(n, mut f) => {
             if !f.poll(here.conn) {
@@ -684,6 +735,14 @@ fn start_next(here: &mut Here, st: &mut State) {
             st.finish(n, done.map_or_else(JobState::Failed, JobState::Done));
             st.relist(&Place::Host(into));
         }
+        Task::ExportFolder { volume, path, name, into } => match make_dir(&into, &name) {
+            Ok(made) => {
+                let mut list = Fetch::default();
+                list.request(here.conn, "fs.browse", json!({"volume": volume, "path": path}));
+                st.running = Running::Listing(n, list, made);
+            }
+            Err(e) => st.finish(n, JobState::Failed(e)),
+        },
         Task::Folder { dir, volume, folder } => {
             let name = dir.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
             let mut make = Fetch::default();
@@ -722,19 +781,25 @@ pub fn copy_local(from: &Path, into: &Path) -> Result<PathBuf, String> {
     if into.starts_with(from) {
         return Err(format!("{name} cannot be copied into itself."));
     }
-    let made = (0..1000)
-        .map(|n| into.join(if n == 0 { name.clone() } else { format!("{name} ({n})") }))
-        .find_map(|p| match std::fs::create_dir(&p) {
-            Ok(()) => Some(Ok(p)),
-            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => None,
-            Err(e) => Some(Err(format!("The folder could not be made in {}: {e}", into.display()))),
-        })
-        .unwrap_or_else(|| Err(format!("Too many copies of {name} in {}.", into.display())))?;
+    let made = make_dir(into, &name)?;
     let entries = std::fs::read_dir(from).map_err(|e| format!("{} cannot be read: {e}", from.display()))?;
     for e in entries.filter_map(Result::ok) {
         copy_local(&e.path(), &made)?;
     }
     Ok(made)
+}
+
+/// Make the folder `name` in `into`, or "name (1)" and on when it is
+/// taken; where it was made.
+fn make_dir(into: &Path, name: &str) -> Result<PathBuf, String> {
+    (0..1000)
+        .map(|n| into.join(if n == 0 { name.to_string() } else { format!("{name} ({n})") }))
+        .find_map(|p| match std::fs::create_dir(&p) {
+            Ok(()) => Some(Ok(p)),
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => None,
+            Err(e) => Some(Err(format!("The folder could not be made in {}: {e}", into.display()))),
+        })
+        .unwrap_or_else(|| Err(format!("Too many copies of {name} in {}.", into.display())))
 }
 
 /// Delete entries of this computer: files, and folders with everything in
@@ -1855,6 +1920,20 @@ mod tests {
         e.is_directory = false;
         e.file_type = Some(4353);
         assert_eq!(server_item(&e, false).kind, "Document");
+    }
+
+    #[test]
+    fn an_application_acts_as_a_file_and_copies_raw_as_a_folder_or_as_one_pcfa_application() {
+        let mut e = entry();
+        e.is_directory = true;
+        e.name = "Calculator".into();
+        e.file_type = Some(crate::file_types::APPLICATION);
+        let app = server_item(&e, false);
+        assert_eq!((app.kind.as_str(), app.folder, app.application()), ("Application", false, true), "it shows as an Application and doesn't open");
+        let host = Place::Host(PathBuf::from("/tmp/x"));
+        assert!(matches!(plan(&server(&["Plans"]), &host, &app, FileFormat::Raw), Ok((_, Task::ExportFolder { ref path, ref name, .. })) if *path == format!("Plans/{}", app.key) && name == "Calculator"), "raw: a folder of its files");
+        assert!(matches!(plan(&server(&["Plans"]), &host, &app, FileFormat::Pcfa), Ok((_, Task::Export { format: FileFormat::Pcfa, .. }))), "NSInterop: one application");
+        assert!(matches!(plan(&server(&["Plans"]), &server(&["Other"]), &app, FileFormat::Raw), Ok((_, Task::Copy { .. }))), "between volumes it stays an application");
     }
 
     #[test]

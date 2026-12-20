@@ -324,6 +324,9 @@ pub const SUFFIXES: &[(&str, u64)] = &[
     ("DB", 257_167),
 ];
 
+/// The type of a GlobalView application: a folder that acts as a file.
+pub const APPLICATION: u64 = 4387;
+
 /// The types the desktop opens to show what is inside (ShowInsides).
 pub const CONTAINERS: &[u64] = &[1, 4355, 4416, 4417, 6277, 4444, 4534, 4386, 4551, 4552, 4553, 4398, 4368, 4473, 4535, 4547];
 
