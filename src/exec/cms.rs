@@ -70,8 +70,7 @@ fn help(s: &mut Session) -> Outcome {
 
 /// A numbered menu; RETURN keeps `cur`.
 fn menu(s: &mut Session, title: &str, labels: &[&str], cur: usize) -> Result<usize, Stop> {
-    let items: Vec<String> = labels.iter().map(|l| (*l).to_string()).collect();
-    Ok(s.choose(title, &items)?.unwrap_or(cur))
+    s.choose_default(title, labels, Some(cur))
 }
 
 /// A number in `lo..=hi`; RETURN keeps `cur`.

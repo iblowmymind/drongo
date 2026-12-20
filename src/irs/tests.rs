@@ -128,9 +128,9 @@ fn an_x25_network_is_defined_once_and_kept_until_its_svcs_are_gone() {
     let out = exec(&s, &format!("internetwork routing service\n{X25_NETWORK}{X25_NETWORK}list x.25 network\n"));
     for want in [
         "Enter local port number (0-63)",
-        "Select line speed\n1 1200 bps\n2 2400 bps\n3 3600 bps\n4 4800 bps\n5 7200 bps\n6 9600 bps\nEnter choice number",
+        "        Select line speed\n        1    1200 bps\n        2    2400 bps\n        3    3600 bps\n        4    4800 bps\n        5    7200 bps\n        6    9600 bps\n        Enter choice number",
         "Retransmission timeout (3...20)",
-        "Network types\n1 Tymnet, Uninet\n2 Telenet\n3 DDX\n4 International DDX\n",
+        "        Network types\n        1    Tymnet, Uninet\n        2    Telenet\n        3    DDX\n        4    International DDX\n",
         "Switch virtual circuit range\n",
         "Confirm X25 network information (Y/N)",
         "The X.25 network already is defined.",
@@ -150,7 +150,7 @@ fn an_x25_network_is_defined_once_and_kept_until_its_svcs_are_gone() {
     assert!(out.contains("Cannot delete X.25 network, there are still X.25 SVCs defined."), "{out}");
 
     let out = exec(&s, "internetwork routing service\ndelete circuit\n1\ny\ndelete x.25 network\ny\nlist x.25 network\n");
-    assert!(out.contains("Confirm deletion of X.25 network (Y/N): \nDone.\nIRS!\nNo X.25 network has been defined."), "{out}");
+    assert!(out.contains("Confirm deletion of X.25 network (Y/N):  \nDone.\nIRS!\nNo X.25 network has been defined."), "{out}");
     assert!(s.irs.x25().unwrap().is_none());
 }
 

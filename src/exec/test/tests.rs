@@ -29,7 +29,7 @@ fn the_diagnostics_are_there_only_after_test() {
     let out = session(&srv, "show eth\r\x18test\rshow eth\r3\r");
     assert!(out.contains("test\nThe Diagnostics commands are now available.\n"), "{out}");
     assert!(!out[..out.find("test\n").unwrap()].contains("Interval choices"), "{out}");
-    assert!(out.contains("\nInterval choices:\n1 Statistics since server was booted\n2 Incremental statistics since reset\n3 Reset statistics counters\n"), "{out}");
+    assert!(out.contains("\n        Interval choices:\n        1    Statistics since server was booted\n        2    Incremental statistics since reset\n        3    Reset statistics counters\n"), "{out}");
     assert!(out.contains("Statistics counters reset\n"), "{out}");
 }
 
@@ -80,8 +80,8 @@ fn an_echo_test_to_another_server_counts_every_packet_echoed_until_break() {
     let hub = a.attachment().strip_prefix("Hosting NetHub at ").and_then(|r| r.split(' ').next()).unwrap().to_string();
     let b = server_on("echo-b", "00-00-AA-00-00-5B", Some(&hub));
     // Ten packets (each key typed during the test is one more), then Break.
-    let out = session(&a, &format!("test\recho\r?\r1.0AA00005BH\r\r\r4\ry\ry\r{}\x03", "x".repeat(10)));
-    assert!(out.contains("examples of name: Ajax\n"), "{out}");
+    let out = session(&a, &format!("test\recho\r?1.0AA00005BH\r\r\r4\ry\ry\r{}\x03", "x".repeat(10)));
+    assert!(out.contains("Echo destination name or address:  ?\nexamples of name: Ajax\n"), "{out}");
     assert!(out.contains("  Echo Test Parameters\nEcho source is local.\nLocal network Address: 0-001.2-852-126-810.0-000\nEcho destination: 0-001.2-852-126-811.0-000\nData pattern: Incrementing\nThe test will wait for a response before sending the next packet.\nReal-time feedback keys:\n"), "{out}");
     assert!(out.contains("Echo test is started. Press Break key to stop.\n!!!!!!!!!!\nFinal Results\nTotal number of packets attempted = 10\nTotal number of good packets received = 10\nNumber of late packets = 0\nNumber of timed-out packets = 0\nNumber of unexpected packets = 0\n"), "{out}");
     assert!(out.contains("Percent packets transmitted that were received correctly = 100\n"), "{out}");

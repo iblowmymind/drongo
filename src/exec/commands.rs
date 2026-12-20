@@ -283,7 +283,7 @@ fn scavenge(s: &mut Session) -> Outcome {
     let (mut page_level, mut extended) = (false, false);
     if !s.confirm("Normal scavenge?")? {
         let opts = ["Extended scavenge".to_string(), "Page-level scavenge".to_string()];
-        for o in s.choose_many_as("Additional scavenge option(s) to be applied", &opts)? {
+        for o in s.choose_many_as("Additional scavenge option(s) to be applied:", &opts)? {
             match o {
                 0 => extended = true,
                 _ => page_level = true,
@@ -516,7 +516,7 @@ fn install_service(s: &mut Session) -> Outcome {
         s.say("No services were found on this floppy.")?;
         return Ok(());
     }
-    for i in s.choose_many_as("Installation choices", &names(&v))? {
+    for i in s.choose_many_as("Installation choices:", &names(&v))? {
         let svc = v[i];
         s.term.put(&format!("Installing {}... ", svc.name()))?;
         match s.server.prefix.set_installed(svc, true) {

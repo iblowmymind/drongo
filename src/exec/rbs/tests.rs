@@ -58,26 +58,26 @@ fn add_partner_asks_the_setup_guides_questions_in_order() {
     let srv = started("add");
     let out = run(&srv, &format!("remote batch\radd partner\r{MELROSE}"));
     for prompt in [
-        "Enter name of communication partner: ",
-        "Enter minutes between checks of job submission file drawer (1 .. 59): ",
-        "Select line usage\n1 dedicated\n2 automatic dialing\n3 manual dialing\n4 answer only\nEnter choice number: ",
-        "Restrict hours of operation? (Y/N): ",
-        "Re-create connection when how many jobs are waiting (1 .. 32767): ",
-        "Terminate connection if inactive for specified period? (Y/N): ",
-        "Enter phone number to dial: ",
-        "Specify terminal and user security identification? (Y/N): ",
-        "Select station type\n1 primary\n2 secondary\n",
-        "Select device being emulated\n1 2770\n2 2780\n3 3780\n",
-        "Select device with which we are communicating\n1 mainframe\n2 word processor\n3 IBM 5520 Processor\n",
-        "Select mainframe spooling program\n1 JES (MVS)\n2 POWER (DOS/VSE)\n3 RSCS (VM/370)\n4 Other\n",
-        "Send SIGNON and SIGNOFF? (Y/N): ",
-        "Select initial bid response\n1 NAK/ACK\n2 WACK/ACK\n",
-        "Select default interpretation of data received\n1 interpret as DP\n2 interpret as WP\n3 interpret as XNS\n4 uninterpreted (unknown format)\n",
-        "Select File Type for file received\n1 Text (tText)\n",
-        "Expect component selection code (DCn) to precede data received? (Y/N): ",
-        "Select interpretation of punch (DC2) data\n",
-        "Allow to insert ETX at end of each sending file? (Y/N): ",
-        "Default partner option? (Y/N): ",
+        "Enter name of communication partner:  ",
+        "Enter minutes between checks of job submission file drawer (1 .. 59):  ",
+        "        Select line usage\n        1    dedicated\n        2    automatic dialing\n        3    manual dialing\n        4    answer only\n        Enter choice number: ",
+        "Restrict hours of operation? (Y/N):  ",
+        "Re-create connection when how many jobs are waiting (1 .. 32767):  ",
+        "Terminate connection if inactive for specified period? (Y/N):  ",
+        "Enter phone number to dial:  ",
+        "Specify terminal and user security identification? (Y/N):  ",
+        "        Select station type\n        1    primary\n        2    secondary\n",
+        "        Select device being emulated\n        1    2770\n        2    2780\n        3    3780\n",
+        "        Select device with which we are communicating\n        1    mainframe\n        2    word processor\n        3    IBM 5520 Processor\n",
+        "        Select mainframe spooling program\n        1    JES (MVS)\n        2    POWER (DOS/VSE)\n        3    RSCS (VM/370)\n        4    Other\n",
+        "Send SIGNON and SIGNOFF? (Y/N):  ",
+        "        Select initial bid response\n        1    NAK/ACK\n        2    WACK/ACK\n",
+        "        Select default interpretation of data received\n        1    interpret as DP\n        2    interpret as WP\n        3    interpret as XNS\n        4    uninterpreted (unknown format)\n",
+        "        Select File Type for file received\n        1    Text (tText)\n",
+        "Expect component selection code (DCn) to precede data received? (Y/N):  ",
+        "        Select interpretation of punch (DC2) data\n",
+        "Allow to insert ETX at end of each sending file? (Y/N):  ",
+        "Default partner option? (Y/N):  ",
         "RBS: ... Done\n",
     ] {
         assert!(out.contains(prompt), "{prompt}\n{out}");
@@ -123,8 +123,8 @@ fn show_partner_lists_the_maintenance_guides_lines_and_hides_signon_from_others(
 fn port_commands_add_show_and_delete_the_one_port() {
     let srv = started("port");
     let out = run(&srv, "remote batch\radd port\rRBSport\r2780 document interchange\r2\ry\r4\ry\r127.0.0.1:3780\rshow port\rdelete port\r");
-    assert!(out.contains("The equipment connected to this port is\n1 full duplex\n2 half duplex\n"), "{out}");
-    assert!(out.contains("Select line speed\n1 1200 bps\n2 2400 bps\n3 3600 bps\n4 4800 bps\n5 7200 bps\n6 9600 bps\n"), "{out}");
+    assert!(out.contains("        The equipment connected to this port is\n        1    full duplex\n        2    half duplex\n"), "{out}");
+    assert!(out.contains("        Select line speed\n        1    1200 bps\n        2    2400 bps\n        3    3600 bps\n        4    4800 bps\n        5    7200 bps\n        6    9600 bps\n"), "{out}");
     assert!(out.contains("Name: RBSport\n    Description: 2780 document interchange\n          Port use: RBS, Autostarted: Yes.\n          Port duplex: half duplex, Line speed: 4800 bps.\n          Autodialer: RS366\n"), "{out}");
     assert!(srv.rbs.port().is_none());
 }
@@ -169,6 +169,6 @@ fn rename_service_moves_the_clearinghouse_entry() {
     let srv = started("rename");
     let out = run(&srv, "remote batch\rrename service\rSoPasadena\rOld Pasadena RBS\ry\r");
     assert!(out.contains("Deleting Clearinghouse entry for: Pasadena:Drongo:Xerox\nDone\nService name and description unknown.\n"), "{out}");
-    assert!(out.contains("Confirm? (Y/N): y\nValidating Clearinghouse entry for: SoPasadena:Drongo:Xerox\nA new Clearinghouse entry was created.\nRBS: ... Done\n"), "{out}");
+    assert!(out.contains("Confirm? (Y/N):  y\nValidating Clearinghouse entry for: SoPasadena:Drongo:Xerox\nA new Clearinghouse entry was created.\nRBS: ... Done\n"), "{out}");
     assert_eq!(srv.rbs.name().map(|n| n.0), Some("SoPasadena:Drongo:Xerox".into()));
 }

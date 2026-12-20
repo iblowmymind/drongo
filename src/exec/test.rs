@@ -182,17 +182,16 @@ fn ask_number(s: &mut Session, prompt: &str, default: usize, range: std::ops::Ra
     }
 }
 
+/// What "?" at the echo destination prompt shows.
+const ECHO_HELP: &str = "examples of name: Ajax\n              or: Ajax:Acme South\n              or: Ajax:Acme South:Xerox\nexamples of address (in decimal): 0-065.2-852-457-127.\n               or     (in octal): 74B.25200004562B.\n               or       (in hex): 3CH.0AA000011H.\n               or (mixed format): 65D.2AA60B179H.";
+
 /// Where an echo goes: a name looked up in the Clearinghouse, or a
 /// network address.
 fn echo_destination(s: &mut Session) -> Result<Option<crate::xns::idp::Addr>, Stop> {
     loop {
-        let typed = s.ask("Echo destination name or address")?;
+        let typed = s.ask_help("Echo destination name or address", ECHO_HELP)?;
         if typed.is_empty() {
             return Ok(None);
-        }
-        if typed == "?" {
-            s.say("examples of name: Ajax\n              or: Ajax:Acme South\n              or: Ajax:Acme South:Xerox\nexamples of address (in decimal): 0-065.2-852-457-127.\n               or     (in octal): 74B.25200004562B.\n               or       (in hex): 3CH.0AA000011H.\n               or (mixed format): 65D.2AA60B179H.")?;
-            continue;
         }
         if let Some((net, host)) = format::parse_address(&typed) {
             return Ok(Some(crate::xns::idp::Addr { net: net.to_be_bytes(), host, socket: 0 }));

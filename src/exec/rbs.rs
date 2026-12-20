@@ -98,17 +98,7 @@ fn yes(s: &mut Session, question: &str, cur: Option<bool>) -> Result<bool, Stop>
 
 /// A numbered menu, RETURN keeping `cur` (an index).
 fn menu(s: &mut Session, title: &str, labels: &[&str], cur: Option<usize>) -> Result<usize, Stop> {
-    let items: Vec<String> = labels.iter().map(|l| (*l).to_string()).collect();
-    loop {
-        match s.choose(title, &items)? {
-            Some(i) => return Ok(i),
-            None => {
-                if let Some(c) = cur {
-                    return Ok(c);
-                }
-            }
-        }
-    }
+    s.choose_default(title, labels, cur)
 }
 
 fn time(s: &mut Session, prompt: &str, cur: Option<u16>) -> Result<u16, Stop> {

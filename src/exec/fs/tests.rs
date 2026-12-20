@@ -37,8 +37,8 @@ fn a_file_drawer_is_added_with_an_access_list_and_listed_as_the_guide_shows() {
         "file\radd file drawer\rDocumentation\rDebbie M. Jansen\r0\ry\r*\ry\ry\ry\ry\rn\rn\r\
          list file drawers\r*\ry\ry\ry\r",
     );
-    assert!(out.contains("Owner's name: Debbie M. Jansen\nPage limit (type 0 for no limit) (0 .. 2147483647): 0\nDebbie M. Jansen:Drongo:Xerox is granted full access."), "{out}");
-    assert!(out.contains("Enter User, Alias, or Group Name: *\nAdding new name to access list"), "{out}");
+    assert!(out.contains("Owner's name:  Debbie M. Jansen\nPage limit (type 0 for no limit) (0 .. 2147483647):  0\nDebbie M. Jansen:Drongo:Xerox is granted full access."), "{out}");
+    assert!(out.contains("Enter User, Alias, or Group Name:  *\nAdding new name to access list"), "{out}");
     assert!(out.contains("Documentation\n   owner: Debbie M. Jansen:Drongo:Xerox\n   size:        0 disk pages\n   access list:\n        Debbie M. Jansen:Drongo:Xerox\n             permission to read, write, add, remove, change access\n        *:Drongo:Xerox\n             permission to read, write, add, remove\n"), "{out}");
     // The drawer is a folder the Filing service now serves, beside the
     // volume's desktop directory.
@@ -67,7 +67,7 @@ fn desktops_are_listed_and_deleted_and_their_directory_cannot_be() {
     std::fs::write(d.join("x"), [0; 700]).unwrap();
     let out = session(&srv, "file\rlist desktops\rdelete desktop\rNobody\rdelete desktop\rtom sawyer\ry\rlist desktops\r");
     assert!(out.contains("Tom Sawyer") && out.contains("Total space used by listed desktops: 2 disk pages"), "{out}");
-    assert!(out.contains("The specified desktop name was not found.") && out.contains("Delete Tom Sawyer? (Y/N): y\nDone."), "{out}");
+    assert!(out.contains("The specified desktop name was not found.") && out.contains("Delete Tom Sawyer? (Y/N):  y\nDone."), "{out}");
     assert!(!d.exists());
 }
 
@@ -94,7 +94,7 @@ fn delete_old_versions_asks_as_the_booklet_shows_and_keeps_the_newest() {
     }
     std::fs::write(dir.join(crate::xns::filing::tree::SIDECAR), "Memo\tname=Memo\tversion=1\nMemo!2\tname=Memo\tversion=2\n").unwrap();
     let out = session(&srv, "file\rdelete old versions\rBaker\r\r1\rn\ry\ry\r");
-    assert!(out.contains("Container: Baker\nFile name: ") && out.contains("Delete Baker/Memo!1 (Y/N): y\n1 file deleted."), "{out}");
+    assert!(out.contains("Container:  Baker\nFile name: ") && out.contains("Delete Baker/Memo!1 (Y/N):  y\n1 file deleted."), "{out}");
     assert!(!dir.join("Memo").exists() && dir.join("Memo!2").exists());
 }
 
@@ -115,7 +115,7 @@ fn a_disk_usage_report_is_stored_as_a_document_in_the_location_given() {
     let srv = server("usage");
     session(&srv, "file\radd file drawer\rReports\rTom\r\rn\r");
     let out = session(&srv, "file\rreport disk usage\r*\r0\r(Drongo)Reports\r");
-    assert!(out.contains("Report location: (Drongo)Reports\nDone."), "{out}");
+    assert!(out.contains("Report location:  (Drongo)Reports\nDone."), "{out}");
     let dir = srv.fs.drawer_dir("Drongo:Drongo:Xerox", "Reports");
     let report = std::fs::read_dir(&dir).unwrap().flatten().find(|e| e.file_name().to_string_lossy().starts_with("Disk Usage Report")).unwrap();
     let text = std::fs::read_to_string(report.path()).unwrap();

@@ -37,7 +37,7 @@ fn a_port_added_while_stopped_is_registered_and_its_line_reaches_its_host() {
     // dialer, no access control, host; confirm; no more.
     let typed = format!("external communication service\radd rs232c port\rVax\rThe VAX\r1\r1\r2\r4\r1\r1\r13\r1\ry\r\r\r2\rn\rn\r{host}\ry\rn\rlist rs232c ports\rdescribe rs232c port\r1\r");
     let out = run(&srv, &typed);
-    assert!(out.contains("Type of use for which port is intended\n1 Asynchronous Terminal Emulation\n"), "{out}");
+    assert!(out.contains("        Type of use for which port is intended\n        1    Asynchronous Terminal Emulation\n"), "{out}");
     assert!(out.contains("Done.  RS232C port Vax:Drongo:Xerox has been added."), "{out}");
     assert!(out.contains("Local Ports\nport   name   owning service type   description\n 2,  Vax:Drongo:Xerox,  Asyn OUT,  The VAX"), "{out}");
     assert!(out.contains("Line speed: 9600 bps\n") && out.contains("Flow control: XOff/XOn, XOn: 21, XOff: 23\n"), "{out}");
@@ -73,7 +73,7 @@ fn ports_on_a_communication_interface_unit_are_numbered_by_board_and_listed_unde
     // A port on its board B, second port.
     let typed = "external communication service\radd rs232c port\rLabPort\rOn the CIU\r1\r2\r1\r6\r4\r1\r1\r13\r1\rn\r2\rn\rn\rn\rlocalhost:23\ry\rn\rlist rs232c ports\rdescribe rs232c port\r1\rdelete communication interface unit\r1\r";
     let out = run(&srv, typed);
-    assert!(out.contains("Select port number\n1 A1\n2 A2\n3 A3\n4 A4\n5 B1\n6 B2\n7 B3\n8 B4\n"), "{out}");
+    assert!(out.contains("        Select port number\n        1    A1\n        2    A2\n        3    A3\n        4    A4\n        5    B1\n        6    B2\n        7    B3\n        8    B4\n"), "{out}");
     assert!(out.contains("Ports on CIU: Lab873:Drongo:Xerox\nport   name   owning service type   description\n B2,  LabPort:Drongo:Xerox,  Asyn OUT,  On the CIU"), "{out}");
     assert!(out.contains("CIU port: Lab873:Drongo:Xerox B2"), "{out}");
     assert!(out.contains("Delete all RS232C ports assigned to Lab873:Drongo:Xerox before deleting Communication Interface Unit."), "{out}");

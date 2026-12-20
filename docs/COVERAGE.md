@@ -54,7 +54,12 @@ What each reading found, and what Drongo changed for it, is written under the se
 | "(more?)" at a full screen, any key goes on, Ctrl-C cancels | Handbook p. 1-19; NSTTY SetPagination | done (page length 23 assumed) |
 | Passwords echo `*` | TextInput GetText echoStars; Handbook p. 1-20 | checked (4e42768) |
 | Prompt defaults shown after the colon, first key replaces, editing keys keep | PARC TextInput.mesa | done |
-| `?` inside a prompt calls the prompt's help | PARC TextInput.mesa helpProc | **missing** |
+| `?` inside a prompt calls the prompt's help | PARC TextInput.mesa helpProc; Services 11.2 TextInputImpl (status proc entry 56 raises on `?`; GetChoice entry 45 catch puts `?`, CR, helpProc, then the list and prompt again) | done (passwords keep `?` as a character: not read from code) |
+| Question prompts end `:  ` (two spaces) | TextInputMessagesImpl "<1>:  ", "<1> (<2>):  " | done |
+| Numbered choices: title and choices 8 blanks in, number padded to 5 columns, prompt `        Enter choice number: ` / `Enter one or more choices: ` | TextInputImpl entries 9, 23, 45, 40 (PutBlanks 8; 4/3/2 blanks after 1/2/3-digit numbers) | done |
+| Choice out of range answered ` Enter a number between 1 and n`, prompt again without the list | TextInputImpl entry 45, message 3 | done |
+| A choice's default is typed in after the prompt | TextInputImpl entry 45/19 (default + 1 as initial text) | done |
+| Wrong multiple choices answered `Invalid Choices` | TextInputMessagesImpl text; which of "Invalid Choices"/"Invalid Range" GetChoices uses not traced | done (message choice inferred) |
 | Wrap of long help lines | NSTTY line width | done (wraps at 80 under the indent; Services wrapping code not decoded) |
 | SDS 14 Executive differences (3-space indent in its listings and command outputs) | `58adm`, scsx scripts | not followed: Drongo follows the Services Executive |
 

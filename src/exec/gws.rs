@@ -48,15 +48,7 @@ fn needed(s: &mut Session, prompt: &str, cur: &str) -> Result<String, Stop> {
 }
 
 fn menu(s: &mut Session, title: &str, labels: &[&str], cur: Option<usize>) -> Result<usize, Stop> {
-    let items: Vec<String> = labels.iter().map(|l| (*l).to_string()).collect();
-    loop {
-        if let Some(i) = s.choose(title, &items)? {
-            return Ok(i);
-        }
-        if let Some(c) = cur {
-            return Ok(c);
-        }
-    }
+    s.choose_default(title, labels, cur)
 }
 
 /// The configuration questions; Change offers the current values.

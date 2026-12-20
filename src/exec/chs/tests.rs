@@ -59,7 +59,7 @@ fn a_new_domain_in_a_new_organization_is_confirmed_twice_and_listed() {
     let out = session(&srv, &format!("{GENESIS}logon\rTom Sawyer\rfence\renable\radd domain\rSales:Acme\ry\rorgpw\ry\rlist domains\r*:Acme\r"));
     assert!(out.contains("Organization Acme does not exist.\nCreating new Organization Acme on this CHS. Confirm? (Y/N): "), "{out}");
     assert!(out.contains("Domain Sales:Acme does not exist.\nCreating new Domain Sales:Acme on this CHS. Confirm? (Y/N): "), "{out}");
-    assert!(out.contains("Pattern: *:Acme\nSales:Acme\n"), "{out}");
+    assert!(out.contains("Pattern:  *:Acme\nSales:Acme\n"), "{out}");
 }
 
 #[test]
@@ -78,9 +78,9 @@ fn groups_take_members_and_a_user_may_change_only_their_own_password() {
     let out = session(&srv, &keys);
     assert!(out.contains("Done. SysAdmin:Drongo:Xerox (Group) added."), "{out}");
     assert!(out.contains("Done. John Smith:Drongo:Xerox added to SysAdmin:Drongo:Xerox."), "{out}");
-    assert!(out.contains("Group: SysAdmin\nJohn Smith:Drongo:Xerox\n"), "{out}");
+    assert!(out.contains("Group:  SysAdmin\nJohn Smith:Drongo:Xerox\n"), "{out}");
     assert!(out.contains("Problem: You must be a Domain Administrator to change passwords other than your own."), "{out}");
-    assert!(out.contains("Changing User: John Smith:Drongo:Xerox.\nPassword: *****\nConfirm new password? (Y/N): y\nDone. Password changed."), "{out}");
+    assert!(out.contains("Changing User: John Smith:Drongo:Xerox.\nPassword:  *****\nConfirm new password? (Y/N):  y\nDone. Password changed."), "{out}");
     assert!(srv.logon("John Smith", "newpw").is_ok());
 }
 
@@ -95,9 +95,9 @@ fn an_alias_stands_for_its_user_until_deleted() {
          show user\rTS\r"
     );
     let out = session(&srv, &keys);
-    assert!(out.contains("Adding alias for Tom Sawyer\nNew alias to be added: TS\nDone. TS:Drongo:Xerox now stands for Tom Sawyer:Drongo:Xerox."), "{out}");
+    assert!(out.contains("Adding alias for Tom Sawyer\nNew alias to be added:  TS\nDone. TS:Drongo:Xerox now stands for Tom Sawyer:Drongo:Xerox."), "{out}");
     assert!(out.contains("Alias: TS:Drongo:Xerox"), "{out}");
-    assert!(out.contains("Deleting alias TS, which stands for Tom Sawyer:Drongo:Xerox.\nConfirm? (Y/N): y\nDone."), "{out}");
+    assert!(out.contains("Deleting alias TS, which stands for Tom Sawyer:Drongo:Xerox.\nConfirm? (Y/N):  y\nDone."), "{out}");
     assert!(out.contains("TS:Drongo:Xerox is not registered."), "{out}");
 }
 
@@ -114,7 +114,7 @@ fn a_printer_that_cannot_register_itself_is_added_after_enable_manual_registrati
     let out = session(&srv, "logon\rTom Sawyer\rfence\renable\rclearinghouse\rchange print service\r");
     assert!(out.ends_with("printservice") && !out.contains("Name:"), "{out}");
     let out = session(&srv, "logon\rTom Sawyer\rfence\renable\rclearinghouse\renable manual registration\rchange print service\rBig 9700\r\r\r2-852-126-855\ry\r");
-    assert!(out.contains("Description: The 9700 in Building 1") && out.contains("Done.  Big 9700:Drongo:Xerox (Print Service) changed."), "{out}");
+    assert!(out.contains("Description:  The 9700 in Building 1") && out.contains("Done.  Big 9700:Drongo:Xerox (Print Service) changed."), "{out}");
 }
 
 #[test]

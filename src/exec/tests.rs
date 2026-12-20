@@ -151,8 +151,8 @@ fn typing_a_service_name_sets_its_context_and_reset_context_returns() {
 fn a_stopped_service_is_started_again_and_list_services_shows_it() {
     let srv = server("stop");
     let out = session(&srv, "stop service\r1\ry\rlist services\r", false);
-    assert!(out.contains("Select choices:\n1 Clearinghouse Service"), "{out}");
-    assert!(out.contains("CHS: Stop immediately? (Y/N): y\nStopping Clearinghouse Service."), "{out}");
+    assert!(out.contains("        Select choices:\n        1    Clearinghouse Service"), "{out}");
+    assert!(out.contains("CHS: Stop immediately? (Y/N):  y\nStopping Clearinghouse Service."), "{out}");
     assert!(out.contains("Clearinghouse Service: Drongo:Drongo:Xerox Status: Stopped"), "{out}");
     let out = session(&srv, "start service\r1\r", false);
     assert!(out.contains("Starting Clearinghouse Service."), "{out}");
@@ -162,11 +162,11 @@ fn a_stopped_service_is_started_again_and_list_services_shows_it() {
 #[test]
 fn change_profile_walks_sections_and_entries_and_checks_values() {
     let srv = server("profile");
-    let sections = "Section to be changed\n1 Boot Service\n2 Network\n3 Pup Service\n4 Server\n5 Time Service\nEnter choice number: ";
+    let sections = "        Section to be changed\n        1    Boot Service\n        2    Network\n        3    Pup Service\n        4    Server\n        5    Time Service\n        Enter choice number: ";
     let out = session(&srv, "change profile\r4\r2\rOur server\r5\r99\r3\r\r\r", false);
     assert!(out.contains(sections), "{out}");
-    assert!(out.contains("Server Description: Our server\n"), "{out}");
-    assert!(out.contains("Number of Remote Execs: 99\nInvalid number.\nNumber of Remote Execs: 3\n"), "{out}");
+    assert!(out.contains("Server Description:  Our server\n"), "{out}");
+    assert!(out.contains("Number of Remote Execs:  99\nInvalid number.\nNumber of Remote Execs:  3\n"), "{out}");
     assert_eq!(srv.profile("Server", "Server Description"), "Our server");
     assert_eq!(srv.profile("Server", "Number of Remote Execs"), "3");
     let out = session(&srv, "show profile\r4\r\r", false);
@@ -174,11 +174,27 @@ fn change_profile_walks_sections_and_entries_and_checks_values() {
     assert!(out.contains("Active Service: Clearinghouse Service\n"), "{out}");
 }
 
+/// Rule: every question is put as Services 11.2 TextInputImpl puts it:
+/// "prompt:  " with two spaces; numbered choices 8 blanks in with the
+/// number padded to five columns; a number out of range answered
+/// " Enter a number between 1 and n"; "?" echoed, the list put again and
+/// the question asked again.
+#[test]
+fn questions_and_choices_are_laid_out_as_textinput_puts_them_and_question_mark_asks_again() {
+    let srv = server("textinput");
+    let list = "        Section to be changed\n        1    Boot Service\n        2    Network\n        3    Pup Service\n        4    Server\n        5    Time Service\n";
+    let out = session(&srv, "change profile\r9\r?\x03", false);
+    let want = format!("{list}        Enter choice number: 9\n Enter a number between 1 and 5\n        Enter choice number: ?\n{list}        Enter choice number: ");
+    assert!(out.contains(&want), "{out}");
+    let out = session(&srv, "logon\rTo?m\r\x03", false);
+    assert!(out.contains("User name:  To?\nUser name:  m\n"), "a question mark ends the line and asks again: {out:?}");
+}
+
 #[test]
 fn a_password_is_shown_as_stars_and_a_wrong_one_is_refused() {
     let srv = server("logon");
     let out = session(&srv, "logon\rTom Sawyer\rsecret\r", false);
-    assert!(out.contains("User name: Tom Sawyer\nPassword: ******\nInvalid name and password.\n"), "{out}");
+    assert!(out.contains("User name:  Tom Sawyer\nPassword:  ******\nInvalid name and password.\n"), "{out}");
 }
 
 #[test]
@@ -191,7 +207,7 @@ fn backspace_ctrl_w_and_ctrl_x_edit_the_line_and_ctrl_c_cancels_a_prompt() {
     let out = session(&srv, "junk\x18show time\r", false);
     assert!(out.contains("(offset from GMT"), "{out:?}");
     let out = session(&srv, "logon\rTom\x03", false);
-    assert!(out.contains("User name: Tom\nCommand Cancelled\n>"), "{out:?}");
+    assert!(out.contains("User name:  Tom\nCommand Cancelled\n>"), "{out:?}");
 }
 
 #[test]
@@ -214,7 +230,7 @@ fn choices_are_read_as_lists_and_ranges() {
 fn an_unloaded_service_is_not_run_and_stays_off_the_active_list() {
     let srv = server("unload");
     let out = session(&srv, "unload service\r1\ry\rlist services\r", false);
-    assert!(out.contains("CHS: Unload? It will not run until activated and run again. (Y/N): y\nClearinghouse Service unloaded."), "{out}");
+    assert!(out.contains("CHS: Unload? It will not run until activated and run again. (Y/N):  y\nClearinghouse Service unloaded."), "{out}");
     assert_eq!(srv.state(Service::Clearinghouse), None);
     assert!(!srv.prefix.active().contains(&Service::Clearinghouse));
     let out = session(&srv, "activate service\r1\rrun service\r1\r", false);
@@ -236,8 +252,8 @@ fn at_the_interrupt_a_service_is_expunged_with_its_data_proceed_runs_the_rest_an
     assert!(!srv.spool.printers().unwrap().is_empty());
     // Before the interrupt is left, Expunge Service lists every service.
     let out = session(&srv, "expunge service\r3\ry\ry\r", false);
-    assert!(out.contains("Select choices:\n1 Clearinghouse Service\n2 File Service\n3 Print Service"), "{out}");
-    assert!(out.contains("PS: Confirm? (Y/N): y\nReady to delete all Print Service data, INCLUDING font files? (Y/N): y\nExpunging Print Service.\nPrint Service expunged."), "{out}");
+    assert!(out.contains("        Select choices:\n        1    Clearinghouse Service\n        2    File Service\n        3    Print Service"), "{out}");
+    assert!(out.contains("PS: Confirm? (Y/N):  y\nReady to delete all Print Service data, INCLUDING font files? (Y/N):  y\nExpunging Print Service.\nPrint Service expunged."), "{out}");
     assert!(srv.spool.printers().unwrap().is_empty(), "the printers, queues and fonts are gone");
     assert!(!srv.prefix.installed(Service::Print) && !srv.prefix.active().contains(&Service::Print));
     let out = session(&srv, "proceed\r", false);
@@ -248,8 +264,8 @@ fn at_the_interrupt_a_service_is_expunged_with_its_data_proceed_runs_the_rest_an
     assert!(out.contains("Eject Floppy\n        Enable\n") && !out.contains("Expunge"), "{out}");
     assert!(!out.contains("Print Service"), "{out}");
     let out = session(&srv, "install service\r1\ry\rrun service\r1\r", false);
-    assert!(out.contains("Installation choices:\n1 Print Service\n"), "{out}");
-    assert!(out.contains("Installing Print Service... done.\nPrint Service: Activate? (Y/N): y\nPrint Service activated."), "{out}");
+    assert!(out.contains("        Installation choices:\n        1    Print Service\n"), "{out}");
+    assert!(out.contains("Installing Print Service... done.\nPrint Service: Activate? (Y/N):  y\nPrint Service activated."), "{out}");
     assert!(out.contains("Print Service run."), "{out}");
     let out = session(&srv, "install service\r", false);
     assert!(out.contains("No services were found on this floppy."), "{out}");
@@ -305,7 +321,7 @@ fn scavenge_puts_a_damaged_volume_right_and_its_log_names_each_problem() {
     std::fs::remove_dir_all(srv.fs.drawer_dir(&vol, "Gone")).unwrap();
     std::fs::create_dir_all(srv.fs.dir(&vol).join("Stray")).unwrap();
     let out = session(&srv, "scavenge\r1\rn\r2\r", false);
-    assert!(out.contains("Additional scavenge option(s) to be applied:\n1 Extended scavenge\n2 Page-level scavenge\n"), "{out}");
+    assert!(out.contains("        Additional scavenge option(s) to be applied:\n        1    Extended scavenge\n        2    Page-level scavenge\n"), "{out}");
     assert!(out.contains("Scavenging each page...\nScavenging directories...\nRebuilding directories...\nWriting log...\nThe scavenge was complete\nSee scavenger log for problems found.\nTotal elapsed time for scavenge: 00:00:0"), "{out}");
     assert!(srv.fs.drawer_dir(&vol, "Gone").is_dir(), "the drawer's folder is made again");
     let side = std::fs::read_to_string(tom.join(crate::xns::filing::tree::SIDECAR)).unwrap();
@@ -334,7 +350,7 @@ fn copy_volume_makes_the_destination_a_copy_of_the_source() {
     std::fs::write(srv.fs.drawer_dir(&a, "Tom").join("Fence"), vec![7u8; 600]).unwrap();
     let out = session(&srv, "copy volume\r1\r1\rcopy volume\r1\r2\ry\r", false);
     assert!(out.contains("Destination must differ from source."), "{out}");
-    assert!(out.contains("WARNING: This operation will destroy all previous contents of the destination volume.\nAre you sure? (Y/N): y\nCopy Volume started at "), "{out}");
+    assert!(out.contains("WARNING: This operation will destroy all previous contents of the destination volume.\nAre you sure? (Y/N):  y\nCopy Volume started at "), "{out}");
     assert!(out.contains("1 files copied.   2 total pages.   Elapsed time to complete copy: 00:00:0"), "{out}");
     let names: Vec<String> = srv.fs.drawers("Spare:Drongo:Xerox").unwrap().into_iter().map(|d| d.name).collect();
     assert!(names.contains(&"Tom".to_string()) && !names.contains(&"Old".to_string()), "{names:?}");

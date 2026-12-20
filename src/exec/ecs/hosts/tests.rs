@@ -37,8 +37,8 @@ fn an_ibm_3270_host_is_added_on_an_sna_port_as_the_booklets_screens_ask_and_regi
     let srv = server("add");
     srv.stop_service(Service::ExternalCommunication).unwrap();
     let out = run(&srv, &format!("external communication service\r{SNA_PORT}"));
-    assert!(out.contains("4 IBM 3270 SNA Emulation\n5 IBM 3270 BSC Emulation\n6 Siemens 9750 MSV1 Emulation\n"), "{out}");
-    assert!(out.contains("The equipment connected to this port encodes data using\n1 nrz\n2 nrzi\n"), "{out}");
+    assert!(out.contains("        4    IBM 3270 SNA Emulation\n        5    IBM 3270 BSC Emulation\n        6    Siemens 9750 MSV1 Emulation\n"), "{out}");
+    assert!(out.contains("        The equipment connected to this port encodes data using\n        1    nrz\n        2    nrzi\n"), "{out}");
     assert!(out.contains("Done.  RS232C port Sna:Drongo:Xerox has been added."), "{out}");
     let p = srv.ecs.port("Sna:Drongo:Xerox").unwrap().unwrap();
     assert_eq!((p.usage, p.autodialer, p.nrzi, p.idle_flags, p.full_duplex, p.speed), (3, true, false, true, false, 10));
@@ -49,16 +49,16 @@ fn an_ibm_3270_host_is_added_on_an_sna_port_as_the_booklets_screens_ask_and_regi
     let typed = "external communication service\radd ibm 3270 host\rDevelopment\rFirst Floor, Rm 202\r1\ry\r5551212\r054fd\r193\r265\r4\rn\r9\ry\rn\rlocalhost:2323\ry\rn\rlist ibm 3270 hosts\r";
     let out = run(&srv, typed);
     for want in [
-        "Choose the RS232C port name through which the Host is accessed\n1 Sna\n",
+        "        Choose the RS232C port name through which the Host is accessed\n        1    Sna\n",
         "Is this a dial-up line? (Y/N)",
         "Enter the phone number to be dialed",
         "Enter Emulated 3276 Controller's XID",
         "Enter the Emulated 3276 Controller's address (1-255)",
         "Enter the size of buffers to IBM 3270 Host (60-512)",
         "Enter the number of ports on the emulated 3276 Controller (1-8)",
-        "Language supported by this Emulated 3276 Controller is\n1 Austrian\n",
-        "9 English (US)\n",
-        "27 Japanese (Kanji)\n",
+        "        Language supported by this Emulated 3276 Controller is\n        1    Austrian\n",
+        "9    English (US)\n",
+        "27   Japanese (Kanji)\n",
         "Is all the Emulated 3276 Controller information correct? (Y/N)",
         "Add another Emulated 3276 Controller to this IBM 3270 Host? (Y/N)",
         "Confirm this IBM 3270 Host information? (Y/N)",
@@ -102,7 +102,7 @@ fn a_3270_device_session_reaches_the_hosts_tn3270_server_while_emulation_runs() 
     run(&srv, &format!("external communication service\r{SNA_PORT}"));
     let typed = format!("external communication service\radd ibm 3270 host\rDevelopment\rDev\r1\rn\r193\r265\r2\rn\r9\ry\rn\r{tn}\ry\rn\rassign ibm 3270 default host\r1\r1\r");
     let out = run(&srv, &typed);
-    assert!(out.contains("Possible IBM 3270 Hosts are\n1 Development\n") && out.contains("1 Development\nEnter choice number: 1\nDone.\n"), "{out}");
+    assert!(out.contains("        Possible IBM 3270 Hosts are\n        1    Development\n") && out.contains("        1    Development\n        Enter choice number: 1\nDone.\n"), "{out}");
     assert_eq!(srv.ecs.default_host("Sna:Drongo:Xerox", Family::Ibm3270).unwrap().as_deref(), Some("Development:Drongo:Xerox"));
 
     let gw = srv.services_now().gateway.unwrap();

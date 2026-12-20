@@ -21,7 +21,7 @@ fn add_mailbox_gives_a_user_a_mailbox_and_records_it_in_the_clearinghouse() {
         s.run();
     }
     let out = t.out.replace('\x07', "");
-    assert!(out.contains("Adding Mailbox James Q. Thomas:Drongo:Xerox\nConfirm? (Y/N): y\nDone"), "{out}");
+    assert!(out.contains("Adding Mailbox James Q. Thomas:Drongo:Xerox\nConfirm? (Y/N):  y\nDone"), "{out}");
     assert!(out.contains("James Q. Thomas:Drongo:Xerox  0 message(s), 0 new"), "{out}");
     let u = Name::new("James Q. Thomas", "Drongo", "Xerox");
     assert!(srv.chs.retrieve_item(&u, property::MAILBOXES).is_ok());

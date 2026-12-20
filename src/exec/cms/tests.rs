@@ -31,7 +31,7 @@ fn the_first_start_names_and_registers_the_service() {
     let srv = server("start");
     let out = run(&srv, &format!("{CMS}stop communications monitoring service\rstart communications monitoring service\rLine Watch\rWatches lines\ry\r"));
     assert!(out.contains("Communications Monitoring Service is stopping.\nCommunications Monitoring Service is stopped.\n"), "{out}");
-    assert!(out.contains("Enter service name: Line Watch\nEnter service description: Watches lines\nConfirm (Y/N): y\nA new Clearinghouse entry was created.\nCMS: Communications Monitoring Service is started.\n"), "{out}");
+    assert!(out.contains("Enter service name:  Line Watch\nEnter service description:  Watches lines\nConfirm (Y/N):  y\nA new Clearinghouse entry was created.\nCMS: Communications Monitoring Service is started.\n"), "{out}");
     let n = Name::new("Line Watch", "Drongo", "Xerox");
     assert!(srv.chs.retrieve_item(&n, property::COMMUNICATIONS_MONITORING_SERVICE).is_ok());
     assert!(srv.chs.simple_key(&n).is_some(), "the service has credentials of its own for filing logs");
@@ -41,15 +41,15 @@ fn the_first_start_names_and_registers_the_service() {
 fn set_monitoring_profile_asks_the_booklets_questions_and_show_monitoring_profile_lists_them() {
     let srv = server("profile");
     let out = run(&srv, &format!("{CMS}set monitoring profile\r3\r40\r100\rChecking out TTY monitoring\r3\r1\r\rn\ry\rshow monitoring profile\r"));
-    assert!(out.contains("Select protocol to be monitored\n1 SNA\n2 X.25\n3 RS-232C\n"), "{out}");
+    assert!(out.contains("        Select protocol to be monitored\n        1    SNA\n        2    X.25\n        3    RS-232C\n"), "{out}");
     assert!(out.contains("Amount of data bytes to record per log entry (40 - 600): ") && out.contains("Maximum number of entries (100 - 200): "), "{out}");
-    assert!(out.contains("Log file comment: Checking out TTY monitoring\nSpecify display format\n1 HEX\n2 OCTAL\n3 ASCII\n4 EBCDIC\n"), "{out}");
-    assert!(out.contains("Choose RS232C port to monitor\n1 LocalPort, Line # 0\n"), "{out}");
-    assert!(out.contains("Log name: RS232CLog0\nBackup log automatically? (Y/N): n\nConfirm this monitoring profile? (Y/N): y\nMonitoring Profile Set.\n"), "{out}");
+    assert!(out.contains("Log file comment:  Checking out TTY monitoring\n        Specify display format\n        1    HEX\n        2    OCTAL\n        3    ASCII\n        4    EBCDIC\n"), "{out}");
+    assert!(out.contains("        Choose RS232C port to monitor\n        1    LocalPort, Line # 0\n"), "{out}");
+    assert!(out.contains("Log name:  RS232CLog0\nBackup log automatically? (Y/N):  n\nConfirm this monitoring profile? (Y/N):  y\nMonitoring Profile Set.\n"), "{out}");
     assert!(out.contains("Protocol: RS-232C\nData bytes per log entry: 40\nMaximum number of entries: 100\nLog file comment: Checking out TTY monitoring\nDisplay format: ASCII\nLine number: 0\nLog name: RS232CLog0\nBackup log automatically: No\n"), "{out}");
     // SNA asks for its product option and level, and offers only HEX.
     let out = run(&srv, &format!("{CMS}set protocol\r1\r1\r2\ry\rshow monitoring profile\rshow statistics\r"));
-    assert!(out.contains("Possible product option(s)\n1 3270\n") && out.contains("Protocol information set."), "{out}");
+    assert!(out.contains("        Possible product option(s)\n        1    3270\n") && out.contains("Protocol information set."), "{out}");
     assert!(out.contains("Protocol: SNA\nProduct option: 3270\nProtocol level: Path Control (LU & PU)\n") && out.contains("Display format: HEX\n"), "{out}");
     assert!(out.contains("SNA software not loaded."), "{out}");
     let out = run(&srv, &format!("{CMS}start logging\r"));
@@ -90,7 +90,7 @@ fn save_log_stores_a_working_log_in_a_remote_directory_under_a_time_stamp() {
     run(&srv, &format!("{CMS}start logging\r"));
     srv.cms.capture(0, Dir::Get, b"\x01\x02");
     let out = run(&srv, &format!("{CMS}save log\r({vol})Logs\rSaved by hand\r1\r"));
-    assert!(out.contains("Remote Directory: (") && out.contains("Log file comment: ") && out.contains("1 Log # 1\n2 Log # 2\n"), "{out}");
+    assert!(out.contains("Remote Directory:  (") && out.contains("Log file comment: ") && out.contains("        1    Log # 1\n        2    Log # 2\n"), "{out}");
     assert!(out.contains("RS232CLog0") && out.contains("... stored.\n"), "{out}");
     let saved: Vec<_> = std::fs::read_dir(srv.fs.drawer_dir(&vol, "Logs")).unwrap().flatten().filter(|e| !e.file_name().to_string_lossy().starts_with('.')).collect();
     assert_eq!(saved.len(), 1);

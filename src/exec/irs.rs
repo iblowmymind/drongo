@@ -157,14 +157,7 @@ fn list_x25(s: &mut Session) -> Outcome {
 
 /// A numbered choice that must be made; an empty answer keeps `current`.
 fn pick(s: &mut Session, title: &str, items: &[&str], current: Option<usize>) -> Result<usize, Stop> {
-    let items: Vec<String> = items.iter().map(|i| i.to_string()).collect();
-    loop {
-        match (s.choose(title, &items)?, current) {
-            (Some(i), _) => return Ok(i),
-            (None, Some(c)) => return Ok(c),
-            (None, None) => {}
-        }
-    }
+    s.choose_default(title, items, current)
 }
 
 fn ask_line(s: &mut Session, prompt: &str, current: &str) -> Result<String, Stop> {

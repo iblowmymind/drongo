@@ -37,15 +37,15 @@ fn mail_for_a_foreign_domain_is_carried_to_the_foreign_gateway_in_its_calling_in
     b.mail.add_mailbox("Jim:Far:Xerox").unwrap();
     let phone = free_address();
     let out = run(&b, &format!("mail service\rchange rs232c port\r{phone}\r2\ry\r"));
-    assert!(out.contains("Local gateway phone number: ") && out.contains("Select dialer type\n1 RS366\n2 Hayes command set\n") && out.contains("Confirm the above changes (Y/N): y\nDone.\n"), "{out}");
+    assert!(out.contains("Local gateway phone number: ") && out.contains("        Select dialer type\n        1    RS366\n        2    Hayes command set\n") && out.contains("Confirm the above changes (Y/N):  y\nDone.\n"), "{out}");
 
     let a = server("near");
     let out = run(&a, &format!("mail service\radd foreign gateway\r{phone}\r22:00\r2:00\ry\radd foreign domain\rFar:Xerox\r{phone}\ry\radd foreign domain\rDrongo:Xerox\r"));
-    assert!(out.contains("Start time of calling interval: 22:00\nStop time of calling interval: 2:00\nInterval had to be split in two at midnight.\nConfirm (Y/N): y\nDone.\n"), "{out}");
-    assert!(out.contains("Foreign Domain name: Far:Xerox\nForeign Gateway (phone number): "), "{out}");
+    assert!(out.contains("Start time of calling interval:  22:00\nStop time of calling interval:  2:00\nInterval had to be split in two at midnight.\nConfirm (Y/N):  y\nDone.\n"), "{out}");
+    assert!(out.contains("Foreign Domain name:  Far:Xerox\nForeign Gateway (phone number): "), "{out}");
     assert!(out.contains("Message domain is served locally.\n"), "{out}");
     let out = run(&a, &format!("mail service\rchange foreign gateway\r{phone}\r1\r2:00\r22:00\ry\rlist foreign domains\rshow foreign gateway\r{phone}\r"));
-    assert!(out.contains("Select one of the following\n1 Add calling interval\n2 Change calling interval\n3 Delete calling interval\n4 Change foreign gateway phone number\n"), "{out}");
+    assert!(out.contains("        Select one of the following\n        1    Add calling interval\n        2    Change calling interval\n        3    Delete calling interval\n        4    Change foreign gateway phone number\n"), "{out}");
     assert!(out.contains(&format!("Foreign Domains:\n        Far:Xerox  Phone number: {phone}\n")), "{out}");
     assert!(out.contains("Calling intervals:\nStart time: 00:00;  Stop time: 02:00\nStart time: 02:00;  Stop time: 22:00\nStart time: 22:00;  Stop time: 24:00\n"), "{out}");
     assert!(out.contains("Last attempted transfer: None\nLast successful transfer: None\n"), "{out}");
@@ -87,6 +87,6 @@ fn expunge_mail_gateway_needs_the_mail_service_stopped() {
     assert!(!out.contains("Expunge Mail Gateway.  Confirm"), "{out}");
     a.stop_service(crate::catalog::Service::Mail).unwrap();
     let out = run(&a, "mail service\rexpunge mail gateway\ry\r");
-    assert!(out.contains("Expunge Mail Gateway.  Confirm (Y/N): y\nThe local gateway has been expunged.\n"), "{out}");
+    assert!(out.contains("Expunge Mail Gateway.  Confirm (Y/N):  y\nThe local gateway has been expunged.\n"), "{out}");
     assert!(!a.mail.is_gateway());
 }

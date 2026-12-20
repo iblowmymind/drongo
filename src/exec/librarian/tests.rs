@@ -29,13 +29,13 @@ fn databases_are_created_set_listed_registered_and_destroyed_with_services_11_wo
     assert!(out.contains("Illegal database name.  Special characters not allowed.\n"), "{out}");
     assert!(out.contains("Creating 'Tools' ... done.\n") && out.contains("Creating 'tools' ... already exists\n"), "{out}");
     let out = run(&srv, "librarian service\rset readers\r1\rCoders\rset authentication level\r1\r1\rlist databases\r\ry\r");
-    assert!(out.contains("Which database?\n1 Tools\n") && out.contains("   Group allowed to read this data base: "), "{out}");
+    assert!(out.contains("        Which database?\n        1    Tools\n") && out.contains("   Group allowed to read this data base: "), "{out}");
     assert!(out.contains("Tools: ") && out.contains("  Readers:  Coders:Drongo:Xerox\n  Writers:  *\n  Authentication level:  strong\n  Backup path:  don't backup\n"), "{out}");
     // Without Verbose feedback, names alone.
-    assert!(run(&srv, "librarian service\rlist databases\rT*\rn\r").contains("Verbose feedback? (Y/N): n\nTools\nLS"));
+    assert!(run(&srv, "librarian service\rlist databases\rT*\rn\r").contains("Verbose feedback? (Y/N):  n\nTools\nLS"));
     // As the guide's example: the database registered in full.
     let out = run(&srv, "librarian service\rregister database\rTools\r");
-    assert!(out.contains("   Database name: Tools\nRegistering 'Tools:Drongo:Xerox' ... done.\n"), "{out}");
+    assert!(out.contains("   Database name:  Tools\nRegistering 'Tools:Drongo:Xerox' ... done.\n"), "{out}");
     let n = crate::chs::Name::parse("Tools:Drongo:Xerox", &crate::chs::Name::default());
     let me = crate::chs::Name::parse("Drongo:Drongo:Xerox", &crate::chs::Name::default());
     let (_, item) = srv.chs.retrieve_item(&n, crate::chs::property::LIBRARIAN_SERVICE).unwrap();
@@ -46,7 +46,7 @@ fn databases_are_created_set_listed_registered_and_destroyed_with_services_11_wo
     assert!(!run(&srv, "librarian service\rdestroy database\r1\ry\r").contains("Destroying"));
     srv.stop_service(crate::catalog::Service::Librarian).unwrap();
     let out = run(&srv, "librarian service\rdestroy database\r1\ry\r");
-    assert!(out.contains("Destroy Tools.  Confirm (Y/N): y\nDestroying 'Tools' ... done.\n"), "{out}");
+    assert!(out.contains("Destroy Tools.  Confirm (Y/N):  y\nDestroying 'Tools' ... done.\n"), "{out}");
     assert!(srv.chs.distinguished(&n).is_some() && srv.librarian.databases().is_empty());
     let out = run(&srv, "librarian service\rcreate database\rTools\runregister database\rTools\r");
     assert!(out.contains("Unregistering 'Tools:Drongo:Xerox' ... done.\n"), "{out}");

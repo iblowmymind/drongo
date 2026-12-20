@@ -44,14 +44,8 @@ fn stopped(s: &mut Session) -> Result<bool, Stop> {
 
 /// A numbered choice; an empty answer keeps `current`, if there is one.
 fn pick(s: &mut Session, title: &str, items: &[&str], current: Option<u8>) -> Result<u8, Stop> {
-    let items: Vec<String> = items.iter().map(|i| i.to_string()).collect();
-    loop {
-        match (s.choose(title, &items)?, current) {
-            (Some(i), _) => return Ok(i as u8),
-            (None, Some(c)) => return Ok(c),
-            (None, None) => {}
-        }
-    }
+    let i = s.choose_default(title, items, current.map(usize::from))?;
+    Ok(u8::try_from(i).unwrap_or(u8::MAX))
 }
 
 fn yes(s: &mut Session, q: &str) -> Result<bool, Stop> {

@@ -26,10 +26,10 @@ fn session(srv: &Arc<Server>, keys: &str) -> String {
 fn queuing_stopped_with_a_reason_is_shown_and_started_again_after_confirming() {
     let srv = server("queuing");
     let out = session(&srv, "print\rstop queuing\rAdd toner\rshow status\r");
-    assert!(out.contains("Please enter reason: Add toner\nStopping queuing ...\nDone."), "{out}");
+    assert!(out.contains("Please enter reason:  Add toner\nStopping queuing ...\nDone."), "{out}");
     assert!(out.contains("Print Service \"Drongo\" started\nQueuing stopped by: System Administrator     Reason: Add toner\nPrinting started"), "{out}");
     let out = session(&srv, "print\rstart queuing\ry\r");
-    assert!(out.contains("Queuing stopped by: System Administrator     Reason: Add toner\nPlease confirm Start Queuing (Y/N): y\nQueuing started."), "{out}");
+    assert!(out.contains("Queuing stopped by: System Administrator     Reason: Add toner\nPlease confirm Start Queuing (Y/N):  y\nQueuing started."), "{out}");
 }
 
 #[test]
@@ -52,7 +52,7 @@ fn an_installed_font_is_listed_with_dots_and_deleted() {
     std::fs::write(dir.join("Xerox.XC1-1-1.Classic.ip"), [0u8; 1000]).unwrap();
     let out = session(&srv, "print\rlist fonts\rdelete font\ry\r");
     assert!(out.contains("Xerox.XC1-1-1.Classic\n"), "{out}");
-    assert!(out.contains("Delete Xerox.XC1-1-1.Classic? (Y/N): y\nDeleting Xerox.XC1-1-1.Classic ... done\n1 file, 2 disk pages deleted."), "{out}");
+    assert!(out.contains("Delete Xerox.XC1-1-1.Classic? (Y/N):  y\nDeleting Xerox.XC1-1-1.Classic ... done\n1 file, 2 disk pages deleted."), "{out}");
 }
 
 #[test]
@@ -110,7 +110,7 @@ fn a_formatting_print_service_forwards_documents_to_its_target_print_service() {
     // The target prints nothing, so the forwarded document stays queued there.
     session(&target, "print\rstop printing\rTest\rset parameters\r1\r3\r3\r");
     let out = session(&fps, "print\rset target print service\r1.0AA00002BH\rshow status\r");
-    assert!(out.contains("Enter Clearinghouse name or network address: 1.0AA00002BH\nDone."), "{out}");
+    assert!(out.contains("Enter Clearinghouse name or network address:  1.0AA00002BH\nDone."), "{out}");
     assert!(out.contains("Printing option: Formatting Print Service\nTarget Print Service: 0-001.2-852-126-763.0-000\nPaper size = A4\nTwo-sided copy = unavailable\nStapling = unavailable\n"), "{out}");
     let id = fps.spool.submit(&fps.name(), b"Interpress/Xerox/3.0 ", "Quarterly Plan", "Ada", 2).unwrap();
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(20);

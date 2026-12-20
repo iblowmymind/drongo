@@ -32,7 +32,7 @@ fn boot_files_retrieved_from_a_floppy_are_served_once_the_service_restarts() {
     let out = t.out.replace('\x07', "");
     assert!(out.contains("Please insert floppy disk into floppy drive."), "{out}");
     assert!(out.contains("Floppy disk \"Standard Etherboot Files #1\" inserted."), "{out}");
-    assert!(out.contains("File List: *\x08 \x08*.germ"), "typing replaces the default answer: {out:?}");
+    assert!(out.contains("File List:  *\x08 \x08*.germ"), "typing replaces the default answer: {out:?}");
     assert!(out.contains("DLion.germ                      November 22, 1984"), "{out}");
     let listing = out.split("*.germ").nth(1).and_then(|r| r.split("BS>").next()).unwrap_or("");
     assert!(!listing.contains("BootService.profile"), "a pattern limits the listing: {out}");

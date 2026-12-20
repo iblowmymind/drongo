@@ -32,8 +32,8 @@ fn configuring_then_restarting_shows_the_maintenance_guides_screens() {
         &srv,
         &format!("850/860 gateway service\radd configuration\rMike Jones\r\r\r2\r4\r{addr}\rstop\ry\rstart\rStar Gate\rPasadena gateway\ry\rlist configuration\r"),
     );
-    assert!(out.contains("Enter mail clerk name: Mike Jones\nEnter mail clerk domain: Drongo\nEnter mail clerk organization: Xerox\nThe equipment connected to this port is\n1 full duplex\n2 half duplex\n"), "{out}");
-    assert!(out.contains("Select line speed\n1 300 bps\n2 600 bps\n3 1200 bps\n4 2400 bps\n"), "{out}");
+    assert!(out.contains("Enter mail clerk name:  Mike Jones\nEnter mail clerk domain:  Drongo\nEnter mail clerk organization:  Xerox\n        The equipment connected to this port is\n        1    full duplex\n        2    half duplex\n"), "{out}");
+    assert!(out.contains("        Select line speed\n        1    300 bps\n        2    600 bps\n        3    1200 bps\n        4    2400 bps\n"), "{out}");
     assert!(out.contains("Done.\nGWS:Gateway Service is stopped.\n"), "{out}");
     assert!(out.contains("Gateway Service is starting\nService name and description unknown.\n"), "{out}");
     assert!(out.contains("Validating Clearinghouse entry for Star Gate:Drongo:Xerox\nA new Clearinghouse entry was created.\nDone.\nGateway Service is started.\n"), "{out}");

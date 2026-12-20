@@ -38,7 +38,7 @@ fn service_types_are_taken_by_their_words_beginnings_or_initials() {
 fn a_caller_is_greeted_chooses_the_services_executive_and_reaches_it() {
     let srv = server("exec");
     let out = greeted(&srv, &dial_in_port("", false), "x\rservices executive\rDrongo\rlogon\r");
-    assert!(out.starts_with("Services 11.0 Greeter. Type CR to begin.\n\nServices 11.0 Greeter.  Choose a service type or enter \"Quit\" to disconnect.\nService types are: Interactive Terminal Service, Services Executive, Quit\nPlease enter your choice: services executive\nPlease specify name of Services Executive: Drongo\nLocating Drongo:Drongo:Xerox...\nMaking connection...\n"), "{out}");
+    assert!(out.starts_with("Services 11.0 Greeter. Type CR to begin.\n\nServices 11.0 Greeter.  Choose a service type or enter \"Quit\" to disconnect.\nService types are: Interactive Terminal Service, Services Executive, Quit\nPlease enter your choice:  services executive\nPlease specify name of Services Executive:  Drongo\nLocating Drongo:Drongo:Xerox...\nMaking connection...\n"), "{out}");
     assert!(out.contains("Server Name: Drongo:Drongo:Xerox"), "{out}");
     assert!(out.contains("User name:"), "the Executive's Logon: {out}");
 }
@@ -48,11 +48,11 @@ fn wrong_choices_and_names_are_answered_with_the_greeters_words_then_quit_discon
     let srv = server("wrong");
     srv.stop_service(Service::InteractiveTerminal).unwrap();
     let out = greeted(&srv, &dial_in_port("", false), "\rmesa\rits\rNobody\rits\rDrongo\rquit\r");
-    assert!(out.contains("Please enter your choice: mesa\nInvalid choice.  Reenter.\n"), "{out}");
+    assert!(out.contains("Please enter your choice:  mesa\nInvalid choice.  Reenter.\n"), "{out}");
     assert!(out.contains("Locating Nobody:Drongo:Xerox...failed.\nName is not registered in Clearinghouse.\nPlease reenter correct name.\n"), "{out}");
     // The ITS is not started on a new server.
     assert!(out.contains("Locating Drongo:Drongo:Xerox...failed.\nService is not available at this time.\nPlease try again later.\n"), "{out}");
-    assert!(out.ends_with("Please enter your choice: quit\nGreeter disconnecting.\n"), "{out}");
+    assert!(out.ends_with("Please enter your choice:  quit\nGreeter disconnecting.\n"), "{out}");
 }
 
 #[test]
