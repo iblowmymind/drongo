@@ -11,7 +11,10 @@ use serde_json::{json, Map, Value};
 use std::sync::Arc;
 
 mod files;
+mod its;
+mod librarian;
 pub(crate) mod more;
+mod sms;
 pub use more::{base64, unbase64, API_VERSION, MAX_PAYLOAD};
 
 /// A JSON-RPC error.
@@ -197,6 +200,26 @@ pub static METHODS: &[Method] = &[
     m("boot.file.delete", Scope::Admin, "Delete a boot file {name}.", more::boot_file_delete),
     m("boot.profile.import", Scope::Admin, "Add a BootService.profile's entries to the server's profile and read it again {text, from} -> {entries, missing, problems}.", more::boot_profile_import),
     m("boot.number.set", Scope::Admin, "Give a boot file a boot file number in the profile {hardware, type, number, file}.", more::boot_number_set),
+    m("sms.servers", Scope::Read, "The servers the Server Monitor watches: address, sampling rate, health, up and down times, and the users told of each.", sms::sms_servers),
+    m("sms.server.add", Scope::Admin, "Monitor a server found in the Clearinghouse, as Add Monitored Server {name, rate? (minutes, 1-1440; 5)} -> {name, warning}.", sms::sms_server_add),
+    m("sms.server.remove", Scope::Admin, "Stop monitoring a server, as Remove Monitored Server {name} -> {warning}.", sms::sms_server_remove),
+    m("sms.server.rate", Scope::Admin, "Change a monitored server's sampling rate {name, rate (minutes, 1-1440)}.", sms::sms_server_rate),
+    m("sms.server.verify", Scope::Operate, "Poll a monitored server now and register with it again, or every one with no name, while the Server Monitor is started {name?} -> [{name, result}].", sms::sms_server_verify),
+    m("sms.notification.add", Scope::Admin, "Tell a user when a monitored server goes up or down {server, user, workstation?}.", sms::sms_notification_add),
+    m("sms.notification.remove", Scope::Admin, "Stop telling a user about a monitored server {server, user}.", sms::sms_notification_remove),
+    m("esr.recipients", Scope::Read, "The event recipients this server's Event Site Registration keeps, by client entity.", sms::esr_recipients),
+    m("its.status", Scope::Read, "The Interactive Terminal Service's name, address, resources and sessions.", its::its_status),
+    m("its.resources.set", Scope::Admin, "Set how many users may be on and the file pages each has {users (1-8), pages (0-1250)}.", its::its_resources_set),
+    m("its.rename", Scope::Admin, "Register the Interactive Terminal Service under a new name while it is started {name, description?}.", its::its_rename),
+    m("librarian.databases", Scope::Read, "The Librarian's databases: readers, writers, authentication level, backup path and whether each is registered.", librarian::librarian_databases),
+    m("librarian.database.create", Scope::Admin, "Create a database {name}.", librarian::librarian_database_create),
+    m("librarian.database.destroy", Scope::Admin, "Destroy a database and its libjects while the Librarian is stopped {name}.", librarian::librarian_database_destroy),
+    m("librarian.database.set", Scope::Admin, "Change a database's settings {name, readers?, writers?, authentication? (strong, simple), backupPath?, versions? (1-99)}.", librarian::librarian_database_set),
+    m("librarian.database.register", Scope::Admin, "Register a database in the Clearinghouse {name}.", librarian::librarian_database_register),
+    m("librarian.database.unregister", Scope::Admin, "Take a database out of the Clearinghouse {name}.", librarian::librarian_database_unregister),
+    m("librarian.libjects", Scope::Read, "A database's libjects by name and who has each checked out {database, after?, limit? (1000)} -> {libjects, more}.", librarian::librarian_libjects),
+    m("librarian.libject.checkin", Scope::Operate, "Check a libject in without new contents {database, name}.", librarian::librarian_libject_checkin),
+    m("librarian.backup", Scope::Operate, "Back up every database that has a backup path now -> [{database, ok, error?}].", librarian::librarian_backup),
     m("tokens.list", Scope::Admin, "Management tokens (never their secrets).", tokens_list),
     m("tokens.create", Scope::Admin, "Make a token {name, scope}; the secret is shown once.", tokens_create),
     m("tokens.delete", Scope::Admin, "Take a token away {name}.", tokens_delete),

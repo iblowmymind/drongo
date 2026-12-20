@@ -584,3 +584,123 @@ fn a_printers_banner_page_is_read_and_set_through_the_api() {
     let r = call(&s, &admin, "print.printer.set", json!({"name": "Laser:Drongo:Xerox", "banner": "sometimes"}));
     assert!(r["error"].is_object(), "{r}");
 }
+
+#[test]
+fn monitored_servers_and_their_users_are_managed_through_the_api_as_at_the_executive() {
+    let s = server("sms");
+    let admin = token(&s, "Admin", Scope::Admin);
+    let read = token(&s, "Watcher", Scope::Read);
+    let ok = |r: Value| {
+        assert!(r.get("error").is_none(), "{r}");
+        r["result"].clone()
+    };
+    assert_eq!(ok(call(&s, &read, "sms.servers", Value::Null)), json!([]));
+    let r = call(&s, &read, "sms.server.add", json!({"name": "Drongo"}));
+    assert_eq!(r["error"]["code"], methods::FORBIDDEN, "{r}");
+    let r = call(&s, &admin, "sms.server.add", json!({"name": "Drongo", "rate": 0}));
+    assert_eq!(r["error"]["code"], methods::INVALID_PARAMS, "{r}");
+    // Monitoring itself, the server registers with its own ESR.
+    let added = ok(call(&s, &admin, "sms.server.add", json!({"name": "Drongo", "rate": 10})));
+    assert_eq!(added, json!({"name": "Drongo:Drongo:Xerox", "warning": null}));
+    let r = call(&s, &admin, "sms.server.add", json!({"name": "Drongo"}));
+    assert_eq!(r["error"]["message"], "\"Drongo:Drongo:Xerox\" is already being monitored by this Server Monitor.", "{r}");
+    let esr = ok(call(&s, &read, "esr.recipients", Value::Null));
+    assert_eq!(esr[0]["entity"], 2, "{esr}");
+    assert_eq!(esr[0]["recipients"][0]["server"], "Drongo:Drongo:Xerox", "{esr}");
+    ok(call(&s, &admin, "sms.server.rate", json!({"name": "Drongo", "rate": 30})));
+    ok(call(&s, &admin, "sms.notification.add", json!({"server": "Drongo", "user": "Ann Admin", "workstation": "Daybreak"})));
+    let list = ok(call(&s, &read, "sms.servers", Value::Null));
+    let w = &list[0];
+    assert_eq!((w["name"].as_str(), w["rate"].as_u64(), w["health"].as_str()), (Some("Drongo:Drongo:Xerox"), Some(30), Some("unknown")), "{list}");
+    assert_eq!(w["notifications"], json!([{"user": "Ann Admin:Drongo:Xerox", "workstation": "Daybreak"}]));
+    let r = call(&s, &admin, "sms.notification.remove", json!({"server": "Drongo", "user": "Bob"}));
+    assert_eq!(r["error"]["code"], methods::REFUSED, "{r}");
+    ok(call(&s, &admin, "sms.notification.remove", json!({"server": "Drongo", "user": "Ann Admin"})));
+    assert!(s.sms.notifications("Drongo:Drongo:Xerox").unwrap().is_empty());
+    // Verify is offered only while the Server Monitor is started.
+    ok(call(&s, &admin, "services.stop", json!({"service": "SMS"})));
+    let r = call(&s, &admin, "sms.server.verify", json!({"name": "Drongo"}));
+    assert_eq!(r["error"]["message"], "Server Monitor Service is not started.", "{r}");
+    let r = call(&s, &admin, "sms.server.remove", json!({"name": "Lark"}));
+    assert_eq!(r["error"]["message"], "\"Lark:Drongo:Xerox\" is not being monitored by this Server Monitor.", "{r}");
+    assert_eq!(ok(call(&s, &admin, "sms.server.remove", json!({"name": "Drongo"}))), json!({"warning": null}));
+    assert!(s.sms.servers().unwrap().is_empty());
+    assert!(s.esr.recipients(2).unwrap().is_empty(), "removing unregisters");
+}
+
+#[test]
+fn the_interactive_terminal_services_resources_and_name_are_set_through_the_api() {
+    let s = server("its");
+    let admin = token(&s, "Admin", Scope::Admin);
+    let ok = |r: Value| {
+        assert!(r.get("error").is_none(), "{r}");
+        r["result"].clone()
+    };
+    let st = ok(call(&s, &admin, "its.status", Value::Null));
+    assert_eq!((st["name"].as_str(), st["maxUsers"].as_u64(), st["pagesPerUser"].as_u64(), st["renamed"].as_bool()), (Some("Drongo:Drongo:Xerox"), Some(8), Some(200), Some(false)), "{st}");
+    assert_eq!(st["sessions"], json!([]));
+    let r = call(&s, &admin, "its.resources.set", json!({"users": 9, "pages": 100}));
+    assert_eq!(r["error"]["code"], methods::INVALID_PARAMS, "{r}");
+    let r = call(&s, &admin, "its.resources.set", json!({"users": 3, "pages": 1251}));
+    assert_eq!(r["error"]["code"], methods::INVALID_PARAMS, "{r}");
+    ok(call(&s, &admin, "its.resources.set", json!({"users": 3, "pages": 500})));
+    assert_eq!(s.its.resources(), (3, 500));
+    assert_eq!(s.state(crate::catalog::Service::InteractiveTerminal), Some(crate::server::Run::Started));
+    let r = ok(call(&s, &admin, "its.rename", json!({"name": "Terminals", "description": "Dial-up terminals"})));
+    assert_eq!(r, json!({"name": "Terminals:Drongo:Xerox", "created": true}));
+    let st = ok(call(&s, &admin, "its.status", Value::Null));
+    assert_eq!((st["name"].as_str(), st["description"].as_str(), st["renamed"].as_bool()), (Some("Terminals:Drongo:Xerox"), Some("Dial-up terminals"), Some(true)), "{st}");
+    assert!(s.chs.distinguished(&crate::chs::Name::new("Terminals", "Drongo", "Xerox")).is_some());
+    ok(call(&s, &admin, "services.stop", json!({"service": "ITS"})));
+    let r = call(&s, &admin, "its.rename", json!({"name": "Other"}));
+    assert_eq!(r["error"]["message"], "Interactive Terminal Service is not started.", "{r}");
+}
+
+#[test]
+fn librarian_databases_are_made_set_registered_and_destroyed_through_the_api() {
+    let s = server("librarian");
+    let admin = token(&s, "Admin", Scope::Admin);
+    let operate = token(&s, "Operator", Scope::Operate);
+    let ok = |r: Value| {
+        assert!(r.get("error").is_none(), "{r}");
+        r["result"].clone()
+    };
+    let r = call(&s, &admin, "librarian.database.create", json!({"name": "Mesa-Sources"}));
+    assert_eq!(r["error"]["message"], "Illegal database name.  Special characters not allowed.", "{r}");
+    ok(call(&s, &admin, "librarian.database.create", json!({"name": "Sources"})));
+    let r = call(&s, &admin, "librarian.database.create", json!({"name": "sources"}));
+    assert_eq!(r["error"]["code"], methods::REFUSED, "{r}");
+    let d = ok(call(&s, &admin, "librarian.database.set", json!({"name": "Sources", "readers": "Engineers", "writers": "*", "authentication": "strong", "backupPath": "(Drongo)Backups", "versions": 5})));
+    assert_eq!((d["readers"].as_str(), d["writers"].as_str(), d["authentication"].as_str(), d["backupPath"].as_str(), d["versions"].as_u64()), (Some("Engineers:Drongo:Xerox"), Some("*"), Some("strong"), Some("(Drongo)Backups"), Some(5)), "{d}");
+    let r = call(&s, &admin, "librarian.database.set", json!({"name": "Sources", "versions": 100}));
+    assert_eq!(r["error"]["code"], methods::INVALID_PARAMS, "{r}");
+    assert_eq!(ok(call(&s, &admin, "librarian.database.register", json!({"name": "Sources"}))), "Sources:Drongo:Xerox");
+    let all = ok(call(&s, &operate, "librarian.databases", Value::Null));
+    assert_eq!(all[0]["registered"], true, "{all}");
+    ok(call(&s, &admin, "librarian.database.unregister", json!({"name": "Sources"})));
+    assert!(s.chs.distinguished(&crate::chs::Name::new("Sources", "Drongo", "Xerox")).is_none());
+
+    s.librarian.put_libject("Sources", "Alpha.mesa", b"a").unwrap();
+    s.librarian.put_libject("Sources", "Beta.mesa", b"b").unwrap();
+    s.librarian.check_out("Sources", "Beta.mesa", "Ann Admin:Drongo:Xerox").unwrap();
+    let l = ok(call(&s, &operate, "librarian.libjects", json!({"database": "Sources", "limit": 1})));
+    assert_eq!(l, json!({"libjects": [{"name": "Alpha.mesa", "checkedOutBy": null}], "more": true}));
+    let l = ok(call(&s, &operate, "librarian.libjects", json!({"database": "Sources", "after": "Alpha.mesa"})));
+    assert_eq!(l, json!({"libjects": [{"name": "Beta.mesa", "checkedOutBy": "Ann Admin:Drongo:Xerox"}], "more": false}));
+    let r = call(&s, &operate, "librarian.libject.checkin", json!({"database": "Sources", "name": "Alpha.mesa"}));
+    assert_eq!(r["error"]["message"], "Not checked out.", "{r}");
+    ok(call(&s, &operate, "librarian.libject.checkin", json!({"database": "Sources", "name": "beta.mesa"})));
+    assert_eq!(s.librarian.libject("Sources", "Beta.mesa").unwrap().unwrap().checked_out_by, None);
+    let r = call(&s, &operate, "librarian.database.destroy", json!({"name": "Sources"}));
+    assert_eq!(r["error"]["code"], methods::FORBIDDEN, "{r}");
+
+    // Destroy Database is offered only while the Librarian is stopped.
+    assert_eq!(s.state(crate::catalog::Service::Librarian), Some(crate::server::Run::Started));
+    let r = call(&s, &admin, "librarian.database.destroy", json!({"name": "Sources"}));
+    assert_eq!(r["error"]["message"], "Stop the Librarian Service first.", "{r}");
+    ok(call(&s, &admin, "services.stop", json!({"service": "LS"})));
+    ok(call(&s, &admin, "librarian.database.destroy", json!({"name": "Sources"})));
+    assert_eq!(ok(call(&s, &admin, "librarian.databases", Value::Null)), json!([]));
+    let r = call(&s, &operate, "librarian.libjects", json!({"database": "Sources"}));
+    assert_eq!(r["error"]["message"], "No such database.", "{r}");
+}
