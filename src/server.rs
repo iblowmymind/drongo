@@ -385,6 +385,25 @@ impl Server {
         let _ = self.mail.post_text(&self.name(), &subject, &text, &users);
     }
 
+    /// An event report's notice (`ServerMonitorNotify` entry 3), while the
+    /// Server Monitor runs: into the log, and to the users told of the
+    /// monitored server at the report's address (net and host), the
+    /// notice line as the message and the short line as its subject.
+    /// False when the Server Monitor is not started, so nothing takes it.
+    pub fn notify_monitor_event(&self, from: Option<crate::xns::idp::Addr>, source: &Name, line: &str, short: &str) -> bool {
+        if self.state(Service::ServerMonitor) != Some(Run::Started) {
+            return false;
+        }
+        self.log("Server Monitor Service", &format!("{source}: {line}"));
+        let watched = from.and_then(|a| self.sms.servers().unwrap_or_default().into_iter().find(|w| w.net == u32::from_be_bytes(a.net) && w.host == a.host));
+        let Some(w) = watched else { return true };
+        let users: Vec<String> = self.sms.notifications(&w.name).unwrap_or_default().into_iter().map(|n| n.user).collect();
+        if !users.is_empty() {
+            let _ = self.mail.post_text(&self.name(), &format!("Server Monitor Service: {short}"), &format!("Server: {}\r{line}\r", w.name), &users);
+        }
+        true
+    }
+
     /// Automatic File Service backups: start each volume's when its
     /// start time has come and its frequency's days have passed since its
     /// last increment; stop it at its stop time.
@@ -1263,6 +1282,10 @@ impl crate::xns::Events for Events {
         if let Some(s) = self.0.upgrade() {
             s.log("Asynchronous Messages", &crate::xns::asyn::log_line(from, text, sender));
         }
+    }
+
+    fn event_notice(&self, from: Option<crate::xns::idp::Addr>, source: &Name, line: &str, short: &str) -> bool {
+        self.0.upgrade().is_some_and(|s| s.notify_monitor_event(from, source, line, short))
     }
 }
 

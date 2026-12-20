@@ -126,3 +126,90 @@ fn the_server_serves_program_139_with_the_connections_address() {
     assert_eq!(store.recipients(2).unwrap(), vec![Recipient { privileged: 1, address: Addr { socket: 5, ..at(4) }, ..monitor(9) }]);
     assert!(matches!(caller.call(&list), Outcome::Return(_)));
 }
+
+/// Events that take every notice and keep it.
+#[derive(Default)]
+struct Notices(std::sync::Mutex<Vec<(Option<Addr>, Name, String, String)>>);
+
+impl crate::xns::Events for Notices {
+    fn message(&self, _: Option<Addr>, _: &str, _: Option<&Name>) {}
+
+    fn event_notice(&self, from: Option<Addr>, source: &Name, line: &str, short: &str) -> bool {
+        self.0.lock().unwrap().push((from, source.clone(), line.to_string(), short.to_string()));
+        true
+    }
+}
+
+fn irs(state: u16) -> IrsChange {
+    IrsChange { first: 1, time: crate::xns::netmgt::xerox_time(0), state, name: Name::new("Lark", "Dunnock", "Xerox"), circuit: "Palo Alto".into(), rest: [0, 1, 2, 3, 4], other: "x".into() }
+}
+
+fn report(entity: u16, code: u16, data: Vec<u16>) -> Vec<u8> {
+    let mut w = Writer::default();
+    Report { source: Name::new("Lark", "Dunnock", "Xerox"), time: 7, entity, code, data }.write(&mut w);
+    w.done()
+}
+
+#[test]
+fn an_irs_change_reads_back_and_makes_the_server_monitors_lines() {
+    let c = irs(1);
+    let words = c.write();
+    let t = crate::xns::netmgt::xerox_time(0);
+    assert_eq!(&words[..4], &[1, (t >> 16) as u16, t as u16, 1], "word 0, the time, the state");
+    assert_eq!(IrsChange::read(&words).unwrap(), c);
+    let when = crate::exec::format::local_date(0);
+    assert_eq!(irs(0).lines(), (format!("Lark:Dunnock:Xerox {when}: IRS circuit \"Palo Alto\"--UP."), "Lark:Dunnock:Xerox: IRS circuit is UP.".to_string()));
+    assert_eq!(irs(1).lines().1, "Lark:Dunnock:Xerox: IRS circuit is DOWN.");
+    assert!(irs(7).lines().0.ends_with("--UNDEFINED."));
+    assert_eq!(irs(7).lines().1, "Lark:Dunnock:Xerox: IRS circuit is DOWN.", "any state but 0 is down");
+}
+
+#[test]
+fn notify_hands_an_irs_change_on_and_refuses_other_events() {
+    let n = Notices::default();
+    assert_eq!(notify(Some(&n), Some(at(1)), VERSION, NOTIFY, &report(2, 101, irs(0).write())), Outcome::Return(Vec::new()), "no results");
+    let got = n.0.lock().unwrap().clone();
+    assert_eq!(got, vec![(Some(at(1)), Name::new("Lark", "Dunnock", "Xerox"), irs(0).lines().0, irs(0).lines().1)]);
+    assert_eq!(notify(Some(&n), None, VERSION, NOTIFY, &report(2, 102, vec![])), abort(NOTIFY_ERROR, UNKNOWN_EVENT));
+    assert_eq!(notify(Some(&n), None, VERSION, NOTIFY, &report(3, 101, irs(0).write())), abort(NOTIFY_ERROR, UNKNOWN_EVENT));
+    assert_eq!(notify(Some(&n), None, VERSION, NOTIFY, &report(2, 101, vec![1, 2])), abort(NOTIFY_ERROR, UNREADABLE_EVENT));
+    assert_eq!(notify(None, None, VERSION, NOTIFY, &report(2, 101, irs(0).write())), abort(NOTIFY_ERROR, UNKNOWN_EVENT), "nobody here takes it");
+    assert_eq!(notify(Some(&n), None, VERSION, 1, &[]), Outcome::Reject(Reject::NoSuchProcedure));
+    assert_eq!(notify(Some(&n), None, 1, NOTIFY, &[]), Outcome::Reject(Reject::NoSuchVersion { low: 0, high: 0 }));
+}
+
+#[test]
+fn the_server_serves_program_140() {
+    let n = Arc::new(Notices::default());
+    let s = crate::services::Services { clearinghouse: true, esr: Some(Arc::new(Store::memory().unwrap())), events: Some(n.clone()), ..Default::default() };
+    let x = crate::xns::Xns::for_services(&s).unwrap();
+    let caller = crate::xns::Caller { programs: x.programs.as_ref(), from: at(3) };
+    let out = caller.call(&Call { tid: 1, program: NOTIFICATION, version: VERSION, procedure: NOTIFY, args: report(2, 101, irs(1).write()) });
+    assert_eq!(out, Outcome::Return(Vec::new()));
+    assert_eq!(n.0.lock().unwrap()[0].0, Some(at(3)));
+}
+
+#[test]
+fn a_running_server_monitor_mails_an_irs_change_to_the_monitored_servers_users() {
+    let d = std::env::temp_dir().join(format!("drongo-esr-notice-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    let p = crate::prefix::Prefix::open(&d).unwrap();
+    crate::genesis::for_tests(&p);
+    p.set("Network", "NetHub Address", "127.0.0.1:0").unwrap();
+    let srv = crate::server::Server::start(p).unwrap();
+    let events = srv.services_now().events.unwrap();
+    let _ = srv.stop_service(crate::catalog::Service::ServerMonitor);
+    assert!(!events.event_notice(Some(at(1)), &Name::new("Lark", "Dunnock", "Xerox"), "line", "short"), "no Server Monitor running, nothing takes it");
+    srv.start_service(crate::catalog::Service::ServerMonitor).unwrap();
+    srv.mail.add_mailbox("Ann Admin:Drongo:Xerox").unwrap();
+    let w = crate::sms::Watched { name: "Lark:Drongo:Xerox".into(), net: 1, host: at(1).host, rate: 1 };
+    srv.sms.add(&w, 0).unwrap();
+    srv.sms.add_notification(&crate::sms::Notification { server: w.name.clone(), user: "Ann Admin:Drongo:Xerox".into(), workstation: String::new() }).unwrap();
+    let (line, short) = irs(1).lines();
+    assert!(events.event_notice(Some(at(1)), &Name::new("Lark", "Drongo", "Xerox"), &line, &short));
+    let got = srv.mail.deliveries("Ann Admin:Drongo:Xerox").unwrap();
+    assert_eq!(got.len(), 1);
+    let body = srv.mail.content(&got[0].message, &[1]).unwrap();
+    assert!(String::from_utf8_lossy(&body).contains(&line), "{}", String::from_utf8_lossy(&body));
+    let _ = std::fs::remove_dir_all(&d);
+}

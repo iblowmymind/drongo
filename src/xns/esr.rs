@@ -27,6 +27,18 @@
 //! The lists take anyone, null credentials included (`ESRRegisterServer`
 //! entry 4), and return an empty verifier for simple credentials.
 //!
+//! Event Site Notification (program 140, version 0; `ESRTransmitServer`
+//! entry 8) is how event reports arrive: procedure 0, Notify [source:
+//! Name, time: LONG CARDINAL, entity, code, data: SEQUENCE OF
+//! UNSPECIFIED] -> [], the data being the event's own record serialized
+//! with the description registered for (entity, code).  The one event a
+//! Server Monitor takes is entity 2 code 101, "IRS Phoneline change"
+//! (`ServerMonitorNotify` entry 10); Drongo turns it into the Server
+//! Monitor's notice lines ([`IrsChange`]) and hands them to the server's
+//! [`Events`](super::Events).  Anything else, or a report nobody here
+//! takes, is error 0 [1]; a record that does not decode is error 0 [4],
+//! as `ESRTransmitServer` answers a stream error.
+//!
 //! Errors, each with one CARDINAL: 1 [ESR's problem, `crate::esr::Problem`],
 //! 2 [an Authentication call problem; not raised here, as Drongo checks
 //! credentials itself], 3 [0 credentialsInvalid, 1 accessRightsInsufficient,
@@ -40,6 +52,16 @@ use crate::chs::Name;
 use crate::esr::{Failed, Problem, Recipient, Store};
 
 pub const REGISTRATION: u32 = 139;
+pub const NOTIFICATION: u32 = 140;
+/// Program 140's one procedure.
+pub const NOTIFY: u16 = 0;
+/// Program 140's error, with its problem: no such event type here (Drongo's
+/// choice of number, the findings' Q5), and a record that does not decode.
+pub const NOTIFY_ERROR: u16 = 0;
+pub const UNKNOWN_EVENT: u16 = 1;
+pub const UNREADABLE_EVENT: u16 = 4;
+/// The IRS phone-line event's code (entity 2).
+pub const IRS_PHONELINE_CHANGE: u16 = 101;
 pub const VERSION: u16 = 0;
 
 pub const REGISTER: u16 = 0;
@@ -174,6 +196,115 @@ fn serve(dir: &Directory, store: &Store, from: Option<Addr>, procedure: u16, r: 
         Ok(()) => Outcome::Return(Vec::new()),
         Err(f) => failed(f),
     })
+}
+
+/// An event report, as Notify carries it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Report {
+    /// The reporting server.
+    pub source: Name,
+    /// When it was sent, Xerox time.
+    pub time: u32,
+    pub entity: u16,
+    pub code: u16,
+    /// The event's own record.
+    pub data: Vec<u16>,
+}
+
+impl Report {
+    pub fn read(r: &mut Reader) -> Result<Report, Malformed> {
+        Ok(Report { source: Name::read(r)?, time: r.long()?, entity: r.word()?, code: r.word()?, data: r.words()? })
+    }
+
+    pub fn write(&self, w: &mut Writer) {
+        self.source.write(w);
+        w.long(self.time).word(self.entity).word(self.code).words(&self.data);
+    }
+}
+
+/// An IRS phone-line change (entity 2, code 101), as `SMEventsIRSImpl`
+/// entry 2 describes its 19 words.  The wire order is read; what each
+/// field means is inferred from what the Server Monitor's handler
+/// (`ServerMonitorNotify` entry 3) does with them (the findings' Q4).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct IrsChange {
+    /// Word 0: not read by the handler.
+    pub first: u16,
+    /// Words 1-2: a LONG CARDINAL the handler formats, taken as a time.
+    pub time: u32,
+    /// Word 3: the circuit's state, 0 up, 1 down, anything else undefined.
+    pub state: u16,
+    /// Words 4-5: a Name, taken as the server whose circuit it is.
+    pub name: Name,
+    /// Words 6-9: a STRING, taken as the circuit's name.
+    pub circuit: String,
+    /// Words 10-14 and the STRING at 15-18: not read by the handler.
+    pub rest: [u16; 5],
+    pub other: String,
+}
+
+impl IrsChange {
+    pub fn read(data: &[u16]) -> Result<IrsChange, Malformed> {
+        let bytes: Vec<u8> = data.iter().flat_map(|w| w.to_be_bytes()).collect();
+        let mut r = Reader::new(&bytes);
+        let first = r.word()?;
+        let time = r.long()?;
+        let state = r.word()?;
+        let name = Name::read(&mut r)?;
+        let circuit = r.string()?;
+        let mut rest = [0u16; 5];
+        for w in &mut rest {
+            *w = r.word()?;
+        }
+        Ok(IrsChange { first, time, state, name, circuit, rest, other: r.string()? })
+    }
+
+    pub fn write(&self) -> Vec<u16> {
+        let mut w = Writer::default();
+        w.word(self.first).long(self.time).word(self.state);
+        self.name.write(&mut w);
+        w.string(&self.circuit);
+        for x in self.rest {
+            w.word(x);
+        }
+        w.string(&self.other);
+        w.done().chunks(2).map(|c| u16::from_be_bytes([c[0], *c.get(1).unwrap_or(&0)])).collect()
+    }
+
+    /// The handler's two lines (`SMServiceConfig`'s texts): `<1> <2>: IRS
+    /// circuit "<3>"--<4>.`, its state UP, DOWN or UNDEFINED, and
+    /// `<1>: IRS circuit is UP.` or `... is DOWN.` (any state but 0).
+    pub fn lines(&self) -> (String, String) {
+        let state = match self.state {
+            0 => "UP",
+            1 => "DOWN",
+            _ => "UNDEFINED",
+        };
+        let when = crate::exec::format::local_date(super::netmgt::unix_time(self.time));
+        let long = format!("{} {when}: IRS circuit \"{}\"--{state}.", self.name, self.circuit);
+        let short = format!("{}: IRS circuit is {}.", self.name, if self.state == 0 { "UP" } else { "DOWN" });
+        (long, short)
+    }
+}
+
+/// Answer a program 140 call from `from`: an IRS change goes to `events`.
+pub fn notify(events: Option<&dyn super::Events>, from: Option<Addr>, version: u16, procedure: u16, args: &[u8]) -> Outcome {
+    if version != VERSION {
+        return Outcome::Reject(Reject::NoSuchVersion { low: VERSION, high: VERSION });
+    }
+    if procedure != NOTIFY {
+        return Outcome::Reject(Reject::NoSuchProcedure);
+    }
+    let Ok(report) = Report::read(&mut Reader::new(args)) else { return Outcome::Reject(Reject::InvalidArguments) };
+    if (report.entity, report.code) != (SERVER_MONITOR_ENTITY, IRS_PHONELINE_CHANGE) {
+        return error(NOTIFY_ERROR, UNKNOWN_EVENT);
+    }
+    let Ok(change) = IrsChange::read(&report.data) else { return error(NOTIFY_ERROR, UNREADABLE_EVENT) };
+    let (long, short) = change.lines();
+    match events {
+        Some(e) if e.event_notice(from, &report.source, &long, &short) => Outcome::Return(Vec::new()),
+        _ => error(NOTIFY_ERROR, UNKNOWN_EVENT),
+    }
 }
 
 #[cfg(test)]

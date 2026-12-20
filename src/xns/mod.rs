@@ -282,6 +282,13 @@ pub trait Events: Send + Sync {
     /// An Asynchronous Messages call (program 34): a line of text, who
     /// sent it when the call says, and from where.
     fn message(&self, from: Option<Addr>, text: &str, sender: Option<&Name>);
+
+    /// An event report a Server Monitor takes (program 140): the notice
+    /// lines made from it, for the monitored server at `from` that
+    /// `source` names.  False when no Server Monitor here takes it.
+    fn event_notice(&self, _from: Option<Addr>, _source: &Name, _line: &str, _short: &str) -> bool {
+        false
+    }
 }
 
 /// The programs a Courier call can reach.
@@ -459,6 +466,7 @@ impl Programs {
             (printing::PROGRAM, _) if self.printing.is_some() => self.printing.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |p| p.call(call.version, call.procedure, &call.args)),
             (netmgt::PROGRAM, _) => netmgt::call(self.started, super::store::now_unix() + self.dir.clock_offset, call.version, call.procedure),
             (esr::REGISTRATION, _) if self.esr.is_some() => self.esr.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |e| esr::call(&self.dir, e, from, call.version, call.procedure, &call.args)),
+            (esr::NOTIFICATION, _) if self.esr.is_some() => esr::notify(self.events.as_deref(), from, call.version, call.procedure, &call.args),
             (asyn::PROGRAM, _) => asyn::call(self.events.as_deref(), from, call.version, call.procedure, &call.args),
             _ => Outcome::Reject(Reject::NoSuchProgram),
         }
