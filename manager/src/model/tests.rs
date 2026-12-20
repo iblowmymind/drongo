@@ -20,6 +20,16 @@ fn every_state_drongo_sends_parses_to_its_variant() {
     assert_eq!(p.number(), 4);
 }
 
+/// A user with a mailbox has an item that is not a string (mailboxes, 31),
+/// whose text Drongo sends as null; the object must still be shown.
+#[test]
+fn an_object_with_an_item_that_is_not_a_string_parses() {
+    let o: ChObject = parse("chs.object", json!({
+        "name": "Blue:Home:Chaos", "kind": "User", "description": "Blue", "home": null, "memberOf": [], "aliases": [], "password": true,
+        "properties": [{"property": 31, "type": "item", "words": [12345, 6789, 1, 5], "text": null}]})).unwrap();
+    assert_eq!(o.properties[0], Property::Item { property: 31, words: vec![12345, 6789, 1, 5], text: String::new() });
+}
+
 #[test]
 fn something_unexpected_is_an_error_that_names_the_method() {
     let e = parse::<Vec<Service>>("services.list", json!([{"name": 1}])).unwrap_err();

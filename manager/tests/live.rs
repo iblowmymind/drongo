@@ -244,6 +244,8 @@ fn the_api_2_reads_parse_and_its_changes_take_the_managers_parameters() {
     // Mailboxes, for registered users only.
     call(&mut c, "chs.user.add", json!({"name": "Alice Ames", "password": "secret"}));
     call(&mut c, "mail.mailbox.add", json!({"name": "Alice Ames"}));
+    let o = model::parse::<model::ChObject>("chs.object", call(&mut c, "chs.object", json!({"name": "Alice Ames"}))).unwrap();
+    assert!(o.properties.iter().any(|p| p.number() == 31), "a user with a mailbox is still shown, with its mailboxes item");
     let boxes = model::parse::<Vec<model::Mailbox>>("mail.mailboxes", call(&mut c, "mail.mailboxes", json!({}))).unwrap();
     let name = boxes.first().expect("a mailbox").name.clone();
     model::parse::<Vec<model::Envelope>>("mail.messages", call(&mut c, "mail.messages", json!({"mailbox": name}))).unwrap();

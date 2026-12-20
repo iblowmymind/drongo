@@ -69,8 +69,19 @@ pub struct Domain {
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
 #[serde(tag = "type", rename_all = "lowercase")]
 pub enum Property {
-    Item { property: u32, words: Vec<u16>, text: String },
+    /// `text` is the item read as a string; Drongo sends null when the item
+    /// is not one (a mailboxes or address item), which reads as empty here.
+    Item {
+        property: u32,
+        words: Vec<u16>,
+        #[serde(deserialize_with = "null_as_empty")]
+        text: String,
+    },
     Group { property: u32, members: Vec<String> },
+}
+
+fn null_as_empty<'de, D: serde::Deserializer<'de>>(d: D) -> Result<String, D::Error> {
+    Ok(Option::<String>::deserialize(d)?.unwrap_or_default())
 }
 
 impl Property {
