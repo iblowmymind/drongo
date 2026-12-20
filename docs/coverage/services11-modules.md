@@ -404,21 +404,21 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | LibrarianSDF | LibrarianSDF | 2 | none yet | **open** |
 | XStringHashTableImpl | LibrarianService | 31 | none yet | **open** |
 
-## Mail (0/51)
+## Mail (3/51)
 
 | Module | Configuration | Entries | Drongo | Status |
 |---|---|---|---|---|
 | InbasketCourierImpl | MailStubConfig | 18 | src/xns/mail.rs | **open** |
 | InbasketExtrasImpl | MailStubConfig | 16 | src/xns/mail.rs | **open** |
-| InbasketOldCourierImpl | DistSvcConfig/ProtocolConfig | 15 | src/xns/mail.rs | **open** |
-| InbasketOldServerImpl | DistSvcConfig/ProtocolConfig | 52 | src/xns/mail.rs | read (Inbasket 1 served; Drongo lacks it) |
+| InbasketOldCourierImpl | DistSvcConfig/ProtocolConfig | 15 | src/xns/mail.rs | checked (Inbasket 1 layouts, List stream) |
+| InbasketOldServerImpl | DistSvcConfig/ProtocolConfig | 52 | src/xns/mail.rs | checked (Inbasket 1 served (src/xns/mail/old.rs)) |
 | InbasketServerImpl | DistSvcConfig/ProtocolConfig | 36 | src/xns/mail.rs | **open** |
 | MSBackDoorImpl | DistSvcConfig/MSTransportConfig | 5 | src/mail.rs, src/xns/mail.rs | **open** |
 | MSBackupImpl | DistSvcConfig/MSCommandConfig | 34 | src/exec/ms.rs, src/mail | **open** |
 | MSDatabaseConversionImpl | DistSvcConfig/MSTransportConfig | 30 | src/mail.rs, src/xns/mail.rs | **open** |
 | MSExtInterfaceImpl | DistSvcConfig/MSCommandConfig | 68 | src/exec/ms.rs, src/mail | **open** |
-| MSFormatConversionImplA | DistSvcConfig/ProtocolConfig | 50 | src/xns/mail.rs | **open** |
-| MSFormatConversionImplB | DistSvcConfig/ProtocolConfig | 62 | src/xns/mail.rs | **open** |
+| MSFormatConversionImplA | DistSvcConfig/ProtocolConfig | 50 | src/xns/mail.rs | read (old message to new (crate::mail::old::to_new)) |
+| MSFormatConversionImplB | DistSvcConfig/ProtocolConfig | 62 | src/xns/mail.rs | read (new message to old; forwarded headings and report texts not done) |
 | MSFormatConversionImplC | DistSvcConfig/ProtocolConfig | 34 | src/xns/mail.rs | **open** |
 | MSFormatConversionImplD | DistSvcConfig/ProtocolConfig | 18 | src/xns/mail.rs | **open** |
 | MSHeapScavenger | DistSvcConfig/MSCommandConfig | 17 | src/exec/ms.rs, src/mail | **open** |
@@ -439,7 +439,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | MSSiteCacheImpl | DistSvcConfig/MSTransportConfig | 14 | src/mail.rs, src/xns/mail.rs | **open** |
 | MSSiteCacheInternalImpl | DistSvcConfig/MSTransportConfig | 15 | src/mail.rs, src/xns/mail.rs | **open** |
 | MSStatsImpl | DistSvcConfig/MSCommandConfig | 6 | src/exec/ms.rs, src/mail | **open** |
-| MTBCImpl | DistSvcConfig/ProtocolConfig | 21 | src/xns/mail.rs | read (MailTransport 4 served by converting to 5; Drongo lacks it) |
+| MTBCImpl | DistSvcConfig/ProtocolConfig | 21 | src/xns/mail.rs | checked (MailTransport 4 served (src/xns/mail/old.rs)) |
 | MailCommonCourierImpl | MailStubConfig | 7 | src/xns/mail.rs | **open** |
 | MailErrorsForBackwardCompatibilityImpl | DistSvcConfig/ProtocolConfig | 1 | src/xns/mail.rs | **open** |
 | MailErrorsForBackwardCompatibilityImpl | MailStubConfig | 1 | src/xns/mail.rs | **open** |

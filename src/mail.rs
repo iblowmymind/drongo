@@ -12,6 +12,7 @@ use std::path::{Path, PathBuf};
 pub mod backup;
 pub mod format;
 pub mod gateway;
+pub mod old;
 pub mod stats;
 
 pub type Result<T> = std::result::Result<T, Error>;

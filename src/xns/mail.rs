@@ -1,6 +1,7 @@
 //! The Mail Service: MailTransport version 5 (program 17: posting, and
 //! the older one-message-at-a-time retrieval) and Inbasket version 2
-//! (program 18: a mailbox read by index), over the store in `crate::mail`.
+//! (program 18: a mailbox read by index), over the store in `crate::mail`;
+//! versions 4 and 1 for older clients are in `old`.
 //! Recipients are resolved in the Clearinghouse: a user with a mailbox
 //! here gets the message, a group (when the poster allows lists) is
 //! expanded to its members.
@@ -16,6 +17,10 @@ use std::sync::{Arc, Mutex};
 
 pub const TRANSPORT: u32 = 17;
 pub const INBASKET: u32 = 18;
+
+/// How willing the service says it is to take a message of each size
+/// class (ServerPoll; MSPolicy gives 10 less the load).
+const WILLINGNESS: u16 = 10;
 
 /// The most sessions kept, and members a list expands to.
 const MAX_SESSIONS: usize = 256;
@@ -275,10 +280,13 @@ impl Service {
     }
 
     pub fn call_transport(self: &Arc<Self>, version: u16, procedure: u16, args: &[u8]) -> Outcome {
-        if version != 5 {
-            return Outcome::Reject(Reject::NoSuchVersion { low: 5, high: 5 });
+        let r = &mut Reader::new(args);
+        match version {
+            4 => self.transport4(procedure, r),
+            5 => self.transport(procedure, r),
+            _ => return Outcome::Reject(Reject::NoSuchVersion { low: 4, high: 5 }),
         }
-        self.transport(procedure, &mut Reader::new(args)).unwrap_or(Outcome::Reject(Reject::InvalidArguments))
+        .unwrap_or(Outcome::Reject(Reject::InvalidArguments))
     }
 
     fn transport(self: &Arc<Self>, procedure: u16, r: &mut Reader) -> Result<Outcome, Malformed> {
@@ -289,7 +297,7 @@ impl Service {
                 let mut w = Writer::default();
                 w.word(12);
                 for _ in 0..12 {
-                    w.word(10);
+                    w.word(WILLINGNESS);
                 }
                 let a = self.dir.address;
                 w.word(1).bytes(&a.bytes());
@@ -478,10 +486,13 @@ impl Service {
     }
 
     pub fn call_inbasket(self: &Arc<Self>, version: u16, procedure: u16, args: &[u8]) -> Outcome {
-        if version != 2 {
-            return Outcome::Reject(Reject::NoSuchVersion { low: 2, high: 2 });
+        let r = &mut Reader::new(args);
+        match version {
+            1 => self.inbasket1(procedure, r),
+            2 => self.inbasket(procedure, r),
+            _ => return Outcome::Reject(Reject::NoSuchVersion { low: 1, high: 2 }),
         }
-        self.inbasket(procedure, &mut Reader::new(args)).unwrap_or(Outcome::Reject(Reject::InvalidArguments))
+        .unwrap_or(Outcome::Reject(Reject::InvalidArguments))
     }
 
     fn session_mailbox(&self, t: u32) -> Option<String> {
@@ -639,6 +650,8 @@ impl Service {
         })
     }
 }
+
+mod old;
 
 #[cfg(test)]
 mod tests;

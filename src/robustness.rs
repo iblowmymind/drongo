@@ -175,6 +175,8 @@ fn files_from_a_prefix_or_a_floppy_are_refused_or_read_never_a_panic() {
         let _ = crate::floppy::Floppy::parse(&b);
         let _ = crate::mail::format::Heading::decode(&b);
         let _ = crate::mail::format::note_text(&b);
+        let _ = crate::mail::old::to_new(&b, "a:b:c", "1");
+        let _ = crate::mail::old::to_old(&[(0, b.clone()), (5, b.clone()), (2, b.clone()), (4, b.clone())], "a:b:c");
     }
 }
 
