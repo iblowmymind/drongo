@@ -11,11 +11,11 @@ pub fn show(ui: &mut egui::Ui, s: &mut Settings) -> bool {
     widgets::page(ui, |ui| {
         widgets::card(ui, "Polling", |ui| {
             widgets::form(ui, "prefs-poll", |ui| {
-                widgets::row(ui, "Poll every", |ui| {
+                widgets::row(ui, "Check servers every", |ui| {
                     ui.add(egui::DragValue::new(&mut s.interval).range(1..=3600).suffix(" s"));
                 });
             });
-            widgets::hint(ui, "Each poll is one batch of read calls per server. Trends keep the last 720 polls.");
+            widgets::hint(ui, "Graphs keep the last 720 checks.");
         });
         widgets::card(ui, "Appearance", |ui| {
             ui.horizontal(|ui| {

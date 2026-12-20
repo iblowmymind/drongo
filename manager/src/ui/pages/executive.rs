@@ -48,7 +48,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     let may = here.may("executive.run");
     if !may {
         kit::unavailable(ui, "the Executive", here.allowed("executive.run"));
-        widgets::hint(ui, "You can also reach it with drongo-executive host:port, or telnet to the server's Executive Address.");
+        widgets::hint(ui, "You can also open it with drongo-executive, or with telnet.");
         return;
     }
     ui.horizontal_wrapped(|ui| {
@@ -63,7 +63,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     egui::Frame::new().fill(style::field_fill(ui.visuals())).stroke(style::field_stroke(ui.visuals())).corner_radius(style::RADIUS).inner_margin(egui::Margin::same(8)).show(ui, |ui| {
         ui.set_width(ui.available_width());
         egui::ScrollArea::vertical().stick_to_bottom(true).max_height(h).auto_shrink([false, false]).show(ui, |ui| {
-            let text = if st.transcript.is_empty() { "Type a command below. Each runs as an enabled Executive (Admin scope), as you would after Logon and Enable.".to_string() } else { st.transcript.clone() };
+            let text = if st.transcript.is_empty() { "Type a command below. You are already logged on and enabled.".to_string() } else { st.transcript.clone() };
             ui.add(egui::Label::new(RichText::new(text).monospace()).selectable(true));
         });
     });

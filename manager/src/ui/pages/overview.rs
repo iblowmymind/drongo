@@ -25,23 +25,22 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, _st: &mut State) {
             kit::Side::Left => {
                 widgets::card(ui, "Server", |ui| {
                     widgets::form(ui, "ov-server", |ui| {
-                        let rows: [(&str, String); 8] = [
+                        let rows: [(&str, String); 7] = [
                             ("Name", info.name.clone()),
                             ("Drongo", match &s.version {
-                                Some(v) => format!("{} (API {})", v.drongo, v.api),
+                                Some(v) => v.drongo.clone(),
                                 None => info.version.clone(),
                             }),
                             ("Network number", kit::xerox_number(info.network_number)),
-                            ("Processor number", info.processor.clone()),
                             ("Ethernet", info.network.clone()),
                             ("Prefix", info.prefix.clone()),
                             ("Up for", kit::duration(info.uptime())),
-                            ("Management", here.conn.endpoint.address.clone()),
+                            ("Address", here.conn.endpoint.address.clone()),
                         ];
                         for (k, v) in rows {
                             widgets::row(ui, k, |ui| ui.add(egui::Label::new(v).selectable(true)));
                         }
-                        let who = s.whoami.as_ref().map(|w| format!("{} ({} scope)", w.name, w.scope.name())).unwrap_or_else(|| "—".into());
+                        let who = s.whoami.as_ref().map(|w| format!("{} ({} access)", w.name, w.scope.name())).unwrap_or_else(|| "—".into());
                         widgets::row(ui, "Signed in as", |ui| ui.label(who));
                     });
                 });
@@ -105,7 +104,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, _st: &mut State) {
             }
         });
         if !s.problems.is_empty() {
-            widgets::card(ui, "Parts the server did not report", |ui| {
+            widgets::card(ui, "Couldn't read", |ui| {
                 for (m, why) in &s.problems {
                     ui.horizontal(|ui| {
                         ui.label(RichText::new(m).monospace());

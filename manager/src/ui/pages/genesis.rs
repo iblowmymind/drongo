@@ -24,7 +24,6 @@ pub enum Field {
     Admin,
     Password,
     FileService,
-    Processor,
     Description,
 }
 
@@ -38,7 +37,6 @@ impl Field {
             "admin" | "admin.name" => Field::Admin,
             "password" | "admin.password" => Field::Password,
             "fileService" => Field::FileService,
-            "processor" => Field::Processor,
             "description" => Field::Description,
             _ => return None,
         })
@@ -77,8 +75,6 @@ pub struct State {
     pub password: String,
     pub again: String,
     pub file_service: String,
-    /// Needed only on a host without an Ethernet ID of its own.
-    pub processor: String,
     preview: Preview,
     run: Run,
 }
@@ -117,7 +113,7 @@ impl State {
             "fileService": self.file_service.trim(),
         });
         if let Some(o) = p.as_object_mut() {
-            for (key, v) in [("processor", &self.processor), ("description", &self.description)] {
+            for (key, v) in [("description", &self.description)] {
                 if !v.trim().is_empty() {
                     o.insert(key.into(), json!(v.trim()));
                 }
@@ -133,8 +129,8 @@ pub fn show(ui: &mut egui::Ui, conn: &mut Connection, st: &mut State) -> Option<
     preview(conn, st);
     kit::header(ui, &format!("Set Up {}", conn.label), &conn.endpoint.address, |_| {});
     widgets::page(ui, |ui| {
-        widgets::card(ui, "This server has not been set up", |ui| {
-            widgets::hint(ui, "Its prefix is empty, so it has no name, network or administrator yet, and answers nothing else until it has. Give them here, as the genesis utility asks for them. The administrator is made an administrator of the domain and organization, and their home file service gets a volume of that name here.");
+        widgets::card(ui, "Set up this server", |ui| {
+            widgets::hint(ui, "This server is new. Give it a network, a name and a first administrator to get it going.");
         });
         ui.add_space(style::GAP);
         let marked = match &st.run {
@@ -159,13 +155,12 @@ pub fn show(ui: &mut egui::Ui, conn: &mut Connection, st: &mut State) -> Option<
                     field(ui, "Password", &mut st.password, "", marked == Some(Field::Password), true);
                     field(ui, "Password again", &mut st.again, "", false, true);
                     field(ui, "Home file service", &mut st.file_service, "this server, or another", marked == Some(Field::FileService), false);
-                    field(ui, "Processor number", &mut st.processor, "only without an Ethernet ID", marked == Some(Field::Processor), false);
                 });
             });
             ui.add_space(style::GAP);
             match &st.preview {
                 Preview::Shown { read: Ok(n), .. } => {
-                    widgets::quiet(ui, format!("Network number {} ({:o}B, {:X}H)", n.text, n.network, n.network));
+                    widgets::quiet(ui, format!("Network number {}", n.text));
                 }
                 Preview::Shown { read: Err(why), .. } => widgets::warning(ui, why),
                 Preview::Idle | Preview::Asked { .. } | Preview::Unoffered => {}
@@ -292,7 +287,8 @@ mod tests {
         assert_eq!(p["network"], "1-34");
         assert_eq!(p["admin"]["name"], "Alice Ames");
         assert_eq!(p["fileService"], "Drongo");
-        assert!(p.get("processor").is_none() && p.get("description").is_none(), "left out unless given");
+        assert!(p.get("processor").is_none(), "the server makes up its own processor number");
+        assert!(p.get("description").is_none(), "left out unless given");
     }
 
     #[test]

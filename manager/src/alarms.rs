@@ -60,17 +60,17 @@ pub fn conditions(link: &Link, snap: Option<&Snapshot>, rules: &Rules) -> Vec<Co
     let mut add = |key: String, severity, source: &str, text: String| out.push(Condition { key, severity, source: source.to_string(), text });
     match link {
         Link::Online | Link::Connecting => {}
-        Link::NotSetUp => add("link".into(), Severity::Warning, "Server", "The server has not been set up: run its genesis.".into()),
-        Link::Unauthorized => add("link".into(), Severity::Critical, "Server", "The server refuses the management token.".into()),
-        Link::Unreachable(why) => add("link".into(), Severity::Critical, "Server", format!("The server cannot be reached ({why}).")),
+        Link::NotSetUp => add("link".into(), Severity::Warning, "Server", "The server is new and needs setting up.".into()),
+        Link::Unauthorized => add("link".into(), Severity::Critical, "Server", "The server doesn't accept the token.".into()),
+        Link::Unreachable(why) => add("link".into(), Severity::Critical, "Server", format!("Can't reach the server ({why}).")),
     }
     let Some(s) = snap else { return out };
     if let Some(v) = s.version.as_ref().filter(|v| v.api != crate::model::API_VERSION) {
-        add("api".into(), Severity::Warning, "Server", format!("The server speaks management API {} (Drongo {}); this manager was written for API {}. Some pages may not work.", v.api, v.drongo, crate::model::API_VERSION));
+        add("api".into(), Severity::Warning, "Server", format!("The server runs Drongo {}, which this manager doesn't fully know. Some pages may not work.", v.drongo));
     }
     for svc in &s.services {
         if svc.active && svc.state != RunState::Started {
-            add(format!("service:{}", svc.acronym), Severity::Major, &svc.name, format!("{} is {} but on the active list.", svc.name, svc.state.text().to_lowercase()));
+            add(format!("service:{}", svc.acronym), Severity::Major, &svc.name, format!("{} is {}.", svc.name, svc.state.text().to_lowercase()));
         }
     }
     for p in s.printers.iter().flatten() {
@@ -79,7 +79,7 @@ pub fn conditions(link: &Link, snap: Option<&Snapshot>, rules: &Rules) -> Vec<Co
             add(format!("print.printing:{}", p.name), Severity::Major, &p.name, format!("Printing stopped by {by}{why}."));
         }
         if !p.queuing.started() {
-            add(format!("print.queuing:{}", p.name), Severity::Minor, &p.name, "Queuing is stopped; new documents are refused.".into());
+            add(format!("print.queuing:{}", p.name), Severity::Minor, &p.name, "Queuing is stopped, so new documents are turned away.".into());
         }
         if rules.queue_long > 0 && p.pending >= rules.queue_long {
             add(format!("print.queue:{}", p.name), Severity::Warning, &p.name, format!("{} documents are waiting.", p.pending));
@@ -87,7 +87,7 @@ pub fn conditions(link: &Link, snap: Option<&Snapshot>, rules: &Rules) -> Vec<Co
     }
     for v in s.volumes.iter().flatten() {
         if v.state != VolumeState::Online {
-            add(format!("fs.volume:{}", v.name), Severity::Minor, &v.name, format!("The volume is {}; clients cannot reach its drawers.", v.state.text()));
+            add(format!("fs.volume:{}", v.name), Severity::Minor, &v.name, format!("The volume is {}, so users can't reach it.", v.state.text().to_lowercase()));
         }
         for d in &v.drawers {
             if let Some(f) = d.fill() {
@@ -99,7 +99,7 @@ pub fn conditions(link: &Link, snap: Option<&Snapshot>, rules: &Rules) -> Vec<Co
     }
     for c in s.circuits.iter().flatten() {
         if c.autostart && !matches!(c.status, CircuitState::Up { .. }) {
-            add(format!("irs.circuit:{}", c.id), Severity::Major, &c.description, format!("The circuit is not up: {}.", c.status.text().to_lowercase()));
+            add(format!("irs.circuit:{}", c.id), Severity::Major, &c.description, format!("The circuit is down ({}).", c.status.text().to_lowercase()));
         }
     }
     if rules.mail_unread > 0 {

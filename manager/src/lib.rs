@@ -19,6 +19,10 @@
 //!   `Here::primary`, so a token without the scope sees why it can't.
 //! - What a server sends is parsed into `model` types; a part that does
 //!   not parse is reported in the Overview, never unwrapped.
+//! - Words on screen are for the person running the servers: say what
+//!   happens and what to do, in plain sentences.  Leave out how it is
+//!   done (polls, batches, scopes, sockets, files inside the prefix,
+//!   method names) and numbers they never need, like processor numbers.
 //! - A file sent to a server is picked with `ui::kit::FilePick` (a path,
 //!   or a file dropped on the window); one received is saved with
 //!   `ui::kit::save_pdf` and the page says where.

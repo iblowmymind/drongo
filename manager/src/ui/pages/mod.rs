@@ -191,7 +191,7 @@ pub fn waiting(ui: &mut egui::Ui, conn: &Connection) {
         l @ (Link::Online | Link::Unauthorized | Link::Unreachable(_)) => {
             widgets::card(ui, "Not connected", |ui| {
                 widgets::warning(ui, &l.text());
-                widgets::hint(ui, "The manager keeps trying at every poll. Check that the server is running, that its Management Address is the one given here (File › Edit Server…), and that the token was made on that server.");
+                widgets::hint(ui, "The manager keeps trying. Check that the server is running and that its address and token are right (File › Edit Server…).");
             });
         }
     }

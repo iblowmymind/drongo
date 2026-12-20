@@ -189,7 +189,7 @@ fn inspector(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
                 ui.label(if o.aliases.is_empty() { "None".to_string() } else { o.aliases.join(", ") });
             });
             widgets::row(ui, "Password", |ui| {
-                let (c, t) = if o.password { (style::ok(ui.visuals()), "Simple and strong keys set") } else { (style::secondary(ui.visuals()), "None") };
+                let (c, t) = if o.password { (style::ok(ui.visuals()), "Password set") } else { (style::secondary(ui.visuals()), "None") };
                 ui.label(RichText::new(t).color(c));
             });
         });
@@ -288,7 +288,7 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
         Dialog::None => return,
         Dialog::AddUser { name: user, password, again, file_service, description } => {
             widgets::dialog("Add User", &mut open).default_width(420.).show(ctx, |ui| {
-                widgets::hint(ui, "As the Executive's Add User does: the object, its User and User Data properties, authentication level and both keys.");
+                widgets::hint(ui, "The user can log on anywhere on the network with this password.");
                 widgets::form(ui, "add-user", |ui| {
                     widgets::row(ui, "Name", |ui| ui.add(widgets::text_edit(user).hint_text("Alice Ames").desired_width(240.)));
                     widgets::row(ui, "Description", |ui| ui.add(widgets::text_edit(description).hint_text("the user's full name").desired_width(240.)));
@@ -339,7 +339,7 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
         }
         Dialog::Password { password, again } => {
             widgets::dialog("Set Password", &mut open).show(ctx, |ui| {
-                widgets::hint(ui, &format!("Sets both the simple and the strong key of {name}."));
+                widgets::hint(ui, &format!("The new password for {name}."));
                 widgets::form(ui, "pw", |ui| {
                     widgets::row(ui, "Password", |ui| ui.add(widgets::text_edit(password).password(true).desired_width(240.)));
                     widgets::row(ui, "Again", |ui| ui.add(widgets::text_edit(again).password(true).desired_width(240.)));
@@ -375,7 +375,7 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
                     widgets::row(ui, "Property", |ui| property_picker(ui, property));
                     widgets::row(ui, "Text", |ui| ui.add(widgets::text_edit(text).desired_width(300.)));
                 });
-                widgets::hint(ui, "Sets an item property to a string, as Change Item does at the Executive.");
+                widgets::hint(ui, "The new value.");
                 match widgets::dialog_buttons(ui, "Set", true, false) {
                     Some(true) => {
                         here.change(format!("Set {} of {name}", property_name(*property)), "chs.item.set", json!({"name": name, "property": property, "text": text}));

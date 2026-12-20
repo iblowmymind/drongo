@@ -18,15 +18,15 @@ pub struct State {
 /// What a service does, for the operator who has not met it.
 fn about(acronym: &str) -> &'static str {
     match acronym {
-        "CHS" => "Names every user, workstation and service: the directory every other service asks.",
-        "FS" => "File drawers on volumes, reached from workstations' desktops and file drawers.",
-        "PS" => "Takes Interpress masters and prints them on the server's printers (to PDF).",
-        "MS" => "Mail transport and inbaskets for every user with a mailbox here.",
-        "ECS" => "RS-232-C ports for terminal emulation and TTY access, bridged to TCP hosts.",
-        "BS" => "Network boot: germs, microcode and boot files for workstations without a disk.",
-        "IRS" => "Routes XNS packets between networks over circuits to other servers.",
-        "TS" => "Gives workstations the time and time zone at boot.",
-        "PUP" => "The Alto-era Pup services: boot, name lookup, FTP, Leaf, mail and Telnet.",
+        "CHS" => "The directory of every user, workstation and service.",
+        "FS" => "Shared file drawers for workstations.",
+        "PS" => "Prints documents sent from workstations.",
+        "MS" => "Mail for every user with a mailbox here.",
+        "ECS" => "Serial ports for terminal sessions with other computers.",
+        "BS" => "Starts workstations over the network.",
+        "IRS" => "Connects this network to networks at other servers.",
+        "TS" => "Gives workstations the time.",
+        "PUP" => "Services for Altos and other Pup machines.",
         _ => "",
     }
 }
@@ -58,7 +58,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     });
     widgets::page(ui, |ui| {
         widgets::card(ui, "", |ui| {
-            widgets::hint(ui, "A service that is off is not run at all: it takes no requests, holds no sockets and is not registered in the Clearinghouse. Turning one on runs and starts it, and the server runs it again when it starts. Stop pauses a service that stays on.");
+            widgets::hint(ui, "A service that is turned off doesn't run, even after a restart. Stop pauses a service until you start it again.");
         });
         for s in snap.services.clone() {
             row(ui, here, st, &s);
@@ -93,7 +93,7 @@ fn row(ui: &mut egui::Ui, here: &mut Here, st: &mut State, s: &Service) {
             let fallback = enable == Allowed::Missing;
             let can = if fallback { here.may("services.activate") && here.may("services.deactivate") } else { enable == Allowed::Yes && disable == Allowed::Yes };
             let r = kit::switch(ui, is_on, can);
-            let r = if can { r.on_hover_text(if is_on { "Turn this service off" } else { "Turn this service on" }) } else { r.on_hover_text("Turning services on and off needs a token with admin scope.") };
+            let r = if can { r.on_hover_text(if is_on { "Turn this service off" } else { "Turn this service on" }) } else { r.on_hover_text("Your token can't turn services on or off. It needs admin access.") };
             if r.clicked() {
                 toggle(here, s, is_on, fallback);
             }
@@ -144,7 +144,7 @@ fn toggle(here: &mut Here, s: &Service, is_on: bool, fallback: bool) {
     match (is_on, fallback) {
         (true, false) => here.confirm(
             "Turn Service Off",
-            format!("Turn {name} off? It stops now, takes no more requests and is not run when the server starts again."),
+            format!("Turn {name} off? It stops now and stays off after a restart."),
             "Turn Off",
             true,
             format!("Turned {name} off"),
@@ -158,7 +158,7 @@ fn toggle(here: &mut Here, s: &Service, is_on: bool, fallback: bool) {
             calls.push(("services.deactivate", p));
             here.confirm(
                 "Turn Service Off",
-                format!("Turn {name} off? It stops now and is not run when the server starts again. (This server's Drongo keeps it loaded until it restarts.)"),
+                format!("Turn {name} off? It stops now and stays off after a restart."),
                 "Turn Off",
                 true,
                 format!("Turned {name} off"),
@@ -167,7 +167,7 @@ fn toggle(here: &mut Here, s: &Service, is_on: bool, fallback: bool) {
         }
         (false, false) => here.change(format!("Turned {name} on"), "services.enable", p),
         (false, true) => {
-            here.change(format!("Put {name} on the active list"), "services.activate", p);
+            here.change(format!("Turned {name} on"), "services.activate", p);
             start(here, s);
         }
     }

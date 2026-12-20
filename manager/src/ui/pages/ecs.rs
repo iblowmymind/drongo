@@ -112,7 +112,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         if running {
             widgets::card(ui, "", |ui| {
                 ui.horizontal(|ui| {
-                    widgets::hint(ui, "Ports can be added, changed or deleted only while the External Communication Service is stopped.");
+                    widgets::hint(ui, "Stop the External Communication Service to add, change or delete ports.");
                     if here.button(ui, "services.stop", "Stop Service") {
                         here.change("Stopped External Communication Service", "services.stop", json!({"service": "ECS"}));
                     }
@@ -132,7 +132,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
                 _ => kit::SortKey::Number((p.statistics.sent + p.statistics.received) as f64),
             });
             if rows.is_empty() {
-                widgets::hint(ui, "No ports. A port is a line workstations reach for terminal emulation, bridged here to a TCP host.");
+                widgets::hint(ui, "No ports yet. A port connects workstations to another computer's terminal.");
                 return;
             }
             let selected = rows.iter().position(|p| Some(&p.name) == st.selected.as_ref());
@@ -158,7 +158,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
                         st.edit = Some(Edit::of(p));
                     }
                     if ui.add_enabled(!running && here.may("ecs.port.delete"), widgets::primary_button(ui, "Delete Port", true)).clicked() {
-                        here.confirm("Delete Port", format!("Delete the port {}? Its Clearinghouse entry goes too.", p.name), "Delete", true, format!("Deleted port {}", p.name), vec![("ecs.port.delete", json!({"name": p.name}))]);
+                        here.confirm("Delete Port", format!("Delete the port {}?", p.name), "Delete", true, format!("Deleted port {}", p.name), vec![("ecs.port.delete", json!({"name": p.name}))]);
                     }
                 });
             }

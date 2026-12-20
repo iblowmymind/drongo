@@ -20,15 +20,14 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     widgets::page(ui, |ui| {
         widgets::card(ui, "Ethernet", |ui| {
             widgets::form(ui, "net", |ui| {
-                widgets::row(ui, "Attachment", |ui| ui.label(&s.info.network));
+                widgets::row(ui, "Connection", |ui| ui.label(&s.info.network));
                 widgets::row(ui, "Network number", |ui| ui.label(format!("{} ({:o}B)", kit::xerox_number(s.info.network_number), s.info.network_number)));
-                widgets::row(ui, "Processor number", |ui| ui.label(&s.info.processor));
             });
-            widgets::hint(ui, "Change how the server is attached (host a NetHub, join one, or a host adapter) on the Configuration page, under Network.");
+            widgets::hint(ui, "To change how the server connects, see Configuration › Network.");
         });
-        widgets::card(ui, "Stations on the hosted NetHub", |ui| match &s.stations {
-            None => widgets::hint(ui, "The server does not host a NetHub, so it has no stations to list."),
-            Some(list) if list.is_empty() => widgets::hint(ui, "No stations are connected."),
+        widgets::card(ui, "Connected workstations", |ui| match &s.stations {
+            None => widgets::hint(ui, "This server joins another network, so it can't list workstations."),
+            Some(list) if list.is_empty() => widgets::hint(ui, "No workstations are connected."),
             Some(list) => {
                 kit::table(ui, "stations", &["Station", "Connected from"], None, list.len(), None, 240., |r, c, ui| {
                     let Some(x) = list.get(r) else { return };

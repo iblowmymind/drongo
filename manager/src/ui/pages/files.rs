@@ -87,7 +87,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
             });
             if let Some(v) = &current {
                 widgets::card(ui, "Volume state", |ui| {
-                    widgets::hint(ui, "Online: clients can use it. Open: only the server reaches it. Closed: nobody does.");
+                    widgets::hint(ui, "Online: users can reach it. Open and Closed: they can't.");
                     ui.horizontal(|ui| {
                         for s in VolumeState::ALL {
                             let sel = v.state == s;
@@ -200,7 +200,7 @@ fn drawers_card(ui: &mut egui::Ui, here: &mut Here, st: &mut State, v: &Volume) 
             });
         }
         if here.allowed("fs.drawer.access.set") == Allowed::Missing {
-            widgets::hint(ui, "This server's Drongo cannot change access lists through the API yet; use the Executive.");
+            widgets::hint(ui, "This server's Drongo is too old to change access here. Use the Executive.");
         }
         widgets::divider(ui, 8.);
         if ui.button("Browse Files").clicked() {
@@ -218,7 +218,7 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
         Dialog::None => return,
         Dialog::Volume { name } => {
             widgets::dialog("New Volume", &mut open).show(ctx, |ui| {
-                widgets::hint(ui, "A volume is a folder of drawers in the prefix's fs/ folder, named as a Clearinghouse file service.");
+                widgets::hint(ui, "A volume holds file drawers. Users see it by this name.");
                 widgets::form(ui, "vol", |ui| widgets::row(ui, "Name", |ui| ui.add(widgets::text_edit(name).hint_text("Archive").desired_width(240.))));
                 match widgets::dialog_buttons(ui, "Create", !name.trim().is_empty(), false) {
                     Some(true) => {

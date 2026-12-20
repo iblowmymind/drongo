@@ -47,7 +47,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         .ok()
         .map(|entries| entries.iter().filter_map(|e| st.edits.get(&(e.section.clone(), e.entry.clone())).and_then(|v| check(&e.kind, v)).map(|p| format!("{}: {p}", e.entry))).collect())
         .unwrap_or_default();
-    kit::header(ui, "Configuration", "The server's profile (config.db)", |ui| {
+    kit::header(ui, "Configuration", "Server settings", |ui| {
         let can = changed > 0 && problems.is_empty();
         let apply = ui.add_enabled_ui(can, |ui| here.primary(ui, "profile.set", &format!("Apply {changed} Change{}", kit::plural(changed)), false)).inner;
         if apply && can {
@@ -105,7 +105,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         }
         flush(ui, &section, &mut list, &mut st.edits);
         if !may {
-            widgets::hint(ui, "Changing the profile needs a token with admin scope.");
+            widgets::hint(ui, "Your token can't change settings. It needs admin access.");
         }
     });
 }

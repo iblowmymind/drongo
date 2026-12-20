@@ -106,8 +106,8 @@ impl<'a> Here<'a> {
         let r = ui.add_enabled(allowed == Allowed::Yes, egui::Button::new(text));
         let r = match allowed {
             Allowed::Yes => r,
-            Allowed::Scope(s) => r.on_disabled_hover_text(format!("Needs a token with {} scope.", s.name())),
-            Allowed::Missing => r.on_disabled_hover_text("This server's version of Drongo does not offer this."),
+            Allowed::Scope(s) => r.on_disabled_hover_text(format!("Your token can't do this. It needs {} access.", s.name())),
+            Allowed::Missing => r.on_disabled_hover_text("This server's Drongo is too old for this."),
             Allowed::Unknown => r.on_disabled_hover_text("Waiting for the server."),
         };
         r.clicked()
@@ -120,8 +120,8 @@ impl<'a> Here<'a> {
         let r = ui.add_enabled(allowed == Allowed::Yes, b);
         let r = match allowed {
             Allowed::Yes => r,
-            Allowed::Scope(s) => r.on_disabled_hover_text(format!("Needs a token with {} scope.", s.name())),
-            Allowed::Missing => r.on_disabled_hover_text("This server's version of Drongo does not offer this."),
+            Allowed::Scope(s) => r.on_disabled_hover_text(format!("Your token can't do this. It needs {} access.", s.name())),
+            Allowed::Missing => r.on_disabled_hover_text("This server's Drongo is too old for this."),
             Allowed::Unknown => r.on_disabled_hover_text("Waiting for the server."),
         };
         r.clicked()
@@ -432,7 +432,7 @@ pub fn bytes(n: f64) -> String {
 }
 
 /// A count with thousands separated: "2,341".
-/// A network or processor number as Xerox writes it: groups of three
+/// A network number as Xerox writes it: groups of three
 /// digits joined by dashes, at least two groups (1034 → "1-034",
 /// 66 → "0-066"), as the Executive shows them.
 pub fn xerox_number(n: u64) -> String {
@@ -758,8 +758,8 @@ pub fn csv(headers: &[&str], rows: &[Vec<String>]) -> String {
 /// server does not offer it.
 pub fn unavailable(ui: &mut egui::Ui, what: &str, allowed: Allowed) {
     let why = match allowed {
-        Allowed::Scope(s) => format!("Reading {what} needs a token with {} scope.", s.name()),
-        Allowed::Missing => format!("This server's version of Drongo does not report {what}."),
+        Allowed::Scope(s) => format!("Your token can't see {what}. It needs {} access.", s.name()),
+        Allowed::Missing => format!("This server's Drongo is too old to show {what}."),
         Allowed::Yes | Allowed::Unknown => format!("No {what} reported yet."),
     };
     widgets::hint(ui, &why);
@@ -875,7 +875,7 @@ pub fn save_pdf(name: &str, data: &str) -> Result<std::path::PathBuf, String> {
 /// Save base64 `data` as `name` in `downloads()`, never over a file
 /// already there (a second copy is "name (1).ext"); returns where it went.
 pub fn save_file(name: &str, data: &str) -> Result<std::path::PathBuf, String> {
-    let bytes = crate::base64::decode(data).ok_or("The server sent a file that is not base64.")?;
+    let bytes = crate::base64::decode(data).ok_or("The server sent a damaged file.")?;
     let dir = downloads().ok_or("There is no home folder to save in.")?;
     let safe: String = name.chars().map(|c| if c.is_alphanumeric() || " .-_()!".contains(c) { c } else { '_' }).collect();
     let safe = match safe.trim().trim_start_matches('.') {

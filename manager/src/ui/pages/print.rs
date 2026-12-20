@@ -260,11 +260,11 @@ fn fonts(ui: &mut egui::Ui, here: &mut Here, st: &mut State, printer: &str) {
             if here.button(ui, "print.font.install", "Install Font…") {
                 st.dialog = Dialog::InstallFont { printer: printer.to_string(), pick: kit::FilePick::default(), name: String::new(), error: None };
             }
-            widgets::quiet(ui, "Cedar .ipfont files and Xerox Interpress printer fonts; others are substituted.");
+            widgets::quiet(ui, "Fonts that aren't installed print in a similar font.");
         });
         let Some(list) = st.fonts.show(ui) else { return };
         if list.is_empty() {
-            widgets::hint(ui, "No fonts installed: every font is substituted.");
+            widgets::hint(ui, "No fonts installed yet.");
             return;
         }
         kit::table(ui, "fonts", &["Font", "Size"], None, list.len(), None, 200., |r, c, ui| {

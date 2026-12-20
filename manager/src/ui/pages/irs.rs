@@ -65,7 +65,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     });
     widgets::page(ui, |ui| {
         if !started {
-            widgets::card(ui, "", |ui| widgets::hint(ui, "The Internetwork Routing Service is not started: circuits can be set up but not started. Turn it on from Services."));
+            widgets::card(ui, "", |ui| widgets::hint(ui, "Internetwork Routing is off, so circuits can't start. Turn it on in Services."));
         }
         widgets::card(ui, "Circuits", |ui| {
             let mut rows: Vec<&Circuit> = circuits.iter().collect();
@@ -78,7 +78,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
                 _ => kit::SortKey::Number(c.statistics.packets_rejected as f64),
             });
             if rows.is_empty() {
-                widgets::hint(ui, "No circuits. A circuit is a TCP line to another Drongo server: one calls (host:port), the other answers (:port).");
+                widgets::hint(ui, "No circuits yet. A circuit links this server to another so their networks can reach each other.");
                 return;
             }
             let selected = rows.iter().position(|c| Some(c.id) == st.selected);
@@ -128,7 +128,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         kit::split(ui, 0.5, |ui, side| match side {
             kit::Side::Left => widgets::card(ui, "Routing table", |ui| {
                 if routes.is_empty() {
-                    widgets::hint(ui, "No networks beyond this one are reached yet. Routes are learned by RIP over each circuit every 30 seconds.");
+                    widgets::hint(ui, "No other networks are reachable yet. They appear once a circuit is up.");
                     return;
                 }
                 kit::table(ui, "routes", &["Network", "Hops", "Through circuit"], None, routes.len(), None, 240., |r, c, ui| {

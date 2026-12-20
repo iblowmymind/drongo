@@ -54,12 +54,12 @@ fn an_alarm_keeps_its_start_and_acknowledgement_until_it_clears() {
 }
 
 #[test]
-fn a_server_on_another_api_version_warns_and_one_not_set_up_asks_for_genesis() {
+fn a_server_on_another_api_version_warns_and_a_new_one_asks_to_be_set_up() {
     let other = Snapshot { version: Some(crate::model::Version { drongo: "9.0".into(), api: 9 }), ..Snapshot::default() };
     let c = conditions(&Link::Online, Some(&other), &Rules::default());
     assert!(c.iter().any(|c| c.key == "api" && c.severity == Severity::Warning));
     let same = Snapshot { version: Some(crate::model::Version { drongo: "0.1".into(), api: crate::model::API_VERSION }), ..Snapshot::default() };
     assert!(conditions(&Link::Online, Some(&same), &Rules::default()).is_empty());
     let c = conditions(&Link::NotSetUp, None, &Rules::default());
-    assert!(c.iter().any(|c| c.text.contains("genesis")));
+    assert!(c.iter().any(|c| c.text.contains("needs setting up")));
 }

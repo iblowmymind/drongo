@@ -20,10 +20,10 @@ pub fn show(ui: &mut egui::Ui, servers: &[Managed], g: &mut super::Global) {
             ui.ctx().copy_text(kit::csv(&["Time (UTC)", "Server", "Method", "Parameters", "Outcome"], &r));
         }
     });
-    kit::filter(ui, &mut s.filter, "Filter by server, method or parameter", 320.);
+    kit::filter(ui, &mut s.filter, "Filter", 320.);
     ui.add_space(6.);
     if rows.is_empty() {
-        widgets::hint(ui, "Nothing changed yet. Every change made here is listed, with how it went; each server also records them in its own Event Log under the token's name.");
+        widgets::hint(ui, "Nothing changed yet. Changes you make here are listed with how they went.");
         return;
     }
     kit::table(ui, "activity", &["Time", "Server", "Method", "Parameters", "Outcome"], None, rows.len(), None, ui.available_height() - 8., |r, c, ui| {

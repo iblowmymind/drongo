@@ -81,7 +81,7 @@ fn tiles(ui: &mut egui::Ui, servers: &[Managed], alarms: &Book, view: &mut View)
     let v = ui.visuals().clone();
     let items: [(&str, String, String, Option<egui::Color32>, View); 6] = [
         ("Servers online", format!("{online} / {}", servers.len()), if online == servers.len() { "All reachable".into() } else { format!("{} unreachable", servers.len() - online) }, (online < servers.len()).then(|| style::error(&v)), View::Dashboard),
-        ("Services started", format!("{started}"), format!("{active} on the active lists"), (started < active).then(|| style::amber(&v)), View::Dashboard),
+        ("Services started", format!("{started}"), format!("of {active} turned on"), (started < active).then(|| style::amber(&v)), View::Dashboard),
         ("Print queue", kit::count(pending as f64), if stopped_printers == 0 { "Every printer printing".into() } else { format!("{stopped_printers} printer{} stopped", kit::plural(stopped_printers)) }, (stopped_printers > 0).then(|| style::amber(&v)), View::Dashboard),
         ("Mail held", kit::count(messages as f64), format!("{} unread", kit::count(new as f64)), None, View::Dashboard),
         ("IRS circuits up", format!("{up} / {}", circuits.len()), if circuits.is_empty() { "No circuits".into() } else { format!("{} down", circuits.len() - up) }, (up < circuits.len()).then(|| style::amber(&v)), View::Dashboard),

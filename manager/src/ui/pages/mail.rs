@@ -43,7 +43,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
                 _ => kit::SortKey::Number(b.new as f64),
             });
             if rows.is_empty() {
-                widgets::hint(ui, "No mailboxes. Users get one with Add Mailbox, or when added with a mail service.");
+                widgets::hint(ui, "No mailboxes yet. Use Add Mailbox, or give a user one when you add them.");
                 return;
             }
             let selected = rows.iter().position(|b| Some(&b.name) == st.selected.as_ref());

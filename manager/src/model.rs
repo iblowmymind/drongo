@@ -407,7 +407,7 @@ impl Scope {
     pub fn describe(self) -> &'static str {
         match self {
             Scope::Read => "See everything, change nothing.",
-            Scope::Operate => "Also start and stop services, printers, circuits; cancel documents.",
+            Scope::Operate => "Also start and stop services, printers and circuits, and cancel documents.",
             Scope::Admin => "Also change configuration, users, volumes and tokens.",
         }
     }

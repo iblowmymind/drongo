@@ -144,7 +144,7 @@ impl App {
 
     fn save(&mut self) {
         let Some(p) = self.path.clone() else {
-            self.toast(ToastKind::Error, "There is no configuration folder to save settings in (HOME is not set).");
+            self.toast(ToastKind::Error, "Settings can't be saved: there is no home folder.");
             return;
         };
         if let Err(e) = saved::save(&p, &self.settings) {
@@ -211,7 +211,7 @@ impl App {
             self.settings.servers.retain(|s| s.label != m.conn.label);
             self.save();
             self.view = View::Dashboard;
-            self.toast(ToastKind::Done, format!("Removed {} from the manager. The server itself is unchanged.", m.conn.label));
+            self.toast(ToastKind::Done, format!("Removed {}. Nothing on the server changed.", m.conn.label));
         }
     }
 
@@ -290,7 +290,7 @@ impl App {
             });
             ui.menu_button("Help", |ui| {
                 ui.label(format!("Drongo Manager {}", env!("CARGO_PKG_VERSION")));
-                widgets::hint(ui, "Manages Drongo servers through their management API. Make a token at a server's Executive with Add Management Token, or with drongo <prefix> --add-token <name> <scope>.");
+                widgets::hint(ui, "Drongo Manager looks after your Drongo servers. To add one you need its address and a token, which you make at the server's Executive with Add Management Token.");
             });
         });
     }
@@ -314,7 +314,7 @@ impl App {
             if widgets::icon_text_button(ui, Icon::Plus, "Add Server", false, false).clicked() {
                 self.add = Some(AddServer::default());
             }
-            if widgets::icon_text_button(ui, Icon::Refresh, "Refresh", false, false).on_hover_text("Poll every server now (F5)").clicked() {
+            if widgets::icon_text_button(ui, Icon::Refresh, "Refresh", false, false).on_hover_text("Refresh every server now (F5)").clicked() {
                 self.refresh();
             }
             let mut secs = self.settings.interval;
@@ -439,7 +439,7 @@ impl App {
             if let View::Server(i, _) = self.view {
                 if let Some(m) = self.servers.get(i) {
                     ui.add_space(12.);
-                    let who = m.conn.snapshot().and_then(|s| s.whoami.clone()).map(|w| format!(" · token {} ({})", w.name, w.scope.name())).unwrap_or_default();
+                    let who = m.conn.snapshot().and_then(|s| s.whoami.clone()).map(|w| format!(" · signed in as {} ({} access)", w.name, w.scope.name())).unwrap_or_default();
                     widgets::quiet(ui, RichText::new(format!("{} at {}{who}", m.conn.label, m.conn.endpoint.address)).small());
                 }
             }
@@ -449,7 +449,7 @@ impl App {
                 ui.add_space(12.);
                 let newest = self.servers.iter().filter_map(|m| m.conn.polled()).min();
                 if let Some(d) = newest {
-                    widgets::quiet(ui, RichText::new(format!("Polled {} ago", kit::duration(i64::try_from(d.as_secs()).unwrap_or(0)))).small());
+                    widgets::quiet(ui, RichText::new(format!("Updated {} ago", kit::duration(i64::try_from(d.as_secs()).unwrap_or(0)))).small());
                 }
             });
         });
@@ -536,7 +536,7 @@ impl App {
         let mut decision = None;
         let title = if a.editing.is_some() { "Edit Server" } else { "Add Server" };
         widgets::dialog(title, &mut open).default_width(420.).show(ctx, |ui| {
-            widgets::hint(ui, "A Drongo server's Management Address and a token for it. Make a token at the server's Executive with Add Management Token, or with drongo <prefix> --add-token <name> admin. A server not yet set up takes the setup token it printed when it started (also in its prefix's setup-token file); the manager then walks you through its genesis.");
+            widgets::hint(ui, "The server's address and a token for it. Make a token at the server's Executive with Add Management Token. For a new server, use the setup token it shows when it starts, and the manager will help you set it up.");
             ui.add_space(8.);
             widgets::form(ui, "add-server", |ui| {
                 widgets::row(ui, "Name", |ui| ui.add(widgets::text_edit(&mut a.label).hint_text("as the manager shows it").desired_width(260.)));

@@ -37,7 +37,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         }
     }
     let who = here.snap.whoami.clone();
-    kit::header(ui, "Security", "Management tokens and scopes", |ui| {
+    kit::header(ui, "Security", "Tokens", |ui| {
         if here.primary(ui, "tokens.create", "New Token…", false) {
             st.dialog = Dialog::Create { name: String::new(), scope: Some(Scope::Read) };
         }
@@ -50,7 +50,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
                 widgets::row(ui, "Address", |ui| ui.label(&here.conn.endpoint.address));
             });
             if !here.conn.endpoint.address.starts_with("localhost") && !here.conn.endpoint.address.starts_with("127.") && !here.conn.endpoint.address.starts_with("[::1]") {
-                ui.label(RichText::new("The management API speaks plain HTTP: this token crosses the network unencrypted. Reach remote servers through a TLS proxy or an SSH tunnel.").color(style::warn(ui.visuals())));
+                ui.label(RichText::new("This connection isn't encrypted, so others on the network could see the token. For a server on another machine, connect through an SSH tunnel or a secure proxy.").color(style::warn(ui.visuals())));
             }
         });
         widgets::card(ui, "Tokens", |ui| {
@@ -90,7 +90,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
                 st.tokens = Fetch::default();
             }
         });
-        widgets::card(ui, "What each scope may do", |ui| {
+        widgets::card(ui, "What each kind of token can do", |ui| {
             let methods = here.conn.methods().unwrap_or_default();
             for s in Scope::ALL {
                 ui.horizontal(|ui| {
@@ -137,7 +137,7 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
         }
         Dialog::Secret { name, secret } => {
             widgets::dialog("Token Made", &mut open).default_width(460.).show(ctx, |ui| {
-                ui.label(format!("The secret of {name} is shown only now. Copy it to where it is used; the server keeps only its hash."));
+                ui.label(format!("This is the only time the token for {name} is shown. Copy it now."));
                 widgets::command(ui, secret);
                 if widgets::dialog_buttons(ui, "Done", true, false).is_some() {
                     close = true;

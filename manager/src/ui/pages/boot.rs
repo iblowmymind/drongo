@@ -21,7 +21,7 @@ pub struct State {
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     st.files.keep_fresh(here.conn, "boot.files", json!({}), Duration::from_secs(10));
     let stats = here.snap.boot.unwrap_or_default();
-    kit::header(ui, "Boot Service", "Network boot for diskless workstations", |ui| {
+    kit::header(ui, "Boot Service", "Starts workstations over the network", |ui| {
         if here.button(ui, "boot.file.put", "Add Boot File…") {
             st.adding = Some((kit::FilePick::default(), String::new(), None));
         }
@@ -50,21 +50,21 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         let Some(files) = st.files.show(ui).cloned() else { return };
         kit::split(ui, 0.5, |ui, side| match side {
             kit::Side::Left => widgets::card(ui, "Boot file numbers", |ui| {
-                widgets::hint(ui, "From the profile file (BootService.profile): what each boot file number a workstation asks for is answered with.");
+                widgets::hint(ui, "The file each boot number starts.");
                 if files.profile.is_empty() {
-                    widgets::hint(ui, "The profile maps no numbers yet.");
+                    widgets::hint(ui, "No boot numbers are set up yet.");
                     return;
                 }
                 kit::table(ui, "boot-profile", &["Number", "Kind", "File"], None, files.profile.len(), None, 320., |r, c, ui| {
                     let Some(e) = files.profile.get(r) else { return };
                     match c {
                         0 => drop(ui.label(RichText::new(if e.xns { format!("{:012X}", e.number) } else { format!("{:o}", e.number) }).monospace())),
-                        1 => drop(ui.label(if e.xns { "XNS" } else { "Pup (EFTP)" })),
+                        1 => drop(ui.label(if e.xns { "XNS" } else { "Pup" })),
                         _ => drop(ui.label(&e.name)),
                     }
                 });
             }),
-            kit::Side::Right => widgets::card(ui, "Working directory", |ui| {
+            kit::Side::Right => widgets::card(ui, "Boot files", |ui| {
                 kit::filter(ui, &mut st.filter, "Filter files", 220.);
                 let mut rows: Vec<_> = files.files.iter().filter(|f| kit::matches(&st.filter, &f.name)).collect();
                 st.sort.apply(&mut rows, |f, c| match c {
@@ -86,11 +86,11 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
                 }
                 if let Some(name) = st.selected.clone().filter(|n| rows.iter().any(|f| &f.name == n)) {
                     if here.primary(ui, "boot.file.delete", &format!("Delete {name}"), true) {
-                        here.confirm("Delete Boot File", format!("Delete {name} from the working directory? Workstations booting from it will fail."), "Delete", true, format!("Deleted boot file {name}"), vec![("boot.file.delete", json!({"name": name}))]);
+                        here.confirm("Delete Boot File", format!("Delete {name}? Workstations that start from it won't start."), "Delete", true, format!("Deleted boot file {name}"), vec![("boot.file.delete", json!({"name": name}))]);
                         st.files = Fetch::default();
                     }
                 }
-                widgets::hint(ui, "Files live in the prefix's boot/ folder. Add them here, copy them there, or install them from Standard Etherboot floppies with the Executive's Insert Floppy.");
+                widgets::hint(ui, "Add boot files here, or install them from Etherboot floppies with the Executive's Insert Floppy.");
             }),
         });
     });
@@ -102,7 +102,7 @@ fn add_dialog(ctx: &egui::Context, here: &mut Here, st: &mut State) {
     let mut open = true;
     let mut close = false;
     widgets::dialog("Add Boot File", &mut open).default_width(460.).show(ctx, |ui| {
-        widgets::hint(ui, "Stored in the working directory under the name given. Map a boot file number to it in BootService.profile.");
+        widgets::hint(ui, "The file is added to the boot files under this name.");
         widgets::form(ui, "boot-put", |ui| {
             let before = pick.name();
             pick.row(ui, "File");

@@ -371,8 +371,8 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State, volume: &str) {
                     }
                 });
                 widgets::hint(ui, match format {
-                    FileFormat::Raw => "The file's bytes become a new version of a file of this name, with you as its creator.",
-                    FileFormat::Pcfa => "The PCFA file brings its own name, type, times and users, and a folder brings everything in it.",
+                    FileFormat::Raw => "Added as a new version, with you as its creator.",
+                    FileFormat::Pcfa => "A PCFA file keeps its own name and attributes, and a folder brings everything in it.",
                 });
                 if let Some(e) = error {
                     widgets::warning(ui, e);
