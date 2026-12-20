@@ -765,8 +765,9 @@ fn help_line(items: &[&str]) -> String {
     out
 }
 
-/// What `?` shows when nothing matches.
-const NO_COMMAND: &str = "No such command available";
+/// What `?` shows when nothing matches (Services 11.2 NSExecBImpl entry
+/// 29: NSExecCommon message 59; SDS 14 says "No such command available").
+const NO_COMMAND: &str = "No such command is available";
 
 /// Flash a question mark, as the Executive does when it cannot take what
 /// was typed: `?` shown and taken back four times; the line stays.

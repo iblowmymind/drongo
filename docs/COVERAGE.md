@@ -50,7 +50,7 @@ What each reading found, and what Drongo changed for it, is written under the se
 | Prompt `>`, `!` when enabled, context acronym first | Services 11 NSExecBImpl entry 29 | checked |
 | `?` echoes, lists, then refills prompt and line | NSExecBImpl entries 29, 10, 7 | checked (9ef9afe) |
 | Help layout: 8-space indent, `, ` joins, verbs-only when nothing typed, a line per verb otherwise, context group, blank line, server group, other contexts last, current context left out | NSExecBImpl entries 22, 26, 33, 34, 14, 20, 7; 1988 Guide to System Administration Activities p. 3-9 | checked (9ef9afe) |
-| Nothing matches `?` | SDS 14 `58adm` list_selected_commands "No such command available" | checked (Services 11 key 59 text not available) |
+| Nothing matches `?`: "No such command is available" | Services 11.2 NSExecBImpl entry 29, NSExecCommon message 59 (the message table is in NSExecMessagesBImpl; SDS 14 `58adm` says "No such command available", which Drongo had) | checked |
 | Flashing `?` (4 times) on what cannot be taken; line stays | NSExecBImpl entry 4; SDS `flash_qm` | checked (9ef9afe) |
 | A key typed while the `?` flashes | none: Services goes on flashing and takes the key after | **deliberate difference** (2026-12-20, at the owner's request): the flashing stops at once, the `?` is taken back and the key is taken as typed (test `a_key_typed_while_the_question_mark_flashes_stops_it_and_is_taken_at_once`) |
 | SPACE completes, extends to the common prefix, ignored with no word begun | NSExecBImpl entries 24, 12, 17, 16 | checked (9ef9afe) |

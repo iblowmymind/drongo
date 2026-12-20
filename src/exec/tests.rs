@@ -135,7 +135,8 @@ fn a_question_mark_lists_the_verbs_then_puts_the_prompt_and_the_line_back() {
     assert!(out.contains("Drongo Network Services. Version"), "{out}");
     // Nothing matches: so the Executive says.
     let out = session(&srv, "zz?", false);
-    assert!(out.starts_with(">zz?\nNo such command available\n>zz"), "{out}");
+    // Services 11.2 NSExecBImpl entry 29, NSExecCommon message 59.
+    assert!(out.starts_with(">zz?\nNo such command is available\n>zz"), "{out}");
 }
 
 #[test]
