@@ -2,7 +2,7 @@
 
 Every behaviour function of the SDS programs (the generated Courier marshalling, allocators and debug printers left out), with whether SDS 12 (GVX 1.0, SunOS a.out, read through `tools/aout2elf.py`) and SDS 14 (GVX 2.1, Solaris ELF) have it, the Drongo code that answers for it, and its status. Written by `tools/coverage-inventory.py`; statuses from `docs/coverage/status.tsv`.
 
-## fileservice-p10.v5: Filing 5 server (1050/1092)
+## fileservice-p10.v5: Filing 5 server (1051/1092)
 
 Drongo: src/xns/filing
 
@@ -289,8 +289,8 @@ Drongo: src/xns/filing
 | cour_register_helper | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_rem_addr_req |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_reset_uid | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
-| Cour_Retrieve_Item | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_retrieve_item | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Cour_Retrieve_Item | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_send_call | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_send_call_get_ret | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_send_noproc_return | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
@@ -504,27 +504,27 @@ Drongo: src/xns/filing
 | FS_ChangeControls | yes | yes | checked (only the named controls change; promote/degrade fileInUse; invalid lock and access rebuild not copied) |
 | FS_Close | yes | yes | checked (temporary file deleted) |
 | FS_Continue | yes | yes | checked (600 s) |
-| FS_Copy | yes | yes | checked (read on subtree, add on destination, modified/read/temporary/version) |
+| FS_Copy | yes | yes | checked (null file or destination nullDisallowed, directoryRequired, add, read on subtree, loop; controls checked first (SDS after the copy: not copied)) |
 | fs_cour_bdt_read | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | fs_cour_bdt_write | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
-| FS_Create | yes | yes | checked (forbidden, add on directory) |
+| FS_Create | yes | yes | checked (forbidden, null directory nullDisallowed, add, directoryRequired, attributes, then controls (bad one unmakes the file)) |
 | FS_Delete | yes | yes | checked (write on file, remove on parent, fileInUse) |
-| FS_Deserialize | yes | yes | read (forbidden, add; serialized format not compared yet) |
-| FS_Find | yes | yes | checked (read on directory) |
+| FS_Deserialize | yes | yes | checked (forbidden, null directory AccessError, add; defaults then serialized then call's attributes; directory content kept; tree checked whole before anything made) |
+| FS_Find | yes | yes | checked (read on directory, then a directory, then scope; first file passing; controls ignored by SDS (not copied: Drongo applies them)) |
 | FS_GetAttributes | yes | yes | checked (read on file or parent, defaulted lists expanded) |
 | FS_GetControls | yes | yes | checked (access control = caller's rights) |
 | FS_List | yes | yes | checked (read on directory, immediate only, unreadable subdirectories skipped) |
 | FS_Logoff | yes | yes | checked (check_session, free_context (locks only); temporaries stay) |
 | FS_Logon | yes | yes | checked (unknown volume serviceUnavailable; strong verifier 36000 s, ticks+1 returned (carry into time)) |
-| FS_Move | yes | yes | checked (fileInUse, rights, loop) |
+| FS_Move | yes | yes | checked (null file nullDisallowed, destination directoryRequired, fileInUse, add, read+write, remove on parent, loop) |
 | FS_Open | yes | yes | checked (missing fileID, directoryRequired, fileID/name/pathname order, locks fileInUse) |
-| FS_Replace | yes | yes | checked (forbidden, immediate only, write, created and modified renewed, dataSize and checksum taken and dropped) |
-| FS_ReplaceBytes | yes | yes | checked (immediate only, write, created and modified renewed; Filing 4 too, end of file 0x1FFFFFFF) |
-| FS_Retrieve | yes | yes | checked (immediate only, read, LF to CR for text) |
-| FS_RetrieveBytes | yes | yes | checked (immediate only, read, range unreasonable, fileDamaged; Filing 4 too, end of file 0x1FFFFFFF) |
+| FS_Replace | yes | yes | checked (forbidden, null source returns, not immediate TransferError, then null handle and write; directory content replaced) |
+| FS_ReplaceBytes | yes | yes | checked (null and not-immediate source before the handle; write; Filing 4 end of file 0x1FFFFFFF) |
+| FS_Retrieve | yes | yes | checked (null sink returns before read; immediate only; LF to CR for text; directory content) |
+| FS_RetrieveBytes | yes | yes | checked (null sink before read; range unreasonable, fileDamaged; Filing 4 end of file 0x1FFFFFFF) |
 | FS_Serialize | yes | yes | checked (subtree read first, null sink returns, each file share-locked, read marked) |
 | fs_stat | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
-| FS_Store | yes | yes | checked (forbidden, immediate only, add on directory) |
+| FS_Store | yes | yes | checked (forbidden, null source null handle, immediate only, add; directory content kept; controls checked first (SDS after the file is stored: not copied)) |
 | fs_strtok | yes | yes | n/a (C library and string helpers) |
 | FS_UnifyAccessLists | yes | yes | checked (descendants defaulted) |
 | garbage_collect_contexts | yes | yes | n/a (memory allocator and garbage collector) |
@@ -1101,7 +1101,7 @@ Drongo: src/xns/filing
 | XOR_64_Bit |  | yes | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
 | xor_block | yes |  | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
 
-## fileservice-p10.v4: Filing 4 server (1049/1091)
+## fileservice-p10.v4: Filing 4 server (1050/1091)
 
 Drongo: src/xns/filing
 
@@ -1388,8 +1388,8 @@ Drongo: src/xns/filing
 | cour_register_helper | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_rem_addr_req |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_reset_uid | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
-| Cour_Retrieve_Item | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_retrieve_item | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Cour_Retrieve_Item | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_send_call | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_send_call_get_ret | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_send_noproc_return | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
@@ -1602,27 +1602,27 @@ Drongo: src/xns/filing
 | FS_ChangeControls | yes | yes | checked (only the named controls change; promote/degrade fileInUse; invalid lock and access rebuild not copied) |
 | FS_Close | yes | yes | checked (temporary file deleted) |
 | FS_Continue | yes | yes | checked (600 s) |
-| FS_Copy | yes | yes | checked (read on subtree, add on destination, modified/read/temporary/version) |
+| FS_Copy | yes | yes | checked (null file or destination nullDisallowed, directoryRequired, add, read on subtree, loop; controls checked first (SDS after the copy: not copied)) |
 | fs_cour_bdt_read | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | fs_cour_bdt_write | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
-| FS_Create | yes | yes | checked (forbidden, add on directory) |
+| FS_Create | yes | yes | checked (forbidden, null directory nullDisallowed, add, directoryRequired, attributes, then controls (bad one unmakes the file)) |
 | FS_Delete | yes | yes | checked (write on file, remove on parent, fileInUse) |
-| FS_Deserialize | yes | yes | read (forbidden, add; serialized format not compared yet) |
-| FS_Find | yes | yes | checked (read on directory) |
+| FS_Deserialize | yes | yes | checked (forbidden, null directory AccessError, add; defaults then serialized then call's attributes; directory content kept; tree checked whole before anything made) |
+| FS_Find | yes | yes | checked (read on directory, then a directory, then scope; first file passing; controls ignored by SDS (not copied: Drongo applies them)) |
 | FS_GetAttributes | yes | yes | checked (read on file or parent, defaulted lists expanded) |
 | FS_GetControls | yes | yes | checked (access control = caller's rights) |
 | FS_List | yes | yes | checked (read on directory, immediate only, unreadable subdirectories skipped) |
 | FS_Logoff | yes | yes | checked (check_session, free_context (locks only); temporaries stay) |
 | FS_Logon | yes | yes | checked (unknown volume serviceUnavailable; strong verifier 36000 s, ticks+1 returned (carry into time)) |
-| FS_Move | yes | yes | checked (fileInUse, rights, loop) |
+| FS_Move | yes | yes | checked (null file nullDisallowed, destination directoryRequired, fileInUse, add, read+write, remove on parent, loop) |
 | FS_Open | yes | yes | checked (missing fileID, directoryRequired, fileID/name/pathname order, locks fileInUse) |
-| FS_Replace | yes | yes | checked (forbidden, immediate only, write, created and modified renewed, dataSize and checksum taken and dropped) |
-| FS_ReplaceBytes | yes | yes | checked (immediate only, write, created and modified renewed; Filing 4 too, end of file 0x1FFFFFFF) |
-| FS_Retrieve | yes | yes | checked (immediate only, read, LF to CR for text) |
-| FS_RetrieveBytes | yes | yes | checked (immediate only, read, range unreasonable, fileDamaged; Filing 4 too, end of file 0x1FFFFFFF) |
+| FS_Replace | yes | yes | checked (forbidden, null source returns, not immediate TransferError, then null handle and write; directory content replaced) |
+| FS_ReplaceBytes | yes | yes | checked (null and not-immediate source before the handle; write; Filing 4 end of file 0x1FFFFFFF) |
+| FS_Retrieve | yes | yes | checked (null sink returns before read; immediate only; LF to CR for text; directory content) |
+| FS_RetrieveBytes | yes | yes | checked (null sink before read; range unreasonable, fileDamaged; Filing 4 end of file 0x1FFFFFFF) |
 | FS_Serialize | yes | yes | checked (subtree read first, null sink returns, each file share-locked, read marked) |
 | fs_stat | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
-| FS_Store | yes | yes | checked (forbidden, immediate only, add on directory) |
+| FS_Store | yes | yes | checked (forbidden, null source null handle, immediate only, add; directory content kept; controls checked first (SDS after the file is stored: not copied)) |
 | fs_strtok | yes | yes | n/a (C library and string helpers) |
 | FS_UnifyAccessLists | yes | yes | checked (descendants defaulted) |
 | garbage_collect_contexts | yes | yes | n/a (memory allocator and garbage collector) |
@@ -2557,8 +2557,8 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | FetchExtAttribute |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | FileDate |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | FileDirName |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
-| fileExists |  | yes | **open** |
 | FileExists |  | yes | **open** |
+| fileExists |  | yes | **open** |
 | FileIDToAttr |  | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
 | FileInUse |  | yes | **open** |
 | FileNameFromPathname |  | yes | checked (Open by fileID, name and version, pathname (Service::identify, parse_pathname; test open_in_a_directory_needs_a_name_pathname_or_file_id_and_passes_over_other_attributes, a_file_id_opens_its_file_whatever_parent_id_comes_with_it)) |

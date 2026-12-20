@@ -1305,3 +1305,13 @@ server_Filing4_Serialize	n/a	Courier server stubs and dispatch (Drongo: xns::cou
 server_Filing4_Store	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
 server_Filing4_UnifyAccessLists	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
 check_against_null_handle	checked	null directory HandleError [nullDisallowed] in Create, Copy, Replace, UnifyAccessLists
+FS_Find	checked	read on directory, then a directory, then scope; first file passing; controls ignored by SDS (not copied: Drongo applies them)
+FS_Deserialize	checked	forbidden, null directory AccessError, add; defaults then serialized then call's attributes; directory content kept; tree checked whole before anything made
+FS_Create	checked	forbidden, null directory nullDisallowed, add, directoryRequired, attributes, then controls (bad one unmakes the file)
+FS_Copy	checked	null file or destination nullDisallowed, directoryRequired, add, read on subtree, loop; controls checked first (SDS after the copy: not copied)
+FS_Move	checked	null file nullDisallowed, destination directoryRequired, fileInUse, add, read+write, remove on parent, loop
+FS_Replace	checked	forbidden, null source returns, not immediate TransferError, then null handle and write; directory content replaced
+FS_Retrieve	checked	null sink returns before read; immediate only; LF to CR for text; directory content
+FS_RetrieveBytes	checked	null sink before read; range unreasonable, fileDamaged; Filing 4 end of file 0x1FFFFFFF
+FS_ReplaceBytes	checked	null and not-immediate source before the handle; write; Filing 4 end of file 0x1FFFFFFF
+FS_Store	checked	forbidden, null source null handle, immediate only, add; directory content kept; controls checked first (SDS after the file is stored: not copied)

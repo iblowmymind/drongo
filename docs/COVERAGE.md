@@ -84,7 +84,7 @@ What each reading found, and what Drongo changed for it, is written under the se
 | Clearinghouse (2) | 2, 3 | 0 RetrieveAddresses … 23 IsMember (24) | all 24 | `Clearinghouse3_*` in scsx `Register`; PARC `CHOps3.cr`; SDS 14 `CHServerDispatcher.RealDispatch` | done; compared procedure by procedure 2026-12-20 (arguments, results and errors as CHOps3; dispatch as SDS, see Clearinghouse) |
 | CHAccessControl (127) | 1 | 30 … 41 (12) | all 12 | `CHAccessControl1_*` | done |
 | Authentication (14) | 1, 2, 3 | 0, 1 GetStrongCredentials … 8 DeleteSimpleKey | all 9 | `Authentication3_*` | done; version 3 differences to check |
-| Filing (10) | 4, 5 | 0 Logon … 23 ReplaceBytes (24); 21 SetService v4 only | all; SetService on v4 only, as SDS p10.v5 has none | `FS_*`, `Filing5_*_Server` | done; procedure-by-procedure comparison with `p10.v5` open |
+| Filing (10) | 4, 5 | 0 Logon … 23 ReplaceBytes (24); 21 SetService v4 only | all; SetService on v4 only, as SDS p10.v5 has none | `FS_*`, `Filing5_*_Server` | checked procedure by procedure against `p10.v5` and `p10.v4` (2026-12-20; see File Service) |
 | Filing (10) | 6 | | not served | none in SDS 14 | n/a until a client needs it |
 | Printing (4) | 3 | 0 Print … 3 GetPrinterStatus | all 4 | GVDS Print Service `NSPrintCourierServerImpl`, `NSPrintImpl` | done, see Print Service |
 | MailTransport (17) | 4, 5 | 0 ServerPoll … 9 EndPost (5); 0 … 7 (4) | all | GVDS Common Software `MailTransportServerImpl`, `MTBCImpl` (4) | done, see Mail Service |
@@ -575,6 +575,9 @@ Key procedures (Create/Change/Delete Strong/Simple Key), from SDS 14 GVDS `AuthS
 
 - The bulk data comes before access in the transfers: Retrieve and RetrieveBytes answer a null sink with nothing before read is looked at (`FS_Retrieve`, `FS_RetrieveBytes`: the sink's tag, then not immediate TransferError, then `CheckEffectiveAccess` read); Replace and ReplaceBytes answer a null source with nothing, and a source not immediate with TransferError [aborted], before the handle is even looked at (`FS_Replace`, then `check_against_null_handle` and write; `FS_ReplaceBytes`). Drongo checked the handle and the right first: fixed (test `byte_and_whole_transfers_look_at_their_bulk_data_before_access`).
 
+- Not copied: SDS `FS_Find` never reads its controls (no `interprete_controls`), so the handle it returns has no lock whatever the client asks and a bad control is not refused; Drongo takes Find's controls as Open does, since a client asking for a lock would otherwise think it held one.
+- What is left of `p10.v5` as **read** in docs/coverage/sds-programs.md: positions (SDS spreads one-word positions evenly through a range, `ComputePosition`, and inserts between neighbours, `GetMidPosition`, InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come, so the order is the same and the words differ), Serialize's rewriting of partly empty user names and of orderings (`CheckUserNameAttr`, `CheckOrderingAttr`, not traced to values), simple credentials through the Authentication Service (Drongo checks in-process), and the master-key backdoor (not copied).
+
 Read from SDS 12 and 14 `p10.v5` and `p10.v4` (one code base); the full notes are in [audit/filing.md](audit/filing.md). Changed to match, each with a test:
 
 - Every procedure refuses the attributes `check_for_forbidden_attributes` lists for it with AttributeTypeError [disallowed, first such]; Open passes over attributes it has no use for instead of refusing them.
@@ -605,7 +608,7 @@ SDS `FS_Store` writes the bulk data to the file 10000 bytes at a time as it arri
 
 - Filing 4 Serialize writes serialized-file version 2 (p10.v4 FS_Serialize), whose attribute list adds storedSize and subtreeSize (GetSerInterpretedAttributes: accessList, 23, checksum, createdBy, createdOn, isDirectory, name, dataSize, storedSize, subtreeSize, type) in Filing 4's form; Filing 5 and 6 write version 3. Deserialize reads a version 2 file's attributes as Filing 4's (convert_attributes_4to5).
 
-Still to do: the serialized-file format against `deserialize_*`. `fsadm5` Add File Drawer matches.
+The serialized-file format is checked against `serialize_file` and `deserialize_*`. `fsadm5` Add File Drawer matches.
 
 ### Mail Service
 
