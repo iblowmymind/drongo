@@ -380,6 +380,7 @@ fn files_go_to_and_from_a_remote_directory_on_another_servers_file_service() {
     let p = Prefix::open(&d).unwrap();
     crate::genesis::for_tests(&p);
     p.set(SERVER, "Server Name", "Brook:Drongo:Xerox").unwrap();
+    crate::volumes::Volumes::open(&p.path("fs")).unwrap().rename("Drongo:Drongo:Xerox", "Brook:Drongo:Xerox").unwrap();
     p.set(SERVER, "Processor Number", "00-00-AA-00-00-B1").unwrap();
     p.set(NETWORK, "Attachment", "Join NetHub").unwrap();
     p.set(NETWORK, "NetHub Address", &hub).unwrap();

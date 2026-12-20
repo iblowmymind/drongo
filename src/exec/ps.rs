@@ -656,3 +656,21 @@ fn query_target(s: &mut Session) -> Outcome {
 
 #[cfg(test)]
 mod tests;
+
+/// The Print Service run or started on a server with no printer: it is
+/// named first, as a Services service with no name is ("Service name
+/// and description unknown."), and its printer is made under that name.
+pub fn on_start(s: &mut Session) -> Outcome {
+    if !s.server.spool.printers().unwrap_or_default().is_empty() {
+        return Ok(());
+    }
+    let (name, _description) = super::rbs::ask_name(s, "Confirm")?;
+    s.say(&format!("Validating Clearinghouse entry for: {name}"))?;
+    match s.server.spool.add_printer(&name.to_string()) {
+        Ok(_) => {
+            s.server.refresh_services();
+            s.say("Done.").map_err(Stop::from)
+        }
+        Err(e) => s.say(&format!("Failed: {e}")).map_err(Stop::from),
+    }
+}

@@ -525,7 +525,7 @@ pub fn register(server: &crate::server::Server, name: &Name, description: &str) 
 }
 
 /// "Service name and description unknown.": ask for both.
-fn ask_name(s: &mut Session, confirm: &str) -> Result<(Name, String), Stop> {
+pub(super) fn ask_name(s: &mut Session, confirm: &str) -> Result<(Name, String), Stop> {
     let (d, o) = s.server.domain();
     say(s, "Service name and description unknown.")?;
     loop {

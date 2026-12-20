@@ -60,8 +60,11 @@ it asks for:
   description and "home" File Service.
 
 Genesis makes the organization and domain, registers the administrator
-on both administrator lists, and makes the first volume under the home
-File Service's name. Without a terminal, `drongo` prints a one-time setup
+on both administrator lists, and records their home File Service. It
+makes nothing else: no volume, no printer, and every service is off. As
+on a new Services server, an administrator logs on, enables, and sets up
+each one (Create Volume and Online Volume in the File context, Add
+Printer in Print, Start Service for each service). Without a terminal, `drongo` prints a one-time setup
 token, and genesis is done over the management API (`genesis.run`), as
 the Drongo Manager does.
 

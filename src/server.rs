@@ -224,16 +224,7 @@ impl Server {
         let default = Name::parse(&name, &Name::default());
         let chs = Arc::new(Database::open(&prefix.path("chs/config.db"), prefix.sealer.clone(), Name::new("", &default.domain, &default.organization))?);
         let fs = Arc::new(crate::volumes::Volumes::open(&prefix.path("fs"))?);
-        if fs.volumes()?.is_empty() {
-            // A new prefix serves one volume, named as the server is.
-            fs.create(&name)?;
-            fs.set_state(&name, crate::volumes::State::Online)?;
-        }
         let spool = crate::print::spooler::Spooler::open(&prefix.path("print"))?;
-        if spool.printers()?.is_empty() {
-            // A new prefix has one printer, named as the server is.
-            spool.add_printer(&name)?;
-        }
         spool.run();
         let mail = Arc::new(crate::mail::Store::open(&prefix.path("mail"))?);
         let boot = Arc::new(crate::boot_service::BootService::open(&prefix.path("boot"))?);

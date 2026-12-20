@@ -144,3 +144,20 @@ fn a_target_print_service_that_does_not_answer_leaves_the_document_queued_with_t
     assert!(out.contains("Memo (Being forwarded)  sent by Ada"), "{out}");
     assert!(out.contains("Forwarding status = Target Print Service not responding."), "{out}");
 }
+
+#[test]
+fn a_print_service_run_with_no_printer_is_named_first_and_its_printer_made_under_that_name() {
+    let d = std::env::temp_dir().join(format!("drongo-ps-unnamed-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    let p = Prefix::open(&d).unwrap();
+    p.set("Server", "Network Number", "1").unwrap();
+    p.set("Server", "Server Name", "Drongo:Drongo:Xerox").unwrap();
+    p.set("Network", "NetHub Address", "127.0.0.1:0").unwrap();
+    let srv = Server::start(p).unwrap();
+    assert!(srv.spool.printers().unwrap().is_empty(), "a new server has no printer");
+    assert!(srv.contexts().is_empty(), "and runs no service");
+    let out = session(&srv, "run service\r3\rLaser\rSecond floor\ry\r");
+    assert!(out.contains("Print Service run.\nService name and description unknown.\n"), "{out}");
+    assert!(out.contains("Validating Clearinghouse entry for: Laser:Drongo:Xerox\nDone."), "{out}");
+    assert_eq!(srv.spool.printers().unwrap().iter().map(|p| p.name.clone()).collect::<Vec<_>>(), ["Laser:Drongo:Xerox"]);
+}

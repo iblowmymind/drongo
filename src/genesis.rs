@@ -7,9 +7,10 @@
 //! Genesis asks for the network number, the server's fully qualified
 //! name and description, and the first administrator: a user in the
 //! server's domain, with a password and a home File Service.  It makes
-//! the organization and domain, registers the administrator, puts them
-//! on both access lists, and creates the first volume under the home
-//! File Service's name.
+//! the organization and domain, registers the administrator with that
+//! home File Service, and puts them on both access lists.  It makes no
+//! volume, printer or anything else, and starts no service: as on a new
+//! Services server, an administrator sets each up.
 
 use crate::chs::{self, Name, Scope};
 use crate::exec::{self, term::Term, Echo, Stop};
@@ -66,7 +67,7 @@ pub struct Genesis {
     pub description: String,
     pub admin: Admin,
     /// The administrator's home File Service; a bare name is in the
-    /// server's domain.  The first volume is made under this name.
+    /// server's domain.  Only named: no volume is made for it.
     pub file_service: String,
 }
 
@@ -145,12 +146,6 @@ pub fn run(p: &Prefix, g: &Genesis) -> Result<(), Problem> {
     for scope in [Scope::Domain(server.organization.clone(), server.domain.clone()), Scope::Organization(server.organization.clone())] {
         db.set_acl(&scope, chs::AccessList::Administrators, &admin, true).map_err(ch)?;
     }
-    let volumes = crate::volumes::Volumes::open(&p.path("fs")).map_err(|e| failed(&e))?;
-    let volume = fs.to_string();
-    if volumes.volume(&volume).map_err(|e| failed(&e))?.is_none() {
-        volumes.create(&volume).map_err(|e| failed(&e))?;
-        volumes.set_state(&volume, crate::volumes::State::Online).map_err(|e| failed(&e))?;
-    }
     let set = |entry: &str, value: &str| p.set(SERVER, entry, value).map_err(|e| failed(&e));
     set("Network Number", &g.network.to_string())?;
     // The processor number only has to be unique on the network: Drongo
@@ -222,9 +217,9 @@ pub fn dialog(p: &Prefix, term: &mut dyn Term) -> Result<(), Stop> {
             }
         };
         let admin_description = ask(term, "Description", Echo::Plain)?;
-        // Services gives this question no help; genesis also makes the
-        // File Service it names, so "?" says so (a Drongo addition).
-        let help = format!("The File Service that keeps this administrator's files. Genesis makes it on this server\nwith its first volume. Type any name, such as the server's own name ({}); a name\nwithout a domain and organization is in {}:{}.", here.object, here.domain, here.organization);
+        // Services gives this question no help; "?" says what it names
+        // (a Drongo addition).
+        let help = format!("The File Service that keeps this administrator's desktop and files: a volume of this\nserver (Create Volume, then Online Volume) or of another. Genesis only records the\nname. A name without a domain and organization is in {}:{}.", here.domain, here.organization);
         let file_service = loop {
             match exec::ask_helped(term, "\"Home\" File Service", Echo::Plain, "", &mut |t| t.put(&format!("{help}\n"))) {
                 Err(Stop::Cancel) => continue,
@@ -252,11 +247,21 @@ pub fn dialog(p: &Prefix, term: &mut dyn Term) -> Result<(), Stop> {
 }
 
 /// A prefix given a test identity: `Drongo:Drongo:Xerox` on network 1,
-/// in Clearinghouse Genesis (no administrators), with no volume.
+/// in Clearinghouse Genesis (no administrators), set up as an
+/// administrator would: a volume and a printer named as the server is,
+/// online, and every service started.
 #[cfg(test)]
 pub fn for_tests(p: &Prefix) {
+    const NAME: &str = "Drongo:Drongo:Xerox";
     p.set(SERVER, "Network Number", "1").unwrap();
-    p.set(SERVER, "Server Name", "Drongo:Drongo:Xerox").unwrap();
+    p.set(SERVER, "Server Name", NAME).unwrap();
+    let volumes = crate::volumes::Volumes::open(&p.path("fs")).unwrap();
+    volumes.create(NAME).unwrap();
+    volumes.set_state(NAME, crate::volumes::State::Online).unwrap();
+    crate::print::spooler::Spooler::open(&p.path("print")).unwrap().add_printer(NAME).unwrap();
+    for s in crate::catalog::Service::ALL {
+        p.set_active(s, true).unwrap();
+    }
 }
 
 #[cfg(test)]
@@ -308,7 +313,8 @@ mod tests {
         assert!(!db.genesis(), "the Clearinghouse has an administrator");
         assert!(db.administers(&admin, "OurOrg", "OurDomain"));
         let v = crate::volumes::Volumes::open(&p.path("fs")).unwrap();
-        assert_eq!(v.volume("Foxdale FS:OurDomain:OurOrg").unwrap().map(|v| v.state), Some(crate::volumes::State::Online));
+        assert!(v.volumes().unwrap().is_empty(), "the home File Service is named, not made: an administrator creates volumes");
+        assert!(p.active().is_empty(), "every service is off until an administrator starts it");
         assert_eq!(run(&p, &sample()).unwrap_err().reason, "Genesis has already been done on this prefix.");
     }
 
@@ -332,8 +338,8 @@ mod tests {
         let mut t = exec::term::Script::typing(keys);
         let r = dialog(&p, &mut t);
         assert!(r.is_ok(), "{}", t.out);
-        assert!(t.out.contains("\"Home\" File Service:  ?\nThe File Service that keeps this administrator's files."), "{}", t.out);
-        assert!(t.out.contains("such as the server's own name (Services); a name\nwithout a domain and organization is in Home:Chaos.\n\"Home\" File Service:  \n\"Home\" File Service:  Services\n"), "{}", t.out);
+        assert!(t.out.contains("\"Home\" File Service:  ?\nThe File Service that keeps this administrator's desktop and files"), "{}", t.out);
+        assert!(t.out.contains("A name without a domain and organization is in Home:Chaos.\n\"Home\" File Service:  \n\"Home\" File Service:  Services\n"), "{}", t.out);
         assert!(done(&p));
     }
 
