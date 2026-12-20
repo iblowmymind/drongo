@@ -202,9 +202,27 @@ impl Dispatch for Programs {
         let outcome = self.answer(call);
         if let Some(t) = &self.traces {
             t.write(crate::trace::COURIER, &format!("program {} version {} procedure {}: {}", call.program, call.version, call.procedure, ended(&outcome)));
+            if let Some(words) = traced_arguments(call) {
+                t.write(crate::trace::COURIER, &format!("  arguments: {words}"));
+            }
         }
         outcome
     }
+}
+
+/// The arguments the Courier trace shows, as hexadecimal words (the
+/// first 128): Filing calls only, and never Logon, whose credentials
+/// stay out of the trace.
+fn traced_arguments(call: &Call) -> Option<String> {
+    const SHOWN: usize = 128;
+    if call.program != filing::PROGRAM || call.procedure == 0 || call.args.is_empty() {
+        return None;
+    }
+    let mut words: Vec<String> = call.args.chunks(2).take(SHOWN).map(|c| format!("{:04x}", u16::from_be_bytes([c[0], *c.get(1).unwrap_or(&0)]))).collect();
+    if call.args.len() > SHOWN * 2 {
+        words.push("...".into());
+    }
+    Some(words.join(" "))
 }
 
 /// How a call ended, for the Courier trace.

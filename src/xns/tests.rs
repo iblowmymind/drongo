@@ -116,3 +116,15 @@ fn a_file_stored_over_spp_arrives_whole_from_its_bulk_data_packets() {
     assert_eq!(std::fs::read(dir.join("Big")).unwrap(), data);
     let _ = std::fs::remove_dir_all(dir);
 }
+
+/// The Courier trace shows a Filing call's arguments, so a client's List
+/// scope can be read from it, but never a Logon's credentials nor any
+/// other program's.
+#[test]
+fn the_courier_trace_shows_filing_arguments_but_not_logon_or_other_programs() {
+    let call = |program, procedure, args: &[u8]| courier::Call { tid: 0, program, version: 5, procedure, args: args.to_vec() };
+    assert_eq!(traced_arguments(&call(filing::PROGRAM, 18, &[0, 1, 0xab, 0xcd, 7])).as_deref(), Some("0001 abcd 0700"));
+    assert_eq!(traced_arguments(&call(filing::PROGRAM, 0, &[0, 1])), None, "Logon carries credentials");
+    assert_eq!(traced_arguments(&call(authentication::PROGRAM, 1, &[0, 1])), None);
+    assert!(traced_arguments(&call(filing::PROGRAM, 18, &[1; 400])).unwrap().ends_with(" ..."), "long arguments are cut");
+}
