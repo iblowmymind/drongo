@@ -50,9 +50,12 @@ AuthServerOpsImpl	read	credentials lifetime from AuthInternal (86400 s)
 AuthInternalImpl	read	lifetime global 86400 s
 TimeServerImpl	checked	response fields and order
 Gap3_Create	read	terminal session kinds, two transports, service, errors 0/2/17/19/20
-CHServerDispatcher	checked	procedure dispatch: Courier number to CHADC/CHReader entries
+CHServerDispatcher	checked	procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
 CHADC	checked	update order: arguments and lookups before rights; illegal properties (this commit)
 CHReader	read	LookupObject, ListProperties flow; RetrieveItem/Members/IsMember open
 ServerMonitorImpl	read	polls through Socket/Router; registration via ESRRegistrar (not built)
 AsynMessagesImpl	read	exports Courier program 34 (events, immediate notices; not built)
 SMOperatorImpl	read	commands and prompts from SMS.messages (Drongo sms)
+KeyStoreImpl	checked	key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
+AuthRemoteProgramImpl	checked	internal to Courier CallProblem (GenerateCallError)
+CHEntryConvertImpl	read	old property numbers for ListObjects; RetrieveItem old layouts open

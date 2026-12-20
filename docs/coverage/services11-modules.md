@@ -4,13 +4,13 @@ Every module of the Services 11.2 configurations (697 modules), by service: the 
 
 Status: **open** (not yet read), **read** (disassembly read, behaviour noted in COVERAGE.md), **checked** (Drongo matches it, with a test), **n/a** (hardware or Pilot internals Drongo has no need of).
 
-## Authentication (0/4)
+## Authentication (2/4)
 
 | Module | Configuration | Entries | Drongo | Status |
 |---|---|---|---|---|
-| AuthRemoteProgramImpl | DistSvcConfig/AuthServer | 19 | src/xns/authentication.rs | **open** |
+| AuthRemoteProgramImpl | DistSvcConfig/AuthServer | 19 | src/xns/authentication.rs | checked (internal to Courier CallProblem (GenerateCallError)) |
 | AuthServerOpsImpl | DistSvcConfig/AuthServer | 35 | src/xns/authentication.rs | read (credentials lifetime from AuthInternal (86400 s)) |
-| KeyStoreImpl | DistSvcConfig/AuthServer | 28 | src/xns/authentication.rs | **open** |
+| KeyStoreImpl | DistSvcConfig/AuthServer | 28 | src/xns/authentication.rs | checked (key procedures' CallErrors (SDS 14 GVDS RaiseCallError)) |
 | SharedKeysKeysImpl | DistSvcConfig/AuthServer | 1 | src/xns/authentication.rs | **open** |
 
 ## Boot (0/5)
@@ -37,7 +37,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | CHDBImpl | DistSvcConfig/CHServer | 41 | src/chs, src/xns/clearinghouse.rs | **open** |
 | CHDBRestart | DistSvcConfig/RestartAndOrConvertDB | 10 | src/chs (SQLite) | **open** |
 | CHDomainAccessImpl | DistSvcConfig/CHServer | 26 | src/chs, src/xns/clearinghouse.rs | **open** |
-| CHEntryConvertImpl | DistSvcConfig/RestartAndOrConvertDB | 18 | src/chs (SQLite) | **open** |
+| CHEntryConvertImpl | DistSvcConfig/RestartAndOrConvertDB | 18 | src/chs (SQLite) | read (old property numbers for ListObjects; RetrieveItem old layouts open) |
 | CHIntentionImpl | DistSvcConfig/CHServer | 31 | src/chs, src/xns/clearinghouse.rs | **open** |
 | CHIsMemberClosureImpl | DistSvcConfig/CHServer | 30 | src/chs, src/xns/clearinghouse.rs | **open** |
 | CHLogImpl | DistSvcConfig/CHServer | 8 | src/chs, src/xns/clearinghouse.rs | **open** |
@@ -51,7 +51,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | CHReader | DistSvcConfig/CHServer | 35 | src/chs, src/xns/clearinghouse.rs | read (LookupObject, ListProperties flow; RetrieveItem/Members/IsMember open) |
 | CHSAnnouncer | CHSAnnouncer | 1 | src/server.rs | **open** |
 | CHSMessagesBImpl | DistSvcConfig/CHServer | 6 | src/chs, src/xns/clearinghouse.rs | **open** |
-| CHServerDispatcher | DistSvcConfig/CHServer | 27 | src/chs, src/xns/clearinghouse.rs | checked (procedure dispatch: Courier number to CHADC/CHReader entries) |
+| CHServerDispatcher | DistSvcConfig/CHServer | 27 | src/chs, src/xns/clearinghouse.rs | checked (procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)) |
 | CHServerPacketExchanger | DistSvcConfig/CHServer | 9 | src/chs, src/xns/clearinghouse.rs | **open** |
 | CHTimeImpl | DistSvcConfig/CHServer | 16 | src/chs, src/xns/clearinghouse.rs | **open** |
 | ChSvcAddOrChangeCIU | DistSvcConfig/CHExtInterface | 9 | src/exec/chs.rs | **open** |
