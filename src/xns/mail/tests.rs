@@ -302,7 +302,9 @@ fn interserver_query_up_answers_for_this_mail_service_only() {
     assert_eq!(s.call_interserver(2, 3, &flush), Outcome::Reject(Reject::NoSuchProcedure));
     assert_eq!(s.call_interserver(4, 0, &flush), Outcome::Reject(Reject::NoSuchVersion { low: 2, high: 3 }));
     // ForwardMessage to another server's name: 10 (`DoForwardMessage`).
-    assert_eq!(returned(s.call_interserver(3, 2, &flush)), [0, 10]);
+    assert_eq!(returned(s.call_interserver(3, 2, &forward_args(&other, 10))), [0, 10]);
+    let me = s.dir.server.clone();
+    assert_eq!(returned(s.call_interserver(3, 2, &forward_args(&me, 64 << 20))), [0, 22], "a length hint past the limit");
 }
 
 /// RemoteCreateMailbox is procedure 3 (the client `RemoteCreateMailbox`
@@ -332,4 +334,57 @@ fn interserver_remote_create_mailbox_makes_the_mailbox_the_clearinghouse_names()
     assert!(!s.store.has_mailbox("Tom Sawyer:Dunnock:Xerox"));
     assert_eq!(returned(call("secret")), [0, 0]);
     assert!(s.store.has_mailbox("Tom Sawyer:Dunnock:Xerox"));
+}
+
+/// ForwardMessage version 3's arguments: [server, SLInfo [Name, length
+/// hint, Postmark, Recipient, CARDINAL, enumeration, BOOLEAN], AuthPair,
+/// immediate source].
+fn forward_args(server: &Name, hint: u32) -> Vec<u8> {
+    let mut w = Writer::default();
+    server.write(&mut w);
+    Name::new("Other Mail", "Dunnock", "Xerox").write(&mut w);
+    w.long(hint);
+    w.word(0);
+    Name::new("Other Mail", "Dunnock", "Xerox").write(&mut w);
+    w.long(0x9d00_0000);
+    w.word(0);
+    Name::new("John Smith", "Dunnock", "Xerox").write(&mut w);
+    w.word(1).word(0).word(0).word(0).bool(false);
+    agent(&mut w, "Tom Sawyer", "fence");
+    w.word(1);
+    w.done()
+}
+
+/// `ReceiveForwardedMsg`, `CopyStream`: the forwarded stream is the
+/// recipients as `SLName`s up to an empty one, the encoded envelope, then
+/// the content; the message reaches the recipients' mailboxes here with
+/// the forwarded originator and body parts.
+#[test]
+fn interserver_forward_message_delivers_the_forwarded_stream_here() {
+    let s = service("isf");
+    let me = s.dir.server.clone();
+    let Outcome::ReceiveBulk(f) = s.call_interserver(3, 2, &forward_args(&me, 100)) else { panic!("ForwardMessage takes the stream") };
+    let mut w = Writer::default();
+    // One SLName: tag 1 (a LONG), Recipient [RName, id, report], the LONG.
+    w.word(1).word(0);
+    Name::new("John Smith", "Dunnock", "Xerox").write(&mut w);
+    w.word(1).word(0).long(7);
+    // The empty SLName that ends them.
+    w.word(0).word(0).string("").string("").string("").word(0).word(0).word(0).string("").string("").string("");
+    // The envelope: contents type 4, table of contents [heading 2 bytes,
+    // note 4 bytes], originator Tom.
+    w.word(3);
+    w.long(2).word(2).long(4);
+    w.long(3).word(9).word(2).long(0).long(2).long(5).long(4);
+    let mut o = Writer::default();
+    o.word(0);
+    Name::new("Tom Sawyer", "Dunnock", "Xerox").write(&mut o);
+    let o = o.done();
+    w.long(5).word((o.len() / 2) as u16).bytes(&o);
+    w.bytes(&[0, 0]).bytes(&[0, 2, b'H', b'i']);
+    assert_eq!(returned((f.0)(Ok(w.done()))), [0, 0]);
+    let got = s.store.deliveries("John Smith:Dunnock:Xerox").unwrap();
+    assert_eq!(got.len(), 1);
+    let m = &got[0].message;
+    assert_eq!((m.originator.as_str(), m.contents_type, m.parts.as_slice()), ("Tom Sawyer:Dunnock:Xerox", 4, &[(0, 2), (5, 4)][..]));
 }

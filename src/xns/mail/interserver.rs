@@ -5,11 +5,13 @@
 //! `MSInterserverCourierImpl`) and `MSInterserverBCImpl` (version 2) serve
 //! it; see docs/audit/mail-interserver.md.
 //!
-//! Drongo serves QueryUp, SendCacheFlush and RemoteCreateMailbox in full.
-//! ForwardMessage checks what SDS checks before the stream and refuses the
-//! rest, since the forwarded stream's envelope encoding is not decoded yet.
+//! Drongo serves QueryUp, SendCacheFlush, RemoteCreateMailbox and version 3
+//! ForwardMessage, delivering what another Mail Service forwards to
+//! mailboxes here; version 2 ForwardMessage is refused after its name
+//! check, its further arguments not being read.
 
-use super::super::courier::{Malformed, Outcome, Reader, Reject, Writer};
+use super::super::courier::{Bulk, Finish, Malformed, Outcome, Reader, Reject, Writer};
+use std::sync::Arc;
 use super::Service;
 use crate::chs::{property, Name};
 
@@ -20,6 +22,10 @@ pub const PROGRAM: u32 = 126;
 /// (`MSPolicy.ReadOperationControl` answer 3).
 pub const NOT_THIS_SERVER: u16 = 10;
 pub const REFUSED: u16 = 2;
+/// Taken; and a length hint past the policy's limit
+/// (`MSPolicy.CheckLengthHint`'s first refusal).
+pub const ACCEPTED: u16 = 0;
+pub const TOO_LONG: u16 = 22;
 /// `DoRemoteCreateMailbox`'s answers: done; the policy refuses; the
 /// caller's credentials or the check failed (the client takes any answer
 /// other than 0 and 1 as a failure).
@@ -43,7 +49,7 @@ impl Service {
         full.same(&self.dir.server) || db.distinguished(&full).is_some_and(|d| d.same(&self.dir.server))
     }
 
-    pub fn call_interserver(&self, version: u16, procedure: u16, args: &[u8]) -> Outcome {
+    pub fn call_interserver(self: &Arc<Self>, version: u16, procedure: u16, args: &[u8]) -> Outcome {
         // ValidProcedureNumber: 0-3 in version 3, 0-2 in version 2.
         match version {
             2 | 3 => {}
@@ -75,12 +81,115 @@ impl Service {
         Ok(Outcome::Return(Writer::default().bool(self.is_this_server(&server)).done()))
     }
 
-    /// ForwardMessage, version 3: [server, SLInfo, AuthPair, source].  A
-    /// first name that is not this server is answered 10 before anything
-    /// else (`DoForwardMessage`).
-    fn forward3(&self, r: &mut Reader) -> Result<Outcome, Malformed> {
+    /// ForwardMessage, version 3: [server, SLInfo, AuthPair, source]
+    /// (`DescribeForwardArgs`; SLInfo by `DescribeSLInfo`: [Name, LONG
+    /// length hint, Postmark, Recipient, CARDINAL, enumeration, BOOLEAN]).
+    /// `DoForwardMessage`: a first name that is not this server is 10, a
+    /// length hint past what the service takes 22, otherwise 0 once the
+    /// stream is in: the forwarded recipients (`SLName`s up to an empty
+    /// one), the message's encoded envelope and its content as posted
+    /// (`ReceiveForwardedMsg`, `CopyStream`), delivered here.
+    fn forward3(self: &Arc<Self>, r: &mut Reader) -> Result<Outcome, Malformed> {
         let server = Name::read(r)?;
-        Ok(Outcome::Return(Writer::default().word(if self.is_this_server(&server) { REFUSED } else { NOT_THIS_SERVER }).done()))
+        Name::read(r)?;
+        let hint = r.long()?;
+        super::read_rname(r)?;
+        r.long()?;
+        super::read_rname(r)?;
+        r.word()?;
+        r.word()?;
+        r.word()?;
+        r.word()?;
+        r.bool()?;
+        let caller = self.credentials(r)?;
+        let source = r.bulk()?;
+        let answer = |c: u16| Outcome::Return(Writer::default().word(c).done());
+        if !self.is_this_server(&server) {
+            return Ok(answer(NOT_THIS_SERVER));
+        }
+        if hint as usize > crate::mail::MAX_MESSAGE {
+            return Ok(answer(TOO_LONG));
+        }
+        if caller.is_err() || source != Bulk::Immediate {
+            return Ok(answer(REFUSED));
+        }
+        let me = self.clone();
+        Ok(Finish::outcome(move |got| match got {
+            Ok(data) => answer(if me.accept_forwarded(&data).is_ok() { ACCEPTED } else { REFUSED }),
+            Err(_) => answer(REFUSED),
+        }))
+    }
+
+    /// Deliver a forwarded stream: `SLName`s ([tag, Recipient, then by the
+    /// tag an RName, a LONG or an enumeration]) up to one whose recipient's
+    /// name is empty, then the encoded envelope (MailTransport's
+    /// [type, value] items, `EncodeVariantEnvelope`), then the content,
+    /// which the envelope's table of contents cuts into body parts.
+    fn accept_forwarded(&self, data: &[u8]) -> Result<i64, Malformed> {
+        let r = &mut Reader::new(data);
+        let mut names = Vec::new();
+        loop {
+            let tag = r.word()?;
+            let who = super::read_rname(r)?;
+            r.word()?;
+            r.word()?;
+            match tag {
+                0 => {
+                    super::read_rname(r)?;
+                }
+                1 => {
+                    r.long()?;
+                }
+                2 => {
+                    r.word()?;
+                }
+                _ => return Err(Malformed),
+            }
+            match who {
+                Some(n) if n.object.is_empty() && n.domain.is_empty() && n.organization.is_empty() => break,
+                Some(n) => names.push(n),
+                None => {}
+            }
+            if names.len() > crate::mail::MAX_MAILBOXES {
+                return Err(Malformed);
+            }
+        }
+        let (mut originator, mut contents_type, mut toc, mut optional) = (None, crate::mail::heading::STANDARD_MESSAGE, Vec::new(), Vec::new());
+        for _ in 0..r.word()?.min(100) {
+            let (kind, v) = (r.long()?, r.words()?);
+            let v: Vec<u8> = v.iter().flat_map(|w| w.to_be_bytes()).collect();
+            let mut vr = Reader::new(&v);
+            match kind {
+                0 | 1 | 4 => {}
+                2 => contents_type = vr.long()?,
+                3 => {
+                    for _ in 0..vr.word()?.min(crate::mail::MAX_PARTS as u16) {
+                        toc.push((vr.long()?, vr.long()? as usize));
+                    }
+                }
+                5 => originator = super::read_rname(&mut vr)?,
+                _ => optional.push((kind, v)),
+            }
+        }
+        let content = r.rest();
+        let mut parts = Vec::new();
+        let mut at: usize = 0;
+        for (t, n) in toc {
+            let end = at.checked_add(n).filter(|e| *e <= content.len()).ok_or(Malformed)?;
+            parts.push((t, content[at..end].to_vec()));
+            at = end;
+        }
+        let mut to = Vec::new();
+        for n in &names {
+            let _ = self.resolve(n, true, &mut to, 0);
+        }
+        let mut w = Writer::default();
+        w.word(optional.len() as u16);
+        for (t, v) in &optional {
+            super::item(&mut w, *t, v);
+        }
+        let originator = originator.map(|o| o.to_string()).unwrap_or_default();
+        self.store.post(&originator, contents_type, &w.done(), &parts, &to).map_err(|_| Malformed)
     }
 
     /// ForwardMessage, version 2: [AuthPair, sender's server, server,

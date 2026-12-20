@@ -128,10 +128,27 @@ Drongo serves program 126 versions 2 and 3 (`src/xns/mail/interserver.rs`, tests
   mailbox, answer 0. The result codes for a failed session and `ValidateMailbox`'s other
   branches (groups and aliases are queued for the remote queue, `RQEnqueue`) were not read.
 - Expedited (`ExpeditedCheck`): QueryUp and SendCacheFlush in both versions on the mail socket.
-- ForwardMessage: a first name (version 2: the second, after the AuthPair and the sender's
-  server) that is not this server answers 10; otherwise Drongo answers 2, the policy's refusal,
-  because taking the stream needs the SLInfo record's two MailTransportCourier records (items 10
-  and 9) and `EncodeVariantEnvelope`'s layout, which are not read yet. Version 2's further
-  arguments (`MSInterserverBC.DescribeArguments` 0x22: a LONG length hint, a Name, a LONG, a
-  Recipient and two records by descriptors 0xaafdc and 0xaafc4) are also still to read.
-  Drongo never forwards to another Mail Service.
+- ForwardMessage, version 3: the arguments are [server Name, SLInfo, AuthPair, source]. SLInfo
+  (`DescribeSLInfo`) is [Name, LONG CARDINAL length hint, Postmark (MailTransportCourier item 10,
+  the description `InbasketServerImpl.LookForPostmark` uses: [RName, Time]), Recipient (item 9),
+  CARDINAL, enumeration, BOOLEAN]. Answers: another server's name 10, a length hint past the
+  service's message limit 22 (`MSPolicy.CheckLengthHint`'s first refusal; SDS's 23 is its
+  second, whose cause was not read), bad credentials or a source that is not immediate 2 (SDS
+  opens the session after answering 0; the failure path was not read), and 0 once the stream is
+  taken and delivered.
+- The stream (`ReceiveForwardedMsg`, `CopyStream`; sender `ForwardMsg`, `SendData`): `SLName`s
+  [tag, Recipient, then by tag an RName, a LONG or an enumeration] up to one whose recipient's
+  name is empty; then the stored envelope, which `EncodeVariantEnvelope` makes as MailTransport's
+  item list: it asks item 12 of MSFormatConversion for each type 0-8, then 1000 (a report starts
+  at 1000), and keeps those that have a value, at most ten; then the content as posted, which
+  the table of contents (item 3) cuts into body parts. Drongo delivers to each `SLName`'s
+  recipient that resolves here (groups expanded), keeping the originator (5) and contents type
+  (2), and the items other than 0-5 as the poster's. Recipients that don't resolve here are
+  dropped; SDS's reports for them were not read.
+- ForwardMessage, version 2: the second name, after the AuthPair and the sender's server, must
+  be this server (10 otherwise); the rest is refused (2): `MSInterserverBC.DescribeArguments` 0x22
+  goes on with a LONG length hint, a Name, a LONG, a Recipient and two records by descriptors
+  0xaafdc and 0xaafc4, not read.
+- Sending: Drongo does not forward to another Mail Service yet. SDS's `MSQueueReader` sends a
+  message for a mailbox on another server with `ForwardMsg` (version 3, falling back to
+  `ForwardMsgToOldServer` when the other is old), three tries (`SendData`).
