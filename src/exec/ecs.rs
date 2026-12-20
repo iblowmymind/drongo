@@ -480,6 +480,15 @@ fn describe_port(s: &mut Session) -> Outcome {
         let hosts = s.server.ecs.hosts_on(&p.name).unwrap_or_default();
         let names: Vec<&str> = hosts.iter().map(|h| h.name.split(':').next().unwrap_or("")).collect();
         lines.push(format!("Hosts: {}", if names.is_empty() { "none".to_string() } else { names.join(", ") }));
+        // A Siemens port's default host, controller by controller, as
+        // Services' Describe gives it (ECSOperatorCommandImpl3 entry 8).
+        let default = s.server.ecs.default_host(&p.name, crate::ecs::hosts::Family::Siemens9750).ok().flatten();
+        if let Some(h) = default.and_then(|d| hosts.iter().find(|h| h.name.eq_ignore_ascii_case(&d))) {
+            let n = crate::chs::Name::parse(&h.name, &crate::chs::Name::default());
+            for c in &h.controllers {
+                lines.extend(hosts::siemens_controller(c, h, &n));
+            }
+        }
     } else {
         lines.extend([
             format!("Data bits/character: {}", DATA_BITS[usize::from(p.data_bits).min(3)]),

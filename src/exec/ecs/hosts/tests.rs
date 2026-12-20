@@ -64,8 +64,7 @@ fn an_ibm_3270_host_is_added_on_an_sna_port_as_the_booklets_screens_ask_and_regi
         "Confirm this IBM 3270 Host information? (Y/N)",
         "Clearinghouse update complete\nDone.  Development (IBM 3270 Host) added.\n",
         "Add Another IBM 3270 Host? (Y/N)",
-        "Name   Development\nDescription   First Floor, Rm 202\nDomain name   Drongo\nOrganization name   Xerox\nRS232C port   Sna\nLink Type   SDLC/SNA\nPhone Number   5551212\n",
-        "Controller Address   193\nXID   054FD\nBuffer Size   265\nNumber of Ports on Controller   4\nLanguage   English (US)\n",
+        "Development   First Floor, Rm 202\n",
     ] {
         assert!(out.contains(want), "{want:?} in {out}");
     }
@@ -93,7 +92,7 @@ fn a_bsc_host_asks_no_dial_up_and_takes_controller_addresses_up_to_31() {
     // BSC buffers are a choice of three sizes, not a number.
     assert!(out.contains("        Size of buffers to IBM 3270 Host\n        1    128\n        2    256\n        3    512\n        Enter choice number: "), "{out}");
     assert!(out.contains("Enter the name of the group allowed access to port 7"), "{out}");
-    assert!(out.contains("Link Type   BSC\n"), "{out}");
+    assert!(out.contains("Engineering   IBM Host entry for 3270 BSC use\n"), "{out}");
     let h = srv.ecs.host(Family::Ibm3270, "Engineering:Drongo:Xerox").unwrap().unwrap();
     assert_eq!((h.controllers[0].address, h.controllers[0].buffer, h.controllers[0].group(2)), (1, 256, "Research:R&D"));
     // ibm3270HostData: link type 1 (BSC), English (US) as Services' 0.
@@ -160,8 +159,8 @@ fn every_family_has_its_own_commands_and_the_later_ones_keep_their_words() {
         "Language supported by this Emulated 6300 Controller\n",
         "Add Another Emurated 6300 Controller to this NEC 6300 Host? (Y/N)",
         "Done.  Tokyo (NEC 6300 Host) added.",
-        "Name   Tokyo\n",
-        "No Siemens 9750 Hosts found.",
+        "Tokyo   NEC host\nECS>",
+        "Siemens 9750 hosts\nNone\n",
         "The NEC 6300 Host named Tokyo has been deleted\n",
     ] {
         assert!(out.contains(want), "{want:?} in {out}");
@@ -181,13 +180,14 @@ fn a_siemens_9750_host_takes_addresses_0_to_7_one_buffer_size_and_is_registered_
     // Munich, through Msv, leased: a controller at 5 (9 refused), 3 ports,
     // Marketing on port 0, English (US); another at 6 with 1 port,
     // Austrian.
-    let typed = "external communication service\radd siemens 9750 host\rMunich\rBS2000\r1\rn\r9\r5\r\r3\ry\rn\rMarketing\r\r\r9\ry\ry\r6\r\r1\rn\r1\ry\rn\ry\rn\rlist siemens 9750 hosts\r";
+    let typed = "external communication service\radd siemens 9750 host\rMunich\rBS2000\r1\rn\r9\r5\r\r3\ry\rn\rMarketing\r\r\r9\ry\ry\r6\r\r1\rn\r1\ry\rn\ry\rn\rlist siemens 9750 hosts\rassign siemens 9750 default host\r1\r1\rdescribe rs232c port\r1\r";
     let out = run(&srv, typed);
     for want in [
         "9\nPlease try again.\nEnter the Emulated 8171 Controller's address (0-7):",
         "        Size of buffers to Siemens 9750 Host\n        1    256\n        Enter choice number: 1\n",
         "Clearinghouse update complete\nDone.  Munich (Siemens 9750 Host) added.\n",
-        "Name   Munich\nDescription   BS2000\nDomain name   Drongo\nOrganization name   Xerox\nController Address: 5\nNumber of Ports on Controller: 3\nLanguage: English (US)\nRS232C port: Msv\nLink Type: Siemens 8171 Emulation Protocol\nBuffer Size: 256\nfor port 0: Marketing:Drongo:Xerox\nController Address: 6\n",
+        "Munich   BS2000\n",
+        "Hosts: Munich\nController Address: 5\nNumber of Ports on Controller: 3\nLanguage: English (US)\nRS232C port: Msv\nLink Type: Siemens 8171 Emulation Protocol\nBuffer Size: 256\nfor port 0: Marketing:Drongo:Xerox\nController Address: 6\n",
     ] {
         assert!(out.contains(want), "{want:?} in {out}");
     }

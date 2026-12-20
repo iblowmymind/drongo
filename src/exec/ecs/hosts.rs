@@ -416,64 +416,30 @@ fn assign<const F: u8>(s: &mut Session) -> Outcome {
     say(s, "Done.")
 }
 
+/// List ... Host(s) (IBMHostSvcUserInterfaceImpl entries 17 and 25, and
+/// the Siemens and Fuji kin): each of the family's hosts on a line, its
+/// name and its description ("<1>   <2>"); "None" when there are none
+/// (CommunicationServicesArea text 0x2317, mapped to "None" from its
+/// uses, not from the message module).
 fn list<const F: u8>(s: &mut Session) -> Outcome {
     let f = family::<F>();
     let all = s.server.ecs.hosts(f).unwrap_or_default();
     if all.is_empty() {
-        return say(s, &none_found(f));
+        return say(s, "None");
     }
     for h in all {
-        let n = crate::chs::Name::parse(&h.name, &crate::chs::Name::default());
-        let port = s.server.ecs.port(&h.port).ok().flatten();
-        let link = match port.as_ref().map(|p| p.usage) {
-            Some(BSC) => "BSC",
-            _ => "SDLC/SNA",
-        };
-        // Siemens lists the port and the link type with each controller.
-        let siemens = f == Family::Siemens9750;
-        let mut lines = vec![format!("Name   {}", n.object), format!("Description   {}", h.description), format!("Domain name   {}", n.domain), format!("Organization name   {}", n.organization)];
-        if !siemens {
-            lines.extend([format!("RS232C port   {}", short(&h.port)), format!("Link Type   {link}")]);
-        }
-        if !h.phone.is_empty() {
-            lines.push(format!("Phone Number   {}", h.phone));
-        }
-        if s.server.ecs.default_host(&h.port, f).ok().flatten().is_some_and(|d| d.eq_ignore_ascii_case(&h.name)) {
-            lines.push(format!("Default Host for port {}", short(&h.port)));
-        }
-        if !h.address.is_empty() {
-            lines.push(format!("Host address   {}", h.address));
-        }
-        for c in h.controllers.iter().filter(|_| siemens) {
-            lines.extend(siemens_controller(c, &h, &n));
-        }
-        for c in h.controllers.iter().filter(|_| !siemens) {
-            lines.push(format!("Controller Address   {}", c.address));
-            if !c.xid.is_empty() {
-                lines.push(format!("XID   {}", c.xid));
-            }
-            lines.push(format!("Buffer Size   {}", c.buffer));
-            lines.push(format!("Number of Ports on Controller   {}", c.ports));
-            lines.push(format!("Language   {}", LANGUAGES[usize::from(c.language).min(LANGUAGES.len() - 1)]));
-            for (i, g) in c.access.iter().enumerate().filter(|(_, g)| !g.is_empty()) {
-                lines.push(format!("Access group is {g}. (port {i})"));
-            }
-        }
-        if port.is_none_or(|p| p.family() != Some(f)) {
-            lines.push(format!("Warning:  The RS232C Port specified is not configured for {} Host Emulation.", f.name()));
-        }
-        s.say(&lines.join("\n"))?;
-        s.say("")?;
+        s.say(&format!("{}   {}", short(&h.name), h.description))?;
     }
     Ok(())
 }
 
-/// A Siemens controller as List Siemens 9750 Hosts gives it (ECServiceConfig's
-/// List, label and value parted by ": "): its address and ports, its
+/// A Siemens controller as Describe RS232C Port gives a Siemens port's
+/// default host (ECSOperatorCommandImpl3 entry 8, which entry 11, the
+/// command, calls; label and value parted by ": "): its address and ports, its
 /// language, the port, the link type and the buffer size, then each
 /// port's group ("for port 2: Marketing:Drongo:Xerox"); a port open to
 /// everyone is not listed.
-fn siemens_controller(c: &Controller, h: &Host, n: &crate::chs::Name) -> Vec<String> {
+pub(super) fn siemens_controller(c: &Controller, h: &Host, n: &crate::chs::Name) -> Vec<String> {
     let mut lines = vec![
         format!("Controller Address: {}", c.address),
         format!("Number of Ports on Controller: {}", c.ports),
