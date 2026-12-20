@@ -56,6 +56,8 @@ struct State {
     run: BTreeMap<Service, Run>,
     attachment: Attachment,
     attached: Option<Attached>,
+    /// The profile's Network settings the attachment was made with.
+    attached_with: [String; 3],
     /// Started at the interrupt before running services, not yet
     /// proceeded.
     held: bool,
@@ -269,7 +271,7 @@ impl Server {
             floppy: Mutex::new(None),
             backups: Mutex::default(),
             started: now_unix(),
-            state: Mutex::new(State { run: BTreeMap::new(), attachment: Attachment::Detached("starting".into()), attached: None, held: startup == Startup::Interrupted }),
+            state: Mutex::new(State { run: BTreeMap::new(), attachment: Attachment::Detached("starting".into()), attached: None, attached_with: Default::default(), held: startup == Startup::Interrupted }),
             execs: Mutex::new(std::collections::VecDeque::new()),
             me: me.clone(),
             stop: Mutex::default(),
@@ -287,6 +289,7 @@ impl Server {
         {
             let mut st = s.lock();
             st.attachment = s.attach_network();
+            st.attached_with = s.network_settings();
             if !st.held {
                 s.run_active(&mut st);
             }
@@ -883,12 +886,21 @@ impl Server {
     /// a fresh set of services.
     pub fn reconfigure(&self) {
         let mut st = self.lock();
-        if let Some(a) = st.attached.take() {
-            a.stop.store(true, Ordering::Relaxed);
-            let _ = a.thread.join();
+        let unchanged = st.attached_with == self.network_settings() && !matches!(st.attachment, Attachment::Detached(_));
+        if !unchanged {
+            if let Some(a) = st.attached.take() {
+                a.stop.store(true, Ordering::Relaxed);
+                let _ = a.thread.join();
+            }
+            st.attachment = self.attach_network();
+            st.attached_with = self.network_settings();
         }
-        st.attachment = self.attach_network();
         self.put_on_network(&mut st);
+    }
+
+    /// The profile entries an attachment is made from.
+    fn network_settings(&self) -> [String; 3] {
+        ["Attachment", "NetHub Address", "Ethernet Adapter"].map(|e| self.profile(NETWORK, e))
     }
 
     fn attach_network(&self) -> Attachment {

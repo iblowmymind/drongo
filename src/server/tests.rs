@@ -117,3 +117,16 @@ fn a_started_external_communication_service_is_registered_in_the_clearinghouse_a
     srv.stop_service(Service::ExternalCommunication).unwrap();
     assert!(!registered(), "a stopped service is taken out");
 }
+
+#[test]
+fn changing_the_clock_offset_keeps_the_hosted_nethub_and_its_stations() {
+    let srv = server("keephub");
+    let _workstation = srv.attach("A", [0, 0, 0xAA, 0, 0, 1]).unwrap();
+    let before = srv.attachment();
+    srv.prefix.set(TIME, "Clock Offset", "-28y").unwrap();
+    srv.reconfigure();
+    assert_eq!(srv.attachment(), before, "the same NetHub, same address and stations");
+    srv.prefix.set(NETWORK, "NetHub Address", "127.0.0.1:0").unwrap();
+    srv.reconfigure();
+    assert_eq!(srv.attachment(), before, "an unchanged address keeps it too");
+}
