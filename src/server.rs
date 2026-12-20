@@ -161,6 +161,9 @@ pub struct Server {
     pub ethernet: Arc<crate::net::EtherStats>,
     /// Where this server's own connections to other servers start.
     pub client: Arc<crate::xns::client::Endpoint>,
+    /// The server log's watchers on other machines, and its logs'
+    /// logging (LogWatch).
+    pub logwatch: Arc<crate::xns::logwatch::Watchers>,
     /// The floppy image in the drive (Insert Floppy), if any.
     pub floppy: Mutex<Option<std::path::PathBuf>>,
     /// The File Service backups running, by volume: their stop flags.
@@ -265,6 +268,7 @@ impl Server {
             directory_counters: Arc::default(),
             ethernet: Arc::default(),
             client: Arc::default(),
+            logwatch: Arc::default(),
             floppy: Mutex::new(None),
             backups: Mutex::default(),
             started: now_unix(),
@@ -507,8 +511,13 @@ impl Server {
         self.state.lock().unwrap_or_else(|p| p.into_inner())
     }
 
+    /// Write a line in the server log, unless its service's log has
+    /// logging off (LogWatch's SetLogging); watchers of it are told.
     pub fn log(&self, source: &str, message: &str) {
-        self.prefix.log(source, message);
+        if self.logwatch.keeps(source) {
+            self.prefix.log(source, message);
+            self.logwatch.written();
+        }
     }
 
     /// An entry of the profile, or its default.
@@ -1061,6 +1070,7 @@ impl Server {
             events: Some(Arc::new(Events(self.me.clone()))),
             esr: Some(self.esr.clone()),
             netmgt: Some(Arc::new(NetMgt(self.me.clone()))),
+            logwatch: Some(crate::xns::logwatch::Served { watchers: self.logwatch.clone(), host: Arc::new(LogWatch(self.me.clone())) }),
             external_communication: on(Service::ExternalCommunication),
             interactive_terminal: on(Service::InteractiveTerminal) && self.its.name().is_none(),
             router: on(Service::InternetworkRouting).then(|| {
@@ -1293,6 +1303,55 @@ impl crate::xns::Events for Events {
 
     fn event_notice(&self, from: Option<crate::xns::idp::Addr>, source: &Name, line: &str, short: &str) -> bool {
         self.0.upgrade().is_some_and(|s| s.notify_monitor_event(from, source, line, short))
+    }
+}
+
+/// The server log as LogWatch reads and writes it, and the watchers'
+/// callbacks from this server's own connections.
+struct LogWatch(Weak<Server>);
+
+impl LogWatch {
+    fn lines(&self, sql: &str, params: impl rusqlite::Params) -> Option<Vec<crate::xns::logwatch::Line>> {
+        let s = self.0.upgrade()?;
+        let c = s.prefix.config.lock();
+        let mut q = c.prepare(sql).ok()?;
+        let rows = q.query_map(params, |r| Ok(crate::xns::logwatch::Line { id: r.get(0)?, time: r.get(1)?, source: r.get(2)?, message: r.get(3)? })).ok()?;
+        Some(rows.flatten().collect())
+    }
+}
+
+impl crate::xns::logwatch::Host for LogWatch {
+    fn lines_after(&self, after: i64, limit: usize) -> Option<Vec<crate::xns::logwatch::Line>> {
+        self.lines("SELECT id, time, source, message FROM log WHERE id > ?1 ORDER BY id LIMIT ?2", rusqlite::params![after, limit as i64])
+    }
+
+    fn last_id(&self) -> i64 {
+        self.0.upgrade().and_then(|s| s.prefix.config.lock().query_row("SELECT COALESCE(MAX(id), 0) FROM log", [], |r| r.get(0)).ok()).unwrap_or(0)
+    }
+
+    fn newest(&self, source: &str, limit: usize) -> Vec<crate::xns::logwatch::Line> {
+        let mut v = self.lines("SELECT id, time, source, message FROM log WHERE source = ?1 ORDER BY id DESC LIMIT ?2", rusqlite::params![source, limit as i64]).unwrap_or_default();
+        v.reverse();
+        v
+    }
+
+    fn log(&self, source: &str, message: &str) {
+        if let Some(s) = self.0.upgrade() {
+            s.log(source, message);
+        }
+    }
+
+    fn utc_offset(&self) -> i64 {
+        crate::time::host_utc_offset()
+    }
+
+    fn call_back(&self, to: crate::xns::idp::Addr, args: &[u8]) -> Result<bool, crate::xns::logwatch::CallFailed> {
+        let s = self.0.upgrade().ok_or(crate::xns::logwatch::CallFailed)?;
+        crate::xns::logwatch::call_watcher(&s.client, to, args)
+    }
+
+    fn start(&self, sender: crate::xns::logwatch::Sender) {
+        std::thread::spawn(move || sender.run());
     }
 }
 

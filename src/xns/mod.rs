@@ -21,6 +21,7 @@ pub mod gap;
 pub mod printing;
 pub mod idp;
 pub mod librarian;
+pub mod logwatch;
 pub mod adobe;
 pub mod mail;
 pub mod netmgt;
@@ -309,6 +310,8 @@ pub struct Programs {
     events: Option<Arc<dyn Events>>,
     /// The event recipients Event Site Registration keeps.
     esr: Option<Arc<crate::esr::Store>>,
+    /// The server log's watchers (LogWatch).
+    logwatch: Option<logwatch::Served>,
 }
 
 /// The programs as a call from `from` reaches them: the address a
@@ -483,6 +486,9 @@ impl Programs {
             v.push(e(printing::PROGRAM, (printing::VERSION, printing::VERSION), "Printing"));
         }
         v.push(e(netmgt::PROGRAM, (netmgt::VERSION, netmgt::VERSION), "Network Management"));
+        if self.logwatch.is_some() {
+            v.push(e(logwatch::PROGRAM, logwatch::VERSIONS, logwatch::NAME));
+        }
         v
     }
 
@@ -507,6 +513,7 @@ impl Programs {
             (esr::REGISTRATION, _) if self.esr.is_some() => self.esr.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |e| esr::call(&self.dir, e, from, call.version, call.procedure, &call.args)),
             (esr::NOTIFICATION, _) if self.esr.is_some() => esr::notify(self.events.as_deref(), from, call.version, call.procedure, &call.args),
             (asyn::PROGRAM, _) => asyn::call(self.events.as_deref(), from, call.version, call.procedure, &call.args),
+            (logwatch::PROGRAM, _) if self.logwatch.is_some() => self.logwatch.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |l| logwatch::call(l, from, self.mail.is_some(), call.version, call.procedure, &call.args)),
             _ => Outcome::Reject(Reject::NoSuchProgram),
         }
     }
@@ -632,7 +639,7 @@ impl Xns {
         let mail = s.mail.clone().map(|store| Arc::new(mail::Service::new(store, dir.clone())));
         let librarian = s.librarian.clone().map(|store| Arc::new(librarian::Service::new(store, dir.clone())));
         let adobe = s.adobe.clone().map(|store| Arc::new(adobe::Service::new(store)));
-        Some(Xns { programs: Arc::new(Programs { dir, filing, printing, mail, gateway: s.gateway.clone(), librarian, adobe, started: s.started, traces: s.traces.clone(), events: s.events.clone(), esr: s.esr.clone(), netmgt: s.netmgt.clone() }), conns: Mutex::new(HashMap::new()), next_id: Mutex::new((super::store::now_unix() as u16) | 1) })
+        Some(Xns { programs: Arc::new(Programs { dir, filing, printing, mail, gateway: s.gateway.clone(), librarian, adobe, started: s.started, traces: s.traces.clone(), events: s.events.clone(), esr: s.esr.clone(), netmgt: s.netmgt.clone(), logwatch: s.logwatch.clone() }), conns: Mutex::new(HashMap::new()), next_id: Mutex::new((super::store::now_unix() as u16) | 1) })
     }
 
     /// An XNS frame for these services: answer it and say so.
