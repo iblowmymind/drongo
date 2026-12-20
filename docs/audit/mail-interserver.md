@@ -4,8 +4,8 @@ Services 11.2 exports program 126 versions 2-3 (`MSInterserverImpl`, DistSvcConf
 GVDS Distributed Services Common Software (elf2) has it with names: `MSInterserverImpl`
 (server and client), `MSInterserverCourierImpl` (version 3 descriptions) and
 `MSInterserverBCImpl` (version 2, "BC" for older servers: `ForwardMsgToOldServer`,
-`QueryUpOldServer`, `ReceiveForwardedMsg`). Drongo does not serve it yet; this is what has been
-read so far, for building it.
+`QueryUpOldServer`, `ReceiveForwardedMsg`). Drongo serves it (see "Served" below); it does not send
+to another Mail Service.
 
 ## Version 3 (`MSInterserverCourierImpl`)
 
@@ -58,12 +58,11 @@ second stored object's bytes. It tries three times. The two objects are the Mail
 store (`MSMessageMgt`, `ObjectStream`): their layout is the last piece needed before Drongo can
 forward to, or take forwarded mail from, a Services mail server.
 
-## Still to read
+## Still to read (as it stood before the sections below)
 
-The two stored objects' layout (`MSMessageMgt`, `ObjectStream`, `CopyTOC`, `CheckOutTOC`) and
-`MSQueue.DescribeSLName`, the error enumerations, `DoRemoteCreateMailbox`, version 2's layouts
-(`MSInterserverBC.DescribeArguments/Results`), and when a Mail Service forwards rather than
-delivers (`ForwardMsg`, `DoesRemoteWantOldVersion`).
+The two stored objects' layout, `MSQueue.DescribeSLName`, the error enumerations,
+`DoRemoteCreateMailbox`, version 2's layouts and when a Mail Service forwards rather than delivers.
+All but the error enumerations' names are read below.
 
 ## The forwarded stream (read 2026-12-20, paused here)
 
@@ -102,16 +101,17 @@ MailTransport's encoded attribute list), and writes the queue entry (kind 20) wi
 forwarded stream, is the Courier-encoded envelope followed straight by the content as posted.
 
 The forwarded stream is then complete: `SLName`s, an empty `SLName`, the encoded envelope, the
-content. Not yet read: `DoRemoteCreateMailbox`, the result enumerations' names, version 2's
-layouts (`MSInterserverBC`), and when a Mail Service forwards rather than delivers
-(`DoesRemoteWantOldVersion`, the `MSQueueReader` routing). Drongo does not serve or send program
-126 yet.
+content. `DoRemoteCreateMailbox`, version 2's layouts and when a Mail Service forwards are read in
+the sections below; the result enumerations' names were not found (only their numbers).
 
 ## Served (2026-12-20)
 
 Drongo serves program 126 versions 2 and 3 (`src/xns/mail/interserver.rs`, tests
 `interserver_query_up_answers_for_this_mail_service_only`,
 `interserver_remote_create_mailbox_makes_the_mailbox_the_clearinghouse_names`,
+`interserver_forward_message_reads_slinfo_with_a_message_id`,
+`interserver_forward_message_delivers_the_forwarded_stream_here`,
+`interserver_version_2_forward_message_is_read_and_refused`,
 `a_mail_service_answers_interserver_query_up_on_the_mail_socket`):
 
 - Results (`DescribeResults`): QueryUp a BOOLEAN; SendCacheFlush in version 3 one word (case 1
@@ -121,21 +121,23 @@ Drongo serves program 126 versions 2 and 3 (`src/xns/mail/interserver.rs`, tests
 - QueryUp: TRUE when the server named is this one or its alias. SDS also checks its heap
   (`Object` 33, 85 per cent); Drongo has no heap limit. Version 2 takes only the server's name.
 - SendCacheFlush: SDS drops the name from its site cache (`MSSiteCache` 8); Drongo keeps none.
-- RemoteCreateMailbox: `DoRemoteCreateMailbox` refuses with 1 when the policy says so, opens a
-  mail session with the caller's AuthPair, then `Mailbox.ValidateMailbox(name, address)`
-  (`MailboxMgrImpl`), which expands the name and makes the mailbox agree with the Clearinghouse.
-  Drongo: bad credentials 2, a user whose mailboxes property names this server gets the
-  mailbox, answer 0. The result codes for a failed session and `ValidateMailbox`'s other
-  branches (groups and aliases are queued for the remote queue, `RQEnqueue`) were not read.
+- RemoteCreateMailbox: see the section on it below. Drongo answers as SDS does, less the policy.
 - Expedited (`ExpeditedCheck`): QueryUp and SendCacheFlush in both versions on the mail socket.
 - ForwardMessage, version 3: the arguments are [server Name, SLInfo, AuthPair, source]. SLInfo
-  (`DescribeSLInfo`) is [Name, LONG CARDINAL length hint, Postmark (MailTransportCourier item 10,
-  the description `InbasketServerImpl.LookForPostmark` uses: [RName, Time]), Recipient (item 9),
-  CARDINAL, enumeration, BOOLEAN]. Answers: another server's name 10, a length hint past the
-  service's message limit 22 (`MSPolicy.CheckLengthHint`'s first refusal; SDS's 23 is its
-  second, whose cause was not read), bad credentials or a source that is not immediate 2 (SDS
-  opens the session after answering 0; the failure path was not read), and 0 once the stream is
-  taken and delivered.
+  (`DescribeSLInfo`) is [Name, LONG CARDINAL length hint, Postmark, MessageID, CARDINAL,
+  enumeration, BOOLEAN]. The Postmark is `MailTransportCourier.#10` (interface item 6, item = k - 4),
+  the description `InbasketServerImpl.LookForPostmark` uses: [RName, Time]. The MessageID is
+  `#9`, item 5, which `MailTransportCourierImpl` exports as `DescribeMessageID` (descriptor
+  0x253ec, `.text` 0xf694 in elf0): ten bytes, five words, in a 12-byte slot (+0x14 to +0x20).
+  This was first read as a Recipient (item 9), which takes 16 bytes (`DescribeRecipArray`'s
+  stride) and does not fit the slot; Drongo read an RName and two words there, so a real
+  Mail Service's call, whose message ID starts 0x4D53, would have been refused as invalid
+  arguments. Fixed 2026-12-20 (test `interserver_forward_message_reads_slinfo_with_a_message_id`).
+  The same `#9` is the MessageID at the start of `SLHeaderDesc`, and version 2's arguments carry
+  it too. Answers: another server's name 10, a length hint past the service's message limit 22
+  (`MSPolicy.CheckLengthHint`'s first refusal; SDS's 23 is its second, whose cause was not read),
+  bad credentials or a source that is not immediate 2 (SDS opens the session after answering 0;
+  the failure path was not read), and 0 once the stream is taken and delivered.
 - The stream (`ReceiveForwardedMsg`, `CopyStream`; sender `ForwardMsg`, `SendData`): `SLName`s
   [tag, Recipient, then by tag an RName, a LONG or an enumeration] up to one whose recipient's
   name is empty; then the stored envelope, which `EncodeVariantEnvelope` makes as MailTransport's
@@ -144,11 +146,159 @@ Drongo serves program 126 versions 2 and 3 (`src/xns/mail/interserver.rs`, tests
   the table of contents (item 3) cuts into body parts. Drongo delivers to each `SLName`'s
   recipient that resolves here (groups expanded), keeping the originator (5) and contents type
   (2), and the items other than 0-5 as the poster's. Recipients that don't resolve here are
-  dropped; SDS's reports for them were not read.
-- ForwardMessage, version 2: the second name, after the AuthPair and the sender's server, must
-  be this server (10 otherwise); the rest is refused (2): `MSInterserverBC.DescribeArguments` 0x22
-  goes on with a LONG length hint, a Name, a LONG, a Recipient and two records by descriptors
-  0xaafdc and 0xaafc4, not read.
-- Sending: Drongo does not forward to another Mail Service yet. SDS's `MSQueueReader` sends a
-  message for a mailbox on another server with `ForwardMsg` (version 3, falling back to
-  `ForwardMsgToOldServer` when the other is old), three tries (`SendData`).
+  dropped; what SDS does with them is in "When a Mail Service forwards" below.
+- ForwardMessage, version 2: read to its end and answered 10 or 22 as version 3; anything else is
+  refused (2) before the stream. See the next section for why.
+
+## Version 2 ForwardMessage (`MSInterserverBCImpl`, read 2026-12-20)
+
+`MSInterserverBC.DescribeArguments` case 0x22 describes, in this order (frame words 8 to 0x16):
+an AuthPair (MailCommonCourier's, word 8), the sender's server Name (0xb), this server's Name
+(0xc), a LONG CARDINAL length hint (0xd), the postmark's server Name (0xe), the postmark's time
+LONG CARDINAL (0xf), a MessageID (`MailTransportCourier.#9`, item 5, words 0x10-0x12), an old
+encoded list (descriptor 0xaafdc, `.text` 0x7f968: `DescribeOldEncodedList`, a SEQUENCE of at most
+500 [LONG CARDINAL type, SEQUENCE OF UNSPECIFIED value] items, the same wire form as the version 3
+envelope) and the bulk data (descriptor 0xaafc4, `DescribeBulkData`: the frame's tag picks
+`DescribeSink` 0 or `DescribeSource` 1, with no tag on the wire, so it is XStream's source as in
+version 3). The results are one enumeration (`DescribeResults` 0x22).
+
+`DoForwardMessage` (P60, Q3744) checks the policy as version 3 does (3, 21 or 2), then the second
+name (word 0xc) against the server's name and its alias (10), then `MSPolicy.CheckLengthHint` on
+word 0xd (22, 23), and with 0 takes the stream (`ReceiveForwardedMsg` P540). The receiver writes
+a queue header from the arguments: the MessageID, the postmark server as an RName and the postmark
+time, the length hint, CARDINAL 0xffff, enumeration 1, FALSE, tag 0 with the sender's server as
+an RName, and the time now.
+
+The sender (`ForwardMsgToOldServer` P240, Q3924, `SendData` P1776, Q4104) shows the stream:
+
+1. the recipients' names: `MSFormatConversion` item 14 calls `EachName` for each name in the
+   queue entry, which serializes an XName (`XName.#23`) into a scratch NS file; the file is then
+   copied into the bulk data by `CopyData` (P1200) with its last argument 0, which calls the
+   sink's object procedure at +0x2c with each block's length before the block and with 0 at the
+   end. The receiver's `CopyStream` (Q4644) mirrors it: it asks the source's +0x28 procedure for a
+   length, stops at 0, reads exactly that many bytes (an error otherwise) and copies them into a
+   scratch object, then reads XNames back from it and writes each into the queue entry as an
+   `SLName` with tag 0;
+2. the old envelope: `MSFormatConversion` item 16 turns the stored envelope into the old one,
+   item 24 sets its contents size, and it is serialized with `DescribeOldEncodedList`;
+3. the content: for contents types 4 and 6 `MSFormatConversion` item 1 makes the old serialized
+   file; any other content is copied as it is stored.
+
+The arguments' own encoded list is not the envelope: `ConstructInbasketEnv` makes it one item,
+type 1000 with one word 0. The receiver hands the rest of the stream to `MSFormatConversion` item
+20, `OldEnvelopeAndContentsToNew` (`MSFormatConversionImplA`, P1800, Q5724): it deserializes the
+envelope list (`MailTransportCourier` item 4), decodes it as an old envelope
+(`DecodeVariantEnvelope` variant 0: postmark 0, MessageID 1, contents type 2 at +0x14, contents
+size 3, originator 4, return-to name 6 through `LookupEnvelopeAttribute`) and, for contents type
+0 (the old standard message), reads the serialized file with `MailStreamConversion` and converts
+it to MailFormat body parts (the same conversion `crate::mail::old::to_new` does for MailTransport
+4's Post); other contents are copied as they are.
+
+What stops Drongo taking it: step 1's lengths are XStream's own (`XStreamImpl`, MailStubConfig
+in Services 11.2, not in SDS 14's decompiled objects): how the object procedures at +0x28 and +0x2c
+put a segment's length on the wire (a word, a LONG, or the SPP end-of-message mark) was not read.
+Everything after the names (the old envelope, then the content as MailTransport 4 posts it) is
+known. So Drongo reads the whole argument list, answers 10 and 22 as SDS does, and refuses the
+rest with 2 (test `interserver_version_2_forward_message_is_read_and_refused`). Reading
+`XStreamImpl` (Services 11.2 MailStubConfig `all.dis`, or ServicesPilotConfig's `XStreamImpl.bcd`)
+would settle it; only a Mail Service older than version 3 of program 126 would send this.
+
+## RemoteCreateMailbox (read 2026-12-20)
+
+`DoRemoteCreateMailbox` (P1020, Q5832) answers its procedure's tag (3) and one code. A policy
+refusal (`MSPolicy.ReadOperationControl(3, 1)` answering 1, 2 or 3) is 1. Otherwise it opens a
+mail session with the caller's AuthPair (`MailServerInternal.#6`); a Courier error (`Courier.#20`)
+or an authentication error (`Auth.#6`) there is 1 (Q7332), and MailTransport's error item 14
+anywhere in the procedure is 1 too (Q7272). With a session it calls `Mailbox.#18`, which is
+Mailbox item 14: `MailboxMgrImpl` exports item 14 (0x4080e02) as descriptor 0xa567c, whose
+relocation is `.text` 0x35764, `RemoteCreateMailbox` (P300), not `ValidateMailbox` as first
+written here. Its answer is the code:
+
+- `MSLookups.Expand` of the name gives a kind and the individual's two mailbox servers. Kind 0 (an
+  individual): when the first or the second mailbox server is this one (`CheckMailboxName`:
+  `MSServerCache` 11, then `XName` equality), the mailbox is made (`MSSiteCache` 8 drops the name
+  from the site cache, `Instantiate(name, 1)`, `LogMailboxChange(name, 0)`) and the answer is 0;
+  when neither is, 1.
+- Any other kind (a group, an alias or a name the Clearinghouse does not have) is 2.
+
+`ValidateMailbox` (P540), which the earlier note described, is what queues names for the remote
+queue (`RQEnqueue`): a group or other non-individual that the server cache lacks, or an
+individual whose mailboxes moved here, and it answers 1 when the Clearinghouse entry changed in
+the last 20 minutes (1200 seconds) after what the cache knows. It is not called from program 126.
+
+The client (`MSInterserver.RemoteCreateMailbox` P240) calls procedure 3 with this server's
+AuthPair and keeps 0 and 1; any other answer, or a failed call, is 2.
+
+Drongo, before: bad credentials 2, an unknown name 2, and 0 for an individual whose mailboxes were
+all elsewhere. Now (test `interserver_remote_create_mailbox_makes_the_mailbox_the_clearinghouse_names`):
+bad credentials 1; an individual whose mailboxes property names this server first or second gets
+the mailbox (0, also when it is already there); one named only third or later, or not at all, 1;
+a name with no mailboxes property (a group, a name that is not there) 2. Drongo has no policy to
+refuse with. Whether `Expand` gives kind 0 with no servers, or another kind, for a user with no
+mailboxes property was not read; Drongo answers 2.
+
+## When a Mail Service forwards (read 2026-12-20)
+
+`MSQueueReaderImpl.Deliver` (P1260) takes each recipient of a queued message, looks it up in the
+site cache (`MSSiteCache.SingleFlush` when the entry is stale) and acts on the kind it gets, writing
+one trace letter for each (`PutChar`):
+
+- 0: "F" (forward). The recipient goes into a bucket (`MSBuckets` item 5 with bucket 0) keyed by
+  the mailbox's server, which the forward queue then sends; taken to be a mailbox on another Mail
+  Service from the letter and from `ForwardMessage` below reading that queue.
+- 2: `Mailbox` item 4 delivers it here, "L"; when that answers 0 the recipient goes to bucket 3.
+- 4: bucket 1, "X" (taken to be the gateway's queue, for a foreign domain).
+- 5: `DeliverToDL` expands a distribution list. Kinds 1, 3, 5 and 6 are first checked, and 1, 3
+  and 6 go through `ProcessModerateDL`, which gives the kind acted on.
+- 7 and 9: bucket 3, "P" (pending: tried again later).
+- 8 and 10, and a name with wildcards that cannot be expanded: "B". `MakeBad` adds it to the
+  message's invalid-recipient list (`AppendToInvalidRecipientList`: [RName, reason, ...] records,
+  grown 16 at a time); when the message is done the originator gets a report naming them
+  (`MSMessageMgt`'s report; the report texts are `MSFormatConversionImplB`'s, see
+  HANDOVER item 1). `GenerateReportForTooComplex` reports every recipient with reason 8 when the
+  expansion is too complex.
+
+`MSQueueReader.ForwardMessage` (P1500, Q7656) sends one forward-queue entry: it reads the queue
+header, finds the destination server's address in the server cache and calls
+`MSInterserver.ForwardMsg` (P60). `ForwardMsg` opens a mail session at that server
+(`MailStubInternal` 7, with this server's own AuthPair, so the other server must accept the
+forwarding server's credentials), calls program 126 version 3 procedure 2 with the SLInfo built
+from the queue header and sends the stream with `SendData` (P1668), which Courier may call up to
+three times, rewinding both objects each time. When the call is rejected with noSuchVersion and
+`DoesRemoteWantOldVersion` says the range wants the old one (highest below 3, lowest above 1, that
+is [2, 2]), or fails with `Courier.#20`, it rewinds and calls `MSInterserverBC.ForwardMsgToOldServer`
+(version 2, above). No answer is 2; a session that fails is 2.
+
+The answer decides what happens to the entry (state at +0x34, `Cleanup` P4296): 0 is done and the
+entry is deleted (state 3), unless the stream was short, which is treated as a failure; 3 (the
+other server's policy refuses) waits and requeues it with 1; 21 (the other server takes no
+forwarded mail) asks the server cache again and requeues with 2; 22 and 23 (too long) requeue with
+2; any other answer, 10 included, asks the server cache again and requeues with 2; an expansion
+too complex (signal 0x10) reports and deletes. What requeue 1 and 2 mean in `MSQueue` (back to the
+input queue to be routed again, or the same server's queue later) was not read.
+
+## What Drongo needs to send to another Mail Service
+
+Drongo does not forward: a recipient whose mailbox is not here is "no mailbox" when posting, and
+a forwarded `SLName` for one is dropped. Sending needs, beyond what is above:
+
+1. Routing: `resolve` (src/xns/mail.rs) to look at the recipient's mailboxes property and, when the
+   first server is another Mail Service, give a forward target instead of `NoMailbox`.
+2. A forward queue in the store (`crate::mail::Store`), kept across restarts like the gateway
+   queue (`queue_for_gateway`): message, destination server, recipients, tries.
+3. A sender: open a Courier session to the server's address (the Clearinghouse's address
+   property; `crate::xns::client::Courier` has calls with an immediate source), call 126 version 3
+   procedure 2 with [server, SLInfo, AuthPair, source] and send `SLName`s (tag 0, Recipient), an
+   empty `SLName`, the encoded envelope (`EncodeVariantEnvelope`'s item list) and the content;
+   then act on the answer as `MSQueueReader.ForwardMessage` does.
+4. Credentials: SDS calls with the forwarding server's own AuthPair. Drongo would need a key for its
+   server's own name in the Clearinghouse that the other server checks (with Authentication's
+   strong credentials for an SDS server); Drongo's Mail Service has no credentials of its own now,
+   only users' (Executive sessions carry the logged-on user's key).
+5. Reports for recipients that cannot be delivered, which Drongo does not make for local
+   delivery either.
+
+A test with two Drongo servers (as `src/xns/netmgt/tests.rs` runs them) would need both to share a
+Clearinghouse database, or Clearinghouse replication, which Drongo does not have (COVERAGE program
+16), since each server must find the other's users and their mailboxes properties. That and items
+1-5 make it larger than one contained change, so it is recorded here and not built.

@@ -58,10 +58,16 @@ In the order I would do them (mail first, since GlobalView uses it now):
 
 1. **MSFormatConversionImplB**: forwarded headings and report texts (how the Mail Service rewrites
    a message it forwards or reports on). Source: GVDS Common Software, `MSFormatConversionImplB`.
-2. **Mail interserver (126) send and accept.** Resume at "Not yet read" in
-   `docs/audit/mail-interserver.md`: `DoRemoteCreateMailbox`, result enumeration names, version 2
-   layouts (`MSInterserverBC`), when a server forwards rather than delivers
-   (`DoesRemoteWantOldVersion`, `MSQueueReader` routing). Then serve and send it, with tests.
+2. **Mail interserver (126) send and accept.** *Read and served 2026-12-20 (branch
+   `claude/audit-wt-mail`):* SLInfo's fourth field is a MessageID (Drongo read a Recipient there
+   and would have refused a real server's ForwardMessage); RemoteCreateMailbox answers as
+   `Mailbox.RemoteCreateMailbox` (item 14, not `ValidateMailbox`); version 2 ForwardMessage's
+   arguments decoded and answered 10/22, its stream still refused; `MSQueueReader` routing,
+   `ForwardMsg` and the version 2 fallback recorded. Open: version 2's stream needs `XStreamImpl`'s
+   segment framing (Services 11.2 MailStubConfig); Drongo sending to another Mail Service is not
+   built (routing, a forward queue, a sender, the server's own credentials, and a shared
+   Clearinghouse to test two servers); the result enumerations' names. See
+   `docs/audit/mail-interserver.md`.
 3. **Print**: password release key, medium check, printing instructions (GVDS Print,
    `PSExecutive*.messages`, `PSCommandEImpl`). Optional: use an encrypted font's clear
    character metrics for the fallback face's spacing (offered, not answered).
@@ -71,7 +77,7 @@ In the order I would do them (mail first, since GlobalView uses it now):
 5. **Authentication**: badKey for weak strong keys (check SDS/GVDS Auth key rules). *Done 2026-12-20: even-parity byte is badKey, before the Clearinghouse is asked.*
 6. **Clearinghouse**: CHReader details, internal procedures, `CHPolicyImpl`, replication between
    servers; compare `Clearinghouse3_*` in scsx `Register` procedure by procedure. *Done 2026-12-20: compared against CHOps3; IsMember of an item is FALSE; CHPolicy limits read, not copied; replication recorded, not served.*
-7. **Network management**: program 142 (CH, `CHNetMgtServerImpl`), 135 (Mail, `MSNetMgtCourierImpl`),
+7. **Network management**: program 142 (CH, `CHNetMgtServerImpl`), 135 (Mail, `MSNetMgtCourierImpl`; *layouts of every procedure recorded in COVERAGE 2026-12-20, not served*),
    the rest of program 30 (Drongo serves 1 and 2), 35 (`TomPImpl`).
 8. **LogWatch** (program 32, GVDS native p32.v1), **ESR** (139/140, ESRConfig), **Server Monitor**
    (34) procedures. *LogWatch done 2026-12-20: decoded from Services 11.2's `CourierServerLogWatch`
