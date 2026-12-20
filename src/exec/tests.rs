@@ -172,6 +172,8 @@ fn change_profile_walks_sections_and_entries_and_checks_values() {
     let out = session(&srv, "show profile\r4\r\r", false);
     assert!(out.contains("[Server]\nServer Version: ") && out.contains("Number of Remote Execs: 0-003\n"), "{out}");
     assert!(out.contains("Active Service: Clearinghouse Service\n"), "{out}");
+    let out = session(&srv, "change profile\r4\r9\rlocalhost:4335\r\r\r", false);
+    assert!(out.contains("The new Management Address is used when the server is next started."), "an address the server listens on waits for a restart, and says so: {out}");
 }
 
 /// Rule: every question is put as Services 11.2 TextInputImpl puts it:

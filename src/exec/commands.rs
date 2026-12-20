@@ -625,9 +625,13 @@ fn show_profile(s: &mut Session) -> Outcome {
     Ok(())
 }
 
+/// Entries read only when the server starts: the addresses it listens on.
+const AT_START: [&str; 3] = ["Executive Address", "Management Address", "ITS Address"];
+
 fn change_profile(s: &mut Session) -> Outcome {
     let list = sections();
     let mut changed = false;
+    let mut later: Vec<&str> = Vec::new();
     while let Some(i) = s.choose("Section to be changed", &list)? {
         let section = list[i].clone();
         let entries: Vec<&profile::Entry> = profile::entries(&section).collect();
@@ -652,11 +656,17 @@ fn change_profile(s: &mut Session) -> Outcome {
             };
             if s.server.prefix.set(e.section, e.entry, &value).is_ok() {
                 changed = true;
+                if AT_START.contains(&e.entry) && !later.contains(&e.entry) {
+                    later.push(e.entry);
+                }
             }
         }
     }
     if changed {
         s.server.reconfigure();
+        for entry in later {
+            s.say(&format!("The new {entry} is used when the server is next started."))?;
+        }
     } else {
         s.say("No changes made.")?;
     }
