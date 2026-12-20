@@ -1812,7 +1812,7 @@ SerializedFile4Impl	read	serialized-file reading/writing for an older format; Dr
 SerializedFile5Impl	read	serialized-file format, as above
 SerializedFile8Impl	read	serialized-file format, as above
 NSFileCourierClientImpl	read	Filing client (the same module as GlobalView 2.3's NSFileCourierClientImpl, read from its sources: COVERAGE File Service); Drongo's client (xns/client/filing) logs on with simple credentials, Filing 5 or 4
-NSFileCourierClientImpl8	read	Filing 4 client side for an older server; Drongo's client falls back to Filing 4 likewise
+NSFileCourierClientImpl8	read	Filing 4 client side for an older server (fallback order not traced); Drongo's client tries Filing 5, then 4
 DistributedSessionImpl	read	client sessions to remote File Services (probe after 540 s idle with files open; GlobalView sources); Drongo's client holds a session only for one operation
 NSFileDistImpl	read	client-side NSFile over Courier (GlobalView sources); Drongo's client calls Filing directly
 NSSegmentDistImpl	read	client-side segment (bulk data) transfers; Drongo's client sends immediate bulk data
