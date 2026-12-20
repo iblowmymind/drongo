@@ -196,7 +196,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         reopen = matches!(st.link, Link::Ended) && ui.button(t!("executive-open-again")).clicked();
     });
     if !here.may("executive.open") {
-        super::super::kit::unavailable(ui, &t!("executive-unavailable"), here.allowed("executive.open"));
+        super::super::kit::unavailable(ui, super::super::kit::Subject::Executive, here.allowed("executive.open"));
         return;
     }
     if reopen {

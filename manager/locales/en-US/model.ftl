@@ -1,0 +1,61 @@
+## What the server reports, as shown: src/model.rs
+
+model-run-not-run = Not run
+model-run-started = Started
+model-run-stopped = Stopped
+
+model-volume-closed = Closed
+model-volume-open = Open
+model-volume-online = Online
+
+## Filing access rights.
+model-right-read = Read
+model-right-write = Write
+model-right-owner = Owner
+model-right-add = Add
+model-right-remove = Remove
+model-rights-all = All
+model-rights-none = None
+# Between the names in a list of rights.
+model-list-separator = {", "}
+
+model-printer-4045 = 4045 Laser CP
+model-printer-4850-red = 4850 Highlight Color, red
+model-printer-4850-green = 4850 Highlight Color, green
+model-printer-4850-blue = 4850 Highlight Color, blue
+
+## A printed document's status.
+model-job-queued = Queued
+model-job-formatting = Formatting
+model-job-completed = Completed
+model-job-completed-with-warnings = Completed with warnings
+model-job-unknown = Unknown
+model-job-rejected = Rejected
+model-job-aborted = Aborted
+model-job-canceled = Canceled
+model-job-held = Held
+
+## An internetwork routing circuit.
+model-circuit-stopped = Stopped
+model-circuit-acquired = Waiting for the other end
+# $router is the other server's name, $network its network number.
+model-circuit-up = Up to { $router } (network { $network })
+
+## What a management token may do.
+model-scope-read = read
+model-scope-operate = operate
+model-scope-admin = admin
+model-scope-read-about = See everything, change nothing.
+model-scope-operate-about = Also start and stop services, printers and circuits, and cancel documents.
+model-scope-admin-about = Also change configuration, users, volumes and tokens.
+
+## What a configuration entry takes.
+model-kind-text = Text
+model-kind-name = A Clearinghouse name (object:domain:organization)
+model-kind-number = A number from { $min } to { $max }
+# $choices is the list of choices, separated by commas.
+model-kind-choice = One of: { $choices }
+model-kind-address = A host:port address
+model-kind-processor = A processor number (as 2-852-126-854)
+model-kind-offset = A time offset from GMT (as +5:00)
+model-kind-zone = A time zone

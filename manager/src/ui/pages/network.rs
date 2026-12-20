@@ -38,7 +38,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
             }
         });
         widgets::card(ui, &t!("network-executives-title"), |ui| match &s.executives {
-            None => kit::unavailable(ui, &t!("network-unavailable-executives"), here.allowed("server.executives")),
+            None => kit::unavailable(ui, kit::Subject::Executives, here.allowed("server.executives")),
             Some(list) if list.is_empty() => widgets::hint(ui, &t!("network-no-executives")),
             Some(list) => {
                 let now = s.info.now;
@@ -76,7 +76,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
                     ui.label(text);
                 });
             }
-            other @ (Allowed::Scope(_) | Allowed::Missing | Allowed::Unknown) => kit::unavailable(ui, &t!("network-unavailable-sessions"), other),
+            other @ (Allowed::Scope(_) | Allowed::Missing | Allowed::Unknown) => kit::unavailable(ui, kit::Subject::Sessions, other),
         });
     });
 }

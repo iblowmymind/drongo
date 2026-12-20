@@ -40,11 +40,11 @@ pub enum RunState {
 }
 
 impl RunState {
-    pub fn text(self) -> &'static str {
+    pub fn text(self) -> String {
         match self {
-            RunState::NotRun => "Not run",
-            RunState::Started => "Started",
-            RunState::Stopped => "Stopped",
+            RunState::NotRun => t!("model-run-not-run"),
+            RunState::Started => t!("model-run-started"),
+            RunState::Stopped => t!("model-run-stopped"),
         }
     }
 }
@@ -127,11 +127,20 @@ pub enum VolumeState {
 
 impl VolumeState {
     pub const ALL: [VolumeState; 3] = [VolumeState::Closed, VolumeState::Open, VolumeState::Online];
-    pub fn text(self) -> &'static str {
+    /// As `fs.volume.state` takes it.
+    pub fn api(self) -> &'static str {
         match self {
             VolumeState::Closed => "Closed",
             VolumeState::Open => "Open",
             VolumeState::Online => "Online",
+        }
+    }
+
+    pub fn text(self) -> String {
+        match self {
+            VolumeState::Closed => t!("model-volume-closed"),
+            VolumeState::Open => t!("model-volume-open"),
+            VolumeState::Online => t!("model-volume-online"),
         }
     }
 }
@@ -142,19 +151,33 @@ impl VolumeState {
 pub struct Rights(pub u8);
 
 impl Rights {
-    pub const NAMES: [(u8, &'static str); 5] = [(1, "Read"), (2, "Write"), (4, "Owner"), (8, "Add"), (16, "Remove")];
+    /// Each right's bit and its name as the API takes it.
+    pub const NAMES: [(u8, &'static str); 5] = [(1, "read"), (2, "write"), (4, "owner"), (8, "add"), (16, "remove")];
+
+    /// A right's name on screen.
+    pub fn label(bit: u8) -> String {
+        match bit {
+            1 => t!("model-right-read"),
+            2 => t!("model-right-write"),
+            4 => t!("model-right-owner"),
+            8 => t!("model-right-add"),
+            16 => t!("model-right-remove"),
+            other => other.to_string(),
+        }
+    }
+
     pub fn text(self) -> String {
         if self.0 & 31 == 31 {
-            return "All".into();
+            return t!("model-rights-all");
         }
-        let names: Vec<&str> = Self::NAMES.iter().filter(|(bit, _)| self.0 & bit != 0).map(|(_, n)| *n).collect();
-        if names.is_empty() { "None".into() } else { names.join(", ") }
+        let names: Vec<String> = Self::NAMES.iter().filter(|(bit, _)| self.0 & bit != 0).map(|(bit, _)| Rights::label(*bit)).collect();
+        if names.is_empty() { t!("model-rights-none") } else { names.join(&t!("model-list-separator")) }
     }
 
     /// As `fs.drawer.access.set` takes them: `["read", "add"]`; none
     /// takes the member off the list.
     pub fn list(self) -> Vec<String> {
-        Self::NAMES.iter().filter(|(bit, _)| self.0 & bit != 0).map(|(_, n)| n.to_ascii_lowercase()).collect()
+        Self::NAMES.iter().filter(|(bit, _)| self.0 & bit != 0).map(|(_, n)| (*n).to_string()).collect()
     }
 }
 
@@ -224,7 +247,8 @@ fn laser_4045() -> String {
 }
 
 /// The printers a Print Service can print on, by `model` code.
-pub const PRINTER_MODELS: [(&str, &str); 4] = [("4045", "4045 Laser CP"), ("4850-red", "4850 Highlight Color, red"), ("4850-green", "4850 Highlight Color, green"), ("4850-blue", "4850 Highlight Color, blue")];
+/// Each printer model's code and its name's message id (`i18n::text`).
+pub const PRINTER_MODELS: [(&str, &str); 4] = [("4045", t_id!("model-printer-4045")), ("4850-red", t_id!("model-printer-4850-red")), ("4850-green", t_id!("model-printer-4850-green")), ("4850-blue", t_id!("model-printer-4850-blue"))];
 
 /// Where a document is (the Print Service's status text).
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
@@ -242,17 +266,17 @@ pub enum JobStatus {
 }
 
 impl JobStatus {
-    pub fn text(self) -> &'static str {
+    pub fn text(self) -> String {
         match self {
-            JobStatus::Queued => "Queued",
-            JobStatus::Formatting => "Formatting",
-            JobStatus::Completed => "Completed",
-            JobStatus::CompletedWithWarnings => "Completed with warnings",
-            JobStatus::Unknown => "Unknown",
-            JobStatus::Rejected => "Rejected",
-            JobStatus::Aborted => "Aborted",
-            JobStatus::Canceled => "Canceled",
-            JobStatus::Held => "Held",
+            JobStatus::Queued => t!("model-job-queued"),
+            JobStatus::Formatting => t!("model-job-formatting"),
+            JobStatus::Completed => t!("model-job-completed"),
+            JobStatus::CompletedWithWarnings => t!("model-job-completed-with-warnings"),
+            JobStatus::Unknown => t!("model-job-unknown"),
+            JobStatus::Rejected => t!("model-job-rejected"),
+            JobStatus::Aborted => t!("model-job-aborted"),
+            JobStatus::Canceled => t!("model-job-canceled"),
+            JobStatus::Held => t!("model-job-held"),
         }
     }
     /// Whether the document can still be canceled.
@@ -339,9 +363,9 @@ pub enum CircuitState {
 impl CircuitState {
     pub fn text(&self) -> String {
         match self {
-            CircuitState::Stopped => "Stopped".into(),
-            CircuitState::Acquired => "Waiting for the other end".into(),
-            CircuitState::Up { router, network, .. } => format!("Up to {router} (network {network})"),
+            CircuitState::Stopped => t!("model-circuit-stopped"),
+            CircuitState::Acquired => t!("model-circuit-acquired"),
+            CircuitState::Up { router, network, .. } => t!("model-circuit-up", router = router, network = network),
         }
     }
 }
@@ -446,18 +470,27 @@ pub enum Scope {
 
 impl Scope {
     pub const ALL: [Scope; 3] = [Scope::Read, Scope::Operate, Scope::Admin];
-    pub fn name(self) -> &'static str {
+    /// As the API names it.
+    pub fn api(self) -> &'static str {
         match self {
             Scope::Read => "read",
             Scope::Operate => "operate",
             Scope::Admin => "admin",
         }
     }
-    pub fn describe(self) -> &'static str {
+    /// Its name on screen.
+    pub fn name(self) -> String {
         match self {
-            Scope::Read => "See everything, change nothing.",
-            Scope::Operate => "Also start and stop services, printers and circuits, and cancel documents.",
-            Scope::Admin => "Also change configuration, users, volumes and tokens.",
+            Scope::Read => t!("model-scope-read"),
+            Scope::Operate => t!("model-scope-operate"),
+            Scope::Admin => t!("model-scope-admin"),
+        }
+    }
+    pub fn describe(self) -> String {
+        match self {
+            Scope::Read => t!("model-scope-read-about"),
+            Scope::Operate => t!("model-scope-operate-about"),
+            Scope::Admin => t!("model-scope-admin-about"),
         }
     }
 }
@@ -531,14 +564,14 @@ pub enum Kind {
 impl Kind {
     pub fn hint(&self) -> String {
         match self {
-            Kind::Text => "Text".into(),
-            Kind::Name => "A Clearinghouse name (object:domain:organization)".into(),
-            Kind::Number { min, max } => format!("A number from {min} to {max}"),
-            Kind::Choice { choices } => format!("One of: {}", choices.join(", ")),
-            Kind::Address => "A host:port address".into(),
-            Kind::Processor => "A processor number (as 2-852-126-854)".into(),
-            Kind::Offset => "A time offset from GMT (as +5:00)".into(),
-            Kind::Zone => "A time zone".into(),
+            Kind::Text => t!("model-kind-text"),
+            Kind::Name => t!("model-kind-name"),
+            Kind::Number { min, max } => t!("model-kind-number", min = min, max = max),
+            Kind::Choice { choices } => t!("model-kind-choice", choices = choices.join(", ")),
+            Kind::Address => t!("model-kind-address"),
+            Kind::Processor => t!("model-kind-processor"),
+            Kind::Offset => t!("model-kind-offset"),
+            Kind::Zone => t!("model-kind-zone"),
         }
     }
 }

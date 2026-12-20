@@ -40,7 +40,7 @@ enum Tab {
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     let Some(volumes) = here.snap.volumes.clone() else {
         super::services::header(ui, here, "FS", &t!("files-title"), "", |_, _| {});
-        kit::unavailable(ui, &t!("files-unavailable-volumes"), here.allowed("fs.volumes"));
+        kit::unavailable(ui, kit::Subject::Volumes, here.allowed("fs.volumes"));
         return;
     };
     if st.volume.as_ref().is_none_or(|v| !volumes.iter().any(|x| &x.name == v)) {
@@ -104,7 +104,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
                             let can = here.may("fs.volume.state");
                             if ui.add_enabled(can && !sel, egui::Button::selectable(sel, s.text())).clicked() {
                                 // The state's word is also what the server takes.
-                                here.change(t!("files-set-volume-state", name = v.name, state = s.text()), "fs.volume.state", json!({"name": v.name, "state": s.text()}));
+                                here.change(t!("files-set-volume-state", name = v.name, state = s.text()), "fs.volume.state", json!({"name": v.name, "state": s.api()}));
                             }
                         }
                     });
@@ -271,9 +271,9 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
                     widgets::row(ui, &t!("files-row-drawer"), |ui| ui.label(drawer.as_str()));
                     widgets::row(ui, &t!("files-row-member"), |ui| ui.add(widgets::text_edit(member).hint_text(t!("files-member-hint")).desired_width(240.)));
                     widgets::row(ui, &t!("files-row-rights"), |ui| {
-                        for (bit, n) in Rights::NAMES {
+                        for (bit, _) in Rights::NAMES {
                             let mut on = *rights & bit != 0;
-                            if ui.checkbox(&mut on, n).changed() {
+                            if ui.checkbox(&mut on, Rights::label(bit)).changed() {
                                 *rights ^= bit;
                             }
                         }

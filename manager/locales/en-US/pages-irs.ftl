@@ -1,8 +1,6 @@
 ## The Internetwork Routing Service page (src/ui/pages/irs.rs).
 
 irs-title = Internetwork Routing
-# Fills "Your token can't see …", "No … reported yet." (said of circuits).
-irs-unavailable-circuits = circuits
 # The page's note: how many circuits aren't up.
 irs-header-down = { $count ->
     [one] { $count } circuit down

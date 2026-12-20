@@ -1,8 +1,6 @@
 ## The File Service page (src/ui/pages/files.rs).
 
 files-title = File Service
-# Fills "Your token can't see …", "No … reported yet." (said of volumes).
-files-unavailable-volumes = volumes
 # The page's note: how many volumes, drawers and pages in all. $shown is
 # $pages as shown, as "1.2 K".
 files-header-note = { $volumes ->

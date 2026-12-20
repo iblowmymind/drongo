@@ -144,7 +144,7 @@ pub struct State {
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     let Some(ports) = here.snap.ports.clone() else {
         super::services::header(ui, here, "ECS", &t!("ecs-title"), "", |_, _| {});
-        kit::unavailable(ui, &t!("ecs-unavailable-ports"), here.allowed("ecs.ports"));
+        kit::unavailable(ui, kit::Subject::Ports, here.allowed("ecs.ports"));
         return;
     };
     let running = here.snap.service("ECS").is_some_and(|s| s.state == RunState::Started);

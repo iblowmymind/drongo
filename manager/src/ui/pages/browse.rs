@@ -829,7 +829,7 @@ fn job_progress(job: &Job) -> String {
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[Volume]) {
     match here.allowed("fs.browse") {
         Allowed::Yes => {}
-        other @ (Allowed::Scope(_) | Allowed::Missing | Allowed::Unknown) => return kit::unavailable(ui, &t!("browse-unavailable-what"), other),
+        other @ (Allowed::Scope(_) | Allowed::Missing | Allowed::Unknown) => return kit::unavailable(ui, kit::Subject::Files, other),
     }
     // A pane on a volume that is gone goes to the first one there is.
     for side in Side::BOTH {

@@ -70,7 +70,7 @@ pub struct State {
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     let Some(circuits) = here.snap.circuits.clone() else {
         super::services::header(ui, here, "IRS", &t!("irs-title"), "", |_, _| {});
-        kit::unavailable(ui, &t!("irs-unavailable-circuits"), here.allowed("irs.circuits"));
+        kit::unavailable(ui, kit::Subject::Circuits, here.allowed("irs.circuits"));
         return;
     };
     let routes = here.snap.routes.clone().unwrap_or_default();

@@ -33,7 +33,3 @@ mail-add-mailbox-title = Add Mailbox
 mail-user-label = User
 mail-add-button = Add
 mail-added-mailbox = Added a mailbox for { $name }
-# Fills "Your token can't see …", "This server's Drongo is too old to show …" and "No … reported yet."
-mail-unavailable-mailboxes = mailboxes
-# Fills "Your token can't see …", "This server's Drongo is too old to show …" and "No … reported yet."
-mail-unavailable-messages = messages

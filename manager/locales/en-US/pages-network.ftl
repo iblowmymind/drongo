@@ -13,8 +13,6 @@ network-no-stations = No workstations are connected.
 network-station-header = Station
 network-connected-from-header = Connected from
 network-executives-title = Executives
-# Fills "Your token can't see …", "This server's Drongo is too old to show …" and "No … reported yet."
-network-unavailable-executives = Executives
 network-no-executives = No Executive is open.
 # Where an Executive was opened from.
 network-from-header = From
@@ -32,5 +30,3 @@ network-protocol-header = Protocol
 network-user-header = User
 network-peer-header = Peer
 network-since-header = Since
-# Fills "Your token can't see …", "This server's Drongo is too old to show …" and "No … reported yet."
-network-unavailable-sessions = client sessions

@@ -55,7 +55,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         });
         widgets::card(ui, &t!("security-tokens-title"), |ui| {
             if !here.may("tokens.list") {
-                kit::unavailable(ui, &t!("security-unavailable-tokens"), here.allowed("tokens.list"));
+                kit::unavailable(ui, kit::Subject::Tokens, here.allowed("tokens.list"));
                 return;
             }
             st.tokens.keep_fresh(here.conn, "tokens.list", json!({}), Duration::from_secs(15));
@@ -94,15 +94,6 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     dialogs(ui.ctx(), here, st);
 }
 
-/// A scope as the server spells it, whatever language the manager shows.
-fn wire_scope(s: Scope) -> &'static str {
-    match s {
-        Scope::Read => "read",
-        Scope::Operate => "operate",
-        Scope::Admin => "admin",
-    }
-}
-
 fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
     let mut open = true;
     let mut close = false;
@@ -123,7 +114,7 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
                 match widgets::dialog_buttons(ui, &t!("security-make-token-button"), !name.trim().is_empty() && scope.is_some(), false) {
                     Some(true) => {
                         if let Some(s) = scope {
-                            st.created = Some(here.conn.ask("tokens.create", json!({"name": name.trim(), "scope": wire_scope(*s)}), crate::fleet::Purpose::Change));
+                            st.created = Some(here.conn.ask("tokens.create", json!({"name": name.trim(), "scope": s.api()}), crate::fleet::Purpose::Change));
                         }
                         close = true;
                     }

@@ -45,7 +45,7 @@ pub struct State {
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     let Some(printers) = here.snap.printers.clone() else {
         super::services::header(ui, here, "PS", &t!("print-title"), "", |_, _| {});
-        kit::unavailable(ui, &t!("print-unavailable-printers"), here.allowed("print.printers"));
+        kit::unavailable(ui, kit::Subject::Printers, here.allowed("print.printers"));
         return;
     };
     if st.printer.as_ref().is_none_or(|p| !printers.iter().any(|x| &x.name == p)) {
@@ -157,10 +157,10 @@ fn printer_card(ui: &mut egui::Ui, here: &mut Here, st: &mut State, p: &Printer)
             });
             widgets::row(ui, &t!("print-row-printer"), |ui| {
                 let mut m = p.model.clone();
-                let label = |code: &str| crate::model::PRINTER_MODELS.iter().find(|(c, _)| *c == code).map_or(code.to_string(), |(_, t)| (*t).to_string());
+                let label = |code: &str| crate::model::PRINTER_MODELS.iter().find(|(c, _)| *c == code).map_or(code.to_string(), |(_, t)| crate::i18n::text(t, None));
                 egui::ComboBox::from_id_salt(("model", &p.name)).selected_text(label(&m)).show_ui(ui, |ui| {
                     for (code, text) in crate::model::PRINTER_MODELS {
-                        ui.selectable_value(&mut m, code.to_string(), text);
+                        ui.selectable_value(&mut m, code.to_string(), crate::i18n::text(text, None));
                     }
                 });
                 if m != p.model && here.may("print.printer.set") {
@@ -224,7 +224,7 @@ fn queue(ui: &mut egui::Ui, here: &mut Here, st: &mut State, printer: &str) {
             0 => kit::SortKey::Number(j.id as f64),
             1 => kit::text_key(&j.name),
             2 => kit::text_key(&j.sender),
-            3 => kit::text_key(j.status.text()),
+            3 => kit::text_key(&j.status.text()),
             4 => kit::SortKey::Number(f64::from(j.pages)),
             _ => kit::SortKey::Number(j.submitted as f64),
         });
@@ -300,7 +300,7 @@ fn fonts(ui: &mut egui::Ui, here: &mut Here, st: &mut State, printer: &str) {
     widgets::card(ui, &t!("print-fonts-title"), |ui| {
         match here.allowed("print.fonts") {
             crate::fleet::Allowed::Yes => {}
-            other @ (crate::fleet::Allowed::Scope(_) | crate::fleet::Allowed::Missing | crate::fleet::Allowed::Unknown) => return kit::unavailable(ui, &t!("print-unavailable-fonts"), other),
+            other @ (crate::fleet::Allowed::Scope(_) | crate::fleet::Allowed::Missing | crate::fleet::Allowed::Unknown) => return kit::unavailable(ui, kit::Subject::Fonts, other),
         }
         if st.fonts_of.as_deref() != Some(printer) {
             st.fonts = Fetch::default();

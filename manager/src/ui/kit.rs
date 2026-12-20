@@ -39,9 +39,9 @@ pub struct Confirm {
 impl Confirm {
     pub fn forget(label: &str) -> Confirm {
         Confirm {
-            title: "Remove Server".into(),
-            text: format!("Stop managing {label}? The server keeps running and nothing on it changes; its token is forgotten here."),
-            button: "Remove".into(),
+            title: t!("kit-remove-server-title"),
+            text: t!("kit-remove-server-text", server = label),
+            button: t!("kit-remove-server-button"),
             destructive: true,
             server: String::new(),
             calls: Vec::new(),
@@ -104,11 +104,9 @@ impl<'a> Here<'a> {
     pub fn button(&self, ui: &mut egui::Ui, method: &str, text: &str) -> bool {
         let allowed = self.allowed(method);
         let r = ui.add_enabled(allowed == Allowed::Yes, egui::Button::new(text));
-        let r = match allowed {
-            Allowed::Yes => r,
-            Allowed::Scope(s) => r.on_disabled_hover_text(format!("Your token can't do this. It needs {} access.", s.name())),
-            Allowed::Missing => r.on_disabled_hover_text("This server's Drongo is too old for this."),
-            Allowed::Unknown => r.on_disabled_hover_text("Waiting for the server."),
+        let r = match why_not(allowed) {
+            None => r,
+            Some(why) => r.on_disabled_hover_text(why),
         };
         r.clicked()
     }
@@ -118,17 +116,26 @@ impl<'a> Here<'a> {
         let allowed = self.allowed(method);
         let b = widgets::primary_button(ui, text, destructive);
         let r = ui.add_enabled(allowed == Allowed::Yes, b);
-        let r = match allowed {
-            Allowed::Yes => r,
-            Allowed::Scope(s) => r.on_disabled_hover_text(format!("Your token can't do this. It needs {} access.", s.name())),
-            Allowed::Missing => r.on_disabled_hover_text("This server's Drongo is too old for this."),
-            Allowed::Unknown => r.on_disabled_hover_text("Waiting for the server."),
+        let r = match why_not(allowed) {
+            None => r,
+            Some(why) => r.on_disabled_hover_text(why),
         };
         r.clicked()
     }
 
     pub fn scope(&self) -> Option<Scope> {
         self.snap.whoami.as_ref().map(|w| w.scope)
+    }
+}
+
+/// Why a control for a method is off: the token's scope is too narrow,
+/// the server is too old, or it hasn't answered yet; None when allowed.
+pub fn why_not(allowed: Allowed) -> Option<String> {
+    match allowed {
+        Allowed::Yes => None,
+        Allowed::Scope(s) => Some(t!("kit-needs-scope", scope = s.name())),
+        Allowed::Missing => Some(t!("kit-too-old")),
+        Allowed::Unknown => Some(t!("kit-waiting-for-server")),
     }
 }
 
@@ -200,7 +207,7 @@ impl<T: DeserializeOwned> Fetch<T> {
             None => {
                 ui.horizontal(|ui| {
                     ui.spinner();
-                    widgets::quiet(ui, "Asking the server…");
+                    widgets::quiet(ui, t!("kit-asking-server"));
                 });
                 None
             }
@@ -364,25 +371,21 @@ pub fn server_lamp(v: &egui::Visuals, link: &Link, worst: Option<Severity>) -> O
     }
 }
 
-pub fn plural(n: usize) -> &'static str {
-    if n == 1 { "" } else { "s" }
-}
-
 /// A span of seconds in the largest two units: "4 h 12 m".
 pub fn duration(secs: i64) -> String {
     let s = secs.max(0);
     let (d, h, m, s) = (s / 86400, s / 3600 % 24, s / 60 % 60, s % 60);
     match (d, h, m) {
-        (0, 0, 0) => format!("{s} s"),
-        (0, 0, m) => if s == 0 { format!("{m} m") } else { format!("{m} m {s} s") },
-        (0, h, m) => format!("{h} h {m} m"),
-        (d, h, _) => format!("{d} d {h} h"),
+        (0, 0, 0) => t!("kit-duration-s", s = s),
+        (0, 0, m) => if s == 0 { t!("kit-duration-m", m = m) } else { t!("kit-duration-m-s", m = m, s = s) },
+        (0, h, m) => t!("kit-duration-h-m", h = h, m = m),
+        (d, h, _) => t!("kit-duration-d-h", d = d, h = h),
     }
 }
 
 /// How long ago a Unix time was, from `now`.
 pub fn ago(time: i64, now: i64) -> String {
-    format!("{} ago", duration(now - time))
+    t!("kit-ago", span = duration(now - time))
 }
 
 /// A Unix time as "2026-12-19 21:04:11" in this computer's time zone.
@@ -414,15 +417,20 @@ fn parse_stamp_in(text: &str, zone: &jiff::tz::TimeZone) -> Option<i64> {
 
 /// A count of bytes: "1.4 MB".
 pub fn bytes(n: f64) -> String {
-    let units = ["B", "KB", "MB", "GB", "TB"];
     let mut v = n;
     let mut u = 0;
-    while v >= 1000. && u + 1 < units.len() {
+    while v >= 1000. && u < 4 {
         v /= 1000.;
         u += 1;
     }
-    let unit = units.get(u).copied().unwrap_or("B");
-    if u == 0 { format!("{v:.0} {unit}") } else { format!("{v:.1} {unit}") }
+    let shown = if u == 0 { format!("{v:.0}") } else { format!("{v:.1}").replace('.', &t!("kit-decimal-point")) };
+    match u {
+        0 => t!("kit-bytes-b", n = shown),
+        1 => t!("kit-bytes-kb", n = shown),
+        2 => t!("kit-bytes-mb", n = shown),
+        3 => t!("kit-bytes-gb", n = shown),
+        _ => t!("kit-bytes-tb", n = shown),
+    }
 }
 
 /// A count with thousands separated: "2,341".
@@ -448,10 +456,11 @@ pub fn xerox_number(n: u64) -> String {
 pub fn count(n: f64) -> String {
     let whole = n.round() as i64;
     let s = whole.unsigned_abs().to_string();
+    let sep = t!("kit-thousands-separator");
     let mut out = String::new();
     for (i, c) in s.chars().enumerate() {
         if i > 0 && (s.len() - i).is_multiple_of(3) {
-            out.push(',');
+            out.push_str(&sep);
         }
         out.push(c);
     }
@@ -607,7 +616,7 @@ pub fn graph(ui: &mut egui::Ui, height: f32, series: &[(&str, Vec<(i64, f64)>)],
     let max = series.iter().flat_map(|(_, s)| s.iter().map(|x| x.1)).fold(0., f64::max);
     p.hline(rect.x_range(), rect.bottom() - 0.5, style::hairline(v));
     let (Some(t0), Some(t1)) = (t0, t1) else {
-        p.text(rect.center(), egui::Align2::CENTER_CENTER, "Collecting…", egui::FontId::proportional(11.), style::secondary(v));
+        p.text(rect.center(), egui::Align2::CENTER_CENTER, t!("kit-collecting"), egui::FontId::proportional(11.), style::secondary(v));
         return;
     };
     let span = (t1 - t0).max(1) as f32;
@@ -780,13 +789,53 @@ pub fn csv(headers: &[&str], rows: &[Vec<String>]) -> String {
     out
 }
 
+/// What a page shows that the token may not read or the server may not
+/// offer, for `unavailable`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Subject {
+    Circuits,
+    Executive,
+    Executives,
+    Files,
+    Fonts,
+    Mailboxes,
+    Messages,
+    Ports,
+    Printers,
+    Sessions,
+    Tokens,
+    Volumes,
+}
+
+impl Subject {
+    /// Its key in the `kit-unavailable-*` messages, which choose a whole
+    /// sentence for each.
+    fn key(self) -> &'static str {
+        match self {
+            Subject::Circuits => "circuits",
+            Subject::Executive => "executive",
+            Subject::Executives => "executives",
+            Subject::Files => "files",
+            Subject::Fonts => "fonts",
+            Subject::Mailboxes => "mailboxes",
+            Subject::Messages => "messages",
+            Subject::Ports => "ports",
+            Subject::Printers => "printers",
+            Subject::Sessions => "sessions",
+            Subject::Tokens => "tokens",
+            Subject::Volumes => "volumes",
+        }
+    }
+}
+
 /// A note that a part is missing: the token may not read it, or the
 /// server does not offer it.
-pub fn unavailable(ui: &mut egui::Ui, what: &str, allowed: Allowed) {
+pub fn unavailable(ui: &mut egui::Ui, what: Subject, allowed: Allowed) {
+    let subject = what.key();
     let why = match allowed {
-        Allowed::Scope(s) => format!("Your token can't see {what}. It needs {} access.", s.name()),
-        Allowed::Missing => format!("This server's Drongo is too old to show {what}."),
-        Allowed::Yes | Allowed::Unknown => format!("No {what} reported yet."),
+        Allowed::Scope(s) => t!("kit-unavailable-scope", subject = subject, scope = s.name()),
+        Allowed::Missing => t!("kit-unavailable-old", subject = subject),
+        Allowed::Yes | Allowed::Unknown => t!("kit-unavailable-none", subject = subject),
     };
     widgets::hint(ui, &why);
 }
@@ -1030,21 +1079,21 @@ impl Batch {
             if !self.finished {
                 ui.horizontal(|ui| {
                     ui.spinner();
-                    ui.label(format!("{}: {} of {}", self.title, self.done.len() + self.failed.len() + 1, self.total));
+                    ui.label(t!("kit-batch-progress", title = self.title, at = self.done.len() + self.failed.len() + 1, total = self.total));
                 });
                 return;
             }
             ui.horizontal(|ui| {
                 ui.label(RichText::new(done_text).strong());
-                if ui.button("Dismiss").clicked() {
+                if ui.button(t!("kit-dismiss")).clicked() {
                     dismissed = true;
                 }
             });
             if !self.failed.is_empty() {
-                widgets::warning(ui, &format!("{} of {} could not be added:", self.failed.len(), self.total));
+                widgets::warning(ui, &t!("kit-batch-failed", failed = self.failed.len(), total = self.total));
                 egui::ScrollArea::vertical().max_height(160.).id_salt("batch-failed").show(ui, |ui| {
                     for (what, why) in &self.failed {
-                        ui.label(format!("{what}: {why}"));
+                        ui.label(t!("kit-batch-failure", what = what, why = why));
                     }
                 });
             }
@@ -1065,12 +1114,12 @@ pub fn parse_boot_number(text: &str) -> Result<u64, String> {
     let hex = t.strip_prefix("0x").or_else(|| t.strip_prefix("0X")).or_else(|| t.strip_suffix(['H', 'h']));
     let octal = || t.strip_suffix(['B', 'b']).or_else(|| t.strip_prefix('0').filter(|r| !r.is_empty())).filter(|r| r.bytes().all(|b| (b'0'..=b'7').contains(&b)));
     let n = match (hex, octal()) {
-        (Some(h), _) if !h.is_empty() => u64::from_str_radix(h, 16).map_err(|_| format!("{text} is not a hexadecimal number."))?,
-        (_, Some(o)) => u64::from_str_radix(o, 8).map_err(|_| format!("{text} is not an octal number."))?,
-        _ => return Err("End a hexadecimal number with H (or start it with 0x) and an octal one with B.".into()),
+        (Some(h), _) if !h.is_empty() => u64::from_str_radix(h, 16).map_err(|_| t!("kit-not-hexadecimal", text = text))?,
+        (_, Some(o)) => u64::from_str_radix(o, 8).map_err(|_| t!("kit-not-octal", text = text))?,
+        _ => return Err(t!("kit-number-radix")),
     };
     if n > 0xffff_ffff_ffff {
-        return Err(format!("{text} is more than 48 bits."));
+        return Err(t!("kit-number-too-big", text = text));
     }
     Ok(n)
 }
@@ -1083,11 +1132,11 @@ pub fn boot_number(n: u64) -> String {
 /// A file of this computer to send to a server, or why it cannot be sent.
 pub fn read_file(path: &std::path::Path) -> Result<Vec<u8>, String> {
     let shown = path.display();
-    let meta = std::fs::metadata(path).map_err(|e| format!("{shown} cannot be read: {e}"))?;
+    let meta = std::fs::metadata(path).map_err(|e| t!("kit-cannot-read", file = shown.to_string(), error = e.to_string()))?;
     if meta.len() > MAX_PAYLOAD {
-        return Err(format!("{shown} is {}; the server takes at most {}.", bytes(meta.len() as f64), bytes(MAX_PAYLOAD as f64)));
+        return Err(t!("kit-file-too-big", file = shown.to_string(), size = bytes(meta.len() as f64), most = bytes(MAX_PAYLOAD as f64)));
     }
-    std::fs::read(path).map_err(|e| format!("{shown} cannot be read: {e}"))
+    std::fs::read(path).map_err(|e| t!("kit-cannot-read", file = shown.to_string(), error = e.to_string()))
 }
 
 /// Where files received from a server are saved: the Downloads folder,
@@ -1108,16 +1157,16 @@ pub fn save_pdf(name: &str, data: &str) -> Result<std::path::PathBuf, String> {
 /// Save base64 `data` as `name` in `downloads()`, never over a file
 /// already there (a second copy is "name (1).ext"); returns where it went.
 pub fn save_file(name: &str, data: &str) -> Result<std::path::PathBuf, String> {
-    let dir = downloads().ok_or("There is no home folder to save in.")?;
+    let dir = downloads().ok_or_else(|| t!("kit-no-home-folder"))?;
     save_in(&dir, name, data)
 }
 
 /// Save base64 `data` as `name` in `dir`, as `save_file` does.
 pub fn save_in(dir: &std::path::Path, name: &str, data: &str) -> Result<std::path::PathBuf, String> {
-    let bytes = crate::base64::decode(data).ok_or("The server sent a damaged file.")?;
+    let bytes = crate::base64::decode(data).ok_or_else(|| t!("kit-damaged-file"))?;
     let (path, mut f) = create_new(dir, name)?;
     use std::io::Write;
-    f.write_all(&bytes).map(|()| path).map_err(|e| format!("The file could not be written: {e}"))
+    f.write_all(&bytes).map(|()| path).map_err(|e| t!("kit-cannot-write", error = e.to_string()))
 }
 
 /// A new file in `dir` named after `name`, made safe for any computer:
@@ -1138,8 +1187,8 @@ pub fn create_new(dir: &std::path::Path, name: &str) -> Result<(std::path::PathB
         match std::fs::OpenOptions::new().write(true).create_new(true).open(&path) {
             Ok(f) => return Ok((path, f)),
             Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {}
-            Err(e) => return Err(format!("The file could not be saved in {}: {e}", dir.display())),
+            Err(e) => return Err(t!("kit-cannot-save-in", folder = dir.display().to_string(), error = e.to_string())),
         }
     }
-    Err(format!("Too many copies of {stem}{ext} in {}.", dir.display()))
+    Err(t!("kit-too-many-copies", file = format!("{stem}{ext}"), folder = dir.display().to_string()))
 }

@@ -1,8 +1,6 @@
 ## The External Communication Service page (src/ui/pages/ecs.rs).
 
 ecs-title = External Communication
-# Fills "Your token can't see …", "No … reported yet." (said of ports).
-ecs-unavailable-ports = ports
 # The page's note: how many ports are in use now.
 ecs-header-in-use = { $count } in use
 ecs-add-port = Add Port…

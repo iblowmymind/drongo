@@ -9,8 +9,6 @@ security-scope-label = Scope
 security-address-label = Address
 security-unencrypted = This connection isn't encrypted, so others on the network could see the token. For a server on another machine, connect through an SSH tunnel or a secure proxy.
 security-tokens-title = Tokens
-# Fills "Your token can't see …", "This server's Drongo is too old to show …" and "No … reported yet."
-security-unavailable-tokens = tokens
 security-filter-tokens = Filter tokens
 security-name-header = Name
 security-scope-header = Scope

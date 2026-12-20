@@ -1,9 +1,6 @@
 ## The File Service's Browse tab (src/ui/pages/browse.rs): two panes of
 ## files, this computer's and the server's, with the Inspector and Activity.
 
-# Inserted into the shared "can't see …" / "No … reported yet" hints when
-# the server can't show this tab.
-browse-unavailable-what = files
 
 ## The toolbar
 

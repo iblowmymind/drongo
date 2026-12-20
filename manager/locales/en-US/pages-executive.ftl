@@ -6,8 +6,6 @@ executive-title = Executive
 executive-copy-transcript = Copy Transcript
 executive-clear = Clear
 executive-open-again = Open Again
-# Fills "Your token can't see …", "This server's Drongo is too old to show …" and "No … reported yet."
-executive-unavailable = the Executive
 # Tooltip on a command button; $command is the Executive command it types. RETURN is the key.
 executive-type-command = Type { $command } and RETURN
 executive-click-to-type = Click the Executive to type into it.

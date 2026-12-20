@@ -22,7 +22,7 @@ pub struct State {
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     let Some(boxes) = here.snap.mailboxes.clone() else {
         super::services::header(ui, here, "MS", &t!("mail-title"), "", |_, _| {});
-        kit::unavailable(ui, &t!("mail-unavailable-mailboxes"), here.allowed("mail.mailboxes"));
+        kit::unavailable(ui, kit::Subject::Mailboxes, here.allowed("mail.mailboxes"));
         return;
     };
     let new: u64 = boxes.iter().map(|b| b.new).sum();
@@ -93,7 +93,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
                         ui.label(text);
                     });
                 }
-                other @ (Allowed::Scope(_) | Allowed::Missing | Allowed::Unknown) => kit::unavailable(ui, &t!("mail-unavailable-messages"), other),
+                other @ (Allowed::Scope(_) | Allowed::Missing | Allowed::Unknown) => kit::unavailable(ui, kit::Subject::Messages, other),
             }
         }),
     });

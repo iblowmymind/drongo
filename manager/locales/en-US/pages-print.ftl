@@ -4,8 +4,6 @@ print-title = Print Service
 # The page's note when documents wait; $count is how many, over every printer.
 print-header-waiting = { $count } waiting
 print-add-printer = Add Printer…
-# Fills "Your token can't see …", "No … reported yet." (said of printers).
-print-unavailable-printers = printers
 print-no-printers = No printers yet
 print-no-printers-hint = Workstations print to a printer of this server, and each printer saves what it prints as PDF. Add one with Add Printer, named as workstations should see it.
 
@@ -81,8 +79,6 @@ print-saved-pdf = Saved { $path }
 
 ## A printer's Interpress fonts.
 print-fonts-title = Interpress fonts
-# Fills "Your token can't see …", "No … reported yet." (said of fonts).
-print-unavailable-fonts = fonts
 print-install-fonts = Install Fonts…
 # The file picker's title.
 print-install-fonts-title = Install Fonts
