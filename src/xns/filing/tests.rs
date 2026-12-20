@@ -789,3 +789,35 @@ fn access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way()
     w.word(1).bytes(&sess);
     assert_eq!(aborted(s.call(5, 14, &w.done())), (6, vec![0, 0]), "no write");
 }
+
+/// Each interpreted attribute's value decodes as exactly its Filing 5
+/// type, no word over or short: a Mesa client (GlobalView) reads a value
+/// with the type's description and calls a value with words left over a
+/// parameterInconsistency.  Position is a SEQUENCE OF UNSPECIFIED (SDS
+/// PositionToAttr), not a LONG CARDINAL.
+#[test]
+fn each_attribute_globalview_lists_decodes_as_exactly_its_filing_type() {
+    let (s, _) = service("typed");
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    store(&s, 5, &sess, d, &[attr(NAME, string_value(b"Memo"))], b"hi");
+    let types = [FILE_ID, IS_DIRECTORY, NAME, PARENT_ID, POSITION, TYPE, VERSION, 4420];
+    let exact = |kind: u32, v: &[u16]| -> bool {
+        match kind {
+            FILE_ID | PARENT_ID => v.len() == 5,
+            IS_DIRECTORY | VERSION => v.len() == 1,
+            TYPE => v.len() == 2,
+            NAME => v.first().is_some_and(|&n| v.len() == 1 + usize::from(n).div_ceil(2)),
+            POSITION => v.first().is_some_and(|&n| v.len() == 1 + usize::from(n)),
+            _ => v.is_empty(),
+        }
+    };
+    for listed in [list(&s, 5, &sess, 0, &types), list(&s, 5, &sess, d, &types)] {
+        assert!(!listed.is_empty());
+        for file in listed {
+            for a in file {
+                assert!(exact(a.kind, &a.value), "attribute {} = {:?}", a.kind, a.value);
+            }
+        }
+    }
+}

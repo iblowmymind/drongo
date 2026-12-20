@@ -134,6 +134,15 @@ pub fn read_file_id(value: &[u16]) -> Result<FileId, Malformed> {
     value.get(..5).and_then(|w| w.try_into().ok()).ok_or(Malformed)
 }
 
+/// A Position (SEQUENCE OF UNSPECIFIED) for a place number: one word
+/// when it fits, else two.
+pub fn position_value(n: u32) -> Vec<u16> {
+    match u16::try_from(n) {
+        Ok(w) => vec![1, w],
+        Err(_) => vec![2, (n >> 16) as u16, n as u16],
+    }
+}
+
 pub fn user_value(u: &User) -> Vec<u16> {
     let mut w = Writer::default();
     w.string(&u[0]).string(&u[1]).string(&u[2]);

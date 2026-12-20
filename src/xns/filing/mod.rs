@@ -909,7 +909,13 @@ impl Service {
             NUMBER_OF_CHILDREN => vec![if is_dir { self.tree.children(n).len().min(0xffff) as u16 } else { 0 }],
             ORDERING if is_dir => m.and_then(|m| m.extra.get(&ORDERING).cloned()).unwrap_or_else(|| Order::default().value()),
             PARENT_ID => self.tree.parent(n).map_or(NULL_ID, |p| self.tree.file_id(&p)).to_vec(),
-            POSITION => long_value(m.and_then(|m| m.seq).unwrap_or(0)),
+            // Position is a SEQUENCE OF UNSPECIFIED (SDS PositionToAttr
+            // writes it as one): the one a client gave, else the file's
+            // place among its siblings in as few words as hold it.
+            POSITION => match m.and_then(|m| m.extra.get(&POSITION)) {
+                Some(v) => v.clone(),
+                None => position_value(m.and_then(|m| m.seq).unwrap_or(0)),
+            },
             DATA_SIZE => long_value(if is_dir { 0 } else { c.map_or(0, |c| c.size.min(u32::MAX as u64) as u32) }),
             STORED_SIZE => long_value(if is_dir { 0 } else { c.map_or(0, |c| (c.size.div_ceil(512) * 512).min(u32::MAX as u64) as u32) }),
             SUBTREE_SIZE => long_value(match c {
