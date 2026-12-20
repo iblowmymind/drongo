@@ -14,7 +14,7 @@
 
 use crate::prefix::{Db, Error};
 use crate::xns::idp::{self, Here};
-use rusqlite::params;
+use rusqlite::{params, OptionalExtension};
 use std::collections::HashMap;
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
@@ -121,7 +121,57 @@ pub fn valid_line(s: &str) -> bool {
 
 const SCHEMA: &str = "CREATE TABLE IF NOT EXISTS circuits (
     id INTEGER PRIMARY KEY AUTOINCREMENT, description TEXT NOT NULL, kind INTEGER NOT NULL, autostart INTEGER NOT NULL,
-    speed INTEGER NOT NULL, full_duplex INTEGER NOT NULL, clusternet INTEGER, line TEXT NOT NULL, phones TEXT NOT NULL);";
+    speed INTEGER NOT NULL, full_duplex INTEGER NOT NULL, clusternet INTEGER, line TEXT NOT NULL, phones TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS x25 (one INTEGER PRIMARY KEY CHECK (one = 1), line INTEGER NOT NULL, autostart INTEGER NOT NULL,
+    speed INTEGER NOT NULL, local_address TEXT NOT NULL, timeout INTEGER NOT NULL, retransmissions INTEGER NOT NULL,
+    outstanding INTEGER NOT NULL, network_type INTEGER NOT NULL, protocol_id TEXT NOT NULL, svc_start INTEGER NOT NULL,
+    svc_stop INTEGER NOT NULL, description TEXT NOT NULL);";
+
+/// The kinds of public data network an X.25 network can be ("Network
+/// types"); Tymnet's suits Ethernet, British Telecom and Uninet too.
+pub const NETWORK_TYPES: [&str; 4] = ["Tymnet, Uninet", "Telenet", "DDX", "International DDX"];
+/// The speeds an X.25 line runs at: SPEEDS' first six.
+pub const X25_SPEEDS: usize = 6;
+/// The most X.25 SVCs on the line.
+pub const MAX_SVCS: usize = 8;
+
+/// The IRS's X.25 network (Add X.25 Network): the HDLC parameters of its
+/// line to the public data network, and the virtual circuits it may use.
+/// An IRS has one at most.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct X25Network {
+    /// The local port (0-63).
+    pub line: u16,
+    pub autostart: bool,
+    /// An index into SPEEDS, below X25_SPEEDS.
+    pub speed: u8,
+    /// This end's X.121 address.
+    pub local_address: String,
+    /// Seconds (3-20).
+    pub timeout: u8,
+    /// 1-100.
+    pub retransmissions: u8,
+    /// Frames outstanding (1-7).
+    pub outstanding: u8,
+    /// An index into NETWORK_TYPES.
+    pub network_type: u8,
+    /// Eight hex digits.
+    pub protocol_id: String,
+    pub svc_start: u16,
+    pub svc_stop: u16,
+    pub description: String,
+}
+
+impl Default for X25Network {
+    fn default() -> X25Network {
+        X25Network { line: 0, autostart: false, speed: 5, local_address: String::new(), timeout: 6, retransmissions: 30, outstanding: 7, network_type: 0, protocol_id: "FFFFFFFF".into(), svc_start: 1, svc_stop: 8, description: String::new() }
+    }
+}
+
+/// An X.121 address: up to fifteen digits.
+pub fn x121_ok(s: &str) -> bool {
+    !s.is_empty() && s.len() <= 15 && s.chars().all(|c| c.is_ascii_digit())
+}
 
 /// What a circuit is doing.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -275,6 +325,50 @@ impl Router {
         Ok(rows.collect::<std::result::Result<_, _>>()?)
     }
 
+    pub fn x25(&self) -> Result<Option<X25Network>> {
+        let c = self.db.lock();
+        Ok(c.query_row(
+            "SELECT line, autostart, speed, local_address, timeout, retransmissions, outstanding, network_type, protocol_id, svc_start, svc_stop, description FROM x25",
+            [],
+            |r| {
+                Ok(X25Network {
+                    line: r.get(0)?,
+                    autostart: r.get(1)?,
+                    speed: r.get::<_, u8>(2)?.min(X25_SPEEDS as u8 - 1),
+                    local_address: r.get(3)?,
+                    timeout: r.get(4)?,
+                    retransmissions: r.get(5)?,
+                    outstanding: r.get(6)?,
+                    network_type: r.get::<_, u8>(7)?.min(NETWORK_TYPES.len() as u8 - 1),
+                    protocol_id: r.get(8)?,
+                    svc_start: r.get(9)?,
+                    svc_stop: r.get(10)?,
+                    description: r.get(11)?,
+                })
+            },
+        )
+        .optional()?)
+    }
+
+    /// Define the X.25 network, or replace it.
+    pub fn put_x25(&self, n: &X25Network) -> Result<()> {
+        self.db.lock().execute(
+            "INSERT OR REPLACE INTO x25 (one, line, autostart, speed, local_address, timeout, retransmissions, outstanding, network_type, protocol_id, svc_start, svc_stop, description)
+             VALUES (1, ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)",
+            params![n.line, n.autostart, n.speed, n.local_address, n.timeout, n.retransmissions, n.outstanding, n.network_type, n.protocol_id, n.svc_start, n.svc_stop, n.description],
+        )?;
+        Ok(())
+    }
+
+    pub fn delete_x25(&self) -> Result<bool> {
+        Ok(self.db.lock().execute("DELETE FROM x25", [])? > 0)
+    }
+
+    /// The X.25 SVCs defined.
+    pub fn svcs(&self) -> Vec<Circuit> {
+        self.circuits().unwrap_or_default().into_iter().filter(|c| c.kind == Kind::X25).collect()
+    }
+
     pub fn circuit(&self, id: i64) -> Result<Option<Circuit>> {
         Ok(self.circuits()?.into_iter().find(|c| c.id == id))
     }
@@ -372,7 +466,7 @@ impl Router {
     /// Start Circuit: acquire the line and keep it up.  An error says why
     /// the line cannot be acquired.
     pub fn start(&self, c: &Circuit) -> std::result::Result<(), String> {
-        if c.kind == Kind::X25 {
+        if c.kind == Kind::X25 && self.x25().ok().flatten().is_none() {
             return Err("No X.25 network has been defined.".into());
         }
         let calls = c.calls();

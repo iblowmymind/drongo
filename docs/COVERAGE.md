@@ -117,7 +117,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Add User | yes |  |  | done |
 | Add User Notification | yes | yes |  | done |
 | Add Workstation | yes |  |  | done |
-| Add X.25 Network | yes |  |  | **missing** |
+| Add X.25 Network | yes |  |  | done (Internetwork Routing Service booklet's Form IRS1 screen, manual-sourced: no IRS code exists) |
 | Assign Fujitsu 6650 Host |  | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
 | Assign Hitachi 560 Host |  | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
 | Assign IBM 3270 Default Host |  | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
@@ -154,6 +154,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Change Univac 50 Host |  | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
 | Change User | yes |  |  | done |
 | Change Volume | yes | yes |  | done |
+| Change X.25 Network | yes |  |  | done (Internetwork Routing Service booklet's Form IRS1 screen, manual-sourced: no IRS code exists) |
 | CIU | yes | yes |  | done (Test: waits for an 873 boot request; Drongo emulates no CIU) |
 | Close Volume | yes | yes |  | done |
 | Compare Databases | yes |  |  | done (both ways over the Clearinghouse protocol; see Clearinghouse below) |
@@ -197,7 +198,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Delete Trace |  |  | yes | **missing** |
 | Delete Univac 50 Host |  | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
 | Delete Volume |  |  |  | done |
-| Delete X.25 Network | yes |  |  | **missing** |
+| Delete X.25 Network | yes |  |  | done (Internetwork Routing Service booklet's Form IRS1 screen, manual-sourced: no IRS code exists) |
 | Describe RS232C Port | yes | yes |  | done |
 | Disable | yes | yes |  | done |
 | Display Bad Page Table | yes |  |  | n/a (offline disk diagnostics; Drongo has no disk packs) |
@@ -272,7 +273,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | List Users |  |  |  | done |
 | List Volumes |  | yes |  | done |
 | List Workstations |  |  |  | done |
-| List X.25 Network | yes |  |  | done |
+| List X.25 Network | yes |  |  | done (Internetwork Routing Service booklet's Form IRS1 screen, manual-sourced: no IRS code exists) |
 | Logoff | yes | yes | yes | done |
 | Logon | yes | yes | yes | done |
 | Offline Volume | yes |  |  | done |
@@ -415,7 +416,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 - Mail Service: none left (the X.400 Mail Gateway commands of Services 11 are listed below).
 - Print Service: none left.
 - External Communication Service: none left (IBM 3270, Siemens 9750, Fujitsu 6650, Hitachi 560, NEC 6300 and Univac 50 hosts and emulation added).
-- Internetwork Routing Service: Add/Delete X.25 Network.
+- Internetwork Routing Service: none left (Add, Change, Delete X.25 Network added).
 - Services not yet in Drongo: Librarian Service.
 - SDS 14 only: List/Start/Stop/Delete Trace, Show Server, Unregister Server.
 
@@ -564,3 +565,5 @@ Still to do: the ESR (event reporting) on Drongo's own servers and program 34, w
 ### Server, Executive and clients
 
 ### Time, Boot, Internetwork Routing, Test
+
+- X.25 (manual-sourced): Add X.25 Network asks the booklet's Form IRS1 screen in order: "Enter local port number (0-63)", "Should this line be autostarted?", "Select line speed" (1200 to 9600 bps), "Local address" (X.121 digits), "Retransmission timeout (3...20)", "Maximum number of retransmissions (1...100)", "Maximum number of outstanding frames (1...7)", "Network types" (Tymnet, Uninet; Telenet; DDX; International DDX), "Protocol ID", "Switch virtual circuit range" start (1-4095) and stop (2-4095), "X25 network description", "Confirm X25 network information". One network per IRS ("The X.25 network already is defined."); Change and Delete are refused while SVCs exist, in the booklet's words. An X.25 SVC asks "X25 network address of remote host", "Autostart?", "Circuit description" (at most eight SVCs); Start and Stop Circuit say "X.25 SVC call to <remote host> has been started." and "... has been stopped. Circuit: <description>"; Show Statistics names the SVC "(X.25 SVC, X.25 network "<description>")" and adds "Statistics for X.25 network:" and "X.25 network not started.". Drongo has no public data network: an SVC also asks where its line goes (TCP, like the other circuits), and List X.25 Network's status (Drongo's layout; the booklet shows none) follows its SVCs. HDLC statistics are not kept.

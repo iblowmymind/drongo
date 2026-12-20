@@ -106,3 +106,70 @@ fn add_circuit_at_the_executive_asks_the_booklets_questions_and_list_circuits_sh
     let c = &s.irs.circuits().unwrap()[0];
     assert_eq!((c.clusternet, c.kind, c.speed), (Some(1044), Kind::Dedicated, 2));
 }
+
+fn exec(s: &Arc<Server>, input: &str) -> String {
+    let secret = crate::api::tokens::create(&s.prefix.config, &format!("T{}", input.len()), crate::api::tokens::Scope::Admin).unwrap();
+    let t = crate::api::tokens::check(&s.prefix.config, &secret).unwrap();
+    let out = crate::api::methods::dispatch(s, &t, "executive.run", &serde_json::json!({ "input": input })).unwrap();
+    out["output"].as_str().unwrap().to_string()
+}
+
+/// The booklet's Form IRS1 screen: port 0, not autostarted, 9600 bps,
+/// local address 4150005, timeout 6, 30 retransmissions, 7 frames,
+/// Telenet, protocol FFFFFFFF, SVCs 2 to 4, "My X.25 network".
+const X25_NETWORK: &str = "add x.25 network\n0\nn\n6\n4150005\n6\n30\n7\n2\nFFFFFFFF\n2\n4\nMy X.25 network\ny\n";
+
+#[test]
+fn an_x25_network_is_defined_once_and_kept_until_its_svcs_are_gone() {
+    let s = server("x25", "1", "00-00-AA-00-00-0D");
+    let out = exec(&s, "internetwork routing service\nadd circuit\n1\nlist x.25 network\n");
+    assert!(out.matches("No X.25 network has been defined.").count() == 2, "{out}");
+
+    let out = exec(&s, &format!("internetwork routing service\n{X25_NETWORK}{X25_NETWORK}list x.25 network\n"));
+    for want in [
+        "Enter local port number (0-63)",
+        "Select line speed\n1 1200 bps\n2 2400 bps\n3 3600 bps\n4 4800 bps\n5 7200 bps\n6 9600 bps\nEnter choice number",
+        "Retransmission timeout (3...20)",
+        "Network types\n1 Tymnet, Uninet\n2 Telenet\n3 DDX\n4 International DDX\n",
+        "Switch virtual circuit range\n",
+        "Confirm X25 network information (Y/N)",
+        "The X.25 network already is defined.",
+        "X.25 network: My X.25 network\n   Local port: 0\n   Line is full duplex, 9600 bps.\n   Local address: 4150005\n",
+        "   Network type: Telenet\n   Protocol ID: FFFFFFFF\n   Switch virtual circuit range: 2 - 4\n   Status: stopped.\n",
+    ] {
+        assert!(out.contains(want), "{want:?} in {out}");
+    }
+    let n = s.irs.x25().unwrap().unwrap();
+    assert_eq!((n.speed, n.timeout, n.retransmissions, n.outstanding, n.network_type, n.svc_start, n.svc_stop), (5, 6, 30, 7, 1, 2, 4));
+
+    // An SVC, as the booklet's circuit type 1 screen adds it.
+    let out = exec(&s, "internetwork routing service\nadd circuit\n1\n004152344455\nsd.example:4100\nn\nLink to San Diego\ny\nlist circuits\nchange x.25 network\ndelete x.25 network\n");
+    assert!(out.contains("X25 network address of remote host"), "{out}");
+    assert!(out.contains("Link to San Diego (X.25 SVC to 004152344455, line to sd.example:4100)\n   Circuit is full duplex, 9600bps.\n"), "{out}");
+    assert!(out.contains("Cannot change X.25 network; there are still X.25 SVCs defined."), "{out}");
+    assert!(out.contains("Cannot delete X.25 network, there are still X.25 SVCs defined."), "{out}");
+
+    let out = exec(&s, "internetwork routing service\ndelete circuit\n1\ny\ndelete x.25 network\ny\nlist x.25 network\n");
+    assert!(out.contains("Confirm deletion of X.25 network (Y/N): \nDone.\nIRS!\nNo X.25 network has been defined."), "{out}");
+    assert!(s.irs.x25().unwrap().is_none());
+}
+
+#[test]
+fn x25_svcs_connect_two_routing_services_and_say_their_calls() {
+    let a = server("x25a", "1", "00-00-AA-00-00-0E");
+    let b = server("x25b", "2", "00-00-AA-00-00-0F");
+    let port = free_port();
+    for (s, line, remote) in [(&b, format!(":{port}"), "4150005"), (&a, format!("127.0.0.1:{port}"), "4150006")] {
+        exec(s, &format!("internetwork routing service\n{X25_NETWORK}add circuit\n1\n{remote}\n{line}\nn\nSVC\ny\n"));
+    }
+    let out = exec(&b, "internetwork routing service\nstart circuit\n1\n");
+    assert!(out.contains("X.25 SVC call to 4150005 has been started."), "{out}");
+    exec(&a, "internetwork routing service\nstart circuit\n1\n");
+    let id = a.irs.svcs()[0].id;
+    wait_for("the SVC to come up", || matches!(a.irs.state(id), State::Up { .. }));
+    let out = exec(&a, "internetwork routing service\nlist x.25 network\nshow statistics\n1\nstop circuit\n1\n");
+    assert!(out.contains("   Status: connection established with the PSDN.\n"), "{out}");
+    assert!(out.contains("SVC (X.25 SVC, X.25 network \"My X.25 network\").\n"), "{out}");
+    assert!(out.contains("Statistics for X.25 network: My X.25 network.\n"), "{out}");
+    assert!(out.contains("X.25 SVC call to 4150006 has been stopped. Circuit: SVC"), "{out}");
+}
