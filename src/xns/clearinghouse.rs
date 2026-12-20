@@ -232,10 +232,12 @@ fn serve(dir: &Arc<Directory>, procedure: u16, r: &mut Reader) -> Result<Outcome
                 Err(e) => error(e),
             }
         }
-        // ListObjects [pattern, property, list, agent].
+        // ListObjects [pattern, property, list, agent]; a property may be
+        // given by its number before Services 10.
         7 => {
             let pattern = Name::read(r)?;
             let prop = r.long()?;
+            let prop = property::renumbered(prop).unwrap_or(prop);
             let sink = r.bulk()?;
             agent!(r);
             match db.list_objects(&pattern, prop) {

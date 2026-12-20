@@ -79,6 +79,17 @@ fn objects_with_a_property_are_listed_to_an_immediate_sink() {
 }
 
 #[test]
+fn objects_are_listed_by_a_property_number_from_before_services_10() {
+    let dir = directory();
+    // 14 was the user property before Services 10 made it 10003.
+    let out = call_as(&dir, 7, |w| { name("*").write(w); w.long(14).word(1); }, "", "");
+    let Outcome::ReturnWithBulk { bulk, .. } = out else { panic!("ListObjects sends bulk data") };
+    let mut r = Reader::new(&bulk);
+    assert_eq!((r.word().unwrap(), r.word().unwrap()), (LAST_SEGMENT, 2));
+    assert_eq!(r.string().unwrap(), "John Smith");
+}
+
+#[test]
 fn an_administrator_creates_objects_and_items_and_others_may_not() {
     let dir = directory();
     let create = |user: &str, pw: &str| call_as(&dir, 2, |w| name("Printer").write(w), user, pw);

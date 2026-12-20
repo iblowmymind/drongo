@@ -80,6 +80,31 @@ pub mod property {
     /// Drongo's number for the Communications Monitoring Service, which
     /// Services 11 names but no CHEntries list numbers.
     pub const COMMUNICATIONS_MONITORING_SERVICE: u32 = 10026;
+
+    /// The number a property had before Services 10 renumbered the
+    /// service types, as the new number.  A Services Clearinghouse still
+    /// takes the old numbers from older clients: SDS 14 GVDS
+    /// `CHEntryConvertImpl.OldToNewPropertyID`, used by the dispatcher
+    /// for ListObjects and RetrieveItem.
+    pub fn renumbered(old: u32) -> Option<u32> {
+        Some(match old {
+            10 => FILE_SERVICE,
+            11 => PRINT_SERVICE,
+            12 => INTERNETWORK_ROUTING_SERVICE,
+            14 => USER,
+            15 => MAIL_SERVICE,
+            17 => WORKSTATION,
+            20 => EXTERNAL_COMMUNICATIONS_SERVICE,
+            23 => INTERACTIVE_TERMINAL_SERVICE,
+            24 => GATEWAY_SERVICE,
+            25 => CLEARINGHOUSE_SERVICE,
+            27 => RS232C_PORT,
+            28 => COMMUNICATIONS_INTERFACE_UNIT,
+            30 => MAILBOXES,
+            54 => IBM3270_HOST,
+            _ => return None,
+        })
+    }
 }
 
 /// A string as an item holds it (Courier: its length, then its bytes).
