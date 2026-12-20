@@ -150,8 +150,8 @@ pub struct EchoCounts {
 
 impl EchoCounts {
     pub fn text(&self, title: &str) -> String {
-        let avg = if self.good == 0 { 0 } else { self.delay_total / self.good };
-        let pct = if self.attempted == 0 { 0 } else { self.good * 100 / self.attempted };
+        let avg = self.delay_total.checked_div(self.good).unwrap_or(0);
+        let pct = (self.good * 100).checked_div(self.attempted).unwrap_or(0);
         format!(
             "{title}\nTotal number of packets attempted = {}\nTotal number of good packets received = {}\nNumber of late packets = {}\nNumber of timed-out packets = {}\nNumber of unexpected packets = {}\nAverage round trip delay in milliseconds = {avg}\nPercent packets transmitted that were received correctly = {pct}\n",
             self.attempted, self.good, self.late, self.timed_out, self.unexpected
