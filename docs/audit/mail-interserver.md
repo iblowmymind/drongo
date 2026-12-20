@@ -34,6 +34,12 @@ travels in the stream.
 call; answers TRUE when the first Name is this server (or its alias) and the heap has more
 than 15% free (`used * 85 / 100 <= free`), and logs the query when logging is on.
 
+`DoForwardMessage`: results are the enumeration's variant 2 with a code. `MSPolicy.CheckOperation(3,
+1)` refusing gives 3, 21 or 2 by its answer (1, 2, 3); a first Name that is not this server or
+its alias gives 10; `MSPolicy.CheckLengthHint` on the length hint gives 22 or 23; 0 is
+accepted, after which the worker opens a mail session (`MailServerInternal.NewSession` with the
+caller's AuthPair) and reads the stream (`NSSession` 12). Counts are kept of 21, 22 and 23.
+
 ## Still to read
 
 The forwarded stream (`DoForward`, `SendData`, `SendObject`, `CopyStream`, `CopyTOC`,
