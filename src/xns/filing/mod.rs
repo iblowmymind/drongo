@@ -935,8 +935,10 @@ impl Service {
                 _ => {}
             }
         }
-        if dir != 0 && id.is_none() && name.is_none() && path.is_none() {
-            return Err(Fail::AttributeType(Problem::Missing, FILE_ID));
+        if id.is_none() && name.is_none() && path.is_none() {
+            // SDS FS_Open: with nothing to name a file, the null directory
+            // opens the volume's root (a parentID notwithstanding).
+            return if dir == 0 { Ok(base.clone()) } else { Err(Fail::AttributeType(Problem::Missing, FILE_ID)) };
         }
         if dir != 0 && !self.tree.is_dir(base) {
             return Err(Fail::Handle(HandleProblem::DirectoryRequired));
@@ -951,18 +953,16 @@ impl Service {
                 Some(n)
             }
         };
+        // A file ID names the file wherever it is: a parentID must name a
+        // directory, but need not be the file's (SDS FS_Open).
         if let Some(id) = id {
-            let n = self.by_id(id).ok_or(Fail::Access(AccessProblem::FileNotFound))?;
-            if parent_node.as_ref().is_some_and(|p| self.tree.parent(&n).as_ref() != Some(p)) {
-                return Err(Fail::Access(AccessProblem::FileNotFound));
-            }
-            return Ok(n);
+            return self.by_id(id).ok_or(Fail::Access(AccessProblem::FileNotFound));
         }
         let within = parent_node.unwrap_or_else(|| base.clone());
         match (name, path) {
             (Some(n), _) => Ok(self.child(&within, &n, version).ok_or(Fail::Access(AccessProblem::FileNotFound))?.0),
             (None, Some(p)) => self.walk(&within, &p),
-            (None, None) => Ok(within),
+            (None, None) => Ok(base.clone()),
         }
     }
 

@@ -1154,3 +1154,17 @@ fn deleting_a_folder_removes_what_the_caller_may_write_and_keeps_the_rest_with_t
     assert_eq!(aborted(s.call(5, 5, &w.done())), (6, vec![0, 0]));
     assert!(!dir.join("Box/mine").exists() && dir.join("Box/theirs").exists());
 }
+
+#[test]
+fn a_file_id_opens_its_file_whatever_parent_id_comes_with_it() {
+    let (s, dir) = service("openid");
+    std::fs::create_dir(dir.join("Elsewhere")).unwrap();
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let f = store(&s, 5, &sess, d, &[attr(NAME, string_value(b"Memo"))], b"memo");
+    let id = value(&get_attributes(&s, 5, &sess, f, &[FILE_ID]), FILE_ID);
+    let e = handle(open(&s, 5, &sess, d, &[attr(NAME, string_value(b"Elsewhere"))]));
+    let other = value(&get_attributes(&s, 5, &sess, e, &[FILE_ID]), FILE_ID);
+    let h = handle(open(&s, 5, &sess, 0, &[attr(FILE_ID, id), attr(PARENT_ID, other)]));
+    assert_eq!(retrieve(&s, 5, &sess, h), b"memo");
+}
