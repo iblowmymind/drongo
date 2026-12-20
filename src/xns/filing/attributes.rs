@@ -143,6 +143,14 @@ pub fn position_value(n: u32) -> Vec<u16> {
     }
 }
 
+/// A position's number (the words of its sequence, high first), as
+/// `position_value` writes it.
+pub fn read_position(value: &[u16]) -> Option<u32> {
+    let (&n, rest) = value.split_first()?;
+    let words = rest.get(..usize::from(n))?;
+    (words.len() <= 2).then(|| words.iter().fold(0u32, |a, &w| a << 16 | u32::from(w)))
+}
+
 pub fn user_value(u: &User) -> Vec<u16> {
     let mut w = Writer::default();
     w.string(&u[0]).string(&u[1]).string(&u[2]);
@@ -396,7 +404,7 @@ enum Leaf {
     Card,
     /// version: highestVersion and lowestVersion stand for the file's name's.
     Version,
-    /// position.
+    /// position: a sequence of words, compared as the number they make.
     Position,
     /// An attribute the service does not interpret: compared by the
     /// filter's own interpretation (a Drongo extension; SDS refuses these
@@ -554,7 +562,8 @@ fn leaf(op: u16, attr: &Attribute, interpretation: Interpretation, get: &dyn Fn(
         }
         Leaf::User => strings(user_string),
         Leaf::Text => strings(|v| read_string(v).ok()),
-        Leaf::Long | Leaf::Position => numbers(read_long(&have).ok(), read_long(&attr.value).ok()),
+        Leaf::Long => numbers(read_long(&have).ok(), read_long(&attr.value).ok()),
+        Leaf::Position => numbers(read_position(&have), read_position(&attr.value)),
         Leaf::Card => numbers(read_word(&have).ok().map(u32::from), read_word(&attr.value).ok().map(u32::from)),
         Leaf::Version => {
             let wanted = read_word(&attr.value).ok().map(|v| match v {
@@ -822,6 +831,14 @@ mod tests {
         assert_eq!((s.count, s.depth, s.backward), (6, 0, false));
         assert_eq!(s.ordering, Some(Order { key: CREATED_ON, ascending: false, interpretation: Interpretation::Time }));
         assert_eq!(Scope { count: 0, ..Scope::default() }.limit(), usize::MAX, "count 0 sets no limit");
+    }
+
+    #[test]
+    fn a_position_filter_compares_the_number_its_sequence_makes() {
+        let get = |_: u32| Some(position_value(70_000));
+        let rel = |op, value| Filter::Relation { op, attr: Attribute { kind: POSITION, value }, interpretation: Interpretation::None };
+        assert_eq!(rel(5, position_value(3)).passes(&get, &|| (0, 0)), Ok(true));
+        assert_eq!(rel(2, position_value(70_000)).passes(&get, &|| (0, 0)), Ok(true));
     }
 
     #[test]
