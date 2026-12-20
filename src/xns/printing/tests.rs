@@ -154,3 +154,18 @@ fn an_eleventh_print_under_way_is_too_many_clients() {
         assert!(matches!(s.call(3, 0, &print_args("Doc")), Outcome::ReceiveBulk(_)));
     }
 }
+
+/// A held request (one with a release key) reads held (8) with no message,
+/// as SDS 14 `NSPrintImpl.InternalGetRequestStatus` answers holding.
+#[test]
+fn a_held_request_reads_held_with_no_message() {
+    let s = service("held");
+    let mut w = Writer::default();
+    w.word(1);
+    w.word(1).word(0).string("Doc");
+    w.word(1).word(7).word(0x1234);
+    let Outcome::ReceiveBulk(f) = s.call(3, 0, &w.done()) else { panic!("print takes bulk data") };
+    let Outcome::Return(id) = (f.0)(Ok(b"Interpress/Xerox/3.0 ".to_vec())) else { panic!("no request ID") };
+    let Outcome::Return(st) = s.call(3, 2, &id) else { panic!("status") };
+    assert_eq!(words(&st), [2, 0, 8, 1, 0]);
+}
