@@ -57,6 +57,9 @@ pub enum Error {
     Master(String),
     /// The master asked for more than a printer allows.
     Limit(&'static str),
+    /// A licensed font whose character masks are encrypted (a "Xerox/LCE"
+    /// sequence, type 14): a Xerox printer holds the key, Drongo does not.
+    Encrypted,
 }
 
 impl std::fmt::Display for Error {
@@ -65,6 +68,7 @@ impl std::fmt::Display for Error {
             Error::NotInterpress => f.write_str("not an Interpress master"),
             Error::Malformed(s) => write!(f, "malformed master: {s}"),
             Error::Master(s) => write!(f, "master error: {s}"),
+            Error::Encrypted => f.write_str("a licensed font with encrypted character masks, which Drongo cannot decrypt"),
             Error::Limit(s) => write!(f, "master too large: {s}"),
         }
     }
@@ -459,6 +463,10 @@ pub mod seq {
     pub const CONTINUED: u8 = 7;
     pub const LARGE_VECTOR: u8 = 8;
     pub const PACKED_PIXEL_VECTOR: u8 = 9;
+    /// Encrypted licensed font data ("Xerox/LCE"), as the GlobalView CD's
+    /// PostScript-compatible and other licensed printer fonts carry their
+    /// character masks.
+    pub const ENCRYPTED: u8 = 14;
 }
 
 #[derive(Debug)]
@@ -596,6 +604,7 @@ fn literal(kind: u8, d: Vec<u8>) -> Result<Option<Ins>> {
             Ins::Packed(Rc::new(Vector { lower: 0, items: v }))
         }
         seq::INSERT_MASTER | 11 => return Err(Error::Master("a master that inserts files from the printer's environment".into())),
+        seq::ENCRYPTED => return Err(Error::Encrypted),
         10 | 12 | 13 => return Err(Error::Master("a compressed pixel vector the printer cannot decompress".into())),
         _ => return Ok(None),
     }))

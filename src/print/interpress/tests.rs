@@ -184,6 +184,23 @@ fn a_font_that_cannot_be_drawn_falls_back_like_one_not_installed() {
 }
 
 
+/// 47 of the GlobalView CD's InterpressPrinterFonts (the PostScript
+/// compatible and other licensed faces) carry their character masks as one
+/// encrypted sequence of type 14 ("Xerox/LCE"). Such a master is named for
+/// what it is, not run short of a value, and prints as a font Drongo cannot
+/// draw.
+#[test]
+fn a_font_with_encrypted_masks_is_named_as_such_and_falls_back() {
+    use op::*;
+    let enc = Master::new().op(BEGIN).op(LBRACE).id("characterMasks").seq(seq::ENCRYPTED, b"Xerox/LCE \x01\x02");
+    let enc = enc.n(2).op(MAKEVEC).op(RBRACE).op(END).0;
+    assert!(matches!(font_vector(&enc), Err(Error::Encrypted)));
+    let mut lib = FontLibrary::default();
+    assert!(lib.add("Xerox/XC1-3-3/Optima", enc));
+    let r = render(&hyphen_in(&["Xerox", "XC1-3-3", "Optima"]), &lib, Medium::LETTER).unwrap();
+    assert_eq!(r.warnings, ["font xerox/xc1-3-3/optima is installed as xerox/xc1-3-3/optima, which Drongo cannot draw yet: drawn with a built-in face"]);
+}
+
 /// A printer font as GlobalView's InterpressPrinterFonts carry them,
 /// with one character, "A", in each of `sizes`: (size in micas, side of
 /// its square bitmap in dots).  The square sits two dots right of the

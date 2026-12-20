@@ -424,7 +424,7 @@ fn install_from_floppy(s: &mut Session) -> Outcome {
         if crate::print::interpress::header(&data).is_none() {
             continue;
         }
-        if crate::print::interpress::font_vector(&data).is_ok() && data.len() <= crate::print::interpress::font::MAX_FONT_BYTES {
+        if matches!(crate::print::interpress::font_vector(&data), Ok(_) | Err(crate::print::interpress::Error::Encrypted)) && data.len() <= crate::print::interpress::font::MAX_FONT_BYTES {
             let dir = s.server.spool.fonts_dir(&p.name);
             let name = crate::xns::filing::tree::host_name(file.name.as_bytes());
             let name = if name.ends_with(".ip") { name } else { format!("{name}.ip") };
