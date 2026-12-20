@@ -56,7 +56,7 @@ fn genesis_adds_the_first_user_and_domain_access_then_logon_and_enable_work() {
 #[test]
 fn a_new_domain_in_a_new_organization_is_confirmed_twice_and_listed() {
     let srv = server("domain");
-    let out = session(&srv, &format!("{GENESIS}logon\rTom Sawyer\rfence\renable\radd domain\rSales:Acme\ry\rorgpw\ry\rlist domains\r*:Acme\r"));
+    let out = session(&srv, &format!("{GENESIS}logon\rTom Sawyer\rfence\renable\radd domain\rSales:Acme\ry\ry\rlist domains\r*:Acme\r"));
     assert!(out.contains("Organization Acme does not exist.\nCreating new Organization Acme on this CHS. Confirm? (Y/N): "), "{out}");
     assert!(out.contains("Domain Sales:Acme does not exist.\nCreating new Domain Sales:Acme on this CHS. Confirm? (Y/N): "), "{out}");
     assert!(out.contains("Pattern:  *:Acme\nSales:Acme\n"), "{out}");
@@ -174,13 +174,14 @@ fn stop_server_asks_first_and_only_stops_a_server_its_program_can_stop() {
 }
 
 /// SDS 14 GVDS `ChSvcDatabase.AddOrgAndDomainToDatabase`: the user who
-/// adds an organization and domain becomes an administrator of both. The
-/// organization password SDS checks is deliberately not checked: any
-/// answer creates the organization.
+/// adds an organization and domain becomes an administrator of both. SDS
+/// asks for an organization password first; Drongo deliberately asks for
+/// none (owner's instruction).
 #[test]
-fn the_creator_of_a_new_organization_administers_it_and_its_password_is_not_checked() {
+fn the_creator_of_a_new_organization_administers_it_and_no_password_is_asked() {
     let srv = server("orgadmin");
-    let out = session(&srv, &format!("{GENESIS}logon\rTom Sawyer\rfence\renable\radd domain\rSales:Acme\ry\ranything\ry\r"));
+    let out = session(&srv, &format!("{GENESIS}logon\rTom Sawyer\rfence\renable\radd domain\rSales:Acme\ry\ry\r"));
+    assert!(!out.to_lowercase().contains("password for creating"), "{out}");
     assert!(!out.contains("Illegal Password"), "{out}");
     assert!(srv.chs.organization_exists("Acme"), "any answer creates the organization");
     let tom = crate::chs::Name::new("Tom Sawyer", "Drongo", "Xerox");

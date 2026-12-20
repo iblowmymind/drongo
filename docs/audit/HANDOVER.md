@@ -16,8 +16,8 @@ done, missing or open) and the other notes in `docs/audit/`.
 - Also deliberately not copied from SDS: filter type `none` evaluating TRUE, List count overrun
   with depth > 1, ChangeControls with an invalid lock setting the timeout, the 3 s lock-retry sleeps.
 - **Never implement the organization password** (owner, 2026-12-20): SDS 14 checks a password
-  derived from a new organization's name in Add Domain; Drongo does not, and must not, derive,
-  set or check one.
+  derived from a new organization's name in Add Domain; Drongo does not, and must not, ask for,
+  derive, set or check one.
 
 ## State
 

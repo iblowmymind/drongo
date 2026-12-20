@@ -169,12 +169,8 @@ fn add_domain(s: &mut Session) -> Outcome {
         if !s.confirm(&format!("Creating new Organization {} on this CHS. Confirm?", n.organization))? {
             return Ok(());
         }
-        if !s.genesis() && !me(s).is_some_and(|m| db.administers_organization(&m, &n.organization)) {
-            // SDS checks a password derived from the organization's name
-            // here; Drongo deliberately does not (owner's instruction): the
-            // answer is not checked.
-            s.ask_with("Enter password for creating this organization", Echo::Hidden)?;
-        }
+        // SDS asks here for a password derived from the organization's
+        // name. Drongo deliberately asks for none (owner's instruction).
         if let Err(e) = db.create_organization(&n.organization) {
             return say_problem(s, &e);
         }
