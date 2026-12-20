@@ -563,19 +563,44 @@ impl Spooler {
         Ok(true)
     }
 
-    /// Install an Interpress font master as `name` (`Xerox.XC1-1-1.Modern`)
-    /// on a printer; Err says why it was refused.
-    pub fn install_font(&self, printer: &str, name: &str, data: &[u8]) -> std::result::Result<(), String> {
+    /// Install a font on a printer, as the Print Service's Install Font
+    /// does: an NSInterop (PC File Access) file is unwrapped and installed
+    /// under the name inside it; any other file under `file_name` (a PC
+    /// name such as `Xerox.XC1:e1:e1.Modern` reads `Xerox.XC1-1-1.Modern`).
+    /// Like Services, it checks only that the file is a font (an Interpress
+    /// font master, NS type 4499, or a printer font, 4298 or 4500) and
+    /// stores it.  Returns the name installed; Err says why it was refused.
+    pub fn install_font(&self, printer: &str, file_name: &str, data: &[u8]) -> std::result::Result<String, String> {
+        const NOT_A_FONT: &str = "Please check if the file is a font file.";
         if data.len() > crate::print::interpress::font::MAX_FONT_BYTES {
             return Err("The font file is too large.".into());
         }
-        crate::print::interpress::font_vector(data).map_err(|e| format!("Not an Interpress font: {e}"))?;
-        let file = if name.to_ascii_lowercase().ends_with(".ip") { name.to_string() } else { format!("{name}.ip") };
-        if file.contains(['/', '\\']) || file.starts_with('.') || file.len() > 200 {
-            return Err("Malformed font name".into());
+        let (name, data, kind) = match crate::pcfa::parse(data) {
+            Ok(item) if !item.is_dir => {
+                let kind = match item.file_type {
+                    4499 => FontKind::Interpress,
+                    4298 | 4500 => FontKind::Printer,
+                    _ => return Err(NOT_A_FONT.into()),
+                };
+                (String::from_utf8_lossy(&item.name).into_owned(), item.data, kind)
+            }
+            Ok(_) => return Err("A folder is not a font file; install the fonts in it one by one.".into()),
+            Err(_) => {
+                let kind = FontKind::of(data).ok_or(NOT_A_FONT)?;
+                let stem = [".ipfont", ".interpress", ".ip", ".font"].iter().find_map(|x| file_name.to_ascii_lowercase().ends_with(x).then(|| &file_name[..file_name.len() - x.len()])).unwrap_or(file_name);
+                (String::from_utf8_lossy(&crate::pcfa::name_from_pc(stem.trim().as_bytes())).into_owned(), data.to_vec(), kind)
+            }
+        };
+        if FontKind::of(&data) != Some(kind) {
+            return Err(NOT_A_FONT.into());
+        }
+        let file = format!("{name}.{}", kind.extension());
+        if name.is_empty() || file.contains(['/', '\\']) || file.starts_with('.') || file.len() > 200 {
+            return Err(format!("{name} is not a font name."));
         }
         let dir = self.fonts_dir(printer);
-        std::fs::create_dir_all(&dir).and_then(|()| crate::fs::write_atomic(&dir.join(file), data)).map_err(|e| e.to_string())
+        std::fs::create_dir_all(&dir).and_then(|()| crate::fs::write_atomic(&dir.join(file), &data)).map_err(|e| e.to_string())?;
+        Ok(name)
     }
 
     /// The fonts installed on a printer: their names (`Xerox/XC1-1-1/Modern`)
@@ -946,3 +971,33 @@ impl Spooler {
 
 #[cfg(test)]
 mod tests;
+
+/// The fonts a printer takes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FontKind {
+    /// An Interpress font master (`Interpress/Xerox/…`).
+    Interpress,
+    /// A printer's own font file (the 0x0C00 header GlobalView's
+    /// InterpressPrinterFonts printer fonts carry), kept for the printer
+    /// and not drawn by Drongo's renderer.
+    Printer,
+}
+
+impl FontKind {
+    pub fn of(data: &[u8]) -> Option<FontKind> {
+        if data.starts_with(b"Interpress/") {
+            Some(FontKind::Interpress)
+        } else if matches!(data.get(..4), Some([0x00 | 0x10, 0x0c, 0x00, 0x01])) {
+            Some(FontKind::Printer)
+        } else {
+            None
+        }
+    }
+
+    fn extension(self) -> &'static str {
+        match self {
+            FontKind::Interpress => "ip",
+            FontKind::Printer => "font",
+        }
+    }
+}

@@ -875,6 +875,16 @@ impl Server {
         Ok(())
     }
 
+    /// Read the Boot Service's profile again, if the service runs, so a
+    /// changed profile or new boot file is served at once.
+    pub fn reload_boot_profile(&self) {
+        if self.state(Service::Boot) == Some(Run::Started) {
+            let profile = self.profile(crate::prefix::profile::BOOT, "Profile File");
+            self.boot.activate(&profile, &|m| self.log("Boot Service", m));
+            self.refresh_services();
+        }
+    }
+
     /// Put the services back on the network as they are configured now
     /// (after a volume or drawer changes), on the same attachment.
     pub fn refresh_services(&self) {

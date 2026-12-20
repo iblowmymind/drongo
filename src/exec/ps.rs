@@ -273,9 +273,9 @@ fn install_font(s: &mut Session) -> Outcome {
     };
     let default = std::path::Path::new(&path).file_name().and_then(|f| f.to_str()).unwrap_or("Font").to_string();
     let typed = s.ask(&format!("Font name (as Xerox.XC1-1-1.Modern) [{default}]"))?;
-    let name = if typed.is_empty() { default } else { format!("{typed}.ip") };
+    let name = if typed.is_empty() { default } else { typed };
     match s.server.spool.install_font(&p.name, &name, &data) {
-        Ok(()) => s.say(&format!("Installed {}, {} disk pages.", name.trim_end_matches(".ip"), (data.len() as u64).div_ceil(512))).map_err(Stop::from),
+        Ok(installed) => s.say(&format!("Installed {installed}, {} disk pages.", (data.len() as u64).div_ceil(512))).map_err(Stop::from),
         Err(e) => s.say(&format!("Problem: {e}")).map_err(Stop::from),
     }
 }

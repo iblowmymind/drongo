@@ -6,7 +6,10 @@ use std::io::{self, BufRead, Read, Write};
 /// The most a request line and its headers may take.
 pub const MAX_HEAD: usize = 16 * 1024;
 /// The most a body may take.
-pub const MAX_BODY: usize = 1024 * 1024;
+/// The largest request body: a call carrying a file of the largest size
+/// the API takes (`methods::more::MAX_PAYLOAD`), in base64, and its
+/// other parameters.
+pub const MAX_BODY: usize = super::methods::more::MAX_PAYLOAD.div_ceil(3) * 4 + 64 * 1024;
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct Request {

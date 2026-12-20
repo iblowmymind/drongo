@@ -58,6 +58,18 @@ pub struct Entry {
 const XNS_HARDWARE: &[&str] = &["DLion", "DLionTrident", "Dove", "DLight", "Duke", "Bounty"];
 const PUP_HARDWARE: &[&str] = &["Alto", "Dolphin", "Dorado"];
 
+impl Entry {
+    /// The entry as a profile line: `Key: DLion Boot 25200001000 X.boot`.
+    pub fn line(&self) -> String {
+        let kind = match self.file_type {
+            FileType::Microcode => "Microcode",
+            FileType::Germ => "Germ",
+            FileType::Boot => "Boot",
+        };
+        format!("Key: {} {kind} {:o} {}", self.hardware, self.number, self.name)
+    }
+}
+
 /// The entries of a profile, and a message for each line left out.
 pub fn parse_profile(text: &str) -> (Vec<Entry>, Vec<String>) {
     let (mut entries, mut problems) = (Vec::new(), Vec::new());
@@ -232,6 +244,34 @@ impl BootService {
         }
         self.stats.reset(microcode);
         *self.files.lock().unwrap_or_else(|p| p.into_inner()) = files;
+    }
+
+    /// Add `lines` (profile `Key:` entries) to the profile `profile` in the
+    /// working directory under a `-- heading` comment, replacing entries
+    /// with the same boot file numbers and keeping everything else.
+    pub fn merge_entries(&self, profile: &str, lines: &[String], heading: &str) -> Result<(), String> {
+        let (new, problems) = parse_profile(&lines.join("\n"));
+        if let Some(p) = problems.into_iter().next() {
+            return Err(p);
+        }
+        let path = self.find(profile).unwrap_or_else(|| self.dir.join(profile));
+        let old = std::fs::read(&path).map(|b| String::from_utf8_lossy(&b).into_owned()).unwrap_or_default();
+        let mut text: String = old
+            .split_inclusive(['\r', '\n'])
+            .filter(|line| {
+                let (e, _) = parse_profile(line);
+                !e.iter().any(|e| new.iter().any(|n| n.xns == e.xns && n.number == e.number))
+            })
+            .collect();
+        if !text.is_empty() && !text.ends_with(['\r', '\n']) {
+            text.push('\n');
+        }
+        text.push_str(&format!("-- {heading}\n"));
+        for e in lines {
+            text.push_str(e.trim());
+            text.push('\n');
+        }
+        crate::fs::write_atomic(&path, text.as_bytes()).map_err(|e| format!("Cannot write {profile}: {e}"))
     }
 
     /// The database as last activated.

@@ -84,32 +84,10 @@ fn add_boot_preset(s: &mut Session) -> Outcome {
         return Ok(());
     }
     let profile = s.server.profile(BOOT, "Profile File");
-    let path = s.server.boot.find(&profile).unwrap_or_else(|| s.server.boot.dir().join(&profile));
-    let old = std::fs::read(&path).map(|b| String::from_utf8_lossy(&b).into_owned()).unwrap_or_default();
-    let (new, _) = parse_profile(&entries.join("\n"));
-    let mut text: String = old
-        .split_inclusive(['\r', '\n'])
-        .filter(|line| {
-            let (e, _) = parse_profile(line);
-            !e.iter().any(|e| new.iter().any(|n| n.xns == e.xns && n.number == e.number))
-        })
-        .collect();
-    if !text.is_empty() && !text.ends_with(['\r', '\n']) {
-        text.push('\n');
+    if let Err(e) = s.server.boot.merge_entries(&profile, &entries, &format!("{} ({})", p.id, p.label)) {
+        return s.say(&e).map_err(super::Stop::from);
     }
-    text.push_str(&format!("-- {} ({})\n", p.id, p.label));
-    for e in &entries {
-        text.push_str(e);
-        text.push('\n');
-    }
-    if let Err(e) = crate::fs::write_atomic(&path, text.as_bytes()) {
-        return s.say(&format!("Cannot write {profile}: {e}")).map_err(super::Stop::from);
-    }
-    if s.server.state(Service::Boot) == Some(crate::server::Run::Started) {
-        let srv = s.server.clone();
-        srv.boot.activate(&profile, &|m| srv.log("Boot Service", m));
-        srv.refresh_services();
-    }
+    s.server.reload_boot_profile();
     s.say("Done").map_err(super::Stop::from)
 }
 

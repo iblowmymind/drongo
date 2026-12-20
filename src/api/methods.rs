@@ -169,7 +169,7 @@ pub static METHODS: &[Method] = &[
     m("print.printer.add", Scope::Admin, "Add a printer {name}.", more::print_printer_add),
     m("print.printer.delete", Scope::Admin, "Delete a printer and its spool {name}.", more::print_printer_delete),
     m("print.fonts", Scope::Read, "A printer's Interpress fonts {printer}.", more::print_fonts),
-    m("print.font.install", Scope::Admin, "Install an Interpress font {printer, name, data (base64)}.", more::print_font_install),
+    m("print.font.install", Scope::Admin, "Install a font, raw or NSInterop-wrapped {printer, name (its file name), data (base64)} -> {name installed}.", more::print_font_install),
     m("print.document.pdf", Scope::Read, "A printed document as PDF {id}; pdf is base64.", more::print_document_pdf),
     m("mail.mailboxes", Scope::Read, "Mailboxes and how many messages each holds.", mail_mailboxes),
     m("mail.mailbox.add", Scope::Admin, "Add a mailbox {name}.", mail_mailbox_add),
@@ -189,6 +189,8 @@ pub static METHODS: &[Method] = &[
     m("boot.statistics", Scope::Read, "Boot and microcode requests.", boot_statistics),
     m("boot.file.put", Scope::Admin, "Store a boot file in the working directory {name, data (base64)}.", more::boot_file_put),
     m("boot.file.delete", Scope::Admin, "Delete a boot file {name}.", more::boot_file_delete),
+    m("boot.profile.import", Scope::Admin, "Add a BootService.profile's entries to the server's profile and read it again {text, from} -> {entries, missing, problems}.", more::boot_profile_import),
+    m("boot.number.set", Scope::Admin, "Give a boot file a boot file number in the profile {hardware, type, number, file}.", more::boot_number_set),
     m("tokens.list", Scope::Admin, "Management tokens (never their secrets).", tokens_list),
     m("tokens.create", Scope::Admin, "Make a token {name, scope}; the secret is shown once.", tokens_create),
     m("tokens.delete", Scope::Admin, "Take a token away {name}.", tokens_delete),
@@ -920,7 +922,14 @@ fn irs_circuit_stop(c: &Call) -> Result<Value, Fault> {
 fn boot_files(c: &Call) -> Result<Value, Fault> {
     let b = &c.server.boot;
     let files: Vec<Value> = b.list("*").into_iter().map(|(name, mtime, len)| json!({"name": name, "modified": mtime, "length": len})).collect();
-    let profile: Vec<Value> = b.files().iter().map(|f| json!({"number": f.number, "xns": f.xns, "name": f.file})).collect();
+    // The profile as written, each entry saying whether its file is here.
+    let name = c.server.profile(profile::BOOT, "Profile File");
+    let text = b.find(&name).and_then(|p| std::fs::read(p).ok()).map(|t| String::from_utf8_lossy(&t).into_owned()).unwrap_or_default();
+    let profile: Vec<Value> = crate::boot_service::parse_profile(&text)
+        .0
+        .iter()
+        .map(|e| json!({"number": e.number, "xns": e.xns, "name": e.name, "hardware": e.hardware, "type": e.line().split_whitespace().nth(2), "here": e.name.starts_with(['[', '<']) || b.find(&e.name).is_some()}))
+        .collect();
     Ok(json!({"files": files, "profile": profile}))
 }
 

@@ -251,7 +251,7 @@ pub fn font_files(dir: &std::path::Path) -> Vec<(String, std::path::PathBuf)> {
         .filter_map(|e| {
             let file = e.file_name().to_str()?.to_string();
             let lower = file.to_ascii_lowercase();
-            let stem = [".ipfont", ".interpress", ".ip"].iter().find_map(|x| lower.ends_with(x).then(|| &file[..file.len() - x.len()])).unwrap_or(&file);
+            let stem = [".ipfont", ".interpress", ".ip", ".font"].iter().find_map(|x| lower.ends_with(x).then(|| &file[..file.len() - x.len()])).unwrap_or(&file);
             Some((stem.replace('.', "/"), e.path()))
         })
         .collect();

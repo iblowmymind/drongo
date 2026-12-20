@@ -317,8 +317,8 @@ pub fn print_font_install(c: &Call) -> Result<Value, Fault> {
         return Err(refused(format!("No printer {printer}.")));
     }
     let data = payload(c, "data")?;
-    c.server.spool.install_font(&printer, c.text("name")?, &data).map_err(refused)?;
-    Ok(Value::Null)
+    let name = c.server.spool.install_font(&printer, c.text("name")?, &data).map_err(refused)?;
+    Ok(json!({"name": name}))
 }
 
 /// print.document.pdf {id}: a printed document's PDF, base64.
@@ -358,6 +358,48 @@ pub fn mail_messages(c: &Call) -> Result<Value, Fault> {
 pub fn boot_file_put(c: &Call) -> Result<Value, Fault> {
     let data = payload(c, "data")?;
     c.server.boot.put(c.text("name")?.trim(), &data).map_err(refused)?;
+    // A file the profile names is served from now on.
+    c.server.reload_boot_profile();
+    Ok(Value::Null)
+}
+
+/// Add the entries of a profile from elsewhere (a BootService.profile on
+/// the Etherboot floppies) to this server's, replacing entries with the
+/// same numbers; says which of its files are not in the working directory.
+pub fn boot_profile_import(c: &Call) -> Result<Value, Fault> {
+    let text = c.text("text")?;
+    if text.len() > 1 << 20 {
+        return Err(bad("\"text\" is at most 1 MiB"));
+    }
+    let from = c.text_or("from", "an imported profile")?;
+    let (entries, problems) = crate::boot_service::parse_profile(text);
+    if entries.is_empty() {
+        return Err(refused(format!("{from} has no boot file entries.")));
+    }
+    let lines: Vec<String> = entries.iter().map(crate::boot_service::Entry::line).collect();
+    let profile = c.server.profile(crate::prefix::profile::BOOT, "Profile File");
+    c.server.boot.merge_entries(&profile, &lines, &format!("From {from}")).map_err(refused)?;
+    c.server.reload_boot_profile();
+    let mut missing: Vec<&str> = entries.iter().map(|e| e.name.as_str()).filter(|n| !n.starts_with(['[', '<']) && c.server.boot.find(n).is_none()).collect();
+    missing.sort_unstable();
+    missing.dedup();
+    Ok(json!({"entries": entries.len(), "missing": missing, "problems": problems}))
+}
+
+/// Give one boot file a number: a profile entry, replacing any with that
+/// number.
+pub fn boot_number_set(c: &Call) -> Result<Value, Fault> {
+    let file = c.text("file")?.trim();
+    let number = c.number("number")?.ok_or_else(|| bad("\"number\" (a number) is required"))?;
+    let line = format!("Key: {} {} {number:o} {file}", c.text("hardware")?.trim(), c.text("type")?.trim());
+    let (entries, problems) = crate::boot_service::parse_profile(&line);
+    if let Some(p) = problems.into_iter().next() {
+        return Err(refused(p));
+    }
+    let Some(e) = entries.first() else { return Err(bad("not a boot file entry")) };
+    let profile = c.server.profile(crate::prefix::profile::BOOT, "Profile File");
+    c.server.boot.merge_entries(&profile, &[e.line()], "Set from the manager").map_err(refused)?;
+    c.server.reload_boot_profile();
     Ok(Value::Null)
 }
 

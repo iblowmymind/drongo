@@ -323,12 +323,47 @@ fn write_entry(i: &Item, id: u32, parent: u32, stored: u32, out: &mut Vec<u8>) {
     put32(out, start + 8, size);
 }
 
+/// The letters NSTranslateImpl writes after an escape, by the code
+/// they stand for.
+const CODE: &[u8] = b"0123456789ABCDEFGHIJKLMNOPQRSTUV_WXYZabcdefghijklmnopqrstuvwxyz.#%,+";
+/// The characters a PC name can't hold, escaped as ':' and their place
+/// here (in CODE).
+const ESC: &[u8] = b"\x00\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d\x0e\x0f\
+                     \x10\x11\x12\x13\x14\x15\x16\x17\x18\x19\x1a\x1b\x1c\x1d\x1e\x1f \
+                     !\"$&'()*-/;<>?[\\]^`{|}~\x7f";
+
+/// The NS name a PC-safe file name stands for (the inverse of
+/// `tar_name`): "Xerox.XC1:e1:e1.Modern" is "Xerox.XC1-1-1.Modern".  A
+/// stray escape is kept as it is.
+pub fn name_from_pc(file: &[u8]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(file.len());
+    let mut i = 0;
+    while let Some(&b) = file.get(i) {
+        let next = file.get(i + 1).copied();
+        let code = next.and_then(|n| CODE.iter().position(|&c| c == n));
+        let decoded = match (b, next) {
+            (b':' | b'=' | b'@', Some(n)) if n == b => Some(b),
+            (b':', _) => code.and_then(|k| ESC.get(k).copied()),
+            (b'=', _) => code.and_then(|k| u8::try_from(k).ok()).filter(|k| *k < 0x40).map(|k| 0xC0 + k),
+            (b'@', _) => code.and_then(|k| u8::try_from(k).ok()).filter(|k| *k < 0x40).map(|k| 0x80 + k),
+            _ => None,
+        };
+        match decoded {
+            Some(d) => {
+                out.push(d);
+                i += 2;
+            }
+            None => {
+                out.push(b);
+                i += 1;
+            }
+        }
+    }
+    out
+}
+
 /// NSTranslateImpl's PC-safe form of a name for a tar header.
 fn tar_name(name: &[u8]) -> Vec<u8> {
-    const CODE: &[u8] = b"0123456789ABCDEFGHIJKLMNOPQRSTUV_WXYZabcdefghijklmnopqrstuvwxyz.#%,+";
-    const ESC: &[u8] = b"\x00\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d\x0e\x0f\
-                         \x10\x11\x12\x13\x14\x15\x16\x17\x18\x19\x1a\x1b\x1c\x1d\x1e\x1f \
-                         !\"$&'()*-/;<>?[\\]^`{|}~\x7f";
     let mut out = Vec::new();
     for &b in name {
         let unit: Vec<u8> = match b {
@@ -381,6 +416,15 @@ pub fn write(i: &Item, stored: u32) -> Vec<u8> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_pc_file_name_reads_back_as_the_ns_name_it_was_made_from() {
+        assert_eq!(super::name_from_pc(b"Xerox.XC1:e1:e1.Elite.Printwheel"), b"Xerox.XC1-1-1.Elite.Printwheel");
+        for name in [&b"Report: draft (2) = final?"[..], b"Caf\xe9 \x80x", b"plain"] {
+            assert_eq!(super::name_from_pc(&super::tar_name(name)), name, "{:?}", super::tar_name(name));
+        }
+        assert_eq!(super::name_from_pc(b"odd:"), b"odd:", "a stray escape stays");
+    }
+
     use super::*;
 
     fn file(name: &str, data: &[u8]) -> Item {

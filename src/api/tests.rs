@@ -358,7 +358,7 @@ fn printers_fonts_boot_files_and_mail_are_managed_with_base64_payloads() {
     let r = call(&s, &admin, "print.printer.add", json!({"name": "Laser"}));
     assert!(r.get("error").is_none(), "{r}");
     let r = call(&s, &admin, "print.font.install", json!({"printer": "Laser", "name": "Junk", "data": methods::base64(b"not a font")}));
-    assert!(r["error"]["message"].as_str().unwrap().starts_with("Not an Interpress font"), "{r}");
+    assert_eq!(r["error"]["message"], "Please check if the file is a font file.", "{r}");
     let r = call(&s, &admin, "print.font.install", json!({"printer": "Laser", "name": "Junk", "data": "***"}));
     assert_eq!(r["error"]["code"], methods::INVALID_PARAMS, "{r}");
     assert_eq!(call(&s, &admin, "print.fonts", json!({"printer": "Laser"}))["result"], json!([]));
@@ -421,4 +421,67 @@ fn an_open_executive_hides_a_typed_password_and_belongs_to_its_token() {
     }
     assert!(out.contains("Password:  ******"), "stars for the password: {out}");
     assert!(!out.contains("secret"), "{out}");
+}
+
+#[test]
+fn a_file_of_several_megabytes_goes_over_http_as_the_payload_limit_allows() {
+    let s = server("http-big");
+    let addr = serve(&s).unwrap();
+    let secret = tokens::create(&s.prefix.config, "Big", Scope::Admin).unwrap();
+    let data = vec![0x5a_u8; 3 << 20];
+    let body = json!({"jsonrpc": "2.0", "id": 1, "method": "boot.file.put", "params": {"name": "Big.boot", "data": methods::base64(&data)}}).to_string();
+    let mut c = TcpStream::connect(addr).unwrap();
+    write!(c, "POST /rpc HTTP/1.1\r\nHost: x\r\nAuthorization: Bearer {secret}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len()).unwrap();
+    let mut out = String::new();
+    c.read_to_string(&mut out).unwrap();
+    assert!(out.starts_with("HTTP/1.1 200 OK") && out.contains("\"result\":null"), "{}", &out[..out.len().min(300)]);
+    assert_eq!(s.boot.find("Big.boot").map(|p| std::fs::metadata(p).unwrap().len()), Some(3 << 20));
+}
+
+#[test]
+fn an_imported_boot_profile_joins_the_servers_and_says_which_files_are_missing() {
+    let s = server("boot-import");
+    let admin = token(&s, "Admin", Scope::Admin);
+    let mine = call(&s, &admin, "boot.number.set", json!({"hardware": "Dove", "type": "Boot", "number": 0xAA00_0800_u64, "file": "Mine.boot"}));
+    assert_eq!(mine["result"], Value::Null, "{mine}");
+    call(&s, &admin, "boot.file.put", json!({"name": "Dove.germ", "data": methods::base64(b"germ")}));
+    let text = "[Boot Service]\n-- 6085\nKey: Dove Germ 25200004030 Dove.germ\nKey: Dove Boot 25200004040 SimpleNetExecDove.boot\nKey: Nonsense\n";
+    let r = call(&s, &admin, "boot.profile.import", json!({"text": text, "from": "BootService.profile"}));
+    assert_eq!(r["result"]["entries"], 2, "{r}");
+    assert_eq!(r["result"]["missing"], json!(["SimpleNetExecDove.boot"]));
+    assert_eq!(r["result"]["problems"].as_array().unwrap().len(), 1, "the bad line is reported");
+    let files = call(&s, &admin, "boot.files", Value::Null);
+    let profile = files["result"]["profile"].as_array().unwrap();
+    let find = |n: &str| profile.iter().find(|e| e["name"] == n).cloned().unwrap_or(Value::Null);
+    assert_eq!(find("Mine.boot")["number"], 0xAA00_0800_u64, "the server's own entry stays: {files}");
+    assert_eq!(find("Dove.germ")["type"], "Germ");
+    assert_eq!(find("Dove.germ")["here"], true);
+    assert_eq!(find("SimpleNetExecDove.boot")["here"], false);
+    let bad = call(&s, &admin, "boot.number.set", json!({"hardware": "Toaster", "type": "Boot", "number": 1, "file": "X.boot"}));
+    assert!(bad["error"]["message"].as_str().unwrap().contains("hardware"), "{bad}");
+}
+
+#[test]
+fn fonts_install_wrapped_in_nsinterop_or_raw_under_the_name_their_file_gives() {
+    let s = server("fonts");
+    let admin = token(&s, "Admin", Scope::Admin);
+    call(&s, &admin, "print.printer.add", json!({"name": "Laser"}));
+    // A printer font as GlobalView's InterpressPrinterFonts carry it: NS
+    // type 4298, wrapped, named inside the wrapper.
+    let mut raster = vec![0x10, 0x0c, 0x00, 0x01, 5];
+    raster.extend_from_slice(b"ELITE");
+    let wrapped = crate::pcfa::write(&crate::pcfa::Item { name: b"Xerox.XC1-1-1.Elite.Printwheel".to_vec(), file_type: 4298, data: raster.clone(), ..Default::default() }, 3_000_000_000);
+    let r = call(&s, &admin, "print.font.install", json!({"printer": "Laser", "name": "Xerox.XC1:e1:e1.Elite.Printwheel", "data": methods::base64(&wrapped)}));
+    assert_eq!(r["result"]["name"], "Xerox.XC1-1-1.Elite.Printwheel", "{r}");
+    // A raw Interpress master: its PC file name gives its name.
+    let master = b"Interpress/Xerox/3.0 BEGIN {} END";
+    let r = call(&s, &admin, "print.font.install", json!({"printer": "Laser", "name": "Xerox.XC1:e3:e3.Modern.ip", "data": methods::base64(master)}));
+    assert_eq!(r["result"]["name"], "Xerox.XC1-3-3.Modern", "{r}");
+    // A wrapped file of another type is not a font.
+    let doc = crate::pcfa::write(&crate::pcfa::Item { name: b"Memo".to_vec(), file_type: 2, data: raster, ..Default::default() }, 3_000_000_000);
+    let r = call(&s, &admin, "print.font.install", json!({"printer": "Laser", "name": "Memo", "data": methods::base64(&doc)}));
+    assert_eq!(r["error"]["message"], "Please check if the file is a font file.", "{r}");
+    let fonts = call(&s, &admin, "print.fonts", json!({"printer": "Laser"}));
+    let names: Vec<&str> = fonts["result"].as_array().unwrap().iter().filter_map(|f| f["name"].as_str()).collect();
+    assert_eq!(names, ["Xerox/XC1-1-1/Elite/Printwheel", "Xerox/XC1-3-3/Modern"], "{fonts}");
 }
