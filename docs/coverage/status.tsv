@@ -1667,3 +1667,115 @@ IRSUtilityImpl	read	formatting helpers for the IRS Executive (network numbers, a
 NetMgtMailImpl	read	posts a network-management report file as mail through MailTransportExtras to a name; Drongo mails no reports
 PathOpsImpl	n/a	opens a directory path on the local file system (NSFileNameInternal) for stable files
 StableFileImpl	n/a	stable configuration files (read, write, retrieve and store over NSDataStream for backup); Drongo keeps irs/config.db
+ECSOperatorCommandImpl2	checked	Add/Change/Delete RS232C Port: use menu sets the line type (word 15: 2 SNA, 3 BSC for IBM BSC, Siemens and the later families); autodialer/encoding/idle only when 2 (the_later_families_ports_are_bsc_lines_and_their_hosts_ask_the_bsc_questions)
+ECSOperatorCommandImpl1	checked	Add/Change/Delete/List Communication Interface Unit: name, description, boards, processor number, inactive question; list line "<1>  Net <2>, Processor <3>, <4>" (ports_on_a_communication_interface_unit_are_numbered_by_board_and_listed_under_it)
+ECSOperatorCommandImpl3	read	Describe RS232C Port with the port's default host (entry 8 Siemens, done; entries 9/10 IBM and Fujitsu family not read)
+ECSOperatorCommandImpl5	checked	Verify Clearinghouse Entries: ports, IBM and Siemens hosts only (the_later_families_hosts_are_registered_with_their_type_and_property_60_but_not_verified)
+ECSOperator	read	registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing
+ECSOperatorPrivImpl	checked	later families' Start/Stop emulation (the_later_families_say_their_commands_words_and_a_quiescing_emulation_can_only_be_stopped)
+ECSOperatorSupportImpl	read	service start: boots 873 CIUs with the X873 images, activates ports, self registration, software-option checks (out of scope); hardware messages only
+ECSOperatorSupportImpl2	checked	IBM emulation start/stop states 1-4 and texts (exec/ecs/hosts tests)
+ECSOperatorSupportImpl3	read	dial-in ports handed to the Greeter (GateTeletype, Greeter[0-3]); Drongo's dial-in address goes to the Greeter or the local ITS
+ECSOperatorSupportImpl4	read	Siemens emulation start/stop texts, as Impl2
+ECSOperatorSupportImpl6	checked	later families' "Start/Stop ... Emulation" texts; Services' bug setting all four states to stopped not copied
+ECSOperatorMonitor	n/a	monitor lock (Mesa process plumbing)
+ECServiceDataImpl	n/a	stable data access (StableData[0-3]); Drongo keeps ecs config.db
+ECSMessagesImpl	read	keys 2500-2649 = ExternalCommunicationService msg 1-150
+IBMHostMessagesImpl	read	keys 2710-2793 = msg 260-343
+SiemensHostMessagesImpl	read	keys 2820-2849 = msg 344-373
+FujiHostMessagesImpl	read	keys 2870-2978 = msg 151-259
+FujiHostPrivateImpl	checked	later families' Add/Change controllers: SDLC or BSC prompts by the port's line type (exec/ecs/hosts tests)
+IbmHostStableDataImpl	n/a	host records in stable storage; Drongo keeps hosts in ecs config.db
+SiemensHostStableDataImpl	n/a	host records in stable storage; Drongo keeps hosts in ecs config.db
+FujiHostStableDataImpl	n/a	host records in stable storage; Drongo keeps hosts in ecs config.db
+CIUConfigureImpl	n/a	writes the 873 CIU boot configuration files on the volume; Drongo boots no 873 (its CIU ports are TCP lines)
+CIUBootWriteFileImpl	n/a	writes CIU boot images to NSFile; no 873 hardware
+ExternalCommunicationSDF	read	announces the External Communication Service to NSService; Drongo lists it in its catalog
+X873AsynDrv	n/a	873 CIU microcode image (data only)
+X873AsynNHdlcDrv	n/a	873 CIU microcode image (data only)
+X873HayesDial	n/a	873 CIU dialer microcode (data only)
+X873HdlcDrv	n/a	873 CIU microcode image (data only)
+X873LF1	n/a	873 CIU microcode image (data only)
+X873LF2	n/a	873 CIU microcode image (data only)
+X873LF3	n/a	873 CIU microcode image (data only)
+X873LF4A	n/a	873 CIU microcode image (data only)
+X873LF4B	n/a	873 CIU microcode image (data only)
+X873RVadicDial	n/a	873 CIU dialer microcode (data only)
+X873VenTelDial	n/a	873 CIU dialer microcode (data only)
+AskPortInfoImpl	read	the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts
+AskPortInfoMessagesImpl	read	registers CommunicationServicesArea keys 0x22c4 on, each from a table entry, not in file order (0x2353-0x2355 = msg 146/144/145); keys mapped by use
+ShowPortImpl	read	Describe RS232C Port and the statistics' port header lines (texts unmapped keys 0x2398-0x23b7); Drongo prints its own "Label: value" lines
+ShowPortMessagesImpl	read	registers the ShowPort keys of CommunicationServicesArea
+PortCIUStableDataImpl	n/a	port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db
+DeletePorts	read	Delete RS232C Port / Delete Any RS232C Port: Clearinghouse entry deleted with the port; Drongo says "You MUST manually delete the entry ..." on failure
+UpdateCHImpl	read	Clearinghouse add/change/delete for ports and hosts, failures as "Name could not be updated in Clearinghouse: <1> reports <2>" (msg 120-136), as Drongo prints
+CHKludgeImpl	n/a	builds a description string for UpdateCHExtras (helper)
+RS232CLoader	n/a	loads the RS-232-C face and message file at boot
+ModemInitializeImpl	n/a	modem initialisation strings for the hardware lines
+CIUBooterImpl	n/a	boots 873 CIUs over the network; Drongo's CIU ports are TCP lines
+CIUBootInternalImpl	n/a	873 CIU boot protocol
+CIUBootReadFileImpl	n/a	reads CIU boot images
+CIUDialupMgrImpl	n/a	dial-up lines on a CIU (hardware)
+DialupImpl	n/a	autodialer control (Racal-Vadic, Ven-Tel, Hayes, RS366); Drongo's lines are TCP
+RS232CDriverA	n/a	RS-232-C channel driver
+RS232CDriverB	n/a	RS-232-C channel driver
+GateFramerInstance	n/a	byte framing for the line drivers
+GateStreamMgr	n/a	gate streams over the hardware lines; Drongo's gateway uses TCP lines
+GateStreamMgrInstance	n/a	gate stream instances (line plumbing)
+GateStreamParametersImpl	n/a	line parameters for the gate drivers
+GateTeletype	n/a	teletype gate over a hardware line; Drongo's async lines are TCP with Telnet negotiation
+QImpl	n/a	queue plumbing for the line drivers
+RSTransducerInstance	n/a	RS-232-C transducer (line plumbing)
+BscBufferImpl	n/a	BSC line protocol driver; Drongo has no BSC line
+BscConvertImpl	n/a	BSC line protocol driver; Drongo has no BSC line
+BscDriverImpl	n/a	BSC line protocol driver; Drongo has no BSC line
+BscDriverObjectImpl	n/a	BSC line protocol driver; Drongo has no BSC line
+BscImpl1	n/a	BSC line protocol driver; Drongo has no BSC line
+BscImpl2	n/a	BSC line protocol driver; Drongo has no BSC line
+BscLoggerImpl	n/a	BSC line protocol driver; Drongo has no BSC line
+BscReceiveDriverImpl	n/a	BSC line protocol driver; Drongo has no BSC line
+BscSendDriverImpl	n/a	BSC line protocol driver; Drongo has no BSC line
+BscStateDriverImpl	n/a	BSC line protocol driver; Drongo has no BSC line
+BscStateDriverImpl2	n/a	BSC line protocol driver; Drongo has no BSC line
+BscStateDriverImpl3	n/a	BSC line protocol driver; Drongo has no BSC line
+BscStateDriverImpl4	n/a	BSC line protocol driver; Drongo has no BSC line
+BscStateTableImpl1	n/a	BSC line protocol driver; Drongo has no BSC line
+BscStateTableImpl2	n/a	BSC line protocol driver; Drongo has no BSC line
+BscStateTableImpl3	n/a	BSC line protocol driver; Drongo has no BSC line
+BscTimerImpl	n/a	BSC line protocol driver; Drongo has no BSC line
+MuxImpl	n/a	polled BSC (3270) multiplexer; Drongo reaches IBM hosts over TN3270
+PBSCDriverImpl	n/a	polled BSC driver; Drongo reaches IBM hosts over TN3270
+SelectPollImpl	n/a	polled BSC select/poll; Drongo reaches IBM hosts over TN3270
+StateTableImpl	n/a	polled BSC state table
+SiemensMSV1DriverImpl	n/a	Siemens MSV1 line driver; Drongo has no way out to a Siemens host
+SiemensMuxImpl	n/a	Siemens MSV1 multiplexer
+SiemensSelectPollImpl	n/a	Siemens MSV1 select/poll
+SiemensStateTableImpl	n/a	Siemens MSV1 state table
+SDLCDriverImpl	n/a	SDLC line driver; Drongo reaches IBM hosts over TN3270
+SNA3270NetMgtImpl	read	SNA statistics record (users, devices, errors) read by Show RS232C Port Statistics; Drongo keeps its own counters
+SNABufferImpl	n/a	SNA buffers
+SNABufferMgr	n/a	SNA buffer manager
+SNADispatcherImpl	n/a	SNA PU/LU dispatching over SDLC; Drongo uses TN3270
+SNAEventImpl	n/a	SNA events
+SNALUExecImpl	n/a	SNA LU sessions; Drongo uses TN3270
+SNALUManagerImpl	n/a	SNA LU sessions; Drongo uses TN3270
+SNALUSessionImpl1	n/a	SNA LU sessions; Drongo uses TN3270
+SNALUSessionImpl2	n/a	SNA LU sessions; Drongo uses TN3270
+SNAPUImpl	n/a	SNA physical unit
+SNAStateTableImpl	n/a	SNA state table
+SNAStoppingImpl	n/a	SNA shutdown
+CIUAlohaImpl	n/a	CIU communication (hardware)
+CIUHeadImpl	n/a	CIU head (hardware)
+CIUHeadMgrImpl	n/a	CIU head manager (hardware)
+CIUNameLookupImpl	n/a	CIU name lookup over the CIU link (hardware)
+CIUPacketsImpl	n/a	CIU packets (hardware)
+CIUStreamImpl	n/a	CIU streams (hardware)
+MultiIndividualRS232CHeadDLionImpl1	n/a	Dandelion multi-port RS-232-C head (hardware)
+MultiIndividualRS232CHeadDLionImpl2	n/a	Dandelion multi-port RS-232-C head (hardware)
+MultiRS232CHeadDLion	n/a	Dandelion multi-port RS-232-C head (hardware)
+MultiRS366HeadDLion	n/a	RS-366 dialer head (hardware)
+RS232CHeadDLion	n/a	Dandelion RS-232-C head (hardware)
+RS232CSubDriver	n/a	RS-232-C sub-driver (hardware)
+RS366HeadDLion	n/a	RS-366 dialer head (hardware)
+RS366SubDriver	n/a	RS-366 sub-driver (hardware)
+TellSccMicrocodeImpl	n/a	SCC microcode for the multi-port head (hardware)

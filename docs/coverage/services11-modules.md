@@ -217,137 +217,137 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | XC82ToStandardImpl | ServicesBaseConfig/NSStringConvertConfig | 2 | src/exec | n/a (character set conversion (XC82 to standard)) |
 | XFormatSCSImpl | ServicesBaseConfig/NSStringConfig | 4 | src/exec | n/a (format library glue) |
 
-## External Communication (7/127)
+## External Communication (108/127)
 
 | Module | Configuration | Entries | Drongo | Status |
 |---|---|---|---|---|
-| AskPortInfoImpl | RS232CCommon/RS232CMisc | 55 | src/ecs.rs | **open** |
-| AskPortInfoMessagesImpl | RS232CCommon/RS232CMisc | 2 | src/ecs.rs | **open** |
-| BscBufferImpl | RS232CCommon/GateStreamBSCDriver | 5 | src/ecs.rs | **open** |
-| BscConvertImpl | RS232CCommon/GateStreamBSCDriver | 3 | src/ecs.rs | **open** |
-| BscDriverImpl | RS232CCommon/GateStreamBSCDriver | 6 | src/ecs.rs | **open** |
-| BscDriverObjectImpl | RS232CCommon/GateStreamBSCDriver | 16 | src/ecs.rs | **open** |
-| BscImpl1 | RS232CCommon/GateStreamBSCDriver | 11 | src/ecs.rs | **open** |
-| BscImpl2 | RS232CCommon/GateStreamBSCDriver | 2 | src/ecs.rs | **open** |
-| BscLoggerImpl | RS232CCommon/GateStreamBSCDriver | 4 | src/ecs.rs | **open** |
-| BscReceiveDriverImpl | RS232CCommon/GateStreamBSCDriver | 27 | src/ecs.rs | **open** |
-| BscSendDriverImpl | RS232CCommon/GateStreamBSCDriver | 5 | src/ecs.rs | **open** |
-| BscStateDriverImpl | RS232CCommon/GateStreamBSCDriver | 31 | src/ecs.rs | **open** |
-| BscStateDriverImpl2 | RS232CCommon/GateStreamBSCDriver | 32 | src/ecs.rs | **open** |
-| BscStateDriverImpl3 | RS232CCommon/GateStreamBSCDriver | 26 | src/ecs.rs | **open** |
-| BscStateDriverImpl4 | RS232CCommon/GateStreamBSCDriver | 35 | src/ecs.rs | **open** |
-| BscStateTableImpl1 | RS232CCommon/GateStreamBSCDriver | 10 | src/ecs.rs | **open** |
-| BscStateTableImpl2 | RS232CCommon/GateStreamBSCDriver | 8 | src/ecs.rs | **open** |
-| BscStateTableImpl3 | RS232CCommon/GateStreamBSCDriver | 2 | src/ecs.rs | **open** |
-| BscTimerImpl | RS232CCommon/GateStreamBSCDriver | 6 | src/ecs.rs | **open** |
-| CHKludgeImpl | RS232CCommon/RS232CMisc | 3 | src/ecs.rs | **open** |
-| CIUAlohaImpl | CIUMultiRS232CHeads/CIUComm | 37 | n/a (CIU hardware) | **open** |
-| CIUAlohaImpl | CIURS232CHeadsDLion/CIUComm | 37 | n/a (RS232C hardware) | **open** |
-| CIUBootInternalImpl | RS232CCommon/CIUBootImpl | 16 | src/ecs.rs | **open** |
-| CIUBootReadFileImpl | RS232CCommon/CIUBootImpl | 8 | src/ecs.rs | **open** |
-| CIUBootWriteFileImpl | ECServiceConfig | 6 | src/ecs.rs, src/exec/ecs.rs | **open** |
-| CIUBooterImpl | RS232CCommon/CIUBootImpl | 31 | src/ecs.rs | **open** |
-| CIUConfigureImpl | ECServiceConfig | 16 | src/ecs.rs, src/exec/ecs.rs | **open** |
-| CIUDialupMgrImpl | RS232CCommon/CIUDialupMgr | 4 | src/ecs.rs | **open** |
-| CIUHeadImpl | CIUMultiRS232CHeads/CIUHead | 32 | n/a (CIU hardware) | **open** |
-| CIUHeadImpl | CIURS232CHeadsDLion/CIUHead | 32 | n/a (RS232C hardware) | **open** |
-| CIUHeadMgrImpl | CIUMultiRS232CHeads/CIUHead | 33 | n/a (CIU hardware) | **open** |
-| CIUHeadMgrImpl | CIURS232CHeadsDLion/CIUHead | 33 | n/a (RS232C hardware) | **open** |
-| CIUNameLookupImpl | CIUMultiRS232CHeads/CIUComm | 12 | n/a (CIU hardware) | **open** |
-| CIUNameLookupImpl | CIURS232CHeadsDLion/CIUComm | 12 | n/a (RS232C hardware) | **open** |
-| CIUPacketsImpl | CIUMultiRS232CHeads/CIUComm | 15 | n/a (CIU hardware) | **open** |
-| CIUPacketsImpl | CIURS232CHeadsDLion/CIUComm | 15 | n/a (RS232C hardware) | **open** |
-| CIUStreamImpl | CIUMultiRS232CHeads/CIUComm | 23 | n/a (CIU hardware) | **open** |
-| CIUStreamImpl | CIURS232CHeadsDLion/CIUComm | 23 | n/a (RS232C hardware) | **open** |
-| DeletePorts | RS232CCommon/RS232CMisc | 10 | src/ecs.rs | **open** |
-| DialupImpl | RS232CCommon/RS232CIO | 39 | src/ecs.rs | **open** |
-| ECSMessagesImpl | ECServiceConfig | 3 | src/ecs.rs, src/exec/ecs.rs | **open** |
-| ECSOperator | ECServiceConfig | 55 | src/ecs.rs, src/exec/ecs.rs | **open** |
-| ECSOperatorCommandImpl1 | ECServiceConfig | 16 | src/ecs.rs, src/exec/ecs.rs | **open** |
-| ECSOperatorCommandImpl2 | ECServiceConfig | 30 | src/ecs.rs, src/exec/ecs.rs | **open** |
-| ECSOperatorCommandImpl3 | ECServiceConfig | 24 | src/ecs.rs, src/exec/ecs.rs | **open** |
+| AskPortInfoImpl | RS232CCommon/RS232CMisc | 55 | src/ecs.rs | read (the port prompts (data bits, parity, stop bits, speeds 50-19200, duplex, XOn/XOff, DCE/DTE, autodialer types, nrz/nrzi, marks/flags, access group, CIU and board choice); Drongo asks the same texts) |
+| AskPortInfoMessagesImpl | RS232CCommon/RS232CMisc | 2 | src/ecs.rs | read (registers CommunicationServicesArea keys 0x22c4 on, each from a table entry, not in file order (0x2353-0x2355 = msg 146/144/145); keys mapped by use) |
+| BscBufferImpl | RS232CCommon/GateStreamBSCDriver | 5 | src/ecs.rs | n/a (BSC line protocol driver; Drongo has no BSC line) |
+| BscConvertImpl | RS232CCommon/GateStreamBSCDriver | 3 | src/ecs.rs | n/a (BSC line protocol driver; Drongo has no BSC line) |
+| BscDriverImpl | RS232CCommon/GateStreamBSCDriver | 6 | src/ecs.rs | n/a (BSC line protocol driver; Drongo has no BSC line) |
+| BscDriverObjectImpl | RS232CCommon/GateStreamBSCDriver | 16 | src/ecs.rs | n/a (BSC line protocol driver; Drongo has no BSC line) |
+| BscImpl1 | RS232CCommon/GateStreamBSCDriver | 11 | src/ecs.rs | n/a (BSC line protocol driver; Drongo has no BSC line) |
+| BscImpl2 | RS232CCommon/GateStreamBSCDriver | 2 | src/ecs.rs | n/a (BSC line protocol driver; Drongo has no BSC line) |
+| BscLoggerImpl | RS232CCommon/GateStreamBSCDriver | 4 | src/ecs.rs | n/a (BSC line protocol driver; Drongo has no BSC line) |
+| BscReceiveDriverImpl | RS232CCommon/GateStreamBSCDriver | 27 | src/ecs.rs | n/a (BSC line protocol driver; Drongo has no BSC line) |
+| BscSendDriverImpl | RS232CCommon/GateStreamBSCDriver | 5 | src/ecs.rs | n/a (BSC line protocol driver; Drongo has no BSC line) |
+| BscStateDriverImpl | RS232CCommon/GateStreamBSCDriver | 31 | src/ecs.rs | n/a (BSC line protocol driver; Drongo has no BSC line) |
+| BscStateDriverImpl2 | RS232CCommon/GateStreamBSCDriver | 32 | src/ecs.rs | n/a (BSC line protocol driver; Drongo has no BSC line) |
+| BscStateDriverImpl3 | RS232CCommon/GateStreamBSCDriver | 26 | src/ecs.rs | n/a (BSC line protocol driver; Drongo has no BSC line) |
+| BscStateDriverImpl4 | RS232CCommon/GateStreamBSCDriver | 35 | src/ecs.rs | n/a (BSC line protocol driver; Drongo has no BSC line) |
+| BscStateTableImpl1 | RS232CCommon/GateStreamBSCDriver | 10 | src/ecs.rs | n/a (BSC line protocol driver; Drongo has no BSC line) |
+| BscStateTableImpl2 | RS232CCommon/GateStreamBSCDriver | 8 | src/ecs.rs | n/a (BSC line protocol driver; Drongo has no BSC line) |
+| BscStateTableImpl3 | RS232CCommon/GateStreamBSCDriver | 2 | src/ecs.rs | n/a (BSC line protocol driver; Drongo has no BSC line) |
+| BscTimerImpl | RS232CCommon/GateStreamBSCDriver | 6 | src/ecs.rs | n/a (BSC line protocol driver; Drongo has no BSC line) |
+| CHKludgeImpl | RS232CCommon/RS232CMisc | 3 | src/ecs.rs | n/a (builds a description string for UpdateCHExtras (helper)) |
+| CIUAlohaImpl | CIUMultiRS232CHeads/CIUComm | 37 | n/a (CIU hardware) | n/a (CIU communication (hardware)) |
+| CIUAlohaImpl | CIURS232CHeadsDLion/CIUComm | 37 | n/a (RS232C hardware) | n/a (CIU communication (hardware)) |
+| CIUBootInternalImpl | RS232CCommon/CIUBootImpl | 16 | src/ecs.rs | n/a (873 CIU boot protocol) |
+| CIUBootReadFileImpl | RS232CCommon/CIUBootImpl | 8 | src/ecs.rs | n/a (reads CIU boot images) |
+| CIUBootWriteFileImpl | ECServiceConfig | 6 | src/ecs.rs, src/exec/ecs.rs | n/a (writes CIU boot images to NSFile; no 873 hardware) |
+| CIUBooterImpl | RS232CCommon/CIUBootImpl | 31 | src/ecs.rs | n/a (boots 873 CIUs over the network; Drongo's CIU ports are TCP lines) |
+| CIUConfigureImpl | ECServiceConfig | 16 | src/ecs.rs, src/exec/ecs.rs | n/a (writes the 873 CIU boot configuration files on the volume; Drongo boots no 873 (its CIU ports are TCP lines)) |
+| CIUDialupMgrImpl | RS232CCommon/CIUDialupMgr | 4 | src/ecs.rs | n/a (dial-up lines on a CIU (hardware)) |
+| CIUHeadImpl | CIUMultiRS232CHeads/CIUHead | 32 | n/a (CIU hardware) | n/a (CIU head (hardware)) |
+| CIUHeadImpl | CIURS232CHeadsDLion/CIUHead | 32 | n/a (RS232C hardware) | n/a (CIU head (hardware)) |
+| CIUHeadMgrImpl | CIUMultiRS232CHeads/CIUHead | 33 | n/a (CIU hardware) | n/a (CIU head manager (hardware)) |
+| CIUHeadMgrImpl | CIURS232CHeadsDLion/CIUHead | 33 | n/a (RS232C hardware) | n/a (CIU head manager (hardware)) |
+| CIUNameLookupImpl | CIUMultiRS232CHeads/CIUComm | 12 | n/a (CIU hardware) | n/a (CIU name lookup over the CIU link (hardware)) |
+| CIUNameLookupImpl | CIURS232CHeadsDLion/CIUComm | 12 | n/a (RS232C hardware) | n/a (CIU name lookup over the CIU link (hardware)) |
+| CIUPacketsImpl | CIUMultiRS232CHeads/CIUComm | 15 | n/a (CIU hardware) | n/a (CIU packets (hardware)) |
+| CIUPacketsImpl | CIURS232CHeadsDLion/CIUComm | 15 | n/a (RS232C hardware) | n/a (CIU packets (hardware)) |
+| CIUStreamImpl | CIUMultiRS232CHeads/CIUComm | 23 | n/a (CIU hardware) | n/a (CIU streams (hardware)) |
+| CIUStreamImpl | CIURS232CHeadsDLion/CIUComm | 23 | n/a (RS232C hardware) | n/a (CIU streams (hardware)) |
+| DeletePorts | RS232CCommon/RS232CMisc | 10 | src/ecs.rs | read (Delete RS232C Port / Delete Any RS232C Port: Clearinghouse entry deleted with the port; Drongo says "You MUST manually delete the entry ..." on failure) |
+| DialupImpl | RS232CCommon/RS232CIO | 39 | src/ecs.rs | n/a (autodialer control (Racal-Vadic, Ven-Tel, Hayes, RS366); Drongo's lines are TCP) |
+| ECSMessagesImpl | ECServiceConfig | 3 | src/ecs.rs, src/exec/ecs.rs | read (keys 2500-2649 = ExternalCommunicationService msg 1-150) |
+| ECSOperator | ECServiceConfig | 55 | src/ecs.rs, src/exec/ecs.rs | read (registers the ECS commands; Start/Stop emulation (entries 14, 31-47) and Verify (41) read and checked in exec/ecs/hosts tests; other entries are command plumbing) |
+| ECSOperatorCommandImpl1 | ECServiceConfig | 16 | src/ecs.rs, src/exec/ecs.rs | checked (Add/Change/Delete/List Communication Interface Unit: name, description, boards, processor number, inactive question; list line "<1>  Net <2>, Processor <3>, <4>" (ports_on_a_communication_interface_unit_are_numbered_by_board_and_listed_under_it)) |
+| ECSOperatorCommandImpl2 | ECServiceConfig | 30 | src/ecs.rs, src/exec/ecs.rs | checked (Add/Change/Delete RS232C Port: use menu sets the line type (word 15: 2 SNA, 3 BSC for IBM BSC, Siemens and the later families); autodialer/encoding/idle only when 2 (the_later_families_ports_are_bsc_lines_and_their_hosts_ask_the_bsc_questions)) |
+| ECSOperatorCommandImpl3 | ECServiceConfig | 24 | src/ecs.rs, src/exec/ecs.rs | read (Describe RS232C Port with the port's default host (entry 8 Siemens, done; entries 9/10 IBM and Fujitsu family not read)) |
 | ECSOperatorCommandImpl4 | ECServiceConfig | 15 | src/ecs.rs, src/exec/ecs.rs | checked (Show RS232C Port Statistics) |
-| ECSOperatorCommandImpl5 | ECServiceConfig | 15 | src/ecs.rs, src/exec/ecs.rs | **open** |
-| ECSOperatorMonitor | ECServiceConfig | 1 | src/ecs.rs, src/exec/ecs.rs | **open** |
-| ECSOperatorPrivImpl | ECServiceConfig | 19 | src/ecs.rs, src/exec/ecs.rs | **open** |
-| ECSOperatorSupportImpl | ECServiceConfig | 35 | src/ecs.rs, src/exec/ecs.rs | **open** |
-| ECSOperatorSupportImpl2 | ECServiceConfig | 19 | src/ecs.rs, src/exec/ecs.rs | **open** |
-| ECSOperatorSupportImpl3 | ECServiceConfig | 8 | src/ecs.rs, src/exec/ecs.rs | **open** |
-| ECSOperatorSupportImpl4 | ECServiceConfig | 16 | src/ecs.rs, src/exec/ecs.rs | **open** |
-| ECSOperatorSupportImpl6 | ECServiceConfig | 20 | src/ecs.rs, src/exec/ecs.rs | **open** |
-| ECServiceDataImpl | ECServiceConfig | 10 | src/ecs.rs, src/exec/ecs.rs | **open** |
-| ExternalCommunicationSDF | ExternalCommunicationSDF | 2 | src/catalog.rs | **open** |
-| FujiHostMessagesImpl | ECServiceConfig | 2 | src/ecs.rs, src/exec/ecs.rs | **open** |
-| FujiHostPrivateImpl | ECServiceConfig | 16 | src/ecs.rs, src/exec/ecs.rs | **open** |
-| FujiHostStableDataImpl | ECServiceConfig | 30 | src/ecs.rs, src/exec/ecs.rs | **open** |
+| ECSOperatorCommandImpl5 | ECServiceConfig | 15 | src/ecs.rs, src/exec/ecs.rs | checked (Verify Clearinghouse Entries: ports, IBM and Siemens hosts only (the_later_families_hosts_are_registered_with_their_type_and_property_60_but_not_verified)) |
+| ECSOperatorMonitor | ECServiceConfig | 1 | src/ecs.rs, src/exec/ecs.rs | n/a (monitor lock (Mesa process plumbing)) |
+| ECSOperatorPrivImpl | ECServiceConfig | 19 | src/ecs.rs, src/exec/ecs.rs | checked (later families' Start/Stop emulation (the_later_families_say_their_commands_words_and_a_quiescing_emulation_can_only_be_stopped)) |
+| ECSOperatorSupportImpl | ECServiceConfig | 35 | src/ecs.rs, src/exec/ecs.rs | read (service start: boots 873 CIUs with the X873 images, activates ports, self registration, software-option checks (out of scope); hardware messages only) |
+| ECSOperatorSupportImpl2 | ECServiceConfig | 19 | src/ecs.rs, src/exec/ecs.rs | checked (IBM emulation start/stop states 1-4 and texts (exec/ecs/hosts tests)) |
+| ECSOperatorSupportImpl3 | ECServiceConfig | 8 | src/ecs.rs, src/exec/ecs.rs | read (dial-in ports handed to the Greeter (GateTeletype, Greeter[0-3]); Drongo's dial-in address goes to the Greeter or the local ITS) |
+| ECSOperatorSupportImpl4 | ECServiceConfig | 16 | src/ecs.rs, src/exec/ecs.rs | read (Siemens emulation start/stop texts, as Impl2) |
+| ECSOperatorSupportImpl6 | ECServiceConfig | 20 | src/ecs.rs, src/exec/ecs.rs | checked (later families' "Start/Stop ... Emulation" texts; Services' bug setting all four states to stopped not copied) |
+| ECServiceDataImpl | ECServiceConfig | 10 | src/ecs.rs, src/exec/ecs.rs | n/a (stable data access (StableData[0-3]); Drongo keeps ecs config.db) |
+| ExternalCommunicationSDF | ExternalCommunicationSDF | 2 | src/catalog.rs | read (announces the External Communication Service to NSService; Drongo lists it in its catalog) |
+| FujiHostMessagesImpl | ECServiceConfig | 2 | src/ecs.rs, src/exec/ecs.rs | read (keys 2870-2978 = msg 151-259) |
+| FujiHostPrivateImpl | ECServiceConfig | 16 | src/ecs.rs, src/exec/ecs.rs | checked (later families' Add/Change controllers: SDLC or BSC prompts by the port's line type (exec/ecs/hosts tests)) |
+| FujiHostStableDataImpl | ECServiceConfig | 30 | src/ecs.rs, src/exec/ecs.rs | n/a (host records in stable storage; Drongo keeps hosts in ecs config.db) |
 | FujiHostSvcUserInterfaceImpl | ECServiceConfig | 59 | src/ecs.rs, src/exec/ecs.rs | checked (Fujitsu/Hitachi/NEC/Univac host commands) |
 | FujiHostSvcUtilitiesImpl | ECServiceConfig | 35 | src/ecs.rs, src/exec/ecs.rs | checked (types 10029-10032, property 60) |
-| GateFramerInstance | RS232CCommon/GateStreamBSCDriver | 30 | src/ecs.rs | **open** |
-| GateStreamMgr | RS232CCommon/GateStreamMisc | 39 | src/ecs.rs | **open** |
-| GateStreamMgrInstance | RS232CCommon/GateStreamMisc | 13 | src/ecs.rs | **open** |
-| GateStreamParametersImpl | RS232CCommon/GateDrivers | 3 | src/ecs.rs | **open** |
-| GateTeletype | RS232CCommon/GateStreamMisc | 15 | src/ecs.rs | **open** |
-| IBMHostMessagesImpl | ECServiceConfig | 2 | src/ecs.rs, src/exec/ecs.rs | **open** |
+| GateFramerInstance | RS232CCommon/GateStreamBSCDriver | 30 | src/ecs.rs | n/a (byte framing for the line drivers) |
+| GateStreamMgr | RS232CCommon/GateStreamMisc | 39 | src/ecs.rs | n/a (gate streams over the hardware lines; Drongo's gateway uses TCP lines) |
+| GateStreamMgrInstance | RS232CCommon/GateStreamMisc | 13 | src/ecs.rs | n/a (gate stream instances (line plumbing)) |
+| GateStreamParametersImpl | RS232CCommon/GateDrivers | 3 | src/ecs.rs | n/a (line parameters for the gate drivers) |
+| GateTeletype | RS232CCommon/GateStreamMisc | 15 | src/ecs.rs | n/a (teletype gate over a hardware line; Drongo's async lines are TCP with Telnet negotiation) |
+| IBMHostMessagesImpl | ECServiceConfig | 2 | src/ecs.rs, src/exec/ecs.rs | read (keys 2710-2793 = msg 260-343) |
 | IBMHostSvcUserInterfaceImpl | ECServiceConfig | 32 | src/ecs.rs, src/exec/ecs.rs | checked (IBM 3270 host commands (exec/ecs/hosts tests)) |
 | IBMHostSvcUtilitiesImpl | ECServiceConfig | 37 | src/ecs.rs, src/exec/ecs.rs | checked (ibm3270HostData 20002 layout) |
-| IbmHostStableDataImpl | ECServiceConfig | 30 | src/ecs.rs, src/exec/ecs.rs | **open** |
-| ModemInitializeImpl | RS232CCommon | 12 | src/ecs.rs | **open** |
-| MultiIndividualRS232CHeadDLionImpl1 | CIUMultiRS232CHeads/MultiRS232CIOHeadsDLion | 33 | n/a (CIU hardware) | **open** |
-| MultiIndividualRS232CHeadDLionImpl2 | CIUMultiRS232CHeads/MultiRS232CIOHeadsDLion | 6 | n/a (CIU hardware) | **open** |
-| MultiRS232CHeadDLion | CIUMultiRS232CHeads/MultiRS232CIOHeadsDLion | 35 | n/a (CIU hardware) | **open** |
-| MultiRS366HeadDLion | CIUMultiRS232CHeads/MultiRS232CIOHeadsDLion | 4 | n/a (CIU hardware) | **open** |
-| MuxImpl | RS232CCommon/GateStreamPBSCDriver | 33 | src/ecs.rs | **open** |
-| PBSCDriverImpl | RS232CCommon/GateStreamPBSCDriver | 20 | src/ecs.rs | **open** |
-| PortCIUStableDataImpl | RS232CCommon/RS232CMisc | 72 | src/ecs.rs | **open** |
-| QImpl | RS232CCommon/GateStreamMisc | 23 | src/ecs.rs | **open** |
-| RS232CDriverA | RS232CCommon/RS232CIO | 11 | src/ecs.rs | **open** |
-| RS232CDriverB | RS232CCommon/RS232CIO | 17 | src/ecs.rs | **open** |
-| RS232CHeadDLion | CIURS232CHeadsDLion/RS232CIOHeadsDLion | 25 | n/a (RS232C hardware) | **open** |
-| RS232CLoader | RS232CCommon | 3 | src/ecs.rs | **open** |
-| RS232CSubDriver | CIURS232CHeadsDLion/RS232CIOHeadsDLion | 20 | n/a (RS232C hardware) | **open** |
-| RS366HeadDLion | CIURS232CHeadsDLion/RS232CIOHeadsDLion | 6 | n/a (RS232C hardware) | **open** |
-| RS366SubDriver | CIURS232CHeadsDLion/RS232CIOHeadsDLion | 4 | n/a (RS232C hardware) | **open** |
-| RSTransducerInstance | RS232CCommon/GateStreamMisc | 40 | src/ecs.rs | **open** |
+| IbmHostStableDataImpl | ECServiceConfig | 30 | src/ecs.rs, src/exec/ecs.rs | n/a (host records in stable storage; Drongo keeps hosts in ecs config.db) |
+| ModemInitializeImpl | RS232CCommon | 12 | src/ecs.rs | n/a (modem initialisation strings for the hardware lines) |
+| MultiIndividualRS232CHeadDLionImpl1 | CIUMultiRS232CHeads/MultiRS232CIOHeadsDLion | 33 | n/a (CIU hardware) | n/a (Dandelion multi-port RS-232-C head (hardware)) |
+| MultiIndividualRS232CHeadDLionImpl2 | CIUMultiRS232CHeads/MultiRS232CIOHeadsDLion | 6 | n/a (CIU hardware) | n/a (Dandelion multi-port RS-232-C head (hardware)) |
+| MultiRS232CHeadDLion | CIUMultiRS232CHeads/MultiRS232CIOHeadsDLion | 35 | n/a (CIU hardware) | n/a (Dandelion multi-port RS-232-C head (hardware)) |
+| MultiRS366HeadDLion | CIUMultiRS232CHeads/MultiRS232CIOHeadsDLion | 4 | n/a (CIU hardware) | n/a (RS-366 dialer head (hardware)) |
+| MuxImpl | RS232CCommon/GateStreamPBSCDriver | 33 | src/ecs.rs | n/a (polled BSC (3270) multiplexer; Drongo reaches IBM hosts over TN3270) |
+| PBSCDriverImpl | RS232CCommon/GateStreamPBSCDriver | 20 | src/ecs.rs | n/a (polled BSC driver; Drongo reaches IBM hosts over TN3270) |
+| PortCIUStableDataImpl | RS232CCommon/RS232CMisc | 72 | src/ecs.rs | n/a (port and CIU records in stable storage (word 9 on a CIU, 10 use, 15 line type); Drongo keeps them in ecs config.db) |
+| QImpl | RS232CCommon/GateStreamMisc | 23 | src/ecs.rs | n/a (queue plumbing for the line drivers) |
+| RS232CDriverA | RS232CCommon/RS232CIO | 11 | src/ecs.rs | n/a (RS-232-C channel driver) |
+| RS232CDriverB | RS232CCommon/RS232CIO | 17 | src/ecs.rs | n/a (RS-232-C channel driver) |
+| RS232CHeadDLion | CIURS232CHeadsDLion/RS232CIOHeadsDLion | 25 | n/a (RS232C hardware) | n/a (Dandelion RS-232-C head (hardware)) |
+| RS232CLoader | RS232CCommon | 3 | src/ecs.rs | n/a (loads the RS-232-C face and message file at boot) |
+| RS232CSubDriver | CIURS232CHeadsDLion/RS232CIOHeadsDLion | 20 | n/a (RS232C hardware) | n/a (RS-232-C sub-driver (hardware)) |
+| RS366HeadDLion | CIURS232CHeadsDLion/RS232CIOHeadsDLion | 6 | n/a (RS232C hardware) | n/a (RS-366 dialer head (hardware)) |
+| RS366SubDriver | CIURS232CHeadsDLion/RS232CIOHeadsDLion | 4 | n/a (RS232C hardware) | n/a (RS-366 sub-driver (hardware)) |
+| RSTransducerInstance | RS232CCommon/GateStreamMisc | 40 | src/ecs.rs | n/a (RS-232-C transducer (line plumbing)) |
 | RemoteLineMonitorServer | RS232CCommon/RemoteLineMonitorService | 28 | src/ecs.rs | read (program 49 decoded; not served (no lines)) |
 | RemoteLineMonitorSupport | RS232CCommon/RemoteLineMonitorService | 7 | src/ecs.rs | read (program 49 descriptions) |
-| SDLCDriverImpl | RS232CCommon/SNADriver | 65 | src/ecs.rs | **open** |
-| SNA3270NetMgtImpl | RS232CCommon/SNADriver | 5 | src/ecs.rs | **open** |
-| SNABufferImpl | RS232CCommon/SNADriver | 9 | src/ecs.rs | **open** |
-| SNABufferMgr | RS232CCommon/SNADriver | 37 | src/ecs.rs | **open** |
-| SNADispatcherImpl | RS232CCommon/SNADriver | 36 | src/ecs.rs | **open** |
-| SNAEventImpl | RS232CCommon/SNADriver | 27 | src/ecs.rs | **open** |
-| SNALUExecImpl | RS232CCommon/SNADriver | 21 | src/ecs.rs | **open** |
-| SNALUManagerImpl | RS232CCommon/SNADriver | 18 | src/ecs.rs | **open** |
-| SNALUSessionImpl1 | RS232CCommon/SNADriver | 52 | src/ecs.rs | **open** |
-| SNALUSessionImpl2 | RS232CCommon/SNADriver | 41 | src/ecs.rs | **open** |
-| SNAPUImpl | RS232CCommon/SNADriver | 17 | src/ecs.rs | **open** |
-| SNAStateTableImpl | RS232CCommon/SNADriver | 9 | src/ecs.rs | **open** |
-| SNAStoppingImpl | RS232CCommon/SNADriver | 4 | src/ecs.rs | **open** |
-| SelectPollImpl | RS232CCommon/GateStreamPBSCDriver | 22 | src/ecs.rs | **open** |
-| ShowPortImpl | RS232CCommon/RS232CMisc | 21 | src/ecs.rs | **open** |
-| ShowPortMessagesImpl | RS232CCommon/RS232CMisc | 2 | src/ecs.rs | **open** |
-| SiemensHostMessagesImpl | ECServiceConfig | 2 | src/ecs.rs, src/exec/ecs.rs | **open** |
-| SiemensHostStableDataImpl | ECServiceConfig | 30 | src/ecs.rs, src/exec/ecs.rs | **open** |
+| SDLCDriverImpl | RS232CCommon/SNADriver | 65 | src/ecs.rs | n/a (SDLC line driver; Drongo reaches IBM hosts over TN3270) |
+| SNA3270NetMgtImpl | RS232CCommon/SNADriver | 5 | src/ecs.rs | read (SNA statistics record (users, devices, errors) read by Show RS232C Port Statistics; Drongo keeps its own counters) |
+| SNABufferImpl | RS232CCommon/SNADriver | 9 | src/ecs.rs | n/a (SNA buffers) |
+| SNABufferMgr | RS232CCommon/SNADriver | 37 | src/ecs.rs | n/a (SNA buffer manager) |
+| SNADispatcherImpl | RS232CCommon/SNADriver | 36 | src/ecs.rs | n/a (SNA PU/LU dispatching over SDLC; Drongo uses TN3270) |
+| SNAEventImpl | RS232CCommon/SNADriver | 27 | src/ecs.rs | n/a (SNA events) |
+| SNALUExecImpl | RS232CCommon/SNADriver | 21 | src/ecs.rs | n/a (SNA LU sessions; Drongo uses TN3270) |
+| SNALUManagerImpl | RS232CCommon/SNADriver | 18 | src/ecs.rs | n/a (SNA LU sessions; Drongo uses TN3270) |
+| SNALUSessionImpl1 | RS232CCommon/SNADriver | 52 | src/ecs.rs | n/a (SNA LU sessions; Drongo uses TN3270) |
+| SNALUSessionImpl2 | RS232CCommon/SNADriver | 41 | src/ecs.rs | n/a (SNA LU sessions; Drongo uses TN3270) |
+| SNAPUImpl | RS232CCommon/SNADriver | 17 | src/ecs.rs | n/a (SNA physical unit) |
+| SNAStateTableImpl | RS232CCommon/SNADriver | 9 | src/ecs.rs | n/a (SNA state table) |
+| SNAStoppingImpl | RS232CCommon/SNADriver | 4 | src/ecs.rs | n/a (SNA shutdown) |
+| SelectPollImpl | RS232CCommon/GateStreamPBSCDriver | 22 | src/ecs.rs | n/a (polled BSC select/poll; Drongo reaches IBM hosts over TN3270) |
+| ShowPortImpl | RS232CCommon/RS232CMisc | 21 | src/ecs.rs | read (Describe RS232C Port and the statistics' port header lines (texts unmapped keys 0x2398-0x23b7); Drongo prints its own "Label: value" lines) |
+| ShowPortMessagesImpl | RS232CCommon/RS232CMisc | 2 | src/ecs.rs | read (registers the ShowPort keys of CommunicationServicesArea) |
+| SiemensHostMessagesImpl | ECServiceConfig | 2 | src/ecs.rs, src/exec/ecs.rs | read (keys 2820-2849 = msg 344-373) |
+| SiemensHostStableDataImpl | ECServiceConfig | 30 | src/ecs.rs, src/exec/ecs.rs | n/a (host records in stable storage; Drongo keeps hosts in ecs config.db) |
 | SiemensHostSvcUserInterfaceImpl | ECServiceConfig | 29 | src/ecs.rs, src/exec/ecs.rs | checked (Siemens 9750 host commands) |
 | SiemensHostSvcUtilitiesImpl | ECServiceConfig | 35 | src/ecs.rs, src/exec/ecs.rs | checked (siemens9750HostData 20003 layout) |
-| SiemensMSV1DriverImpl | RS232CCommon/GateStreamMSV1Driver | 28 | src/ecs.rs | **open** |
-| SiemensMuxImpl | RS232CCommon/GateStreamMSV1Driver | 32 | src/ecs.rs | **open** |
-| SiemensSelectPollImpl | RS232CCommon/GateStreamMSV1Driver | 18 | src/ecs.rs | **open** |
-| SiemensStateTableImpl | RS232CCommon/GateStreamMSV1Driver | 3 | src/ecs.rs | **open** |
-| StateTableImpl | RS232CCommon/GateStreamPBSCDriver | 3 | src/ecs.rs | **open** |
-| TellSccMicrocodeImpl | CIUMultiRS232CHeads/MultiRS232CIOHeadsDLion | 9 | n/a (CIU hardware) | **open** |
-| UpdateCHImpl | RS232CCommon/RS232CMisc | 16 | src/ecs.rs | **open** |
-| X873AsynDrv | ECServiceConfig | 0 | src/ecs.rs, src/exec/ecs.rs | **open** |
-| X873AsynNHdlcDrv | ECServiceConfig | 0 | src/ecs.rs, src/exec/ecs.rs | **open** |
-| X873HayesDial | ECServiceConfig | 0 | src/ecs.rs, src/exec/ecs.rs | **open** |
-| X873HdlcDrv | ECServiceConfig | 0 | src/ecs.rs, src/exec/ecs.rs | **open** |
-| X873LF1 | ECServiceConfig | 0 | src/ecs.rs, src/exec/ecs.rs | **open** |
-| X873LF2 | ECServiceConfig | 0 | src/ecs.rs, src/exec/ecs.rs | **open** |
-| X873LF3 | ECServiceConfig | 0 | src/ecs.rs, src/exec/ecs.rs | **open** |
-| X873LF4A | ECServiceConfig | 0 | src/ecs.rs, src/exec/ecs.rs | **open** |
-| X873LF4B | ECServiceConfig | 0 | src/ecs.rs, src/exec/ecs.rs | **open** |
-| X873RVadicDial | ECServiceConfig | 0 | src/ecs.rs, src/exec/ecs.rs | **open** |
-| X873VenTelDial | ECServiceConfig | 0 | src/ecs.rs, src/exec/ecs.rs | **open** |
+| SiemensMSV1DriverImpl | RS232CCommon/GateStreamMSV1Driver | 28 | src/ecs.rs | n/a (Siemens MSV1 line driver; Drongo has no way out to a Siemens host) |
+| SiemensMuxImpl | RS232CCommon/GateStreamMSV1Driver | 32 | src/ecs.rs | n/a (Siemens MSV1 multiplexer) |
+| SiemensSelectPollImpl | RS232CCommon/GateStreamMSV1Driver | 18 | src/ecs.rs | n/a (Siemens MSV1 select/poll) |
+| SiemensStateTableImpl | RS232CCommon/GateStreamMSV1Driver | 3 | src/ecs.rs | n/a (Siemens MSV1 state table) |
+| StateTableImpl | RS232CCommon/GateStreamPBSCDriver | 3 | src/ecs.rs | n/a (polled BSC state table) |
+| TellSccMicrocodeImpl | CIUMultiRS232CHeads/MultiRS232CIOHeadsDLion | 9 | n/a (CIU hardware) | n/a (SCC microcode for the multi-port head (hardware)) |
+| UpdateCHImpl | RS232CCommon/RS232CMisc | 16 | src/ecs.rs | read (Clearinghouse add/change/delete for ports and hosts, failures as "Name could not be updated in Clearinghouse: <1> reports <2>" (msg 120-136), as Drongo prints) |
+| X873AsynDrv | ECServiceConfig | 0 | src/ecs.rs, src/exec/ecs.rs | n/a (873 CIU microcode image (data only)) |
+| X873AsynNHdlcDrv | ECServiceConfig | 0 | src/ecs.rs, src/exec/ecs.rs | n/a (873 CIU microcode image (data only)) |
+| X873HayesDial | ECServiceConfig | 0 | src/ecs.rs, src/exec/ecs.rs | n/a (873 CIU dialer microcode (data only)) |
+| X873HdlcDrv | ECServiceConfig | 0 | src/ecs.rs, src/exec/ecs.rs | n/a (873 CIU microcode image (data only)) |
+| X873LF1 | ECServiceConfig | 0 | src/ecs.rs, src/exec/ecs.rs | n/a (873 CIU microcode image (data only)) |
+| X873LF2 | ECServiceConfig | 0 | src/ecs.rs, src/exec/ecs.rs | n/a (873 CIU microcode image (data only)) |
+| X873LF3 | ECServiceConfig | 0 | src/ecs.rs, src/exec/ecs.rs | n/a (873 CIU microcode image (data only)) |
+| X873LF4A | ECServiceConfig | 0 | src/ecs.rs, src/exec/ecs.rs | n/a (873 CIU microcode image (data only)) |
+| X873LF4B | ECServiceConfig | 0 | src/ecs.rs, src/exec/ecs.rs | n/a (873 CIU microcode image (data only)) |
+| X873RVadicDial | ECServiceConfig | 0 | src/ecs.rs, src/exec/ecs.rs | n/a (873 CIU dialer microcode (data only)) |
+| X873VenTelDial | ECServiceConfig | 0 | src/ecs.rs, src/exec/ecs.rs | n/a (873 CIU dialer microcode (data only)) |
 
 ## File Service (0/18)
 
