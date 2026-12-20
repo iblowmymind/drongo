@@ -204,6 +204,18 @@ impl Dispatch for Programs {
             t.write(crate::trace::COURIER, &format!("program {} version {} procedure {}: {}", call.program, call.version, call.procedure, ended(&outcome)));
             if let Some(words) = traced_arguments(call) {
                 t.write(crate::trace::COURIER, &format!("  arguments: {words}"));
+                let (results, bulk) = match &outcome {
+                    Outcome::Return(r) => (r.as_slice(), None),
+                    Outcome::ReturnWithBulk { bulk, results } => (results.as_slice(), Some(bulk.as_slice())),
+                    Outcome::Abort { args, .. } => (args.as_slice(), None),
+                    _ => (&[][..], None),
+                };
+                if !results.is_empty() {
+                    t.write(crate::trace::COURIER, &format!("  results: {}", hex_words(results)));
+                }
+                if let Some(b) = bulk {
+                    t.write(crate::trace::COURIER, &format!("  bulk data: {}", hex_words(b)));
+                }
             }
         }
         outcome
@@ -212,17 +224,23 @@ impl Dispatch for Programs {
 
 /// The arguments the Courier trace shows, as hexadecimal words (the
 /// first 128): Filing calls only, and never Logon, whose credentials
-/// stay out of the trace.
+/// stay out of the trace.  Such a call's results and bulk data are shown
+/// the same way.
 fn traced_arguments(call: &Call) -> Option<String> {
-    const SHOWN: usize = 128;
     if call.program != filing::PROGRAM || call.procedure == 0 || call.args.is_empty() {
         return None;
     }
-    let mut words: Vec<String> = call.args.chunks(2).take(SHOWN).map(|c| format!("{:04x}", u16::from_be_bytes([c[0], *c.get(1).unwrap_or(&0)]))).collect();
-    if call.args.len() > SHOWN * 2 {
+    Some(hex_words(&call.args))
+}
+
+/// Bytes as hexadecimal words for the trace: the first 128, then "...".
+fn hex_words(b: &[u8]) -> String {
+    const SHOWN: usize = 128;
+    let mut words: Vec<String> = b.chunks(2).take(SHOWN).map(|c| format!("{:04x}", u16::from_be_bytes([c[0], *c.get(1).unwrap_or(&0)]))).collect();
+    if b.len() > SHOWN * 2 {
         words.push("...".into());
     }
-    Some(words.join(" "))
+    words.join(" ")
 }
 
 /// How a call ended, for the Courier trace.
