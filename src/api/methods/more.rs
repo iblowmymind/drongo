@@ -403,6 +403,16 @@ pub fn boot_number_set(c: &Call) -> Result<Value, Fault> {
     Ok(Value::Null)
 }
 
+pub fn boot_number_delete(c: &Call) -> Result<Value, Fault> {
+    let number = c.number("number")?.ok_or_else(|| bad("\"number\" (a number) is required"))?;
+    let xns = c.params.get("xns").and_then(Value::as_bool).unwrap_or(true);
+    if !c.server.boot.remove_entries(crate::boot_service::PROFILE_FILE, xns, number).map_err(refused)? {
+        return Err(refused(format!("No boot file number {number:o}B in the profile.")));
+    }
+    c.server.reload_boot_profile();
+    Ok(Value::Null)
+}
+
 pub fn boot_file_delete(c: &Call) -> Result<Value, Fault> {
     let name = c.text("name")?;
     if !c.server.boot.delete(name).map_err(|e| refused(e.to_string()))? {

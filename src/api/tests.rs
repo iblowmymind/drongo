@@ -524,6 +524,14 @@ fn an_imported_boot_profile_joins_the_servers_and_says_which_files_are_missing()
     assert_eq!(find("SimpleNetExecDove.boot")["here"], false);
     let bad = call(&s, &admin, "boot.number.set", json!({"hardware": "Toaster", "type": "Boot", "number": 1, "file": "X.boot"}));
     assert!(bad["error"]["message"].as_str().unwrap().contains("hardware"), "{bad}");
+    // A number taken out of the profile leaves the others.
+    let r = call(&s, &admin, "boot.number.delete", json!({"number": 0xAA00_0800_u64}));
+    assert_eq!(r["result"], Value::Null, "{r}");
+    let files = call(&s, &admin, "boot.files", Value::Null);
+    let names: Vec<&str> = files["result"]["profile"].as_array().unwrap().iter().filter_map(|e| e["name"].as_str()).collect();
+    assert!(!names.contains(&"Mine.boot") && names.contains(&"Dove.germ"), "{files}");
+    let again = call(&s, &admin, "boot.number.delete", json!({"number": 0xAA00_0800_u64}));
+    assert!(again["error"].is_object(), "{again}");
 }
 
 #[test]

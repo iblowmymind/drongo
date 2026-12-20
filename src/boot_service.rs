@@ -274,6 +274,26 @@ impl BootService {
         crate::fs::write_atomic(&path, text.as_bytes()).map_err(|e| format!("Cannot write {profile}: {e}"))
     }
 
+    /// Take the entries with boot file number `number` (XNS or Pup) out
+    /// of the profile `profile` in the working directory, keeping
+    /// everything else; false if it had none.
+    pub fn remove_entries(&self, profile: &str, xns: bool, number: u64) -> Result<bool, String> {
+        let Some(path) = self.find(profile) else { return Ok(false) };
+        let old = std::fs::read(&path).map(|b| String::from_utf8_lossy(&b).into_owned()).map_err(|e| format!("Cannot read {profile}: {e}"))?;
+        let text: String = old
+            .split_inclusive(['\r', '\n'])
+            .filter(|line| {
+                let (e, _) = parse_profile(line);
+                !e.iter().any(|e| e.xns == xns && e.number == number)
+            })
+            .collect();
+        if text.len() == old.len() {
+            return Ok(false);
+        }
+        crate::fs::write_atomic(&path, text.as_bytes()).map_err(|e| format!("Cannot write {profile}: {e}"))?;
+        Ok(true)
+    }
+
     /// The database as last activated.
     pub fn files(&self) -> Vec<BootFile> {
         self.files.lock().unwrap_or_else(|p| p.into_inner()).clone()

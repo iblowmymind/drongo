@@ -204,6 +204,7 @@ pub static METHODS: &[Method] = &[
     m("boot.file.delete", Scope::Admin, "Delete a boot file {name}.", more::boot_file_delete),
     m("boot.profile.import", Scope::Admin, "Add a BootService.profile's entries to the server's profile and read it again {text, from} -> {entries, missing, problems}.", more::boot_profile_import),
     m("boot.number.set", Scope::Admin, "Give a boot file a boot file number in the profile {hardware, type, number, file}.", more::boot_number_set),
+    m("boot.number.delete", Scope::Admin, "Take a boot file number out of the profile {number, xns? (true; false for a Pup number)}.", more::boot_number_delete),
     m("sms.servers", Scope::Read, "The servers the Server Monitor watches: address, sampling rate, health, up and down times, and the users told of each.", sms::sms_servers),
     m("sms.server.add", Scope::Admin, "Monitor a server found in the Clearinghouse, as Add Monitored Server {name, rate? (minutes, 1-1440; 5)} -> {name, warning}.", sms::sms_server_add),
     m("sms.server.remove", Scope::Admin, "Stop monitoring a server, as Remove Monitored Server {name} -> {warning}.", sms::sms_server_remove),
