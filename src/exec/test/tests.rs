@@ -152,6 +152,6 @@ fn the_floppy_test_reads_the_inserted_image_and_never_formats_it() {
 fn list_servers_in_test_gives_each_address_in_decimal_octal_and_hexadecimal() {
     let srv = server("list-servers");
     let out = session(&srv, "test\rlist servers\r\r");
-    assert!(out.contains("Enquiring Network Servers from Clearinghouse...\nServers in Drongo:Xerox\nDrongo\n    0-001."), "{out}");
+    assert!(out.contains("Press Break key to cancel.\nEnquiring Network Servers from Clearinghouse...\nServers in Drongo:Xerox\nDrongo\n    0-001."), "{out}");
     assert!(out.contains("B.") && out.contains("H."), "{out}");
 }

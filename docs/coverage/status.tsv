@@ -1510,3 +1510,138 @@ MGWXNSQueueMgtImpl	read	XNS gateway queue entries and recipient lists (more than
 MGWXNSQueueReaderImpl	read	XNS gateway transfer: Courier MailTransport over the dial-up stream, old or new Mail Service at the other end, serialized-file contents only, refuses when the database is full
 P1Impl	read	X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
 P2Impl	read	X.400 P2 (interpersonal message) X.409 encoding and decoding; not built
+InterimToStandardKanjiMap	n/a	Kanji code table for XC82/interim string conversion (Japanese character sets)
+StandardToInterimKanjiMap	n/a	Kanji code table for XC82/interim string conversion (Japanese character sets)
+InterimToXC82Impl	n/a	character set conversion (interim to XC82); Drongo keeps XStrings as they come
+XC82ToInterimImpl	n/a	character set conversion (XC82 to interim)
+XC82ToStandardImpl	n/a	character set conversion (XC82 to standard)
+StandardToXC82Impl	n/a	character set conversion (standard to XC82)
+NSStringConvertImpl	n/a	dispatches the character set conversions
+NSExecAImpl	read	texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecCImpl	read	Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)
+NSExecDImpl	checked	Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecEImpl	checked	Install Service: refused in four lines once services have run, "Installing <1>..." "done", "<1>: Activate?" Y offered; floppy prompts n/a
+NSExecFImpl	n/a	Executive internals: command table registration
+NSExecZImpl	n/a	Executive internals: output helpers (a line with CR)
+NSExecClientImpl	n/a	Executive internals: session client hook
+Phase2ServerNotifier	n/a	tells NSExecAImpl that startup phase 2 began
+SCSCommonImpl	n/a	formats a message with arguments onto the terminal
+NSServiceImpl	n/a	the list of service descriptors (names, acronyms) the commands choose from
+NSExecMessagesAImpl	read	message tables SCS File Mgmt, ServerCmdsImpl, UserProfile Editor decoded and compared (COVERAGE: Message texts)
+NSExecMessagesBImpl	read	message tables NSExecAImpl, NSExecCommon decoded and compared
+ScavengerLogMessagesImpl	read	scavenger log texts: Error 1-38 numbering and words as Drongo's log
+NSFileSupportAImpl	checked	Scavenge: Select Volume, Normal scavenge? (Y), options lines, Confirm (Y)
+NSFileSupportBImpl	checked	Show Scavenger Log: Select Scavenger Log, End of log.
+SCSFileMgmtImpl	read	List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+UserProfileNSExecEditorImpl	read	Show/Change Profile: Section to be shown/changed, Entry to be changed, Values to be removed, No sections defined; Drongo loops the same way
+NSNameImpl	n/a	name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
+NSStringImpl	n/a	string library
+NSStringExtrasImpl	n/a	string library
+ServicesFormatImpl	n/a	formats a name for display
+XFormatSCSImpl	n/a	format library glue
+NSRemoteExecImpl	read	remote Executive over a GAP stream: checks the limit of remote Executives ("Maximum allowable limit of remote connections exhausted: <1>", as Drongo) and starts a session
+NSTelnetStreamImpl	n/a	byte stream for the remote Executive over GAP (Drongo's gap.rs carries it)
+NSTTYAImpl	n/a	terminal output buffer, columns, characters
+NSTTYBImpl	checked	(More) at a full screen, then a new line (entries 6, 4, 9)
+NSTTYCImpl	n/a	terminal helpers
+NSTranslateImpl	n/a	terminal type translation tables loaded from files
+SCSFileStreamImpl	n/a	file stream used by the terminal translation
+ServerCmdsImpl	checked	Show Logged On User, List Executives, Quit Connection, Copy Volume (tests); List Services and Show Time as Drongo; volume commands are server commands in Services (FS context in Drongo, not moved)
+TextInputMessagesImpl	read	prompt texts ((More), Y/N, Enter choice number, Invalid Choices, name limits) as Drongo
+TextInputImpl	read	echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+GreeterMessagesImpl	read	Greeter's built-in texts; the pattern listing, busy and GAP failure texts are for what Drongo does not build (COVERAGE: Greeter)
+CHAndAuthErrorMessagesImpl	read	texts for Clearinghouse and Authentication errors at the Executive; Logon's "Invalid name and password." as Drongo
+SelfRegMessagesImpl	read	self-registration texts (entry exists, overwrite?, updated); Drongo registers itself without asking
+FSAndVolErrorMessagesImpl	n/a	texts for Pilot file and volume errors
+PilotErrorMessagesImpl	n/a	texts for Pilot errors
+MsgOpsAImpl	n/a	error-to-text library
+MsgOpsBImpl	n/a	error-to-text library
+MsgOpsCImpl	n/a	error-to-text library
+MsgOpsDImpl	n/a	error-to-text library (elapsed time format used by Copy Volume and Scavenge)
+MsgOpsMessagesImpl	n/a	error-to-text library texts
+ServicesErrorImpl	n/a	error-to-text dispatch
+NSBackstopCommonImpl	n/a	backstop (crash) log; Drongo has none, Show Backstop Log says "No Backstop log exists." as ServerCmdsImpl entry 24
+NSBackstopMessagesImpl	n/a	backstop texts
+NSBackstopUserImpl	n/a	backstop log reading
+BackstopNubImplNS	n/a	backstop log writer
+NSHeraldImpl	read	herald "Series 8000 Network Services. Version"; Drongo names itself (deliberate)
+NSSessionImpl	read	Executive session records: creation and last activity times (List Executives)
+SCSMsgsImpl	n/a	holds the message table handles
+XMessageImpl	n/a	message table lookup
+XComSoftMessageImpl	n/a	date and time texts (XComSoft.Messages; Drongo's format.rs uses them)
+XFormatImpl	n/a	format library (entry 21 writes n blanks, entry 4 n new lines)
+XStringCompareImpl	n/a	string library
+XStringCourierImpl	n/a	string library
+XStringImplA	n/a	string library
+XStringImplB	n/a	string library
+XTimeImpl	n/a	time format library
+XTimeImplB	n/a	time format library
+ExtendedStringImpl	n/a	string library
+MemoryStreamImpl	n/a	memory stream library
+DateImpl	n/a	date parsing library
+NSAddressTranslationImpl	n/a	network address translation library
+MessageImpl	n/a	loads .messages files
+ServiceDomainNamesImpl	n/a	message domain names
+DummyPilotClientImpl	n/a	Pilot client stub
+StartIncludedBcds	n/a	starts the bound configurations
+StartThem	n/a	starts the bound configurations
+LogFileImpl	n/a	server log file on a Pilot volume (Drongo keeps its log in SQLite)
+LogImpl	n/a	server log writer (Drongo keeps its log in SQLite)
+IeeeFloatA	n/a	Mesa floating point
+IeeeFloatB	n/a	Mesa floating point
+IeeeIOA	n/a	Mesa floating point
+IeeeIOB	n/a	Mesa floating point
+IeeeMode	n/a	Mesa floating point
+IeeeUtil	n/a	Mesa floating point
+RealControl	n/a	Mesa floating point
+RealFnsImpl	n/a	Mesa floating point
+CpuIdleImpl	n/a	processor idle measuring
+DMachineTypeHead	n/a	machine type of the hardware
+TurnOnMPUsageDisplay	n/a	maintenance panel usage display
+BNodeImpl	n/a	B-tree pages of the Pilot file store's directory index
+IndexAImpl	n/a	Pilot file store directory index
+IndexBImpl	n/a	Pilot file store directory index
+IndexEntryImpl	n/a	Pilot file store directory index
+IndexMgrImpl	n/a	Pilot file store directory index
+SegmentOpsImpl	n/a	Pilot file store segments
+StreamOpsAImpl	n/a	Pilot file store byte streams
+StreamOpsBImpl	n/a	Pilot file store byte streams
+VolumeOpsImpl	n/a	Pilot file store volume operations
+JobImpl	n/a	Pilot file store transactions (jobs)
+LockImpl	n/a	Pilot file store locks
+FilingSessionAImpl	n/a	local filing sessions over the Pilot file store
+FilingSessionBImpl	n/a	local filing sessions over the Pilot file store
+AccessFloppyImpl	n/a	floppy drive access
+BWSMessagesImpl	n/a	product factoring texts (software options, out of scope)
+DescribePFOptionsImpl	n/a	software options (out of scope)
+OptionFileImpl	n/a	software options (out of scope)
+OptionFileTextImpl	n/a	software options (out of scope)
+ProductFactoringAImpl	n/a	software options (out of scope)
+ProductFactoringBImpl	n/a	software options (out of scope)
+ProductFactoringCImpl	n/a	software options (out of scope)
+ProductFactoringDImpl	n/a	software options (out of scope)
+ServicesPFConverterImpl	n/a	software options (out of scope)
+ServicesPFSupportImpl	n/a	software options (out of scope)
+ServicesPFSupportMessagesImpl	n/a	software options (out of scope)
+SMSPFImpl	n/a	Server Monitor software option (out of scope)
+StableDataImpl	n/a	profile storage on the Pilot volume (Show/Change Profile compared through UserProfileNSExecEditorImpl)
+UserProfileImpl	n/a	profile storage (sections, entries, values)
+UserProfileStableDataImpl	n/a	profile storage
+UserProfileTextImpl	n/a	profile file text form
+SMFunXMessagesImpl	read	Server Monitor texts; those Drongo shows are from SMS.messages
+SMXMessagesImplA	read	Server Monitor texts
+SMXMessagesImplB	read	Server Monitor texts
+ServerMonitorSDF	n/a	service descriptor file
+DiagSDF	n/a	service descriptor file
+DiagMessageImplA	read	Test texts; List Servers' "Press Break key to cancel." added
+DiagMessageImplB	n/a	floppy test texts
+ListServersImpl	checked	"Press Break key to cancel." then "Enquiring Network Servers from Clearinghouse..." (entry 2; exec::test tests)
+CIUTestImpl	n/a	CIU hardware test
+DialerTestImpl	n/a	dialer hardware test
+RS232CTestImpl	n/a	RS-232-C hardware test
+FloppyOnlineDiagnosticsImpl	n/a	floppy hardware diagnostics
+FloppyTestImpl	n/a	floppy hardware test
+FloppyTestSupportImpl	n/a	floppy hardware test
+OnlineKeyboardDiscriptionsImpl	n/a	keyboard hardware test
+OnlineKeyboardDisplayDiagImpl	n/a	keyboard and display hardware test
+DiagDescriptions	read	Courier descriptions of programs 50 and 51 (see DiagServer)

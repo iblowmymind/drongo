@@ -434,6 +434,9 @@ fn list_servers(s: &mut Session) -> Outcome {
     }
     let (d, o) = s.server.domain();
     let pattern = crate::chs::Name::parse(&typed, &crate::chs::Name::new("*", &d, &o));
+    // Services 11.2 ListServersImpl entry 2: DiagMessageImplA's messages 3
+    // and 5.
+    s.say("Press Break key to cancel.")?;
     s.say("Enquiring Network Servers from Clearinghouse...")?;
     let names = s.server.chs.list_objects(&pattern, crate::chs::property::ADDRESS_LIST).unwrap_or_default();
     if names.is_empty() {

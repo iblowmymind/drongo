@@ -174,48 +174,48 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | ESRTransmitClient | ESRConfig | 11 | none yet | read (Drongo sends no 140 reports yet (IRS payload meanings unsettled)) |
 | ESRTransmitServer | ESRConfig | 13 | none yet | checked (program 140 v0 Notify) |
 
-## Executive (1/38)
+## Executive (30/38)
 
 | Module | Configuration | Entries | Drongo | Status |
 |---|---|---|---|---|
-| InterimToStandardKanjiMap | ServicesBaseConfig/NSStringConvertConfig | 0 | src/exec | **open** |
-| InterimToXC82Impl | ServicesBaseConfig/NSStringConvertConfig | 2 | src/exec | **open** |
-| NSExecAImpl | ServicesBaseConfig/NSExecConfig | 76 | src/exec | **open** |
+| InterimToStandardKanjiMap | ServicesBaseConfig/NSStringConvertConfig | 0 | src/exec | n/a (Kanji code table for XC82/interim string conversion (Japanese character sets)) |
+| InterimToXC82Impl | ServicesBaseConfig/NSStringConvertConfig | 2 | src/exec | n/a (character set conversion (interim to XC82); Drongo keeps XStrings as they come) |
+| NSExecAImpl | ServicesBaseConfig/NSExecConfig | 76 | src/exec | read (texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced) |
 | NSExecBImpl | ServicesBaseConfig/NSExecConfig | 36 | src/exec | checked (key loop, help listing, flash, SPACE completion (9ef9afe)) |
-| NSExecCImpl | ServicesBaseConfig/NSExecConfig | 52 | src/exec | **open** |
-| NSExecClientImpl | ServicesBaseConfig/NSExecConfig | 2 | src/exec | **open** |
-| NSExecDImpl | ServicesBaseConfig/NSExecConfig | 65 | src/exec | **open** |
-| NSExecEImpl | ServicesBaseConfig/NSExecConfig | 42 | src/exec | **open** |
-| NSExecFImpl | ServicesBaseConfig/NSExecConfig | 9 | src/exec | **open** |
-| NSExecMessagesAImpl | ServicesBaseConfig/NSExecConfig | 5 | src/exec | **open** |
-| NSExecMessagesBImpl | ServicesBaseConfig/NSExecConfig | 5 | src/exec | **open** |
-| NSExecZImpl | ServicesBaseConfig/NSExecConfig | 24 | src/exec | **open** |
-| NSFileSupportAImpl | ServicesBaseConfig/NSExecConfig | 26 | src/exec | **open** |
-| NSFileSupportBImpl | ServicesBaseConfig/NSExecConfig | 25 | src/exec | **open** |
-| NSNameImpl | ServicesBaseConfig/NSStringConfig | 27 | src/exec | **open** |
-| NSRemoteExecImpl | ServicesBaseConfig/NSRemoteExecConfig | 6 | src/exec, src/xns/gap.rs | **open** |
-| NSServiceImpl | ServicesBaseConfig/NSExecConfig | 10 | src/exec | **open** |
-| NSStringConvertImpl | ServicesBaseConfig/NSStringConvertConfig | 6 | src/exec | **open** |
-| NSStringExtrasImpl | ServicesBaseConfig/NSStringConfig | 2 | src/exec | **open** |
-| NSStringImpl | ServicesBaseConfig/NSStringConfig | 37 | src/exec | **open** |
-| NSTTYAImpl | ServicesBaseConfig/NSTTYConfig | 63 | src/exec/term.rs | **open** |
-| NSTTYBImpl | ServicesBaseConfig/NSTTYConfig | 30 | src/exec/term.rs | **open** |
-| NSTTYCImpl | ServicesBaseConfig/NSTTYConfig | 7 | src/exec/term.rs | **open** |
-| NSTelnetStreamImpl | ServicesBaseConfig/NSRemoteExecConfig | 20 | src/exec, src/xns/gap.rs | **open** |
-| NSTranslateImpl | ServicesBaseConfig/NSTTYConfig | 30 | src/exec/term.rs | **open** |
-| Phase2ServerNotifier | ServicesBaseConfig/NSExecConfig | 2 | src/exec | **open** |
-| SCSCommonImpl | ServicesBaseConfig/NSExecConfig | 7 | src/exec | **open** |
-| SCSFileMgmtImpl | ServicesBaseConfig/NSExecConfig | 77 | src/exec | **open** |
-| SCSFileStreamImpl | ServicesBaseConfig/NSTTYConfig | 24 | src/exec/term.rs | **open** |
-| ScavengerLogMessagesImpl | ServicesBaseConfig/NSExecConfig | 3 | src/exec | **open** |
-| ServerCmdsImpl | ServicesBaseConfig/NSExecConfig | 49 | src/exec | read (message texts for server commands) |
-| ServicesFormatImpl | ServicesBaseConfig/NSStringConfig | 2 | src/exec | **open** |
-| StandardToInterimKanjiMap | ServicesBaseConfig/NSStringConvertConfig | 0 | src/exec | **open** |
-| StandardToXC82Impl | ServicesBaseConfig/NSStringConvertConfig | 2 | src/exec | **open** |
-| UserProfileNSExecEditorImpl | ServicesBaseConfig/NSExecConfig | 50 | src/exec | **open** |
-| XC82ToInterimImpl | ServicesBaseConfig/NSStringConvertConfig | 2 | src/exec | **open** |
-| XC82ToStandardImpl | ServicesBaseConfig/NSStringConvertConfig | 2 | src/exec | **open** |
-| XFormatSCSImpl | ServicesBaseConfig/NSStringConfig | 4 | src/exec | **open** |
+| NSExecCImpl | ServicesBaseConfig/NSExecConfig | 52 | src/exec | read (Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)) |
+| NSExecClientImpl | ServicesBaseConfig/NSExecConfig | 2 | src/exec | n/a (Executive internals: session client hook) |
+| NSExecDImpl | ServicesBaseConfig/NSExecConfig | 65 | src/exec | checked (Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built) |
+| NSExecEImpl | ServicesBaseConfig/NSExecConfig | 42 | src/exec | checked (Install Service: refused in four lines once services have run, "Installing <1>..." "done", "<1>: Activate?" Y offered; floppy prompts n/a) |
+| NSExecFImpl | ServicesBaseConfig/NSExecConfig | 9 | src/exec | n/a (Executive internals: command table registration) |
+| NSExecMessagesAImpl | ServicesBaseConfig/NSExecConfig | 5 | src/exec | read (message tables SCS File Mgmt, ServerCmdsImpl, UserProfile Editor decoded and compared (COVERAGE: Message texts)) |
+| NSExecMessagesBImpl | ServicesBaseConfig/NSExecConfig | 5 | src/exec | read (message tables NSExecAImpl, NSExecCommon decoded and compared) |
+| NSExecZImpl | ServicesBaseConfig/NSExecConfig | 24 | src/exec | n/a (Executive internals: output helpers (a line with CR)) |
+| NSFileSupportAImpl | ServicesBaseConfig/NSExecConfig | 26 | src/exec | checked (Scavenge: Select Volume, Normal scavenge? (Y), options lines, Confirm (Y)) |
+| NSFileSupportBImpl | ServicesBaseConfig/NSExecConfig | 25 | src/exec | checked (Show Scavenger Log: Select Scavenger Log, End of log.) |
+| NSNameImpl | ServicesBaseConfig/NSStringConfig | 27 | src/exec | n/a (name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)) |
+| NSRemoteExecImpl | ServicesBaseConfig/NSRemoteExecConfig | 6 | src/exec, src/xns/gap.rs | read (remote Executive over a GAP stream: checks the limit of remote Executives ("Maximum allowable limit of remote connections exhausted: <1>", as Drongo) and starts a session) |
+| NSServiceImpl | ServicesBaseConfig/NSExecConfig | 10 | src/exec | n/a (the list of service descriptors (names, acronyms) the commands choose from) |
+| NSStringConvertImpl | ServicesBaseConfig/NSStringConvertConfig | 6 | src/exec | n/a (dispatches the character set conversions) |
+| NSStringExtrasImpl | ServicesBaseConfig/NSStringConfig | 2 | src/exec | n/a (string library) |
+| NSStringImpl | ServicesBaseConfig/NSStringConfig | 37 | src/exec | n/a (string library) |
+| NSTTYAImpl | ServicesBaseConfig/NSTTYConfig | 63 | src/exec/term.rs | n/a (terminal output buffer, columns, characters) |
+| NSTTYBImpl | ServicesBaseConfig/NSTTYConfig | 30 | src/exec/term.rs | checked ((More) at a full screen, then a new line (entries 6, 4, 9)) |
+| NSTTYCImpl | ServicesBaseConfig/NSTTYConfig | 7 | src/exec/term.rs | n/a (terminal helpers) |
+| NSTelnetStreamImpl | ServicesBaseConfig/NSRemoteExecConfig | 20 | src/exec, src/xns/gap.rs | n/a (byte stream for the remote Executive over GAP (Drongo's gap.rs carries it)) |
+| NSTranslateImpl | ServicesBaseConfig/NSTTYConfig | 30 | src/exec/term.rs | n/a (terminal type translation tables loaded from files) |
+| Phase2ServerNotifier | ServicesBaseConfig/NSExecConfig | 2 | src/exec | n/a (tells NSExecAImpl that startup phase 2 began) |
+| SCSCommonImpl | ServicesBaseConfig/NSExecConfig | 7 | src/exec | n/a (formats a message with arguments onto the terminal) |
+| SCSFileMgmtImpl | ServicesBaseConfig/NSExecConfig | 77 | src/exec | read (List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)) |
+| SCSFileStreamImpl | ServicesBaseConfig/NSTTYConfig | 24 | src/exec/term.rs | n/a (file stream used by the terminal translation) |
+| ScavengerLogMessagesImpl | ServicesBaseConfig/NSExecConfig | 3 | src/exec | read (scavenger log texts: Error 1-38 numbering and words as Drongo's log) |
+| ServerCmdsImpl | ServicesBaseConfig/NSExecConfig | 49 | src/exec | checked (Show Logged On User, List Executives, Quit Connection, Copy Volume (tests); List Services and Show Time as Drongo; volume commands are server commands in Services (FS context in Drongo, not moved)) |
+| ServicesFormatImpl | ServicesBaseConfig/NSStringConfig | 2 | src/exec | n/a (formats a name for display) |
+| StandardToInterimKanjiMap | ServicesBaseConfig/NSStringConvertConfig | 0 | src/exec | n/a (Kanji code table for XC82/interim string conversion (Japanese character sets)) |
+| StandardToXC82Impl | ServicesBaseConfig/NSStringConvertConfig | 2 | src/exec | n/a (character set conversion (standard to XC82)) |
+| UserProfileNSExecEditorImpl | ServicesBaseConfig/NSExecConfig | 50 | src/exec | read (Show/Change Profile: Section to be shown/changed, Entry to be changed, Values to be removed, No sections defined; Drongo loops the same way) |
+| XC82ToInterimImpl | ServicesBaseConfig/NSStringConvertConfig | 2 | src/exec | n/a (character set conversion (XC82 to interim)) |
+| XC82ToStandardImpl | ServicesBaseConfig/NSStringConvertConfig | 2 | src/exec | n/a (character set conversion (XC82 to standard)) |
+| XFormatSCSImpl | ServicesBaseConfig/NSStringConfig | 4 | src/exec | n/a (format library glue) |
 
 ## External Communication (7/127)
 
@@ -632,62 +632,62 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | GateStreamService | ServicesBaseConfig/GateService | 13 | src/xns/gap.rs | **open** |
 | GateStubImpl | ServicesBaseConfig/GateStubConfig | 22 | src/xns/gap.rs | **open** |
 | GreeterImpl | GreeterConfig | 14 | src/xns/gap.rs, src/exec | **open** |
-| GreeterMessagesImpl | GreeterConfig | 2 | src/xns/gap.rs, src/exec | **open** |
+| GreeterMessagesImpl | GreeterConfig | 2 | src/xns/gap.rs, src/exec | read (Greeter's built-in texts; the pattern listing, busy and GAP failure texts are for what Drongo does not build (COVERAGE: Greeter)) |
 | GreeterUserImpl | GreeterConfig | 31 | src/xns/gap.rs, src/exec | **open** |
 
-## Server (7/99)
+## Server (80/99)
 
 | Module | Configuration | Entries | Drongo | Status |
 |---|---|---|---|---|
 | AccessCacheImpl | ServicesBaseConfig/ClientOpsConfig | 27 | src/server.rs | **open** |
-| AccessFloppyImpl | ServicesBaseConfig | 15 | src/server.rs | **open** |
+| AccessFloppyImpl | ServicesBaseConfig | 15 | src/server.rs | n/a (floppy drive access) |
 | AccessListImpl | ServicesBaseConfig/ClientOpsConfig | 30 | src/server.rs | **open** |
-| BNodeImpl | ServicesBaseConfig/IndexConfig | 16 | src/volumes.rs | **open** |
-| BWSMessagesImpl | ServicesBaseConfig/PFConfig | 3 | src/volumes.rs | **open** |
-| BackstopNubImplNS | ServicesBaseConfig | 4 | src/server.rs | **open** |
-| CHAndAuthErrorMessagesImpl | ServicesBaseConfig/ServicesErrorConfig | 3 | src/server.rs | **open** |
+| BNodeImpl | ServicesBaseConfig/IndexConfig | 16 | src/volumes.rs | n/a (B-tree pages of the Pilot file store's directory index) |
+| BWSMessagesImpl | ServicesBaseConfig/PFConfig | 3 | src/volumes.rs | n/a (product factoring texts (software options, out of scope)) |
+| BackstopNubImplNS | ServicesBaseConfig | 4 | src/server.rs | n/a (backstop log writer) |
+| CHAndAuthErrorMessagesImpl | ServicesBaseConfig/ServicesErrorConfig | 3 | src/server.rs | read (texts for Clearinghouse and Authentication errors at the Executive; Logon's "Invalid name and password." as Drongo) |
 | CourierServerLogWatch | DistSvcConfig/LogConfig | 45 | src/server.rs (log) | checked (Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)) |
-| CpuIdleImpl | ServicesBaseConfig/NetMgtServiceConfig | 9 | src/exec (statistics commands) | **open** |
-| DMachineTypeHead | ServicesBaseConfig/NetMgtServiceConfig | 4 | src/exec (statistics commands) | **open** |
-| DateImpl | ServicesBaseConfig | 22 | src/server.rs | **open** |
-| DescribePFOptionsImpl | ServicesBaseConfig/ServicesPFSupportConfig | 4 | src/volumes.rs | **open** |
-| DummyPilotClientImpl | ServicesBaseConfig | 2 | src/server.rs | **open** |
-| ExtendedStringImpl | ServicesBaseConfig | 10 | src/server.rs | **open** |
-| FSAndVolErrorMessagesImpl | ServicesBaseConfig/ServicesErrorConfig | 3 | src/server.rs | **open** |
+| CpuIdleImpl | ServicesBaseConfig/NetMgtServiceConfig | 9 | src/exec (statistics commands) | n/a (processor idle measuring) |
+| DMachineTypeHead | ServicesBaseConfig/NetMgtServiceConfig | 4 | src/exec (statistics commands) | n/a (machine type of the hardware) |
+| DateImpl | ServicesBaseConfig | 22 | src/server.rs | n/a (date parsing library) |
+| DescribePFOptionsImpl | ServicesBaseConfig/ServicesPFSupportConfig | 4 | src/volumes.rs | n/a (software options (out of scope)) |
+| DummyPilotClientImpl | ServicesBaseConfig | 2 | src/server.rs | n/a (Pilot client stub) |
+| ExtendedStringImpl | ServicesBaseConfig | 10 | src/server.rs | n/a (string library) |
+| FSAndVolErrorMessagesImpl | ServicesBaseConfig/ServicesErrorConfig | 3 | src/server.rs | n/a (texts for Pilot file and volume errors) |
 | FileOpsAImpl | ServicesBaseConfig/ClientOpsConfig | 67 | src/server.rs | **open** |
 | FileOpsBImpl | ServicesBaseConfig/ClientOpsConfig | 68 | src/server.rs | **open** |
 | FileOpsCImpl | ServicesBaseConfig/ClientOpsConfig | 27 | src/server.rs | **open** |
-| FilingSessionAImpl | ServicesBaseConfig/LockConfig | 24 | src/server.rs | **open** |
-| FilingSessionBImpl | ServicesBaseConfig/LockConfig | 35 | src/server.rs | **open** |
-| IeeeFloatA | DistSvcConfig/RealImpl | 8 | n/a (Mesa floating point) | **open** |
-| IeeeFloatB | DistSvcConfig/RealImpl | 8 | n/a (Mesa floating point) | **open** |
-| IeeeIOA | DistSvcConfig/RealImpl | 6 | n/a (Mesa floating point) | **open** |
-| IeeeIOB | DistSvcConfig/RealImpl | 9 | n/a (Mesa floating point) | **open** |
-| IeeeMode | DistSvcConfig/RealImpl | 6 | n/a (Mesa floating point) | **open** |
-| IeeeUtil | DistSvcConfig/RealImpl | 22 | n/a (Mesa floating point) | **open** |
-| IndexAImpl | ServicesBaseConfig/IndexConfig | 19 | src/volumes.rs | **open** |
-| IndexBImpl | ServicesBaseConfig/IndexConfig | 20 | src/volumes.rs | **open** |
-| IndexEntryImpl | ServicesBaseConfig/IndexConfig | 18 | src/volumes.rs | **open** |
-| IndexMgrImpl | ServicesBaseConfig/IndexConfig | 47 | src/volumes.rs | **open** |
-| JobImpl | ServicesBaseConfig/LockConfig | 56 | src/server.rs | **open** |
+| FilingSessionAImpl | ServicesBaseConfig/LockConfig | 24 | src/server.rs | n/a (local filing sessions over the Pilot file store) |
+| FilingSessionBImpl | ServicesBaseConfig/LockConfig | 35 | src/server.rs | n/a (local filing sessions over the Pilot file store) |
+| IeeeFloatA | DistSvcConfig/RealImpl | 8 | n/a (Mesa floating point) | n/a (Mesa floating point) |
+| IeeeFloatB | DistSvcConfig/RealImpl | 8 | n/a (Mesa floating point) | n/a (Mesa floating point) |
+| IeeeIOA | DistSvcConfig/RealImpl | 6 | n/a (Mesa floating point) | n/a (Mesa floating point) |
+| IeeeIOB | DistSvcConfig/RealImpl | 9 | n/a (Mesa floating point) | n/a (Mesa floating point) |
+| IeeeMode | DistSvcConfig/RealImpl | 6 | n/a (Mesa floating point) | n/a (Mesa floating point) |
+| IeeeUtil | DistSvcConfig/RealImpl | 22 | n/a (Mesa floating point) | n/a (Mesa floating point) |
+| IndexAImpl | ServicesBaseConfig/IndexConfig | 19 | src/volumes.rs | n/a (Pilot file store directory index) |
+| IndexBImpl | ServicesBaseConfig/IndexConfig | 20 | src/volumes.rs | n/a (Pilot file store directory index) |
+| IndexEntryImpl | ServicesBaseConfig/IndexConfig | 18 | src/volumes.rs | n/a (Pilot file store directory index) |
+| IndexMgrImpl | ServicesBaseConfig/IndexConfig | 47 | src/volumes.rs | n/a (Pilot file store directory index) |
+| JobImpl | ServicesBaseConfig/LockConfig | 56 | src/server.rs | n/a (Pilot file store transactions (jobs)) |
 | ListenerImpl | ServicesBaseConfig/NetMgtServiceConfig | 14 | src/exec (statistics commands) | checked (socket 24 WSInfo locate, pilotInfo, xdeInfo, rejects (GlobalView 2.3 WSInfo.mesa layouts; src/xns/wsinfo.rs)) |
-| LockImpl | ServicesBaseConfig/LockConfig | 20 | src/server.rs | **open** |
+| LockImpl | ServicesBaseConfig/LockConfig | 20 | src/server.rs | n/a (Pilot file store locks) |
 | LogDisplayImpl | DistSvcConfig/LogConfig | 12 | src/server.rs (log) | read (log by name and LogWatch export (entries 2-4 only)) |
-| LogFileImpl | ServicesBaseConfig | 11 | src/server.rs | **open** |
-| LogImpl | ServicesBaseConfig | 19 | src/server.rs | **open** |
-| MemoryStreamImpl | ServicesBaseConfig | 11 | src/server.rs | **open** |
-| MessageImpl | ServicesBaseConfig/MessageConfig | 15 | src/exec | **open** |
-| MsgOpsAImpl | ServicesBaseConfig/ServicesErrorConfig | 24 | src/server.rs | **open** |
-| MsgOpsBImpl | ServicesBaseConfig/ServicesErrorConfig | 32 | src/server.rs | **open** |
-| MsgOpsCImpl | ServicesBaseConfig/ServicesErrorConfig | 12 | src/server.rs | **open** |
-| MsgOpsDImpl | ServicesBaseConfig/ServicesErrorConfig | 7 | src/server.rs | **open** |
-| MsgOpsMessagesImpl | ServicesBaseConfig/ServicesErrorConfig | 3 | src/server.rs | **open** |
-| NSAddressTranslationImpl | ServicesBaseConfig | 9 | src/server.rs | **open** |
-| NSBackstopCommonImpl | ServicesBaseConfig/SCSKernelConfig | 8 | src/server.rs | **open** |
-| NSBackstopMessagesImpl | ServicesBaseConfig/SCSKernelConfig | 3 | src/server.rs | **open** |
-| NSBackstopUserImpl | ServicesBaseConfig/SCSKernelConfig | 9 | src/server.rs | **open** |
-| NSHeraldImpl | ServicesBaseConfig | 8 | src/server.rs | **open** |
-| NSSessionImpl | ServicesBaseConfig/SCSComSoftConfig | 42 | src/server.rs | **open** |
+| LogFileImpl | ServicesBaseConfig | 11 | src/server.rs | n/a (server log file on a Pilot volume (Drongo keeps its log in SQLite)) |
+| LogImpl | ServicesBaseConfig | 19 | src/server.rs | n/a (server log writer (Drongo keeps its log in SQLite)) |
+| MemoryStreamImpl | ServicesBaseConfig | 11 | src/server.rs | n/a (memory stream library) |
+| MessageImpl | ServicesBaseConfig/MessageConfig | 15 | src/exec | n/a (loads .messages files) |
+| MsgOpsAImpl | ServicesBaseConfig/ServicesErrorConfig | 24 | src/server.rs | n/a (error-to-text library) |
+| MsgOpsBImpl | ServicesBaseConfig/ServicesErrorConfig | 32 | src/server.rs | n/a (error-to-text library) |
+| MsgOpsCImpl | ServicesBaseConfig/ServicesErrorConfig | 12 | src/server.rs | n/a (error-to-text library) |
+| MsgOpsDImpl | ServicesBaseConfig/ServicesErrorConfig | 7 | src/server.rs | n/a (error-to-text library (elapsed time format used by Copy Volume and Scavenge)) |
+| MsgOpsMessagesImpl | ServicesBaseConfig/ServicesErrorConfig | 3 | src/server.rs | n/a (error-to-text library texts) |
+| NSAddressTranslationImpl | ServicesBaseConfig | 9 | src/server.rs | n/a (network address translation library) |
+| NSBackstopCommonImpl | ServicesBaseConfig/SCSKernelConfig | 8 | src/server.rs | n/a (backstop (crash) log; Drongo has none, Show Backstop Log says "No Backstop log exists." as ServerCmdsImpl entry 24) |
+| NSBackstopMessagesImpl | ServicesBaseConfig/SCSKernelConfig | 3 | src/server.rs | n/a (backstop texts) |
+| NSBackstopUserImpl | ServicesBaseConfig/SCSKernelConfig | 9 | src/server.rs | n/a (backstop log reading) |
+| NSHeraldImpl | ServicesBaseConfig | 8 | src/server.rs | read (herald "Series 8000 Network Services. Version"; Drongo names itself (deliberate)) |
+| NSSessionImpl | ServicesBaseConfig/SCSComSoftConfig | 42 | src/server.rs | read (Executive session records: creation and last activity times (List Executives)) |
 | NetMgtClientImpl | ServicesBaseConfig/NetMgtClientConfig | 4 | src/xns/client.rs | checked (Create program 30 version 0; poll call) |
 | NetMgtServiceImplA | ServicesBaseConfig/NetMgtServiceConfig | 19 | src/exec (statistics commands) | checked (Courier program 30 v0 export and dispatcher table) |
 | NetMgtServiceImplB | ServicesBaseConfig/NetMgtServiceConfig | 13 | src/exec (statistics commands) | read (procedures 1 and 2 served; 3, 6-8, 13, 14, 18 not) |
@@ -696,91 +696,91 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | NetMgtServiceImplE | ServicesBaseConfig/NetMgtServiceConfig | 10 | src/exec (statistics commands) | checked (procedures 21-24 (netmgt tests)) |
 | NetMgtServiceSupportImpl | ServicesBaseConfig/NetMgtServiceConfig | 9 | src/exec (statistics commands) | read (support for program 30) |
 | NetMgtSupport | ServicesBaseConfig/NetMgtServiceConfig | 34 | src/exec (statistics commands) | checked (result descriptions) |
-| OptionFileImpl | ServicesBaseConfig/PFConfig | 17 | src/volumes.rs | **open** |
-| OptionFileTextImpl | ServicesBaseConfig/PFConfig | 27 | src/volumes.rs | **open** |
-| PilotErrorMessagesImpl | ServicesBaseConfig/ServicesErrorConfig | 3 | src/server.rs | **open** |
-| ProductFactoringAImpl | ServicesBaseConfig/PFConfig | 20 | src/volumes.rs | **open** |
-| ProductFactoringBImpl | ServicesBaseConfig/PFConfig | 25 | src/volumes.rs | **open** |
-| ProductFactoringCImpl | ServicesBaseConfig/PFConfig | 12 | src/volumes.rs | **open** |
-| ProductFactoringDImpl | ServicesBaseConfig/PFConfig | 13 | src/volumes.rs | **open** |
-| RealControl | DistSvcConfig/RealImpl | 18 | n/a (Mesa floating point) | **open** |
-| RealFnsImpl | DistSvcConfig/RealImpl | 17 | n/a (Mesa floating point) | **open** |
-| SCSMsgsImpl | ServicesBaseConfig/SCSKernelConfig | 6 | src/server.rs | **open** |
-| SegmentOpsImpl | ServicesBaseConfig/ClientOpsConfig | 43 | src/server.rs | **open** |
+| OptionFileImpl | ServicesBaseConfig/PFConfig | 17 | src/volumes.rs | n/a (software options (out of scope)) |
+| OptionFileTextImpl | ServicesBaseConfig/PFConfig | 27 | src/volumes.rs | n/a (software options (out of scope)) |
+| PilotErrorMessagesImpl | ServicesBaseConfig/ServicesErrorConfig | 3 | src/server.rs | n/a (texts for Pilot errors) |
+| ProductFactoringAImpl | ServicesBaseConfig/PFConfig | 20 | src/volumes.rs | n/a (software options (out of scope)) |
+| ProductFactoringBImpl | ServicesBaseConfig/PFConfig | 25 | src/volumes.rs | n/a (software options (out of scope)) |
+| ProductFactoringCImpl | ServicesBaseConfig/PFConfig | 12 | src/volumes.rs | n/a (software options (out of scope)) |
+| ProductFactoringDImpl | ServicesBaseConfig/PFConfig | 13 | src/volumes.rs | n/a (software options (out of scope)) |
+| RealControl | DistSvcConfig/RealImpl | 18 | n/a (Mesa floating point) | n/a (Mesa floating point) |
+| RealFnsImpl | DistSvcConfig/RealImpl | 17 | n/a (Mesa floating point) | n/a (Mesa floating point) |
+| SCSMsgsImpl | ServicesBaseConfig/SCSKernelConfig | 6 | src/server.rs | n/a (holds the message table handles) |
+| SegmentOpsImpl | ServicesBaseConfig/ClientOpsConfig | 43 | src/server.rs | n/a (Pilot file store segments) |
 | SelfRegImpl | ServicesBaseConfig/SelfRegConfig | 43 | src/server.rs (register_server) | read (self-registered properties: 4, 10066, 8, own property with description) |
-| SelfRegMessagesImpl | ServicesBaseConfig/SelfRegConfig | 3 | src/server.rs (register_server) | **open** |
+| SelfRegMessagesImpl | ServicesBaseConfig/SelfRegConfig | 3 | src/server.rs (register_server) | read (self-registration texts (entry exists, overwrite?, updated); Drongo registers itself without asking) |
 | ServerInfoImpl | ServicesBaseConfig/NetMgtClientConfig | 20 | src/xns/client.rs | read (client of 1-8, 18, 21-24) |
 | ServerLogImpl | DistSvcConfig/LogConfig | 20 | src/server.rs (log) | read (log file format, logging on/off, observers and start pages (LogWatch)) |
 | ServerLogWatchImpl | DistSvcConfig/LogConfig | 8 | src/server.rs (log) | read (activity-character watchers (LogWatch kind 1; Drongo writes none)) |
-| ServiceDomainNamesImpl | ServicesBaseConfig/MessageConfig | 1 | src/exec | **open** |
-| ServicesErrorImpl | ServicesBaseConfig/ServicesErrorConfig | 9 | src/server.rs | **open** |
-| ServicesPFConverterImpl | ServicesBaseConfig/PFConfig | 3 | src/volumes.rs | **open** |
-| ServicesPFSupportImpl | ServicesBaseConfig/ServicesPFSupportConfig | 26 | src/volumes.rs | **open** |
-| ServicesPFSupportMessagesImpl | ServicesBaseConfig/ServicesPFSupportConfig | 5 | src/volumes.rs | **open** |
-| StableDataImpl | ServicesBaseConfig/UserProfileConfig | 16 | src/prefix/profile.rs | **open** |
-| StartIncludedBcds | StartServiceBcds | 4 | src/server.rs | **open** |
-| StartThem | StartServiceBcds | 2 | src/server.rs | **open** |
-| StreamOpsAImpl | ServicesBaseConfig/ClientOpsConfig | 59 | src/server.rs | **open** |
-| StreamOpsBImpl | ServicesBaseConfig/ClientOpsConfig | 47 | src/server.rs | **open** |
-| TextInputImpl | ServicesBaseConfig/SCSKernelConfig | 61 | src/server.rs | read (echo stars (4e42768); prompt help open) |
-| TextInputMessagesImpl | ServicesBaseConfig/SCSKernelConfig | 3 | src/server.rs | **open** |
-| TurnOnMPUsageDisplay | ServicesBaseConfig/NetMgtServiceConfig | 1 | src/exec (statistics commands) | **open** |
-| UserProfileImpl | ServicesBaseConfig/UserProfileConfig | 48 | src/prefix/profile.rs | **open** |
-| UserProfileStableDataImpl | ServicesBaseConfig/UserProfileConfig | 17 | src/prefix/profile.rs | **open** |
-| UserProfileTextImpl | ServicesBaseConfig/UserProfileConfig | 23 | src/prefix/profile.rs | **open** |
-| VolumeOpsImpl | ServicesBaseConfig/ClientOpsConfig | 42 | src/server.rs | **open** |
-| XComSoftMessageImpl | ServicesBaseConfig/SCSKernelConfig | 5 | src/server.rs | **open** |
-| XFormatImpl | ServicesBaseConfig/BWSComSoftConfig | 34 | src/server.rs | **open** |
-| XMessageImpl | ServicesBaseConfig/SCSKernelConfig | 16 | src/server.rs | **open** |
-| XStringCompareImpl | ServicesBaseConfig/BWSComSoftConfig | 24 | src/server.rs | **open** |
-| XStringCourierImpl | ServicesBaseConfig/BWSComSoftConfig | 4 | src/server.rs | **open** |
-| XStringImplA | ServicesBaseConfig/BWSComSoftConfig | 33 | src/server.rs | **open** |
-| XStringImplB | ServicesBaseConfig/BWSComSoftConfig | 23 | src/server.rs | **open** |
-| XTimeImpl | ServicesBaseConfig/BWSComSoftConfig | 12 | src/server.rs | **open** |
-| XTimeImplB | ServicesBaseConfig/BWSComSoftConfig | 27 | src/server.rs | **open** |
+| ServiceDomainNamesImpl | ServicesBaseConfig/MessageConfig | 1 | src/exec | n/a (message domain names) |
+| ServicesErrorImpl | ServicesBaseConfig/ServicesErrorConfig | 9 | src/server.rs | n/a (error-to-text dispatch) |
+| ServicesPFConverterImpl | ServicesBaseConfig/PFConfig | 3 | src/volumes.rs | n/a (software options (out of scope)) |
+| ServicesPFSupportImpl | ServicesBaseConfig/ServicesPFSupportConfig | 26 | src/volumes.rs | n/a (software options (out of scope)) |
+| ServicesPFSupportMessagesImpl | ServicesBaseConfig/ServicesPFSupportConfig | 5 | src/volumes.rs | n/a (software options (out of scope)) |
+| StableDataImpl | ServicesBaseConfig/UserProfileConfig | 16 | src/prefix/profile.rs | n/a (profile storage on the Pilot volume (Show/Change Profile compared through UserProfileNSExecEditorImpl)) |
+| StartIncludedBcds | StartServiceBcds | 4 | src/server.rs | n/a (starts the bound configurations) |
+| StartThem | StartServiceBcds | 2 | src/server.rs | n/a (starts the bound configurations) |
+| StreamOpsAImpl | ServicesBaseConfig/ClientOpsConfig | 59 | src/server.rs | n/a (Pilot file store byte streams) |
+| StreamOpsBImpl | ServicesBaseConfig/ClientOpsConfig | 47 | src/server.rs | n/a (Pilot file store byte streams) |
+| TextInputImpl | ServicesBaseConfig/SCSKernelConfig | 61 | src/server.rs | read (echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's) |
+| TextInputMessagesImpl | ServicesBaseConfig/SCSKernelConfig | 3 | src/server.rs | read (prompt texts ((More), Y/N, Enter choice number, Invalid Choices, name limits) as Drongo) |
+| TurnOnMPUsageDisplay | ServicesBaseConfig/NetMgtServiceConfig | 1 | src/exec (statistics commands) | n/a (maintenance panel usage display) |
+| UserProfileImpl | ServicesBaseConfig/UserProfileConfig | 48 | src/prefix/profile.rs | n/a (profile storage (sections, entries, values)) |
+| UserProfileStableDataImpl | ServicesBaseConfig/UserProfileConfig | 17 | src/prefix/profile.rs | n/a (profile storage) |
+| UserProfileTextImpl | ServicesBaseConfig/UserProfileConfig | 23 | src/prefix/profile.rs | n/a (profile file text form) |
+| VolumeOpsImpl | ServicesBaseConfig/ClientOpsConfig | 42 | src/server.rs | n/a (Pilot file store volume operations) |
+| XComSoftMessageImpl | ServicesBaseConfig/SCSKernelConfig | 5 | src/server.rs | n/a (date and time texts (XComSoft.Messages; Drongo's format.rs uses them)) |
+| XFormatImpl | ServicesBaseConfig/BWSComSoftConfig | 34 | src/server.rs | n/a (format library (entry 21 writes n blanks, entry 4 n new lines)) |
+| XMessageImpl | ServicesBaseConfig/SCSKernelConfig | 16 | src/server.rs | n/a (message table lookup) |
+| XStringCompareImpl | ServicesBaseConfig/BWSComSoftConfig | 24 | src/server.rs | n/a (string library) |
+| XStringCourierImpl | ServicesBaseConfig/BWSComSoftConfig | 4 | src/server.rs | n/a (string library) |
+| XStringImplA | ServicesBaseConfig/BWSComSoftConfig | 33 | src/server.rs | n/a (string library) |
+| XStringImplB | ServicesBaseConfig/BWSComSoftConfig | 23 | src/server.rs | n/a (string library) |
+| XTimeImpl | ServicesBaseConfig/BWSComSoftConfig | 12 | src/server.rs | n/a (time format library) |
+| XTimeImplB | ServicesBaseConfig/BWSComSoftConfig | 27 | src/server.rs | n/a (time format library) |
 
-## Server Monitor (2/12)
+## Server Monitor (4/12)
 
 | Module | Configuration | Entries | Drongo | Status |
 |---|---|---|---|---|
 | AsynMessagesImpl | SMServiceConfig/ServerMonitorConfig | 16 | none yet | read (exports Courier program 34 (events, immediate notices; not built)) |
 | SMEventsIRSImpl | SMServiceConfig | 3 | none yet | read (IRS event record (19 words); field meanings inferred) |
-| SMFunXMessagesImpl | SMServiceConfig/ServerMonitorConfig | 4 | none yet | **open** |
+| SMFunXMessagesImpl | SMServiceConfig/ServerMonitorConfig | 4 | none yet | read (Server Monitor texts; those Drongo shows are from SMS.messages) |
 | SMOperatorImpl | SMServiceConfig/SMOperatorConfig | 68 | none yet | read (commands and prompts from SMS.messages (Drongo sms)) |
 | SMOperatorSupport | SMServiceConfig/SMOperatorConfig | 31 | none yet | **open** |
-| SMSPFImpl | SMServiceConfig/SMOperatorConfig | 16 | none yet | **open** |
-| SMXMessagesImplA | SMServiceConfig/SMOperatorConfig | 4 | none yet | **open** |
-| SMXMessagesImplB | SMServiceConfig/SMOperatorConfig | 2 | none yet | **open** |
+| SMSPFImpl | SMServiceConfig/SMOperatorConfig | 16 | none yet | n/a (Server Monitor software option (out of scope)) |
+| SMXMessagesImplA | SMServiceConfig/SMOperatorConfig | 4 | none yet | read (Server Monitor texts) |
+| SMXMessagesImplB | SMServiceConfig/SMOperatorConfig | 2 | none yet | read (Server Monitor texts) |
 | ServerMonitorImpl | SMServiceConfig/ServerMonitorConfig | 50 | none yet | checked (poll by Network Management procedure 1; poll states (entry 23); Last restart) |
 | ServerMonitorNotify | SMServiceConfig/ServerMonitorConfig | 16 | none yet | checked (IRS event notice lines (src/xns/esr.rs tests)) |
-| ServerMonitorSDF | ServerMonitorSDF | 2 | none yet | **open** |
+| ServerMonitorSDF | ServerMonitorSDF | 2 | none yet | n/a (service descriptor file) |
 | ServerMonitorSupport | SMServiceConfig/ServerMonitorConfig | 14 | none yet | **open** |
 
-## Test (0/22)
+## Test (11/22)
 
 | Module | Configuration | Entries | Drongo | Status |
 |---|---|---|---|---|
-| CIUTestImpl | DiagnosticsConfig | 7 | src/exec/test.rs | **open** |
+| CIUTestImpl | DiagnosticsConfig | 7 | src/exec/test.rs | n/a (CIU hardware test) |
 | DiagClient | DiagnosticsConfig/CommDiagClient | 28 | src/exec/test.rs | read (program 51 decoded; not served) |
-| DiagDescriptions | DiagnosticsConfig/CommDiagClient | 22 | src/exec/test.rs | **open** |
-| DiagDescriptions | DiagnosticsConfig/CommDiagServer | 22 | src/exec/test.rs | **open** |
-| DiagMessageImplA | DiagnosticsConfig | 9 | src/exec/test.rs | **open** |
-| DiagMessageImplB | DiagnosticsConfig | 4 | src/exec/test.rs | **open** |
-| DiagSDF | DiagnosticsConfig | 3 | src/exec/test.rs | **open** |
+| DiagDescriptions | DiagnosticsConfig/CommDiagClient | 22 | src/exec/test.rs | read (Courier descriptions of programs 50 and 51 (see DiagServer)) |
+| DiagDescriptions | DiagnosticsConfig/CommDiagServer | 22 | src/exec/test.rs | read (Courier descriptions of programs 50 and 51 (see DiagServer)) |
+| DiagMessageImplA | DiagnosticsConfig | 9 | src/exec/test.rs | read (Test texts; List Servers' "Press Break key to cancel." added) |
+| DiagMessageImplB | DiagnosticsConfig | 4 | src/exec/test.rs | n/a (floppy test texts) |
+| DiagSDF | DiagnosticsConfig | 3 | src/exec/test.rs | n/a (service descriptor file) |
 | DiagServer | DiagnosticsConfig/CommDiagServer | 24 | src/exec/test.rs | read (program 50 decoded; not served) |
 | DiagnosticsImpl | DiagnosticsConfig | 17 | src/exec/test.rs | read (Test commands registered; Terminal is Drongos) |
-| DialerTestImpl | DiagnosticsConfig | 5 | src/exec/test.rs | **open** |
+| DialerTestImpl | DiagnosticsConfig | 5 | src/exec/test.rs | n/a (dialer hardware test) |
 | EchoTestImpl | DiagnosticsConfig | 22 | src/exec/test.rs | **open** |
 | EtherDiagEchoImpl | DiagnosticsConfig/CommDiagServer | 20 | src/exec/test.rs | read (echo test and Ethernet statistics workers) |
-| FloppyOnlineDiagnosticsImpl | DiagnosticsConfig/OnlineDiagnosticsConfig | 46 | src/exec/test.rs | **open** |
-| FloppyTestImpl | DiagnosticsConfig | 15 | src/exec/test.rs | **open** |
-| FloppyTestSupportImpl | DiagnosticsConfig | 5 | src/exec/test.rs | **open** |
+| FloppyOnlineDiagnosticsImpl | DiagnosticsConfig/OnlineDiagnosticsConfig | 46 | src/exec/test.rs | n/a (floppy hardware diagnostics) |
+| FloppyTestImpl | DiagnosticsConfig | 15 | src/exec/test.rs | n/a (floppy hardware test) |
+| FloppyTestSupportImpl | DiagnosticsConfig | 5 | src/exec/test.rs | n/a (floppy hardware test) |
 | ListNetworkServersImpl | DiagnosticsConfig | 3 | src/exec/test.rs | **open** |
-| ListServersImpl | DiagnosticsConfig | 8 | src/exec/test.rs | **open** |
-| OnlineKeyboardDiscriptionsImpl | DiagnosticsConfig/OnlineDiagnosticsConfig | 1 | src/exec/test.rs | **open** |
-| OnlineKeyboardDisplayDiagImpl | DiagnosticsConfig/OnlineDiagnosticsConfig | 16 | src/exec/test.rs | **open** |
+| ListServersImpl | DiagnosticsConfig | 8 | src/exec/test.rs | checked ("Press Break key to cancel." then "Enquiring Network Servers from Clearinghouse..." (entry 2; exec::test tests)) |
+| OnlineKeyboardDiscriptionsImpl | DiagnosticsConfig/OnlineDiagnosticsConfig | 1 | src/exec/test.rs | n/a (keyboard hardware test) |
+| OnlineKeyboardDisplayDiagImpl | DiagnosticsConfig/OnlineDiagnosticsConfig | 16 | src/exec/test.rs | n/a (keyboard and display hardware test) |
 | RS232CDiagnosticImpl | DiagnosticsConfig/CommDiagServer | 22 | src/exec/test.rs | read (RS-232-C and dialer tests; no hardware) |
-| RS232CTestImpl | DiagnosticsConfig | 24 | src/exec/test.rs | **open** |
+| RS232CTestImpl | DiagnosticsConfig | 24 | src/exec/test.rs | n/a (RS-232-C hardware test) |
 | ShowEtherStatImpl | DiagnosticsConfig | 13 | src/exec/test.rs | **open** |
 
 ## Time (2/3)

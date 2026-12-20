@@ -67,6 +67,7 @@ What each reading found, and what Drongo changed for it, is written under the se
 | Wrong multiple choices answered `Invalid Choices` | TextInputMessagesImpl text; which of "Invalid Choices"/"Invalid Range" GetChoices uses not traced | done (message choice inferred) |
 | Wrap of long help lines | NSTTY line width | done (wraps at 80 under the indent; Services wrapping code not decoded) |
 | SDS 14 Executive differences (3-space indent in its listings and command outputs) | `58adm`, scsx scripts | not followed: Drongo follows the Services Executive |
+| Message texts of the Services 11.2 Executive | The default texts are in the boot file: each `*Messages*Impl` module (NSExecMessagesAImpl: tables "SCS File Mgmt", "ServerCmdsImpl", "UserProfile Editor"; NSExecMessagesBImpl: "NSExecAImpl", "NSExecCommon"; TextInputMessagesImpl, ScavengerLogMessagesImpl, SelfRegMessagesImpl, CHAndAuthErrorMessagesImpl and the rest) builds its table from strings copied out of its code segment, one record per message: the key (the byte stored first, the record's place in the table), the text, a pair [message file ID, flag] and a translator's note. The key, not the message file ID, is what callers pass: a command fetches a text by `SCSMsgsImpl.5(table)` (the table's handle at word 2 x table) and `XMessageImpl.8(handle, key)`. Decoded 2026-12-20 for every Executive message module; every text a Drongo command shows was compared with them | read |
 
 ## Genesis and server identity
 
@@ -317,7 +318,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | List Routes |  |  |  | done |
 | List RS232C Ports |  | yes |  | done |
 | List Scavenger Logs |  | yes |  | done |
-| List Servers |  | yes |  | done |
+| List Servers |  | yes |  | done. Read in Services 11.2 ListServersImpl entry 2: "Press Break key to cancel." before "Enquiring Network Servers from Clearinghouse..." (DiagMessageImplA messages 3 and 5; Drongo said only the second; test `exec::test::tests`), "List Servers command cancelled." on BREAK (Drongo's listing takes no BREAK) |
 | List Services |  | yes | yes | done |
 | List Siemens 9750 Hosts |  | yes |  | done (Services 11.2 ECServiceConfig read: each host as "name   description", "None" when there are none; the labelled per-controller layout is Describe RS232C Port's for a Siemens port's default host) |
 | List Software Options |  | yes |  | out of scope (owner: no software options) |
