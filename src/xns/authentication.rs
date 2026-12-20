@@ -189,6 +189,17 @@ pub fn check_for(dir: &Directory, c: &Credentials, recipient: &Name, fresh: Fres
     let r = check_credentials(dir, c, recipient, fresh);
     let counter = if r.is_ok() { &dir.counters.credentials_accepted } else { &dir.counters.credentials_refused };
     counter.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    if let Err(p) = r {
+        let kind = match c {
+            Credentials::Simple { name, .. } => format!("Simple credentials of {name}"),
+            Credentials::Strong { .. } => "Strong credentials".to_string(),
+        };
+        let clock = match (c, p) {
+            (Credentials::Strong { verifier, .. }, Problem::VerifierExpired | Problem::VerifierInvalid) => verifier_offset(dir, c, recipient, verifier).map_or(String::new(), |off| format!(" (the workstation's clock is {} this server's)", offset_words(off))),
+            _ => String::new(),
+        };
+        dir.counters.refusals.tell(&format!("{kind} for {recipient} were refused: {}{clock}.", p.name()));
+    }
     r
 }
 
@@ -232,6 +243,46 @@ fn check_credentials(dir: &Directory, c: &Credentials, recipient: &Name, fresh: 
     }
 }
 
+impl Problem {
+    /// The problem's name, as Authentication.cr gives it.
+    pub fn name(self) -> &'static str {
+        match self {
+            Problem::CredentialsInvalid => "credentialsInvalid",
+            Problem::VerifierInvalid => "verifierInvalid",
+            Problem::VerifierExpired => "verifierExpired",
+            Problem::VerifierReused => "verifierReused",
+            Problem::CredentialsExpired => "credentialsExpired",
+            Problem::InappropriateCredentials => "inappropriateCredentials",
+        }
+    }
+}
+
+/// How far a strong verifier's time is from this server's clock, in
+/// seconds (positive: ahead), if the credentials can be opened.
+fn verifier_offset(dir: &Directory, c: &Credentials, recipient: &Name, verifier: &[u16]) -> Option<i64> {
+    let Credentials::Strong { value, .. } = c else { return None };
+    let key = dir.db.strong_key(recipient)?;
+    let plain = crypto::cbcc_decrypt(&key, &bytes(value))?;
+    let mut r = Reader::new(&plain);
+    let conversation = block(&[r.word(), r.word(), r.word(), r.word()].map(|w| w.unwrap_or(0)))?;
+    let mut stamp = crypto::ecb_decrypt(&conversation, block(verifier.get(..4)?)?);
+    for (s, p) in stamp.iter_mut().zip(dir.address.host) {
+        *s ^= p;
+    }
+    Some(i64::from(u32::from_be_bytes([stamp[0], stamp[1], stamp[2], stamp[3]])) - now(dir))
+}
+
+/// "3 hours ahead of", "40 seconds behind".
+fn offset_words(off: i64) -> String {
+    let (n, unit) = match off.unsigned_abs() {
+        s if s < 120 => (s, "seconds"),
+        s if s < 7200 => (s / 60, "minutes"),
+        s if s < 172_800 => (s / 3600, "hours"),
+        s => (s / 86_400, "days"),
+    };
+    format!("{n} {unit} {}", if off >= 0 { "ahead of" } else { "behind" })
+}
+
 pub fn auth_error(p: Problem) -> Outcome {
     Outcome::Abort { error: AUTHENTICATION_ERROR, args: Writer::default().word(p as u16).done() }
 }
@@ -253,9 +304,15 @@ fn conversation_key() -> Block {
 fn strong_credentials(dir: &Directory, initiator: &Name, recipient: &Name, nonce: u32) -> Outcome {
     let i = dir.db.complete(initiator);
     let r = dir.db.complete(recipient);
-    let Some(ikey) = dir.db.strong_key(&i) else { return call_error(CallProblem::StrongKeyDoesNotExist, WhichArg::Initiator) };
+    let Some(ikey) = dir.db.strong_key(&i) else {
+        dir.counters.refusals.tell(&format!("Strong credentials for {i} to use at {r} were refused: {i} has no strong key."));
+        return call_error(CallProblem::StrongKeyDoesNotExist, WhichArg::Initiator);
+    };
     let rkey = if r.same(&dir.server) || is_well_known(&r) { dir.db.strong_key(&dir.server) } else { dir.db.strong_key(&r) };
-    let Some(rkey) = rkey else { return call_error(CallProblem::StrongKeyDoesNotExist, WhichArg::Recipient) };
+    let Some(rkey) = rkey else {
+        dir.counters.refusals.tell(&format!("Strong credentials for {i} to use at {r} were refused: {r} has no strong key."));
+        return call_error(CallProblem::StrongKeyDoesNotExist, WhichArg::Recipient);
+    };
     let ck = conversation_key();
     let mut sc = Writer::default();
     sc.bytes(&ck).long((now(dir) as u32).wrapping_add(CREDENTIALS_LIFE));

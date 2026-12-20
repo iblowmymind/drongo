@@ -278,6 +278,12 @@ impl Server {
         });
         s.cms.attach(Arc::downgrade(&s));
         let me = Arc::downgrade(&s);
+        s.directory_counters.refusals.set(Arc::new(move |m: &str| {
+            if let Some(s) = me.upgrade() {
+                s.log("Authentication", m);
+            }
+        }));
+        let me = Arc::downgrade(&s);
         s.spool.set_client(
             &s.client,
             Box::new(move |m| {

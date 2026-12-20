@@ -197,3 +197,22 @@ fn the_returned_strong_verifier_is_the_clients_time_plus_one() {
     assert_eq!(stamp[4..], sent[4..]);
     assert_eq!(Agent { name: None, conversation: None, stamp: None }.reply_verifier(&dir), None, "simple credentials echo theirs");
 }
+
+#[test]
+fn a_refused_check_is_reported_with_how_far_the_workstation_clock_is_off() {
+    let dir = directory();
+    let told = std::sync::Arc::new(std::sync::Mutex::new(Vec::<String>::new()));
+    let t = told.clone();
+    dir.counters.refusals.set(std::sync::Arc::new(move |m: &str| t.lock().unwrap().push(m.to_string())));
+    let stale = strong(&dir, "John Smith", "secret", -3 * 3600);
+    let _ = check(&dir, &stale);
+    let mut w = Writer::default();
+    Name::new("Nobody", "Dunnock", "Xerox").write(&mut w);
+    dir.server.write(&mut w);
+    w.long(1);
+    let _ = call(&dir, 2, 1, &w.done());
+    let told = told.lock().unwrap().clone();
+    assert_eq!(told.len(), 2, "{told:?}");
+    assert!(told[0].ends_with("were refused: verifierExpired (the workstation's clock is 3 hours behind this server's)."), "{told:?}");
+    assert!(told[1].ends_with("were refused: Nobody:Dunnock:Xerox has no strong key."), "{told:?}");
+}

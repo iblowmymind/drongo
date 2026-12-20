@@ -57,6 +57,31 @@ pub struct Counters {
     pub clearinghouse_calls: std::sync::atomic::AtomicU64,
     pub credentials_accepted: std::sync::atomic::AtomicU64,
     pub credentials_refused: std::sync::atomic::AtomicU64,
+    /// Told of each refused credential check, in words, for the server log.
+    pub refusals: Refusals,
+}
+
+/// Where refused credential checks are reported.
+#[derive(Default)]
+pub struct Refusals(std::sync::Mutex<Option<Arc<dyn Fn(&str) + Send + Sync>>>);
+
+impl Refusals {
+    pub fn set(&self, tell: Arc<dyn Fn(&str) + Send + Sync>) {
+        *self.0.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = Some(tell);
+    }
+
+    pub fn tell(&self, what: &str) {
+        let tell = self.0.lock().unwrap_or_else(std::sync::PoisonError::into_inner).clone();
+        if let Some(t) = tell {
+            t(what);
+        }
+    }
+}
+
+impl std::fmt::Debug for Refusals {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("Refusals")
+    }
 }
 
 impl Directory {
