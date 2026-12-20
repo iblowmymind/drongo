@@ -93,6 +93,35 @@ What each reading found, and what Drongo changed for it, is written under the se
 | Echo (IDP type 2, socket 2) | — | echo request → reply | served, counted for Show Ethernet Statistics | — | done |
 | Boot (SPP/Simple) | — | | served | — | done; 8010 and 6085 boot to the Network Executive |
 
+### Courier programs a Services 11.2 server exports
+
+Every `Courier.ExportRemoteProgram` call in the Services 11.2 configurations (`mesatools dis`, the constants pushed before `Courier[6]`: program as a LONG, then the lowest and highest version). This is the full list of what a Services 11.2 server answers over Courier; Drongo must answer each one a client of an older or equal Services can call.
+
+| Program | Versions | Exporter (configuration) | Drongo |
+|---|---|---|---|
+| 2 Clearinghouse | 2-3 (from globals) | `CHAdminAImpl` (DistSvcConfig) | served |
+| 16 Clearinghouse internal | (from globals) | `CHAdminAImpl`, dispatched by `CHServerDispatcher` 19 | not served: interserver replication between clearinghouses, which Drongo does not do |
+| 127 CHAccessControl | (from globals) | `CHAdminAImpl` | served |
+| 142 Clearinghouse network management | 0 | `CHNetMgtServerImpl` | not served, not decoded |
+| 14 Authentication | (AuthInternal) | `AuthRemoteProgramImpl` | served |
+| 17 MailTransport | 4-5 | `MailTransportServerImpl` | served |
+| 18 Inbasket | 1-2 | `InbasketServerImpl` | served |
+| 126 Mail interserver | 2-3 | `MSInterserverImpl` | not served: forwarding between mail services; Drongo is one mail service |
+| 135 Mail Service network management | 2 | `MSNetMgtCourierImpl` | not served, not decoded |
+| 32 LogWatch | 0-1 | `CourierServerLogWatch` (DistSvcConfig); SDS 14 `docsvs/p32.v1` (LogWatch1, version 1, with symbols) | not served; see below |
+| 139 Event Site Registration, 140 Event Site Notification | 0 | `ESRRegisterServer`, `ESRTransmitServer` (ESRConfig) | not served (see Server Monitor) |
+| 34 Server Monitor asynchronous messages | 0-1 | `AsynMessagesImpl` (SMServiceConfig) | not served (see Server Monitor) |
+| 20 Librarian | 1-2 | `LibCourierServImpl` | served |
+| 49 Remote line monitor | 0-1 | `RemoteLineMonitorServer` (RS232CCommon) | not served, not decoded |
+| 50 Diagnostics server, 51 Diagnostics client | 1 | `DiagServer`, `DiagClient` (DiagnosticsConfig) | not served, not decoded |
+| 35 (`TomPImpl`) | 2 | ServicesBaseConfig | not served, not decoded |
+| 30 Network Management | 0 | `NetMgtServiceImplA` | procedures 1 and 2 served (see Network Management) |
+| 3 GAP | 2-3 | `GateStreamService` | served |
+| 10 Filing | (from a table) | `NSFileCourierServerImpl` | served (4, 5) |
+| (from a record) | | `XStreamImpl` (MailStubConfig) | not read |
+
+LogWatch (32): SDS 14's `p32.v1` names the procedures: 1 CharsCallBack [LONG, BOOLEAN, BOOLEAN, SEQUENCE OF UNSPECIFIED] (the server calls the watcher back with log text), 2 CheckMyAddr [] , 3 StartWatcher [credentials, verifier, CARDINAL, enumeration, CARDINAL], 4 StopWatcher [enumeration, LONG], 5 CheckLogging and 6 SetLogging [credentials, verifier, CARDINAL, BOOLEAN]. Results: CheckMyAddr [BOOLEAN, BOOLEAN]; StartWatcher [enumeration, LONG]; CheckLogging [enumeration, BOOLEAN, CARDINAL]; CharsCallBack [BOOLEAN]. `p32.v1` is only a bridge: each call is passed to the GlobalView side (`SvsLogWatch1_*`, SE Core's `LogWatch` module, which keeps the Services log) and the watcher is called back with log text (`UnixLogWatcher` adds the UNIX logs). Drongo keeps its log in the Executive's Show Log; serving LogWatch would need the SE Core module read as well. Open.
+
 ## Executive commands
 
 Every command named by the Services 10 manuals (cumulative index), the Services 11.2 code (server command strings in the boot file, command names in the `.messages` files) and the SDS 14 Executive's command scripts, against Drongo. Drongo-only commands are its additions in Xerox style.
