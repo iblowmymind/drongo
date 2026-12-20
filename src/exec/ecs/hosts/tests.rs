@@ -235,3 +235,26 @@ fn delete_chooses_the_host_from_the_list_and_takes_its_clearinghouse_entry_befor
     assert!(srv.chs.lookup(&Name::new("Development", "Drongo", "Xerox")).is_err(), "the Clearinghouse entry goes first");
     assert!(srv.ecs.host(Family::Ibm3270, "Development:Drongo:Xerox").unwrap().is_some());
 }
+
+#[test]
+fn change_chooses_the_host_keeps_its_name_and_starts_over_when_not_confirmed() {
+    let srv = server("change");
+    srv.stop_service(Service::ExternalCommunication).unwrap();
+    run(&srv, &format!("external communication service\r{SNA_PORT}"));
+    run(&srv, "external communication service\radd ibm 3270 host\rDevelopment\rDev\r1\rn\r193\r265\r2\rn\r9\ry\rn\r\ry\rn\r");
+    // First pass: a new description, then No to the confirmation, which
+    // starts over at the list; second pass: another description, kept.
+    let pass = |d: &str, yes: &str| format!("1\r{d}\r\rn\r\r\r\rn\r\ry\rn\r\r{yes}\r");
+    let typed = format!("external communication service\rchange ibm 3270 host\r{}{}", pass("First", "n"), pass("Second", "y"));
+    let out = run(&srv, &typed);
+    assert_eq!(out.matches("        Possible IBM 3270 Hosts are\n        1    Development\n").count(), 2, "{out}");
+    assert!(!out.contains("Name"), "Change never asks for a name: {out}");
+    assert!(out.contains("Done.  Development (IBM 3270 Host) changed."), "{out}");
+    let h = srv.ecs.host(Family::Ibm3270, "Development:Drongo:Xerox").unwrap().unwrap();
+    assert_eq!(h.description, "Second");
+    // Add, too, starts over at the name when its information is not
+    // confirmed.
+    let out = run(&srv, "external communication service\radd ibm 3270 host\rTest\rT\r1\rn\r1\r265\r1\rn\r9\ry\rn\r\rn\r\r");
+    assert_eq!(out.matches("Name:").count(), 2, "{out}");
+    assert!(srv.ecs.host(Family::Ibm3270, "Test:Drongo:Xerox").unwrap().is_none());
+}

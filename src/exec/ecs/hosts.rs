@@ -225,29 +225,45 @@ fn ask_controller(s: &mut Session, f: Family, bsc: bool, dial_up: bool, was: &Co
     }
 }
 
-/// A host's information; `was` gives the answers to keep.  None when the
-/// name is refused or nothing is to be kept.
+/// A new host's name (IBMHostSvcUserInterfaceImpl entry 21, Fuji entry
+/// 8): asked again while it is refused; None when nothing is typed.
+fn ask_name(s: &mut Session, f: Family) -> Result<Option<String>, Stop> {
+    loop {
+        let typed = s.ask("Name")?;
+        let typed = typed.trim();
+        if typed.is_empty() {
+            return Ok(None);
+        }
+        if typed.contains(['*', ':']) || typed.len() > 40 {
+            s.say("Illegal Character in name.")?;
+            continue;
+        }
+        let name = s.server.qualify(typed);
+        if s.server.ecs.any_host(&name).ok().flatten().is_some() {
+            s.say(&exists(f, typed))?;
+            continue;
+        }
+        if !hosts::name_free(&s.server.chs, &name, None) {
+            let said = if f == Family::Siemens9750 { format!("{typed} is already registered as an Siemens Host in the Clearinghouse.") } else { format!("{typed} is already in use in the Clearinghouse.") };
+            s.say(&said)?;
+            continue;
+        }
+        return Ok(Some(name));
+    }
+}
+
+/// A host's information; `was` gives the answers to keep.  Add asks for
+/// a name; Change keeps the chosen host's (IBMHostSvcUserInterfaceImpl
+/// entry 7 asks for one only when adding), so a host is never renamed.
+/// None when nothing is to be kept.
 fn ask_host(s: &mut Session, f: Family, was: Option<&Host>) -> Result<Option<Host>, Stop> {
-    let typed = s.ask_default("Name", was.map_or("", |h| short(&h.name)))?;
-    let typed = typed.trim();
-    if typed.is_empty() {
-        return Ok(None);
-    }
-    if typed.contains(['*', ':']) || typed.len() > 40 {
-        s.say("Illegal Character in name.")?;
-        return Ok(None);
-    }
-    let name = s.server.qualify(typed);
-    let renamed = was.is_none_or(|w| !w.name.eq_ignore_ascii_case(&name));
-    if renamed && s.server.ecs.any_host(&name).ok().flatten().is_some() {
-        s.say(&exists(f, typed))?;
-        return Ok(None);
-    }
-    if renamed && !hosts::name_free(&s.server.chs, &name, was.map(|w| w.name.as_str())) {
-        let said = if f == Family::Siemens9750 { format!("{typed} is already registered as an Siemens Host in the Clearinghouse.") } else { format!("{typed} is already in use in the Clearinghouse.") };
-        s.say(&said)?;
-        return Ok(None);
-    }
+    let name = match was {
+        Some(w) => w.name.clone(),
+        None => match ask_name(s, f)? {
+            Some(n) => n,
+            None => return Ok(None),
+        },
+    };
     let description = s.ask_default("Description", was.map_or("", |h| h.description.as_str()))?;
     let Some(port) = choose_port(s, f, was.map(|h| h.port.as_str()))? else { return Ok(None) };
     let bsc = port.usage == BSC;
@@ -281,19 +297,20 @@ fn ask_host(s: &mut Session, f: Family, was: Option<&Host>) -> Result<Option<Hos
     Ok(Some(Host { family: f, name, description, port: port.name, phone, controllers, address }))
 }
 
-/// Keep a host and register it; whether it was kept.
-fn save(s: &mut Session, was: Option<&Host>, h: &Host, done: &str) -> Result<bool, Stop> {
+/// Whether the host's information is to be kept: "Confirm this ...
+/// information?" (IBMHostSvcUtilitiesImpl entry 18, Fuji entry 23); on No
+/// Services starts the command over.
+fn confirmed(s: &mut Session, f: Family) -> Result<bool, Stop> {
+    s.confirm(&format!("Confirm this {} information?", kind(f)))
+}
+
+/// Keep a host and register it.
+fn save(s: &mut Session, was: Option<&Host>, h: &Host, done: &str) -> Outcome {
     let f = h.family;
-    if !s.confirm(&format!("Confirm this {} information?", kind(f)))? {
-        return Ok(false);
-    }
-    if let Some(w) = was.filter(|w| !w.name.eq_ignore_ascii_case(&h.name)) {
-        let _ = s.server.chs.delete_object(&crate::chs::Name::parse(&w.name, &crate::chs::Name::default()));
-    }
     if let Err(e) = s.server.ecs.put_host(was.map(|w| w.name.as_str()), h) {
         s.say(&format!("Not enough room in configuration data file to add {}.", kind(f)))?;
         s.server.log("External Communication Service", &e.to_string());
-        return Ok(false);
+        return Ok(());
     }
     if f.property().is_some() {
         let bsc = s.server.ecs.port(&h.port).ok().flatten().is_some_and(|p| p.usage == BSC);
@@ -302,14 +319,16 @@ fn save(s: &mut Session, was: Option<&Host>, h: &Host, done: &str) -> Result<boo
             Err(e) => s.say(&format!("Name could not be updated in Clearinghouse: Clearinghouse reports {}", super::super::chs::problem(&e)))?,
         }
     }
-    s.say(&format!("Done.  {} ({}) {done}.", short(&h.name), kind(f)))?;
-    Ok(true)
+    say(s, &format!("Done.  {} ({}) {done}.", short(&h.name), kind(f)))
 }
 
 fn add<const F: u8>(s: &mut Session) -> Outcome {
     let f = family::<F>();
     loop {
         if let Some(h) = ask_host(s, f, None)? {
+            if !confirmed(s, f)? {
+                continue;
+            }
             save(s, None, &h, "added")?;
         }
         if !s.confirm(&format!("{}?", another_host(f)))? {
@@ -331,13 +350,18 @@ fn choose_host(s: &mut Session, f: Family, none: &str) -> Result<Option<Host>, S
     Ok(s.choose(&format!("Possible {} Hosts are", f.name()), &names)?.map(|i| all[i].clone()))
 }
 
+/// Change ... Host: the host is chosen from the family's list, its
+/// answers offered again; on No to the confirmation the command starts
+/// over at the list.
 fn change<const F: u8>(s: &mut Session) -> Outcome {
     let f = family::<F>();
-    let Some(was) = choose_host(s, f, &none_found(f))? else { return Ok(()) };
-    if let Some(h) = ask_host(s, f, Some(&was))? {
-        save(s, Some(&was), &h, "changed")?;
+    loop {
+        let Some(was) = choose_host(s, f, &none_found(f))? else { return Ok(()) };
+        let Some(h) = ask_host(s, f, Some(&was))? else { return Ok(()) };
+        if confirmed(s, f)? {
+            return save(s, Some(&was), &h, "changed");
+        }
     }
-    Ok(())
 }
 
 /// Delete ... Host (ECServiceConfig's IBMHostSvcUserInterfaceImpl entry
