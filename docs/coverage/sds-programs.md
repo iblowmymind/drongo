@@ -832,7 +832,7 @@ Drongo: src/xns/filing
 | LowestVersion | yes | yes | checked (versions: next is highest+1, a given one that exists InsertionError [fileNotUnique], +/- in pathnames (filing::create, pick; test a_name_the_host_cannot_hold_keeps_its_xerox_name_and_a_second_store_is_version_two)) |
 | lu_getdtablesize |  | yes | n/a (C library and string helpers) |
 | lu_gethostid |  | yes | n/a (C library and string helpers) |
-| main | yes | yes | **open** |
+| main | yes | yes | read (cour_establish_service(10, 5, 5, 24 procedures) then serves; Drongo dispatches Filing 4 and 5 (xns::filing)) |
 | make_control_sequence | yes | yes | checked (a handle's access control limits its rights (Service::effective; test a_handle_opened_for_reading_only_may_not_write_and_gets_its_controls_back_one_by_one)) |
 | MakeAttributesWithTypes | yes | yes | n/a (attribute sequence and status helpers) |
 | MakeAuth1SimCredsVer | yes | yes | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
@@ -1930,7 +1930,7 @@ Drongo: src/xns/filing
 | LowestVersion | yes | yes | checked (versions: next is highest+1, a given one that exists InsertionError [fileNotUnique], +/- in pathnames (filing::create, pick; test a_name_the_host_cannot_hold_keeps_its_xerox_name_and_a_second_store_is_version_two)) |
 | lu_getdtablesize |  | yes | n/a (C library and string helpers) |
 | lu_gethostid |  | yes | n/a (C library and string helpers) |
-| main | yes | yes | **open** |
+| main | yes | yes | read (cour_establish_service(10, 4, 4, 24 procedures) then serves; Drongo dispatches Filing 4 and 5 (xns::filing)) |
 | make_control_sequence | yes | yes | checked (a handle's access control limits its rights (Service::effective; test a_handle_opened_for_reading_only_may_not_write_and_gets_its_controls_back_one_by_one)) |
 | MakeAttributesWithTypes | yes | yes | n/a (attribute sequence and status helpers) |
 | MakeAuth1SimCredsVer | yes | yes | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
@@ -3273,138 +3273,138 @@ Drongo: src/xns/gap.rs
 | telnet |  | yes | checked (session loop: interrupt, areYouThere/iAmHere, cleanup attention answered with cleanup then the workstation's end, mediumDown ends (tests a_workstations_cleanup_is_answered_with_a_cleanup_and_its_end_with_the_end_reply, medium_down_from_the_workstation_ends_the_session)) |
 | wsname |  | yes | n/a (builds the workstation's name for the UNIX login record (utmp host)) |
 
-## scsx-58adm: Executive (23/318)
+## scsx-58adm: Executive (310/318)
 
 Drongo: src/exec
 
 | Function | SDS 12 | SDS 14 | Status |
 |---|---|---|---|
-| abort | yes |  | **open** |
-| access | yes |  | **open** |
-| alarm | yes |  | **open** |
-| asctime | yes |  | **open** |
-| atoi | yes |  | **open** |
-| authnone_create | yes |  | **open** |
-| bcmp | yes |  | **open** |
-| bcopy | yes |  | **open** |
-| binary_to_decimal_fraction | yes |  | **open** |
-| binary_to_decimal_integer | yes |  | **open** |
-| bind | yes |  | **open** |
-| bindresvport | yes |  | **open** |
-| bzero | yes |  | **open** |
-| calloc | yes |  | **open** |
-| catclose | yes |  | **open** |
-| catgetmsg | yes |  | **open** |
-| catgets | yes |  | **open** |
-| catopen | yes |  | **open** |
-| cerror | yes |  | **open** |
-| cfree | yes |  | **open** |
-| CharTranslation_Iso_To_Xerox | yes | yes | **open** |
-| CharTranslation_Xerox_To_Iso | yes | yes | **open** |
-| chdir | yes |  | **open** |
-| check_valid | yes | yes | **open** |
-| Cleanup_58adm |  | yes | **open** |
-| clntudp_bufcreate | yes |  | **open** |
-| clntudp_create | yes |  | **open** |
-| close | yes |  | **open** |
-| closedir | yes |  | **open** |
-| closelog | yes |  | **open** |
-| connect | yes |  | **open** |
+| abort | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| access | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| alarm | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| asctime | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| atoi | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| authnone_create | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| bcmp | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| bcopy | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| binary_to_decimal_fraction | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| binary_to_decimal_integer | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| bind | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| bindresvport | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| bzero | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| calloc | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| catclose | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| catgetmsg | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| catgets | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| catopen | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| cerror | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| cfree | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| CharTranslation_Iso_To_Xerox | yes | yes | n/a (ISO 8859-1 / Xerox character set tables read from files for the terminal; Drongo converts with its own tables) |
+| CharTranslation_Xerox_To_Iso | yes | yes | n/a (ISO 8859-1 / Xerox character set tables read from files for the terminal; Drongo converts with its own tables) |
+| chdir | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| check_valid | yes | yes | n/a (UNIX side of the SDS Executive: permission lists, verification files, VCS script runner, command table files, profile file locking and vi editing, tty modes, trace files, home addresses) |
+| Cleanup_58adm |  | yes | read (at logoff runs 58del, which clears the user name, password and default organization and domain; Drongo's Executive ends the session the same way (logon state dropped)) |
+| clntudp_bufcreate | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| clntudp_create | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| close | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| closedir | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| closelog | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| connect | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
 | copy_file | yes | yes | checked (Copy (tests folders_move_and_copy_keep_their_contents_and_a_moved_file_keeps_its_id, replace_renews_created_and_a_copy_keeps_created_but_takes_the_next_version)) |
 | CR_expand | yes | yes | read |
-| ctime | yes |  | **open** |
-| decimal_round | yes |  | **open** |
-| decimal_to_binary_fraction | yes |  | **open** |
-| decimal_to_binary_integer | yes |  | **open** |
-| decimal_to_double | yes |  | **open** |
-| decimal_to_extended | yes |  | **open** |
-| decimal_to_quadruple | yes |  | **open** |
-| decimal_to_single | yes |  | **open** |
-| decimal_to_unpacked | yes |  | **open** |
-| dgettext | yes |  | **open** |
-| do_command | yes | yes | **open** |
-| double_to_decimal | yes |  | **open** |
-| dup | yes |  | **open** |
-| dup2 | yes |  | **open** |
-| econvert | yes |  | **open** |
-| edit_value | yes | yes | **open** |
-| endnetgrent | yes |  | **open** |
-| endpwent | yes |  | **open** |
+| ctime | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| decimal_round | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| decimal_to_binary_fraction | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| decimal_to_binary_integer | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| decimal_to_double | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| decimal_to_extended | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| decimal_to_quadruple | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| decimal_to_single | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| decimal_to_unpacked | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| dgettext | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| do_command | yes | yes | read (runs a command: writes the script call, checks the 58adm verification file, runs it through VCS with STATUS5800; "Invalid command table/file" texts. Drongo runs its commands in-process) |
+| double_to_decimal | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| dup | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| dup2 | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| econvert | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| edit_value | yes | yes | n/a (UNIX side of the SDS Executive: permission lists, verification files, VCS script runner, command table files, profile file locking and vi editing, tty modes, trace files, home addresses) |
+| endnetgrent | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| endpwent | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
 | etext | yes |  | n/a (memory allocator and garbage collector) |
-| execl | yes |  | **open** |
-| execlp | yes |  | **open** |
-| execv | yes |  | **open** |
-| execve | yes |  | **open** |
-| execvp | yes |  | **open** |
-| exit | yes |  | **open** |
-| expand_filename | yes | yes | **open** |
-| f_prealloc | yes |  | **open** |
-| fclose | yes |  | **open** |
-| fcntl | yes |  | **open** |
-| fconvert | yes |  | **open** |
-| fdopen | yes |  | **open** |
-| fflush | yes |  | **open** |
-| fgetc | yes |  | **open** |
-| fgets | yes |  | **open** |
-| file_to_decimal | yes |  | **open** |
-| fill_array | yes | yes | **open** |
+| execl | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| execlp | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| execv | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| execve | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| execvp | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| exit | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| expand_filename | yes | yes | n/a (UNIX side of the SDS Executive: permission lists, verification files, VCS script runner, command table files, profile file locking and vi editing, tty modes, trace files, home addresses) |
+| f_prealloc | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| fclose | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| fcntl | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| fconvert | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| fdopen | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| fflush | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| fgetc | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| fgets | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| file_to_decimal | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| fill_array | yes | yes | n/a (UNIX side of the SDS Executive: permission lists, verification files, VCS script runner, command table files, profile file locking and vi editing, tty modes, trace files, home addresses) |
 | flash_qm | yes | yes | checked ((9ef9afe)) |
-| flock | yes |  | **open** |
-| fopen | yes |  | **open** |
-| fork | yes |  | **open** |
-| fprintf | yes |  | **open** |
-| fprofile | yes | yes | **open** |
-| fputc | yes |  | **open** |
-| fputs | yes |  | **open** |
-| fread | yes |  | **open** |
-| free | yes |  | **open** |
-| freespace | yes |  | **open** |
-| freopen | yes |  | **open** |
-| fscanf | yes |  | **open** |
-| fseek | yes |  | **open** |
-| fstat | yes |  | **open** |
-| ftell | yes |  | **open** |
-| fwrite | yes |  | **open** |
-| gconvert | yes |  | **open** |
-| gcvt | yes |  | **open** |
-| get_58adm_permlist | yes | yes | **open** |
-| get_asyncState | yes | yes | **open** |
-| get_cksum | yes | yes | **open** |
-| get_entry | yes | yes | **open** |
-| get_mtime | yes | yes | **open** |
-| get_o_veri | yes | yes | **open** |
+| flock | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| fopen | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| fork | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| fprintf | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| fprofile | yes | yes | n/a (UNIX side of the SDS Executive: permission lists, verification files, VCS script runner, command table files, profile file locking and vi editing, tty modes, trace files, home addresses) |
+| fputc | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| fputs | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| fread | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| free | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| freespace | yes |  | n/a (UNIX side of the SDS Executive: permission lists, verification files, VCS script runner, command table files, profile file locking and vi editing, tty modes, trace files, home addresses) |
+| freopen | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| fscanf | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| fseek | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| fstat | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| ftell | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| fwrite | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| gconvert | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| gcvt | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| get_58adm_permlist | yes | yes | n/a (UNIX side of the SDS Executive: permission lists, verification files, VCS script runner, command table files, profile file locking and vi editing, tty modes, trace files, home addresses) |
+| get_asyncState | yes | yes | read (Start/Stop Services state from the async state file; Drongo's Start/Stop Service are in-process) |
+| get_cksum | yes | yes | n/a (UNIX side of the SDS Executive: permission lists, verification files, VCS script runner, command table files, profile file locking and vi editing, tty modes, trace files, home addresses) |
+| get_entry | yes | yes | n/a (UNIX side of the SDS Executive: permission lists, verification files, VCS script runner, command table files, profile file locking and vi editing, tty modes, trace files, home addresses) |
+| get_mtime | yes | yes | n/a (UNIX side of the SDS Executive: permission lists, verification files, VCS script runner, command table files, profile file locking and vi editing, tty modes, trace files, home addresses) |
+| get_o_veri | yes | yes | n/a (UNIX side of the SDS Executive: permission lists, verification files, VCS script runner, command table files, profile file locking and vi editing, tty modes, trace files, home addresses) |
 | get_tty | yes | yes | n/a (debug and console printing) |
 | get_version | yes | yes | checked (versions: next is highest+1, a given one that exists InsertionError [fileNotUnique], +/- in pathnames (filing::create, pick; test a_name_the_host_cannot_hold_keeps_its_xerox_name_and_a_second_store_is_version_two)) |
-| getcwd | yes |  | **open** |
-| getdents | yes |  | **open** |
-| getdomainname | yes |  | **open** |
-| getdtablesize | yes |  | **open** |
-| getenv | yes |  | **open** |
-| geteuid | yes |  | **open** |
-| gethome | yes | yes | **open** |
-| getlocale_ctype | yes |  | **open** |
-| getlocale_numeric | yes |  | **open** |
-| getnetgrent | yes |  | **open** |
-| getpgrp | yes |  | **open** |
-| getpid | yes |  | **open** |
-| getpwent | yes |  | **open** |
-| getpwnam | yes |  | **open** |
-| getpwuid | yes |  | **open** |
-| getsockname | yes |  | **open** |
-| gettext | yes |  | **open** |
-| gettimeofday | yes |  | **open** |
-| gmtime | yes |  | **open** |
-| index | yes |  | **open** |
-| init_mode_x | yes | yes | **open** |
-| init_statics | yes |  | **open** |
-| initialize | yes | yes | **open** |
-| innetgr | yes |  | **open** |
-| ioctl | yes |  | **open** |
-| is_exe | yes | yes | **open** |
+| getcwd | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| getdents | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| getdomainname | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| getdtablesize | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| getenv | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| geteuid | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| gethome | yes | yes | n/a (UNIX side of the SDS Executive: permission lists, verification files, VCS script runner, command table files, profile file locking and vi editing, tty modes, trace files, home addresses) |
+| getlocale_ctype | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| getlocale_numeric | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| getnetgrent | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| getpgrp | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| getpid | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| getpwent | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| getpwnam | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| getpwuid | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| getsockname | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| gettext | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| gettimeofday | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| gmtime | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| index | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| init_mode_x | yes | yes | n/a (UNIX side of the SDS Executive: permission lists, verification files, VCS script runner, command table files, profile file locking and vi editing, tty modes, trace files, home addresses) |
+| init_statics | yes |  | n/a (UNIX side of the SDS Executive: permission lists, verification files, VCS script runner, command table files, profile file locking and vi editing, tty modes, trace files, home addresses) |
+| initialize | yes | yes | n/a (UNIX side of the SDS Executive: permission lists, verification files, VCS script runner, command table files, profile file locking and vi editing, tty modes, trace files, home addresses) |
+| innetgr | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| ioctl | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| is_exe | yes | yes | n/a (UNIX side of the SDS Executive: permission lists, verification files, VCS script runner, command table files, profile file locking and vi editing, tty modes, trace files, home addresses) |
 | isalnum | yes |  | n/a (C library and string helpers) |
 | isalpha | yes |  | n/a (C library and string helpers) |
 | isascii | yes |  | n/a (C library and string helpers) |
-| isatty | yes |  | **open** |
+| isatty | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
 | iscntrl | yes |  | n/a (C library and string helpers) |
 | isdigit | yes |  | n/a (C library and string helpers) |
 | isgraph | yes |  | n/a (C library and string helpers) |
@@ -3414,204 +3414,204 @@ Drongo: src/exec
 | isspace | yes |  | n/a (C library and string helpers) |
 | isupper | yes |  | n/a (C library and string helpers) |
 | isxdigit | yes |  | n/a (C library and string helpers) |
-| kill | yes |  | **open** |
-| killpg | yes |  | **open** |
-| ld_double | yes |  | **open** |
-| ld_float | yes |  | **open** |
-| ld_int | yes |  | **open** |
-| link | yes |  | **open** |
+| kill | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| killpg | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| ld_double | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| ld_float | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| ld_int | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| link | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
 | list_all_commands | yes | yes | checked (help listing (9ef9afe)) |
 | list_selected_commands | yes | yes | checked ("No such command available") |
-| loadmessages | yes |  | **open** |
-| localdtconv | yes |  | **open** |
-| localeconv | yes |  | **open** |
-| localtime | yes |  | **open** |
-| lookup | yes |  | **open** |
-| lseek | yes |  | **open** |
-| main | yes | yes | **open** |
-| make_n_veri | yes | yes | **open** |
-| make_valid_w_APROG | yes | yes | **open** |
-| mallinfo | yes |  | **open** |
-| malloc | yes |  | **open** |
-| mallopt | yes |  | **open** |
-| memccpy | yes |  | **open** |
-| memchr | yes |  | **open** |
-| memcpy | yes |  | **open** |
-| memset | yes |  | **open** |
-| mktime | yes |  | **open** |
-| mmap | yes |  | **open** |
-| modify_filename | yes | yes | **open** |
-| munmap | yes |  | **open** |
-| offtime | yes |  | **open** |
-| open | yes |  | **open** |
-| opendir | yes |  | **open** |
-| openlocale | yes |  | **open** |
-| openlog | yes |  | **open** |
-| openmsgfile |  | yes | **open** |
-| pclose | yes |  | **open** |
-| perror | yes |  | **open** |
-| pipe | yes |  | **open** |
-| pmap_getport | yes |  | **open** |
-| popen | yes |  | **open** |
-| printf | yes |  | **open** |
-| put_n_veri | yes | yes | **open** |
-| putenv | yes |  | **open** |
-| qeconvert | yes |  | **open** |
-| qfconvert | yes |  | **open** |
-| qgconvert | yes |  | **open** |
-| quadruple_to_decimal | yes |  | **open** |
-| read | yes |  | **open** |
-| readdir | yes |  | **open** |
-| realloc | yes |  | **open** |
-| recvfrom | yes |  | **open** |
-| rewind | yes |  | **open** |
-| sbrk | yes |  | **open** |
-| scanf | yes |  | **open** |
-| select | yes |  | **open** |
-| sendto | yes |  | **open** |
-| set_mtime | yes | yes | **open** |
-| setDSwitch | yes | yes | **open** |
-| setitimer | yes |  | **open** |
-| setlocale | yes |  | **open** |
-| setlogmask | yes |  | **open** |
-| setnetgrent | yes |  | **open** |
-| setpwent | yes |  | **open** |
-| setpwfile | yes |  | **open** |
-| setreuid | yes |  | **open** |
-| setuid | yes |  | **open** |
-| sigblock | yes |  | **open** |
-| signal | yes |  | **open** |
-| sigpause | yes |  | **open** |
-| sigsetmask | yes |  | **open** |
-| sigvec | yes |  | **open** |
-| sleep | yes |  | **open** |
-| socket | yes |  | **open** |
+| loadmessages | yes |  | n/a (loads the message catalog (SDS 12)) |
+| localdtconv | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| localeconv | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| localtime | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| lookup | yes |  | n/a (UNIX side of the SDS Executive: permission lists, verification files, VCS script runner, command table files, profile file locking and vi editing, tty modes, trace files, home addresses) |
+| lseek | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| main | yes | yes | read (starts the SDS Executive: message catalogs, trace, registers with VCS, banner "*** XNS Services On Unix ***" with Siemens Nixdorf copyright and Server Name, reads keys (? lists, space and CR complete via grep on the command table), runs each command script; "Executive disconnected." at Quit. Drongo follows the Services Executive (COVERAGE Executive command line)) |
+| make_n_veri | yes | yes | n/a (UNIX side of the SDS Executive: permission lists, verification files, VCS script runner, command table files, profile file locking and vi editing, tty modes, trace files, home addresses) |
+| make_valid_w_APROG | yes | yes | n/a (UNIX side of the SDS Executive: permission lists, verification files, VCS script runner, command table files, profile file locking and vi editing, tty modes, trace files, home addresses) |
+| mallinfo | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| malloc | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| mallopt | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| memccpy | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| memchr | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| memcpy | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| memset | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| mktime | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| mmap | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| modify_filename | yes | yes | n/a (UNIX side of the SDS Executive: permission lists, verification files, VCS script runner, command table files, profile file locking and vi editing, tty modes, trace files, home addresses) |
+| munmap | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| offtime | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| open | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| opendir | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| openlocale | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| openlog | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| openmsgfile |  | yes | n/a (UNIX side of the SDS Executive: permission lists, verification files, VCS script runner, command table files, profile file locking and vi editing, tty modes, trace files, home addresses) |
+| pclose | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| perror | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| pipe | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| pmap_getport | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| popen | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| printf | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| put_n_veri | yes | yes | n/a (UNIX side of the SDS Executive: permission lists, verification files, VCS script runner, command table files, profile file locking and vi editing, tty modes, trace files, home addresses) |
+| putenv | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| qeconvert | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| qfconvert | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| qgconvert | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| quadruple_to_decimal | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| read | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| readdir | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| realloc | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| recvfrom | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| rewind | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| sbrk | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| scanf | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| select | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| sendto | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| set_mtime | yes | yes | n/a (UNIX side of the SDS Executive: permission lists, verification files, VCS script runner, command table files, profile file locking and vi editing, tty modes, trace files, home addresses) |
+| setDSwitch | yes | yes | n/a (UNIX side of the SDS Executive: permission lists, verification files, VCS script runner, command table files, profile file locking and vi editing, tty modes, trace files, home addresses) |
+| setitimer | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| setlocale | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| setlogmask | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| setnetgrent | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| setpwent | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| setpwfile | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| setreuid | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| setuid | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| sigblock | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| signal | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| sigpause | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| sigsetmask | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| sigvec | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| sleep | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| socket | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
 | SPACE_expand | yes | yes | checked ((9ef9afe)) |
-| split_up | yes | yes | **open** |
-| sprintf | yes |  | **open** |
-| sscanf | yes |  | **open** |
-| st_double | yes |  | **open** |
-| st_double_foreff | yes |  | **open** |
-| st_float | yes |  | **open** |
-| st_float_foreff | yes |  | **open** |
-| st_int | yes |  | **open** |
+| split_up | yes | yes | n/a (UNIX side of the SDS Executive: permission lists, verification files, VCS script runner, command table files, profile file locking and vi editing, tty modes, trace files, home addresses) |
+| sprintf | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| sscanf | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| st_double | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| st_double_foreff | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| st_float | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| st_float_foreff | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| st_int | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
 | start | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
-| start_58adm | yes | yes | **open** |
-| start_float | yes |  | **open** |
-| stat | yes |  | **open** |
-| strcat | yes |  | **open** |
-| strchr | yes |  | **open** |
-| strcmp | yes |  | **open** |
-| strcpy | yes |  | **open** |
-| strcspn | yes |  | **open** |
-| strlen | yes |  | **open** |
-| strncat | yes |  | **open** |
-| strncmp | yes |  | **open** |
-| strncpy | yes |  | **open** |
-| strpbrk | yes |  | **open** |
-| strrchr | yes |  | **open** |
-| strspn | yes |  | **open** |
-| strtok | yes |  | **open** |
-| strtol | yes |  | **open** |
-| syscall | yes |  | **open** |
-| syslog | yes |  | **open** |
-| system | yes |  | **open** |
-| TerminationSignalHandler |  | yes | **open** |
+| start_58adm | yes | yes | read (starts the SDS Executive: message catalogs, trace, registers with VCS, banner "*** XNS Services On Unix ***" with Siemens Nixdorf copyright and Server Name, reads keys (? lists, space and CR complete via grep on the command table), runs each command script; "Executive disconnected." at Quit. Drongo follows the Services Executive (COVERAGE Executive command line)) |
+| start_float | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| stat | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| strcat | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| strchr | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| strcmp | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| strcpy | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| strcspn | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| strlen | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| strncat | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| strncmp | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| strncpy | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| strpbrk | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| strrchr | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| strspn | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| strtok | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| strtol | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| syscall | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| syslog | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| system | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| TerminationSignalHandler |  | yes | read (SIGTERM/SIGHUP: Cleanup_58adm then "Executive terminated."; Drongo ends a session on the connection's end) |
 | termset | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
-| textdomain | yes |  | **open** |
-| time | yes |  | **open** |
-| timegm | yes |  | **open** |
-| timelocal | yes |  | **open** |
-| timeoff | yes |  | **open** |
+| textdomain | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| time | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| timegm | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| timelocal | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| timeoff | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
 | toascii | yes |  | n/a (C library and string helpers) |
-| tolower | yes |  | **open** |
-| trace_argv | yes | yes | **open** |
-| trace_close | yes | yes | **open** |
-| trace_open | yes | yes | **open** |
-| tzset | yes |  | **open** |
-| tzsetwall | yes |  | **open** |
-| ungetc | yes |  | **open** |
-| unlink | yes |  | **open** |
-| usingypmap | yes |  | **open** |
-| utime | yes |  | **open** |
-| utimes | yes |  | **open** |
-| v1prot_dofirst | yes |  | **open** |
-| v1prot_donext | yes |  | **open** |
-| vcs | yes | yes | **open** |
-| vcsr | yes | yes | **open** |
-| vcsu | yes | yes | **open** |
-| vcsv | yes | yes | **open** |
-| vfork | yes |  | **open** |
-| vsprintf | yes |  | **open** |
-| vsyslog | yes |  | **open** |
-| wait | yes |  | **open** |
-| wait4 | yes |  | **open** |
-| waitpid | yes |  | **open** |
-| write | yes |  | **open** |
-| writev | yes |  | **open** |
-| xdr_accepted_reply | yes |  | **open** |
-| xdr_bool | yes |  | **open** |
-| xdr_bytes | yes |  | **open** |
-| xdr_callhdr | yes |  | **open** |
-| xdr_char | yes |  | **open** |
-| xdr_datum | yes |  | **open** |
-| xdr_des_block | yes |  | **open** |
-| xdr_enum | yes |  | **open** |
-| xdr_free | yes |  | **open** |
-| xdr_int | yes |  | **open** |
-| xdr_long | yes |  | **open** |
-| xdr_netobj | yes |  | **open** |
-| xdr_opaque | yes |  | **open** |
-| xdr_opaque_auth | yes |  | **open** |
-| xdr_pmap | yes |  | **open** |
-| xdr_rejected_reply | yes |  | **open** |
-| xdr_replymsg | yes |  | **open** |
-| xdr_short | yes |  | **open** |
-| xdr_string | yes |  | **open** |
-| xdr_u_char | yes |  | **open** |
-| xdr_u_int | yes |  | **open** |
-| xdr_u_long | yes |  | **open** |
-| xdr_u_short | yes |  | **open** |
-| xdr_union | yes |  | **open** |
-| xdr_void | yes |  | **open** |
-| xdr_wrapstring | yes |  | **open** |
-| xdr_yp_binding | yes |  | **open** |
-| xdr_yp_inaddr | yes |  | **open** |
-| xdr_ypbind_resp | yes |  | **open** |
-| xdr_ypdomain_wrap_string | yes |  | **open** |
-| xdr_ypmap_parms | yes |  | **open** |
-| xdr_ypmap_wrap_string | yes |  | **open** |
-| xdr_ypowner_wrap_string | yes |  | **open** |
-| xdr_ypreq_key | yes |  | **open** |
-| xdr_ypreq_nokey | yes |  | **open** |
-| xdr_ypresp_key_val | yes |  | **open** |
-| xdr_ypresp_val | yes |  | **open** |
-| xdrmem_create | yes |  | **open** |
-| XNSMatch | yes | yes | **open** |
-| yp_bind | yes |  | **open** |
-| yp_first | yes |  | **open** |
-| yp_get_default_domain | yes |  | **open** |
-| yp_ismapthere | yes |  | **open** |
-| yp_match | yes |  | **open** |
-| yp_next | yes |  | **open** |
-| yp_softbind | yes |  | **open** |
-| yp_unbind | yes |  | **open** |
-| ypprot_err | yes |  | **open** |
+| tolower | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| trace_argv | yes | yes | n/a (UNIX side of the SDS Executive: permission lists, verification files, VCS script runner, command table files, profile file locking and vi editing, tty modes, trace files, home addresses) |
+| trace_close | yes | yes | n/a (UNIX side of the SDS Executive: permission lists, verification files, VCS script runner, command table files, profile file locking and vi editing, tty modes, trace files, home addresses) |
+| trace_open | yes | yes | n/a (UNIX side of the SDS Executive: permission lists, verification files, VCS script runner, command table files, profile file locking and vi editing, tty modes, trace files, home addresses) |
+| tzset | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| tzsetwall | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| ungetc | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| unlink | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| usingypmap | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| utime | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| utimes | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| v1prot_dofirst | yes |  | n/a (UNIX side of the SDS Executive: permission lists, verification files, VCS script runner, command table files, profile file locking and vi editing, tty modes, trace files, home addresses) |
+| v1prot_donext | yes |  | n/a (UNIX side of the SDS Executive: permission lists, verification files, VCS script runner, command table files, profile file locking and vi editing, tty modes, trace files, home addresses) |
+| vcs | yes | yes | n/a (UNIX side of the SDS Executive: permission lists, verification files, VCS script runner, command table files, profile file locking and vi editing, tty modes, trace files, home addresses) |
+| vcsr | yes | yes | n/a (UNIX side of the SDS Executive: permission lists, verification files, VCS script runner, command table files, profile file locking and vi editing, tty modes, trace files, home addresses) |
+| vcsu | yes | yes | n/a (UNIX side of the SDS Executive: permission lists, verification files, VCS script runner, command table files, profile file locking and vi editing, tty modes, trace files, home addresses) |
+| vcsv | yes | yes | n/a (UNIX side of the SDS Executive: permission lists, verification files, VCS script runner, command table files, profile file locking and vi editing, tty modes, trace files, home addresses) |
+| vfork | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| vsprintf | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| vsyslog | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| wait | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| wait4 | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| waitpid | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| write | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| writev | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_accepted_reply | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_bool | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_bytes | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_callhdr | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_char | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_datum | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_des_block | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_enum | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_free | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_int | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_long | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_netobj | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_opaque | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_opaque_auth | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_pmap | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_rejected_reply | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_replymsg | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_short | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_string | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_u_char | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_u_int | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_u_long | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_u_short | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_union | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_void | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_wrapstring | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_yp_binding | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_yp_inaddr | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_ypbind_resp | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_ypdomain_wrap_string | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_ypmap_parms | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_ypmap_wrap_string | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_ypowner_wrap_string | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_ypreq_key | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_ypreq_nokey | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_ypresp_key_val | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_ypresp_val | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdrmem_create | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| XNSMatch | yes | yes | read (case-insensitive pattern match: * any run, # any one character, ' quotes the next; nothing in 58adm calls it) |
+| yp_bind | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| yp_first | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| yp_get_default_domain | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| yp_ismapthere | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| yp_match | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| yp_next | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| yp_softbind | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| yp_unbind | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| ypprot_err | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
 
-## sdsbase-init_genesis: Genesis (16/29)
+## sdsbase-init_genesis: Genesis (18/29)
 
 Drongo: src/genesis.rs
 
 | Function | SDS 12 | SDS 14 | Status |
 |---|---|---|---|
-| a2i | yes | yes | **open** |
-| activateinr | yes | yes | **open** |
+| a2i | yes | yes | n/a (/dev/xr driver ioctl helpers and hex/decimal conversion) |
+| activateinr | yes | yes | read (learns the network number from an internetwork router through the /dev/xr driver (xr_is_inr, xr_rtr_precharge = a routing information request, then xr_network; routing allowed while it asks) and sets it in /dev/xr; Drongo takes the network number at genesis and routes itself (no router to ask)) |
 | etext | yes |  | n/a (memory allocator and garbage collector) |
-| fx_init_net | yes | yes | **open** |
-| get_genesis_filename |  | yes | **open** |
-| get_system_dir |  | yes | **open** |
-| getnetworkid | yes | yes | **open** |
-| hex_digit | yes | yes | **open** |
+| fx_init_net | yes | yes | read (learns the network number from an internetwork router through the /dev/xr driver (xr_is_inr, xr_rtr_precharge = a routing information request, then xr_network; routing allowed while it asks) and sets it in /dev/xr; Drongo takes the network number at genesis and routes itself (no router to ask)) |
+| get_genesis_filename |  | yes | read (init_genesis [-r|-v] [SDS_TOPDIR]: makes $SDS_TOPDIR/system, writes or checks the Genesis file ([Genesis] IsGenesis, NetworkNumber in hex H) owned by xwssysu, -r removes it, -v shows it; Drongo keeps genesis in its prefix (genesis::done) and asks the network number) |
+| get_system_dir |  | yes | read (init_genesis [-r|-v] [SDS_TOPDIR]: makes $SDS_TOPDIR/system, writes or checks the Genesis file ([Genesis] IsGenesis, NetworkNumber in hex H) owned by xwssysu, -r removes it, -v shows it; Drongo keeps genesis in its prefix (genesis::done) and asks the network number) |
+| getnetworkid | yes | yes | read (learns the network number from an internetwork router through the /dev/xr driver (xr_is_inr, xr_rtr_precharge = a routing information request, then xr_network; routing allowed while it asks) and sets it in /dev/xr; Drongo takes the network number at genesis and routes itself (no router to ask)) |
+| hex_digit | yes | yes | n/a (/dev/xr driver ioctl helpers and hex/decimal conversion) |
 | hex_val | yes | yes | n/a (C library and string helpers) |
 | isalnum | yes |  | n/a (C library and string helpers) |
 | isalpha | yes |  | n/a (C library and string helpers) |
@@ -3625,16 +3625,16 @@ Drongo: src/genesis.rs
 | isspace | yes |  | n/a (C library and string helpers) |
 | isupper | yes |  | n/a (C library and string helpers) |
 | isxdigit | yes |  | n/a (C library and string helpers) |
-| main | yes | yes | **open** |
-| rm_file | yes | yes | **open** |
-| setnetworkid | yes | yes | **open** |
+| main | yes | yes | read (init_genesis [-r|-v] [SDS_TOPDIR]: makes $SDS_TOPDIR/system, writes or checks the Genesis file ([Genesis] IsGenesis, NetworkNumber in hex H) owned by xwssysu, -r removes it, -v shows it; Drongo keeps genesis in its prefix (genesis::done) and asks the network number) |
+| rm_file | yes | yes | read (init_genesis [-r|-v] [SDS_TOPDIR]: makes $SDS_TOPDIR/system, writes or checks the Genesis file ([Genesis] IsGenesis, NetworkNumber in hex H) owned by xwssysu, -r removes it, -v shows it; Drongo keeps genesis in its prefix (genesis::done) and asks the network number) |
+| setnetworkid | yes | yes | read (learns the network number from an internetwork router through the /dev/xr driver (xr_is_inr, xr_rtr_precharge = a routing information request, then xr_network; routing allowed while it asks) and sets it in /dev/xr; Drongo takes the network number at genesis and routes itself (no router to ask)) |
 | start | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | toascii | yes |  | n/a (C library and string helpers) |
-| usage | yes | yes | **open** |
-| verify_dir | yes | yes | **open** |
-| view_file | yes | yes | **open** |
+| usage | yes | yes | read (init_genesis [-r|-v] [SDS_TOPDIR]: makes $SDS_TOPDIR/system, writes or checks the Genesis file ([Genesis] IsGenesis, NetworkNumber in hex H) owned by xwssysu, -r removes it, -v shows it; Drongo keeps genesis in its prefix (genesis::done) and asks the network number) |
+| verify_dir | yes | yes | read (init_genesis [-r|-v] [SDS_TOPDIR]: makes $SDS_TOPDIR/system, writes or checks the Genesis file ([Genesis] IsGenesis, NetworkNumber in hex H) owned by xwssysu, -r removes it, -v shows it; Drongo keeps genesis in its prefix (genesis::done) and asks the network number) |
+| view_file | yes | yes | read (init_genesis [-r|-v] [SDS_TOPDIR]: makes $SDS_TOPDIR/system, writes or checks the Genesis file ([Genesis] IsGenesis, NetworkNumber in hex H) owned by xwssysu, -r removes it, -v shows it; Drongo keeps genesis in its prefix (genesis::done) and asks the network number) |
 
-## MailGV2Unix-gvxsend: GlobalView mail to Unix (SDS 12 only) (31/111)
+## MailGV2Unix-gvxsend: GlobalView mail to Unix (SDS 12 only) (101/111)
 
 Drongo: none
 
@@ -3644,24 +3644,24 @@ Drongo: none
 | allocaobj | yes |  | n/a (memory allocator and garbage collector) |
 | allochblk | yes |  | n/a (memory allocator and garbage collector) |
 | allocobj | yes |  | n/a (memory allocator and garbage collector) |
-| CopyNode | yes |  | **open** |
-| CreateMenuList | yes |  | **open** |
+| CopyNode | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| CreateMenuList | yes |  | read (UNIX user tool: picks a file (a GlobalView object moved to UNIX) from a menu, asks To and Cc, writes a MIME mail (X-Gvdoc: NSInterop, Multipart/mixed, boundary "boundary data 1", an instructions text part, then Application/X-NSFormat in base64) and sends it with /usr/lib/sendmail -t. No XNS service: Drongo has no Internet mail gateway) |
 | del_hblklist | yes |  | n/a (memory allocator and garbage collector) |
-| EncodeBase64 | yes |  | **open** |
-| EqualProc | yes |  | **open** |
+| EncodeBase64 | yes |  | read (UNIX user tool: picks a file (a GlobalView object moved to UNIX) from a menu, asks To and Cc, writes a MIME mail (X-Gvdoc: NSInterop, Multipart/mixed, boundary "boundary data 1", an instructions text part, then Application/X-NSFormat in base64) and sends it with /usr/lib/sendmail -t. No XNS service: Drongo has no Internet mail gateway) |
+| EqualProc | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
 | etext | yes |  | n/a (memory allocator and garbage collector) |
 | expand_hp | yes |  | n/a (memory allocator and garbage collector) |
-| FileStream_CreateUpdate | yes |  | **open** |
-| FileStream_LockFileRead | yes |  | **open** |
-| FileStream_LockFileWrite | yes |  | **open** |
-| FileStream_OpenAppend | yes |  | **open** |
-| FileStream_OpenRead | yes |  | **open** |
-| FileStream_OpenUpdate | yes |  | **open** |
-| FileStream_OpenWrite | yes |  | **open** |
-| FileStream_RemoveFile | yes |  | **open** |
-| FileStream_RenameFile | yes |  | **open** |
-| FileStream_UnlockFileRead | yes |  | **open** |
-| FileStream_UnlockFileWrite | yes |  | **open** |
+| FileStream_CreateUpdate | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| FileStream_LockFileRead | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| FileStream_LockFileWrite | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| FileStream_OpenAppend | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| FileStream_OpenRead | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| FileStream_OpenUpdate | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| FileStream_OpenWrite | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| FileStream_RemoveFile | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| FileStream_RenameFile | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| FileStream_UnlockFileRead | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| FileStream_UnlockFileWrite | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
 | freehblk | yes |  | n/a (memory allocator and garbage collector) |
 | gc_free | yes |  | n/a (memory allocator and garbage collector) |
 | gc_init | yes |  | n/a (memory allocator and garbage collector) |
@@ -3671,86 +3671,86 @@ Drongo: none
 | gc_realloc | yes |  | n/a (memory allocator and garbage collector) |
 | gcollect | yes |  | n/a (memory allocator and garbage collector) |
 | get_current_sp | yes |  | n/a (memory allocator and garbage collector) |
-| GetCCField | yes |  | **open** |
-| GetToField | yes |  | **open** |
+| GetCCField | yes |  | read (UNIX user tool: picks a file (a GlobalView object moved to UNIX) from a menu, asks To and Cc, writes a MIME mail (X-Gvdoc: NSInterop, Multipart/mixed, boundary "boundary data 1", an instructions text part, then Application/X-NSFormat in base64) and sends it with /usr/lib/sendmail -t. No XNS service: Drongo has no Internet mail gateway) |
+| GetToField | yes |  | read (UNIX user tool: picks a file (a GlobalView object moved to UNIX) from a menu, asks To and Cc, writes a MIME mail (X-Gvdoc: NSInterop, Multipart/mixed, boundary "boundary data 1", an instructions text part, then Application/X-NSFormat in base64) and sends it with /usr/lib/sendmail -t. No XNS service: Drongo has no Internet mail gateway) |
 | holdsigs | yes |  | n/a (C library and string helpers) |
 | init_hblklist | yes |  | n/a (memory allocator and garbage collector) |
 | init_size_map | yes |  | n/a (memory allocator and garbage collector) |
-| List_Append | yes |  | **open** |
-| List_Copy1 | yes |  | **open** |
-| List_Create | yes |  | **open** |
-| List_Delete | yes |  | **open** |
-| List_Destroy | yes |  | **open** |
-| List_EndGenerate | yes |  | **open** |
-| List_Equal | yes |  | **open** |
-| List_GenerateElements | yes |  | **open** |
-| List_GetAllElements | yes |  | **open** |
-| List_Insert | yes |  | **open** |
-| List_IsEmpty | yes |  | **open** |
-| List_Member | yes |  | **open** |
-| List_NextGenerate | yes |  | **open** |
-| List_Similar1 | yes |  | **open** |
-| List_Size | yes |  | **open** |
-| main | yes |  | **open** |
+| List_Append | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| List_Copy1 | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| List_Create | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| List_Delete | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| List_Destroy | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| List_EndGenerate | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| List_Equal | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| List_GenerateElements | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| List_GetAllElements | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| List_Insert | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| List_IsEmpty | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| List_Member | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| List_NextGenerate | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| List_Similar1 | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| List_Size | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| main | yes |  | read (UNIX user tool: picks a file (a GlobalView object moved to UNIX) from a menu, asks To and Cc, writes a MIME mail (X-Gvdoc: NSInterop, Multipart/mixed, boundary "boundary data 1", an instructions text part, then Application/X-NSFormat in base64) and sends it with /usr/lib/sendmail -t. No XNS service: Drongo has no Internet mail gateway) |
 | mark | yes |  | n/a (memory allocator and garbage collector) |
 | mark_all | yes |  | n/a (memory allocator and garbage collector) |
 | mark_regs | yes |  | n/a (memory allocator and garbage collector) |
 | mark_roots | yes |  | n/a (memory allocator and garbage collector) |
 | new_hblk | yes |  | n/a (memory allocator and garbage collector) |
-| OutputBase64Chunk | yes |  | **open** |
-| PrintMenuOfFiles | yes |  | **open** |
+| OutputBase64Chunk | yes |  | read (UNIX user tool: picks a file (a GlobalView object moved to UNIX) from a menu, asks To and Cc, writes a MIME mail (X-Gvdoc: NSInterop, Multipart/mixed, boundary "boundary data 1", an instructions text part, then Application/X-NSFormat in base64) and sends it with /usr/lib/sendmail -t. No XNS service: Drongo has no Internet mail gateway) |
+| PrintMenuOfFiles | yes |  | read (UNIX user tool: picks a file (a GlobalView object moved to UNIX) from a menu, asks To and Cc, writes a MIME mail (X-Gvdoc: NSInterop, Multipart/mixed, boundary "boundary data 1", an instructions text part, then Application/X-NSFormat in base64) and sends it with /usr/lib/sendmail -t. No XNS service: Drongo has no Internet mail gateway) |
 | put_mark_stack_bottom | yes |  | n/a (memory allocator and garbage collector) |
-| Rd_Close | yes |  | **open** |
-| Rd_GetCharFromFile | yes |  | **open** |
-| Rd_GetCharFromStdin | yes |  | **open** |
-| Rd_GetFileDescriptor | yes |  | **open** |
-| Rd_GetStringFromFile | yes |  | **open** |
-| Rd_GetStringFromStdin | yes |  | **open** |
-| Rd_GetStringFromStdinWONL | yes |  | **open** |
-| Rd_IsEof | yes |  | **open** |
-| Rd_UngetChar | yes |  | **open** |
-| Rd_UnGetStringFromFile | yes |  | **open** |
+| Rd_Close | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| Rd_GetCharFromFile | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| Rd_GetCharFromStdin | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| Rd_GetFileDescriptor | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| Rd_GetStringFromFile | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| Rd_GetStringFromStdin | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| Rd_GetStringFromStdinWONL | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| Rd_IsEof | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| Rd_UngetChar | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| Rd_UnGetStringFromFile | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
 | reclaim | yes |  | n/a (memory allocator and garbage collector) |
-| Rope_Append | yes |  | **open** |
-| Rope_C2R | yes |  | **open** |
-| Rope_Cat | yes |  | **open** |
-| Rope_Concat | yes |  | **open** |
-| Rope_Copy | yes |  | **open** |
-| Rope_Create | yes |  | **open** |
-| Rope_Destroy | yes |  | **open** |
-| Rope_Empty | yes |  | **open** |
-| Rope_Equal | yes |  | **open** |
-| Rope_Fetch | yes |  | **open** |
-| Rope_Ge | yes |  | **open** |
-| Rope_Gt | yes |  | **open** |
-| Rope_Indexc | yes |  | **open** |
-| Rope_Indexs | yes |  | **open** |
-| Rope_Le | yes |  | **open** |
-| Rope_Lt | yes |  | **open** |
-| Rope_MakeRope | yes |  | **open** |
-| Rope_Rest | yes |  | **open** |
-| Rope_Rope2Cstring | yes |  | **open** |
-| Rope_Similar | yes |  | **open** |
-| Rope_Size | yes |  | **open** |
-| Rope_Substring | yes |  | **open** |
+| Rope_Append | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| Rope_C2R | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| Rope_Cat | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| Rope_Concat | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| Rope_Copy | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| Rope_Create | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| Rope_Destroy | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| Rope_Empty | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| Rope_Equal | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| Rope_Fetch | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| Rope_Ge | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| Rope_Gt | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| Rope_Indexc | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| Rope_Indexs | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| Rope_Le | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| Rope_Lt | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| Rope_MakeRope | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| Rope_Rest | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| Rope_Rope2Cstring | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| Rope_Similar | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| Rope_Size | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| Rope_Substring | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
 | save_regs_in_stack | yes |  | n/a (memory allocator and garbage collector) |
-| SendMail | yes |  | **open** |
+| SendMail | yes |  | read (UNIX user tool: picks a file (a GlobalView object moved to UNIX) from a menu, asks To and Cc, writes a MIME mail (X-Gvdoc: NSInterop, Multipart/mixed, boundary "boundary data 1", an instructions text part, then Application/X-NSFormat in base64) and sends it with /usr/lib/sendmail -t. No XNS service: Drongo has no Internet mail gateway) |
 | start | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | sufficient_hb | yes |  | n/a (memory allocator and garbage collector) |
 | tl_mark | yes |  | n/a (memory allocator and garbage collector) |
 | tl_mark_all | yes |  | n/a (memory allocator and garbage collector) |
-| Wr_Close | yes |  | **open** |
-| Wr_Flush | yes |  | **open** |
-| Wr_GetFileDescriptor | yes |  | **open** |
-| Wr_GetIndex | yes |  | **open** |
-| Wr_IsEOF | yes |  | **open** |
-| Wr_PutCharToFile | yes |  | **open** |
-| Wr_PutStringToFile | yes |  | **open** |
-| Wr_PutStringToStdout | yes |  | **open** |
-| Wr_PutStringToStdoutWONL | yes |  | **open** |
-| Wr_SetSeek | yes |  | **open** |
-| WriteMIMEBodyFormat | yes |  | **open** |
-| WriteRFC822Header | yes |  | **open** |
+| Wr_Close | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| Wr_Flush | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| Wr_GetFileDescriptor | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| Wr_GetIndex | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| Wr_IsEOF | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| Wr_PutCharToFile | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| Wr_PutStringToFile | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| Wr_PutStringToStdout | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| Wr_PutStringToStdoutWONL | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| Wr_SetSeek | yes |  | n/a (gvxsend's support library (ropes, lists, readers, writers, file streams)) |
+| WriteMIMEBodyFormat | yes |  | read (UNIX user tool: picks a file (a GlobalView object moved to UNIX) from a menu, asks To and Cc, writes a MIME mail (X-Gvdoc: NSInterop, Multipart/mixed, boundary "boundary data 1", an instructions text part, then Application/X-NSFormat in base64) and sends it with /usr/lib/sendmail -t. No XNS service: Drongo has no Internet mail gateway) |
+| WriteRFC822Header | yes |  | read (UNIX user tool: picks a file (a GlobalView object moved to UNIX) from a menu, asks To and Cc, writes a MIME mail (X-Gvdoc: NSInterop, Multipart/mixed, boundary "boundary data 1", an instructions text part, then Application/X-NSFormat in base64) and sends it with /usr/lib/sendmail -t. No XNS service: Drongo has no Internet mail gateway) |
 
 ## MailGV2Unix-gvxdecode: GlobalView mail decoding (SDS 12 only) (15/23)
 
@@ -3758,12 +3758,12 @@ Drongo: none
 
 | Function | SDS 12 | SDS 14 | Status |
 |---|---|---|---|
-| char64 | yes |  | **open** |
-| CopyData | yes |  | **open** |
-| DecodeBase64 | yes |  | **open** |
+| char64 | yes |  | read (UNIX user tool: finds the first message (From ), checks Subject and X-Gvdoc and the boundary ("File does not contain an encoded GV Document."), decodes the base64 part into a file in $HOME (name.NNNN if taken). No XNS service: Drongo has no Internet mail gateway) |
+| CopyData | yes |  | read (UNIX user tool: finds the first message (From ), checks Subject and X-Gvdoc and the boundary ("File does not contain an encoded GV Document."), decodes the base64 part into a file in $HOME (name.NNNN if taken). No XNS service: Drongo has no Internet mail gateway) |
+| DecodeBase64 | yes |  | read (UNIX user tool: finds the first message (From ), checks Subject and X-Gvdoc and the boundary ("File does not contain an encoded GV Document."), decodes the base64 part into a file in $HOME (name.NNNN if taken). No XNS service: Drongo has no Internet mail gateway) |
 | etext | yes |  | n/a (memory allocator and garbage collector) |
-| FindMessage | yes |  | **open** |
-| GetFilename | yes |  | **open** |
+| FindMessage | yes |  | read (UNIX user tool: finds the first message (From ), checks Subject and X-Gvdoc and the boundary ("File does not contain an encoded GV Document."), decodes the base64 part into a file in $HOME (name.NNNN if taken). No XNS service: Drongo has no Internet mail gateway) |
+| GetFilename | yes |  | read (UNIX user tool: finds the first message (From ), checks Subject and X-Gvdoc and the boundary ("File does not contain an encoded GV Document."), decodes the base64 part into a file in $HOME (name.NNNN if taken). No XNS service: Drongo has no Internet mail gateway) |
 | isalnum | yes |  | n/a (C library and string helpers) |
 | isalpha | yes |  | n/a (C library and string helpers) |
 | isascii | yes |  | n/a (C library and string helpers) |
@@ -3776,73 +3776,73 @@ Drongo: none
 | isspace | yes |  | n/a (C library and string helpers) |
 | isupper | yes |  | n/a (C library and string helpers) |
 | isxdigit | yes |  | n/a (C library and string helpers) |
-| main | yes |  | **open** |
-| MakeTempFileName | yes |  | **open** |
-| ReadHeader | yes |  | **open** |
+| main | yes |  | read (UNIX user tool: finds the first message (From ), checks Subject and X-Gvdoc and the boundary ("File does not contain an encoded GV Document."), decodes the base64 part into a file in $HOME (name.NNNN if taken). No XNS service: Drongo has no Internet mail gateway) |
+| MakeTempFileName | yes |  | read (UNIX user tool: finds the first message (From ), checks Subject and X-Gvdoc and the boundary ("File does not contain an encoded GV Document."), decodes the base64 part into a file in $HOME (name.NNNN if taken). No XNS service: Drongo has no Internet mail gateway) |
+| ReadHeader | yes |  | read (UNIX user tool: finds the first message (From ), checks Subject and X-Gvdoc and the boundary ("File does not contain an encoded GV Document."), decodes the base64 part into a file in $HOME (name.NNNN if taken). No XNS service: Drongo has no Internet mail gateway) |
 | start | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | toascii | yes |  | n/a (C library and string helpers) |
 
-## etcxns-xnshelper: XNS helper (SDS 12 only) (51/313)
+## etcxns-xnshelper: XNS helper (SDS 12 only) (303/313)
 
 Drongo: n/a (Drongo has its own transport)
 
 | Function | SDS 12 | SDS 14 | Status |
 |---|---|---|---|
-| abort | yes |  | **open** |
-| access | yes |  | **open** |
-| advertise_ch | yes |  | **open** |
-| advertise_tr | yes |  | **open** |
-| alarm | yes |  | **open** |
+| abort | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| access | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| advertise_ch | yes |  | read (SDS 12 UNIX-side XNS name helper: registers Courier helpers and listeners (xs, tcp), finds Clearinghouse and Authentication servers by expanding ring broadcast (PEX on sockets 20 and 21, program 2 and 14 version 2, procedure 0, rising radius), caches them and answers name-to-address lookups. A client: Drongo answers those broadcasts (test the_expanding_ring_broadcast_finds_this_server)) |
+| advertise_tr | yes |  | read (SDS 12 UNIX-side XNS name helper: registers Courier helpers and listeners (xs, tcp), finds Clearinghouse and Authentication servers by expanding ring broadcast (PEX on sockets 20 and 21, program 2 and 14 version 2, procedure 0, rising radius), caches them and answers name-to-address lookups. A client: Drongo answers those broadcasts (test the_expanding_ring_broadcast_finds_this_server)) |
+| alarm | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
 | Allocate | yes |  | n/a (memory allocator and garbage collector) |
-| asctime | yes |  | **open** |
-| atoi | yes |  | **open** |
-| authnone_create | yes |  | **open** |
-| bcmp | yes |  | **open** |
-| bcopy | yes |  | **open** |
-| binary_to_decimal_fraction | yes |  | **open** |
-| binary_to_decimal_integer | yes |  | **open** |
-| bind | yes |  | **open** |
-| bindresvport | yes |  | **open** |
-| bzero | yes |  | **open** |
-| calloc | yes |  | **open** |
-| cerror | yes |  | **open** |
-| cfree | yes |  | **open** |
-| ch_add | yes |  | **open** |
-| ch_augment_with_broadcast | yes |  | **open** |
-| ch_lookup_addr | yes |  | **open** |
+| asctime | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| atoi | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| authnone_create | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| bcmp | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| bcopy | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| binary_to_decimal_fraction | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| binary_to_decimal_integer | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| bind | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| bindresvport | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| bzero | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| calloc | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| cerror | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| cfree | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| ch_add | yes |  | read (SDS 12 UNIX-side XNS name helper: registers Courier helpers and listeners (xs, tcp), finds Clearinghouse and Authentication servers by expanding ring broadcast (PEX on sockets 20 and 21, program 2 and 14 version 2, procedure 0, rising radius), caches them and answers name-to-address lookups. A client: Drongo answers those broadcasts (test the_expanding_ring_broadcast_finds_this_server)) |
+| ch_augment_with_broadcast | yes |  | read (SDS 12 UNIX-side XNS name helper: registers Courier helpers and listeners (xs, tcp), finds Clearinghouse and Authentication servers by expanding ring broadcast (PEX on sockets 20 and 21, program 2 and 14 version 2, procedure 0, rising radius), caches them and answers name-to-address lookups. A client: Drongo answers those broadcasts (test the_expanding_ring_broadcast_finds_this_server)) |
+| ch_lookup_addr | yes |  | read (SDS 12 UNIX-side XNS name helper: registers Courier helpers and listeners (xs, tcp), finds Clearinghouse and Authentication servers by expanding ring broadcast (PEX on sockets 20 and 21, program 2 and 14 version 2, procedure 0, rising radius), caches them and answers name-to-address lookups. A client: Drongo answers those broadcasts (test the_expanding_ring_broadcast_finds_this_server)) |
 | CH_NameToString | yes |  | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
-| ch_retrieve_item | yes |  | **open** |
+| ch_retrieve_item | yes |  | read (SDS 12 UNIX-side XNS name helper: registers Courier helpers and listeners (xs, tcp), finds Clearinghouse and Authentication servers by expanding ring broadcast (PEX on sockets 20 and 21, program 2 and 14 version 2, procedure 0, rising radius), caches them and answers name-to-address lookups. A client: Drongo answers those broadcasts (test the_expanding_ring_broadcast_finds_this_server)) |
 | CH_StringToName | yes |  | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
-| Clearinghouse2_AddGroupProperty | yes |  | **open** |
-| Clearinghouse2_AddItemProperty | yes |  | **open** |
-| Clearinghouse2_AddMember | yes |  | **open** |
-| Clearinghouse2_AddSelf | yes |  | **open** |
-| Clearinghouse2_ChangeItem | yes |  | **open** |
-| Clearinghouse2_CreateAlias | yes |  | **open** |
-| Clearinghouse2_CreateObject | yes |  | **open** |
-| Clearinghouse2_DeleteAlias | yes |  | **open** |
-| Clearinghouse2_DeleteMember | yes |  | **open** |
-| Clearinghouse2_DeleteObject | yes |  | **open** |
-| Clearinghouse2_DeleteProperty | yes |  | **open** |
-| Clearinghouse2_DeleteSelf | yes |  | **open** |
-| Clearinghouse2_IsMember | yes |  | **open** |
-| Clearinghouse2_ListAliases | yes |  | **open** |
-| Clearinghouse2_ListAliasesOf | yes |  | **open** |
-| Clearinghouse2_ListDomain | yes |  | **open** |
-| Clearinghouse2_ListDomainServed | yes |  | **open** |
-| Clearinghouse2_ListObjects | yes |  | **open** |
-| Clearinghouse2_ListOrganizations | yes |  | **open** |
-| Clearinghouse2_ListProperties | yes |  | **open** |
-| Clearinghouse2_LookupObject | yes |  | **open** |
-| Clearinghouse2_RetrieveAddresses | yes |  | **open** |
-| Clearinghouse2_RetrieveItem | yes |  | **open** |
-| Clearinghouse2_RetrieveMembers | yes |  | **open** |
-| clntudp_bufcreate | yes |  | **open** |
-| clntudp_create | yes |  | **open** |
-| close | yes |  | **open** |
-| closelog | yes |  | **open** |
-| connect | yes |  | **open** |
-| cour_active | yes |  | **open** |
+| Clearinghouse2_AddGroupProperty | yes |  | n/a (Clearinghouse 2 client stubs (xnshelper calls servers; Drongo serves Clearinghouse 2 and 3)) |
+| Clearinghouse2_AddItemProperty | yes |  | n/a (Clearinghouse 2 client stubs (xnshelper calls servers; Drongo serves Clearinghouse 2 and 3)) |
+| Clearinghouse2_AddMember | yes |  | n/a (Clearinghouse 2 client stubs (xnshelper calls servers; Drongo serves Clearinghouse 2 and 3)) |
+| Clearinghouse2_AddSelf | yes |  | n/a (Clearinghouse 2 client stubs (xnshelper calls servers; Drongo serves Clearinghouse 2 and 3)) |
+| Clearinghouse2_ChangeItem | yes |  | n/a (Clearinghouse 2 client stubs (xnshelper calls servers; Drongo serves Clearinghouse 2 and 3)) |
+| Clearinghouse2_CreateAlias | yes |  | n/a (Clearinghouse 2 client stubs (xnshelper calls servers; Drongo serves Clearinghouse 2 and 3)) |
+| Clearinghouse2_CreateObject | yes |  | n/a (Clearinghouse 2 client stubs (xnshelper calls servers; Drongo serves Clearinghouse 2 and 3)) |
+| Clearinghouse2_DeleteAlias | yes |  | n/a (Clearinghouse 2 client stubs (xnshelper calls servers; Drongo serves Clearinghouse 2 and 3)) |
+| Clearinghouse2_DeleteMember | yes |  | n/a (Clearinghouse 2 client stubs (xnshelper calls servers; Drongo serves Clearinghouse 2 and 3)) |
+| Clearinghouse2_DeleteObject | yes |  | n/a (Clearinghouse 2 client stubs (xnshelper calls servers; Drongo serves Clearinghouse 2 and 3)) |
+| Clearinghouse2_DeleteProperty | yes |  | n/a (Clearinghouse 2 client stubs (xnshelper calls servers; Drongo serves Clearinghouse 2 and 3)) |
+| Clearinghouse2_DeleteSelf | yes |  | n/a (Clearinghouse 2 client stubs (xnshelper calls servers; Drongo serves Clearinghouse 2 and 3)) |
+| Clearinghouse2_IsMember | yes |  | n/a (Clearinghouse 2 client stubs (xnshelper calls servers; Drongo serves Clearinghouse 2 and 3)) |
+| Clearinghouse2_ListAliases | yes |  | n/a (Clearinghouse 2 client stubs (xnshelper calls servers; Drongo serves Clearinghouse 2 and 3)) |
+| Clearinghouse2_ListAliasesOf | yes |  | n/a (Clearinghouse 2 client stubs (xnshelper calls servers; Drongo serves Clearinghouse 2 and 3)) |
+| Clearinghouse2_ListDomain | yes |  | n/a (Clearinghouse 2 client stubs (xnshelper calls servers; Drongo serves Clearinghouse 2 and 3)) |
+| Clearinghouse2_ListDomainServed | yes |  | n/a (Clearinghouse 2 client stubs (xnshelper calls servers; Drongo serves Clearinghouse 2 and 3)) |
+| Clearinghouse2_ListObjects | yes |  | n/a (Clearinghouse 2 client stubs (xnshelper calls servers; Drongo serves Clearinghouse 2 and 3)) |
+| Clearinghouse2_ListOrganizations | yes |  | n/a (Clearinghouse 2 client stubs (xnshelper calls servers; Drongo serves Clearinghouse 2 and 3)) |
+| Clearinghouse2_ListProperties | yes |  | n/a (Clearinghouse 2 client stubs (xnshelper calls servers; Drongo serves Clearinghouse 2 and 3)) |
+| Clearinghouse2_LookupObject | yes |  | n/a (Clearinghouse 2 client stubs (xnshelper calls servers; Drongo serves Clearinghouse 2 and 3)) |
+| Clearinghouse2_RetrieveAddresses | yes |  | n/a (Clearinghouse 2 client stubs (xnshelper calls servers; Drongo serves Clearinghouse 2 and 3)) |
+| Clearinghouse2_RetrieveItem | yes |  | n/a (Clearinghouse 2 client stubs (xnshelper calls servers; Drongo serves Clearinghouse 2 and 3)) |
+| Clearinghouse2_RetrieveMembers | yes |  | n/a (Clearinghouse 2 client stubs (xnshelper calls servers; Drongo serves Clearinghouse 2 and 3)) |
+| clntudp_bufcreate | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| clntudp_create | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| close | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| closelog | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| connect | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| cour_active | yes |  | n/a (helper process and queue plumbing, Courier transport registration (UNIX)) |
 | cour_addr_req | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_bdt_finish | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_bdt_fork | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
@@ -3860,7 +3860,7 @@ Drongo: n/a (Drongo has its own transport)
 | cour_handoff_fork | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_open_fd | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_poll_service | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
-| cour_quiet | yes |  | **open** |
+| cour_quiet | yes |  | n/a (helper process and queue plumbing, Courier transport registration (UNIX)) |
 | cour_quit_service | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_raise | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_register_helper | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
@@ -3875,65 +3875,65 @@ Drongo: n/a (Drongo has its own transport)
 | cour_set_value | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_special_handoff_fork | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_timer | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
-| ctime | yes |  | **open** |
+| ctime | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
 | Deallocate | yes |  | n/a (memory allocator and garbage collector) |
-| decimal_round | yes |  | **open** |
-| double_to_decimal | yes |  | **open** |
-| dup | yes |  | **open** |
-| dup2 | yes |  | **open** |
-| econvert | yes |  | **open** |
-| endhostent | yes |  | **open** |
+| decimal_round | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| double_to_decimal | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| dup | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| dup2 | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| econvert | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| endhostent | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
 | etext | yes |  | n/a (memory allocator and garbage collector) |
-| execl | yes |  | **open** |
-| execve | yes |  | **open** |
-| exit | yes |  | **open** |
-| f_prealloc | yes |  | **open** |
-| fclose | yes |  | **open** |
-| fcntl | yes |  | **open** |
-| fconvert | yes |  | **open** |
-| fflush | yes |  | **open** |
-| fgets | yes |  | **open** |
-| find_auth_servers | yes |  | **open** |
-| flock | yes |  | **open** |
-| fopen | yes |  | **open** |
-| fork | yes |  | **open** |
-| fprintf | yes |  | **open** |
-| free | yes |  | **open** |
-| freopen | yes |  | **open** |
-| fstat | yes |  | **open** |
-| gconvert | yes |  | **open** |
-| gcvt | yes |  | **open** |
-| getdomainname | yes |  | **open** |
-| getdtablesize | yes |  | **open** |
-| getenv | yes |  | **open** |
-| geteuid | yes |  | **open** |
-| gethostbyaddr | yes |  | **open** |
-| gethostbyname | yes |  | **open** |
-| gethostent | yes |  | **open** |
-| getlocale_ctype | yes |  | **open** |
-| getlocale_numeric | yes |  | **open** |
-| getmsg | yes |  | **open** |
-| getpagesize | yes |  | **open** |
-| getpid | yes |  | **open** |
-| getsockname | yes |  | **open** |
-| gettimeofday | yes |  | **open** |
-| gmtime | yes |  | **open** |
-| gq_init | yes |  | **open** |
-| gq_link | yes |  | **open** |
-| gq_lookup | yes |  | **open** |
-| gq_new | yes |  | **open** |
-| gq_unlink | yes |  | **open** |
-| helper_child_handler | yes |  | **open** |
-| icour_establish_conn | yes |  | **open** |
-| index | yes |  | **open** |
-| inet_addr | yes |  | **open** |
-| inet_ntoa | yes |  | **open** |
-| init_statics | yes |  | **open** |
-| ioctl | yes |  | **open** |
+| execl | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| execve | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| exit | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| f_prealloc | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| fclose | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| fcntl | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| fconvert | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| fflush | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| fgets | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| find_auth_servers | yes |  | read (SDS 12 UNIX-side XNS name helper: registers Courier helpers and listeners (xs, tcp), finds Clearinghouse and Authentication servers by expanding ring broadcast (PEX on sockets 20 and 21, program 2 and 14 version 2, procedure 0, rising radius), caches them and answers name-to-address lookups. A client: Drongo answers those broadcasts (test the_expanding_ring_broadcast_finds_this_server)) |
+| flock | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| fopen | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| fork | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| fprintf | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| free | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| freopen | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| fstat | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| gconvert | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| gcvt | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| getdomainname | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| getdtablesize | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| getenv | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| geteuid | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| gethostbyaddr | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| gethostbyname | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| gethostent | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| getlocale_ctype | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| getlocale_numeric | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| getmsg | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| getpagesize | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| getpid | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| getsockname | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| gettimeofday | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| gmtime | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| gq_init | yes |  | n/a (helper process and queue plumbing, Courier transport registration (UNIX)) |
+| gq_link | yes |  | n/a (helper process and queue plumbing, Courier transport registration (UNIX)) |
+| gq_lookup | yes |  | n/a (helper process and queue plumbing, Courier transport registration (UNIX)) |
+| gq_new | yes |  | n/a (helper process and queue plumbing, Courier transport registration (UNIX)) |
+| gq_unlink | yes |  | n/a (helper process and queue plumbing, Courier transport registration (UNIX)) |
+| helper_child_handler | yes |  | n/a (helper process and queue plumbing, Courier transport registration (UNIX)) |
+| icour_establish_conn | yes |  | n/a (helper process and queue plumbing, Courier transport registration (UNIX)) |
+| index | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| inet_addr | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| inet_ntoa | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| init_statics | yes |  | n/a (helper process and queue plumbing, Courier transport registration (UNIX)) |
+| ioctl | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
 | isalnum | yes |  | n/a (C library and string helpers) |
 | isalpha | yes |  | n/a (C library and string helpers) |
 | isascii | yes |  | n/a (C library and string helpers) |
-| isatty | yes |  | **open** |
+| isatty | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
 | iscntrl | yes |  | n/a (C library and string helpers) |
 | isdigit | yes |  | n/a (C library and string helpers) |
 | isgraph | yes |  | n/a (C library and string helpers) |
@@ -3943,162 +3943,162 @@ Drongo: n/a (Drongo has its own transport)
 | isspace | yes |  | n/a (C library and string helpers) |
 | isupper | yes |  | n/a (C library and string helpers) |
 | isxdigit | yes |  | n/a (C library and string helpers) |
-| kill | yes |  | **open** |
-| killpg | yes |  | **open** |
-| localdtconv | yes |  | **open** |
-| localeconv | yes |  | **open** |
-| localtime | yes |  | **open** |
-| longjmp | yes |  | **open** |
-| lseek | yes |  | **open** |
-| main | yes |  | **open** |
-| malloc | yes |  | **open** |
-| memccpy | yes |  | **open** |
-| memchr | yes |  | **open** |
-| memcmp | yes |  | **open** |
-| memcpy | yes |  | **open** |
-| memset | yes |  | **open** |
-| mktime | yes |  | **open** |
-| mmap | yes |  | **open** |
-| munmap | yes |  | **open** |
-| offtime | yes |  | **open** |
-| open | yes |  | **open** |
-| openlocale | yes |  | **open** |
-| openlog | yes |  | **open** |
-| perror | yes |  | **open** |
-| pmap_getport | yes |  | **open** |
-| poll | yes |  | **open** |
-| printf | yes |  | **open** |
-| putmsg | yes |  | **open** |
-| qeconvert | yes |  | **open** |
-| qfconvert | yes |  | **open** |
-| qgconvert | yes |  | **open** |
-| quadruple_to_decimal | yes |  | **open** |
-| rand | yes |  | **open** |
-| read | yes |  | **open** |
-| realloc | yes |  | **open** |
-| recvfrom | yes |  | **open** |
-| rewind | yes |  | **open** |
-| sbrk | yes |  | **open** |
-| select | yes |  | **open** |
-| sendto | yes |  | **open** |
-| setbuf | yes |  | **open** |
-| sethostent | yes |  | **open** |
-| setitimer | yes |  | **open** |
-| setjmp | yes |  | **open** |
-| setlocale | yes |  | **open** |
-| setlogmask | yes |  | **open** |
-| setpgrp | yes |  | **open** |
-| setsid | yes |  | **open** |
-| setspgldr | yes |  | **open** |
-| sigblock | yes |  | **open** |
-| signal | yes |  | **open** |
-| sigpause | yes |  | **open** |
-| sigsetmask | yes |  | **open** |
-| sigvec | yes |  | **open** |
-| sleep | yes |  | **open** |
-| socket | yes |  | **open** |
-| sprintf | yes |  | **open** |
-| srand | yes |  | **open** |
+| kill | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| killpg | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| localdtconv | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| localeconv | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| localtime | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| longjmp | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| lseek | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| main | yes |  | read (SDS 12 UNIX-side XNS name helper: registers Courier helpers and listeners (xs, tcp), finds Clearinghouse and Authentication servers by expanding ring broadcast (PEX on sockets 20 and 21, program 2 and 14 version 2, procedure 0, rising radius), caches them and answers name-to-address lookups. A client: Drongo answers those broadcasts (test the_expanding_ring_broadcast_finds_this_server)) |
+| malloc | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| memccpy | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| memchr | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| memcmp | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| memcpy | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| memset | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| mktime | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| mmap | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| munmap | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| offtime | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| open | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| openlocale | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| openlog | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| perror | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| pmap_getport | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| poll | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| printf | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| putmsg | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| qeconvert | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| qfconvert | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| qgconvert | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| quadruple_to_decimal | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| rand | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| read | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| realloc | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| recvfrom | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| rewind | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| sbrk | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| select | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| sendto | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| setbuf | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| sethostent | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| setitimer | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| setjmp | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| setlocale | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| setlogmask | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| setpgrp | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| setsid | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| setspgldr | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| sigblock | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| signal | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| sigpause | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| sigsetmask | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| sigvec | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| sleep | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| socket | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| sprintf | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| srand | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
 | start | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
-| start_float | yes |  | **open** |
+| start_float | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
 | str_to_bin | yes |  | n/a (C library and string helpers) |
-| strcasecmp | yes |  | **open** |
-| strcat | yes |  | **open** |
-| strchr | yes |  | **open** |
-| strcmp | yes |  | **open** |
-| strcpy | yes |  | **open** |
-| stricmp | yes |  | **open** |
-| strlen | yes |  | **open** |
-| strncasecmp | yes |  | **open** |
-| strncmp | yes |  | **open** |
-| strncpy | yes |  | **open** |
-| strnicmp | yes |  | **open** |
-| strpbrk | yes |  | **open** |
-| strrchr | yes |  | **open** |
-| strspn | yes |  | **open** |
-| strtok | yes |  | **open** |
-| strtol | yes |  | **open** |
-| syscall | yes |  | **open** |
-| syslog | yes |  | **open** |
-| t_accept | yes |  | **open** |
-| t_alloc | yes |  | **open** |
-| t_bind | yes |  | **open** |
-| t_close | yes |  | **open** |
-| t_error | yes |  | **open** |
-| t_free | yes |  | **open** |
-| t_listen | yes |  | **open** |
-| t_look | yes |  | **open** |
-| t_open | yes |  | **open** |
-| t_rcvudata | yes |  | **open** |
-| t_rcvuderr | yes |  | **open** |
-| t_snddis | yes |  | **open** |
-| t_sndudata | yes |  | **open** |
-| time | yes |  | **open** |
-| timegm | yes |  | **open** |
-| timelocal | yes |  | **open** |
-| timeoff | yes |  | **open** |
+| strcasecmp | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| strcat | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| strchr | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| strcmp | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| strcpy | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| stricmp | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| strlen | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| strncasecmp | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| strncmp | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| strncpy | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| strnicmp | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| strpbrk | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| strrchr | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| strspn | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| strtok | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| strtol | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| syscall | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| syslog | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| t_accept | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| t_alloc | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| t_bind | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| t_close | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| t_error | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| t_free | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| t_listen | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| t_look | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| t_open | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| t_rcvudata | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| t_rcvuderr | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| t_snddis | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| t_sndudata | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| time | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| timegm | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| timelocal | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| timeoff | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
 | toascii | yes |  | n/a (C library and string helpers) |
-| tolower | yes |  | **open** |
-| tr_add | yes |  | **open** |
-| tr_from_name_and_uid | yes |  | **open** |
-| tzset | yes |  | **open** |
-| tzsetwall | yes |  | **open** |
-| usingypmap | yes |  | **open** |
-| v1prot_dofirst | yes |  | **open** |
-| v1prot_donext | yes |  | **open** |
-| vfork | yes |  | **open** |
-| vsprintf | yes |  | **open** |
-| vsyslog | yes |  | **open** |
-| wait | yes |  | **open** |
-| wait3 | yes |  | **open** |
-| wait4 | yes |  | **open** |
-| write | yes |  | **open** |
-| writev | yes |  | **open** |
-| xdr_accepted_reply | yes |  | **open** |
-| xdr_bool | yes |  | **open** |
-| xdr_bytes | yes |  | **open** |
-| xdr_callhdr | yes |  | **open** |
-| xdr_char | yes |  | **open** |
-| xdr_datum | yes |  | **open** |
-| xdr_des_block | yes |  | **open** |
-| xdr_enum | yes |  | **open** |
-| xdr_free | yes |  | **open** |
-| xdr_int | yes |  | **open** |
-| xdr_long | yes |  | **open** |
-| xdr_netobj | yes |  | **open** |
-| xdr_opaque | yes |  | **open** |
-| xdr_opaque_auth | yes |  | **open** |
-| xdr_pmap | yes |  | **open** |
-| xdr_rejected_reply | yes |  | **open** |
-| xdr_replymsg | yes |  | **open** |
-| xdr_short | yes |  | **open** |
-| xdr_string | yes |  | **open** |
-| xdr_u_char | yes |  | **open** |
-| xdr_u_int | yes |  | **open** |
-| xdr_u_long | yes |  | **open** |
-| xdr_u_short | yes |  | **open** |
-| xdr_union | yes |  | **open** |
-| xdr_void | yes |  | **open** |
-| xdr_wrapstring | yes |  | **open** |
-| xdr_yp_binding | yes |  | **open** |
-| xdr_yp_inaddr | yes |  | **open** |
-| xdr_ypbind_resp | yes |  | **open** |
-| xdr_ypdomain_wrap_string | yes |  | **open** |
-| xdr_ypmap_parms | yes |  | **open** |
-| xdr_ypmap_wrap_string | yes |  | **open** |
-| xdr_ypowner_wrap_string | yes |  | **open** |
-| xdr_ypreq_key | yes |  | **open** |
-| xdr_ypreq_nokey | yes |  | **open** |
-| xdr_ypresp_key_val | yes |  | **open** |
-| xdr_ypresp_val | yes |  | **open** |
-| xdrmem_create | yes |  | **open** |
-| yp_bind | yes |  | **open** |
-| yp_first | yes |  | **open** |
-| yp_get_default_domain | yes |  | **open** |
-| yp_ismapthere | yes |  | **open** |
-| yp_match | yes |  | **open** |
-| yp_next | yes |  | **open** |
-| yp_softbind | yes |  | **open** |
-| yp_unbind | yes |  | **open** |
-| ypprot_err | yes |  | **open** |
+| tolower | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| tr_add | yes |  | read (SDS 12 UNIX-side XNS name helper: registers Courier helpers and listeners (xs, tcp), finds Clearinghouse and Authentication servers by expanding ring broadcast (PEX on sockets 20 and 21, program 2 and 14 version 2, procedure 0, rising radius), caches them and answers name-to-address lookups. A client: Drongo answers those broadcasts (test the_expanding_ring_broadcast_finds_this_server)) |
+| tr_from_name_and_uid | yes |  | read (SDS 12 UNIX-side XNS name helper: registers Courier helpers and listeners (xs, tcp), finds Clearinghouse and Authentication servers by expanding ring broadcast (PEX on sockets 20 and 21, program 2 and 14 version 2, procedure 0, rising radius), caches them and answers name-to-address lookups. A client: Drongo answers those broadcasts (test the_expanding_ring_broadcast_finds_this_server)) |
+| tzset | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| tzsetwall | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| usingypmap | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| v1prot_dofirst | yes |  | n/a (helper process and queue plumbing, Courier transport registration (UNIX)) |
+| v1prot_donext | yes |  | n/a (helper process and queue plumbing, Courier transport registration (UNIX)) |
+| vfork | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| vsprintf | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| vsyslog | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| wait | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| wait3 | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| wait4 | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| write | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| writev | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_accepted_reply | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_bool | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_bytes | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_callhdr | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_char | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_datum | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_des_block | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_enum | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_free | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_int | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_long | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_netobj | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_opaque | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_opaque_auth | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_pmap | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_rejected_reply | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_replymsg | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_short | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_string | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_u_char | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_u_int | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_u_long | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_u_short | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_union | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_void | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_wrapstring | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_yp_binding | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_yp_inaddr | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_ypbind_resp | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_ypdomain_wrap_string | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_ypmap_parms | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_ypmap_wrap_string | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_ypowner_wrap_string | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_ypreq_key | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_ypreq_nokey | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_ypresp_key_val | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdr_ypresp_val | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| xdrmem_create | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| yp_bind | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| yp_first | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| yp_get_default_domain | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| yp_ismapthere | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| yp_match | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| yp_next | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| yp_softbind | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| yp_unbind | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
+| ypprot_err | yes |  | n/a (C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)) |
 
