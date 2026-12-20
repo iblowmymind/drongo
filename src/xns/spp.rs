@@ -33,6 +33,10 @@ const IDLE: Duration = Duration::from_secs(300);
 /// The most packets kept for a connection before it is given up: room
 /// for the largest bulk transfer and its answer.
 const MAX_QUEUE: usize = super::courier::MAX_BULK / MAX_DATA + 64;
+/// The client is asked for data it has unasked (a file being sent, a
+/// stream's output) only while fewer packets than this wait to go, so a
+/// file of any size goes as fast as the other end takes it.
+const POLL_ROOM: usize = 128;
 
 /// Data for the other end: a subsequence type, bytes, end of message,
 /// and whether it is an attention (out-of-band) packet.
@@ -198,6 +202,18 @@ impl<C: Client> Connection<C> {
         }
     }
 
+    /// Take what the client has for the other end unasked, while there is
+    /// room for it.
+    fn refill(&mut self) {
+        while self.state == State::Open && self.queue.len() < POLL_ROOM {
+            let out = self.client.poll();
+            if out.is_empty() {
+                break;
+            }
+            self.queue(out);
+        }
+    }
+
     /// Send what the allocation allows; with `again`, what was sent and
     /// not acknowledged too. The last packet asks for an acknowledgement.
     fn transmit(&mut self, again: bool, now: Duration) -> Vec<Vec<u8>> {
@@ -274,6 +290,8 @@ impl<C: Client> Connection<C> {
             }
             need_ack = true;
         }
+        // Acknowledgements make room: fill it before sending.
+        self.refill();
         let mut pkts = self.transmit(again, now);
         if pkts.is_empty() && need_ack && self.state != State::Closed {
             pkts.push(self.packet(SYSTEM, 0, self.next_out, &[]));
@@ -284,10 +302,7 @@ impl<C: Client> Connection<C> {
     /// Send what the client has for the other end, and resend what has
     /// gone unacknowledged a second.
     pub fn tick(&mut self, now: Duration) -> Vec<Vec<u8>> {
-        if self.state == State::Open {
-            let out = self.client.poll();
-            self.queue(out);
-        }
+        self.refill();
         if self.queue.front().is_some_and(|p| p.sent) && now.saturating_sub(self.last_sent) >= RESEND {
             return self.transmit(true, now);
         }
@@ -355,6 +370,34 @@ pub(crate) mod tests {
         let out = c.receive(&Packet::parse(&probe).unwrap(), RESEND);
         let (cc, _, _, seq, ack, _, _) = header(&out[0]);
         assert_eq!((cc, seq, ack), (SYSTEM, 2, 2), "a probe with everything acknowledged gets a system packet");
+    }
+
+    /// A client with more to send than the other end takes (a file sent
+    /// as bulk data) is asked for it only as the queue empties: waiting
+    /// packets stay few however long the other end is slow, and each
+    /// acknowledgement brings more at once.
+    #[test]
+    fn data_sent_unasked_is_taken_only_as_the_queue_has_room() {
+        struct Endless;
+        impl Client for Endless {
+            fn data(&mut self, _: u8, _: &[u8], _: bool) -> Vec<Out> {
+                Vec::new()
+            }
+            fn poll(&mut self) -> Vec<Out> {
+                vec![Out { sst: 1, data: vec![0; 10 * MAX_DATA], eom: false, attention: false }]
+            }
+        }
+        let first = from_ws(0, 0, (7, 0), 0, 0, 0, &[]);
+        let mut c = Connection::open(&Packet::parse(&first).unwrap(), SERVER_MAC, 9, Endless, Duration::ZERO).unwrap();
+        for k in 0..2000 {
+            c.tick(Duration::from_millis(k));
+        }
+        assert!(c.queue.len() < POLL_ROOM + 10, "{} packets waiting", c.queue.len());
+        assert!(!c.closed());
+        // Everything acknowledged: the acknowledgement itself brings more.
+        let ack = from_ws(SYSTEM, 0, (7, 9), 0, c.next_out, 200, &[]);
+        let out = c.receive(&Packet::parse(&ack).unwrap(), Duration::from_secs(3));
+        assert!(!out.is_empty() && c.queue.len() >= POLL_ROOM, "{} sent, {} waiting", out.len(), c.queue.len());
     }
 
     #[test]

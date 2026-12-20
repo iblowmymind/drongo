@@ -6,8 +6,11 @@
 
 use super::attributes::*;
 use super::tree::Node;
-use super::{Fail, Result, Service, SpaceProblem, TransferProblem};
-use crate::xns::courier::{Malformed, Reader, Writer, MAX_BULK};
+use super::{AccessProblem, Fail, Result, Service, SpaceProblem, TransferProblem};
+use crate::xns::courier::{FileSource, Malformed, Reader, Writer};
+use crate::xns::spool::Spool;
+use std::io::{BufRead, Write};
+use std::path::Path;
 
 pub const CURRENT_VERSION: u32 = 3;
 /// The deepest tree taken or given.
@@ -67,14 +70,21 @@ pub fn read_stream(r: &mut Reader, limit: usize) -> std::result::Result<Vec<u16>
 /// Serialize `n` and everything under it; for a Filing caller (`session`),
 /// each file serialized is read now by them (SDS serialize_file).
 pub fn serialize(me: &Service, n: &Node, session: Option<u32>) -> Result<Vec<u8>> {
-    let mut w = Writer::default();
-    w.long(CURRENT_VERSION);
-    tree(me, n, &mut w, 0, session)?;
-    Ok(w.done())
+    let mut out = Vec::new();
+    serialize_to(me, n, session, &mut out)?;
+    Ok(out)
 }
 
-fn tree(me: &Service, n: &Node, w: &mut Writer, depth: usize, session: Option<u32>) -> Result<()> {
-    if depth > MAX_DEPTH || w.b.len() > MAX_BULK {
+/// The same, written to `out` as it goes: each file's content is read
+/// from the disk a segment at a time, so a tree of any size serializes
+/// (SDS serialize_file has no limit either).
+pub fn serialize_to(me: &Service, n: &Node, session: Option<u32>, out: &mut dyn Write) -> Result<()> {
+    out.write_all(&CURRENT_VERSION.to_be_bytes())?;
+    tree(me, n, out, 0, session)
+}
+
+fn tree(me: &Service, n: &Node, out: &mut dyn Write, depth: usize, session: Option<u32>) -> Result<()> {
+    if depth > MAX_DEPTH {
         return Err(Fail::Space(SpaceProblem::MediumFull));
     }
     let is_dir = me.tree.is_dir(n);
@@ -84,62 +94,182 @@ fn tree(me: &Service, n: &Node, w: &mut Writer, depth: usize, session: Option<u3
     }
     kinds.extend(me.tree.meta(n).extra.keys().copied().filter(|k| !interpreted(*k) && !DROPPED.contains(k)));
     let attrs = me.present(n, &kinds);
-    write_sequence(w, &attrs);
-    let data = if is_dir { Vec::new() } else { me.content(n)? };
+    let mut w = Writer::default();
+    write_sequence(&mut w, &attrs);
+    out.write_all(&w.done())?;
+    let len = if is_dir {
+        write_empty_stream(out)?;
+        0
+    } else {
+        let mut source = me.content_source(n)?;
+        let len = source.len();
+        write_content(&mut source, out)?;
+        len
+    };
     if let Some(s) = session {
         me.mark_read(n, s);
     }
-    write_stream(w, &words(&data));
-    w.bool(data.len() % 2 == 0);
+    out.write_all(&u16::from(len % 2 == 0).to_be_bytes())?;
     let kids: Vec<Node> = if is_dir { me.tree.children(n).iter().filter_map(|c| me.tree.child_node(n, &c.host)).collect() } else { Vec::new() };
-    w.word(kids.len().min(0xffff) as u16);
+    out.write_all(&(kids.len().min(0xffff) as u16).to_be_bytes())?;
     for k in kids.iter().take(0xffff) {
-        tree(me, k, w, depth + 1, session)?;
+        tree(me, k, out, depth + 1, session)?;
     }
     Ok(())
 }
 
-/// One node of a serialized file as read.
-struct Parsed {
-    attrs: Vec<Attribute>,
-    data: Vec<u8>,
-    children: Vec<Parsed>,
+fn write_empty_stream(out: &mut dyn Write) -> Result<()> {
+    out.write_all(&[0, 1, 0, 0])?;
+    Ok(())
 }
 
-fn parse(r: &mut Reader, depth: usize, budget: &mut usize) -> std::result::Result<Parsed, Malformed> {
-    if depth > MAX_DEPTH {
-        return Err(Malformed);
+/// A file's content as a stream of words in segments, as `write_stream`
+/// writes them, read from the file a segment at a time.
+fn write_content(source: &mut FileSource, out: &mut dyn Write) -> Result<()> {
+    let mut words_left = source.len().div_ceil(2);
+    if words_left == 0 {
+        return write_empty_stream(out);
     }
-    let attrs = read_sequence(r)?;
-    let content = read_stream(r, *budget / 2)?;
-    *budget = budget.saturating_sub(content.len() * 2);
-    let last_significant = r.bool()?;
-    let mut data = bytes(&content);
-    if !last_significant {
-        data.pop();
+    while words_left > 0 {
+        let n = words_left.min(SEGMENT as u64);
+        words_left -= n;
+        out.write_all(&u16::from(words_left == 0).to_be_bytes())?;
+        out.write_all(&(n as u16).to_be_bytes())?;
+        let (mut piece, _) = source.read_piece(n as usize * 2).map_err(|_| Fail::Access(AccessProblem::FileDamaged))?;
+        // The last word of an odd file is padded.
+        piece.resize(n as usize * 2, 0);
+        out.write_all(&piece)?;
     }
-    let n = r.word()?;
-    let children = (0..n).map(|_| parse(r, depth + 1, budget)).collect::<std::result::Result<_, _>>()?;
-    Ok(Parsed { attrs, data, children })
+    Ok(())
+}
+
+/// Words read from a serialized file as it is taken in.
+struct In<'a> {
+    r: &'a mut dyn BufRead,
+}
+
+impl In<'_> {
+    fn word(&mut self) -> std::result::Result<u16, Malformed> {
+        let mut b = [0; 2];
+        self.r.read_exact(&mut b).map_err(|_| Malformed)?;
+        Ok(u16::from_be_bytes(b))
+    }
+
+    fn long(&mut self) -> std::result::Result<u32, Malformed> {
+        Ok(u32::from(self.word()?) << 16 | u32::from(self.word()?))
+    }
+
+    fn attributes(&mut self) -> std::result::Result<Vec<Attribute>, Malformed> {
+        let n = self.word()?;
+        (0..n)
+            .map(|_| {
+                let kind = self.long()?;
+                let len = self.word()?;
+                let value = (0..len).map(|_| self.word()).collect::<std::result::Result<_, _>>()?;
+                Ok(Attribute { kind, value })
+            })
+            .collect()
+    }
+
+    /// A content stream, its bytes given to `to` as they come, all but
+    /// the last, which is returned (None for an empty stream).
+    fn content(&mut self, to: &mut dyn FnMut(&[u8]) -> Result<()>) -> std::result::Result<Option<u8>, Fail> {
+        let bad = |_| Fail::Transfer(TransferProblem::FormatIncorrect);
+        let mut held: Option<u8> = None;
+        let mut piece = Vec::new();
+        loop {
+            let last = match self.word().map_err(bad)? {
+                0 => false,
+                1 => true,
+                _ => return Err(bad(Malformed)),
+            };
+            let n = usize::from(self.word().map_err(bad)?);
+            piece.resize(n * 2, 0);
+            self.r.read_exact(&mut piece).map_err(|_| bad(Malformed))?;
+            if let Some((&end, rest)) = piece.split_last() {
+                if let Some(h) = held.take() {
+                    to(&[h])?;
+                }
+                to(rest)?;
+                held = Some(end);
+            }
+            if last {
+                return Ok(held);
+            }
+        }
+    }
 }
 
 /// Make a serialized file's tree in `dir`; `over` replaces the top file's
 /// attributes of the same types.
 pub fn deserialize(me: &Service, dir: &Node, over: &[Attribute], data: &[u8], session: u32) -> Result<Node> {
-    let mut r = Reader::new(data);
-    let bad = |_| Fail::Transfer(TransferProblem::FormatIncorrect);
-    let _version = r.long().map_err(bad)?;
-    let mut budget = MAX_BULK;
-    let top = parse(&mut r, 0, &mut budget).map_err(bad)?;
-    make(me, dir, top, over, session)
+    deserialize_from(me, dir, over, &mut &data[..], session)
 }
 
-fn make(me: &Service, dir: &Node, p: Parsed, over: &[Attribute], session: u32) -> Result<Node> {
-    let mut attrs: Vec<Attribute> = p.attrs.into_iter().filter(|a| !over.iter().any(|o| o.kind == a.kind)).filter(|a| (!matches!(a.kind, DATA_SIZE | CHECKSUM) && (KEPT.contains(&a.kind) || KEPT_DIR.contains(&a.kind) || TAKEN.contains(&a.kind))) || !interpreted(a.kind)).collect();
+/// The same, from a serialized file on disk (`path`) of any size: it is
+/// read through once to check its form, so a malformed one makes nothing,
+/// then again to make the tree, each file's content written to disk as it
+/// is read.
+pub fn deserialize_file(me: &Service, dir: &Node, over: &[Attribute], path: &Path, session: u32) -> Result<Node> {
+    let open = || -> Result<std::io::BufReader<std::fs::File>> { Ok(std::io::BufReader::with_capacity(1 << 16, std::fs::File::open(path)?)) };
+    check(&mut open()?)?;
+    make_from(me, dir, over, &mut open()?, session)
+}
+
+fn deserialize_from(me: &Service, dir: &Node, over: &[Attribute], r: &mut dyn BufRead, session: u32) -> Result<Node> {
+    let mut all = Vec::new();
+    r.read_to_end(&mut all)?;
+    check(&mut &all[..])?;
+    make_from(me, dir, over, &mut &all[..], session)
+}
+
+/// Read a serialized file through, making nothing: Err if it is not one.
+fn check(r: &mut dyn BufRead) -> Result<()> {
+    fn node(i: &mut In, depth: usize) -> Result<()> {
+        let bad = |_| Fail::Transfer(TransferProblem::FormatIncorrect);
+        if depth > MAX_DEPTH {
+            return Err(bad(Malformed));
+        }
+        i.attributes().map_err(bad)?;
+        i.content(&mut |_| Ok(()))?;
+        i.word().map_err(bad)?;
+        let n = i.word().map_err(bad)?;
+        (0..n).try_for_each(|_| node(i, depth + 1))
+    }
+    let mut i = In { r };
+    i.long().map_err(|_| Fail::Transfer(TransferProblem::FormatIncorrect))?;
+    node(&mut i, 0)
+}
+
+fn make_from(me: &Service, dir: &Node, over: &[Attribute], r: &mut dyn BufRead, session: u32) -> Result<Node> {
+    let mut i = In { r };
+    i.long().map_err(|_| Fail::Transfer(TransferProblem::FormatIncorrect))?;
+    make(me, dir, &mut i, over, session, 0)
+}
+
+fn make(me: &Service, dir: &Node, i: &mut In, over: &[Attribute], session: u32, depth: usize) -> Result<Node> {
+    let bad = |_| Fail::Transfer(TransferProblem::FormatIncorrect);
+    if depth > MAX_DEPTH {
+        return Err(bad(Malformed));
+    }
+    let attrs = i.attributes().map_err(bad)?;
+    let mut attrs: Vec<Attribute> = attrs.into_iter().filter(|a| !over.iter().any(|o| o.kind == a.kind)).filter(|a| (!matches!(a.kind, DATA_SIZE | CHECKSUM) && (KEPT.contains(&a.kind) || KEPT_DIR.contains(&a.kind) || TAKEN.contains(&a.kind))) || !interpreted(a.kind)).collect();
     attrs.extend(over.iter().cloned());
-    let node = me.create(dir, &attrs, session, Some(&p.data))?;
-    for c in p.children {
-        make(me, &node, c, &[], session)?;
+    // The content goes to a spool in the directory it lands in.
+    let host = me.tree.path(dir).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient))?;
+    let mut spool = Spool::create(&host)?;
+    let held = i.content(&mut |b| Ok(spool.write(b)?))?;
+    let significant = i.word().map_err(bad)? != 0;
+    if let (Some(b), true) = (held, significant) {
+        spool.write(&[b])?;
+    }
+    let node = me.create(dir, &attrs, session, None)?;
+    if !me.tree.is_dir(&node) {
+        spool.keep(&me.tree.path(&node).ok_or(Fail::Access(AccessProblem::FileNotFound))?)?;
+    }
+    let n = i.word().map_err(bad)?;
+    for _ in 0..n {
+        make(me, &node, i, &[], session, depth + 1)?;
     }
     Ok(node)
 }

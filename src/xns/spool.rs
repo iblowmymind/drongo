@@ -54,6 +54,16 @@ impl Spool {
         self.len == 0
     }
 
+    /// Everything written, to read from the start.
+    pub fn reopen(&mut self) -> io::Result<File> {
+        self.close()?;
+        File::open(&self.path)
+    }
+
+    pub fn path(&self) -> &Path {
+        &self.path
+    }
+
     /// Put the data at `to`, in place of anything there.
     pub fn keep(mut self, to: &Path) -> io::Result<()> {
         self.close()?;
@@ -87,6 +97,17 @@ impl Drop for Spool {
 impl std::fmt::Debug for Spool {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(f, "Spool({} bytes)", self.len)
+    }
+}
+
+impl Write for Spool {
+    fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+        Spool::write(self, buf)?;
+        Ok(buf.len())
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        self.file.as_mut().map_or(Ok(()), Write::flush)
     }
 }
 

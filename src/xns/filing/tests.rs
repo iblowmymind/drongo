@@ -1,5 +1,5 @@
 //! The file service through its Courier calls, on a folder of the host.
-use crate::xns::courier::give_bulk;
+use crate::xns::courier::{give_bulk, MAX_BULK};
 
 use super::*;
 use crate::store::Share;
@@ -128,11 +128,21 @@ fn segments(bulk: &[u8]) -> Vec<Vec<Attribute>> {
     }
 }
 
+/// The bulk data an answer sends, in memory or read from a file.
+fn sent(o: Outcome) -> Option<Vec<u8>> {
+    match o {
+        Outcome::ReturnWithBulk { bulk, .. } => Some(bulk),
+        Outcome::ReturnWithFile { source, .. } => Some(source.read_all(usize::MAX).expect("the file reads")),
+        _ => None,
+    }
+}
+
 fn retrieve(s: &Arc<Service>, v: u16, sess: &[u8], h: u32) -> Vec<u8> {
     let mut w = Writer::default();
     w.long(h).word(1).bytes(sess);
     match s.call(v, 13, &w.done()) {
         Outcome::ReturnWithBulk { bulk, .. } => bulk,
+        Outcome::ReturnWithFile { source, .. } => source.read_all(usize::MAX).expect("the file reads"),
         o => panic!("retrieve: {o:?}"),
     }
 }
@@ -251,7 +261,7 @@ fn a_serialized_folder_deserializes_into_the_same_tree() {
     let proj = handle(open(&s, 6, &sess, d, &[attr(NAME, string_value(b"Proj"))]));
     let mut w = Writer::default();
     w.long(proj).word(1).bytes(&sess);
-    let Outcome::ReturnWithBulk { bulk, .. } = s.call(6, 15, &w.done()) else { panic!("serialize") };
+    let Some(bulk) = sent(s.call(6, 15, &w.done())) else { panic!("serialize") };
     let mut w = Writer::default();
     w.long(d);
     write_sequence(&mut w, &[attr(NAME, string_value(b"Proj Again"))]);
@@ -297,11 +307,11 @@ fn byte_ranges_read_and_write_in_filing_four_and_five_with_each_ones_end_of_file
         let mut w = Writer::default();
         w.long(f).long(2).long(3).word(1).bytes(&sess);
         let got = s.call(v, 22, &w.done());
-        assert!(matches!(got, Outcome::ReturnWithBulk { ref bulk, .. } if bulk == b"234"), "version {v}");
+        assert_eq!(sent(got).as_deref(), Some(&b"234"[..]), "version {v}");
         let mut w = Writer::default();
         w.long(f).long(7).long(eof).word(1).bytes(&sess);
         let got = s.call(v, 22, &w.done());
-        assert!(matches!(got, Outcome::ReturnWithBulk { ref bulk, .. } if bulk == b"789"), "version {v} reads to the end");
+        assert_eq!(sent(got).as_deref(), Some(&b"789"[..]), "version {v} reads to the end");
         let mut w = Writer::default();
         w.long(f).long(8).long(4).word(1).bytes(&sess);
         let fin = s.call(v, 23, &w.done());
@@ -1072,7 +1082,7 @@ fn a_byte_range_starts_inside_the_file_marks_it_read_and_a_write_takes_every_byt
     assert_eq!(aborted(s.call(5, 22, &w.done())), (16, vec![0, 2]), "RangeError [unreasonable] at the end");
     let mut w = Writer::default();
     w.long(f).long(3).long(1).word(1).bytes(&sess);
-    assert!(matches!(s.call(5, 22, &w.done()), Outcome::ReturnWithBulk { ref bulk, .. } if bulk == b"3"));
+    assert_eq!(sent(s.call(5, 22, &w.done())).as_deref(), Some(&b"3"[..]));
     assert_ne!(value(&get_attributes(&s, 5, &sess, f, &[READ_ON]), READ_ON), long_value(0), "read now");
     // ReplaceBytes [first 1, count 1] with three bytes: all three go in.
     let mut w = Writer::default();
@@ -1203,7 +1213,7 @@ fn a_serialized_file_carries_the_sds_attributes_in_their_order_and_is_read_by_se
     let f = store(&s, 5, &sess, d, &[attr(NAME, string_value(b"Memo")), attr(VERSION, vec![4])], b"hi");
     let mut w = Writer::default();
     w.long(f).word(1).bytes(&sess);
-    let Outcome::ReturnWithBulk { bulk, .. } = s.call(5, 15, &w.done()) else { panic!("serialize") };
+    let Some(bulk) = sent(s.call(5, 15, &w.done())) else { panic!("serialize") };
     let mut r = Reader::new(&bulk);
     assert_eq!(r.long().unwrap(), 3);
     let kinds: Vec<u32> = read_sequence(&mut r).unwrap().iter().map(|a| a.kind).collect();
@@ -1293,6 +1303,103 @@ fn a_store_larger_than_memory_bulk_data_goes_to_disk_whole_and_an_abandoned_one_
     assert_eq!(out[0].data[..2], [0, 3], "an abort");
     let left: Vec<String> = std::fs::read_dir(&dir).unwrap().flatten().map(|e| e.file_name().to_string_lossy().into_owned()).filter(|n| n != "Big" && !n.starts_with(".xns")).collect();
     assert!(left.is_empty(), "{left:?}");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// SDS FS_Retrieve reads the file into the stream a piece at a time, with
+/// no limit: a GlobalView workspace over the memory bound comes back whole
+/// (it was refused with SpaceError [mediumFull], which GlobalView shows as
+/// too little room on its own disk), and is never held in memory whole.
+#[test]
+fn a_file_over_the_memory_bound_is_retrieved_whole_a_piece_at_a_time() {
+    use crate::xns::courier::{Call, Dispatch, Session, SST_BULK};
+    struct Filing(Arc<Service>);
+    impl Dispatch for Filing {
+        fn call(&self, c: &Call) -> Outcome {
+            self.0.call(c.version, c.procedure, &c.args)
+        }
+    }
+    let (s, dir) = service("bigretrieve");
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let h = store(&s, 5, &sess, d, &[attr(NAME, string_value(b"Workspace"))], &[7, 8, 9]);
+    let total = MAX_BULK as u64 + (3 << 20) + 5;
+    std::fs::OpenOptions::new().write(true).open(dir.join("Workspace")).unwrap().set_len(total).unwrap();
+    let f = Filing(s.clone());
+    let mut c = Session::default();
+    c.data(0, &[0, 3, 0, 3], false, &f);
+    let mut w = Writer::default();
+    w.word(0).word(1).long(PROGRAM).word(5).word(13).long(h).word(1).bytes(&sess);
+    let mut out = c.data(0, &w.done(), true, &f);
+    let (mut got, mut head, mut largest, mut reply) = (0u64, Vec::new(), 0, None);
+    for _ in 0..1_000_000 {
+        for o in out.drain(..) {
+            if o.sst == SST_BULK {
+                assert!(reply.is_none(), "bulk data after the answer");
+                if head.len() < 3 {
+                    head.extend(o.data.iter().take(3 - head.len()));
+                }
+                got += o.data.len() as u64;
+                largest = largest.max(o.data.len());
+                assert_eq!(o.eom, got == total, "the end of message comes with the last byte");
+            } else {
+                reply = Some(o.data);
+            }
+        }
+        if reply.is_some() {
+            break;
+        }
+        out = c.poll();
+    }
+    assert_eq!(reply.as_deref().map(|r| &r[..4]), Some(&[0, 2, 0, 1][..]), "a return for transaction 1");
+    assert_eq!((got, head), (total, vec![7, 8, 9]));
+    assert!(largest < 1 << 20, "sent in pieces, the largest {largest} bytes");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// No File Service read or write has a size limit but the disk's (SDS
+/// serialize_file, deserialize_main_file, FS_RetrieveBytes and
+/// FS_ReplaceBytes have none): a folder holding a file past the old 64 MiB
+/// memory bound serializes and deserializes whole, and its bytes past the
+/// bound read and write by range.
+#[test]
+fn a_file_past_the_memory_bound_serializes_and_reads_and_writes_by_range() {
+    use std::io::{Seek, SeekFrom, Write};
+    let (s, dir) = service("bigserial");
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    std::fs::create_dir(dir.join("Desk")).unwrap();
+    let total = MAX_BULK as u64 + (1 << 20) + 3;
+    let mut f = std::fs::File::create(dir.join("Desk/Workspace")).unwrap();
+    f.set_len(total - 3).unwrap();
+    f.seek(SeekFrom::End(0)).unwrap();
+    f.write_all(b"end").unwrap();
+    drop(f);
+    let desk = handle(open(&s, 5, &sess, d, &[attr(NAME, string_value(b"Desk"))]));
+    let mut w = Writer::default();
+    w.long(desk).word(1).bytes(&sess);
+    let Some(bulk) = sent(s.call(5, 15, &w.done())) else { panic!("serialize") };
+    assert!(bulk.len() as u64 > total, "{} bytes serialized", bulk.len());
+    let mut w = Writer::default();
+    w.long(d);
+    write_sequence(&mut w, &[attr(NAME, string_value(b"Desk Again"))]);
+    w.word(0).word(1).bytes(&sess);
+    handle(give_bulk(s.call(5, 16, &w.done()), &bulk));
+    drop(bulk);
+    let again = dir.join("Desk Again/Workspace");
+    assert_eq!(std::fs::metadata(&again).unwrap().len(), total, "an odd length keeps its last byte out");
+    let ws = handle(open(&s, 5, &sess, desk, &[attr(NAME, string_value(b"Workspace"))]));
+    let mut w = Writer::default();
+    w.long(ws).long((total - 3) as u32).long(3).word(1).bytes(&sess);
+    assert_eq!(sent(s.call(5, 22, &w.done())).as_deref(), Some(&b"end"[..]), "bytes past the bound read");
+    let mut w = Writer::default();
+    w.long(ws).long(u32::MAX).long(2).word(1).bytes(&sess);
+    returned(give_bulk(s.call(5, 23, &w.done()), b"!!"));
+    let mut f = std::fs::File::open(dir.join("Desk/Workspace")).unwrap();
+    f.seek(SeekFrom::End(-5)).unwrap();
+    let mut tail = Vec::new();
+    std::io::Read::read_to_end(&mut f, &mut tail).unwrap();
+    assert_eq!(tail, b"end!!", "bytes past the bound write");
     let _ = std::fs::remove_dir_all(&dir);
 }
 

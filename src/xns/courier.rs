@@ -11,7 +11,8 @@
 //! end of message (CrRPCSImpl's ServerSendBulkData).
 
 use super::spool::Spool;
-use super::spp::Out;
+use super::spp::{Out, MAX_DATA};
+use std::io::Read;
 
 pub const VERSION: u16 = 3;
 const CALL: u16 = 0;
@@ -26,6 +27,8 @@ const MAX_MESSAGE: usize = 64 * 1024;
 /// The most bulk data taken into memory from a client for one call (a
 /// call that spools it to disk has no limit).
 pub const MAX_BULK: usize = 64 << 20;
+/// Bytes of a file's bulk data read for the connection at a time.
+const SEND_PIECE: usize = 64 * MAX_DATA;
 
 /// Reject reasons (Courier 4.3.3).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -43,6 +46,12 @@ pub enum Outcome {
     Return(Vec<u8>),
     /// Bulk data for the call's immediate sink, then the results.
     ReturnWithBulk { bulk: Vec<u8>, results: Vec<u8> },
+    /// The same, with the bulk data read from a file as the connection
+    /// takes it, so a file of any size goes without being held in memory
+    /// (SDS FS_Retrieve sends the file 10000 bytes at a time). `failed`
+    /// is the abort (error and arguments) that answers the call if the
+    /// file cannot be read to its end.
+    ReturnWithFile { source: Box<FileSource>, results: Vec<u8>, failed: (u16, Vec<u8>) },
     /// A remote error: its number and arguments.
     Abort { error: u16, args: Vec<u8> },
     Reject(Reject),
@@ -82,6 +91,94 @@ impl std::fmt::Debug for dyn Stream {
 /// The client gave up sending bulk data (an attention, or too much of it).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Aborted;
+
+/// A file's content as bulk data: its length when it was opened, read in
+/// pieces; a host text file goes with each LF turned into CR.
+pub struct FileSource {
+    file: std::fs::File,
+    len: u64,
+    sent: u64,
+    lf_to_cr: bool,
+    /// A spool the data was made in, removed once it has been sent.
+    _spool: Option<Spool>,
+}
+
+impl FileSource {
+    pub fn open(path: &std::path::Path, lf_to_cr: bool) -> std::io::Result<FileSource> {
+        let file = std::fs::File::open(path)?;
+        let len = file.metadata()?.len();
+        Ok(FileSource { file, len, sent: 0, lf_to_cr, _spool: None })
+    }
+
+    /// `count` bytes of the file from byte `start` (fewer past its end).
+    pub fn open_range(path: &std::path::Path, start: u64, count: u64, lf_to_cr: bool) -> std::io::Result<FileSource> {
+        use std::io::Seek;
+        let mut s = FileSource::open(path, lf_to_cr)?;
+        s.file.seek(std::io::SeekFrom::Start(start.min(s.len)))?;
+        s.len = count.min(s.len.saturating_sub(start));
+        Ok(s)
+    }
+
+    /// What was written to a spool, which goes when this does.
+    pub fn from_spool(mut spool: Spool) -> std::io::Result<FileSource> {
+        let file = spool.reopen()?;
+        Ok(FileSource { file, len: spool.len(), sent: 0, lf_to_cr: false, _spool: Some(spool) })
+    }
+
+    pub fn len(&self) -> u64 {
+        self.len
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.len == 0
+    }
+
+    /// The next piece, at most `max` bytes, and whether it is the last;
+    /// Err if the file ends early or cannot be read.
+    pub fn read_piece(&mut self, max: usize) -> std::io::Result<(Vec<u8>, bool)> {
+        let want = usize::try_from(self.len - self.sent).unwrap_or(usize::MAX).min(max);
+        let mut piece = vec![0; want];
+        self.file.read_exact(&mut piece)?;
+        if self.lf_to_cr {
+            for b in &mut piece {
+                if *b == b'\n' {
+                    *b = b'\r';
+                }
+            }
+        }
+        self.sent += want as u64;
+        Ok((piece, self.sent == self.len))
+    }
+
+    /// All of it in memory, for an answer that cannot be streamed; None
+    /// past `max` bytes or if it cannot be read.
+    pub fn read_all(mut self, max: usize) -> Option<Vec<u8>> {
+        if self.len > max as u64 {
+            return None;
+        }
+        let mut all = Vec::new();
+        loop {
+            let (piece, last) = self.read_piece(SEND_PIECE).ok()?;
+            all.extend_from_slice(&piece);
+            if last {
+                return Some(all);
+            }
+        }
+    }
+}
+
+impl PartialEq for FileSource {
+    /// Open files are never alike.
+    fn eq(&self, _: &Self) -> bool {
+        false
+    }
+}
+
+impl std::fmt::Debug for FileSource {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "FileSource({} bytes)", self.len)
+    }
+}
 
 /// The rest of a call that takes bulk data from the client.
 pub struct Finish(pub Box<dyn FnOnce(Result<Vec<u8>, Aborted>) -> Outcome + Send>);
@@ -297,6 +394,12 @@ pub fn answer(tid: u16, outcome: Outcome) -> (Option<Vec<u8>>, Vec<u8>) {
     match outcome {
         Outcome::Return(results) => (None, w.word(RETURN).word(tid).bytes(&results).done()),
         Outcome::ReturnWithBulk { bulk, results } => (Some(bulk), w.word(RETURN).word(tid).bytes(&results).done()),
+        // Only a session streams a file; an answer made whole carries it
+        // whole, as far as memory allows.
+        Outcome::ReturnWithFile { source, results, failed } => match source.read_all(MAX_BULK) {
+            Some(bulk) => (Some(bulk), w.word(RETURN).word(tid).bytes(&results).done()),
+            None => (None, w.word(ABORT).word(tid).word(failed.0).bytes(&failed.1).done()),
+        },
         Outcome::Abort { error, args } => (None, w.word(ABORT).word(tid).word(error).bytes(&args).done()),
         // A call cannot wait for bulk data twice.
         Outcome::ReceiveBulk(_) | Outcome::ReceiveSpool(_) => (None, w.word(REJECT).word(tid).word(3).done()),
@@ -327,6 +430,9 @@ enum Phase {
     /// Taking a call's bulk data (subsequence type 1, to its end of
     /// message) before finishing it.
     Receiving { tid: u16, into: Into },
+    /// Sending a file as a call's bulk data, a piece each time the
+    /// connection has room, then the call's results.
+    Sending { tid: u16, source: Box<FileSource>, results: Vec<u8>, failed: (u16, Vec<u8>) },
     /// The connection is a stream now.
     Stream(Box<dyn Stream>),
 }
@@ -437,6 +543,10 @@ impl Session {
                 match programs.call(&call) {
                     Outcome::ReceiveBulk(finish) => self.phase = Phase::Receiving { tid: call.tid, into: Into::Memory { finish, data: Vec::new() } },
                     Outcome::ReceiveSpool(s) => self.phase = Phase::Receiving { tid: call.tid, into: Into::Disk(s) },
+                    Outcome::ReturnWithFile { source, results, failed } => {
+                        self.phase = Phase::Sending { tid: call.tid, source, results, failed };
+                        out.extend(self.send_piece());
+                    }
                     Outcome::Stream { results, mut stream } => {
                         answer_out(call.tid, Outcome::Return(results), &mut out);
                         out.extend(stream.poll());
@@ -453,8 +563,34 @@ impl Session {
     pub fn poll(&mut self) -> Vec<Out> {
         match &mut self.phase {
             Phase::Stream(s) => s.poll(),
+            Phase::Sending { .. } => self.send_piece(),
             _ => Vec::new(),
         }
+    }
+
+    /// The next piece of a file being sent; with the last, the call's
+    /// results. A file that cannot be read to its end ends the bulk data
+    /// there and the call with its abort.
+    fn send_piece(&mut self) -> Vec<Out> {
+        let Phase::Sending { source, .. } = &mut self.phase else { return Vec::new() };
+        let got = source.read_piece(SEND_PIECE);
+        let (data, last, ok) = match got {
+            Ok((data, last)) => (data, last, true),
+            Err(_) => (Vec::new(), true, false),
+        };
+        let mut out = vec![Out { sst: SST_BULK, data, eom: last, attention: false }];
+        if last {
+            if let Phase::Sending { tid, results, failed, .. } = std::mem::replace(&mut self.phase, Phase::Open) {
+                let outcome = if ok { Outcome::Return(results) } else { Outcome::Abort { error: failed.0, args: failed.1 } };
+                out.push(Out { sst: SST_COURIER, data: answer(tid, outcome).1, eom: true, attention: false });
+            }
+        }
+        out
+    }
+
+    /// A file is being sent as bulk data.
+    pub fn sending(&self) -> bool {
+        matches!(self.phase, Phase::Sending { .. })
     }
 
     /// The bytes a bulk transfer under way has brought so far.
@@ -478,6 +614,14 @@ impl Session {
         let mut out = Vec::new();
         if matches!(self.phase, Phase::Receiving { .. }) {
             self.finish_bulk(Err(Aborted), &mut out);
+        }
+        // The sink gave up a file being sent: the bulk data ends there and
+        // the call with its abort.
+        if self.sending() {
+            if let Phase::Sending { tid, failed, .. } = std::mem::replace(&mut self.phase, Phase::Open) {
+                out.push(Out { sst: SST_BULK, data: Vec::new(), eom: true, attention: false });
+                out.push(Out { sst: SST_COURIER, data: answer(tid, Outcome::Abort { error: failed.0, args: failed.1 }).1, eom: true, attention: false });
+            }
         }
         out
     }

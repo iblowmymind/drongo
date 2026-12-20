@@ -360,6 +360,7 @@ fn ended(o: &Outcome) -> String {
     match o {
         Outcome::Return(r) => format!("return, {} bytes", r.len()),
         Outcome::ReturnWithBulk { bulk, results } => format!("return, {} bytes, bulk data {} bytes", results.len(), bulk.len()),
+        Outcome::ReturnWithFile { source, results, .. } => format!("return, {} bytes, bulk data {} bytes from the file", results.len(), source.len()),
         Outcome::Abort { error, args } => {
             let words: Vec<String> = args.chunks(2).take(8).map(|c| u16::from_be_bytes([c[0], *c.get(1).unwrap_or(&0)]).to_string()).collect();
             if words.is_empty() { format!("abort {error}") } else { format!("abort {error} [{}]", words.join(", ")) }

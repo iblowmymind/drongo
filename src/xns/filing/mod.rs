@@ -18,7 +18,7 @@ pub mod tree;
 use super::authentication::{self, Credentials};
 use super::Directory;
 use crate::chs::Name;
-use super::courier::{Aborted, Bulk, Finish, Malformed, Outcome, Reader, Reject, SpoolFinish, Writer, MAX_BULK};
+use super::courier::{Aborted, Bulk, FileSource, Malformed, Outcome, Reader, Reject, SpoolFinish, Writer};
 use super::spool::Spool;
 use attributes::*;
 use std::collections::HashMap;
@@ -254,7 +254,8 @@ impl From<io::Error> for Fail {
 enum Done {
     Return(Vec<u8>),
     Bulk(Vec<u8>, Vec<u8>),
-    Receive(Box<dyn FnOnce(&Service, Vec<u8>) -> Result<Vec<u8>, Fail> + Send>),
+    /// A file's content as bulk data, read as the connection takes it.
+    File(FileSource),
     /// Bulk data onto disk as it comes (into the spool), then the rest.
     Spool(Spool, Box<dyn FnOnce(&Service, Spool) -> Result<Vec<u8>, Fail> + Send>),
     NoSuchProcedure,
@@ -462,18 +463,6 @@ fn subtree_bytes(dir: &Path) -> u64 {
     walk(dir, 0, &mut 0)
 }
 
-/// Bytes a file has, at most MAX_BULK.
-fn read_content(p: &Path) -> Result<Vec<u8>> {
-    let md = std::fs::metadata(p)?;
-    if md.is_dir() {
-        return Ok(Vec::new());
-    }
-    if md.len() > MAX_BULK as u64 {
-        return Err(Fail::Space(SpaceProblem::MediumFull));
-    }
-    Ok(std::fs::read(p)?)
-}
-
 /// How `relocate` takes a file to its new place.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Relocation {
@@ -564,15 +553,14 @@ impl Service {
             Done::Return(b) => Outcome::Return(b),
             Done::NoSuchProcedure => Outcome::Reject(Reject::NoSuchProcedure),
             Done::Bulk(bulk, results) => Outcome::ReturnWithBulk { bulk, results },
-            Done::Receive(then) => {
-                let me = self.clone();
-                Finish::outcome(move |got| match got {
-                    Ok(data) => match then(&me, data) {
-                        Ok(results) => Outcome::Return(results),
-                        Err(f) => f.outcome(version),
-                    },
-                    Err(Aborted) => Fail::Transfer(TransferProblem::Aborted).outcome(version),
-                })
+            Done::File(source) => {
+                // A file that cannot be read to its end mid-way: the
+                // transfer is given up (TransferError [aborted]).
+                let failed = match Fail::Transfer(TransferProblem::Aborted).outcome(version) {
+                    Outcome::Abort { error, args } => (error, args),
+                    _ => (0, Vec::new()),
+                };
+                Outcome::ReturnWithFile { source: Box::new(source), results: Vec::new(), failed }
             }
             Done::Spool(spool, then) => {
                 let me = self.clone();
@@ -1245,23 +1233,17 @@ impl Service {
 
     /// A file's content was written: created and modified are now and
     /// the caller (SDS FS_Replace, FS_ReplaceBytes).
-    /// A file's content as Retrieve, RetrieveBytes and Serialize send it:
-    /// a host text file (no type of its own, and its bytes all ASCII) goes
-    /// with each LF turned into CR (SDS FS_Retrieve: type text and not
-    /// IsXnsAsciiFile, convert_buffer_to_cr: "Unix Ascii file : NL
-    /// converted to CR"). A file stored through Filing has a type of its
-    /// own and goes as it was stored.
-    fn content(&self, n: &Node) -> Result<Vec<u8>> {
+    /// A file's content as Retrieve, RetrieveBytes and Serialize send it,
+    /// read from the disk as it goes, with no size limit (SDS FS_Retrieve
+    /// reads the file 10000 bytes at a time into the stream). A host text
+    /// file (no type of its own, and its bytes all ASCII) goes with each LF
+    /// turned into CR (SDS FS_Retrieve: type text and not IsXnsAsciiFile,
+    /// convert_buffer_to_cr); a file stored through Filing has a type of
+    /// its own and goes as it was stored.
+    fn content_source(&self, n: &Node) -> Result<FileSource> {
         let path = self.tree.path(n).ok_or(Fail::Access(AccessProblem::FileNotFound))?;
-        let mut data = read_content(&path)?;
-        if self.tree.meta(n).file_type.is_none() && sniff_type(&path) == T_TEXT {
-            for b in &mut data {
-                if *b == b'\n' {
-                    *b = b'\r';
-                }
-            }
-        }
-        Ok(data)
+        let text = self.tree.meta(n).file_type.is_none() && sniff_type(&path) == T_TEXT;
+        Ok(FileSource::open(&path, text)?)
     }
 
     /// The file was read now by the caller (SDS get_read_attributes).
@@ -1840,10 +1822,10 @@ impl Service {
                     me.room(&d, len)?;
                     me.subtree_room(&d, len)?;
                     if serialized {
-                        // A serialized tree is read whole: it is held in
-                        // memory, so it is bounded.
-                        let data = spool.read(MAX_BULK)?.ok_or(Fail::Space(SpaceProblem::MediumFull))?;
-                        me.open_handle(serial::deserialize(me, &d, &attrs, &data, s)?, s, controls)
+                        // Read from the spool, of any size (SDS
+                        // deserialize_main_file takes the stream as it comes).
+                        spool.close()?;
+                        me.open_handle(serial::deserialize_file(me, &d, &attrs, spool.path(), s)?, s, controls)
                     } else {
                         let n = me.create(&d, &attrs, s, None)?;
                         if !me.tree.is_dir(&n) {
@@ -1866,16 +1848,25 @@ impl Service {
                 }
                 try_!(immediate(sink));
                 try_!(self.implicit(&[Some(&n)], s, false));
-                let data = if procedure == 15 {
+                if procedure == 15 {
                     try_!(self.require_subtree(&n, s, crate::volumes::rights::READ));
-                    try_!(serial::serialize(self, &n, Some(s)))
+                    // Written to a spool beside it as it is read, then sent
+                    // from there: a tree of any size.
+                    let at = try_!(self.tree.path(&n).and_then(|p| p.parent().map(Path::to_path_buf)).ok_or(Fail::Access(AccessProblem::FileNotFound)));
+                    let mut spool = try_!(Spool::create(&at).map_err(Fail::from));
+                    try_!(serial::serialize_to(self, &n, Some(s), &mut spool));
+                    Done::File(try_!(FileSource::from_spool(spool).map_err(Fail::from)))
                 } else {
                     try_!(self.effective(h, &n, s, crate::volumes::rights::READ));
-                    let data = try_!(self.content(&n));
+                    // A folder's content is nothing.
+                    if self.tree.is_dir(&n) {
+                        self.mark_read(&n, s);
+                        return Ok(Ok(Done::Bulk(Vec::new(), empty())));
+                    }
+                    let source = try_!(self.content_source(&n));
                     self.mark_read(&n, s);
-                    data
-                };
-                Done::Bulk(data, empty())
+                    Done::File(source)
+                }
             }
             // Replace [file, attributes, content, session]: the content is
             // new, so created and modified are now and the caller (SDS
@@ -2013,15 +2004,18 @@ impl Service {
                 if path.symlink_metadata().is_ok_and(|m| m.file_type().is_symlink()) {
                     return Ok(Err(Fail::Range(Problem::Unreasonable)));
                 }
-                let data = try_!(self.content(&n).map_err(|f| if f == Fail::Access(AccessProblem::FileNotFound) { f } else { Fail::Access(AccessProblem::FileDamaged) }));
+                let damaged = |f: Fail| if f == Fail::Access(AccessProblem::FileNotFound) { f } else { Fail::Access(AccessProblem::FileDamaged) };
+                let whole = try_!(self.content_source(&n).map_err(damaged));
                 // SDS FS_RetrieveBytes: the first byte must be in the file.
-                let start = first as usize;
-                if start >= data.len() {
+                let start = u64::from(first);
+                if start >= whole.len() {
                     return Ok(Err(Fail::Range(Problem::Unreasonable)));
                 }
-                let end = if count == end_of_file(version) { data.len() } else { start.saturating_add(count as usize).min(data.len()) };
+                let count = if count == end_of_file(version) { u64::MAX } else { u64::from(count) };
+                let text = self.tree.meta(&n).file_type.is_none() && sniff_type(&path) == T_TEXT;
+                let part = try_!(FileSource::open_range(&path, start, count, text).map_err(|e| damaged(Fail::from(e))));
                 self.mark_read(&n, s);
-                Done::Bulk(data[start..end].to_vec(), empty())
+                Done::File(part)
             }
             // ReplaceBytes [file, range, source, session].
             23 => {
@@ -2040,29 +2034,28 @@ impl Service {
                 try_!(immediate(source));
                 // SDS FS_ReplaceBytes takes only a shared implicit lock.
                 try_!(self.implicit(&[Some(&n)], s, false));
-                Done::Receive(Box::new(move |me: &Service, bytes: Vec<u8>| -> Result<Vec<u8>> {
+                // The bytes go to a spool as they come, then into the file
+                // in place: no limit but the disk's.
+                let spool = try_!(self.tree.path(&n).and_then(|p| p.parent().map(Path::to_path_buf)).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient)).and_then(|p| Ok(Spool::create(&p)?)));
+                Done::Spool(spool, Box::new(move |me: &Service, mut spool: Spool| -> Result<Vec<u8>> {
+                    use std::io::{Seek, SeekFrom};
                     let path = me.tree.path(&n).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient))?;
-                    let mut data = read_content(&path)?;
-                    let start = if first == end_of_file(version) { data.len() } else { first as usize };
-                    if start > data.len() {
+                    let had = path.metadata()?.len();
+                    let start = if first == end_of_file(version) { had } else { u64::from(first) };
+                    if start > had {
                         return Err(Fail::Range(Problem::Unreasonable));
                     }
                     // SDS FS_ReplaceBytes writes every byte the source
                     // sends, whatever the range's count says.
-                    let count = bytes.len();
-                    let end = start.saturating_add(count);
-                    if end > MAX_BULK {
-                        return Err(Fail::Space(SpaceProblem::MediumFull));
-                    }
-                    if data.len() < end {
-                        data.resize(end, 0);
-                    }
-                    let n_copy = bytes.len().min(count);
-                    data[start..start + n_copy].copy_from_slice(&bytes[..n_copy]);
-                    let growth = data.len().saturating_sub(path.metadata().map_or(0, |m| m.len() as usize));
+                    let end = start.saturating_add(spool.len());
+                    let growth = usize::try_from(end.saturating_sub(had)).unwrap_or(usize::MAX);
                     me.room(&n, growth)?;
                     me.subtree_room(&n, growth)?;
-                    crate::fs::write_atomic(&path, &data)?;
+                    let mut from = spool.reopen()?;
+                    let mut to = std::fs::OpenOptions::new().write(true).open(&path)?;
+                    to.seek(SeekFrom::Start(start))?;
+                    std::io::copy(&mut from, &mut to)?;
+                    to.sync_all()?;
                     let mut meta = me.tree.meta(&n);
                     me.touch_content(&mut meta, s);
                     me.tree.set_meta(&n, meta)?;
