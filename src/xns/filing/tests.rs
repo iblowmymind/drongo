@@ -265,9 +265,9 @@ fn a_serialized_folder_deserializes_into_the_same_tree() {
 }
 
 #[test]
-fn byte_ranges_read_and_write_from_version_five_and_not_before() {
+fn byte_ranges_read_and_write_in_filing_four_and_five_with_each_ones_end_of_file() {
     let (s, dir) = service("bytes");
-    for v in [4, 5] {
+    for (v, eof) in [(4, 0x1fff_ffff), (5, u32::MAX)] {
         let sess = session(&s, v);
         let d = drawer(&s, v, &sess);
         let name = format!("v{v}");
@@ -275,16 +275,20 @@ fn byte_ranges_read_and_write_from_version_five_and_not_before() {
         let mut w = Writer::default();
         w.long(f).long(2).long(3).word(1).bytes(&sess);
         let got = s.call(v, 22, &w.done());
-        if v == 4 {
-            assert_eq!(got, Outcome::Reject(Reject::NoSuchProcedure));
-            continue;
-        }
-        assert!(matches!(got, Outcome::ReturnWithBulk { ref bulk, .. } if bulk == b"234"));
+        assert!(matches!(got, Outcome::ReturnWithBulk { ref bulk, .. } if bulk == b"234"), "version {v}");
+        let mut w = Writer::default();
+        w.long(f).long(7).long(eof).word(1).bytes(&sess);
+        let got = s.call(v, 22, &w.done());
+        assert!(matches!(got, Outcome::ReturnWithBulk { ref bulk, .. } if bulk == b"789"), "version {v} reads to the end");
         let mut w = Writer::default();
         w.long(f).long(8).long(4).word(1).bytes(&sess);
         let Outcome::ReceiveBulk(fin) = s.call(v, 23, &w.done()) else { panic!("replace bytes") };
         returned((fin.0)(Ok(b"ABCD".to_vec())));
-        assert_eq!(std::fs::read(dir.join(&name)).unwrap(), b"01234567ABCD");
+        let mut w = Writer::default();
+        w.long(f).long(eof).long(1).word(1).bytes(&sess);
+        let Outcome::ReceiveBulk(fin) = s.call(v, 23, &w.done()) else { panic!("append bytes") };
+        returned((fin.0)(Ok(b"!".to_vec())));
+        assert_eq!(std::fs::read(dir.join(&name)).unwrap(), b"01234567ABCD!");
     }
 }
 

@@ -1959,8 +1959,10 @@ impl Service {
                 session!();
                 Done::Return(empty())
             }
-            // RetrieveBytes [file, range, sink, session].
-            22 if version >= 5 => {
+            // RetrieveBytes [file, range, sink, session]: in Filing 4 too
+            // (SDS p10.v4 serves 22 and 23), whose end of file is
+            // 0x1FFFFFFF where Filing 5's is 0xFFFFFFFF.
+            22 => {
                 let h = read_handle(r)?;
                 let (first, count) = (r.long()?, r.long()?);
                 let sink = r.bulk()?;
@@ -1982,12 +1984,12 @@ impl Service {
                 if start >= data.len() {
                     return Ok(Err(Fail::Range(Problem::Unreasonable)));
                 }
-                let end = if count == u32::MAX { data.len() } else { start.saturating_add(count as usize).min(data.len()) };
+                let end = if count == end_of_file(version) { data.len() } else { start.saturating_add(count as usize).min(data.len()) };
                 self.mark_read(&n, s);
                 Done::Bulk(data[start..end].to_vec(), empty())
             }
             // ReplaceBytes [file, range, source, session].
-            23 if version >= 5 => {
+            23 => {
                 let h = read_handle(r)?;
                 let (first, _count) = (r.long()?, r.long()?);
                 let source = r.bulk()?;
@@ -2006,7 +2008,7 @@ impl Service {
                 Done::Receive(Box::new(move |me: &Service, bytes: Vec<u8>| -> Result<Vec<u8>> {
                     let path = me.tree.path(&n).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient))?;
                     let mut data = read_content(&path)?;
-                    let start = if first == u32::MAX { data.len() } else { first as usize };
+                    let start = if first == end_of_file(version) { data.len() } else { first as usize };
                     if start > data.len() {
                         return Err(Fail::Range(Problem::Unreasonable));
                     }
@@ -2040,6 +2042,13 @@ impl Service {
     pub fn host_path(&self, n: &Node) -> Option<PathBuf> {
         self.tree.path(n)
     }
+}
+
+/// A byte range's "to the end of the file" in `version`: SDS p10.v4's
+/// FS_RetrieveBytes and FS_ReplaceBytes test 0x1FFFFFFF, p10.v5's
+/// 0xFFFFFFFF.
+fn end_of_file(version: u16) -> u32 {
+    if version == 4 { 0x1fff_ffff } else { u32::MAX }
 }
 
 /// Attributes as a call of `version` gives them, in the service's (Filing
