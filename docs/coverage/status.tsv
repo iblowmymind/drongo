@@ -2710,3 +2710,11 @@ PilotCommUtil	n/a	communication utilities (signals, heaps)
 StatsHot	n/a	communication statistics counters (Drongo keeps its own for Show Ethernet Statistics)
 GreeterUserImpl	checked	numbered service-type menu (ITS, Mesa Executive, Services Executive) and choice by number or Quit, as Drongo now does; pattern listing and remote GAP errors read
 GreeterImpl	read	takes GAP Creates for the Greeter through GateStream and runs GreeterUserImpl per caller
+GateStreamService	read	exports GAP (program 3) versions 2-3 and dispatches Reset, Create, Delete; Drongo serves the same versions
+GateDispatcher	read	Create: [service K or line K+32000, teletype] goes to the registered service, an unmatched service is serviceNotFound (as Drongo), anything else the default (ECS) handler or unimplemented
+GateStreamCourier	read	GAP argument and result marshalling for client and server; Drongo reads the same forms
+GateStubImpl	read	GAP client (Create on another server); Drongo opens no GAP connections
+GateStreamInstance	n/a	gate stream plumbing between a session and its Courier connection (Drongo courier::Stream)
+ShowEtherStatImpl	checked	heading, elapsed time, count lines (number in 10 columns, 12 blanks, name), only non-zero counters, rates only for increments, Reset shows the increment first
+EchoTestImpl	read	questions as Drongo asks them (checked earlier); result lines use DiagnosticsImpl.16 layout but their texts were not decoded
+ListNetworkServersImpl	read	Clearinghouse enumeration of servers with address and description, as Drongo List Servers

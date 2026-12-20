@@ -58,64 +58,76 @@ fn rs232c(s: &mut Session) -> Outcome {
 
 const CHOICES: [&str; 3] = ["Statistics since server was booted", "Incremental statistics since reset", "Reset statistics counters"];
 
+/// Show Ethernet Statistics (Services 11.2 ShowEtherStatImpl): since boot
+/// (entry 4) shows the counts with no rates; incremental (entry 8) shows
+/// the counts since the reset and the rates, or, with no reset yet, the
+/// heading and "No statistics first time around"; reset (entry 7) shows
+/// what incremental would, then takes the counters as the new base and
+/// says "Statistics counters reset".
 fn show_ethernet_statistics(s: &mut Session) -> Outcome {
     let items: Vec<String> = CHOICES.iter().map(|c| (*c).to_string()).collect();
     let Some(choice) = s.choose("Interval choices:", &items)? else { return Ok(()) };
     let now = DateTime::now().unix_seconds();
     let count = s.server.ethernet.read();
+    let booted = s.server.started;
     let diag = s.diagnostics.get_or_insert_with(Diagnostics::default);
-    let (counted, since, label) = match choice {
-        0 => (count, s.server.started, " since server was booted"),
-        1 => match diag.reset {
-            Some((base, at)) => (count.since(base), at, " since reset"),
-            None => return s.say("No statistics first time around--counters don't have a base time").map_err(Stop::from),
-        },
-        _ => {
-            diag.reset = Some((count, now));
-            return s.say("Statistics counters reset").map_err(Stop::from);
-        }
+    let text = match (choice, diag.reset) {
+        (0, _) => statistics(Some((count, booted)), now, " since server was booted", false),
+        (_, base) => statistics(base.map(|(b, at)| (count.since(b), at)), now, " since reset", true),
     };
-    let text = statistics(counted, now, since, label);
+    let text = if choice == 2 {
+        diag.reset = Some((count, now));
+        format!("{text}Statistics counters reset\n")
+    } else {
+        text
+    };
     s.term.put(&text).map_err(Stop::from)
 }
 
-/// The statistics as Show Ethernet Statistics lists them: the problem
-/// indicators (none on an emulated Ethernet), the collisions, then the
-/// station's load.
-pub fn statistics(c: EtherCount, now: i64, since: i64, label: &str) -> String {
+/// How long `seconds` is, as ShowEtherStatImpl entry 5 says it: days,
+/// hours, minutes and seconds, each only when not 0, singular at 1, parted
+/// by ", ".
+pub fn elapsed(seconds: u64) -> String {
+    let parts = [(seconds / 86400, "day"), (seconds / 3600 % 24, "hour"), (seconds / 60 % 60, "minute"), (seconds % 60, "second")];
+    parts.iter().filter(|(n, _)| *n > 0).map(|(n, unit)| format!("{n} {unit}{}", if *n == 1 { "" } else { "s" })).collect::<Vec<_>>().join(", ")
+}
+
+/// One count as DiagnosticsImpl entry 16 puts it: the number right in ten
+/// columns (format 0x200a: base 10, 10 columns), twelve blanks, the name.
+fn count_line(out: &mut String, name: &str, n: u64) {
+    out.push_str(&format!("{n:>10}{:12}{name}\n", ""));
+}
+
+/// The statistics as ShowEtherStatImpl entries 2 and 6 list them: the
+/// heading "Statistics at <now><label>" and a blank line, then, with a
+/// base, how long since it and " (since <base time>)", the echo server's
+/// two counts, then each other counter only when it is not 0 (Packets
+/// Received, Words Received, the receive errors, Packets sent, Words Sent,
+/// the send errors, then packets sent after each number of collisions:
+/// none on an emulated Ethernet), then, for an increment, the rates in
+/// bits per second (entry 1: words times 16 over the seconds; none when no
+/// time has passed).  With no base, "No statistics first time around".
+pub fn statistics(counted: Option<(EtherCount, i64)>, now: i64, label: &str, rates: bool) -> String {
     let at = |t: i64| format::date(DateTime::from_unix(t + host_utc_offset()));
-    let seconds = u64::try_from((now - since).max(1)).unwrap_or(1);
-    let mut out = format!("Statistics at {}{label} (since {})\n", at(now), at(since));
-    let line = |out: &mut String, name: &str, n: u64| out.push_str(&format!("{name:<40}{n:>12}\n"));
-    for name in [
-        "Software Receive Overrun",
-        "Packets With Bad CRC",
-        "Bad Alignment, CRC ok",
-        "Bad CRC, Bad Alignment",
-        "CRC ok But Trailing Bits",
-        "Packet longer than 576 bytes",
-        "Hardware Receive Overrun",
-        "Bad Receive Status",
-        "Too Many Collisions",
-        "Late Collision",
-        "Stuck Output",
-        "Hardware Send Underrun",
-        "Ethernet Quiet",
-        "Bad Send Status",
-    ] {
-        line(&mut out, name, 0);
+    let mut out = format!("Statistics at {}{label}\n\n", at(now));
+    let Some((c, since)) = counted else {
+        out.push_str("No statistics first time around--counters don't have a base time\n");
+        return out;
+    };
+    let seconds = u64::try_from(now - since).unwrap_or(0);
+    out.push_str(&format!("{} (since {})\n", elapsed(seconds), at(since)));
+    count_line(&mut out, "Echo server packets echoed", c.echoed);
+    count_line(&mut out, "Echo server bytes echoed", c.echo_bytes);
+    for (name, n) in [("Packets Received", c.received), ("Words Received", c.words_received), ("Packets sent", c.sent), ("Words Sent", c.words_sent)] {
+        if n != 0 {
+            count_line(&mut out, name, n);
+        }
     }
-    for n in 1..=15 {
-        line(&mut out, &format!("Packets sent after {n} collisions"), 0);
+    if rates && seconds > 0 {
+        let bps = |words: u64| if words < 0x1000_0000 { (words << 4) / seconds } else { (words / seconds) << 4 };
+        count_line(&mut out, "Bits per second received", bps(c.words_received));
+        count_line(&mut out, "Bits per second sent", bps(c.words_sent));
     }
-    line(&mut out, "Packets Received", c.received);
-    line(&mut out, "Words Received", c.words_received);
-    line(&mut out, "Bits per second received", c.words_received * 16 / seconds);
-    line(&mut out, "Packets sent", c.sent);
-    line(&mut out, "Words Sent", c.words_sent);
-    line(&mut out, "Bits per second sent", c.words_sent * 16 / seconds);
-    line(&mut out, "Echo server packets echoed", c.echoed);
-    line(&mut out, "Echo server bytes echoed", c.echo_bytes);
     out
 }
 

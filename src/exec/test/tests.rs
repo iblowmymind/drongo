@@ -34,21 +34,44 @@ fn the_diagnostics_are_there_only_after_test() {
 }
 
 #[test]
-fn ethernet_statistics_count_frames_since_boot_and_since_a_reset() {
+fn ethernet_statistics_are_laid_out_as_show_ether_stat_impl_lays_them_out() {
     let srv = server("ether");
     srv.ethernet.received.store(100, Ordering::Relaxed);
     srv.ethernet.echoed.store(7, Ordering::Relaxed);
     let out = session(&srv, "test\rshow eth\r2\rshow eth\r3\rshow eth\r1\r");
-    assert!(out.contains("No statistics first time around--counters don't have a base time"), "{out}");
-    assert!(out.contains(" since server was booted (since "), "{out}");
-    let booted = &out[out.rfind("since server was booted").unwrap()..];
-    assert!(booted.contains(&format!("{:<40}{:>12}\n", "Packets Received", 100)), "{booted}");
-    assert!(booted.contains(&format!("{:<40}{:>12}\n", "Echo server packets echoed", 7)), "{booted}");
+    // No base yet: the heading, then the message; a reset with no base
+    // says so too before it resets.
+    let first = &out[out.find("Statistics at ").unwrap()..];
+    assert!(first.contains(" since reset\n\nNo statistics first time around--counters don't have a base time\n"), "{first}");
+    assert!(out.contains("No statistics first time around--counters don't have a base time\nStatistics counters reset\n"), "{out}");
+    let booted = &out[out.rfind(" since server was booted\n\n").unwrap()..];
+    assert!(booted.contains(" (since "), "{booted}");
+    assert!(booted.contains("         7            Echo server packets echoed\n         0            Echo server bytes echoed\n       100            Packets Received\n"), "{booted}");
+    assert!(!booted.contains("Words Received"), "a counter at 0 is left out: {booted}");
+    assert!(!booted.contains("Bits per second"), "since boot gives no rates: {booted}");
+    assert!(!booted.contains("collisions"), "{booted}");
     // After a reset, the increments start again from nothing.
     srv.ethernet.received.store(105, Ordering::Relaxed);
     let out = session(&srv, "test\rshow eth\r3\rshow eth\r2\r");
-    let inc = &out[out.find(" since reset").unwrap()..];
-    assert!(inc.contains(&format!("{:<40}{:>12}\n", "Packets Received", 0)), "{inc}");
+    let inc = &out[out.rfind(" since reset").unwrap()..];
+    assert!(!inc.contains("Packets Received"), "{inc}");
+    assert!(inc.contains("Echo server packets echoed\n"), "{inc}");
+}
+
+#[test]
+fn elapsed_time_is_said_in_days_hours_minutes_and_seconds() {
+    assert_eq!(super::elapsed(0), "");
+    assert_eq!(super::elapsed(1), "1 second");
+    assert_eq!(super::elapsed(86400 + 2 * 3600 + 60), "1 day, 2 hours, 1 minute");
+    assert_eq!(super::elapsed(2 * 86400 + 5), "2 days, 5 seconds");
+}
+
+#[test]
+fn rates_are_bits_per_second_of_the_increment() {
+    let c = crate::net::EtherCount { words_received: 600, words_sent: 60, ..Default::default() };
+    let text = super::statistics(Some((c, 0)), 60, " since reset", true);
+    assert!(text.contains("       160            Bits per second received\n        16            Bits per second sent\n"), "{text}");
+    assert!(text.contains("\n1 minute (since "), "{text}");
 }
 
 #[test]

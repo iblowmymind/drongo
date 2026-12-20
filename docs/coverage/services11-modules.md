@@ -622,15 +622,15 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | XStreamImpl | ServicesPilotConfig/SubCourierConfig | 36 | n/a (operating system) | n/a (client bulk data ("BulkDataTransfer") streams over Courier and SPP) |
 | ZoneImpl | ServicesPilotConfig/ResMemMgr | 24 | n/a (operating system) | n/a (Mesa runtime: processes, signals, traps, heaps, zones, strings, sorting) |
 
-## Remote System Administration (1/8)
+## Remote System Administration (2/8)
 
 | Module | Configuration | Entries | Drongo | Status |
 |---|---|---|---|---|
-| GateDispatcher | ServicesBaseConfig/GateService | 17 | src/xns/gap.rs | **open** |
-| GateStreamCourier | ServicesBaseConfig/GateStubConfig | 20 | src/xns/gap.rs | **open** |
-| GateStreamInstance | ServicesBaseConfig/GateStubConfig | 18 | src/xns/gap.rs | **open** |
-| GateStreamService | ServicesBaseConfig/GateService | 13 | src/xns/gap.rs | **open** |
-| GateStubImpl | ServicesBaseConfig/GateStubConfig | 22 | src/xns/gap.rs | **open** |
+| GateDispatcher | ServicesBaseConfig/GateService | 17 | src/xns/gap.rs | read (Create: [service K or line K+32000, teletype] goes to the registered service, an unmatched service is serviceNotFound (as Drongo), anything else the default (ECS) handler or unimplemented) |
+| GateStreamCourier | ServicesBaseConfig/GateStubConfig | 20 | src/xns/gap.rs | read (GAP argument and result marshalling for client and server; Drongo reads the same forms) |
+| GateStreamInstance | ServicesBaseConfig/GateStubConfig | 18 | src/xns/gap.rs | n/a (gate stream plumbing between a session and its Courier connection (Drongo courier::Stream)) |
+| GateStreamService | ServicesBaseConfig/GateService | 13 | src/xns/gap.rs | read (exports GAP (program 3) versions 2-3 and dispatches Reset, Create, Delete; Drongo serves the same versions) |
+| GateStubImpl | ServicesBaseConfig/GateStubConfig | 22 | src/xns/gap.rs | read (GAP client (Create on another server); Drongo opens no GAP connections) |
 | GreeterImpl | GreeterConfig | 14 | src/xns/gap.rs, src/exec | read (takes GAP Creates for the Greeter through GateStream and runs GreeterUserImpl per caller) |
 | GreeterMessagesImpl | GreeterConfig | 2 | src/xns/gap.rs, src/exec | read (Greeter's built-in texts; the pattern listing, busy and GAP failure texts are for what Drongo does not build (COVERAGE: Greeter)) |
 | GreeterUserImpl | GreeterConfig | 31 | src/xns/gap.rs, src/exec | checked (numbered service-type menu (ITS, Mesa Executive, Services Executive) and choice by number or Quit, as Drongo now does; pattern listing and remote GAP errors read) |
@@ -756,7 +756,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | ServerMonitorSDF | ServerMonitorSDF | 2 | none yet | n/a (service descriptor file) |
 | ServerMonitorSupport | SMServiceConfig/ServerMonitorConfig | 14 | none yet | **open** |
 
-## Test (11/22)
+## Test (12/22)
 
 | Module | Configuration | Entries | Drongo | Status |
 |---|---|---|---|---|
@@ -770,18 +770,18 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | DiagServer | DiagnosticsConfig/CommDiagServer | 24 | src/exec/test.rs | read (program 50 decoded; not served) |
 | DiagnosticsImpl | DiagnosticsConfig | 17 | src/exec/test.rs | read (Test commands registered; Terminal is Drongos) |
 | DialerTestImpl | DiagnosticsConfig | 5 | src/exec/test.rs | n/a (dialer hardware test) |
-| EchoTestImpl | DiagnosticsConfig | 22 | src/exec/test.rs | **open** |
+| EchoTestImpl | DiagnosticsConfig | 22 | src/exec/test.rs | read (questions as Drongo asks them (checked earlier); result lines use DiagnosticsImpl.16 layout but their texts were not decoded) |
 | EtherDiagEchoImpl | DiagnosticsConfig/CommDiagServer | 20 | src/exec/test.rs | read (echo test and Ethernet statistics workers) |
 | FloppyOnlineDiagnosticsImpl | DiagnosticsConfig/OnlineDiagnosticsConfig | 46 | src/exec/test.rs | n/a (floppy hardware diagnostics) |
 | FloppyTestImpl | DiagnosticsConfig | 15 | src/exec/test.rs | n/a (floppy hardware test) |
 | FloppyTestSupportImpl | DiagnosticsConfig | 5 | src/exec/test.rs | n/a (floppy hardware test) |
-| ListNetworkServersImpl | DiagnosticsConfig | 3 | src/exec/test.rs | **open** |
+| ListNetworkServersImpl | DiagnosticsConfig | 3 | src/exec/test.rs | read (Clearinghouse enumeration of servers with address and description, as Drongo List Servers) |
 | ListServersImpl | DiagnosticsConfig | 8 | src/exec/test.rs | checked ("Press Break key to cancel." then "Enquiring Network Servers from Clearinghouse..." (entry 2; exec::test tests)) |
 | OnlineKeyboardDiscriptionsImpl | DiagnosticsConfig/OnlineDiagnosticsConfig | 1 | src/exec/test.rs | n/a (keyboard hardware test) |
 | OnlineKeyboardDisplayDiagImpl | DiagnosticsConfig/OnlineDiagnosticsConfig | 16 | src/exec/test.rs | n/a (keyboard and display hardware test) |
 | RS232CDiagnosticImpl | DiagnosticsConfig/CommDiagServer | 22 | src/exec/test.rs | read (RS-232-C and dialer tests; no hardware) |
 | RS232CTestImpl | DiagnosticsConfig | 24 | src/exec/test.rs | n/a (RS-232-C hardware test) |
-| ShowEtherStatImpl | DiagnosticsConfig | 13 | src/exec/test.rs | **open** |
+| ShowEtherStatImpl | DiagnosticsConfig | 13 | src/exec/test.rs | checked (heading, elapsed time, count lines (number in 10 columns, 12 blanks, name), only non-zero counters, rates only for increments, Reset shows the increment first) |
 
 ## Time (2/3)
 
