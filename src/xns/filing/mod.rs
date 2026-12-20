@@ -231,6 +231,12 @@ impl Fail {
     }
 }
 
+/// A host error as SDS `unix_raise` gives it: no permission is
+/// accessRightsInsufficient, a full disk mediumFull, a path too long for
+/// the host AttributeValueError [unreasonable, pathname], and anything else
+/// UndefinedError with the host's error number. Drongo also gives
+/// fileNotFound and fileNotUnique for what SDS checks before it gets that
+/// far.
 impl From<io::Error> for Fail {
     fn from(e: io::Error) -> Fail {
         match e.kind() {
@@ -238,7 +244,8 @@ impl From<io::Error> for Fail {
             io::ErrorKind::PermissionDenied | io::ErrorKind::ReadOnlyFilesystem => Fail::Access(AccessProblem::AccessRightsInsufficient),
             io::ErrorKind::StorageFull | io::ErrorKind::QuotaExceeded | io::ErrorKind::FileTooLarge => Fail::Space(SpaceProblem::MediumFull),
             io::ErrorKind::AlreadyExists => Fail::Insertion(InsertionProblem::FileNotUnique),
-            _ => Fail::Undefined(0),
+            io::ErrorKind::InvalidFilename => Fail::AttributeValue(Problem::Unreasonable, PATHNAME),
+            _ => Fail::Undefined(e.raw_os_error().map_or(0, |n| n as u16)),
         }
     }
 }

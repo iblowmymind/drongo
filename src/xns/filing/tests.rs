@@ -1274,3 +1274,14 @@ fn a_store_larger_than_memory_bulk_data_goes_to_disk_whole_and_an_abandoned_one_
     assert!(left.is_empty(), "{left:?}");
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// SDS unix_raise: a path too long for the host is AttributeValueError
+/// [unreasonable, pathname], any other host error UndefinedError with the
+/// host's own error number.
+#[test]
+fn a_host_error_becomes_the_filing_error_sds_raises_for_it() {
+    let too_long = std::io::Error::from(std::io::ErrorKind::InvalidFilename);
+    assert_eq!(Fail::from(too_long), Fail::AttributeValue(Problem::Unreasonable, PATHNAME));
+    assert_eq!(Fail::from(std::io::Error::from_raw_os_error(5)), Fail::Undefined(5), "EIO keeps its number");
+    assert_eq!(Fail::from(std::io::Error::from(std::io::ErrorKind::PermissionDenied)), Fail::Access(AccessProblem::AccessRightsInsufficient));
+}

@@ -568,7 +568,10 @@ What GlobalView 2.3's Filing client sends and expects (`NSFileCourierClientImpl`
 - A session is probed (Continue) only after 540 s idle and only while files are open; the probe interval is half the continuance Continue returns. Logon's verifier reply is checked; a Logon that fails with a Courier error or a Filing error is retried once after resolving the service again; sessionInvalid on Logon is shown as credentialsInvalid. Authentication errors verifierInvalid, verifierExpired, verifierReused and credentialsExpired become sessionInvalid at the client.
 - Calls that carry no bulk data are retried on transportTimeout.
 
-Still to do: the serialized-file format against `deserialize_*`, and the File Service administration program (`fsadm5`).
+- A host error becomes what SDS `unix_raise` raises for its errno: permission denied is AccessError [accessRightsInsufficient], no space SpaceError [mediumFull], a name too long AttributeValueError [unreasonable, pathname], anything else UndefinedError with the errno.
+- SDS 12 (GVX 1.0) and SDS 14 `p10.v5` hold the same Filing messages and procedures; they differ only in libraries (allocator, licensing, Clearinghouse cache, bulk data abort texts).
+
+Still to do: the serialized-file format against `deserialize_*` and Filing 4's Serialize version 2 (both waiting on a GlobalView workspace store trace). `fsadm5` Add File Drawer matches.
 
 ### Mail Service
 
