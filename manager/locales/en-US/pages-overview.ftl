@@ -19,14 +19,23 @@ overview-services = Services
 overview-started = Started
 overview-stopped = Stopped
 overview-not-run = Not run
-overview-off = Off
+overview-off = Disabled
 
 # The figures: a service's name, a number, and what the number counts.
 overview-figure-clearinghouse = Clearinghouse
-overview-figure-domains = domains
+overview-figure-domains = { $count ->
+    [one] domain
+   *[other] domains
+}
 overview-figure-files = File Service
-# Under the number of drawers. $pages is the number of pages.
-overview-figure-drawers = drawers, { $pages } pages
+# Under the number of drawers ($count). $shown is the number of pages ($pages) as shown.
+overview-figure-drawers = { $count ->
+    [one] drawer
+   *[other] drawers
+}, { $pages ->
+    [one] { $shown } page
+   *[other] { $shown } pages
+}
 overview-figure-print = Print Service
 # Under the number of print jobs.
 overview-figure-waiting = waiting
@@ -34,7 +43,7 @@ overview-figure-mail = Mail Service
 # Under the number of mail messages.
 overview-figure-held = held
 overview-figure-held-unread = held, { $unread } unread
-overview-figure-communication = Communication
+overview-figure-communication = External Communication
 # Under the number of ports in use. $ports is the number of ports.
 overview-figure-ports-in-use = of { $ports } ports in use
 overview-figure-routing = Routing

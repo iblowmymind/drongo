@@ -78,8 +78,8 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, _st: &mut State) {
         let g = s.gauges();
         let num = |k: &str| g.get(k).copied().unwrap_or(0.);
         let figures: [(String, String, String, Page); 6] = [
-            (t!("overview-figure-clearinghouse"), s.domains.as_ref().map_or("—".into(), |d| d.len().to_string()), t!("overview-figure-domains"), Page::Clearinghouse),
-            (t!("overview-figure-files"), kit::count(num("fs.drawers")), t!("overview-figure-drawers", pages = kit::count(num("fs.pages"))), Page::Files),
+            (t!("overview-figure-clearinghouse"), s.domains.as_ref().map_or("—".into(), |d| d.len().to_string()), t!("overview-figure-domains", count = s.domains.as_ref().map_or(0, Vec::len)), Page::Clearinghouse),
+            (t!("overview-figure-files"), kit::count(num("fs.drawers")), t!("overview-figure-drawers", count = num("fs.drawers"), pages = num("fs.pages"), shown = kit::count(num("fs.pages"))), Page::Files),
             (t!("overview-figure-print"), kit::count(num("print.pending")), t!("overview-figure-waiting"), Page::Print),
             (
                 t!("overview-figure-mail"),
