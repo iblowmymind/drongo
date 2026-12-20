@@ -64,6 +64,18 @@ pub mod property {
     pub const RS232C_DATA: u32 = 20001;
     pub const IBM3270_HOST_DATA: u32 = 20002;
     pub const SIEMENS_9750_HOST_DATA: u32 = 20003;
+    /// The later host families' types (FujiHostSvcUserInterfaceImpl
+    /// passes 0x272D-0x2730 to UpdateCH): a host is registered with its
+    /// family's type holding its description, as ibm3270Host is.  No
+    /// CHEntries file names them.
+    pub const FUJITSU_6650_HOST: u32 = 10029;
+    pub const HITACHI_560_HOST: u32 = 10030;
+    pub const NEC_6300_HOST: u32 = 10031;
+    pub const UNIVAC_50_HOST: u32 = 10032;
+    /// Those hosts' controllers, in ibm3270HostData's layout
+    /// (FujiHostSvcUtilitiesImpl entries 11 and 13 write property 60 with
+    /// CHEntries[7]).  No CHEntries file names it.
+    pub const FUJI_HOST_DATA: u32 = 60;
     pub const ASSOCIATED_WORKSTATION: u32 = 30005;
     pub const USER_PASSWORD: u32 = 20101;
     /// The Services 10 Boot Service and others with no CHEntries name.

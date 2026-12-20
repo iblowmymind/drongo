@@ -165,7 +165,8 @@ fn every_family_has_its_own_commands_and_the_later_ones_keep_their_words() {
     ] {
         assert!(out.contains(want), "{want:?} in {out}");
     }
-    assert!(!out.contains("Clearinghouse update complete"), "no CHEntries property for NEC hosts: {out}");
+    assert!(out.contains("Clearinghouse update complete\nDone.  Tokyo (NEC 6300 Host) added."), "{out}");
+    assert!(srv.chs.lookup(&Name::new("Tokyo", "Drongo", "Xerox")).is_err(), "deleted from the Clearinghouse too");
 }
 
 /// A Siemens 9750 MSV1 port on local line 4: no autodialer, nrz, marks,
@@ -304,4 +305,34 @@ fn the_later_families_say_their_commands_words_and_a_quiescing_emulation_can_onl
     sessions.give_back("Tokyo:Drongo:Xerox", 0, 0);
     let out = run(&srv, "external communication service\rstart nec 6300 emulation\r");
     assert!(out.contains("Start NEC 6300 Emulation\n"), "{out}");
+}
+
+#[test]
+fn the_later_families_hosts_are_registered_with_their_type_and_property_60_but_not_verified() {
+    let srv = server("fujich");
+    srv.stop_service(Service::ExternalCommunication).unwrap();
+    // A Hitachi 560 port and host: leased, address 5, buffers 100, 2
+    // ports, Marketing on both, English (US).
+    let typed = "external communication service\radd rs232c port\rHitLine\rHitachi\r8\r1\r4\rn\r1\r1\r1\r13\ry\rn\radd hitachi 560 host\rOsaka\rHitachi host\r1\rn\r5\r100\r2\ry\ry\rMarketing\r9\ry\rn\ry\rn\r";
+    let out = run(&srv, typed);
+    assert!(out.contains("Clearinghouse update complete\nDone.  Osaka (Hitachi 560 Host) added."), "{out}");
+    let osaka = Name::new("Osaka", "Drongo", "Xerox");
+    let desc = srv.chs.retrieve_item(&osaka, property::HITACHI_560_HOST).unwrap().1;
+    assert_eq!(crate::chs::item_string(&desc).as_deref(), Some("Hitachi host"));
+    // Property 60: ibm3270HostData's layout, one controller at 5 with 2
+    // ports, SDLC (0), English (US) as Services numbers it (0).
+    let data = srv.chs.retrieve_item(&osaka, property::FUJI_HOST_DATA).unwrap().1;
+    let mut w = crate::xns::courier::Writer::default();
+    w.word(1).word(5).word(2).word(0).word(0).word(2);
+    for _ in 0..2 {
+        w.word(0);
+        Name::new("Marketing", "Drongo", "Xerox").write(&mut w);
+    }
+    let want: Vec<u16> = w.done().chunks(2).map(|c| u16::from_be_bytes([c[0], c[1]])).collect();
+    assert_eq!(data, want);
+    // Verify Clearinghouse Entries leaves the later families alone.
+    srv.chs.delete_object(&osaka).unwrap();
+    let out = run(&srv, "external communication service\rverify clearinghouse entries\ry\r");
+    assert!(!out.contains("Osaka"), "{out}");
+    assert!(srv.chs.lookup(&osaka).is_err());
 }

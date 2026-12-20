@@ -328,12 +328,10 @@ fn save(s: &mut Session, was: Option<&Host>, h: &Host, done: &str) -> Outcome {
         s.server.log("External Communication Service", &e.to_string());
         return Ok(());
     }
-    if f.property().is_some() {
-        let bsc = s.server.ecs.port(&h.port).ok().flatten().is_some_and(|p| p.usage == BSC);
-        match hosts::register(&s.server.chs, h, bsc, s.server.courier_address()) {
-            Ok(()) => s.say("Clearinghouse update complete")?,
-            Err(e) => s.say(&format!("Name could not be updated in Clearinghouse: Clearinghouse reports {}", super::super::chs::problem(&e)))?,
-        }
+    let bsc = s.server.ecs.port(&h.port).ok().flatten().is_some_and(|p| p.usage == BSC);
+    match hosts::register(&s.server.chs, h, bsc, s.server.courier_address()) {
+        Ok(()) => s.say("Clearinghouse update complete")?,
+        Err(e) => s.say(&format!("Name could not be updated in Clearinghouse: Clearinghouse reports {}", super::super::chs::problem(&e)))?,
     }
     say(s, &format!("Done.  {} ({}) {done}.", short(&h.name), kind(f)))
 }
@@ -395,17 +393,15 @@ fn delete<const F: u8>(s: &mut Session) -> Outcome {
     let none = if f == Family::Siemens9750 { "No RS232C ports found.".to_string() } else { none_found(f) };
     let Some(h) = choose_host(s, f, &none)? else { return Ok(()) };
     let name = short(&h.name).to_string();
-    if f.property().is_some() {
-        let n = crate::chs::Name::parse(&h.name, &crate::chs::Name::default());
-        if s.server.chs.delete_object(&n).is_err() && s.server.chs.lookup(&n).is_ok() {
-            let anyway = if f.western() {
-                format!("{name} can't be deleted from Clearinghouse. Delete from configuration data file anyway?")
-            } else {
-                format!("Warning: The {} Host entry for {name} could not be deleted from the Clearinghouse", f.name().split(' ').next().unwrap_or(""))
-            };
-            if !s.confirm(&anyway)? {
-                return Ok(());
-            }
+    let n = crate::chs::Name::parse(&h.name, &crate::chs::Name::default());
+    if s.server.chs.delete_object(&n).is_err() && s.server.chs.lookup(&n).is_ok() {
+        let anyway = if f.western() {
+            format!("{name} can't be deleted from Clearinghouse. Delete from configuration data file anyway?")
+        } else {
+            format!("Warning: The {} Host entry for {name} could not be deleted from the Clearinghouse", f.name().split(' ').next().unwrap_or(""))
+        };
+        if !s.confirm(&anyway)? {
+            return Ok(());
         }
     }
     if s.server.ecs.is_default_host(&h.name).unwrap_or(false) && !s.confirm(&format!("Warning: {name} is the default host for a port. Delete it?"))? {

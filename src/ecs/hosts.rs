@@ -83,23 +83,30 @@ impl Family {
         }
     }
 
-    /// The Clearinghouse property its hosts are registered under, where
-    /// CHEntries has one (ibm3270Host, siemens9750Host).
-    pub fn property(self) -> Option<u32> {
+    /// The Clearinghouse property its hosts are registered under, which
+    /// holds the host's description: ibm3270Host, siemens9750Host, or the
+    /// later families' types 10029-10032 (FujiHostSvcUtilitiesImpl).
+    pub fn property(self) -> u32 {
+        use crate::chs::property as p;
         match self {
-            Family::Ibm3270 => Some(crate::chs::property::IBM3270_HOST),
-            Family::Siemens9750 => Some(crate::chs::property::SIEMENS_9750_HOST),
-            Family::Fujitsu6650 | Family::Hitachi560 | Family::Nec6300 | Family::Univac50 => None,
+            Family::Ibm3270 => p::IBM3270_HOST,
+            Family::Siemens9750 => p::SIEMENS_9750_HOST,
+            Family::Fujitsu6650 => p::FUJITSU_6650_HOST,
+            Family::Hitachi560 => p::HITACHI_560_HOST,
+            Family::Nec6300 => p::NEC_6300_HOST,
+            Family::Univac50 => p::UNIVAC_50_HOST,
         }
     }
 
     /// The property its hosts' controllers are registered under
-    /// (ibm3270HostData, siemens9750HostData), where it has one.
-    pub fn data_property(self) -> Option<u32> {
+    /// (ibm3270HostData, siemens9750HostData, or the later families' 60),
+    /// all in the same layout (`data_item`).
+    pub fn data_property(self) -> u32 {
+        use crate::chs::property as p;
         match self {
-            Family::Ibm3270 => Some(crate::chs::property::IBM3270_HOST_DATA),
-            Family::Siemens9750 => Some(crate::chs::property::SIEMENS_9750_HOST_DATA),
-            Family::Fujitsu6650 | Family::Hitachi560 | Family::Nec6300 | Family::Univac50 => None,
+            Family::Ibm3270 => p::IBM3270_HOST_DATA,
+            Family::Siemens9750 => p::SIEMENS_9750_HOST_DATA,
+            Family::Fujitsu6650 | Family::Hitachi560 | Family::Nec6300 | Family::Univac50 => p::FUJI_HOST_DATA,
         }
     }
 
@@ -522,9 +529,10 @@ impl Sessions {
     }
 }
 
-/// A host's controllers as ibm3270HostData (20002) and
-/// siemens9750HostData (20003) hold them, the layout Services writes
-/// (ECServiceConfig's IBM and Siemens host utilities, described by
+/// A host's controllers as ibm3270HostData (20002),
+/// siemens9750HostData (20003) and the later families' property 60 hold
+/// them, the layout Services writes (ECServiceConfig's IBM, Siemens and
+/// Fuji host utilities, FujiHostSvcUtilitiesImpl entry 13 the same as IBM's; described by
 /// CHEntriesImpl): a sequence of controllers, each its address, its number
 /// of ports, its link type word, its language in Services' numbering, then
 /// a sequence of its ports, each a word (0: Services' meaning of it was
@@ -549,10 +557,9 @@ pub fn data_item(h: &Host, bsc: bool) -> Vec<u16> {
 
 /// Register a host in the Clearinghouse, under its family's property
 /// with its description, its controllers (`data_item`) and this server's
-/// address (where its sessions are had).  Families with no property are
-/// kept only here.
+/// address (where its sessions are had).
 pub fn register(chs: &crate::chs::Database, h: &Host, bsc: bool, at: crate::xns::idp::Addr) -> crate::chs::Result<()> {
-    let Some(property) = h.family.property() else { return Ok(()) };
+    let property = h.family.property();
     let n = crate::chs::Name::parse(&h.name, &crate::chs::Name::default());
     chs.create_organization(&n.organization)?;
     chs.create_domain(&n.organization, &n.domain)?;
@@ -560,9 +567,7 @@ pub fn register(chs: &crate::chs::Database, h: &Host, bsc: bool, at: crate::xns:
         chs.create_object(&n)?;
     }
     chs.set_item(&n, property, &crate::chs::string_item(&h.description))?;
-    if let Some(data) = h.family.data_property() {
-        chs.set_item(&n, data, &data_item(h, bsc))?;
-    }
+    chs.set_item(&n, h.family.data_property(), &data_item(h, bsc))?;
     chs.set_item(&n, crate::chs::property::ADDRESS_LIST, &crate::xns::address_item(at))?;
     Ok(())
 }
