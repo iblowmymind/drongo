@@ -635,7 +635,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | GreeterMessagesImpl | GreeterConfig | 2 | src/xns/gap.rs, src/exec | **open** |
 | GreeterUserImpl | GreeterConfig | 31 | src/xns/gap.rs, src/exec | **open** |
 
-## Server (3/99)
+## Server (4/99)
 
 | Module | Configuration | Entries | Drongo | Status |
 |---|---|---|---|---|
@@ -646,7 +646,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | BWSMessagesImpl | ServicesBaseConfig/PFConfig | 3 | src/volumes.rs | **open** |
 | BackstopNubImplNS | ServicesBaseConfig | 4 | src/server.rs | **open** |
 | CHAndAuthErrorMessagesImpl | ServicesBaseConfig/ServicesErrorConfig | 3 | src/server.rs | **open** |
-| CourierServerLogWatch | DistSvcConfig/LogConfig | 45 | src/server.rs (log) | **open** |
+| CourierServerLogWatch | DistSvcConfig/LogConfig | 45 | src/server.rs (log) | checked (Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)) |
 | CpuIdleImpl | ServicesBaseConfig/NetMgtServiceConfig | 9 | src/exec (statistics commands) | **open** |
 | DMachineTypeHead | ServicesBaseConfig/NetMgtServiceConfig | 4 | src/exec (statistics commands) | **open** |
 | DateImpl | ServicesBaseConfig | 22 | src/server.rs | **open** |
@@ -672,7 +672,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | JobImpl | ServicesBaseConfig/LockConfig | 56 | src/server.rs | **open** |
 | ListenerImpl | ServicesBaseConfig/NetMgtServiceConfig | 14 | src/exec (statistics commands) | checked (socket 24 WSInfo locate, pilotInfo, xdeInfo, rejects (GlobalView 2.3 WSInfo.mesa layouts; src/xns/wsinfo.rs)) |
 | LockImpl | ServicesBaseConfig/LockConfig | 20 | src/server.rs | **open** |
-| LogDisplayImpl | DistSvcConfig/LogConfig | 12 | src/server.rs (log) | **open** |
+| LogDisplayImpl | DistSvcConfig/LogConfig | 12 | src/server.rs (log) | read (log by name and LogWatch export (entries 2-4 only)) |
 | LogFileImpl | ServicesBaseConfig | 11 | src/server.rs | **open** |
 | LogImpl | ServicesBaseConfig | 19 | src/server.rs | **open** |
 | MemoryStreamImpl | ServicesBaseConfig | 11 | src/server.rs | **open** |
@@ -710,8 +710,8 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | SelfRegImpl | ServicesBaseConfig/SelfRegConfig | 43 | src/server.rs (register_server) | read (self-registered properties: 4, 10066, 8, own property with description) |
 | SelfRegMessagesImpl | ServicesBaseConfig/SelfRegConfig | 3 | src/server.rs (register_server) | **open** |
 | ServerInfoImpl | ServicesBaseConfig/NetMgtClientConfig | 20 | src/xns/client.rs | **open** |
-| ServerLogImpl | DistSvcConfig/LogConfig | 20 | src/server.rs (log) | **open** |
-| ServerLogWatchImpl | DistSvcConfig/LogConfig | 8 | src/server.rs (log) | **open** |
+| ServerLogImpl | DistSvcConfig/LogConfig | 20 | src/server.rs (log) | read (log file format, logging on/off, observers and start pages (LogWatch)) |
+| ServerLogWatchImpl | DistSvcConfig/LogConfig | 8 | src/server.rs (log) | read (activity-character watchers (LogWatch kind 1; Drongo writes none)) |
 | ServiceDomainNamesImpl | ServicesBaseConfig/MessageConfig | 1 | src/exec | **open** |
 | ServicesErrorImpl | ServicesBaseConfig/ServicesErrorConfig | 9 | src/server.rs | **open** |
 | ServicesPFConverterImpl | ServicesBaseConfig/PFConfig | 3 | src/volumes.rs | **open** |

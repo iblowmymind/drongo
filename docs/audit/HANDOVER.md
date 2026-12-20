@@ -74,7 +74,8 @@ In the order I would do them (mail first, since GlobalView uses it now):
 7. **Network management**: program 142 (CH, `CHNetMgtServerImpl`), 135 (Mail, `MSNetMgtCourierImpl`),
    the rest of program 30 (Drongo serves 1 and 2), 35 (`TomPImpl`).
 8. **LogWatch** (program 32, GVDS native p32.v1), **ESR** (139/140, ESRConfig), **Server Monitor**
-   (34) procedures.
+   (34) procedures. *LogWatch done 2026-12-20: decoded from Services 11.2's `CourierServerLogWatch`
+   and `ServerLogImpl` and served (src/xns/logwatch.rs); what is left open is in COVERAGE.*
 9. **ECS**: host procedures (rows say "procedures not yet read"), SNA/BSC statistics;
    `siemens9750HostData` layout. *The layout is in ECServiceConfig (SiemensHostSvcUtilitiesImpl), not
    scsx, which has no Clearinghouse properties or Siemens code. Done 2026-12-20: Siemens add, IBM buffer

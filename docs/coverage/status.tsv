@@ -76,3 +76,7 @@ NetMgtServiceImplA	checked	Courier program 30 v0 export and dispatcher table
 NetMgtServiceImplB	read	procedures 1 and 2 served; 3, 6-8, 13, 14, 18 not
 NetMgtClientImpl	checked	Create program 30 version 0; poll call
 ListenerImpl	checked	socket 24 WSInfo locate, pilotInfo, xdeInfo, rejects (GlobalView 2.3 WSInfo.mesa layouts; src/xns/wsinfo.rs)
+CourierServerLogWatch	checked	Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
+ServerLogImpl	read	log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogWatchImpl	read	activity-character watchers (LogWatch kind 1; Drongo writes none)
+LogDisplayImpl	read	log by name and LogWatch export (entries 2-4 only)
