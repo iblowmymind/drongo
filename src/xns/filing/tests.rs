@@ -1209,3 +1209,21 @@ fn unifying_access_lists_marks_each_file_that_had_its_own_as_modified() {
     returned(s.call(5, 20, &w.done()));
     assert!(read_long(&value(&get_attributes(&s, 5, &sess, f, &[MODIFIED_ON]), MODIFIED_ON)).unwrap() > 5);
 }
+
+/// GlobalView clients turn a sizeInPages they are given into dataSize on
+/// Create, Store and Replace (NSFileCourierClientImpl CorrectSizeInPages);
+/// SDS FS_Replace drops dataSize and keeps the content's size.
+#[test]
+fn replace_with_a_data_size_writes_the_content_and_keeps_its_size() {
+    let (s, _) = service("replace-size");
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let f = store(&s, 5, &sess, d, &[attr(NAME, string_value(b"Sized")), attr(DATA_SIZE, long_value(512))], b"one");
+    let mut w = Writer::default();
+    w.long(f);
+    write_sequence(&mut w, &[attr(DATA_SIZE, long_value(1024))]);
+    w.word(1).bytes(&sess);
+    let Outcome::ReceiveBulk(fin) = s.call(5, 14, &w.done()) else { panic!("replace") };
+    returned((fin.0)(Ok(b"three".to_vec())));
+    assert_eq!(value(&get_attributes(&s, 5, &sess, f, &[DATA_SIZE]), DATA_SIZE), long_value(5));
+}

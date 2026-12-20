@@ -1114,7 +1114,7 @@ impl Service {
     }
 
     /// Apply attributes a client gives (to a new file or one it changes).
-    fn apply(&self, meta: &mut Meta, attrs: &[Attribute], creating: bool) -> Result<()> {
+    fn apply(&self, meta: &mut Meta, attrs: &[Attribute], how: Applied) -> Result<()> {
         for a in attrs {
             let bad = || Fail::AttributeValue(Problem::Illegal, a.kind);
             match a.kind {
@@ -1143,7 +1143,7 @@ impl Service {
                     }
                     meta.extra.insert(a.kind, a.value.clone());
                 }
-                IS_DIRECTORY | DATA_SIZE | CHECKSUM if creating => {}
+                IS_DIRECTORY | DATA_SIZE | CHECKSUM if how == Applied::WithContent => {}
                 FILE_ID | PARENT_ID | PATHNAME | NUMBER_OF_CHILDREN | STORED_SIZE | SUBTREE_SIZE | IS_DIRECTORY | DATA_SIZE | CHECKSUM => {
                     return Err(Fail::AttributeType(Problem::Disallowed, a.kind));
                 }
@@ -1179,7 +1179,7 @@ impl Service {
             file_type: Some(T_UNSPECIFIED),
             ..Meta::default()
         };
-        self.apply(&mut meta, attrs, true)?;
+        self.apply(&mut meta, attrs, Applied::WithContent)?;
         let name = meta.name.clone().ok_or(Fail::AttributeType(Problem::Missing, NAME))?;
         let siblings = self.tree.children(dir);
         let same: Vec<u16> = siblings.iter().filter(|c| c.name().eq_ignore_ascii_case(&name)).map(Child::version).collect();
@@ -1302,7 +1302,7 @@ impl Service {
             self.relocate(n, &parent, &attrs, Relocation::Rename, s)?;
         } else {
             let mut meta = self.tree.meta(n);
-            self.apply(&mut meta, &attrs, false)?;
+            self.apply(&mut meta, &attrs, Applied::Change)?;
             meta.modified_on = Some(tree::now());
             meta.modified_by = Some(self.user(s));
             self.tree.set_meta(n, meta)?;
@@ -1408,7 +1408,7 @@ impl Service {
             meta.read_by = None;
             meta.temporary = false;
         }
-        self.apply(&mut meta, attrs, false)?;
+        self.apply(&mut meta, attrs, Applied::Change)?;
         let name = meta.name.clone().unwrap_or_default();
         // The other files of the name where it goes; a directory whose
         // children are uniquely named takes none beside it (Copy, Move:
@@ -1874,7 +1874,7 @@ impl Service {
                     // the client's attributes).
                     let mut meta = me.tree.meta(&n);
                     me.touch_content(&mut meta, s);
-                    me.apply(&mut meta, &attrs, false)?;
+                    me.apply(&mut meta, &attrs, Applied::WithContent)?;
                     crate::fs::write_atomic(&path, &data)?;
                     me.tree.set_meta(&n, meta)?;
                     Ok(Vec::new())
@@ -2051,6 +2051,17 @@ fn attrs_in(version: u16, attrs: Vec<Attribute>) -> Vec<Attribute> {
 /// Attributes in the form a client of `version` takes.
 fn attrs_out(version: u16, attrs: Vec<Attribute>) -> Vec<Attribute> {
     if version == 4 { attrs.into_iter().map(to_v4).collect() } else { attrs }
+}
+
+/// What a client's attributes come with: new content (Create, Store,
+/// Deserialize, Replace) passes isDirectory, dataSize and checksum by
+/// (SDS drops dataSize, the size is the content's, and GlobalView clients
+/// send it in place of sizeInPages: NSFileCourierClientImpl
+/// CorrectSizeInPages); a plain change refuses them.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum Applied {
+    WithContent,
+    Change,
 }
 
 /// A bulk data source or sink the SDS server takes: immediate only
