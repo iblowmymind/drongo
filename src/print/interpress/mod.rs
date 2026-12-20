@@ -24,6 +24,7 @@
 //! bounded.
 
 pub mod font;
+pub mod printer_font;
 pub mod raster;
 pub mod writer;
 

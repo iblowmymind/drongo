@@ -977,9 +977,9 @@ mod tests;
 pub enum FontKind {
     /// An Interpress font master (`Interpress/Xerox/…`).
     Interpress,
-    /// A printer's own font file (the 0x0C00 header GlobalView's
-    /// InterpressPrinterFonts printer fonts carry), kept for the printer
-    /// and not drawn by Drongo's renderer.
+    /// A printer font of character bitmaps (the 0x0C00 header GlobalView's
+    /// InterpressPrinterFonts printer fonts carry), drawn as
+    /// `interpress::printer_font` reads it.
     Printer,
 }
 

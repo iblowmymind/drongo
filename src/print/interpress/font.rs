@@ -6,6 +6,7 @@
 //! along the baseline and y up; the font's transformation takes them to
 //! master coordinates at the current position.
 
+use super::printer_font::PrinterFont;
 use super::{font_vector, master, prop, Interp, Result, Save, Tf, Value, Vector};
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -24,6 +25,9 @@ pub enum Face {
     Masks { masks: Rc<Codes>, metrics: Option<Rc<Codes>>, t: Tf, map: CodeMap },
     /// A built-in stroke face.
     Stroke(Builtin),
+    /// A printer font's bitmaps, the size nearest the one shown, and how
+    /// the codes a master shows become the font's codes.
+    Printer { font: Rc<PrinterFont>, map: CodeMap },
 }
 
 impl Face {
@@ -51,6 +55,7 @@ impl Face {
             Face::Masks { masks, metrics, t, .. } => Face::Masks { masks: masks.clone(), metrics: metrics.clone(), t: *t, map },
             Face::Empty => Face::Empty,
             Face::Stroke(b) => Face::Stroke(*b),
+            Face::Printer { font, .. } => Face::Printer { font: font.clone(), map },
         }
     }
 
@@ -70,6 +75,17 @@ impl Face {
                     me.call(&op, Save::None)?;
                 }
                 (to_master, escapement_of(metrics.as_deref(), c))
+            }
+            Face::Printer { font, map } => {
+                let to_device = f.m.then(&at);
+                let em = (to_device.a * to_device.e - to_device.b * to_device.d).abs().sqrt();
+                let glyph = u16::try_from(map.code(c)).ok().and_then(|c| font.glyph(c, em));
+                let Some((g, font_em)) = glyph else { return Ok(()) };
+                if let Some(pa) = g.pixel_array(font_em) {
+                    me.st.t = to_device;
+                    me.mask_pixel(&pa);
+                }
+                (f.m, (g.escapement.0 / font_em, -g.escapement.1 / font_em))
             }
             Face::Stroke(b) => {
                 let Some(g) = u8::try_from(c).ok().and_then(|c| b.glyphs().get(usize::from(c.wrapping_sub(32)))) else {
@@ -506,8 +522,8 @@ impl Cache {
         if let Some(f) = self.faces.get(&key) {
             return (f.clone(), None);
         }
-        // Installed fonts whose outlines Drongo cannot draw (the Xerox
-        // fonts kept in FIS) are passed over, and said so.
+        // Installed fonts Drongo cannot draw (a file neither an Interpress
+        // master nor a printer font) are passed over, and said so.
         let mut undrawable: Vec<String> = Vec::new();
         for found in lib.candidates(name) {
             let Some(face) = self.master(lib, found.name()) else {
@@ -542,7 +558,16 @@ impl Cache {
         if let Some(f) = self.masters.get(found) {
             return f.clone();
         }
-        let f = lib.fonts.get(found).and_then(|m| font_vector(m).ok()).map(|fd| Rc::new(Face::from_vector(fd)));
+        // A file copied from the GlobalView CD as it is keeps its NSInterop
+        // (PC File Access) wrapping; Install Font takes it off.
+        let unwrapped = |m: &Rc<[u8]>| match crate::pcfa::parse(m) {
+            Ok(item) if !item.is_dir => Rc::from(item.data),
+            _ => m.clone(),
+        };
+        let f = lib.fonts.get(found).map(unwrapped).and_then(|m| match PrinterFont::parse(m.clone()) {
+            Some(p) => Some(Rc::new(Face::Printer { font: Rc::new(p), map: CodeMap::Same })),
+            None => font_vector(&m).ok().map(|fd| Rc::new(Face::from_vector(fd))),
+        });
         self.masters.insert(found.to_string(), f.clone());
         f
     }

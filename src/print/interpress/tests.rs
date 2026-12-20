@@ -166,8 +166,8 @@ fn every_font_files_naming_is_found_by_the_name_a_master_asks_for() {
     assert_eq!(found("xerox/xc2/lt-univers-55"), Some(Found::Font("xerox/xc2/lt-univers-55".into())));
 }
 
-/// An installed font Drongo cannot draw (the Xerox fonts kept in FIS, not
-/// as Interpress masks) is passed over for the next font SDS would take,
+/// An installed font Drongo cannot draw (neither an Interpress master
+/// with character masks nor a printer font of bitmaps) is passed over for the next font SDS would take,
 /// here the substitution font, and the job says why.
 #[test]
 fn a_font_that_cannot_be_drawn_falls_back_like_one_not_installed() {
@@ -181,4 +181,94 @@ fn a_font_that_cannot_be_drawn_falls_back_like_one_not_installed() {
         r.warnings,
         ["font xerox/xc1-1-1/optima is installed as xerox/xc1-3-3/optima, which Drongo cannot draw yet: printed with the substitution font xerox/xc1-3-3/modern"]
     );
+}
+
+
+/// A printer font as GlobalView's InterpressPrinterFonts carry them,
+/// with one character, "A", in each of `sizes`: (size in micas, side of
+/// its square bitmap in dots).  The square sits two dots right of the
+/// origin with its bottom on the baseline, and the escapement is 20 dots.
+fn printer_font(sizes: &[(u16, u16)]) -> Vec<u8> {
+    let mut d = vec![0x00, 0x0c, 0x00, 0x01, 6];
+    d.extend(b"OPTIMA");
+    d.resize(24, 0);
+    let table = 24 + sizes.len() * 22 + 2;
+    let mut segments = Vec::new();
+    for &(_, side) in sizes {
+        let mut s = Vec::new();
+        for w in [0, 0, 20, 0, (-i32::from(side)) as u16, 2, side, side] {
+            s.extend(w.to_be_bytes());
+        }
+        // Its bitmap's offset in words from the offsets, just past them.
+        s.extend(2u32.to_be_bytes());
+        s.extend(((side.div_ceil(16) * 4) << 8 | side).to_be_bytes());
+        let row = if side <= 16 { (u16::MAX << (16 - side)).to_be_bytes().to_vec() } else { vec![0xff; usize::from(side.div_ceil(16)) * 2] };
+        for _ in 0..side {
+            s.extend(&row);
+        }
+        segments.push(s);
+    }
+    let mut at = table;
+    for (s, &(micas, _)) in segments.iter().zip(sizes) {
+        d.extend([0x30, 0x0b, 0x01, 0x00, b'A', b'A']);
+        d.extend(micas.to_be_bytes());
+        d.extend(5400u16.to_be_bytes());
+        d.extend((at as u32 / 2).to_be_bytes());
+        d.extend((s.len() as u32 / 2).to_be_bytes());
+        d.extend(3000u16.to_be_bytes());
+        d.extend(0u16.to_be_bytes());
+        at += s.len();
+    }
+    d.extend([0, 0]);
+    for s in segments {
+        d.extend(s);
+    }
+    d
+}
+
+/// A page showing "A" in Xerox/XC1-1-1/Optima at `points`, an inch in
+/// and up, then "A" again.
+fn optima_at(points: i32) -> Vec<u8> {
+    use op::*;
+    let m = Master::new().op(BEGIN).op(LBRACE).op(RBRACE).op(LBRACE);
+    let m = m.id("Xerox").id("XC1-1-1").id("Optima").n(3).op(MAKEVEC).op(FINDFONT);
+    let m = m.r(254 * points, 720_000).op(SCALE).op(MODIFYFONT).n(0).op(FSET).n(0).op(SETFONT);
+    let m = m.r(254, 10000).r(254, 10000).op(SETXY).string("AA").op(SHOW);
+    m.op(RBRACE).op(END).0
+}
+
+/// The licensed faces, Printwheel, Terminal and the other printer fonts
+/// on the GlobalView CD are character bitmaps, not Interpress masters:
+/// they print with their own bitmaps, not a substitute.
+#[test]
+fn a_printer_font_prints_with_its_own_bitmaps() {
+    let mut lib = FontLibrary::default();
+    assert!(lib.add("Xerox/XC1-3-3/Optima", printer_font(&[(423, 4)])));
+    assert!(lib.add("Xerox/XC1-3-3/Modern", square_font()));
+    let lib = lib.with_substitution("Modern");
+    let r = render(&optima_at(12), &lib, Medium::LETTER).unwrap();
+    assert_eq!(r.warnings, Vec::<String>::new());
+    let p = &r.pages[0];
+    // Each "A" is a 4-dot square two dots in, on the baseline; the second
+    // is 20 dots on.
+    assert_eq!(black(p, 290, 2980, 340, 3010), 32);
+    assert_eq!(black(p, 302, 2996, 306, 3000), 16);
+    assert_eq!(black(p, 322, 2996, 326, 3000), 16);
+}
+
+/// A printer font holds several sizes; a character prints with the
+/// bitmap of the size nearest the one shown, scaled to it.
+#[test]
+fn a_printer_font_prints_with_the_size_nearest_the_one_shown() {
+    let mut lib = FontLibrary::default();
+    assert!(lib.add("Xerox/XC1-3-3/Optima", printer_font(&[(423, 4), (847, 20)])));
+    let at = |points| {
+        let r = render(&optima_at(points), &lib, Medium::LETTER).unwrap();
+        black(&r.pages[0], 290, 2900, 400, 3010)
+    };
+    assert_eq!(at(12), 2 * 16);
+    assert_eq!(at(24), 2 * 400);
+    // 22 points is nearest the 24-point bitmaps, drawn a little smaller.
+    let n = at(22);
+    assert!((2 * 300..2 * 400).contains(&n), "{n}");
 }
