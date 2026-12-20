@@ -152,6 +152,23 @@ pub fn xns_checksum(b: &[u8]) -> u16 {
     if s == 0xffff { 0 } else { s as u16 }
 }
 
+/// Whether an IDP packet arrived whole: a length of at least the header,
+/// and a checksum that is right or absent (FFFFH), as Services 11.2
+/// Pilot's router input takes one (RouterImpl.15, ChecksumsImpl.2: the
+/// checksum over the words after it, as many as the length says, the last
+/// with its pad byte).  Anything else is dropped with no error.
+pub fn xns_checksum_ok(idp: &[u8]) -> bool {
+    if idp.len() < 30 {
+        return false;
+    }
+    let len = usize::from(u16::from_be_bytes([idp[2], idp[3]]));
+    if len < 30 {
+        return false;
+    }
+    let cs = u16::from_be_bytes([idp[0], idp[1]]);
+    cs == 0xffff || xns_checksum(&idp[2..len.div_ceil(2).saturating_mul(2).min(idp.len())]) == cs
+}
+
 /// BootSmash -c: replace a germ's last word so that its Pup checksum is 0.
 pub fn smash_checksum(data: &[u8]) -> Vec<u8> {
     let n = data.len() / 2;
@@ -398,6 +415,10 @@ impl PupNet {
         let src_mac: [u8; 6] = f[6..12].try_into().unwrap();
         match [f[12], f[13]] {
             ET_XNS => {
+                if !xns_checksum_ok(&f[14..]) {
+                    self.log(format!("xns: bad checksum or length from {}: dropped", hex(&src_mac)));
+                    return;
+                }
                 if !self.xns_translation(f) {
                     xns(f);
                 }

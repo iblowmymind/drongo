@@ -502,14 +502,14 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | P1Impl | DistSvcConfig/P1P2Config | 65 | none yet | read (X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built) |
 | P2Impl | DistSvcConfig/P1P2Config | 45 | none yet | read (X.400 P2 (interpersonal message) X.409 encoding and decoding; not built) |
 
-## Pilot (90/115)
+## Pilot (91/115)
 
 | Module | Configuration | Entries | Drongo | Status |
 |---|---|---|---|---|
 | BcdOpsImpl | ServicesPilotConfig/Loader | 14 | n/a (operating system) | n/a (Pilot loader and runtime (BCD loading, load states, unloading)) |
 | Boss | ServicesPilotConfig/Base | 15 | n/a (operating system) | **open** |
 | BufferMgr | ServicesPilotConfig/Base | 32 | n/a (operating system) | **open** |
-| ChecksumsImpl | ServicesPilotConfig/Level1 | 5 | n/a (operating system) | **open** |
+| ChecksumsImpl | ServicesPilotConfig/Level1 | 5 | n/a (operating system) | checked (IDP checksum: set (1), test (2: FFFFH = none, else the add-and-rotate sum over length words), software sum (3), hop increment update (4); Drongo now drops bad-checksum and short packets as RouterImpl.15 does (an_xns_packet_with_a_bad_checksum_or_length_is_dropped)) |
 | CommunicationControl | ServicesPilotConfig/Base | 2 | n/a (operating system) | **open** |
 | CourierImplC | ServicesPilotConfig/SubCourierConfig | 52 | n/a (operating system) | **open** |
 | CourierImplF | ServicesPilotConfig/SubCourierConfig | 13 | n/a (operating system) | **open** |

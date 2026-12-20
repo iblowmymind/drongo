@@ -820,6 +820,7 @@ fn the_services_answer_a_frame_without_waiting_for_the_next_one() {
     echo[22..28].copy_from_slice(&[0x00, 0x00, 0xaa, 0x11, 0x22, 0x33]);
     echo[28..30].copy_from_slice(&0x4000u16.to_be_bytes());
     echo[30..32].copy_from_slice(&ECHO_REQUEST.to_be_bytes());
+    echo[0..2].copy_from_slice(&[0xff, 0xff]);
     frame.extend_from_slice(&echo);
     // One at a time, as a sender waiting for each acknowledgement does:
     // 200 answers each held until the next frame came took over a second.
@@ -936,4 +937,43 @@ fn the_courier_and_expedited_sockets_answer_wrong_packets_with_errors() {
     assert_eq!(r[5], xns::idp::SPP);
     // Nobody on socket 77: noSocket from the error socket.
     check(&send(&mut l, xns::idp::PEX, 77, &[0; 6]), 2, 3);
+}
+
+#[test]
+fn an_xns_packet_with_a_bad_checksum_or_length_is_dropped() {
+    // Services 11.2 Pilot RouterImpl.15 with ChecksumsImpl.2: a packet
+    // shorter than its header, or whose checksum is neither right nor
+    // FFFFH (none), is thrown away before any socket sees it.
+    let a = xns::idp::Addr { net: [0, 0, 0, 1], host: [2, 0, 0, 0, 0, 9], socket: 2 };
+    let mut p = xns::idp::build(IDP_ECHO, a, a, &[0, 1, 9]);
+    assert!(xns_checksum_ok(&p), "an odd length, checksummed with its pad byte");
+    p.push(0);
+    assert!(xns_checksum_ok(&p), "the pad byte as sent");
+    p[32] ^= 1;
+    assert!(!xns_checksum_ok(&p), "a damaged packet");
+    p[0..2].copy_from_slice(&[0xff, 0xff]);
+    assert!(xns_checksum_ok(&p), "no checksum");
+    p[2..4].copy_from_slice(&29u16.to_be_bytes());
+    assert!(!xns_checksum_ok(&p), "a length shorter than the header");
+    // On the wire: a damaged echo request gets no answer.
+    let me = [2, 0, 0xaa, 1, 2, 3];
+    let mut l = LocalLink::start(services::Services::default(), 0, me);
+    let here = xns::idp::Here::default();
+    let ws = xns::idp::Addr { net: here.net, host: me, socket: 0x4001 };
+    let mut echo = xns::idp::build(IDP_ECHO, xns::idp::Addr { net: here.net, host: here.host, socket: 2 }, ws, &[0, 1, 7, 7]);
+    let mut f = here.host.to_vec();
+    f.extend_from_slice(&me);
+    f.extend_from_slice(&ET_XNS);
+    let good = [f.clone(), echo.clone()].concat();
+    echo[32] ^= 1;
+    l.send(&[f, echo].concat());
+    l.send(&good);
+    let mut answers = 0;
+    for _ in 0..60 {
+        if l.poll().is_some() {
+            answers += 1;
+        }
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    assert_eq!(answers, 1, "only the good request answered");
 }
