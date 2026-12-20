@@ -1520,3 +1520,41 @@ fn files_inside_a_deserialized_tree_take_their_places_and_a_data_file_makes_no_c
     assert_eq!(kids.iter().map(|k| value(k, POSITION)).collect::<Vec<_>>(), [vec![1, 1], vec![1, 2], vec![1, 3]]);
     assert_eq!(value(&kids[0], NUMBER_OF_CHILDREN), [0]);
 }
+
+#[test]
+fn change_controls_changes_only_the_controls_it_names() {
+    let (s, _dir) = service("changecontrols");
+    let sess = session(&s, 5);
+    let other = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let h = store(&s, 5, &sess, d, &[attr(NAME, string_value(b"Ledger"))], b"x");
+    returned(close(&s, 5, &sess, h));
+    // Open with [lock: exclusive].
+    let mut w = Writer::default();
+    write_sequence(&mut w, &[attr(NAME, string_value(b"Ledger"))]);
+    w.long(d).word(1).word(0).word(2).bytes(&sess);
+    let h = handle(s.call(5, 2, &w.done()));
+    // ChangeControls [timeout: 7] keeps the lock (SDS FS_ChangeControls).
+    let mut w = Writer::default();
+    w.long(h).word(1).word(1).word(7).bytes(&sess);
+    returned(s.call(5, 7, &w.done()));
+    let mut w = Writer::default();
+    w.long(h).word(2).word(0).word(1).bytes(&sess);
+    let mut want = Writer::default();
+    want.word(2).word(0).word(2).word(1).word(7);
+    assert_eq!(returned(s.call(5, 6, &w.done())), want.done(), "still exclusive, timeout 7");
+    let od = drawer(&s, 5, &other);
+    let mut w = Writer::default();
+    write_sequence(&mut w, &[attr(NAME, string_value(b"Ledger"))]);
+    w.long(od).word(1).word(0).word(1).bytes(&other);
+    assert_eq!(aborted(s.call(5, 2, &w.done())), (6, vec![0, 4]), "another session cannot share it");
+    // ChangeControls [lock: none] keeps the timeout.
+    let mut w = Writer::default();
+    w.long(h).word(1).word(0).word(0).bytes(&sess);
+    returned(s.call(5, 7, &w.done()));
+    let mut w = Writer::default();
+    w.long(h).word(2).word(0).word(1).bytes(&sess);
+    let mut want = Writer::default();
+    want.word(2).word(0).word(0).word(1).word(7);
+    assert_eq!(returned(s.call(5, 6, &w.done())), want.done());
+}

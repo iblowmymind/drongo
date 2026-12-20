@@ -339,11 +339,20 @@ fn read_handle(r: &mut Reader) -> Result<u32, Malformed> {
 /// come again, the last counting; a lock past exclusive, or an access
 /// type past remove (fullAccess too), is ControlValueError [illegal].
 fn read_controls(r: &mut Reader) -> Result<Result<Controls, Fail>, Malformed> {
+    Ok(read_named_controls(r, Controls::default())?.map(|(c, _)| c))
+}
+
+/// Controls over `c`, and which types the call named (bit 1 << type).
+fn read_named_controls(r: &mut Reader, mut c: Controls) -> Result<Result<(Controls, u8), Fail>, Malformed> {
     let n = r.word()?;
-    let mut c = Controls::default();
+    let mut named = 0u8;
     let mut fail = None;
     for _ in 0..n {
-        match r.word()? {
+        let t = r.word()?;
+        if t <= 2 {
+            named |= 1 << t;
+        }
+        match t {
             0 => {
                 c.lock = r.word()?;
                 if c.lock > 2 {
@@ -365,7 +374,7 @@ fn read_controls(r: &mut Reader) -> Result<Result<Controls, Fail>, Malformed> {
             _ => return Err(Malformed),
         }
     }
-    Ok(fail.map_or(Ok(c), Err))
+    Ok(fail.map_or(Ok((c, named)), Err))
 }
 
 /// Filing 5's AccessTypes in order: read, write, owner, add, remove.
@@ -1723,11 +1732,21 @@ impl Service {
             // ChangeControls [file, controls, session].
             7 => {
                 let h = read_handle(r)?;
-                let controls = read_controls(r)?;
+                let given = read_named_controls(r, Controls::default())?;
                 let s = session!();
-                let controls = try_!(controls);
                 let n = try_!(self.handle(h, s, false));
-                if !self.lockable(&n, controls.lock, s) {
+                let (given, named) = try_!(given);
+                // Only the controls the call names change (SDS
+                // FS_ChangeControls walks the given sequence): a timeout
+                // alone keeps the lock, a lock alone keeps the timeout.
+                let mut controls = self.state.lock().unwrap().handles.get(&h).map(|o| o.controls).unwrap_or_default();
+                if named & 1 != 0 {
+                    controls.lock = given.lock;
+                }
+                if named & 2 != 0 {
+                    controls.timeout = given.timeout;
+                }
+                if named & 1 != 0 && !self.lockable(&n, controls.lock, s) {
                     return Ok(Err(Fail::Access(AccessProblem::FileInUse)));
                 }
                 // SDS FS_ChangeControls changes the lock and the timeout;

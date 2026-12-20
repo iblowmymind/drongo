@@ -149,3 +149,7 @@ ChSvcList	read	List Aliases, Domains, Organizations, Objects, Services, Hosts
 ChSvcMisc	read	Change/Show Default, Show Status (database status report)
 ChSvcShow	read	Show Server, Service, Workstation, Network Host, User (10003 and 31), Domain, Organization, Size
 ChSvcShowHostsAndPorts	read	Show Host and Show RS232C Port (SDS 14 only)
+FS_ChangeControls	checked	only the named controls change; promote/degrade fileInUse; invalid lock and access rebuild not copied
+FS_Logoff	checked	check_session, free_context (locks only); temporaries stay
+free_context	read	frees the context's file locks (free_file_locks)
+interprete_controls	checked	defaults lock none, timeout 20, all access; invalid lock or access type ControlValueError [illegal, type]

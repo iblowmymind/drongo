@@ -2,7 +2,7 @@
 
 Every behaviour function of the SDS programs (the generated Courier marshalling, allocators and debug printers left out), with whether SDS 12 (GVX 1.0, SunOS a.out, read through `tools/aout2elf.py`) and SDS 14 (GVX 2.1, Solaris ELF) have it, the Drongo code that answers for it, and its status. Written by `tools/coverage-inventory.py`; statuses from `docs/coverage/status.tsv`.
 
-## fileservice-p10.v5: Filing 5 server (36/1092)
+## fileservice-p10.v5: Filing 5 server (39/1092)
 
 Drongo: src/xns/filing
 
@@ -289,8 +289,8 @@ Drongo: src/xns/filing
 | cour_register_helper | yes | yes | **open** |
 | cour_rem_addr_req |  | yes | **open** |
 | cour_reset_uid | yes | yes | **open** |
-| Cour_Retrieve_Item | yes | yes | **open** |
 | cour_retrieve_item | yes | yes | **open** |
+| Cour_Retrieve_Item | yes | yes | **open** |
 | cour_send_call | yes | yes | **open** |
 | cour_send_call_get_ret | yes | yes | **open** |
 | cour_send_noproc_return | yes | yes | **open** |
@@ -482,7 +482,7 @@ Drongo: src/xns/filing
 | FlushAndClose | yes | yes | **open** |
 | found_file | yes | yes | **open** |
 | Free_CHServer_CB | yes | yes | **open** |
-| free_context | yes | yes | **open** |
+| free_context | yes | yes | read (frees the context's file locks (free_file_locks)) |
 | Free_Domain_CB | yes | yes | **open** |
 | free_file_locks | yes | yes | **open** |
 | Free_Organization_CB | yes | yes | **open** |
@@ -501,7 +501,7 @@ Drongo: src/xns/filing
 | fs_bdt_write_flush_buffer | yes |  | **open** |
 | fs_bdt_write_init | yes |  | **open** |
 | FS_ChangeAttributes | yes | yes | checked (unchanged name/version dropped, rights, fileInUse, childrenUniquelyNamed) |
-| FS_ChangeControls | yes | yes | **open** |
+| FS_ChangeControls | yes | yes | checked (only the named controls change; promote/degrade fileInUse; invalid lock and access rebuild not copied) |
 | FS_Close | yes | yes | checked (temporary file deleted) |
 | FS_Continue | yes | yes | checked (600 s) |
 | FS_Copy | yes | yes | checked (read on subtree, add on destination, modified/read/temporary/version) |
@@ -514,7 +514,7 @@ Drongo: src/xns/filing
 | FS_GetAttributes | yes | yes | checked (read on file or parent, defaulted lists expanded) |
 | FS_GetControls | yes | yes | checked (access control = caller's rights) |
 | FS_List | yes | yes | checked (read on directory, immediate only, unreadable subdirectories skipped) |
-| FS_Logoff | yes | yes | **open** |
+| FS_Logoff | yes | yes | checked (check_session, free_context (locks only); temporaries stay) |
 | FS_Logon | yes | yes | checked (unknown volume serviceUnavailable; strong verifier 36000 s, ticks+1 returned (carry into time)) |
 | FS_Move | yes | yes | checked (fileInUse, rights, loop) |
 | FS_Open | yes | yes | checked (missing fileID, directoryRequired, fileID/name/pathname order, locks fileInUse) |
@@ -685,7 +685,7 @@ Drongo: src/xns/filing
 | InsertEntryInTable | yes | yes | **open** |
 | interprete_authentication_error | yes | yes | **open** |
 | interprete_authentication_problem | yes | yes | **open** |
-| interprete_controls | yes | yes | **open** |
+| interprete_controls | yes | yes | checked (defaults lock none, timeout 20, all access; invalid lock or access type ControlValueError [illegal, type]) |
 | interprete_file_attributes_for_store | yes | yes | checked (unique names, missing name, limit) |
 | interprete_scope | yes | yes | **open** |
 | invisible_file_p | yes | yes | **open** |
@@ -1101,7 +1101,7 @@ Drongo: src/xns/filing
 | XOR_64_Bit |  | yes | **open** |
 | xor_block | yes |  | **open** |
 
-## fileservice-p10.v4: Filing 4 server (36/1091)
+## fileservice-p10.v4: Filing 4 server (39/1091)
 
 Drongo: src/xns/filing
 
@@ -1388,8 +1388,8 @@ Drongo: src/xns/filing
 | cour_register_helper | yes | yes | **open** |
 | cour_rem_addr_req |  | yes | **open** |
 | cour_reset_uid | yes | yes | **open** |
-| Cour_Retrieve_Item | yes | yes | **open** |
 | cour_retrieve_item | yes | yes | **open** |
+| Cour_Retrieve_Item | yes | yes | **open** |
 | cour_send_call | yes | yes | **open** |
 | cour_send_call_get_ret | yes | yes | **open** |
 | cour_send_noproc_return | yes | yes | **open** |
@@ -1580,7 +1580,7 @@ Drongo: src/xns/filing
 | FlushAndClose | yes | yes | **open** |
 | found_file | yes | yes | **open** |
 | Free_CHServer_CB | yes | yes | **open** |
-| free_context | yes | yes | **open** |
+| free_context | yes | yes | read (frees the context's file locks (free_file_locks)) |
 | Free_Domain_CB | yes | yes | **open** |
 | free_file_locks | yes | yes | **open** |
 | Free_Organization_CB | yes | yes | **open** |
@@ -1599,7 +1599,7 @@ Drongo: src/xns/filing
 | fs_bdt_write_flush_buffer | yes |  | **open** |
 | fs_bdt_write_init | yes |  | **open** |
 | FS_ChangeAttributes | yes | yes | checked (unchanged name/version dropped, rights, fileInUse, childrenUniquelyNamed) |
-| FS_ChangeControls | yes | yes | **open** |
+| FS_ChangeControls | yes | yes | checked (only the named controls change; promote/degrade fileInUse; invalid lock and access rebuild not copied) |
 | FS_Close | yes | yes | checked (temporary file deleted) |
 | FS_Continue | yes | yes | checked (600 s) |
 | FS_Copy | yes | yes | checked (read on subtree, add on destination, modified/read/temporary/version) |
@@ -1612,7 +1612,7 @@ Drongo: src/xns/filing
 | FS_GetAttributes | yes | yes | checked (read on file or parent, defaulted lists expanded) |
 | FS_GetControls | yes | yes | checked (access control = caller's rights) |
 | FS_List | yes | yes | checked (read on directory, immediate only, unreadable subdirectories skipped) |
-| FS_Logoff | yes | yes | **open** |
+| FS_Logoff | yes | yes | checked (check_session, free_context (locks only); temporaries stay) |
 | FS_Logon | yes | yes | checked (unknown volume serviceUnavailable; strong verifier 36000 s, ticks+1 returned (carry into time)) |
 | FS_Move | yes | yes | checked (fileInUse, rights, loop) |
 | FS_Open | yes | yes | checked (missing fileID, directoryRequired, fileID/name/pathname order, locks fileInUse) |
@@ -1783,7 +1783,7 @@ Drongo: src/xns/filing
 | InsertEntryInTable | yes | yes | **open** |
 | interprete_authentication_error | yes | yes | **open** |
 | interprete_authentication_problem | yes | yes | **open** |
-| interprete_controls | yes | yes | **open** |
+| interprete_controls | yes | yes | checked (defaults lock none, timeout 20, all access; invalid lock or access type ControlValueError [illegal, type]) |
 | interprete_file_attributes_for_store | yes | yes | checked (unique names, missing name, limit) |
 | interprete_scope | yes | yes | **open** |
 | invisible_file_p | yes | yes | **open** |
@@ -2472,8 +2472,8 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | cour_register_helper |  | yes | **open** |
 | cour_rem_addr_req |  | yes | **open** |
 | cour_reset_uid |  | yes | **open** |
-| cour_retrieve_item |  | yes | **open** |
 | Cour_Retrieve_Item |  | yes | **open** |
+| cour_retrieve_item |  | yes | **open** |
 | cour_send_call |  | yes | **open** |
 | cour_send_call_get_ret |  | yes | **open** |
 | cour_send_noproc_return |  | yes | **open** |
@@ -2557,8 +2557,8 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | FetchExtAttribute |  | yes | **open** |
 | FileDate |  | yes | **open** |
 | FileDirName |  | yes | **open** |
-| fileExists |  | yes | **open** |
 | FileExists |  | yes | **open** |
+| fileExists |  | yes | **open** |
 | FileIDToAttr |  | yes | **open** |
 | FileInUse |  | yes | **open** |
 | FileNameFromPathname |  | yes | **open** |
@@ -2604,7 +2604,7 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | FindName |  | yes | **open** |
 | FlushAndClose |  | yes | **open** |
 | Free_CHServer_CB |  | yes | **open** |
-| free_context |  | yes | **open** |
+| free_context |  | yes | read (frees the context's file locks (free_file_locks)) |
 | Free_Domain_CB |  | yes | **open** |
 | free_file_locks |  | yes | **open** |
 | Free_Organization_CB |  | yes | **open** |
