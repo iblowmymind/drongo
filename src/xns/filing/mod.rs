@@ -937,6 +937,14 @@ impl Service {
                 None => access_list_value(&self.default_entries(n), true),
             },
             PATHNAME => string_value(&self.pathname(n)),
+            DRAWER_OWNER => match (n, m.and_then(|m| m.extra.get(&DRAWER_OWNER))) {
+                (_, Some(v)) => v.clone(),
+                (Node::In { share, rel }, None) if rel.as_os_str().is_empty() => match self.tree.policy.get(*share) {
+                    Some(Some(p)) if !p.owner.is_empty() => string_value(p.owner.as_bytes()),
+                    _ => return None,
+                },
+                _ => return None,
+            },
             ORDERING | DEFAULT_ACCESS_LIST => return None,
             other => m?.extra.get(&other)?.clone(),
         })
@@ -951,6 +959,9 @@ impl Service {
                 None => self.tree.meta(n).extra.keys().copied().collect(),
             };
             kinds.extend(extra.into_iter().filter(|k| !interpreted(*k)));
+            if !kinds.contains(&DRAWER_OWNER) {
+                kinds.push(DRAWER_OWNER);
+            }
         }
         kinds.into_iter().filter_map(|k| Some(Attribute { kind: k, value: self.attribute(n, k, child)? })).collect()
     }

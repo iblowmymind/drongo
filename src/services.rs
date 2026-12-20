@@ -301,6 +301,9 @@ pub struct DrawerPolicy {
     pub access: Vec<(String, u8)>,
     /// Disk pages; 0 is no limit.
     pub page_limit: u32,
+    /// Who owns it ("object:domain:organization"), as the administrator
+    /// named them.
+    pub owner: String,
 }
 
 impl Services {

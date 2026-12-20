@@ -347,7 +347,7 @@ impl Volumes {
         let mut v = Vec::new();
         for vol in self.volumes().unwrap_or_default().into_iter().filter(|v| v.state == State::Online) {
             for d in self.drawers(&vol.name).unwrap_or_default() {
-                v.push(crate::services::DrawerPolicy { dir: self.drawer_dir(&vol.name, &d.name), access: d.access, page_limit: d.page_limit });
+                v.push(crate::services::DrawerPolicy { dir: self.drawer_dir(&vol.name, &d.name), access: d.access, page_limit: d.page_limit, owner: d.owner });
             }
         }
         v

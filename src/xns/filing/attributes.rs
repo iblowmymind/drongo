@@ -54,6 +54,9 @@ pub const T_DIRECTORY: u32 = 1;
 /// makes (fsadmin CreateFileDrawer), and the one GlobalView lists a
 /// volume's root for (List with type = 4098).
 pub const T_FILE_DRAWER: u32 = 0x1002;
+/// A drawer's owner, a string (fsadmin CreateFileDrawer gives it the
+/// owner the administrator named, beside type 4098).
+pub const DRAWER_OWNER: u32 = 0x10ff;
 /// A volume's Desktops directory (fsadmin CreateDesktopsDirAttributes).
 pub const T_DESKTOPS: u32 = 0x1100;
 pub const T_TEXT: u32 = 2;

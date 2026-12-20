@@ -377,7 +377,7 @@ fn a_volume_with_no_drawers_is_still_a_file_service_to_log_on_to() {
 /// A service whose drawer has `policy`'s access list and page limit.
 fn service_with_policy(tag: &str, access: &[(&str, u8)], page_limit: u32) -> Arc<Service> {
     let (s, dir) = service(tag);
-    let policy = crate::services::DrawerPolicy { dir: dir.clone(), access: access.iter().map(|(m, r)| (m.to_string(), *r)).collect(), page_limit };
+    let policy = crate::services::DrawerPolicy { dir: dir.clone(), access: access.iter().map(|(m, r)| (m.to_string(), *r)).collect(), page_limit, owner: access.first().map_or_else(String::new, |(m, _)| m.to_string()) };
     let tree = Tree::new(s.tree.shares.clone()).with_policy(&[policy]);
     // The first user administers the domain; John Smith does not.
     let ch = crate::xns::clearinghouse::tests::directory_with(&[("Ann Admin", "boss"), ("John Smith", "secret")], Offered { filing: true, ..Offered::default() });
@@ -709,4 +709,19 @@ fn a_volume_root_listed_for_file_drawers_shows_its_drawers_but_not_desktops() {
     let fs1 = handle(open(&s, 5, &sess, 0, &[attr(NAME, string_value(b"Fs1"))]));
     let inner: Vec<u32> = list(&s, 5, &sess, fs1, &[TYPE]).iter().map(|a| read_long(&value(a, TYPE)).unwrap()).collect();
     assert_eq!(inner, vec![T_DIRECTORY]);
+}
+
+/// A drawer carries its owner as attribute 4351, a string, as SDS
+/// fsadmin CreateFileDrawer gives it; a folder inside has none.
+#[test]
+fn a_drawer_gives_its_owner_as_attribute_4351_and_a_folder_inside_does_not() {
+    let s = service_with_policy("drawer-owner", &[("John Smith:Dunnock:Xerox", crate::volumes::rights::ALL)], 0);
+    let Outcome::Return(sess) = logon(&s, 5, "secret") else { panic!("logon") };
+    let listed = list(&s, 5, &sess, 0, &[NAME, DRAWER_OWNER]);
+    assert_eq!(value(&listed[0], DRAWER_OWNER), string_value(b"John Smith:Dunnock:Xerox"));
+    let d = drawer(&s, 5, &sess);
+    std::fs::create_dir_all(s.tree.shares[0].dir.join("Inner")).unwrap();
+    let inner = list(&s, 5, &sess, d, &[NAME, DRAWER_OWNER]);
+    assert_eq!(inner.len(), 1);
+    assert!(inner[0].iter().all(|a| a.kind != DRAWER_OWNER), "{inner:?}");
 }
