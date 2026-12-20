@@ -10,7 +10,7 @@
 use super::super::{Access, Command, Outcome, Session, Stop};
 use crate::catalog::Service;
 use crate::ecs::hosts::{self, Controller, Family, Host, BSC_BUFFERS, BUFFERS, LANGUAGES, PORTS, SIEMENS_ADDRESSES, SIEMENS_BUFFER};
-use crate::ecs::{Port, BSC};
+use crate::ecs::Port;
 use crate::server::Run;
 
 fn family<const F: u8>() -> Family {
@@ -280,7 +280,7 @@ fn ask_host(s: &mut Session, f: Family, was: Option<&Host>) -> Result<Option<Hos
     };
     let description = s.ask_default("Description", was.map_or("", |h| h.description.as_str()))?;
     let Some(port) = choose_port(s, f, was.map(|h| h.port.as_str()))? else { return Ok(None) };
-    let bsc = port.usage == BSC;
+    let bsc = port.bsc();
     // Siemens asks no dial-up question (SiemensHostSvcUserInterfaceImpl
     // entry 5 goes from the port to the controllers), nor does a BSC line.
     let phone = if !bsc && f != Family::Siemens9750 && s.confirm("Is this a dial-up line?")? {
@@ -328,7 +328,7 @@ fn save(s: &mut Session, was: Option<&Host>, h: &Host, done: &str) -> Outcome {
         s.server.log("External Communication Service", &e.to_string());
         return Ok(());
     }
-    let bsc = s.server.ecs.port(&h.port).ok().flatten().is_some_and(|p| p.usage == BSC);
+    let bsc = s.server.ecs.port(&h.port).ok().flatten().is_some_and(|p| p.bsc());
     match hosts::register(&s.server.chs, h, bsc, s.server.courier_address()) {
         Ok(()) => s.say("Clearinghouse update complete")?,
         Err(e) => s.say(&format!("Name could not be updated in Clearinghouse: Clearinghouse reports {}", super::super::chs::problem(&e)))?,

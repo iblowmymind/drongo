@@ -152,7 +152,7 @@ fn ask_asynchronous(s: &mut Session, p: &mut Port, was: Option<&Port>) -> Result
 /// encoding and idling; a BSC line is a leased one.  The hosts it reaches
 /// are added with Add ... Host.
 fn ask_synchronous(s: &mut Session, p: &mut Port, was: Option<&Port>) -> Result<(), Stop> {
-    let bits = p.usage != crate::ecs::BSC;
+    let bits = p.bit_synchronous();
     p.autodialer = bits && yes(s, "Does this equipment have autodialer hardware")?;
     if bits {
         p.nrzi = pick(s, "The equipment connected to this port encodes data using", &["nrz", "nrzi"], was.map(|p| u8::from(p.nrzi)))? == 1;
@@ -626,7 +626,7 @@ fn verify(s: &mut Session) -> Outcome {
         // entries are written only when a host is added or changed.
         for h in s.server.ecs.hosts(f).unwrap_or_default().into_iter().filter(|_| f.western()) {
             s.say(&format!("Attempting to update entry for {} Host, {}.", f.name(), h.name))?;
-            let bsc = s.server.ecs.port(&h.port).ok().flatten().is_some_and(|p| p.usage == crate::ecs::BSC);
+            let bsc = s.server.ecs.port(&h.port).ok().flatten().is_some_and(|p| p.bsc());
             if let Err(e) = crate::ecs::hosts::register(&s.server.chs, &h, bsc, s.server.courier_address()) {
                 s.say(&format!("Name could not be updated in Clearinghouse: Clearinghouse reports {}", super::chs::problem(&e)))?;
             }

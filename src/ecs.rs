@@ -120,10 +120,18 @@ impl Port {
         hosts::Family::of_use(self.usage)
     }
 
-    /// A bit-synchronous (SDLC) line: IBM 3270 SNA and the other
-    /// families' polled lines, not BSC.
+    /// A bit-synchronous (SDLC) line: IBM 3270 SNA only.  Add RS232C
+    /// Port gives every other host use, Siemens 9750 and the Fujitsu,
+    /// Hitachi, NEC and Univac ones included, the byte-synchronous (BSC)
+    /// line type (Services 11.2 ECSOperatorCommandImpl2 entry 3: the port
+    /// record's word 15 is 2 for IBM 3270 SNA, 3 for the rest).
     pub fn bit_synchronous(&self) -> bool {
-        self.family().is_some() && self.usage != BSC
+        self.usage == SNA
+    }
+
+    /// A byte-synchronous (BSC) host line: every host use but IBM 3270 SNA.
+    pub fn bsc(&self) -> bool {
+        self.family().is_some() && !self.bit_synchronous()
     }
 }
 

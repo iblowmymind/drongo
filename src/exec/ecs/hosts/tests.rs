@@ -154,7 +154,7 @@ fn a_3270_device_session_reaches_the_hosts_tn3270_server_while_emulation_runs() 
 fn every_family_has_its_own_commands_and_the_later_ones_keep_their_words() {
     let srv = server("families");
     srv.stop_service(Service::ExternalCommunication).unwrap();
-    let out = run(&srv, "external communication service\radd rs232c port\rNecLine\rNEC\r9\r1\r4\rn\r1\r1\r1\r13\ry\rn\radd nec 6300 host\rTokyo\rNEC host\r1\rn\r5\r100\r2\rn\r9\ry\rn\ry\rn\rlist nec 6300 host\rlist siemens 9750 hosts\rdelete nec 6300 host\r1\r");
+    let out = run(&srv, "external communication service\radd rs232c port\rNecLine\rNEC\r9\r1\r4\r1\r13\ry\rn\radd nec 6300 host\rTokyo\rNEC host\r1\r5\r2\r2\rn\r9\ry\rn\ry\rn\rlist nec 6300 host\rlist siemens 9750 hosts\rdelete nec 6300 host\r1\r");
     for want in [
         "Language supported by this Emulated 6300 Controller\n",
         "Add Another Emurated 6300 Controller to this NEC 6300 Host? (Y/N)",
@@ -169,9 +169,9 @@ fn every_family_has_its_own_commands_and_the_later_ones_keep_their_words() {
     assert!(srv.chs.lookup(&Name::new("Tokyo", "Drongo", "Xerox")).is_err(), "deleted from the Clearinghouse too");
 }
 
-/// A Siemens 9750 MSV1 port on local line 4: no autodialer, nrz, marks,
-/// full duplex, 9600 bps.
-const MSV_PORT: &str = "add rs232c port\rMsv\rMSV1 line\r6\r1\r4\rn\r1\r1\r1\r13\ry\rn\r";
+/// A Siemens 9750 MSV1 port on local line 4, a BSC line: full duplex,
+/// 9600 bps.
+const MSV_PORT: &str = "add rs232c port\rMsv\rMSV1 line\r6\r1\r4\r1\r13\ry\rn\r";
 
 #[test]
 fn a_siemens_9750_host_takes_addresses_0_to_7_one_buffer_size_and_is_registered_with_its_controllers() {
@@ -261,24 +261,31 @@ fn change_chooses_the_host_keeps_its_name_and_starts_over_when_not_confirmed() {
 }
 
 #[test]
-fn the_later_families_ask_the_fujitsu_xid_and_the_hitachi_buffer_prompt_on_a_switched_line() {
+fn the_later_families_ports_are_bsc_lines_and_their_hosts_ask_the_bsc_questions() {
+    // Services 11.2 ECSOperatorCommandImpl2 entry 3 gives the Fujitsu,
+    // Hitachi, NEC and Univac uses the BSC line type (word 15 = 3), as
+    // IBM 3270 BSC: Add RS232C Port asks no autodialer, encoding or idle,
+    // and Add ... Host asks no dial-up line, a BSC address and a BSC
+    // buffer size (FujiHostPrivateImpl entry 7).
     let srv = server("univac");
     srv.stop_service(Service::ExternalCommunication).unwrap();
-    // A Univac 50 port on local line 4, then a host dialed at 5551212:
-    // XID 0A1, address 3, buffers 300, 2 ports.
-    let typed = "external communication service\radd rs232c port\rUniLine\rUnivac\r10\r1\r4\rn\r1\r1\r1\r13\ry\rn\radd univac 50 host\rSperry\rUnivac host\r1\ry\r5551212\r0a1\r3\r300\r2\rn\r9\ry\rn\ry\rn\r";
+    // A Univac 50 port on local line 4 (full duplex, 9600), then a host:
+    // address 3, buffers 512, 2 ports.
+    let typed = "external communication service\radd rs232c port\rUniLine\rUnivac\r10\r1\r4\r1\r13\ry\rn\radd univac 50 host\rSperry\rUnivac host\r1\r3\r3\r2\rn\r9\ry\rn\ry\rn\r";
     let out = run(&srv, typed);
     for want in [
-        "Enter Emulated 6651 Controller's XID",
-        "Enter the Emulated 50 Controller's address (1-255)",
-        "Enter the size of buffers to Hitachi 560 Host (60-512)",
+        "Enter the Emulated 50 Controller's address (0-31)",
+        "Size of buffers to Univac 50 Host",
         "Enter the number of ports on the emulated 50 Controller (1-8)",
         "Done.  Sperry (Univac 50 Host) added.",
     ] {
         assert!(out.contains(want), "{want:?} in {out}");
     }
+    for unwanted in ["autodialer", "encodes data using", "idles using", "dial-up", "XID"] {
+        assert!(!out.contains(unwanted), "{unwanted:?} in {out}");
+    }
     let h = srv.ecs.host(Family::Univac50, "Sperry:Drongo:Xerox").unwrap().unwrap();
-    assert_eq!((h.controllers[0].xid.as_str(), h.controllers[0].buffer), ("0A1", 300));
+    assert_eq!((h.controllers[0].xid.as_str(), h.controllers[0].address, h.controllers[0].buffer), ("", 3, 512));
 }
 
 #[test]
@@ -311,19 +318,19 @@ fn the_later_families_say_their_commands_words_and_a_quiescing_emulation_can_onl
 fn the_later_families_hosts_are_registered_with_their_type_and_property_60_but_not_verified() {
     let srv = server("fujich");
     srv.stop_service(Service::ExternalCommunication).unwrap();
-    // A Hitachi 560 port and host: leased, address 5, buffers 100, 2
-    // ports, Marketing on both, English (US).
-    let typed = "external communication service\radd rs232c port\rHitLine\rHitachi\r8\r1\r4\rn\r1\r1\r1\r13\ry\rn\radd hitachi 560 host\rOsaka\rHitachi host\r1\rn\r5\r100\r2\ry\ry\rMarketing\r9\ry\rn\ry\rn\r";
+    // A Hitachi 560 port (a BSC line) and host: address 5, buffers 128,
+    // 2 ports, Marketing on both, English (US).
+    let typed = "external communication service\radd rs232c port\rHitLine\rHitachi\r8\r1\r4\r1\r13\ry\rn\radd hitachi 560 host\rOsaka\rHitachi host\r1\r5\r1\r2\ry\ry\rMarketing\r9\ry\rn\ry\rn\r";
     let out = run(&srv, typed);
     assert!(out.contains("Clearinghouse update complete\nDone.  Osaka (Hitachi 560 Host) added."), "{out}");
     let osaka = Name::new("Osaka", "Drongo", "Xerox");
     let desc = srv.chs.retrieve_item(&osaka, property::HITACHI_560_HOST).unwrap().1;
     assert_eq!(crate::chs::item_string(&desc).as_deref(), Some("Hitachi host"));
     // Property 60: ibm3270HostData's layout, one controller at 5 with 2
-    // ports, SDLC (0), English (US) as Services numbers it (0).
+    // ports, BSC (1), English (US) as Services numbers it (0).
     let data = srv.chs.retrieve_item(&osaka, property::FUJI_HOST_DATA).unwrap().1;
     let mut w = crate::xns::courier::Writer::default();
-    w.word(1).word(5).word(2).word(0).word(0).word(2);
+    w.word(1).word(5).word(2).word(1).word(0).word(2);
     for _ in 0..2 {
         w.word(0);
         Name::new("Marketing", "Drongo", "Xerox").write(&mut w);
