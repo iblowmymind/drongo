@@ -42,13 +42,15 @@
 //! - Times are shown, copied and typed in this computer's time zone,
 //!   through `ui::kit::stamp` and `ui::kit::parse_stamp`.
 
+// First, so that `t!` is in scope in every module after it.
+#[macro_use]
+pub mod i18n;
 pub mod alarms;
 pub mod base64;
 pub mod client;
 pub mod file_types;
 pub mod fleet;
 pub mod history;
-pub mod i18n;
 pub mod model;
 pub mod saved;
 pub mod ui;
