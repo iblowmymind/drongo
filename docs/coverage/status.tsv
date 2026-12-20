@@ -1645,3 +1645,25 @@ FloppyTestSupportImpl	n/a	floppy hardware test
 OnlineKeyboardDiscriptionsImpl	n/a	keyboard hardware test
 OnlineKeyboardDisplayDiagImpl	n/a	keyboard and display hardware test
 DiagDescriptions	read	Courier descriptions of programs 50 and 51 (see DiagServer)
+LibCourierServImpl	checked	program 20 v1/v2 export, 13-procedure dispatch, Logon, session checks, empty libject 11 (xns/librarian tests)
+LibCourierSvcImpl	checked	argument and result descriptions of program 20 (xns/librarian tests)
+LibBCImpl	read	program 20 version 1 dispatcher (registered through LibCourierServImpl entry 11 as version 1): same 13 cases as version 2, without version 2's empty-name check before Create/Destroy/Lock/Unlock; Drongo answers 11 for an empty name in both
+LibServImpl	checked	workers: Create 13/6, Destroy 11, Lock 11/12, Unlock 11/14/15, Write merge by atom, Enumerate after/pattern/checkouts, Logon groups (xns/librarian tests)
+LibPropList	checked	ERROR codes as Courier errors without arguments; property CHOICE tags and limits (160 properties, 1500 words, 250 strings)
+LibServUtils	checked	atom table seeded with ChangeTime and CheckOutUser; procedures 10/11 (atoms test)
+LibServControl	checked	the thirteen Executive commands and their texts (exec/librarian tests)
+LibMessagesImpl	read	LibrarianService message texts 0-12 registered; Drongo prints the same words
+LibBackupImpl	checked	automatic backup every 24 hours, half an hour after a failure, server credentials (librarian tests)
+LibServFileImpl	n/a	database files (.Records, .BTree, .Log) on the Pilot volume; Drongo keeps a database in one SQLite file
+XStringHashTableImpl	n/a	in-memory XString hash table of libject names (full table raises 6); Drongo indexes libjects in SQLite
+BackupImpl	read	stores and retrieves backup files on a remote File Service by NSFile; Drongo backs up to a file drawer (exec/librarian backup test)
+AccessCHImpl	read	librarianService (10014) and adobeService (10013) registration and lookup, shared with Adobe; Drongo registers as COVERAGE Librarian says
+AccessCHUserImpl	read	CH IsMember/lookups for the readers and writers groups at Logon
+LibrarianSDF	read	AnnounceLib: announces the Librarian Service to NSService with its message file name; Drongo lists the service in its catalog
+INRImpl	checked	Pilot internetwork router: a RIP request answered for the networks it names (16 when unknown), the all-networks tuple for the whole table, empty request empty response; forwarding drops at hop 15 as Drongo (a_rip_request_is_answered_for_the_networks_it_names)
+InrRoutingTableImpl	read	routing table: delay per network, 16 unreachable, aged on a timer, advertised as delay + 1; Drongo stores the learned delay + 1 and ages routes after 90 s
+CommSvcHeaps	n/a	heap zones for the communication software (Pilot memory management)
+IRSUtilityImpl	read	formatting helpers for the IRS Executive (network numbers, addresses, statistics) whose texts are in message files; Drongo prints the booklet's words
+NetMgtMailImpl	read	posts a network-management report file as mail through MailTransportExtras to a name; Drongo mails no reports
+PathOpsImpl	n/a	opens a directory path on the local file system (NSFileNameInternal) for stable files
+StableFileImpl	n/a	stable configuration files (read, write, retrieve and store over NSDataStream for backup); Drongo keeps irs/config.db
