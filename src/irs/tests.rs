@@ -173,3 +173,43 @@ fn x25_svcs_connect_two_routing_services_and_say_their_calls() {
     assert!(out.contains("Statistics for X.25 network: My X.25 network.\n"), "{out}");
     assert!(out.contains("X.25 SVC call to 4150006 has been stopped. Circuit: SVC"), "{out}");
 }
+
+#[test]
+fn a_packet_the_router_cannot_take_on_goes_back_as_an_error() {
+    // Services 11.2 INRImpl.8: no route, destinationUnreachable (1002B);
+    // past 15 routers, hopCountExceeded (1003B); each from the router's
+    // error socket to the packet's source.
+    let a = server("unreach", "1", "00-00-AA-00-00-0C");
+    let ws = [0, 0, 0xAA, 0, 0, 0x78];
+    let mut st = a.attach("WS", ws).unwrap();
+    let me = idp::Addr { net: [0, 0, 0, 1], host: ws, socket: 0x0BB9 };
+    let send = |st: &mut crate::net::Station, hops: u8| -> Vec<u8> {
+        let to = idp::Addr { net: [0, 0, 0, 9], host: [0, 0, 0xAA, 0, 0, 0x99], socket: 8 };
+        let mut pkt = idp::build(idp::PEX, to, me, &[0, 0, 0, 9, 0, 1]);
+        pkt[4] = hops;
+        let len = usize::from(u16::from_be_bytes([pkt[2], pkt[3]]));
+        let cs = crate::xns_checksum(&pkt[2..len]);
+        pkt[0..2].copy_from_slice(&cs.to_be_bytes());
+        let mut f = vec![0, 0, 0xAA, 0, 0, 0x0C];
+        f.extend(ws);
+        f.extend(crate::ET_XNS);
+        f.extend(&pkt);
+        st.send(&f);
+        let end = Instant::now() + Duration::from_secs(5);
+        loop {
+            assert!(Instant::now() < end, "no error came back");
+            if let Some(r) = st.poll() {
+                if r[14 + 5] == crate::xns::error::ERROR {
+                    return r[14..].to_vec();
+                }
+            }
+            std::thread::sleep(Duration::from_millis(5));
+        }
+    };
+    for (hops, code) in [(0u8, 0o1002u16), (15, 0o1003)] {
+        let e = send(&mut st, hops);
+        let p = idp::Packet::parse(&e).unwrap();
+        assert_eq!((p.dst, p.src.host, p.src.socket), (me, [0, 0, 0xAA, 0, 0, 0x0C], 3));
+        assert_eq!(u16::from_be_bytes([p.data[0], p.data[1]]), code);
+    }
+}

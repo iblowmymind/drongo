@@ -25,6 +25,10 @@ use std::time::{Duration, Instant};
 
 pub type Result<T> = std::result::Result<T, Error>;
 
+/// Error Protocol numbers a router sends (XSIS 028112, 1002B and 1003B).
+const DESTINATION_UNREACHABLE: u16 = 0o1002;
+const HOP_COUNT_EXCEEDED: u16 = 0o1003;
+
 /// Circuit types, as Add Circuit offers them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
@@ -631,15 +635,32 @@ impl Router {
     pub fn forward(&self, idp: &[u8]) -> bool {
         let Some(p) = idp::Packet::parse(idp) else { return false };
         let (here, _) = self.here();
-        if p.dst.net == [0; 4] || p.dst.net == here.net {
+        // A packet for this host is this host's, whatever network it
+        // names (Pilot's router input looks at the host first).
+        if p.dst.net == [0; 4] || p.dst.net == here.net || p.dst.host == here.host {
             return false;
         }
-        let Some(route) = lock(&self.routes).get(&p.dst.net).copied() else { return false };
+        // Services 11.2 INRImpl.8: a packet that has crossed 15 routers
+        // goes back to its source as hopCountExceeded (1003B), and one
+        // for a network with no route as destinationUnreachable (1002B);
+        // this router's own packets get neither (without a route they go
+        // as they are, to the router the sender chose).
+        let from_here = p.src.host == here.host;
         // The hop count is the transport control's low four bits.
         let hops = idp[4] & 0x0f;
         if hops >= 15 {
+            if !from_here {
+                self.report(idp, here, HOP_COUNT_EXCEEDED);
+            }
             return true;
         }
+        let Some(route) = lock(&self.routes).get(&p.dst.net).copied() else {
+            if from_here {
+                return false;
+            }
+            self.report(idp, here, DESTINATION_UNREACHABLE);
+            return true;
+        };
         let mut out = idp.to_vec();
         out[4] = (idp[4] & 0xf0) | (hops + 1);
         if u16::from_be_bytes([out[0], out[1]]) != 0xffff {
@@ -652,6 +673,21 @@ impl Router {
             self.forwarded_bytes.fetch_add(out.len() as u64, Relaxed);
         }
         true
+    }
+
+    /// An Error Protocol packet about `idp` back to its source: onto the
+    /// local network, or on toward the source's.
+    fn report(&self, idp: &[u8], here: Here, code: u16) {
+        let Some(e) = crate::xns::error::report(idp, here, code, 0) else { return };
+        let Some(p) = idp::Packet::parse(&e) else { return };
+        if p.dst.net == here.net {
+            let d = lock(&self.deliver).clone();
+            if let Some(d) = d {
+                d(&e);
+            }
+        } else {
+            self.forward(&e);
+        }
     }
 
     fn arrived(&self, id: i64, pkt: &[u8], counters: &Counters) {

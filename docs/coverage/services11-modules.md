@@ -377,7 +377,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | Module | Configuration | Entries | Drongo | Status |
 |---|---|---|---|---|
 | CommSvcHeaps | ServicesBaseConfig/InrConfig | 7 | src/irs.rs | n/a (heap zones for the communication software (Pilot memory management)) |
-| INRImpl | ServicesBaseConfig/InrConfig | 37 | src/irs.rs | checked (Pilot internetwork router: a RIP request answered for the networks it names (16 when unknown), the all-networks tuple for the whole table, empty request empty response; forwarding drops at hop 15 as Drongo (a_rip_request_is_answered_for_the_networks_it_names)) |
+| INRImpl | ServicesBaseConfig/InrConfig | 37 | src/irs.rs | checked (Pilot internetwork router: a RIP request answered for the networks it names (16 when unknown), the all-networks tuple for the whole table, empty request empty response; entry 8 forwards: past 15 routers hopCountExceeded (1003B) and with no route destinationUnreachable (1002B) go back to the source (a_packet_the_router_cannot_take_on_goes_back_as_an_error) (a_rip_request_is_answered_for_the_networks_it_names)) |
 | IRSUtilityImpl | CommSvcComSoft | 19 | src/irs.rs | read (formatting helpers for the IRS Executive (network numbers, addresses, statistics) whose texts are in message files; Drongo prints the booklet's words) |
 | InrRoutingTableImpl | ServicesBaseConfig/InrConfig | 25 | src/irs.rs | read (routing table: delay per network, 16 unreachable, aged on a timer, advertised as delay + 1; Drongo stores the learned delay + 1 and ages routes after 90 s) |
 | NetMgtMailImpl | CommSvcComSoft | 14 | src/irs.rs | read (posts a network-management report file as mail through MailTransportExtras to a name; Drongo mails no reports) |
