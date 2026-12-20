@@ -1,0 +1,38 @@
+# Mail interserver (Courier program 126): what SDS 14 GVDS does
+
+Services 11.2 exports program 126 versions 2-3 (`MSInterserverImpl`, DistSvcConfig). SDS 14's
+GVDS Distributed Services Common Software (elf2) has it with names: `MSInterserverImpl`
+(server and client), `MSInterserverCourierImpl` (version 3 descriptions) and
+`MSInterserverBCImpl` (version 2, "BC" for older servers: `ForwardMsgToOldServer`,
+`QueryUpOldServer`, `ReceiveForwardedMsg`). Drongo does not serve it yet; this is what has been
+read so far, for building it.
+
+## Version 3 (`MSInterserverCourierImpl`)
+
+`Dispatcher` (`MSInterserverImpl` P720) takes version 3 through
+`MSInterserverCourier.DescribeArguments` and version 2 through `MSInterserverBC.DescribeArguments`
+after `SetOldParamRecord`. Arguments are a choice on the procedure (`DescribeArguments`):
+
+| Procedure | Arguments | Results (`DescribeResults`) | Worker |
+|---|---|---|---|
+| 0 QueryUp | [Name, Name, BOOLEAN] (`DescribeQueryUpArgs`) | BOOLEAN | `DoQueryUp` |
+| 1 SendCacheFlush | Name | none | `DoSendCacheFlush` |
+| 2 RemoteCreateMailbox | [Name, NSAddr address, AuthPair] (`DescribeRemoteCreateArgs`) | enumeration | `DoRemoteCreateMailbox` |
+| 3 ForwardMessage | [Name, Name list (0x2c-byte record), AuthPair, XStream source] (`DescribeForwardArgs`) | enumeration | `DoForwardMessage` |
+
+(The procedure-to-name mapping is from the order of the `Do*` workers and the result shapes;
+to be confirmed from `ValidProcedureNumber` and the client `Call` sites.) AuthPair is
+MailCommonCourier's credentials and verifier. `DescribeSLInfo` (a forwarded message's
+envelope: [Name, LONG, Postmark, MessageID, CARDINAL, enumeration, BOOLEAN]) describes what
+travels in the stream.
+
+`DoQueryUp`: refused (answers FALSE) unless `MSPolicy.CheckOperation(3)` allows it; counts the
+call; answers TRUE when the first Name is this server (or its alias) and the heap has more
+than 15% free (`used * 85 / 100 <= free`), and logs the query when logging is on.
+
+## Still to read
+
+The forwarded stream (`DoForward`, `SendData`, `SendObject`, `CopyStream`, `CopyTOC`,
+`CheckOutTOC`), the error enumerations, `DoRemoteCreateMailbox`, version 2's layouts
+(`MSInterserverBC.DescribeArguments/Results`), and when a Mail Service forwards rather than
+delivers (`ForwardMsg`, `DoesRemoteWantOldVersion`).

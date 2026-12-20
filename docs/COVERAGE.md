@@ -108,7 +108,7 @@ Every `Courier.ExportRemoteProgram` call in the Services 11.2 configurations (`m
 | 14 Authentication | (AuthInternal) | `AuthRemoteProgramImpl` | served |
 | 17 MailTransport | 4-5 | `MailTransportServerImpl` | served |
 | 18 Inbasket | 1-2 | `InbasketServerImpl` | served |
-| 126 Mail interserver | 2-3 | `MSInterserverImpl` | not served: forwarding between mail services; Drongo is one mail service |
+| 126 Mail interserver | 2-3 | `MSInterserverImpl` | not served yet: forwarding between mail services, needed when Drongo shares a domain with a Services mail server; reading in [audit/mail-interserver.md](audit/mail-interserver.md) |
 | 135 Mail Service network management | 2 | `MSNetMgtCourierImpl` | not served, not decoded |
 | 32 LogWatch | 0-1 | `CourierServerLogWatch` (DistSvcConfig); SDS 14 `docsvs/p32.v1` (LogWatch1, version 1, with symbols) | not served; see below |
 | 139 Event Site Registration, 140 Event Site Notification | 0 | `ESRRegisterServer`, `ESRTransmitServer` (ESRConfig) | not served (see Server Monitor) |
