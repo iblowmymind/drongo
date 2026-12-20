@@ -90,6 +90,16 @@ fn passwords_are_kept_only_as_sealed_keys_and_checked_by_them() {
 }
 
 #[test]
+fn a_strong_key_made_the_old_way_still_checks_and_is_replaced_by_the_sds_key() {
+    let d = db();
+    d.create_object(&n("Tom Sawyer")).unwrap();
+    d.set_strong_key(&n("Tom Sawyer"), Some(crypto::strong_key_before_sds_order("fence"))).unwrap();
+    assert!(!d.check_password(&n("Tom Sawyer"), "paint"));
+    assert!(d.check_password(&n("Tom Sawyer"), "fence"));
+    assert_eq!(d.strong_key(&n("Tom Sawyer")), Some(crypto::strong_key("fence")), "workstations get the key they make");
+}
+
+#[test]
 fn genesis_lasts_until_someone_administers_a_domain() {
     let d = db();
     let tom = n("Tom Sawyer");

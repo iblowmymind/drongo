@@ -12,9 +12,14 @@ fn the_simple_key_folds_case_and_takes_the_remainder_mod_65357() {
 /// What a workstation does: get strong credentials for `user` to the
 /// server, open them with its own key, and make a verifier for now.
 fn strong(dir: &Directory, user: &str, password: &str, skew: i64) -> Credentials {
+    strong_to(dir, user, password, skew, &dir.server)
+}
+
+/// The same, for credentials to `recipient`.
+fn strong_to(dir: &Directory, user: &str, password: &str, skew: i64, recipient: &Name) -> Credentials {
     let mut w = Writer::default();
     Name::new(user, "Dunnock", "Xerox").write(&mut w);
-    dir.server.write(&mut w);
+    recipient.write(&mut w);
     w.long(0xfeed);
     let Outcome::Return(r) = call(dir, 2, 1, &w.done()) else { panic!("GetStrongCredentials returns") };
     let mut r = Reader::new(&r);
@@ -24,7 +29,7 @@ fn strong(dir: &Directory, user: &str, password: &str, skew: i64) -> Credentials
     assert_eq!(p.word().unwrap(), 1, "strong credentials");
     let value = p.words().unwrap();
     assert_eq!(p.long().unwrap(), 0xfeed, "the nonce comes back");
-    assert!(Name::read(&mut p).unwrap().same(&dir.server));
+    assert!(Name::read(&mut p).unwrap().same(recipient));
     let ck = block(&[p.word().unwrap(), p.word().unwrap(), p.word().unwrap(), p.word().unwrap()]).unwrap();
     let t = (now(dir) + skew) as u32;
     let mut stamp = [0u8; 8];
@@ -43,6 +48,15 @@ fn strong_credentials_from_the_service_prove_who_the_caller_is() {
     let a = check(&dir, &c).unwrap();
     assert_eq!(a.name, Some(Name::new("John Smith", "Dunnock", "Xerox")));
     assert!(a.conversation.is_some());
+}
+
+#[test]
+fn credentials_to_the_clearinghouse_services_well_known_name_are_good_at_this_server() {
+    // ViewPoint 2.0's Installer logs on by asking for credentials to
+    // Clearinghouse Service:CHServers:CHServers and calling with them.
+    let dir = directory();
+    let c = strong_to(&dir, "John Smith", "secret", 0, &clearinghouse_well_known());
+    assert_eq!(check(&dir, &c).unwrap().name, Some(Name::new("John Smith", "Dunnock", "Xerox")));
 }
 
 #[test]

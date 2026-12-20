@@ -83,11 +83,14 @@ pub(crate) fn address_item(a: Addr) -> Vec<u16> {
 
 /// Register a server in the database, as Register Server does: its
 /// organization and domain, its object with its address and the services
-/// it offers, a strong key of its own, and the Authentication Service's
-/// well-known name.  What is there already is brought up to date.
+/// it offers, a strong key of its own, and the well-known names of the
+/// Authentication, Clearinghouse and (when it offers mail) Mail Services.  What is there already is brought up to date.
 pub fn register(db: &chs::Database, server: &Name, address: Addr, offered: Offered, description: &str) -> chs::Result<()> {
-    let wk = authentication::well_known();
-    for n in [server, &wk] {
+    let mut names = vec![server.clone(), authentication::well_known(), authentication::clearinghouse_well_known()];
+    if offered.mail {
+        names.push(authentication::mail_well_known());
+    }
+    for n in &names {
         db.create_organization(&n.organization)?;
         db.create_domain(&n.organization, &n.domain)?;
         if db.distinguished(n).is_none() {
@@ -175,7 +178,10 @@ fn ended(o: &Outcome) -> String {
     match o {
         Outcome::Return(r) => format!("return, {} bytes", r.len()),
         Outcome::ReturnWithBulk { bulk, results } => format!("return, {} bytes, bulk data {} bytes", results.len(), bulk.len()),
-        Outcome::Abort { error, .. } => format!("abort {error}"),
+        Outcome::Abort { error, args } => {
+            let words: Vec<String> = args.chunks(2).take(8).map(|c| u16::from_be_bytes([c[0], *c.get(1).unwrap_or(&0)]).to_string()).collect();
+            if words.is_empty() { format!("abort {error}") } else { format!("abort {error} [{}]", words.join(", ")) }
+        }
         Outcome::Reject(r) => format!("reject {r:?}"),
         Outcome::ReceiveBulk(_) => "bulk data to come".into(),
         Outcome::Stream { .. } => "return, stream follows".into(),

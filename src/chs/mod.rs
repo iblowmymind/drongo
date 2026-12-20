@@ -904,10 +904,17 @@ impl Database {
     }
 
     /// Whether `password` is the user's: it gives the strong key if there
-    /// is one, else the simple key.
+    /// is one, else the simple key. A strong key made the way Drongo used
+    /// to make them (crypto::strong_key_before_sds_order) also checks,
+    /// and is replaced by the right one.
     pub fn check_password(&self, name: &Name, password: &str) -> bool {
         match (self.strong_key(name), self.simple_key(name)) {
-            (Some(k), _) => k == crypto::strong_key(password),
+            (Some(k), _) if k == crypto::strong_key(password) => true,
+            (Some(k), _) if k == crypto::strong_key_before_sds_order(password) => {
+                let _ = self.set_strong_key(name, Some(crypto::strong_key(password)));
+                true
+            }
+            (Some(_), _) => false,
             (None, Some(h)) => h == crate::xns::authentication::hash(password),
             (None, None) => false,
         }

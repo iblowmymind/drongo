@@ -100,12 +100,27 @@ fn codes(password: &str) -> Vec<u16> {
     password.chars().map(|c| c.to_ascii_lowercase() as u32 as u16).collect()
 }
 
-/// A password's strong key (section 5.3): its codes in 64-bit blocks;
-/// starting from zero, each block is the key the value so far is
-/// encrypted with (the standard writes E[k, b], but its worked example,
-/// "Cat", comes out only with the block as the key); the result is given
-/// odd parity.
+/// A password's strong key (XSIS 098404 section 5.3): its codes in
+/// 64-bit blocks; starting from zero, the value so far is the key each
+/// block is encrypted with, and the result is given odd parity. This is
+/// how the SDS 14 fsadmin (Create_Strong_Key_From_Pas: ATH_BUILD_KEY of
+/// the running value, ATH_ENCRYPT_ECB of the block) and PARC's Cedar
+/// XNSAuthImpl (StrongKeyFromPassword: EncryptBlock[key~ki, from~bi])
+/// make it, and the key ViewPoint 2.0's Installer logs on with.
 pub fn strong_key(password: &str) -> Block {
+    let bytes: Vec<u8> = codes(password).iter().flat_map(|c| c.to_be_bytes()).collect();
+    let mut k = [0u8; 8];
+    for b in blocks(&bytes) {
+        k = ecb_encrypt(&odd_parity(k), b);
+    }
+    odd_parity(k)
+}
+
+/// The strong key Drongo made before it followed SDS and Cedar (each
+/// block the key the value so far was encrypted with). Kept only so a
+/// prefix made then can still check its users' passwords and store the
+/// right key in place of this one.
+pub fn strong_key_before_sds_order(password: &str) -> Block {
     let bytes: Vec<u8> = codes(password).iter().flat_map(|c| c.to_be_bytes()).collect();
     let mut k = [0u8; 8];
     for b in blocks(&bytes) {
@@ -119,10 +134,15 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_standards_example_password_cat_gives_its_key() {
-        // XSIS 098404 section 5.3: Key["Cat"] = [142B, 337B, 332B, 315B, 172B, 224B, 230B, 40B].
-        assert_eq!(strong_key("Cat"), [0o142, 0o337, 0o332, 0o315, 0o172, 0o224, 0o230, 0o40]);
+    fn a_password_key_encrypts_each_block_with_the_value_so_far_as_sds_and_cedar_do() {
+        // E[k, b] with k from zero: what SDS 14's Create_Strong_Key_From_Pas
+        // and Cedar's StrongKeyFromPassword compute for "Cat".
+        assert_eq!(strong_key("Cat"), [0o235, 0o135, 0o323, 0o136, 0o307, 0o1, 0o222, 0o7]);
         assert_eq!(strong_key("cat"), strong_key("CAT"));
+        // XSIS 098404 section 5.3's worked example, [142B, 337B, 332B, 315B,
+        // 172B, 224B, 230B, 40B], comes out only the other way round, the
+        // way Drongo used to make keys.
+        assert_eq!(strong_key_before_sds_order("Cat"), [0o142, 0o337, 0o332, 0o315, 0o172, 0o224, 0o230, 0o40]);
     }
 
     #[test]

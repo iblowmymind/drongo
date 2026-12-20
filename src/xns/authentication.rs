@@ -254,7 +254,7 @@ fn strong_credentials(dir: &Directory, initiator: &Name, recipient: &Name, nonce
     let i = dir.db.complete(initiator);
     let r = dir.db.complete(recipient);
     let Some(ikey) = dir.db.strong_key(&i) else { return call_error(CallProblem::StrongKeyDoesNotExist, WhichArg::Initiator) };
-    let rkey = if r.same(&dir.server) || r.same(&well_known()) { dir.db.strong_key(&dir.server) } else { dir.db.strong_key(&r) };
+    let rkey = if r.same(&dir.server) || is_well_known(&r) { dir.db.strong_key(&dir.server) } else { dir.db.strong_key(&r) };
     let Some(rkey) = rkey else { return call_error(CallProblem::StrongKeyDoesNotExist, WhichArg::Recipient) };
     let ck = conversation_key();
     let mut sc = Writer::default();
@@ -274,6 +274,23 @@ fn strong_credentials(dir: &Directory, initiator: &Name, recipient: &Name, nonce
 /// The Authentication Service's well-known name.
 pub fn well_known() -> Name {
     Name::new("Authentication Service", "CHServers", "CHServers")
+}
+
+/// The Clearinghouse Service's well-known name: ViewPoint 2.0's Installer
+/// asks for strong credentials to it after checking the user's password.
+pub fn clearinghouse_well_known() -> Name {
+    Name::new("Clearinghouse Service", "CHServers", "CHServers")
+}
+
+/// The Mail Service's well-known name.
+pub fn mail_well_known() -> Name {
+    Name::new("Mail Service", "CHServers", "CHServers")
+}
+
+/// Whether `n` is a service's well-known name, which this server answers
+/// for with its own key.
+pub fn is_well_known(n: &Name) -> bool {
+    [well_known(), clearinghouse_well_known(), mail_well_known()].iter().any(|w| w.same(n))
 }
 
 /// Whether `agent` may manage `name`'s keys: the owner (when `owner_may`)
