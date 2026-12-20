@@ -108,6 +108,11 @@ fn text_parsers_refuse_what_they_cannot_read() {
         let _ = crate::ecs::tn3270::Reader::default().feed(&random.bytes(300));
         let _ = crate::xns::client::printing::parse_properties(s.as_bytes());
         let _ = crate::xns::client::printing::parse_status(s.as_bytes());
+        let _ = crate::pcfa::parse(&random.bytes(1100));
+        let mut sealed = random.bytes(1600);
+        sealed[..4].copy_from_slice(&[0x17, 0xee, 0, 1]);
+        sealed[0x88] = (random.next() % 2) as u8;
+        let _ = crate::pcfa::parse(&sealed);
     }
 }
 

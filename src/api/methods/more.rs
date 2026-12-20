@@ -52,7 +52,7 @@ pub fn unbase64(s: &str) -> Option<Vec<u8>> {
     Some(out)
 }
 
-fn payload(c: &Call, key: &str) -> Result<Vec<u8>, Fault> {
+pub(super) fn payload(c: &Call, key: &str) -> Result<Vec<u8>, Fault> {
     let text = c.text(key)?;
     if text.len() > MAX_PAYLOAD.div_ceil(3) * 4 + 4 {
         return Err(bad(format!("\"{key}\" is at most {MAX_PAYLOAD} bytes")));

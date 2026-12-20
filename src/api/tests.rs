@@ -291,6 +291,67 @@ fn domains_drawers_and_volumes_are_changed_and_browsed_through_the_api() {
 }
 
 #[test]
+fn files_are_fetched_stored_renamed_and_deleted_as_they_are_or_as_pc_file_access_files() {
+    use crate::api::methods::more::{base64, unbase64};
+    let s = server("files");
+    let admin = token(&s, "Admin", Scope::Admin);
+    let reader = token(&s, "Viewer", Scope::Read);
+    let ok = |r: Value| -> Value {
+        assert!(r.get("error").is_none(), "{r}");
+        r["result"].clone()
+    };
+    ok(call(&s, &admin, "fs.volume.create", json!({"name": "Vol"})));
+    ok(call(&s, &admin, "fs.drawer.add", json!({"volume": "Vol", "name": "Ada", "owner": "Ada"})));
+    let browse = |path: &str| ok(call(&s, &admin, "fs.browse", json!({"volume": "Vol", "path": path})));
+
+    // A plain file, then a second version of it.
+    let r = ok(call(&s, &admin, "fs.file.put", json!({"volume": "Vol", "path": "Ada", "name": "Notes: draft", "data": base64(b"engine"), "type": 2})));
+    assert_eq!((&r["name"], &r["version"]), (&json!("Notes: draft"), &json!(1)), "{r}");
+    let r = ok(call(&s, &admin, "fs.file.put", json!({"volume": "Vol", "path": "Ada", "name": "Notes: draft", "data": base64(b"analytical engine")})));
+    assert_eq!(r["version"], 2, "{r}");
+    let got = ok(call(&s, &reader, "fs.file.get", json!({"volume": "Vol", "path": "Ada/Notes: draft"})));
+    assert_eq!(unbase64(got["data"].as_str().unwrap()).unwrap(), b"analytical engine");
+    let first = ok(call(&s, &reader, "fs.file.get", json!({"volume": "Vol", "path": "Ada/Notes: draft!1"})));
+    assert_eq!(unbase64(first["data"].as_str().unwrap()).unwrap(), b"engine");
+    let listed = browse("Ada");
+    let v1 = listed.as_array().unwrap().iter().find(|f| f["version"] == 1).unwrap().clone();
+    assert_eq!((&v1["type"], &v1["createdBy"]), (&json!(2), &json!("Drongo:Drongo:Xerox")), "files stored from the manager are the server's: {listed}");
+
+    // A folder with a file in it goes out as a PC File Access file and
+    // comes back whole under another name.
+    ok(call(&s, &admin, "fs.folder.add", json!({"volume": "Vol", "path": "Ada", "name": "Plans"})));
+    ok(call(&s, &admin, "fs.file.put", json!({"volume": "Vol", "path": "Ada/Plans", "name": "Mill", "data": base64(&[7u8; 1500])})));
+    let pc = ok(call(&s, &reader, "fs.file.get", json!({"volume": "Vol", "path": "Ada/Plans", "format": "pcfa"})));
+    let bytes = unbase64(pc["data"].as_str().unwrap()).unwrap();
+    let item = crate::pcfa::parse(&bytes).unwrap();
+    assert!(item.is_dir && item.children.len() == 1 && item.children[0].data == [7u8; 1500], "{item:?}");
+    let r = ok(call(&s, &admin, "fs.file.put", json!({"volume": "Vol", "path": "Ada", "format": "pcfa", "name": "Plans copy", "data": pc["data"]})));
+    assert_eq!((&r["items"], r.get("notKept")), (&json!(2), None), "{r}");
+    let copy = browse("Ada/Plans copy");
+    assert_eq!((&copy[0]["name"], &copy[0]["size"]), (&json!("Mill"), &json!(1500)), "{copy}");
+
+    // Attributes: a new name and times; a name taken by the same version is refused.
+    ok(call(&s, &admin, "fs.file.attributes.set", json!({"volume": "Vol", "path": "Ada/Plans copy/Mill", "name": "Store", "type": 4353, "createdOn": 0, "modifiedOn": 86400})));
+    let f = browse("Ada/Plans copy")[0].clone();
+    assert_eq!((&f["name"], &f["type"], &f["createdOn"], &f["modifiedOn"]), (&json!("Store"), &json!(4353), &json!(0), &json!(86400)), "{f}");
+    ok(call(&s, &admin, "fs.folder.add", json!({"volume": "Vol", "path": "Ada/Plans copy", "name": "Barrel"})));
+    let r = call(&s, &admin, "fs.file.attributes.set", json!({"volume": "Vol", "path": "Ada/Plans copy/Barrel", "name": "store"}));
+    assert_eq!(r["error"]["code"], methods::REFUSED, "{r}");
+
+    // Deleting a folder takes what is in it; the drawer itself is not deleted here.
+    ok(call(&s, &admin, "fs.file.delete", json!({"volume": "Vol", "path": "Ada/Plans copy"})));
+    assert!(browse("Ada").as_array().unwrap().iter().all(|f| f["name"] != "Plans copy"));
+    assert_eq!(call(&s, &admin, "fs.file.delete", json!({"volume": "Vol", "path": "Ada"}))["error"]["code"], methods::REFUSED);
+
+    // Read tokens only read; what is not a PC File Access file is refused.
+    assert_eq!(call(&s, &reader, "fs.file.delete", json!({"volume": "Vol", "path": "Ada/Plans"}))["error"]["code"], methods::FORBIDDEN);
+    let r = call(&s, &admin, "fs.file.put", json!({"volume": "Vol", "path": "Ada", "format": "pcfa", "data": base64(b"not interop")}));
+    assert_eq!(r["error"]["message"], "This is not a PC File Access file.", "{r}");
+    let r = call(&s, &reader, "fs.file.get", json!({"volume": "Vol", "path": "Ada/Plans"}));
+    assert_eq!(r["error"]["code"], methods::REFUSED, "a folder only goes out as a PC File Access file: {r}");
+}
+
+#[test]
 fn printers_fonts_boot_files_and_mail_are_managed_with_base64_payloads() {
     let s = server("payloads");
     let admin = token(&s, "Admin", Scope::Admin);

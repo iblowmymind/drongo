@@ -305,6 +305,12 @@ fn store_local(f: &Found, name: &str, data: &[u8], created: u32, who: Option<tre
 
 /// This server's own File Service, for serializing on its volumes.
 fn local_filing(server: &crate::server::Server) -> crate::xns::filing::Service {
+    filing_over(server, Tree::new(server.fs.shares()))
+}
+
+/// This server's File Service over `tree`, for work done on the server's
+/// own behalf (the Executive, the management API).
+pub(crate) fn filing_over(server: &crate::server::Server, tree: Tree) -> crate::xns::filing::Service {
     let dir = crate::xns::Directory {
         db: server.chs.clone(),
         server: Name::parse(&server.name(), &Name::default()),
@@ -312,7 +318,7 @@ fn local_filing(server: &crate::server::Server) -> crate::xns::filing::Service {
         clock_offset: 0,
         counters: std::sync::Arc::default(),
     };
-    crate::xns::filing::Service::new(Tree::new(server.fs.shares()), std::sync::Arc::new(dir))
+    crate::xns::filing::Service::new(tree, std::sync::Arc::new(dir))
 }
 
 /// Find `path`, or the Services message for why not.

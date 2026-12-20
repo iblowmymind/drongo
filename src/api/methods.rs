@@ -10,7 +10,8 @@ use crate::server::{Refused, Run, Server};
 use serde_json::{json, Map, Value};
 use std::sync::Arc;
 
-mod more;
+mod files;
+pub(crate) mod more;
 pub use more::{base64, unbase64, API_VERSION, MAX_PAYLOAD};
 
 /// A JSON-RPC error.
@@ -156,6 +157,11 @@ pub static METHODS: &[Method] = &[
     m("fs.drawer.set", Scope::Admin, "Change a file drawer {volume, drawer, name?, owner?, pageLimit?}.", more::fs_drawer_set),
     m("fs.drawer.access.set", Scope::Admin, "Set a member's rights on a drawer {volume, drawer, member, rights: [read, write, add, remove, owner]}.", more::fs_drawer_access_set),
     m("fs.browse", Scope::Read, "Files in a volume's drawer {volume, path?}, with their attributes.", more::fs_browse),
+    m("fs.file.get", Scope::Read, "A file's content, or a file or folder as a PC File Access file {volume, path, format?: raw|pcfa} → {name, version, format, data (base64)}.", files::fs_file_get),
+    m("fs.file.put", Scope::Admin, "Store a file in a drawer or folder {volume, path, data (base64), format?: raw|pcfa, name?, type?} → {name, version, items, notKept?}.", files::fs_file_put),
+    m("fs.file.attributes.set", Scope::Admin, "Change a file's name, type or times {volume, path, name?, type?, createdOn?, modifiedOn?}.", files::fs_file_attributes_set),
+    m("fs.file.delete", Scope::Admin, "Delete a file, or a folder and everything in it {volume, path}.", files::fs_file_delete),
+    m("fs.folder.add", Scope::Admin, "Make a folder in a drawer or folder {volume, path, name}.", files::fs_folder_add),
     m("print.printers", Scope::Read, "Printers, their queues and paper.", print_printers),
     m("print.jobs", Scope::Read, "A printer's documents {printer, done?}.", print_jobs),
     m("print.cancel", Scope::Operate, "Cancel a document {id}.", print_cancel),

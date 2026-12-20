@@ -73,6 +73,7 @@ pub mod adobe;
 pub mod mail;
 pub mod net;
 pub mod prefix;
+pub mod pcfa;
 pub mod print;
 mod pup_telnet;
 pub mod server;
