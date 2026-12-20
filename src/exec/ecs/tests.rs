@@ -62,3 +62,36 @@ fn a_port_added_while_stopped_is_registered_and_its_line_reaches_its_host() {
     assert_eq!(&b, b"x");
     let _ = std::fs::remove_dir_all(&d);
 }
+
+#[test]
+fn ports_on_a_communication_interface_unit_are_numbered_by_board_and_listed_under_it() {
+    let srv = server("ciu");
+    srv.stop_service(Service::ExternalCommunication).ok();
+    let out = run(&srv, "external communication service\radd communication interface unit\rLab873\rLab CIU\r2\r00-00-AA-00-01-23\ry\rn\rlist communication interface units\r");
+    assert!(out.contains("Done.  Communication Interface Unit Lab873:Drongo:Xerox has been added."), "{out}");
+    assert!(out.contains(" Lab873:Drongo:Xerox  Net 0-001, Processor 2-852-127-011, Lab CIU"), "{out}");
+    // A port on its board B, second port.
+    let typed = "external communication service\radd rs232c port\rLabPort\rOn the CIU\r1\r2\r1\r6\r4\r1\r1\r13\r1\rn\r2\rn\rn\rn\rlocalhost:23\ry\rn\rlist rs232c ports\rdescribe rs232c port\r1\rdelete communication interface unit\r1\r";
+    let out = run(&srv, typed);
+    assert!(out.contains("Select port number\n1 A1\n2 A2\n3 A3\n4 A4\n5 B1\n6 B2\n7 B3\n8 B4\n"), "{out}");
+    assert!(out.contains("Ports on CIU: Lab873:Drongo:Xerox\nport   name   owning service type   description\n B2,  LabPort:Drongo:Xerox,  Asyn OUT,  On the CIU"), "{out}");
+    assert!(out.contains("CIU port: Lab873:Drongo:Xerox B2"), "{out}");
+    assert!(out.contains("Delete all RS232C ports assigned to Lab873:Drongo:Xerox before deleting Communication Interface Unit."), "{out}");
+    let p = srv.ecs.port("LabPort:Drongo:Xerox").unwrap().unwrap();
+    assert_eq!(crate::ecs::ciu_slot(p.line), Some((0, 5)));
+    let data = srv.chs.retrieve_item(&Name::new("LabPort", "Drongo", "Xerox"), property::RS232C_DATA).unwrap().1;
+    assert_eq!(data[0], 1, "registered as a CIU port");
+    let out = run(&srv, "external communication service\rlist all rs232c ports\rdelete any rs232c port\r1\ry\rdelete communication interface unit\r1\ry\r");
+    assert!(out.contains(" B2,  LabPort:Drongo:Xerox,  Asyn OUT,  On the CIU"), "{out}");
+    assert!(out.contains("Done.  RS232C port LabPort:Drongo:Xerox has been deleted."), "{out}");
+    assert!(out.contains("Done.  Communication Interface Unit Lab873:Drongo:Xerox has been deleted."), "{out}");
+}
+
+fn server(tag: &str) -> Arc<Server> {
+    let d = std::env::temp_dir().join(format!("drongo-ecs-{tag}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    let p = Prefix::open(&d).unwrap();
+    crate::genesis::for_tests(&p);
+    p.set("Network", "NetHub Address", "127.0.0.1:0").unwrap();
+    Server::start(p).unwrap()
+}

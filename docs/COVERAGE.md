@@ -92,7 +92,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Add Alias | yes |  |  | done |
 | Add Boot Preset |  |  |  | done |
 | Add Circuit | yes |  |  | done |
-| Add Communication Interface Unit | yes | yes |  | **missing** |
+| Add Communication Interface Unit | yes | yes |  | done (Communication Services messages; CIU ports are TCP lines like the server's own) |
 | Add Configuration | yes |  |  | done (850/860 Gateway Service, manual-sourced) |
 | Add Domain | yes |  |  | done |
 | Add File Drawer | yes |  |  | done |
@@ -131,7 +131,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Backup Server Monitor | yes | yes |  | done |
 | Cancel Document | yes |  |  | done |
 | Change Circuit | yes |  |  | done |
-| Change Communication Interface Unit | yes | yes |  | **missing** |
+| Change Communication Interface Unit | yes | yes |  | done (Communication Services messages; CIU ports are TCP lines like the server's own) |
 | Change Configuration | yes |  |  | done (850/860 Gateway Service, manual-sourced) |
 | Change Default | yes |  |  | done |
 | Change Domain Access | yes |  |  | done |
@@ -166,9 +166,9 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Delete | yes |  |  | done |
 | Delete Remote Server's Event Recipient |  | yes |  | **partial** (says "Not implemented.": Drongo has no ESR yet) |
 | Delete Alias | yes |  |  | done |
-| Delete Any RS232C Port |  | yes |  | **missing** |
+| Delete Any RS232C Port |  | yes |  | done (Communication Services messages; CIU ports are TCP lines like the server's own) |
 | Delete Circuit | yes |  |  | done |
-| Delete Communication Interface Unit | yes | yes |  | **missing** |
+| Delete Communication Interface Unit | yes | yes |  | done (Communication Services messages; CIU ports are TCP lines like the server's own) |
 | Delete Configuration | yes |  |  | done (850/860 Gateway Service, manual-sourced) |
 | Delete Desktop | yes |  |  | done |
 | Delete Domain | yes |  |  | done |
@@ -216,13 +216,13 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Install Service | yes | yes | yes | done (no floppy: lists expunged services) |
 | Install Test Pattern |  |  |  | done |
 | List Aliases |  |  |  | done |
-| List All RS232C Ports | yes | yes |  | **missing** |
+| List All RS232C Ports | yes | yes |  | done (Communication Services messages; CIU ports are TCP lines like the server's own) |
 | List Boot Files |  |  |  | done |
 | List Boot Presets |  |  |  | done |
 | List Boot Statistics | yes |  |  | done |
 | List Circuits | yes |  |  | done |
 | List Clearinghouse Services |  |  |  | done |
-| List Communication Interface Units | yes | yes |  | **missing** |
+| List Communication Interface Units | yes | yes |  | done (Communication Services messages; CIU ports are TCP lines like the server's own) |
 | List Configuration | yes |  |  | done (850/860 Gateway Service, manual-sourced) |
 | List Contents | yes |  |  | done (Remote Batch Service, manual-sourced) |
 | List Databases |  | yes |  | **missing** |
@@ -415,7 +415,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 - File Service: none left (List Contents is a Remote Batch Service command).
 - Mail Service: Add/Change/Delete/List/Show Foreign Gateway(s), Add/Delete/List Foreign Domain(s), Expunge Mail Gateway.
 - Print Service: none left.
-- External Communication Service: List All RS232C Ports, Delete Any RS232C Port, Set Flow Control, Set Protocol, Communication Interface Units, IBM 3270, Siemens 9750, Fujitsu 6650, Hitachi 560, NEC 6300 and Univac 50 hosts and emulation.
+- External Communication Service: Set Flow Control, Set Protocol, IBM 3270, Siemens 9750, Fujitsu 6650, Hitachi 560, NEC 6300 and Univac 50 hosts and emulation.
 - Internetwork Routing Service: Add/Delete X.25 Network.
 - Services not yet in Drongo: Communications Monitoring Service, Librarian Service.
 - SDS 14 only: List/Start/Stop/Delete Trace, Show Server, Unregister Server.
@@ -470,6 +470,7 @@ Still to do: the serialized-file format against `deserialize_*`, and the File Se
 
 ### External Communication Service
 
+- 873 Communication Interface Units (Add/Change/Delete/List Communication Interface Unit(s)) with the Communication Services prompts: name, description, one or two boards, processor number, and on change whether it and its ports are inactive. A port is on the server or on a CIU ("Port is connected to", then the CIU and its port A1-B4); a CIU port is registered with cIUPort true and listed under "Ports on CIU: <name>". Drongo's CIU ports are TCP lines like the server's own, so no 873 is booted. List All RS232C Ports and Delete Any RS232C Port work on every port registered in the server's domain; a CIU port is not deleted while the service is started. "No Communication Interface Units found." is Drongo's wording.
 - Lines are TCP: a port's host address is where its line goes. A host that sends Telnet commands is a Telnet server: its option requests are answered (it may echo and suppress go-ahead, nothing else), and from then on what is typed goes as Telnet data (IAC doubled, a lone CR followed by NUL, RFC 854). A host that never sends one gets the characters as typed.
 - Dial-in (Drongo's dial-in address, asked for ports used for dial-in): while the service is started each such port listens there; a Telnet client calling it is the dial-in terminal, one at a time (a second caller finds the line busy and counts as a denied request). The call goes to the Greeter, or straight to the local ITS when the port says so.
 

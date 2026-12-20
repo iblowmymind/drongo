@@ -925,6 +925,30 @@ impl Server {
         })())
     }
 
+    /// Keep a Communication Interface Unit and register it in the
+    /// Clearinghouse (communicationsInterfaceUnit, and its own address:
+    /// this network and its processor number).
+    pub fn put_ciu(&self, was: Option<&str>, c: &crate::ecs::Ciu) -> Result<crate::chs::Result<()>, crate::prefix::Error> {
+        self.ecs.put_ciu(was, c)?;
+        if let Some(w) = was.filter(|w| !w.eq_ignore_ascii_case(&c.name)) {
+            let _ = self.chs.delete_object(&Name::parse(w, &Name::default()));
+        }
+        let n = Name::parse(&c.name, &Name::default());
+        let host = crate::prefix::profile::parse_processor(&c.processor).unwrap_or([0; 6]);
+        let at = crate::xns::idp::Addr { net: self.here().net, host, socket: 0 };
+        let db = &self.chs;
+        Ok((|| {
+            db.create_organization(&n.organization)?;
+            db.create_domain(&n.organization, &n.domain)?;
+            if db.distinguished(&n).is_none() {
+                db.create_object(&n)?;
+            }
+            db.set_item(&n, crate::chs::property::COMMUNICATIONS_INTERFACE_UNIT, &crate::chs::string_item(&c.description))?;
+            db.set_item(&n, crate::chs::property::ADDRESS_LIST, &crate::xns::address_item(at))?;
+            Ok(())
+        })())
+    }
+
     /// Delete a port and its Clearinghouse entry; the error is the
     /// Clearinghouse's, when the entry stays.
     pub fn delete_port(&self, name: &str) -> crate::chs::Result<()> {

@@ -7,7 +7,7 @@
 
 use super::{Access, Command, Outcome, Session, Stop};
 use crate::catalog::Service;
-use crate::ecs::{Port, DATA_BITS, PARITIES, SPEEDS, STOP_BITS, USES};
+use crate::ecs::{Ciu, Port, CIU_PORTS, DATA_BITS, PARITIES, SPEEDS, STOP_BITS, USES};
 use crate::server::Run;
 use std::sync::atomic::Ordering;
 
@@ -16,6 +16,12 @@ const fn cmd(words: &'static str, access: Access, run: fn(&mut Session) -> Outco
 }
 
 pub static COMMANDS: &[Command] = &[
+    cmd("Add Communication Interface Unit", Access::Enabled, add_ciu),
+    cmd("Change Communication Interface Unit", Access::Enabled, change_ciu),
+    cmd("Delete Any RS232C Port", Access::Enabled, delete_any_port),
+    cmd("Delete Communication Interface Unit", Access::Enabled, delete_ciu),
+    cmd("List All RS232C Ports", Access::LoggedOn, list_all_ports),
+    cmd("List Communication Interface Units", Access::LoggedOn, list_cius),
     cmd("Add RS232C Port", Access::Enabled, add_port),
     cmd("Change RS232C Port", Access::Enabled, change_port),
     cmd("Delete RS232C Port", Access::Enabled, delete_port),
@@ -76,8 +82,25 @@ fn ask_port(s: &mut Session, was: Option<&Port>) -> Result<Option<Port>, Stop> {
     }
     let description = s.ask_default("Description", was.map_or("", |p| p.description.as_str()))?;
     let usage = pick(s, "Type of use for which port is intended", USES, was.map(|p| p.usage))?;
-    pick(s, "Port is connected to", &["a Xerox 8000 Processor"], Some(0))?;
-    let line = loop {
+    let cius = s.server.ecs.cius().unwrap_or_default();
+    let was_ciu = was.and_then(|p| s.server.ecs.ciu_of(p.line));
+    let connected: &[&str] = if cius.is_empty() { &["a Xerox 8000 Processor"] } else { &["a Xerox 8000 Processor", "a Xerox 873 Communication Interface unit"] };
+    let on_ciu = pick(s, "Port is connected to", connected, Some(u8::from(was_ciu.is_some())))?;
+    let line = if on_ciu == 1 {
+        let names: Vec<&str> = cius.iter().map(|c| c.name.split(':').next().unwrap_or("")).collect();
+        let current = was_ciu.as_ref().and_then(|w| cius.iter().position(|c| c.number == w.number)).map(|i| i as u8);
+        let ciu = &cius[usize::from(pick(s, "Select 873 Communication Interface unit that controls the port", &names, current)?)];
+        let slots = &CIU_PORTS[..if ciu.boards == 2 { 8 } else { 4 }];
+        let current = was.and_then(|p| crate::ecs::ciu_slot(p.line)).filter(|(n, _)| *n == ciu.number).map(|(_, slot)| slot);
+        let slot = pick(s, "Select port number", slots, current)?;
+        let n = ciu.line(slot);
+        if s.server.ecs.line_taken(n, was.map(|p| p.name.as_str())).unwrap_or(false) {
+            s.say("There is already an active entry assigned to this RS232C port.")?;
+            return Ok(None);
+        }
+        n
+    } else {
+        loop {
         let a = s.ask_default("Enter local port number", &was.map_or(String::new(), |p| p.line.to_string()))?;
         match a.trim().parse::<u16>() {
             Ok(n) if n >= 1 => {
@@ -88,6 +111,7 @@ fn ask_port(s: &mut Session, was: Option<&Port>) -> Result<Option<Port>, Stop> {
                 break n;
             }
             _ => s.say("Please try again.")?,
+        }
         }
     };
     let data_bits = pick(s, "Select number of data bits in each character", DATA_BITS, was.map(|p| p.data_bits))?;
@@ -191,16 +215,208 @@ fn use_text(p: &Port) -> &'static str {
     }
 }
 
+/// A port's number as listings give it: the local line, or the CIU
+/// port (A1 .. B4).
+fn port_label(p: &Port) -> String {
+    match crate::ecs::ciu_slot(p.line) {
+        Some((_, slot)) => CIU_PORTS[usize::from(slot)].to_string(),
+        None => p.line.to_string(),
+    }
+}
+
 fn list_ports(s: &mut Session) -> Outcome {
     let ports = s.server.ecs.ports().unwrap_or_default();
     if ports.is_empty() {
         s.say("No RS232C ports found.")?;
         return Ok(());
     }
-    s.say("Local Ports")?;
+    let (local, on_cius): (Vec<&Port>, Vec<&Port>) = ports.iter().partition(|p| crate::ecs::ciu_slot(p.line).is_none());
+    if !local.is_empty() {
+        s.say("Local Ports")?;
+        s.say("port   name   owning service type   description")?;
+        for p in local {
+            s.say(&format!(" {},  {},  {},  {}", port_label(p), p.name, use_text(p), p.description))?;
+        }
+    }
+    for c in s.server.ecs.cius().unwrap_or_default() {
+        let mine: Vec<&&Port> = on_cius.iter().filter(|p| crate::ecs::ciu_slot(p.line).is_some_and(|(n, _)| n == c.number)).collect();
+        if mine.is_empty() {
+            continue;
+        }
+        s.say(&format!("Ports on CIU: {}", c.name))?;
+        s.say("port   name   owning service type   description")?;
+        for p in mine {
+            s.say(&format!(" {},  {},  {},  {}", port_label(p), p.name, use_text(p), p.description))?;
+        }
+    }
+    Ok(())
+}
+
+/// List All RS232C Ports: every port the Clearinghouse knows in this
+/// server's domain, whichever service owns it.
+fn list_all_ports(s: &mut Session) -> Outcome {
+    let all = registered_ports(s);
+    if all.is_empty() {
+        return s.say("No RS232C ports found.").map_err(Stop::from);
+    }
     s.say("port   name   owning service type   description")?;
-    for p in ports {
-        s.say(&format!(" {},  {},  {},  {}", p.line, p.name, use_text(&p), p.description))?;
+    for (name, line, description) in all {
+        let line = match crate::ecs::ciu_slot(line) {
+            Some((_, slot)) => CIU_PORTS[usize::from(slot)].to_string(),
+            None => line.to_string(),
+        };
+        let usage = s.server.ecs.port(&name).ok().flatten().map_or("Unknown", |p| use_text(&p));
+        s.say(&format!(" {line},  {name},  {usage},  {description}"))?;
+    }
+    Ok(())
+}
+
+/// The RS-232-C ports registered in this server's domain: name, line
+/// and description.
+fn registered_ports(s: &Session) -> Vec<(String, u16, String)> {
+    let (d, o) = s.server.domain();
+    let chs = &s.server.chs;
+    chs.list_objects(&crate::chs::Name::new("*", &d, &o), crate::chs::property::RS232C_PORT)
+        .unwrap_or_default()
+        .into_iter()
+        .map(|obj| {
+            let n = crate::chs::Name::new(&obj, &d, &o);
+            let description = chs.retrieve_item(&n, crate::chs::property::RS232C_PORT).ok().and_then(|(_, i)| crate::chs::item_string(&i)).unwrap_or_default();
+            // RS232CData: cIUPort, owningClientType, preemptionAllowed, lineNumber.
+            let line = chs.retrieve_item(&n, crate::chs::property::RS232C_DATA).ok().and_then(|(_, i)| i.get(3).copied()).unwrap_or(0);
+            (format!("{obj}:{d}:{o}"), line, description)
+        })
+        .collect()
+}
+
+/// Delete Any RS232C Port: a port of this service, or any other's
+/// Clearinghouse entry.
+fn delete_any_port(s: &mut Session) -> Outcome {
+    let all = registered_ports(s);
+    if all.is_empty() {
+        return s.say("No RS232C ports found.").map_err(Stop::from);
+    }
+    let names: Vec<String> = all.iter().map(|(n, _, _)| n.split(':').next().unwrap_or("").to_string()).collect();
+    let Some(i) = s.choose("Choose RS-232-C port to delete", &names)? else { return Ok(()) };
+    let (name, line, _) = &all[i];
+    let mine = s.server.ecs.port(name).ok().flatten();
+    if mine.is_some() && crate::ecs::ciu_slot(*line).is_some() && s.server.state(Service::ExternalCommunication) == Some(Run::Started) {
+        return s.say("CIU ports cannot be deleted when ECS is started.  Stop ECS and try again.").map_err(Stop::from);
+    }
+    if mine.is_some() && !stopped(s)? {
+        return Ok(());
+    }
+    if !s.confirm("Delete this port")? {
+        return Ok(());
+    }
+    s.say(&format!("Attempting to Delete RS232C Port entry for {name} from Clearinghouse."))?;
+    let r = if mine.is_some() { s.server.delete_port(name) } else { s.server.chs.delete_object(&crate::chs::Name::parse(name, &crate::chs::Name::default())).map(|_| ()) };
+    if r.is_err() {
+        s.say(&format!("You MUST manually delete the entry {name} from the Clearinghouse Data."))?;
+    }
+    s.say(&format!("Done.  {PORT} {name} has been deleted.")).map_err(Stop::from)
+}
+
+const CIU: &str = "Communication Interface Unit";
+
+fn ask_ciu(s: &mut Session, was: Option<&Ciu>) -> Result<Option<Ciu>, Stop> {
+    let name = s.ask_default("Name", was.map_or("", |c| c.name.split(':').next().unwrap_or("")))?;
+    if name.is_empty() {
+        return Ok(None);
+    }
+    let name = s.server.qualify(&name);
+    if s.server.chs.lookup(&crate::chs::Name::parse(&name, &crate::chs::Name::default())).is_ok() && was.is_none_or(|c| !c.name.eq_ignore_ascii_case(&name)) {
+        s.say("Duplicate name.  Try again.")?;
+        return Ok(None);
+    }
+    let description = s.ask_default("Description", was.map_or("", |c| c.description.as_str()))?;
+    let boards = pick(s, "Type of Communication Interface Unit", &["One Board", "Two Board"], was.map(|c| c.boards.saturating_sub(1)))? + 1;
+    if was.is_some_and(|c| c.boards == 2) && boards == 1 {
+        s.say("Warning,  RS232C ports, if any, assigned to board B will be ignored.")?;
+    }
+    let processor = loop {
+        let a = s.ask_default("Processor number of Communication Interface Unit", was.map_or("", |c| c.processor.as_str()))?;
+        if crate::prefix::profile::parse_processor(&a).is_some() {
+            break a;
+        }
+        s.say("Please try again.")?;
+    };
+    let inactive = was.is_some() && s.confirm("Should this and all ports on this CIU be marked inactive")?;
+    Ok(Some(Ciu { name, description, number: was.map_or(0, |c| c.number), boards, processor, inactive }))
+}
+
+fn save_ciu(s: &mut Session, was: Option<&str>, c: &Ciu, done: &str) -> Outcome {
+    if !s.confirm(&format!("Confirm this {CIU} information"))? {
+        return Ok(());
+    }
+    match s.server.put_ciu(was, c) {
+        Err(e) => return s.say(&e.to_string()).map_err(Stop::from),
+        Ok(Err(e)) => s.say(&format!("Name could not be updated in Clearinghouse: Clearinghouse reports {}", super::chs::problem(&e)))?,
+        Ok(Ok(())) => {}
+    }
+    s.say(&format!("Done.  {CIU} {} has been {done}.", c.name)).map_err(Stop::from)
+}
+
+fn add_ciu(s: &mut Session) -> Outcome {
+    if !stopped(s)? {
+        return Ok(());
+    }
+    loop {
+        if let Some(c) = ask_ciu(s, None)? {
+            save_ciu(s, None, &c, "added")?;
+        }
+        if !s.confirm(&format!("Add another {CIU}"))? {
+            return Ok(());
+        }
+    }
+}
+
+fn choose_ciu(s: &mut Session, title: &str) -> Result<Option<Ciu>, Stop> {
+    let cius = s.server.ecs.cius().unwrap_or_default();
+    if cius.is_empty() {
+        s.say("No Communication Interface Units found.")?;
+        return Ok(None);
+    }
+    let names: Vec<String> = cius.iter().map(|c| c.name.split(':').next().unwrap_or("").to_string()).collect();
+    Ok(s.choose(title, &names)?.map(|i| cius[i].clone()))
+}
+
+fn change_ciu(s: &mut Session) -> Outcome {
+    if !stopped(s)? {
+        return Ok(());
+    }
+    let Some(was) = choose_ciu(s, "Choose Communication Interface Unit to change")? else { return Ok(()) };
+    if let Some(c) = ask_ciu(s, Some(&was))? {
+        save_ciu(s, Some(&was.name), &c, "changed")?;
+    }
+    Ok(())
+}
+
+fn delete_ciu(s: &mut Session) -> Outcome {
+    if !stopped(s)? {
+        return Ok(());
+    }
+    let Some(c) = choose_ciu(s, "Choose Communication Interface Unit to delete")? else { return Ok(()) };
+    if s.server.ecs.ports().unwrap_or_default().iter().any(|p| crate::ecs::ciu_slot(p.line).is_some_and(|(n, _)| n == c.number)) {
+        return s.say(&format!("Delete all RS232C ports assigned to {} before deleting Communication Interface Unit.", c.name)).map_err(Stop::from);
+    }
+    if !s.confirm("Are you sure?")? {
+        return Ok(());
+    }
+    let _ = s.server.ecs.delete_ciu(&c.name);
+    let _ = s.server.chs.delete_object(&crate::chs::Name::parse(&c.name, &crate::chs::Name::default()));
+    s.say(&format!("Done.  {CIU} {} has been deleted.", c.name)).map_err(Stop::from)
+}
+
+fn list_cius(s: &mut Session) -> Outcome {
+    let cius = s.server.ecs.cius().unwrap_or_default();
+    if cius.is_empty() {
+        return s.say("No Communication Interface Units found.").map_err(Stop::from);
+    }
+    let net = super::format::number(u64::from(u32::from_be_bytes(s.server.here().net)));
+    for c in cius {
+        let processor = crate::prefix::profile::parse_processor(&c.processor).map_or_else(|| c.processor.clone(), super::format::processor);
+        s.say(&format!(" {}  Net {net}, Processor {processor}, {}", c.name, c.description))?;
     }
     Ok(())
 }
@@ -211,7 +427,10 @@ fn describe_port(s: &mut Session) -> Outcome {
     let lines = [
         format!("Name: {}", p.name),
         format!("Description: {}", p.description),
-        format!("Local port: {}", p.line),
+        match s.server.ecs.ciu_of(p.line) {
+            Some(c) => format!("CIU port: {} {}", c.name, port_label(&p)),
+            None => format!("Local port: {}", p.line),
+        },
         format!("Port use: {}", USES[usize::from(p.usage).min(USES.len() - 1)]),
         format!("Data bits/character: {}", DATA_BITS[usize::from(p.data_bits).min(3)]),
         format!("Parity: {}", PARITIES[usize::from(p.parity).min(2)]),

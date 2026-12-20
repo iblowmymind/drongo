@@ -100,7 +100,7 @@ pub fn data_item(p: &Port) -> Vec<u16> {
     let mut w = crate::xns::courier::Writer::default();
     // Dial-in ports belong to the ITS (2), the rest to terminal emulation (6).
     let owner = if p.usage == 1 { 2 } else { 6 };
-    w.bool(false).word(owner).bool(false).word(p.line).word(0);
+    w.bool(ciu_slot(p.line).is_some()).word(owner).bool(false).word(p.line).word(0);
     w.word(u16::from(!p.full_duplex)).word(if p.autodialer { 4 } else { 0 }).word(u16::from(p.data_bits));
     w.word(u16::from(p.full_duplex)).long(0).word(u16::from(p.flow.is_some()));
     w.word(u16::from(p.speed)).word(u16::from(p.parity)).word(u16::from(p.stop_bits)).bool(p.dce);
@@ -130,7 +130,49 @@ const SCHEMA: &str = "CREATE TABLE IF NOT EXISTS ports (
     name TEXT PRIMARY KEY COLLATE NOCASE, description TEXT NOT NULL, line INTEGER NOT NULL UNIQUE, usage INTEGER NOT NULL,
     data_bits INTEGER NOT NULL, parity INTEGER NOT NULL, stop_bits INTEGER NOT NULL, speed INTEGER NOT NULL,
     full_duplex INTEGER NOT NULL, xon INTEGER, xoff INTEGER, dce INTEGER NOT NULL, autodialer INTEGER NOT NULL,
-    access TEXT NOT NULL, auto_its INTEGER NOT NULL, host TEXT NOT NULL);";
+    access TEXT NOT NULL, auto_its INTEGER NOT NULL, host TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS cius (
+    name TEXT PRIMARY KEY COLLATE NOCASE, description TEXT NOT NULL, number INTEGER NOT NULL UNIQUE,
+    boards INTEGER NOT NULL, processor TEXT NOT NULL, inactive INTEGER NOT NULL);";
+
+/// The first line number of the 873 Communication Interface Units'
+/// ports: CIU `n`'s port `slot` (A1 0 .. B4 7) is line FIRST_CIU_LINE +
+/// 8n + slot, apart from the server's own lines.
+pub const FIRST_CIU_LINE: u16 = 256;
+/// The most CIUs one service keeps.
+pub const MAX_CIUS: u16 = 64;
+/// An 873's port names, board A then board B.
+pub const CIU_PORTS: [&str; 8] = ["A1", "A2", "A3", "A4", "B1", "B2", "B3", "B4"];
+
+/// An 873 Communication Interface Unit (Add Communication Interface
+/// Unit): a box of RS-232-C ports on the Ethernet, run by this service.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Ciu {
+    /// Its Clearinghouse name, "object:domain:organization".
+    pub name: String,
+    pub description: String,
+    /// Its place in the line numbering (see FIRST_CIU_LINE).
+    pub number: u16,
+    /// One board (ports A1-A4) or two (A1-B4).
+    pub boards: u8,
+    /// Its processor number, as typed.
+    pub processor: String,
+    /// It and its ports are marked inactive.
+    pub inactive: bool,
+}
+
+impl Ciu {
+    /// The line of port `slot` (0 A1 .. 7 B4).
+    pub fn line(&self, slot: u8) -> u16 {
+        FIRST_CIU_LINE + self.number * 8 + u16::from(slot)
+    }
+}
+
+/// Which CIU number and port a line is, if it is a CIU's.
+pub fn ciu_slot(line: u16) -> Option<(u16, u8)> {
+    let n = line.checked_sub(FIRST_CIU_LINE)?;
+    (n / 8 < MAX_CIUS).then_some((n / 8, (n % 8) as u8))
+}
 
 impl Ports {
     pub fn open(dir: &Path) -> Result<Ports> {
@@ -221,6 +263,53 @@ impl Ports {
         for f in self.listening.lock().unwrap_or_else(|p| p.into_inner()).drain(..) {
             f.store(true, Ordering::Relaxed);
         }
+    }
+
+    pub fn cius(&self) -> Result<Vec<Ciu>> {
+        let c = self.db.lock();
+        let mut q = c.prepare("SELECT name, description, number, boards, processor, inactive FROM cius ORDER BY number")?;
+        let rows = q.query_map([], |r| Ok(Ciu { name: r.get(0)?, description: r.get(1)?, number: r.get(2)?, boards: r.get(3)?, processor: r.get(4)?, inactive: r.get(5)? }))?;
+        Ok(rows.collect::<std::result::Result<_, _>>()?)
+    }
+
+    pub fn ciu(&self, name: &str) -> Result<Option<Ciu>> {
+        Ok(self.cius()?.into_iter().find(|c| c.name.eq_ignore_ascii_case(name)))
+    }
+
+    /// The CIU a line belongs to, if any.
+    pub fn ciu_of(&self, line: u16) -> Option<Ciu> {
+        let (n, _) = ciu_slot(line)?;
+        self.cius().ok()?.into_iter().find(|c| c.number == n)
+    }
+
+    /// Add a CIU (a new number), or replace the one named `was` (its
+    /// number kept).  Err if all MAX_CIUS numbers are taken.
+    pub fn put_ciu(&self, was: Option<&str>, ciu: &Ciu) -> Result<Ciu> {
+        let mut ciu = ciu.clone();
+        let old = match was {
+            Some(w) => self.ciu(w)?,
+            None => None,
+        };
+        ciu.number = match old {
+            Some(o) => o.number,
+            None => {
+                let used: Vec<u16> = self.cius()?.iter().map(|c| c.number).collect();
+                (0..MAX_CIUS).find(|n| !used.contains(n)).ok_or_else(|| Error::Io(std::io::Error::other("too many Communication Interface Units")))?
+            }
+        };
+        let c = self.db.lock();
+        if let Some(w) = was {
+            c.execute("DELETE FROM cius WHERE name = ?1", params![w])?;
+        }
+        c.execute(
+            "INSERT INTO cius (name, description, number, boards, processor, inactive) VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+            params![ciu.name, ciu.description, ciu.number, ciu.boards, ciu.processor, ciu.inactive],
+        )?;
+        Ok(ciu)
+    }
+
+    pub fn delete_ciu(&self, name: &str) -> Result<bool> {
+        Ok(self.db.lock().execute("DELETE FROM cius WHERE name = ?1", params![name])? > 0)
     }
 
     pub fn statistics(&self, line: u16) -> Arc<Statistics> {
