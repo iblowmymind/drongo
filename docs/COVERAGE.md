@@ -122,6 +122,8 @@ Every `Courier.ExportRemoteProgram` call in the Services 11.2 configurations (`m
 | 10 Filing | (from a table) | `NSFileCourierServerImpl` | served (4, 5) |
 | (from a record) | | `XStreamImpl` (MailStubConfig) | not read |
 
+SendMsg: SDS 14 SE Core calls Courier program 1421 version 1 (`SendMsgClientImpl`: SendMessage [CARDINAL, XString, CARDINAL] and SendTextMessage [CARDINAL, XString, XString, CARDINAL], each returning a CARDINAL) and program 2552 version 1 (`SendMsgClient2Impl`, answered by the native `docsvs/p2552.v1`). Both are SDS plumbing between the GlobalView Services and the UNIX side ("SendDataToTool"); no Services 11.2 module exports either, so Drongo has nothing to answer.
+
 LogWatch (32): SDS 14's `p32.v1` names the procedures: 1 CharsCallBack [LONG, BOOLEAN, BOOLEAN, SEQUENCE OF UNSPECIFIED] (the server calls the watcher back with log text), 2 CheckMyAddr [] , 3 StartWatcher [credentials, verifier, CARDINAL, enumeration, CARDINAL], 4 StopWatcher [enumeration, LONG], 5 CheckLogging and 6 SetLogging [credentials, verifier, CARDINAL, BOOLEAN]. Results: CheckMyAddr [BOOLEAN, BOOLEAN]; StartWatcher [enumeration, LONG]; CheckLogging [enumeration, BOOLEAN, CARDINAL]; CharsCallBack [BOOLEAN]. `p32.v1` is only a bridge: each call is passed to the GlobalView side (`SvsLogWatch1_*`, SE Core's `LogWatch` module, which keeps the Services log) and the watcher is called back with log text (`UnixLogWatcher` adds the UNIX logs). Drongo keeps its log in the Executive's Show Log; serving LogWatch would need the SE Core module read as well. Open.
 
 ## Executive commands
