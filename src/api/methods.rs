@@ -10,10 +10,14 @@ use crate::server::{Refused, Run, Server};
 use serde_json::{json, Map, Value};
 use std::sync::Arc;
 
+mod adobe;
+mod cms;
 mod files;
+mod gws;
 mod its;
 mod librarian;
 pub(crate) mod more;
+mod rbs;
 mod sms;
 pub use more::{base64, unbase64, API_VERSION, MAX_PAYLOAD};
 
@@ -220,6 +224,29 @@ pub static METHODS: &[Method] = &[
     m("librarian.libjects", Scope::Read, "A database's libjects by name and who has each checked out {database, after?, limit? (1000)} -> {libjects, more}.", librarian::librarian_libjects),
     m("librarian.libject.checkin", Scope::Operate, "Check a libject in without new contents {database, name}.", librarian::librarian_libject_checkin),
     m("librarian.backup", Scope::Operate, "Back up every database that has a backup path now -> [{database, ok, error?}].", librarian::librarian_backup),
+    m("rbs.status", Scope::Read, "The Remote Batch Service's name, port, the partner it runs with and how received data is taken now.", rbs::rbs_status),
+    m("rbs.partners", Scope::Read, "Communication partners, as Show Partner shows them (the SIGNON statement to admin tokens only).", rbs::rbs_partners),
+    m("rbs.statistics", Scope::Read, "Show Statistics {sinceReset?} -> {counts, text, started, since, now}.", rbs::rbs_statistics),
+    m("rbs.statistics.reset", Scope::Operate, "Reset the incremental statistics, while the service is started.", rbs::rbs_statistics_reset),
+    m("rbs.partner.delete", Scope::Admin, "Delete a communication partner while the service is started {name}.", rbs::rbs_partner_delete),
+    m("rbs.port.put", Scope::Admin, "Add or change the RS-232-C port while the service is started {port: {name, description?, duplex (full, half), speed, autodialer, autostart, address}}.", rbs::rbs_port_put),
+    m("rbs.port.delete", Scope::Admin, "Delete the RS-232-C port while the service is started.", rbs::rbs_port_delete),
+    m("rbs.interpretation.set", Scope::Admin, "Set Interpretation until the service stops {interpretation: {default, fileType?, dcn? ({print, punch} or null), etx?}}; each interpretation is dp, wp, xns or uninterpreted.", rbs::rbs_interpretation_set),
+    m("gws.status", Scope::Read, "The 850/860 Gateway Service's configuration, line state and statistics.", gws::gws_status),
+    m("gws.config.put", Scope::Admin, "Add or change the configuration while the service is started {clerk, duplex? (full, half), speed?, address}.", gws::gws_config_put),
+    m("gws.config.delete", Scope::Admin, "Delete the configuration while the service is started.", gws::gws_config_delete),
+    m("cms.status", Scope::Read, "The Communications Monitoring Service's profile, the ports it can watch, the working logs and whether logging.", cms::cms_status),
+    m("cms.profile.set", Scope::Admin, "Change the monitoring profile while the service is started; logging stops {profile: {protocol?, level?, bytes?, entries?, comment?, statistics?, format?, line?, logName?, remote? ({dir, maxLogs, every} or null)}}.", cms::cms_profile_set),
+    m("cms.logging.start", Scope::Operate, "Start Logging into the next working log -> {log, lineReset}.", cms::cms_logging_start),
+    m("cms.logging.stop", Scope::Operate, "Stop Logging.", cms::cms_logging_stop),
+    m("cms.log", Scope::Read, "A working log as Show Log shows it {log: 1 or 2, format? (hex, octal, ascii, ebcdic)} -> {text, entries}.", cms::cms_log),
+    m("adobe.systems", Scope::Read, "The Adobe Service's clients in a call and its AR systems, with their parameters, fields and update lists.", adobe::adobe_systems),
+    m("adobe.system.set", Scope::Admin, "Change an AR system's location, next submit number or update times while the service is started {name, host?, directory?, nextSubmit?, start?, stop? (hh:mm:ss)}.", adobe::adobe_system_set),
+    m("adobe.system.register", Scope::Admin, "Register an AR system in the Clearinghouse {name (fully qualified)}.", adobe::adobe_system_register),
+    m("adobe.system.unregister", Scope::Admin, "Unregister an AR system {name (fully qualified)}.", adobe::adobe_system_unregister),
+    m("adobe.system.update", Scope::Operate, "Put an AR system's ARs on its update list: all, or {first, last}.", adobe::adobe_system_update),
+    m("adobe.system.description", Scope::Read, "An AR system's description file {name} -> {text}.", adobe::adobe_system_description),
+    m("adobe.system.destroy", Scope::Admin, "Destroy an AR system while the service is not started {name}.", adobe::adobe_system_destroy),
     m("tokens.list", Scope::Admin, "Management tokens (never their secrets).", tokens_list),
     m("tokens.create", Scope::Admin, "Make a token {name, scope}; the secret is shown once.", tokens_create),
     m("tokens.delete", Scope::Admin, "Take a token away {name}.", tokens_delete),

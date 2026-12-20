@@ -704,3 +704,182 @@ fn librarian_databases_are_made_set_registered_and_destroyed_through_the_api() {
     let r = call(&s, &operate, "librarian.libjects", json!({"database": "Sources"}));
     assert_eq!(r["error"]["message"], "No such database.", "{r}");
 }
+
+/// A call that was not refused.
+fn done(r: Value) {
+    assert!(r.get("error").is_none(), "{r}");
+}
+
+#[test]
+fn the_remote_batch_services_port_partners_interpretation_and_statistics_are_managed_while_it_is_started() {
+    use crate::catalog::Service;
+    let s = server("rbs");
+    let admin = token(&s, "Admin", Scope::Admin);
+    let read = token(&s, "Watcher", Scope::Read);
+    let operate = token(&s, "Operator", Scope::Operate);
+    let port = json!({"port": {"name": "Line A", "duplex": "half", "speed": "4800 bps", "autostart": true, "address": "127.0.0.1:3780"}});
+    s.stop_service(Service::RemoteBatch).unwrap();
+    let r = call(&s, &admin, "rbs.port.put", port.clone());
+    assert_eq!(r["error"]["message"], "Remote Batch Service is not started.", "{r}");
+    s.start_service(Service::RemoteBatch).unwrap();
+
+    // The 850/860 Gateway holds the local port: an autostarted port is refused, as Add Port refuses it.
+    s.gws.set_config(Some(&crate::gws::Config { clerk: "Clerk:Drongo:Xerox".into(), address: "127.0.0.1:8600".into(), ..Default::default() })).unwrap();
+    let r = call(&s, &admin, "rbs.port.put", port.clone());
+    assert_eq!(r["error"]["code"], methods::REFUSED, "{r}");
+    s.gws.set_config(None).unwrap();
+    let r = call(&s, &admin, "rbs.port.put", port);
+    assert_eq!(r["result"]["speed"], "4800 bps", "{r}");
+    let r = call(&s, &admin, "rbs.port.put", json!({"port": {"address": "nowhere"}}));
+    assert_eq!(r["error"]["code"], methods::INVALID_PARAMS, "{r}");
+    let st = call(&s, &read, "rbs.status", json!({}));
+    assert_eq!((st["result"]["port"]["name"].as_str(), st["result"]["port"]["duplex"].as_str()), (Some("Line A"), Some("half")), "{st}");
+
+    // Partners, the SIGNON statement shown to admin tokens only.
+    let p = crate::rbs::Partner { name: "MVS".into(), file_service: "FS:Drongo:Xerox".into(), submission: "Jobs".into(), output: "Output".into(), signon: Some(("/*SIGNON REMOTE1".into(), "/*SIGNOFF".into())), ..Default::default() };
+    s.rbs.put_partner(None, &p).unwrap();
+    let a = call(&s, &admin, "rbs.partners", json!({}));
+    assert_eq!(a["result"][0]["signon"], "/*SIGNON REMOTE1", "{a}");
+    let r = call(&s, &read, "rbs.partners", json!({}));
+    assert_eq!((r["result"][0]["signon"].as_bool(), r["result"][0]["signoff"].as_str()), (Some(true), Some("/*SIGNOFF")), "{r}");
+    assert_eq!(r["result"][0]["device"], "3780");
+
+    let r = call(&s, &admin, "rbs.interpretation.set", json!({"interpretation": {"default": "wp", "dcn": {"print": "dp", "punch": "xns"}, "etx": true}}));
+    assert_eq!(r["result"]["default"], "wp", "{r}");
+    assert_eq!(s.rbs.interpretation().map(|i| (i.default, i.dcn, i.etx)), Some((crate::rbs::Interp::Wp, Some((crate::rbs::Interp::Dp, crate::rbs::Interp::Xns)), true)));
+    let r = call(&s, &admin, "rbs.interpretation.set", json!({"interpretation": {"default": "pdf"}}));
+    assert_eq!(r["error"]["code"], methods::INVALID_PARAMS, "{r}");
+
+    s.rbs.stats().counts.jobs_sent = 3;
+    let r = call(&s, &read, "rbs.statistics", json!({}));
+    assert_eq!(r["result"]["counts"]["jobsSent"], 3, "{r}");
+    assert!(r["result"]["text"].as_str().unwrap().starts_with("REMOTE BATCH SERVICE STATISTICS\n"), "{r}");
+    assert_eq!(call(&s, &read, "rbs.statistics.reset", json!({}))["error"]["code"], methods::FORBIDDEN);
+    done(call(&s, &operate, "rbs.statistics.reset", json!({})));
+    let r = call(&s, &read, "rbs.statistics", json!({"sinceReset": true}));
+    assert_eq!(r["result"]["counts"]["jobsSent"], 0, "the reset counts from now: {r}");
+
+    let r = call(&s, &admin, "rbs.partner.delete", json!({"name": "Nobody"}));
+    assert_eq!(r["error"]["code"], methods::REFUSED, "{r}");
+    done(call(&s, &admin, "rbs.partner.delete", json!({"name": "mvs"})));
+    assert!(s.rbs.partners().is_empty());
+    done(call(&s, &admin, "rbs.port.delete", json!({})));
+    assert!(s.rbs.port().is_none());
+    assert_eq!(call(&s, &admin, "rbs.port.delete", json!({}))["error"]["code"], methods::REFUSED, "no port to delete");
+}
+
+#[test]
+fn the_gateways_configuration_is_added_changed_and_deleted_and_its_line_and_statistics_read() {
+    use crate::catalog::Service;
+    let s = server("gws");
+    let admin = token(&s, "Admin", Scope::Admin);
+    let read = token(&s, "Watcher", Scope::Read);
+    let put = json!({"clerk": "Mail Clerk", "speed": "1200 bps", "address": "127.0.0.1:8600"});
+    s.stop_service(Service::Gateway).unwrap();
+    assert_eq!(call(&s, &admin, "gws.config.put", put.clone())["error"]["message"], "850/860 Gateway Service is not started.");
+    s.start_service(Service::Gateway).unwrap();
+
+    // A Remote Batch port holds the line: Add Configuration is refused.
+    s.rbs.set_port(Some(&crate::rbs::Port { name: "Line A".into(), address: "127.0.0.1:3780".into(), ..Default::default() })).unwrap();
+    let r = call(&s, &admin, "gws.config.put", put.clone());
+    assert_eq!(r["error"]["message"], "There is already an active entry assigned to this RS-232C port.", "{r}");
+    s.rbs.set_port(None).unwrap();
+    let r = call(&s, &admin, "gws.config.put", put);
+    assert_eq!((r["result"]["clerk"].as_str(), r["result"]["speed"].as_str()), (Some("Mail Clerk:Drongo:Xerox"), Some("1200 bps")), "{r}");
+    // Change Configuration: what is not given stays.
+    let r = call(&s, &admin, "gws.config.put", json!({"duplex": "half"}));
+    assert_eq!((r["result"]["duplex"].as_str(), r["result"]["address"].as_str()), (Some("half"), Some("127.0.0.1:8600")), "{r}");
+    assert_eq!(call(&s, &admin, "gws.config.put", json!({"speed": "110 bps"}))["error"]["code"], methods::INVALID_PARAMS);
+
+    s.gws.stats().invalid_polls = 2;
+    let st = call(&s, &read, "gws.status", json!({}));
+    assert_eq!(st["result"]["line"], "idle", "{st}");
+    let stats = st["result"]["statistics"].as_array().unwrap();
+    assert_eq!(stats.len(), 32);
+    assert!(stats.iter().any(|x| x["name"] == "invalidPolls" && x["value"] == 2), "{st}");
+    assert_eq!(call(&s, &read, "gws.config.delete", json!({}))["error"]["code"], methods::FORBIDDEN);
+    done(call(&s, &admin, "gws.config.delete", json!({})));
+    assert!(s.gws.config().is_none());
+}
+
+#[test]
+fn the_monitoring_profile_is_set_logging_started_and_stopped_and_a_working_log_read() {
+    use crate::catalog::Service;
+    let s = server("cms");
+    let admin = token(&s, "Admin", Scope::Admin);
+    let read = token(&s, "Watcher", Scope::Read);
+    let operate = token(&s, "Operator", Scope::Operate);
+    s.stop_service(Service::CommunicationsMonitoring).unwrap();
+    assert_eq!(call(&s, &operate, "cms.logging.start", json!({}))["error"]["message"], "Communications Monitoring Service is not started.");
+    s.start_service(Service::CommunicationsMonitoring).unwrap();
+
+    let st = call(&s, &read, "cms.status", json!({}));
+    assert!(st["result"]["ports"].as_array().unwrap().iter().any(|p| p["line"] == 0), "the local port can be watched: {st}");
+    assert_eq!(st["result"]["active"], Value::Null, "{st}");
+    assert_eq!(call(&s, &admin, "cms.profile.set", json!({"profile": {"bytes": 10}}))["error"]["code"], methods::INVALID_PARAMS);
+    assert_eq!(call(&s, &admin, "cms.profile.set", json!({"profile": {"line": 99}}))["error"]["message"], "Illegal line number specified.");
+    let r = call(&s, &admin, "cms.profile.set", json!({"profile": {"bytes": 50, "format": "ascii", "comment": "Line test", "remote": {"dir": "(FS:Drongo:Xerox)Logs", "maxLogs": 5}}}));
+    assert_eq!((r["result"]["bytes"].as_u64(), r["result"]["format"].as_str(), r["result"]["remote"]["every"].as_u64()), (Some(50), Some("ascii"), Some(1)), "{r}");
+    assert_eq!(r["result"]["setBy"], "Admin");
+
+    let r = call(&s, &operate, "cms.logging.start", json!({}));
+    assert_eq!(r["result"]["log"], 1, "{r}");
+    s.cms.capture(crate::cms::LOCAL_LINE, crate::cms::Dir::Get, b"HELLO");
+    let st = call(&s, &read, "cms.status", json!({}));
+    assert_eq!((st["result"]["active"]["log"].as_u64(), st["result"]["active"]["logging"].as_bool()), (Some(1), Some(true)), "{st}");
+    let log = call(&s, &read, "cms.log", json!({"log": 1}));
+    assert!(log["result"]["text"].as_str().unwrap().contains("<HELLO>"), "{log}");
+    let log = call(&s, &read, "cms.log", json!({"log": 1, "format": "hex"}));
+    assert!(log["result"]["text"].as_str().unwrap().contains("<48454C4C4F>"), "{log}");
+    assert_eq!(call(&s, &read, "cms.status", json!({}))["result"]["active"]["logging"], true, "reading a log does not stop logging");
+    done(call(&s, &operate, "cms.logging.stop", json!({})));
+    assert_eq!(s.cms.active(), Some((0, false)));
+
+    // Logging stops when the profile changes; SNA can't be logged here.
+    call(&s, &admin, "cms.profile.set", json!({"profile": {"protocol": "sna"}}));
+    assert_eq!(s.cms.profile().format, crate::cms::Format::Hex, "SNA logs are shown in HEX");
+    let r = call(&s, &operate, "cms.logging.start", json!({}));
+    assert_eq!(r["error"]["message"], "SNA software not loaded. Logging NOT started.", "{r}");
+}
+
+#[test]
+fn adobe_systems_are_listed_changed_registered_queued_for_update_and_destroyed_only_while_stopped() {
+    use crate::catalog::Service;
+    let s = server("adobe");
+    let admin = token(&s, "Admin", Scope::Admin);
+    let read = token(&s, "Watcher", Scope::Read);
+    let operate = token(&s, "Operator", Scope::Operate);
+    let d = crate::adobe::parse_description(&crate::adobe::tests::PERSONNEL.replace("Personnel Records:Domain:Organization", "Personnel Records:Drongo:Xerox")).unwrap();
+    assert!(s.adobe.put(&d).unwrap());
+    let name = d.name.clone();
+
+    let r = call(&s, &read, "adobe.systems", json!({}));
+    let x = r["result"]["systems"][0].clone();
+    assert_eq!((x["name"].as_str(), x["version"].as_u64(), x["registered"].as_bool()), (Some(name.as_str()), Some(1), Some(false)), "{r}");
+    assert_eq!(x["fields"][0]["type"], "arId", "{x}");
+    assert_eq!(r["result"]["clients"], 0);
+
+    let r = call(&s, &admin, "adobe.system.set", json!({"name": name, "host": "FS2:Drongo:Xerox", "directory": "ARs", "nextSubmit": 40, "start": "23:00:00", "stop": "4:00:00"}));
+    assert_eq!((r["result"]["version"].as_u64(), r["result"]["nextSubmit"].as_u64(), r["result"]["start"].as_str()), (Some(2), Some(40), Some("23:00:00")), "a new location is a new version: {r}");
+    assert_eq!(call(&s, &admin, "adobe.system.set", json!({"name": name, "host": "FS2:Drongo:Xerox"}))["error"]["message"], "no directory entered.");
+    assert_eq!(call(&s, &admin, "adobe.system.set", json!({"name": name, "start": "25:00"}))["error"]["message"], "Invalid Time Entered!");
+
+    assert_eq!(call(&s, &admin, "adobe.system.register", json!({"name": "Personnel Records"}))["error"]["message"], "Name not entered in proper format");
+    done(call(&s, &admin, "adobe.system.register", json!({"name": name})));
+    assert!(s.adobe.system(&name).unwrap().registered);
+    assert!(s.chs.retrieve_item(&crate::chs::Name::parse(&name, &crate::chs::Name::default()), crate::chs::property::ADOBE_SERVICE).is_ok());
+
+    let r = call(&s, &operate, "adobe.system.update", json!({"name": name, "first": 4, "last": 24}));
+    assert_eq!(r["result"]["updates"], "4-24", "{r}");
+    assert_eq!(call(&s, &operate, "adobe.system.update", json!({"name": name, "first": 9, "last": 2}))["error"]["message"], "number entered is incorrect");
+    let r = call(&s, &read, "adobe.system.description", json!({"name": name}));
+    assert!(r["result"]["text"].as_str().unwrap().starts_with("[SystemParams]\nSystemName: \"Personnel Records"), "{r}");
+
+    done(call(&s, &admin, "adobe.system.unregister", json!({"name": name})));
+    assert!(!s.adobe.system(&name).unwrap().registered);
+    assert_eq!(call(&s, &admin, "adobe.system.destroy", json!({"name": name}))["error"]["message"], "Stop the Adobe Service first.");
+    s.stop_service(Service::Adobe).unwrap();
+    assert_eq!(call(&s, &admin, "adobe.system.set", json!({"name": name, "nextSubmit": 2}))["error"]["message"], "Adobe Service is not started.");
+    done(call(&s, &admin, "adobe.system.destroy", json!({"name": name})));
+    assert!(s.adobe.systems().is_empty());
+}
