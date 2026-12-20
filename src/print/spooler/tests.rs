@@ -199,3 +199,25 @@ fn every_model_reads_back_as_it_is_kept() {
     }
     assert_eq!(Model::parse("4850-mauve"), None);
 }
+
+/// Printing 3's releaseKey is an Authentication HashedPassword; SDS 14
+/// `NSPrintImpl.Print` puts a key other than 177777B on the job, which the
+/// PS Executive's Release Job lets go with the password: a held request
+/// stays out of the printing order until then, and a wrong password leaves
+/// it held.
+#[test]
+fn a_request_with_a_release_key_is_held_until_released_with_its_password() {
+    let s = spooler("release");
+    s.add_printer("P:D:O").unwrap();
+    s.set_printing("P:D:O", &Switch::Started).unwrap();
+    let o = Options { release_key: Some(crate::xns::authentication::hash("open sesame")), ..Options::default() };
+    let id = s.submit_with("P:D:O", &square(), "Payroll", "x", 1, &o).unwrap();
+    assert_eq!(s.document(id).unwrap().unwrap().status, Status::Held);
+    assert!(s.next().is_none(), "a held job is not printed");
+    assert_eq!(s.documents("P:D:O", false).unwrap().len(), 1, "but it is in the queue");
+    assert_eq!(s.release(id, "wrong").unwrap(), Release::WrongPassword);
+    assert_eq!(s.document(id).unwrap().unwrap().status, Status::Held);
+    assert_eq!(s.release(id, "open sesame").unwrap(), Release::Released);
+    assert_ne!(s.document(id).unwrap().unwrap().status, Status::Held);
+    assert_eq!(s.release(id, "open sesame").unwrap(), Release::NotHeld);
+}

@@ -13,6 +13,7 @@ pub const VERSION: u16 = 3;
 /// Remote errors (Printing3.cr).
 const INVALID_PRINT_PARAMETERS: u16 = 2;
 const MASTER_TOO_LARGE: u16 = 3;
+const MEDIUM_UNAVAILABLE: u16 = 4;
 const SERVICE_UNAVAILABLE: u16 = 5;
 const SPOOLING_DISABLED: u16 = 6;
 const SPOOLING_QUEUE_FULL: u16 = 7;
@@ -60,6 +61,8 @@ struct Request {
     sender: String,
     copies: u32,
     options: Options,
+    /// mediumHint's paper, when it is a known size.
+    medium: Option<u16>,
 }
 
 fn read_request(r: &mut Reader) -> Result<Option<Request>, Malformed> {
@@ -100,9 +103,7 @@ fn read_request(r: &mut Reader) -> Result<Option<Request>, Malformed> {
                 }
                 match r.word()? {
                     0 => {}
-                    1 => {
-                        r.word()?;
-                    }
+                    1 => q.medium = Some(r.word()?),
                     2 => {
                         r.word()?;
                         r.word()?;
@@ -118,8 +119,10 @@ fn read_request(r: &mut Reader) -> Result<Option<Request>, Malformed> {
                     _ => return Ok(None),
                 }
             }
+            // releaseKey: 177777B is none.
             7 => {
-                r.word()?;
+                let k = r.word()?;
+                q.options.release_key = (k != 0xffff).then_some(k);
             }
             8 | 9 => {
                 r.bool()?;
@@ -176,6 +179,17 @@ impl Service {
                 let Some(q) = read_request(r)? else { return Ok(abort(INVALID_PRINT_PARAMETERS)) };
                 if printer.queuing != Switch::Started {
                     return Ok(abort(SPOOLING_DISABLED));
+                }
+                // A known paper size the printer doesn't have: MediumUnavailable
+                // (SDS 14 `NSPrintImpl.Print` maps the Print Service's code 2 to it).
+                if let Some(m) = q.medium {
+                    let papers = match self.spooler.target(&self.printer) {
+                        Ok(Some(t)) => t.papers.clone(),
+                        _ => vec![paper_number(&printer.paper)],
+                    };
+                    if !papers.contains(&m) {
+                        return Ok(abort(MEDIUM_UNAVAILABLE));
+                    }
                 }
                 let me = self.clone();
                 let queue = move |master: Vec<u8>| -> Outcome {

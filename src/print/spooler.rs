@@ -266,6 +266,20 @@ pub struct Options {
     /// Whom the output is for, named on the banner page (Printing's
     /// recipientName; the sender when empty).
     pub recipient: String,
+    /// The release key (Printing's releaseKey, an Authentication
+    /// HashedPassword): a request with one is held until it is released
+    /// with the password that hashes to it (SDS 14 `NSPrintImpl.Print` puts
+    /// a key other than 177777B on the job; the PS Executive's Release Job
+    /// asks for the password).  None for 177777B, the default.
+    pub release_key: Option<u16>,
+}
+
+/// What Release Job did.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Release {
+    Released,
+    WrongPassword,
+    NotHeld,
 }
 
 const SCHEMA: &str = "
@@ -403,7 +417,7 @@ impl Spooler {
         {
             // Prefixes made before these columns lack them.
             let c = db.lock();
-            for (table, column, kind) in [("printers", "banner", "TEXT NOT NULL DEFAULT 'set'"), ("printers", "power", "TEXT NOT NULL DEFAULT 'full'"), ("printers", "model", "TEXT NOT NULL DEFAULT '4045'"), ("documents", "retried", "INTEGER NOT NULL DEFAULT 0"), ("documents", "finished", "INTEGER NOT NULL DEFAULT 0"), ("documents", "first_page", "INTEGER NOT NULL DEFAULT 0"), ("documents", "last_page", "INTEGER NOT NULL DEFAULT 0"), ("documents", "priority", "INTEGER NOT NULL DEFAULT 1"), ("documents", "recipient", "TEXT NOT NULL DEFAULT ''")] {
+            for (table, column, kind) in [("printers", "banner", "TEXT NOT NULL DEFAULT 'set'"), ("printers", "power", "TEXT NOT NULL DEFAULT 'full'"), ("printers", "model", "TEXT NOT NULL DEFAULT '4045'"), ("documents", "retried", "INTEGER NOT NULL DEFAULT 0"), ("documents", "finished", "INTEGER NOT NULL DEFAULT 0"), ("documents", "first_page", "INTEGER NOT NULL DEFAULT 0"), ("documents", "last_page", "INTEGER NOT NULL DEFAULT 0"), ("documents", "priority", "INTEGER NOT NULL DEFAULT 1"), ("documents", "recipient", "TEXT NOT NULL DEFAULT ''"), ("documents", "release_key", "INTEGER NOT NULL DEFAULT 65535")] {
                 let has: bool = c.prepare(&format!("SELECT 1 FROM pragma_table_info('{table}') WHERE name = '{column}'"))?.exists([])?;
                 if !has {
                     c.execute(&format!("ALTER TABLE {table} ADD COLUMN {column} {kind}"), [])?;
@@ -708,11 +722,15 @@ impl Spooler {
                 },
                 priority: Priority::from_code(r.get(12)?),
                 recipient: r.get(13)?,
+                release_key: match r.get::<_, i64>(14)? {
+                    0xffff => None,
+                    k => Some(k.clamp(0, 0xfffe) as u16),
+                },
             },
         })
     }
 
-    const COLUMNS: &'static str = "id, printer, name, sender, submitted, status, message, pages, copies, finished, first_page, last_page, priority, recipient";
+    const COLUMNS: &'static str = "id, printer, name, sender, submitted, status, message, pages, copies, finished, first_page, last_page, priority, recipient, release_key";
 
     pub fn document(&self, id: i64) -> Result<Option<Document>> {
         let c = self.db.lock();
@@ -723,7 +741,7 @@ impl Spooler {
     /// progress) or, with `done`, those finished too.
     pub fn documents(&self, printer: &str, done: bool) -> Result<Vec<Document>> {
         let c = self.db.lock();
-        let filter = if done { "" } else { "AND status IN (0, 1)" };
+        let filter = if done { "" } else { "AND status IN (0, 1, 8)" };
         let mut q = c.prepare(&format!("SELECT {} FROM documents WHERE printer = ?1 {filter} ORDER BY id LIMIT ?2", Self::COLUMNS))?;
         let v = q.query_map(params![printer, HISTORY], Self::row)?.collect::<std::result::Result<_, _>>()?;
         Ok(v)
@@ -744,8 +762,20 @@ impl Spooler {
         let id = {
             let c = self.db.lock();
             c.execute(
-                "INSERT INTO documents (printer, name, sender, submitted, status, copies, first_page, last_page, priority, recipient) VALUES (?1, ?2, ?3, ?4, 0, ?5, ?6, ?7, ?8, ?9)",
-                params![printer, name, sender, crate::store::now_unix(), copies.clamp(1, 999), o.pages.map_or(0, |p| p.0), o.pages.map_or(0, |p| p.1), o.priority as i64, o.recipient],
+                "INSERT INTO documents (printer, name, sender, submitted, status, copies, first_page, last_page, priority, recipient, release_key) VALUES (?1, ?2, ?3, ?4, ?10, ?5, ?6, ?7, ?8, ?9, ?11)",
+                params![
+                    printer,
+                    name,
+                    sender,
+                    crate::store::now_unix(),
+                    copies.clamp(1, 999),
+                    o.pages.map_or(0, |p| p.0),
+                    o.pages.map_or(0, |p| p.1),
+                    o.priority as i64,
+                    o.recipient,
+                    if o.release_key.is_some() { Status::Held as i64 } else { Status::Pending as i64 },
+                    o.release_key.map_or(0xffff, i64::from)
+                ],
             )?;
             c.last_insert_rowid()
         };
@@ -756,9 +786,21 @@ impl Spooler {
         Ok(id)
     }
 
+    /// Release a held document with its password: it joins the queue when
+    /// the password hashes to its release key.
+    pub fn release(&self, id: i64, password: &str) -> Result<Release> {
+        let Some(d) = self.document(id)?.filter(|d| d.status == Status::Held) else { return Ok(Release::NotHeld) };
+        if d.options.release_key != Some(crate::xns::authentication::hash(password)) {
+            return Ok(Release::WrongPassword);
+        }
+        self.db.lock().execute("UPDATE documents SET status = 0 WHERE id = ?1 AND status = 8", [id])?;
+        self.kick();
+        Ok(Release::Released)
+    }
+
     /// Cancel a queued document; false if it is not in the queue.
     pub fn cancel(&self, id: i64) -> Result<bool> {
-        let n = self.db.lock().execute("UPDATE documents SET status = 7, finished = ?2 WHERE id = ?1 AND status IN (0, 1)", params![id, crate::store::now_unix()])?;
+        let n = self.db.lock().execute("UPDATE documents SET status = 7, finished = ?2 WHERE id = ?1 AND status IN (0, 1, 8)", params![id, crate::store::now_unix()])?;
         self.kick();
         if let Some(d) = self.document(id)? {
             let _ = std::fs::remove_file(self.spool_file(&d));

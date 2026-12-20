@@ -86,3 +86,34 @@ fn printing_version_two_and_unknown_procedures_are_rejected_and_bad_arguments_ne
         }
     }
 }
+
+/// Printing 3's option 7, releaseKey: 177777B (what GlobalView's
+/// RemotePrinting always sends) is no key; any other holds the request.
+#[test]
+fn a_release_key_option_other_than_177777b_holds_the_request() {
+    for (key, want) in [(0xffff, None), (0x1234, Some(0x1234))] {
+        let mut w = Writer::default();
+        w.word(1).word(0).string("Doc");
+        w.word(1).word(7).word(key);
+        let q = read_request(&mut Reader::new(&w.done())).unwrap().unwrap();
+        assert_eq!(q.options.release_key, want);
+    }
+}
+
+/// A mediumHint of a known paper size the printer doesn't have is
+/// MediumUnavailable (4), as SDS 14 `NSPrintImpl.Print` answers; the
+/// printer's own size is taken.
+#[test]
+fn a_medium_hint_for_paper_the_printer_lacks_is_medium_unavailable() {
+    let s = service("medium");
+    let call = |size: u16| {
+        let mut w = Writer::default();
+        w.word(1);
+        w.word(1).word(0).string("Doc");
+        w.word(1).word(5).word(0).word(1).word(size);
+        s.call(3, 0, &w.done())
+    };
+    let Outcome::Abort { error, .. } = call(7) else { panic!("A4 on a Letter printer") };
+    assert_eq!(error, 4);
+    assert!(matches!(call(1), Outcome::ReceiveBulk(_)), "Letter is taken");
+}

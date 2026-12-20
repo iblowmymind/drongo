@@ -34,6 +34,7 @@ pub static COMMANDS: &[Command] = &[
     cmd("List Test Patterns", Access::Anyone, list_test_patterns),
     cmd("Print Test Pattern", Access::Anyone, print_test_pattern),
     started_cmd("Query Target Print Service", Access::Anyone, query_target),
+    cmd("Release Job", Access::LoggedOn, release_job),
     cmd("Rename Print Service", Access::Enabled, rename_print_service),
     cmd("Reset Statistics", Access::Enabled, reset_statistics),
     cmd("Set Banner", Access::Enabled, set_banner),
@@ -220,6 +221,34 @@ fn cancel_document(s: &mut Session) -> Outcome {
         }
     }
     s.say(&format!("{n} document(s) canceled.")).map_err(Stop::from)
+}
+
+/// Release Job (SDS 14 GVDS PS Executive, `PSExecCImpl.ReleaseJob`, its
+/// texts from `PSExecutive.messages`): only at the print server's own
+/// console; pick a held job, type the password that hashes to its release
+/// key.
+fn release_job(s: &mut Session) -> Outcome {
+    if s.remote {
+        return s.say("Jobs may only be released at the Print Server").map_err(Stop::from);
+    }
+    let Some(p) = select_printer(s)? else { return Ok(()) };
+    let held: Vec<_> = s.server.spool.documents(&p.name, false).unwrap_or_default().into_iter().filter(|d| d.status == crate::print::spooler::Status::Held).collect();
+    if held.is_empty() {
+        return s.say("There are no jobs to release.").map_err(Stop::from);
+    }
+    let names: Vec<String> = held.iter().map(|d| format!("{} \t\t {}", d.name, d.sender)).collect();
+    let Some(i) = s.choose("Jobs which require a password", &names)? else { return Ok(()) };
+    if !s.confirm("Release selected job?")? {
+        return Ok(());
+    }
+    let password = s.ask_with("Enter password to release selected job.", super::Echo::Hidden)?;
+    let d = &held[i];
+    match s.server.spool.release(d.id, &password) {
+        Ok(crate::print::spooler::Release::Released) => s.say(&format!("Password correct.  {} released.", d.name)),
+        Ok(crate::print::spooler::Release::WrongPassword) => s.say(&format!("Password incorrect.  {} not released.", d.name)),
+        _ => s.say(&format!("{} is no longer held", d.name)),
+    }
+    .map_err(Stop::from)
 }
 
 /// "Xerox/XC1-1-1/Modern" as the Print Service lists it: "Xerox.XC1-1-1.Modern".
