@@ -596,6 +596,11 @@ Built from Services 11.2 `SMServiceConfig` (`ServerMonitorImpl`, `ServerMonitorN
 
 Still to do: the ESR (event reporting) on Drongo's own servers and program 34, which would let a Services 11 monitor register with Drongo and Drongo's monitor take events.
 
+ESR as read so far from Services 11.2 `ESRConfig` (`ESRRegisterServer`, `ESRRegisterSupport`, `ESRTransmitServer`; no symbols):
+- Courier program 139 version 0, "Event Site Registration" (export in `ESRRegisterServer` entry 11), dispatcher over 10 slots of which 0-4 are procedures. Arguments start with credentials and verifier (`ESRRegisterSupport` entry 1). 0 and 1: credentials, verifier, a CARDINAL, then an 11-word recipient record (`ESRRegisterSupport` entry 2: a Name, a word, a Name, then 6 words, likely an NS address); no results. 0 adds the recipient and saves `EventRecipients.database`, 1 removes it. 2: credentials, verifier → verifier, SEQUENCE OF CARDINAL. 3: credentials, verifier, CARDINAL → verifier, SEQUENCE OF STRING. 4: credentials, verifier, CARDINAL → verifier, SEQUENCE OF recipient record. The Server Monitor registers with the CARDINAL 2 (`SMServiceConfig` around 0x2259).
+- Courier program 140 version 0, "Event Site Notification" (`ESRTransmitServer` entry 8), one procedure (0), whose argument record (entry 3) holds a Name and a choice; not decoded further.
+- Plan: finish the layouts from a real Services 11.2 Server Monitor registering with Drongo during the end-to-end tests (the calls on the wire settle what the words mean), then serve 139/140 and send reports with program 34.
+
 ### Librarian
 
 - Code: Services 11.2 LibrarianService (14 modules, no symbols); the XDE 5.0 "Project Management Librarian" floppy carries the same service, and its Workstation floppy the client tool (LibrarianTool, no symbols).
