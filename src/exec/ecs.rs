@@ -114,30 +114,61 @@ fn ask_port(s: &mut Session, was: Option<&Port>) -> Result<Option<Port>, Stop> {
         }
         }
     };
-    let data_bits = pick(s, "Select number of data bits in each character", DATA_BITS, was.map(|p| p.data_bits))?;
-    let parity = pick(s, "Select parity", PARITIES, was.map(|p| p.parity))?;
-    let stop_bits = pick(s, "Select number of stop bits in each character", STOP_BITS, was.map(|p| p.stop_bits))?;
-    let speed = pick(s, "Select line speed", SPEEDS, was.map(|p| p.speed))?;
-    let full_duplex = pick(s, "The equipment connected to this port is", &["full duplex", "half duplex"], was.map(|p| u8::from(!p.full_duplex)))? == 0;
-    let flow = if yes(s, "Does equipment support XOn/XOff flow control")? {
+    let base = was.cloned().unwrap_or_default();
+    let mut p = Port { name, description, line, usage, ..base };
+    if crate::ecs::hosts::Family::of_use(usage).is_some() {
+        ask_synchronous(s, &mut p, was)?;
+    } else {
+        ask_asynchronous(s, &mut p, was)?;
+    }
+    Ok(Some(p))
+}
+
+/// An asynchronous port's line, flow control, dialer and access.
+fn ask_asynchronous(s: &mut Session, p: &mut Port, was: Option<&Port>) -> Result<(), Stop> {
+    let usage = p.usage;
+    p.data_bits = pick(s, "Select number of data bits in each character", DATA_BITS, was.map(|p| p.data_bits))?;
+    p.parity = pick(s, "Select parity", PARITIES, was.map(|p| p.parity))?;
+    p.stop_bits = pick(s, "Select number of stop bits in each character", STOP_BITS, was.map(|p| p.stop_bits))?;
+    p.speed = pick(s, "Select line speed", SPEEDS, was.map(|p| p.speed))?;
+    p.full_duplex = pick(s, "The equipment connected to this port is", &["full duplex", "half duplex"], was.map(|p| u8::from(!p.full_duplex)))? == 0;
+    p.flow = if yes(s, "Does equipment support XOn/XOff flow control")? {
         let (on, off) = was.and_then(|p| p.flow).unwrap_or((0o21, 0o23));
         Some((octal(s, "Enter OCTAL value for XOn character", on)?, octal(s, "Enter OCTAL value for XOff character", off)?))
     } else {
         None
     };
-    let dce = pick(s, "Should this port behave as a", &["modem (DCE)", "terminal (DTE)"], was.map(|p| u8::from(!p.dce)))? == 0;
-    let autodialer = yes(s, "Does this equipment have autodialer hardware")?;
-    let access = if yes(s, "Is access control desired")? {
+    p.dce = pick(s, "Should this port behave as a", &["modem (DCE)", "terminal (DTE)"], was.map(|p| u8::from(!p.dce)))? == 0;
+    p.autodialer = yes(s, "Does this equipment have autodialer hardware")?;
+    p.access = if yes(s, "Is access control desired")? {
         let g = s.ask_default("Enter the name of the group allowed access to this port", was.map_or("", |p| p.access.as_str()))?;
         if g.is_empty() { String::new() } else { s.server.qualify(&g) }
     } else {
         String::new()
     };
-    let auto_its = usage != 0 && yes(s, "Should dial-in users be automatically connected to the local ITS")?;
+    p.auto_its = usage != 0 && yes(s, "Should dial-in users be automatically connected to the local ITS")?;
     // Drongo's: where the line goes, and where dial-in callers come in.
-    let host = if usage != 1 { s.ask_default("Host address (host:port)", was.map_or("", |p| p.host.as_str()))? } else { String::new() };
-    let dial_in = if usage != 0 { s.ask_default("Dial-in address (host:port)", was.map_or("", |p| p.dial_in.as_str()))? } else { String::new() };
-    Ok(Some(Port { name, description, line, usage, data_bits, parity, stop_bits, speed, full_duplex, flow, dce, autodialer, access, auto_its, host, dial_in }))
+    p.host = if usage != 1 { s.ask_default("Host address (host:port)", was.map_or("", |p| p.host.as_str()))? } else { String::new() };
+    p.dial_in = if usage != 0 { s.ask_default("Dial-in address (host:port)", was.map_or("", |p| p.dial_in.as_str()))? } else { String::new() };
+    Ok(())
+}
+
+/// A host emulation port's synchronous line, as the booklet's IBM 3270
+/// SNA and BSC screens ask it: SDLC lines may dial and say their
+/// encoding and idling; a BSC line is a leased one.  The hosts it reaches
+/// are added with Add ... Host.
+fn ask_synchronous(s: &mut Session, p: &mut Port, was: Option<&Port>) -> Result<(), Stop> {
+    let bits = p.usage != crate::ecs::BSC;
+    p.autodialer = bits && yes(s, "Does this equipment have autodialer hardware")?;
+    if bits {
+        p.nrzi = pick(s, "The equipment connected to this port encodes data using", &["nrz", "nrzi"], was.map(|p| u8::from(p.nrzi)))? == 1;
+        p.idle_flags = pick(s, "The equipment connected to this port idles using", &["marks", "flags"], was.map(|p| u8::from(p.idle_flags)))? == 1;
+    }
+    // A CIU's SNA ports are full duplex only.
+    p.full_duplex = (bits && crate::ecs::ciu_slot(p.line).is_some()) || pick(s, "The equipment connected to this port is", &["full duplex", "half duplex"], was.map(|p| u8::from(!p.full_duplex)))? == 0;
+    p.speed = pick(s, "Select line speed", SPEEDS, was.map(|p| p.speed))?;
+    (p.flow, p.dce, p.access, p.auto_its, p.host, p.dial_in) = (None, false, String::new(), false, String::new(), String::new());
+    Ok(())
 }
 
 fn save(s: &mut Session, was: Option<&str>, p: &Port, done: &str) -> Outcome {
@@ -211,7 +242,14 @@ fn use_text(p: &Port) -> &'static str {
     match p.usage {
         0 => "Asyn OUT",
         1 => "Asyn IN",
-        _ => "Asyn IN/OUT",
+        2 => "Asyn IN/OUT",
+        3 | 4 => "IBM3270",
+        5 => "Siemens9750",
+        6 => "Fujitsu6650",
+        7 => "Hitachi560",
+        8 => "Nec6300",
+        9 => "Univac50",
+        _ => "Unknown",
     }
 }
 
@@ -424,7 +462,7 @@ fn list_cius(s: &mut Session) -> Outcome {
 fn describe_port(s: &mut Session) -> Outcome {
     let Some(p) = choose_port(s, "Which port")? else { return Ok(()) };
     let flow = p.flow.map_or("none".to_string(), |(on, off)| format!("XOff/XOn, XOn: {on:o}, XOff: {off:o}"));
-    let lines = [
+    let mut lines = vec![
         format!("Name: {}", p.name),
         format!("Description: {}", p.description),
         match s.server.ecs.ciu_of(p.line) {
@@ -432,19 +470,38 @@ fn describe_port(s: &mut Session) -> Outcome {
             None => format!("Local port: {}", p.line),
         },
         format!("Port use: {}", USES[usize::from(p.usage).min(USES.len() - 1)]),
-        format!("Data bits/character: {}", DATA_BITS[usize::from(p.data_bits).min(3)]),
-        format!("Parity: {}", PARITIES[usize::from(p.parity).min(2)]),
-        format!("Stop bits: {}", STOP_BITS[usize::from(p.stop_bits).min(1)]),
-        format!("Line speed: {}", SPEEDS[usize::from(p.speed).min(SPEEDS.len() - 1)]),
-        format!("Port duplex: {}", if p.full_duplex { "full duplex" } else { "half duplex" }),
-        format!("Echoing: {}", if p.full_duplex { "application" } else { "terminal" }),
-        format!("Flow control: {flow}"),
-        format!("Port type: {}", if p.dce { "modem (DCE)" } else { "terminal (DTE)" }),
-        format!("Autodialer: {}", if p.autodialer { "RS366" } else { "none" }),
-        format!("Access control: {}", if p.access.is_empty() { "World" } else { &p.access }),
-        format!("Host address: {}", if p.host.is_empty() { "none" } else { &p.host }),
-        format!("Dial-in address: {}", if p.dial_in.is_empty() { "none" } else { &p.dial_in }),
     ];
+    if p.family().is_some() {
+        lines.extend([
+            format!("Line speed: {}", SPEEDS[usize::from(p.speed).min(SPEEDS.len() - 1)]),
+            format!("Port duplex: {}", if p.full_duplex { "full duplex" } else { "half duplex" }),
+        ]);
+        if p.bit_synchronous() {
+            lines.extend([
+                format!("Encoding: {}", if p.nrzi { "nrzi" } else { "nrz" }),
+                format!("Idles using: {}", if p.idle_flags { "flags" } else { "marks" }),
+                format!("Autodialer: {}", if p.autodialer { "RS366" } else { "none" }),
+            ]);
+        }
+        let hosts = s.server.ecs.hosts_on(&p.name).unwrap_or_default();
+        let names: Vec<&str> = hosts.iter().map(|h| h.name.split(':').next().unwrap_or("")).collect();
+        lines.push(format!("Hosts: {}", if names.is_empty() { "none".to_string() } else { names.join(", ") }));
+    } else {
+        lines.extend([
+            format!("Data bits/character: {}", DATA_BITS[usize::from(p.data_bits).min(3)]),
+            format!("Parity: {}", PARITIES[usize::from(p.parity).min(2)]),
+            format!("Stop bits: {}", STOP_BITS[usize::from(p.stop_bits).min(1)]),
+            format!("Line speed: {}", SPEEDS[usize::from(p.speed).min(SPEEDS.len() - 1)]),
+            format!("Port duplex: {}", if p.full_duplex { "full duplex" } else { "half duplex" }),
+            format!("Echoing: {}", if p.full_duplex { "application" } else { "terminal" }),
+            format!("Flow control: {flow}"),
+            format!("Port type: {}", if p.dce { "modem (DCE)" } else { "terminal (DTE)" }),
+            format!("Autodialer: {}", if p.autodialer { "RS366" } else { "none" }),
+            format!("Access control: {}", if p.access.is_empty() { "World" } else { &p.access }),
+            format!("Host address: {}", if p.host.is_empty() { "none" } else { &p.host }),
+            format!("Dial-in address: {}", if p.dial_in.is_empty() { "none" } else { &p.dial_in }),
+        ]);
+    }
     s.say(&lines.join("\n"))?;
     Ok(())
 }
@@ -472,9 +529,19 @@ fn verify(s: &mut Session) -> Outcome {
             s.say(&format!("Name could not be updated in Clearinghouse: Clearinghouse reports {}", super::chs::problem(&e)))?;
         }
     }
+    for f in crate::ecs::hosts::Family::ALL {
+        for h in s.server.ecs.hosts(f).unwrap_or_default().into_iter().filter(|_| f.property().is_some()) {
+            s.say(&format!("Attempting to update entry for {} Host, {}.", f.name(), h.name))?;
+            if let Err(e) = crate::ecs::hosts::register(&s.server.chs, &h, s.server.courier_address()) {
+                s.say(&format!("Name could not be updated in Clearinghouse: Clearinghouse reports {}", super::chs::problem(&e)))?;
+            }
+        }
+    }
     s.say("Clearinghouse entry verification complete.")?;
     Ok(())
 }
+
+pub mod hosts;
 
 #[cfg(test)]
 mod tests;

@@ -1,0 +1,63 @@
+use super::*;
+
+fn host(name: &str, port: &str, controllers: Vec<Controller>) -> Host {
+    Host { family: Family::Ibm3270, name: name.into(), description: "Mainframe".into(), port: port.into(), phone: String::new(), controllers, address: "localhost:23".into() }
+}
+
+fn ports(tag: &str) -> Ports {
+    let d = std::env::temp_dir().join(format!("drongo-hosts-{tag}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    Ports::open(&d).unwrap()
+}
+
+#[test]
+fn hosts_are_kept_with_their_controllers_and_a_default_follows_a_rename() {
+    let p = ports("keep");
+    let c = Controller { address: 193, xid: "054FD".into(), buffer: 265, ports: 4, access: vec!["Marketing".into(), String::new(), String::new(), String::new()], language: ENGLISH_US };
+    p.put_host(None, &host("Dev:Drongo:Xerox", "Sna:Drongo:Xerox", vec![c.clone()])).unwrap();
+    assert_eq!(p.hosts(Family::Ibm3270).unwrap()[0].controllers, [c]);
+    assert!(p.hosts(Family::Siemens9750).unwrap().is_empty(), "families are kept apart");
+    p.set_default_host("Sna:Drongo:Xerox", Family::Ibm3270, "Dev:Drongo:Xerox").unwrap();
+    p.put_host(Some("Dev:Drongo:Xerox"), &host("Prod:Drongo:Xerox", "Sna:Drongo:Xerox", vec![Controller::default()])).unwrap();
+    assert_eq!(p.default_host("Sna:Drongo:Xerox", Family::Ibm3270).unwrap().as_deref(), Some("Prod:Drongo:Xerox"));
+    assert!(p.is_default_host("Prod:Drongo:Xerox").unwrap());
+    assert!(p.delete_host("Prod:Drongo:Xerox").unwrap());
+    assert!(!p.is_default_host("Prod:Drongo:Xerox").unwrap(), "deleting a host takes its assignment too");
+}
+
+#[test]
+fn devices_are_numbered_across_a_hosts_controllers() {
+    let p = ports("devices");
+    let two = |n| Controller { ports: n, ..Controller::default() };
+    let h = host("Dev:Drongo:Xerox", "Sna", vec![two(2), two(3)]);
+    assert_eq!(p.device(&h, 0), Some((0, 0)));
+    assert_eq!(p.device(&h, 2), Some((1, 0)));
+    assert_eq!(p.device(&h, 4), Some((1, 2)));
+    assert_eq!(p.device(&h, 5), None);
+}
+
+#[test]
+fn emulation_is_kept_per_family_and_a_device_is_had_once() {
+    let p = ports("emulation");
+    assert!(!p.emulating(Family::Ibm3270));
+    p.set_emulating(Family::Ibm3270, true).unwrap();
+    assert!(p.emulating(Family::Ibm3270) && !p.emulating(Family::Univac50));
+    let s = p.sessions(Family::Ibm3270);
+    let stop = s.take("Dev", 1).unwrap();
+    assert!(s.take("dev", 1).is_none());
+    assert_eq!(s.active(), 1);
+    s.stop();
+    assert!(stop.load(Ordering::Relaxed));
+    s.give_back("Dev", 1);
+    assert_eq!(s.active(), 0);
+}
+
+#[test]
+fn stored_controllers_out_of_range_are_left_out() {
+    let ok = r#"{"address":1,"xid":"","buffer":265,"ports":8,"access":[],"language":8}"#;
+    let text = format!(r#"[{ok},{{"address":1,"buffer":20,"ports":8,"language":8}},{{"address":1,"buffer":265,"ports":9,"language":8}},{{"address":1,"buffer":265,"ports":2,"language":99}},7]"#);
+    assert_eq!(controllers_from(&text).len(), 1);
+    assert!(controllers_from("not json").is_empty());
+    assert!(phone_ok("9#5551212*") && !phone_ok("555-1212") && !phone_ok(""));
+    assert!(xid_ok("054fd") && !xid_ok("05G") && !xid_ok(""));
+}

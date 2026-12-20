@@ -1,0 +1,417 @@
+//! The hosts the External Communication Service's terminal emulations
+//! reach (Add IBM 3270 Host and its kin): each host is reached through
+//! one of the service's RS-232-C ports, as one or more emulated cluster
+//! controllers (an IBM 3276, a Siemens 8171, ...).  A port may be
+//! assigned a default host, and each family's emulation is started and
+//! stopped on its own while the service runs.
+//!
+//! The prompts, the 27 controller languages and the port uses are the
+//! Services 11.2 External Communication Service's (ECServiceConfig and
+//! CommunicationServicesArea messages), in the order the ECS booklet's
+//! screens give them.  A Drongo server has no synchronous line: an IBM
+//! 3270 host's sessions go to a TN3270 server instead (the host
+//! address), each 3270 data stream record as one message each way.
+
+use super::{Ports, Result};
+use rusqlite::{params, OptionalExtension};
+use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::Arc;
+
+/// The kinds of host the service emulates a controller for.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Family {
+    Ibm3270,
+    Siemens9750,
+    Fujitsu6650,
+    Hitachi560,
+    Nec6300,
+    Univac50,
+}
+
+impl Family {
+    pub const ALL: [Family; 6] = [Family::Ibm3270, Family::Siemens9750, Family::Fujitsu6650, Family::Hitachi560, Family::Nec6300, Family::Univac50];
+
+    /// As the commands name it: "IBM 3270".
+    pub fn name(self) -> &'static str {
+        match self {
+            Family::Ibm3270 => "IBM 3270",
+            Family::Siemens9750 => "Siemens 9750",
+            Family::Fujitsu6650 => "Fujitsu 6650",
+            Family::Hitachi560 => "Hitachi 560",
+            Family::Nec6300 => "NEC 6300",
+            Family::Univac50 => "Univac 50",
+        }
+    }
+
+    /// The controller emulated for it: "3276".
+    pub fn controller(self) -> &'static str {
+        match self {
+            Family::Ibm3270 => "3276",
+            Family::Siemens9750 => "8171",
+            Family::Fujitsu6650 => "6651",
+            Family::Hitachi560 => "560",
+            Family::Nec6300 => "6300",
+            Family::Univac50 => "50",
+        }
+    }
+
+    pub fn index(self) -> u8 {
+        match self {
+            Family::Ibm3270 => 0,
+            Family::Siemens9750 => 1,
+            Family::Fujitsu6650 => 2,
+            Family::Hitachi560 => 3,
+            Family::Nec6300 => 4,
+            Family::Univac50 => 5,
+        }
+    }
+
+    pub fn at(i: u8) -> Option<Family> {
+        Family::ALL.get(usize::from(i)).copied()
+    }
+
+    /// The family a port use (an index into USES) serves.
+    pub fn of_use(usage: u8) -> Option<Family> {
+        match usage {
+            3 | 4 => Some(Family::Ibm3270),
+            5 => Some(Family::Siemens9750),
+            6 => Some(Family::Fujitsu6650),
+            7 => Some(Family::Hitachi560),
+            8 => Some(Family::Nec6300),
+            9 => Some(Family::Univac50),
+            _ => None,
+        }
+    }
+
+    /// The Clearinghouse property its hosts are registered under, where
+    /// CHEntries has one (ibm3270Host, siemens9750Host).
+    pub fn property(self) -> Option<u32> {
+        match self {
+            Family::Ibm3270 => Some(crate::chs::property::IBM3270_HOST),
+            Family::Siemens9750 => Some(crate::chs::property::SIEMENS_9750_HOST),
+            Family::Fujitsu6650 | Family::Hitachi560 | Family::Nec6300 | Family::Univac50 => None,
+        }
+    }
+
+    /// Whether its commands are the Services 11 IBM and Siemens ones
+    /// (Assign ... Default Host, List ... Hosts) rather than the later
+    /// Japanese families' (Assign ... Host, List ... Host).
+    pub fn western(self) -> bool {
+        matches!(self, Family::Ibm3270 | Family::Siemens9750)
+    }
+}
+
+/// The languages an emulated controller can support: variants of EBCDIC
+/// the host must be set to as well.
+pub const LANGUAGES: [&str; 27] = [
+    "Austrian",
+    "Austrian (Alternate)",
+    "Belgian",
+    "Brazilian",
+    "Canadian (French)",
+    "Danish",
+    "Danish (Alternate)",
+    "English (UK)",
+    "English (US)",
+    "Finnish",
+    "Finnish (Alternate)",
+    "French",
+    "German",
+    "German (Alternate)",
+    "International",
+    "Italian",
+    "Japanese (English)",
+    "Japanese (Kana)",
+    "Norwegian",
+    "Norwegian (Alternate)",
+    "Portugese",
+    "Spanish",
+    "Spanish (Alternate)",
+    "Spanish Speaking",
+    "Swedish",
+    "Swedish (Alternate)",
+    "Japanese (Kanji)",
+];
+
+/// English (US), which the booklet says to choose unless told otherwise.
+pub const ENGLISH_US: u8 = 8;
+
+/// The buffer sizes a host takes (PU MAXDATA), and the usual one.
+pub const BUFFERS: std::ops::RangeInclusive<u16> = 60..=512;
+pub const USUAL_BUFFER: u16 = 265;
+/// The ports (devices) an emulated controller has.
+pub const PORTS: std::ops::RangeInclusive<u8> = 1..=8;
+/// The most controllers one host is kept with.
+pub const MAX_CONTROLLERS: usize = 16;
+
+/// One emulated cluster controller of a host.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Controller {
+    /// BSC: 0-31; SDLC: the station address, 1-255.
+    pub address: u8,
+    /// A switched SDLC line's exchange identification (PU IDNUM), in hex.
+    pub xid: String,
+    pub buffer: u16,
+    pub ports: u8,
+    /// The group allowed to use each port; everyone where empty.
+    pub access: Vec<String>,
+    /// An index into LANGUAGES.
+    pub language: u8,
+}
+
+impl Default for Controller {
+    fn default() -> Controller {
+        Controller { address: 1, xid: String::new(), buffer: USUAL_BUFFER, ports: 8, access: Vec::new(), language: ENGLISH_US }
+    }
+}
+
+impl Controller {
+    /// The group allowed on port `n`; empty for everyone.
+    pub fn group(&self, n: u8) -> &str {
+        self.access.get(usize::from(n)).map_or("", String::as_str)
+    }
+}
+
+/// A host, as Add ... Host keeps it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Host {
+    pub family: Family,
+    /// Its Clearinghouse name, "object:domain:organization".
+    pub name: String,
+    pub description: String,
+    /// The RS-232-C port it is reached through.
+    pub port: String,
+    /// The number dialed for it, on a switched line; empty on a leased one.
+    pub phone: String,
+    pub controllers: Vec<Controller>,
+    /// Drongo's: where its sessions go (an IBM 3270 host's TN3270
+    /// server), `host:port`.
+    pub address: String,
+}
+
+/// A phone number as the service takes it: digits and the dialer's
+/// marks (`# * = < >`).
+pub fn phone_ok(s: &str) -> bool {
+    !s.is_empty() && s.len() <= 40 && s.chars().all(|c| c.is_ascii_digit() || "#*=<>".contains(c))
+}
+
+/// An XID as the service takes it: hex digits only (the five of PU IDNUM).
+pub fn xid_ok(s: &str) -> bool {
+    !s.is_empty() && s.len() <= 8 && s.chars().all(|c| c.is_ascii_hexdigit())
+}
+
+pub(super) const SCHEMA: &str = "CREATE TABLE IF NOT EXISTS hosts (
+    name TEXT PRIMARY KEY COLLATE NOCASE, family INTEGER NOT NULL, description TEXT NOT NULL, port TEXT NOT NULL,
+    phone TEXT NOT NULL, controllers TEXT NOT NULL, address TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS default_hosts (port TEXT NOT NULL COLLATE NOCASE, family INTEGER NOT NULL, host TEXT NOT NULL, PRIMARY KEY (port, family));
+CREATE TABLE IF NOT EXISTS emulation (family INTEGER PRIMARY KEY, started INTEGER NOT NULL);";
+
+fn controllers_text(cs: &[Controller]) -> String {
+    let v: Vec<serde_json::Value> = cs
+        .iter()
+        .map(|c| serde_json::json!({"address": c.address, "xid": c.xid, "buffer": c.buffer, "ports": c.ports, "access": c.access, "language": c.language}))
+        .collect();
+    serde_json::Value::Array(v).to_string()
+}
+
+/// The controllers kept as text; what can't be read is left out.
+pub fn controllers_from(text: &str) -> Vec<Controller> {
+    let Ok(serde_json::Value::Array(v)) = serde_json::from_str::<serde_json::Value>(text) else { return Vec::new() };
+    v.iter()
+        .take(MAX_CONTROLLERS)
+        .filter_map(|c| {
+            let n = |k: &str| c.get(k).and_then(serde_json::Value::as_u64);
+            let ports = u8::try_from(n("ports")?).ok().filter(|p| PORTS.contains(p))?;
+            Some(Controller {
+                address: u8::try_from(n("address")?).ok()?,
+                xid: c.get("xid").and_then(|x| x.as_str()).filter(|x| x.is_empty() || xid_ok(x)).unwrap_or("").to_string(),
+                buffer: u16::try_from(n("buffer")?).ok().filter(|b| BUFFERS.contains(b))?,
+                ports,
+                access: c.get("access").and_then(|a| a.as_array()).map(|a| a.iter().take(usize::from(ports)).map(|g| g.as_str().unwrap_or("").chars().take(200).collect()).collect()).unwrap_or_default(),
+                language: u8::try_from(n("language")?).ok().filter(|l| usize::from(*l) < LANGUAGES.len())?,
+            })
+        })
+        .collect()
+}
+
+impl Ports {
+    pub fn hosts(&self, family: Family) -> Result<Vec<Host>> {
+        let c = self.db.lock();
+        let mut q = c.prepare("SELECT name, description, port, phone, controllers, address FROM hosts WHERE family = ?1 ORDER BY name")?;
+        let rows = q.query_map(params![family.index()], |r| {
+            Ok(Host {
+                family,
+                name: r.get(0)?,
+                description: r.get(1)?,
+                port: r.get(2)?,
+                phone: r.get(3)?,
+                controllers: controllers_from(&r.get::<_, String>(4)?),
+                address: r.get(5)?,
+            })
+        })?;
+        Ok(rows.collect::<std::result::Result<_, _>>()?)
+    }
+
+    pub fn host(&self, family: Family, name: &str) -> Result<Option<Host>> {
+        Ok(self.hosts(family)?.into_iter().find(|h| h.name.eq_ignore_ascii_case(name)))
+    }
+
+    /// Any family's host by its name (hosts share the Clearinghouse's
+    /// names, so one name is one host).
+    pub fn any_host(&self, name: &str) -> Result<Option<Host>> {
+        for f in Family::ALL {
+            if let Some(h) = self.host(f, name)? {
+                return Ok(Some(h));
+            }
+        }
+        Ok(None)
+    }
+
+    /// Add a host, or replace the one named `was`; a port's default host
+    /// follows a rename.
+    pub fn put_host(&self, was: Option<&str>, h: &Host) -> Result<()> {
+        let c = self.db.lock();
+        if let Some(w) = was {
+            c.execute("DELETE FROM hosts WHERE name = ?1", params![w])?;
+            c.execute("UPDATE default_hosts SET host = ?1 WHERE host = ?2", params![h.name, w])?;
+        }
+        c.execute(
+            "INSERT INTO hosts (name, family, description, port, phone, controllers, address) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+            params![h.name, h.family.index(), h.description, h.port, h.phone, controllers_text(&h.controllers), h.address],
+        )?;
+        Ok(())
+    }
+
+    pub fn delete_host(&self, name: &str) -> Result<bool> {
+        let c = self.db.lock();
+        c.execute("DELETE FROM default_hosts WHERE host = ?1", params![name])?;
+        Ok(c.execute("DELETE FROM hosts WHERE name = ?1", params![name])? > 0)
+    }
+
+    /// The host a port reaches by default, for a family.
+    pub fn default_host(&self, port: &str, family: Family) -> Result<Option<String>> {
+        let c = self.db.lock();
+        Ok(c.query_row("SELECT host FROM default_hosts WHERE port = ?1 AND family = ?2", params![port, family.index()], |r| r.get(0)).optional()?)
+    }
+
+    pub fn set_default_host(&self, port: &str, family: Family, host: &str) -> Result<()> {
+        self.db.lock().execute(
+            "INSERT INTO default_hosts (port, family, host) VALUES (?1, ?2, ?3) ON CONFLICT (port, family) DO UPDATE SET host = ?3",
+            params![port, family.index(), host],
+        )?;
+        Ok(())
+    }
+
+    /// Whether a host is some port's default.
+    pub fn is_default_host(&self, host: &str) -> Result<bool> {
+        Ok(self.db.lock().prepare("SELECT 1 FROM default_hosts WHERE host = ?1")?.exists(params![host])?)
+    }
+
+    /// Whether a family's emulation is to run while the service does
+    /// (kept across restarts).  Stopping it refuses new sessions; those
+    /// open are ended by the caller, or end by themselves (quiescing).
+    pub fn emulating(&self, family: Family) -> bool {
+        let c = self.db.lock();
+        c.query_row("SELECT started FROM emulation WHERE family = ?1", params![family.index()], |r| r.get::<_, bool>(0)).optional().ok().flatten().unwrap_or(false)
+    }
+
+    pub fn set_emulating(&self, family: Family, on: bool) -> Result<()> {
+        self.db.lock().execute(
+            "INSERT INTO emulation (family, started) VALUES (?1, ?2) ON CONFLICT (family) DO UPDATE SET started = ?2",
+            params![family.index(), on],
+        )?;
+        Ok(())
+    }
+
+    /// A family's sessions now open.
+    pub fn sessions(&self, family: Family) -> Arc<Sessions> {
+        self.emulations.lock().unwrap_or_else(|p| p.into_inner()).entry(family).or_default().clone()
+    }
+
+    /// The hosts, of any family, reached through `port`.
+    pub fn hosts_on(&self, port: &str) -> Result<Vec<Host>> {
+        let mut v = Vec::new();
+        for f in Family::ALL {
+            v.extend(self.hosts(f)?.into_iter().filter(|h| h.port.eq_ignore_ascii_case(port)));
+        }
+        Ok(v)
+    }
+
+    /// The device (terminal address) of `host` a session asks for, as a
+    /// controller and its port: devices are numbered across the host's
+    /// controllers in order.
+    pub fn device(&self, host: &Host, terminal: u16) -> Option<(usize, u8)> {
+        let mut n = terminal;
+        for (i, c) in host.controllers.iter().enumerate() {
+            if n < u16::from(c.ports) {
+                return Some((i, n as u8));
+            }
+            n -= u16::from(c.ports);
+        }
+        None
+    }
+}
+
+/// A family's open sessions: the devices in use, and the sessions'
+/// stop flags.
+#[derive(Debug, Default)]
+pub struct Sessions {
+    open: std::sync::Mutex<Vec<(String, u16, Arc<std::sync::atomic::AtomicBool>)>>,
+    count: AtomicU32,
+}
+
+impl Sessions {
+    /// Take a device of a host; None if it is in use.
+    pub fn take(&self, host: &str, terminal: u16) -> Option<Arc<std::sync::atomic::AtomicBool>> {
+        let mut open = self.open.lock().unwrap_or_else(|p| p.into_inner());
+        if open.iter().any(|(h, t, _)| h.eq_ignore_ascii_case(host) && *t == terminal) {
+            return None;
+        }
+        let stop = Arc::new(std::sync::atomic::AtomicBool::new(false));
+        open.push((host.to_string(), terminal, stop.clone()));
+        self.count.store(open.len() as u32, Ordering::Relaxed);
+        Some(stop)
+    }
+
+    pub fn give_back(&self, host: &str, terminal: u16) {
+        let mut open = self.open.lock().unwrap_or_else(|p| p.into_inner());
+        open.retain(|(h, t, _)| !(h.eq_ignore_ascii_case(host) && *t == terminal));
+        self.count.store(open.len() as u32, Ordering::Relaxed);
+    }
+
+    pub fn active(&self) -> u32 {
+        self.count.load(Ordering::Relaxed)
+    }
+
+    /// End every session.
+    pub fn stop(&self) {
+        for (_, _, f) in self.open.lock().unwrap_or_else(|p| p.into_inner()).iter() {
+            f.store(true, Ordering::Relaxed);
+        }
+    }
+}
+
+/// Register a host in the Clearinghouse, under its family's property
+/// with its description, and this server's address (where its sessions
+/// are had).  Families with no property are kept only here.
+pub fn register(chs: &crate::chs::Database, h: &Host, at: crate::xns::idp::Addr) -> crate::chs::Result<()> {
+    let Some(property) = h.family.property() else { return Ok(()) };
+    let n = crate::chs::Name::parse(&h.name, &crate::chs::Name::default());
+    chs.create_organization(&n.organization)?;
+    chs.create_domain(&n.organization, &n.domain)?;
+    if chs.distinguished(&n).is_none() {
+        chs.create_object(&n)?;
+    }
+    chs.set_item(&n, property, &crate::chs::string_item(&h.description))?;
+    chs.set_item(&n, crate::chs::property::ADDRESS_LIST, &crate::xns::address_item(at))?;
+    Ok(())
+}
+
+/// Whether a name is free for a host: unknown to the Clearinghouse, or
+/// already this host's.
+pub fn name_free(chs: &crate::chs::Database, name: &str, was: Option<&str>) -> bool {
+    was.is_some_and(|w| w.eq_ignore_ascii_case(name)) || chs.lookup(&crate::chs::Name::parse(name, &crate::chs::Name::default())).is_err()
+}
+
+#[cfg(test)]
+mod tests;

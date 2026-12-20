@@ -55,7 +55,8 @@ pub enum Outcome {
 /// What a connection carries once a call has turned it over: data each
 /// way, and attention bytes.
 pub trait Stream: Send {
-    fn data(&mut self, sst: u8, data: &[u8]) -> Vec<Out>;
+    /// Data from the client; `eom` ends a message.
+    fn data(&mut self, sst: u8, data: &[u8], eom: bool) -> Vec<Out>;
     fn attention(&mut self, byte: u8) -> Vec<Out>;
     /// Output waiting to go.
     fn poll(&mut self) -> Vec<Out>;
@@ -315,7 +316,7 @@ impl Session {
     /// Data from the client; what to send back.
     pub fn data(&mut self, sst: u8, data: &[u8], eom: bool, programs: &dyn Dispatch) -> Vec<Out> {
         if let Phase::Stream(s) = &mut self.phase {
-            return s.data(sst, data);
+            return s.data(sst, data, eom);
         }
         let mut out = Vec::new();
         if let Phase::Receiving { data: bulk, .. } = &mut self.phase {

@@ -4,7 +4,7 @@
 //! with Timing Mark Reply and Sync (the user's interrupt) types CTRL-C.
 
 use super::bsp::{self, Closed, Conn, Token};
-use super::xns::gap::{Gate, Gateway};
+use super::xns::gap::{Gate, Gateway, Keys, Terminal};
 use super::PupNet;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
@@ -23,7 +23,11 @@ pub(super) fn listen(net: &Arc<PupNet>, host: u8, gateway: Arc<dyn Gateway>) {
 fn serve(c: &Conn, gateway: &dyn Gateway, log: &dyn Fn(String)) -> Result<(), Closed> {
     let from = format!("Pup {:o}#{:o}#", c.remote.net, c.remote.host);
     let (keys, output) = match gateway.open(Gate::Executive, &from) {
-        Ok(t) => (t.keys, t.output),
+        Ok(Terminal { keys: Keys::Bytes(keys), output }) => (keys, output),
+        Ok(_) => {
+            c.write(b"Executive not available.\r\n")?;
+            return c.flush();
+        }
         Err(why) => {
             c.write(format!("Executive not available ({why:?}).\r\n").as_bytes())?;
             return c.flush();
@@ -92,7 +96,7 @@ mod tests {
                     out.send(vec![k.to_ascii_uppercase()]).ok();
                 }
             });
-            Ok(Terminal { keys, output })
+            Ok(Terminal::bytes(keys, output))
         }
     }
 

@@ -172,6 +172,7 @@ pub static METHODS: &[Method] = &[
     m("ecs.ports", Scope::Read, "RS-232-C ports with their statistics.", ecs_ports),
     m("ecs.port.put", Scope::Admin, "Add or change a port while the service is stopped {port, was?}.", ecs_port_put),
     m("ecs.port.delete", Scope::Admin, "Delete a port while the service is stopped {name}.", ecs_port_delete),
+    m("ecs.hosts", Scope::Read, "The emulated hosts of every family, with their controllers, default ports and whether each family's emulation runs.", ecs_hosts),
     m("irs.circuits", Scope::Read, "Internetwork Routing Service circuits, their state and traffic.", irs_circuits),
     m("irs.routes", Scope::Read, "Networks reached through circuits.", irs_routes),
     m("irs.circuit.put", Scope::Admin, "Add or change a stopped circuit {circuit: {id?, description, kind, autostart, speed, fullDuplex, line, phones, clusternet}}.", irs_circuit_put),
@@ -670,9 +671,31 @@ fn port_json(p: &crate::ecs::Port, stats: &crate::ecs::Statistics) -> Value {
         "use": label(USES, p.usage), "dataBits": label(DATA_BITS, p.data_bits), "parity": label(PARITIES, p.parity),
         "stopBits": label(STOP_BITS, p.stop_bits), "speed": label(SPEEDS, p.speed), "fullDuplex": p.full_duplex,
         "flow": p.flow.map(|(on, off)| json!({"xon": on, "xoff": off})), "dce": p.dce, "autodialer": p.autodialer,
-        "access": p.access, "autoIts": p.auto_its, "host": p.host,
+        "access": p.access, "autoIts": p.auto_its, "host": p.host, "nrzi": p.nrzi, "idleFlags": p.idle_flags,
         "statistics": {"sent": stats.sent.load(Relaxed), "received": stats.received.load(Relaxed), "connections": stats.connections.load(Relaxed), "denied": stats.denied.load(Relaxed), "inUse": stats.in_use.load(Relaxed)},
     })
+}
+
+fn ecs_hosts(c: &Call) -> Result<Value, Fault> {
+    use crate::ecs::hosts::{Family, LANGUAGES};
+    let mut families = Vec::new();
+    for f in Family::ALL {
+        let hosts = c.server.ecs.hosts(f).map_err(|e| refused(e.to_string()))?;
+        let hosts: Vec<Value> = hosts
+            .iter()
+            .map(|h| {
+                let controllers: Vec<Value> = h
+                    .controllers
+                    .iter()
+                    .map(|k| json!({"address": k.address, "xid": k.xid, "buffer": k.buffer, "ports": k.ports, "access": k.access, "language": LANGUAGES.get(usize::from(k.language)).copied().unwrap_or("")}))
+                    .collect();
+                let default = c.server.ecs.default_host(&h.port, f).ok().flatten().is_some_and(|d| d.eq_ignore_ascii_case(&h.name));
+                json!({"name": h.name, "description": h.description, "port": h.port, "phone": h.phone, "address": h.address, "default": default, "controllers": controllers})
+            })
+            .collect();
+        families.push(json!({"family": f.name(), "emulating": c.server.ecs.emulating(f), "sessions": c.server.ecs.sessions(f).active(), "hosts": hosts}));
+    }
+    Ok(Value::Array(families))
 }
 
 fn ecs_ports(c: &Call) -> Result<Value, Fault> {
@@ -708,6 +731,8 @@ fn port_from(v: &Map<String, Value>, base: crate::ecs::Port, qualify: &dyn Fn(&s
     p.dce = flag("dce")?.unwrap_or(p.dce);
     p.autodialer = flag("autodialer")?.unwrap_or(p.autodialer);
     p.auto_its = flag("autoIts")?.unwrap_or(p.auto_its);
+    p.nrzi = flag("nrzi")?.unwrap_or(p.nrzi);
+    p.idle_flags = flag("idleFlags")?.unwrap_or(p.idle_flags);
     match v.get("flow") {
         None => {}
         Some(Value::Null) => p.flow = None,

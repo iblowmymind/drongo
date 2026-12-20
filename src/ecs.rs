@@ -19,7 +19,21 @@ use std::sync::{Arc, Mutex};
 pub type Result<T> = std::result::Result<T, Error>;
 
 /// What a port is for ("Type of use for which port is intended").
-pub const USES: &[&str] = &["Asynchronous Terminal Emulation", "Asynchronous Dial-in", "Asynchronous Terminal Emulation and Dial-in"];
+pub const USES: &[&str] = &[
+    "Asynchronous Terminal Emulation",
+    "Asynchronous Dial-in",
+    "Asynchronous Terminal Emulation and Dial-in",
+    "IBM 3270 SNA Emulation",
+    "IBM 3270 BSC Emulation",
+    "Siemens 9750 MSV1 Emulation",
+    "Fujitsu 6650 Emulation",
+    "Hitachi 560 Emulation",
+    "Nec 6300 Emulation",
+    "Univac 50 Emulation",
+];
+/// The IBM 3270 uses, SDLC/SNA and BSC.
+pub const SNA: u8 = 3;
+pub const BSC: u8 = 4;
 pub const DATA_BITS: &[&str] = &["five", "six", "seven", "eight"];
 pub const PARITIES: &[&str] = &["none", "odd", "even"];
 pub const STOP_BITS: &[&str] = &["one", "two"];
@@ -56,6 +70,10 @@ pub struct Port {
     /// Where dial-in callers come in (Drongo's: a TCP address Telnet
     /// clients call); none if empty.
     pub dial_in: String,
+    /// A bit-synchronous line encodes data NRZI (else NRZ).
+    pub nrzi: bool,
+    /// A bit-synchronous line idles with flags (else marks).
+    pub idle_flags: bool,
 }
 
 impl Default for Port {
@@ -80,17 +98,32 @@ impl Default for Port {
             auto_its: false,
             host: String::new(),
             dial_in: String::new(),
+            nrzi: false,
+            idle_flags: false,
         }
     }
 }
 
 impl Port {
+    /// Asynchronous terminal emulation goes out through it.
     pub fn emulation(&self) -> bool {
-        self.usage != 1
+        matches!(self.usage, 0 | 2)
     }
 
+    /// Asynchronous dial-in callers come in through it.
     pub fn dial_in(&self) -> bool {
-        self.usage != 0
+        matches!(self.usage, 1 | 2)
+    }
+
+    /// The host family whose emulation it carries, if any.
+    pub fn family(&self) -> Option<hosts::Family> {
+        hosts::Family::of_use(self.usage)
+    }
+
+    /// A bit-synchronous (SDLC) line: IBM 3270 SNA and the other
+    /// families' polled lines, not BSC.
+    pub fn bit_synchronous(&self) -> bool {
+        self.family().is_some() && self.usage != BSC
     }
 }
 
@@ -98,8 +131,13 @@ impl Port {
 /// Clearinghouse keeps it for workstations.
 pub fn data_item(p: &Port) -> Vec<u16> {
     let mut w = crate::xns::courier::Writer::default();
-    // Dial-in ports belong to the ITS (2), the rest to terminal emulation (6).
-    let owner = if p.usage == 1 { 2 } else { 6 };
+    // Dial-in ports belong to the ITS (2), host emulation ports to the
+    // hosts (ibm3270Host, 5), the rest to terminal emulation (6).
+    let owner = match p.usage {
+        1 => 2,
+        _ if p.family().is_some() => 5,
+        _ => 6,
+    };
     w.bool(ciu_slot(p.line).is_some()).word(owner).bool(false).word(p.line).word(0);
     w.word(u16::from(!p.full_duplex)).word(if p.autodialer { 4 } else { 0 }).word(u16::from(p.data_bits));
     w.word(u16::from(p.full_duplex)).long(0).word(u16::from(p.flow.is_some()));
@@ -119,8 +157,13 @@ pub struct Statistics {
     pub in_use: AtomicU64,
 }
 
+pub mod hosts;
+pub mod tn3270;
+
 pub struct Ports {
     db: Db,
+    /// Each host family's open sessions.
+    emulations: Mutex<HashMap<hosts::Family, Arc<hosts::Sessions>>>,
     stats: Mutex<HashMap<u16, Arc<Statistics>>>,
     /// The dial-in listeners running: each one's stop flag.
     listening: Mutex<Vec<Arc<AtomicBool>>>,
@@ -177,20 +220,23 @@ pub fn ciu_slot(line: u16) -> Option<(u16, u8)> {
 impl Ports {
     pub fn open(dir: &Path) -> Result<Ports> {
         std::fs::create_dir_all(dir)?;
-        let db = Db::open(&dir.join("config.db"), SCHEMA)?;
+        let db = Db::open(&dir.join("config.db"), &format!("{SCHEMA}\n{}", hosts::SCHEMA))?;
         {
-            // Prefixes made before dial-in addresses lack the column.
+            // Prefixes made before dial-in addresses and synchronous lines
+            // lack the columns.
             let c = db.lock();
-            if !c.prepare("SELECT 1 FROM pragma_table_info('ports') WHERE name = 'dial_in'")?.exists([])? {
-                c.execute("ALTER TABLE ports ADD COLUMN dial_in TEXT NOT NULL DEFAULT ''", [])?;
+            for (column, kind) in [("dial_in", "TEXT NOT NULL DEFAULT ''"), ("nrzi", "INTEGER NOT NULL DEFAULT 0"), ("idle_flags", "INTEGER NOT NULL DEFAULT 0")] {
+                if !c.prepare("SELECT 1 FROM pragma_table_info('ports') WHERE name = ?1")?.exists([column])? {
+                    c.execute(&format!("ALTER TABLE ports ADD COLUMN {column} {kind}"), [])?;
+                }
             }
         }
-        Ok(Ports { db, stats: Mutex::new(HashMap::new()), listening: Mutex::new(Vec::new()) })
+        Ok(Ports { db, emulations: Mutex::new(HashMap::new()), stats: Mutex::new(HashMap::new()), listening: Mutex::new(Vec::new()) })
     }
 
     pub fn ports(&self) -> Result<Vec<Port>> {
         let c = self.db.lock();
-        let mut q = c.prepare("SELECT name, description, line, usage, data_bits, parity, stop_bits, speed, full_duplex, xon, xoff, dce, autodialer, access, auto_its, host, dial_in FROM ports ORDER BY line")?;
+        let mut q = c.prepare("SELECT name, description, line, usage, data_bits, parity, stop_bits, speed, full_duplex, xon, xoff, dce, autodialer, access, auto_its, host, dial_in, nrzi, idle_flags FROM ports ORDER BY line")?;
         let rows = q.query_map([], |r| {
             let flow = match (r.get::<_, Option<u8>>(9)?, r.get::<_, Option<u8>>(10)?) {
                 (Some(a), Some(b)) => Some((a, b)),
@@ -213,6 +259,8 @@ impl Ports {
                 auto_its: r.get(14)?,
                 dial_in: r.get(16)?,
                 host: r.get(15)?,
+                nrzi: r.get(17)?,
+                idle_flags: r.get(18)?,
             })
         })?;
         Ok(rows.collect::<std::result::Result<_, _>>()?)
@@ -234,9 +282,9 @@ impl Ports {
         }
         let (xon, xoff) = p.flow.map_or((None, None), |(a, b)| (Some(a), Some(b)));
         c.execute(
-            "INSERT INTO ports (name, description, line, usage, data_bits, parity, stop_bits, speed, full_duplex, xon, xoff, dce, autodialer, access, auto_its, host, dial_in)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17)",
-            params![p.name, p.description, p.line, p.usage, p.data_bits, p.parity, p.stop_bits, p.speed, p.full_duplex, xon, xoff, p.dce, p.autodialer, p.access, p.auto_its, p.host, p.dial_in],
+            "INSERT INTO ports (name, description, line, usage, data_bits, parity, stop_bits, speed, full_duplex, xon, xoff, dce, autodialer, access, auto_its, host, dial_in, nrzi, idle_flags)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19)",
+            params![p.name, p.description, p.line, p.usage, p.data_bits, p.parity, p.stop_bits, p.speed, p.full_duplex, xon, xoff, p.dce, p.autodialer, p.access, p.auto_its, p.host, p.dial_in, p.nrzi, p.idle_flags],
         )?;
         Ok(())
     }

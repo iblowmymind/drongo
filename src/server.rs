@@ -1156,7 +1156,7 @@ impl crate::xns::gap::Gateway for Gateway {
                         crate::exec::Session::new(server.clone(), &mut t, from, true).run();
                     })
                     .map_err(|_| Refusal::ServiceTooBusy)?;
-                Ok(Terminal { keys, output })
+                Ok(Terminal::bytes(keys, output))
             }
             Gate::Its => {
                 if server.state(crate::catalog::Service::InteractiveTerminal) != Some(Run::Started) {
@@ -1172,7 +1172,7 @@ impl crate::xns::gap::Gateway for Gateway {
                         crate::its::run(server, &mut t);
                     })
                     .map_err(|_| Refusal::ServiceTooBusy)?;
-                Ok(Terminal { keys, output })
+                Ok(Terminal::bytes(keys, output))
             }
             Gate::Line(n) => {
                 if server.state(crate::catalog::Service::ExternalCommunication) != Some(Run::Started) {
@@ -1194,9 +1194,54 @@ impl crate::xns::gap::Gateway for Gateway {
                         stats.in_use.store(0, std::sync::atomic::Ordering::Relaxed);
                     })
                     .map_err(|_| Refusal::ServiceTooBusy)?;
-                Ok(Terminal { keys, output })
+                Ok(Terminal::bytes(keys, output))
+            }
+            Gate::Device { controller, address } => server.open_device(&controller, address, from),
+        }
+    }
+}
+
+impl Server {
+    /// A session with a device of an emulated controller: an IBM 3270
+    /// host's terminal or printer, through its TN3270 server.
+    fn open_device(self: &Arc<Server>, controller: &str, address: u16, from: &str) -> Result<Terminal, Refusal> {
+        use crate::ecs::hosts::Family;
+        if self.state(crate::catalog::Service::ExternalCommunication) != Some(Run::Started) {
+            return Err(Refusal::TransmissionMediumUnavailable);
+        }
+        let host = self.ecs.any_host(&self.qualify(controller)).ok().flatten().ok_or(Refusal::ControllerDoesNotExist)?;
+        if !self.ecs.emulating(host.family) {
+            return Err(Refusal::TransmissionMediumUnavailable);
+        }
+        // Only an IBM 3270 host has a way out (its TN3270 server).
+        if host.family != Family::Ibm3270 || host.address.is_empty() {
+            return Err(Refusal::NoCommunicationHardware);
+        }
+        let (c, port) = self.ecs.device(&host, address).ok_or(Refusal::TerminalAddressInvalid)?;
+        let group = host.controllers[c].group(port);
+        if !group.is_empty() {
+            let who = Name::parse(from, &Name::default());
+            let allowed = self.chs.is_member(&Name::parse(&self.qualify(group), &Name::default()), crate::chs::property::MEMBERS, crate::chs::property::MEMBERS, &who).is_ok_and(|(is, _)| is);
+            if !allowed {
+                return Err(Refusal::UserNotAuthorized);
             }
         }
+        let line = self.ecs.port(&host.port).ok().flatten().map_or(0, |p| p.line);
+        let sessions = self.ecs.sessions(host.family);
+        let stop = sessions.take(&host.name, address).ok_or(Refusal::TerminalAddressInUse)?;
+        let (keys, records) = std::sync::mpsc::channel();
+        let (out_tx, output) = std::sync::mpsc::channel();
+        self.log("External Communication Service", &format!("{from} connected to {} device {address}", host.name));
+        let server = self.clone();
+        std::thread::Builder::new()
+            .name("3270 device".into())
+            .spawn(move || {
+                let stats = server.ecs.statistics(line);
+                crate::ecs::tn3270::bridge(&host.address, records, out_tx, stop, stats, crate::cms::Tap::new(server.cms.clone(), line));
+                server.ecs.sessions(host.family).give_back(&host.name, address);
+            })
+            .map_err(|_| Refusal::ServiceTooBusy)?;
+        Ok(Terminal { keys: crate::xns::gap::Keys::Records(keys), output })
     }
 }
 

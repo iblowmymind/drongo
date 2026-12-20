@@ -103,6 +103,7 @@ impl From<io::Error> for Stop {
 pub type Outcome = Result<(), Stop>;
 
 /// One Executive command.
+#[derive(Clone, Copy)]
 pub struct Command {
     pub words: &'static str,
     /// The service whose context it belongs to; None for server commands,
@@ -317,6 +318,7 @@ impl<'a> Session<'a> {
             .chain(bs::COMMANDS)
             .chain(chs::COMMANDS)
             .chain(ecs::COMMANDS)
+            .chain(ecs::hosts::COMMANDS.iter())
             .chain(irs::COMMANDS)
             .chain(sms::COMMANDS)
             .chain(its::COMMANDS)

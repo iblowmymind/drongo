@@ -1,0 +1,451 @@
+//! The External Communication Service's host commands: Add, Change,
+//! Delete, List and Assign for each emulated host family (IBM 3270,
+//! Siemens 9750, Fujitsu 6650, Hitachi 560, NEC 6300, Univac 50), and
+//! Start and Stop of each family's emulation.  The words are the
+//! Services 11.2 ECServiceConfig messages', typos and all ("Emurated");
+//! the order is the ECS booklet's IBM 3270 BSC and SNA screens'.  A
+//! family's hosts are configured while its emulation is stopped, and its
+//! emulation runs only while the service does.
+
+use super::super::{Access, Command, Outcome, Session, Stop};
+use crate::catalog::Service;
+use crate::ecs::hosts::{self, Controller, Family, Host, BUFFERS, LANGUAGES, PORTS};
+use crate::ecs::{Port, BSC};
+use crate::server::Run;
+
+fn family<const F: u8>() -> Family {
+    Family::at(F).unwrap_or(Family::Ibm3270)
+}
+
+fn ecs_started(s: &Session) -> bool {
+    s.server.state(Service::ExternalCommunication) == Some(Run::Started)
+}
+
+/// A family's emulation is running: the service is started and the
+/// emulation is too.
+fn running(s: &Session, f: Family) -> bool {
+    ecs_started(s) && s.server.ecs.emulating(f)
+}
+
+fn configurable<const F: u8>(s: &Session) -> bool {
+    !running(s, family::<F>())
+}
+
+fn startable<const F: u8>(s: &Session) -> bool {
+    ecs_started(s) && !s.server.ecs.emulating(family::<F>())
+}
+
+fn stoppable<const F: u8>(s: &Session) -> bool {
+    running(s, family::<F>())
+}
+
+const fn cmd(words: &'static str, access: Access, when: fn(&Session) -> bool, run: fn(&mut Session) -> Outcome) -> Command {
+    Command { words, context: Some(Service::ExternalCommunication), access, when, run }
+}
+
+/// One family's seven commands, with its own words for Assign and List.
+macro_rules! family_commands {
+    ($f:literal, $name:literal, $assign:literal, $list:literal) => {
+        [
+            cmd(concat!("Add ", $name, " Host"), Access::Enabled, configurable::<$f>, add::<$f>),
+            cmd($assign, Access::Enabled, configurable::<$f>, assign::<$f>),
+            cmd(concat!("Change ", $name, " Host"), Access::Enabled, configurable::<$f>, change::<$f>),
+            cmd(concat!("Delete ", $name, " Host"), Access::Enabled, configurable::<$f>, delete::<$f>),
+            cmd($list, Access::LoggedOn, super::super::always, list::<$f>),
+            cmd(concat!("Start ", $name, " Emulation"), Access::Enabled, startable::<$f>, start::<$f>),
+            cmd(concat!("Stop ", $name, " Emulation"), Access::Enabled, stoppable::<$f>, stop::<$f>),
+        ]
+    };
+}
+
+const IBM: [Command; 7] = family_commands!(0, "IBM 3270", "Assign IBM 3270 Default Host", "List IBM 3270 Hosts");
+const SIEMENS: [Command; 7] = family_commands!(1, "Siemens 9750", "Assign Siemens 9750 Default Host", "List Siemens 9750 Hosts");
+const FUJITSU: [Command; 7] = family_commands!(2, "Fujitsu 6650", "Assign Fujitsu 6650 Host", "List Fujitsu 6650 Host");
+const HITACHI: [Command; 7] = family_commands!(3, "Hitachi 560", "Assign Hitachi 560 Host", "List Hitachi 560 Host");
+const NEC: [Command; 7] = family_commands!(4, "NEC 6300", "Assign NEC 6300 Host", "List NEC 6300 Host");
+const UNIVAC: [Command; 7] = family_commands!(5, "Univac 50", "Assign Univac 50 Host", "List Univac 50 Host");
+
+pub static COMMANDS: [Command; 42] = {
+    let mut all = [IBM[0]; 42];
+    let families = [IBM, SIEMENS, FUJITSU, HITACHI, NEC, UNIVAC];
+    let mut i = 0;
+    while i < 42 {
+        all[i] = families[i / 7][i % 7];
+        i += 1;
+    }
+    all
+};
+
+fn say(s: &mut Session, text: &str) -> Outcome {
+    s.say(text).map_err(Stop::from)
+}
+
+/// "IBM 3270 Host".
+fn kind(f: Family) -> String {
+    format!("{} Host", f.name())
+}
+
+fn short(name: &str) -> &str {
+    name.split(':').next().unwrap_or("")
+}
+
+/// The family's message when a host is already in the configuration.
+fn exists(f: Family, name: &str) -> String {
+    if f.western() {
+        format!("The {} named {name} already exists in configuration data file.", kind(f))
+    } else {
+        format!("The {} Named {name} is already exists in configuration data file.", kind(f))
+    }
+}
+
+fn not_found(f: Family, name: &str) -> String {
+    let article = if f == Family::Ibm3270 { "An" } else { "A" };
+    format!("{article} {} entry for {name} cannot be found in configuration data file.", kind(f))
+}
+
+fn none_found(f: Family) -> String {
+    format!("No {} Hosts found.", f.name())
+}
+
+/// "Emulated 3276 Controller", or the later families' "Emurated".
+fn controller(f: Family) -> String {
+    format!("Emulated {} Controller", f.controller())
+}
+
+fn another_controller(f: Family) -> String {
+    if f.western() {
+        format!("Add another {} to this {}", controller(f), kind(f))
+    } else {
+        format!("Add Another Emurated {} Controller to this {}", f.controller(), kind(f))
+    }
+}
+
+fn another_host(f: Family) -> String {
+    format!("Add Another {}", kind(f))
+}
+
+fn language_title(f: Family) -> String {
+    if f.western() {
+        format!("Language supported by this {} is", controller(f))
+    } else {
+        format!("Language supported by this {}", controller(f))
+    }
+}
+
+/// The ports a family's hosts can be reached through.
+fn family_ports(s: &Session, f: Family) -> Vec<Port> {
+    s.server.ecs.ports().unwrap_or_default().into_iter().filter(|p| p.family() == Some(f)).collect()
+}
+
+fn choose_port(s: &mut Session, f: Family, current: Option<&str>) -> Result<Option<Port>, Stop> {
+    let ports = family_ports(s, f);
+    if ports.is_empty() {
+        s.say("No RS232C ports found.")?;
+        return Ok(None);
+    }
+    let names: Vec<String> = ports.iter().map(|p| short(&p.name).to_string()).collect();
+    let keep = current.and_then(|c| ports.iter().position(|p| p.name.eq_ignore_ascii_case(c)));
+    let chosen = s.choose("Choose the RS232C port name through which the Host is accessed", &names)?.or(keep);
+    Ok(chosen.map(|i| ports[i].clone()))
+}
+
+/// A number in a range, the current one kept on RETURN.
+fn number<T: std::str::FromStr + std::fmt::Display + PartialOrd + Copy>(s: &mut Session, prompt: &str, range: std::ops::RangeInclusive<T>, current: T) -> Result<T, Stop> {
+    loop {
+        let a = s.ask_default(prompt, &current.to_string())?;
+        match a.trim().parse::<T>() {
+            Ok(v) if range.contains(&v) => return Ok(v),
+            _ => s.say("Please try again.")?,
+        }
+    }
+}
+
+/// One controller's information, as the booklet's screens ask it; None
+/// when it is to be ignored.
+fn ask_controller(s: &mut Session, f: Family, bsc: bool, dial_up: bool, was: &Controller) -> Result<Option<Controller>, Stop> {
+    loop {
+        let mut c = was.clone();
+        // A switched SDLC line names its controller by XID (IBM's, and
+        // Fujitsu's, which ask for it too).
+        if dial_up && matches!(f, Family::Ibm3270 | Family::Fujitsu6650) {
+            c.xid = loop {
+                let x = s.ask_default(&format!("Enter {}'s XID", controller(f)), &was.xid)?;
+                if hosts::xid_ok(x.trim()) {
+                    break x.trim().to_ascii_uppercase();
+                }
+                s.say("Illegal XID. Only Hex digits are allowed.")?;
+            };
+        } else {
+            c.xid.clear();
+        }
+        let (range, text) = if bsc { (0..=31, "0-31") } else { (1..=255, "1-255") };
+        let address = if range.contains(&was.address) { was.address } else { *range.start() };
+        c.address = number(s, &format!("Enter the {}'s address ({text})", controller(f)), range, address)?;
+        let buffers = if bsc { format!("Size of buffers to {} (60..512)", kind(f)) } else { format!("Enter the size of buffers to {} (60-512)", kind(f)) };
+        c.buffer = number(s, &buffers, BUFFERS, was.buffer)?;
+        c.ports = number(s, &format!("Enter the number of ports on the emulated {} Controller (1-8)", f.controller()), PORTS, was.ports)?;
+        c.access = vec![String::new(); usize::from(c.ports)];
+        if s.confirm("Is access control desired?")? {
+            if s.confirm("Is the access control the same for all ports?")? {
+                let g = s.ask_default("Enter the name of the group allowed to access all ports", was.group(0))?;
+                c.access = vec![g.trim().to_string(); usize::from(c.ports)];
+            } else {
+                for n in 0..c.ports {
+                    let g = s.ask_default(&format!("Enter the name of the group allowed access to port {n}"), was.group(n))?;
+                    c.access[usize::from(n)] = g.trim().to_string();
+                }
+            }
+        }
+        let names: Vec<String> = LANGUAGES.iter().map(|l| l.to_string()).collect();
+        c.language = loop {
+            match s.choose(&language_title(f), &names)? {
+                Some(i) => break i as u8,
+                None if usize::from(was.language) < LANGUAGES.len() => break was.language,
+                None => {}
+            }
+        };
+        if s.confirm(&format!("Is all the {} information correct?", controller(f)))? {
+            return Ok(Some(c));
+        }
+        if s.confirm(&format!("Do you wish to ignore this {} information altogether?", controller(f)))? {
+            return Ok(None);
+        }
+    }
+}
+
+/// A host's information; `was` gives the answers to keep.  None when the
+/// name is refused or nothing is to be kept.
+fn ask_host(s: &mut Session, f: Family, was: Option<&Host>) -> Result<Option<Host>, Stop> {
+    let typed = s.ask_default("Name", was.map_or("", |h| short(&h.name)))?;
+    let typed = typed.trim();
+    if typed.is_empty() {
+        return Ok(None);
+    }
+    if typed.contains(['*', ':']) || typed.len() > 40 {
+        s.say("Illegal Character in name.")?;
+        return Ok(None);
+    }
+    let name = s.server.qualify(typed);
+    let renamed = was.is_none_or(|w| !w.name.eq_ignore_ascii_case(&name));
+    if renamed && s.server.ecs.any_host(&name).ok().flatten().is_some() {
+        s.say(&exists(f, typed))?;
+        return Ok(None);
+    }
+    if renamed && !hosts::name_free(&s.server.chs, &name, was.map(|w| w.name.as_str())) {
+        let said = if f == Family::Siemens9750 { format!("{typed} is already registered as an Siemens Host in the Clearinghouse.") } else { format!("{typed} is already in use in the Clearinghouse.") };
+        s.say(&said)?;
+        return Ok(None);
+    }
+    let description = s.ask_default("Description", was.map_or("", |h| h.description.as_str()))?;
+    let Some(port) = choose_port(s, f, was.map(|h| h.port.as_str()))? else { return Ok(None) };
+    let bsc = port.usage == BSC;
+    let phone = if !bsc && s.confirm("Is this a dial-up line?")? {
+        loop {
+            let p = s.ask_default("Enter the phone number to be dialed", was.map_or("", |h| h.phone.as_str()))?;
+            if hosts::phone_ok(p.trim()) {
+                break p.trim().to_string();
+            }
+            s.say("Illegal phone number.\n    \tLegal characters are 0..9 # * = less-than greater-than")?;
+        }
+    } else {
+        String::new()
+    };
+    let mut controllers = Vec::new();
+    let olds = was.map(|h| h.controllers.clone()).unwrap_or_default();
+    loop {
+        let base = olds.get(controllers.len()).cloned().unwrap_or_default();
+        if let Some(c) = ask_controller(s, f, bsc, !phone.is_empty(), &base)? {
+            controllers.push(c);
+        }
+        if controllers.len() >= hosts::MAX_CONTROLLERS || !s.confirm(&format!("{}?", another_controller(f)))? {
+            break;
+        }
+    }
+    if controllers.is_empty() {
+        return Ok(None);
+    }
+    // Drongo's: where the host's sessions go.
+    let address = if f == Family::Ibm3270 { s.ask_default("TN3270 host address (host:port)", was.map_or("", |h| h.address.as_str()))?.trim().to_string() } else { String::new() };
+    Ok(Some(Host { family: f, name, description, port: port.name, phone, controllers, address }))
+}
+
+/// Keep a host and register it; whether it was kept.
+fn save(s: &mut Session, was: Option<&Host>, h: &Host, done: &str) -> Result<bool, Stop> {
+    let f = h.family;
+    if !s.confirm(&format!("Confirm this {} information?", kind(f)))? {
+        return Ok(false);
+    }
+    if let Some(w) = was.filter(|w| !w.name.eq_ignore_ascii_case(&h.name)) {
+        let _ = s.server.chs.delete_object(&crate::chs::Name::parse(&w.name, &crate::chs::Name::default()));
+    }
+    if let Err(e) = s.server.ecs.put_host(was.map(|w| w.name.as_str()), h) {
+        s.say(&format!("Not enough room in configuration data file to add {}.", kind(f)))?;
+        s.server.log("External Communication Service", &e.to_string());
+        return Ok(false);
+    }
+    if f.property().is_some() {
+        match hosts::register(&s.server.chs, h, s.server.courier_address()) {
+            Ok(()) => s.say("Clearinghouse update complete")?,
+            Err(e) => s.say(&format!("Name could not be updated in Clearinghouse: Clearinghouse reports {}", super::super::chs::problem(&e)))?,
+        }
+    }
+    s.say(&format!("Done.  {} ({}) {done}.", short(&h.name), kind(f)))?;
+    Ok(true)
+}
+
+fn add<const F: u8>(s: &mut Session) -> Outcome {
+    let f = family::<F>();
+    loop {
+        if let Some(h) = ask_host(s, f, None)? {
+            save(s, None, &h, "added")?;
+        }
+        if !s.confirm(&format!("{}?", another_host(f)))? {
+            return Ok(());
+        }
+    }
+}
+
+/// Choose one of a family's hosts from the list.
+fn choose_host(s: &mut Session, f: Family) -> Result<Option<Host>, Stop> {
+    let all = s.server.ecs.hosts(f).unwrap_or_default();
+    if all.is_empty() {
+        s.say(&none_found(f))?;
+        return Ok(None);
+    }
+    let names: Vec<String> = all.iter().map(|h| short(&h.name).to_string()).collect();
+    Ok(s.choose(&format!("Possible {} Hosts are", f.name()), &names)?.map(|i| all[i].clone()))
+}
+
+fn change<const F: u8>(s: &mut Session) -> Outcome {
+    let f = family::<F>();
+    let Some(was) = choose_host(s, f)? else { return Ok(()) };
+    if let Some(h) = ask_host(s, f, Some(&was))? {
+        save(s, Some(&was), &h, "changed")?;
+    }
+    Ok(())
+}
+
+fn delete<const F: u8>(s: &mut Session) -> Outcome {
+    let f = family::<F>();
+    let typed = s.ask(&format!("Enter the name of the {} to delete", kind(f)))?;
+    let typed = typed.trim();
+    if typed.is_empty() {
+        return Ok(());
+    }
+    let name = s.server.qualify(typed);
+    let Some(h) = s.server.ecs.host(f, &name).ok().flatten() else { return say(s, &not_found(f, typed)) };
+    if s.server.ecs.is_default_host(&h.name).unwrap_or(false) && !s.confirm(&format!("Warning: {typed} is the default host for a port. Delete it?"))? {
+        return Ok(());
+    }
+    if f.property().is_some() {
+        let n = crate::chs::Name::parse(&h.name, &crate::chs::Name::default());
+        if s.server.chs.delete_object(&n).is_err() && s.server.chs.lookup(&n).is_ok() {
+            let anyway = if f.western() {
+                s.confirm(&format!("{typed} can't be deleted from Clearinghouse. Delete from configuration data file anyway?"))?
+            } else {
+                s.say(&format!("Warning: The {} Host entry for {typed} could not be deleted from the Clearinghouse", f.name().split(' ').next().unwrap_or("")))?;
+                true
+            };
+            if !anyway {
+                return Ok(());
+            }
+        }
+    }
+    let _ = s.server.ecs.delete_host(&h.name);
+    let period = if f.western() { "." } else { "" };
+    say(s, &format!("The {} named {typed} has been deleted{period}", kind(f)))
+}
+
+/// Make one of a port's hosts the one it reaches by default.
+fn assign<const F: u8>(s: &mut Session) -> Outcome {
+    let f = family::<F>();
+    let Some(port) = choose_port(s, f, None)? else { return Ok(()) };
+    let all: Vec<Host> = s.server.ecs.hosts(f).unwrap_or_default().into_iter().filter(|h| h.port.eq_ignore_ascii_case(&port.name)).collect();
+    if all.is_empty() {
+        return say(s, &format!("No {} lists {} as the RS232C port through which it is accessed.", kind(f), short(&port.name)));
+    }
+    let names: Vec<String> = all.iter().map(|h| short(&h.name).to_string()).collect();
+    let Some(i) = s.choose(&format!("Possible {} Hosts are", f.name()), &names)? else { return Ok(()) };
+    if let Err(e) = s.server.ecs.set_default_host(&port.name, f, &all[i].name) {
+        return say(s, &e.to_string());
+    }
+    say(s, "Done.")
+}
+
+fn list<const F: u8>(s: &mut Session) -> Outcome {
+    let f = family::<F>();
+    let all = s.server.ecs.hosts(f).unwrap_or_default();
+    if all.is_empty() {
+        return say(s, &none_found(f));
+    }
+    for h in all {
+        let n = crate::chs::Name::parse(&h.name, &crate::chs::Name::default());
+        let port = s.server.ecs.port(&h.port).ok().flatten();
+        let link = match port.as_ref().map(|p| p.usage) {
+            Some(BSC) => "BSC",
+            _ => "SDLC/SNA",
+        };
+        let mut lines = vec![
+            format!("Name   {}", n.object),
+            format!("Description   {}", h.description),
+            format!("Domain name   {}", n.domain),
+            format!("Organization name   {}", n.organization),
+            format!("RS232C port   {}", short(&h.port)),
+            format!("Link Type   {link}"),
+        ];
+        if !h.phone.is_empty() {
+            lines.push(format!("Phone Number   {}", h.phone));
+        }
+        if s.server.ecs.default_host(&h.port, f).ok().flatten().is_some_and(|d| d.eq_ignore_ascii_case(&h.name)) {
+            lines.push(format!("Default Host for port {}", short(&h.port)));
+        }
+        if !h.address.is_empty() {
+            lines.push(format!("Host address   {}", h.address));
+        }
+        for c in &h.controllers {
+            lines.push(format!("Controller Address   {}", c.address));
+            if !c.xid.is_empty() {
+                lines.push(format!("XID   {}", c.xid));
+            }
+            lines.push(format!("Buffer Size   {}", c.buffer));
+            lines.push(format!("Number of Ports on Controller   {}", c.ports));
+            lines.push(format!("Language   {}", LANGUAGES[usize::from(c.language).min(LANGUAGES.len() - 1)]));
+            for (i, g) in c.access.iter().enumerate().filter(|(_, g)| !g.is_empty()) {
+                lines.push(format!("Access group is {g}. (port {i})"));
+            }
+        }
+        if port.is_none_or(|p| p.family() != Some(f)) {
+            lines.push(format!("Warning:  The RS232C Port specified is not configured for {} Host Emulation.", f.name()));
+        }
+        s.say(&lines.join("\n"))?;
+        s.say("")?;
+    }
+    Ok(())
+}
+
+fn start<const F: u8>(s: &mut Session) -> Outcome {
+    let f = family::<F>();
+    if let Err(e) = s.server.ecs.set_emulating(f, true) {
+        return say(s, &e.to_string());
+    }
+    say(s, &format!("{} Emulation is started.", f.name()))
+}
+
+fn stop<const F: u8>(s: &mut Session) -> Outcome {
+    let f = family::<F>();
+    let disconnect = s.confirm("Disconnect active users?")?;
+    let sessions = s.server.ecs.sessions(f);
+    // New sessions are refused at once; those open are ended, or end by
+    // themselves.
+    if let Err(e) = s.server.ecs.set_emulating(f, false) {
+        return say(s, &e.to_string());
+    }
+    if !disconnect && sessions.active() > 0 {
+        return say(s, &format!("{} Emulation is quiescing.", f.name()));
+    }
+    sessions.stop();
+    say(s, &format!("{} Emulation is stopped.", f.name()))
+}
+
+#[cfg(test)]
+mod tests;

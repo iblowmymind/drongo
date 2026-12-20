@@ -29,7 +29,7 @@ impl Gateway for Shouting {
                 let _ = out.send(vec![k.to_ascii_uppercase()]);
             }
         });
-        Ok(Terminal { keys, output })
+        Ok(Terminal::bytes(keys, output))
     }
 }
 
@@ -162,5 +162,26 @@ fn create_reports_what_it_cannot_give_by_the_versions_error_numbers() {
     for n in 0..40 {
         let junk: Vec<u8> = (0..n).map(|i| (i * 37 + n) as u8).collect();
         let _ = call(dir, Some(gw.as_ref()), 3, 2, &junk);
+    }
+}
+
+#[test]
+fn a_3270_terminal_transport_names_a_device_of_a_host_controller() {
+    let gw = Arc::new(Shouting::default());
+    let programs = programs(gw.clone());
+    let dir = &programs.dir;
+    // sdlcTerminal (6): hostControllerName "Dev", terminal address 3; and
+    // version 2's polledBSCTerminal (4) the same.
+    let sdlc: &[u16] = &[6, 3, 0x4465, 0x7600, 3];
+    assert!(matches!(call(dir, Some(gw.as_ref()), 3, 2, &create(3, &[sdlc])), Outcome::Stream { .. }));
+    assert_eq!(gw.0.lock().unwrap().last(), Some(&Gate::Device { controller: "Dev".into(), address: 3 }));
+    let bsc: &[u16] = &[4, 3, 0x4465, 0x7600, 0];
+    assert!(matches!(call(dir, Some(gw.as_ref()), 2, 2, &create(2, &[bsc])), Outcome::Stream { .. }));
+    assert_eq!(gw.0.lock().unwrap().last(), Some(&Gate::Device { controller: "Dev".into(), address: 0 }));
+    // A controller is what the workstation would be, not what a server
+    // gives: illegal transport.
+    match call(dir, Some(gw.as_ref()), 3, 2, &create(3, &[&[5, 3, 0x4465, 0x7600, 1, 8]])) {
+        Outcome::Abort { error, .. } => assert_eq!(error, 2),
+        o => panic!("{o:?}"),
     }
 }

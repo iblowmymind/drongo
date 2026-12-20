@@ -18,6 +18,8 @@ pub(crate) fn port(name: &str, line: u16, host: &str) -> Port {
         auto_its: false,
         host: host.into(),
         dial_in: String::new(),
+        nrzi: false,
+        idle_flags: false,
     }
 }
 
