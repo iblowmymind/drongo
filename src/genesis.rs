@@ -20,8 +20,9 @@ use crate::prefix::Prefix;
 const MAX_NETWORK: u64 = 0xffff_fffe;
 
 /// A network number as Services and SDS take one: decimal (`1510`), the
-/// Xerox form in groups of three digits (`1-510`; a short group counts
-/// as its value, so `1-34` is 1034), hexadecimal with an `H` or `0x`
+/// Xerox form in groups of three digits (`1-510`).  Services 11.2 drops
+/// the dashes and reads the digits that are left, so `1-34` is 134 (seen
+/// on a real Services 11.2 server, which then shows it as 0-134), hexadecimal with an `H` or `0x`
 /// (`5E6H`, `0x5e6`, as the SDS Genesis file keeps it), or octal with a
 /// `B` (`2746B`, as Mesa writes it).
 pub fn parse_network(text: &str) -> Result<u32, &'static str> {
@@ -35,11 +36,10 @@ pub fn parse_network(text: &str) -> Result<u32, &'static str> {
         u64::from_str_radix(o, 8).ok()
     } else {
         let groups: Vec<&str> = t.split('-').collect();
-        let ok = groups.iter().all(|g| !g.is_empty() && g.bytes().all(|b| b.is_ascii_digit())) && (groups.len() == 1 || groups.iter().all(|g| g.len() <= 3));
-        if !ok {
+        if !groups.iter().all(|g| !g.is_empty() && g.bytes().all(|b| b.is_ascii_digit())) {
             return Err("Invalid network number.");
         }
-        groups.iter().try_fold(0u64, |n, g| n.checked_mul(1000)?.checked_add(g.parse().ok()?))
+        groups.concat().bytes().try_fold(0u64, |n, b| n.checked_mul(10)?.checked_add(u64::from(b - b'0')))
     };
     match n {
         Some(n) if (1..=MAX_NETWORK).contains(&n) => Ok(n as u32),
@@ -64,8 +64,6 @@ pub struct Genesis {
     /// `object:domain:organization`.
     pub server: String,
     pub description: String,
-    /// The processor number, if not one Drongo picks.
-    pub processor: Option<String>,
     pub admin: Admin,
     /// The administrator's home File Service; a bare name is in the
     /// server's domain.  The first volume is made under this name.
@@ -115,9 +113,6 @@ fn check(g: &Genesis) -> Result<(Name, Name, Name), Problem> {
         return Err(problem("admin.password", "A password is at most 40 characters."));
     }
     let fs = qualify("fileService", &g.file_service, &here)?;
-    if let Some(p) = &g.processor {
-        profile::parse_processor(p).ok_or_else(|| problem("processor", "Invalid processor number."))?;
-    }
     if g.description.len() > 100 {
         return Err(problem("description", "A description is at most 100 characters."));
     }
@@ -158,7 +153,9 @@ pub fn run(p: &Prefix, g: &Genesis) -> Result<(), Problem> {
     }
     let set = |entry: &str, value: &str| p.set(SERVER, entry, value).map_err(|e| failed(&e));
     set("Network Number", &g.network.to_string())?;
-    set("Processor Number", &g.processor.as_deref().and_then(profile::parse_processor).map_or_else(pick_processor, profile::format_processor))?;
+    // The processor number only has to be unique on the network: Drongo
+    // picks one rather than asking.
+    set("Processor Number", &pick_processor())?;
     set("Server Description", g.description.trim())?;
     // The name goes last: it is what marks genesis done.
     set("Server Name", &server.to_string())?;
@@ -229,7 +226,7 @@ pub fn dialog(p: &Prefix, term: &mut dyn Term) -> Result<(), Stop> {
         if !yes(term, "Confirm this User information? (Y/N)")? {
             continue;
         }
-        let g = Genesis { network, server: server.clone(), description: description.clone(), processor: None, admin: Admin { name, password, description: admin_description }, file_service };
+        let g = Genesis { network, server: server.clone(), description: description.clone(), admin: Admin { name, password, description: admin_description }, file_service };
         match run(p, &g) {
             Ok(()) => {
                 let n = p.get(SERVER, "Server Name").unwrap_or_default();
@@ -259,10 +256,10 @@ mod tests {
 
     #[test]
     fn network_numbers_are_read_in_every_form_services_and_sds_write() {
-        for (text, n) in [("1510", 1510), ("1-510", 1510), ("1-34", 1034), ("0-066", 66), ("8-056", 8056), ("5E6H", 0x5e6), ("0x5e6", 0x5e6), ("2746B", 0o2746), (" 4-294-967-294 ", 0xffff_fffe)] {
+        for (text, n) in [("1510", 1510), ("1-510", 1510), ("1-34", 134), ("1-5000", 15000), ("0-066", 66), ("8-056", 8056), ("5E6H", 0x5e6), ("0x5e6", 0x5e6), ("2746B", 0o2746), (" 4-294-967-294 ", 0xffff_fffe)] {
             assert_eq!(parse_network(text), Ok(n), "{text}");
         }
-        for bad in ["", "0", "4-294-967-295", "1--5", "-1", "1-5000", "12ab", "9B", "1.5"] {
+        for bad in ["", "0", "4-294-967-295", "1--5", "-1", "12ab", "9B", "1.5"] {
             assert!(parse_network(bad).is_err(), "{bad}");
         }
     }
@@ -278,7 +275,6 @@ mod tests {
             network: 1510,
             server: "Foxdale:OurDomain:OurOrg".into(),
             description: "FS-Foxdale, 2nd Floor, East Wing".into(),
-            processor: None,
             admin: Admin { name: "Matthew Bennett".into(), password: "secret".into(), description: "Administrator".into() },
             file_service: "Foxdale FS".into(),
         }
@@ -313,11 +309,11 @@ mod tests {
         let keys = "1-34\rFoxdale:OurDomain:OurOrg\rFS-Foxdale\ry\rMatthew\rBennett\rsecret\rsecret\rAdministrator\rFoxdale FS\ry\r";
         let mut t = exec::term::Script::typing(keys);
         dialog(&p, &mut t).unwrap();
-        assert!(t.out.starts_with("Network number not available.\nPlease enter network number\n    Network number:  1-34\nServer is attached to network number 1-034.\n"), "{}", t.out);
+        assert!(t.out.starts_with("Network number not available.\nPlease enter network number\n    Network number:  1-34\nServer is attached to network number 0-134.\n"), "{}", t.out);
         assert!(t.out.contains("Password:  ******\nPassword again:  ******\n"), "{}", t.out);
         assert!(!t.out.contains("secret"), "{}", t.out);
         assert!(done(&p));
-        assert_eq!(p.get(SERVER, "Network Number").as_deref(), Some("1034"));
+        assert_eq!(p.get(SERVER, "Network Number").as_deref(), Some("134"));
     }
 
     #[test]

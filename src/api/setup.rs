@@ -219,7 +219,6 @@ fn run(ctx: &Ctx, p: &Value) -> Result<Value, Failure> {
         network,
         server: format!("{}:{}:{}", server.trim(), domain.trim(), organization.trim()),
         description: p.get("description").and_then(Value::as_str).unwrap_or("").to_string(),
-        processor: p.get("processor").and_then(Value::as_str).map(str::to_string),
         admin: Admin { name: a("name")?, password: a("password")?, description: admin.get("description").and_then(Value::as_str).unwrap_or("").to_string() },
         file_service: text("fileService")?,
     };
@@ -272,11 +271,12 @@ mod tests {
         assert_eq!(call(s.addr, "drongo-wrong", "genesis.status", Value::Null)["error"]["code"], methods::UNAUTHORIZED);
         assert_eq!(call(s.addr, &s.token, "genesis.status", Value::Null)["result"], json!({"done": false}));
         assert_eq!(call(s.addr, &s.token, "services.list", Value::Null)["error"]["code"], NOT_SET_UP);
-        assert_eq!(call(s.addr, &s.token, "genesis.parseNetwork", json!({"text": "1-34"}))["result"], json!({"network": 1034, "text": "1-034"}));
+        assert_eq!(call(s.addr, &s.token, "genesis.parseNetwork", json!({"text": "1-34"}))["result"], json!({"network": 134, "text": "0-134"}));
         let mut g = json!({"network": "1-510", "server": "Foxdale", "domain": "", "organization": "OurOrg", "admin": {"name": "Matthew Bennett", "password": "secret"}, "fileService": "Foxdale FS"});
         let r = call(s.addr, &s.token, "genesis.run", g.clone());
         assert_eq!((&r["error"]["code"], &r["error"]["data"]["field"]), (&json!(methods::INVALID_PARAMS), &json!("domain")), "{r}");
         g["domain"] = json!("OurDomain");
+        g["processor"] = json!("01-02-03-04-05-06");
         let r = call(s.addr, &s.token, "genesis.run", g.clone());
         assert_eq!(r["result"]["server"], "Foxdale:OurDomain:OurOrg", "{r}");
         assert_eq!(r["result"]["network"], 1510);
@@ -286,5 +286,7 @@ mod tests {
         let p = Prefix::open(&d).unwrap();
         assert_eq!(tokens::check(&p.config, &manager).map(|t| t.scope), Some(tokens::Scope::Admin));
         assert!(genesis::done(&p));
+        let processor = p.get(SERVER, "Processor Number").unwrap();
+        assert!(processor.starts_with("00-00-AA-"), "genesis picks the processor number itself, whatever it is sent: {processor}");
     }
 }
