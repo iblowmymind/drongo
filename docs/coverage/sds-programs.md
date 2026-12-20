@@ -289,8 +289,8 @@ Drongo: src/xns/filing
 | cour_register_helper | yes | yes | **open** |
 | cour_rem_addr_req |  | yes | **open** |
 | cour_reset_uid | yes | yes | **open** |
-| Cour_Retrieve_Item | yes | yes | **open** |
 | cour_retrieve_item | yes | yes | **open** |
+| Cour_Retrieve_Item | yes | yes | **open** |
 | cour_send_call | yes | yes | **open** |
 | cour_send_call_get_ret | yes | yes | **open** |
 | cour_send_noproc_return | yes | yes | **open** |
@@ -518,10 +518,10 @@ Drongo: src/xns/filing
 | FS_Logon | yes | yes | checked (unknown volume serviceUnavailable; strong verifier 36000 s, ticks+1 returned (carry into time)) |
 | FS_Move | yes | yes | checked (fileInUse, rights, loop) |
 | FS_Open | yes | yes | checked (missing fileID, directoryRequired, fileID/name/pathname order, locks fileInUse) |
-| FS_Replace | yes | yes | checked (forbidden, immediate only, write, created and modified renewed) |
-| FS_ReplaceBytes | yes | yes | checked (immediate only, write, created and modified renewed) |
+| FS_Replace | yes | yes | checked (forbidden, immediate only, write, created and modified renewed, dataSize and checksum taken and dropped) |
+| FS_ReplaceBytes | yes | yes | checked (immediate only, write, created and modified renewed; Filing 4 too, end of file 0x1FFFFFFF) |
 | FS_Retrieve | yes | yes | checked (immediate only, read, LF to CR for text) |
-| FS_RetrieveBytes | yes | yes | checked (immediate only, read, range unreasonable, fileDamaged) |
+| FS_RetrieveBytes | yes | yes | checked (immediate only, read, range unreasonable, fileDamaged; Filing 4 too, end of file 0x1FFFFFFF) |
 | FS_Serialize | yes | yes | checked (read on subtree, immediate only) |
 | fs_stat | yes | yes | **open** |
 | FS_Store | yes | yes | checked (forbidden, immediate only, add on directory) |
@@ -1388,8 +1388,8 @@ Drongo: src/xns/filing
 | cour_register_helper | yes | yes | **open** |
 | cour_rem_addr_req |  | yes | **open** |
 | cour_reset_uid | yes | yes | **open** |
-| Cour_Retrieve_Item | yes | yes | **open** |
 | cour_retrieve_item | yes | yes | **open** |
+| Cour_Retrieve_Item | yes | yes | **open** |
 | cour_send_call | yes | yes | **open** |
 | cour_send_call_get_ret | yes | yes | **open** |
 | cour_send_noproc_return | yes | yes | **open** |
@@ -1616,10 +1616,10 @@ Drongo: src/xns/filing
 | FS_Logon | yes | yes | checked (unknown volume serviceUnavailable; strong verifier 36000 s, ticks+1 returned (carry into time)) |
 | FS_Move | yes | yes | checked (fileInUse, rights, loop) |
 | FS_Open | yes | yes | checked (missing fileID, directoryRequired, fileID/name/pathname order, locks fileInUse) |
-| FS_Replace | yes | yes | checked (forbidden, immediate only, write, created and modified renewed) |
-| FS_ReplaceBytes | yes | yes | checked (immediate only, write, created and modified renewed) |
+| FS_Replace | yes | yes | checked (forbidden, immediate only, write, created and modified renewed, dataSize and checksum taken and dropped) |
+| FS_ReplaceBytes | yes | yes | checked (immediate only, write, created and modified renewed; Filing 4 too, end of file 0x1FFFFFFF) |
 | FS_Retrieve | yes | yes | checked (immediate only, read, LF to CR for text) |
-| FS_RetrieveBytes | yes | yes | checked (immediate only, read, range unreasonable, fileDamaged) |
+| FS_RetrieveBytes | yes | yes | checked (immediate only, read, range unreasonable, fileDamaged; Filing 4 too, end of file 0x1FFFFFFF) |
 | FS_Serialize | yes | yes | checked (read on subtree, immediate only) |
 | fs_stat | yes | yes | **open** |
 | FS_Store | yes | yes | checked (forbidden, immediate only, add on directory) |
@@ -2472,8 +2472,8 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | cour_register_helper |  | yes | **open** |
 | cour_rem_addr_req |  | yes | **open** |
 | cour_reset_uid |  | yes | **open** |
-| Cour_Retrieve_Item |  | yes | **open** |
 | cour_retrieve_item |  | yes | **open** |
+| Cour_Retrieve_Item |  | yes | **open** |
 | cour_send_call |  | yes | **open** |
 | cour_send_call_get_ret |  | yes | **open** |
 | cour_send_noproc_return |  | yes | **open** |

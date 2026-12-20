@@ -25,9 +25,9 @@ FS_UnifyAccessLists	checked	descendants defaulted
 FS_Copy	checked	read on subtree, add on destination, modified/read/temporary/version
 FS_Move	checked	fileInUse, rights, loop
 FS_Retrieve	checked	immediate only, read, LF to CR for text
-FS_RetrieveBytes	checked	immediate only, read, range unreasonable, fileDamaged
-FS_Replace	checked	forbidden, immediate only, write, created and modified renewed
-FS_ReplaceBytes	checked	immediate only, write, created and modified renewed
+FS_RetrieveBytes	checked	immediate only, read, range unreasonable, fileDamaged; Filing 4 too, end of file 0x1FFFFFFF
+FS_Replace	checked	forbidden, immediate only, write, created and modified renewed, dataSize and checksum taken and dropped
+FS_ReplaceBytes	checked	immediate only, write, created and modified renewed; Filing 4 too, end of file 0x1FFFFFFF
 FS_Serialize	checked	read on subtree, immediate only
 FS_Deserialize	read	forbidden, add; serialized format not compared yet
 FS_Find	checked	read on directory
@@ -75,4 +75,4 @@ ServerMonitorImpl	checked	poll by Network Management procedure 1; poll states (e
 NetMgtServiceImplA	checked	Courier program 30 v0 export and dispatcher table
 NetMgtServiceImplB	read	procedures 1 and 2 served; 3, 6-8, 13, 14, 18 not
 NetMgtClientImpl	checked	Create program 30 version 0; poll call
-ListenerImpl	read	socket 24 request codes 1, 3, 5; layout open
+ListenerImpl	checked	socket 24 WSInfo locate, pilotInfo, xdeInfo, rejects (GlobalView 2.3 WSInfo.mesa layouts; src/xns/wsinfo.rs)

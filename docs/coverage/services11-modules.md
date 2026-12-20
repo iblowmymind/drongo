@@ -635,7 +635,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | GreeterMessagesImpl | GreeterConfig | 2 | src/xns/gap.rs, src/exec | **open** |
 | GreeterUserImpl | GreeterConfig | 31 | src/xns/gap.rs, src/exec | **open** |
 
-## Server (2/99)
+## Server (3/99)
 
 | Module | Configuration | Entries | Drongo | Status |
 |---|---|---|---|---|
@@ -670,7 +670,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | IndexEntryImpl | ServicesBaseConfig/IndexConfig | 18 | src/volumes.rs | **open** |
 | IndexMgrImpl | ServicesBaseConfig/IndexConfig | 47 | src/volumes.rs | **open** |
 | JobImpl | ServicesBaseConfig/LockConfig | 56 | src/server.rs | **open** |
-| ListenerImpl | ServicesBaseConfig/NetMgtServiceConfig | 14 | src/exec (statistics commands) | read (socket 24 request codes 1, 3, 5; layout open) |
+| ListenerImpl | ServicesBaseConfig/NetMgtServiceConfig | 14 | src/exec (statistics commands) | checked (socket 24 WSInfo locate, pilotInfo, xdeInfo, rejects (GlobalView 2.3 WSInfo.mesa layouts; src/xns/wsinfo.rs)) |
 | LockImpl | ServicesBaseConfig/LockConfig | 20 | src/server.rs | **open** |
 | LogDisplayImpl | DistSvcConfig/LogConfig | 12 | src/server.rs (log) | **open** |
 | LogFileImpl | ServicesBaseConfig | 11 | src/server.rs | **open** |
