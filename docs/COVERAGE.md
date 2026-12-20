@@ -144,33 +144,33 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Add File Drawer | yes |  |  | done |
 | Add Foreign Domain | yes |  |  | done (External Mail Gateway, manual-sourced) |
 | Add Foreign Gateway | yes |  |  | done (External Mail Gateway, manual-sourced) |
-| Add Fujitsu 6650 Host |  | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
+| Add Fujitsu 6650 Host |  | yes |  | done (Services 11.2 ECServiceConfig FujiHostPrivateImpl read: name asked again while refused, the SDLC prompts (Services picks SDLC or BSC by the port's line type; Drongo's ports for these families are bit-synchronous, which is open), the Fujitsu 6651's XID prompt and the Hitachi 560 buffer prompt for all four families, "Confirm this ... information?" No starts over; registered under the family's type and property 60) |
 | Add Group | yes |  |  | done |
-| Add Hitachi 560 Host |  | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
+| Add Hitachi 560 Host |  | yes |  | done (Services 11.2 ECServiceConfig FujiHostPrivateImpl read: name asked again while refused, the SDLC prompts (Services picks SDLC or BSC by the port's line type; Drongo's ports for these families are bit-synchronous, which is open), the Fujitsu 6651's XID prompt and the Hitachi 560 buffer prompt for all four families, "Confirm this ... information?" No starts over; registered under the family's type and property 60) |
 | Add Host File Drawer |  |  |  | done |
-| Add IBM 3270 Host | yes | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; the buffer prompt read: SDLC a number 60-512, 265 for a new controller, BSC a choice of 128, 256 and 512; the rest of the procedure not yet read) |
+| Add IBM 3270 Host | yes | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; the buffer prompt read: SDLC a number 60-512, 265 for a new controller, BSC a choice of 128, 256 and 512; the rest read: Name asked only when adding and again while refused, "Is this a dial-up line?" for SDLC ports, the number up to 50 characters, "Confirm this ... information?" No starts over) |
 | Add Mailbox | yes |  |  | done |
 | Add Management Token |  |  |  | done |
 | Add Member | yes |  |  | done |
 | Add Monitored Server | yes | yes |  | done |
-| Add NEC 6300 Host |  | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
+| Add NEC 6300 Host |  | yes |  | done (Services 11.2 ECServiceConfig FujiHostPrivateImpl read: name asked again while refused, the SDLC prompts (Services picks SDLC or BSC by the port's line type; Drongo's ports for these families are bit-synchronous, which is open), the Fujitsu 6651's XID prompt and the Hitachi 560 buffer prompt for all four families, "Confirm this ... information?" No starts over; registered under the family's type and property 60) |
 | Add Partner | yes |  |  | done (Remote Batch Service, manual-sourced) |
 | Add Port | yes |  |  | done (Remote Batch Service, manual-sourced) |
 | Add Print Service | yes |  |  | done (after Enable Manual Registration) |
 | Add RS232C Port | yes | yes |  | done |
-| Add Siemens 9750 Host |  | yes |  | done (Services 11.2 ECServiceConfig add-controller procedure read: address 0-7, one buffer size, 256, as a choice, ports 1-8, no XID) |
-| Add Univac 50 Host |  | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
+| Add Siemens 9750 Host |  | yes |  | done (Services 11.2 ECServiceConfig add-controller procedure read: address 0-7, one buffer size, 256, as a choice, ports 1-8, no XID; no dial-up question; the rest as IBM's) |
+| Add Univac 50 Host |  | yes |  | done (Services 11.2 ECServiceConfig FujiHostPrivateImpl read: name asked again while refused, the SDLC prompts (Services picks SDLC or BSC by the port's line type; Drongo's ports for these families are bit-synchronous, which is open), the Fujitsu 6651's XID prompt and the Hitachi 560 buffer prompt for all four families, "Confirm this ... information?" No starts over; registered under the family's type and property 60) |
 | Add User | yes |  |  | done |
 | Add User Notification | yes | yes |  | done |
 | Add Workstation | yes |  |  | done |
 | Add X.25 Network | yes |  |  | done (Internetwork Routing Service booklet's Form IRS1 screen, manual-sourced: no IRS code exists) |
-| Assign Fujitsu 6650 Host |  | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
-| Assign Hitachi 560 Host |  | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
-| Assign IBM 3270 Default Host |  | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
+| Assign Fujitsu 6650 Host |  | yes |  | done (Services 11.2 ECServiceConfig read: the family's ports, then the hosts that list the port, then "Done" without a period) |
+| Assign Hitachi 560 Host |  | yes |  | done (Services 11.2 ECServiceConfig read: the family's ports, then the hosts that list the port, then "Done" without a period) |
+| Assign IBM 3270 Default Host |  | yes |  | done (Services 11.2 ECServiceConfig read: the family's ports, then the hosts that list the port, then "Done" without a period) |
 | Assign IBM 3270 Host | yes |  |  | done (the 10.0 name; Services 11 calls it Assign IBM 3270 Default Host, which Drongo has) |
-| Assign NEC 6300 Host |  | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
-| Assign Siemens 9750 Default Host |  | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
-| Assign Univac 50 Host |  | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
+| Assign NEC 6300 Host |  | yes |  | done (Services 11.2 ECServiceConfig read: the family's ports, then the hosts that list the port, then "Done" without a period) |
+| Assign Siemens 9750 Default Host |  | yes |  | done (Services 11.2 ECServiceConfig read: the family's ports, then the hosts that list the port, then "Done" without a period) |
+| Assign Univac 50 Host |  | yes |  | done (Services 11.2 ECServiceConfig read: the family's ports, then the hosts that list the port, then "Done" without a period) |
 | Backup | yes |  |  | done (CHS: to any File Service's Clearinghouse drawer, two versions kept) |
 | Backup Databases |  | yes |  | done (Services 11.2 LibrarianService.messages words; texts per command read from LibServControl) |
 | Backup File System | yes |  |  | done (increments to a rigid backup volume; Stop Backup ends one early) |
@@ -185,12 +185,12 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Change FieldList |  |  |  | done (Adobe Service: XDE 5.0 AdobeService.bcd command name and texts; questions in the order of 610E00220 chapter 2) |
 | Change File Drawer | yes |  |  | done |
 | Change Foreign Gateway | yes |  |  | done (External Mail Gateway, manual-sourced) |
-| Change Fujitsu 6650 Host |  | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
+| Change Fujitsu 6650 Host |  | yes |  | done (Services 11.2 ECServiceConfig read: the host is chosen from "Possible ... Hosts are" and keeps its name; the Add prompts follow with the old answers; No to the confirmation starts over at the list) |
 | Change Group Access | yes |  |  | done |
-| Change Hitachi 560 Host |  | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
-| Change IBM 3270 Host | yes | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
+| Change Hitachi 560 Host |  | yes |  | done (Services 11.2 ECServiceConfig read: the host is chosen from "Possible ... Hosts are" and keeps its name; the Add prompts follow with the old answers; No to the confirmation starts over at the list) |
+| Change IBM 3270 Host | yes | yes |  | done (Services 11.2 ECServiceConfig read: the host is chosen from "Possible ... Hosts are" and keeps its name; the Add prompts follow with the old answers; No to the confirmation starts over at the list) |
 | Change Location of ARs |  |  |  | done (Adobe Service: XDE 5.0 AdobeService.bcd command name and texts; questions in the order of 610E00220 chapter 2) |
-| Change NEC 6300 Host |  | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
+| Change NEC 6300 Host |  | yes |  | done (Services 11.2 ECServiceConfig read: the host is chosen from "Possible ... Hosts are" and keeps its name; the Add prompts follow with the old answers; No to the confirmation starts over at the list) |
 | Change Organization Access | yes |  |  | done |
 | Change Partner | yes |  |  | done (Remote Batch Service, manual-sourced) |
 | Change Password | yes |  |  | done |
@@ -199,8 +199,8 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Change Profile | yes | yes | yes | done |
 | Change RS232C Port | yes | yes |  | done |
 | Change Sampling Rate | yes | yes |  | done |
-| Change Siemens 9750 Host |  | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
-| Change Univac 50 Host |  | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
+| Change Siemens 9750 Host |  | yes |  | done (Services 11.2 ECServiceConfig read: the host is chosen from "Possible ... Hosts are" and keeps its name; the Add prompts follow with the old answers; No to the confirmation starts over at the list) |
+| Change Univac 50 Host |  | yes |  | done (Services 11.2 ECServiceConfig read: the host is chosen from "Possible ... Hosts are" and keeps its name; the Add prompts follow with the old answers; No to the confirmation starts over at the list) |
 | Change User | yes |  |  | done |
 | Change Volume | yes | yes |  | done |
 | Change X.25 Network | yes |  |  | done (Internetwork Routing Service booklet's Form IRS1 screen, manual-sourced: no IRS code exists) |
@@ -227,13 +227,13 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Delete Font | yes |  |  | done |
 | Delete Foreign Domain | yes |  |  | done (External Mail Gateway, manual-sourced) |
 | Delete Foreign Gateway | yes |  |  | done (External Mail Gateway, manual-sourced) |
-| Delete Fujitsu 6650 Host |  | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
-| Delete Hitachi 560 Host |  | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
-| Delete IBM 3270 Host | yes | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
+| Delete Fujitsu 6650 Host |  | yes |  | done (Services 11.2 ECServiceConfig read: the host is chosen from the list, never typed; the Clearinghouse entry goes first, a failure asked as the family's warning (yes deletes anyway), then the default-host warning) |
+| Delete Hitachi 560 Host |  | yes |  | done (Services 11.2 ECServiceConfig read: the host is chosen from the list, never typed; the Clearinghouse entry goes first, a failure asked as the family's warning (yes deletes anyway), then the default-host warning) |
+| Delete IBM 3270 Host | yes | yes |  | done (Services 11.2 ECServiceConfig read: the host is chosen from the list, never typed; the Clearinghouse entry goes first, a failure asks "... Delete from configuration data file anyway?", then the default-host warning) |
 | Delete Mailbox | yes |  |  | done |
 | Delete Management Token |  |  |  | done |
 | Delete Member | yes |  |  | done |
-| Delete NEC 6300 Host |  | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
+| Delete NEC 6300 Host |  | yes |  | done (Services 11.2 ECServiceConfig read: the host is chosen from the list, never typed; the Clearinghouse entry goes first, a failure asked as the family's warning (yes deletes anyway), then the default-host warning) |
 | Delete Obsolete Backup Increments | yes |  |  | done |
 | Delete Old Versions | yes |  |  | done |
 | Delete Partner | yes |  |  | done (Remote Batch Service, manual-sourced) |
@@ -242,11 +242,11 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Delete Remote Server's Event Recipient |  | yes |  | done (procedures 4 and 1 of the monitored server's Event Site Registration, entity 2; see Server Monitor) |
 | Delete RS232C Port | yes | yes |  | done |
 | Delete Scavenger Log | yes | yes |  | done |
-| Delete Siemens 9750 Host |  | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
+| Delete Siemens 9750 Host |  | yes |  | done (Services 11.2 ECServiceConfig read: as IBM's; with no hosts it says "No RS232C ports found.", as its catch phrase does) |
 | Delete Target Print Service |  |  |  | done (Drongo: the printer prints its own documents again) |
 | Delete Test Pattern | yes |  |  | done |
 | Delete Trace |  |  | yes | checked, done (SDS 14 scsx DeleteTrace: removes NAME_* and NAME.*, keeps the control file) |
-| Delete Univac 50 Host |  | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
+| Delete Univac 50 Host |  | yes |  | done (Services 11.2 ECServiceConfig read: the host is chosen from the list, never typed; the Clearinghouse entry goes first, a failure asked as the family's warning (yes deletes anyway), then the default-host warning) |
 | Delete Volume |  |  |  | done |
 | Delete X.25 Network | yes |  |  | done (Internetwork Routing Service booklet's Form IRS1 screen, manual-sourced: no IRS code exists) |
 | Describe RS232C Port | yes | yes |  | done |
@@ -295,10 +295,10 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | List Fonts | yes |  |  | done |
 | List Foreign Domains | yes |  |  | done (External Mail Gateway, manual-sourced) |
 | List Foreign Gateways | yes |  |  | done (External Mail Gateway, manual-sourced) |
-| List Fujitsu 6650 Host |  | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
+| List Fujitsu 6650 Host |  | yes |  | done (Services 11.2 ECServiceConfig read: each of the family's hosts as "name   description", "None" when there are none; the "None" text's mapping is inferred) |
 | List Groups | yes |  |  | done |
-| List Hitachi 560 Host |  | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
-| List IBM 3270 Hosts | yes | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
+| List Hitachi 560 Host |  | yes |  | done (Services 11.2 ECServiceConfig read: each of the family's hosts as "name   description", "None" when there are none; the "None" text's mapping is inferred) |
+| List IBM 3270 Hosts | yes | yes |  | done (Services 11.2 ECServiceConfig read: each host as "name   description", "None" when there are none; the "None" text's mapping is inferred) |
 | List Interactive Terminal Services |  |  |  | done |
 | List Internetwork Routing Services |  |  |  | done |
 | List Local Domains |  |  |  | done |
@@ -308,7 +308,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | List Management Tokens |  |  |  | done |
 | List Members |  |  |  | done |
 | List Monitored Servers |  | yes |  | done |
-| List NEC 6300 Host |  | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
+| List NEC 6300 Host |  | yes |  | done (Services 11.2 ECServiceConfig read: each of the family's hosts as "name   description", "None" when there are none; the "None" text's mapping is inferred) |
 | List Organizations |  |  |  | done |
 | List Print Services |  |  |  | done |
 | List Remote Files |  | yes |  | done (coresident or another server's) |
@@ -318,13 +318,13 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | List Scavenger Logs |  | yes |  | done |
 | List Servers |  | yes |  | done |
 | List Services |  | yes | yes | done |
-| List Siemens 9750 Hosts |  | yes |  | done (Services 11.2 ECServiceConfig List read for the controllers: label and value parted by ": ", the port and the link type with each controller; the host's own lines' words not yet read) |
+| List Siemens 9750 Hosts |  | yes |  | done (Services 11.2 ECServiceConfig read: each host as "name   description", "None" when there are none; the labelled per-controller layout is Describe RS232C Port's for a Siemens port's default host) |
 | List Software Options |  | yes |  | out of scope (owner: no software options) |
 | List Stations |  |  |  | done |
 | List Systems |  |  |  | done (Adobe Service: XDE 5.0 AdobeService.bcd command name and texts; questions in the order of 610E00220 chapter 2) |
 | List Test Patterns |  |  |  | done |
 | List Traces |  |  | yes | checked, done (SDS 14 scsx ListTraces) |
-| List Univac 50 Host |  | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
+| List Univac 50 Host |  | yes |  | done (Services 11.2 ECServiceConfig read: each of the family's hosts as "name   description", "None" when there are none; the "None" text's mapping is inferred) |
 | List User Notifications |  | yes |  | done |
 | List Users |  |  |  | done |
 | List Volumes |  | yes |  | done |
@@ -443,31 +443,31 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Start Circuit | yes |  |  | done |
 | Start Communication | yes |  |  | done (Start Communications Monitoring Service) |
 | Start Diagnostic |  |  |  | done |
-| Start Fujitsu 6650 Emulation |  | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
-| Start Hitachi 560 Emulation |  | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
-| Start IBM 3270 Emulation | yes | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
+| Start Fujitsu 6650 Emulation |  | yes |  | done (Services 11.2 ECServiceConfig read: says "Start ... Emulation", there being no "is started" text; not offered while quiescing; Services says it only when a path with a default host was taken, which Drongo does not require) |
+| Start Hitachi 560 Emulation |  | yes |  | done (Services 11.2 ECServiceConfig read: says "Start ... Emulation", there being no "is started" text; not offered while quiescing; Services says it only when a path with a default host was taken, which Drongo does not require) |
+| Start IBM 3270 Emulation | yes | yes |  | done (Services 11.2 ECServiceConfig read: not offered while quiescing; Services says "... is started." only when a path with a default host was taken, which Drongo does not require) |
 | Start Logging | yes |  |  | done (Communications Monitoring Service, manual-sourced) |
-| Start NEC 6300 Emulation |  | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
+| Start NEC 6300 Emulation |  | yes |  | done (Services 11.2 ECServiceConfig read: says "Start ... Emulation", there being no "is started" text; not offered while quiescing; Services says it only when a path with a default host was taken, which Drongo does not require) |
 | Start Printing | yes |  |  | done |
 | Start Queuing | yes |  |  | done |
 | Start Service | yes | yes | yes | done |
-| Start Siemens 9750 Emulation |  | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
+| Start Siemens 9750 Emulation |  | yes |  | done (Services 11.2 ECServiceConfig read: not offered while quiescing; Services says "... is started." only when a path with a default host was taken, which Drongo does not require) |
 | Start Trace |  |  | yes | checked, done (SDS 14 scsx StartTrace, GetChoiceSH layout; Drongo traces COURIER and EXEC) |
-| Start Univac 50 Emulation |  | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
+| Start Univac 50 Emulation |  | yes |  | done (Services 11.2 ECServiceConfig read: says "Start ... Emulation", there being no "is started" text; not offered while quiescing; Services says it only when a path with a default host was taken, which Drongo does not require) |
 | Stop | yes |  |  | done |
 | Stop Backup | yes |  |  | done |
 | Stop Circuit | yes |  |  | done |
 | Stop Communication | yes |  |  | done (Stop Communications Monitoring Service) |
-| Stop Fujitsu 6650 Emulation |  | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
-| Stop Hitachi 560 Emulation |  | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
-| Stop IBM 3270 Emulation | yes | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
-| Stop NEC 6300 Emulation |  | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
+| Stop Fujitsu 6650 Emulation |  | yes |  | done (Services 11.2 ECServiceConfig read: "Disconnect active users"; No says quiescing at once; offered again while quiescing; says "Stop ... Emulation" when stopped; Services' setting of all four families stopped is not copied) |
+| Stop Hitachi 560 Emulation |  | yes |  | done (Services 11.2 ECServiceConfig read: "Disconnect active users"; No says quiescing at once; offered again while quiescing; says "Stop ... Emulation" when stopped; Services' setting of all four families stopped is not copied) |
+| Stop IBM 3270 Emulation | yes | yes |  | done (Services 11.2 ECServiceConfig read: "Disconnect active users"; No says quiescing at once; offered again while quiescing; "... is stopped." once nobody is on, not said later when the last user leaves) |
+| Stop NEC 6300 Emulation |  | yes |  | done (Services 11.2 ECServiceConfig read: "Disconnect active users"; No says quiescing at once; offered again while quiescing; says "Stop ... Emulation" when stopped; Services' setting of all four families stopped is not copied) |
 | Stop Printing |  |  |  | done |
 | Stop Queuing |  |  |  | done |
 | Stop Service |  | yes | yes | done |
-| Stop Siemens 9750 Emulation |  | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
+| Stop Siemens 9750 Emulation |  | yes |  | done (Services 11.2 ECServiceConfig read: "Disconnect active users"; No says quiescing at once; offered again while quiescing; "... is stopped." once nobody is on, not said later when the last user leaves) |
 | Stop Trace |  |  | yes | checked, done (SDS 14 scsx StopTrace, which offers names without comments) |
-| Stop Univac 50 Emulation |  | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
+| Stop Univac 50 Emulation |  | yes |  | done (Services 11.2 ECServiceConfig read: "Disconnect active users"; No says quiescing at once; offered again while quiescing; says "Stop ... Emulation" when stopped; Services' setting of all four families stopped is not copied) |
 | Store Files |  | yes |  | done (coresident or another server's) |
 | Terminal | yes | yes |  | done (Test: Drongo's addition: Services 11.2 registers no Terminal command; Drongo's screen pattern and key echo) |
 | Test |  | yes |  | done |
@@ -612,14 +612,14 @@ The XNS External Mail Gateway. Services 11.2 has its code in `DistSvcConfig` (no
 - 873 Communication Interface Units (Add/Change/Delete/List Communication Interface Unit(s)) with the Communication Services prompts: name, description, one or two boards, processor number, and on change whether it and its ports are inactive. A port is on the server or on a CIU ("Port is connected to", then the CIU and its port A1-B4); a CIU port is registered with cIUPort true and listed under "Ports on CIU: <name>". Drongo's CIU ports are TCP lines like the server's own, so no 873 is booted. List All RS232C Ports and Delete Any RS232C Port work on every port registered in the server's domain; a CIU port is not deleted while the service is started. "No Communication Interface Units found." is Drongo's wording.
 - Lines are TCP: a port's host address is where its line goes. A host that sends Telnet commands is a Telnet server: its option requests are answered (it may echo and suppress go-ahead, nothing else), and from then on what is typed goes as Telnet data (IAC doubled, a lone CR followed by NUL, RFC 854). A host that never sends one gets the characters as typed.
 - Host emulation (IBM 3270, Siemens 9750, Fujitsu 6650, Hitachi 560, NEC 6300, Univac 50): the port uses are the ten of the Communication Services messages ("IBM 3270 SNA Emulation", "IBM 3270 BSC Emulation", "Siemens 9750 MSV1 Emulation", ...), listed as IBM3270, Siemens9750 and so on. A synchronous port asks the booklet's SNA screen questions instead of the asynchronous ones: autodialer, "The equipment connected to this port encodes data using" (nrz, nrzi), "... idles using" (marks, flags; Services 11), duplex (not asked for an SNA port on a CIU, which is full duplex only) and speed; a BSC port asks only duplex and speed. Its rs232CData says ibm3270Host (5).
-- Add ... Host asks, as the booklet's IBM 3270 BSC and SNA screens do: Name, Description, the port ("Choose the RS232C port name through which the Host is accessed", the family's ports only), then for SDLC lines "Is this a dial-up line?" and the number (digits and `# * = < >`, "Illegal phone number." otherwise); per controller the XID (IBM and Fujitsu, switched lines only; hex digits), the address (BSC 0-31, SDLC 1-255, a Siemens 8171 0-7), the buffer size (SDLC "Enter the size of buffers to ...", a number 60-512; BSC "Size of buffers to ...", a choice of 128, 256 and 512; Siemens the same title with one choice, 256), the ports (1-8), access control (the same group for all ports, or one per port), the language (the 27 of Services 11.2, Japanese (Kanji) last), "Is all the ... information correct?", and "Add another ... Controller"; then "Confirm this ... Host information?", "Clearinghouse update complete", "Done.  <name> (<family> Host) added." The later families keep their own words ("Emurated", "is already exists", "List ... Host", no period after "has been deleted").
-- IBM 3270 and Siemens 9750 hosts are registered under ibm3270Host (10010) and siemens9750Host (10012) with their description and this server's address, and their controllers under ibm3270HostData (20002) and siemens9750HostData (20003) in the layout Services writes (ECServiceConfig's IBM and Siemens host utilities, described by CHEntriesImpl): a sequence of controllers, each its address, its number of ports, its link type (0 SDLC/SNA, 1 BSC, 0FFFFH for a Siemens controller), its language, then a sequence of its ports, each a word and the group allowed on it (an empty name for everyone). Languages go in Services' own numbering (English (US) 0, Austrian 1, ... English (UK) 25, Japanese (Kanji) 26), not the menu's order Drongo keeps them in. Drongo writes 0 for each port's word, whose meaning was not found. Services also writes ibm3270HostBack (20103), a name that is inferred to be the serving ECS; Drongo does not. Whether Services writes the host's address list was not traced to the end; Drongo writes it.
-- Fujitsu, Hitachi, NEC and Univac hosts are kept only in ecs/config.db. Services registers them too (FujiHostSvcUtilitiesImpl: types read as 10029, 10030 and 10031, with property 60), but property 60's layout was not decoded, so Drongo does not register them.
-- Assign ... Default Host keeps a port's default host per family (Delete warns "is the default host for a port"); List shows "Name", "Description", "Domain name", "Organization name", the port, "Link Type" (BSC or SDLC/SNA), "Phone Number", "Default Host for port", and each controller's "Controller Address", "XID", "Buffer Size", "Number of Ports on Controller", "Language". List Siemens 9750 Hosts gives each controller as Services' List does, label and value parted by ": ": "Controller Address", "Number of Ports on Controller", "Language", "RS232C port", "Link Type: Siemens 8171 Emulation Protocol", "Buffer Size", then "for port n: group" for each port with a group. Services puts two labels on a line with a text between them that was not mapped; Drongo puts one to a line. The IBM List (another procedure) was not read, so it keeps the layout above.
+- Add ... Host asks, as the booklet's IBM 3270 BSC and SNA screens do and ECServiceConfig's add procedures (IBMHostSvcUserInterfaceImpl entry 7, FujiHostPrivateImpl entry 14) were read to: Name (asked again while it is refused), Description, the port ("Choose the RS232C port name through which the Host is accessed", the family's ports only), then for SDLC lines other than Siemens' "Is this a dial-up line?" and the number (digits and `# * = < >`, up to 50, "Illegal phone number." otherwise); per controller the XID (switched lines only; hex digits; the later families all ask with the Fujitsu 6651's words), the address (BSC 0-31, SDLC 1-255, a Siemens 8171 0-7), the buffer size (SDLC "Enter the size of buffers to ...", a number 60-512, the later families all naming the Hitachi 560 Host as Services does; BSC "Size of buffers to ...", a choice of 128, 256 and 512; Siemens the same title with one choice, 256), the ports (1-8), access control (the same group for all ports, or one per port), the language (the 27 of Services 11.2, Japanese (Kanji) last), "Is all the ... information correct?", and "Add another ... Controller"; then "Confirm this ... Host information?" (No starts the command over), "Clearinghouse update complete", "Done.  <name> (<family> Host) added." Change chooses the host from "Possible ... Hosts are" and asks the same with the old answers, never the name, so a host is not renamed. The later families keep their own words ("Emurated", "is already exists", "List ... Host", no period after "has been deleted").
+- Hosts are registered under their family's type with their description and this server's address: ibm3270Host (10010), siemens9750Host (10012), and for Fujitsu, Hitachi, NEC and Univac 10029, 10030, 10031 and 10032 (the constants FujiHostSvcUserInterfaceImpl passes to UpdateCH). Their controllers go under ibm3270HostData (20002), siemens9750HostData (20003) or, for the later four, property 60, all in the layout Services writes (ECServiceConfig's IBM, Siemens and Fuji host utilities, the Fuji one built exactly as IBM's; described by CHEntriesImpl): a sequence of controllers, each its address, its number of ports, its link type (0 SDLC/SNA, 1 BSC, 0FFFFH for a Siemens controller), its language, then a sequence of its ports, each a word and the group allowed on it (an empty name for everyone). Languages go in Services' own numbering (English (US) 0, Austrian 1, ... English (UK) 25, Japanese (Kanji) 26), not the menu's order Drongo keeps them in. Drongo writes 0 for each port's word, whose meaning was not found. Services also writes ibm3270HostBack (20103), a name that is inferred to be the serving ECS; Drongo does not. Whether Services writes the host's address list was not traced to the end; Drongo writes it.
+- Delete ... Host chooses the host from the family's list (Services never uses its "Enter the name of the ... Host to delete" texts), deletes the Clearinghouse entry first (IBM and Siemens ask "... can't be deleted from Clearinghouse. Delete from configuration data file anyway?" when it fails, the later families ask their "Warning: The ... Host entry for ... could not be deleted from the Clearinghouse"), then the configuration's, warning "is the default host for a port" first. Siemens with no hosts says "No RS232C ports found.", as its catch phrase does. Verify Clearinghouse Entries updates the ports and the IBM and Siemens hosts only, as Services does.
+- Assign ... (Default) Host keeps a port's default host per family: the family's ports, then the hosts that list the port, then "Done" (no period). List gives each of the family's hosts on a line, "name   description", and "None" when there are none (that text's key is mapped from its uses, not from the message module). Describe RS232C Port gives a Siemens port's default host controller by controller, as Services' Describe does, label and value parted by ": ": "Controller Address", "Number of Ports on Controller", "Language", "RS232C port", "Link Type: Siemens 8171 Emulation Protocol", "Buffer Size", then "for port n: group" for each port with a group. Services puts two labels on a line with a text between them that was not mapped; Drongo puts one to a line. Its IBM and Fujitsu-family default-host layouts were not read.
 - Show RS232C Port Statistics (ECServiceConfig read) offers the asynchronous and host ports, then "All ports", which shows each in turn. A host port gives "Controller: Total time: n minutes. Current number of users: u. Percent utilized: p%" (p is u × 1000 / 80, a share of 8 devices, as Services counts it), "Errors: 0, Percent transmission errors 0%." (a Drongo line has none), then for each device used since the server started "Device d: Display. User: name. Current state: in use" (or "no user" and "idle" once it is given back) and "Total session time: n minutes. Number of busy rejects: b"; while the family's emulation is not running, "No statistics available." (Drongo's reading of when Services has no record). The total time runs from the emulation's start in this run, or the server's. An asynchronous port gives "Current state:" (in use, listening or idle), its present or last session ("User: ... Session Length: ...", characters sent and received, parity errors) or "No session statistics available.", then "Since boot: Total time: ... Number of connections: ... Percent utilized: ...%", "Connect time: Total: ... Minimum: ... Maximum: ..." and the totals. Drongo's choices: a dial-in caller is "no user"; Percent utilized is the connect time's share of the time since boot; parity errors are always 0; each port's statistics start with "Name: <port>" when it is a host port or All ports was chosen, as Services' port header lines were not mapped. Services never prints "Number of denied requests ... Dialing failures" or "Number dialed", so neither does Drongo.
-- Each family's emulation is started and stopped on its own (kept across restarts) and runs only while the service does; a family's hosts are changed only while its emulation is not running. Stop asks "Disconnect active users?": yes ends the sessions, no lets them finish ("... Emulation is quiescing."); new sessions are refused at once either way.
+- Each family's emulation is started and stopped on its own (kept across restarts) and runs only while the service does; a family's hosts are changed only while its emulation is stopped. Stop asks "Disconnect active users?": yes ends the sessions, no says "... Emulation is quiescing." at once and lets them finish; new sessions are refused at once either way. While users stay on, Stop is offered again and Start and the host commands are not. IBM and Siemens say "... Emulation is started." and "... is stopped."; the later families, which have no such texts, say "Start ... Emulation" and "Stop ... Emulation", as Services does. Services says the stopped text later, when the last user leaves; Drongo says it only when nobody is on at the Stop.
 - Sessions: a GAP Create whose transport is a polledBSCTerminal, sdlcTerminal or printer (4, 6, 9, 10) names the host controller and a device; devices are numbered across the host's controllers. The answers are GAP's: controllerDoesNotExist (14) for an unknown host, terminalAddressInvalid (16), terminalAddressInUse (15), userNotAuthorized (19) when the device's access group does not list the user the credentials name, transmissionMediumUnavailable when the service or the family's emulation is not running. A controller transport (3, 5) is an illegal transport. Drongo's way out is an IBM 3270 host's TN3270 server (RFC 1576: terminal type IBM-3278-2, binary and end-of-record agreed); each 3270 data stream record goes as one GAP message each way, unchanged. What a workstation's 3270 emulation puts in a GAP message is undocumented, so this pass-through is Drongo's reading, not yet tried with a real workstation; the other families have no way out and answer noCommunicationHardware.
-- Not done: the Change, Delete, Assign, Start and Stop host procedures, the Fujitsu, Hitachi, NEC and Univac flows and Verify Clearinghouse Entries for hosts were not read (no symbols), so their rows still say "procedures not yet read". Not changed, because they rest on inference: Fujitsu, Hitachi, NEC and Univac ports ask the bit-synchronous questions, though Services' statistics treat them as polled BSC; property 60 for those families; Rename Service, which Services 11.2 has in the ECS and Drongo has not.
+- Not done: Fujitsu, Hitachi, NEC and Univac ports still ask the bit-synchronous questions. Services decides by the port record's synchronous type (2 for bit synchronous asks them; the same word picks these hosts' SDLC or BSC prompts and the "SDLC/SNA" or "BSC" software option at start), so each family has both variants, and the statistics use the polled-BSC routine for them; where Add RS232C Port sets that word for these uses is in RS232CCommon's AskPortInfo and was not found. Also open: ibm3270HostBack (20103); Describe's IBM and Fujitsu-family default hosts; the number of controllers per host (Drongo keeps 16; Services' loop limit was not read); Start's need for a path with a default host and the IBM Add's Clearinghouse-before-configuration order (not copied); Rename Service, which Services 11.2 has in the ECS and Drongo has not.
 - Dial-in (Drongo's dial-in address, asked for ports used for dial-in): while the service is started each such port listens there; a Telnet client calling it is the dial-in terminal, one at a time (a second caller finds the line busy and counts as a denied request). The call goes to the Greeter, or straight to the local ITS when the port says so.
 
 ### Remote System Administration (GAP, Greeter)

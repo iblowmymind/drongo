@@ -76,11 +76,16 @@ In the order I would do them (mail first, since GlobalView uses it now):
 8. **LogWatch** (program 32, GVDS native p32.v1), **ESR** (139/140, ESRConfig), **Server Monitor**
    (34) procedures. *LogWatch done 2026-12-20: decoded from Services 11.2's `CourierServerLogWatch`
    and `ServerLogImpl` and served (src/xns/logwatch.rs); what is left open is in COVERAGE.*
-9. **ECS**: host procedures (rows say "procedures not yet read"), SNA/BSC statistics;
-   `siemens9750HostData` layout. *The layout is in ECServiceConfig (SiemensHostSvcUtilitiesImpl), not
-   scsx, which has no Clearinghouse properties or Siemens code. Done 2026-12-20: Siemens add, IBM buffer
-   prompt, Siemens List, 20002/20003 layout and Show RS232C Port Statistics read and followed. Still open:
-   Change/Delete/Assign/Start/Stop flows, the Fujitsu-family flows and property 60, 20103.*
+9. **ECS**: host procedures, SNA/BSC statistics; `siemens9750HostData` layout. *The layout is in
+   ECServiceConfig (SiemensHostSvcUtilitiesImpl), not scsx, which has no Clearinghouse properties or
+   Siemens code. Done 2026-12-20: every family's Add, Change, Delete, List, Assign, Start and Stop read
+   and followed (Delete and Change choose the host from the list, List is "name   description", the
+   later families' XID and buffer prompts and Start/Stop words, quiescing), the Fujitsu-family
+   registration (types 10029-10032, property 60 in ibm3270HostData's layout), Verify (IBM and Siemens
+   hosts only), 20002/20003 and Show RS232C Port Statistics. The labelled controller layout is Describe
+   RS232C Port's, not List's. Still open: whether the Fujitsu-family ports are bit-synchronous or BSC
+   (set inside RS232CCommon's AskPortInfo, not found), 20103, Describe's IBM and Fujitsu-family default
+   hosts, Rename Service.*
 10. **49** remote line monitor, **50/51** diagnostics, the time surveyor, Services 11 Executive texts
     and prompt help where only manual words are used.
 11. Cannot be done (no code anywhere): X.400 gateway commands, 850/860 Memorywriter, FPS
