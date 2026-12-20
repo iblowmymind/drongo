@@ -859,13 +859,18 @@ impl FilePick {
 
     /// The file's bytes as base64, or why it cannot be sent.
     pub fn read(&self) -> Result<String, String> {
-        let path = self.path.trim();
-        let meta = std::fs::metadata(path).map_err(|e| format!("{path} cannot be read: {e}"))?;
-        if meta.len() > MAX_PAYLOAD {
-            return Err(format!("{path} is {}; the server takes at most {}.", bytes(meta.len() as f64), bytes(MAX_PAYLOAD as f64)));
-        }
-        std::fs::read(path).map(|b| crate::base64::encode(&b)).map_err(|e| format!("{path} cannot be read: {e}"))
+        read_file(std::path::Path::new(self.path.trim())).map(|b| crate::base64::encode(&b))
     }
+}
+
+/// A file of this computer to send to a server, or why it cannot be sent.
+pub fn read_file(path: &std::path::Path) -> Result<Vec<u8>, String> {
+    let shown = path.display();
+    let meta = std::fs::metadata(path).map_err(|e| format!("{shown} cannot be read: {e}"))?;
+    if meta.len() > MAX_PAYLOAD {
+        return Err(format!("{shown} is {}; the server takes at most {}.", bytes(meta.len() as f64), bytes(MAX_PAYLOAD as f64)));
+    }
+    std::fs::read(path).map_err(|e| format!("{shown} cannot be read: {e}"))
 }
 
 /// Where files received from a server are saved: the Downloads folder,
@@ -886,8 +891,21 @@ pub fn save_pdf(name: &str, data: &str) -> Result<std::path::PathBuf, String> {
 /// Save base64 `data` as `name` in `downloads()`, never over a file
 /// already there (a second copy is "name (1).ext"); returns where it went.
 pub fn save_file(name: &str, data: &str) -> Result<std::path::PathBuf, String> {
-    let bytes = crate::base64::decode(data).ok_or("The server sent a damaged file.")?;
     let dir = downloads().ok_or("There is no home folder to save in.")?;
+    save_in(&dir, name, data)
+}
+
+/// Save base64 `data` as `name` in `dir`, as `save_file` does.
+pub fn save_in(dir: &std::path::Path, name: &str, data: &str) -> Result<std::path::PathBuf, String> {
+    let bytes = crate::base64::decode(data).ok_or("The server sent a damaged file.")?;
+    let (path, mut f) = create_new(dir, name)?;
+    use std::io::Write;
+    f.write_all(&bytes).map(|()| path).map_err(|e| format!("The file could not be written: {e}"))
+}
+
+/// A new file in `dir` named after `name`, made safe for any computer:
+/// "name (1).ext" and on when the name is taken.
+pub fn create_new(dir: &std::path::Path, name: &str) -> Result<(std::path::PathBuf, std::fs::File), String> {
     let safe: String = name.chars().map(|c| if c.is_alphanumeric() || " .-_()!".contains(c) { c } else { '_' }).collect();
     let safe = match safe.trim().trim_start_matches('.') {
         "" => "file".to_string(),
@@ -901,10 +919,7 @@ pub fn save_file(name: &str, data: &str) -> Result<std::path::PathBuf, String> {
         let file = if n == 0 { format!("{stem}{ext}") } else { format!("{stem} ({n}){ext}") };
         let path = dir.join(file);
         match std::fs::OpenOptions::new().write(true).create_new(true).open(&path) {
-            Ok(mut f) => {
-                use std::io::Write;
-                return f.write_all(&bytes).map(|()| path).map_err(|e| format!("The file could not be written: {e}"));
-            }
+            Ok(f) => return Ok((path, f)),
             Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {}
             Err(e) => return Err(format!("The file could not be saved in {}: {e}", dir.display())),
         }

@@ -25,7 +25,11 @@
 //!   method names) and numbers they never need, like processor numbers.
 //! - A file sent to a server is picked with `ui::kit::FilePick` (a path,
 //!   or a file dropped on the window); one received is saved with
-//!   `ui::kit::save_pdf` and the page says where.
+//!   `ui::kit::save_pdf` or `ui::kit::save_in`, never over a file already
+//!   there, and the page says where.
+//! - Files move in Browse Files, laid out as VSEmu's File Manager inside
+//!   the page: two panes (this computer or a volume), copies between them
+//!   queued in its Activity, attributes edited in its Inspector.
 
 pub mod alarms;
 pub mod base64;
