@@ -13,7 +13,7 @@ use rusqlite::{params, OptionalExtension};
 use std::collections::HashMap;
 use std::io::{Read, Write};
 use std::path::Path;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
 pub type Result<T> = std::result::Result<T, Error>;
@@ -53,6 +53,9 @@ pub struct Port {
     pub auto_its: bool,
     /// Where the line goes: `host:port`.
     pub host: String,
+    /// Where dial-in callers come in (Drongo's: a TCP address Telnet
+    /// clients call); none if empty.
+    pub dial_in: String,
 }
 
 impl Default for Port {
@@ -76,6 +79,7 @@ impl Default for Port {
             access: String::new(),
             auto_its: false,
             host: String::new(),
+            dial_in: String::new(),
         }
     }
 }
@@ -83,6 +87,10 @@ impl Default for Port {
 impl Port {
     pub fn emulation(&self) -> bool {
         self.usage != 1
+    }
+
+    pub fn dial_in(&self) -> bool {
+        self.usage != 0
     }
 }
 
@@ -114,6 +122,8 @@ pub struct Statistics {
 pub struct Ports {
     db: Db,
     stats: Mutex<HashMap<u16, Arc<Statistics>>>,
+    /// The dial-in listeners running: each one's stop flag.
+    listening: Mutex<Vec<Arc<AtomicBool>>>,
 }
 
 const SCHEMA: &str = "CREATE TABLE IF NOT EXISTS ports (
@@ -125,12 +135,20 @@ const SCHEMA: &str = "CREATE TABLE IF NOT EXISTS ports (
 impl Ports {
     pub fn open(dir: &Path) -> Result<Ports> {
         std::fs::create_dir_all(dir)?;
-        Ok(Ports { db: Db::open(&dir.join("config.db"), SCHEMA)?, stats: Mutex::new(HashMap::new()) })
+        let db = Db::open(&dir.join("config.db"), SCHEMA)?;
+        {
+            // Prefixes made before dial-in addresses lack the column.
+            let c = db.lock();
+            if !c.prepare("SELECT 1 FROM pragma_table_info('ports') WHERE name = 'dial_in'")?.exists([])? {
+                c.execute("ALTER TABLE ports ADD COLUMN dial_in TEXT NOT NULL DEFAULT ''", [])?;
+            }
+        }
+        Ok(Ports { db, stats: Mutex::new(HashMap::new()), listening: Mutex::new(Vec::new()) })
     }
 
     pub fn ports(&self) -> Result<Vec<Port>> {
         let c = self.db.lock();
-        let mut q = c.prepare("SELECT name, description, line, usage, data_bits, parity, stop_bits, speed, full_duplex, xon, xoff, dce, autodialer, access, auto_its, host FROM ports ORDER BY line")?;
+        let mut q = c.prepare("SELECT name, description, line, usage, data_bits, parity, stop_bits, speed, full_duplex, xon, xoff, dce, autodialer, access, auto_its, host, dial_in FROM ports ORDER BY line")?;
         let rows = q.query_map([], |r| {
             let flow = match (r.get::<_, Option<u8>>(9)?, r.get::<_, Option<u8>>(10)?) {
                 (Some(a), Some(b)) => Some((a, b)),
@@ -151,6 +169,7 @@ impl Ports {
                 autodialer: r.get(12)?,
                 access: r.get(13)?,
                 auto_its: r.get(14)?,
+                dial_in: r.get(16)?,
                 host: r.get(15)?,
             })
         })?;
@@ -173,8 +192,9 @@ impl Ports {
         }
         let (xon, xoff) = p.flow.map_or((None, None), |(a, b)| (Some(a), Some(b)));
         c.execute(
-            "INSERT INTO ports VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16)",
-            params![p.name, p.description, p.line, p.usage, p.data_bits, p.parity, p.stop_bits, p.speed, p.full_duplex, xon, xoff, p.dce, p.autodialer, p.access, p.auto_its, p.host],
+            "INSERT INTO ports (name, description, line, usage, data_bits, parity, stop_bits, speed, full_duplex, xon, xoff, dce, autodialer, access, auto_its, host, dial_in)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17)",
+            params![p.name, p.description, p.line, p.usage, p.data_bits, p.parity, p.stop_bits, p.speed, p.full_duplex, xon, xoff, p.dce, p.autodialer, p.access, p.auto_its, p.host, p.dial_in],
         )?;
         Ok(())
     }
@@ -187,6 +207,20 @@ impl Ports {
         let c = self.db.lock();
         let other: Option<String> = c.query_row("SELECT name FROM ports WHERE line = ?1", params![line], |r| r.get(0)).optional()?;
         Ok(other.is_some_and(|o| except.is_none_or(|e| !o.eq_ignore_ascii_case(e))))
+    }
+
+    /// A new dial-in listener's stop flag.
+    pub fn listener(&self) -> Arc<AtomicBool> {
+        let f = Arc::new(AtomicBool::new(false));
+        self.listening.lock().unwrap_or_else(|p| p.into_inner()).push(f.clone());
+        f
+    }
+
+    /// Stop every dial-in listener (the service is stopping).
+    pub fn stop_listening(&self) {
+        for f in self.listening.lock().unwrap_or_else(|p| p.into_inner()).drain(..) {
+            f.store(true, Ordering::Relaxed);
+        }
     }
 
     pub fn statistics(&self, line: u16) -> Arc<Statistics> {
@@ -209,11 +243,15 @@ pub fn bridge(host: String, keys: std::sync::mpsc::Receiver<u8>, out: std::sync:
     let _ = conn.set_nodelay(true);
     let Ok(mut to_host) = conn.try_clone() else { return };
     let stats2 = stats.clone();
+    // Once the host speaks Telnet, what is typed goes as Telnet data.
+    let telnet_host = Arc::new(AtomicBool::new(false));
+    let speaks = telnet_host.clone();
     let writer = std::thread::spawn(move || {
         while let Ok(k) = keys.recv() {
             let mut b = vec![k];
             b.extend(keys.try_iter());
             stats2.sent.fetch_add(b.len() as u64, Ordering::Relaxed);
+            let b = if speaks.load(Ordering::Relaxed) { telnet_data(&b) } else { b };
             if to_host.write_all(&b).is_err() {
                 break;
             }
@@ -228,6 +266,9 @@ pub fn bridge(host: String, keys: std::sync::mpsc::Receiver<u8>, out: std::sync:
             Ok(0) | Err(_) => break,
             Ok(n) => {
                 let (data, answer) = telnet.filter(&buf[..n]);
+                if telnet.seen {
+                    telnet_host.store(true, Ordering::Relaxed);
+                }
                 if !answer.is_empty() && from_host.write_all(&answer).is_err() {
                     break;
                 }
@@ -250,6 +291,23 @@ pub fn bridge(host: String, keys: std::sync::mpsc::Receiver<u8>, out: std::sync:
 #[derive(Default)]
 struct Telnet {
     state: TelnetState,
+    /// The host has sent a Telnet command: it is a Telnet server.
+    seen: bool,
+}
+
+/// Typed characters as Telnet data (RFC 854): IAC doubled, and a
+/// carriage return alone followed by NUL.
+pub fn telnet_data(typed: &[u8]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(typed.len() + 4);
+    for (i, &b) in typed.iter().enumerate() {
+        out.push(b);
+        match b {
+            IAC => out.push(IAC),
+            b'\r' if typed.get(i + 1) != Some(&b'\n') => out.push(0),
+            _ => {}
+        }
+    }
+    out
 }
 
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
@@ -275,7 +333,10 @@ impl Telnet {
         let (mut data, mut answer) = (Vec::new(), Vec::new());
         for &b in input {
             self.state = match (self.state, b) {
-                (TelnetState::Data, IAC) => TelnetState::Iac,
+                (TelnetState::Data, IAC) => {
+                    self.seen = true;
+                    TelnetState::Iac
+                }
                 (TelnetState::Data, _) => {
                     data.push(b);
                     TelnetState::Data

@@ -110,8 +110,10 @@ fn ask_port(s: &mut Session, was: Option<&Port>) -> Result<Option<Port>, Stop> {
         String::new()
     };
     let auto_its = usage != 0 && yes(s, "Should dial-in users be automatically connected to the local ITS")?;
-    let host = s.ask_default("Host address (host:port)", was.map_or("", |p| p.host.as_str()))?;
-    Ok(Some(Port { name, description, line, usage, data_bits, parity, stop_bits, speed, full_duplex, flow, dce, autodialer, access, auto_its, host }))
+    // Drongo's: where the line goes, and where dial-in callers come in.
+    let host = if usage != 1 { s.ask_default("Host address (host:port)", was.map_or("", |p| p.host.as_str()))? } else { String::new() };
+    let dial_in = if usage != 0 { s.ask_default("Dial-in address (host:port)", was.map_or("", |p| p.dial_in.as_str()))? } else { String::new() };
+    Ok(Some(Port { name, description, line, usage, data_bits, parity, stop_bits, speed, full_duplex, flow, dce, autodialer, access, auto_its, host, dial_in }))
 }
 
 fn save(s: &mut Session, was: Option<&str>, p: &Port, done: &str) -> Outcome {
@@ -222,6 +224,7 @@ fn describe_port(s: &mut Session) -> Outcome {
         format!("Autodialer: {}", if p.autodialer { "RS366" } else { "none" }),
         format!("Access control: {}", if p.access.is_empty() { "World" } else { &p.access }),
         format!("Host address: {}", if p.host.is_empty() { "none" } else { &p.host }),
+        format!("Dial-in address: {}", if p.dial_in.is_empty() { "none" } else { &p.dial_in }),
     ];
     s.say(&lines.join("\n"))?;
     Ok(())

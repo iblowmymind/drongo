@@ -638,6 +638,11 @@ impl Server {
                 self.log("Interactive Terminal Service", "ITS: Interactive Terminal Service is started.");
             }
             Service::RemoteBatch => self.rbs_starting(),
+            Service::ExternalCommunication => {
+                if let Some(me) = self.me.upgrade() {
+                    crate::greeter::listen(&me);
+                }
+            }
             Service::Print => {
                 // A Formatting Print Service asks its Target Print Service
                 // for its paper handling as it starts.
@@ -669,6 +674,9 @@ impl Server {
         }
         if s == Service::Gateway {
             self.gws.stop(false);
+        }
+        if s == Service::ExternalCommunication {
+            self.ecs.stop_listening();
         }
         if s == Service::RemoteBatch {
             // The worker takes the server's lock: it is not waited for.
@@ -1054,7 +1062,7 @@ impl Server {
 
     /// Whether another remote Executive may start, or the message
     /// refusing it.
-    fn remote_room(&self) -> Result<(), String> {
+    pub(crate) fn remote_room(&self) -> Result<(), String> {
         let limit = crate::exec::format::parse_number(&self.profile(SERVER, "Number of Remote Execs")).unwrap_or(0) as usize;
         let remote = self.executives().len().saturating_sub(self.local_executives());
         if remote >= limit {

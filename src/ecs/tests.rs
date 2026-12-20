@@ -17,6 +17,7 @@ pub(crate) fn port(name: &str, line: u16, host: &str) -> Port {
         access: String::new(),
         auto_its: false,
         host: host.into(),
+        dial_in: String::new(),
     }
 }
 
@@ -77,4 +78,11 @@ fn an_unreachable_host_is_reported_and_the_session_ends() {
     bridge("127.0.0.1:1".into(), key_rx, out, Arc::default());
     let said: Vec<u8> = output.iter().flatten().collect();
     assert!(String::from_utf8_lossy(&said).contains("medium connection failed"));
+}
+
+#[test]
+fn typed_characters_go_to_a_telnet_host_as_telnet_data() {
+    assert_eq!(telnet_data(b"ls\r"), b"ls\r\0");
+    assert_eq!(telnet_data(b"a\r\nb"), b"a\r\nb");
+    assert_eq!(telnet_data(&[1, 255, 2]), [1, 255, 255, 2]);
 }
