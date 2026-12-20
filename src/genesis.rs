@@ -313,8 +313,8 @@ mod tests {
         let keys = "1-34\rFoxdale:OurDomain:OurOrg\rFS-Foxdale\ry\rMatthew\rBennett\rsecret\rsecret\rAdministrator\rFoxdale FS\ry\r";
         let mut t = exec::term::Script::typing(keys);
         dialog(&p, &mut t).unwrap();
-        assert!(t.out.starts_with("Network number not available.\nPlease enter network number\n    Network number: 1-34\nServer is attached to network number 1-034.\n"), "{}", t.out);
-        assert!(t.out.contains("Password: ******\nPassword again: ******\n"), "{}", t.out);
+        assert!(t.out.starts_with("Network number not available.\nPlease enter network number\n    Network number:  1-34\nServer is attached to network number 1-034.\n"), "{}", t.out);
+        assert!(t.out.contains("Password:  ******\nPassword again:  ******\n"), "{}", t.out);
         assert!(!t.out.contains("secret"), "{}", t.out);
         assert!(done(&p));
         assert_eq!(p.get(SERVER, "Network Number").as_deref(), Some("1034"));
