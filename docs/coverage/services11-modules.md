@@ -783,11 +783,11 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | RS232CTestImpl | DiagnosticsConfig | 24 | src/exec/test.rs | **open** |
 | ShowEtherStatImpl | DiagnosticsConfig | 13 | src/exec/test.rs | **open** |
 
-## Time (1/3)
+## Time (2/3)
 
 | Module | Configuration | Entries | Drongo | Status |
 |---|---|---|---|---|
 | TimeServerClockImpl | ServicesBaseConfig/NSTimeServerImpl | 23 | src/time.rs, src/lib.rs | read (tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)) |
 | TimeServerImpl | ServicesBaseConfig/NSTimeServerImpl | 30 | src/time.rs, src/lib.rs | checked (response fields and order; wedged before 1968; packet types (SDS 14 GVDS)) |
-| TimeServerLogDummy | ServicesBaseConfig/NSTimeServerImpl | 8 | src/time.rs, src/lib.rs | **open** |
+| TimeServerLogDummy | ServicesBaseConfig/NSTimeServerImpl | 8 | src/time.rs, src/lib.rs | n/a (seven empty logging procedures) |
 

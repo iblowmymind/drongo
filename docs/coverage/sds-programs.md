@@ -2557,8 +2557,8 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | FetchExtAttribute |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | FileDate |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | FileDirName |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
-| fileExists |  | yes | **open** |
 | FileExists |  | yes | **open** |
+| fileExists |  | yes | **open** |
 | FileIDToAttr |  | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
 | FileInUse |  | yes | **open** |
 | FileNameFromPathname |  | yes | checked (Open by fileID, name and version, pathname (Service::identify, parse_pathname; test open_in_a_directory_needs_a_name_pathname_or_file_id_and_passes_over_other_attributes, a_file_id_opens_its_file_whatever_parent_id_comes_with_it)) |

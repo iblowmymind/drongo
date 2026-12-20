@@ -1351,3 +1351,10 @@ PSExecCImpl	read	Cancel Job, Cancel All Jobs, Change Job Priority, Delete Job, D
 PSExecDImpl	read	Show Status, Show Statistics (jobs, pages, jams since reset, boot, total: texts 137, 138, 149, 206), Reset Statistics; SDS's forms; Drongo keeps Services 10's
 PSExecEImpl	read	Add, Delete and List Data Files from a desktop or remote File Service folder (texts 3, 10, 13, 87, 88, 107); Drongo installs fonts and test patterns by its Services 10 commands and from floppies
 PSExecTestPatternImpl	checked	Print Test Pattern: no patterns gives text 280, a medium asked when the printer has more than one, 1 to 100 copies (Drongo had 1 to 99; now 100, test a_test_pattern_prints_up_to_a_hundred_copies), a pattern that is not an Interpress file (type 4361) is refused (text 281)
+TimeServerMessagesImpl	read	admin texts 0-16; the start-up LTP survey (CheckLTPData) not done
+TimeServerLogDummy	n/a	seven empty logging procedures
+AdjustTimeToolImpl	read	GlobalView tool slewing the host clock (adjtime, at most 1800 s, administrators only); Drongo never sets the host clock
+AdjustTimeToolMsgFileImpl	n/a	loads the tool's external messages file
+GenesisUtilImpl	checked	Apply's checks and order (genesis_checks_as_the_network_initialization_utility_does_and_in_its_order); CH database size not asked
+GenesisUtilWinImpl	n/a	GlobalView form window for GenesisUtilImpl (Drongo: the Manager's genesis page); CheckGenesis = CH genesis lookup
+GenesisUtilMessagesFileImpl	n/a	loads the external messages file (texts not on the CD)

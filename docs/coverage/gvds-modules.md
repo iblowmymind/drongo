@@ -138,13 +138,13 @@ Status: **open** (not yet read), **read** (read, behaviour noted in COVERAGE.md)
 |---|---|---|
 | MSStarter | 0 | **open** |
 
-## Network Initialization Utility (0/3)
+## Network Initialization Utility (1/3)
 
 | Module | Procedures | Status |
 |---|---|---|
-| GenesisUtilImpl | 13 | **open** |
-| GenesisUtilMessagesFileImpl | 0 | **open** |
-| GenesisUtilWinImpl | 10 | **open** |
+| GenesisUtilImpl | 13 | checked (Apply's checks and order (genesis_checks_as_the_network_initialization_utility_does_and_in_its_order); CH database size not asked) |
+| GenesisUtilMessagesFileImpl | 0 | n/a (loads the external messages file (texts not on the CD)) |
+| GenesisUtilWinImpl | 10 | n/a (GlobalView form window for GenesisUtilImpl (Drongo: the Manager's genesis page); CheckGenesis = CH genesis lookup) |
 
 ## Print Service (3/38)
 
@@ -231,12 +231,12 @@ Status: **open** (not yet read), **read** (read, behaviour noted in COVERAGE.md)
 |---|---|---|
 | TimeServerClockImpl | 41 | read (tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)) |
 | TimeServerImpl | 43 | checked (response fields and order; wedged before 1968; packet types (SDS 14 GVDS)) |
-| TimeServerLogDummy | 7 | **open** |
-| TimeServerMessagesImpl | 3 | **open** |
+| TimeServerLogDummy | 7 | n/a (seven empty logging procedures) |
+| TimeServerMessagesImpl | 3 | read (admin texts 0-16; the start-up LTP survey (CheckLTPData) not done) |
 
 ## Time Service Adjust Time Tool (0/2)
 
 | Module | Procedures | Status |
 |---|---|---|
-| AdjustTimeToolImpl | 16 | **open** |
-| AdjustTimeToolMsgFileImpl | 0 | **open** |
+| AdjustTimeToolImpl | 16 | read (GlobalView tool slewing the host clock (adjtime, at most 1800 s, administrators only); Drongo never sets the host clock) |
+| AdjustTimeToolMsgFileImpl | 0 | n/a (loads the tool's external messages file) |

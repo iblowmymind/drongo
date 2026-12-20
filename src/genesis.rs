@@ -19,6 +19,9 @@ use crate::prefix::Prefix;
 
 /// Reserved: no network (0) and every network (all ones).
 const MAX_NETWORK: u64 = 0xffff_fffe;
+/// The first administrator's shortest password (SDS 14 GVDS
+/// GenesisUtilImpl.Apply refuses fewer than 6 characters).
+const MIN_PASSWORD: usize = 6;
 
 /// A network number as Services and SDS take one: decimal (`1510`), the
 /// Xerox form in groups of three digits (`1-510`).  Services 11.2 drops
@@ -103,20 +106,29 @@ fn check(g: &Genesis) -> Result<(Name, Name, Name), Problem> {
     if !(1..=MAX_NETWORK).contains(&u64::from(g.network)) {
         return Err(problem("network", "A network number is 1 to 4-294-967-294."));
     }
+    // In the order SDS 14 GVDS GenesisUtilImpl.Apply checks them: the
+    // server's name and description, the administrator's name, password
+    // (6 to 40 characters) and description, then the home File Service.
     let server = profile::check(profile::Kind::Name, &g.server).map_err(|e| problem("server", e))?;
     let server = qualify("server", &server, &Name::default())?;
+    if g.description.len() > 100 {
+        return Err(problem("description", "A description is at most 100 characters."));
+    }
     let here = Name::new("", &server.domain, &server.organization);
     let admin = qualify("admin.name", &g.admin.name, &here)?;
     if g.admin.password.is_empty() {
         return Err(problem("admin.password", "Please enter a password."));
     }
+    if g.admin.password.len() < MIN_PASSWORD {
+        return Err(problem("admin.password", "A password is at least 6 characters."));
+    }
     if g.admin.password.len() > 40 {
         return Err(problem("admin.password", "A password is at most 40 characters."));
     }
-    let fs = qualify("fileService", &g.file_service, &here)?;
-    if g.description.len() > 100 {
-        return Err(problem("description", "A description is at most 100 characters."));
+    if g.admin.description.len() > 100 {
+        return Err(problem("admin.description", "A description is at most 100 characters."));
     }
+    let fs = qualify("fileService", &g.file_service, &here)?;
     Ok((server, admin, fs))
 }
 
@@ -316,6 +328,24 @@ mod tests {
         assert!(v.volumes().unwrap().is_empty(), "the home File Service is named, not made: an administrator creates volumes");
         assert!(p.active().is_empty(), "every service is off until an administrator starts it");
         assert_eq!(run(&p, &sample()).unwrap_err().reason, "Genesis has already been done on this prefix.");
+    }
+
+    #[test]
+    fn genesis_checks_as_the_network_initialization_utility_does_and_in_its_order() {
+        let p = Prefix::open(&temp("checks")).unwrap();
+        let mut g = sample();
+        g.admin.password = "five5".into();
+        assert_eq!(run(&p, &g).unwrap_err(), problem("admin.password", "A password is at least 6 characters."));
+        g.admin.password = "x".repeat(41);
+        assert_eq!(run(&p, &g).unwrap_err().field, "admin.password");
+        g.admin.password = "secret".into();
+        g.admin.description = "d".repeat(101);
+        assert_eq!(run(&p, &g).unwrap_err().field, "admin.description");
+        // The server's description is checked before anything of the administrator's.
+        g.description = "d".repeat(101);
+        g.admin.password = String::new();
+        assert_eq!(run(&p, &g).unwrap_err().field, "description");
+        assert!(!done(&p));
     }
 
     #[test]
