@@ -67,7 +67,7 @@ In the order I would do them (mail first, since GlobalView uses it now):
    character metrics for the fallback face's spacing (offered, not answered).
 4. **File Service**: Deserialize field by field against SDS `deserialize_main_file` (merges the bulk
    attributes over the modification defaults, then the override attributes). Streaming >64 MiB on
-   Retrieve/Deserialize/ReplaceBytes is Network services' item (see project memory).
+   Retrieve/Deserialize/ReplaceBytes is Network services' item (see project memory). *Done 2026-12-20: filed by/on, positions inside the tree, a data file's children.*
 5. **Authentication**: badKey for weak strong keys (check SDS/GVDS Auth key rules). *Done 2026-12-20: even-parity byte is badKey, before the Clearinghouse is asked.*
 6. **Clearinghouse**: CHReader details, internal procedures, `CHPolicyImpl`, replication between
    servers; compare `Clearinghouse3_*` in scsx `Register` procedure by procedure. *Done 2026-12-20: compared against CHOps3; IsMember of an item is FALSE; CHPolicy limits read, not copied; replication recorded, not served.*

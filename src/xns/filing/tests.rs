@@ -1485,3 +1485,38 @@ fn files_made_get_filed_by_and_on_and_a_carried_checksum_is_not_kept() {
     let f = store(&s, 5, &sess, d, &[attr(NAME, string_value(b"Stored"))], b"x");
     assert_eq!(value(&get_attributes(&s, 5, &sess, f, &[FILED_ON]), FILED_ON).len(), 2, "Store too");
 }
+
+/// SDS 14 p10.v5 `deserialize_file`: each file inside the tree gets its
+/// index + 1 as its position, under every other attribute; a data file's
+/// children are logged and none is made (`deserialize_data_file`).
+#[test]
+fn files_inside_a_deserialized_tree_take_their_places_and_a_data_file_makes_no_children() {
+    let (s, _dir) = service("serpos");
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let mut w = Writer::default();
+    w.long(3);
+    write_sequence(&mut w, &[attr(NAME, string_value(b"Top")), attr(IS_DIRECTORY, bool_value(true)), attr(TYPE, long_value(T_DIRECTORY))]);
+    serial::write_stream(&mut w, &[]);
+    w.bool(true).word(3);
+    for (name, kids) in [(&b"Ann"[..], 1u16), (&b"Bob"[..], 0), (&b"Cy"[..], 0)] {
+        write_sequence(&mut w, &[attr(NAME, string_value(name))]);
+        serial::write_stream(&mut w, &[0x4142]);
+        w.bool(true).word(kids);
+        for _ in 0..kids {
+            write_sequence(&mut w, &[attr(NAME, string_value(b"Stray"))]);
+            serial::write_stream(&mut w, &[0x4344]);
+            w.bool(true).word(0);
+        }
+    }
+    let bulk = w.done();
+    let mut w = Writer::default();
+    w.long(d);
+    write_sequence(&mut w, &[]);
+    w.word(0).word(1).bytes(&sess);
+    let top = handle(give_bulk(s.call(5, 16, &w.done()), &bulk));
+    let kids = list(&s, 5, &sess, top, &[NAME, POSITION, NUMBER_OF_CHILDREN]);
+    assert_eq!(kids.iter().map(|k| value(k, NAME)).collect::<Vec<_>>(), [string_value(b"Ann"), string_value(b"Bob"), string_value(b"Cy")]);
+    assert_eq!(kids.iter().map(|k| value(k, POSITION)).collect::<Vec<_>>(), [vec![1, 1], vec![1, 2], vec![1, 3]]);
+    assert_eq!(value(&kids[0], NUMBER_OF_CHILDREN), [0]);
+}

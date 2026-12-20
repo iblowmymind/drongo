@@ -285,10 +285,28 @@ fn make_from(me: &Service, dir: &Node, over: &[Attribute], r: &mut dyn BufRead, 
     // A version 2 file's attributes are in Filing 4's form
     // (deserialize_main_file: convert_attributes_4to5).
     let form = if version == 2 { Version::Two } else { Version::Three };
-    make(me, dir, &mut i, over, session, 0, form)
+    make(me, dir, &mut i, over, session, 0, form, None)
 }
 
-fn make(me: &Service, dir: &Node, i: &mut In, over: &[Attribute], session: u32, depth: usize, form: Version) -> Result<Node> {
+/// Read one serialized file and its children through, making nothing
+/// (a data file's children: `deserialize_data_file` logs them and makes
+/// none).
+fn skip(i: &mut In, depth: usize) -> Result<()> {
+    let bad = |_| Fail::Transfer(TransferProblem::FormatIncorrect);
+    if depth > MAX_DEPTH {
+        return Err(bad(Malformed));
+    }
+    i.attributes().map_err(bad)?;
+    i.content(&mut |_| Ok(()))?;
+    i.word().map_err(bad)?;
+    let n = i.word().map_err(bad)?;
+    (0..n).try_for_each(|_| skip(i, depth + 1))
+}
+
+/// Make one serialized file in `dir`; `place` is its index among its
+/// siblings inside the tree (None for the top file).
+#[allow(clippy::too_many_arguments)]
+fn make(me: &Service, dir: &Node, i: &mut In, over: &[Attribute], session: u32, depth: usize, form: Version, place: Option<u32>) -> Result<Node> {
     let bad = |_| Fail::Transfer(TransferProblem::FormatIncorrect);
     if depth > MAX_DEPTH {
         return Err(bad(Malformed));
@@ -300,6 +318,14 @@ fn make(me: &Service, dir: &Node, i: &mut In, over: &[Attribute], session: u32, 
     };
     let mut attrs: Vec<Attribute> = attrs.into_iter().filter(|a| !over.iter().any(|o| o.kind == a.kind)).filter(|a| (!matches!(a.kind, DATA_SIZE | CHECKSUM) && (KEPT.contains(&a.kind) || KEPT_DIR.contains(&a.kind) || TAKEN.contains(&a.kind))) || !interpreted(a.kind)).collect();
     attrs.extend(over.iter().cloned());
+    // A file inside the tree takes its index + 1 as its position, under
+    // every other attribute (`deserialize_file`: get_position_attributes,
+    // merged beneath the rest).
+    if let Some(k) = place {
+        if !attrs.iter().any(|a| a.kind == POSITION) {
+            attrs.push(Attribute { kind: POSITION, value: position_value(k + 1) });
+        }
+    }
     // The content goes to a spool in the directory it lands in.
     let host = me.tree.path(dir).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient))?;
     let mut spool = Spool::create(&host)?;
@@ -313,8 +339,13 @@ fn make(me: &Service, dir: &Node, i: &mut In, over: &[Attribute], session: u32, 
         spool.keep(&me.tree.path(&node).ok_or(Fail::Access(AccessProblem::FileNotFound))?)?;
     }
     let n = i.word().map_err(bad)?;
-    for _ in 0..n {
-        make(me, &node, i, &[], session, depth + 1, form)?;
+    let is_dir = me.tree.is_dir(&node);
+    for k in 0..n {
+        if is_dir {
+            make(me, &node, i, &[], session, depth + 1, form, Some(u32::from(k)))?;
+        } else {
+            skip(i, depth + 1)?;
+        }
     }
     Ok(node)
 }

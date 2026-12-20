@@ -103,6 +103,7 @@ storedSize and fileID) and `ChangeMultiAttributes`. A directory's children follo
 
 Drongo did all of this except filed by and on, which no file Drongo made had: now every created
 file gets them unless given (test
-`files_made_get_filed_by_and_on_and_a_carried_checksum_is_not_kept`). Not done: position for files
-inside a deserialized tree (Drongo keeps the serialized order by its own sequence numbers), and
-a data file with children (Drongo makes the children).
+`files_made_get_filed_by_and_on_and_a_carried_checksum_is_not_kept`). Done 2026-12-20 as well: a file inside the tree
+takes its index + 1 as its position beneath its other attributes, and a data file's children are
+read through and none is made (test
+`files_inside_a_deserialized_tree_take_their_places_and_a_data_file_makes_no_children`).
