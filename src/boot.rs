@@ -30,6 +30,10 @@ pub(super) struct SppBoot {
     pub(super) sent: usize,
 }
 
+/// How long an SPP boot waits for the system packet's acknowledgement
+/// before sending page 0 unasked.
+const UNASKED_FIRST_PAGE: Duration = Duration::from_millis(150);
+
 /// The boot protocol's IDP packet type.
 const BOOT_PACKET: u8 = 9;
 pub(super) const SPP_SYSTEM: u8 = 0x80;
@@ -169,6 +173,22 @@ impl Boot {
         // for ever.
         let ids = (s.mine, theirs);
         net.frame(src_mac, ET_XNS, &spp_reply(net.here, idp, SPP_SYSTEM | SPP_SEND_ACK, 0, ids, 0, 0, &[]));
+        drop(spp);
+        // The 6085's boot microcode (EtherInitialDove fetching its Mesa
+        // microcode) never acknowledges the system packet: it waits for
+        // page 0.  When no acknowledgement has pulled page 0 a moment
+        // later, send it, asking for an acknowledgement; the 8010's germ
+        // has turned its buffer round by then.
+        let (me, net, req) = (Arc::clone(self), Arc::clone(net), idp.to_vec());
+        std::thread::spawn(move || {
+            std::thread::sleep(UNASKED_FIRST_PAGE);
+            let mut spp = me.spp.lock().unwrap();
+            let Some(s) = spp.get_mut(&(src_mac, theirs)).filter(|s| s.mine == ids.0 && s.sent == 0) else { return };
+            net.log(format!("xns boot: no acknowledgement of the system packet; sending page 0 of {}", s.name));
+            s.sent = 1;
+            let page = &s.data[..512.min(s.data.len())];
+            net.frame(src_mac, ET_XNS, &spp_reply(net.here, &req, SPP_SEND_ACK, 0, ids, 0, 0, page));
+        });
     }
 
     /// An SPP packet of a boot transfer: an acknowledgement asks for the

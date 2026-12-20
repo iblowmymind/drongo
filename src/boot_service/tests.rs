@@ -14,6 +14,14 @@ fn profile_entries_number_boot_files_in_octal_and_bad_lines_are_left_out_with_a_
 }
 
 #[test]
+fn the_profiles_section_name_is_not_an_entry_or_a_problem() {
+    // The Standard Etherboot floppies' BootService.profile starts so.
+    let (e, problems) = parse_profile("[Boot Service]\r-- 6085\rKey: Dove Boot 25200004040 SimpleNetExecDove.boot\r");
+    assert_eq!(e.len(), 1);
+    assert!(problems.is_empty(), "{problems:?}");
+}
+
+#[test]
 fn starting_reads_the_profile_and_finds_files_without_regard_to_case() {
     let d = std::env::temp_dir().join(format!("drongo-bs-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);

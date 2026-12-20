@@ -63,7 +63,9 @@ pub fn parse_profile(text: &str) -> (Vec<Entry>, Vec<String>) {
     let (mut entries, mut problems) = (Vec::new(), Vec::new());
     for line in text.split(['\r', '\n']) {
         let line = line.split("--").next().unwrap_or("").trim();
-        if line.is_empty() {
+        // A Services profile names its section, "[Boot Service]", as the
+        // one on the Standard Etherboot floppies does.
+        if line.is_empty() || (line.starts_with('[') && line.ends_with(']')) {
             continue;
         }
         let Some(rest) = line.strip_prefix("Key:").or_else(|| line.strip_prefix("key:")) else {

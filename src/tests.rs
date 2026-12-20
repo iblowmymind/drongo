@@ -602,3 +602,40 @@ fn an_spp_boot_sends_no_page_until_the_requester_acknowledges_the_connection() {
     assert_eq!(sent, [(SPP_SYSTEM | SPP_SEND_ACK, 42)]);
     std::fs::remove_dir_all(&dir).ok();
 }
+
+/// The 6085's boot microcode (EtherInitialDove fetching MesaDaybreak.db)
+/// never acknowledges the connection's system packet: it waits for page
+/// 0, and the netboot stalled at maintenance panel 0201. When nothing has
+/// pulled page 0 a moment after the system packet, the server sends it,
+/// asking for an acknowledgement.
+#[test]
+fn an_spp_boot_sends_page_0_unasked_when_the_system_packet_goes_unacknowledged() {
+    let dir = std::env::temp_dir().join(format!("dunnock-sppunasked-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("Test.db");
+    std::fs::write(&path, [7u8; 4096]).unwrap();
+    let bf = BootFile::parse(&format!("xns AA000E21 {}", path.display())).unwrap();
+    let s = services::Services { xns_boot: true, boot_files: vec![bf], ..Default::default() };
+    let (tx, rx) = channel();
+    let (net, boot) = start_pup_services(Output::Ethernet10(tx), PUP_NET, s, 0, 0, true);
+    let mut f = vec![0xff; 6];
+    f.extend_from_slice(&[0, 0, 0xaa, 1, 2, 4]);
+    f.extend_from_slice(&ET_XNS);
+    let mut request = vec![0u8; 30];
+    request[2..4].copy_from_slice(&42u16.to_be_bytes());
+    request[5] = 9;
+    f.extend(request);
+    f.extend([3u16, 0, 0xAA00, 0x0E21, 0x4321, 0].iter().flat_map(|w| w.to_be_bytes()));
+    boot.xns(&net, &f);
+    std::thread::sleep(Duration::from_millis(400));
+    // (connection control, sequence number, data length) of each packet.
+    let sent: Vec<(u8, u16, usize)> = rx
+        .try_iter()
+        .map(|f| (f[14 + 30], u16::from_be_bytes([f[14 + 36], f[14 + 37]]), f.len().saturating_sub(14 + 42)))
+        .collect();
+    assert_eq!(sent.len(), 2, "{sent:?}");
+    assert_eq!(sent[0].0, SPP_SYSTEM | SPP_SEND_ACK);
+    assert_eq!((sent[1].0, sent[1].1), (SPP_SEND_ACK, 0), "page 0, asking for an acknowledgement");
+    assert!(sent[1].2 >= 512, "{sent:?}");
+    std::fs::remove_dir_all(&dir).ok();
+}
