@@ -138,3 +138,47 @@ fn the_character_code_versions_differ_in_the_hyphen() {
     assert_eq!(CodeMap::Xc111ToXc133.code(0x41), 0x41);
     assert_eq!(CodeMap::Same.code(0x2D), 0x2D);
 }
+
+
+/// The GlobalView CD names its font files three ways (Xerox.XC1-3-3.Modern-
+/// Bold-Italic, Xerox.XC1-3-3.Optima.Bold.Italic, Xerox.XC2.LT-Univers-55);
+/// each is known by the name a master asks for, the face's parts joined
+/// with hyphens as the fonts' own names have them.
+#[test]
+fn every_font_files_naming_is_found_by_the_name_a_master_asks_for() {
+    use font::{key, Found};
+    assert_eq!(key("Xerox/XC1-3-3/Optima/Bold/Italic"), "xerox/xc1-3-3/optima-bold-italic");
+    assert_eq!(key("Xerox/XC1-3-3/Modern-Bold-Italic"), "xerox/xc1-3-3/modern-bold-italic");
+    assert_eq!(key("Xerox/XC1-1-1/Titan/Printwheel/Bold"), "xerox/xc1-1-1/titan-printwheel-bold");
+    assert_eq!(key("Xerox/XC2/LT-Univers-55"), "xerox/xc2/lt-univers-55");
+    let dir = std::env::temp_dir().join(format!("drongo-fontnames-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    for f in ["Xerox.XC1-3-3.Optima", "Xerox.XC1-3-3.Optima.Bold", "Xerox.XC1-3-3.Optima.Bold.Italic", "Xerox.XC1-3-3.Modern-Bold", "Xerox.XC2.LT-Univers-55"] {
+        std::fs::write(dir.join(f), b"font").unwrap();
+    }
+    let lib = FontLibrary::load_dir(&dir).with_substitution("Modern");
+    let _ = std::fs::remove_dir_all(&dir);
+    let found = |n: &str| lib.resolve(n);
+    assert_eq!(found("xerox/xc1-1-1/optima"), Some(Found::Font("xerox/xc1-3-3/optima".into())));
+    assert_eq!(found("xerox/xc1-1-1/optima-bold"), Some(Found::Font("xerox/xc1-3-3/optima-bold".into())));
+    assert_eq!(found("Xerox/XC1-1-1/Optima-Bold-Italic"), Some(Found::Font("xerox/xc1-3-3/optima-bold-italic".into())));
+    assert_eq!(found("xerox/xc1-1-1/modern-bold"), Some(Found::Font("xerox/xc1-3-3/modern-bold".into())));
+    assert_eq!(found("xerox/xc2/lt-univers-55"), Some(Found::Font("xerox/xc2/lt-univers-55".into())));
+}
+
+/// An installed font Drongo cannot draw (the Xerox fonts kept in FIS, not
+/// as Interpress masks) is passed over for the next font SDS would take,
+/// here the substitution font, and the job says why.
+#[test]
+fn a_font_that_cannot_be_drawn_falls_back_like_one_not_installed() {
+    let mut lib = FontLibrary::default();
+    assert!(lib.add("Xerox/XC1-3-3/Optima", b"not an Interpress master".to_vec()));
+    assert!(lib.add("Xerox/XC1-3-3/Modern", square_font()));
+    let lib = lib.with_substitution("Modern");
+    let r = render(&hyphen_in(&["Xerox", "XC1-1-1", "Optima"]), &lib, Medium::LETTER).unwrap();
+    assert!(black(&r.pages[0], 300, 2900, 400, 3000) > 90 * 90, "printed with Modern");
+    assert_eq!(
+        r.warnings,
+        ["font xerox/xc1-1-1/optima is installed as xerox/xc1-3-3/optima, which Drongo cannot draw yet: printed with the substitution font xerox/xc1-3-3/modern"]
+    );
+}

@@ -287,10 +287,24 @@ impl Version {
     }
 }
 
+/// The key a font is known by: lower case, and the face's own parts
+/// joined with hyphens, so "Xerox/XC1-3-3/Optima/Bold" (a font file named
+/// Xerox.XC1-3-3.Optima.Bold, as the GlobalView CD's licensed fonts are)
+/// is the "xerox/xc1-3-3/optima-bold" a master asks for, the form the
+/// Xerox fonts' own names take ("modern-bold-italic").
+pub fn key(name: &str) -> String {
+    let n = name.to_ascii_lowercase();
+    let mut it = n.splitn(3, '/');
+    match (it.next(), it.next(), it.next()) {
+        (Some(a), Some(b), Some(c)) => format!("{a}/{b}/{}", c.replace(['/', '.'], "-")),
+        _ => n,
+    }
+}
+
 /// A universal name's three parts: "xerox", the character code version
 /// ("xc1-1-1") and the face ("modern-bold"), lower case.
 fn parts(name: &str) -> Option<(String, String, String)> {
-    let n = name.to_ascii_lowercase();
+    let n = key(name);
     let mut it = n.splitn(3, '/');
     let (a, b, c) = (it.next()?, it.next()?, it.next()?);
     (!a.is_empty() && !b.is_empty() && !c.is_empty()).then(|| (a.to_string(), b.to_string(), c.to_string()))
@@ -356,10 +370,10 @@ impl FontLibrary {
     /// Install a font master as `name`; false if the library is full or the
     /// master too large.
     pub fn add(&mut self, name: &str, master: Vec<u8>) -> bool {
-        if master.len() > MAX_FONT_BYTES || (self.fonts.len() >= MAX_FONTS && !self.fonts.contains_key(&name.to_ascii_lowercase())) {
+        if master.len() > MAX_FONT_BYTES || (self.fonts.len() >= MAX_FONTS && !self.fonts.contains_key(&key(name))) {
             return false;
         }
-        self.fonts.insert(name.to_ascii_lowercase(), master.into());
+        self.fonts.insert(key(name), master.into());
         true
     }
 
@@ -400,48 +414,54 @@ impl FontLibrary {
     /// None when not even the substitution font is installed (SDS: "Unable
     /// to find substitute for font").
     pub fn resolve(&self, name: &str) -> Option<Found> {
-        if let Some(n) = self.same_face(name) {
-            return Some(Found::Font(n));
-        }
+        self.candidates(name).into_iter().next()
+    }
+
+    /// Every installed font a name could print with, in the order above:
+    /// a font Drongo cannot draw is passed over for the next.
+    pub fn candidates(&self, name: &str) -> Vec<Found> {
+        let mut out: Vec<Found> = self.same_faces(name).into_iter().map(Found::Font).collect();
         if let Some((x, v, face)) = parts(name) {
             if let Some((_, alike)) = COMPARABLE.iter().find(|(k, _)| *k == face) {
-                if let Some(n) = alike.iter().find_map(|a| self.same_face(&format!("{x}/{v}/{a}"))) {
-                    return Some(Found::Comparable(n));
+                for a in alike.iter() {
+                    out.extend(self.same_faces(&format!("{x}/{v}/{a}")).into_iter().map(Found::Comparable));
                 }
             }
         }
-        let family = self.family.as_deref()?;
-        let n = name.to_ascii_lowercase();
-        let mut sub = format!("xerox/xc1-3-3/{}", family.to_ascii_lowercase());
-        for style in ["-bold", "-italic"] {
-            if n.contains(style) {
-                sub.push_str(style);
+        if let Some(family) = self.family.as_deref() {
+            let n = name.to_ascii_lowercase();
+            let mut sub = format!("xerox/xc1-3-3/{}", family.to_ascii_lowercase());
+            for style in ["-bold", "-italic"] {
+                if n.contains(style) {
+                    sub.push_str(style);
+                }
             }
+            out.extend(self.same_faces(&sub).into_iter().map(Found::Substitute));
         }
-        self.same_face(&sub).map(Found::Substitute)
+        out
     }
 
-    /// The installed font of this name, or of its face in another
-    /// character code version: XC1-3-3 first, then XC1-2-2, XC1-1-1 and
-    /// any other XC version (the Kanji sets only for a Kanji name).
-    fn same_face(&self, name: &str) -> Option<String> {
-        let key = name.to_ascii_lowercase();
-        if self.fonts.contains_key(&key) {
-            return Some(key);
-        }
-        let (x, v, face) = parts(&key)?;
+    /// The installed fonts of this name and of its face in other
+    /// character code versions: the name first, then XC1-3-3, XC1-2-2,
+    /// XC1-1-1 and any other XC version (the Kanji sets only for a Kanji
+    /// name).
+    fn same_faces(&self, name: &str) -> Vec<String> {
+        let key = key(name);
+        let mut out: Vec<String> = self.fonts.contains_key(&key).then(|| key.clone()).into_iter().collect();
+        let Some((x, v, face)) = parts(&key) else { return out };
         if !v.starts_with("xc") {
-            return None;
+            return out;
         }
         let kanji = v.ends_with('k');
         let rank = |cs: &str| ["xc1-3-3", "xc1-2-2", "xc1-1-1"].iter().position(|r| *r == cs).unwrap_or(3);
-        let mut alike: Vec<&String> = self
+        let mut alike: Vec<(usize, String)> = self
             .fonts
             .keys()
-            .filter(|k| parts(k).is_some_and(|(kx, kv, kf)| kx == x && kf == face && kv != v && kv.starts_with("xc") && kv.ends_with('k') == kanji))
+            .filter_map(|k| parts(k).filter(|(kx, kv, kf)| *kx == x && *kf == face && *kv != v && kv.starts_with("xc") && kv.ends_with('k') == kanji).map(|(_, kv, _)| (rank(&kv), k.clone())))
             .collect();
-        alike.sort_by_key(|k| (rank(&parts(k).map(|p| p.1).unwrap_or_default()), (*k).clone()));
-        alike.first().map(|k| (*k).clone())
+        alike.sort();
+        out.extend(alike.into_iter().map(|(_, k)| k));
+        out
     }
 
     pub fn names(&self) -> Vec<String> {
@@ -482,26 +502,39 @@ impl Cache {
     /// The face for a universal name, and a warning if it is not the
     /// printer's own font.
     pub fn find(&mut self, lib: &FontLibrary, name: &str) -> (Rc<Face>, Option<String>) {
-        let key = name.to_ascii_lowercase();
+        let key = key(name);
         if let Some(f) = self.faces.get(&key) {
             return (f.clone(), None);
         }
-        if let Some(found) = lib.resolve(name) {
-            if let Some(face) = self.master(lib, found.name()) {
-                let f = Rc::new(face.mapped(CodeMap::between(&key, found.name())));
-                self.faces.insert(key, f.clone());
-                let warning = match &found {
-                    Found::Font(_) => None,
-                    Found::Comparable(n) => Some(format!("font {name} is not installed: printed with {n}")),
-                    Found::Substitute(n) => Some(format!("font {name} is not installed: printed with the substitution font {n}")),
-                };
-                return (f, warning);
-            }
+        // Installed fonts whose outlines Drongo cannot draw (the Xerox
+        // fonts kept in FIS) are passed over, and said so.
+        let mut undrawable: Vec<String> = Vec::new();
+        for found in lib.candidates(name) {
+            let Some(face) = self.master(lib, found.name()) else {
+                undrawable.push(found.name().to_string());
+                continue;
+            };
+            let f = Rc::new(face.mapped(CodeMap::between(&key, found.name())));
+            self.faces.insert(key, f.clone());
+            let why = match undrawable.first() {
+                Some(u) => format!("font {name} is installed as {u}, which Drongo cannot draw yet"),
+                None => format!("font {name} is not installed"),
+            };
+            let warning = match &found {
+                Found::Font(_) if undrawable.is_empty() => None,
+                Found::Font(n) | Found::Comparable(n) => Some(format!("{why}: printed with {n}")),
+                Found::Substitute(n) => Some(format!("{why}: printed with the substitution font {n}")),
+            };
+            return (f, warning);
         }
         let b = Builtin::for_name(name, lib.substitution.unwrap_or(Builtin::Sans));
         let f = Rc::new(Face::Stroke(b));
         self.faces.insert(key, f.clone());
-        (f, Some(format!("font {name} is not installed: drawn with a built-in face")))
+        let why = match undrawable.first() {
+            Some(u) => format!("font {name} is installed as {u}, which Drongo cannot draw yet"),
+            None => format!("font {name} is not installed"),
+        };
+        (f, Some(format!("{why}: drawn with a built-in face")))
     }
 
     /// The face an installed master leaves, run once a job.
