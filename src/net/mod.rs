@@ -83,24 +83,41 @@ pub fn for_services(f: &[u8], host: [u8; 6]) -> bool {
 }
 
 /// Run the services on `port` until the network goes away or `stop` is set.
+/// Frames in and frames out each have a thread, so an answer leaves as
+/// soon as the services make it rather than when the next frame comes in:
+/// a sender waiting for an acknowledgement before its next packet is not
+/// held up.
 pub fn run_services(mut link: LocalLink, port: Port, stop: Arc<AtomicBool>) -> std::thread::JoinHandle<()> {
     let host = link.host();
-    std::thread::spawn(move || loop {
-        if stop.load(Ordering::Relaxed) {
-            return;
-        }
-        match port.rx.recv_timeout(Duration::from_millis(5)) {
-            Ok(f) if for_services(&f, host) => link.send(&f),
-            Ok(_) | Err(RecvTimeoutError::Timeout) => {}
-            Err(RecvTimeoutError::Disconnected) => return,
-        }
-        while let Some(f) = link.poll() {
-            if port.tx.send(f).is_err() {
-                return;
+    let input = link.input();
+    let Port { tx, rx } = port;
+    let gone = Arc::new(AtomicBool::new(false));
+    let (stop_in, gone_in) = (stop.clone(), gone.clone());
+    let frames_in = std::thread::spawn(move || {
+        while !stop_in.load(Ordering::Relaxed) {
+            match rx.recv_timeout(QUIET) {
+                Ok(f) if for_services(&f, host) => input.send(&f),
+                Ok(_) | Err(RecvTimeoutError::Timeout) => {}
+                Err(RecvTimeoutError::Disconnected) => break,
             }
         }
+        gone_in.store(true, Ordering::Relaxed);
+    });
+    std::thread::spawn(move || {
+        while !stop.load(Ordering::Relaxed) && !gone.load(Ordering::Relaxed) {
+            if let Some(f) = link.wait(QUIET) {
+                if tx.send(f).is_err() {
+                    break;
+                }
+            }
+        }
+        gone.store(true, Ordering::Relaxed);
+        let _ = frames_in.join();
     })
 }
+
+/// How often the threads of `run_services` look whether to stop.
+const QUIET: Duration = Duration::from_millis(50);
 
 /// A workstation's place on the network a server is on: one Ethernet
 /// frame each way (destination address first, no preamble or FCS).

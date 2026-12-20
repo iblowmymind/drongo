@@ -381,6 +381,14 @@ impl Session {
         }
     }
 
+    /// The bytes a bulk transfer under way has brought so far.
+    pub fn receiving(&self) -> Option<usize> {
+        match &self.phase {
+            Phase::Receiving { data, .. } => Some(data.len()),
+            _ => None,
+        }
+    }
+
     pub fn streaming(&self) -> bool {
         matches!(self.phase, Phase::Stream(_))
     }

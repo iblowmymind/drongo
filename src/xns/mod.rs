@@ -298,6 +298,16 @@ impl Dispatch for Programs {
     }
 }
 
+/// The server log's line for a Courier connection that ended: how, after
+/// how long, its packet counts, and a bulk transfer it left unfinished.
+fn ended_connection(c: &spp::Connection<Courier>, how: &str, now: Duration) -> String {
+    let unfinished = match c.client.session.receiving() {
+        Some(n) => format!("; bulk data unfinished after {n} bytes"),
+        None => String::new(),
+    };
+    format!("xns: Courier connection from {:02x?} socket {} {how} after {}{unfinished}", c.remote.host, c.remote.socket, c.summary(now))
+}
+
 /// A call taking bulk data, with how it ends written to the Courier
 /// trace: how many bytes came, or that the source gave up, and the answer.
 fn traced_bulk_end(outcome: Outcome, t: Arc<crate::trace::Traces>, call: &Call) -> Outcome {
@@ -540,7 +550,9 @@ impl Xns {
         };
         let out = c.receive(p, now);
         if c.closed() {
-            conns.remove(&key);
+            if let Some(c) = conns.remove(&key) {
+                net.log(ended_connection(&c, "closed", now));
+            }
         }
         out
     }
@@ -549,7 +561,13 @@ impl Xns {
     pub fn tick(&self, net: &PupNet) {
         let now = net.clock.now();
         let mut conns = self.conns.lock().unwrap();
-        conns.retain(|_, c| !c.idle(now) && !c.closed());
+        conns.retain(|_, c| {
+            let gone = if c.closed() { Some("closed") } else { c.idle(now).then_some("quiet too long") };
+            if let Some(how) = gone {
+                net.log(ended_connection(c, how, now));
+            }
+            gone.is_none()
+        });
         for c in conns.values_mut() {
             for pkt in c.tick(now) {
                 net.frame(c.remote.host, ET_XNS, &pkt);

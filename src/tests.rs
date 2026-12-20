@@ -662,3 +662,35 @@ fn an_spp_boot_sends_page_0_unasked_when_the_system_packet_goes_unacknowledged()
     assert!(sent[1].2 >= 512, "{sent:?}");
     std::fs::remove_dir_all(&dir).ok();
 }
+
+#[test]
+fn the_services_answer_a_frame_without_waiting_for_the_next_one() {
+    let link = LocalLink::shared(services::Services::default(), 0);
+    let host = link.host();
+    let (to_services, rx) = std::sync::mpsc::channel();
+    let (tx, from_services) = std::sync::mpsc::channel();
+    let stop = Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let thread = net::run_services(link, net::Port { tx, rx }, stop.clone());
+    let mut frame = host.to_vec();
+    frame.extend_from_slice(&[0x00, 0x00, 0xaa, 0x11, 0x22, 0x33]);
+    frame.extend_from_slice(&ET_XNS);
+    let mut echo = vec![0u8; 36];
+    echo[2..4].copy_from_slice(&36u16.to_be_bytes());
+    echo[5] = IDP_ECHO;
+    echo[10..16].copy_from_slice(&host);
+    echo[16..18].copy_from_slice(&XNS_ECHO_SOCKET.to_be_bytes());
+    echo[22..28].copy_from_slice(&[0x00, 0x00, 0xaa, 0x11, 0x22, 0x33]);
+    echo[28..30].copy_from_slice(&0x4000u16.to_be_bytes());
+    echo[30..32].copy_from_slice(&ECHO_REQUEST.to_be_bytes());
+    frame.extend_from_slice(&echo);
+    // One at a time, as a sender waiting for each acknowledgement does:
+    // 200 answers each held until the next frame came took over a second.
+    let started = std::time::Instant::now();
+    for _ in 0..200 {
+        to_services.send(frame.clone()).unwrap();
+        from_services.recv_timeout(std::time::Duration::from_secs(2)).expect("an answer");
+    }
+    assert!(started.elapsed() < std::time::Duration::from_millis(500), "took {:?}", started.elapsed());
+    stop.store(true, std::sync::atomic::Ordering::Relaxed);
+    thread.join().unwrap();
+}

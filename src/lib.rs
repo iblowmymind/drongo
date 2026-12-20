@@ -506,12 +506,47 @@ impl LocalLink {
     pub fn poll(&mut self) -> Option<Vec<u8>> {
         self.net.clock.tick();
         while let Ok(f) = self.rx.try_recv() {
-            let dst = &f[0..6];
-            if self.local.is_none_or(|l| dst == l) || dst[0] & 1 != 0 {
+            if self.for_machine(&f) {
                 return Some(f);
             }
         }
         None
+    }
+
+    /// The next frame for the machine, waiting up to `limit` for one.
+    pub fn wait(&mut self, limit: std::time::Duration) -> Option<Vec<u8>> {
+        let end = std::time::Instant::now() + limit;
+        loop {
+            self.net.clock.tick();
+            let f = self.rx.recv_timeout(end.saturating_duration_since(std::time::Instant::now())).ok()?;
+            if self.for_machine(&f) {
+                return Some(f);
+            }
+        }
+    }
+
+    fn for_machine(&self, f: &[u8]) -> bool {
+        let dst = &f[0..6];
+        self.local.is_none_or(|l| dst == l) || dst[0] & 1 != 0
+    }
+
+    /// The way in, for a thread of its own: frames given to it reach the
+    /// services as `send` gives them.
+    pub fn input(&self) -> LinkInput {
+        LinkInput { net: self.net.clone(), tx: self.tx.clone() }
+    }
+}
+
+/// Frames into the services, apart from the link that takes their output.
+pub struct LinkInput {
+    net: Arc<PupNet>,
+    tx: Sender<Vec<u8>>,
+}
+
+impl LinkInput {
+    pub fn send(&self, frame: &[u8]) {
+        self.net.clock.tick();
+        let _ = self.tx.send(frame.to_vec());
     }
 }
 

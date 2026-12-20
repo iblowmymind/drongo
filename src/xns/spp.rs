@@ -83,6 +83,21 @@ enum State {
     Closed,
 }
 
+/// What a connection has seen, for the server log when it ends: a
+/// transfer that stalls or breaks shows here as packets out of order or
+/// resent.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Counts {
+    /// Data packets taken in order.
+    pub taken: u64,
+    /// Data packets ahead of one not yet come, dropped.
+    pub ahead: u64,
+    /// Data packets that came again.
+    pub duplicates: u64,
+    /// Our packets sent again.
+    pub resent: u64,
+}
+
 pub struct Connection<C: Client> {
     local: Addr,
     pub remote: Addr,
@@ -99,6 +114,8 @@ pub struct Connection<C: Client> {
     state: State,
     last_heard: Duration,
     last_sent: Duration,
+    opened: Duration,
+    pub counts: Counts,
     pub client: C,
 }
 
@@ -127,6 +144,8 @@ impl<C: Client> Connection<C> {
             state: State::Open,
             last_heard: now,
             last_sent: now,
+            opened: now,
+            counts: Counts::default(),
             client,
         })
     }
@@ -138,6 +157,20 @@ impl<C: Client> Connection<C> {
     /// The connection has been quiet too long.
     pub fn idle(&self, now: Duration) -> bool {
         now.saturating_sub(self.last_heard) > self.client.idle_limit()
+    }
+
+    /// How the connection went, for the server log: how long it was
+    /// open and its counts.
+    pub fn summary(&self, now: Duration) -> String {
+        let c = self.counts;
+        format!(
+            "{} s, {} packets taken, {} ahead of a lost one, {} again, {} of ours resent",
+            now.saturating_sub(self.opened).as_secs(),
+            c.taken,
+            c.ahead,
+            c.duplicates,
+            c.resent
+        )
     }
 
     fn packet(&self, cc: u8, sst: u8, seq: u16, data: &[u8]) -> Vec<u8> {
@@ -169,16 +202,18 @@ impl<C: Client> Connection<C> {
     /// not acknowledged too. The last packet asks for an acknowledgement.
     fn transmit(&mut self, again: bool, now: Duration) -> Vec<Vec<u8>> {
         let limit = self.alloc;
+        // In sequence order: only the head up to the allocation may go.
         let go: Vec<usize> = (0..self.queue.len())
-            .filter(|&i| {
-                let p = &self.queue[i];
-                (again || !p.sent) && !before(limit, p.seq)
-            })
+            .take_while(|&i| !before(limit, self.queue[i].seq))
+            .filter(|&i| again || !self.queue[i].sent)
             .collect();
         let n = go.len();
         let mut pkts = Vec::with_capacity(n);
         for (k, i) in go.into_iter().enumerate() {
             let p = &self.queue[i];
+            if p.sent {
+                self.counts.resent += 1;
+            }
             let cc = p.cc | if k + 1 == n { SEND_ACK } else { 0 };
             pkts.push(self.packet(cc, p.sst, p.seq, &p.data));
             self.queue[i].sent = true;
@@ -212,6 +247,7 @@ impl<C: Client> Connection<C> {
             again = need_ack && self.queue.front().is_some_and(|p| p.sent);
         } else if seq == self.next_in {
             self.next_in = self.next_in.wrapping_add(1);
+            self.counts.taken += 1;
             need_ack = true;
             let data = &pkt.data[HEADER..];
             match sst {
@@ -231,6 +267,11 @@ impl<C: Client> Connection<C> {
             }
         } else {
             // A duplicate, or one ahead of a lost packet: say what we have.
+            if before(seq, self.next_in) {
+                self.counts.duplicates += 1;
+            } else {
+                self.counts.ahead += 1;
+            }
             need_ack = true;
         }
         let mut pkts = self.transmit(again, now);

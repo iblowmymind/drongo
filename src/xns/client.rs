@@ -452,7 +452,12 @@ impl Spp {
     /// not acknowledged too.  The last asks for an acknowledgement.
     fn transmit(&mut self, again: bool) -> Result<()> {
         let alloc = self.alloc;
-        let go: Vec<usize> = (0..self.unacked.len()).filter(|&i| (again || !self.unacked[i].sent) && !before(alloc, self.unacked[i].seq)).collect();
+        // The queue is in sequence order: only its head up to the
+        // allocation may go, however much is queued behind it.
+        let go: Vec<usize> = (0..self.unacked.len())
+            .take_while(|&i| !before(alloc, self.unacked[i].seq))
+            .filter(|&i| again || !self.unacked[i].sent)
+            .collect();
         let n = go.len();
         for (k, i) in go.into_iter().enumerate() {
             let u = &self.unacked[i];
