@@ -127,6 +127,7 @@ impl App {
             }
             None => Settings::default(),
         };
+        crate::i18n::set_locale(settings.language.as_deref());
         let repaint = ctx.clone();
         let wake: Waker = Arc::new(move || repaint.request_repaint());
         let mut app = App {
@@ -481,6 +482,7 @@ impl App {
             View::Preferences => {
                 let own_look = self.bar != menu::Bar::Embedded;
                 if pages::preferences::show(ui, &mut self.settings, self.path.as_deref(), own_look) {
+                    crate::i18n::set_locale(self.settings.language.as_deref());
                     for m in &self.servers {
                         m.conn.set_interval(self.interval());
                     }

@@ -32,11 +32,14 @@ pub struct Settings {
     pub interval: u64,
     pub appearance: Appearance,
     pub rules: crate::alarms::Rules,
+    /// The language shown (a bundled locale, `tr-TR`); None follows the
+    /// system's.
+    pub language: Option<String>,
 }
 
 impl Default for Settings {
     fn default() -> Settings {
-        Settings { servers: Vec::new(), interval: 5, appearance: Appearance::System, rules: crate::alarms::Rules::default() }
+        Settings { servers: Vec::new(), interval: 5, appearance: Appearance::System, rules: crate::alarms::Rules::default(), language: None }
     }
 }
 
