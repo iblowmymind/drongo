@@ -1391,6 +1391,9 @@ fn item_response(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side,
         if ui.button("Copy to the Other Side").clicked() {
             st.transfer(side);
         }
+        if ui.button("Copy Name").clicked() {
+            ui.ctx().copy_text(item.name.clone());
+        }
         if let Source::Host(path) = &item.source {
             if ui.button("Copy Path").clicked() {
                 ui.ctx().copy_text(path.display().to_string());

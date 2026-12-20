@@ -142,19 +142,15 @@ pub fn show(ui: &mut egui::Ui, conn: &mut Connection, st: &mut State) -> Option<
             ui.add_enabled_ui(!running, |ui| {
                 widgets::form(ui, "genesis", |ui| {
                     field(ui, "Network number", &mut st.network, "for example 8-056", marked == Some(Field::Network), false);
-                    let named = st.server.clone();
-                    field(ui, "Server name", &mut st.server, "Drongo", marked == Some(Field::Server), false);
-                    // The home file service follows the server's name until it is changed.
-                    if st.file_service.is_empty() || st.file_service == named {
-                        st.file_service.clone_from(&st.server);
-                    }
+                    // Nothing is filled in for the person: the hints are examples only.
+                    field(ui, "Server name", &mut st.server, "for example Drongo", marked == Some(Field::Server), false);
                     field(ui, "Description", &mut st.description, "optional, at most 100 characters", marked == Some(Field::Description), false);
-                    field(ui, "Domain", &mut st.domain, "Engineering", marked == Some(Field::Domain), false);
-                    field(ui, "Organization", &mut st.organization, "Xerox", marked == Some(Field::Organization), false);
-                    field(ui, "Administrator", &mut st.admin, "Alice Ames", marked == Some(Field::Admin), false);
+                    field(ui, "Domain", &mut st.domain, "for example Engineering", marked == Some(Field::Domain), false);
+                    field(ui, "Organization", &mut st.organization, "for example Xerox", marked == Some(Field::Organization), false);
+                    field(ui, "Administrator", &mut st.admin, "for example Alice Ames", marked == Some(Field::Admin), false);
                     field(ui, "Password", &mut st.password, "", marked == Some(Field::Password), true);
                     field(ui, "Password again", &mut st.again, "", false, true);
-                    field(ui, "Home file service", &mut st.file_service, "this server, or another", marked == Some(Field::FileService), false);
+                    field(ui, "Home file service", &mut st.file_service, "for example Drongo", marked == Some(Field::FileService), false);
                 });
             });
             ui.add_space(style::GAP);

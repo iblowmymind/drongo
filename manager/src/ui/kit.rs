@@ -538,7 +538,9 @@ pub fn table(
     widgets::list_well(ui, |ui| {
         ui.push_id(id, |ui| {
             let n = headers.len();
-            let mut b = TableBuilder::new(ui).striped(true).resizable(false).sense(egui::Sense::click()).cell_layout(egui::Layout::left_to_right(egui::Align::Center)).max_scroll_height(height).auto_shrink([false, true]);
+            let ctx = ui.ctx().clone();
+            let hover_id = ui.scope_id().with("hover");
+            let mut b = TableBuilder::new(ui).striped(true).resizable(false).cell_layout(egui::Layout::left_to_right(egui::Align::Center)).max_scroll_height(height).auto_shrink([false, true]);
             for i in 0..n {
                 b = b.column(if i + 1 == n { Column::remainder().at_least(40.) } else { Column::auto().at_least(32.) });
             }
@@ -570,19 +572,37 @@ pub fn table(
                 }
             })
             .body(|body| {
+                // The cells sense nothing themselves, so their text can be
+                // dragged over and copied; the row is chosen by a click (a
+                // press and release without a drag) anywhere in it, and the
+                // row under the pointer last frame is shaded here.
+                let was = ctx.data(|d| d.get_temp::<usize>(hover_id));
+                let mut now = None;
                 body.rows(24., rows, |mut row| {
                     let r = row.index();
                     row.set_selected(selected == Some(r));
+                    let shade = was == Some(r) && selected != Some(r);
+                    let mut over = false;
                     for c in 0..n {
-                        row.col(|ui| {
-                            // A selectable label would take the click meant for the row.
-                            ui.style_mut().interaction.selectable_labels = false;
+                        let (_, cell_response) = row.col(|ui| {
+                            if shade {
+                                let rect = ui.max_rect().expand2(0.5 * ui.spacing().item_spacing);
+                                ui.painter().rect_filled(rect, 0., ui.visuals().widgets.hovered.bg_fill);
+                            }
                             cell(r, c, ui);
                         });
+                        over |= cell_response.contains_pointer();
                     }
-                    if row.response().clicked() {
-                        clicked = Some(r);
+                    if over {
+                        now = Some(r);
+                        if ctx.input(|i| i.pointer.primary_clicked()) {
+                            clicked = Some(r);
+                        }
                     }
+                });
+                ctx.data_mut(|d| match now {
+                    Some(r) => { d.insert_temp(hover_id, r); }
+                    None => d.remove::<usize>(hover_id),
                 });
             });
         });

@@ -17,10 +17,17 @@ name = "drongo-manager"
 path = "src/main.rs"
 
 [dependencies]
-eframe = { version = "0.37", default-features = false, features = ["glow", "default_fonts", "x11", "wayland"] }
+eframe = { version = "0.37", default-features = false, features = ["glow", "default_fonts", "clipboard", "x11", "wayland"] }
+# The clipboard for the Edit menu's Paste: eframe reads it only for a key
+# press it sees, and on macOS Cmd-V belongs to the system menu bar.
+arboard = { version = "3.6", default-features = false, features = ["wayland-data-control"] }
 egui_extras = { version = "0.37", default-features = false }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+
+# The system menu bar on macOS, as Dunnock's.
+[target.'cfg(target_os = "macos")'.dependencies]
+muda = { version = "0.17", default-features = false }
 
 [dev-dependencies]
 drongo = { path = ".." }

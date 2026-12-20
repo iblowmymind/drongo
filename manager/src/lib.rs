@@ -30,6 +30,10 @@
 //! - Files move in Browse Files, laid out as VSEmu's File Manager inside
 //!   the page: two panes (this computer or a volume), copies between them
 //!   queued in its Activity, attributes edited in its Inspector.
+//! - Text on screen can be copied: labels and table cells stay
+//!   selectable, and every field takes Cut, Copy and Paste from the keys
+//!   and the Edit menu.  Commands live once, in `ui::menu`'s table, which
+//!   makes both the in-window menu bar and the macOS menu bar.
 
 pub mod alarms;
 pub mod base64;

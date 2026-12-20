@@ -4,6 +4,7 @@
 
 pub mod icons;
 pub mod kit;
+pub mod menu;
 pub mod pages;
 pub mod style;
 pub mod widgets;
@@ -11,7 +12,7 @@ pub mod widgets;
 use crate::alarms::{self, Severity};
 use crate::client::Endpoint;
 use crate::fleet::{self, Connection, Link, Waker};
-use crate::saved::{self, Appearance, SavedServer, Settings};
+use crate::saved::{self, SavedServer, Settings};
 use eframe::egui::{self, RichText};
 use icons::Icon;
 use kit::{Confirm, Here, Pending, Toast, ToastKind};
@@ -85,6 +86,10 @@ pub struct App {
     wake: Waker,
     /// The last time alarms were worked out.
     judged: Option<Instant>,
+    /// The About window is open.
+    about: bool,
+    #[cfg(target_os = "macos")]
+    native_menu: Option<menu::NativeMenu>,
 }
 
 impl App {
@@ -117,7 +122,14 @@ impl App {
             global: pages::Global::default(),
             wake,
             judged: None,
+            about: false,
+            #[cfg(target_os = "macos")]
+            native_menu: None,
         };
+        #[cfg(target_os = "macos")]
+        {
+            app.native_menu = menu::NativeMenu::install(ctx, &app.menu_state());
+        }
         for s in app.settings.servers.clone() {
             app.open(&s);
         }
@@ -215,84 +227,88 @@ impl App {
         }
     }
 
-    fn menu(&mut self, ui: &mut egui::Ui) {
-        egui::MenuBar::new().ui(ui, |ui| {
-            ui.menu_button("File", |ui| {
-                if widgets::menu_item(ui, "Add Server…", true).clicked() {
-                    self.add = Some(AddServer::default());
+    /// What the menus need to know.
+    fn menu_state(&self) -> menu::MenuState {
+        menu::MenuState { server: matches!(self.view, View::Server(..)), appearance: self.settings.appearance }
+    }
+
+    /// Do what a menu command (or its shortcut) asks.
+    fn menu_action(&mut self, ctx: &egui::Context, a: menu::MenuAction) {
+        use menu::MenuAction as M;
+        let current = match self.view {
+            View::Server(i, _) => Some(i),
+            View::Dashboard | View::Alarms | View::Activity | View::Console | View::Preferences => None,
+        };
+        match a {
+            M::AddServer => self.add = Some(AddServer::default()),
+            M::EditServer => {
+                if let Some(i) = current {
+                    self.edit_server(i);
                 }
-                let current = match self.view {
-                    View::Server(i, _) => Some(i),
-                    View::Dashboard | View::Alarms | View::Activity | View::Console | View::Preferences => None,
-                };
-                if widgets::menu_item(ui, "Edit Server…", current.is_some()).clicked() {
-                    if let Some(i) = current {
-                        self.edit_server(i);
-                    }
+            }
+            M::RemoveServer => {
+                if let Some(m) = current.and_then(|i| self.servers.get(i)) {
+                    self.confirm = Some(Confirm::forget(&m.conn.label));
                 }
-                if widgets::menu_item(ui, "Remove Server…", current.is_some()).clicked() {
-                    if let Some(i) = current.and_then(|i| self.servers.get(i)) {
-                        self.confirm = Some(Confirm::forget(&i.conn.label));
-                    }
+            }
+            M::Preferences => self.view = View::Preferences,
+            M::Quit => ctx.send_viewport_cmd(egui::ViewportCommand::Close),
+            M::Dashboard => self.view = View::Dashboard,
+            M::Alarms => self.view = View::Alarms,
+            M::Activity => self.view = View::Activity,
+            M::GoTo => self.palette = if self.palette.is_some() { None } else { Some(Palette::default()) },
+            M::Refresh => self.refresh(),
+            M::Appearance(a) => {
+                self.settings.appearance = a;
+                style::set_appearance(ctx, a);
+                self.save();
+            }
+            M::Page(p) => {
+                if let Some(i) = current {
+                    self.view = View::Server(i, p);
                 }
-                ui.separator();
-                if widgets::menu_item(ui, "Preferences…", true).clicked() {
-                    self.view = View::Preferences;
-                }
-                ui.separator();
-                if widgets::menu_item(ui, "Quit", true).clicked() {
-                    ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close);
-                }
-            });
-            ui.menu_button("View", |ui| {
-                for (v, t) in [(View::Dashboard, "Dashboard"), (View::Alarms, "Alarms"), (View::Activity, "Activity")] {
-                    if widgets::menu_item(ui, t, true).clicked() {
-                        self.view = v;
-                    }
-                }
-                ui.separator();
-                if widgets::menu_item(ui, "Go To…  (Ctrl+K)", true).clicked() {
-                    self.palette = Some(Palette::default());
-                }
-                if widgets::menu_item(ui, "Refresh  (F5)", true).clicked() {
-                    self.refresh();
-                }
-                ui.separator();
-                for (a, t) in [(Appearance::System, "Follow the System"), (Appearance::Light, "Light"), (Appearance::Dark, "Dark")] {
-                    if ui.radio(self.settings.appearance == a, t).clicked() {
-                        self.settings.appearance = a;
-                        style::set_appearance(ui.ctx(), a);
-                        self.save();
-                    }
-                }
-            });
-            ui.menu_button("Server", |ui| {
-                let i = match self.view {
-                    View::Server(i, _) => Some(i),
-                    View::Dashboard | View::Alarms | View::Activity | View::Console | View::Preferences => None,
-                };
-                for p in Page::ALL {
-                    if widgets::menu_item(ui, p.label(), i.is_some()).clicked() {
-                        if let Some(i) = i {
-                            self.view = View::Server(i, p);
-                        }
-                    }
-                }
-            });
-            ui.menu_button("Tools", |ui| {
-                if widgets::menu_item(ui, "API Console", true).clicked() {
-                    self.view = View::Console;
-                }
-                if widgets::menu_item(ui, "Copy Alarms as CSV", true).clicked() {
-                    ui.ctx().copy_text(pages::alarms::csv(&self.alarms));
-                    self.toast(ToastKind::Done, "Copied the open alarms as CSV.");
-                }
-            });
-            ui.menu_button("Help", |ui| {
-                ui.label(format!("Drongo Manager {}", env!("CARGO_PKG_VERSION")));
-                widgets::hint(ui, "Drongo Manager looks after your Drongo servers. To add one you need its address and a token, which you make at the server's Executive with Add Management Token.");
-            });
+            }
+            M::ApiConsole => self.view = View::Console,
+            M::CopyAlarms => {
+                ctx.copy_text(pages::alarms::csv(&self.alarms));
+                self.toast(ToastKind::Done, "Copied the open alarms as CSV.");
+            }
+            M::About => self.about = true,
+        }
+    }
+
+    /// The menus: the system menu bar on macOS, the window's own elsewhere,
+    /// and their shortcuts.
+    fn menus(&mut self, root: &mut egui::Ui) {
+        let ctx = root.ctx().clone();
+        let st = self.menu_state();
+        let mut chosen = Vec::new();
+        #[cfg(target_os = "macos")]
+        if let Some(m) = &mut self.native_menu {
+            m.refresh(&st);
+            chosen.extend(m.take_actions());
+        }
+        if !menu::NATIVE_MENU {
+            egui::Panel::top("menu").show(root, |ui| chosen.extend(menu::menu_bar(ui, &st)));
+        }
+        if ctx.input(|i| i.focused) && self.add.is_none() && self.confirm.is_none() {
+            chosen.extend(menu::shortcut(&ctx, &st));
+        }
+        for a in chosen {
+            self.menu_action(&ctx, a);
+        }
+    }
+
+    fn about_window(&mut self, ctx: &egui::Context) {
+        if !self.about {
+            return;
+        }
+        let mut open = true;
+        widgets::dialog("About Drongo Manager", &mut open).show(ctx, |ui| {
+            ui.label(widgets::strong(ui, format!("Drongo Manager {}", env!("CARGO_PKG_VERSION"))));
+            widgets::hint(ui, "Drongo Manager looks after your Drongo servers. To add one you need its address and a token, which you make at the server's Executive with Add Management Token.");
         });
+        self.about = open;
     }
 
     fn refresh(&mut self) {
@@ -639,23 +655,14 @@ impl App {
         }
     }
 
-    fn shortcuts(&mut self, ctx: &egui::Context) {
-        let (k, f5) = ctx.input_mut(|i| (i.consume_key(egui::Modifiers::COMMAND, egui::Key::K), i.consume_key(egui::Modifiers::NONE, egui::Key::F5)));
-        if k {
-            self.palette = if self.palette.is_some() { None } else { Some(Palette::default()) };
-        }
-        if f5 {
-            self.refresh();
-        }
-    }
 }
 
 impl eframe::App for App {
     fn ui(&mut self, root: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let ctx = root.ctx().clone();
+        menu::edit_events(&ctx);
         self.collect();
-        self.shortcuts(&ctx);
-        egui::Panel::top("menu").show(root, |ui| self.menu(ui));
+        self.menus(root);
         egui::Panel::top("toolbar").frame(egui::Frame::side_top_panel(&ctx.global_style()).inner_margin(egui::Margin::symmetric(8, 6))).show(root, |ui| self.toolbar(ui));
         egui::Panel::bottom("status").frame(egui::Frame::side_top_panel(&ctx.global_style()).inner_margin(egui::Margin::symmetric(10, 3))).show(root, |ui| self.status_bar(ui));
         egui::Panel::left("inventory").resizable(true).default_size(230.).size_range(180.0..=360.).frame(egui::Frame::side_top_panel(&ctx.global_style()).inner_margin(egui::Margin::same(8))).show(root, |ui| self.sidebar(ui));
@@ -663,6 +670,7 @@ impl eframe::App for App {
         let frame = style::page_frame(&ctx.global_style()).inner_margin(egui::Margin::same(style::SECTION as i8));
         egui::CentralPanel::default().frame(frame).show(root, |ui| self.page(ui));
         self.dialogs(&ctx);
+        self.about_window(&ctx);
         kit::toasts(&ctx, &mut self.toasts);
         // Ages ("2 s ago") move on even when nothing arrives.
         ctx.request_repaint_after(Duration::from_secs(1));
