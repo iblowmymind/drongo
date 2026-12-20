@@ -1466,7 +1466,7 @@ ChSvcQueries	checked	name prompts: controls, [ ] < > # , ; refused, * only in a 
 ClearinghouseSDF	read	service description: "Clearinghouse Service", configurations MailStubConfig, DistSvcConfig, CHSAnnouncer, CommSvcComSoft, SMStub, ESRConfig, messages ClearinghouseService.messages and EventRecipients.database (Drongo: catalog, esr)
 Compactor	n/a	heap compactor of the object store
 HeapStringImpl	n/a	strings kept in the virtual-memory heap
-PatternsImpl	read	* matching with case folded by XChar; a floating diacritic (set 0 codes 301B-317B, set 53B 300B-337B) is compared with the letter after it; Drongo matches decoded characters (same results for plain ASCII)
+PatternsImpl	read	* matching with case folded by XChar; a * run never ends between a floating diacritic (set 0 codes 301B-317B, set 53B 300B-337B) and its letter; Drongo matches decoded characters (same results for plain ASCII)
 VMIO	n/a	virtual-memory file page input and output
 XNameImpl	read	three-part names: make, copy (parts at most 20, 20 and 40, as chs::MAX_*), compare part by part, free
 InbasketExtrasImpl	n/a	client side of Inbasket (workstation and server-as-client calls through MailStubDispatcherImpl); Drongo serves Inbasket, checked against the server modules

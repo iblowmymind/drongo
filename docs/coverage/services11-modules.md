@@ -82,7 +82,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | NSFileSystem | DistSvcConfig/VMConfig | 29 | src/chs (SQLite) | n/a (Mail Service file system on UNIX files) |
 | ObjectDirImpl | DistSvcConfig/Objects | 21 | src/chs (SQLite) | n/a (heap object directory) |
 | OldCHEntriesImpl | DistSvcConfig/CHServer | 22 | src/chs, src/xns/clearinghouse.rs | checked (UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open) |
-| PatternsImpl | DistSvcConfig/SupportUtilities | 8 | src/chs | read (* matching with case folded by XChar; a floating diacritic (set 0 codes 301B-317B, set 53B 300B-337B) is compared with the letter after it; Drongo matches decoded characters (same results for plain ASCII)) |
+| PatternsImpl | DistSvcConfig/SupportUtilities | 8 | src/chs | read (* matching with case folded by XChar; a * run never ends between a floating diacritic (set 0 codes 301B-317B, set 53B 300B-337B) and its letter; Drongo matches decoded characters (same results for plain ASCII)) |
 | Reader | DistSvcConfig/Objects | 10 | src/chs (SQLite) | n/a (heap reader) |
 | ReaderAlloc | DistSvcConfig/Objects | 15 | src/chs (SQLite) | n/a (heap reader allocation) |
 | StableStorageImpl | DistSvcConfig/Objects | 25 | src/chs (SQLite) | n/a (stable storage) |
