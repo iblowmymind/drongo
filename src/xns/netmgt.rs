@@ -40,7 +40,7 @@ pub fn unix_time(xerox: u32) -> i64 {
 
 /// When this program was built: its executable's modification time, or
 /// `started` when that cannot be read.
-fn build_time(started: i64) -> i64 {
+pub(crate) fn build_time(started: i64) -> i64 {
     std::env::current_exe()
         .and_then(std::fs::metadata)
         .and_then(|m| m.modified())

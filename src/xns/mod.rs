@@ -22,6 +22,7 @@ pub mod librarian;
 pub mod adobe;
 pub mod mail;
 pub mod netmgt;
+pub mod wsinfo;
 pub mod spp;
 
 use super::{services::Services, PupNet, ET_XNS};
@@ -402,6 +403,16 @@ impl Xns {
             (idp::PEX, CLEARINGHOUSE_SOCKET | AUTHENTICATION_SOCKET) => {
                 if let Some(body) = courier::expedited(p.data, self.programs.as_ref()) {
                     net.log(format!("xns: server location answered on socket {}", p.dst.socket));
+                    net.frame(mac, ET_XNS, &idp::reply(&p, net.here, idp::PEX, true, &body));
+                }
+                true
+            }
+            (idp::PEX, wsinfo::SOCKET) => {
+                let pr = &self.programs;
+                let now = super::store::now_unix() + pr.dir.clock_offset;
+                let info = wsinfo::Info { host: net.here.host, now, started: pr.started, built: netmgt::build_time(pr.started), name: &pr.dir.server.object, version: env!("CARGO_PKG_VERSION") };
+                if let Some(body) = wsinfo::answer(p.data, &info) {
+                    net.log("xns: workstation information answered".into());
                     net.frame(mac, ET_XNS, &idp::reply(&p, net.here, idp::PEX, true, &body));
                 }
                 true
