@@ -24,10 +24,10 @@ impl Span {
             Span::Hour => 3600,
         }
     }
-    fn text(self) -> &'static str {
+    fn text(self) -> String {
         match self {
-            Span::Minutes15 => "Last 15 minutes",
-            Span::Hour => "Last hour",
+            Span::Minutes15 => t!("dashboard-span-15-minutes"),
+            Span::Hour => t!("dashboard-span-hour"),
         }
     }
 }
@@ -43,7 +43,7 @@ const COLUMNS: [&str; 9] = ["CHS", "FS", "PS", "MS", "ECS", "BS", "IRS", "TS", "
 
 pub fn show(ui: &mut egui::Ui, servers: &mut [Managed], alarms: &Book, g: &mut super::Global, view: &mut View) {
     let s = &mut g.dashboard;
-    kit::header(ui, "Dashboard", "", |ui| {
+    kit::header(ui, &t!("dashboard-title"), "", |ui| {
         egui::ComboBox::from_id_salt("span").selected_text(s.span.text()).show_ui(ui, |ui| {
             for sp in [Span::Minutes15, Span::Hour] {
                 ui.selectable_value(&mut s.span, sp, sp.text());
@@ -55,8 +55,8 @@ pub fn show(ui: &mut egui::Ui, servers: &mut [Managed], alarms: &Book, g: &mut s
         ui.add_space(style::PAD);
         let mut go = None;
         kit::split(ui, 0.68, |ui, side| match side {
-            kit::Side::Left => widgets::card(ui, "Services by server", |ui| matrix(ui, servers, &mut s.sort, &mut go)),
-            kit::Side::Right => widgets::card(ui, "Open alarms", |ui| open_alarms(ui, alarms, &mut go, servers)),
+            kit::Side::Left => widgets::card(ui, &t!("dashboard-services-by-server"), |ui| matrix(ui, servers, &mut s.sort, &mut go)),
+            kit::Side::Right => widgets::card(ui, &t!("dashboard-open-alarms"), |ui| open_alarms(ui, alarms, &mut go, servers)),
         });
         if let Some(v) = go {
             *view = v;
@@ -75,15 +75,33 @@ fn tiles(ui: &mut egui::Ui, servers: &[Managed], alarms: &Book, view: &mut View)
     let counts = alarms.counts();
     let bad = counts.get(&Severity::Critical).copied().unwrap_or(0) + counts.get(&Severity::Major).copied().unwrap_or(0);
     let v = ui.visuals().clone();
-    let items: [(&str, String, String, Option<egui::Color32>, View); 4] = [
-        ("Servers online", format!("{online} / {}", servers.len()), if online == servers.len() { String::new() } else { format!("{} unreachable", servers.len() - online) }, (online < servers.len()).then(|| style::error(&v)), View::Dashboard),
-        ("Print queue", kit::count(pending as f64), if stopped_printers == 0 { String::new() } else { format!("{stopped_printers} printer{} stopped", kit::plural(stopped_printers)) }, (stopped_printers > 0).then(|| style::amber(&v)), View::Dashboard),
-        ("Mail held", kit::count(messages as f64), if new == 0 { String::new() } else { format!("{} unread", kit::count(new as f64)) }, None, View::Dashboard),
-        ("Alarms", format!("{bad}"), if alarms.open().len() == bad { String::new() } else { format!("{} open in all", alarms.open().len()) }, (bad > 0).then(|| style::error(&v)), View::Alarms),
+    let items: [(String, String, String, Option<egui::Color32>, View); 4] = [
+        (
+            t!("dashboard-servers-online"),
+            t!("dashboard-servers-online-value", online = online, all = servers.len()),
+            if online == servers.len() { String::new() } else { t!("dashboard-unreachable", count = servers.len() - online) },
+            (online < servers.len()).then(|| style::error(&v)),
+            View::Dashboard,
+        ),
+        (
+            t!("dashboard-print-queue"),
+            kit::count(pending as f64),
+            if stopped_printers == 0 { String::new() } else { t!("dashboard-printers-stopped", count = stopped_printers) },
+            (stopped_printers > 0).then(|| style::amber(&v)),
+            View::Dashboard,
+        ),
+        (t!("dashboard-mail-held"), kit::count(messages as f64), if new == 0 { String::new() } else { t!("dashboard-unread", shown = kit::count(new as f64)) }, None, View::Dashboard),
+        (
+            t!("dashboard-alarms"),
+            format!("{bad}"),
+            if alarms.open().len() == bad { String::new() } else { t!("dashboard-open-in-all", count = alarms.open().len()) },
+            (bad > 0).then(|| style::error(&v)),
+            View::Alarms,
+        ),
     ];
     ui.columns(items.len(), |cols| {
         for (col, (label, value, note, color, go)) in cols.iter_mut().zip(items) {
-            if kit::tile(col, label, &value, &note, color).clicked() && go != View::Dashboard {
+            if kit::tile(col, &label, &value, &note, color).clicked() && go != View::Dashboard {
                 *view = go;
             }
         }
@@ -92,12 +110,14 @@ fn tiles(ui: &mut egui::Ui, servers: &[Managed], alarms: &Book, view: &mut View)
 
 fn matrix(ui: &mut egui::Ui, servers: &[Managed], sort: &mut Sort, view: &mut Option<View>) {
     if servers.is_empty() {
-        widgets::hint(ui, "Add a server with File › Add Server… to see it here.");
+        widgets::hint(ui, &t!("dashboard-no-servers"));
         return;
     }
-    let mut headers = vec!["Server"];
+    let (server, uptime) = (t!("dashboard-column-server"), t!("dashboard-column-uptime"));
+    let mut headers = vec![server.as_str()];
+    // The services' own acronyms, as the server names them.
     headers.extend(COLUMNS);
-    headers.push("Uptime");
+    headers.push(uptime.as_str());
     let mut order: Vec<usize> = (0..servers.len()).collect();
     sort.apply(&mut order, |i, c| match c {
         0 => kit::text_key(servers.get(*i).map_or("", |m| m.conn.label.as_str())),
@@ -117,7 +137,7 @@ fn matrix(ui: &mut egui::Ui, servers: &[Managed], sort: &mut Sort, view: &mut Op
                 let v = ui.visuals().clone();
                 match svc {
                     None => widgets::quiet(ui, "—"),
-                    Some(x) if !x.active && x.state == RunState::NotRun => widgets::quiet(ui, "Off"),
+                    Some(x) if !x.active && x.state == RunState::NotRun => widgets::quiet(ui, t!("dashboard-service-off")),
                     Some(x) => {
                         let color = match x.state {
                             RunState::Started => style::ok(&v),
@@ -142,7 +162,7 @@ fn matrix(ui: &mut egui::Ui, servers: &[Managed], sort: &mut Sort, view: &mut Op
 fn open_alarms(ui: &mut egui::Ui, alarms: &Book, view: &mut Option<View>, servers: &[Managed]) {
     let open = alarms.open();
     if open.is_empty() {
-        kit::state(ui, Some(style::ok(ui.visuals())), "Nothing needs attention.");
+        kit::state(ui, Some(style::ok(ui.visuals())), &t!("dashboard-no-alarms"));
         return;
     }
     let now = now_unix();
@@ -151,33 +171,33 @@ fn open_alarms(ui: &mut egui::Ui, alarms: &Book, view: &mut Option<View>, server
             let c = style::severity(ui.visuals(), a.condition.severity);
             let (rect, _) = ui.allocate_exact_size(egui::vec2(10., 16.), egui::Sense::hover());
             widgets::lamp(ui.painter(), rect.center(), (!a.acknowledged).then_some(c), c);
-            let r = ui.add(egui::Label::new(format!("{}: {}", a.server, a.condition.text)).truncate().sense(egui::Sense::click()));
+            let r = ui.add(egui::Label::new(t!("dashboard-alarm-line", server = &a.server, text = &a.condition.text)).truncate().sense(egui::Sense::click()));
             if r.clicked() {
                 if let Some(i) = servers.iter().position(|m| m.conn.label == a.server) {
                     *view = Some(View::Server(i, Page::Overview));
                 }
             }
-            r.on_hover_text(format!("{} · {} · {}", a.condition.severity.text(), a.condition.source, kit::ago(a.since, now)));
+            r.on_hover_text(t!("dashboard-alarm-detail", severity = a.condition.severity.text(), source = &a.condition.source, since = kit::ago(a.since, now)));
         });
     }
-    if open.len() > 8 && ui.link(format!("{} more…", open.len() - 8)).clicked() {
+    if open.len() > 8 && ui.link(t!("dashboard-more-alarms", count = open.len() - 8)).clicked() {
         *view = Some(View::Alarms);
     }
 }
 
 /// A trend graph: its title, the series it shows, whether it shows the
 /// series' rise per second, and how a value reads.
-pub type Chart = (&'static str, &'static str, bool, fn(f64) -> String);
+pub type Chart = (String, &'static str, bool, fn(f64) -> String);
 
 fn trends(ui: &mut egui::Ui, servers: &[Managed], span: Span) {
     let since = now_unix() - span.secs();
     let charts: [Chart; 6] = [
-        ("Print queue", "print.pending", false, |v| kit::count(v)),
-        ("Boot files sent / s", "boot.sent", true, |v| format!("{v:.2}")),
-        ("Serial traffic", "ecs.bytes", true, |v| format!("{}/s", kit::bytes(v))),
-        ("Routed packets / s", "irs.packets", true, |v| format!("{v:.1}")),
-        ("Mail held", "mail.messages", false, |v| kit::count(v)),
-        ("File Service pages used", "fs.pages", false, |v| kit::count(v)),
+        (t!("dashboard-chart-print-queue"), "print.pending", false, |v| kit::count(v)),
+        (t!("dashboard-chart-boot-files"), "boot.sent", true, |v| format!("{v:.2}")),
+        (t!("dashboard-chart-serial-traffic"), "ecs.bytes", true, |v| t!("dashboard-bytes-per-second", amount = kit::bytes(v))),
+        (t!("dashboard-chart-routed-packets"), "irs.packets", true, |v| format!("{v:.1}")),
+        (t!("dashboard-chart-mail-held"), "mail.messages", false, |v| kit::count(v)),
+        (t!("dashboard-chart-fs-pages"), "fs.pages", false, |v| kit::count(v)),
     ];
     for row in charts.chunks(3) {
         ui.columns(3, |cols| {

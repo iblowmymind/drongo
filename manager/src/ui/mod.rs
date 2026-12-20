@@ -420,7 +420,7 @@ impl App {
                             continue;
                         }
                         let sel = self.view == View::Server(i, p);
-                        if kit::nav_row(ui, p.icon(), p.label(), 18., sel, 0).clicked() {
+                        if kit::nav_row(ui, p.icon(), &p.label(), 18., sel, 0).clicked() {
                             go = Some(View::Server(i, p));
                         }
                     }

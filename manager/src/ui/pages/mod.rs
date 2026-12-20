@@ -67,22 +67,22 @@ impl Page {
         Page::Security,
     ];
 
-    pub fn label(self) -> &'static str {
+    pub fn label(self) -> String {
         match self {
-            Page::Overview => "Overview",
-            Page::Services => "Services",
-            Page::Clearinghouse => "Clearinghouse",
-            Page::Files => "File Service",
-            Page::Print => "Print Service",
-            Page::Mail => "Mail Service",
-            Page::Communication => "External Communication",
-            Page::Routing => "Internetwork Routing",
-            Page::Boot => "Boot Service",
-            Page::Network => "Network & Sessions",
-            Page::Configuration => "Configuration",
-            Page::Executive => "Executive",
-            Page::Log => "Event Log",
-            Page::Security => "Security",
+            Page::Overview => t!("pages-overview"),
+            Page::Services => t!("pages-services"),
+            Page::Clearinghouse => t!("pages-clearinghouse"),
+            Page::Files => t!("pages-files"),
+            Page::Print => t!("pages-print"),
+            Page::Mail => t!("pages-mail"),
+            Page::Communication => t!("pages-communication"),
+            Page::Routing => t!("pages-routing"),
+            Page::Boot => t!("pages-boot"),
+            Page::Network => t!("pages-network"),
+            Page::Configuration => t!("pages-configuration"),
+            Page::Executive => t!("pages-executive"),
+            Page::Log => t!("pages-log"),
+            Page::Security => t!("pages-security"),
         }
     }
 
@@ -186,16 +186,16 @@ pub fn waiting(ui: &mut egui::Ui, conn: &Connection) {
         Link::Connecting => {
             ui.horizontal(|ui| {
                 ui.spinner();
-                widgets::quiet(ui, "Connecting…");
+                widgets::quiet(ui, t!("pages-connecting"));
             });
         }
         Link::NotSetUp => {
-            widgets::quiet(ui, "This server has not been set up yet.");
+            widgets::quiet(ui, t!("pages-not-set-up"));
         }
         l @ (Link::Online | Link::Unauthorized | Link::Unreachable(_)) => {
-            widgets::card(ui, "Not connected", |ui| {
+            widgets::card(ui, &t!("pages-not-connected"), |ui| {
                 widgets::warning(ui, &l.text());
-                widgets::hint(ui, "The manager keeps trying. Check that the server is running and that its address and token are right (File › Edit Server…).");
+                widgets::hint(ui, &t!("pages-not-connected-hint"));
             });
         }
     }
@@ -208,32 +208,38 @@ pub struct Entry {
 }
 
 pub fn palette_entries(servers: &[Managed]) -> Vec<Entry> {
-    let mut out: Vec<Entry> = [("Dashboard", View::Dashboard), ("Alarms", View::Alarms), ("Activity", View::Activity), ("API Console", View::Console), ("Preferences", View::Preferences)]
-        .into_iter()
-        .map(|(t, v)| Entry { text: t.into(), view: v })
-        .collect();
+    let mut out: Vec<Entry> = [
+        (t!("pages-dashboard"), View::Dashboard),
+        (t!("pages-alarms"), View::Alarms),
+        (t!("pages-activity"), View::Activity),
+        (t!("pages-console"), View::Console),
+        (t!("pages-preferences"), View::Preferences),
+    ]
+    .into_iter()
+    .map(|(text, view)| Entry { text, view })
+    .collect();
     for (i, m) in servers.iter().enumerate() {
         let l = &m.conn.label;
         for p in Page::ALL.into_iter().filter(|p| !p.hidden(&m.conn)) {
-            out.push(Entry { text: format!("{l} › {}", p.label()), view: View::Server(i, p) });
+            out.push(Entry { text: t!("pages-goto-page", server = l, page = p.label()), view: View::Server(i, p) });
         }
         let Some(s) = m.conn.snapshot() else { continue };
         for p in s.printers.iter().flatten() {
-            out.push(Entry { text: format!("{l} › Printer {}", p.name), view: View::Server(i, Page::Print) });
+            out.push(Entry { text: t!("pages-goto-printer", server = l, name = &p.name), view: View::Server(i, Page::Print) });
         }
         for v in s.volumes.iter().flatten() {
             for d in &v.drawers {
-                out.push(Entry { text: format!("{l} › Drawer {} on {}", d.name, v.name), view: View::Server(i, Page::Files) });
+                out.push(Entry { text: t!("pages-goto-drawer", server = l, name = &d.name, volume = &v.name), view: View::Server(i, Page::Files) });
             }
         }
         for mb in s.mailboxes.iter().flatten() {
-            out.push(Entry { text: format!("{l} › Mailbox {}", mb.name), view: View::Server(i, Page::Mail) });
+            out.push(Entry { text: t!("pages-goto-mailbox", server = l, name = &mb.name), view: View::Server(i, Page::Mail) });
         }
         for p in s.ports.iter().flatten() {
-            out.push(Entry { text: format!("{l} › Port {}", p.name), view: View::Server(i, Page::Communication) });
+            out.push(Entry { text: t!("pages-goto-port", server = l, name = &p.name), view: View::Server(i, Page::Communication) });
         }
         for svc in &s.services {
-            out.push(Entry { text: format!("{l} › {}", svc.name), view: View::Server(i, Page::Services) });
+            out.push(Entry { text: t!("pages-goto-service", server = l, name = &svc.name), view: View::Server(i, Page::Services) });
         }
     }
     out

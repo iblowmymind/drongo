@@ -80,24 +80,25 @@ pub struct State {
 }
 
 impl State {
-    /// What is missing before the setup can run, if anything.
-    pub fn missing(&self) -> Option<&'static str> {
+    /// What is missing before the setup can run, if anything, as the
+    /// sentence that asks for it.
+    pub fn missing(&self) -> Option<String> {
         let empty = [
-            (&self.network, "the network number"),
-            (&self.server, "the server's name"),
-            (&self.domain, "the domain"),
-            (&self.organization, "the organization"),
-            (&self.admin, "the administrator's name"),
-            (&self.file_service, "the administrator's file service"),
+            (&self.network, t_id!("genesis-give-network")),
+            (&self.server, t_id!("genesis-give-server")),
+            (&self.domain, t_id!("genesis-give-domain")),
+            (&self.organization, t_id!("genesis-give-organization")),
+            (&self.admin, t_id!("genesis-give-admin")),
+            (&self.file_service, t_id!("genesis-give-file-service")),
         ];
-        if let Some((_, what)) = empty.iter().find(|(v, _)| v.trim().is_empty()) {
-            return Some(what);
+        if let Some((_, id)) = empty.iter().find(|(v, _)| v.trim().is_empty()) {
+            return Some(crate::i18n::text(id, None));
         }
         if self.password.is_empty() {
-            return Some("the administrator's password");
+            return Some(t!("genesis-give-password"));
         }
         if self.password != self.again {
-            return Some("the same password twice");
+            return Some(t!("genesis-give-password-twice"));
         }
         None
     }
@@ -127,10 +128,10 @@ impl State {
 pub fn show(ui: &mut egui::Ui, conn: &mut Connection, st: &mut State) -> Option<Genesis> {
     let done = collect(conn, st);
     preview(conn, st);
-    kit::header(ui, &format!("Set Up {}", conn.label), &conn.endpoint.address, |_| {});
+    kit::header(ui, &t!("genesis-title", server = &conn.label), &conn.endpoint.address, |_| {});
     widgets::page(ui, |ui| {
-        widgets::card(ui, "Set up this server", |ui| {
-            widgets::hint(ui, "This server is new. Give it a network, a name and a first administrator to get it going.");
+        widgets::card(ui, &t!("genesis-intro-title"), |ui| {
+            widgets::hint(ui, &t!("genesis-intro"));
         });
         ui.add_space(style::GAP);
         let marked = match &st.run {
@@ -138,32 +139,32 @@ pub fn show(ui: &mut egui::Ui, conn: &mut Connection, st: &mut State) -> Option<
             Run::Editing | Run::Running(_) => None,
         };
         let running = matches!(st.run, Run::Running(_));
-        widgets::card(ui, "Genesis", |ui| {
+        widgets::card(ui, &t!("genesis-card"), |ui| {
             ui.add_enabled_ui(!running, |ui| {
                 widgets::form(ui, "genesis", |ui| {
-                    field(ui, "Network number", &mut st.network, "for example 8-056", marked == Some(Field::Network), false);
+                    field(ui, &t!("genesis-network"), &mut st.network, &t!("genesis-network-hint"), marked == Some(Field::Network), false);
                     // Nothing is filled in for the person: the hints are examples only.
-                    field(ui, "Server name", &mut st.server, "for example Drongo", marked == Some(Field::Server), false);
-                    field(ui, "Description", &mut st.description, "optional, at most 100 characters", marked == Some(Field::Description), false);
-                    field(ui, "Domain", &mut st.domain, "for example Engineering", marked == Some(Field::Domain), false);
-                    field(ui, "Organization", &mut st.organization, "for example Xerox", marked == Some(Field::Organization), false);
-                    field(ui, "Administrator", &mut st.admin, "for example Alice Ames", marked == Some(Field::Admin), false);
-                    field(ui, "Password", &mut st.password, "", marked == Some(Field::Password), true);
-                    field(ui, "Password again", &mut st.again, "", false, true);
-                    field(ui, "Home file service", &mut st.file_service, "for example Drongo", marked == Some(Field::FileService), false);
+                    field(ui, &t!("genesis-server"), &mut st.server, &t!("genesis-server-hint"), marked == Some(Field::Server), false);
+                    field(ui, &t!("genesis-description"), &mut st.description, &t!("genesis-description-hint"), marked == Some(Field::Description), false);
+                    field(ui, &t!("genesis-domain"), &mut st.domain, &t!("genesis-domain-hint"), marked == Some(Field::Domain), false);
+                    field(ui, &t!("genesis-organization"), &mut st.organization, &t!("genesis-organization-hint"), marked == Some(Field::Organization), false);
+                    field(ui, &t!("genesis-admin"), &mut st.admin, &t!("genesis-admin-hint"), marked == Some(Field::Admin), false);
+                    field(ui, &t!("genesis-password"), &mut st.password, "", marked == Some(Field::Password), true);
+                    field(ui, &t!("genesis-password-again"), &mut st.again, "", false, true);
+                    field(ui, &t!("genesis-file-service"), &mut st.file_service, &t!("genesis-file-service-hint"), marked == Some(Field::FileService), false);
                 });
             });
             ui.add_space(style::GAP);
             match &st.preview {
                 Preview::Shown { read: Ok(n), .. } => {
-                    widgets::quiet(ui, format!("Network number {}", n.text));
+                    widgets::quiet(ui, t!("genesis-network-read", number = &n.text));
                 }
                 Preview::Shown { read: Err(why), .. } => widgets::warning(ui, why),
                 Preview::Idle | Preview::Asked { .. } | Preview::Unoffered => {}
             }
             let full = [st.server.trim(), st.domain.trim(), st.organization.trim()];
             if full.iter().all(|p| !p.is_empty()) {
-                widgets::quiet(ui, format!("This server will be {}", full.join(":")));
+                widgets::quiet(ui, t!("genesis-will-be", name = full.join(":")));
             }
             if let Run::Refused { why, .. } = &st.run {
                 widgets::warning(ui, why);
@@ -171,16 +172,16 @@ pub fn show(ui: &mut egui::Ui, conn: &mut Connection, st: &mut State) -> Option<
             ui.add_space(style::GAP);
             ui.horizontal(|ui| {
                 let missing = st.missing();
-                let go = ui.add_enabled(missing.is_none() && !running, widgets::primary_button(ui, "Set Up Server", false));
+                let go = ui.add_enabled(missing.is_none() && !running, widgets::primary_button(ui, &t!("genesis-set-up"), false));
                 if go.clicked() {
                     let id = conn.ask("genesis.run", st.params(), Purpose::Change);
                     st.run = Run::Running(id);
                 }
                 if running {
                     ui.spinner();
-                    widgets::quiet(ui, "Setting up…");
+                    widgets::quiet(ui, t!("genesis-setting-up"));
                 } else if let Some(what) = missing {
-                    widgets::quiet(ui, format!("Give {what}."));
+                    widgets::quiet(ui, what);
                 }
             });
         });
@@ -271,10 +272,10 @@ mod tests {
         assert_eq!(filled().missing(), None);
         let mut s = filled();
         s.domain = "  ".into();
-        assert_eq!(s.missing(), Some("the domain"));
+        assert_eq!(s.missing(), Some(t!("genesis-give-domain")));
         let mut s = filled();
         s.again = "other".into();
-        assert_eq!(s.missing(), Some("the same password twice"));
+        assert_eq!(s.missing(), Some(t!("genesis-give-password-twice")));
     }
 
     #[test]

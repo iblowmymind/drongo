@@ -16,46 +16,46 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, _st: &mut State) {
     let info = &s.info;
     let label = here.conn.label.clone();
     kit::header(ui, &label, &info.description, |ui| {
-        if ui.button("Refresh").clicked() {
+        if ui.button(t!("overview-refresh")).clicked() {
             here.conn.refresh();
         }
     });
     widgets::page(ui, |ui| {
         kit::split(ui, 0.5, |ui, side| match side {
             kit::Side::Left => {
-                widgets::card(ui, "Server", |ui| {
+                widgets::card(ui, &t!("overview-server"), |ui| {
                     widgets::form(ui, "ov-server", |ui| {
-                        let rows: [(&str, String); 7] = [
-                            ("Name", info.name.clone()),
-                            ("Drongo", match &s.version {
+                        let rows: [(String, String); 7] = [
+                            (t!("overview-name"), info.name.clone()),
+                            (t!("overview-drongo"), match &s.version {
                                 Some(v) => v.drongo.clone(),
                                 None => info.version.clone(),
                             }),
-                            ("Network number", kit::xerox_number(info.network_number)),
-                            ("Ethernet", info.network.clone()),
-                            ("Prefix", info.prefix.clone()),
-                            ("Up for", kit::duration(info.uptime())),
-                            ("Address", here.conn.endpoint.address.clone()),
+                            (t!("overview-network-number"), kit::xerox_number(info.network_number)),
+                            (t!("overview-ethernet"), info.network.clone()),
+                            (t!("overview-prefix"), info.prefix.clone()),
+                            (t!("overview-up-for"), kit::duration(info.uptime())),
+                            (t!("overview-address"), here.conn.endpoint.address.clone()),
                         ];
                         for (k, v) in rows {
-                            widgets::row(ui, k, |ui| ui.add(egui::Label::new(v).selectable(true)));
+                            widgets::row(ui, &k, |ui| ui.add(egui::Label::new(v).selectable(true)));
                         }
-                        let who = s.whoami.as_ref().map(|w| format!("{} ({} access)", w.name, w.scope.name())).unwrap_or_else(|| "—".into());
-                        widgets::row(ui, "Signed in as", |ui| ui.label(who));
+                        let who = s.whoami.as_ref().map(|w| t!("overview-signed-in-as-value", name = &w.name, scope = w.scope.name())).unwrap_or_else(|| "—".into());
+                        widgets::row(ui, &t!("overview-signed-in-as"), |ui| ui.label(who));
                     });
                 });
             }
             kit::Side::Right => {
-                widgets::card(ui, "Services", |ui| {
+                widgets::card(ui, &t!("overview-services"), |ui| {
                     let mut go = None;
                     for svc in &s.services {
                         ui.horizontal(|ui| {
                             let v = ui.visuals().clone();
                             let (lamp, text) = match svc.state {
-                                RunState::Started => (Some(style::ok(&v)), "Started"),
-                                RunState::Stopped => (Some(style::amber(&v)), "Stopped"),
-                                RunState::NotRun if svc.active => (Some(style::amber(&v)), "Not run"),
-                                RunState::NotRun => (None, "Off"),
+                                RunState::Started => (Some(style::ok(&v)), t!("overview-started")),
+                                RunState::Stopped => (Some(style::amber(&v)), t!("overview-stopped")),
+                                RunState::NotRun if svc.active => (Some(style::amber(&v)), t!("overview-not-run")),
+                                RunState::NotRun => (None, t!("overview-off")),
                             };
                             let (rect, _) = ui.allocate_exact_size(egui::vec2(10., 16.), egui::Sense::hover());
                             widgets::lamp(ui.painter(), rect.center(), lamp, style::secondary(&v));
@@ -73,17 +73,22 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, _st: &mut State) {
         });
         let g = s.gauges();
         let num = |k: &str| g.get(k).copied().unwrap_or(0.);
-        let figures: [(&str, String, String, Page); 6] = [
-            ("Clearinghouse", s.domains.as_ref().map_or("—".into(), |d| d.len().to_string()), "domains".into(), Page::Clearinghouse),
-            ("File Service", kit::count(num("fs.drawers")), format!("drawers, {} pages", kit::count(num("fs.pages"))), Page::Files),
-            ("Print Service", kit::count(num("print.pending")), "waiting".into(), Page::Print),
-            ("Mail Service", kit::count(num("mail.messages")), if num("mail.new") > 0. { format!("held, {} unread", kit::count(num("mail.new"))) } else { "held".into() }, Page::Mail),
-            ("Communication", kit::count(num("ecs.inUse")), format!("of {} ports in use", s.ports.as_ref().map_or(0, Vec::len)), Page::Communication),
-            ("Routing", kit::count(num("irs.up")), "circuits up".into(), Page::Routing),
+        let figures: [(String, String, String, Page); 6] = [
+            (t!("overview-figure-clearinghouse"), s.domains.as_ref().map_or("—".into(), |d| d.len().to_string()), t!("overview-figure-domains"), Page::Clearinghouse),
+            (t!("overview-figure-files"), kit::count(num("fs.drawers")), t!("overview-figure-drawers", pages = kit::count(num("fs.pages"))), Page::Files),
+            (t!("overview-figure-print"), kit::count(num("print.pending")), t!("overview-figure-waiting"), Page::Print),
+            (
+                t!("overview-figure-mail"),
+                kit::count(num("mail.messages")),
+                if num("mail.new") > 0. { t!("overview-figure-held-unread", unread = kit::count(num("mail.new"))) } else { t!("overview-figure-held") },
+                Page::Mail,
+            ),
+            (t!("overview-figure-communication"), kit::count(num("ecs.inUse")), t!("overview-figure-ports-in-use", ports = s.ports.as_ref().map_or(0, Vec::len)), Page::Communication),
+            (t!("overview-figure-routing"), kit::count(num("irs.up")), t!("overview-figure-circuits-up"), Page::Routing),
         ];
         ui.columns(figures.len(), |cols| {
             for (col, (label, value, note, page)) in cols.iter_mut().zip(figures) {
-                if kit::tile(col, label, &value, &note, None).clicked() {
+                if kit::tile(col, &label, &value, &note, None).clicked() {
                     here.go = Some(page);
                 }
             }
@@ -91,20 +96,20 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, _st: &mut State) {
         ui.add_space(style::PAD);
         let since = now_unix() - 3600;
         let charts: [super::dashboard::Chart; 3] = [
-            ("Print queue", "print.pending", false, |v| kit::count(v)),
-            ("Boot files sent / s", "boot.sent", true, |v| format!("{v:.2}")),
-            ("Routed packets / s", "irs.packets", true, |v| format!("{v:.1}")),
+            (t!("overview-chart-print-queue"), "print.pending", false, |v| kit::count(v)),
+            (t!("overview-chart-boot-files"), "boot.sent", true, |v| format!("{v:.2}")),
+            (t!("overview-chart-routed-packets"), "irs.packets", true, |v| format!("{v:.1}")),
         ];
         ui.columns(3, |cols| {
             for (col, (title, name, rate, fmt)) in cols.iter_mut().zip(charts) {
-                widgets::card(col, title, |ui| {
+                widgets::card(col, &title, |ui| {
                     let series = here.conn.history(|h| if rate { h.rate(name, since) } else { h.series(name, since) });
                     kit::graph(ui, 60., &[(here.conn.label.as_str(), series)], &fmt);
                 });
             }
         });
         if !s.problems.is_empty() {
-            widgets::card(ui, "Couldn't read", |ui| {
+            widgets::card(ui, &t!("overview-couldnt-read"), |ui| {
                 for (m, why) in &s.problems {
                     ui.horizontal(|ui| {
                         ui.label(RichText::new(m).monospace());
