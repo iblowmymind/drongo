@@ -332,7 +332,7 @@ impl App {
         }
         let mut open = true;
         widgets::dialog(&t!("app-about-title"), &mut open).show(ctx, |ui| {
-            ui.label(widgets::strong(ui, t!("app-about-version", version = env!("CARGO_PKG_VERSION"))));
+            ui.label(widgets::strong(ui, t!("app-about-version", version = env!("DRONGO_VERSION"))));
         });
         self.about = open;
     }

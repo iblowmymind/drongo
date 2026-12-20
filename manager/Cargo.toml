@@ -1,6 +1,9 @@
 [package]
 name = "drongo-manager"
-version = "0.1.0"
+# No version of its own: build.rs takes Drongo's, from ../Cargo.toml, so a
+# release changes it in one place. (Drongo declares no workspace to
+# inherit it from: Dunnock builds Drongo inside its own workspace, and
+# Cargo allows no workspace root there.)
 edition = "2021"
 license = "MIT"
 description = "Drongo Manager: a management console for Drongo servers, over their JSON-RPC management API"
