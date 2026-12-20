@@ -5,6 +5,7 @@
 
 use super::courier::{Aborted, Bulk, Finish, Malformed, Outcome, Reader, Reject, Writer};
 use crate::print::spooler::{Options, Priority, Spooler, Status, Switch};
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
 pub const PROGRAM: u32 = 4;
@@ -18,6 +19,7 @@ const SERVICE_UNAVAILABLE: u16 = 5;
 const SPOOLING_DISABLED: u16 = 6;
 const SPOOLING_QUEUE_FULL: u16 = 7;
 const SYSTEM_ERROR: u16 = 8;
+const TOO_MANY_CLIENTS: u16 = 9;
 const TRANSFER_ERROR: u16 = 12;
 
 /// The status message GetPrintRequestStatus gives with a request's status,
@@ -48,6 +50,30 @@ pub struct Service {
     pub spooler: Arc<Spooler>,
     /// The printer Print requests go to.
     pub printer: String,
+    /// Print calls under way (taking their master), at most
+    /// `MAX_CLIENTS`.
+    clients: Arc<AtomicUsize>,
+}
+
+/// How many Print calls may be under way at once: SDS 14
+/// `NSPrintImpl.IncrementClientCount` counts each Print from its start to
+/// its `Cleanup` and answers the eleventh TooManyClients.
+const MAX_CLIENTS: usize = 10;
+
+/// One Print call's place among the `MAX_CLIENTS`, given back when the
+/// call ends, however it ends (`NSPrintImpl.DecrementClientCount`).
+struct Client(Arc<AtomicUsize>);
+
+impl Client {
+    fn take(count: &Arc<AtomicUsize>) -> Option<Client> {
+        count.fetch_update(Ordering::SeqCst, Ordering::SeqCst, |n| (n < MAX_CLIENTS).then_some(n + 1)).ok().map(|_| Client(count.clone()))
+    }
+}
+
+impl Drop for Client {
+    fn drop(&mut self) {
+        self.0.fetch_sub(1, Ordering::SeqCst);
+    }
 }
 
 fn abort(error: u16) -> Outcome {
@@ -111,12 +137,14 @@ fn read_request(r: &mut Reader) -> Result<Option<Request>, Malformed> {
                     _ => return Ok(None),
                 }
             }
+            // priorityHint: SDS 14 `NSPrintImpl.Print` makes low 0 and
+            // high 2 the job's low and high priority and any other value
+            // normal.
             6 => {
                 q.options.priority = match r.word()? {
                     0 => Priority::Low,
-                    1 => Priority::Normal,
                     2 => Priority::High,
-                    _ => return Ok(None),
+                    _ => Priority::Normal,
                 }
             }
             // releaseKey: 177777B is none.
@@ -139,6 +167,10 @@ fn request_id(id: i64) -> [u16; 5] {
 }
 
 impl Service {
+    pub fn new(spooler: Arc<Spooler>, printer: String) -> Service {
+        Service { spooler, printer, clients: Arc::default() }
+    }
+
     fn media(&self, w: &mut Writer) {
         // A Formatting Print Service has its Target Print Service's paper.
         if let Ok(Some(t)) = self.spooler.target(&self.printer) {
@@ -177,6 +209,7 @@ impl Service {
             0 => {
                 let source = r.bulk()?;
                 let Some(q) = read_request(r)? else { return Ok(abort(INVALID_PRINT_PARAMETERS)) };
+                let Some(client) = Client::take(&self.clients) else { return Ok(abort(TOO_MANY_CLIENTS)) };
                 if printer.queuing != Switch::Started {
                     return Ok(abort(SPOOLING_DISABLED));
                 }
@@ -193,6 +226,7 @@ impl Service {
                 }
                 let me = self.clone();
                 let queue = move |master: Vec<u8>| -> Outcome {
+                    let _client = client;
                     if master.len() > crate::print::spooler::MAX_MASTER {
                         return abort(MASTER_TOO_LARGE);
                     }

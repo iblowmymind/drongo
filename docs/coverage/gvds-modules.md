@@ -146,16 +146,16 @@ Status: **open** (not yet read), **read** (read, behaviour noted in COVERAGE.md)
 | GenesisUtilMessagesFileImpl | 0 | **open** |
 | GenesisUtilWinImpl | 10 | **open** |
 
-## Print Service (0/38)
+## Print Service (2/38)
 
 | Module | Procedures | Status |
 |---|---|---|
 | CheckAlpineFileImpl | 2 | **open** |
 | ForLocalPrinting | 1 | **open** |
-| NSPrintCourierServerImpl | 0 | read (Printing 3 procedures 0-3) |
-| NSPrintCourierUtilityImpl | 0 | **open** |
-| NSPrintImpl | 28 | read (error mapping, request status messages, options (copies, recipient, pages, priority); release key and medium check open) |
-| NSPrintMessagesFileImpl | 0 | **open** |
+| NSPrintCourierServerImpl | 0 | checked (Printing 3 dispatcher (procedures 0-3), NSPrintError mapping) |
+| NSPrintCourierUtilityImpl | 0 | read (Courier descriptions of the Printing 3 arguments and results: same layout as Printing3.cr; enums unchecked) |
+| NSPrintImpl | 28 | checked (Print (client limit 10, priority, options onto the job, error mapping), GetPrinterProperties, GetPrinterStatus, GetPrintRequestStatus status and messages) |
+| NSPrintMessagesFileImpl | 0 | read (loads the "XNS Printing Protocol" message domain (NSPrint.3.2g texts used by NSPrintImpl)) |
 | PSChoicesImpl | 26 | **open** |
 | PSCommandAImpl | 21 | **open** |
 | PSCommandBImpl | 31 | **open** |

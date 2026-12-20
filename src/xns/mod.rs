@@ -626,7 +626,7 @@ impl Xns {
             let color = sp.printer(first).ok().flatten().is_some_and(|p| p.model.has_color());
             let _ = set_print_color(&db, &Name::parse(first, &server), color);
         }
-        let printing = s.spooler.clone().zip(printers.first().cloned()).map(|(spooler, printer)| Arc::new(printing::Service { spooler, printer }));
+        let printing = s.spooler.clone().zip(printers.first().cloned()).map(|(spooler, printer)| Arc::new(printing::Service::new(spooler, printer)));
         let counters = s.directory_counters.clone().unwrap_or_default();
         let dir = Arc::new(Directory { db, server, address, clock_offset: crate::server_clock_offset(s.time_offset), counters });
         let filing = s.xns_filing.then(|| {

@@ -1,11 +1,12 @@
 use super::*;
+use crate::xns::courier::Finish;
 
 fn service(tag: &str) -> Arc<Service> {
     let d = std::env::temp_dir().join(format!("drongo-printing-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
     let spooler = Spooler::open(&d).unwrap();
     spooler.add_printer("Dover:Drongo:Xerox").unwrap();
-    Arc::new(Service { spooler, printer: "Dover:Drongo:Xerox".into() })
+    Arc::new(Service::new(spooler, "Dover:Drongo:Xerox".into()))
 }
 
 /// Print [immediate source, [printObjectName], [copyCount 2]].
@@ -57,7 +58,7 @@ fn a_canceled_request_says_when_it_finished() {
 
 #[test]
 fn a_service_without_its_printer_is_service_unavailable_not_medium_unavailable() {
-    let s = Arc::new(Service { spooler: service("noprinter").spooler.clone(), printer: "Nowhere:Drongo:Xerox".into() });
+    let s = Arc::new(Service::new(service("noprinter").spooler.clone(), "Nowhere:Drongo:Xerox".into()));
     assert!(matches!(s.call(3, 1, &[]), Outcome::Abort { error: 5, .. }));
 }
 
@@ -116,4 +117,40 @@ fn a_medium_hint_for_paper_the_printer_lacks_is_medium_unavailable() {
     let Outcome::Abort { error, .. } = call(7) else { panic!("A4 on a Letter printer") };
     assert_eq!(error, 4);
     assert!(matches!(call(1), Outcome::ReceiveBulk(_)), "Letter is taken");
+}
+
+/// priorityHint: low 0 and high 2 are taken; any other value is normal,
+/// as SDS 14 `NSPrintImpl.Print` maps it (0x66 low, 0x68 high, else 0x67
+/// normal), not InvalidPrintParameters.
+#[test]
+fn a_priority_hint_other_than_low_or_high_is_normal() {
+    for (hint, want) in [(0, Priority::Low), (1, Priority::Normal), (2, Priority::High), (3, Priority::Normal), (0xffff, Priority::Normal)] {
+        let mut w = Writer::default();
+        w.word(1).word(0).string("Doc");
+        w.word(1).word(6).word(hint);
+        let q = read_request(&mut Reader::new(&w.done())).unwrap().expect("taken");
+        assert_eq!(q.options.priority, want, "hint {hint}");
+    }
+}
+
+/// At most ten Print calls at once: SDS 14 `NSPrintImpl.IncrementClientCount`
+/// answers the eleventh TooManyClients (9); a call's place is given back
+/// when it ends, taken or abandoned.
+#[test]
+fn an_eleventh_print_under_way_is_too_many_clients() {
+    let s = service("clients");
+    let mut waiting: Vec<Finish> = (0..10)
+        .map(|_| match s.call(3, 0, &print_args("Doc")) {
+            Outcome::ReceiveBulk(f) => f,
+            o => panic!("{o:?}"),
+        })
+        .collect();
+    let Outcome::Abort { error, .. } = s.call(3, 0, &print_args("Doc")) else { panic!("an eleventh") };
+    assert_eq!(error, 9);
+    // One finishes, one is abandoned (its connection went): two places.
+    let Outcome::Return(_) = (waiting.pop().unwrap().0)(Ok(b"Interpress/Xerox/3.0 ".to_vec())) else { panic!("queued") };
+    drop(waiting.pop());
+    for _ in 0..2 {
+        assert!(matches!(s.call(3, 0, &print_args("Doc")), Outcome::ReceiveBulk(_)));
+    }
 }

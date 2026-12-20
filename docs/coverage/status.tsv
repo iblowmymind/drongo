@@ -68,8 +68,6 @@ MSFormatConversionImplA	read	old message to new (crate::mail::old::to_new)
 MSFormatConversionImplB	read	new message to old; forwarded headings and report texts not done
 MSPolicyImpl	checked	willingness formula (Drongo at no load)
 MailboxMgrImpl	checked	ActOnACL: owner, alias, group members
-NSPrintImpl	read	error mapping, request status messages, options (copies, recipient, pages, priority); release key and medium check open
-NSPrintCourierServerImpl	read	Printing 3 procedures 0-3
 OldCHEntriesImpl	checked	UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open
 ServerMonitorImpl	checked	poll by Network Management procedure 1; poll states (entry 23); Last restart
 NetMgtServiceImplA	checked	Courier program 30 v0 export and dispatcher table
@@ -1315,3 +1313,7 @@ FS_Retrieve	checked	null sink returns before read; immediate only; LF to CR for 
 FS_RetrieveBytes	checked	null sink before read; range unreasonable, fileDamaged; Filing 4 end of file 0x1FFFFFFF
 FS_ReplaceBytes	checked	null and not-immediate source before the handle; write; Filing 4 end of file 0x1FFFFFFF
 FS_Store	checked	forbidden, null source null handle, immediate only, add; directory content kept; controls checked first (SDS after the file is stored: not copied)
+NSPrintImpl	checked	Print (client limit 10, priority, options onto the job, error mapping), GetPrinterProperties, GetPrinterStatus, GetPrintRequestStatus status and messages
+NSPrintCourierServerImpl	checked	Printing 3 dispatcher (procedures 0-3), NSPrintError mapping
+NSPrintCourierUtilityImpl	read	Courier descriptions of the Printing 3 arguments and results: same layout as Printing3.cr; enums unchecked
+NSPrintMessagesFileImpl	read	loads the "XNS Printing Protocol" message domain (NSPrint.3.2g texts used by NSPrintImpl)
