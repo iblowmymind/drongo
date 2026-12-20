@@ -85,6 +85,18 @@ impl Property {
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
 pub struct ChObject {
     pub name: String,
+    /// What the object is (User, Group, Print Service…), when it says.
+    #[serde(default)]
+    pub kind: Option<String>,
+    /// The description its kind keeps.
+    #[serde(default)]
+    pub description: Option<String>,
+    /// A user's home File Service.
+    #[serde(default)]
+    pub home: Option<String>,
+    /// The groups that list it as a member.
+    #[serde(default, rename = "memberOf")]
+    pub member_of: Vec<String>,
     pub aliases: Vec<String>,
     pub properties: Vec<Property>,
     /// Whether the object has a password (simple and strong keys).

@@ -120,6 +120,24 @@ fn a_user_added_from_the_manager_is_in_the_clearinghouse_with_a_password() {
 }
 
 #[test]
+fn clearinghouse_objects_added_by_kind_read_back_with_description_home_and_groups() {
+    let (_s, ep) = server("kinds", Scope::Admin);
+    let mut c = Client::new(ep);
+    c.call("chs.user.add", json!({"name": "Alice Ames", "password": "secret", "description": "", "aliases": ["AA"]})).unwrap();
+    c.call("chs.group.add", json!({"name": "Staff", "description": "Everyone"})).unwrap();
+    c.call("chs.workstation.add", json!({"name": "Lab", "description": "6085"})).unwrap();
+    c.call("chs.member.add", json!({"name": "Staff", "property": 3, "member": "AA"})).unwrap();
+    c.call("chs.description.set", json!({"name": "Alice Ames", "description": "Accounts"})).unwrap();
+    c.call("chs.home.set", json!({"name": "Alice Ames", "fileService": "Disk"})).unwrap();
+    let o = model::parse::<model::ChObject>("chs.object", c.call("chs.object", json!({"name": "Alice Ames"})).unwrap()).unwrap();
+    assert_eq!((o.kind.as_deref(), o.description.as_deref()), (Some("User"), Some("Accounts")));
+    assert!(o.home.as_deref().is_some_and(|h| h.starts_with("Disk:")), "{o:?}");
+    assert!(o.member_of.iter().any(|g| g.starts_with("Staff:")) && o.aliases.iter().any(|a| a.starts_with("AA:")), "{o:?}");
+    let g = model::parse::<model::ChObject>("chs.object", c.call("chs.object", json!({"name": "Staff"})).unwrap()).unwrap();
+    assert_eq!((g.kind.as_deref(), g.description.as_deref()), (Some("Group"), Some("Everyone")));
+}
+
+#[test]
 fn a_service_turned_off_is_not_run_raises_no_alarm_and_turns_back_on() {
     let (_s, ep) = server("toggle", Scope::Admin);
     let mut c = open(ep);
