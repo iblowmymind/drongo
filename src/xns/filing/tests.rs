@@ -1448,3 +1448,40 @@ fn a_host_error_becomes_the_filing_error_sds_raises_for_it() {
     assert_eq!(Fail::from(std::io::Error::from_raw_os_error(5)), Fail::Undefined(5), "EIO keeps its number");
     assert_eq!(Fail::from(std::io::Error::from(std::io::ErrorKind::PermissionDenied)), Fail::Access(AccessProblem::AccessRightsInsufficient));
 }
+
+/// SDS gives every file it makes filed by the caller and now (24, 25:
+/// `interprete_file_attributes_for_store`'s defaults, and
+/// `deserialize_file`'s `get_filed_attributes` for a file inside a
+/// deserialized tree) unless the client gives them; a checksum is never
+/// kept (`interprete_file_attributes_for_store` drops it), so a
+/// deserialized file's reads 177777B whatever it carried.
+#[test]
+fn files_made_get_filed_by_and_on_and_a_carried_checksum_is_not_kept() {
+    let (s, _dir) = service("serfiled");
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let mut w = Writer::default();
+    w.long(3);
+    write_sequence(&mut w, &[attr(NAME, string_value(b"Top")), attr(IS_DIRECTORY, bool_value(true)), attr(TYPE, long_value(T_DIRECTORY)), attr(CHECKSUM, vec![0x1234])]);
+    serial::write_stream(&mut w, &[]);
+    w.bool(true).word(1);
+    write_sequence(&mut w, &[attr(NAME, string_value(b"Kid")), attr(FILED_ON, long_value(2_900_000_000))]);
+    serial::write_stream(&mut w, &[0x4142]);
+    w.bool(true).word(0);
+    let bulk = w.done();
+    let mut w = Writer::default();
+    w.long(d);
+    write_sequence(&mut w, &[]);
+    w.word(0).word(1).bytes(&sess);
+    let top = handle(give_bulk(s.call(5, 16, &w.done()), &bulk));
+    let a = get_attributes(&s, 5, &sess, top, &[CHECKSUM, FILED_BY, FILED_ON]);
+    assert_eq!(value(&a, CHECKSUM), [0xffff]);
+    let on = value(&a, FILED_ON);
+    assert_eq!(on.len(), 2, "filed on is a time");
+    assert!(((u32::from(on[0]) << 16) | u32::from(on[1])).abs_diff(super::tree::now()) < 60);
+    assert!(!value(&a, FILED_BY).is_empty(), "filed by the caller");
+    let kids = list(&s, 5, &sess, top, &[NAME, FILED_ON]);
+    assert_eq!(value(&kids[0], FILED_ON), long_value(2_900_000_000), "a carried filed on is kept");
+    let f = store(&s, 5, &sess, d, &[attr(NAME, string_value(b"Stored"))], b"x");
+    assert_eq!(value(&get_attributes(&s, 5, &sess, f, &[FILED_ON]), FILED_ON).len(), 2, "Store too");
+}

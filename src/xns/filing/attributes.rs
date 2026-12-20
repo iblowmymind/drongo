@@ -32,6 +32,10 @@ pub const PATHNAME: u32 = 21;
 pub const STORED_SIZE: u32 = 26;
 pub const SUBTREE_SIZE: u32 = 27;
 pub const SUBTREE_SIZE_LIMIT: u32 = 28;
+/// Filed by and on: uninterpreted (Star's), but SDS gives every file it
+/// makes the caller and now unless the client gives them.
+pub const FILED_BY: u32 = 24;
+pub const FILED_ON: u32 = 25;
 /// `allAttributeTypes`: a sequence holding only this asks for all.
 pub const ALL: u32 = 0xffff_ffff;
 

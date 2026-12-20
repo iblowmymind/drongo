@@ -1190,6 +1190,15 @@ impl Service {
             ..Meta::default()
         };
         self.apply(&mut meta, attrs, Applied::WithContent)?;
+        // Filed by the caller and now (24, 25), under what the client gives
+        // (SDS interprete_file_attributes_for_store's defaults;
+        // deserialize_file's get_filed_attributes).
+        let filed: Vec<Attribute> = [(FILED_BY, user_value(&self.user(session))), (FILED_ON, long_value(now))]
+            .into_iter()
+            .filter(|(k, _)| !attrs.iter().any(|a| a.kind == *k))
+            .map(|(kind, value)| Attribute { kind, value })
+            .collect();
+        self.apply(&mut meta, &filed, Applied::WithContent)?;
         let name = meta.name.clone().ok_or(Fail::AttributeType(Problem::Missing, NAME))?;
         let siblings = self.tree.children(dir);
         let same: Vec<u16> = siblings.iter().filter(|c| c.name().eq_ignore_ascii_case(&name)).map(Child::version).collect();

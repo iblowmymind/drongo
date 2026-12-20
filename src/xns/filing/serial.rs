@@ -60,7 +60,7 @@ const KEPT_V2: [u32; 11] = [ACCESS_LIST, 23, CHECKSUM, CREATED_BY, CREATED_ON, I
 const KEPT_DIR: [u32; 4] = [CHILDREN_UNIQUELY_NAMED, DEFAULT_ACCESS_LIST, ORDERING, SUBTREE_SIZE_LIMIT];
 /// Uninterpreted attributes SDS GetSerAttributes leaves out too: filed
 /// by and on, and 4122.
-const DROPPED: [u32; 3] = [24, 25, 0x101a];
+const DROPPED: [u32; 3] = [FILED_BY, FILED_ON, 0x101a];
 /// When and by whom a file was last changed and read: SDS never writes
 /// them (GetSerInterpretedAttributes) but keeps them when a serialized
 /// file carries them, as a workstation's own Serialize does: the bulk

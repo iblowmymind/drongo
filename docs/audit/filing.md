@@ -31,7 +31,7 @@ Read from the translated `p10.v5` and `p10.v4` of SDS 14 (Solaris) and SDS 12 (S
 
 ## Create, Store
 
-- Defaults merged under what the client gives: access list defaulted, checksum, childrenUniquelyNamed FALSE, createdOn/By now/caller, isTemporary FALSE, modifiedOn/By now/caller, ordering, readOn/By null, type, subtreeSizeLimit null.
+- Defaults merged under what the client gives: access list defaulted, checksum, childrenUniquelyNamed FALSE, createdOn/By now/caller, filed by and on (24, 25) caller/now, isTemporary FALSE, modifiedOn/By now/caller, ordering, readOn/By null, type, subtreeSizeLimit null. Checksum, storedSize and fileID are then dropped from what is stored, so checksum always reads 177777B.
 - Needs add (`a`) on the directory. A non-directory: HandleError(directoryRequired).
 - Store with a source other than immediate (null included): TransferError(aborted = 0), checked before the directory handle ("bulk data transfert not immediate").
 - The drawer's subtreeSizeLimit against its subtreeSize (`CheckLimit`, the drawer alone, not each directory): SpaceError(allocationExceeded = 0); the disk full (`CheckPartition`): SpaceError(mediumFull = 2).
@@ -86,3 +86,23 @@ Read from the translated `p10.v5` and `p10.v4` of SDS 14 (Solaris) and SDS 12 (S
 
 - Access entries carry their rights as one word, a set: read 0x10, write 0x08, owner 0x04, add 0x02, remove 0x01, 0xffff all (`convert_access_entry_4to5`, `_5to4`).
 - storedSize (26), subtreeSize (27) and subtreeSizeLimit (28) are in 512-byte pages, rounded up going to Filing 4; all ones stays (`convert_attribute_size_4to5`, `_5to4`).
+
+## Deserialize, attribute by attribute (read 2026-12-20)
+
+`deserialize_main_file` (the top file) and `deserialize_file` (each file inside) build one
+sequence with `MergeAttributeSequences(dst, src)`, in which an attribute of `src` replaces
+`dst`'s of the same type: defaults first (defaulted access list, checksum 177777B, modifiedBy and
+modifiedOn the caller and now, readBy null and readOn 0, subtreeSizeLimit null; inside the tree
+also filedBy and filedOn the caller and now, `get_filed_attributes`), then the serialized
+attributes (version 2's through `convert_attributes_4to5`), then for the top file the call's
+attributes, for a file inside its position (its index + 1) under everything else. dataSize is
+removed; type and name are read for the data file; the rest goes through
+`interprete_file_attributes_for_store` (Create's defaults and checks, which drop checksum,
+storedSize and fileID) and `ChangeMultiAttributes`. A directory's children follow its content
+(`.XNSDirContent`); a data file with children logs it and makes none of them.
+
+Drongo did all of this except filed by and on, which no file Drongo made had: now every created
+file gets them unless given (test
+`files_made_get_filed_by_and_on_and_a_carried_checksum_is_not_kept`). Not done: position for files
+inside a deserialized tree (Drongo keeps the serialized order by its own sequence numbers), and
+a data file with children (Drongo makes the children).

@@ -543,6 +543,7 @@ Key procedures (Create/Change/Delete Strong/Simple Key), from SDS 14 GVDS `AuthS
 
 ### File Service (Filing 4/5)
 
+- Deserialize checked attribute by attribute against SDS p10.v5 `deserialize_main_file` and `deserialize_file` (docs/audit/filing.md, "Deserialize, attribute by attribute"): defaults, then the serialized attributes, then the call's, as Drongo did; every file SDS makes is filed by the caller and now (attributes 24, 25) unless given, which Drongo now does for every created file (test `files_made_get_filed_by_and_on_and_a_carried_checksum_is_not_kept`). Not done: positions for files inside a deserialized tree, a data file with children.
 - A drawer's type is fileDrawer (4098) and a volume's Desktops directory 4352, as SDS 14 fsadmin CreateFileDrawer and CreateDesktopsDirAttributes set them. GlobalView lists a volume's root with type = 4098, so drawers typed as plain directories (1) left GVWin's volume window empty (test).
 - A version relation in a List filter whose value is highestVersion (177777B) compares with the highest version of the file's name in its directory (SDS 14 p10.v5 `evalue_version_filter` calls `HighestVersion` first). ViewPoint 2.0's Installer lists `*.script` / `*.Dovescript` with version = highestVersion; Drongo compared with 177777B literally and the Installer said "No menus available" (test).
 
