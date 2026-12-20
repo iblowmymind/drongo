@@ -155,7 +155,7 @@ fn printer_card(ui: &mut egui::Ui, here: &mut Here, st: &mut State, p: &Printer)
             }
         });
     });
-    if r.response.interact(egui::Sense::click()).clicked() {
+    if kit::clicked_in(ui, &r.response) {
         st.printer = Some(p.name.clone());
     }
     ui.add_space(style::PAD - ui.spacing().item_spacing.y);

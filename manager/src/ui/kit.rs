@@ -254,9 +254,10 @@ pub fn toasts(ctx: &egui::Context, toasts: &mut Vec<Toast>) {
                         ui.add(egui::Label::new(&t.text).wrap());
                     });
                 })
-                .response
-                .interact(egui::Sense::click());
-            if r.clicked() {
+                .response;
+            // A click dismisses it; its text can still be dragged over
+            // and copied.
+            if clicked_in(ui, &r) {
                 gone = Some(i);
             }
             ui.add_space(6.);
@@ -657,6 +658,13 @@ pub fn state(ui: &mut egui::Ui, lit: Option<Color32>, text: &str) {
     });
 }
 
+/// Whether a click landed anywhere in `area` (a card already drawn),
+/// for choosing the card.  Unlike a click sense laid over the card, it
+/// leaves the buttons, menus and text inside it working.
+pub fn clicked_in(ui: &egui::Ui, area: &egui::Response) -> bool {
+    area.contains_pointer() && ui.input(|i| i.pointer.primary_clicked())
+}
+
 /// A figure on a tile: a label, a big value, and a note when there is
 /// something to say (an empty one keeps the tiles level).
 pub fn tile(ui: &mut egui::Ui, label: &str, value: &str, note: &str, color: Option<Color32>) -> egui::Response {
@@ -785,6 +793,31 @@ pub fn unavailable(ui: &mut egui::Ui, what: &str, allowed: Allowed) {
 
 #[cfg(test)]
 mod tests {
+    /// A card holding a button, drawn for one frame with `events`: whether
+    /// the button and the card each saw a click.
+    fn card_with_a_button(ctx: &egui::Context, events: Vec<egui::Event>) -> (bool, bool) {
+        let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(400., 300.))), events, ..Default::default() };
+        let mut got = (false, false);
+        let mut out = ctx.run_ui(input, |ui| {
+            let card = egui::Frame::new().inner_margin(20.).show(ui, |ui| ui.button("Stop Printing").clicked());
+            got = (card.inner, super::clicked_in(ui, &card.response));
+        });
+        out.textures_delta.clear();
+        got
+    }
+
+    #[test]
+    fn a_card_chosen_by_a_click_still_lets_its_buttons_be_clicked() {
+        let ctx = egui::Context::default();
+        let at = egui::pos2(40., 30.);
+        card_with_a_button(&ctx, vec![]);
+        card_with_a_button(&ctx, vec![egui::Event::PointerMoved(at)]);
+        card_with_a_button(&ctx, vec![egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed: true, modifiers: egui::Modifiers::NONE }]);
+        let (button, card) = card_with_a_button(&ctx, vec![egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed: false, modifiers: egui::Modifiers::NONE }]);
+        assert!(button, "the button inside the card gets the click");
+        assert!(card, "the card is chosen too");
+    }
+
     #[test]
     fn numbers_are_written_in_xerox_groups_as_the_executive_writes_them() {
         assert_eq!(super::xerox_number(1034), "1-034");

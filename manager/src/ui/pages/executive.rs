@@ -240,8 +240,7 @@ fn terminal(ui: &mut egui::Ui, st: &mut State, open: bool) {
             }
         });
     });
-    let area = ui.interact(frame.response.rect, id, egui::Sense::click());
-    if area.clicked() || frame.response.clicked() || (ui.input(|i| i.pointer.primary_clicked()) && frame.response.contains_pointer()) {
+    if super::super::kit::clicked_in(ui, &frame.response) {
         ui.memory_mut(|m| m.request_focus(id));
     }
     if !focused {
