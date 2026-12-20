@@ -68,7 +68,7 @@ In the order I would do them (mail first, since GlobalView uses it now):
 4. **File Service**: Deserialize field by field against SDS `deserialize_main_file` (merges the bulk
    attributes over the modification defaults, then the override attributes). Streaming >64 MiB on
    Retrieve/Deserialize/ReplaceBytes is Network services' item (see project memory).
-5. **Authentication**: badKey for weak strong keys (check SDS/GVDS Auth key rules).
+5. **Authentication**: badKey for weak strong keys (check SDS/GVDS Auth key rules). *Done 2026-12-20: even-parity byte is badKey, before the Clearinghouse is asked.*
 6. **Clearinghouse**: CHReader details, internal procedures, `CHPolicyImpl`, replication between
    servers; compare `Clearinghouse3_*` in scsx `Register` procedure by procedure.
 7. **Network management**: program 142 (CH, `CHNetMgtServerImpl`), 135 (Mail, `MSNetMgtCourierImpl`),

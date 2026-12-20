@@ -398,6 +398,11 @@ impl KeyOp {
     }
 }
 
+/// Whether every byte of a DES key has odd parity (DESFace.CheckKeyParity).
+pub fn odd_parity(k: &crate::chs::crypto::Block) -> bool {
+    k.iter().all(|b| b.count_ones() % 2 == 1)
+}
+
 enum KeyValue {
     Strong(Block),
     Simple(u16),
@@ -418,6 +423,15 @@ enum KeyValue {
 /// - Change and Delete of a key that is not there:
 ///   strong/simpleKeyDoesNotExist [initiator].
 fn change_key(dir: &Directory, a: &Agent, name: &Name, kind: Key, op: KeyOp, key: Option<KeyValue>) -> Outcome {
+    // A strong key whose bytes are not each of odd parity is badKey, before
+    // anything the Clearinghouse says (`KeyStoreImpl.CreateStrongKey` and
+    // `ChangeStrongKey` call DESFace's CheckKeyParity first; internal code
+    // 5 is badKey in `GenerateCallError`).
+    if let Some(KeyValue::Strong(k)) = &key {
+        if !odd_parity(k) {
+            return call_error(CallProblem::BadKey, WhichArg::NotApplicable);
+        }
+    }
     let n = dir.db.complete(name);
     let who = a.name.clone().unwrap_or_default();
     let has = match kind {

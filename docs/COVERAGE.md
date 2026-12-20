@@ -538,7 +538,7 @@ Key procedures (Create/Change/Delete Strong/Simple Key), from SDS 14 GVDS `AuthS
 - Creating or deleting any key, and changing a strong one, takes strong credentials: simple ones are AuthenticationError [inappropriateCredentials] before anything else. A simple key may be changed with simple credentials. Change is always of the caller's own key.
 - Create: a malformed name or unknown object is CallError [badName, 0]; an unknown domain [domainForNewKeyUnknown]; a caller who does not administer the domain [other]; a key already there [strongKeyAlreadyRegistered / simpleKeyAlreadyRegistered].
 - Delete: an unknown name is [other]; the caller may delete their own key, else must administer the domain ([accessRightsInsufficient, 0]); no key is [...KeyDoesNotExist, 1]. Change with no key is the same.
-- Drongo's earlier rules (any administrator or the owner, simple credentials accepted) are gone. Not done: `DESFace` refusing a weak strong key (badKey), whose test is in the GVX base.
+- Drongo's earlier rules (any administrator or the owner, simple credentials accepted) are gone. A strong key to Create or Change with any byte of even parity is badKey [notApplicable] before anything else: SDS 14 `KeyStoreImpl` calls DESFace's CheckKeyParity first, and its internal code 5 is badKey in `GenerateCallError` (PARC `DESFace.mesa`, Authentication2 `CallProblem`).
 - The real Services 11.2 server answers Authentication versions 2 only (noSuchVersion [2,2] for 1); Drongo serves 1 to 3 so older clients keep working.
 
 ### File Service (Filing 4/5)

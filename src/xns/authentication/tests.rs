@@ -234,3 +234,20 @@ fn a_verifier_off_by_a_whole_time_zone_is_taken_but_a_late_one_is_not() {
         assert!(check(&dir, &strong(&dir, "John Smith", "secret", skew)).is_err(), "{skew}");
     }
 }
+
+/// SDS 14 KeyStoreImpl Create/ChangeStrongKey first ask DESFace
+/// CheckKeyParity; a key with any byte of even parity is badKey
+/// [notApplicable] (Authentication2 CallProblem badKey).
+#[test]
+fn a_strong_key_with_a_byte_of_even_parity_is_bad_key() {
+    let dir = directory();
+    let john = strong(&dir, "John Smith", "secret", 0);
+    let ck = check(&dir, &john).unwrap().conversation.unwrap();
+    let sealed = |k: crate::chs::crypto::Block| block_words(crypto::ecb_encrypt(&ck, k));
+    let mut weak = crypto::strong_key("newer");
+    weak[3] ^= 1;
+    assert_eq!(key_call(&dir, 4, &john, |w| { for x in sealed(weak) { w.word(x); } }), call_error(CallProblem::BadKey, WhichArg::NotApplicable));
+    let good = crypto::strong_key("newer");
+    assert!(odd_parity(&good), "a key made from a password has odd parity");
+    assert_eq!(key_call(&dir, 4, &john, |w| { for x in sealed(good) { w.word(x); } }), Outcome::Return(Vec::new()));
+}
