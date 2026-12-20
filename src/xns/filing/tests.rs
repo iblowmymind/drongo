@@ -226,15 +226,14 @@ fn folders_move_and_copy_keep_their_contents_and_a_moved_file_keeps_its_id() {
     let mut w = Writer::default();
     w.long(d).long(folder).word(0).bytes(&sess);
     assert!(matches!(s.call(6, 11, &w.done()), Outcome::Abort { error: 6, .. }), "a drawer stays where it is");
-    // Doc's handles keep Folder in use: AccessError [fileInUse].
+    // Doc open in another session keeps Folder in use: AccessError
+    // [fileInUse]; this session's own handles on it do not.
+    let other = session(&s, 6);
+    let elsewhere = handle(open(&s, 6, &other, 0, &[attr(FILE_ID, id.clone())]));
     let mut w = Writer::default();
     w.long(folder).long(folder).word(0).bytes(&sess);
     assert_eq!(aborted(s.call(6, 11, &w.done())), (6, vec![0, 4]));
-    for h in [f, by_id] {
-        let mut w = Writer::default();
-        w.long(h).bytes(&sess);
-        returned(s.call(6, 3, &w.done()));
-    }
+    returned(close(&s, 6, &other, elsewhere));
     let mut w = Writer::default();
     w.long(folder).long(folder).word(0).bytes(&sess);
     assert_eq!(aborted(s.call(6, 11, &w.done())), (10, vec![0, 2]), "loopInHierarchy");
@@ -505,36 +504,48 @@ fn open_in_a_directory_needs_a_name_pathname_or_file_id_and_passes_over_other_at
 }
 
 #[test]
-fn closing_a_temporary_file_deletes_it() {
+fn closing_the_handle_that_made_a_temporary_file_deletes_it_and_closing_another_does_not() {
     let (s, dir) = service("temporary");
     let sess = session(&s, 5);
     let d = drawer(&s, 5, &sess);
     let h = store(&s, 5, &sess, d, &[attr(NAME, string_value(b"Scratch")), attr(IS_TEMPORARY, bool_value(true))], b"x");
+    let other = handle(open(&s, 5, &sess, d, &[attr(NAME, string_value(b"Scratch"))]));
+    returned(close(&s, 5, &sess, other));
     assert!(dir.join("Scratch").exists());
     returned(close(&s, 5, &sess, h));
     assert!(!dir.join("Scratch").exists());
+    let h = store(&s, 5, &sess, d, &[attr(NAME, string_value(b"Scratch")), attr(IS_TEMPORARY, bool_value(true))], b"x");
+    let _still_open = handle(open(&s, 5, &sess, d, &[attr(NAME, string_value(b"Scratch"))]));
+    returned(close(&s, 5, &sess, h));
+    assert!(!dir.join("Scratch").exists(), "the session's own other handle does not keep it");
 }
 
 /// SDS FS_Delete and FS_Move refuse a file another handle has open, and
 /// an exclusive lock keeps others from locking it.
 #[test]
-fn a_file_open_elsewhere_is_in_use_for_delete_and_an_exclusive_lock() {
+fn a_file_open_in_another_session_is_in_use_for_delete_and_an_exclusive_lock_but_not_in_its_own() {
     let (s, dir) = service("inuse");
     let sess = session(&s, 5);
+    let other = session(&s, 5);
     let d = drawer(&s, 5, &sess);
+    let od = drawer(&s, 5, &other);
     let h = store(&s, 5, &sess, d, &[attr(NAME, string_value(b"Shared"))], b"x");
-    let mut w = Writer::default();
-    write_sequence(&mut w, &[attr(NAME, string_value(b"Shared"))]);
-    w.long(d).word(1).word(0).word(2).bytes(&sess);
-    let exclusive = handle(s.call(5, 2, &w.done()));
+    let open_locked = |sess: &[u8], d: u32, lock: u16| {
+        let mut w = Writer::default();
+        write_sequence(&mut w, &[attr(NAME, string_value(b"Shared"))]);
+        w.long(d).word(1).word(0).word(lock).bytes(sess);
+        s.call(5, 2, &w.done())
+    };
+    let mine = handle(open_locked(&sess, d, 2));
+    let also_mine = handle(open_locked(&sess, d, 1));
+    returned(close(&s, 5, &sess, also_mine));
+    returned(close(&s, 5, &sess, mine));
+    let exclusive = handle(open_locked(&other, od, 2));
     let mut w = Writer::default();
     w.long(h).bytes(&sess);
     assert_eq!(aborted(s.call(5, 5, &w.done())), (6, vec![0, 4]), "fileInUse");
-    let mut w = Writer::default();
-    write_sequence(&mut w, &[attr(NAME, string_value(b"Shared"))]);
-    w.long(d).word(1).word(0).word(1).bytes(&sess);
-    assert_eq!(aborted(s.call(5, 2, &w.done())), (6, vec![0, 4]), "a share lock beside an exclusive one");
-    returned(close(&s, 5, &sess, exclusive));
+    assert_eq!(aborted(open_locked(&sess, d, 1)), (6, vec![0, 4]), "a share lock beside another session's exclusive one");
+    returned(close(&s, 5, &other, exclusive));
     let mut w = Writer::default();
     w.long(h).bytes(&sess);
     returned(s.call(5, 5, &w.done()));
@@ -906,4 +917,84 @@ fn find_passes_over_a_folder_that_fails_the_filter_but_looks_inside_it() {
     w.long(d).word(2).word(3).word(2).word(2).word(2).long(IS_DIRECTORY).words(&[0]).word(0).word(0).bytes(&sess);
     let f = handle(s.call(5, 17, &w.done()));
     assert_eq!(retrieve(&s, 5, &sess, f), b"inside", "box is passed over, but note within it comes before zeta");
+}
+
+#[test]
+fn a_handle_opened_for_reading_only_may_not_write_and_gets_its_controls_back_one_by_one() {
+    let (s, _dir) = service("access");
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let h = store(&s, 5, &sess, d, &[attr(NAME, string_value(b"Memo"))], b"x");
+    returned(close(&s, 5, &sess, h));
+    // Open with controls [access: (read)].
+    let mut w = Writer::default();
+    write_sequence(&mut w, &[attr(NAME, string_value(b"Memo"))]);
+    w.long(d).word(1).word(2).word(1).word(0).bytes(&sess);
+    let r = handle(s.call(5, 2, &w.done()));
+    let mut w = Writer::default();
+    w.long(r).bytes(&sess);
+    assert_eq!(aborted(s.call(5, 5, &w.done())), (6, vec![0, 0]), "Delete needs write through the handle");
+    // GetControls [lock, timeout, access].
+    let get = |h: u32| {
+        let mut w = Writer::default();
+        w.long(h).word(3).word(0).word(1).word(2).bytes(&sess);
+        returned(s.call(5, 6, &w.done()))
+    };
+    let mut w = Writer::default();
+    w.word(3).word(0).word(0).word(1).word(20).word(2).word(1).word(0);
+    assert_eq!(get(r), w.done(), "no lock, timeout 20, read alone");
+    let full = handle(open(&s, 5, &sess, d, &[attr(NAME, string_value(b"Memo"))]));
+    let mut w = Writer::default();
+    w.word(3).word(0).word(0).word(1).word(20).word(2).words(&[0, 1, 2, 3, 4]);
+    assert_eq!(get(full), w.done(), "every right named, never fullAccess");
+    // An access type past remove, or fullAccess, is ControlValueError [illegal, access].
+    let mut w = Writer::default();
+    write_sequence(&mut w, &[attr(NAME, string_value(b"Memo"))]);
+    w.long(d).word(1).word(2).word(1).word(0xffff).bytes(&sess);
+    assert_eq!(aborted(s.call(5, 2, &w.done())), (3, vec![0, 0, 0, 2]));
+}
+
+#[test]
+fn logon_refuses_nobody_and_a_full_session_table_instead_of_dropping_a_session() {
+    let (s, _dir) = service("nobody");
+    let mut w = Writer::default();
+    Name::new("Dunnock", "Dunnock", "Xerox").write(&mut w);
+    let mut nobody = Writer::default();
+    Name::new("", "", "").write(&mut nobody);
+    w.word(0).words(&words(&nobody.done())).word(0);
+    assert_eq!(aborted(s.call(5, 0, &w.done())), (7, vec![0, 0]), "AuthenticationError [credentialsInvalid]");
+    let first = session(&s, 5);
+    for _ in 1..MAX_SESSIONS {
+        session(&s, 5);
+    }
+    assert_eq!(aborted(logon(&s, 5, "secret")), (11, vec![0, 1]), "ServiceError [serviceFull]");
+    let d = drawer(&s, 5, &first);
+    assert_ne!(d, 0, "the first session is still there");
+}
+
+#[test]
+fn another_sessions_exclusive_lock_stops_reading_and_its_share_lock_stops_changing() {
+    let (s, _dir) = service("implicit");
+    let sess = session(&s, 5);
+    let other = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let od = drawer(&s, 5, &other);
+    let h = store(&s, 5, &sess, d, &[attr(NAME, string_value(b"Ledger"))], b"x");
+    let lock = |lock: u16| {
+        let mut w = Writer::default();
+        write_sequence(&mut w, &[attr(NAME, string_value(b"Ledger"))]);
+        w.long(od).word(1).word(0).word(lock).bytes(&other);
+        handle(s.call(5, 2, &w.done()))
+    };
+    let shared = lock(1);
+    assert_eq!(retrieve(&s, 5, &sess, h), b"x", "a share lock lets others read");
+    let rename = || change_attributes(&s, 5, &sess, h, &[attr(NAME, string_value(b"Journal"))]);
+    assert_eq!(aborted(rename()), (6, vec![0, 4]), "but not change");
+    returned(close(&s, 5, &other, shared));
+    let exclusive = lock(2);
+    let mut w = Writer::default();
+    w.long(h).word(1).long(NAME).bytes(&sess);
+    assert_eq!(aborted(s.call(5, 8, &w.done())), (6, vec![0, 4]), "an exclusive lock stops GetAttributes");
+    returned(close(&s, 5, &other, exclusive));
+    returned(rename());
 }

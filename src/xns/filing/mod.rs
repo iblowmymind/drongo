@@ -35,6 +35,9 @@ const MAX_SESSIONS: usize = 256;
 const MAX_HANDLES: usize = 4096;
 /// How many files a search by file ID looks through.
 const MAX_SEARCH: usize = 100_000;
+/// How long a session may be idle before a Logon that finds the table full
+/// takes its place (SDS GarbageCollectSessions).
+const SESSION_COLLECTED: std::time::Duration = std::time::Duration::from_secs(600);
 /// Seconds a session lasts without a call: the SDS server's process for
 /// a connection exits when its 3000 s alarm fires (set_continuance_timer),
 /// and its sessions go with it.
@@ -259,16 +262,28 @@ struct Session {
 }
 
 /// The transient controls of an open handle.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct Controls {
     lock: u16,
     timeout: u16,
+    /// The rights (`volumes::rights` bits) calls through the handle may use.
+    access: u8,
+}
+
+impl Default for Controls {
+    /// SDS interprete_controls: no lock, a timeout of 20, every access.
+    fn default() -> Controls {
+        Controls { lock: 0, timeout: 20, access: crate::volumes::rights::ALL }
+    }
 }
 
 struct Handle {
     node: Node,
     session: u32,
     controls: Controls,
+    /// Create or Store made a temporary file with it: closing it deletes
+    /// the file (SDS FS_Close). No other handle on the file does.
+    temporary: bool,
 }
 
 #[derive(Default)]
@@ -309,20 +324,15 @@ fn read_handle(r: &mut Reader) -> Result<u32, Malformed> {
     r.long()
 }
 
-/// Controls as a call gives them.
+/// Controls as a call gives them (SDS interprete_controls): a type may
+/// come again, the last counting; a lock past exclusive, or an access
+/// type past remove (fullAccess too), is ControlValueError [illegal].
 fn read_controls(r: &mut Reader) -> Result<Result<Controls, Fail>, Malformed> {
     let n = r.word()?;
     let mut c = Controls::default();
-    let mut seen = [false; 3];
     let mut fail = None;
     for _ in 0..n {
-        let kind = r.word()?;
-        let slot = seen.get_mut(usize::from(kind)).ok_or(Malformed)?;
-        if *slot {
-            fail.get_or_insert(Fail::ControlType(Problem::Duplicated, kind));
-        }
-        *slot = true;
-        match kind {
+        match r.word()? {
             0 => {
                 c.lock = r.word()?;
                 if c.lock > 2 {
@@ -330,14 +340,25 @@ fn read_controls(r: &mut Reader) -> Result<Result<Controls, Fail>, Malformed> {
                 }
             }
             1 => c.timeout = r.word()?,
-            _ => {
-                // An access sequence: what the client means to do.
-                r.words()?;
+            2 => {
+                c.access = 0;
+                for t in r.words()? {
+                    match ACCESS_TYPES.get(usize::from(t)) {
+                        Some(&bit) => c.access |= bit,
+                        None => {
+                            fail.get_or_insert(Fail::ControlValue(Problem::Illegal, 2));
+                        }
+                    }
+                }
             }
+            _ => return Err(Malformed),
         }
     }
     Ok(fail.map_or(Ok(c), Err))
 }
+
+/// Filing 5's AccessTypes in order: read, write, owner, add, remove.
+const ACCESS_TYPES: [u8; 5] = [crate::volumes::rights::READ, crate::volumes::rights::WRITE, crate::volumes::rights::OWNER, crate::volumes::rights::ADD, crate::volumes::rights::REMOVE];
 
 /// A pathname: components split at unquoted `/`, each with a version
 /// after an unquoted `!` (none: the highest); `'` quotes the next byte.
@@ -601,6 +622,28 @@ impl Service {
         if self.rights(n, &self.who(session)) & need == need { Ok(()) } else { Err(Fail::Access(AccessProblem::AccessRightsInsufficient)) }
     }
 
+    /// `require` through a handle: the rights its access control lets it
+    /// use as well (SDS CheckEffectiveAccess: AccessError
+    /// [accessRightsInsufficient] for one it was opened without). The
+    /// null handle may use every right.
+    fn effective(&self, h: u32, n: &Node, session: u32, need: u8) -> Result<()> {
+        let allowed = if h == 0 { crate::volumes::rights::ALL } else { self.state.lock().unwrap().handles.get(&h).map_or(crate::volumes::rights::ALL, |o| o.controls.access) };
+        if allowed & need != need {
+            return Err(Fail::Access(AccessProblem::AccessRightsInsufficient));
+        }
+        self.require(n, session, need)
+    }
+
+    /// AccessError [fileInUse] if another session's lock on one of `nodes`
+    /// stands in the way of a call that reads them (`exclusive` false: an
+    /// exclusive lock does) or changes them (any lock does): the SDS File
+    /// Service takes implicit locks for each call (Acquire*ImplicitLock).
+    fn implicit(&self, nodes: &[Option<&Node>], session: u32, exclusive: bool) -> Result<()> {
+        let st = self.state.lock().unwrap();
+        let blocked = st.handles.values().any(|h| h.session != session && h.controls.lock != 0 && (exclusive || h.controls.lock == 2) && nodes.contains(&Some(&h.node)));
+        if blocked { Err(Fail::Access(AccessProblem::FileInUse)) } else { Ok(()) }
+    }
+
     /// `require` for `n` and everything under it (SDS
     /// CheckAccessRightsToSubtree, which Copy and Serialize use).
     fn require_subtree(&self, n: &Node, session: u32, need: u8) -> Result<()> {
@@ -623,12 +666,13 @@ impl Service {
         Ok(())
     }
 
-    /// Whether a handle other than `except` has `n`, or a file under it,
-    /// open (SDS: AccessError [fileInUse] for Delete, Move and renames).
-    fn in_use(&self, n: &Node, except: u32) -> bool {
+    /// Whether another session has `n`, or a file under it, open (SDS
+    /// GetNbOfUses and GetNbOfSubFilesUsed, which count other sessions'
+    /// handles: AccessError [fileInUse] for Delete, Move and renames).
+    fn in_use(&self, n: &Node, session: u32) -> bool {
         let st = self.state.lock().unwrap();
-        st.handles.iter().any(|(k, h)| {
-            *k != except
+        st.handles.values().any(|h| {
+            h.session != session
                 && match (&h.node, n) {
                     (Node::In { share: a, rel: r }, Node::In { share: b, rel: f }) => a == b && r.starts_with(f),
                     _ => false,
@@ -689,14 +733,25 @@ impl Service {
         if self.tree.is_dir(&n) { Ok(n) } else { Err(Fail::Handle(HandleProblem::DirectoryRequired)) }
     }
 
-    /// Whether a handle may hold `lock` (0 none, 1 share, 2 exclusive)
-    /// on `n` beside the other handles on it.
-    fn lockable(&self, n: &Node, lock: u16, except: u32) -> bool {
-        lock == 0 || !self.state.lock().unwrap().handles.iter().any(|(k, h)| *k != except && &h.node == n && h.controls.lock != 0 && (lock == 2 || h.controls.lock == 2))
+    /// Whether a session may hold `lock` (0 none, 1 share, 2 exclusive)
+    /// on `n` beside other sessions' handles on it (SDS ChangeLock: a
+    /// session's own locks never conflict).
+    fn lockable(&self, n: &Node, lock: u16, session: u32) -> bool {
+        lock == 0 || !self.state.lock().unwrap().handles.values().any(|h| h.session != session && &h.node == n && h.controls.lock != 0 && (lock == 2 || h.controls.lock == 2))
     }
 
     fn open_handle(&self, node: Node, session: u32, controls: Controls) -> Result<Vec<u8>> {
-        if !self.lockable(&node, controls.lock, 0) {
+        self.new_handle(node, session, controls, false)
+    }
+
+    /// The handle Create or Store gives for the file it made.
+    fn created_handle(&self, node: Node, session: u32, controls: Controls) -> Result<Vec<u8>> {
+        let temporary = self.tree.meta(&node).temporary;
+        self.new_handle(node, session, controls, temporary)
+    }
+
+    fn new_handle(&self, node: Node, session: u32, controls: Controls, temporary: bool) -> Result<Vec<u8>> {
+        if !self.lockable(&node, controls.lock, session) {
             return Err(Fail::Access(AccessProblem::FileInUse));
         }
         let mut st = self.state.lock().unwrap();
@@ -706,7 +761,7 @@ impl Service {
         let h = st.fresh();
         let id = self.tree.file_id(&node);
         st.ids.insert(id, node.clone());
-        st.handles.insert(h, Handle { node, session, controls });
+        st.handles.insert(h, Handle { node, session, controls, temporary });
         let v = handle_value(h);
         Ok(Writer::default().word(v[0]).word(v[1]).done())
     }
@@ -1121,12 +1176,12 @@ impl Service {
         let parent = self.tree.parent(n);
         let on_parent = |need| parent.as_ref().ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient)).and_then(|p| self.require(p, s, need));
         if attrs.iter().any(|a| !matches!(a.kind, ACCESS_LIST | DEFAULT_ACCESS_LIST)) {
-            self.require(n, s, WRITE)?;
+            self.effective(h, n, s, WRITE)?;
         }
         if attrs.iter().any(|a| matches!(a.kind, NAME | VERSION | SUBTREE_SIZE_LIMIT | POSITION)) {
             on_parent(WRITE)?;
         }
-        if attrs.iter().any(|a| matches!(a.kind, ACCESS_LIST | DEFAULT_ACCESS_LIST)) && self.require(n, s, OWNER).is_err() {
+        if attrs.iter().any(|a| matches!(a.kind, ACCESS_LIST | DEFAULT_ACCESS_LIST)) && self.effective(h, n, s, OWNER).is_err() {
             on_parent(WRITE)?;
         }
         let unique = |d: &Node| self.attribute(d, CHILDREN_UNIQUELY_NAMED, None).is_some_and(|v| v.first().is_some_and(|w| *w != 0));
@@ -1142,7 +1197,7 @@ impl Service {
         }
         let renames = attrs.iter().any(|a| a.kind == NAME || a.kind == VERSION);
         if renames {
-            if self.in_use(n, h) {
+            if self.in_use(n, s) {
                 return Err(Fail::Access(AccessProblem::FileInUse));
             }
             let parent = parent.clone().ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient))?;
@@ -1392,17 +1447,31 @@ impl Service {
                 };
                 let recipient = self.tree.volumes.get(usize::from(volume)).map_or_else(|| self.dir.server.clone(), |v| Name::parse(v, &self.dir.server));
                 let fresh = authentication::Freshness::NotOlderThan(VERIFIER_AGE);
+                // SDS FS_Logon refuses nobody (simple credentials with an
+                // empty name) and a conversation key whose first four bytes
+                // lack odd parity: credentialsInvalid.
+                if matches!(&creds, Credentials::Simple { name, .. } if name.object.is_empty() && name.domain.is_empty() && name.organization.is_empty()) {
+                    return Ok(Err(Fail::Authentication(authentication::Problem::CredentialsInvalid)));
+                }
                 let agent = try_!(authentication::check_for(&self.dir, &creds, &recipient, fresh).map_err(Fail::Authentication));
+                if agent.conversation.is_some_and(|k| k[..4].iter().any(|b| b.count_ones() % 2 == 0)) {
+                    return Ok(Err(Fail::Authentication(authentication::Problem::CredentialsInvalid)));
+                }
                 let reply = agent.reply_verifier(&self.dir).unwrap_or(verifier);
                 let who = agent.name.unwrap_or_else(|| self.dir.db.complete(&Name::default()));
                 let user = [who.organization, who.domain, who.object];
                 let mut st = self.state.lock().unwrap();
                 if st.sessions.len() >= MAX_SESSIONS {
-                    // Forget the oldest session (the lowest token) and its handles.
-                    if let Some(&old) = st.sessions.keys().min() {
+                    // SDS GarbageCollectSessions: sessions idle past 600 s
+                    // go; if none did, ServiceError [serviceFull].
+                    let stale: Vec<u32> = st.sessions.iter().filter(|(_, x)| x.last.elapsed() > SESSION_COLLECTED).map(|(k, _)| *k).collect();
+                    for old in stale {
                         st.sessions.remove(&old);
                         st.handles.retain(|_, h| h.session != old);
                         self.activity.closed(old);
+                    }
+                    if st.sessions.len() >= MAX_SESSIONS {
+                        return Ok(Err(Fail::Service(ServiceProblem::ServiceFull)));
                     }
                 }
                 let token = st.fresh();
@@ -1439,8 +1508,8 @@ impl Service {
                 let h = read_handle(r)?;
                 let s = session!();
                 let n = try_!(self.handle(h, s, false));
-                self.state.lock().unwrap().handles.remove(&h);
-                if matches!(n, Node::In { .. }) && self.tree.meta(&n).temporary && !self.in_use(&n, h) {
+                let temporary = self.state.lock().unwrap().handles.remove(&h).is_some_and(|o| o.temporary);
+                if temporary && matches!(n, Node::In { .. }) && !self.in_use(&n, s) {
                     let _ = self.delete(&n);
                 }
                 Done::Return(empty())
@@ -1454,9 +1523,10 @@ impl Service {
                 try_!(forbidden::check(forbidden::CREATE, &attrs));
                 let controls = try_!(controls);
                 let d = try_!(self.directory(dir, s));
-                try_!(self.require(&d, s, crate::volumes::rights::ADD));
+                try_!(self.effective(dir, &d, s, crate::volumes::rights::ADD));
+                try_!(self.implicit(&[Some(&d)], s, true));
                 let n = try_!(self.create(&d, &attrs, s, None));
-                Done::Return(try_!(self.open_handle(n, s, controls)))
+                Done::Return(try_!(self.created_handle(n, s, controls)))
             }
             // Delete [file, session]: write on the file, remove on its
             // directory, nobody else having it open (SDS FS_Delete).
@@ -1464,11 +1534,11 @@ impl Service {
                 let h = read_handle(r)?;
                 let s = session!();
                 let n = try_!(self.handle(h, s, false));
-                try_!(self.require(&n, s, crate::volumes::rights::WRITE));
+                try_!(self.effective(h, &n, s, crate::volumes::rights::WRITE));
                 if let Some(p) = self.tree.parent(&n) {
                     try_!(self.require(&p, s, crate::volumes::rights::REMOVE));
                 }
-                if self.in_use(&n, h) {
+                if self.in_use(&n, s) {
                     return Ok(Err(Fail::Access(AccessProblem::FileInUse)));
                 }
                 try_!(self.delete(&n));
@@ -1490,17 +1560,9 @@ impl Service {
                         0 => w.word(0).word(c.lock),
                         1 => w.word(1).word(c.timeout),
                         2 => {
-                            let have = self.rights(&node, &self.who(s));
-                            let types: Vec<u16> = if have == crate::volumes::rights::ALL {
-                                vec![0xffff]
-                            } else {
-                                [crate::volumes::rights::READ, crate::volumes::rights::WRITE, crate::volumes::rights::OWNER, crate::volumes::rights::ADD, crate::volumes::rights::REMOVE]
-                                    .iter()
-                                    .enumerate()
-                                    .filter(|(_, b)| have & **b != 0)
-                                    .map(|(i, _)| i as u16)
-                                    .collect()
-                            };
+                            // Each right the handle may use, one by one,
+                            // never fullAccess (SDS CheckEffectiveAccess per type).
+                            let types: Vec<u16> = (0u16..).zip(ACCESS_TYPES).filter(|&(_, b)| self.effective(h, &node, s, b).is_ok()).map(|(i, _)| i).collect();
                             w.word(2).word(types.len() as u16);
                             for t in types {
                                 w.word(t);
@@ -1519,11 +1581,13 @@ impl Service {
                 let s = session!();
                 let controls = try_!(controls);
                 let n = try_!(self.handle(h, s, false));
-                if !self.lockable(&n, controls.lock, h) {
+                if !self.lockable(&n, controls.lock, s) {
                     return Ok(Err(Fail::Access(AccessProblem::FileInUse)));
                 }
+                // SDS FS_ChangeControls changes the lock and the timeout;
+                // a handle's access stays what it was opened with.
                 if let Some(o) = self.state.lock().unwrap().handles.get_mut(&h) {
-                    o.controls = controls;
+                    o.controls = Controls { access: o.controls.access, ..controls };
                 }
                 Done::Return(empty())
             }
@@ -1535,9 +1599,10 @@ impl Service {
                 let s = session!();
                 let n = try_!(self.handle(h, s, false));
                 let read = crate::volumes::rights::READ;
-                if self.require(&n, s, read).is_err() {
+                if self.effective(h, &n, s, read).is_err() {
                     try_!(self.tree.parent(&n).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient)).and_then(|p| self.require(&p, s, read)));
                 }
+                try_!(self.implicit(&[Some(&n), self.tree.parent(&n).as_ref()], s, false));
                 let mut w = Writer::default();
                 write_sequence(&mut w, &attrs_out(version, self.attributes(&n, &types, None)));
                 Done::Return(w.done())
@@ -1549,6 +1614,7 @@ impl Service {
                 let s = session!();
                 try_!(forbidden::check(forbidden::CHANGE, &attrs));
                 let n = try_!(self.handle(h, s, false));
+                try_!(self.implicit(&[Some(&n), self.tree.parent(&n).as_ref()], s, true));
                 try_!(self.change_attributes(&n, h, attrs, s));
                 Done::Return(empty())
             }
@@ -1563,8 +1629,10 @@ impl Service {
                 let controls = try_!(controls);
                 let n = try_!(self.handle(h, s, false));
                 let d = try_!(self.directory(dest, s));
-                try_!(self.require(&d, s, crate::volumes::rights::ADD));
+                try_!(self.effective(dest, &d, s, crate::volumes::rights::ADD));
                 try_!(self.require_subtree(&n, s, crate::volumes::rights::READ));
+                try_!(self.implicit(&[Some(&n)], s, false));
+                try_!(self.implicit(&[Some(&d)], s, true));
                 let new = try_!(self.relocate(&n, &d, &attrs, true, s));
                 Done::Return(try_!(self.open_handle(new, s, controls)))
             }
@@ -1576,15 +1644,16 @@ impl Service {
                 let s = session!();
                 try_!(forbidden::check(forbidden::COPY, &attrs));
                 let n = try_!(self.handle(h, s, false));
-                if self.in_use(&n, h) {
+                if self.in_use(&n, s) {
                     return Ok(Err(Fail::Access(AccessProblem::FileInUse)));
                 }
                 let d = try_!(self.directory(dest, s));
-                try_!(self.require(&d, s, crate::volumes::rights::ADD));
-                try_!(self.require(&n, s, crate::volumes::rights::READ | crate::volumes::rights::WRITE));
+                try_!(self.effective(dest, &d, s, crate::volumes::rights::ADD));
+                try_!(self.effective(h, &n, s, crate::volumes::rights::READ | crate::volumes::rights::WRITE));
                 if let Some(p) = self.tree.parent(&n) {
                     try_!(self.require(&p, s, crate::volumes::rights::REMOVE));
                 }
+                try_!(self.implicit(&[Some(&n), self.tree.parent(&n).as_ref(), Some(&d)], s, true));
                 try_!(self.relocate(&n, &d, &attrs, false, s));
                 Done::Return(empty())
             }
@@ -1601,12 +1670,16 @@ impl Service {
                 try_!(immediate(source));
                 let controls = try_!(controls);
                 let d = try_!(self.directory(dir, s));
-                try_!(self.require(&d, s, crate::volumes::rights::ADD));
+                try_!(self.effective(dir, &d, s, crate::volumes::rights::ADD));
+                try_!(self.implicit(&[Some(&d)], s, true));
                 Done::Receive(Box::new(move |me: &Service, data: Vec<u8>| -> Result<Vec<u8>> {
                     me.room(&d, data.len())?;
                     me.subtree_room(&d, data.len())?;
-                    let n = if serialized { serial::deserialize(me, &d, &attrs, &data, s)? } else { me.create(&d, &attrs, s, Some(&data))? };
-                    me.open_handle(n, s, controls)
+                    if serialized {
+                        me.open_handle(serial::deserialize(me, &d, &attrs, &data, s)?, s, controls)
+                    } else {
+                        me.created_handle(me.create(&d, &attrs, s, Some(&data))?, s, controls)
+                    }
                 }))
             }
             // Retrieve [file, content, session], Serialize [file, serializedFile, session].
@@ -1616,11 +1689,12 @@ impl Service {
                 let s = session!();
                 try_!(immediate(sink));
                 let n = try_!(self.handle(h, s, false));
+                try_!(self.implicit(&[Some(&n)], s, false));
                 let data = if procedure == 15 {
                     try_!(self.require_subtree(&n, s, crate::volumes::rights::READ));
                     try_!(serial::serialize(self, &n))
                 } else {
-                    try_!(self.require(&n, s, crate::volumes::rights::READ));
+                    try_!(self.effective(h, &n, s, crate::volumes::rights::READ));
                     let data = try_!(self.content(&n));
                     let mut meta = self.tree.meta(&n);
                     meta.read_on = Some(tree::now());
@@ -1644,7 +1718,8 @@ impl Service {
                 if self.tree.is_dir(&n) {
                     return Ok(Err(Fail::Access(AccessProblem::AccessRightsInsufficient)));
                 }
-                try_!(self.require(&n, s, crate::volumes::rights::WRITE));
+                try_!(self.effective(h, &n, s, crate::volumes::rights::WRITE));
+                try_!(self.implicit(&[Some(&n), self.tree.parent(&n).as_ref()], s, true));
                 Done::Receive(Box::new(move |me: &Service, data: Vec<u8>| -> Result<Vec<u8>> {
                     let path = me.tree.path(&n).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient))?;
                     let growth = data.len().saturating_sub(path.metadata().map_or(0, |m| m.len() as usize));
@@ -1667,7 +1742,7 @@ impl Service {
                 let controls = try_!(controls);
                 // SDS FS_Find: read access, then a directory, then the scope.
                 let d = try_!(self.handle(dir, s, true));
-                try_!(self.require(&d, s, crate::volumes::rights::READ));
+                try_!(self.effective(dir, &d, s, crate::volumes::rights::READ));
                 if !self.tree.is_dir(&d) {
                     return Ok(Err(Fail::Handle(HandleProblem::DirectoryRequired)));
                 }
@@ -1685,7 +1760,7 @@ impl Service {
                 let s = session!();
                 // SDS FS_List: read access, the sink, a directory, then the scope.
                 let d = try_!(self.handle(dir, s, true));
-                try_!(self.require(&d, s, crate::volumes::rights::READ));
+                try_!(self.effective(dir, &d, s, crate::volumes::rights::READ));
                 try_!(immediate(sink));
                 if !self.tree.is_dir(&d) {
                     return Ok(Err(Fail::Handle(HandleProblem::DirectoryRequired)));
@@ -1723,7 +1798,7 @@ impl Service {
                 if !self.tree.is_dir(&d) {
                     return Ok(Err(Fail::Handle(HandleProblem::DirectoryRequired)));
                 }
-                try_!(self.require(&d, s, crate::volumes::rights::WRITE));
+                try_!(self.effective(dir, &d, s, crate::volumes::rights::WRITE));
                 try_!(self.unify(&d));
                 Done::Return(empty())
             }
@@ -1741,7 +1816,8 @@ impl Service {
                 let s = session!();
                 try_!(immediate(sink));
                 let n = try_!(self.handle(h, s, false));
-                try_!(self.require(&n, s, crate::volumes::rights::READ));
+                try_!(self.effective(h, &n, s, crate::volumes::rights::READ));
+                try_!(self.implicit(&[Some(&n)], s, false));
                 let path = try_!(self.tree.path(&n).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient)));
                 if path.symlink_metadata().is_ok_and(|m| m.file_type().is_symlink()) {
                     return Ok(Err(Fail::Range(Problem::Unreasonable)));
@@ -1765,7 +1841,9 @@ impl Service {
                 if self.tree.is_dir(&n) {
                     return Ok(Err(Fail::Access(AccessProblem::AccessRightsInsufficient)));
                 }
-                try_!(self.require(&n, s, crate::volumes::rights::WRITE));
+                try_!(self.effective(h, &n, s, crate::volumes::rights::WRITE));
+                // SDS FS_ReplaceBytes takes only a shared implicit lock.
+                try_!(self.implicit(&[Some(&n)], s, false));
                 Done::Receive(Box::new(move |me: &Service, bytes: Vec<u8>| -> Result<Vec<u8>> {
                     let path = me.tree.path(&n).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient))?;
                     let mut data = read_content(&path)?;
