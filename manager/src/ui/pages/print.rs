@@ -272,7 +272,7 @@ fn queue(ui: &mut egui::Ui, here: &mut Here, st: &mut State, printer: &str) {
                 }
             }
             if ui.button(t!("print-copy-csv")).clicked() {
-                let r: Vec<Vec<String>> = rows.iter().map(|j| vec![j.id.to_string(), j.name.clone(), j.sender.clone(), j.status.text().into(), j.pages.to_string(), j.copies.to_string(), kit::stamp(j.submitted)]).collect();
+                let r: Vec<Vec<String>> = rows.iter().map(|j| vec![j.id.to_string(), j.name.clone(), j.sender.clone(), j.status.text(), j.pages.to_string(), j.copies.to_string(), kit::stamp(j.submitted)]).collect();
                 let headers = [t!("print-csv-id"), t!("print-col-document"), t!("print-col-sender"), t!("print-col-status"), t!("print-col-pages"), t!("print-col-copies"), t!("print-col-submitted")];
                 let headers: Vec<&str> = headers.iter().map(String::as_str).collect();
                 ui.ctx().copy_text(kit::csv(&headers, &r));

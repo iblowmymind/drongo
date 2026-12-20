@@ -144,7 +144,7 @@ pub fn csv(book: &Book) -> String {
     let rows: Vec<Vec<String>> = book
         .open()
         .iter()
-        .map(|a| vec![a.condition.severity.text().into(), a.server.clone(), a.condition.source.clone(), a.condition.text.clone(), kit::stamp(a.since), a.acknowledged.to_string()])
+        .map(|a| vec![a.condition.severity.text(), a.server.clone(), a.condition.source.clone(), a.condition.text.clone(), kit::stamp(a.since), a.acknowledged.to_string()])
         .collect();
     let headers = [
         t!("alarms-page-column-severity"),

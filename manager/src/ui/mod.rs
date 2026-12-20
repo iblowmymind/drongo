@@ -249,7 +249,7 @@ impl App {
 
     /// What the menus need to know.
     fn menu_state(&self) -> menu::MenuState {
-        menu::MenuState { server: matches!(self.view, View::Server(..)), appearance: self.settings.appearance, bar: self.bar }
+        menu::MenuState { server: matches!(self.view, View::Server(..)), appearance: self.settings.appearance, bar: self.bar, locale: crate::i18n::current() }
     }
 
     /// Do what a menu command (or its shortcut) asks.
@@ -477,7 +477,7 @@ impl App {
             View::Console => pages::console::show(ui, &mut self.servers, &mut self.global),
             View::Preferences => {
                 let own_look = self.bar != menu::Bar::Embedded;
-                if pages::preferences::show(ui, &mut self.settings, self.path.as_deref(), own_look) {
+                if pages::preferences::show(ui, &mut self.settings, own_look) {
                     crate::i18n::set_locale(self.settings.language.as_deref());
                     for m in &self.servers {
                         m.conn.set_interval(self.interval());

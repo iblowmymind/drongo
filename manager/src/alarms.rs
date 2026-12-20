@@ -15,12 +15,12 @@ pub enum Severity {
 }
 
 impl Severity {
-    pub fn text(self) -> &'static str {
+    pub fn text(self) -> String {
         match self {
-            Severity::Warning => "Warning",
-            Severity::Minor => "Minor",
-            Severity::Major => "Major",
-            Severity::Critical => "Critical",
+            Severity::Warning => t!("alarm-severity-warning"),
+            Severity::Minor => t!("alarm-severity-minor"),
+            Severity::Major => t!("alarm-severity-major"),
+            Severity::Critical => t!("alarm-severity-critical"),
         }
     }
 }
@@ -58,54 +58,58 @@ impl Default for Rules {
 pub fn conditions(link: &Link, snap: Option<&Snapshot>, rules: &Rules) -> Vec<Condition> {
     let mut out = Vec::new();
     let mut add = |key: String, severity, source: &str, text: String| out.push(Condition { key, severity, source: source.to_string(), text });
+    let server = t!("alarm-source-server");
     match link {
         Link::Online | Link::Connecting => {}
-        Link::NotSetUp => add("link".into(), Severity::Warning, "Server", "The server is new and needs setting up.".into()),
-        Link::Unauthorized => add("link".into(), Severity::Critical, "Server", "The server doesn't accept the token.".into()),
-        Link::Unreachable(why) => add("link".into(), Severity::Critical, "Server", format!("Can't reach the server ({why}).")),
+        Link::NotSetUp => add("link".into(), Severity::Warning, &server, t!("alarm-not-set-up")),
+        Link::Unauthorized => add("link".into(), Severity::Critical, &server, t!("alarm-token-refused")),
+        Link::Unreachable(why) => add("link".into(), Severity::Critical, &server, t!("alarm-unreachable", why = why)),
     }
     let Some(s) = snap else { return out };
     if let Some(v) = s.version.as_ref().filter(|v| v.api != crate::model::API_VERSION) {
-        add("api".into(), Severity::Warning, "Server", format!("The server runs Drongo {}, which this manager doesn't fully know. Some pages may not work.", v.drongo));
+        add("api".into(), Severity::Warning, &server, t!("alarm-unknown-version", version = v.drongo));
     }
     for svc in &s.services {
         if svc.active && svc.state != RunState::Started {
-            add(format!("service:{}", svc.acronym), Severity::Major, &svc.name, format!("{} is {}.", svc.name, svc.state.text().to_lowercase()));
+            add(format!("service:{}", svc.acronym), Severity::Major, &svc.name, match svc.state {
+                RunState::Stopped => t!("alarm-service-stopped", service = svc.name),
+                RunState::NotRun | RunState::Started => t!("alarm-service-not-run", service = svc.name),
+            });
         }
     }
     for p in s.printers.iter().flatten() {
         if let crate::model::Switch::Stopped { by, reason } = &p.printing {
-            let why = if reason.is_empty() { String::new() } else { format!(": {reason}") };
-            add(format!("print.printing:{}", p.name), Severity::Major, &p.name, format!("Printing stopped by {by}{why}."));
+            let text = if reason.is_empty() { t!("alarm-printing-stopped", by = by) } else { t!("alarm-printing-stopped-because", by = by, reason = reason) };
+            add(format!("print.printing:{}", p.name), Severity::Major, &p.name, text);
         }
         if !p.queuing.started() {
-            add(format!("print.queuing:{}", p.name), Severity::Minor, &p.name, "Queuing is stopped, so new documents are turned away.".into());
+            add(format!("print.queuing:{}", p.name), Severity::Minor, &p.name, t!("alarm-queuing-stopped"));
         }
         if rules.queue_long > 0 && p.pending >= rules.queue_long {
-            add(format!("print.queue:{}", p.name), Severity::Warning, &p.name, format!("{} documents are waiting.", p.pending));
+            add(format!("print.queue:{}", p.name), Severity::Warning, &p.name, t!("alarm-queue-long", count = p.pending));
         }
     }
     for v in s.volumes.iter().flatten() {
         if v.state != VolumeState::Online {
-            add(format!("fs.volume:{}", v.name), Severity::Minor, &v.name, format!("The volume is {}, so users can't reach it.", v.state.text().to_lowercase()));
+            add(format!("fs.volume:{}", v.name), Severity::Minor, &v.name, if v.state == VolumeState::Open { t!("alarm-volume-open") } else { t!("alarm-volume-closed") });
         }
         for d in &v.drawers {
             if let Some(f) = d.fill() {
                 if f >= rules.drawer_full {
-                    add(format!("fs.drawer:{}:{}", v.name, d.name), Severity::Warning, &d.name, format!("The drawer is {:.0}% full ({} of {} pages).", f * 100., d.pages, d.page_limit));
+                    add(format!("fs.drawer:{}:{}", v.name, d.name), Severity::Warning, &d.name, t!("alarm-drawer-full", percent = format!("{:.0}", f * 100.), pages = d.pages, limit = d.page_limit));
                 }
             }
         }
     }
     for c in s.circuits.iter().flatten() {
         if c.autostart && !matches!(c.status, CircuitState::Up { .. }) {
-            add(format!("irs.circuit:{}", c.id), Severity::Major, &c.description, format!("The circuit is down ({}).", c.status.text().to_lowercase()));
+            add(format!("irs.circuit:{}", c.id), Severity::Major, &c.description, if matches!(c.status, CircuitState::Acquired) { t!("alarm-circuit-waiting") } else { t!("alarm-circuit-stopped") });
         }
     }
     if rules.mail_unread > 0 {
         for m in s.mailboxes.iter().flatten() {
             if m.new >= rules.mail_unread {
-                add(format!("mail.unread:{}", m.name), Severity::Warning, &m.name, format!("{} messages are unread.", m.new));
+                add(format!("mail.unread:{}", m.name), Severity::Warning, &m.name, t!("alarm-mail-unread", count = m.new));
             }
         }
     }

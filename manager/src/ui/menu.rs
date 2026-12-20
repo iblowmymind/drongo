@@ -116,6 +116,8 @@ pub struct MenuState {
     pub server: bool,
     pub appearance: Appearance,
     pub bar: Bar,
+    /// The language shown, so a change renames the native menu's items.
+    pub locale: String,
 }
 
 /// How an item shows its state.
@@ -142,42 +144,42 @@ fn radio(action: MenuAction, text: impl Into<String>, on: bool) -> Node {
 
 /// The menu bar, left to right. macOS adds its application, Edit and
 /// Window menus and takes the commands `in_app_menu` names into the first.
-fn menus(st: &MenuState) -> Vec<(&'static str, Vec<Node>)> {
+fn menus(st: &MenuState) -> Vec<(String, Vec<Node>)> {
     let file = vec![
-        item(MenuAction::AddServer, "Add Server…", true),
-        item(MenuAction::EditServer, "Edit Server…", st.server),
-        item(MenuAction::RemoveServer, "Remove Server…", st.server),
+        item(MenuAction::AddServer, t!("menu-add-server"), true),
+        item(MenuAction::EditServer, t!("menu-edit-server"), st.server),
+        item(MenuAction::RemoveServer, t!("menu-remove-server"), st.server),
         Node::Separator,
-        item(MenuAction::Preferences, if st.bar == Bar::Native { "Settings…" } else { "Preferences…" }, true),
+        item(MenuAction::Preferences, if st.bar == Bar::Native { t!("menu-settings") } else { t!("menu-preferences") }, true),
         Node::Separator,
         item(
             MenuAction::Quit,
             match st.bar {
-                Bar::Native => "Quit Drongo Manager",
-                Bar::InWindow => "Quit",
-                Bar::Embedded => "Close Drongo Manager",
+                Bar::Native => t!("menu-quit-app"),
+                Bar::InWindow => t!("menu-quit"),
+                Bar::Embedded => t!("menu-close-app"),
             },
             true,
         ),
     ];
     let mut view = vec![
-        item(MenuAction::Dashboard, "Dashboard", true),
-        item(MenuAction::Alarms, "Alarms", true),
-        item(MenuAction::Activity, "Activity", true),
+        item(MenuAction::Dashboard, t!("menu-dashboard"), true),
+        item(MenuAction::Alarms, t!("menu-alarms"), true),
+        item(MenuAction::Activity, t!("menu-activity"), true),
         Node::Separator,
-        item(MenuAction::GoTo, "Go To…", true),
-        item(MenuAction::Refresh, "Refresh", true),
+        item(MenuAction::GoTo, t!("menu-go-to"), true),
+        item(MenuAction::Refresh, t!("menu-refresh"), true),
         Node::Separator,
     ];
     if st.bar != Bar::Embedded {
-        view.extend([(Appearance::System, "Follow the System"), (Appearance::Light, "Light"), (Appearance::Dark, "Dark")].map(|(a, t)| radio(MenuAction::Appearance(a), t, st.appearance == a)));
+        view.extend([(Appearance::System, t!("menu-follow-system")), (Appearance::Light, t!("menu-light")), (Appearance::Dark, t!("menu-dark"))].map(|(a, t)| radio(MenuAction::Appearance(a), t, st.appearance == a)));
     } else {
         view.pop();
     }
     let server = Page::ALL.iter().map(|&p| item(MenuAction::Page(p), p.label(), st.server)).collect();
-    let tools = vec![item(MenuAction::ApiConsole, "API Console", true), item(MenuAction::CopyAlarms, "Copy Alarms as CSV", true)];
-    let help = vec![item(MenuAction::About, "About Drongo Manager", true)];
-    vec![("File", file), ("View", view), ("Server", server), ("Tools", tools), ("Help", help)]
+    let tools = vec![item(MenuAction::ApiConsole, t!("menu-api-console"), true), item(MenuAction::CopyAlarms, t!("menu-copy-alarms"), true)];
+    let help = vec![item(MenuAction::About, t!("menu-about"), true)];
+    vec![(t!("menu-file"), file), (t!("menu-view"), view), (t!("menu-server"), server), (t!("menu-tools"), tools), (t!("menu-help"), help)]
 }
 
 /// Every item that can be chosen now.
@@ -286,6 +288,7 @@ struct EditItem {
     /// Native menu identifier.
     #[cfg_attr(not(target_os = "macos"), expect(dead_code, reason = "only the macOS menu bar uses this"))]
     id: &'static str,
+    /// Its title's message id.
     title: &'static str,
     /// The command's key, with ⌘/Ctrl, and whether Shift is held too.
     key: egui::Key,
@@ -297,12 +300,12 @@ const fn edit_item(action: EditAction, id: &'static str, title: &'static str, ke
 }
 
 const EDIT_ITEMS: [EditItem; 6] = [
-    edit_item(EditAction::Undo, "edit-undo", "Undo", egui::Key::Z, false),
-    edit_item(EditAction::Redo, "edit-redo", "Redo", egui::Key::Z, true),
-    edit_item(EditAction::Cut, "edit-cut", "Cut", egui::Key::X, false),
-    edit_item(EditAction::Copy, "edit-copy", "Copy", egui::Key::C, false),
-    edit_item(EditAction::Paste, "edit-paste", "Paste", egui::Key::V, false),
-    edit_item(EditAction::SelectAll, "edit-select-all", "Select All", egui::Key::A, false),
+    edit_item(EditAction::Undo, "edit-undo", t_id!("menu-undo"), egui::Key::Z, false),
+    edit_item(EditAction::Redo, "edit-redo", t_id!("menu-redo"), egui::Key::Z, true),
+    edit_item(EditAction::Cut, "edit-cut", t_id!("menu-cut"), egui::Key::X, false),
+    edit_item(EditAction::Copy, "edit-copy", t_id!("menu-copy"), egui::Key::C, false),
+    edit_item(EditAction::Paste, "edit-paste", t_id!("menu-paste"), egui::Key::V, false),
+    edit_item(EditAction::SelectAll, "edit-select-all", t_id!("menu-select-all"), egui::Key::A, false),
 ];
 
 /// A separator comes before these items.
@@ -414,13 +417,13 @@ pub fn edit_events(ctx: &egui::Context) {
 fn edit_menu(ui: &mut egui::Ui) {
     let ctx = ui.ctx().clone();
     let focus_before_open = ctx.memory(|m| m.focused());
-    let response = ui.menu_button("Edit", |ui| {
+    let response = ui.menu_button(t!("menu-edit"), |ui| {
         ui.spacing_mut().item_spacing.y = 2.;
         for (index, item) in EDIT_ITEMS.iter().enumerate() {
             if EDIT_SEPARATORS.contains(&index) {
                 ui.separator();
             }
-            let button = egui::Button::new(item.title).frame(false).shortcut_text(widgets::shortcut_text(&ctx, &item.shortcut()));
+            let button = egui::Button::new(crate::i18n::text(item.title, None)).frame(false).shortcut_text(widgets::shortcut_text(&ctx, &item.shortcut()));
             if ui.add(button).clicked() {
                 dispatch_edit(&ctx, item);
                 ui.close();
@@ -547,7 +550,7 @@ mod native {
             let app = vec![app_item(MenuAction::About), app_item(MenuAction::Preferences), app_item(MenuAction::Quit)];
             let [about, settings, quit] = [&app.first()?.1, &app.get(1)?.1, &app.get(2)?.1];
             let app_menu = Submenu::with_items(
-                "Drongo Manager",
+                t!("app-title"),
                 true,
                 &[about, &P::separator(), settings, &P::separator(), &P::services(None), &P::separator(), &P::hide(None), &P::hide_others(None), &P::show_all(None), &P::separator(), quit],
             )
@@ -555,15 +558,15 @@ mod native {
             menu.append(&app_menu).ok()?;
 
             // Edit, for the text fields: after File, as on every Mac.
-            let edit = Submenu::new("Edit", true);
+            let edit = Submenu::new(t!("menu-edit"), true);
             for (n, item) in EDIT_ITEMS.iter().enumerate() {
                 if EDIT_SEPARATORS.contains(&n) {
                     edit.append(&P::separator()).ok()?;
                 }
                 let accelerator = format!("CmdOrCtrl+{}{}", if item.shift { "Shift+" } else { "" }, item.key.name()).parse().ok();
-                edit.append(&MenuItem::with_id(item.id, item.title, true, accelerator)).ok()?;
+                edit.append(&MenuItem::with_id(item.id, crate::i18n::text(item.title, None), true, accelerator)).ok()?;
             }
-            let window = Submenu::with_items("Window", true, &[&P::minimize(None), &P::maximize(None), &P::separator(), &P::close_window(None)]).ok()?;
+            let window = Submenu::with_items(t!("menu-window"), true, &[&P::minimize(None), &P::maximize(None), &P::separator(), &P::close_window(None)]).ok()?;
 
             let count = table.len();
             let mut bar = Vec::new();
@@ -650,7 +653,7 @@ mod tests {
     }
 
     fn state() -> MenuState {
-        MenuState { server: false, appearance: Appearance::System, bar: Bar::own() }
+        MenuState { server: false, appearance: Appearance::System, bar: Bar::own(), locale: crate::i18n::current() }
     }
 
     fn all_items(nodes: &[Node], out: &mut Vec<MenuAction>) {

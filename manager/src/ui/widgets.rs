@@ -32,7 +32,7 @@ pub fn command(ui: &mut egui::Ui, command: &str) {
                 .selectable(true),
         );
         ui.add_space(2.);
-        if ui.small_button("Copy command").clicked() {
+        if ui.small_button(t!("widgets-copy-command")).clicked() {
             ui.ctx().copy_text(command.to_owned());
         }
     });
@@ -231,7 +231,7 @@ pub fn dialog_buttons_here(
                 decision = Some(true);
             }
         };
-        let cancel = egui::Button::new("Cancel").min_size(egui::vec2(84., style::CONTROL));
+        let cancel = egui::Button::new(t!("widgets-cancel")).min_size(egui::vec2(84., style::CONTROL));
         if cfg!(target_os = "macos") {
             confirm_button(ui);
             if ui.add(cancel).clicked() {

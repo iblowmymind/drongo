@@ -44,9 +44,9 @@ pub enum Error {
 impl std::fmt::Display for Error {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            Error::Unreachable(why) => write!(f, "The server cannot be reached: {why}"),
-            Error::Unauthorized => f.write_str("The server does not accept this management token."),
-            Error::Protocol(why) => write!(f, "The server's answer was not understood: {why}"),
+            Error::Unreachable(why) => f.write_str(&t!("client-unreachable", why = why)),
+            Error::Unauthorized => f.write_str(&t!("client-unauthorized")),
+            Error::Protocol(why) => f.write_str(&t!("client-not-understood", why = why)),
             Error::Fault(fault) => f.write_str(&fault.message),
         }
     }
@@ -100,13 +100,13 @@ fn result_of(r: &Value) -> Result<Value, Error> {
     match (r.get("result"), r.get("error")) {
         (_, Some(e)) => Err(Error::Fault(fault_of(e))),
         (Some(v), None) => Ok(v.clone()),
-        (None, None) => Err(Error::Protocol("an answer without a result".into())),
+        (None, None) => Err(Error::Protocol(t!("client-no-result"))),
     }
 }
 
 fn fault_of(v: &Value) -> Fault {
     let code = v.get("code").and_then(Value::as_i64).unwrap_or(0);
-    let message = v.get("message").and_then(Value::as_str).unwrap_or("The server gave no reason.").to_string();
+    let message = v.get("message").and_then(Value::as_str).map_or_else(|| t!("client-no-reason"), str::to_string);
     let field = v.get("data").and_then(|d| d.get("field")).and_then(Value::as_str).map(str::to_string);
     Fault { kind: FaultKind::from_code(code), message, field }
 }
@@ -159,11 +159,11 @@ impl Client {
             // A whole batch refused with one error.
             Value::Object(o) => match o.get("error") {
                 Some(e) => return Err(Error::Fault(fault_of(e))),
-                None => return Err(Error::Protocol("a batch was answered with one result".into())),
+                None => return Err(Error::Protocol(t!("client-batch-one-result"))),
             },
-            Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) => return Err(Error::Protocol("the answer is not a JSON-RPC response".into())),
+            Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) => return Err(Error::Protocol(t!("client-not-json-rpc"))),
         };
-        let mut out: Vec<Result<Value, Error>> = (0..calls.len()).map(|_| Err(Error::Protocol("no answer to this call".into()))).collect();
+        let mut out: Vec<Result<Value, Error>> = (0..calls.len()).map(|_| Err(Error::Protocol(t!("client-no-answer")))).collect();
         for r in list {
             let Some(id) = r.get("id").and_then(Value::as_u64) else { continue };
             let Some(slot) = id.checked_sub(first).and_then(|i| usize::try_from(i).ok()).and_then(|i| out.get_mut(i)) else { continue };
@@ -187,7 +187,7 @@ impl Client {
     }
 
     fn connect(&self) -> io::Result<(BufReader<TcpStream>, TcpStream)> {
-        let mut last = io::Error::new(io::ErrorKind::NotFound, "the address names no host");
+        let mut last = io::Error::new(io::ErrorKind::NotFound, t!("client-no-host"));
         for addr in self.endpoint.address.to_socket_addrs()? {
             match TcpStream::connect_timeout(&addr, CONNECT) {
                 Ok(s) => {
@@ -207,7 +207,7 @@ impl Client {
         if self.conn.is_none() {
             self.conn = Some(self.connect().map_err(Exchange::Io)?);
         }
-        let Some((r, w)) = self.conn.as_mut() else { return Err(Exchange::Io(io::Error::other("no connection"))) };
+        let Some((r, w)) = self.conn.as_mut() else { return Err(Exchange::Io(io::Error::other(t!("client-no-connection")))) };
         let request = format!(
             "POST /rpc HTTP/1.1\r\nHost: {}\r\nAuthorization: Bearer {}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: keep-alive\r\n\r\n{}",
             self.endpoint.address,
@@ -228,7 +228,7 @@ impl Client {
             // An error body may still say what went wrong.
             _ => match serde_json::from_slice::<Value>(&response.body).ok().and_then(|v| v.get("error").map(fault_of)) {
                 Some(f) => Err(Exchange::Answer(Error::Fault(f))),
-                None => Err(Exchange::Answer(Error::Protocol(format!("HTTP status {}", response.status)))),
+                None => Err(Exchange::Answer(Error::Protocol(t!("client-http-status", status = response.status)))),
             },
         }
     }
@@ -258,10 +258,10 @@ fn line(r: &mut impl BufRead) -> io::Result<String> {
     let mut buf = Vec::new();
     let n = r.by_ref().take(MAX_LINE as u64 + 1).read_until(b'\n', &mut buf)?;
     if n == 0 {
-        return Err(io::Error::new(io::ErrorKind::UnexpectedEof, "the server closed the connection"));
+        return Err(io::Error::new(io::ErrorKind::UnexpectedEof, t!("client-closed")));
     }
     if buf.len() > MAX_LINE {
-        return Err(io::Error::new(io::ErrorKind::InvalidData, "a header line is too long"));
+        return Err(io::Error::new(io::ErrorKind::InvalidData, t!("client-header-too-long")));
     }
     Ok(String::from_utf8_lossy(&buf).trim_end().to_string())
 }
@@ -273,9 +273,9 @@ fn read_response(r: &mut impl BufRead) -> io::Result<Response> {
     let mut parts = status_line.split_whitespace();
     let version = parts.next().unwrap_or("");
     if !version.starts_with("HTTP/1.") {
-        return Err(io::Error::new(io::ErrorKind::InvalidData, "not an HTTP/1 answer"));
+        return Err(io::Error::new(io::ErrorKind::InvalidData, t!("client-not-http")));
     }
-    let status: u16 = parts.next().and_then(|s| s.parse().ok()).ok_or_else(|| io::Error::new(io::ErrorKind::InvalidData, "no status code"))?;
+    let status: u16 = parts.next().and_then(|s| s.parse().ok()).ok_or_else(|| io::Error::new(io::ErrorKind::InvalidData, t!("client-no-status")))?;
     let mut length: Option<usize> = None;
     let mut chunked = false;
     let mut close = version == "HTTP/1.0";
@@ -288,18 +288,18 @@ fn read_response(r: &mut impl BufRead) -> io::Result<Response> {
         let Some((name, value)) = h.split_once(':') else { continue };
         let value = value.trim();
         match name.trim().to_ascii_lowercase().as_str() {
-            "content-length" => length = Some(value.parse().map_err(|_| io::Error::new(io::ErrorKind::InvalidData, "a bad Content-Length"))?),
+            "content-length" => length = Some(value.parse().map_err(|_| io::Error::new(io::ErrorKind::InvalidData, t!("client-bad-length")))?),
             "transfer-encoding" => chunked = value.eq_ignore_ascii_case("chunked"),
             "connection" => close = value.eq_ignore_ascii_case("close"),
             _ => {}
         }
     }
-    Err(io::Error::new(io::ErrorKind::InvalidData, "too many header lines"))
+    Err(io::Error::new(io::ErrorKind::InvalidData, t!("client-too-many-headers")))
 }
 
 fn read_exact_body(r: &mut impl BufRead, n: usize) -> io::Result<Vec<u8>> {
     if n > MAX_BODY {
-        return Err(io::Error::new(io::ErrorKind::InvalidData, "the answer is too long"));
+        return Err(io::Error::new(io::ErrorKind::InvalidData, t!("client-too-long")));
     }
     let mut body = vec![0; n];
     r.read_exact(&mut body)?;
@@ -310,14 +310,14 @@ fn read_chunks(r: &mut impl BufRead) -> io::Result<Vec<u8>> {
     let mut body = Vec::new();
     loop {
         let size_line = line(r)?;
-        let size = usize::from_str_radix(size_line.split(';').next().unwrap_or("").trim(), 16).map_err(|_| io::Error::new(io::ErrorKind::InvalidData, "a bad chunk size"))?;
+        let size = usize::from_str_radix(size_line.split(';').next().unwrap_or("").trim(), 16).map_err(|_| io::Error::new(io::ErrorKind::InvalidData, t!("client-bad-chunk")))?;
         if size == 0 {
             // Trailers, up to the blank line.
             while !line(r)?.is_empty() {}
             return Ok(body);
         }
         if body.len() + size > MAX_BODY {
-            return Err(io::Error::new(io::ErrorKind::InvalidData, "the answer is too long"));
+            return Err(io::Error::new(io::ErrorKind::InvalidData, t!("client-too-long")));
         }
         let start = body.len();
         body.resize(start + size, 0);

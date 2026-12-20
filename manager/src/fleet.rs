@@ -29,11 +29,11 @@ pub enum Link {
 impl Link {
     pub fn text(&self) -> String {
         match self {
-            Link::Connecting => "Connecting…".into(),
-            Link::Online => "Online".into(),
-            Link::Unauthorized => "The token was refused".into(),
-            Link::Unreachable(why) => format!("Unreachable: {why}"),
-            Link::NotSetUp => "Not set up yet".into(),
+            Link::Connecting => t!("fleet-connecting"),
+            Link::Online => t!("fleet-online"),
+            Link::Unauthorized => t!("fleet-token-refused"),
+            Link::Unreachable(why) => t!("fleet-unreachable", why = why),
+            Link::NotSetUp => t!("fleet-not-set-up"),
         }
     }
 }
@@ -193,7 +193,7 @@ impl Connection {
         let worker = Worker { client: Client::new(endpoint.clone()), label: label.clone(), shared: shared.clone(), wake, interval: interval.clone() };
         let spawned = std::thread::Builder::new().name(format!("manager: {label}")).spawn(move || worker.run(&rx));
         if let Err(e) = spawned {
-            lock(&shared).link = Some(Link::Unreachable(format!("no thread to poll with ({e})")));
+            lock(&shared).link = Some(Link::Unreachable(t!("fleet-no-thread", error = e.to_string())));
         }
         Connection { label, endpoint, shared, tasks: tx, next: 1, interval }
     }
@@ -256,7 +256,7 @@ impl Connection {
         if self.tasks.send(Task { id, method: method.into(), params, purpose }).is_err() {
             let mut g = lock(&self.shared);
             g.busy = g.busy.saturating_sub(1);
-            g.answers.insert(id, Err(Error::Unreachable("the connection is closed".into())));
+            g.answers.insert(id, Err(Error::Unreachable(t!("fleet-connection-closed"))));
         }
         id
     }
@@ -424,7 +424,7 @@ impl Worker {
                     Ok(())
                 }
                 "server.log" => model::parse::<Vec<LogLine>>(method, v).map(|x| log_lines = x),
-                other => Err(format!("{other}: not polled")),
+                other => Err(t!("fleet-not-polled", method = other)),
             };
             if let Err(e) = part {
                 s.problems.push(((*method).to_string(), e));
@@ -506,7 +506,7 @@ pub fn redact(v: &Value) -> Value {
         ),
         Value::Array(a) => Value::Array(a.iter().map(redact).collect()),
         // A file's contents (base64) is not worth keeping in Activity.
-        Value::String(s) if s.len() > LONGEST_SHOWN => Value::String(format!("({} characters)", s.len())),
+        Value::String(s) if s.len() > LONGEST_SHOWN => Value::String(t!("fleet-characters", count = s.len())),
         Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) => v.clone(),
     }
 }

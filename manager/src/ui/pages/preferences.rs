@@ -4,11 +4,10 @@ use super::super::kit;
 use super::super::widgets;
 use crate::saved::{Appearance, Settings};
 use eframe::egui;
-use std::path::Path;
 
-/// `file` is where settings are kept; `appearance` offers the light/dark
+/// `appearance` offers the light/dark
 /// choice (not when the manager is inside another program's window).
-pub fn show(ui: &mut egui::Ui, s: &mut Settings, file: Option<&Path>, appearance: bool) -> bool {
+pub fn show(ui: &mut egui::Ui, s: &mut Settings, appearance: bool) -> bool {
     let before = s.clone();
     kit::header(ui, &t!("preferences-title"), "", |_| {});
     widgets::page(ui, |ui| {
@@ -51,15 +50,6 @@ pub fn show(ui: &mut egui::Ui, s: &mut Settings, file: Option<&Path>, appearance
                 widgets::row(ui, &t!("preferences-queue-long"), |ui| ui.add(egui::DragValue::new(&mut s.rules.queue_long).range(0..=10000)));
                 widgets::row(ui, &t!("preferences-mail-unread"), |ui| ui.add(egui::DragValue::new(&mut s.rules.mail_unread).range(0..=100000)));
             });
-        });
-        widgets::card(ui, &t!("preferences-where-kept"), |ui| {
-            match file {
-                Some(p) => {
-                    widgets::command(ui, &p.display().to_string());
-                    widgets::hint(ui, &t!("preferences-file-hint"));
-                }
-                None => widgets::hint(ui, &t!("preferences-nowhere")),
-            }
         });
     });
     *s != before

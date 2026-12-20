@@ -64,7 +64,7 @@ pub fn load(path: &Path) -> Result<Settings, String> {
     match std::fs::metadata(path) {
         Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(Settings::default()),
         Err(e) => return Err(format!("{}: {e}", path.display())),
-        Ok(m) if m.len() > MAX => return Err(format!("{}: the file is too large", path.display())),
+        Ok(m) if m.len() > MAX => return Err(t!("saved-too-large", file = path.display().to_string())),
         Ok(_) => {}
     }
     let text = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
@@ -73,7 +73,7 @@ pub fn load(path: &Path) -> Result<Settings, String> {
 
 /// Write settings whole: to a temporary file beside it, then renamed over.
 pub fn save(path: &Path, s: &Settings) -> io::Result<()> {
-    let dir = path.parent().ok_or_else(|| io::Error::other("the settings path has no folder"))?;
+    let dir = path.parent().ok_or_else(|| io::Error::other(t!("saved-no-folder")))?;
     std::fs::create_dir_all(dir)?;
     let text = serde_json::to_vec_pretty(s).map_err(io::Error::other)?;
     let tmp = path.with_extension("json.tmp");

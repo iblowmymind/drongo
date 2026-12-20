@@ -18,6 +18,3 @@ preferences-drawer-full = Drawer full at
 preferences-percent = {" "}%
 preferences-queue-long = Print queue longer than
 preferences-mail-unread = Unread mail past
-preferences-where-kept = Where settings are kept
-preferences-file-hint = The file holds your servers' tokens and is readable only by you.
-preferences-nowhere = Nowhere: these settings last until the manager is closed.
