@@ -141,7 +141,7 @@ pub fn show(ui: &mut egui::Ui, conn: &mut Connection, st: &mut State) -> Option<
         widgets::card(ui, "Genesis", |ui| {
             ui.add_enabled_ui(!running, |ui| {
                 widgets::form(ui, "genesis", |ui| {
-                    field(ui, "Network number", &mut st.network, "1-34 or 1034", marked == Some(Field::Network), false);
+                    field(ui, "Network number", &mut st.network, "for example 8-056", marked == Some(Field::Network), false);
                     let named = st.server.clone();
                     field(ui, "Server name", &mut st.server, "Drongo", marked == Some(Field::Server), false);
                     // The home file service follows the server's name until it is changed.

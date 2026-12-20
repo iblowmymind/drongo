@@ -228,12 +228,12 @@ fn a_new_prefix_is_set_up_from_the_manager_and_then_managed_with_the_token_genes
 
     // The network number is read by the server as the user types it.
     let n = model::parse::<model::NetworkNumber>("genesis.parseNetwork", client.call("genesis.parseNetwork", json!({"text": "1-34"})).unwrap()).unwrap();
-    assert_eq!((n.network, n.text.as_str()), (1034, "1-034"));
+    assert_eq!((n.network, n.text.as_str()), (134, "0-134"), "dashes are dropped, as Services 11.2 does");
 
     // A refused field is named, so the form can mark it.
     let mut form = drongo_manager::ui::pages::genesis::State::default();
     for (field, value) in [
-        (&mut form.network, "1-5000"),
+        (&mut form.network, "0"),
         (&mut form.server, "Drongo"),
         (&mut form.domain, "Engineering"),
         (&mut form.organization, "Xerox"),
@@ -249,7 +249,7 @@ fn a_new_prefix_is_set_up_from_the_manager_and_then_managed_with_the_token_genes
 
     form.network = "1-34".into();
     let g = model::parse::<model::Genesis>("genesis.run", client.call("genesis.run", form.params()).unwrap()).unwrap();
-    assert_eq!((g.server.as_str(), g.network), ("Drongo:Engineering:Xerox", 1034));
+    assert_eq!((g.server.as_str(), g.network), ("Drongo:Engineering:Xerox", 134));
     assert!(!d.join("setup-token").exists(), "the setup token is gone once used");
     setup.close();
 
