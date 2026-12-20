@@ -47,3 +47,10 @@ overview-chart-routed-packets = Routed packets / s
 
 # Over the list of what the manager couldn't read from the server.
 overview-couldnt-read = Couldn't read
+
+## Stop Server, as the Executive's command: it ends the server and every session on it.
+overview-stop-server = Stop Server
+overview-stop-server-title = Stop Server
+overview-stop-server-text = Stop { $server } and end every session on it? It starts again only from the program that runs it.
+overview-stop-server-button = Stop Server
+overview-stopped-server = Stopped the server

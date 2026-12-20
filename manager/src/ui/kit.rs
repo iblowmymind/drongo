@@ -971,7 +971,7 @@ fn files_in(dir: &std::path::Path, depth: usize, out: &mut Vec<std::path::PathBu
     entries.sort();
     for p in entries {
         let name = p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-        if name.starts_with('.') || name.eq_ignore_ascii_case("YMTRANS.TBL") || name.eq_ignore_ascii_case("TRANS.TBL") {
+        if super::pages::browse::is_clutter(&name) || name.eq_ignore_ascii_case("YMTRANS.TBL") || name.eq_ignore_ascii_case("TRANS.TBL") {
             continue;
         }
         if p.is_dir() {

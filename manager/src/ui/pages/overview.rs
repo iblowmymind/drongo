@@ -16,8 +16,12 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, _st: &mut State) {
     let info = &s.info;
     let label = here.conn.label.clone();
     kit::header(ui, &label, &info.description, |ui| {
+        // Right to left: Refresh, then Stop Server at its left.
         if ui.button(t!("overview-refresh")).clicked() {
             here.conn.refresh();
+        }
+        if here.button(ui, "server.stop", &t!("overview-stop-server")) {
+            here.confirm(&t!("overview-stop-server-title"), t!("overview-stop-server-text", server = label), &t!("overview-stop-server-button"), true, t!("overview-stopped-server"), vec![("server.stop", serde_json::Value::Null)]);
         }
     });
     widgets::page(ui, |ui| {

@@ -550,3 +550,21 @@ fn fonts_install_wrapped_in_nsinterop_or_raw_under_the_name_their_file_gives() {
     let names: Vec<&str> = fonts["result"].as_array().unwrap().iter().filter_map(|f| f["name"].as_str()).collect();
     assert_eq!(names, ["Xerox/XC1-1-1/Elite/Printwheel", "Xerox/XC1-3-3/Modern"], "{fonts}");
 }
+
+/// Rule: server.stop is the Executive's Stop Server: admin only, refused
+/// where what runs the server stops it, else the server is asked to stop.
+#[test]
+fn server_stop_stops_the_server_as_stop_server_does() {
+    let s = server("stop");
+    let operate = token(&s, "Operator", Scope::Operate);
+    let admin = token(&s, "Admin", Scope::Admin);
+    let r = call(&s, &operate, "server.stop", Value::Null);
+    assert_eq!(r["error"]["code"], methods::FORBIDDEN, "{r}");
+    let r = call(&s, &admin, "server.stop", Value::Null);
+    assert!(r["error"]["message"].as_str().unwrap_or("").contains("stopped from the program that runs it"), "{r}");
+    assert!(!s.stop_requested());
+    s.allow_stop();
+    let r = call(&s, &admin, "server.stop", Value::Null);
+    assert_eq!(r["result"], Value::Null, "{r}");
+    assert!(s.stop_requested());
+}

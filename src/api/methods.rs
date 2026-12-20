@@ -123,6 +123,7 @@ pub static METHODS: &[Method] = &[
     m("server.sessions", Scope::Read, "Open File Service, Mail Service and Executive sessions.", more::server_sessions),
     m("server.executives", Scope::Read, "The Executives open on the server.", executives),
     m("server.stations", Scope::Read, "Stations on the server's hosted NetHub.", stations),
+    m("server.stop", Scope::Admin, "Stop the server and end every session on it, as the Executive's Stop Server.", server_stop),
     m("services.list", Scope::Read, "Every service: active, run, started.", services_list),
     m("services.run", Scope::Operate, "Run a service {service}.", services_run),
     m("services.start", Scope::Operate, "Start a run service {service}.", services_start),
@@ -236,6 +237,16 @@ fn methods(_: &Call) -> Result<Value, Fault> {
 
 fn whoami(c: &Call) -> Result<Value, Fault> {
     Ok(json!({"name": c.token.name, "scope": c.token.scope.name()}))
+}
+
+/// server.stop: Stop Server, from the manager.
+fn server_stop(c: &Call) -> Result<Value, Fault> {
+    if !c.server.request_stop_allowed() {
+        return Err(refused("This server is stopped from the program that runs it."));
+    }
+    c.server.log("Server", "Stopped from the manager.");
+    c.server.request_stop();
+    Ok(Value::Null)
 }
 
 fn server_info(c: &Call) -> Result<Value, Fault> {

@@ -204,13 +204,23 @@ fn host_item(path: &Path) -> Option<Item> {
 /// The entries of a folder of this computer, hidden ones left out.
 fn list_host(dir: &Path) -> Result<Vec<Item>, String> {
     let entries = std::fs::read_dir(dir).map_err(|e| t!("browse-cannot-read", path = dir.display().to_string(), error = e.to_string()))?;
-    Ok(entries.filter_map(Result::ok).filter(|e| !e.file_name().to_string_lossy().starts_with('.')).filter_map(|e| host_item(&e.path())).collect())
+    Ok(entries.filter_map(Result::ok).filter(|e| !is_clutter(&e.file_name().to_string_lossy())).filter_map(|e| host_item(&e.path())).collect())
+}
+
+/// What the system leaves in a folder, which is not shown or copied:
+/// hidden files (.DS_Store, ._ files and the like) and, in any case,
+/// Thumbs.db, ehthumbs.db, ehthumbs_vista.db, desktop.ini, $RECYCLE.BIN,
+/// System Volume Information, Icon\r, Network Trash Folder, Temporary
+/// Items and lost+found, as Drongo's File Service leaves them out.
+pub fn is_clutter(name: &str) -> bool {
+    const NAMES: [&str; 10] = ["thumbs.db", "ehthumbs.db", "ehthumbs_vista.db", "desktop.ini", "$recycle.bin", "system volume information", "icon\r", "network trash folder", "temporary items", "lost+found"];
+    name.starts_with('.') || NAMES.iter().any(|n| n.eq_ignore_ascii_case(name))
 }
 
 /// The folders directly inside `dir`, by name, hidden ones left out.
 fn subfolders(dir: &Path) -> Vec<PathBuf> {
     let mut list: Vec<PathBuf> = std::fs::read_dir(dir)
-        .map(|r| r.filter_map(Result::ok).filter(|e| !e.file_name().to_string_lossy().starts_with('.')).map(|e| e.path()).filter(|p| p.is_dir()).collect())
+        .map(|r| r.filter_map(Result::ok).filter(|e| !is_clutter(&e.file_name().to_string_lossy())).map(|e| e.path()).filter(|p| p.is_dir()).collect())
         .unwrap_or_default();
     list.sort_by_key(|p| p.file_name().map(|n| n.to_string_lossy().to_lowercase()));
     list
