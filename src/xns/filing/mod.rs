@@ -1268,49 +1268,73 @@ impl Service {
         Ok(to)
     }
 
-    /// The children of `dir` a scope passes, in its order (to the scope's
-    /// depth), with their nodes.
-    fn select(&self, dir: &Node, scope: &Scope, session: u32) -> Vec<(Node, Child)> {
-        let order = Order::from_value(&self.attribute(dir, ORDERING, None).unwrap_or_default()).unwrap_or_default();
+    /// The files under `dir` a scope passes, at most `limit` of them, as
+    /// the SDS File Service's recursive_enumeration walks them: each
+    /// directory's children in order (the scope's ordering, else the
+    /// directory's), forward or backward, each child followed by what
+    /// passes beneath it, down to the scope's depth. A subdirectory the
+    /// caller may not read is passed over ("no read access to
+    /// subdirectory %s, Continuing"). A filter that cannot compare a file
+    /// fails the whole call.
+    fn select(&self, dir: &Node, scope: &Scope, session: u32, limit: usize) -> Result<Vec<(Node, Child)>> {
         let mut out = Vec::new();
-        let mut stack = vec![(dir.clone(), 1u16)];
-        while let Some((d, depth)) = stack.pop() {
-            let mut kids: Vec<(Node, Child)> = self.tree.children(&d).into_iter().filter_map(|c| Some((self.tree.child_node(&d, &c.host)?, c))).collect();
-            kids.sort_by(|(na, a), (nb, b)| {
-                let (x, y) = (self.attribute(na, order.key, Some(a)), self.attribute(nb, order.key, Some(b)));
-                let how = if interpreted(order.key) { Interpretation::of(order.key) } else { order.interpretation };
-                let o = match (x, y) {
-                    (Some(x), Some(y)) => how.compare(&x, &y).unwrap_or(std::cmp::Ordering::Equal),
-                    (x, y) => x.is_some().cmp(&y.is_some()),
-                };
-                let o = o.then_with(|| a.version().cmp(&b.version()));
-                if order.ascending { o } else { o.reverse() }
-            });
-            let mut highest: std::collections::HashMap<Vec<u8>, u16> = std::collections::HashMap::new();
-            for (_, c) in &kids {
-                let v = highest.entry(c.name().to_ascii_lowercase()).or_insert(0);
-                *v = (*v).max(c.version());
+        self.enumerate(dir, scope, session, (scope.depth, 0), limit.min(MAX_SEARCH), &mut out)?;
+        Ok(out)
+    }
+
+    /// One directory of `select`, with the levels left to go and the
+    /// levels gone.
+    fn enumerate(&self, dir: &Node, scope: &Scope, session: u32, (left, gone): (u16, u16), limit: usize, out: &mut Vec<(Node, Child)>) -> Result<()> {
+        // No real tree goes deeper (SDS gives up past a 1023-byte path).
+        const DEEPEST: u16 = 256;
+        if left == 0 || gone >= DEEPEST {
+            return Ok(());
+        }
+        let order = scope.ordering.unwrap_or_else(|| Order::from_value(&self.attribute(dir, ORDERING, None).unwrap_or_default()).unwrap_or_default());
+        let mut kids: Vec<(Node, Child)> = self.tree.children(dir).into_iter().filter_map(|c| Some((self.tree.child_node(dir, &c.host)?, c))).collect();
+        // SDS keeps a directory's table in ascending order of the key
+        // (names without case, then versions; dates as signed numbers),
+        // and walks it backward when the ordering is descending or the
+        // scope's direction is backward, but not both.
+        kids.sort_by(|(na, a), (nb, b)| {
+            let (x, y) = (self.attribute(na, order.key, Some(a)), self.attribute(nb, order.key, Some(b)));
+            let o = match (x, y) {
+                (Some(x), Some(y)) => match order.key {
+                    CREATED_ON | MODIFIED_ON | READ_ON => read_long(&x).ok().map(|v| v as i32).cmp(&read_long(&y).ok().map(|v| v as i32)),
+                    k => {
+                        let how = if interpreted(k) { Interpretation::of(k) } else { order.interpretation };
+                        how.compare(&x, &y).unwrap_or(std::cmp::Ordering::Equal)
+                    }
+                },
+                (x, y) => x.is_some().cmp(&y.is_some()),
+            };
+            o.then_with(|| a.version().cmp(&b.version()))
+        });
+        if order.ascending == scope.backward && !(order.key == POSITION && !scope.backward) {
+            kids.reverse();
+        }
+        let mut versions: std::collections::HashMap<Vec<u8>, (u16, u16)> = std::collections::HashMap::new();
+        for (_, c) in &kids {
+            let v = versions.entry(c.name().to_ascii_lowercase()).or_insert((c.version(), c.version()));
+            *v = (v.0.min(c.version()), v.1.max(c.version()));
+        }
+        for (n, c) in kids {
+            let span = versions.get(&c.name().to_ascii_lowercase()).copied().unwrap_or_default();
+            let pass = scope.filter.passes(&|k| self.attribute(&n, k, Some(&c)), &|| span).map_err(scope_fail)?;
+            if pass {
+                out.push((n.clone(), c.clone()));
+                if out.len() >= limit {
+                    return Ok(());
+                }
             }
-            for (n, c) in kids {
-                // A subdirectory the caller may not read is passed over
-                // ("no read access to subdirectory %s, Continuing").
-                if c.is_dir && (scope.depth == 0xffff || depth < scope.depth) && self.require(&n, session, crate::volumes::rights::READ).is_ok() {
-                    stack.push((n.clone(), depth + 1));
-                }
-                let pass = scope.filter.passes(&|k| self.attribute(&n, k, Some(&c)), &|| highest.get(&c.name().to_ascii_lowercase()).copied());
-                if pass {
-                    out.push((n, c));
-                }
-                if out.len() >= MAX_SEARCH {
-                    break;
+            if c.is_dir && self.require(&n, session, crate::volumes::rights::READ).is_ok() {
+                self.enumerate(&n, scope, session, (left - 1, gone + 1), limit, out)?;
+                if out.len() >= limit {
+                    return Ok(());
                 }
             }
         }
-        if scope.backward {
-            out.reverse();
-        }
-        out.truncate(usize::from(scope.count));
-        out
+        Ok(())
     }
 
     fn serve(&self, version: u16, procedure: u16, r: &mut Reader) -> Result<Result<Done>, Malformed> {
@@ -1640,11 +1664,15 @@ impl Service {
                 let scope = read_scope(r)?;
                 let controls = read_controls(r)?;
                 let s = session!();
-                let scope = try_!(scope.map_err(scope_fail));
                 let controls = try_!(controls);
-                let d = try_!(self.directory(dir, s));
+                // SDS FS_Find: read access, then a directory, then the scope.
+                let d = try_!(self.handle(dir, s, true));
                 try_!(self.require(&d, s, crate::volumes::rights::READ));
-                let found = self.select(&d, &Scope { count: 1, ..scope }, s);
+                if !self.tree.is_dir(&d) {
+                    return Ok(Err(Fail::Handle(HandleProblem::DirectoryRequired)));
+                }
+                let scope = try_!(scope.map_err(scope_fail));
+                let found = try_!(self.select(&d, &scope, s, 1));
                 let (n, _) = try_!(found.into_iter().next().ok_or(Fail::Access(AccessProblem::FileNotFound)));
                 Done::Return(try_!(self.open_handle(n, s, controls)))
             }
@@ -1655,15 +1683,16 @@ impl Service {
                 let scope = read_scope(r)?;
                 let sink = r.bulk()?;
                 let s = session!();
-                let scope = try_!(scope.map_err(scope_fail));
+                // SDS FS_List: read access, the sink, a directory, then the scope.
                 let d = try_!(self.handle(dir, s, true));
                 try_!(self.require(&d, s, crate::volumes::rights::READ));
                 try_!(immediate(sink));
                 if !self.tree.is_dir(&d) {
                     return Ok(Err(Fail::Handle(HandleProblem::DirectoryRequired)));
                 }
+                let scope = try_!(scope.map_err(scope_fail));
                 let mut w = Writer::default();
-                let hits = self.select(&d, &scope, s);
+                let hits = try_!(self.select(&d, &scope, s, scope.limit()));
                 {
                     let mut st = self.state.lock().unwrap();
                     for (n, c) in &hits {

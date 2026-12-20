@@ -375,6 +375,80 @@ pub enum Filter {
 /// The deepest filters nest.
 const MAX_FILTER_DEPTH: usize = 16;
 
+/// `matches` as a relation, the way the SDS File Service passes it on.
+const MATCHES: u16 = 11;
+
+/// How the SDS File Service compares an interpreted attribute in a filter
+/// (FilterToFilterLeaveNode, EvaluateFilterLeafNode and its Eval* helpers).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Leaf {
+    /// childrenUniquelyNamed, isDirectory, isTemporary: equal and
+    /// notEqual only.
+    Boolean,
+    /// createdBy, modifiedBy, readBy and attribute 24: the name as the
+    /// string "object:domain:organization", without case.
+    User,
+    /// name, without case.
+    Text,
+    /// Dates, sizes and type: unsigned 32 bits.
+    Long,
+    /// numberOfChildren.
+    Card,
+    /// version: highestVersion and lowestVersion stand for the file's name's.
+    Version,
+    /// position.
+    Position,
+    /// An attribute the service does not interpret: compared by the
+    /// filter's own interpretation (a Drongo extension; SDS refuses these
+    /// with ScopeValueError unimplemented).
+    Uninterpreted,
+}
+
+impl Leaf {
+    /// None for an interpreted attribute SDS will not filter on
+    /// (checksum, fileID, ordering, parentID, the access lists, pathname).
+    fn of(kind: u32) -> Option<Leaf> {
+        Some(match kind {
+            CHILDREN_UNIQUELY_NAMED | IS_DIRECTORY | IS_TEMPORARY => Leaf::Boolean,
+            CREATED_BY | MODIFIED_BY | READ_BY | 24 => Leaf::User,
+            NAME => Leaf::Text,
+            CREATED_ON | MODIFIED_ON | READ_ON | DATA_SIZE | TYPE | 23 | 25 | STORED_SIZE | SUBTREE_SIZE | SUBTREE_SIZE_LIMIT => Leaf::Long,
+            NUMBER_OF_CHILDREN => Leaf::Card,
+            VERSION => Leaf::Version,
+            POSITION => Leaf::Position,
+            k if interpreted(k) => return None,
+            _ => Leaf::Uninterpreted,
+        })
+    }
+}
+
+/// ScopeValueError [unreasonable, filter]: a relation an attribute cannot
+/// be compared by (SDS EvalBooleanOp, EvalLongCardinalOp).
+const UNREASONABLE_FILTER: ScopeProblem = ScopeProblem { value: true, problem: 2, kind: 2 };
+/// ScopeValueError [unimplemented, filter]: a filter on an attribute the
+/// service does not filter on.
+const UNIMPLEMENTED_FILTER: ScopeProblem = ScopeProblem { value: true, problem: 3, kind: 2 };
+
+/// A relation's outcome for an ordering of the file's value against the
+/// filter's.
+fn relation(op: u16, o: Ordering) -> Result<bool, ScopeProblem> {
+    Ok(match op {
+        0 => o == Ordering::Less,
+        1 => o != Ordering::Greater,
+        2 => o == Ordering::Equal,
+        3 => o != Ordering::Equal,
+        4 => o != Ordering::Less,
+        5 => o == Ordering::Greater,
+        _ => return Err(UNREASONABLE_FILTER),
+    })
+}
+
+/// A user name as SDS CH_NameToString writes it.
+fn user_string(value: &[u16]) -> Option<Vec<u8>> {
+    let [organization, domain, object] = read_user(value).ok()?;
+    Some(format!("{object}:{domain}:{organization}").into_bytes())
+}
+
 impl Filter {
     pub fn read(r: &mut Reader) -> Result<Filter, Malformed> {
         Self::read_at(r, 0)
@@ -400,45 +474,110 @@ impl Filter {
         })
     }
 
-    /// Whether a file passes, given a way to find its attributes and the
-    /// highest version of its name in its directory. A version relation
-    /// on highestVersion (177777B) compares with that version, as the SDS
-    /// File Service's evalue_version_filter does: ViewPoint's Installer
-    /// lists "*.Dovescript" files whose version equals highestVersion.
-    pub fn passes(&self, get: &dyn Fn(u32) -> Option<Vec<u16>>, highest: &dyn Fn() -> Option<u16>) -> bool {
+    /// Refuse a filter on an attribute the service does not filter on,
+    /// before any file is looked at (SDS BuildFilterTree).
+    pub fn check(&self) -> Result<(), ScopeProblem> {
         match self {
+            Filter::All | Filter::None => Ok(()),
+            Filter::And(v) | Filter::Or(v) => v.iter().try_for_each(Filter::check),
+            Filter::Not(f) => f.check(),
+            Filter::Relation { attr, .. } | Filter::Matches(attr) => Leaf::of(attr.kind).map(|_| ()).ok_or(UNIMPLEMENTED_FILTER),
+        }
+    }
+
+    /// Whether a file passes, given a way to find its attributes and the
+    /// lowest and highest versions of its name in its directory. A
+    /// relation an attribute cannot be compared by fails only when a file
+    /// is tried, as in SDS.
+    pub fn passes(&self, get: &dyn Fn(u32) -> Option<Vec<u16>>, versions: &dyn Fn() -> (u16, u16)) -> Result<bool, ScopeProblem> {
+        Ok(match self {
             Filter::All => true,
             Filter::None => false,
-            Filter::And(v) => v.iter().all(|f| f.passes(get, highest)),
-            Filter::Or(v) => v.iter().any(|f| f.passes(get, highest)),
-            Filter::Not(f) => !f.passes(get, highest),
-            Filter::Matches(a) => {
-                let (Some(have), Ok(pattern)) = (get(a.kind), read_string(&a.value)) else { return false };
-                read_string(&have).is_ok_and(|s| matches(&pattern, &s))
-            }
-            Filter::Relation { op, attr, interpretation } => {
-                let Some(have) = get(attr.kind) else { return false };
-                let how = if interpreted(attr.kind) { Interpretation::of(attr.kind) } else { *interpretation };
-                let wanted = match (attr.kind, attr.value.as_slice()) {
-                    (VERSION, [VERSION_HIGHEST]) => highest().map_or_else(|| attr.value.clone(), |v| vec![v]),
-                    _ => attr.value.clone(),
-                };
-                let Some(o) = how.compare(&have, &wanted) else { return *op == 3 };
-                match op {
-                    0 => o == Ordering::Less,
-                    1 => o != Ordering::Greater,
-                    2 => o == Ordering::Equal,
-                    3 => o != Ordering::Equal,
-                    4 => o != Ordering::Less,
-                    _ => o == Ordering::Greater,
+            Filter::And(v) => {
+                for f in v {
+                    if !f.passes(get, versions)? {
+                        return Ok(false);
+                    }
                 }
+                true
             }
+            Filter::Or(v) => {
+                for f in v {
+                    if f.passes(get, versions)? {
+                        return Ok(true);
+                    }
+                }
+                false
+            }
+            Filter::Not(f) => !f.passes(get, versions)?,
+            Filter::Matches(a) => leaf(MATCHES, a, Interpretation::String, get, versions)?,
+            Filter::Relation { op, attr, interpretation } => leaf(*op, attr, *interpretation, get, versions)?,
+        })
+    }
+}
+
+/// One relation (or `matches`) on one attribute of a file. A file without
+/// the attribute (or with an empty value) passes only `less`, as in SDS;
+/// a boolean it lacks passes nothing.
+fn leaf(op: u16, attr: &Attribute, interpretation: Interpretation, get: &dyn Fn(u32) -> Option<Vec<u16>>, versions: &dyn Fn() -> (u16, u16)) -> Result<bool, ScopeProblem> {
+    let class = Leaf::of(attr.kind).ok_or(UNIMPLEMENTED_FILTER)?;
+    let have = get(attr.kind).filter(|v| !v.is_empty());
+    let Some(have) = have else {
+        return Ok(match class {
+            Leaf::Boolean => false,
+            Leaf::Uninterpreted => op == 3,
+            _ => op == 0,
+        });
+    };
+    let strings = |f: fn(&[u16]) -> Option<Vec<u8>>| -> Result<bool, ScopeProblem> {
+        let (Some(s), Some(wanted)) = (f(&have), f(&attr.value)) else { return Ok(false) };
+        if op == MATCHES {
+            return Ok(matches(&wanted, &s));
+        }
+        relation(op, s.to_ascii_lowercase().cmp(&wanted.to_ascii_lowercase()))
+    };
+    let numbers = |x: Option<u32>, y: Option<u32>| -> Result<bool, ScopeProblem> {
+        if op == MATCHES {
+            return Err(UNREASONABLE_FILTER);
+        }
+        let (Some(x), Some(y)) = (x, y) else { return Ok(false) };
+        relation(op, x.cmp(&y))
+    };
+    match class {
+        Leaf::Boolean => {
+            let (Ok(x), Ok(y)) = (read_word(&have), read_word(&attr.value)) else { return Ok(false) };
+            match op {
+                2 => Ok((x != 0) == (y != 0)),
+                3 => Ok((x != 0) != (y != 0)),
+                _ => Err(UNREASONABLE_FILTER),
+            }
+        }
+        Leaf::User => strings(user_string),
+        Leaf::Text => strings(|v| read_string(v).ok()),
+        Leaf::Long | Leaf::Position => numbers(read_long(&have).ok(), read_long(&attr.value).ok()),
+        Leaf::Card => numbers(read_word(&have).ok().map(u32::from), read_word(&attr.value).ok().map(u32::from)),
+        Leaf::Version => {
+            let wanted = read_word(&attr.value).ok().map(|v| match v {
+                VERSION_HIGHEST => versions().1,
+                VERSION_LOWEST => versions().0,
+                v => v,
+            });
+            numbers(read_word(&have).ok().map(u32::from), wanted.map(u32::from))
+        }
+        Leaf::Uninterpreted => {
+            if op == MATCHES {
+                let (Ok(s), Ok(pattern)) = (read_string(&have), read_string(&attr.value)) else { return Ok(false) };
+                return Ok(matches(&pattern, &s));
+            }
+            let Some(o) = interpretation.compare(&have, &attr.value) else { return Ok(op == 3) };
+            relation(op, o)
         }
     }
 }
 
 /// Filing's pattern: `*` any run, `#` any one character, `'` quotes the
-/// next; case ignored.
+/// next; case ignored. A `'` that ends the pattern quotes nothing, so the
+/// pattern matches no name (SDS match).
 pub fn matches(pattern: &[u8], s: &[u8]) -> bool {
     #[derive(Clone, Copy)]
     enum P {
@@ -452,9 +591,10 @@ pub fn matches(pattern: &[u8], s: &[u8]) -> bool {
         ps.push(match pattern[i] {
             b'*' => P::Any,
             b'#' => P::One,
-            b'\'' if i + 1 < pattern.len() => {
+            b'\'' => {
                 i += 1;
-                P::Byte(pattern[i].to_ascii_lowercase())
+                let Some(c) = pattern.get(i) else { return false };
+                P::Byte(c.to_ascii_lowercase())
             }
             c => P::Byte(c.to_ascii_lowercase()),
         });
@@ -493,15 +633,30 @@ pub fn matches(pattern: &[u8], s: &[u8]) -> bool {
 /// A scope of Find or List.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Scope {
+    /// How many files at most; 0 and 177777B set no limit (SDS
+    /// send_attributes counts 0 down past zero).
     pub count: u16,
     pub backward: bool,
     pub filter: Filter,
+    /// How many levels down; 0 lists nothing.
     pub depth: u16,
+    /// The order to give each directory's children in, else its own.
+    pub ordering: Option<Order>,
 }
 
 impl Default for Scope {
     fn default() -> Scope {
-        Scope { count: 0xffff, backward: false, filter: Filter::All, depth: 1 }
+        Scope { count: 0xffff, backward: false, filter: Filter::All, depth: 1, ordering: None }
+    }
+}
+
+impl Scope {
+    /// How many files the scope lets through.
+    pub fn limit(&self) -> usize {
+        match self.count {
+            0 | 0xffff => usize::MAX,
+            n => usize::from(n),
+        }
     }
 }
 
@@ -513,20 +668,14 @@ pub struct ScopeProblem {
     pub kind: u16,
 }
 
+/// A scope sequence as SDS interprete_scope takes it: each type may come
+/// more than once, the last one counting, and a filter on an attribute
+/// the service does not filter on is refused.
 pub fn read_scope(r: &mut Reader) -> Result<Result<Scope, ScopeProblem>, Malformed> {
     let n = r.word()?;
     let mut s = Scope::default();
-    let mut seen = [false; 4];
-    let mut problem = None;
     for _ in 0..n {
-        let kind = r.word()?;
-        if let Some(seen) = seen.get_mut(usize::from(kind)) {
-            if *seen {
-                problem.get_or_insert(ScopeProblem { value: false, problem: 4, kind });
-            }
-            *seen = true;
-        }
-        match kind {
+        match r.word()? {
             0 => s.count = r.word()?,
             1 => s.backward = match r.word()? {
                 0 => false,
@@ -535,13 +684,15 @@ pub fn read_scope(r: &mut Reader) -> Result<Result<Scope, ScopeProblem>, Malform
             },
             2 => s.filter = Filter::read(r)?,
             3 => s.depth = r.word()?,
+            4 => {
+                let key = r.long()?;
+                let ascending = r.word()? != 0;
+                s.ordering = Some(Order { key, ascending, interpretation: Interpretation::from_word(r.word()?)? });
+            }
             _ => return Err(Malformed),
         }
     }
-    if s.depth == 0 {
-        problem.get_or_insert(ScopeProblem { value: true, problem: 2, kind: 3 });
-    }
-    Ok(problem.map_or(Ok(s), Err))
+    Ok(s.filter.check().map(|()| s))
 }
 
 /// A directory's ordering of its children.
@@ -592,19 +743,63 @@ mod tests {
             NAME => Some(string_value(b"Letters")),
             VERSION => Some(vec![3]),
             CREATED_ON => Some(long_value(2_700_000_000)),
+            CREATED_BY => Some(user_value(&["Xerox".into(), "Dunnock".into(), "John Smith".into()])),
             _ => None,
         };
         let rel = |op, kind, value| Filter::Relation { op, attr: Attribute { kind, value }, interpretation: Interpretation::None };
-        assert!(rel(2, NAME, string_value(b"LETTERS")).passes(&get, &|| None));
-        assert!(rel(5, VERSION, vec![2]).passes(&get, &|| None));
-        assert!(rel(0, CREATED_ON, long_value(2_800_000_000)).passes(&get, &|| None));
-        assert!(!Filter::And(vec![Filter::All, rel(2, VERSION, vec![1])]).passes(&get, &|| None));
-        assert!(Filter::Not(Box::new(Filter::Matches(Attribute { kind: NAME, value: string_value(b"X*") }))).passes(&get, &|| None));
-        assert!(!rel(2, 4938, vec![1]).passes(&get, &|| None), "a missing attribute never equals");
+        let none = || (0, 0);
+        assert_eq!(rel(2, NAME, string_value(b"LETTERS")).passes(&get, &none), Ok(true));
+        assert_eq!(rel(5, VERSION, vec![2]).passes(&get, &none), Ok(true));
+        assert_eq!(rel(0, CREATED_ON, long_value(2_800_000_000)).passes(&get, &none), Ok(true));
+        assert_eq!(Filter::And(vec![Filter::All, rel(2, VERSION, vec![1])]).passes(&get, &none), Ok(false));
+        assert_eq!(Filter::Not(Box::new(Filter::Matches(Attribute { kind: NAME, value: string_value(b"X*") }))).passes(&get, &none), Ok(true));
+        assert_eq!(rel(2, 4938, vec![1]).passes(&get, &none), Ok(false), "a missing attribute never equals");
+        let smith = user_value(&["XEROX".into(), "dunnock".into(), "john smith".into()]);
+        assert_eq!(rel(2, CREATED_BY, smith).passes(&get, &none), Ok(true), "a user compares as one string without case");
+        let pattern = Filter::Matches(Attribute { kind: CREATED_BY, value: user_value(&["*".into(), "dunnock".into(), "John*".into()]) });
+        assert_eq!(pattern.passes(&get, &none), Ok(true), "a pattern on a user is the string John*:dunnock:*");
     }
 
     #[test]
-    fn a_version_filter_on_highest_version_means_the_highest_version_of_that_name() {
+    fn a_file_lacking_an_attribute_passes_only_less_and_no_boolean_relation() {
+        let get = |_: u32| Some(Vec::new());
+        let rel = |op, kind, value| Filter::Relation { op, attr: Attribute { kind, value }, interpretation: Interpretation::None };
+        let none = || (0, 0);
+        for kind in [NAME, CREATED_BY, CREATED_ON, DATA_SIZE, NUMBER_OF_CHILDREN, VERSION] {
+            assert_eq!(rel(0, kind, vec![0, 0]).passes(&get, &none), Ok(true), "{kind}: less");
+            for op in 1..=5 {
+                assert_eq!(rel(op, kind, vec![0, 0]).passes(&get, &none), Ok(false), "{kind}: {op}");
+            }
+        }
+        assert_eq!(rel(3, IS_TEMPORARY, vec![1]).passes(&get, &none), Ok(false));
+    }
+
+    #[test]
+    fn a_boolean_takes_only_equal_and_not_equal_and_only_strings_match_patterns() {
+        let get = |k: u32| match k {
+            IS_DIRECTORY => Some(vec![1]),
+            DATA_SIZE => Some(long_value(10)),
+            _ => None,
+        };
+        let rel = |op, kind, value| Filter::Relation { op, attr: Attribute { kind, value }, interpretation: Interpretation::None };
+        let none = || (0, 0);
+        assert_eq!(rel(3, IS_DIRECTORY, vec![0]).passes(&get, &none), Ok(true));
+        assert_eq!(rel(4, IS_DIRECTORY, vec![0]).passes(&get, &none), Err(ScopeProblem { value: true, problem: 2, kind: 2 }));
+        let m = Filter::Matches(Attribute { kind: DATA_SIZE, value: string_value(b"1*") });
+        assert_eq!(m.passes(&get, &none), Err(ScopeProblem { value: true, problem: 2, kind: 2 }));
+    }
+
+    #[test]
+    fn a_filter_on_checksum_file_id_parent_access_lists_or_pathname_is_unimplemented() {
+        for kind in [CHECKSUM, FILE_ID, ORDERING, PARENT_ID, ACCESS_LIST, DEFAULT_ACCESS_LIST, PATHNAME] {
+            let f = Filter::Not(Box::new(Filter::Relation { op: 2, attr: Attribute { kind, value: vec![0] }, interpretation: Interpretation::None }));
+            assert_eq!(f.check(), Err(ScopeProblem { value: true, problem: 3, kind: 2 }), "{kind}");
+        }
+        assert_eq!(Filter::Matches(Attribute { kind: 4938, value: string_value(b"*") }).check(), Ok(()));
+    }
+
+    #[test]
+    fn a_version_filter_on_highest_or_lowest_version_means_that_of_the_files_name() {
         // ViewPoint 2.0's Installer lists its menus with
         // name matches "*.Dovescript" and version = highestVersion.
         let get = |k: u32| match k {
@@ -612,23 +807,28 @@ mod tests {
             _ => None,
         };
         let rel = |op, value| Filter::Relation { op, attr: Attribute { kind: VERSION, value }, interpretation: Interpretation::None };
-        assert!(rel(2, vec![VERSION_HIGHEST]).passes(&get, &|| Some(3)));
-        assert!(!rel(2, vec![VERSION_HIGHEST]).passes(&get, &|| Some(4)), "an older version is not the highest");
-        assert!(rel(0, vec![VERSION_HIGHEST]).passes(&get, &|| Some(4)));
+        assert_eq!(rel(2, vec![VERSION_HIGHEST]).passes(&get, &|| (1, 3)), Ok(true));
+        assert_eq!(rel(2, vec![VERSION_HIGHEST]).passes(&get, &|| (1, 4)), Ok(false), "an older version is not the highest");
+        assert_eq!(rel(0, vec![VERSION_HIGHEST]).passes(&get, &|| (1, 4)), Ok(true));
+        assert_eq!(rel(2, vec![VERSION_LOWEST]).passes(&get, &|| (3, 4)), Ok(true));
+        assert_eq!(rel(2, vec![VERSION_LOWEST]).passes(&get, &|| (2, 4)), Ok(false));
     }
 
     #[test]
-    fn a_scope_takes_each_kind_once_and_refuses_depth_zero() {
+    fn a_scope_takes_the_last_of_each_kind_a_zero_depth_and_an_ordering() {
         let mut w = Writer::default();
-        w.word(2).word(0).word(5).word(3).word(0xffff);
+        w.word(4).word(0).word(5).word(0).word(6).word(3).word(0).word(4).long(CREATED_ON).word(0).word(4);
         let s = read_scope(&mut Reader::new(&w.done())).unwrap().unwrap();
-        assert_eq!((s.count, s.depth, s.backward), (5, 0xffff, false));
-        let mut w = Writer::default();
-        w.word(2).word(0).word(5).word(0).word(6);
-        assert_eq!(read_scope(&mut Reader::new(&w.done())).unwrap(), Err(ScopeProblem { value: false, problem: 4, kind: 0 }));
-        let mut w = Writer::default();
-        w.word(1).word(3).word(0);
-        assert!(read_scope(&mut Reader::new(&w.done())).unwrap().is_err());
+        assert_eq!((s.count, s.depth, s.backward), (6, 0, false));
+        assert_eq!(s.ordering, Some(Order { key: CREATED_ON, ascending: false, interpretation: Interpretation::Time }));
+        assert_eq!(Scope { count: 0, ..Scope::default() }.limit(), usize::MAX, "count 0 sets no limit");
+    }
+
+    #[test]
+    fn a_pattern_ending_in_a_quote_matches_nothing() {
+        assert!(!matches(b"abc'", b"abc'"));
+        assert!(!matches(b"abc'", b"abc"));
+        assert!(matches(b"abc''", b"ABC'"));
     }
 
     #[test]

@@ -821,3 +821,89 @@ fn each_attribute_globalview_lists_decodes_as_exactly_its_filing_type() {
         }
     }
 }
+
+/// The names a List of `dir` with a scope gives, the scope's words
+/// written by `scope` (its count first).
+fn listed_names(s: &Arc<Service>, sess: &[u8], dir: u32, scope: impl Fn(&mut Writer)) -> Vec<String> {
+    let mut w = Writer::default();
+    w.long(dir).word(1).long(NAME);
+    scope(&mut w);
+    w.word(1).bytes(sess);
+    let Outcome::ReturnWithBulk { bulk, .. } = s.call(5, 18, &w.done()) else { panic!("list") };
+    segments(&bulk).iter().map(|a| String::from_utf8(read_string(&value(a, NAME)).unwrap()).unwrap()).collect()
+}
+
+#[test]
+fn a_deep_list_gives_each_folder_then_its_contents_walking_each_level_in_the_scopes_direction() {
+    let (s, dir) = service("walk");
+    for d in ["a", "c"] {
+        std::fs::create_dir(dir.join(d)).unwrap();
+    }
+    for f in ["a/a1", "a/a2", "b", "c/c1"] {
+        std::fs::write(dir.join(f), f).unwrap();
+    }
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let depth2 = |w: &mut Writer| {
+        w.word(1).word(3).word(2);
+    };
+    assert_eq!(listed_names(&s, &sess, d, depth2), ["a", "a1", "a2", "b", "c", "c1"]);
+    let backward = |w: &mut Writer| {
+        w.word(2).word(3).word(2).word(1).word(1);
+    };
+    assert_eq!(listed_names(&s, &sess, d, backward), ["c", "c1", "b", "a", "a2", "a1"]);
+    let three = |w: &mut Writer| {
+        w.word(2).word(3).word(2).word(0).word(3);
+    };
+    assert_eq!(listed_names(&s, &sess, d, three), ["a", "a1", "a2"]);
+}
+
+#[test]
+fn a_list_of_depth_zero_gives_nothing_and_a_count_of_zero_sets_no_limit() {
+    let (s, dir) = service("depth0");
+    for f in ["x", "y"] {
+        std::fs::write(dir.join(f), f).unwrap();
+    }
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    assert!(listed_names(&s, &sess, d, |w| {
+        w.word(1).word(3).word(0);
+    })
+    .is_empty());
+    assert_eq!(listed_names(&s, &sess, d, |w| {
+        w.word(1).word(0).word(0);
+    }), ["x", "y"]);
+}
+
+#[test]
+fn a_scope_ordering_orders_each_directory_and_a_descending_one_walks_it_backward() {
+    let (s, dir) = service("ordering");
+    for f in ["x", "z", "y"] {
+        std::fs::write(dir.join(f), f).unwrap();
+    }
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    // ordering [key name, ascending FALSE, interpretation string]
+    assert_eq!(listed_names(&s, &sess, d, |w| {
+        w.word(1).word(4).long(NAME).word(0).word(7);
+    }), ["z", "y", "x"]);
+    // ...and backward on top of it is ascending again.
+    assert_eq!(listed_names(&s, &sess, d, |w| {
+        w.word(2).word(4).long(NAME).word(0).word(7).word(1).word(1);
+    }), ["x", "y", "z"]);
+}
+
+#[test]
+fn find_passes_over_a_folder_that_fails_the_filter_but_looks_inside_it() {
+    let (s, dir) = service("findinside");
+    std::fs::create_dir(dir.join("box")).unwrap();
+    std::fs::write(dir.join("box/note"), "inside").unwrap();
+    std::fs::write(dir.join("zeta"), "outside").unwrap();
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    // Find [directory, scope: depth 2 and isDirectory = FALSE, controls].
+    let mut w = Writer::default();
+    w.long(d).word(2).word(3).word(2).word(2).word(2).long(IS_DIRECTORY).words(&[0]).word(0).word(0).bytes(&sess);
+    let f = handle(s.call(5, 17, &w.done()));
+    assert_eq!(retrieve(&s, 5, &sess, f), b"inside", "box is passed over, but note within it comes before zeta");
+}
