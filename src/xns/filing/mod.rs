@@ -464,6 +464,63 @@ fn read_content(p: &Path) -> Result<Vec<u8>> {
     Ok(std::fs::read(p)?)
 }
 
+/// A host file's type as the SDS File Service reads it from its first
+/// 2048 bytes (GetUnixFile_type): "rasterencoding", "imgformat" or
+/// "interpress/xerox" starting within the first 50 bytes (case ignored),
+/// a CALS file ("srcdocid: " then "rtype: 1" at 0x300), text if every
+/// byte is ASCII and not NUL, else unspecified (so is an empty file).
+fn sniff_type(path: &Path) -> u32 {
+    use std::io::Read;
+    let Ok(mut f) = std::fs::File::open(path) else { return T_UNSPECIFIED };
+    let mut head = vec![0u8; 2048];
+    let mut got = 0;
+    while got < head.len() {
+        match f.read(&mut head[got..]) {
+            Ok(0) | Err(_) => break,
+            Ok(k) => got += k,
+        }
+    }
+    head.truncate(got);
+    if head.is_empty() {
+        return T_UNSPECIFIED;
+    }
+    let mut start: Vec<u8> = head.iter().take(128).map(u8::to_ascii_lowercase).collect();
+    start.resize(128, 0);
+    let within = |pattern: &[u8]| (0..50).any(|i| start[i..].starts_with(pattern));
+    if within(b"rasterencoding") {
+        return 4428;
+    }
+    if within(b"imgformat") {
+        return 5670;
+    }
+    if within(b"interpress/xerox") {
+        return 4361;
+    }
+    if head.starts_with(b"srcdocid: ") {
+        use std::io::{Seek, SeekFrom};
+        let mut rtype = [0u8; 8];
+        let cals = f.seek(SeekFrom::Start(0x300)).is_ok() && f.read_exact(&mut rtype).is_ok() && &rtype == b"rtype: 1";
+        return if cals { 6501 } else { T_UNSPECIFIED };
+    }
+    if head.iter().all(|&b| b != 0 && b < 0x80) { T_TEXT } else { T_UNSPECIFIED }
+}
+
+/// A host file's change and access times as Xerox times, for the created
+/// and read dates of a file without its own (SDS: st_ctime, st_atime).
+fn host_times(path: &Path, mtime: u32) -> (u32, u32) {
+    let Ok(md) = std::fs::metadata(path) else { return (mtime, mtime) };
+    let xerox = |unix: i64| (unix + tree::XEROX_EPOCH) as u32;
+    #[cfg(unix)]
+    let changed = {
+        use std::os::unix::fs::MetadataExt;
+        xerox(md.ctime())
+    };
+    #[cfg(not(unix))]
+    let changed = md.created().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map_or(mtime, |d| xerox(d.as_secs() as i64));
+    let accessed = md.accessed().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map_or(mtime, |d| xerox(d.as_secs() as i64));
+    (changed, accessed)
+}
+
 impl Service {
     pub fn new(tree: Tree, dir: Arc<Directory>) -> Service {
         Service { tree, dir, state: Mutex::new(State { next: (crate::store::now_unix() as u32) << 8, ..State::default() }), activity: Arc::default() }
@@ -946,17 +1003,22 @@ impl Service {
             }
         };
         let is_dir = c.is_none_or(|c| c.is_dir);
-        let server = || [self.dir.server.organization.clone(), self.dir.server.domain.clone(), self.dir.server.object.clone()];
+        // A file the host made, without Filing attributes of its own, has
+        // the name "  :  :  " for its users, the host's change, modify and
+        // access times, and a type read from its first bytes (SDS
+        // GetDefaultAttributes, GetUnixFile_type).
+        let host_user = || -> User { ["  ".into(), "  ".into(), "  ".into()] };
+        let times = || c.map_or((0, 0), |c| host_times(&c.path, c.mtime));
         let m = c.map(|c| &c.meta);
         Some(match kind {
             CHECKSUM => vec![0xffff],
             CHILDREN_UNIQUELY_NAMED => m.and_then(|m| m.extra.get(&CHILDREN_UNIQUELY_NAMED).cloned()).unwrap_or_else(|| bool_value(false)),
-            CREATED_BY => user_value(&m.and_then(|m| m.created_by.clone()).unwrap_or_else(server)),
-            MODIFIED_BY => user_value(&m.and_then(|m| m.modified_by.clone()).unwrap_or_else(server)),
-            READ_BY => user_value(&m.and_then(|m| m.read_by.clone()).unwrap_or_else(server)),
-            CREATED_ON => long_value(m.and_then(|m| m.created_on).unwrap_or(c.map_or(0, |c| c.mtime))),
+            CREATED_BY => user_value(&m.and_then(|m| m.created_by.clone()).unwrap_or_else(host_user)),
+            MODIFIED_BY => user_value(&m.and_then(|m| m.modified_by.clone()).unwrap_or_else(host_user)),
+            READ_BY => user_value(&m.and_then(|m| m.read_by.clone()).unwrap_or_else(host_user)),
+            CREATED_ON => long_value(m.and_then(|m| m.created_on).unwrap_or_else(|| times().0)),
             MODIFIED_ON => long_value(m.and_then(|m| m.modified_on).unwrap_or(c.map_or(0, |c| c.mtime))),
-            READ_ON => long_value(m.and_then(|m| m.read_on).unwrap_or(c.map_or(0, |c| c.mtime))),
+            READ_ON => long_value(m.and_then(|m| m.read_on).unwrap_or_else(|| times().1)),
             FILE_ID => self.tree.file_id(n).to_vec(),
             IS_DIRECTORY => bool_value(is_dir),
             IS_TEMPORARY => bool_value(m.is_some_and(|m| m.temporary)),
@@ -983,7 +1045,7 @@ impl Service {
                 (Node::In { rel, .. }, Some(c)) if rel.as_os_str().is_empty() && c.name().eq_ignore_ascii_case(crate::volumes::DESKTOPS.as_bytes()) => T_DESKTOPS,
                 (Node::In { rel, .. }, _) if rel.as_os_str().is_empty() => T_FILE_DRAWER,
                 _ if is_dir => T_DIRECTORY,
-                _ => T_UNSPECIFIED,
+                _ => c.map_or(T_UNSPECIFIED, |c| sniff_type(&c.path)),
             })),
             VERSION => vec![c.map_or(1, Child::version)],
             // A defaulted list is given expanded, still marked defaulted
@@ -1092,11 +1154,22 @@ impl Service {
         if matches!(dir, Node::Root(_)) {
             return Err(Fail::Access(AccessProblem::AccessRightsInsufficient));
         }
-        let is_dir = attrs.iter().find(|a| a.kind == IS_DIRECTORY).is_some_and(|a| a.value.first().is_some_and(|w| *w != 0))
-            || attrs.iter().any(|a| a.kind == TYPE && read_long(&a.value) == Ok(T_DIRECTORY));
+        // isDirectory alone decides (SDS FS_Create); the type is a type.
+        let is_dir = attrs.iter().find(|a| a.kind == IS_DIRECTORY).is_some_and(|a| a.value.first().is_some_and(|w| *w != 0));
         let user = self.user(session);
         let now = tree::now();
-        let mut meta = Meta { created_on: Some(now), modified_on: Some(now), created_by: Some(user.clone()), modified_by: Some(user), ..Meta::default() };
+        // SDS defaults under the client's attributes: created and modified
+        // now by the caller, never read (the null name, time 0), type 0.
+        let mut meta = Meta {
+            created_on: Some(now),
+            modified_on: Some(now),
+            created_by: Some(user.clone()),
+            modified_by: Some(user),
+            read_on: Some(0),
+            read_by: Some(User::default()),
+            file_type: Some(T_UNSPECIFIED),
+            ..Meta::default()
+        };
         self.apply(&mut meta, attrs, true)?;
         let name = meta.name.clone().ok_or(Fail::AttributeType(Problem::Missing, NAME))?;
         let siblings = self.tree.children(dir);
@@ -1142,13 +1215,15 @@ impl Service {
     /// A file's content was written: created and modified are now and
     /// the caller (SDS FS_Replace, FS_ReplaceBytes).
     /// A file's content as Retrieve, RetrieveBytes and Serialize send it:
-    /// a file whose stored type is text goes with each LF turned into CR
-    /// (SDS IsXnsAsciiFile, convert_buffer_to_cr: "Unix Ascii file : NL
-    /// converted to CR"); Store keeps what it is given.
+    /// a host text file (no type of its own, and its bytes all ASCII) goes
+    /// with each LF turned into CR (SDS FS_Retrieve: type text and not
+    /// IsXnsAsciiFile, convert_buffer_to_cr: "Unix Ascii file : NL
+    /// converted to CR"). A file stored through Filing has a type of its
+    /// own and goes as it was stored.
     fn content(&self, n: &Node) -> Result<Vec<u8>> {
         let path = self.tree.path(n).ok_or(Fail::Access(AccessProblem::FileNotFound))?;
         let mut data = read_content(&path)?;
-        if self.tree.meta(n).file_type == Some(T_TEXT) {
+        if self.tree.meta(n).file_type.is_none() && sniff_type(&path) == T_TEXT {
             for b in &mut data {
                 if *b == b'\n' {
                     *b = b'\r';
@@ -1667,6 +1742,11 @@ impl Service {
                 let s = session!();
                 let serialized = procedure == 16;
                 try_!(forbidden::check(if serialized { forbidden::COPY } else { forbidden::CREATE }, &attrs));
+                // SDS FS_Store: a null source stores nothing; the handle
+                // it gives is null.
+                if !serialized && source == Bulk::Null {
+                    return Ok(Ok(Done::Return(Writer::default().long(0).done())));
+                }
                 try_!(immediate(source));
                 let controls = try_!(controls);
                 let d = try_!(self.directory(dir, s));
@@ -1687,8 +1767,13 @@ impl Service {
                 let h = read_handle(r)?;
                 let sink = r.bulk()?;
                 let s = session!();
-                try_!(immediate(sink));
                 let n = try_!(self.handle(h, s, false));
+                // SDS FS_Retrieve: a null sink takes nothing, and that is all.
+                if procedure == 13 && sink == Bulk::Null {
+                    try_!(self.effective(h, &n, s, crate::volumes::rights::READ));
+                    return Ok(Ok(Done::Return(empty())));
+                }
+                try_!(immediate(sink));
                 try_!(self.implicit(&[Some(&n)], s, false));
                 let data = if procedure == 15 {
                     try_!(self.require_subtree(&n, s, crate::volumes::rights::READ));
@@ -1713,22 +1798,29 @@ impl Service {
                 let source = r.bulk()?;
                 let s = session!();
                 try_!(forbidden::check(forbidden::REPLACE, &attrs));
-                try_!(immediate(source));
                 let n = try_!(self.handle(h, s, false));
                 if self.tree.is_dir(&n) {
                     return Ok(Err(Fail::Access(AccessProblem::AccessRightsInsufficient)));
                 }
                 try_!(self.effective(h, &n, s, crate::volumes::rights::WRITE));
+                // SDS FS_Replace: a null source gives nothing, and that is all.
+                if source == Bulk::Null {
+                    return Ok(Ok(Done::Return(empty())));
+                }
+                try_!(immediate(source));
                 try_!(self.implicit(&[Some(&n), self.tree.parent(&n).as_ref()], s, true));
                 Done::Receive(Box::new(move |me: &Service, data: Vec<u8>| -> Result<Vec<u8>> {
                     let path = me.tree.path(&n).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient))?;
                     let growth = data.len().saturating_sub(path.metadata().map_or(0, |m| m.len() as usize));
                     me.room(&n, growth)?;
                     me.subtree_room(&n, growth)?;
+                    // Created and modified are now and the caller unless
+                    // the client gives them (SDS merges its defaults under
+                    // the client's attributes).
                     let mut meta = me.tree.meta(&n);
+                    me.touch_content(&mut meta, s);
                     me.apply(&mut meta, &attrs, false)?;
                     crate::fs::write_atomic(&path, &data)?;
-                    me.touch_content(&mut meta, s);
                     me.tree.set_meta(&n, meta)?;
                     Ok(Vec::new())
                 }))
@@ -1761,6 +1853,10 @@ impl Service {
                 // SDS FS_List: read access, the sink, a directory, then the scope.
                 let d = try_!(self.handle(dir, s, true));
                 try_!(self.effective(dir, &d, s, crate::volumes::rights::READ));
+                // A null sink takes nothing, and that is all.
+                if sink == Bulk::Null {
+                    return Ok(Ok(Done::Return(empty())));
+                }
                 try_!(immediate(sink));
                 if !self.tree.is_dir(&d) {
                     return Ok(Err(Fail::Handle(HandleProblem::DirectoryRequired)));
@@ -1814,34 +1910,45 @@ impl Service {
                 let (first, count) = (r.long()?, r.long()?);
                 let sink = r.bulk()?;
                 let s = session!();
-                try_!(immediate(sink));
                 let n = try_!(self.handle(h, s, false));
                 try_!(self.effective(h, &n, s, crate::volumes::rights::READ));
+                if sink == Bulk::Null {
+                    return Ok(Ok(Done::Return(empty())));
+                }
+                try_!(immediate(sink));
                 try_!(self.implicit(&[Some(&n)], s, false));
                 let path = try_!(self.tree.path(&n).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient)));
                 if path.symlink_metadata().is_ok_and(|m| m.file_type().is_symlink()) {
                     return Ok(Err(Fail::Range(Problem::Unreasonable)));
                 }
                 let data = try_!(self.content(&n).map_err(|f| if f == Fail::Access(AccessProblem::FileNotFound) { f } else { Fail::Access(AccessProblem::FileDamaged) }));
+                // SDS FS_RetrieveBytes: the first byte must be in the file.
                 let start = first as usize;
-                if start > data.len() {
+                if start >= data.len() {
                     return Ok(Err(Fail::Range(Problem::Unreasonable)));
                 }
                 let end = if count == u32::MAX { data.len() } else { start.saturating_add(count as usize).min(data.len()) };
+                let mut meta = self.tree.meta(&n);
+                meta.read_on = Some(tree::now());
+                meta.read_by = Some(self.user(s));
+                let _ = self.tree.set_meta(&n, meta);
                 Done::Bulk(data[start..end].to_vec(), empty())
             }
             // ReplaceBytes [file, range, source, session].
             23 if version >= 5 => {
                 let h = read_handle(r)?;
-                let (first, count) = (r.long()?, r.long()?);
+                let (first, _count) = (r.long()?, r.long()?);
                 let source = r.bulk()?;
                 let s = session!();
-                try_!(immediate(source));
                 let n = try_!(self.handle(h, s, false));
                 if self.tree.is_dir(&n) {
                     return Ok(Err(Fail::Access(AccessProblem::AccessRightsInsufficient)));
                 }
                 try_!(self.effective(h, &n, s, crate::volumes::rights::WRITE));
+                if source == Bulk::Null {
+                    return Ok(Ok(Done::Return(empty())));
+                }
+                try_!(immediate(source));
                 // SDS FS_ReplaceBytes takes only a shared implicit lock.
                 try_!(self.implicit(&[Some(&n)], s, false));
                 Done::Receive(Box::new(move |me: &Service, bytes: Vec<u8>| -> Result<Vec<u8>> {
@@ -1851,7 +1958,9 @@ impl Service {
                     if start > data.len() {
                         return Err(Fail::Range(Problem::Unreasonable));
                     }
-                    let count = if count == u32::MAX { bytes.len() } else { count as usize };
+                    // SDS FS_ReplaceBytes writes every byte the source
+                    // sends, whatever the range's count says.
+                    let count = bytes.len();
                     let end = start.saturating_add(count);
                     if end > MAX_BULK {
                         return Err(Fail::Space(SpaceProblem::MediumFull));

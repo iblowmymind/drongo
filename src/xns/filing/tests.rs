@@ -608,17 +608,27 @@ fn a_filing_4_client_gets_access_sets_and_sizes_in_pages() {
 /// The SDS server takes immediate bulk data only: a null sink is
 /// TransferError [aborted], not an empty answer.
 #[test]
-fn a_retrieve_or_list_to_a_null_sink_is_an_aborted_transfer() {
-    let (s, _) = service("nullsink");
+fn a_null_sink_or_source_moves_nothing_and_the_call_returns() {
+    let (s, dir) = service("nullsink");
     let sess = session(&s, 5);
     let d = drawer(&s, 5, &sess);
     let f = store(&s, 5, &sess, d, &[attr(NAME, string_value(b"F"))], b"f");
     let mut w = Writer::default();
     w.long(f).word(0).bytes(&sess);
-    assert_eq!(aborted(s.call(5, 13, &w.done())), (14, vec![0, 0]));
+    assert_eq!(returned(s.call(5, 13, &w.done())), b"", "Retrieve");
     let mut w = Writer::default();
     w.long(d).word(0).word(0).word(0).bytes(&sess);
-    assert_eq!(aborted(s.call(5, 18, &w.done())), (14, vec![0, 0]));
+    assert_eq!(returned(s.call(5, 18, &w.done())), b"", "List");
+    let mut w = Writer::default();
+    w.long(f).word(0).word(0).bytes(&sess);
+    returned(s.call(5, 14, &w.done()));
+    assert_eq!(std::fs::read(dir.join("F")).unwrap(), b"f", "Replace leaves the content");
+    let mut w = Writer::default();
+    w.long(d);
+    write_sequence(&mut w, &[attr(NAME, string_value(b"G"))]);
+    w.word(0).word(0).bytes(&sess);
+    assert_eq!(returned(s.call(5, 12, &w.done())), [0, 0, 0, 0], "Store gives the null handle");
+    assert!(!dir.join("G").exists());
 }
 
 /// SDS FS_Replace: new content is created and modified now by the
@@ -658,18 +668,44 @@ fn a_session_is_known_by_its_token_whatever_verifier_comes_with_it() {
     drawer(&s, 5, &sess);
 }
 
-/// SDS FS_Retrieve sends a file whose type is text with each LF as CR,
-/// so a text file written on the host reads as Xerox text.
+/// SDS FS_Retrieve sends a host text file (no type of its own, all
+/// ASCII) with each LF as CR; a file stored through Filing goes as stored.
 #[test]
-fn a_text_file_is_retrieved_with_line_feeds_as_carriage_returns() {
+fn a_host_text_file_is_retrieved_with_line_feeds_as_carriage_returns_and_a_stored_one_as_stored() {
     let (s, dir) = service("text");
+    std::fs::write(dir.join("Lines"), b"one\ntwo\n").unwrap();
+    std::fs::write(dir.join("Binary"), b"x\n\x80").unwrap();
     let sess = session(&s, 5);
     let d = drawer(&s, 5, &sess);
-    let t = store(&s, 5, &sess, d, &[attr(NAME, string_value(b"Lines")), attr(TYPE, long_value(T_TEXT))], b"a");
-    std::fs::write(dir.join("Lines"), b"one\ntwo\n").unwrap();
+    let t = handle(open(&s, 5, &sess, d, &[attr(NAME, string_value(b"Lines"))]));
+    assert_eq!(value(&get_attributes(&s, 5, &sess, t, &[TYPE]), TYPE), long_value(T_TEXT), "typed text from its bytes");
     assert_eq!(retrieve(&s, 5, &sess, t), b"one\rtwo\r");
-    let u = store(&s, 5, &sess, d, &[attr(NAME, string_value(b"Bytes"))], b"x\ny");
-    assert_eq!(retrieve(&s, 5, &sess, u), b"x\ny", "an unspecified file goes as it is");
+    let b = handle(open(&s, 5, &sess, d, &[attr(NAME, string_value(b"Binary"))]));
+    assert_eq!(retrieve(&s, 5, &sess, b), b"x\n\x80");
+    let u = store(&s, 5, &sess, d, &[attr(NAME, string_value(b"Stored")), attr(TYPE, long_value(T_TEXT))], b"x\ny");
+    assert_eq!(retrieve(&s, 5, &sess, u), b"x\ny", "a stored text file goes as it was stored");
+}
+
+#[test]
+fn a_host_file_is_typed_by_its_first_bytes_and_made_by_nobody_in_particular() {
+    let (s, dir) = service("sniff");
+    std::fs::write(dir.join("Master"), b"Interpress/Xerox/3.0 \x80\x01").unwrap();
+    std::fs::write(dir.join("Scan"), b"\x00\x01  RasterEncoding").unwrap();
+    std::fs::write(dir.join("Empty"), b"").unwrap();
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let kind = |name: &[u8]| {
+        let h = handle(open(&s, 5, &sess, d, &[attr(NAME, string_value(name))]));
+        let a = get_attributes(&s, 5, &sess, h, &[TYPE, CREATED_BY, READ_BY]);
+        assert_eq!(value(&a, CREATED_BY), user_value(&["  ".into(), "  ".into(), "  ".into()]));
+        read_long(&value(&a, TYPE)).unwrap()
+    };
+    assert_eq!(kind(b"Master"), 4361);
+    assert_eq!(kind(b"Scan"), 4428);
+    assert_eq!(kind(b"Empty"), T_UNSPECIFIED);
+    let f = store(&s, 5, &sess, d, &[attr(NAME, string_value(b"New"))], b"");
+    let a = get_attributes(&s, 5, &sess, f, &[READ_BY, READ_ON, TYPE]);
+    assert_eq!((value(&a, READ_BY), value(&a, READ_ON), value(&a, TYPE)), (user_value(&User::default()), long_value(0), long_value(0)), "a stored file was never read");
 }
 
 /// The drawer's subtreeSizeLimit holds what goes in it (SDS CheckLimit):
@@ -997,4 +1033,46 @@ fn another_sessions_exclusive_lock_stops_reading_and_its_share_lock_stops_changi
     assert_eq!(aborted(s.call(5, 8, &w.done())), (6, vec![0, 4]), "an exclusive lock stops GetAttributes");
     returned(close(&s, 5, &other, exclusive));
     returned(rename());
+}
+
+#[test]
+fn a_byte_range_starts_inside_the_file_marks_it_read_and_a_write_takes_every_byte_sent() {
+    let (s, dir) = service("ranges");
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let f = store(&s, 5, &sess, d, &[attr(NAME, string_value(b"Digits"))], b"0123");
+    let mut w = Writer::default();
+    w.long(f).long(4).long(1).word(1).bytes(&sess);
+    assert_eq!(aborted(s.call(5, 22, &w.done())), (16, vec![0, 2]), "RangeError [unreasonable] at the end");
+    let mut w = Writer::default();
+    w.long(f).long(3).long(1).word(1).bytes(&sess);
+    assert!(matches!(s.call(5, 22, &w.done()), Outcome::ReturnWithBulk { ref bulk, .. } if bulk == b"3"));
+    assert_ne!(value(&get_attributes(&s, 5, &sess, f, &[READ_ON]), READ_ON), long_value(0), "read now");
+    // ReplaceBytes [first 1, count 1] with three bytes: all three go in.
+    let mut w = Writer::default();
+    w.long(f).long(1).long(1).word(1).bytes(&sess);
+    let Outcome::ReceiveBulk(fin) = s.call(5, 23, &w.done()) else { panic!("replace bytes") };
+    returned((fin.0)(Ok(b"abc".to_vec())));
+    assert_eq!(std::fs::read(dir.join("Digits")).unwrap(), b"0abc");
+}
+
+#[test]
+fn replace_keeps_a_created_date_the_client_gives_and_a_type_of_directory_makes_no_folder() {
+    let (s, dir) = service("replacecreated");
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let f = store(&s, 5, &sess, d, &[attr(NAME, string_value(b"Doc"))], b"old");
+    let mut w = Writer::default();
+    w.long(f);
+    write_sequence(&mut w, &[attr(CREATED_ON, long_value(2_600_000_000))]);
+    w.word(1).bytes(&sess);
+    let Outcome::ReceiveBulk(fin) = s.call(5, 14, &w.done()) else { panic!("replace") };
+    returned((fin.0)(Ok(b"new".to_vec())));
+    assert_eq!(value(&get_attributes(&s, 5, &sess, f, &[CREATED_ON]), CREATED_ON), long_value(2_600_000_000));
+    let mut w = Writer::default();
+    w.long(d);
+    write_sequence(&mut w, &[attr(NAME, string_value(b"Typed")), attr(TYPE, long_value(T_DIRECTORY))]);
+    w.word(0).bytes(&sess);
+    handle(s.call(5, 4, &w.done()));
+    assert!(dir.join("Typed").is_file(), "only isDirectory makes a directory");
 }
