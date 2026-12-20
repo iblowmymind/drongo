@@ -59,6 +59,24 @@ fn a_connection_to_nobody_fails_with_no_answer() {
 }
 
 #[test]
+fn a_no_socket_error_ends_a_connection_and_an_exchange_at_once() {
+    // B answers a packet to a socket it does not serve with the Error
+    // Protocol's noSocket (Services 11.2 Pilot RouterImpl.15), which ends
+    // the connection opening (NetworkStreamImpl.38) and the exchange
+    // (PacketExchangeImpl.8) without waiting them out.
+    let a = server("nosock-a", "1", "00-00-AA-00-00-1A", None);
+    let b = server("nosock-b", "1", "00-00-AA-00-00-1B", Some(&hub(&a)));
+    let to = Addr { net: [0, 0, 0, 1], host: [0, 0, 0xAA, 0, 0, 0x1B], socket: 77 };
+    let started = std::time::Instant::now();
+    assert_eq!(Spp::connect(&a.client, to).err(), Some(Error::NoAnswer));
+    assert!(started.elapsed() < Duration::from_secs(3), "not waited out: {:?}", started.elapsed());
+    let started = std::time::Instant::now();
+    assert!(a.client.exchange(to, 2, &[0; 4], Duration::from_secs(5)).is_empty());
+    assert!(started.elapsed() < Duration::from_secs(3), "not waited out: {:?}", started.elapsed());
+    drop(b);
+}
+
+#[test]
 fn a_detached_endpoint_refuses_to_connect() {
     let ep = Endpoint::new();
     assert_eq!(Spp::connect(&ep, courier_at([0, 0, 0, 1], [1; 6])).err(), Some(Error::Detached));

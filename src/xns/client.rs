@@ -11,6 +11,7 @@
 //! that network (routing information responses are listened to for that).
 
 use super::courier::{Reader, Writer, SST_BULK, SST_COURIER, VERSION};
+use super::error;
 use super::idp::{self, Addr, Here, Packet};
 use super::spp::{MAX_DATA, SST_END, SST_END_REPLY};
 use crate::chs::Name;
@@ -206,6 +207,14 @@ impl Endpoint {
             let end = Instant::now() + wait;
             while let Ok(pkt) = rx.recv_timeout(end.saturating_duration_since(Instant::now())) {
                 let Some(p) = Packet::parse(&pkt) else { continue };
+                // An Error Protocol packet about this request ends the
+                // exchange (Services 11.2 Pilot PacketExchangeImpl.8
+                // turns each error into a failure of the request): only
+                // a request to one station, as a broadcast may still be
+                // answered by others.
+                if p.ptype == error::ERROR && to.host[0] & 1 == 0 && about(p.data, socket).is_some_and(|o| o.get(30..34) == Some(&id.to_be_bytes()[..])) {
+                    break;
+                }
                 let mut r = Reader::new(p.data);
                 if p.ptype == idp::PEX && r.long() == Ok(id) && r.word() == Ok(client_type) && got.len() < MAX_SOCKETS {
                     got.push((p.src, r.rest().to_vec()));
@@ -293,6 +302,13 @@ impl Drop for Echoer {
 }
 
 /// Sequence numbers wrap: a is before b.
+/// The packet of ours an Error Protocol packet's data carries (after the
+/// error number and parameter), if it was sent from `socket`.
+fn about(data: &[u8], socket: u16) -> Option<&[u8]> {
+    let orig = data.get(4..)?;
+    (orig.get(28..30)? == socket.to_be_bytes()).then_some(orig)
+}
+
 fn before(a: u16, b: u16) -> bool {
     (b.wrapping_sub(a) as i16) > 0
 }
@@ -397,6 +413,9 @@ impl Spp {
     /// A packet from the other end.
     fn take(&mut self, pkt: &[u8]) -> Result<()> {
         let Some(p) = Packet::parse(pkt) else { return Ok(()) };
+        if p.ptype == error::ERROR {
+            return self.refused(p.data);
+        }
         if p.ptype != idp::SPP || p.src.host != self.remote.host || p.src.net != self.remote.net && self.remote.net != [0; 4] {
             return Ok(());
         }
@@ -441,6 +460,27 @@ impl Spp {
         }
         // In order or not, say what has come.
         self.system(false)
+    }
+
+    /// An Error Protocol packet about one of this connection's packets, as
+    /// Services 11.2 Pilot's NetworkStreamImpl.38 takes one: noSocket
+    /// ends the connection whenever it comes; resource limits, listener
+    /// reject and 10001 end it while it opens; others are ignored.
+    fn refused(&mut self, data: &[u8]) -> Result<()> {
+        let Some(orig) = about(data, self.local.socket) else { return Ok(()) };
+        if orig.get(32..34) != Some(&self.mine.to_be_bytes()[..]) {
+            return Ok(());
+        }
+        let opening = self.theirs == 0;
+        match u16::from_be_bytes([data[0], data[1]]) {
+            error::NO_SOCKET if opening => Err(Error::NoAnswer),
+            error::NO_SOCKET => {
+                self.closed = true;
+                Err(Error::Lost)
+            }
+            3 | 4 | 10001 if opening => Err(Error::NoAnswer),
+            _ => Ok(()),
+        }
     }
 
     fn queue(&mut self, sst: u8, data: &[u8], eom: bool, attention: bool) {

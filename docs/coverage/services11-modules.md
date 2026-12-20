@@ -502,7 +502,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | P1Impl | DistSvcConfig/P1P2Config | 65 | none yet | read (X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built) |
 | P2Impl | DistSvcConfig/P1P2Config | 45 | none yet | read (X.400 P2 (interpersonal message) X.409 encoding and decoding; not built) |
 
-## Pilot (88/115)
+## Pilot (90/115)
 
 | Module | Configuration | Entries | Drongo | Status |
 |---|---|---|---|---|
@@ -548,11 +548,11 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | NetworkBindingClient | ServicesPilotConfig/SubCourierConfig | 37 | n/a (operating system) | **open** |
 | NetworkBindingServer | ServicesPilotConfig/SubCourierConfig | 15 | n/a (operating system) | **open** |
 | NetworkStreamImpl | ServicesPilotConfig/Level2 | 56 | n/a (operating system) | **open** |
-| NetworkStreamMgr | ServicesPilotConfig/Level2 | 15 | n/a (operating system) | **open** |
+| NetworkStreamMgr | ServicesPilotConfig/Level2 | 15 | n/a (operating system) | checked (SPP listener (entry 12): drops a packet to or from a multicast host; another packet type gets invalidPacketType (5); a first packet with destination ID not 0, source ID 0, sequence not 0 or no system bit gets protocolViolation (6); a duplicate of an open connection is dropped (the_courier_and_expedited_sockets_answer_wrong_packets_with_errors)) |
 | NewNetworkStreamImpl | ServicesPilotConfig/Level2 | 17 | n/a (operating system) | **open** |
 | ObjAllocImpl | ServicesPilotConfig/Misc | 13 | n/a (operating system) | n/a (Mesa runtime: processes, signals, traps, heaps, zones, strings, sorting) |
 | OthelloOpsImpl | ServicesPilotConfig | 23 | n/a (operating system) | n/a (Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)) |
-| PacketExchangeImpl | ServicesPilotConfig/Level2 | 17 | n/a (operating system) | **open** |
+| PacketExchangeImpl | ServicesPilotConfig/Level2 | 17 | n/a (operating system) | checked (Packet Exchange: a packet of another type on a PEX socket answered with invalidPacketType (5) (entry 7); a client request ends on an error packet about it (entry 8); default wait 2 s per try (main body 2000 ms), Drongo client resends each 1 s within the caller's wait (the_courier_and_expedited_sockets_answer_wrong_packets_with_errors, a_no_socket_error_ends_a_connection_and_an_exchange_at_once)) |
 | PacketStreamMgr | ServicesPilotConfig/Level2 | 20 | n/a (operating system) | **open** |
 | PacketTimerImpl | ServicesPilotConfig/SubCourierConfig | 11 | n/a (operating system) | **open** |
 | PageFaultImpl | ServicesPilotConfig/VMDriver | 14 | n/a (operating system) | n/a (Pilot virtual memory and real memory management) |
