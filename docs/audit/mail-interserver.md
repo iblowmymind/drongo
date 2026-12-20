@@ -48,9 +48,16 @@ into an object of its own message store (`ObjectStream.CreateWriterStream`), the
 stream is a Mail Service's stored message in its own object format, which only the sender
 (`SendObject`, `SendData`, `CopyTOC`, `CheckOutTOC`) shows; that is the next thing to read.
 
+The sender (`SendData` P1668 and its body Q4392, `SendObject` P1836) writes the bulk data as:
+the first stored object's bytes as they are (read through the object stream until it ends),
+then an `MSQueue.DescribeSLName` record in Courier form (`Courier` 12, serialize), then the
+second stored object's bytes. It tries three times. The two objects are the Mail Service's own
+store (`MSMessageMgt`, `ObjectStream`): their layout is the last piece needed before Drongo can
+forward to, or take forwarded mail from, a Services mail server.
+
 ## Still to read
 
-The forwarded stream (`DoForward`, `SendData`, `SendObject`, `CopyStream`, `CopyTOC`,
-`CheckOutTOC`), the error enumerations, `DoRemoteCreateMailbox`, version 2's layouts
+The two stored objects' layout (`MSMessageMgt`, `ObjectStream`, `CopyTOC`, `CheckOutTOC`) and
+`MSQueue.DescribeSLName`, the error enumerations, `DoRemoteCreateMailbox`, version 2's layouts
 (`MSInterserverBC.DescribeArguments/Results`), and when a Mail Service forwards rather than
 delivers (`ForwardMsg`, `DoesRemoteWantOldVersion`).
