@@ -68,6 +68,7 @@ pub mod greeter;
 pub mod gws;
 pub mod irs;
 pub mod leaf;
+pub mod librarian;
 pub mod mail;
 pub mod net;
 pub mod prefix;

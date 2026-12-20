@@ -23,13 +23,15 @@ pub enum Service {
     Gateway,
     /// Watches a communication service's RS-232-C line and logs it.
     CommunicationsMonitoring,
+    /// Databases of libjects for XDE's Librarian.
+    Librarian,
     /// Pup (PARC Universal Packet) services: FTP, Leaf, Grapevine, name
     /// and time lookup, EFTP boot.
     Pup,
 }
 
 impl Service {
-    pub const ALL: [Service; 14] = [
+    pub const ALL: [Service; 15] = [
         Service::Clearinghouse,
         Service::File,
         Service::Print,
@@ -43,6 +45,7 @@ impl Service {
         Service::RemoteBatch,
         Service::Gateway,
         Service::CommunicationsMonitoring,
+        Service::Librarian,
         Service::Pup,
     ];
 
@@ -61,6 +64,7 @@ impl Service {
             Service::RemoteBatch => "Remote Batch Service",
             Service::Gateway => "850/860 Gateway Service",
             Service::CommunicationsMonitoring => "Communications Monitoring Service",
+            Service::Librarian => "Librarian Service",
             Service::Pup => "Pup Service",
         }
     }
@@ -81,6 +85,7 @@ impl Service {
             Service::RemoteBatch => "RBS",
             Service::Gateway => "GWS",
             Service::CommunicationsMonitoring => "CMS",
+            Service::Librarian => "LS",
             Service::Pup => "PUP",
         }
     }

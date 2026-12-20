@@ -52,6 +52,8 @@ pub mod property {
     pub const IBM3270_HOST: u32 = 10010;
     pub const MAIL_GATEWAY: u32 = 10011;
     pub const SIEMENS_9750_HOST: u32 = 10012;
+    pub const ADOBE_SERVICE: u32 = 10013;
+    pub const LIBRARIAN_SERVICE: u32 = 10014;
     pub const REMOTE_BATCH_SERVICE: u32 = 10017;
     pub const NETWORK: u32 = 10018;
     pub const COMMUNICATIONS_INTERFACE_UNIT: u32 = 10020;

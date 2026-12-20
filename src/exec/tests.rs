@@ -37,7 +37,8 @@ fn screen(out: &str) -> String {
 #[test]
 fn a_command_is_typed_as_far_as_each_word_is_unique() {
     let srv = server("prefix");
-    let out = session(&srv, "li ser\r", false);
+    // "li" is List and Librarian Service; "lis" is List alone.
+    let out = session(&srv, "lis ser\r", false);
     assert!(out.starts_with(">List ser\nDrongo Network Services. Version"), "{out}");
     assert!(out.contains("Server Name: Drongo:Drongo:Xerox"));
 }
@@ -105,7 +106,7 @@ fn a_question_mark_lists_the_verbs_then_puts_the_prompt_and_the_line_back() {
     // After a letter, each verb's commands on a line: the first in full,
     // the rest by their objects; the line comes back to be finished.
     let out = session(&srv, "l?ist se\r", false);
-    assert!(out.starts_with(">l?\n        List Executives, Files, Management Tokens, Remote Files, Scavenger Logs,\n        Services, Stations, Traces\n        Logon\n>List se\n"), "{out}");
+    assert!(out.starts_with(">l?\n        List Executives, Files, Management Tokens, Remote Files, Scavenger Logs,\n        Services, Stations, Traces\n        Logon\n        Librarian Service\n>List se\n"), "{out}");
     assert!(out.contains("Drongo Network Services. Version"), "{out}");
     // Nothing matches: so the Executive says.
     let out = session(&srv, "zz?", false);

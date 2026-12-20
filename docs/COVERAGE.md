@@ -126,7 +126,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Assign Siemens 9750 Default Host |  | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
 | Assign Univac 50 Host |  | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
 | Backup | yes |  |  | done (CHS: to any File Service's Clearinghouse drawer, two versions kept) |
-| Backup Databases |  | yes |  | **missing** |
+| Backup Databases |  | yes |  | done (Services 11.2 LibrarianService.messages words; texts per command read from LibServControl) |
 | Backup File System | yes |  |  | done (increments to a rigid backup volume; Stop Backup ends one early) |
 | Backup Server Monitor | yes | yes |  | done |
 | Cancel Document | yes |  |  | done |
@@ -155,17 +155,17 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Change User | yes |  |  | done |
 | Change Volume | yes | yes |  | done |
 | Change X.25 Network | yes |  |  | done (Internetwork Routing Service booklet's Form IRS1 screen, manual-sourced: no IRS code exists) |
+| Checkin Libject |  | yes |  | done (Services 11.2 LibrarianService.messages words; texts per command read from LibServControl) |
 | CIU | yes | yes |  | done (Test: waits for an 873 boot request; Drongo emulates no CIU) |
 | Close Volume | yes | yes |  | done |
 | Compare Databases | yes |  |  | done (both ways over the Clearinghouse protocol; see Clearinghouse below) |
 | Copy Container | yes |  |  | n/a (copies a floppy increment; Drongo backs up to rigid volumes only: "No floppy drive can be found.") |
 | Copy Volume | yes | yes |  | done (volume onto volume; neither online) |
-| Create Database |  | yes |  | **missing** |
+| Create Database |  | yes |  | done (Services 11.2 LibrarianService.messages words; texts per command read from LibServControl) |
 | Create Volume | yes | yes |  | done |
 | Deactivate | yes |  |  | n/a (Services 10 booklet's name for Deactivate Service) |
 | Deactivate Service | yes | yes |  | done |
 | Delete | yes |  |  | done |
-| Delete Remote Server's Event Recipient |  | yes |  | **partial** (says "Not implemented.": Drongo has no ESR yet) |
 | Delete Alias | yes |  |  | done |
 | Delete Any RS232C Port |  | yes |  | done (Communication Services messages; CIU ports are TCP lines like the server's own) |
 | Delete Circuit | yes |  |  | done |
@@ -190,6 +190,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Delete Partner | yes |  |  | done (Remote Batch Service, manual-sourced) |
 | Delete Port | yes |  |  | done (Remote Batch Service, manual-sourced) |
 | Delete Remote Files | yes | yes |  | done (coresident File Service directly, another server's through Filing 5/4) |
+| Delete Remote Server's Event Recipient |  | yes |  | **partial** (says "Not implemented.": Drongo has no ESR yet) |
 | Delete RS232C Port | yes | yes |  | done |
 | Delete Scavenger Log | yes | yes |  | done |
 | Delete Siemens 9750 Host |  | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
@@ -200,6 +201,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Delete Volume |  |  |  | done |
 | Delete X.25 Network | yes |  |  | done (Internetwork Routing Service booklet's Form IRS1 screen, manual-sourced: no IRS code exists) |
 | Describe RS232C Port | yes | yes |  | done |
+| Destroy Database |  | yes |  | done (Services 11.2 LibrarianService.messages words; texts per command read from LibServControl) |
 | Disable | yes | yes |  | done |
 | Display Bad Page Table | yes |  |  | n/a (offline disk diagnostics; Drongo has no disk packs) |
 | Display Summary Log |  | yes |  | done (Test's Floppy) |
@@ -226,7 +228,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | List Communication Interface Units | yes | yes |  | done (Communication Services messages; CIU ports are TCP lines like the server's own) |
 | List Configuration | yes |  |  | done (850/860 Gateway Service, manual-sourced) |
 | List Contents | yes |  |  | done (Remote Batch Service, manual-sourced) |
-| List Databases |  | yes |  | **missing** |
+| List Databases |  | yes |  | done (Services 11.2 LibrarianService.messages words; texts per command read from LibServControl) |
 | List Desktops | yes |  |  | done |
 | List Documents | yes |  |  | done |
 | List Domains | yes |  |  | done |
@@ -257,6 +259,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | List Organizations |  |  |  | done |
 | List Print Services |  |  |  | done |
 | List Remote Files |  | yes |  | done (coresident or another server's) |
+| List Remote Server's Event Recipients |  | yes |  | **partial** (says "Not implemented.": Drongo has no ESR yet) |
 | List Routes |  |  |  | done |
 | List RS232C Ports |  | yes |  | done |
 | List Scavenger Logs |  | yes |  | done |
@@ -268,7 +271,6 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | List Test Patterns |  |  |  | done |
 | List Traces |  |  | yes | checked, done (SDS 14 scsx ListTraces) |
 | List Univac 50 Host |  | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
-| List Remote Server's Event Recipients |  | yes |  | **partial** (says "Not implemented.": Drongo has no ESR yet) |
 | List User Notifications |  | yes |  | done |
 | List Users |  |  |  | done |
 | List Volumes |  | yes |  | done |
@@ -283,12 +285,13 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Proceed | yes | yes |  | done |
 | Query Target Print Service | yes |  |  | done (Formatting Print Service, manual-sourced) |
 | Quit Connection |  | yes | yes | done |
-| Register Database |  | yes |  | **missing** |
+| Recover Database |  | yes |  | done (Services 11.2 LibrarianService.messages words; texts per command read from LibServControl) |
+| Register Database |  | yes |  | done (Services 11.2 LibrarianService.messages words; texts per command read from LibServControl) |
 | Register Server |  | yes | yes | done |
 | Remove Monitored Server |  | yes |  | done |
 | Remove User Notification |  | yes |  | done |
-| Rename Print Service |  |  |  | done |
 | Rename |  |  |  | done (ITS context, Maintenance Guide 1988 wording) |
+| Rename Print Service |  |  |  | done |
 | Rename Service |  | yes |  | done (Remote Batch Service, manual-sourced) |
 | Report Disk Usage |  |  |  | done |
 | Reset Context |  | yes |  | done |
@@ -306,9 +309,9 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Save Log | yes |  |  | done (Communications Monitoring Service, manual-sourced) |
 | Scavenge | yes | yes |  | done (Drongo volume checks; logs in fs/scavenger/) |
 | Scavenge Volume | yes |  |  | n/a (Services 10 name of Scavenge) |
-| Set Authentication Level |  | yes |  | **missing** |
+| Set Authentication Level |  | yes |  | done (Services 11.2 LibrarianService.messages words; texts per command read from LibServControl) |
 | Set Backup Parameters | yes |  |  | done (Mail and File Service) |
-| Set Backup Path |  | yes |  | **missing** |
+| Set Backup Path |  | yes |  | done (Services 11.2 LibrarianService.messages words; texts per command read from LibServControl) |
 | Set Banner | yes |  |  | done |
 | Set Default Substitution Font |  |  |  | done |
 | Set Flow Control | yes |  |  | done (Interactive Terminal Service user command) |
@@ -320,14 +323,14 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Set Parameters | yes |  |  | done |
 | Set Printing Options | yes |  |  | done (Interactive Terminal Service user command) |
 | Set Protocol | yes |  |  | done (Communications Monitoring Service, manual-sourced) |
-| Set Readers |  | yes |  | **missing** |
+| Set Readers |  | yes |  | done (Services 11.2 LibrarianService.messages words; texts per command read from LibServControl) |
 | Set Remote Directory | yes | yes |  | done (coresident or another server's, found through the Clearinghouse) |
 | Set Remote Log Handling | yes |  |  | done (Communications Monitoring Service, manual-sourced) |
 | Set Resources |  |  |  | done (Drongo, ITS context: the non-normal startup questions of Run Service) |
 | Set Software Options | yes | yes |  | out of scope (owner: no software options) |
 | Set Target Print Service | yes |  |  | done (Formatting Print Service, manual-sourced) |
 | Set Tracing | yes |  |  | done (ITS context) |
-| Set Writers |  | yes |  | **missing** |
+| Set Writers |  | yes |  | done (Services 11.2 LibrarianService.messages words; texts per command read from LibServControl) |
 | Show Active Log | yes |  |  | done (Communications Monitoring Service, Drongo's words) |
 | Show Activity | yes |  |  | done |
 | Show Backstop Log |  | yes |  | done |
@@ -402,7 +405,9 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Store Files |  | yes |  | done (coresident or another server's) |
 | Terminal | yes | yes |  | done (Test: Drongo's screen pattern and key echo) |
 | Test |  | yes |  | done |
+| Toggle Tracing |  | yes |  | done (Services 11.2 LibrarianService.messages words; texts per command read from LibServControl) |
 | Unload Service |  |  |  | done |
+| Unregister Database |  | yes |  | done (Services 11.2 LibrarianService.messages words; texts per command read from LibServControl) |
 | Unregister Server |  |  | yes | checked, done (SDS 14 scsx UnregServer, scsxmessages set 10; Drongo keeps the profile name, SDS empties it) |
 | Verify Clearinghouse Entries |  | yes |  | done |
 | Verify Monitored Server |  | yes |  | done |
@@ -417,7 +422,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 - Print Service: none left.
 - External Communication Service: none left (IBM 3270, Siemens 9750, Fujitsu 6650, Hitachi 560, NEC 6300 and Univac 50 hosts and emulation added).
 - Internetwork Routing Service: none left (Add, Change, Delete X.25 Network added).
-- Services not yet in Drongo: Librarian Service.
+- Services not yet in Drongo: none (Librarian Service added; its Courier program 20 is not answered yet, see Behaviour by service). Adobe Service (XDE 5.0 project management floppies, Courier Adobe 2) is not built yet.
 - SDS 14 only: none left (Start, Stop, List, Delete Trace, Show Server and Unregister Server added).
 
 ## Behaviour by service
@@ -562,6 +567,10 @@ Still to do: the ESR (event reporting) on Drongo's own servers and program 34, w
 
 ### Librarian
 
+- Code: Services 11.2 LibrarianService (14 modules, no symbols); the XDE 5.0 "Project Management Librarian" floppy carries the same service, and its Workstation floppy the client tool (LibrarianTool, no symbols).
+- Commands: the thirteen of `LibrarianService.messages` 0-12. Which texts each uses, and in which order, is read from LibServControl's calls to its message procedure (key = message number + 1): Create Database asks "Database name" ("Illegal database name.  Special characters not allowed.", "Creating '<1>' ... done."); Destroy Database "Which database?" then "Destroy <1>.  Confirm", unregistering first; Register and Unregister Database "Database name" ("No such database."); Set Readers and Set Writers "Group allowed to read/write this data base"; Set Authentication Level offers strong and simple; Set Backup Path "Path to back up files for this data base" and "Number of backup versions to keep"; Backup Databases "Database name" then "Verbose feedback?" ("<1>: backup started./completed.", "Store of ... failed:", "  Continuing to next database."); Recover Database "Database name", "Recovery path", "Recover will delete existing data base.  Confirm"; Checkin Libject "Libject name" ("Checking in <1> ... ", "Not checked out.", "Not found."); Toggle Tracing "Tracing now on."/"No more tracing.". List Databases' layout (name and state, then the Readers, Writers, Authentication level and Backup path lines) is Drongo's reading of the entries that print them; the backup file name `<database>.LibDB` is Drongo's.
+- Clearinghouse: a registered database is an object in the server's domain with the librarianService property (10014, CHEntries0), its address and authentication levels.
+- Protocol: LibCourierServImpl exports Courier program 20, versions 1 and 2 (entry 24: `LIB 20, LI0, LI1, LI2` before Courier.ExportRemoteProgram), and its dispatcher (entry 15) takes procedures 0-12; the argument descriptions are LibCourierSvcImpl's (noteSize, noteParameters with Auth's credentials and verifier descriptions, noteString, noteArrayDescriptor of 5-word records up to 160, and custom XString serializers). **Not answered yet**: the procedures' meaning and arguments still have to be read.
 ### Server, Executive and clients
 
 ### Time, Boot, Internetwork Routing, Test

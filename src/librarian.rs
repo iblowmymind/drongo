@@ -1,0 +1,215 @@
+//! The Librarian Service (LS): databases of libjects (library objects,
+//! the files XDE's Librarian checks out and in) that the Services 11.2
+//! LibrarianService configuration serves.  Its Executive commands and
+//! texts are those of `LibrarianService.messages` and LibServControl.
+//!
+//! The service's Courier program is 20, versions 1 and 2, with 13
+//! procedures (LibCourierServImpl's dispatcher); their arguments are not
+//! read yet, so Drongo does not answer it: docs/COVERAGE.md says what is
+//! missing.
+//!
+//! Each database is a SQLite file `lib/<name>.db` holding its libjects;
+//! `lib/config.db` holds the databases' settings.
+
+use crate::prefix::{Db, Error};
+use rusqlite::{params, OptionalExtension};
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
+
+/// The Librarian's Courier program and the versions it serves.
+pub const PROGRAM: u32 = 20;
+pub const VERSIONS: [u16; 2] = [1, 2];
+
+/// The longest database name.
+pub const MAX_NAME: usize = 40;
+/// The most backup versions a database keeps.
+pub const MAX_VERSIONS: u32 = 99;
+
+const SCHEMA: &str = "
+CREATE TABLE IF NOT EXISTS databases (
+    name TEXT PRIMARY KEY COLLATE NOCASE,
+    readers TEXT NOT NULL DEFAULT '*',
+    writers TEXT NOT NULL DEFAULT '*',
+    strong INTEGER NOT NULL DEFAULT 0,
+    backup_path TEXT NOT NULL DEFAULT '',
+    versions INTEGER NOT NULL DEFAULT 2,
+    registered INTEGER NOT NULL DEFAULT 0
+);
+";
+
+const LIBJECTS: &str = "
+CREATE TABLE IF NOT EXISTS libjects (
+    name TEXT PRIMARY KEY COLLATE NOCASE,
+    checked_out_by TEXT,
+    properties BLOB NOT NULL DEFAULT x'',
+    data BLOB NOT NULL DEFAULT x''
+);
+";
+
+/// A database's settings, as List Databases shows them.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Database {
+    pub name: String,
+    /// The group allowed to read, or `*` for anyone.
+    pub readers: String,
+    pub writers: String,
+    /// Strong authentication needed to open a session (else simple).
+    pub strong: bool,
+    /// Where backups go (`(File Service)Directory`); empty: no backups.
+    pub backup_path: String,
+    pub versions: u32,
+    pub registered: bool,
+}
+
+/// A libject, as Checkin Libject sees it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Libject {
+    pub name: String,
+    pub checked_out_by: Option<String>,
+}
+
+pub struct Store {
+    dir: PathBuf,
+    db: Db,
+    tracing: AtomicBool,
+}
+
+/// Database names: letters and digits ("Special characters not
+/// allowed").
+pub fn name_ok(name: &str) -> bool {
+    !name.is_empty() && name.len() <= MAX_NAME && name.chars().all(|c| c.is_ascii_alphanumeric())
+}
+
+impl Store {
+    pub fn open(dir: &Path) -> Result<Store, Error> {
+        std::fs::create_dir_all(dir)?;
+        Ok(Store { dir: dir.to_path_buf(), db: Db::open(&dir.join("config.db"), SCHEMA)?, tracing: AtomicBool::new(false) })
+    }
+
+    pub fn databases(&self) -> Vec<Database> {
+        let c = self.db.lock();
+        let Ok(mut q) = c.prepare("SELECT name, readers, writers, strong, backup_path, versions, registered FROM databases ORDER BY name COLLATE NOCASE") else { return Vec::new() };
+        q.query_map([], |r| Ok(Database { name: r.get(0)?, readers: r.get(1)?, writers: r.get(2)?, strong: r.get(3)?, backup_path: r.get(4)?, versions: r.get(5)?, registered: r.get(6)? }))
+            .map(|rows| rows.flatten().collect())
+            .unwrap_or_default()
+    }
+
+    pub fn database(&self, name: &str) -> Option<Database> {
+        self.databases().into_iter().find(|d| d.name.eq_ignore_ascii_case(name))
+    }
+
+    /// The file a database's libjects are kept in.
+    pub fn file(&self, name: &str) -> PathBuf {
+        self.dir.join(format!("{name}.db"))
+    }
+
+    /// Create a database: false if one of that name exists.
+    pub fn create(&self, name: &str) -> Result<bool, Error> {
+        if self.database(name).is_some() {
+            return Ok(false);
+        }
+        Db::open(&self.file(name), LIBJECTS)?;
+        self.db.lock().execute("INSERT INTO databases (name) VALUES (?1)", params![name])?;
+        Ok(true)
+    }
+
+    /// Destroy a database and its libjects.
+    pub fn destroy(&self, name: &str) -> Result<(), Error> {
+        self.db.lock().execute("DELETE FROM databases WHERE name = ?1", params![name])?;
+        let f = self.file(name);
+        for ext in ["", "-journal", "-wal", "-shm"] {
+            let _ = std::fs::remove_file(PathBuf::from(format!("{}{ext}", f.display())));
+        }
+        Ok(())
+    }
+
+    fn set(&self, name: &str, column: &str, value: &dyn rusqlite::ToSql) -> Result<(), Error> {
+        self.db.lock().execute(&format!("UPDATE databases SET {column} = ?2 WHERE name = ?1"), params![name, value])?;
+        Ok(())
+    }
+
+    pub fn set_readers(&self, name: &str, group: &str) -> Result<(), Error> {
+        self.set(name, "readers", &group)
+    }
+
+    pub fn set_writers(&self, name: &str, group: &str) -> Result<(), Error> {
+        self.set(name, "writers", &group)
+    }
+
+    pub fn set_strong(&self, name: &str, strong: bool) -> Result<(), Error> {
+        self.set(name, "strong", &strong)
+    }
+
+    pub fn set_backup(&self, name: &str, path: &str, versions: u32) -> Result<(), Error> {
+        self.set(name, "backup_path", &path)?;
+        self.set(name, "versions", &versions.clamp(1, MAX_VERSIONS))
+    }
+
+    pub fn set_registered(&self, name: &str, registered: bool) -> Result<(), Error> {
+        self.set(name, "registered", &registered)
+    }
+
+    fn libjects_db(&self, name: &str) -> Result<Db, Error> {
+        Db::open(&self.file(name), LIBJECTS)
+    }
+
+    pub fn libject(&self, database: &str, name: &str) -> Result<Option<Libject>, Error> {
+        let db = self.libjects_db(database)?;
+        let c = db.lock();
+        Ok(c.query_row("SELECT name, checked_out_by FROM libjects WHERE name = ?1", params![name], |r| Ok(Libject { name: r.get(0)?, checked_out_by: r.get(1)? })).optional()?)
+    }
+
+    /// Store a libject's contents (new or replacing), checked in.
+    pub fn put_libject(&self, database: &str, name: &str, data: &[u8]) -> Result<(), Error> {
+        let db = self.libjects_db(database)?;
+        db.lock().execute("INSERT INTO libjects (name, data) VALUES (?1, ?2) ON CONFLICT(name) DO UPDATE SET data = ?2", params![name, data])?;
+        Ok(())
+    }
+
+    pub fn check_out(&self, database: &str, name: &str, by: &str) -> Result<(), Error> {
+        let db = self.libjects_db(database)?;
+        db.lock().execute("UPDATE libjects SET checked_out_by = ?2 WHERE name = ?1", params![name, by])?;
+        Ok(())
+    }
+
+    /// Checkin Libject: let go of a checkout without new contents.
+    pub fn check_in(&self, database: &str, name: &str) -> Result<(), Error> {
+        let db = self.libjects_db(database)?;
+        db.lock().execute("UPDATE libjects SET checked_out_by = NULL WHERE name = ?1", params![name])?;
+        Ok(())
+    }
+
+    /// A database's file as one block, for a backup.
+    pub fn snapshot(&self, name: &str) -> Result<Vec<u8>, Error> {
+        let tmp = self.dir.join(format!("{name}.backup"));
+        let _ = std::fs::remove_file(&tmp);
+        self.libjects_db(name)?.lock().execute("VACUUM INTO ?1", params![tmp.to_string_lossy()])?;
+        let data = std::fs::read(&tmp)?;
+        let _ = std::fs::remove_file(&tmp);
+        Ok(data)
+    }
+
+    /// Recover a database from a backup: its libjects are replaced.
+    pub fn recover(&self, name: &str, data: &[u8]) -> Result<(), Error> {
+        if !data.starts_with(b"SQLite format 3\0") {
+            return Err(Error::Io(std::io::Error::new(std::io::ErrorKind::InvalidData, "not a Librarian database backup")));
+        }
+        crate::fs::write_atomic(&self.file(name), data)?;
+        if self.database(name).is_none() {
+            self.db.lock().execute("INSERT INTO databases (name) VALUES (?1)", params![name])?;
+        }
+        Ok(())
+    }
+
+    /// Toggle Tracing: true if tracing is now on.
+    pub fn toggle_tracing(&self) -> bool {
+        !self.tracing.fetch_xor(true, Ordering::Relaxed)
+    }
+
+    pub fn tracing(&self) -> bool {
+        self.tracing.load(Ordering::Relaxed)
+    }
+}
+
+#[cfg(test)]
+mod tests;

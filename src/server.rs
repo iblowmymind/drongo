@@ -144,6 +144,8 @@ pub struct Server {
     pub cms: Arc<crate::cms::Store>,
     /// The File Service's connections and statistics (Show Activity,
     /// Show Statistics).
+    /// The Librarian Service's databases.
+    pub librarian: crate::librarian::Store,
     /// The traces in the prefix's trace folder (Start Trace).
     pub traces: Arc<crate::trace::Traces>,
     pub filing_activity: Arc<crate::xns::filing::activity::Activity>,
@@ -226,6 +228,7 @@ impl Server {
         let rbs = crate::rbs::Store::open(&prefix.path("rbs"))?;
         let gws = crate::gws::Store::open(&prefix.path("gws"))?;
         let cms = Arc::new(crate::cms::Store::open(&prefix.path("cms"))?);
+        let librarian = crate::librarian::Store::open(&prefix.path("lib"))?;
         let traces = Arc::new(crate::trace::Traces::open(&prefix.path("trace"))?);
         let s = Arc::new_cyclic(|me| Server {
             prefix,
@@ -241,6 +244,7 @@ impl Server {
             rbs,
             gws,
             cms,
+            librarian,
             traces,
             filing_activity: Arc::default(),
             directory_counters: Arc::default(),
@@ -641,6 +645,7 @@ impl Server {
                 self.irs.start_service();
             }
             Service::ServerMonitor => self.sms.start_session(now_unix()),
+            Service::Librarian => self.log("Librarian Service", "Starting Librarian Service"),
             Service::InteractiveTerminal => {
                 if let Some((name, description)) = self.its.name() {
                     let n = Name::parse(&name, &Name::default());

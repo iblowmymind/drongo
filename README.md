@@ -95,6 +95,7 @@ its/config.db     Interactive Terminal Service: resources, name, profiles of use
 rbs/config.db     Remote Batch Service: name, RS-232-C port and communication partners
 gws/config.db     850/860 Gateway Service: name, mail clerk and port
 cms/config.db     Communications Monitoring Service: name and monitoring profile
+lib/config.db     Librarian Service databases' settings; lib/<database>.db their libjects
 boot/             the Boot Service's working directory, BootService.profile
 time/  log/       the Time Service's state, the server log files
 trace/            trace control files (EXEC, COURIER) and the started traces' output, as SDS 14 keeps them
@@ -125,6 +126,7 @@ prefix's `secret.key`.
 | Remote Batch Service | Jobs between file drawers and an IBM host as a 2770, 2780 or 3780 over bisync, the line a TCP connection as Hercules' 2703 BSC adapter carries it. |
 | 850/860 Gateway Service | Dial-in mail for Xerox 850 and 860 word processors over bisync: documents go to a mail clerk, polls fetch a user's mail. |
 | Communications Monitoring Service | Logs what crosses one RS-232-C line (ECS ports, the RBS/GWS local port) in HEX, octal, ASCII or EBCDIC, with auto-logging to a file drawer. |
+| Librarian Service | Databases of libjects (the files XDE's Librarian checks out and in): readers, writers, authentication level, Clearinghouse registration, backup to and recovery from a file drawer. Its Courier protocol is not answered yet. |
 | Internetwork Routing Service | Joins networks: circuits between Drongo servers over TCP, routing information every 30 seconds. |
 | Pup | FTP, Leaf, Grapevine mail, name and time lookup, EFTP and Pup boot for the Alto, Dolphin and Dorado. |
 
@@ -151,7 +153,7 @@ network then reach the services and workstations on the other.
 The Executive takes the commands of the Xerox Services 10/11 Executive
 with the same syntax and the same line editing: `?` lists what can be
 typed next, SPACE completes a word, and every service has its context
-(`CHS>`, `FS>`, `PS>`, `MS>`, `ECS>`, `BS>`, `IRS>`, `SMS>`, `ITS>`, `RBS>`, `GWS>`). Logon, Enable,
+(`CHS>`, `FS>`, `PS>`, `MS>`, `ECS>`, `BS>`, `IRS>`, `SMS>`, `ITS>`, `RBS>`, `GWS>`, `CMS>`, `LS>`). Logon, Enable,
 List Services, Change Profile, Add User, List Volumes, Backup File
 System and the rest work as their manuals describe. Commands Drongo adds
 for an emulated server, such as Insert Floppy and Add Management Token,
