@@ -12,7 +12,7 @@ use super::Directory;
 use crate::chs::{property, Name};
 use crate::mail::stats::Op;
 use crate::mail::{Delivery, Store};
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 use std::sync::{Arc, Mutex};
 
 pub const TRANSPORT: u32 = 17;
@@ -68,7 +68,11 @@ enum Session {
     Post(Posting),
     /// MailTransport retrieval: the mailbox, and the messages handed out.
     Retrieve { mailbox: String, taken: Vec<u32> },
-    Inbasket { mailbox: String },
+    /// An Inbasket session: the mailbox, and the messages deleted in it
+    /// and not yet made permanent (Inbasket 2: Delete and
+    /// ChangeBodyPartsStatus take effect at MakePermanent or Logoff; a
+    /// session that is dropped keeps none of them).
+    Inbasket { mailbox: String, deleted: BTreeSet<u32> },
 }
 
 pub struct Service {
@@ -152,7 +156,7 @@ impl Service {
         let (kind, mailbox) = match &s {
             Session::Post(p) => ("Post", p.originator.to_string()),
             Session::Retrieve { mailbox, .. } => ("Retrieve", mailbox.clone()),
-            Session::Inbasket { mailbox } => ("Inbasket", mailbox.clone()),
+            Session::Inbasket { mailbox, .. } => ("Inbasket", mailbox.clone()),
         };
         g.0 = g.0.wrapping_add(1).max(1);
         let t = g.0;
@@ -161,9 +165,49 @@ impl Service {
         t
     }
 
+    /// End a session (EndPost, Logoff): an Inbasket session's deletions
+    /// become permanent.
     fn close(&self, t: u32) -> Option<Session> {
         self.store.stats.closed(t);
-        self.sessions.lock().unwrap_or_else(|p| p.into_inner()).1.remove(&t)
+        let s = self.sessions.lock().unwrap_or_else(|p| p.into_inner()).1.remove(&t);
+        if let Some(Session::Inbasket { mailbox, deleted }) = &s {
+            for &i in deleted {
+                let _ = self.store.delete(mailbox, i, i);
+            }
+        }
+        s
+    }
+
+    /// Mark messages deleted in an Inbasket session, until MakePermanent or
+    /// Logoff.
+    fn mark_deleted(&self, t: u32, indices: impl IntoIterator<Item = u32>) {
+        if let Some(Session::Inbasket { deleted, .. }) = self.sessions.lock().unwrap_or_else(|p| p.into_inner()).1.get_mut(&t) {
+            deleted.extend(indices);
+        }
+    }
+
+    /// MakePermanent: carry out the session's deletions now.  False if
+    /// there is no such Inbasket session.
+    fn make_permanent(&self, t: u32) -> crate::mail::Result<bool> {
+        let (mailbox, gone) = match self.sessions.lock().unwrap_or_else(|p| p.into_inner()).1.get_mut(&t) {
+            Some(Session::Inbasket { mailbox, deleted }) => (mailbox.clone(), std::mem::take(deleted)),
+            _ => return Ok(false),
+        };
+        for i in gone {
+            self.store.delete(&mailbox, i, i)?;
+        }
+        Ok(true)
+    }
+
+    /// The messages an Inbasket session sees: its mailbox's, less those
+    /// deleted in it.
+    fn session_messages(&self, t: u32) -> Option<(String, Vec<Delivery>)> {
+        let (mailbox, deleted) = match self.sessions.lock().unwrap_or_else(|p| p.into_inner()).1.get(&t) {
+            Some(Session::Inbasket { mailbox, deleted }) => (mailbox.clone(), deleted.clone()),
+            _ => return None,
+        };
+        let all = self.store.deliveries(&mailbox).unwrap_or_default();
+        Some((mailbox, all.into_iter().filter(|d| !deleted.contains(&d.index)).collect()))
     }
 
     fn write_session(w: &mut Writer, token: u32) {
@@ -516,7 +560,7 @@ impl Service {
 
     fn session_mailbox(&self, t: u32) -> Option<String> {
         match self.sessions.lock().unwrap_or_else(|p| p.into_inner()).1.get(&t) {
-            Some(Session::Inbasket { mailbox }) => Some(mailbox.clone()),
+            Some(Session::Inbasket { mailbox, .. }) => Some(mailbox.clone()),
             _ => None,
         }
     }
@@ -544,7 +588,7 @@ impl Service {
                 match procedure {
                     5 => {
                         self.store.stats.count(Op::Logon);
-                        let t = self.open(Session::Inbasket { mailbox: mailbox.clone() });
+                        let t = self.open(Session::Inbasket { mailbox: mailbox.clone(), deleted: BTreeSet::new() });
                         Self::write_session(&mut w, t);
                         state(&mut w, self.state(&mailbox));
                         for x in [0x4942, 0, 0, 0, 1] {
@@ -573,9 +617,9 @@ impl Service {
             // MailCheck [session] -> state.
             6 => {
                 let t = Self::read_session(r)?;
-                let Some(m) = self.session_mailbox(t) else { return Ok(abort(SESSION, &[0])) };
+                let Some((_, all)) = self.session_messages(t) else { return Ok(abort(SESSION, &[0])) };
                 let mut w = Writer::default();
-                state(&mut w, self.state(&m));
+                state(&mut w, (all.iter().filter(|d| !d.known).count() as u16, all.len() as u16));
                 Outcome::Return(w.done())
             }
             // RetrieveEnvelopes [last, whichMsg, session] -> [envelope, status, next].
@@ -587,8 +631,7 @@ impl Service {
                 let last = r.long()?;
                 let which = r.word()?;
                 let t = Self::read_session(r)?;
-                let Some(m) = self.session_mailbox(t) else { return Ok(abort(SESSION, &[0])) };
-                let all = self.store.deliveries(&m).unwrap_or_default();
+                let Some((_, all)) = self.session_messages(t) else { return Ok(abort(SESSION, &[0])) };
                 let d = match which {
                     0 => all.into_iter().find(|d| d.index == last),
                     _ => all.into_iter().find(|d| d.index > last),
@@ -612,8 +655,8 @@ impl Service {
                 let parts: Vec<usize> = (0..n.min(500)).map(|_| r.word().map(usize::from)).collect::<Result<_, _>>()?;
                 let sink = r.bulk()?;
                 let t = Self::read_session(r)?;
-                let Some(m) = self.session_mailbox(t) else { return Ok(abort(SESSION, &[0])) };
-                let Some(d) = self.store.deliveries(&m).unwrap_or_default().into_iter().find(|d| d.index == index) else { return Ok(abort(INDEX, &[0])) };
+                let Some((m, all)) = self.session_messages(t) else { return Ok(abort(SESSION, &[0])) };
+                let Some(d) = all.into_iter().find(|d| d.index == index) else { return Ok(abort(INDEX, &[0])) };
                 if parts.iter().any(|&p| p >= d.message.parts.len()) {
                     return Ok(abort(INDEX, &[1]));
                 }
@@ -631,8 +674,8 @@ impl Service {
                 let (low, high) = (r.long()?, r.long()?);
                 let (change, status) = (r.bool()?, r.word()?);
                 let t = Self::read_session(r)?;
-                let Some(m) = self.session_mailbox(t) else { return Ok(abort(SESSION, &[0])) };
-                for d in self.store.deliveries(&m).unwrap_or_default().into_iter().filter(|d| (low..=high).contains(&d.index)) {
+                let Some((m, all)) = self.session_messages(t) else { return Ok(abort(SESSION, &[0])) };
+                for d in all.into_iter().filter(|d| (low..=high).contains(&d.index)) {
                     let _ = self.store.set_status(&m, d.index, change.then_some(status), true);
                 }
                 Outcome::Return(Vec::new())
@@ -643,14 +686,15 @@ impl Service {
             // message's last is IndexError invalidBodyPartIndex, and when
             // every body part is deleted the message leaves the mailbox and
             // the answer is TRUE.  This is how a workstation takes mail it
-            // has retrieved off the server.
+            // has retrieved off the server; the deletion is made permanent
+            // at MakePermanent or Logoff, as Delete's is.
             3 => {
                 let index = r.long()?;
                 let n = r.word()?;
                 let changes: Vec<(u16, bool)> = (0..n.min(500)).map(|_| Ok((r.word()?, r.bool()?))).collect::<Result<_, Malformed>>()?;
                 let t = Self::read_session(r)?;
-                let Some(m) = self.session_mailbox(t) else { return Ok(abort(SESSION, &[0])) };
-                let Some(d) = self.store.deliveries(&m).unwrap_or_default().into_iter().find(|d| d.index == index) else {
+                let Some((_, all)) = self.session_messages(t) else { return Ok(abort(SESSION, &[0])) };
+                let Some(d) = all.into_iter().find(|d| d.index == index) else {
                     return Ok(abort(INDEX, &[0]));
                 };
                 let parts = d.message.parts.len();
@@ -658,29 +702,29 @@ impl Service {
                     return Ok(abort(INDEX, &[1]));
                 }
                 let all_deleted = (0..parts).all(|p| changes.iter().any(|&(c, keep)| usize::from(c) == p && !keep));
-                if all_deleted && self.store.delete(&m, index, index).is_err() {
-                    return Ok(abort(SERVICE, &[2]));
+                if all_deleted {
+                    self.mark_deleted(t, [index]);
                 }
                 Outcome::Return(Writer::default().bool(all_deleted).done())
             }
-            // Delete [range, session].
+            // Delete [range, session]: the messages leave the session's
+            // view now and the mailbox at MakePermanent or Logoff.
             1 => {
                 let (low, high) = (r.long()?, r.long()?);
                 let t = Self::read_session(r)?;
-                let Some(m) = self.session_mailbox(t) else { return Ok(abort(SESSION, &[0])) };
-                if self.store.delete(&m, low, high).is_err() {
-                    return Ok(abort(SERVICE, &[2]));
-                }
+                let Some((_, all)) = self.session_messages(t) else { return Ok(abort(SESSION, &[0])) };
+                self.mark_deleted(t, all.iter().map(|d| d.index).filter(|i| (low..=high).contains(i)));
                 Outcome::Return(Vec::new())
             }
-            // MakePermanent [session]: status changes and deletions are
-            // kept as they are made, so there is nothing left to keep.
+            // MakePermanent [session]: the session's deletions are carried
+            // out (status changes are kept as they are made).
             9 => {
                 let t = Self::read_session(r)?;
-                if self.session_mailbox(t).is_none() {
-                    return Ok(abort(SESSION, &[0]));
+                match self.make_permanent(t) {
+                    Ok(true) => Outcome::Return(Vec::new()),
+                    Ok(false) => abort(SESSION, &[0]),
+                    Err(_) => abort(SERVICE, &[2]),
                 }
-                Outcome::Return(Vec::new())
             }
             _ => Outcome::Reject(Reject::NoSuchProcedure),
         })

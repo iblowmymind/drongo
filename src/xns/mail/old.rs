@@ -340,7 +340,7 @@ impl Service {
                     return Ok(Outcome::Return(self.old_state(&mailbox)));
                 }
                 self.store.stats.count(Op::Logon);
-                let t = self.open(Session::Inbasket { mailbox });
+                let t = self.open(Session::Inbasket { mailbox, deleted: std::collections::BTreeSet::new() });
                 let mut w = Writer::default();
                 Self::write_session(&mut w, t);
                 // cacheStatus: SDS answers 2 whatever the cache verifier.

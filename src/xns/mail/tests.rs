@@ -128,11 +128,59 @@ fn retrieved_mail_leaves_the_mailbox_when_its_body_parts_are_deleted_and_the_end
     let mut w = Writer::default();
     w.long(index).word(1).word(0).bool(false).bytes(&ib);
     assert_eq!(returned(s.call_inbasket(2, 3, &w.done())), vec![0, 1], "every body part deleted: the message is deleted");
-    assert!(s.store.deliveries("John Smith:Dunnock:Xerox").unwrap().is_empty());
 
     let mut w = Writer::default();
     w.long(index).word(1).bytes(&ib);
     assert_eq!(returned(s.call_inbasket(2, 2, &w.done())), vec![0; 12], "no next message: an empty envelope and index 0, not IndexError");
+
+    // The deletion is the session's until Logoff: another session still
+    // sees the message, and a session that never logs off keeps nothing.
+    assert_eq!(s.store.deliveries("John Smith:Dunnock:Xerox").unwrap().len(), 1);
+    let mut w = Writer::default();
+    Name::new("John Smith", "Dunnock", "Xerox").write(&mut w);
+    agent(&mut w, "John Smith", "secret");
+    let other = session_of(&returned(s.call_inbasket(2, 5, &w.done())));
+    let mut w = Writer::default();
+    w.long(0).word(1).bytes(&other);
+    assert_ne!(returned(s.call_inbasket(2, 2, &w.done())), vec![0; 12], "not yet permanent");
+    let mut w = Writer::default();
+    w.bytes(&ib);
+    returned(s.call_inbasket(2, 4, &w.done()));
+    assert!(s.store.deliveries("John Smith:Dunnock:Xerox").unwrap().is_empty(), "Logoff makes it permanent");
+}
+
+/// Delete takes effect at MakePermanent (or Logoff), as Inbasket 2 says;
+/// until then the session no longer sees the messages.
+#[test]
+fn deleted_messages_leave_the_mailbox_at_make_permanent() {
+    let s = service("permanent");
+    for _ in 0..2 {
+        let b = returned(begin_post(&s, &["John Smith"], false));
+        let sess = session_of(&b);
+        let mut w = Writer::default();
+        w.bytes(&sess).long(1).word(1);
+        let Outcome::ReceiveBulk(f) = s.call_transport(5, 8, &w.done()) else { panic!("body part takes bulk") };
+        returned((f.0)(Ok(b"Hi".to_vec())));
+        let mut w = Writer::default();
+        w.bytes(&sess).bool(false);
+        returned(s.call_transport(5, 9, &w.done()));
+    }
+    let mut w = Writer::default();
+    Name::new("John Smith", "Dunnock", "Xerox").write(&mut w);
+    agent(&mut w, "John Smith", "secret");
+    let ib = session_of(&returned(s.call_inbasket(2, 5, &w.done())));
+    let mut w = Writer::default();
+    w.long(1).long(1).bytes(&ib);
+    returned(s.call_inbasket(2, 1, &w.done()));
+    let mut w = Writer::default();
+    w.bytes(&ib);
+    assert_eq!(returned(s.call_inbasket(2, 6, &w.done())), vec![0, 1, 0, 1], "the session sees one message left");
+    assert_eq!(s.store.deliveries("John Smith:Dunnock:Xerox").unwrap().len(), 2, "the mailbox still holds both");
+    let mut w = Writer::default();
+    w.bytes(&ib);
+    returned(s.call_inbasket(2, 9, &w.done()));
+    let left: Vec<u32> = s.store.deliveries("John Smith:Dunnock:Xerox").unwrap().iter().map(|d| d.index).collect();
+    assert_eq!(left, vec![2]);
 }
 
 #[test]
