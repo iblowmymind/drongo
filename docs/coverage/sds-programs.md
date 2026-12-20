@@ -2472,8 +2472,8 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | cour_register_helper |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_rem_addr_req |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_reset_uid |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
-| Cour_Retrieve_Item |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_retrieve_item |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Cour_Retrieve_Item |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_send_call |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_send_call_get_ret |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_send_noproc_return |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
@@ -2557,8 +2557,8 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | FetchExtAttribute |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | FileDate |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | FileDirName |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
-| FileExists |  | yes | **open** |
 | fileExists |  | yes | **open** |
+| FileExists |  | yes | **open** |
 | FileIDToAttr |  | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
 | FileInUse |  | yes | **open** |
 | FileNameFromPathname |  | yes | checked (Open by fileID, name and version, pathname (Service::identify, parse_pathname; test open_in_a_directory_needs_a_name_pathname_or_file_id_and_passes_over_other_attributes, a_file_id_opens_its_file_whatever_parent_id_comes_with_it)) |
@@ -3214,14 +3214,14 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | XNSVolumeLocation |  | yes | **open** |
 | XOR_64_Bit |  | yes | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
 
-## gapbase-p3.v3: GAP 3 server (SDS 12 copy stripped) (34/52)
+## gapbase-p3.v3: GAP 3 server (SDS 12 copy stripped) (51/52)
 
 Drongo: src/xns/gap.rs
 
 | Function | SDS 12 | SDS 14 | Status |
 |---|---|---|---|
 | Allocate |  | yes | n/a (memory allocator and garbage collector) |
-| cour_active |  | yes | **open** |
+| cour_active |  | yes | n/a (Courier multiplexer library (UNIX transport); Drongo has its own Courier (xns::courier)) |
 | cour_addr_req |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_bdt_finish |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_bdt_fork |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
@@ -3239,7 +3239,7 @@ Drongo: src/xns/gap.rs
 | cour_handoff_fork |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_open_fd |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_poll_service |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
-| cour_quiet |  | yes | **open** |
+| cour_quiet |  | yes | n/a (Courier multiplexer library (UNIX transport); Drongo has its own Courier (xns::courier)) |
 | cour_quit_service |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_raise |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_register_helper |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
@@ -3256,22 +3256,22 @@ Drongo: src/xns/gap.rs
 | cour_timer |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | Deallocate |  | yes | n/a (memory allocator and garbage collector) |
 | Gap3_Create |  | yes | checked (terminal session kinds, two transports, service, errors 0/2/17/19/20) |
-| Gap3_Delete |  | yes | **open** |
-| Gap3_Reset |  | yes | **open** |
-| get_pty_name |  | yes | **open** |
-| handle_child |  | yes | **open** |
-| interrupt |  | yes | **open** |
-| main |  | yes | **open** |
-| netflush |  | yes | **open** |
-| ptyflush |  | yes | **open** |
-| rmut |  | yes | **open** |
-| server_Gap3_Create |  | yes | **open** |
-| server_Gap3_Delete |  | yes | **open** |
-| server_Gap3_establish_another |  | yes | **open** |
-| server_Gap3_Reset |  | yes | **open** |
-| t_snd_mediumup |  | yes | **open** |
-| telnet |  | yes | **open** |
-| wsname |  | yes | **open** |
+| Gap3_Delete |  | yes | checked (does nothing, as Drongo's (procedure 3 returns)) |
+| Gap3_Reset |  | yes | checked (does nothing, as Drongo's (procedure 0 returns)) |
+| get_pty_name |  | yes | n/a (UNIX pseudo-terminal naming) |
+| handle_child |  | yes | n/a (UNIX child reaping (login process)) |
+| interrupt |  | yes | checked (interrupt attention: p3.v3 flushes the pty and sends the terminal's interrupt; Drongo sends Ctrl-C to the terminal (xns::gap Session::attention)) |
+| main |  | yes | read (registers Gap3 (program 3, version 3) with the Courier multiplexer; Drongo's dispatcher serves GAP 2 and 3 (xns::gap::call)) |
+| netflush |  | yes | n/a (writes buffered pty output to the connection; Drongo sends each output chunk as it comes (Session::poll)) |
+| ptyflush |  | yes | n/a (writes buffered network input to the pty) |
+| rmut |  | yes | n/a (UNIX utmp entry removal at logout) |
+| server_Gap3_Create |  | yes | checked (Create: session parameters, two transports (service then teletype), service 0-3 else serviceNotFound; compared in COVERAGE (Remote System Administration)) |
+| server_Gap3_Delete |  | yes | checked (unmarshals a session handle and returns; Drongo returns) |
+| server_Gap3_establish_another |  | yes | n/a (Courier multiplexer re-registration (UNIX process per connection)) |
+| server_Gap3_Reset |  | yes | checked (returns; Drongo returns) |
+| t_snd_mediumup |  | yes | checked (mediumUp attention once the session is up (test create_for_the_administrator_turns_the_connection_into_a_terminal_session)) |
+| telnet |  | yes | checked (session loop: interrupt, areYouThere/iAmHere, cleanup attention answered with cleanup then the workstation's end, mediumDown ends (tests a_workstations_cleanup_is_answered_with_a_cleanup_and_its_end_with_the_end_reply, medium_down_from_the_workstation_ends_the_session)) |
+| wsname |  | yes | n/a (builds the workstation's name for the UNIX login record (utmp host)) |
 
 ## scsx-58adm: Executive (23/318)
 

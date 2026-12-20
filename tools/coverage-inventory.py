@@ -8,7 +8,8 @@ Usage: coverage-inventory.py DECOMP_DIR STATUS_FILE OUT_DIR
 DECOMP_DIR holds `mesatools info` listings (svc11-<config>/info.txt) and symbol lists of the
 SDS programs (sds12-<program>/symbols.txt, sds14-<program>/symbols.txt, `nm` format).
 STATUS_FILE says, a line each, `<module or function>\t<status>\t<note>`: what has been
-compared so far; everything else is `open`."""
+compared so far; everything else is `open`. An SDS function may be keyed `<program>:<function>`
+(e.g. `scsx-58adm:main`) for the one program, ahead of its bare name."""
 import os, re, sys
 
 decomp, status_file, out = sys.argv[1:4]
@@ -158,10 +159,13 @@ with open(os.path.join(out, 'sds-programs.md'), 'w') as f:
         names = sorted((a or set()) | (b or set()), key=str.lower)
         if not names:
             continue
-        done = sum(1 for n in names if status.get(n, ('open',))[0] in ('checked', 'n/a'))
+        # `<program>:<function>` (e.g. `scsx-58adm:main`) names one program's own function where
+        # the bare name is shared by several (main, or library code linked into each).
+        look = lambda n: status.get(f'{prog}:{n}') or status.get(n, ('open', ''))
+        done = sum(1 for n in names if look(n)[0] in ('checked', 'n/a'))
         f.write(f'## {prog}: {role} ({done}/{len(names)})\n\nDrongo: {drongo}\n\n| Function | SDS 12 | SDS 14 | Status |\n|---|---|---|---|\n')
         for n in names:
-            s, note = status.get(n, ('open', ''))
+            s, note = look(n)
             st = s if s != 'open' else '**open**'
             f.write(f'| {n} | {"yes" if a and n in a else ("stripped" if a is not None and not a else "")} | {"yes" if b and n in b else ""} | {st}{" (" + note + ")" if note else ""} |\n')
         f.write('\n')

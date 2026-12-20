@@ -1850,3 +1850,21 @@ CHStreamer	n/a	stream plumbing for list results
 CHStubImpl2	read	Clearinghouse client stub (program 2 calls and their errors); Drongo's client calls RetrieveItem, list and add procedures (xns/client tests)
 NSAddrImpl	n/a	network address formatting helpers
 StubImpl	read	Clearinghouse client stub core (retries on another Clearinghouse, WrongServer hints); Drongo's client asks the next Clearinghouse found
+gapbase-p3.v3:main	read	registers Gap3 (program 3, version 3) with the Courier multiplexer; Drongo's dispatcher serves GAP 2 and 3 (xns::gap::call)
+gapbase-p3.v3:telnet	checked	session loop: interrupt, areYouThere/iAmHere, cleanup attention answered with cleanup then the workstation's end, mediumDown ends (tests a_workstations_cleanup_is_answered_with_a_cleanup_and_its_end_with_the_end_reply, medium_down_from_the_workstation_ends_the_session)
+interrupt	checked	interrupt attention: p3.v3 flushes the pty and sends the terminal's interrupt; Drongo sends Ctrl-C to the terminal (xns::gap Session::attention)
+server_Gap3_Create	checked	Create: session parameters, two transports (service then teletype), service 0-3 else serviceNotFound; compared in COVERAGE (Remote System Administration)
+Gap3_Delete	checked	does nothing, as Drongo's (procedure 3 returns)
+Gap3_Reset	checked	does nothing, as Drongo's (procedure 0 returns)
+server_Gap3_Delete	checked	unmarshals a session handle and returns; Drongo returns
+server_Gap3_Reset	checked	returns; Drongo returns
+server_Gap3_establish_another	n/a	Courier multiplexer re-registration (UNIX process per connection)
+handle_child	n/a	UNIX child reaping (login process)
+get_pty_name	n/a	UNIX pseudo-terminal naming
+rmut	n/a	UNIX utmp entry removal at logout
+ptyflush	n/a	writes buffered network input to the pty
+netflush	n/a	writes buffered pty output to the connection; Drongo sends each output chunk as it comes (Session::poll)
+t_snd_mediumup	checked	mediumUp attention once the session is up (test create_for_the_administrator_turns_the_connection_into_a_terminal_session)
+wsname	n/a	builds the workstation's name for the UNIX login record (utmp host)
+gapbase-p3.v3:cour_active	n/a	Courier multiplexer library (UNIX transport); Drongo has its own Courier (xns::courier)
+gapbase-p3.v3:cour_quiet	n/a	Courier multiplexer library (UNIX transport); Drongo has its own Courier (xns::courier)

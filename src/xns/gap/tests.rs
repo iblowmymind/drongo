@@ -229,3 +229,43 @@ fn a_refused_create_tells_the_gateway_what_it_asked_for() {
     let got = gw.0.lock().unwrap().clone();
     assert_eq!(got, ["noCommunicationHardware: session type 22, RS-232-C line 4, teletype", "serviceNotFound: session type 22, service 9, teletype"]);
 }
+
+/// A Create for the Executive on a new connection, the medium-up read.
+fn opened() -> (Connection<Client>, Arc<Shouting>, Duration) {
+    let gw = Arc::new(Shouting::default());
+    let programs = programs(gw.clone());
+    let now = Duration::ZERO;
+    let first = from_ws(0, 0, (0x4321, 0), 0, 0, 20, &[]);
+    let mut c = Connection::open(&Packet::parse(&first).unwrap(), crate::SERVER_MAC, 0x77, Client { session: Courier::default(), programs }, now).unwrap();
+    let mut msg = Writer::default().word(3).word(3).done();
+    msg.extend(Writer::default().word(0).word(5).long(PROGRAM).word(3).word(2).bytes(&create(3, &[&[7, 0, 1], &[2]])).done());
+    let p = from_ws(0x10, 0, (0x4321, 0x77), 0, 0, 20, &msg);
+    let out = c.receive(&Packet::parse(&p).unwrap(), Duration::ZERO);
+    assert!(out.iter().any(|p| header(p).6 == [control::MEDIUM_UP]));
+    (c, gw, now)
+}
+
+#[test]
+fn a_workstations_cleanup_is_answered_with_a_cleanup_and_its_end_with_the_end_reply() {
+    // SDS 14 p3.v3: an attention cleanup from the workstation gets a
+    // cleanup back; the workstation then ends the connection.
+    let (mut c, _gw, mut now) = opened();
+    let p = from_ws(0x20, control::NONE, (0x4321, 0x77), 1, 0, 20, &[control::CLEANUP]);
+    let mut got: Vec<_> = c.receive(&Packet::parse(&p).unwrap(), Duration::ZERO).iter().map(|p| { let h = header(p); (h.0, h.1, h.6) }).collect();
+    got.extend(settle(&mut c, &mut now));
+    assert!(got.iter().any(|g| g.0 & 0x20 != 0 && g.2 == [control::CLEANUP]), "{got:?}");
+    assert!(!got.iter().any(|g| g.1 == SST_END), "the workstation, which began the ending, sends the end: {got:?}");
+    let p = from_ws(0, SST_END, (0x4321, 0x77), 2, 0, 20, &[]);
+    let out = c.receive(&Packet::parse(&p).unwrap(), now);
+    assert!(out.iter().any(|p| header(p).1 == spp::SST_END_REPLY), "end reply");
+}
+
+#[test]
+fn medium_down_from_the_workstation_ends_the_session() {
+    let (mut c, _gw, mut now) = opened();
+    let p = from_ws(0x20, control::NONE, (0x4321, 0x77), 1, 0, 20, &[control::MEDIUM_DOWN]);
+    let mut got: Vec<_> = c.receive(&Packet::parse(&p).unwrap(), Duration::ZERO).iter().map(|p| { let h = header(p); (h.0, h.1, h.6) }).collect();
+    got.extend(settle(&mut c, &mut now));
+    assert!(got.iter().any(|g| g.0 & 0x20 != 0 && g.2 == [control::CLEANUP]), "{got:?}");
+    assert!(got.iter().any(|g| g.1 == SST_END), "{got:?}");
+}

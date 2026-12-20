@@ -29,6 +29,7 @@ pub mod control {
     pub const I_AM_HERE: u8 = 0o305;
     pub const CLEANUP: u8 = 0o320;
     pub const MEDIUM_UP: u8 = 0o321;
+    pub const MEDIUM_DOWN: u8 = 0o322;
 }
 
 /// Service numbers a service transport names.
@@ -396,6 +397,20 @@ impl Stream for Session {
                 }
                 Vec::new()
             }
+            // The workstation ends the session (SDS 14 p3.v3 telnet's
+            // control handler): its cleanup is answered with a cleanup,
+            // and the workstation, which began the ending, then sends the
+            // connection's end, which the connection answers.
+            control::CLEANUP => {
+                if std::mem::replace(&mut self.ended, true) {
+                    return Vec::new();
+                }
+                self.term.keys = Keys::Bytes(std::sync::mpsc::channel().0);
+                vec![attention(control::CLEANUP)]
+            }
+            // The workstation's line went down: p3.v3 ends the session as
+            // when the terminal goes away.
+            control::MEDIUM_DOWN => self.end(),
             _ => Vec::new(),
         }
     }
