@@ -23,7 +23,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | FloppyImplPublicC | ServicesBaseConfig/FloppyImpl | 16 | src/floppy.rs | **open** |
 | FloppyImplPublicD | ServicesBaseConfig/FloppyImpl | 9 | src/floppy.rs | **open** |
 
-## Clearinghouse (2/71)
+## Clearinghouse (3/71)
 
 | Module | Configuration | Entries | Drongo | Status |
 |---|---|---|---|---|
@@ -48,7 +48,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | CHObjectHandler | DistSvcConfig/CHServer | 52 | src/chs, src/xns/clearinghouse.rs | **open** |
 | CHObjectHandlerGroups | DistSvcConfig/CHServer | 48 | src/chs, src/xns/clearinghouse.rs | **open** |
 | CHPolicyImpl | DistSvcConfig/CHServer | 51 | src/chs, src/xns/clearinghouse.rs | **open** |
-| CHReader | DistSvcConfig/CHServer | 35 | src/chs, src/xns/clearinghouse.rs | read (LookupObject, ListProperties flow; RetrieveItem/Members/IsMember open) |
+| CHReader | DistSvcConfig/CHServer | 35 | src/chs, src/xns/clearinghouse.rs | checked (access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open) |
 | CHSAnnouncer | CHSAnnouncer | 1 | src/server.rs | **open** |
 | CHSMessagesBImpl | DistSvcConfig/CHServer | 6 | src/chs, src/xns/clearinghouse.rs | **open** |
 | CHServerDispatcher | DistSvcConfig/CHServer | 27 | src/chs, src/xns/clearinghouse.rs | checked (procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)) |
@@ -707,7 +707,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | RealFnsImpl | DistSvcConfig/RealImpl | 17 | n/a (Mesa floating point) | **open** |
 | SCSMsgsImpl | ServicesBaseConfig/SCSKernelConfig | 6 | src/server.rs | **open** |
 | SegmentOpsImpl | ServicesBaseConfig/ClientOpsConfig | 43 | src/server.rs | **open** |
-| SelfRegImpl | ServicesBaseConfig/SelfRegConfig | 43 | src/server.rs (register_server) | **open** |
+| SelfRegImpl | ServicesBaseConfig/SelfRegConfig | 43 | src/server.rs (register_server) | read (self-registered properties: 4, 10066, 8, own property with description) |
 | SelfRegMessagesImpl | ServicesBaseConfig/SelfRegConfig | 3 | src/server.rs (register_server) | **open** |
 | ServerInfoImpl | ServicesBaseConfig/NetMgtClientConfig | 20 | src/xns/client.rs | **open** |
 | ServerLogImpl | DistSvcConfig/LogConfig | 20 | src/server.rs (log) | **open** |
