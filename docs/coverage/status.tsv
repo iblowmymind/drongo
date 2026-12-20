@@ -2720,3 +2720,13 @@ EchoTestImpl	read	questions as Drongo asks them (checked earlier); result lines 
 ListNetworkServersImpl	read	Clearinghouse enumeration of servers with address and description, as Drongo List Servers
 SMOperatorSupport	checked	name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
 ServerMonitorSupport	n/a	Courier descriptions of the Server Monitor records for its database and backup (Drongo keeps sms/config.db)
+FloppyImplPrivate	read	Pilot floppy driver internals (channel, space, bad pages); Drongo reads images only, with the same sector-nine (0xC30C) and file-list (0xB2CB) seals
+FloppyImplPublicA	read	Pilot Floppy interface (open, files, leaders, version 0x32CB records); Drongo reads files from an image, never writes or formats
+FloppyImplPublicB	read	Pilot Floppy file read/write paths; Drongo only reads
+FloppyImplPublicC	read	Pilot Floppy volume operations (format, marker pages 0xCCF3); not built, images are read-only
+FloppyImplPublicD	read	Pilot Floppy file list maintenance; not built, images are read-only
+AccessListImpl	read	access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
+AccessCacheImpl	read	per-session cache of up to 16 names and membership answers; Drongo asks its store each time
+FileOpsAImpl	read	Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl	read	Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsCImpl	read	Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced

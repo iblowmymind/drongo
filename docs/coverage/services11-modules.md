@@ -17,11 +17,11 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 
 | Module | Configuration | Entries | Drongo | Status |
 |---|---|---|---|---|
-| FloppyImplPrivate | ServicesBaseConfig/FloppyImpl | 24 | src/floppy.rs | **open** |
-| FloppyImplPublicA | ServicesBaseConfig/FloppyImpl | 42 | src/floppy.rs | **open** |
-| FloppyImplPublicB | ServicesBaseConfig/FloppyImpl | 9 | src/floppy.rs | **open** |
-| FloppyImplPublicC | ServicesBaseConfig/FloppyImpl | 16 | src/floppy.rs | **open** |
-| FloppyImplPublicD | ServicesBaseConfig/FloppyImpl | 9 | src/floppy.rs | **open** |
+| FloppyImplPrivate | ServicesBaseConfig/FloppyImpl | 24 | src/floppy.rs | read (Pilot floppy driver internals (channel, space, bad pages); Drongo reads images only, with the same sector-nine (0xC30C) and file-list (0xB2CB) seals) |
+| FloppyImplPublicA | ServicesBaseConfig/FloppyImpl | 42 | src/floppy.rs | read (Pilot Floppy interface (open, files, leaders, version 0x32CB records); Drongo reads files from an image, never writes or formats) |
+| FloppyImplPublicB | ServicesBaseConfig/FloppyImpl | 9 | src/floppy.rs | read (Pilot Floppy file read/write paths; Drongo only reads) |
+| FloppyImplPublicC | ServicesBaseConfig/FloppyImpl | 16 | src/floppy.rs | read (Pilot Floppy volume operations (format, marker pages 0xCCF3); not built, images are read-only) |
+| FloppyImplPublicD | ServicesBaseConfig/FloppyImpl | 9 | src/floppy.rs | read (Pilot Floppy file list maintenance; not built, images are read-only) |
 
 ## Clearinghouse (38/71)
 
@@ -639,9 +639,9 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 
 | Module | Configuration | Entries | Drongo | Status |
 |---|---|---|---|---|
-| AccessCacheImpl | ServicesBaseConfig/ClientOpsConfig | 27 | src/server.rs | **open** |
+| AccessCacheImpl | ServicesBaseConfig/ClientOpsConfig | 27 | src/server.rs | read (per-session cache of up to 16 names and membership answers; Drongo asks its store each time) |
 | AccessFloppyImpl | ServicesBaseConfig | 15 | src/server.rs | n/a (floppy drive access) |
-| AccessListImpl | ServicesBaseConfig/ClientOpsConfig | 30 | src/server.rs | **open** |
+| AccessListImpl | ServicesBaseConfig/ClientOpsConfig | 30 | src/server.rs | read (access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries) |
 | BNodeImpl | ServicesBaseConfig/IndexConfig | 16 | src/volumes.rs | n/a (B-tree pages of the Pilot file store's directory index) |
 | BWSMessagesImpl | ServicesBaseConfig/PFConfig | 3 | src/volumes.rs | n/a (product factoring texts (software options, out of scope)) |
 | BackstopNubImplNS | ServicesBaseConfig | 4 | src/server.rs | n/a (backstop log writer) |
@@ -654,9 +654,9 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | DummyPilotClientImpl | ServicesBaseConfig | 2 | src/server.rs | n/a (Pilot client stub) |
 | ExtendedStringImpl | ServicesBaseConfig | 10 | src/server.rs | n/a (string library) |
 | FSAndVolErrorMessagesImpl | ServicesBaseConfig/ServicesErrorConfig | 3 | src/server.rs | n/a (texts for Pilot file and volume errors) |
-| FileOpsAImpl | ServicesBaseConfig/ClientOpsConfig | 67 | src/server.rs | **open** |
-| FileOpsBImpl | ServicesBaseConfig/ClientOpsConfig | 68 | src/server.rs | **open** |
-| FileOpsCImpl | ServicesBaseConfig/ClientOpsConfig | 27 | src/server.rs | **open** |
+| FileOpsAImpl | ServicesBaseConfig/ClientOpsConfig | 67 | src/server.rs | read (Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)) |
+| FileOpsBImpl | ServicesBaseConfig/ClientOpsConfig | 68 | src/server.rs | read (Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)) |
+| FileOpsCImpl | ServicesBaseConfig/ClientOpsConfig | 27 | src/server.rs | read (Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced) |
 | FilingSessionAImpl | ServicesBaseConfig/LockConfig | 24 | src/server.rs | n/a (local filing sessions over the Pilot file store) |
 | FilingSessionBImpl | ServicesBaseConfig/LockConfig | 35 | src/server.rs | n/a (local filing sessions over the Pilot file store) |
 | IeeeFloatA | DistSvcConfig/RealImpl | 8 | n/a (Mesa floating point) | n/a (Mesa floating point) |
