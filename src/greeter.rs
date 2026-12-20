@@ -103,6 +103,7 @@ fn answer(server: &Arc<Server>, c: std::net::TcpStream, port: &Port) {
     stats.connections.fetch_add(1, Ordering::Relaxed);
     let _ = c.set_nonblocking(false);
     if let Ok(mut t) = Telnet::new(c) {
+        let mut t = crate::cms::TappedTerm { inner: &mut t, tap: crate::cms::Tap::new(server.cms.clone(), port.line) };
         let _ = greet(server, &mut t, port);
     }
     stats.in_use.store(0, Ordering::Relaxed);

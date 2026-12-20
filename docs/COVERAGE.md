@@ -302,7 +302,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Run Files |  | yes |  | done (refuses: Drongo runs no Mesa programs) |
 | Run Scavenger |  | yes |  | done (at the interrupt) |
 | Run Service | yes | yes |  | done |
-| Save Log | yes |  |  | **missing** (Communications Monitoring Service, not yet in Drongo) |
+| Save Log | yes |  |  | done (Communications Monitoring Service, manual-sourced) |
 | Scavenge | yes | yes |  | done (Drongo volume checks; logs in fs/scavenger/) |
 | Scavenge Volume | yes |  |  | n/a (Services 10 name of Scavenge) |
 | Set Authentication Level |  | yes |  | **missing** |
@@ -313,21 +313,21 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Set Flow Control | yes |  |  | done (Interactive Terminal Service user command) |
 | Set Formatting Options | yes |  |  | done (Interactive Terminal Service user command) |
 | Set Interpretation | yes |  |  | done (Remote Batch Service, manual-sourced) |
-| Set Log Attributes | yes |  |  | **missing** |
-| Set Log Name | yes |  |  | **missing** |
-| Set Monitoring Profile | yes |  |  | **missing** |
+| Set Log Attributes | yes |  |  | done (Communications Monitoring Service, manual-sourced) |
+| Set Log Name | yes |  |  | done (Communications Monitoring Service, manual-sourced) |
+| Set Monitoring Profile | yes |  |  | done (Communications Monitoring Service, manual-sourced) |
 | Set Parameters | yes |  |  | done |
 | Set Printing Options | yes |  |  | done (Interactive Terminal Service user command) |
-| Set Protocol | yes |  |  | **missing** |
+| Set Protocol | yes |  |  | done (Communications Monitoring Service, manual-sourced) |
 | Set Readers |  | yes |  | **missing** |
 | Set Remote Directory | yes | yes |  | done (coresident or another server's, found through the Clearinghouse) |
-| Set Remote Log Handling | yes |  |  | **missing** |
+| Set Remote Log Handling | yes |  |  | done (Communications Monitoring Service, manual-sourced) |
 | Set Resources |  |  |  | done (Drongo, ITS context: the non-normal startup questions of Run Service) |
 | Set Software Options | yes | yes |  | out of scope (owner: no software options) |
 | Set Target Print Service | yes |  |  | done (Formatting Print Service, manual-sourced) |
 | Set Tracing | yes |  |  | done (ITS context) |
 | Set Writers |  | yes |  | **missing** |
-| Show Active Log | yes |  |  | **missing** |
+| Show Active Log | yes |  |  | done (Communications Monitoring Service, Drongo's words) |
 | Show Activity | yes |  |  | done |
 | Show Backstop Log |  | yes |  | done |
 | Show Backup Index | yes |  |  | done |
@@ -343,12 +343,12 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Show Group Access | yes |  |  | done |
 | Show History | yes |  |  | done |
 | Show Interpretation | yes |  |  | done (Remote Batch Service, manual-sourced) |
-| Show Log | yes |  |  | **missing** |
+| Show Log | yes |  |  | done (Communications Monitoring Service, manual-sourced) |
 | Show Logged On User | yes | yes | yes | done |
 | Show Mail Service |  |  |  | done |
 | Show Message Lengths | yes |  |  | done |
 | Show Monitored Server Statistics | yes | yes |  | done |
-| Show Monitoring Profile | yes |  |  | **missing** |
+| Show Monitoring Profile | yes |  |  | done (Communications Monitoring Service, Drongo's layout) |
 | Show Network |  |  |  | done |
 | Show Organization | yes |  |  | done |
 | Show Other Servers | yes |  |  | done |
@@ -371,12 +371,12 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Shutdown Printer | yes |  |  | done |
 | Start | yes |  |  | done |
 | Start Circuit | yes |  |  | done |
-| Start Communication | yes |  |  | **missing** |
+| Start Communication | yes |  |  | done (Start Communications Monitoring Service) |
 | Start Diagnostic |  |  |  | done |
 | Start Fujitsu 6650 Emulation |  | yes |  | **missing** |
 | Start Hitachi 560 Emulation |  | yes |  | **missing** |
 | Start IBM 3270 Emulation | yes | yes |  | **missing** |
-| Start Logging | yes |  |  | **missing** |
+| Start Logging | yes |  |  | done (Communications Monitoring Service, manual-sourced) |
 | Start NEC 6300 Emulation |  | yes |  | **missing** |
 | Start Printing | yes |  |  | done |
 | Start Queuing | yes |  |  | done |
@@ -387,7 +387,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Stop | yes |  |  | done |
 | Stop Backup | yes |  |  | done |
 | Stop Circuit | yes |  |  | done |
-| Stop Communication | yes |  |  | **missing** |
+| Stop Communication | yes |  |  | done (Stop Communications Monitoring Service) |
 | Stop Fujitsu 6650 Emulation |  | yes |  | **missing** |
 | Stop Hitachi 560 Emulation |  | yes |  | **missing** |
 | Stop IBM 3270 Emulation | yes | yes |  | **missing** |
@@ -410,14 +410,13 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 ### Missing commands by service
 
 - Test (diagnostics): none left. Echo, List Servers, Floppy (the inserted image), CIU and Terminal were added; Dialer and RS232C answer that the hardware is absent.
-- Server: Save Log goes with the Communications Monitoring Service.
 - Clearinghouse: none left. Deactivate is the Services 10 booklet's name for Deactivate Service (done).
 - File Service: none left (List Contents is a Remote Batch Service command).
 - Mail Service: Add/Change/Delete/List/Show Foreign Gateway(s), Add/Delete/List Foreign Domain(s), Expunge Mail Gateway.
 - Print Service: none left.
-- External Communication Service: Set Flow Control, Set Protocol, IBM 3270, Siemens 9750, Fujitsu 6650, Hitachi 560, NEC 6300 and Univac 50 hosts and emulation.
+- External Communication Service: IBM 3270, Siemens 9750, Fujitsu 6650, Hitachi 560, NEC 6300 and Univac 50 hosts and emulation.
 - Internetwork Routing Service: Add/Delete X.25 Network.
-- Services not yet in Drongo: Communications Monitoring Service, Librarian Service.
+- Services not yet in Drongo: Librarian Service.
 - SDS 14 only: List/Start/Stop/Delete Trace, Show Server, Unregister Server.
 
 ## Behaviour by service
@@ -523,6 +522,16 @@ No Print Service code exists in any source (Services 11.2 floppies, SDS 12, SDS 
 - GetPrinterProperties and media in GetPrinterStatus report the target's papers, stapling and two-sided copy, so workstation printer icons see the target's options.
 - Query Target Print Service shows the Clearinghouse name, network address, spooler, formatter and printer states and the paper handling, as the Maintenance Guide's example, and keeps the paper handling. Show Status shows "Printing option: Formatting Print Service", the target, its paper handling and the forwarding status.
 - Not done: the FPS's own formatting (Services 10 decomposed masters into a secondary Interpress master for the 9700/8700; Drongo forwards the master as it came). Delete Target Print Service is Drongo's (Services chose the printing option at installation).
+
+### Communications Monitoring Service
+
+No CMS code exists in any source (Services 11.2 floppies, SDS 12, SDS 14; Services 11 only names it in the Clearinghouse's property list and the installation menu), so this follows the Communications Monitoring Service 10.0 booklet (610E02870) and the 1988 Maintenance Guide (chapter 17). Code check: none possible; recorded as manual-sourced.
+
+- Executive (CMS>): Help, Register and Rename Communications Monitoring Service (while stopped), Save Log, Set Log Attributes, Set Log Name, Set Monitoring Profile, Set Protocol, Set Remote Log Handling, Show Active Log, Show Log, Show Monitoring Profile, Show Statistics (only while the protocol is SNA), Start and Stop Communications Monitoring Service, Start and Stop Logging, with the booklet's prompts ("Select protocol to be monitored", "possible product option(s)", "Select protocol level", "Amount of data bytes to record" 40-600, "Maximum number of entries" 100-200, "Log file comment" up to 100 characters, "Include Statistics in log?", "Specify display format", "Choose RS232C port to monitor", "Log name", "Backup log automatically?", "Remote Directory", "Maximum number of logs stored", "Store every Nth log", the Confirm questions) and messages (Monitoring Profile Set., Protocol information set., Log attributes set., Log Name Set., Logging Stopped., Log # n started at, the Profile ERROR line-number messages, Completing outstanding file operation ...Done., `<file + time stamp>... stored.`, Monitoring profile information may not be changed..., SNA/X25 software not loaded.). Every Set command and Show Log stop logging; logging never starts by itself.
+- First start: "Enter service name", "Enter service description", "Confirm", then registration ("A new Clearinghouse entry was (not) created."). The entry carries the address list and the CMS property; its number is Drongo's (10026): Services 11 names "Communications Monitoring Service" among its properties but no CHEntries list found gives the number. The CMS gets a password of its own so it files remote logs as itself (the booklet: add it to the remote directory's access list).
+- Logging: two working logs of entries of at most the profile's bytes; transfers in one direction within 20 ms share an entry (Drongo's, so a line's characters read as transducer Gets and Puts as in Appendix C). A full log goes to the local log file (the log name, in the working directory) and logging carries on in the other; with auto-logging every Nth local file is also stored in the remote directory as the log name plus a time stamp, until the maximum number of logs (the filing threshold); a directory that fails turns auto-logging off ("Profile ERROR found in Remote Directory...auto logging disabled."). The banner follows Appendix C; Hardware names Drongo's host.
+- Lines: the External Communication Service's ports (host bridges, dial-in callers) and the local port (line 0) of the Remote Batch and 850/860 Gateway Services. Display formats HEX, OCTAL, ASCII (seven bits, control characters by name as in `<CRLF>`) and EBCDIC.
+- Not done: SNA and X.25 monitoring. Drongo has no SNA (3270 SNA emulation) or X.25 software, so Start Logging and Show Statistics answer "SNA software not loaded." / "X25 software not loaded.", as the booklet does when that software is missing.
 
 ### Server Monitor
 

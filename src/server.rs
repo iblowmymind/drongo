@@ -139,6 +139,9 @@ pub struct Server {
     pub rbs: crate::rbs::Store,
     /// The 850/860 Gateway Service's name and configuration (`gws/`).
     pub gws: crate::gws::Store,
+    /// The Communications Monitoring Service's name, monitoring profile and
+    /// working logs (`cms/`).
+    pub cms: Arc<crate::cms::Store>,
     /// The File Service's connections and statistics (Show Activity,
     /// Show Statistics).
     pub filing_activity: Arc<crate::xns::filing::activity::Activity>,
@@ -220,6 +223,7 @@ impl Server {
         let its = crate::its::Store::open(&prefix.path("its"))?;
         let rbs = crate::rbs::Store::open(&prefix.path("rbs"))?;
         let gws = crate::gws::Store::open(&prefix.path("gws"))?;
+        let cms = Arc::new(crate::cms::Store::open(&prefix.path("cms"))?);
         let s = Arc::new_cyclic(|me| Server {
             prefix,
             chs,
@@ -233,6 +237,7 @@ impl Server {
             its,
             rbs,
             gws,
+            cms,
             filing_activity: Arc::default(),
             directory_counters: Arc::default(),
             ethernet: Arc::default(),
@@ -244,6 +249,7 @@ impl Server {
             execs: Mutex::new(std::collections::VecDeque::new()),
             me: me.clone(),
         });
+        s.cms.attach(Arc::downgrade(&s));
         let me = Arc::downgrade(&s);
         s.spool.set_client(
             &s.client,
@@ -653,6 +659,13 @@ impl Server {
                     }
                 });
             }
+            Service::CommunicationsMonitoring => {
+                // Logging never starts by itself, even after a restart.
+                if let Some((name, description)) = self.cms.name() {
+                    let _ = crate::exec::cms::register(self, &Name::parse(&name, &Name::default()), &description);
+                }
+                self.log(crate::cms::SOURCE, "CMS: Communications Monitoring Service is started.");
+            }
             Service::Gateway => {
                 if let (Some((name, description)), Some(me)) = (self.gws.name(), self.me.upgrade()) {
                     let _ = crate::exec::gws::register(self, &Name::parse(&name, &Name::default()), &description);
@@ -674,6 +687,10 @@ impl Server {
         }
         if s == Service::Gateway {
             self.gws.stop(false);
+        }
+        if s == Service::CommunicationsMonitoring {
+            self.cms.stop_logging();
+            self.log(crate::cms::SOURCE, "Communications Monitoring Service is stopped.");
         }
         if s == Service::ExternalCommunication {
             self.ecs.stop_listening();
@@ -1161,7 +1178,7 @@ impl crate::xns::gap::Gateway for Gateway {
                 std::thread::Builder::new()
                     .name("rs232c line".into())
                     .spawn(move || {
-                        crate::ecs::bridge(port.host, key_rx, out_tx, stats.clone());
+                        crate::ecs::bridge(port.host, key_rx, out_tx, stats.clone(), crate::cms::Tap::new(server.cms.clone(), n));
                         stats.in_use.store(0, std::sync::atomic::Ordering::Relaxed);
                     })
                     .map_err(|_| Refusal::ServiceTooBusy)?;

@@ -57,7 +57,7 @@ fn a_bridged_session_reaches_its_host_and_telnet_options_are_answered_not_shown(
     let (out, output) = std::sync::mpsc::channel();
     let stats = Arc::new(Statistics::default());
     let s2 = stats.clone();
-    let t = std::thread::spawn(move || bridge(host, key_rx, out, s2));
+    let t = std::thread::spawn(move || bridge(host, key_rx, out, s2, crate::cms::Tap::default()));
     let shown: Vec<u8> = output.recv_timeout(std::time::Duration::from_secs(3)).unwrap();
     assert_eq!(shown, b"login:");
     keys.send(b'm').unwrap();
@@ -75,7 +75,7 @@ fn a_bridged_session_reaches_its_host_and_telnet_options_are_answered_not_shown(
 fn an_unreachable_host_is_reported_and_the_session_ends() {
     let (_keys, key_rx) = std::sync::mpsc::channel();
     let (out, output) = std::sync::mpsc::channel();
-    bridge("127.0.0.1:1".into(), key_rx, out, Arc::default());
+    bridge("127.0.0.1:1".into(), key_rx, out, Arc::default(), crate::cms::Tap::default());
     let said: Vec<u8> = output.iter().flatten().collect();
     assert!(String::from_utf8_lossy(&said).contains("medium connection failed"));
 }

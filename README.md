@@ -94,6 +94,7 @@ sms/config.db     Server Monitor Service: monitored servers, who is told
 its/config.db     Interactive Terminal Service: resources, name, profiles of users without an ITS User Profiles drawer
 rbs/config.db     Remote Batch Service: name, RS-232-C port and communication partners
 gws/config.db     850/860 Gateway Service: name, mail clerk and port
+cms/config.db     Communications Monitoring Service: name and monitoring profile
 boot/             the Boot Service's working directory, BootService.profile
 time/  log/       the Time Service's state, the server log files
 ```
@@ -122,6 +123,7 @@ prefix's `secret.key`.
 | Interactive Terminal Service | Mail, filing (with XModem) and printing for plain terminals, over Telnet at the ITS Address (default port 3336) or GAP. |
 | Remote Batch Service | Jobs between file drawers and an IBM host as a 2770, 2780 or 3780 over bisync, the line a TCP connection as Hercules' 2703 BSC adapter carries it. |
 | 850/860 Gateway Service | Dial-in mail for Xerox 850 and 860 word processors over bisync: documents go to a mail clerk, polls fetch a user's mail. |
+| Communications Monitoring Service | Logs what crosses one RS-232-C line (ECS ports, the RBS/GWS local port) in HEX, octal, ASCII or EBCDIC, with auto-logging to a file drawer. |
 | Internetwork Routing Service | Joins networks: circuits between Drongo servers over TCP, routing information every 30 seconds. |
 | Pup | FTP, Leaf, Grapevine mail, name and time lookup, EFTP and Pup boot for the Alto, Dolphin and Dorado. |
 

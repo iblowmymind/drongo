@@ -63,6 +63,9 @@ pub mod property {
     pub const USER_PASSWORD: u32 = 20101;
     /// The Services 10 Boot Service and others with no CHEntries name.
     pub const BOOT_SERVICE: u32 = 10025;
+    /// Drongo's number for the Communications Monitoring Service, which
+    /// Services 11 names but no CHEntries list numbers.
+    pub const COMMUNICATIONS_MONITORING_SERVICE: u32 = 10026;
 }
 
 /// A string as an item holds it (Courier: its length, then its bytes).

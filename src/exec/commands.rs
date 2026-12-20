@@ -449,6 +449,9 @@ fn run_service(s: &mut Session) -> Outcome {
                 if svc == Service::Gateway {
                     super::gws::on_start(s)?;
                 }
+                if svc == Service::CommunicationsMonitoring {
+                    super::cms::on_start(s)?;
+                }
             }
             Err(_) => s.say(&format!("{} not run.", svc.name()))?,
         }
@@ -463,6 +466,7 @@ fn start_service(s: &mut Session) -> Outcome {
         match s.server.start_service(svc) {
             Ok(()) if svc == Service::RemoteBatch => super::rbs::on_start(s)?,
             Ok(()) if svc == Service::Gateway => super::gws::on_start(s)?,
+            Ok(()) if svc == Service::CommunicationsMonitoring => super::cms::on_start(s)?,
             Ok(()) => {}
             Err(e) => s.say(refusal(e))?,
         }

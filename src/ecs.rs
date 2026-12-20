@@ -318,9 +318,10 @@ impl Ports {
 }
 
 /// Bridge a terminal session to a host: keys go to it, what it sends comes
-/// back, counted in `stats`.  A host that can't be reached is said so,
+/// back, counted in `stats` and passed through `tap` (the host is on the
+/// line: what goes to it is put, what comes from it is got).  A host that can't be reached is said so,
 /// as the Communication Services messages word it.
-pub fn bridge(host: String, keys: std::sync::mpsc::Receiver<u8>, out: std::sync::mpsc::Sender<Vec<u8>>, stats: Arc<Statistics>) {
+pub fn bridge(host: String, keys: std::sync::mpsc::Receiver<u8>, out: std::sync::mpsc::Sender<Vec<u8>>, stats: Arc<Statistics>, tap: crate::cms::Tap) {
     let addr = std::net::ToSocketAddrs::to_socket_addrs(&host.as_str()).ok().and_then(|mut a| a.next());
     let conn = addr.and_then(|a| std::net::TcpStream::connect_timeout(&a, std::time::Duration::from_secs(10)).ok());
     let Some(conn) = conn else {
@@ -332,6 +333,7 @@ pub fn bridge(host: String, keys: std::sync::mpsc::Receiver<u8>, out: std::sync:
     let _ = conn.set_nodelay(true);
     let Ok(mut to_host) = conn.try_clone() else { return };
     let stats2 = stats.clone();
+    let tap2 = tap.clone();
     // Once the host speaks Telnet, what is typed goes as Telnet data.
     let telnet_host = Arc::new(AtomicBool::new(false));
     let speaks = telnet_host.clone();
@@ -340,6 +342,7 @@ pub fn bridge(host: String, keys: std::sync::mpsc::Receiver<u8>, out: std::sync:
             let mut b = vec![k];
             b.extend(keys.try_iter());
             stats2.sent.fetch_add(b.len() as u64, Ordering::Relaxed);
+            tap2.put(&b);
             let b = if speaks.load(Ordering::Relaxed) { telnet_data(&b) } else { b };
             if to_host.write_all(&b).is_err() {
                 break;
@@ -362,6 +365,7 @@ pub fn bridge(host: String, keys: std::sync::mpsc::Receiver<u8>, out: std::sync:
                     break;
                 }
                 stats.received.fetch_add(data.len() as u64, Ordering::Relaxed);
+                tap.get(&data);
                 if !data.is_empty() && out.send(data).is_err() {
                     break;
                 }

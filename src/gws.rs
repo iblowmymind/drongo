@@ -279,7 +279,8 @@ fn text_of(f: &bsc::Received) -> String {
 /// One caller.
 fn session(server: &Arc<Server>, c: &Config, mut line: TcpStream, stop: &AtomicBool) {
     server.gws.stats().sessions += 1;
-    let mut st = Station { line: &mut line, primary: false, counts: bsc::Counts::default() };
+    let mut tapped = crate::cms::TappedLine { inner: &mut line, tap: crate::cms::Tap::new(server.cms.clone(), crate::cms::LOCAL_LINE) };
+    let mut st = Station { line: &mut tapped, primary: false, counts: bsc::Counts::default() };
     let mut identified = false;
     while !stop.load(Ordering::SeqCst) {
         match bsc::read_frame(st.line, TIMEOUT) {

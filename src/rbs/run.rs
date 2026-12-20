@@ -142,7 +142,8 @@ fn session(server: &Arc<Server>, p: &Partner, mut line: TcpStream, stop: &Atomic
         s.connected_since = Some(began);
     }
     log(server, &format!("Communication session started with {}", p.name));
-    let mut st = Station { line: &mut line, primary: p.station == StationType::Primary, counts: bsc::Counts::default() };
+    let mut tapped = crate::cms::TappedLine { inner: &mut line, tap: crate::cms::Tap::new(server.cms.clone(), crate::cms::LOCAL_LINE) };
+    let mut st = Station { line: &mut tapped, primary: p.station == StationType::Primary, counts: bsc::Counts::default() };
     let mut ok = true;
     if let (Peer::Mainframe, Some((on, _))) = (p.peer, &p.signon) {
         ok = send_files(server, p, &mut st, &[records_blocks(p, &[on.as_bytes().to_vec()], true)]).is_ok();
