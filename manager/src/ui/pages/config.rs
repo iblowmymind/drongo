@@ -34,6 +34,13 @@ pub fn check(kind: &Kind, v: &str) -> Option<String> {
     }
 }
 
+/// Whether an entry is on the page: it matches the filter, and it is not
+/// the processor number, which the server makes and nobody running it
+/// needs to see or change.
+pub fn shown(e: &ProfileEntry, filter: &str) -> bool {
+    e.kind != Kind::Processor && kit::matches(filter, &format!("{} {} {}", e.section, e.entry, e.value))
+}
+
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     if st.profile.poll(here.conn) {
         st.edits.clear();
@@ -96,7 +103,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
             });
             list.clear();
         };
-        for e in entries.iter().filter(|e| kit::matches(&st.filter, &format!("{} {} {}", e.section, e.entry, e.value))) {
+        for e in entries.iter().filter(|e| shown(e, &st.filter)) {
             if e.section != section {
                 flush(ui, &section, &mut list, &mut st.edits);
                 section = e.section.clone();
@@ -144,6 +151,14 @@ fn entry(ui: &mut egui::Ui, e: &ProfileEntry, edits: &mut BTreeMap<(String, Stri
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_processor_number_is_never_on_the_page() {
+        let entry = |name: &str, kind: Kind| ProfileEntry { section: "Server".into(), entry: name.into(), value: "1".into(), default: String::new(), kind };
+        assert!(!shown(&entry("Processor Number", Kind::Processor), ""));
+        assert!(shown(&entry("Network Number", Kind::Number { min: 1, max: 9 }), ""));
+        assert!(!shown(&entry("Network Number", Kind::Number { min: 1, max: 9 }), "printer"), "the filter still applies");
+    }
 
     #[test]
     fn values_are_checked_by_kind_before_they_are_sent() {

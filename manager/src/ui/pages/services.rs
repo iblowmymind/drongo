@@ -58,6 +58,9 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     });
     widgets::page(ui, |ui| {
         widgets::card(ui, "", |ui| {
+            if on_count == 0 {
+                widgets::hint(ui, "Nothing runs on this server yet. Turn on the services it should offer; each one's page appears in the sidebar once it is on.");
+            }
             widgets::hint(ui, "A service that is turned off doesn't run, even after a restart. Stop pauses a service until you start it again.");
         });
         for s in snap.services.clone() {

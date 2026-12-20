@@ -63,6 +63,12 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         }
     });
     widgets::page(ui, |ui| {
+        if printers.is_empty() {
+            widgets::card(ui, "No printers yet", |ui| {
+                widgets::hint(ui, "Workstations print to a printer of this server, and each printer saves what it prints as PDF. Add one with Add Printer, named as workstations should see it.");
+            });
+            return;
+        }
         let cols = printers.len().clamp(1, 3);
         for row in printers.chunks(cols) {
             ui.columns(cols, |c| {

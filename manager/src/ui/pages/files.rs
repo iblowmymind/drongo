@@ -49,13 +49,22 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     let drawers: usize = volumes.iter().map(|v| v.drawers.len()).sum();
     let pages: u64 = volumes.iter().flat_map(|v| &v.drawers).map(|d| d.pages).sum();
     kit::header(ui, "File Service", &format!("{} volume{}, {drawers} drawer{}, {} pages", volumes.len(), kit::plural(volumes.len()), kit::plural(drawers), kit::count(pages as f64)), |ui| {
-        if here.button(ui, "fs.drawer.add", "Add Drawer…") {
+        if !volumes.is_empty() && here.button(ui, "fs.drawer.add", "Add Drawer…") {
             st.dialog = Dialog::Drawer { name: String::new(), owner: String::new(), limit: 0 };
         }
         if here.button(ui, "fs.volume.create", "New Volume…") {
             st.dialog = Dialog::Volume { name: String::new() };
         }
     });
+    if volumes.is_empty() {
+        widgets::page(ui, |ui| {
+            widgets::card(ui, "No volumes yet", |ui| {
+                widgets::hint(ui, "Files live in drawers on a volume. Make a volume with New Volume, put it online so users can reach it, then add a drawer for each user or group.");
+            });
+        });
+        dialogs(ui.ctx(), here, st);
+        return;
+    }
     kit::tabs(ui, &[(Tab::Drawers, "Volumes and Drawers"), (Tab::Browse, "Browse Files")], &mut st.tab);
     ui.add_space(4.);
     if st.tab == Tab::Browse {
