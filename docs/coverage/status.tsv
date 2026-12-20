@@ -996,7 +996,6 @@ to_external_handle	checked	handles: invalid HandleError [invalid], null where di
 from_external_handle	checked	handles: invalid HandleError [invalid], null where disallowed [nullDisallowed] (Service::handle)
 get_file_handle	checked	handles: invalid HandleError [invalid], null where disallowed [nullDisallowed] (Service::handle)
 get_null_handle	checked	handles: invalid HandleError [invalid], null where disallowed [nullDisallowed] (Service::handle)
-check_against_null_handle	checked	handles: invalid HandleError [invalid], null where disallowed [nullDisallowed] (Service::handle)
 get_handle_from_fid	checked	Open by fileID, name and version, pathname (Service::identify, parse_pathname; test open_in_a_directory_needs_a_name_pathname_or_file_id_and_passes_over_other_attributes, a_file_id_opens_its_file_whatever_parent_id_comes_with_it)
 complete_handle_from_pathname	checked	Open by fileID, name and version, pathname (Service::identify, parse_pathname; test open_in_a_directory_needs_a_name_pathname_or_file_id_and_passes_over_other_attributes, a_file_id_opens_its_file_whatever_parent_id_comes_with_it)
 find_if_is_directory	checked	Open by fileID, name and version, pathname (Service::identify, parse_pathname; test open_in_a_directory_needs_a_name_pathname_or_file_id_and_passes_over_other_attributes, a_file_id_opens_its_file_whatever_parent_id_comes_with_it)
@@ -1211,3 +1210,98 @@ register_file	n/a	not called or log plumbing
 release	n/a	not called or log plumbing
 ChangeValue	n/a	not called or log plumbing
 is_correct_login	n/a	not called or log plumbing
+Filing4_ChangeAttributes	n/a	Filing client stubs linked in, not called by the server
+Filing4_ChangeAttributes_Server	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+Filing4_ChangeAttributes_Stub	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+Filing4_ChangeControls	n/a	Filing client stubs linked in, not called by the server
+Filing4_ChangeControls_Server	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+Filing4_ChangeControls_Stub	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+Filing4_Close	n/a	Filing client stubs linked in, not called by the server
+Filing4_Close_Server	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+Filing4_Close_Stub	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+Filing4_Continue	n/a	Filing client stubs linked in, not called by the server
+Filing4_Continue_Server	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+Filing4_Continue_Stub	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+Filing4_Copy	n/a	Filing client stubs linked in, not called by the server
+Filing4_Copy_Server	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+Filing4_Copy_Stub	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+Filing4_Create	n/a	Filing client stubs linked in, not called by the server
+Filing4_Create_Server	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+Filing4_Create_Stub	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+Filing4_Delete	n/a	Filing client stubs linked in, not called by the server
+Filing4_Delete_Server	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+Filing4_Delete_Stub	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+Filing4_Deserialize	n/a	Filing client stubs linked in, not called by the server
+Filing4_Deserialize_Server	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+Filing4_Deserialize_Stub	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+Filing4_Find	n/a	Filing client stubs linked in, not called by the server
+Filing4_Find_Server	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+Filing4_Find_Stub	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+Filing4_GetAttributes	n/a	Filing client stubs linked in, not called by the server
+Filing4_GetAttributes_Server	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+Filing4_GetAttributes_Stub	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+Filing4_GetControls	n/a	Filing client stubs linked in, not called by the server
+Filing4_GetControls_Server	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+Filing4_GetControls_Stub	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+Filing4_List	n/a	Filing client stubs linked in, not called by the server
+Filing4_List_Server	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+Filing4_List_Stub	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+Filing4_Logoff	n/a	Filing client stubs linked in, not called by the server
+Filing4_Logoff_Server	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+Filing4_Logoff_Stub	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+Filing4_Logon	n/a	Filing client stubs linked in, not called by the server
+Filing4_Logon_Server	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+Filing4_Logon_Stub	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+Filing4_Move	n/a	Filing client stubs linked in, not called by the server
+Filing4_Move_Server	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+Filing4_Move_Stub	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+Filing4_Open	n/a	Filing client stubs linked in, not called by the server
+Filing4_Open_Server	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+Filing4_Open_Stub	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+Filing4_Replace	n/a	Filing client stubs linked in, not called by the server
+Filing4_Replace_Server	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+Filing4_Replace_Stub	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+Filing4_ReplaceBytes	n/a	Filing client stubs linked in, not called by the server
+Filing4_ReplaceBytes_Server	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+Filing4_ReplaceBytes_Stub	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+Filing4_Retrieve	n/a	Filing client stubs linked in, not called by the server
+Filing4_Retrieve_Server	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+Filing4_Retrieve_Stub	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+Filing4_RetrieveBytes	n/a	Filing client stubs linked in, not called by the server
+Filing4_RetrieveBytes_Server	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+Filing4_RetrieveBytes_Stub	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+Filing4_Serialize	n/a	Filing client stubs linked in, not called by the server
+Filing4_Serialize_Server	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+Filing4_Serialize_Stub	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+Filing4_Server	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+Filing4_Store	n/a	Filing client stubs linked in, not called by the server
+Filing4_Store_Server	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+Filing4_Store_Stub	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+Filing4_UnifyAccessLists	n/a	Filing client stubs linked in, not called by the server
+Filing4_UnifyAccessLists_Server	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+Filing4_UnifyAccessLists_Stub	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+server_Filing4_ChangeAttributes	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+server_Filing4_ChangeControls	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+server_Filing4_Close	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+server_Filing4_Continue	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+server_Filing4_Copy	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+server_Filing4_Create	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+server_Filing4_Delete	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+server_Filing4_Deserialize	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+server_Filing4_establish_another	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+server_Filing4_Find	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+server_Filing4_GetAttributes	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+server_Filing4_GetControls	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+server_Filing4_List	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+server_Filing4_Logoff	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+server_Filing4_Logon	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+server_Filing4_Move	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+server_Filing4_Open	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+server_Filing4_Replace	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+server_Filing4_ReplaceBytes	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+server_Filing4_Retrieve	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+server_Filing4_RetrieveBytes	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+server_Filing4_Serialize	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+server_Filing4_Store	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+server_Filing4_UnifyAccessLists	n/a	Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+check_against_null_handle	checked	null directory HandleError [nullDisallowed] in Create, Copy, Replace, UnifyAccessLists

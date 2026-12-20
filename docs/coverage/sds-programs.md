@@ -141,7 +141,7 @@ Drongo: src/xns/filing
 | ChangeOrderingFieldInAccelTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
 | ChangeValue | yes | yes | n/a (not called or log plumbing) |
 | CHCS_AddSecondProperty |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
-| check_against_null_handle | yes | yes | checked (handles: invalid HandleError [invalid], null where disallowed [nullDisallowed] (Service::handle)) |
+| check_against_null_handle | yes | yes | checked (null directory HandleError [nullDisallowed] in Create, Copy, Replace, UnifyAccessLists) |
 | check_child_process_global_data | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
 | check_configuration_file | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | check_configuration_file_time | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
@@ -289,8 +289,8 @@ Drongo: src/xns/filing
 | cour_register_helper | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_rem_addr_req |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_reset_uid | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
-| cour_retrieve_item | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | Cour_Retrieve_Item | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_retrieve_item | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_send_call | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_send_call_get_ret | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_send_noproc_return | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
@@ -1101,7 +1101,7 @@ Drongo: src/xns/filing
 | XOR_64_Bit |  | yes | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
 | xor_block | yes |  | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
 
-## fileservice-p10.v4: Filing 4 server (955/1091)
+## fileservice-p10.v4: Filing 4 server (1049/1091)
 
 Drongo: src/xns/filing
 
@@ -1240,7 +1240,7 @@ Drongo: src/xns/filing
 | ChangeOrderingFieldInAccelTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
 | ChangeValue | yes | yes | n/a (not called or log plumbing) |
 | CHCS_AddSecondProperty |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
-| check_against_null_handle | yes | yes | checked (handles: invalid HandleError [invalid], null where disallowed [nullDisallowed] (Service::handle)) |
+| check_against_null_handle | yes | yes | checked (null directory HandleError [nullDisallowed] in Create, Copy, Replace, UnifyAccessLists) |
 | check_child_process_global_data | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
 | check_configuration_file | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | check_configuration_file_time | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
@@ -1388,8 +1388,8 @@ Drongo: src/xns/filing
 | cour_register_helper | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_rem_addr_req |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_reset_uid | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
-| cour_retrieve_item | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | Cour_Retrieve_Item | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_retrieve_item | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_send_call | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_send_call_get_ret | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_send_noproc_return | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
@@ -1489,76 +1489,76 @@ Drongo: src/xns/filing
 | FileNameFromPathname | yes | yes | checked (Open by fileID, name and version, pathname (Service::identify, parse_pathname; test open_in_a_directory_needs_a_name_pathname_or_file_id_and_passes_over_other_attributes, a_file_id_opens_its_file_whatever_parent_id_comes_with_it)) |
 | FileUnique | yes | yes | checked (childrenUniquelyNamed, names compared without case (tests a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused, a_rename_keeping_the_name_keeps_the_version_and_a_unique_folder_does_not_count_the_file_itself)) |
 | FileUnique2 |  | yes | checked (childrenUniquelyNamed, names compared without case (tests a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused, a_rename_keeping_the_name_keeps_the_version_and_a_unique_folder_does_not_count_the_file_itself)) |
-| Filing4_ChangeAttributes | yes |  | **open** |
-| Filing4_ChangeAttributes_Server |  | yes | **open** |
-| Filing4_ChangeAttributes_Stub |  | yes | **open** |
-| Filing4_ChangeControls | yes |  | **open** |
-| Filing4_ChangeControls_Server |  | yes | **open** |
-| Filing4_ChangeControls_Stub |  | yes | **open** |
-| Filing4_Close | yes |  | **open** |
-| Filing4_Close_Server |  | yes | **open** |
-| Filing4_Close_Stub |  | yes | **open** |
-| Filing4_Continue | yes |  | **open** |
-| Filing4_Continue_Server |  | yes | **open** |
-| Filing4_Continue_Stub |  | yes | **open** |
-| Filing4_Copy | yes |  | **open** |
-| Filing4_Copy_Server |  | yes | **open** |
-| Filing4_Copy_Stub |  | yes | **open** |
-| Filing4_Create | yes |  | **open** |
-| Filing4_Create_Server |  | yes | **open** |
-| Filing4_Create_Stub |  | yes | **open** |
-| Filing4_Delete | yes |  | **open** |
-| Filing4_Delete_Server |  | yes | **open** |
-| Filing4_Delete_Stub |  | yes | **open** |
-| Filing4_Deserialize | yes |  | **open** |
-| Filing4_Deserialize_Server |  | yes | **open** |
-| Filing4_Deserialize_Stub |  | yes | **open** |
-| Filing4_Find | yes |  | **open** |
-| Filing4_Find_Server |  | yes | **open** |
-| Filing4_Find_Stub |  | yes | **open** |
-| Filing4_GetAttributes | yes |  | **open** |
-| Filing4_GetAttributes_Server |  | yes | **open** |
-| Filing4_GetAttributes_Stub |  | yes | **open** |
-| Filing4_GetControls | yes |  | **open** |
-| Filing4_GetControls_Server |  | yes | **open** |
-| Filing4_GetControls_Stub |  | yes | **open** |
-| Filing4_List | yes |  | **open** |
-| Filing4_List_Server |  | yes | **open** |
-| Filing4_List_Stub |  | yes | **open** |
-| Filing4_Logoff | yes |  | **open** |
-| Filing4_Logoff_Server |  | yes | **open** |
-| Filing4_Logoff_Stub |  | yes | **open** |
-| Filing4_Logon | yes |  | **open** |
-| Filing4_Logon_Server |  | yes | **open** |
-| Filing4_Logon_Stub |  | yes | **open** |
-| Filing4_Move | yes |  | **open** |
-| Filing4_Move_Server |  | yes | **open** |
-| Filing4_Move_Stub |  | yes | **open** |
-| Filing4_Open | yes |  | **open** |
-| Filing4_Open_Server |  | yes | **open** |
-| Filing4_Open_Stub |  | yes | **open** |
-| Filing4_Replace | yes |  | **open** |
-| Filing4_Replace_Server |  | yes | **open** |
-| Filing4_Replace_Stub |  | yes | **open** |
-| Filing4_ReplaceBytes | yes |  | **open** |
-| Filing4_ReplaceBytes_Server |  | yes | **open** |
-| Filing4_ReplaceBytes_Stub |  | yes | **open** |
-| Filing4_Retrieve | yes |  | **open** |
-| Filing4_Retrieve_Server |  | yes | **open** |
-| Filing4_Retrieve_Stub |  | yes | **open** |
-| Filing4_RetrieveBytes | yes |  | **open** |
-| Filing4_RetrieveBytes_Server |  | yes | **open** |
-| Filing4_RetrieveBytes_Stub |  | yes | **open** |
-| Filing4_Serialize | yes |  | **open** |
-| Filing4_Serialize_Server |  | yes | **open** |
-| Filing4_Serialize_Stub |  | yes | **open** |
-| Filing4_Server |  | yes | **open** |
-| Filing4_Store | yes |  | **open** |
-| Filing4_Store_Server |  | yes | **open** |
-| Filing4_Store_Stub |  | yes | **open** |
-| Filing4_UnifyAccessLists | yes |  | **open** |
-| Filing4_UnifyAccessLists_Server |  | yes | **open** |
-| Filing4_UnifyAccessLists_Stub |  | yes | **open** |
+| Filing4_ChangeAttributes | yes |  | n/a (Filing client stubs linked in, not called by the server) |
+| Filing4_ChangeAttributes_Server |  | yes | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| Filing4_ChangeAttributes_Stub |  | yes | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| Filing4_ChangeControls | yes |  | n/a (Filing client stubs linked in, not called by the server) |
+| Filing4_ChangeControls_Server |  | yes | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| Filing4_ChangeControls_Stub |  | yes | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| Filing4_Close | yes |  | n/a (Filing client stubs linked in, not called by the server) |
+| Filing4_Close_Server |  | yes | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| Filing4_Close_Stub |  | yes | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| Filing4_Continue | yes |  | n/a (Filing client stubs linked in, not called by the server) |
+| Filing4_Continue_Server |  | yes | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| Filing4_Continue_Stub |  | yes | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| Filing4_Copy | yes |  | n/a (Filing client stubs linked in, not called by the server) |
+| Filing4_Copy_Server |  | yes | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| Filing4_Copy_Stub |  | yes | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| Filing4_Create | yes |  | n/a (Filing client stubs linked in, not called by the server) |
+| Filing4_Create_Server |  | yes | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| Filing4_Create_Stub |  | yes | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| Filing4_Delete | yes |  | n/a (Filing client stubs linked in, not called by the server) |
+| Filing4_Delete_Server |  | yes | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| Filing4_Delete_Stub |  | yes | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| Filing4_Deserialize | yes |  | n/a (Filing client stubs linked in, not called by the server) |
+| Filing4_Deserialize_Server |  | yes | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| Filing4_Deserialize_Stub |  | yes | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| Filing4_Find | yes |  | n/a (Filing client stubs linked in, not called by the server) |
+| Filing4_Find_Server |  | yes | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| Filing4_Find_Stub |  | yes | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| Filing4_GetAttributes | yes |  | n/a (Filing client stubs linked in, not called by the server) |
+| Filing4_GetAttributes_Server |  | yes | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| Filing4_GetAttributes_Stub |  | yes | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| Filing4_GetControls | yes |  | n/a (Filing client stubs linked in, not called by the server) |
+| Filing4_GetControls_Server |  | yes | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| Filing4_GetControls_Stub |  | yes | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| Filing4_List | yes |  | n/a (Filing client stubs linked in, not called by the server) |
+| Filing4_List_Server |  | yes | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| Filing4_List_Stub |  | yes | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| Filing4_Logoff | yes |  | n/a (Filing client stubs linked in, not called by the server) |
+| Filing4_Logoff_Server |  | yes | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| Filing4_Logoff_Stub |  | yes | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| Filing4_Logon | yes |  | n/a (Filing client stubs linked in, not called by the server) |
+| Filing4_Logon_Server |  | yes | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| Filing4_Logon_Stub |  | yes | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| Filing4_Move | yes |  | n/a (Filing client stubs linked in, not called by the server) |
+| Filing4_Move_Server |  | yes | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| Filing4_Move_Stub |  | yes | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| Filing4_Open | yes |  | n/a (Filing client stubs linked in, not called by the server) |
+| Filing4_Open_Server |  | yes | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| Filing4_Open_Stub |  | yes | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| Filing4_Replace | yes |  | n/a (Filing client stubs linked in, not called by the server) |
+| Filing4_Replace_Server |  | yes | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| Filing4_Replace_Stub |  | yes | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| Filing4_ReplaceBytes | yes |  | n/a (Filing client stubs linked in, not called by the server) |
+| Filing4_ReplaceBytes_Server |  | yes | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| Filing4_ReplaceBytes_Stub |  | yes | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| Filing4_Retrieve | yes |  | n/a (Filing client stubs linked in, not called by the server) |
+| Filing4_Retrieve_Server |  | yes | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| Filing4_Retrieve_Stub |  | yes | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| Filing4_RetrieveBytes | yes |  | n/a (Filing client stubs linked in, not called by the server) |
+| Filing4_RetrieveBytes_Server |  | yes | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| Filing4_RetrieveBytes_Stub |  | yes | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| Filing4_Serialize | yes |  | n/a (Filing client stubs linked in, not called by the server) |
+| Filing4_Serialize_Server |  | yes | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| Filing4_Serialize_Stub |  | yes | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| Filing4_Server |  | yes | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| Filing4_Store | yes |  | n/a (Filing client stubs linked in, not called by the server) |
+| Filing4_Store_Server |  | yes | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| Filing4_Store_Stub |  | yes | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| Filing4_UnifyAccessLists | yes |  | n/a (Filing client stubs linked in, not called by the server) |
+| Filing4_UnifyAccessLists_Server |  | yes | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| Filing4_UnifyAccessLists_Stub |  | yes | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
 | FillupStrWithChsName | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
 | FilterAttrSequence | yes | yes | n/a (attribute sequence and status helpers) |
 | FilterInAccelerator | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
@@ -2073,30 +2073,30 @@ Drongo: src/xns/filing
 | SegViolationSignalHandler | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
 | send_attributes | yes | yes | checked (List: each file in a next segment, empty last; depth, direction, ordering; unreadable subdirectories passed over (tests a_deep_list_gives_each_folder_then_its_contents_walking_each_level_in_the_scopes_direction, a_list_of_depth_zero_gives_nothing_and_a_count_of_zero_sets_no_limit); count overrun at depth>1 not copied) |
 | serialize_file | yes | yes | checked (attributes, content (dir: .XNSDirContent or null), children count; read marked) |
-| server_Filing4_ChangeAttributes | yes |  | **open** |
-| server_Filing4_ChangeControls | yes |  | **open** |
-| server_Filing4_Close | yes |  | **open** |
-| server_Filing4_Continue | yes |  | **open** |
-| server_Filing4_Copy | yes |  | **open** |
-| server_Filing4_Create | yes |  | **open** |
-| server_Filing4_Delete | yes |  | **open** |
-| server_Filing4_Deserialize | yes |  | **open** |
-| server_Filing4_establish_another | yes | yes | **open** |
-| server_Filing4_Find | yes |  | **open** |
-| server_Filing4_GetAttributes | yes |  | **open** |
-| server_Filing4_GetControls | yes |  | **open** |
-| server_Filing4_List | yes |  | **open** |
-| server_Filing4_Logoff | yes |  | **open** |
-| server_Filing4_Logon | yes |  | **open** |
-| server_Filing4_Move | yes |  | **open** |
-| server_Filing4_Open | yes |  | **open** |
-| server_Filing4_Replace | yes |  | **open** |
-| server_Filing4_ReplaceBytes | yes |  | **open** |
-| server_Filing4_Retrieve | yes |  | **open** |
-| server_Filing4_RetrieveBytes | yes |  | **open** |
-| server_Filing4_Serialize | yes |  | **open** |
-| server_Filing4_Store | yes |  | **open** |
-| server_Filing4_UnifyAccessLists | yes |  | **open** |
+| server_Filing4_ChangeAttributes | yes |  | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| server_Filing4_ChangeControls | yes |  | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| server_Filing4_Close | yes |  | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| server_Filing4_Continue | yes |  | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| server_Filing4_Copy | yes |  | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| server_Filing4_Create | yes |  | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| server_Filing4_Delete | yes |  | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| server_Filing4_Deserialize | yes |  | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| server_Filing4_establish_another | yes | yes | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| server_Filing4_Find | yes |  | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| server_Filing4_GetAttributes | yes |  | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| server_Filing4_GetControls | yes |  | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| server_Filing4_List | yes |  | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| server_Filing4_Logoff | yes |  | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| server_Filing4_Logon | yes |  | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| server_Filing4_Move | yes |  | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| server_Filing4_Open | yes |  | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| server_Filing4_Replace | yes |  | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| server_Filing4_ReplaceBytes | yes |  | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| server_Filing4_Retrieve | yes |  | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| server_Filing4_RetrieveBytes | yes |  | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| server_Filing4_Serialize | yes |  | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| server_Filing4_Store | yes |  | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
+| server_Filing4_UnifyAccessLists | yes |  | n/a (Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)) |
 | ServerExit | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | ServerStart | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | set_access_to_defaulted | yes | yes | checked (defaulted lists shown expanded and marked (test a_file_access_list_decides_and_one_without_takes_its_directorys_default, unifying_access_lists_marks_each_file_that_had_its_own_as_modified)) |

@@ -1646,3 +1646,34 @@ fn an_attribute_with_no_value_is_disallowed_and_a_wrong_one_illegal() {
     assert_eq!(aborted(open(&s, 5, &sess, d, &[attr(FILE_ID, vec![])])), (1, vec![0, 1, 0, 0, 0, FILE_ID as u8]));
     assert_eq!(aborted(create(&[attr(NAME, vec![9])])), (1, vec![0, 0, 0, 0, 0, NAME as u8]));
 }
+
+#[test]
+fn create_and_copy_refuse_a_null_directory_and_create_takes_its_controls_after_its_attributes() {
+    let (s, _dir) = service("createorder");
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let create = |dir: u32, attrs: &[Attribute], lock: Option<u16>| {
+        let mut w = Writer::default();
+        w.long(dir);
+        write_sequence(&mut w, attrs);
+        match lock {
+            Some(l) => w.word(1).word(0).word(l),
+            None => w.word(0),
+        };
+        w.bytes(&sess);
+        s.call(5, 4, &w.done())
+    };
+    // SDS check_against_null_handle: HandleError [nullDisallowed].
+    assert_eq!(aborted(create(0, &[attr(NAME, string_value(b"Top"))], None)), (9, vec![0, 1]));
+    // A missing name wins over a bad control, and a bad control leaves nothing made.
+    assert_eq!(aborted(create(d, &[], Some(7))), (0, vec![0, 5, 0, 0, 0, NAME as u8]));
+    assert_eq!(aborted(create(d, &[attr(NAME, string_value(b"Made"))], Some(7))), (3, vec![0, 0, 0, 0]));
+    assert!(list(&s, 5, &sess, d, &[NAME]).is_empty(), "nothing left behind");
+    // Copy to the null handle: HandleError [nullDisallowed].
+    let f = store(&s, 5, &sess, d, &[attr(NAME, string_value(b"Memo"))], b"m");
+    let mut w = Writer::default();
+    w.long(f).long(0);
+    write_sequence(&mut w, &[]);
+    w.word(0).bytes(&sess);
+    assert_eq!(aborted(s.call(5, 10, &w.done())), (9, vec![0, 1]));
+}

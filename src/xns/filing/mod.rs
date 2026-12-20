@@ -1692,11 +1692,27 @@ impl Service {
                 let controls = read_controls(r)?;
                 let s = session!();
                 try_!(forbidden::check(forbidden::CREATE, &attrs));
-                let controls = try_!(controls);
-                let d = try_!(self.directory(dir, s));
+                // SDS FS_Create: the null handle is HandleError
+                // [nullDisallowed] (check_against_null_handle), then add on
+                // the directory, then a directory; the controls are taken
+                // only once the file is made, and a bad one unmakes it.
+                if dir == 0 {
+                    return Ok(Err(Fail::Handle(HandleProblem::NullDisallowed)));
+                }
+                let d = try_!(self.handle(dir, s, false));
                 try_!(self.effective(dir, &d, s, crate::volumes::rights::ADD));
+                if !self.tree.is_dir(&d) {
+                    return Ok(Err(Fail::Handle(HandleProblem::DirectoryRequired)));
+                }
                 try_!(self.implicit(&[Some(&d)], s, true));
                 let n = try_!(self.create(&d, &attrs, s, None));
+                let controls = match controls {
+                    Ok(c) => c,
+                    Err(f) => {
+                        let _ = self.delete(&n, s);
+                        return Ok(Err(f));
+                    }
+                };
                 Done::Return(try_!(self.created_handle(n, s, controls)))
             }
             // Delete [file, session]: write on the file, remove on its
@@ -1809,7 +1825,12 @@ impl Service {
                 try_!(forbidden::check(forbidden::COPY, &attrs));
                 let controls = try_!(controls);
                 let n = try_!(self.handle(h, s, false));
-                let d = try_!(self.directory(dest, s));
+                // SDS FS_Copy: a null destination is HandleError
+                // [nullDisallowed] too (check_against_null_handle).
+                let d = try_!(self.handle(dest, s, false));
+                if !self.tree.is_dir(&d) {
+                    return Ok(Err(Fail::Handle(HandleProblem::DirectoryRequired)));
+                }
                 try_!(self.effective(dest, &d, s, crate::volumes::rights::ADD));
                 try_!(self.require_subtree(&n, s, crate::volumes::rights::READ));
                 try_!(self.implicit(&[Some(&n)], s, false));
