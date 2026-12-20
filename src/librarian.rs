@@ -14,7 +14,9 @@
 use crate::prefix::{Db, Error};
 use rusqlite::{params, OptionalExtension};
 use std::path::{Path, PathBuf};
+use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Mutex;
 
 /// The Librarian's Courier program and the versions it serves.
 pub const PROGRAM: u32 = 20;
@@ -32,7 +34,7 @@ CREATE TABLE IF NOT EXISTS databases (
     writers TEXT NOT NULL DEFAULT '*',
     strong INTEGER NOT NULL DEFAULT 0,
     backup_path TEXT NOT NULL DEFAULT '',
-    versions INTEGER NOT NULL DEFAULT 2,
+    versions INTEGER NOT NULL DEFAULT 3,
     registered INTEGER NOT NULL DEFAULT 0
 );
 ";
@@ -72,7 +74,14 @@ pub struct Store {
     dir: PathBuf,
     db: Db,
     tracing: AtomicBool,
+    /// When each database's next automatic backup is due (Unix time).
+    due: Mutex<HashMap<String, i64>>,
 }
+
+/// Automatic backups: every 24 hours, again in half an hour after one
+/// fails (the Administrator's Guide, 3.3.1).
+pub const BACKUP_EVERY: i64 = 24 * 3600;
+pub const BACKUP_RETRY: i64 = 1800;
 
 /// Database names: letters and digits ("Special characters not
 /// allowed").
@@ -83,7 +92,7 @@ pub fn name_ok(name: &str) -> bool {
 impl Store {
     pub fn open(dir: &Path) -> Result<Store, Error> {
         std::fs::create_dir_all(dir)?;
-        Ok(Store { dir: dir.to_path_buf(), db: Db::open(&dir.join("config.db"), SCHEMA)?, tracing: AtomicBool::new(false) })
+        Ok(Store { dir: dir.to_path_buf(), db: Db::open(&dir.join("config.db"), SCHEMA)?, tracing: AtomicBool::new(true), due: Mutex::default() })
     }
 
     pub fn databases(&self) -> Vec<Database> {
@@ -199,6 +208,24 @@ impl Store {
             self.db.lock().execute("INSERT INTO databases (name) VALUES (?1)", params![name])?;
         }
         Ok(())
+    }
+
+    /// The databases with a backup path whose automatic backup is due at
+    /// `now`; one seen for the first time is due a day later.
+    pub fn backups_due(&self, now: i64) -> Vec<Database> {
+        let mut due = self.due.lock().unwrap_or_else(|p| p.into_inner());
+        self.databases()
+            .into_iter()
+            .filter(|d| !d.backup_path.is_empty())
+            .filter(|d| *due.entry(d.name.to_lowercase()).or_insert(now + BACKUP_EVERY) <= now)
+            .collect()
+    }
+
+    /// Note how a database's backup went: the next is due a day later,
+    /// or half an hour later if it failed.
+    pub fn backed_up(&self, name: &str, ok: bool, now: i64) {
+        let next = now + if ok { BACKUP_EVERY } else { BACKUP_RETRY };
+        self.due.lock().unwrap_or_else(|p| p.into_inner()).insert(name.to_lowercase(), next);
     }
 
     /// Toggle Tracing: true if tracing is now on.

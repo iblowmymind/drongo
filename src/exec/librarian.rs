@@ -1,8 +1,10 @@
 //! The Librarian Service context (LS): its thirteen commands and their
 //! texts are those of Services 11.2 (`LibrarianService.messages`); which
 //! texts each command uses, and in what order, is read from
-//! LibServControl.  Layouts the code builds from those texts (List
-//! Databases' lines) are Drongo's reading of it.
+//! LibServControl, and what each does from the XDE Project Management
+//! Services System Administrator's Guide (610E00220, chapter 3), whose
+//! examples indent prompts three spaces and name a registered database
+//! in full.  List Databases' layout is Drongo's reading of the code.
 
 use super::{Access, Command, Outcome, Session, Stop};
 use crate::catalog::Service;
@@ -14,12 +16,18 @@ const fn cmd(words: &'static str, access: Access, run: fn(&mut Session) -> Outco
     Command { words, context: Some(Service::Librarian), access, when: super::always, run }
 }
 
+/// Destroy Database is "available to the enabled user when the
+/// Librarian service is stopped".
+fn stopped(s: &Session) -> bool {
+    s.server.state(Service::Librarian) != Some(Run::Started)
+}
+
 pub static COMMANDS: &[Command] = &[
     cmd("Backup Databases", Access::Enabled, backup),
     cmd("Checkin Libject", Access::Enabled, checkin),
     cmd("Create Database", Access::Enabled, create),
-    cmd("Destroy Database", Access::Enabled, destroy),
-    cmd("List Databases", Access::Anyone, list),
+    Command { words: "Destroy Database", context: Some(Service::Librarian), access: Access::Enabled, when: stopped, run: destroy },
+    cmd("List Databases", Access::LoggedOn, list),
     cmd("Recover Database", Access::Enabled, recover),
     cmd("Register Database", Access::Enabled, register_database),
     cmd("Set Authentication Level", Access::Enabled, set_authentication_level),
@@ -46,23 +54,8 @@ fn which(s: &mut Session) -> Result<Option<Database>, Stop> {
     Ok(s.choose("Which database?", &names)?.map(|i| all[i].clone()))
 }
 
-/// "Database name", typed: the database, or "No such database.".
-fn named(s: &mut Session) -> Result<Option<Database>, Stop> {
-    let typed = s.ask("Database name")?;
-    if typed.is_empty() {
-        return Ok(None);
-    }
-    match s.server.librarian.database(&typed) {
-        Some(d) => Ok(Some(d)),
-        None => {
-            s.say("No such database.")?;
-            Ok(None)
-        }
-    }
-}
-
 fn create(s: &mut Session) -> Outcome {
-    let name = s.ask("Database name")?;
+    let name = s.ask("   Database name")?;
     if name.is_empty() {
         return say(s, "  Command cancelled.");
     }
@@ -85,9 +78,6 @@ fn destroy(s: &mut Session) -> Outcome {
     if !s.confirm(&format!("Destroy {}.  Confirm", d.name))? {
         return say(s, "  Command cancelled.");
     }
-    if d.registered {
-        unregister(s, &d.name)?;
-    }
     s.term.put(&format!("Destroying '{}' ... ", d.name))?;
     match s.server.librarian.destroy(&d.name) {
         Ok(()) => say(s, "done."),
@@ -106,18 +96,34 @@ fn describe(s: &Session, d: &Database) -> String {
     format!("{}: {state}\n  Readers:  {}\n  Writers:  {}\n  Authentication level:  {level}\n  Backup path:  {backup}\n", d.name, d.readers, d.writers)
 }
 
+/// List Databases: those matching the pattern typed (`*` any run of
+/// characters), by name, or with Verbose feedback their parameters and
+/// data file.
 fn list(s: &mut Session) -> Outcome {
-    let all = s.server.librarian.databases();
+    let pattern = s.ask_default("   Database name", "*")?;
+    let verbose = s.confirm("Verbose feedback?")?;
+    let all: Vec<Database> = s.server.librarian.databases().into_iter().filter(|d| crate::chs::matches(&pattern, &d.name)).collect();
     if all.is_empty() {
         return say(s, "No such database.");
     }
-    let text: String = all.iter().map(|d| describe(s, d)).collect();
+    let mut text = String::new();
+    for d in &all {
+        if verbose {
+            text.push_str(&describe(s, d));
+            if let Ok(m) = std::fs::metadata(s.server.librarian.file(&d.name)) {
+                let when = m.modified().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map_or(0, |t| t.as_secs() as i64);
+                text.push_str(&format!("  {}.db  {}  {} bytes\n", d.name, super::format::local_date(when), m.len()));
+            }
+        } else {
+            text.push_str(&format!("{}\n", d.name));
+        }
+    }
     s.term.put(&text).map_err(Stop::from)
 }
 
 fn set_group(s: &mut Session, readers: bool) -> Outcome {
     let Some(d) = which(s)? else { return Ok(()) };
-    let (prompt, current) = if readers { ("Group allowed to read this data base", d.readers.clone()) } else { ("Group allowed to write this data base", d.writers.clone()) };
+    let (prompt, current) = if readers { ("   Group allowed to read this data base", d.readers.clone()) } else { ("   Group allowed to write this data base", d.writers.clone()) };
     let typed = s.ask_default(prompt, &current)?;
     let group = if typed.is_empty() || typed == "*" {
         "*".to_string()
@@ -148,12 +154,12 @@ fn set_authentication_level(s: &mut Session) -> Outcome {
 
 fn set_backup_path(s: &mut Session) -> Outcome {
     let Some(d) = which(s)? else { return Ok(()) };
-    let path = s.ask_default("Path to back up files for this data base", &d.backup_path)?;
+    let path = s.ask_default("   Path to back up files for this data base", &d.backup_path)?;
     let versions = if path.is_empty() {
         d.versions
     } else {
         loop {
-            let typed = s.ask_default("Number of backup versions to keep", &d.versions.to_string())?;
+            let typed = s.ask_default("   Number of backup versions to keep", &d.versions.to_string())?;
             match typed.parse::<u32>() {
                 Ok(n) if (1..=MAX_VERSIONS).contains(&n) => break n,
                 _ => s.say(&format!("Enter a number between 1 and {MAX_VERSIONS}"))?,
@@ -164,42 +170,19 @@ fn set_backup_path(s: &mut Session) -> Outcome {
     say(s, if r.is_ok() { "done." } else { "  Database is unavailable." })
 }
 
-/// Backup Databases: the one named, or every one with a backup path
-/// (`*` or RETURN), stored as `<database>.LibDB` in its backup path's
-/// directory, keeping its number of versions.
+/// Backup Databases: back up every database that has a backup path now
+/// (the service does so every 24 hours itself), as `<database>.LibDB`
+/// in its backup directory, keeping its number of versions.
 fn backup(s: &mut Session) -> Outcome {
-    let typed = s.ask_default("Database name", "*")?;
-    let chosen: Vec<Database> = if typed.is_empty() || typed == "*" {
-        s.server.librarian.databases().into_iter().filter(|d| !d.backup_path.is_empty()).collect()
-    } else {
-        match s.server.librarian.database(&typed) {
-            Some(d) => vec![d],
-            None => return say(s, "No such database."),
-        }
-    };
-    let verbose = s.confirm("Verbose feedback?")?;
-    for d in chosen {
+    for d in s.server.librarian.databases() {
         if d.backup_path.is_empty() {
-            say(s, &format!("{}: needs to be recovered.", d.name))?;
             continue;
         }
-        if verbose {
-            say(s, &format!("{}: backup started.", d.name))?;
-        }
-        let who = super::remote::filing_user(s);
-        let r = s.server.librarian.snapshot(&d.name).map_err(|e| e.to_string()).and_then(|data| {
-            let mut place = super::remote::resolve(s, &d.backup_path).map_err(str::to_string)?;
-            let r = place.store_version(&backup_file(&d.name), &data, crate::xns::filing::tree::now(), who, d.versions as usize);
-            place.finish();
-            r
-        });
+        say(s, &format!("{}: backup started.", d.name))?;
+        let r = back_up(&s.server, &d);
+        s.server.librarian.backed_up(&d.name, r.is_ok(), crate::store::now_unix());
         match r {
-            Ok(()) => {
-                s.server.log("Librarian Service", &format!("{}: backup completed.", d.name));
-                if verbose {
-                    say(s, &format!("{}: backup completed.", d.name))?;
-                }
-            }
+            Ok(()) => say(s, &format!("{}: backup completed.", d.name))?,
             Err(why) => {
                 say(s, &format!("Store of {}{}.{} failed:  {why}", d.backup_path, d.name, BACKUP_TYPE))?;
                 say(s, "  Continuing to next database.")?;
@@ -209,6 +192,19 @@ fn backup(s: &mut Session) -> Outcome {
     Ok(())
 }
 
+/// Store one database's backup, with the server's own credentials (the
+/// guide: the Librarian uses the service's, not the logged-on user's).
+pub fn back_up(server: &crate::server::Server, d: &Database) -> Result<(), String> {
+    let data = server.librarian.snapshot(&d.name).map_err(|e| e.to_string())?;
+    let mut place = super::remote::resolve_for(server, None, &d.backup_path).map_err(str::to_string)?;
+    let r = place.store_version(&backup_file(&d.name), &data, crate::xns::filing::tree::now(), None, d.versions as usize);
+    place.finish();
+    if r.is_ok() {
+        server.log("Librarian Service", &format!("{}: backup completed.", d.name));
+    }
+    r
+}
+
 const BACKUP_TYPE: &str = "LibDB";
 
 fn backup_file(name: &str) -> String {
@@ -216,7 +212,7 @@ fn backup_file(name: &str) -> String {
 }
 
 fn recover(s: &mut Session) -> Outcome {
-    let name = s.ask("Database name")?;
+    let name = s.ask("   Database name")?;
     if name.is_empty() {
         return say(s, "  Command cancelled.");
     }
@@ -224,7 +220,7 @@ fn recover(s: &mut Session) -> Outcome {
         return say(s, "Illegal database name.  Special characters not allowed.");
     }
     let default = s.server.librarian.database(&name).map(|d| d.backup_path).unwrap_or_default();
-    let path = s.ask_default("Recovery path", &default)?;
+    let path = s.ask_default("   Recovery path", &default)?;
     if path.is_empty() {
         return say(s, "  Command cancelled.");
     }
@@ -249,16 +245,33 @@ fn recover(s: &mut Session) -> Outcome {
     }
 }
 
-/// A database's Clearinghouse name: the database in the server's domain.
+/// A database's Clearinghouse name: as typed, in the server's domain and
+/// organization unless they are given.
 fn ch_name(s: &Session, database: &str) -> Name {
     let (d, o) = s.server.domain();
-    Name::new(database, &d, &o)
+    Name::parse(database, &Name::new("", &d, &o))
+}
+
+/// "   Database name": a database of this service, typed as a name that
+/// may carry a domain and organization.
+fn named_ch(s: &mut Session) -> Result<Option<(Database, Name)>, Stop> {
+    let typed = s.ask("   Database name")?;
+    if typed.is_empty() {
+        return Ok(None);
+    }
+    let n = ch_name(s, &typed);
+    match s.server.librarian.database(&n.object) {
+        Some(d) => Ok(Some((d, n))),
+        None => {
+            s.say("No such database.")?;
+            Ok(None)
+        }
+    }
 }
 
 fn register_database(s: &mut Session) -> Outcome {
-    let Some(d) = named(s)? else { return Ok(()) };
-    s.term.put(&format!("Registering '{}' ... ", d.name))?;
-    let n = ch_name(s, &d.name);
+    let Some((d, n)) = named_ch(s)? else { return Ok(()) };
+    s.term.put(&format!("Registering '{n}' ... "))?;
     match register(&s.server, &n) {
         Ok(()) => {
             let _ = s.server.librarian.set_registered(&d.name, true);
@@ -268,29 +281,34 @@ fn register_database(s: &mut Session) -> Outcome {
     }
 }
 
-/// Put a database in the Clearinghouse: its object, the server's address
-/// and the librarianService property.
+/// The service's own name: the server's.
+fn service(server: &crate::server::Server) -> Name {
+    Name::parse(&server.name(), &Name::default())
+}
+
+/// Put a database in the Clearinghouse: its object, whose
+/// librarianService property names the service it lives on, and the
+/// service's group of the databases it supports.
 pub fn register(server: &crate::server::Server, n: &Name) -> crate::chs::Result<()> {
     let db = &server.chs;
     if db.distinguished(n).is_none() {
         db.create_object(n)?;
     }
-    db.set_item(n, property::ADDRESS_LIST, &crate::xns::address_item(server.courier_address()))?;
-    db.set_item(n, property::AUTHENTICATION_LEVEL, &[1, 1])?;
-    db.set_item(n, property::LIBRARIAN_SERVICE, &crate::chs::string_item(&n.object)).map(|_| ())
-}
-
-fn unregister(s: &mut Session, database: &str) -> Outcome {
-    s.term.put(&format!("Unregistering '{database}' ... "))?;
-    let n = ch_name(s, database);
-    let _ = s.server.chs.delete_object(&n);
-    let _ = s.server.librarian.set_registered(database, false);
-    say(s, "done.")
+    let me = service(server);
+    db.set_item(n, property::LIBRARIAN_SERVICE, &crate::chs::name_item(&me))?;
+    if db.add_member(&me, property::LIBRARIAN_SERVICE, n).is_err() {
+        db.add_group(&me, property::LIBRARIAN_SERVICE, std::slice::from_ref(n))?;
+    }
+    Ok(())
 }
 
 fn unregister_database(s: &mut Session) -> Outcome {
-    let Some(d) = named(s)? else { return Ok(()) };
-    unregister(s, &d.name)
+    let Some((d, n)) = named_ch(s)? else { return Ok(()) };
+    s.term.put(&format!("Unregistering '{n}' ... "))?;
+    let _ = s.server.chs.delete_object(&n);
+    let _ = s.server.chs.delete_member(&service(&s.server), property::LIBRARIAN_SERVICE, &n);
+    let _ = s.server.librarian.set_registered(&d.name, false);
+    say(s, "done.")
 }
 
 fn toggle_tracing(s: &mut Session) -> Outcome {
@@ -300,7 +318,7 @@ fn toggle_tracing(s: &mut Session) -> Outcome {
 
 fn checkin(s: &mut Session) -> Outcome {
     let Some(d) = which(s)? else { return Ok(()) };
-    let name = s.ask("Libject name")?;
+    let name = s.ask("   Libject name")?;
     if name.is_empty() {
         return say(s, "  Command cancelled.");
     }

@@ -38,3 +38,17 @@ fn database_names_are_letters_and_digits() {
     assert!(name_ok("Tools2"));
     assert!(!name_ok("") && !name_ok("a b") && !name_ok("a:b") && !name_ok(&"x".repeat(MAX_NAME + 1)));
 }
+
+#[test]
+fn automatic_backups_come_a_day_apart_and_half_an_hour_after_a_failure() {
+    let s = store("due");
+    s.create("A").unwrap();
+    s.create("B").unwrap();
+    s.set_backup("A", "(FS)Backups", 3).unwrap();
+    assert!(s.backups_due(1000).is_empty());
+    let due = s.backups_due(1000 + BACKUP_EVERY);
+    assert_eq!(due.iter().map(|d| d.name.as_str()).collect::<Vec<_>>(), ["A"]);
+    s.backed_up("A", false, 1000 + BACKUP_EVERY);
+    assert!(s.backups_due(1000 + BACKUP_EVERY + BACKUP_RETRY - 1).is_empty());
+    assert_eq!(s.backups_due(1000 + BACKUP_EVERY + BACKUP_RETRY).len(), 1);
+}

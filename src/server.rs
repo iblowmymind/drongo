@@ -280,7 +280,8 @@ impl Server {
     }
 
     /// What runs by the clock: Server Monitor polls, External Mail Gateway
-    /// calls, the Mail Service's automatic backups and File Service backups.
+    /// calls, the Mail Service's automatic backups, File Service backups
+    /// and the Librarian's daily database backups.
     fn keep_schedules(&self) {
         let me = self.me.clone();
         std::thread::spawn(move || loop {
@@ -304,6 +305,12 @@ impl Server {
             }
             if s.state(Service::File) == Some(Run::Started) {
                 s.keep_file_backups(now);
+            }
+            if s.state(Service::Librarian) == Some(Run::Started) {
+                for d in s.librarian.backups_due(now) {
+                    let ok = crate::exec::librarian::back_up(&s, &d).is_ok();
+                    s.librarian.backed_up(&d.name, ok, now);
+                }
             }
         });
     }
