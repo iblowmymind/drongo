@@ -146,6 +146,8 @@ pub struct Server {
     /// Show Statistics).
     /// The Librarian Service's databases.
     pub librarian: Arc<crate::librarian::Store>,
+    /// The Adobe Service's AR systems (`adobe/`).
+    pub adobe: Arc<crate::adobe::Store>,
     /// The traces in the prefix's trace folder (Start Trace).
     pub traces: Arc<crate::trace::Traces>,
     pub filing_activity: Arc<crate::xns::filing::activity::Activity>,
@@ -229,6 +231,7 @@ impl Server {
         let gws = crate::gws::Store::open(&prefix.path("gws"))?;
         let cms = Arc::new(crate::cms::Store::open(&prefix.path("cms"))?);
         let librarian = Arc::new(crate::librarian::Store::open(&prefix.path("lib"))?);
+        let adobe = Arc::new(crate::adobe::Store::open(&prefix.path("adobe"))?);
         let traces = Arc::new(crate::trace::Traces::open(&prefix.path("trace"))?);
         let s = Arc::new_cyclic(|me| Server {
             prefix,
@@ -245,6 +248,7 @@ impl Server {
             gws,
             cms,
             librarian,
+            adobe,
             traces,
             filing_activity: Arc::default(),
             directory_counters: Arc::default(),
@@ -276,12 +280,24 @@ impl Server {
             s.put_on_network(&mut st);
         }
         s.keep_schedules();
+        let me = Arc::downgrade(&s);
+        s.adobe.set_locator(Box::new(move |host, directory| {
+            let s = me.upgrade()?;
+            match crate::exec::remote::resolve_for(&s, None, &format!("({host}){directory}")).ok()? {
+                crate::exec::remote::Place::Local(f) => Some(f.tree.file_id(&f.dir)),
+                other @ crate::exec::remote::Place::Remote { .. } => {
+                    other.finish();
+                    None
+                }
+            }
+        }));
         Ok(s)
     }
 
     /// What runs by the clock: Server Monitor polls, External Mail Gateway
     /// calls, the Mail Service's automatic backups, File Service backups
-    /// and the Librarian's daily database backups.
+    /// the Librarian's daily database backups and the Adobe Service's
+    /// accelerator updates.
     fn keep_schedules(&self) {
         let me = self.me.clone();
         std::thread::spawn(move || loop {
@@ -292,6 +308,9 @@ impl Server {
             }
             if s.state(Service::Mail) == Some(Run::Started) {
                 crate::mail::gateway::call_due(&s, now_unix());
+            }
+            if s.state(Service::Adobe) == Some(Run::Started) {
+                crate::exec::adobe::update(&s, now_unix());
             }
         });
         let me = self.me.clone();
@@ -653,6 +672,7 @@ impl Server {
             }
             Service::ServerMonitor => self.sms.start_session(now_unix()),
             Service::Librarian => self.log("Librarian Service", "Starting Librarian Service"),
+            Service::Adobe => self.log("Adobe Service", "Starting Adobe Service"),
             Service::InteractiveTerminal => {
                 if let Some((name, description)) = self.its.name() {
                     let n = Name::parse(&name, &Name::default());
@@ -935,6 +955,7 @@ impl Server {
             spooler: on(Service::Print).then(|| self.spool.clone()),
             mail: on(Service::Mail).then(|| self.mail.clone()),
             librarian: on(Service::Librarian).then(|| self.librarian.clone()),
+            adobe: on(Service::Adobe).then(|| self.adobe.clone()),
             boot_stats: Some(self.boot.stats.clone()),
             gateway: Some(Arc::new(Gateway(self.me.clone()))),
             external_communication: on(Service::ExternalCommunication),

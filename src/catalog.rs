@@ -25,13 +25,15 @@ pub enum Service {
     CommunicationsMonitoring,
     /// Databases of libjects for XDE's Librarian.
     Librarian,
+    /// Action-request databases for XDE's Adobe tools.
+    Adobe,
     /// Pup (PARC Universal Packet) services: FTP, Leaf, Grapevine, name
     /// and time lookup, EFTP boot.
     Pup,
 }
 
 impl Service {
-    pub const ALL: [Service; 15] = [
+    pub const ALL: [Service; 16] = [
         Service::Clearinghouse,
         Service::File,
         Service::Print,
@@ -46,6 +48,7 @@ impl Service {
         Service::Gateway,
         Service::CommunicationsMonitoring,
         Service::Librarian,
+        Service::Adobe,
         Service::Pup,
     ];
 
@@ -65,6 +68,7 @@ impl Service {
             Service::Gateway => "850/860 Gateway Service",
             Service::CommunicationsMonitoring => "Communications Monitoring Service",
             Service::Librarian => "Librarian Service",
+            Service::Adobe => "Adobe Service",
             Service::Pup => "Pup Service",
         }
     }
@@ -86,6 +90,7 @@ impl Service {
             Service::Gateway => "GWS",
             Service::CommunicationsMonitoring => "CMS",
             Service::Librarian => "LS",
+            Service::Adobe => "Adobe",
             Service::Pup => "PUP",
         }
     }

@@ -69,6 +69,7 @@ pub mod gws;
 pub mod irs;
 pub mod leaf;
 pub mod librarian;
+pub mod adobe;
 pub mod mail;
 pub mod net;
 pub mod prefix;

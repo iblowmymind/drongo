@@ -68,6 +68,11 @@ fn text_parsers_refuse_what_they_cannot_read() {
         let _ = crate::chs::matches(&s, "Debbie M. Jansen");
         let _ = crate::time::ClockOffset::parse(&s);
         let _ = crate::time::DateTime::parse(&s);
+        let _ = crate::adobe::parse_description(&s);
+        let _ = crate::adobe::parse_description(&format!("[SystemParams]\n{s}\n[F]\nType: Enumerated\nDependsOn: {s}\nEnumeratedItem: {s}\n"));
+        let _ = crate::adobe::parse_ar(s.as_bytes());
+        let _ = crate::adobe::parse_datetime(&s);
+        let _ = crate::adobe::parse_clock(&s);
         let _ = crate::time::Zone::parse(&s);
         let _ = crate::prefix::profile::parse_processor(&s);
         let _ = crate::boot_service::parse_profile(&s);
@@ -192,6 +197,12 @@ fn courier_calls_from_a_client_are_refused_or_answered_never_a_panic() {
     let mut lib_logon = Writer::default();
     lib_logon.string("Tools").word(0).words(&user).word(1).word(hash("p"));
     let Outcome::Return(lib_session) = lib.call(2, 8, &lib_logon.done()) else { panic!("librarian logon") };
+    let adobe_store = Arc::new(crate::adobe::Store::open(&dir.join("adobe")).unwrap());
+    adobe_store.put(&crate::adobe::parse_description(crate::adobe::tests::PERSONNEL).unwrap()).unwrap();
+    let adobe = crate::xns::adobe::Service::new(adobe_store);
+    let mut adobe_target = Writer::default();
+    adobe_target.string("Personnel Records").long(1);
+    let adobe_target = adobe_target.done();
     for round in 0..4000 {
         let len = random.next() as usize % 160;
         let mut args = random.bytes(len);
@@ -212,6 +223,9 @@ fn courier_calls_from_a_client_are_refused_or_answered_never_a_panic() {
         // Half the Librarian calls start with a valid session.
         let lib_args = if round % 2 == 0 { [lib_session.as_slice(), &args].concat() } else { args.clone() };
         let _ = lib.call(1 + version % 2, procedure % 14, &lib_args);
+        // Half the Adobe calls name a system at its version.
+        let adobe_args = if round % 2 == 0 { [adobe_target.as_slice(), &args].concat() } else { args.clone() };
+        finish(adobe.call(2, procedure, &adobe_args), &mut random);
         let _ = attributes::read_scope(&mut Reader::new(&args));
         let _ = attributes::Filter::read(&mut Reader::new(&args));
         let _ = serial::read_stream(&mut Reader::new(&args), 1000);

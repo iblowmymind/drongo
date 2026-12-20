@@ -28,7 +28,7 @@ use std::sync::{Mutex, MutexGuard};
 pub use secret::Sealer;
 
 /// The folders every prefix has.
-pub const FOLDERS: [&str; 15] = ["chs", "fs", "print", "mail", "ecs", "irs", "sms", "its", "rbs", "gws", "lib", "boot", "time", "log", "spool"];
+pub const FOLDERS: [&str; 16] = ["chs", "fs", "print", "mail", "ecs", "irs", "sms", "its", "rbs", "gws", "lib", "adobe", "boot", "time", "log", "spool"];
 
 /// The schema version this build writes.
 pub const SCHEMA: i64 = 1;
