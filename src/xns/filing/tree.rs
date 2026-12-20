@@ -20,6 +20,9 @@ use std::time::UNIX_EPOCH;
 
 /// The directory file each directory keeps its children's attributes in.
 pub const SIDECAR: &str = ".xns-attributes";
+/// The file a directory keeps its own content in (SDS `.XNSDirContent`):
+/// in Filing a directory may have content as a file does.
+pub const DIR_CONTENT: &str = ".xns-content";
 /// The key a drawer's own metadata has in its sidecar.
 pub const DRAWER_SELF: &str = ".";
 /// The most children read from one directory, and lines from its sidecar.
@@ -341,6 +344,13 @@ impl Tree {
             Node::Root(_) => None,
             Node::In { share, rel } => Some(self.shares.get(*share)?.dir.join(rel)),
         }
+    }
+
+    /// Where a file's content is on the host: the file itself, or for a
+    /// directory its content file (SDS get_data_filename, GetDataFile).
+    pub fn data_path(&self, n: &Node) -> Option<PathBuf> {
+        let p = self.path(n)?;
+        Some(if self.is_dir(n) { p.join(DIR_CONTENT) } else { p })
     }
 
     pub fn is_dir(&self, n: &Node) -> bool {

@@ -153,3 +153,15 @@ FS_ChangeControls	checked	only the named controls change; promote/degrade fileIn
 FS_Logoff	checked	check_session, free_context (locks only); temporaries stay
 free_context	read	frees the context's file locks (free_file_locks)
 interprete_controls	checked	defaults lock none, timeout 20, all access; invalid lock or access type ControlValueError [illegal, type]
+FS_Serialize	checked	subtree read first, null sink returns, each file share-locked, read marked
+serialize_file	checked	attributes, content (dir: .XNSDirContent or null), children count; read marked
+put_contents	checked	content in segments, text LF to CR, last byte flag; symbolic link null (not copied)
+put_null_contents	checked	empty last segment, TRUE
+put_number_of_children	checked	CARDINAL after the content
+put_attributes	checked	the attribute sequence
+GetSerAttributes	checked	kept/dropped attributes (serial::KEPT, DROPPED)
+get_data_filename	checked	directory content in .XNSDirContent (Drongo .xns-content)
+GetDataFile	checked	directory content file
+deserialize_directory	checked	directory content kept, children made
+invisible_file_p	checked	.XNSDirContent and attribute files are no children (tree::is_clutter)
+attribute_file_p	n/a	SDS attribute files; Drongo keeps attributes in .xns-attributes, hidden as clutter

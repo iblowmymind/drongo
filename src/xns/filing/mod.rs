@@ -448,7 +448,8 @@ fn pick(children: Vec<Child>, name: &[u8], wanted: u16) -> Option<Child> {
 
 
 /// The bytes the files under `dir` take, in whole 512-byte pages, the
-/// service's own attribute files left out (subtreeSize and its limit).
+/// service's own attribute files left out but directories' content in
+/// (subtreeSize and its limit).
 fn subtree_bytes(dir: &Path) -> u64 {
     fn walk(p: &Path, depth: usize, seen: &mut usize) -> u64 {
         let Ok(rd) = std::fs::read_dir(p) else { return 0 };
@@ -458,7 +459,8 @@ fn subtree_bytes(dir: &Path) -> u64 {
             if *seen > MAX_SEARCH || depth > 64 {
                 break;
             }
-            if tree::is_clutter(&e.file_name().to_string_lossy()) {
+            let name = e.file_name();
+            if tree::is_clutter(&name.to_string_lossy()) && name != tree::DIR_CONTENT {
                 continue;
             }
             match e.metadata() {
@@ -1061,8 +1063,8 @@ impl Service {
                 Some(v) => v.clone(),
                 None => position_value(m.and_then(|m| m.seq).unwrap_or(0)),
             },
-            DATA_SIZE => long_value(if is_dir { 0 } else { c.map_or(0, |c| c.size.min(u32::MAX as u64) as u32) }),
-            STORED_SIZE => long_value(if is_dir { 0 } else { c.map_or(0, |c| (c.size.div_ceil(512) * 512).min(u32::MAX as u64) as u32) }),
+            DATA_SIZE => long_value(if is_dir { self.dir_content_len(n).min(u64::from(u32::MAX)) as u32 } else { c.map_or(0, |c| c.size.min(u32::MAX as u64) as u32) }),
+            STORED_SIZE => long_value(if is_dir { (self.dir_content_len(n).div_ceil(512) * 512).min(u64::from(u32::MAX)) as u32 } else { c.map_or(0, |c| (c.size.div_ceil(512) * 512).min(u32::MAX as u64) as u32) }),
             SUBTREE_SIZE => long_value(match c {
                 Some(c) if c.is_dir => subtree_bytes(&c.path).min(u64::from(u32::MAX)) as u32,
                 Some(c) => (c.size.div_ceil(512) * 512).min(u64::from(u32::MAX)) as u32,
@@ -1259,9 +1261,19 @@ impl Service {
     /// convert_buffer_to_cr); a file stored through Filing has a type of
     /// its own and goes as it was stored.
     fn content_source(&self, n: &Node) -> Result<FileSource> {
-        let path = self.tree.path(n).ok_or(Fail::Access(AccessProblem::FileNotFound))?;
-        let text = self.tree.meta(n).file_type.is_none() && sniff_type(&path) == T_TEXT;
+        let path = self.tree.data_path(n).ok_or(Fail::Access(AccessProblem::FileNotFound))?;
+        // A directory with no content yet has none (an empty content file).
+        if self.tree.is_dir(n) && !path.exists() {
+            std::fs::File::create(&path)?;
+        }
+        let text = !self.tree.is_dir(n) && self.tree.meta(n).file_type.is_none() && sniff_type(&path) == T_TEXT;
         Ok(FileSource::open(&path, text)?)
+    }
+
+    /// The size of a directory's own content (SDS GetMultiUnixFileAttributes
+    /// reads dataSize from `.XNSDirContent`).
+    fn dir_content_len(&self, n: &Node) -> u64 {
+        self.tree.data_path(n).and_then(|p| p.metadata().ok()).map_or(0, |m| m.len())
     }
 
     /// The file was read now by the caller (SDS get_read_attributes).
@@ -1856,8 +1868,10 @@ impl Service {
                         me.open_handle(serial::deserialize_file(me, &d, &attrs, spool.path(), s)?, s, controls)
                     } else {
                         let n = me.create(&d, &attrs, s, None)?;
-                        if !me.tree.is_dir(&n) {
-                            spool.keep(&me.tree.path(&n).ok_or(Fail::Access(AccessProblem::FileNotFound))?)?;
+                        // A directory's content goes in its content file
+                        // (SDS FS_Store writes to get_data_filename).
+                        if !me.tree.is_dir(&n) || !spool.is_empty() {
+                            spool.keep(&me.tree.data_path(&n).ok_or(Fail::Access(AccessProblem::FileNotFound))?)?;
                         }
                         me.created_handle(n, s, controls)
                     }
@@ -1874,10 +1888,17 @@ impl Service {
                     try_!(self.effective(h, &n, s, crate::volumes::rights::READ));
                     return Ok(Ok(Done::Return(empty())));
                 }
+                // SDS FS_Serialize: read on the whole subtree first, then
+                // the sink, a null one taking nothing.
+                if procedure == 15 {
+                    try_!(self.require_subtree(&n, s, crate::volumes::rights::READ));
+                    if sink == Bulk::Null {
+                        return Ok(Ok(Done::Return(empty())));
+                    }
+                }
                 try_!(immediate(sink));
                 try_!(self.implicit(&[Some(&n)], s, false));
                 if procedure == 15 {
-                    try_!(self.require_subtree(&n, s, crate::volumes::rights::READ));
                     // Written to a spool beside it as it is read, then sent
                     // from there: a tree of any size.
                     let at = try_!(self.tree.path(&n).and_then(|p| p.parent().map(Path::to_path_buf)).ok_or(Fail::Access(AccessProblem::FileNotFound)));
@@ -1886,11 +1907,7 @@ impl Service {
                     Done::File(try_!(FileSource::from_spool(spool).map_err(Fail::from)))
                 } else {
                     try_!(self.effective(h, &n, s, crate::volumes::rights::READ));
-                    // A folder's content is nothing.
-                    if self.tree.is_dir(&n) {
-                        self.mark_read(&n, s);
-                        return Ok(Ok(Done::Bulk(Vec::new(), empty())));
-                    }
+                    // A directory's content is its content file's.
                     let source = try_!(self.content_source(&n));
                     self.mark_read(&n, s);
                     Done::File(source)
@@ -1906,9 +1923,6 @@ impl Service {
                 let s = session!();
                 try_!(forbidden::check(forbidden::REPLACE, &attrs));
                 let n = try_!(self.handle(h, s, false));
-                if self.tree.is_dir(&n) {
-                    return Ok(Err(Fail::Access(AccessProblem::AccessRightsInsufficient)));
-                }
                 try_!(self.effective(h, &n, s, crate::volumes::rights::WRITE));
                 // SDS FS_Replace: a null source gives nothing, and that is all.
                 if source == Bulk::Null {
@@ -1918,7 +1932,9 @@ impl Service {
                 try_!(self.implicit(&[Some(&n), self.tree.parent(&n).as_ref()], s, true));
                 let spool = try_!(self.tree.path(&n).and_then(|p| p.parent().map(Path::to_path_buf)).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient)).and_then(|p| Ok(Spool::create(&p)?)));
                 Done::Spool(spool, Box::new(move |me: &Service, spool: Spool| -> Result<Vec<u8>> {
-                    let path = me.tree.path(&n).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient))?;
+                    // A directory's content is its content file (SDS
+                    // FS_Replace: get_data_filename).
+                    let path = me.tree.data_path(&n).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient))?;
                     let len = usize::try_from(spool.len()).unwrap_or(usize::MAX);
                     let growth = len.saturating_sub(path.metadata().map_or(0, |m| m.len() as usize));
                     me.room(&n, growth)?;
@@ -2032,6 +2048,7 @@ impl Service {
                 if path.symlink_metadata().is_ok_and(|m| m.file_type().is_symlink()) {
                     return Ok(Err(Fail::Range(Problem::Unreasonable)));
                 }
+                let path = try_!(self.tree.data_path(&n).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient)));
                 let damaged = |f: Fail| if f == Fail::Access(AccessProblem::FileNotFound) { f } else { Fail::Access(AccessProblem::FileDamaged) };
                 let whole = try_!(self.content_source(&n).map_err(damaged));
                 // SDS FS_RetrieveBytes: the first byte must be in the file.
@@ -2040,7 +2057,7 @@ impl Service {
                     return Ok(Err(Fail::Range(Problem::Unreasonable)));
                 }
                 let count = if count == end_of_file(version) { u64::MAX } else { u64::from(count) };
-                let text = self.tree.meta(&n).file_type.is_none() && sniff_type(&path) == T_TEXT;
+                let text = !self.tree.is_dir(&n) && self.tree.meta(&n).file_type.is_none() && sniff_type(&path) == T_TEXT;
                 let part = try_!(FileSource::open_range(&path, start, count, text).map_err(|e| damaged(Fail::from(e))));
                 self.mark_read(&n, s);
                 Done::File(part)
@@ -2052,9 +2069,6 @@ impl Service {
                 let source = r.bulk()?;
                 let s = session!();
                 let n = try_!(self.handle(h, s, false));
-                if self.tree.is_dir(&n) {
-                    return Ok(Err(Fail::Access(AccessProblem::AccessRightsInsufficient)));
-                }
                 try_!(self.effective(h, &n, s, crate::volumes::rights::WRITE));
                 if source == Bulk::Null {
                     return Ok(Ok(Done::Return(empty())));
@@ -2067,7 +2081,10 @@ impl Service {
                 let spool = try_!(self.tree.path(&n).and_then(|p| p.parent().map(Path::to_path_buf)).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient)).and_then(|p| Ok(Spool::create(&p)?)));
                 Done::Spool(spool, Box::new(move |me: &Service, mut spool: Spool| -> Result<Vec<u8>> {
                     use std::io::{Seek, SeekFrom};
-                    let path = me.tree.path(&n).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient))?;
+                    let path = me.tree.data_path(&n).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient))?;
+                    if me.tree.is_dir(&n) && !path.exists() {
+                        std::fs::File::create(&path)?;
+                    }
                     let had = path.metadata()?.len();
                     let start = if first == end_of_file(version) { had } else { u64::from(first) };
                     if start > had {

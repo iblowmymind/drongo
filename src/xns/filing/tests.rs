@@ -1558,3 +1558,73 @@ fn change_controls_changes_only_the_controls_it_names() {
     want.word(2).word(0).word(0).word(1).word(7);
     assert_eq!(returned(s.call(5, 6, &w.done())), want.done());
 }
+
+#[test]
+fn serialize_checks_read_on_the_tree_before_its_sink_takes_a_null_one_and_stops_at_a_locked_file() {
+    use crate::volumes::rights;
+    let s = service_with_policy("serialize-null", &[("*:Dunnock:Xerox", rights::ALL)], 0);
+    let sess = session(&s, 5);
+    let other = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let mut w = Writer::default();
+    w.long(d);
+    write_sequence(&mut w, &[attr(NAME, string_value(b"Box")), attr(IS_DIRECTORY, bool_value(true))]);
+    w.word(0).bytes(&sess);
+    let b = handle(s.call(5, 4, &w.done()));
+    let inner = store(&s, 5, &sess, b, &[attr(NAME, string_value(b"inner"))], b"i");
+    let serialize = |sink: u16| {
+        let mut w = Writer::default();
+        w.long(b).word(sink).bytes(&sess);
+        s.call(5, 15, &w.done())
+    };
+    // A null sink: nothing sent, and no error (SDS FS_Serialize).
+    assert_eq!(returned(serialize(0)), Vec::<u8>::new());
+    // Another session's exclusive lock on a file inside stops it.
+    let od = drawer(&s, 5, &other);
+    let ob = handle(open(&s, 5, &other, od, &[attr(NAME, string_value(b"Box"))]));
+    let mut w = Writer::default();
+    write_sequence(&mut w, &[attr(NAME, string_value(b"inner"))]);
+    w.long(ob).word(1).word(0).word(2).bytes(&other);
+    let locked = handle(s.call(5, 2, &w.done()));
+    assert_eq!(aborted(serialize(1)), (6, vec![0, 4]), "AccessError [fileInUse]");
+    returned(close(&s, 5, &other, locked));
+    assert!(sent(serialize(1)).is_some());
+    // No read on a file inside: AccessError [accessRightsInsufficient], null sink or not.
+    returned(change_attributes(&s, 5, &sess, inner, &[attr(ACCESS_LIST, access_list(&[("Someone Else:Dunnock:Xerox", rights::ALL)], false))]));
+    assert_eq!(aborted(serialize(0)), (6, vec![0, 0]));
+    assert_eq!(aborted(serialize(1)), (6, vec![0, 0]));
+}
+
+/// In Filing a directory has content as a file does; SDS keeps it in the
+/// directory's `.XNSDirContent` (FS_Store, FS_Retrieve, FS_Replace,
+/// serialize_file and deserialize_directory through get_data_filename).
+#[test]
+fn a_directory_keeps_the_content_it_is_stored_with_through_replace_serialize_and_deserialize() {
+    let (s, _dir) = service("dircontent");
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let f = store(&s, 5, &sess, d, &[attr(NAME, string_value(b"Folder")), attr(IS_DIRECTORY, bool_value(true))], b"folder data");
+    let inner = store(&s, 5, &sess, f, &[attr(NAME, string_value(b"inner"))], b"i");
+    returned(close(&s, 5, &sess, inner));
+    assert_eq!(retrieve(&s, 5, &sess, f), b"folder data");
+    assert_eq!(value(&get_attributes(&s, 5, &sess, f, &[DATA_SIZE]), DATA_SIZE), long_value(11));
+    assert_eq!(list(&s, 5, &sess, f, &[NAME]).len(), 1, "the content is no child");
+    // Replace gives it new content.
+    let mut w = Writer::default();
+    w.long(f);
+    write_sequence(&mut w, &[]);
+    w.word(1).bytes(&sess);
+    returned(give_bulk(s.call(5, 14, &w.done()), b"new"));
+    assert_eq!(retrieve(&s, 5, &sess, f), b"new");
+    // Serialized and deserialized, the copy has it too.
+    let mut w = Writer::default();
+    w.long(f).word(1).bytes(&sess);
+    let Some(bulk) = sent(s.call(5, 15, &w.done())) else { panic!("serialize") };
+    let mut w = Writer::default();
+    w.long(d);
+    write_sequence(&mut w, &[attr(NAME, string_value(b"Again"))]);
+    w.word(0).word(1).bytes(&sess);
+    let again = handle(give_bulk(s.call(5, 16, &w.done()), &bulk));
+    assert_eq!(retrieve(&s, 5, &sess, again), b"new");
+    assert_eq!(list(&s, 5, &sess, again, &[NAME]).len(), 1);
+}

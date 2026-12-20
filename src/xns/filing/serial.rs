@@ -121,6 +121,12 @@ fn tree(me: &Service, n: &Node, out: &mut dyn Write, depth: usize, session: Opti
     if depth > MAX_DEPTH {
         return Err(Fail::Space(SpaceProblem::MediumFull));
     }
+    // Each file is share-locked while it is serialized (SDS
+    // serialize_file, AcquireSharedImplicitLock): another session's
+    // exclusive lock on it is AccessError [fileInUse].
+    if let Some(s) = session {
+        me.implicit(&[Some(n)], s, false)?;
+    }
     let is_dir = me.tree.is_dir(n);
     let mut kinds = version.kept().to_vec();
     if is_dir {
@@ -135,7 +141,9 @@ fn tree(me: &Service, n: &Node, out: &mut dyn Write, depth: usize, session: Opti
     let mut w = Writer::default();
     write_sequence(&mut w, &attrs);
     out.write_all(&w.done())?;
-    let len = if is_dir {
+    // A directory sends its content file's, or nothing when it has none
+    // (SDS serialize_file: `.XNSDirContent`, else put_null_contents).
+    let len = if is_dir && !me.tree.data_path(n).is_some_and(|p| p.exists()) {
         write_empty_stream(out)?;
         0
     } else {
@@ -335,8 +343,10 @@ fn make(me: &Service, dir: &Node, i: &mut In, over: &[Attribute], session: u32, 
         spool.write(&[b])?;
     }
     let node = me.create(dir, &attrs, session, None)?;
-    if !me.tree.is_dir(&node) {
-        spool.keep(&me.tree.path(&node).ok_or(Fail::Access(AccessProblem::FileNotFound))?)?;
+    // A directory's content goes to its content file (SDS
+    // deserialize_directory: `.XNSDirContent`).
+    if !me.tree.is_dir(&node) || !spool.is_empty() {
+        spool.keep(&me.tree.data_path(&node).ok_or(Fail::Access(AccessProblem::FileNotFound))?)?;
     }
     let n = i.word().map_err(bad)?;
     let is_dir = me.tree.is_dir(&node);
