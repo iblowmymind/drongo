@@ -2,511 +2,511 @@
 
 Every behaviour function of the SDS programs (the generated Courier marshalling, allocators and debug printers left out), with whether SDS 12 (GVX 1.0, SunOS a.out, read through `tools/aout2elf.py`) and SDS 14 (GVX 2.1, Solaris ELF) have it, the Drongo code that answers for it, and its status. Written by `tools/coverage-inventory.py`; statuses from `docs/coverage/status.tsv`.
 
-## fileservice-p10.v5: Filing 5 server (51/1092)
+## fileservice-p10.v5: Filing 5 server (1050/1092)
 
 Drongo: src/xns/filing
 
 | Function | SDS 12 | SDS 14 | Status |
 |---|---|---|---|
-| AccelFileName | yes | yes | **open** |
-| AccessListToAttr | yes | yes | **open** |
-| AccessListToAttr4 | yes | yes | **open** |
-| AccessListToAttr5 | yes | yes | **open** |
-| AcquireExclusiveImplicitLock | yes | yes | **open** |
-| AcquireSharedImplicitLock | yes | yes | **open** |
-| add_attr_seq_in_sequence | yes | yes | **open** |
-| Add_DBS_SecondaryProperty | yes | yes | **open** |
-| add_hblklist | yes |  | **open** |
-| Add_SecondaryProperty |  | yes | **open** |
-| AddAccelTable | yes | yes | **open** |
-| AddAllExtAttributes | yes | yes | **open** |
-| AddAttrInSequence | yes | yes | **open** |
-| addAttrSeqInPreallocSequence | yes | yes | **open** |
-| AddAttrToAttrRecord | yes | yes | **open** |
-| AddEntryChangeAttr | yes | yes | **open** |
-| AddEntryCopy | yes | yes | **open** |
-| AddEntryCreate | yes | yes | **open** |
-| AddEntryDelete | yes | yes | **open** |
-| AddEntryDeserialize | yes | yes | **open** |
-| AddEntryInAccelTable | yes | yes | **open** |
-| AddEntryInTable | yes | yes | **open** |
-| AddEntryInternal | yes | yes | **open** |
-| AddEntryMove | yes | yes | **open** |
-| AddEntryRename | yes | yes | **open** |
-| AddEntryStore | yes | yes | **open** |
-| AddFileInAccelTable | yes | yes | **open** |
-| AddGroupPropertyID | yes | yes | **open** |
-| AddMember | yes | yes | **open** |
-| AddRandomDiscrAttribute | yes | yes | **open** |
-| affiche | yes |  | **open** |
-| AllFilesUnique | yes | yes | **open** |
-| alloc_context | yes | yes | **open** |
-| alloc_file_handle | yes | yes | **open** |
-| alloc_file_handle0 | yes | yes | **open** |
-| alloc_internal_file_handle | yes | yes | **open** |
-| allocaobj | yes |  | **open** |
-| Allocate | yes | yes | **open** |
-| Allocate_Sequence_of_Unspecified | yes | yes | **open** |
-| AllocateFilterNode | yes | yes | **open** |
-| AllocateSTNode | yes | yes | **open** |
-| allochblk | yes |  | **open** |
-| allocobj | yes |  | **open** |
-| AreSimpleCredentialsValid | yes | yes | **open** |
-| ASCIItoInteger | yes | yes | **open** |
-| AssignNewPositionsForDir | yes | yes | **open** |
-| AssignNewPositionsForTable | yes | yes | **open** |
-| ATH_BUILD_KEY |  | yes | **open** |
-| ATH_DECRYPT_CBCC |  | yes | **open** |
-| ATH_ENCRYPT_CBCC |  | yes | **open** |
-| ATH_ENCRYPT_ECB |  | yes | **open** |
-| ATH_SET_ODD_PARITY |  | yes | **open** |
-| atoib |  | yes | **open** |
-| AttrDirAccess | yes | yes | **open** |
-| AttrDirName | yes | yes | **open** |
-| AttrFileAccess | yes | yes | **open** |
-| AttrFileName | yes | yes | **open** |
+| AccelFileName | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| AccessListToAttr | yes | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| AccessListToAttr4 | yes | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| AccessListToAttr5 | yes | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| AcquireExclusiveImplicitLock | yes | yes | checked (implicit locks per call, fileInUse (Service::implicit; tests another_sessions_exclusive_lock_stops_reading_and_its_share_lock_stops_changing, serialize_checks_read_on_the_tree_before_its_sink_takes_a_null_one_and_stops_at_a_locked_file)) |
+| AcquireSharedImplicitLock | yes | yes | checked (implicit locks per call, fileInUse (Service::implicit; tests another_sessions_exclusive_lock_stops_reading_and_its_share_lock_stops_changing, serialize_checks_read_on_the_tree_before_its_sink_takes_a_null_one_and_stops_at_a_locked_file)) |
+| add_attr_seq_in_sequence | yes | yes | n/a (attribute sequence and status helpers) |
+| Add_DBS_SecondaryProperty | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| add_hblklist | yes |  | n/a (memory allocator and garbage collector) |
+| Add_SecondaryProperty |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| AddAccelTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| AddAllExtAttributes | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| AddAttrInSequence | yes | yes | n/a (attribute sequence and status helpers) |
+| addAttrSeqInPreallocSequence | yes | yes | n/a (attribute sequence and status helpers) |
+| AddAttrToAttrRecord | yes | yes | n/a (attribute sequence and status helpers) |
+| AddEntryChangeAttr | yes | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
+| AddEntryCopy | yes | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
+| AddEntryCreate | yes | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
+| AddEntryDelete | yes | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
+| AddEntryDeserialize | yes | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
+| AddEntryInAccelTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| AddEntryInTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| AddEntryInternal | yes | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
+| AddEntryMove | yes | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
+| AddEntryRename | yes | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
+| AddEntryStore | yes | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
+| AddFileInAccelTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| AddGroupPropertyID | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| AddMember | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| AddRandomDiscrAttribute | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| affiche | yes |  | n/a (debug and console printing) |
+| AllFilesUnique | yes | yes | checked (childrenUniquelyNamed, names compared without case (tests a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused, a_rename_keeping_the_name_keeps_the_version_and_a_unique_folder_does_not_count_the_file_itself)) |
+| alloc_context | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| alloc_file_handle | yes | yes | checked (handles: invalid HandleError [invalid], null where disallowed [nullDisallowed] (Service::handle)) |
+| alloc_file_handle0 | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| alloc_internal_file_handle | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| allocaobj | yes |  | n/a (memory allocator and garbage collector) |
+| Allocate | yes | yes | n/a (memory allocator and garbage collector) |
+| Allocate_Sequence_of_Unspecified | yes | yes | n/a (memory allocator and garbage collector) |
+| AllocateFilterNode | yes | yes | checked (filters (filing::attributes::Filter, leaf, matches; tests in attributes.rs); filter none TRUE not copied) |
+| AllocateSTNode | yes | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| allochblk | yes |  | n/a (memory allocator and garbage collector) |
+| allocobj | yes |  | n/a (memory allocator and garbage collector) |
+| AreSimpleCredentialsValid | yes | yes | read (simple credentials checked with the Authentication Service, distinguished name from the Clearinghouse; Drongo checks in-process (ProcessSimpleAuth)) |
+| ASCIItoInteger | yes | yes | n/a (C library and string helpers) |
+| AssignNewPositionsForDir | yes | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
+| AssignNewPositionsForTable | yes | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
+| ATH_BUILD_KEY |  | yes | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| ATH_DECRYPT_CBCC |  | yes | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| ATH_ENCRYPT_CBCC |  | yes | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| ATH_ENCRYPT_ECB |  | yes | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| ATH_SET_ODD_PARITY |  | yes | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| atoib |  | yes | n/a (C library and string helpers) |
+| AttrDirAccess | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| AttrDirName | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| AttrFileAccess | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| AttrFileName | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | attribute_file_p | yes | yes | n/a (SDS attribute files; Drongo keeps attributes in .xns-attributes, hidden as clutter) |
-| attribute_here | yes | yes | **open** |
-| AttributeFileDate | yes | yes | **open** |
-| AttrInAccelFile | yes | yes | **open** |
-| AttrToAccessList | yes | yes | **open** |
-| AttrToAccessList4 | yes | yes | **open** |
-| AttrToAccessList5 | yes | yes | **open** |
-| AttrToBoolean | yes | yes | **open** |
-| AttrToCardinal | yes | yes | **open** |
-| AttrToCHNameString | yes | yes | **open** |
-| AttrToFileID | yes | yes | **open** |
-| AttrToLongCardinal | yes | yes | **open** |
-| AttrToOrdering | yes | yes | **open** |
-| AttrToPosition | yes | yes | **open** |
-| AttrToString | yes | yes | **open** |
-| AttrToUser | yes | yes | **open** |
-| AttrTypeInSequence | yes | yes | **open** |
-| Auth_CredCheck | yes |  | **open** |
-| Authentication2_ChangeSimpleKey | yes | yes | **open** |
-| Authentication2_ChangeStrongKey | yes | yes | **open** |
-| Authentication2_CheckSimpleCredentials | yes | yes | **open** |
-| Authentication2_CreateSimpleKey | yes | yes | **open** |
-| Authentication2_CreateStrongKey | yes | yes | **open** |
-| Authentication2_DeleteSimpleKey | yes | yes | **open** |
-| Authentication2_DeleteStrongKey | yes | yes | **open** |
-| Authentication2_GetStrongCredentials | yes | yes | **open** |
-| BackoutChanges | yes | yes | **open** |
-| bd_check | yes | yes | **open** |
-| bdt_error | yes | yes | **open** |
-| bdt_sink_chservers | yes |  | **open** |
-| bdt_sink_servers | yes | yes | **open** |
-| bdt_source_group_propid | yes | yes | **open** |
-| bdt_termination_procedure | yes | yes | **open** |
-| BooleanToAttr | yes | yes | **open** |
-| BroadcastForServers | yes | yes | **open** |
-| BuildAccelTable | yes | yes | **open** |
-| BuildFilterTree | yes | yes | **open** |
-| BuildSTTree | yes | yes | **open** |
-| BusErrorSignalHandler | yes | yes | **open** |
-| Bytes_Copy |  | yes | **open** |
-| Cache_Get_Members | yes |  | **open** |
-| Cache_Online_CHS_Addresses | yes | yes | **open** |
-| Cache_Search_Member | yes |  | **open** |
-| Cache_Sink_CHSMembers | yes |  | **open** |
-| Cache_Sink_Doms | yes | yes | **open** |
-| Cache_Sink_Members | yes | yes | **open** |
-| Cache_Sink_Objects | yes | yes | **open** |
-| Cache_Sink_Orgs | yes | yes | **open** |
-| Cache_Sink_Servers | yes |  | **open** |
-| Cache_Sink_Services | yes |  | **open** |
-| Caching_CHSMembers | yes | yes | **open** |
-| Caching_Domains | yes | yes | **open** |
-| Caching_Members | yes | yes | **open** |
-| Caching_Objects | yes | yes | **open** |
-| Caching_Organizations | yes | yes | **open** |
-| Caching_Servers | yes | yes | **open** |
-| Caching_Services | yes | yes | **open** |
-| cancel_continuance_timer | yes | yes | **open** |
-| CardinalToAttr | yes | yes | **open** |
-| cbcc_decrypt | yes |  | **open** |
-| cbcc_encrypt | yes |  | **open** |
-| CH_ExpandName | yes |  | **open** |
-| ch_name_from_strings | yes | yes | **open** |
-| CH_NameToString | yes | yes | **open** |
-| CH_StringToName | yes | yes | **open** |
-| ChangeAttribute | yes | yes | **open** |
-| ChangeAttributesInAccelTable | yes | yes | **open** |
-| ChangeAttrInSequence | yes | yes | **open** |
-| ChangeEntry | yes | yes | **open** |
-| ChangeExtAttribute | yes | yes | **open** |
-| ChangeLock | yes | yes | **open** |
-| ChangeMultiAttributes | yes | yes | **open** |
-| ChangeMultiExtAttributes | yes | yes | **open** |
-| ChangeOrderingFieldInAccelTable | yes | yes | **open** |
-| ChangeValue | yes | yes | **open** |
-| CHCS_AddSecondProperty |  | yes | **open** |
-| check_against_null_handle | yes | yes | **open** |
-| check_child_process_global_data | yes | yes | **open** |
-| check_configuration_file | yes | yes | **open** |
-| check_configuration_file_time | yes | yes | **open** |
-| check_destination | yes | yes | **open** |
-| check_destination_old | yes | yes | **open** |
+| attribute_here | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| AttributeFileDate | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| AttrInAccelFile | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| AttrToAccessList | yes | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| AttrToAccessList4 | yes | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| AttrToAccessList5 | yes | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| AttrToBoolean | yes | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| AttrToCardinal | yes | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| AttrToCHNameString | yes | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| AttrToFileID | yes | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| AttrToLongCardinal | yes | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| AttrToOrdering | yes | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| AttrToPosition | yes | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| AttrToString | yes | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| AttrToUser | yes | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| AttrTypeInSequence | yes | yes | n/a (attribute sequence and status helpers) |
+| Auth_CredCheck | yes |  | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
+| Authentication2_ChangeSimpleKey | yes | yes | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
+| Authentication2_ChangeStrongKey | yes | yes | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
+| Authentication2_CheckSimpleCredentials | yes | yes | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
+| Authentication2_CreateSimpleKey | yes | yes | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
+| Authentication2_CreateStrongKey | yes | yes | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
+| Authentication2_DeleteSimpleKey | yes | yes | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
+| Authentication2_DeleteStrongKey | yes | yes | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
+| Authentication2_GetStrongCredentials | yes | yes | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
+| BackoutChanges | yes | yes | checked (a failed Store or Deserialize leaves nothing (test a_store_larger_than_memory_bulk_data_goes_to_disk_whole_and_an_abandoned_one_leaves_nothing)) |
+| bd_check | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| bdt_error | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| bdt_sink_chservers | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| bdt_sink_servers | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| bdt_source_group_propid | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| bdt_termination_procedure | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| BooleanToAttr | yes | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| BroadcastForServers | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| BuildAccelTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| BuildFilterTree | yes | yes | checked (filters (filing::attributes::Filter, leaf, matches; tests in attributes.rs); filter none TRUE not copied) |
+| BuildSTTree | yes | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| BusErrorSignalHandler | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| Bytes_Copy |  | yes | n/a (C library and string helpers) |
+| Cache_Get_Members | yes |  | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Cache_Online_CHS_Addresses | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Cache_Search_Member | yes |  | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Cache_Sink_CHSMembers | yes |  | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Cache_Sink_Doms | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Cache_Sink_Members | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Cache_Sink_Objects | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Cache_Sink_Orgs | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Cache_Sink_Servers | yes |  | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Cache_Sink_Services | yes |  | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Caching_CHSMembers | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Caching_Domains | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Caching_Members | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Caching_Objects | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Caching_Organizations | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Caching_Servers | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Caching_Services | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| cancel_continuance_timer | yes | yes | checked (3000 s idle ends the server process and its sessions; Continue 600 s) |
+| CardinalToAttr | yes | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| cbcc_decrypt | yes |  | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| cbcc_encrypt | yes |  | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| CH_ExpandName | yes |  | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| ch_name_from_strings | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| CH_NameToString | yes | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| CH_StringToName | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| ChangeAttribute | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| ChangeAttributesInAccelTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| ChangeAttrInSequence | yes | yes | n/a (attribute sequence and status helpers) |
+| ChangeEntry | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| ChangeExtAttribute | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| ChangeLock | yes | yes | checked (handle locks: a session's own never conflict, exclusive/shared fileInUse (Service::lockable; tests a_file_open_in_another_session_is_in_use_for_delete_and_an_exclusive_lock_but_not_in_its_own, change_controls_changes_only_the_controls_it_names)) |
+| ChangeMultiAttributes | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| ChangeMultiExtAttributes | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| ChangeOrderingFieldInAccelTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| ChangeValue | yes | yes | n/a (not called or log plumbing) |
+| CHCS_AddSecondProperty |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| check_against_null_handle | yes | yes | checked (handles: invalid HandleError [invalid], null where disallowed [nullDisallowed] (Service::handle)) |
+| check_child_process_global_data | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| check_configuration_file | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| check_configuration_file_time | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| check_destination | yes | yes | checked (Copy/Move into itself or below: InsertionError [loopInHierarchy]) |
+| check_destination_old | yes | yes | n/a (not called) |
 | check_for_forbidden_attributes | yes | yes | checked (per-procedure tables (filing::forbidden)) |
-| check_locks | yes | yes | **open** |
-| check_not_failure | yes | yes | **open** |
-| check_serialize_version | yes | yes | **open** |
+| check_locks | yes | yes | checked (handle locks: a session's own never conflict, exclusive/shared fileInUse (Service::lockable; tests a_file_open_in_another_session_is_in_use_for_delete_and_an_exclusive_lock_but_not_in_its_own, change_controls_changes_only_the_controls_it_names)) |
+| check_not_failure | yes | yes | n/a (attribute sequence and status helpers) |
+| check_serialize_version | yes | yes | checked (Deserialize (docs/audit/filing.md; tests a_serialized_folder_deserializes_into_the_same_tree, files_inside_a_deserialized_tree_take_their_places_and_a_data_file_makes_no_children)) |
 | check_session | yes | yes | checked (token only, verifier not checked; 3000 s idle (set_continuance_timer)) |
-| CheckAccelTableAttrs | yes | yes | **open** |
-| CheckAccessControl | yes | yes | **open** |
-| CheckAccessList | yes | yes | **open** |
-| CheckAccessListAliases | yes | yes | **open** |
-| CheckAccessListGroups | yes | yes | **open** |
-| CheckAccessListNames | yes | yes | **open** |
-| CheckAccessRights | yes | yes | checked (names then groups) |
-| CheckAccessRightsToSubtree | yes | yes | checked (Copy, Serialize) |
-| checkAllChildrenPids | yes | yes | **open** |
+| CheckAccelTableAttrs | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| CheckAccessControl | yes | yes | checked (a handle's access control limits its rights (Service::effective; test a_handle_opened_for_reading_only_may_not_write_and_gets_its_controls_back_one_by_one)) |
+| CheckAccessList | yes | yes | checked (administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)) |
+| CheckAccessListAliases | yes | yes | n/a (not called (aliases resolved by IsMemberOfGroup)) |
+| CheckAccessListGroups | yes | yes | checked (administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)) |
+| CheckAccessListNames | yes | yes | checked (administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)) |
+| CheckAccessRights | yes | yes | checked (administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)) |
+| CheckAccessRightsToSubtree | yes | yes | checked (read on a whole subtree for Copy and Serialize (Service::require_subtree)) |
+| checkAllChildrenPids | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
 | CheckAttribute | yes | yes | checked (no value: AttributeValueError [disallowed, type]) |
-| CheckChildrenPids | yes | yes | **open** |
-| CheckEffectiveAccess | yes | yes | checked (file list, else parent default, domain administrator all) |
-| CheckEntryPosition | yes | yes | **open** |
-| CheckFIDtableEntry | yes | yes | **open** |
-| CheckFileSizeConsistency | yes | yes | **open** |
-| CheckFsSharedMemID | yes | yes | **open** |
-| CheckGracePeriod | yes | yes | **open** |
-| CheckLimit | yes | yes | checked (drawer subtreeSizeLimit) |
-| CheckMainServersPids | yes | yes | **open** |
-| CheckMembershipCache | yes | yes | **open** |
-| CheckOrderingAttr | yes | yes | **open** |
-| CheckOrderingAttrInSeq | yes | yes | **open** |
-| CheckoutLicense | yes | yes | **open** |
-| CheckPartition |  | yes | **open** |
-| CheckPids | yes | yes | **open** |
-| CheckPointAccelTable | yes | yes | **open** |
-| CheckPositionsInDir | yes | yes | **open** |
-| CheckSimpleCredsWithAuthServer | yes | yes | **open** |
-| CheckUnixAccessRights | yes | yes | **open** |
-| CheckUserNameAttr | yes | yes | **open** |
-| CheckUserNameAttrInSeq | yes | yes | **open** |
-| CheckXNSAccessRights | yes | yes | checked (defaulting up to the drawer) |
-| ChekAccelFileAttrSeq | yes | yes | **open** |
-| ChekKeyParityBits | yes | yes | **open** |
-| childProcessTermination | yes | yes | **open** |
-| CHServers_To_Address | yes | yes | **open** |
-| CleanChildPid | yes | yes | **open** |
-| CleanInternalHandles | yes | yes | **open** |
-| CleanMainServerPid | yes | yes | **open** |
-| CleanPid | yes | yes | **open** |
-| Clear_Bytes |  | yes | **open** |
-| ClearAccelTable | yes | yes | **open** |
-| ClearDirTable | yes | yes | **open** |
-| ClearFilterNode | yes | yes | **open** |
-| Clearinghouse3_AddGroupProperty | yes | yes | **open** |
-| Clearinghouse3_AddItemProperty | yes | yes | **open** |
-| Clearinghouse3_AddMember | yes | yes | **open** |
-| Clearinghouse3_AddSelf | yes | yes | **open** |
-| Clearinghouse3_ChangeItem | yes | yes | **open** |
-| Clearinghouse3_CreateAlias | yes | yes | **open** |
-| Clearinghouse3_CreateObject | yes | yes | **open** |
-| Clearinghouse3_DeleteAlias | yes | yes | **open** |
-| Clearinghouse3_DeleteMember | yes | yes | **open** |
-| Clearinghouse3_DeleteObject | yes | yes | **open** |
-| Clearinghouse3_DeleteProperty | yes | yes | **open** |
-| Clearinghouse3_DeleteSelf | yes | yes | **open** |
-| Clearinghouse3_IsMember | yes | yes | **open** |
-| Clearinghouse3_ListAliases | yes | yes | **open** |
-| Clearinghouse3_ListAliasesOf | yes | yes | **open** |
-| Clearinghouse3_ListDomain | yes |  | **open** |
-| Clearinghouse3_ListDomains |  | yes | **open** |
-| Clearinghouse3_ListDomainServed | yes |  | **open** |
-| Clearinghouse3_ListDomainsServed |  | yes | **open** |
-| Clearinghouse3_ListObjects | yes | yes | **open** |
-| Clearinghouse3_ListOrganizations | yes | yes | **open** |
-| Clearinghouse3_ListProperties | yes | yes | **open** |
-| Clearinghouse3_LookupObject | yes | yes | **open** |
-| Clearinghouse3_RetrieveAddresses | yes | yes | **open** |
-| Clearinghouse3_RetrieveItem | yes | yes | **open** |
-| Clearinghouse3_RetrieveMembers | yes | yes | **open** |
-| ClearinghouseNameDefault | yes | yes | **open** |
-| CloseAccelTable | yes | yes | **open** |
-| CloseFIDtable | yes | yes | **open** |
-| cmpFID | yes | yes | **open** |
-| CmpnUnspecified | yes | yes | **open** |
-| Compare_Lower_String | yes | yes | **open** |
-| Compare_NSAddresses | yes | yes | **open** |
-| Compare_Server_With_Service | yes | yes | **open** |
-| Compare_Upper_String | yes | yes | **open** |
-| CompareMemberShip | yes | yes | **open** |
-| ComparePosition | yes | yes | **open** |
-| ComparePositionAttributes | yes | yes | **open** |
-| comparfn | yes | yes | **open** |
-| complete_handle_from_pathname | yes | yes | **open** |
-| CompleteAccelTable | yes | yes | **open** |
-| CompNameInAttrSequences | yes | yes | **open** |
-| CompStringAttributesCaseI | yes | yes | **open** |
-| compute_checksum | yes | yes | **open** |
-| ComputePosition | yes | yes | **open** |
-| ConnectToNextCHS | yes | yes | **open** |
-| ConnectToNextCHServers | yes | yes | **open** |
-| console_message | yes | yes | **open** |
-| continuance_expiration | yes | yes | **open** |
+| CheckChildrenPids | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| CheckEffectiveAccess | yes | yes | checked (a handle's access control limits its rights (Service::effective; test a_handle_opened_for_reading_only_may_not_write_and_gets_its_controls_back_one_by_one)) |
+| CheckEntryPosition | yes | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
+| CheckFIDtableEntry | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| CheckFileSizeConsistency | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| CheckFsSharedMemID | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| CheckGracePeriod | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| CheckLimit | yes | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| CheckMainServersPids | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| CheckMembershipCache | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| CheckOrderingAttr | yes | yes | read (Serialize normalises ordering and user-name attributes before writing (GetSerAttributes); not traced to values) |
+| CheckOrderingAttrInSeq | yes | yes | read (Serialize normalises ordering and user-name attributes before writing (GetSerAttributes); not traced to values) |
+| CheckoutLicense | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| CheckPartition |  | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| CheckPids | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| CheckPointAccelTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| CheckPositionsInDir | yes | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
+| CheckSimpleCredsWithAuthServer | yes | yes | read (simple credentials checked with the Authentication Service, distinguished name from the Clearinghouse; Drongo checks in-process (ProcessSimpleAuth)) |
+| CheckUnixAccessRights | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| CheckUserNameAttr | yes | yes | read (Serialize normalises ordering and user-name attributes before writing (GetSerAttributes); not traced to values) |
+| CheckUserNameAttrInSeq | yes | yes | read (Serialize normalises ordering and user-name attributes before writing (GetSerAttributes); not traced to values) |
+| CheckXNSAccessRights | yes | yes | checked (administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)) |
+| ChekAccelFileAttrSeq | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| ChekKeyParityBits | yes | yes | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| childProcessTermination | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| CHServers_To_Address | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| CleanChildPid | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| CleanInternalHandles | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| CleanMainServerPid | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| CleanPid | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| Clear_Bytes |  | yes | n/a (C library and string helpers) |
+| ClearAccelTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| ClearDirTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| ClearFilterNode | yes | yes | checked (filters (filing::attributes::Filter, leaf, matches; tests in attributes.rs); filter none TRUE not copied) |
+| Clearinghouse3_AddGroupProperty | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_AddItemProperty | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_AddMember | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_AddSelf | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_ChangeItem | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_CreateAlias | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_CreateObject | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_DeleteAlias | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_DeleteMember | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_DeleteObject | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_DeleteProperty | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_DeleteSelf | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_IsMember | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_ListAliases | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_ListAliasesOf | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_ListDomain | yes |  | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_ListDomains |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_ListDomainServed | yes |  | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_ListDomainsServed |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_ListObjects | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_ListOrganizations | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_ListProperties | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_LookupObject | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_RetrieveAddresses | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_RetrieveItem | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_RetrieveMembers | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| ClearinghouseNameDefault | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| CloseAccelTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| CloseFIDtable | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| cmpFID | yes | yes | n/a (C library and string helpers) |
+| CmpnUnspecified | yes | yes | n/a (C library and string helpers) |
+| Compare_Lower_String | yes | yes | n/a (C library and string helpers) |
+| Compare_NSAddresses | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Compare_Server_With_Service | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Compare_Upper_String | yes | yes | n/a (C library and string helpers) |
+| CompareMemberShip | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| ComparePosition | yes | yes | read (children kept in name, date or position order; Drongo orders each listing by the directory's ordering (test a_scope_ordering_orders_each_directory_and_a_descending_one_walks_it_backward)) |
+| ComparePositionAttributes | yes | yes | read (children kept in name, date or position order; Drongo orders each listing by the directory's ordering (test a_scope_ordering_orders_each_directory_and_a_descending_one_walks_it_backward)) |
+| comparfn | yes | yes | n/a (C library and string helpers) |
+| complete_handle_from_pathname | yes | yes | checked (Open by fileID, name and version, pathname (Service::identify, parse_pathname; test open_in_a_directory_needs_a_name_pathname_or_file_id_and_passes_over_other_attributes, a_file_id_opens_its_file_whatever_parent_id_comes_with_it)) |
+| CompleteAccelTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| CompNameInAttrSequences | yes | yes | n/a (attribute sequence and status helpers) |
+| CompStringAttributesCaseI | yes | yes | n/a (attribute sequence and status helpers) |
+| compute_checksum | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| ComputePosition | yes | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
+| ConnectToNextCHS | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| ConnectToNextCHServers | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| console_message | yes | yes | n/a (debug and console printing) |
+| continuance_expiration | yes | yes | checked (3000 s idle ends the server process and its sessions; Continue 600 s) |
 | convert_access_entry_4to5 | yes | yes | checked (Filing 4 access set word) |
 | convert_access_entry_5to4 | yes | yes | checked (Filing 4 access set word) |
-| Convert_ASCII_TO_XCC |  | yes | **open** |
-| convert_attribute_access_4to5 | yes | yes | **open** |
-| convert_attribute_access_5to4 | yes | yes | **open** |
+| Convert_ASCII_TO_XCC |  | yes | n/a (password hashing helper) |
+| convert_attribute_access_4to5 | yes | yes | checked (Filing 4 access sets and page sizes (test a_filing_4_client_gets_access_sets_and_sizes_in_pages)) |
+| convert_attribute_access_5to4 | yes | yes | checked (Filing 4 access sets and page sizes (test a_filing_4_client_gets_access_sets_and_sizes_in_pages)) |
 | convert_attribute_size_4to5 | yes | yes | checked (pages) |
 | convert_attribute_size_5to4 | yes | yes | checked (pages, rounded up) |
-| convert_attributes_4to5 | yes | yes | **open** |
-| convert_attributes_5to4 | yes | yes | **open** |
-| convert_buffer_to_cr | yes | yes | **open** |
-| convert_buffer_to_lf | yes | yes | **open** |
-| Convert_String_Pas_To_Blocks |  | yes | **open** |
-| copy_block | yes |  | **open** |
-| copy_data_file | yes | yes | **open** |
-| copy_directory | yes | yes | **open** |
-| copy_file | yes | yes | **open** |
-| copy_string | yes | yes | **open** |
-| CopyAttribute | yes | yes | **open** |
-| CopyKnownAccessTypes | yes | yes | **open** |
-| correct_key_parity | yes |  | **open** |
-| cour_addr_req | yes | yes | **open** |
-| cour_bdt_finish | yes | yes | **open** |
-| cour_bdt_fork | yes | yes | **open** |
-| cour_begin_passthru | yes | yes | **open** |
-| cour_begin_passthru_when_idle | yes | yes | **open** |
-| cour_client_request | yes | yes | **open** |
-| cour_close_conn | yes | yes | **open** |
-| cour_close_other_conns |  | yes | **open** |
-| cour_del_value | yes | yes | **open** |
-| cour_end_passthru | yes | yes | **open** |
-| cour_enter_service | yes | yes | **open** |
-| cour_establish_conn | yes | yes | **open** |
-| cour_establish_service | yes | yes | **open** |
-| cour_get_ret | yes | yes | **open** |
-| cour_get_value | yes | yes | **open** |
-| cour_handoff_fork | yes | yes | **open** |
-| cour_open_fd | yes | yes | **open** |
-| cour_poll_service | yes | yes | **open** |
-| cour_quit_service | yes | yes | **open** |
-| cour_raise | yes | yes | **open** |
-| cour_raise_system_error |  | yes | **open** |
-| cour_register_helper | yes | yes | **open** |
-| cour_rem_addr_req |  | yes | **open** |
-| cour_reset_uid | yes | yes | **open** |
-| cour_retrieve_item | yes | yes | **open** |
-| Cour_Retrieve_Item | yes | yes | **open** |
-| cour_send_call | yes | yes | **open** |
-| cour_send_call_get_ret | yes | yes | **open** |
-| cour_send_noproc_return | yes | yes | **open** |
-| cour_send_return | yes | yes | **open** |
-| cour_server_countdown | yes | yes | **open** |
-| cour_set_value | yes | yes | **open** |
-| cour_special_handoff_fork |  | yes | **open** |
-| cour_timer | yes | yes | **open** |
-| CpynUnspecified | yes | yes | **open** |
-| CrashSignalHandler | yes | yes | **open** |
-| Create_Strong_Key_From_Pas |  | yes | **open** |
-| Create_Strong_Service_Pas |  | yes | **open** |
-| CreateEmptyAttrFile | yes | yes | **open** |
-| CreateUserGroup | yes | yes | **open** |
-| Deallocate | yes | yes | **open** |
-| DebugAttributeSequence | yes | yes | **open** |
-| decrement_bdt_count | yes | yes | **open** |
-| decrypt_block | yes |  | **open** |
-| DegradeLock | yes | yes | **open** |
-| del_hblklist | yes |  | **open** |
-| delete_attribute_file | yes | yes | **open** |
-| delete_data_file | yes | yes | **open** |
-| delete_directory | yes | yes | **open** |
-| delete_file | yes | yes | **open** |
-| delete_file0 | yes | yes | **open** |
-| delete_file1 | yes | yes | **open** |
-| DeleteEntry | yes | yes | **open** |
-| DeleteEntryInAccelTable | yes | yes | **open** |
-| DeleteEntryInternal | yes | yes | **open** |
-| DeleteFileID | yes | yes | **open** |
-| DeleteFileIDFromPath | yes | yes | **open** |
-| DeleteFileInAccFile | yes | yes | **open** |
-| DeleteMember | yes | yes | **open** |
-| DeletePartiallyCreatedFiles | yes | yes | **open** |
-| DeleteSingleEntry | yes | yes | **open** |
-| DeleteSubTree | yes | yes | **open** |
-| DeleteTree | yes | yes | **open** |
-| deserialize_contents | yes | yes | **open** |
-| deserialize_data_file | yes | yes | **open** |
+| convert_attributes_4to5 | yes | yes | checked (Filing 4 access sets and page sizes (test a_filing_4_client_gets_access_sets_and_sizes_in_pages)) |
+| convert_attributes_5to4 | yes | yes | checked (Filing 4 access sets and page sizes (test a_filing_4_client_gets_access_sets_and_sizes_in_pages)) |
+| convert_buffer_to_cr | yes | yes | checked (text LF to CR on the way out; host file type from its first bytes (tests a_host_text_file_is_retrieved_with_line_feeds_as_carriage_returns_and_a_stored_one_as_stored, a_host_file_is_typed_by_its_first_bytes_and_made_by_nobody_in_particular)) |
+| convert_buffer_to_lf | yes | yes | n/a (not called) |
+| Convert_String_Pas_To_Blocks |  | yes | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| copy_block | yes |  | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| copy_data_file | yes | yes | checked (Copy (tests folders_move_and_copy_keep_their_contents_and_a_moved_file_keeps_its_id, replace_renews_created_and_a_copy_keeps_created_but_takes_the_next_version)) |
+| copy_directory | yes | yes | checked (Copy (tests folders_move_and_copy_keep_their_contents_and_a_moved_file_keeps_its_id, replace_renews_created_and_a_copy_keeps_created_but_takes_the_next_version)) |
+| copy_file | yes | yes | checked (Copy (tests folders_move_and_copy_keep_their_contents_and_a_moved_file_keeps_its_id, replace_renews_created_and_a_copy_keeps_created_but_takes_the_next_version)) |
+| copy_string | yes | yes | n/a (C library and string helpers) |
+| CopyAttribute | yes | yes | n/a (attribute sequence and status helpers) |
+| CopyKnownAccessTypes | yes | yes | checked (administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)) |
+| correct_key_parity | yes |  | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| cour_addr_req | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_bdt_finish | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_bdt_fork | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_begin_passthru | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_begin_passthru_when_idle | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_client_request | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_close_conn | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_close_other_conns |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_del_value | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_end_passthru | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_enter_service | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_establish_conn | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_establish_service | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_get_ret | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_get_value | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_handoff_fork | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_open_fd | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_poll_service | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_quit_service | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_raise | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_raise_system_error |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_register_helper | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_rem_addr_req |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_reset_uid | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_retrieve_item | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Cour_Retrieve_Item | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_send_call | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_send_call_get_ret | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_send_noproc_return | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_send_return | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_server_countdown | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_set_value | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_special_handoff_fork |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_timer | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| CpynUnspecified | yes | yes | n/a (C library and string helpers) |
+| CrashSignalHandler | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| Create_Strong_Key_From_Pas |  | yes | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| Create_Strong_Service_Pas |  | yes | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| CreateEmptyAttrFile | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| CreateUserGroup | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Deallocate | yes | yes | n/a (memory allocator and garbage collector) |
+| DebugAttributeSequence | yes | yes | n/a (debug and console printing) |
+| decrement_bdt_count | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| decrypt_block | yes |  | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| DegradeLock | yes | yes | checked (handle locks: a session's own never conflict, exclusive/shared fileInUse (Service::lockable; tests a_file_open_in_another_session_is_in_use_for_delete_and_an_exclusive_lock_but_not_in_its_own, change_controls_changes_only_the_controls_it_names)) |
+| del_hblklist | yes |  | n/a (memory allocator and garbage collector) |
+| delete_attribute_file | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| delete_data_file | yes | yes | checked (Delete: what the caller may write goes, the rest stays (test deleting_a_folder_removes_what_the_caller_may_write_and_keeps_the_rest_with_the_folder)) |
+| delete_directory | yes | yes | checked (Delete: what the caller may write goes, the rest stays (test deleting_a_folder_removes_what_the_caller_may_write_and_keeps_the_rest_with_the_folder)) |
+| delete_file | yes | yes | checked (Delete: what the caller may write goes, the rest stays (test deleting_a_folder_removes_what_the_caller_may_write_and_keeps_the_rest_with_the_folder)) |
+| delete_file0 | yes | yes | checked (Delete: what the caller may write goes, the rest stays (test deleting_a_folder_removes_what_the_caller_may_write_and_keeps_the_rest_with_the_folder)) |
+| delete_file1 | yes | yes | checked (Delete: what the caller may write goes, the rest stays (test deleting_a_folder_removes_what_the_caller_may_write_and_keeps_the_rest_with_the_folder)) |
+| DeleteEntry | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| DeleteEntryInAccelTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| DeleteEntryInternal | yes | yes | checked (Delete: what the caller may write goes, the rest stays (test deleting_a_folder_removes_what_the_caller_may_write_and_keeps_the_rest_with_the_folder)) |
+| DeleteFileID | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| DeleteFileIDFromPath | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| DeleteFileInAccFile | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| DeleteMember | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| DeletePartiallyCreatedFiles | yes | yes | checked (a failed Store or Deserialize leaves nothing (test a_store_larger_than_memory_bulk_data_goes_to_disk_whole_and_an_abandoned_one_leaves_nothing)) |
+| DeleteSingleEntry | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| DeleteSubTree | yes | yes | checked (Delete: what the caller may write goes, the rest stays (test deleting_a_folder_removes_what_the_caller_may_write_and_keeps_the_rest_with_the_folder)) |
+| DeleteTree | yes | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| deserialize_contents | yes | yes | checked (Deserialize (docs/audit/filing.md; tests a_serialized_folder_deserializes_into_the_same_tree, files_inside_a_deserialized_tree_take_their_places_and_a_data_file_makes_no_children)) |
+| deserialize_data_file | yes | yes | checked (Deserialize (docs/audit/filing.md; tests a_serialized_folder_deserializes_into_the_same_tree, files_inside_a_deserialized_tree_take_their_places_and_a_data_file_makes_no_children)) |
 | deserialize_directory | yes | yes | checked (directory content kept, children made) |
-| deserialize_file | yes | yes | **open** |
-| deserialize_main_file | yes | yes | **open** |
-| DetachChildServer | yes | yes | **open** |
-| DisplayAccessEntry | yes | yes | **open** |
-| DisplayAccessList | yes | yes | **open** |
-| DisplayAccessType | yes | yes | **open** |
-| DisplayAttribute | yes | yes | **open** |
-| DisplayAttributeFile | yes | yes | **open** |
-| DisplayAttributeInFile | yes | yes | **open** |
-| DisplayAttributeSequence | yes | yes | **open** |
-| DomainNameFromString | yes | yes | **open** |
-| DummyLinkerFooler | yes | yes | **open** |
-| DuplicateAttribute | yes | yes | **open** |
-| DuplicateAttrSequence | yes | yes | **open** |
-| DuplicatePosition | yes | yes | **open** |
-| ecb_decrypt | yes |  | **open** |
-| ecb_decrypt_sequence | yes |  | **open** |
-| ecb_encrypt | yes |  | **open** |
-| ecb_encrypt_sequence | yes |  | **open** |
-| encrypt_block | yes |  | **open** |
-| EndRPCCheckPointAccelTable | yes | yes | **open** |
-| endxnsuent | yes | yes | **open** |
-| enumerate_directory | yes | yes | **open** |
-| equal_fid | yes | yes | **open** |
-| equal_inode | yes | yes | **open** |
-| equal_verifier | yes | yes | **open** |
-| etext | yes |  | **open** |
-| EvalBoolAgainstBoolAttr | yes | yes | **open** |
-| EvalBooleanOp | yes | yes | **open** |
-| EvalCardAgainstCardAttr | yes | yes | **open** |
-| EvalDateAgainstDateAttr | yes | yes | **open** |
-| EvalLongCaAgainstLongCaAttr | yes | yes | **open** |
-| EvalLongCardinalOp | yes | yes | **open** |
-| EvalPosAgainstPosAttr | yes | yes | **open** |
-| EvalStringAgainstCHNameAttr | yes | yes | **open** |
-| EvalStringAgainstStringAttr | yes | yes | **open** |
-| EvalStringOp | yes | yes | **open** |
-| EvaluateFilter | yes | yes | **open** |
-| EvaluateFilterLeafNode | yes | yes | **open** |
-| evalue_date_filter | yes | yes | **open** |
-| evalue_filter | yes | yes | **open** |
-| evalue_name_filter | yes | yes | **open** |
-| evalue_position_filter | yes | yes | **open** |
-| evalue_type_filter | yes | yes | **open** |
-| evalue_version_filter | yes | yes | **open** |
-| EvalVersionAgainstVersionAttr | yes | yes | **open** |
-| ExistInAccelTable | yes | yes | **open** |
-| Expand_DomainName | yes | yes | **open** |
-| expand_hp | yes |  | **open** |
-| Expand_Name | yes | yes | **open** |
-| ExpandDefaultedAccessListAttr | yes | yes | checked (defaulted lists shown expanded) |
-| ExpandUnixPath | yes | yes | **open** |
-| ExtractAttributeFromSequence | yes | yes | **open** |
-| FetchExtAttribute | yes | yes | **open** |
-| FileDate | yes | yes | **open** |
-| FileDirName | yes | yes | **open** |
-| FileIDToAttr | yes | yes | **open** |
-| FileNameFromPathname | yes | yes | **open** |
-| FileUnique | yes | yes | **open** |
-| FileUnique2 |  | yes | **open** |
-| Filing5_ChangeAttributes | yes |  | **open** |
-| Filing5_ChangeAttributes_Server |  | yes | **open** |
-| Filing5_ChangeAttributes_Stub |  | yes | **open** |
-| Filing5_ChangeControls | yes |  | **open** |
-| Filing5_ChangeControls_Server |  | yes | **open** |
-| Filing5_ChangeControls_Stub |  | yes | **open** |
-| Filing5_Close | yes |  | **open** |
-| Filing5_Close_Server |  | yes | **open** |
-| Filing5_Close_Stub |  | yes | **open** |
-| Filing5_Continue | yes |  | **open** |
-| Filing5_Continue_Server |  | yes | **open** |
-| Filing5_Continue_Stub |  | yes | **open** |
-| Filing5_Copy | yes |  | **open** |
-| Filing5_Copy_Server |  | yes | **open** |
-| Filing5_Copy_Stub |  | yes | **open** |
-| Filing5_Create | yes |  | **open** |
-| Filing5_Create_Server |  | yes | **open** |
-| Filing5_Create_Stub |  | yes | **open** |
-| Filing5_Delete | yes |  | **open** |
-| Filing5_Delete_Server |  | yes | **open** |
-| Filing5_Delete_Stub |  | yes | **open** |
-| Filing5_Deserialize | yes |  | **open** |
-| Filing5_Deserialize_Server |  | yes | **open** |
-| Filing5_Deserialize_Stub |  | yes | **open** |
-| Filing5_Find | yes |  | **open** |
-| Filing5_Find_Server |  | yes | **open** |
-| Filing5_Find_Stub |  | yes | **open** |
-| Filing5_GetAttributes | yes |  | **open** |
-| Filing5_GetAttributes_Server |  | yes | **open** |
-| Filing5_GetAttributes_Stub |  | yes | **open** |
-| Filing5_GetControls | yes |  | **open** |
-| Filing5_GetControls_Server |  | yes | **open** |
-| Filing5_GetControls_Stub |  | yes | **open** |
-| Filing5_List | yes |  | **open** |
-| Filing5_List_Server |  | yes | **open** |
-| Filing5_List_Stub |  | yes | **open** |
-| Filing5_Logoff | yes |  | **open** |
-| Filing5_Logoff_Server |  | yes | **open** |
-| Filing5_Logoff_Stub |  | yes | **open** |
-| Filing5_Logon | yes |  | **open** |
-| Filing5_Logon_Server |  | yes | **open** |
-| Filing5_Logon_Stub |  | yes | **open** |
-| Filing5_Move | yes |  | **open** |
-| Filing5_Move_Server |  | yes | **open** |
-| Filing5_Move_Stub |  | yes | **open** |
-| Filing5_Open | yes |  | **open** |
-| Filing5_Open_Server |  | yes | **open** |
-| Filing5_Open_Stub |  | yes | **open** |
-| Filing5_Replace | yes |  | **open** |
-| Filing5_Replace_Server |  | yes | **open** |
-| Filing5_Replace_Stub |  | yes | **open** |
-| Filing5_ReplaceBytes | yes |  | **open** |
-| Filing5_ReplaceBytes_Server |  | yes | **open** |
-| Filing5_ReplaceBytes_Stub |  | yes | **open** |
-| Filing5_Retrieve | yes |  | **open** |
-| Filing5_Retrieve_Server |  | yes | **open** |
-| Filing5_Retrieve_Stub |  | yes | **open** |
-| Filing5_RetrieveBytes | yes |  | **open** |
-| Filing5_RetrieveBytes_Server |  | yes | **open** |
-| Filing5_RetrieveBytes_Stub |  | yes | **open** |
-| Filing5_Serialize | yes |  | **open** |
-| Filing5_Serialize_Server |  | yes | **open** |
-| Filing5_Serialize_Stub |  | yes | **open** |
-| Filing5_Server |  | yes | **open** |
-| Filing5_Store | yes |  | **open** |
-| Filing5_Store_Server |  | yes | **open** |
-| Filing5_Store_Stub |  | yes | **open** |
-| Filing5_UnifyAccessLists | yes |  | **open** |
-| Filing5_UnifyAccessLists_Server |  | yes | **open** |
-| Filing5_UnifyAccessLists_Stub |  | yes | **open** |
-| FillupStrWithChsName | yes | yes | **open** |
-| FilterAttrSequence | yes | yes | **open** |
-| FilterInAccelerator | yes | yes | **open** |
-| FilterToFilterLeaveNode | yes | yes | **open** |
-| find_address | yes | yes | **open** |
-| Find_CHS_CB_From_NSAddress | yes | yes | **open** |
-| Find_CHServer_CB_From_Name | yes | yes | **open** |
-| Find_Domain_CB | yes | yes | **open** |
-| find_if_is_directory | yes | yes | **open** |
-| Find_Organization_CB | yes | yes | **open** |
-| find_recursive_enumeration | yes | yes | **open** |
-| Find_Server_CB_From_Name | yes | yes | **open** |
-| Find_Server_CB_From_NSAddress | yes | yes | **open** |
-| Find_Service_CB_From_Name | yes | yes | **open** |
-| Find_Service_CB_From_NSAddress | yes | yes | **open** |
-| FindAccelTable | yes | yes | **open** |
-| FindEntryInAccelTable | yes | yes | **open** |
-| FindVersionNumber |  | yes | **open** |
-| FlushAndClose | yes | yes | **open** |
-| found_file | yes | yes | **open** |
-| Free_CHServer_CB | yes | yes | **open** |
+| deserialize_file | yes | yes | checked (Deserialize (docs/audit/filing.md; tests a_serialized_folder_deserializes_into_the_same_tree, files_inside_a_deserialized_tree_take_their_places_and_a_data_file_makes_no_children)) |
+| deserialize_main_file | yes | yes | checked (Deserialize (docs/audit/filing.md; tests a_serialized_folder_deserializes_into_the_same_tree, files_inside_a_deserialized_tree_take_their_places_and_a_data_file_makes_no_children)) |
+| DetachChildServer | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| DisplayAccessEntry | yes | yes | n/a (debug and console printing) |
+| DisplayAccessList | yes | yes | n/a (debug and console printing) |
+| DisplayAccessType | yes | yes | n/a (debug and console printing) |
+| DisplayAttribute | yes | yes | n/a (debug and console printing) |
+| DisplayAttributeFile | yes | yes | n/a (debug and console printing) |
+| DisplayAttributeInFile | yes | yes | n/a (debug and console printing) |
+| DisplayAttributeSequence | yes | yes | n/a (debug and console printing) |
+| DomainNameFromString | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| DummyLinkerFooler | yes | yes | n/a (memory allocator and garbage collector) |
+| DuplicateAttribute | yes | yes | n/a (attribute sequence and status helpers) |
+| DuplicateAttrSequence | yes | yes | n/a (attribute sequence and status helpers) |
+| DuplicatePosition | yes | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
+| ecb_decrypt | yes |  | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| ecb_decrypt_sequence | yes |  | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| ecb_encrypt | yes |  | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| ecb_encrypt_sequence | yes |  | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| encrypt_block | yes |  | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| EndRPCCheckPointAccelTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| endxnsuent | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| enumerate_directory | yes | yes | checked (List: each file in a next segment, empty last; depth, direction, ordering; unreadable subdirectories passed over (tests a_deep_list_gives_each_folder_then_its_contents_walking_each_level_in_the_scopes_direction, a_list_of_depth_zero_gives_nothing_and_a_count_of_zero_sets_no_limit); count overrun at depth>1 not copied) |
+| equal_fid | yes | yes | n/a (C library and string helpers) |
+| equal_inode | yes | yes | n/a (C library and string helpers) |
+| equal_verifier | yes | yes | checked (strong verifier kept per session, never refused after Logon (test a_session_is_known_by_its_token_whatever_verifier_comes_with_it)) |
+| etext | yes |  | n/a (memory allocator and garbage collector) |
+| EvalBoolAgainstBoolAttr | yes | yes | checked (filters (filing::attributes::Filter, leaf, matches; tests in attributes.rs); filter none TRUE not copied) |
+| EvalBooleanOp | yes | yes | checked (filters (filing::attributes::Filter, leaf, matches; tests in attributes.rs); filter none TRUE not copied) |
+| EvalCardAgainstCardAttr | yes | yes | checked (filters (filing::attributes::Filter, leaf, matches; tests in attributes.rs); filter none TRUE not copied) |
+| EvalDateAgainstDateAttr | yes | yes | checked (filters (filing::attributes::Filter, leaf, matches; tests in attributes.rs); filter none TRUE not copied) |
+| EvalLongCaAgainstLongCaAttr | yes | yes | checked (filters (filing::attributes::Filter, leaf, matches; tests in attributes.rs); filter none TRUE not copied) |
+| EvalLongCardinalOp | yes | yes | checked (filters (filing::attributes::Filter, leaf, matches; tests in attributes.rs); filter none TRUE not copied) |
+| EvalPosAgainstPosAttr | yes | yes | checked (filters (filing::attributes::Filter, leaf, matches; tests in attributes.rs); filter none TRUE not copied) |
+| EvalStringAgainstCHNameAttr | yes | yes | checked (filters (filing::attributes::Filter, leaf, matches; tests in attributes.rs); filter none TRUE not copied) |
+| EvalStringAgainstStringAttr | yes | yes | checked (filters (filing::attributes::Filter, leaf, matches; tests in attributes.rs); filter none TRUE not copied) |
+| EvalStringOp | yes | yes | checked (filters (filing::attributes::Filter, leaf, matches; tests in attributes.rs); filter none TRUE not copied) |
+| EvaluateFilter | yes | yes | checked (filters (filing::attributes::Filter, leaf, matches; tests in attributes.rs); filter none TRUE not copied) |
+| EvaluateFilterLeafNode | yes | yes | checked (filters (filing::attributes::Filter, leaf, matches; tests in attributes.rs); filter none TRUE not copied) |
+| evalue_date_filter | yes | yes | n/a (older filter code, not called (pass_filter has no caller)) |
+| evalue_filter | yes | yes | n/a (older filter code, not called (pass_filter has no caller)) |
+| evalue_name_filter | yes | yes | n/a (older filter code, not called (pass_filter has no caller)) |
+| evalue_position_filter | yes | yes | n/a (older filter code, not called (pass_filter has no caller)) |
+| evalue_type_filter | yes | yes | n/a (older filter code, not called (pass_filter has no caller)) |
+| evalue_version_filter | yes | yes | n/a (older filter code, not called (pass_filter has no caller)) |
+| EvalVersionAgainstVersionAttr | yes | yes | checked (filters (filing::attributes::Filter, leaf, matches; tests in attributes.rs); filter none TRUE not copied) |
+| ExistInAccelTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| Expand_DomainName | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| expand_hp | yes |  | n/a (memory allocator and garbage collector) |
+| Expand_Name | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| ExpandDefaultedAccessListAttr | yes | yes | checked (defaulted lists shown expanded and marked (test a_file_access_list_decides_and_one_without_takes_its_directorys_default, unifying_access_lists_marks_each_file_that_had_its_own_as_modified)) |
+| ExpandUnixPath | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| ExtractAttributeFromSequence | yes | yes | n/a (attribute sequence and status helpers) |
+| FetchExtAttribute | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| FileDate | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| FileDirName | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| FileIDToAttr | yes | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| FileNameFromPathname | yes | yes | checked (Open by fileID, name and version, pathname (Service::identify, parse_pathname; test open_in_a_directory_needs_a_name_pathname_or_file_id_and_passes_over_other_attributes, a_file_id_opens_its_file_whatever_parent_id_comes_with_it)) |
+| FileUnique | yes | yes | checked (childrenUniquelyNamed, names compared without case (tests a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused, a_rename_keeping_the_name_keeps_the_version_and_a_unique_folder_does_not_count_the_file_itself)) |
+| FileUnique2 |  | yes | checked (childrenUniquelyNamed, names compared without case (tests a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused, a_rename_keeping_the_name_keeps_the_version_and_a_unique_folder_does_not_count_the_file_itself)) |
+| Filing5_ChangeAttributes | yes |  | n/a (Filing client stubs linked in, not called by the server) |
+| Filing5_ChangeAttributes_Server |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Filing5_ChangeAttributes_Stub |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Filing5_ChangeControls | yes |  | n/a (Filing client stubs linked in, not called by the server) |
+| Filing5_ChangeControls_Server |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Filing5_ChangeControls_Stub |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Filing5_Close | yes |  | n/a (Filing client stubs linked in, not called by the server) |
+| Filing5_Close_Server |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Filing5_Close_Stub |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Filing5_Continue | yes |  | n/a (Filing client stubs linked in, not called by the server) |
+| Filing5_Continue_Server |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Filing5_Continue_Stub |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Filing5_Copy | yes |  | n/a (Filing client stubs linked in, not called by the server) |
+| Filing5_Copy_Server |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Filing5_Copy_Stub |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Filing5_Create | yes |  | n/a (Filing client stubs linked in, not called by the server) |
+| Filing5_Create_Server |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Filing5_Create_Stub |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Filing5_Delete | yes |  | n/a (Filing client stubs linked in, not called by the server) |
+| Filing5_Delete_Server |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Filing5_Delete_Stub |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Filing5_Deserialize | yes |  | n/a (Filing client stubs linked in, not called by the server) |
+| Filing5_Deserialize_Server |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Filing5_Deserialize_Stub |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Filing5_Find | yes |  | n/a (Filing client stubs linked in, not called by the server) |
+| Filing5_Find_Server |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Filing5_Find_Stub |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Filing5_GetAttributes | yes |  | n/a (Filing client stubs linked in, not called by the server) |
+| Filing5_GetAttributes_Server |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Filing5_GetAttributes_Stub |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Filing5_GetControls | yes |  | n/a (Filing client stubs linked in, not called by the server) |
+| Filing5_GetControls_Server |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Filing5_GetControls_Stub |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Filing5_List | yes |  | n/a (Filing client stubs linked in, not called by the server) |
+| Filing5_List_Server |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Filing5_List_Stub |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Filing5_Logoff | yes |  | n/a (Filing client stubs linked in, not called by the server) |
+| Filing5_Logoff_Server |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Filing5_Logoff_Stub |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Filing5_Logon | yes |  | n/a (Filing client stubs linked in, not called by the server) |
+| Filing5_Logon_Server |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Filing5_Logon_Stub |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Filing5_Move | yes |  | n/a (Filing client stubs linked in, not called by the server) |
+| Filing5_Move_Server |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Filing5_Move_Stub |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Filing5_Open | yes |  | n/a (Filing client stubs linked in, not called by the server) |
+| Filing5_Open_Server |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Filing5_Open_Stub |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Filing5_Replace | yes |  | n/a (Filing client stubs linked in, not called by the server) |
+| Filing5_Replace_Server |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Filing5_Replace_Stub |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Filing5_ReplaceBytes | yes |  | n/a (Filing client stubs linked in, not called by the server) |
+| Filing5_ReplaceBytes_Server |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Filing5_ReplaceBytes_Stub |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Filing5_Retrieve | yes |  | n/a (Filing client stubs linked in, not called by the server) |
+| Filing5_Retrieve_Server |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Filing5_Retrieve_Stub |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Filing5_RetrieveBytes | yes |  | n/a (Filing client stubs linked in, not called by the server) |
+| Filing5_RetrieveBytes_Server |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Filing5_RetrieveBytes_Stub |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Filing5_Serialize | yes |  | n/a (Filing client stubs linked in, not called by the server) |
+| Filing5_Serialize_Server |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Filing5_Serialize_Stub |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Filing5_Server |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Filing5_Store | yes |  | n/a (Filing client stubs linked in, not called by the server) |
+| Filing5_Store_Server |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Filing5_Store_Stub |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Filing5_UnifyAccessLists | yes |  | n/a (Filing client stubs linked in, not called by the server) |
+| Filing5_UnifyAccessLists_Server |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Filing5_UnifyAccessLists_Stub |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| FillupStrWithChsName | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| FilterAttrSequence | yes | yes | n/a (attribute sequence and status helpers) |
+| FilterInAccelerator | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| FilterToFilterLeaveNode | yes | yes | checked (filters (filing::attributes::Filter, leaf, matches; tests in attributes.rs); filter none TRUE not copied) |
+| find_address | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Find_CHS_CB_From_NSAddress | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Find_CHServer_CB_From_Name | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Find_Domain_CB | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| find_if_is_directory | yes | yes | checked (Open by fileID, name and version, pathname (Service::identify, parse_pathname; test open_in_a_directory_needs_a_name_pathname_or_file_id_and_passes_over_other_attributes, a_file_id_opens_its_file_whatever_parent_id_comes_with_it)) |
+| Find_Organization_CB | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| find_recursive_enumeration | yes | yes | checked (Find: first file passing, looking inside folders that fail (test find_passes_over_a_folder_that_fails_the_filter_but_looks_inside_it)) |
+| Find_Server_CB_From_Name | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Find_Server_CB_From_NSAddress | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Find_Service_CB_From_Name | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Find_Service_CB_From_NSAddress | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| FindAccelTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| FindEntryInAccelTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| FindVersionNumber |  | yes | checked (versions: next is highest+1, a given one that exists InsertionError [fileNotUnique], +/- in pathnames (filing::create, pick; test a_name_the_host_cannot_hold_keeps_its_xerox_name_and_a_second_store_is_version_two)) |
+| FlushAndClose | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| found_file | yes | yes | checked (Find: first file passing, looking inside folders that fail (test find_passes_over_a_folder_that_fails_the_filter_but_looks_inside_it)) |
+| Free_CHServer_CB | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
 | free_context | yes | yes | read (frees the context's file locks (free_file_locks)) |
-| Free_Domain_CB | yes | yes | **open** |
-| free_file_locks | yes | yes | **open** |
-| Free_Organization_CB | yes | yes | **open** |
-| Free_Server_CB | yes | yes | **open** |
-| Free_Service_CB | yes | yes | **open** |
-| FreeExtAttributes | yes | yes | **open** |
-| FreeFilterNode | yes | yes | **open** |
-| FreeFilterTree | yes | yes | **open** |
-| freehblk | yes |  | **open** |
-| from_external_handle | yes | yes | **open** |
-| fs_alloc_stats | yes | yes | **open** |
-| fs_bdt_read_end | yes |  | **open** |
-| fs_bdt_read_fill_buffer | yes |  | **open** |
-| fs_bdt_read_init | yes |  | **open** |
-| fs_bdt_write_end | yes |  | **open** |
-| fs_bdt_write_flush_buffer | yes |  | **open** |
-| fs_bdt_write_init | yes |  | **open** |
+| Free_Domain_CB | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| free_file_locks | yes | yes | checked (handle locks: a session's own never conflict, exclusive/shared fileInUse (Service::lockable; tests a_file_open_in_another_session_is_in_use_for_delete_and_an_exclusive_lock_but_not_in_its_own, change_controls_changes_only_the_controls_it_names)) |
+| Free_Organization_CB | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Free_Server_CB | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Free_Service_CB | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| FreeExtAttributes | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| FreeFilterNode | yes | yes | checked (filters (filing::attributes::Filter, leaf, matches; tests in attributes.rs); filter none TRUE not copied) |
+| FreeFilterTree | yes | yes | checked (filters (filing::attributes::Filter, leaf, matches; tests in attributes.rs); filter none TRUE not copied) |
+| freehblk | yes |  | n/a (memory allocator and garbage collector) |
+| from_external_handle | yes | yes | checked (handles: invalid HandleError [invalid], null where disallowed [nullDisallowed] (Service::handle)) |
+| fs_alloc_stats | yes | yes | n/a (memory allocator and garbage collector) |
+| fs_bdt_read_end | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| fs_bdt_read_fill_buffer | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| fs_bdt_read_init | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| fs_bdt_write_end | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| fs_bdt_write_flush_buffer | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| fs_bdt_write_init | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | FS_ChangeAttributes | yes | yes | checked (unchanged name/version dropped, rights, fileInUse, childrenUniquelyNamed) |
 | FS_ChangeControls | yes | yes | checked (only the named controls change; promote/degrade fileInUse; invalid lock and access rebuild not copied) |
 | FS_Close | yes | yes | checked (temporary file deleted) |
 | FS_Continue | yes | yes | checked (600 s) |
 | FS_Copy | yes | yes | checked (read on subtree, add on destination, modified/read/temporary/version) |
-| fs_cour_bdt_read | yes |  | **open** |
-| fs_cour_bdt_write | yes |  | **open** |
+| fs_cour_bdt_read | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| fs_cour_bdt_write | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | FS_Create | yes | yes | checked (forbidden, add on directory) |
 | FS_Delete | yes | yes | checked (write on file, remove on parent, fileInUse) |
 | FS_Deserialize | yes | yes | read (forbidden, add; serialized format not compared yet) |
@@ -523,972 +523,972 @@ Drongo: src/xns/filing
 | FS_Retrieve | yes | yes | checked (immediate only, read, LF to CR for text) |
 | FS_RetrieveBytes | yes | yes | checked (immediate only, read, range unreasonable, fileDamaged; Filing 4 too, end of file 0x1FFFFFFF) |
 | FS_Serialize | yes | yes | checked (subtree read first, null sink returns, each file share-locked, read marked) |
-| fs_stat | yes | yes | **open** |
+| fs_stat | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | FS_Store | yes | yes | checked (forbidden, immediate only, add on directory) |
-| fs_strtok | yes | yes | **open** |
+| fs_strtok | yes | yes | n/a (C library and string helpers) |
 | FS_UnifyAccessLists | yes | yes | checked (descendants defaulted) |
-| garbage_collect_contexts | yes | yes | **open** |
-| GarbageCollectEntry | yes | yes | **open** |
-| gc_free | yes |  | **open** |
-| gc_init | yes |  | **open** |
-| gc_malloc | yes |  | **open** |
-| gc_malloc_atomic | yes |  | **open** |
-| gc_printf | yes |  | **open** |
-| gc_realloc | yes |  | **open** |
-| gcollect | yes |  | **open** |
-| get_attribute_in_sequence_from_type | yes | yes | **open** |
-| get_auth_err_msg | yes | yes | **open** |
-| get_auth_pblm_msg | yes | yes | **open** |
-| get_bdt_segment | yes | yes | **open** |
-| get_children_uniquely_named_attributes | yes | yes | **open** |
-| Get_CHS_Members | yes | yes | **open** |
-| get_created_attributes | yes | yes | **open** |
-| get_current_sp | yes |  | **open** |
+| garbage_collect_contexts | yes | yes | n/a (memory allocator and garbage collector) |
+| GarbageCollectEntry | yes | yes | n/a (membership cache upkeep) |
+| gc_free | yes |  | n/a (memory allocator and garbage collector) |
+| gc_init | yes |  | n/a (memory allocator and garbage collector) |
+| gc_malloc | yes |  | n/a (memory allocator and garbage collector) |
+| gc_malloc_atomic | yes |  | n/a (memory allocator and garbage collector) |
+| gc_printf | yes |  | n/a (memory allocator and garbage collector) |
+| gc_realloc | yes |  | n/a (memory allocator and garbage collector) |
+| gcollect | yes |  | n/a (memory allocator and garbage collector) |
+| get_attribute_in_sequence_from_type | yes | yes | n/a (attribute sequence and status helpers) |
+| get_auth_err_msg | yes | yes | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
+| get_auth_pblm_msg | yes | yes | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
+| get_bdt_segment | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| get_children_uniquely_named_attributes | yes | yes | checked (Create/Store/Deserialize defaults and read marks (filing::create; tests files_made_get_filed_by_and_on_and_a_carried_checksum_is_not_kept, a_serialized_file_carries_the_sds_attributes_in_their_order_and_is_read_by_serializing)) |
+| Get_CHS_Members | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| get_created_attributes | yes | yes | checked (Create/Store/Deserialize defaults and read marks (filing::create; tests files_made_get_filed_by_and_on_and_a_carried_checksum_is_not_kept, a_serialized_file_carries_the_sds_attributes_in_their_order_and_is_read_by_serializing)) |
+| get_current_sp | yes |  | n/a (memory allocator and garbage collector) |
 | get_data_filename | yes | yes | checked (directory content in .XNSDirContent (Drongo .xns-content)) |
-| get_default_access_list_attributes | yes | yes | **open** |
-| get_default_checksum_attributes | yes | yes | **open** |
-| get_default_is_temporaty_attributes | yes | yes | **open** |
-| get_default_type_attributes | yes | yes | **open** |
-| get_des_key_block | yes |  | **open** |
-| get_directory_name | yes | yes | **open** |
-| get_distinguished_name | yes | yes | **open** |
-| get_file_handle | yes | yes | **open** |
-| get_filed_attributes | yes | yes | **open** |
-| get_handle_from_fid | yes | yes | **open** |
-| get_is_directory | yes | yes | **open** |
-| get_max_filename_length | yes | yes | **open** |
-| get_modification_attributes | yes | yes | **open** |
-| get_name | yes | yes | **open** |
-| get_null_handle | yes | yes | **open** |
-| get_null_read_attributes | yes | yes | **open** |
-| get_null_subtreesizelimit_attributes | yes | yes | **open** |
-| get_ordering_attributes | yes | yes | **open** |
-| get_position_attributes | yes | yes | **open** |
-| get_read_attributes | yes | yes | **open** |
-| get_service_root | yes | yes | **open** |
-| get_strong_verifier | yes |  | **open** |
-| get_tty | yes | yes | **open** |
-| get_unix_pathname | yes | yes | **open** |
-| get_version | yes | yes | **open** |
-| Get_XNS_User | yes | yes | **open** |
-| GetAccelTable | yes | yes | **open** |
-| GetAccessType | yes | yes | **open** |
-| GetAllAttributes | yes | yes | **open** |
-| GetAllExtAttributes | yes | yes | **open** |
-| GetAllUnixFileAttributes | yes | yes | **open** |
-| GetAttrFileSize | yes | yes | **open** |
-| GetAttribute | yes | yes | **open** |
-| GetAttributesInAccelTable | yes | yes | **open** |
-| GetAttrInSequence | yes | yes | **open** |
-| GetAttrInSequence0 | yes | yes | **open** |
-| GetAttrInSequence1 | yes | yes | **open** |
-| GetCalsType | yes | yes | **open** |
-| GetChildrenCount | yes | yes | **open** |
-| GetContextAccessRights | yes | yes | **open** |
-| GetCurrentUser | yes | yes | **open** |
+| get_default_access_list_attributes | yes | yes | checked (Create/Store/Deserialize defaults and read marks (filing::create; tests files_made_get_filed_by_and_on_and_a_carried_checksum_is_not_kept, a_serialized_file_carries_the_sds_attributes_in_their_order_and_is_read_by_serializing)) |
+| get_default_checksum_attributes | yes | yes | checked (Create/Store/Deserialize defaults and read marks (filing::create; tests files_made_get_filed_by_and_on_and_a_carried_checksum_is_not_kept, a_serialized_file_carries_the_sds_attributes_in_their_order_and_is_read_by_serializing)) |
+| get_default_is_temporaty_attributes | yes | yes | checked (Create/Store/Deserialize defaults and read marks (filing::create; tests files_made_get_filed_by_and_on_and_a_carried_checksum_is_not_kept, a_serialized_file_carries_the_sds_attributes_in_their_order_and_is_read_by_serializing)) |
+| get_default_type_attributes | yes | yes | checked (Create/Store/Deserialize defaults and read marks (filing::create; tests files_made_get_filed_by_and_on_and_a_carried_checksum_is_not_kept, a_serialized_file_carries_the_sds_attributes_in_their_order_and_is_read_by_serializing)) |
+| get_des_key_block | yes |  | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| get_directory_name | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| get_distinguished_name | yes | yes | read (simple credentials checked with the Authentication Service, distinguished name from the Clearinghouse; Drongo checks in-process (ProcessSimpleAuth)) |
+| get_file_handle | yes | yes | checked (handles: invalid HandleError [invalid], null where disallowed [nullDisallowed] (Service::handle)) |
+| get_filed_attributes | yes | yes | checked (Create/Store/Deserialize defaults and read marks (filing::create; tests files_made_get_filed_by_and_on_and_a_carried_checksum_is_not_kept, a_serialized_file_carries_the_sds_attributes_in_their_order_and_is_read_by_serializing)) |
+| get_handle_from_fid | yes | yes | checked (Open by fileID, name and version, pathname (Service::identify, parse_pathname; test open_in_a_directory_needs_a_name_pathname_or_file_id_and_passes_over_other_attributes, a_file_id_opens_its_file_whatever_parent_id_comes_with_it)) |
+| get_is_directory | yes | yes | checked (numberOfChildren, isDirectory, parentID, ordering attributes (Service::attribute)) |
+| get_max_filename_length | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| get_modification_attributes | yes | yes | checked (Create/Store/Deserialize defaults and read marks (filing::create; tests files_made_get_filed_by_and_on_and_a_carried_checksum_is_not_kept, a_serialized_file_carries_the_sds_attributes_in_their_order_and_is_read_by_serializing)) |
+| get_name | yes | yes | checked (Open by fileID, name and version, pathname (Service::identify, parse_pathname; test open_in_a_directory_needs_a_name_pathname_or_file_id_and_passes_over_other_attributes, a_file_id_opens_its_file_whatever_parent_id_comes_with_it)) |
+| get_null_handle | yes | yes | checked (handles: invalid HandleError [invalid], null where disallowed [nullDisallowed] (Service::handle)) |
+| get_null_read_attributes | yes | yes | checked (Create/Store/Deserialize defaults and read marks (filing::create; tests files_made_get_filed_by_and_on_and_a_carried_checksum_is_not_kept, a_serialized_file_carries_the_sds_attributes_in_their_order_and_is_read_by_serializing)) |
+| get_null_subtreesizelimit_attributes | yes | yes | checked (Create/Store/Deserialize defaults and read marks (filing::create; tests files_made_get_filed_by_and_on_and_a_carried_checksum_is_not_kept, a_serialized_file_carries_the_sds_attributes_in_their_order_and_is_read_by_serializing)) |
+| get_ordering_attributes | yes | yes | checked (Create/Store/Deserialize defaults and read marks (filing::create; tests files_made_get_filed_by_and_on_and_a_carried_checksum_is_not_kept, a_serialized_file_carries_the_sds_attributes_in_their_order_and_is_read_by_serializing)) |
+| get_position_attributes | yes | yes | checked (Create/Store/Deserialize defaults and read marks (filing::create; tests files_made_get_filed_by_and_on_and_a_carried_checksum_is_not_kept, a_serialized_file_carries_the_sds_attributes_in_their_order_and_is_read_by_serializing)) |
+| get_read_attributes | yes | yes | checked (Create/Store/Deserialize defaults and read marks (filing::create; tests files_made_get_filed_by_and_on_and_a_carried_checksum_is_not_kept, a_serialized_file_carries_the_sds_attributes_in_their_order_and_is_read_by_serializing)) |
+| get_service_root | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| get_strong_verifier | yes |  | checked (strong verifier kept per session, never refused after Logon (test a_session_is_known_by_its_token_whatever_verifier_comes_with_it)) |
+| get_tty | yes | yes | n/a (debug and console printing) |
+| get_unix_pathname | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| get_version | yes | yes | checked (versions: next is highest+1, a given one that exists InsertionError [fileNotUnique], +/- in pathnames (filing::create, pick; test a_name_the_host_cannot_hold_keeps_its_xerox_name_and_a_second_store_is_version_two)) |
+| Get_XNS_User | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetAccelTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| GetAccessType | yes | yes | checked (administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)) |
+| GetAllAttributes | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetAllExtAttributes | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetAllUnixFileAttributes | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetAttrFileSize | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetAttribute | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetAttributesInAccelTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| GetAttrInSequence | yes | yes | n/a (attribute sequence and status helpers) |
+| GetAttrInSequence0 | yes | yes | n/a (attribute sequence and status helpers) |
+| GetAttrInSequence1 | yes | yes | n/a (attribute sequence and status helpers) |
+| GetCalsType | yes | yes | checked (text LF to CR on the way out; host file type from its first bytes (tests a_host_text_file_is_retrieved_with_line_feeds_as_carriage_returns_and_a_stored_one_as_stored, a_host_file_is_typed_by_its_first_bytes_and_made_by_nobody_in_particular)) |
+| GetChildrenCount | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| GetContextAccessRights | yes | yes | checked (a handle's access control limits its rights (Service::effective; test a_handle_opened_for_reading_only_may_not_write_and_gets_its_controls_back_one_by_one)) |
+| GetCurrentUser | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | GetDataFile | yes | yes | checked (directory content file) |
-| GetDirectoryTable | yes | yes | **open** |
-| GetEmptyAttributeSequence | yes | yes | **open** |
-| GetEntryPosition | yes | yes | **open** |
-| GetExplicitAccessList | yes | yes | **open** |
-| GetExtAttribute | yes | yes | **open** |
-| GetFIDkeyFromUnixPath | yes | yes | **open** |
-| GetFileDrawer | yes | yes | **open** |
-| GetFileIDFromUnixPath | yes | yes | **open** |
-| GetFileIDFromUnixPathInternal | yes | yes | **open** |
-| GetFileRandomDiscr | yes | yes | **open** |
-| GetFilterAttributes | yes | yes | **open** |
-| GetFilterAttributeTypes | yes | yes | **open** |
-| GetFirstPosition | yes | yes | **open** |
-| GetFsSharedMemID | yes | yes | **open** |
-| GetGlobalChildrenCount | yes | yes | **open** |
-| GetHashKey |  | yes | **open** |
-| GetHighestVersion | yes | yes | **open** |
-| GetHighestVersionFromPath | yes | yes | **open** |
-| GetID | yes | yes | **open** |
-| GetLastModifiedTime | yes | yes | **open** |
-| GetLastPosition | yes | yes | **open** |
-| GetLimitFromNode | yes | yes | **open** |
-| GetLowestVersion | yes | yes | **open** |
-| GetLowestVersionFromPath | yes | yes | **open** |
-| GetMainServersCount | yes | yes | **open** |
-| GetMidPosition | yes | yes | **open** |
-| GetMultiAttributes | yes | yes | **open** |
-| GetMultiExtAttributes | yes | yes | **open** |
-| GetMultiUnixFileAttributes | yes | yes | **open** |
-| GetNameVersion | yes | yes | **open** |
-| GetNbOfSharedLocks | yes | yes | **open** |
-| GetNbOfSubFilesUsed | yes | yes | **open** |
-| GetNbOfUses | yes | yes | **open** |
-| GetNetworkAddress | yes | yes | **open** |
-| GetNumberOfChildren | yes | yes | **open** |
-| GetOperationLogSize | yes | yes | **open** |
-| GetOrderingAttr | yes | yes | **open** |
-| GetOrderingType | yes | yes | **open** |
-| GetParent | yes | yes | **open** |
-| GetParentName | yes | yes | **open** |
-| GetPathFromNode | yes | yes | **open** |
-| GetPidsCount | yes | yes | **open** |
-| GetPositionInAccelTable | yes | yes | **open** |
+| GetDirectoryTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| GetEmptyAttributeSequence | yes | yes | n/a (attribute sequence and status helpers) |
+| GetEntryPosition | yes | yes | read (children kept in name, date or position order; Drongo orders each listing by the directory's ordering (test a_scope_ordering_orders_each_directory_and_a_descending_one_walks_it_backward)) |
+| GetExplicitAccessList | yes | yes | checked (defaulted lists shown expanded and marked (test a_file_access_list_decides_and_one_without_takes_its_directorys_default, unifying_access_lists_marks_each_file_that_had_its_own_as_modified)) |
+| GetExtAttribute | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetFIDkeyFromUnixPath | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetFileDrawer | yes | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| GetFileIDFromUnixPath | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetFileIDFromUnixPathInternal | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetFileRandomDiscr | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetFilterAttributes | yes | yes | checked (filters (filing::attributes::Filter, leaf, matches; tests in attributes.rs); filter none TRUE not copied) |
+| GetFilterAttributeTypes | yes | yes | checked (filters (filing::attributes::Filter, leaf, matches; tests in attributes.rs); filter none TRUE not copied) |
+| GetFirstPosition | yes | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
+| GetFsSharedMemID | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| GetGlobalChildrenCount | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| GetHashKey |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| GetHighestVersion | yes | yes | checked (versions: next is highest+1, a given one that exists InsertionError [fileNotUnique], +/- in pathnames (filing::create, pick; test a_name_the_host_cannot_hold_keeps_its_xerox_name_and_a_second_store_is_version_two)) |
+| GetHighestVersionFromPath | yes | yes | checked (versions: next is highest+1, a given one that exists InsertionError [fileNotUnique], +/- in pathnames (filing::create, pick; test a_name_the_host_cannot_hold_keeps_its_xerox_name_and_a_second_store_is_version_two)) |
+| GetID | yes | yes | n/a (not called or log plumbing) |
+| GetLastModifiedTime | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetLastPosition | yes | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
+| GetLimitFromNode | yes | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| GetLowestVersion | yes | yes | checked (versions: next is highest+1, a given one that exists InsertionError [fileNotUnique], +/- in pathnames (filing::create, pick; test a_name_the_host_cannot_hold_keeps_its_xerox_name_and_a_second_store_is_version_two)) |
+| GetLowestVersionFromPath | yes | yes | checked (versions: next is highest+1, a given one that exists InsertionError [fileNotUnique], +/- in pathnames (filing::create, pick; test a_name_the_host_cannot_hold_keeps_its_xerox_name_and_a_second_store_is_version_two)) |
+| GetMainServersCount | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| GetMidPosition | yes | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
+| GetMultiAttributes | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetMultiExtAttributes | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetMultiUnixFileAttributes | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetNameVersion | yes | yes | checked (Open by fileID, name and version, pathname (Service::identify, parse_pathname; test open_in_a_directory_needs_a_name_pathname_or_file_id_and_passes_over_other_attributes, a_file_id_opens_its_file_whatever_parent_id_comes_with_it)) |
+| GetNbOfSharedLocks | yes | yes | checked (handle locks: a session's own never conflict, exclusive/shared fileInUse (Service::lockable; tests a_file_open_in_another_session_is_in_use_for_delete_and_an_exclusive_lock_but_not_in_its_own, change_controls_changes_only_the_controls_it_names)) |
+| GetNbOfSubFilesUsed | yes | yes | checked (other sessions' handles on a file or under it: fileInUse (Service::in_use)) |
+| GetNbOfUses | yes | yes | checked (other sessions' handles on a file or under it: fileInUse (Service::in_use)) |
+| GetNetworkAddress | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| GetNumberOfChildren | yes | yes | checked (numberOfChildren, isDirectory, parentID, ordering attributes (Service::attribute)) |
+| GetOperationLogSize | yes | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
+| GetOrderingAttr | yes | yes | checked (numberOfChildren, isDirectory, parentID, ordering attributes (Service::attribute)) |
+| GetOrderingType | yes | yes | checked (numberOfChildren, isDirectory, parentID, ordering attributes (Service::attribute)) |
+| GetParent | yes | yes | checked (numberOfChildren, isDirectory, parentID, ordering attributes (Service::attribute)) |
+| GetParentName | yes | yes | checked (numberOfChildren, isDirectory, parentID, ordering attributes (Service::attribute)) |
+| GetPathFromNode | yes | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| GetPidsCount | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| GetPositionInAccelTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
 | GetSerAttributes | yes | yes | checked (kept/dropped attributes (serial::KEPT, DROPPED)) |
-| GetSerInterpretedAttributes | yes | yes | **open** |
-| GetSizeFromNode | yes | yes | **open** |
-| GetSizeLimit | yes | yes | **open** |
-| GetStoredSize | yes | yes | **open** |
-| GetSubtreeSizeFromAttr | yes | yes | **open** |
-| GetSubtreeSizeFromFile | yes | yes | **open** |
-| getunix_name | yes | yes | **open** |
-| getunix_name_NoClose | yes | yes | **open** |
-| getunix_name_real | yes | yes | **open** |
-| GetUnixEquivalentUser | yes | yes | **open** |
-| GetUnixErrMsg | yes | yes | **open** |
-| GetUnixFile_type | yes | yes | **open** |
-| GetUnixFileAttribute | yes | yes | **open** |
-| GetUnixFileFromXnsName | yes | yes | **open** |
-| GetUnixPathFromFileID | yes | yes | **open** |
-| GetVersion | yes | yes | **open** |
-| getXNSuser | yes | yes | **open** |
-| getxnsuser_ent | yes | yes | **open** |
-| grab_context | yes | yes | **open** |
-| Hash_Pas |  | yes | **open** |
-| hashpass | yes | yes | **open** |
-| hex_val | yes | yes | **open** |
-| HighestVersion | yes | yes | **open** |
-| holdsigs | yes |  | **open** |
-| iGetNbOfSharedLocks | yes | yes | **open** |
-| iGetNbOfSubFilesUsed | yes | yes | **open** |
-| iGetNbOfUses | yes | yes | **open** |
-| iIsExclusivelyLocked | yes | yes | **open** |
-| increment_bdt_count_and_fork | yes | yes | **open** |
-| Init_CHServers | yes | yes | **open** |
-| init_context | yes | yes | **open** |
-| init_context_area | yes | yes | **open** |
-| Init_Domains | yes | yes | **open** |
-| init_file_handle | yes | yes | **open** |
-| init_hblklist | yes |  | **open** |
-| init_multi_calls | yes | yes | **open** |
-| Init_Organizations | yes | yes | **open** |
-| Init_Servers | yes | yes | **open** |
-| Init_Services | yes | yes | **open** |
-| init_size_map | yes |  | **open** |
-| InitAccelTable | yes | yes | **open** |
-| InitAccess | yes | yes | **open** |
-| InitContextLockFlags | yes | yes | **open** |
-| InitializeScavLog | yes | yes | **open** |
-| InitilizeOpLog | yes | yes | **open** |
-| InitPidsArray | yes | yes | **open** |
-| InsertEntryAfter | yes | yes | **open** |
-| InsertEntryBefore | yes | yes | **open** |
-| InsertEntryByDate | yes | yes | **open** |
-| InsertEntryByName | yes | yes | **open** |
-| InsertEntryByPosition | yes | yes | **open** |
-| InsertEntryInTable | yes | yes | **open** |
-| interprete_authentication_error | yes | yes | **open** |
-| interprete_authentication_problem | yes | yes | **open** |
+| GetSerInterpretedAttributes | yes | yes | checked (kept attributes by version (serial::KEPT, KEPT_V2)) |
+| GetSizeFromNode | yes | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| GetSizeLimit | yes | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| GetStoredSize | yes | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| GetSubtreeSizeFromAttr | yes | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| GetSubtreeSizeFromFile | yes | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| getunix_name | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| getunix_name_NoClose | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| getunix_name_real | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetUnixEquivalentUser | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetUnixErrMsg | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetUnixFile_type | yes | yes | checked (text LF to CR on the way out; host file type from its first bytes (tests a_host_text_file_is_retrieved_with_line_feeds_as_carriage_returns_and_a_stored_one_as_stored, a_host_file_is_typed_by_its_first_bytes_and_made_by_nobody_in_particular)) |
+| GetUnixFileAttribute | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetUnixFileFromXnsName | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetUnixPathFromFileID | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetVersion | yes | yes | checked (versions: next is highest+1, a given one that exists InsertionError [fileNotUnique], +/- in pathnames (filing::create, pick; test a_name_the_host_cannot_hold_keeps_its_xerox_name_and_a_second_store_is_version_two)) |
+| getXNSuser | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| getxnsuser_ent | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| grab_context | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| Hash_Pas |  | yes | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| hashpass | yes | yes | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| hex_val | yes | yes | n/a (C library and string helpers) |
+| HighestVersion | yes | yes | checked (versions: next is highest+1, a given one that exists InsertionError [fileNotUnique], +/- in pathnames (filing::create, pick; test a_name_the_host_cannot_hold_keeps_its_xerox_name_and_a_second_store_is_version_two)) |
+| holdsigs | yes |  | n/a (C library and string helpers) |
+| iGetNbOfSharedLocks | yes | yes | checked (handle locks: a session's own never conflict, exclusive/shared fileInUse (Service::lockable; tests a_file_open_in_another_session_is_in_use_for_delete_and_an_exclusive_lock_but_not_in_its_own, change_controls_changes_only_the_controls_it_names)) |
+| iGetNbOfSubFilesUsed | yes | yes | checked (other sessions' handles on a file or under it: fileInUse (Service::in_use)) |
+| iGetNbOfUses | yes | yes | checked (other sessions' handles on a file or under it: fileInUse (Service::in_use)) |
+| iIsExclusivelyLocked | yes | yes | checked (handle locks: a session's own never conflict, exclusive/shared fileInUse (Service::lockable; tests a_file_open_in_another_session_is_in_use_for_delete_and_an_exclusive_lock_but_not_in_its_own, change_controls_changes_only_the_controls_it_names)) |
+| increment_bdt_count_and_fork | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Init_CHServers | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| init_context | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| init_context_area | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| Init_Domains | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| init_file_handle | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| init_hblklist | yes |  | n/a (memory allocator and garbage collector) |
+| init_multi_calls | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Init_Organizations | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Init_Servers | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Init_Services | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| init_size_map | yes |  | n/a (memory allocator and garbage collector) |
+| InitAccelTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| InitAccess | yes | yes | checked (administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)) |
+| InitContextLockFlags | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| InitializeScavLog | yes | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
+| InitilizeOpLog | yes | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
+| InitPidsArray | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| InsertEntryAfter | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| InsertEntryBefore | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| InsertEntryByDate | yes | yes | read (children kept in name, date or position order; Drongo orders each listing by the directory's ordering (test a_scope_ordering_orders_each_directory_and_a_descending_one_walks_it_backward)) |
+| InsertEntryByName | yes | yes | read (children kept in name, date or position order; Drongo orders each listing by the directory's ordering (test a_scope_ordering_orders_each_directory_and_a_descending_one_walks_it_backward)) |
+| InsertEntryByPosition | yes | yes | read (children kept in name, date or position order; Drongo orders each listing by the directory's ordering (test a_scope_ordering_orders_each_directory_and_a_descending_one_walks_it_backward)) |
+| InsertEntryInTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| interprete_authentication_error | yes | yes | read (simple credentials checked with the Authentication Service, distinguished name from the Clearinghouse; Drongo checks in-process (ProcessSimpleAuth)) |
+| interprete_authentication_problem | yes | yes | read (simple credentials checked with the Authentication Service, distinguished name from the Clearinghouse; Drongo checks in-process (ProcessSimpleAuth)) |
 | interprete_controls | yes | yes | checked (defaults lock none, timeout 20, all access; invalid lock or access type ControlValueError [illegal, type]) |
 | interprete_file_attributes_for_store | yes | yes | checked (unique names, missing name, limit) |
-| interprete_scope | yes | yes | **open** |
+| interprete_scope | yes | yes | checked (defaults count 177777B, depth 1, forward, all; last of each type counts (test a_scope_takes_the_last_of_each_kind_a_zero_depth_and_an_ordering)) |
 | invisible_file_p | yes | yes | checked (.XNSDirContent and attribute files are no children (tree::is_clutter)) |
-| iRenameHandles | yes | yes | **open** |
-| is_correct_login | yes |  | **open** |
-| is_current_context_locked | yes | yes | **open** |
-| is_failure | yes | yes | **open** |
-| Is_Member | yes | yes | **open** |
-| is_not_failure | yes | yes | **open** |
-| is_not_success | yes | yes | **open** |
-| is_service_root | yes | yes | **open** |
-| is_success | yes | yes | **open** |
-| is_symbolic_link | yes | yes | **open** |
-| is_type | yes | yes | **open** |
-| is_unix_directory | yes | yes | **open** |
-| IsAccessTypeKnown | yes | yes | **open** |
-| isalnum | yes |  | **open** |
-| isalpha | yes |  | **open** |
-| isascii | yes |  | **open** |
-| iscntrl | yes |  | **open** |
-| isdigit | yes |  | **open** |
-| IsExclusivelyLocked | yes | yes | **open** |
-| IsExplicitName | yes | yes | **open** |
-| isExtAttr | yes | yes | **open** |
-| IsFsSharedMemIDValid | yes | yes | **open** |
-| isgraph | yes |  | **open** |
-| islower | yes |  | **open** |
-| IsMasterKey | yes | yes | **open** |
-| IsMediumFull | yes | yes | **open** |
-| IsMember | yes | yes | **open** |
-| IsMember_NoAlias | yes | yes | **open** |
-| IsMemberOfGroup | yes | yes | **open** |
-| IsMembershipCacheEntry | yes | yes | **open** |
-| IsNullCompInChName | yes | yes | **open** |
-| IsNullCompInChNameStr | yes | yes | **open** |
-| isprint | yes |  | **open** |
-| ispunct | yes |  | **open** |
-| isspace | yes |  | **open** |
-| isupper | yes |  | **open** |
-| IsUserAttrType | yes | yes | **open** |
-| IsVolumeOnline | yes | yes | **open** |
-| isxdigit | yes |  | **open** |
-| IsXnsAsciiFile | yes | yes | checked (type text: LF to CR on the way out) |
-| ItemToString | yes | yes | **open** |
-| l_allfeat | yes | yes | **open** |
-| l_any_set | yes | yes | **open** |
-| l_asc_date | yes | yes | **open** |
-| l_basic_conn | yes | yes | **open** |
-| l_bin_date | yes | yes | **open** |
-| l_br | yes | yes | **open** |
-| l_check | yes | yes | **open** |
-| l_checkoff | yes | yes | **open** |
-| l_cksum_ok | yes | yes | **open** |
-| l_clr_rcv_queue |  | yes | **open** |
-| l_conn_msg | yes | yes | **open** |
-| l_connect | yes | yes | **open** |
-| l_connect_port |  | yes | **open** |
-| l_crypt | yes | yes | **open** |
-| l_date | yes | yes | **open** |
-| l_extract_date | yes | yes | **open** |
-| l_featon | yes | yes | **open** |
-| l_get_cksum | yes | yes | **open** |
-| l_get_date | yes | yes | **open** |
-| l_get_id | yes | yes | **open** |
-| l_get_k_ver | yes |  | **open** |
-| l_get_lfile |  | yes | **open** |
-| l_get_port |  | yes | **open** |
-| l_getattr | yes | yes | **open** |
-| l_getattr_init | yes | yes | **open** |
-| l_getexp | yes | yes | **open** |
-| l_getid_type | yes |  | **open** |
-| l_handshake | yes | yes | **open** |
-| l_hbs | yes | yes | **open** |
-| l_host | yes | yes | **open** |
-| l_init_file | yes | yes | **open** |
-| l_int_month | yes | yes | **open** |
-| l_k_check | yes |  | **open** |
-| l_kern_peek | yes |  | **open** |
-| l_key | yes | yes | **open** |
-| l_lfclose |  | yes | **open** |
-| l_lfgets |  | yes | **open** |
-| l_lfseek |  | yes | **open** |
-| l_master_list | yes |  | **open** |
-| l_master_list_lfp |  | yes | **open** |
-| l_modify | yes | yes | **open** |
-| l_movelong | yes | yes | **open** |
-| l_msg_cksum | yes | yes | **open** |
-| l_msgrdy | yes | yes | **open** |
-| l_open_file | yes | yes | **open** |
-| l_parse_feature_line | yes | yes | **open** |
-| l_parse_server_line | yes | yes | **open** |
-| l_rcvheart | yes | yes | **open** |
-| l_rcvmsg | yes | yes | **open** |
-| l_rcvmsg_type |  | yes | **open** |
-| l_read_lfile |  | yes | **open** |
-| l_select_one | yes | yes | **open** |
-| l_sndmsg | yes | yes | **open** |
-| l_start_ok | yes | yes | **open** |
-| l_str_crypt | yes | yes | **open** |
-| l_str_dcrypt | yes | yes | **open** |
-| l_string_key | yes | yes | **open** |
-| l_upgrade_feat | yes | yes | **open** |
-| l_zinit | yes | yes | **open** |
-| lis_getunitid |  | yes | **open** |
-| lm_auth_data | yes | yes | **open** |
-| lm_check | yes | yes | **open** |
-| lm_checkout | yes | yes | **open** |
-| lm_disconn | yes | yes | **open** |
-| lm_display | yes | yes | **open** |
-| lm_errstring | yes | yes | **open** |
-| lm_flush_config | yes | yes | **open** |
-| lm_get_config | yes | yes | **open** |
-| lm_gethostid | yes |  | **open** |
-| lm_getid_type |  | yes | **open** |
-| lm_hostname | yes | yes | **open** |
-| lm_idle | yes | yes | **open** |
-| lm_init | yes | yes | **open** |
-| lm_lic_where | yes | yes | **open** |
-| lm_master_list |  | yes | **open** |
-| lm_next_conf | yes | yes | **open** |
-| lm_perror | yes | yes | **open** |
-| lm_set_attr | yes | yes | **open** |
-| lm_setup | yes | yes | **open** |
-| lm_status | yes | yes | **open** |
-| lm_test_conf | yes | yes | **open** |
-| lm_timer | yes | yes | **open** |
-| lm_username | yes | yes | **open** |
-| load_configuration_file | yes | yes | **open** |
-| local_address | yes | yes | **open** |
-| local_address_with_net | yes | yes | **open** |
-| lock_allocation_table | yes | yes | **open** |
-| lock_context | yes | yes | **open** |
-| lock_context_and_allocation | yes | yes | **open** |
-| lock_father | yes | yes | **open** |
-| lock_file_locks | yes | yes | **open** |
-| LockFile | yes | yes | **open** |
-| LongCardinalToAttr | yes | yes | **open** |
-| Lookup_CHServers_Address | yes | yes | **open** |
-| Lookup_WellKnown_CHServers | yes | yes | **open** |
-| LookupDistinguishedName | yes | yes | **open** |
-| LookupServiceRoot | yes | yes | **open** |
-| lowercase | yes | yes | **open** |
-| lowercasen | yes | yes | **open** |
-| LowestVersion | yes | yes | **open** |
-| lu_getdtablesize |  | yes | **open** |
-| lu_gethostid |  | yes | **open** |
+| iRenameHandles | yes | yes | read (handles follow a moved or renamed file (Service::moved)) |
+| is_correct_login | yes |  | n/a (not called or log plumbing) |
+| is_current_context_locked | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| is_failure | yes | yes | n/a (attribute sequence and status helpers) |
+| Is_Member | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| is_not_failure | yes | yes | n/a (attribute sequence and status helpers) |
+| is_not_success | yes | yes | n/a (attribute sequence and status helpers) |
+| is_service_root | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| is_success | yes | yes | n/a (attribute sequence and status helpers) |
+| is_symbolic_link | yes | yes | read (RetrieveBytes on a symbolic link RangeError [unreasonable], Serialize sends null content; Drongo makes no links) |
+| is_type | yes | yes | checked (text LF to CR on the way out; host file type from its first bytes (tests a_host_text_file_is_retrieved_with_line_feeds_as_carriage_returns_and_a_stored_one_as_stored, a_host_file_is_typed_by_its_first_bytes_and_made_by_nobody_in_particular)) |
+| is_unix_directory | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| IsAccessTypeKnown | yes | yes | checked (administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)) |
+| isalnum | yes |  | n/a (C library and string helpers) |
+| isalpha | yes |  | n/a (C library and string helpers) |
+| isascii | yes |  | n/a (C library and string helpers) |
+| iscntrl | yes |  | n/a (C library and string helpers) |
+| isdigit | yes |  | n/a (C library and string helpers) |
+| IsExclusivelyLocked | yes | yes | checked (handle locks: a session's own never conflict, exclusive/shared fileInUse (Service::lockable; tests a_file_open_in_another_session_is_in_use_for_delete_and_an_exclusive_lock_but_not_in_its_own, change_controls_changes_only_the_controls_it_names)) |
+| IsExplicitName | yes | yes | checked (Open by fileID, name and version, pathname (Service::identify, parse_pathname; test open_in_a_directory_needs_a_name_pathname_or_file_id_and_passes_over_other_attributes, a_file_id_opens_its_file_whatever_parent_id_comes_with_it)) |
+| isExtAttr | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| IsFsSharedMemIDValid | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| isgraph | yes |  | n/a (C library and string helpers) |
+| islower | yes |  | n/a (C library and string helpers) |
+| IsMasterKey | yes | yes | read (master-key backdoor: deliberate deviation, not copied) |
+| IsMediumFull | yes | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| IsMember | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| IsMember_NoAlias | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| IsMemberOfGroup | yes | yes | checked (administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)) |
+| IsMembershipCacheEntry | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| IsNullCompInChName | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| IsNullCompInChNameStr | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| isprint | yes |  | n/a (C library and string helpers) |
+| ispunct | yes |  | n/a (C library and string helpers) |
+| isspace | yes |  | n/a (C library and string helpers) |
+| isupper | yes |  | n/a (C library and string helpers) |
+| IsUserAttrType | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| IsVolumeOnline | yes | yes | read (an offline volume: Logon ServiceError [serviceUnavailable] (FS_Logon)) |
+| isxdigit | yes |  | n/a (C library and string helpers) |
+| IsXnsAsciiFile | yes | yes | checked (text LF to CR on the way out; host file type from its first bytes (tests a_host_text_file_is_retrieved_with_line_feeds_as_carriage_returns_and_a_stored_one_as_stored, a_host_file_is_typed_by_its_first_bytes_and_made_by_nobody_in_particular)) |
+| ItemToString | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| l_allfeat | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_any_set | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_asc_date | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_basic_conn | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_bin_date | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_br | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_check | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_checkoff | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_cksum_ok | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_clr_rcv_queue |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_conn_msg | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_connect | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_connect_port |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_crypt | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_date | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_extract_date | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_featon | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_get_cksum | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_get_date | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_get_id | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_get_k_ver | yes |  | n/a (FLEXlm software licensing (out of scope)) |
+| l_get_lfile |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_get_port |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_getattr | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_getattr_init | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_getexp | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_getid_type | yes |  | n/a (FLEXlm software licensing (out of scope)) |
+| l_handshake | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_hbs | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_host | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_init_file | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_int_month | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_k_check | yes |  | n/a (FLEXlm software licensing (out of scope)) |
+| l_kern_peek | yes |  | n/a (FLEXlm software licensing (out of scope)) |
+| l_key | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_lfclose |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_lfgets |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_lfseek |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_master_list | yes |  | n/a (FLEXlm software licensing (out of scope)) |
+| l_master_list_lfp |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_modify | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_movelong | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_msg_cksum | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_msgrdy | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_open_file | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_parse_feature_line | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_parse_server_line | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_rcvheart | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_rcvmsg | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_rcvmsg_type |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_read_lfile |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_select_one | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_sndmsg | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_start_ok | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_str_crypt | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_str_dcrypt | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_string_key | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_upgrade_feat | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_zinit | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lis_getunitid |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_auth_data | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_check | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_checkout | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_disconn | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_display | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_errstring | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_flush_config | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_get_config | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_gethostid | yes |  | n/a (FLEXlm software licensing (out of scope)) |
+| lm_getid_type |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_hostname | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_idle | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_init | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_lic_where | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_master_list |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_next_conf | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_perror | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_set_attr | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_setup | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_status | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_test_conf | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_timer | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_username | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| load_configuration_file | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| local_address | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| local_address_with_net | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| lock_allocation_table | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| lock_context | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| lock_context_and_allocation | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| lock_father | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| lock_file_locks | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| LockFile | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| LongCardinalToAttr | yes | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| Lookup_CHServers_Address | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Lookup_WellKnown_CHServers | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| LookupDistinguishedName | yes | yes | read (simple credentials checked with the Authentication Service, distinguished name from the Clearinghouse; Drongo checks in-process (ProcessSimpleAuth)) |
+| LookupServiceRoot | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| lowercase | yes | yes | n/a (C library and string helpers) |
+| lowercasen | yes | yes | n/a (C library and string helpers) |
+| LowestVersion | yes | yes | checked (versions: next is highest+1, a given one that exists InsertionError [fileNotUnique], +/- in pathnames (filing::create, pick; test a_name_the_host_cannot_hold_keeps_its_xerox_name_and_a_second_store_is_version_two)) |
+| lu_getdtablesize |  | yes | n/a (C library and string helpers) |
+| lu_gethostid |  | yes | n/a (C library and string helpers) |
 | main | yes | yes | **open** |
-| make_control_sequence | yes | yes | **open** |
-| MakeAttributesWithTypes | yes | yes | **open** |
-| MakeAuth1SimCredsVer | yes | yes | **open** |
-| MakeDataFileName | yes | yes | **open** |
-| MakeDirectoryName | yes | yes | **open** |
-| MakeEntryFromAttributes | yes | yes | **open** |
-| MakeEntryFromFile | yes | yes | **open** |
-| MakeFileName | yes | yes | **open** |
-| MakeLocalAddressString | yes | yes | **open** |
-| MakeOplogPath | yes | yes | **open** |
-| MakeScavLogPath | yes | yes | **open** |
-| MakeSimCredsAndVer | yes | yes | **open** |
-| MakeSimCredsVer | yes | yes | **open** |
-| MakeSimpleCredsAndVerifier | yes | yes | **open** |
-| MakeStrongCredsAndVerifier | yes |  | **open** |
-| MakeUnixName | yes | yes | **open** |
-| MakeVersion | yes | yes | **open** |
-| mark | yes |  | **open** |
-| mark_all | yes |  | **open** |
-| mark_regs | yes |  | **open** |
-| mark_roots | yes |  | **open** |
-| MaskPosition | yes | yes | **open** |
-| match | yes | yes | **open** |
-| MemberFromString | yes | yes | **open** |
-| MembershipCacheMaint | yes | yes | **open** |
-| MergeAttributeSequences | yes | yes | **open** |
-| MergeAttrSeqsAndClear | yes | yes | **open** |
-| MidPosWithEnd | yes | yes | **open** |
-| MidPosWithStart | yes | yes | **open** |
-| NameFromString | yes | yes | **open** |
-| new_hblk | yes |  | **open** |
-| new_local_address | yes | yes | **open** |
-| NewPositionForEntry | yes | yes | **open** |
-| NullAttribute | yes | yes | **open** |
-| OpenFIDtable | yes | yes | **open** |
-| OrderingToAttr | yes | yes | **open** |
-| our_bdt_read_abort |  | yes | **open** |
-| our_bdt_read_end |  | yes | **open** |
-| our_bdt_read_fill_buffer |  | yes | **open** |
-| our_bdt_read_init |  | yes | **open** |
-| our_bdt_write_abort |  | yes | **open** |
-| our_bdt_write_end |  | yes | **open** |
-| our_bdt_write_flush_buffer |  | yes | **open** |
-| our_bdt_write_init |  | yes | **open** |
-| our_cour_bdt_read |  | yes | **open** |
-| our_cour_bdt_write |  | yes | **open** |
-| pass_filter | yes | yes | **open** |
-| PassFilter | yes | yes | **open** |
-| password_prompt | yes | yes | **open** |
-| PositionToAttr | yes | yes | **open** |
-| PositionUnavailableError | yes | yes | **open** |
-| PreAllocateAccelFileSeq | yes | yes | **open** |
-| PrefixSpecialChars |  | yes | **open** |
-| PreForkCheckPointAccelTable | yes | yes | **open** |
-| Print_Bytes |  | yes | **open** |
-| Print_Bytes_Bit |  | yes | **open** |
-| Print_Bytes_Decimal |  | yes | **open** |
-| Print_Bytes_Octal |  | yes | **open** |
-| PrintAccelTable | yes | yes | **open** |
-| printbytes | yes | yes | **open** |
-| PrintDirTable | yes | yes | **open** |
-| PrintEntry | yes | yes | **open** |
-| PrintProperties | yes | yes | **open** |
-| PrintStringName | yes | yes | **open** |
-| Process_Clr3_ErrorCodes | yes | yes | **open** |
-| ProcessDirChildren | yes | yes | **open** |
+| make_control_sequence | yes | yes | checked (a handle's access control limits its rights (Service::effective; test a_handle_opened_for_reading_only_may_not_write_and_gets_its_controls_back_one_by_one)) |
+| MakeAttributesWithTypes | yes | yes | n/a (attribute sequence and status helpers) |
+| MakeAuth1SimCredsVer | yes | yes | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
+| MakeDataFileName | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| MakeDirectoryName | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| MakeEntryFromAttributes | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| MakeEntryFromFile | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| MakeFileName | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| MakeLocalAddressString | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| MakeOplogPath | yes | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
+| MakeScavLogPath | yes | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
+| MakeSimCredsAndVer | yes | yes | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
+| MakeSimCredsVer | yes | yes | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
+| MakeSimpleCredsAndVerifier | yes | yes | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
+| MakeStrongCredsAndVerifier | yes |  | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
+| MakeUnixName | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| MakeVersion | yes | yes | checked (versions: next is highest+1, a given one that exists InsertionError [fileNotUnique], +/- in pathnames (filing::create, pick; test a_name_the_host_cannot_hold_keeps_its_xerox_name_and_a_second_store_is_version_two)) |
+| mark | yes |  | n/a (memory allocator and garbage collector) |
+| mark_all | yes |  | n/a (memory allocator and garbage collector) |
+| mark_regs | yes |  | n/a (memory allocator and garbage collector) |
+| mark_roots | yes |  | n/a (memory allocator and garbage collector) |
+| MaskPosition | yes | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
+| match | yes | yes | checked (filters (filing::attributes::Filter, leaf, matches; tests in attributes.rs); filter none TRUE not copied) |
+| MemberFromString | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| MembershipCacheMaint | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| MergeAttributeSequences | yes | yes | checked (client attributes over defaults (tests files_made_get_filed_by_and_on_and_a_carried_checksum_is_not_kept, files_inside_a_deserialized_tree_take_their_places_and_a_data_file_makes_no_children)) |
+| MergeAttrSeqsAndClear | yes | yes | checked (client attributes over defaults (tests files_made_get_filed_by_and_on_and_a_carried_checksum_is_not_kept, files_inside_a_deserialized_tree_take_their_places_and_a_data_file_makes_no_children)) |
+| MidPosWithEnd | yes | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
+| MidPosWithStart | yes | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
+| NameFromString | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| new_hblk | yes |  | n/a (memory allocator and garbage collector) |
+| new_local_address | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| NewPositionForEntry | yes | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
+| NullAttribute | yes | yes | n/a (attribute sequence and status helpers) |
+| OpenFIDtable | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| OrderingToAttr | yes | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| our_bdt_read_abort |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| our_bdt_read_end |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| our_bdt_read_fill_buffer |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| our_bdt_read_init |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| our_bdt_write_abort |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| our_bdt_write_end |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| our_bdt_write_flush_buffer |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| our_bdt_write_init |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| our_cour_bdt_read |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| our_cour_bdt_write |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| pass_filter | yes | yes | n/a (older filter code, not called (pass_filter has no caller)) |
+| PassFilter | yes | yes | checked (filters (filing::attributes::Filter, leaf, matches; tests in attributes.rs); filter none TRUE not copied) |
+| password_prompt | yes | yes | n/a (debug and console printing) |
+| PositionToAttr | yes | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| PositionUnavailableError | yes | yes | read (InsertionError [positionUnavailable]: Drongo never runs out of positions) |
+| PreAllocateAccelFileSeq | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| PrefixSpecialChars |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| PreForkCheckPointAccelTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| Print_Bytes |  | yes | n/a (debug and console printing) |
+| Print_Bytes_Bit |  | yes | n/a (debug and console printing) |
+| Print_Bytes_Decimal |  | yes | n/a (debug and console printing) |
+| Print_Bytes_Octal |  | yes | n/a (debug and console printing) |
+| PrintAccelTable | yes | yes | n/a (debug and console printing) |
+| printbytes | yes | yes | n/a (debug and console printing) |
+| PrintDirTable | yes | yes | n/a (debug and console printing) |
+| PrintEntry | yes | yes | n/a (debug and console printing) |
+| PrintProperties | yes | yes | n/a (debug and console printing) |
+| PrintStringName | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Process_Clr3_ErrorCodes | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| ProcessDirChildren | yes | yes | checked (read on a whole subtree for Copy and Serialize (Service::require_subtree)) |
 | ProcessSimpleAuth | yes | yes | read (Auth service check, distinguished name) |
 | ProcessStrongAuth | yes | yes | checked (credentialsExpired, verifierExpired past-only, reply verifier) |
-| PromoteLock | yes | yes | **open** |
-| PropagateSubtreeChanges | yes | yes | **open** |
-| PurgeAccelTable | yes | yes | **open** |
+| PromoteLock | yes | yes | checked (handle locks: a session's own never conflict, exclusive/shared fileInUse (Service::lockable; tests a_file_open_in_another_session_is_in_use_for_delete_and_an_exclusive_lock_but_not_in_its_own, change_controls_changes_only_the_controls_it_names)) |
+| PropagateSubtreeChanges | yes | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| PurgeAccelTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
 | put_attributes | yes | yes | checked (the attribute sequence) |
 | put_contents | yes | yes | checked (content in segments, text LF to CR, last byte flag; symbolic link null (not copied)) |
-| put_last_attribute_sequence | yes | yes | **open** |
-| put_last_segment | yes | yes | **open** |
-| put_mark_stack_bottom | yes |  | **open** |
+| put_last_attribute_sequence | yes | yes | checked (List: each file in a next segment, empty last; depth, direction, ordering; unreadable subdirectories passed over (tests a_deep_list_gives_each_folder_then_its_contents_walking_each_level_in_the_scopes_direction, a_list_of_depth_zero_gives_nothing_and_a_count_of_zero_sets_no_limit); count overrun at depth>1 not copied) |
+| put_last_segment | yes | yes | checked (List: each file in a next segment, empty last; depth, direction, ordering; unreadable subdirectories passed over (tests a_deep_list_gives_each_folder_then_its_contents_walking_each_level_in_the_scopes_direction, a_list_of_depth_zero_gives_nothing_and_a_count_of_zero_sets_no_limit); count overrun at depth>1 not copied) |
+| put_mark_stack_bottom | yes |  | n/a (memory allocator and garbage collector) |
 | put_null_contents | yes | yes | checked (empty last segment, TRUE) |
 | put_number_of_children | yes | yes | checked (CARDINAL after the content) |
-| put_segment | yes | yes | **open** |
-| put_version_in_handle | yes | yes | **open** |
-| raise | yes |  | **open** |
-| read_filter | yes | yes | **open** |
-| ReadAccelFile | yes | yes | **open** |
-| ReadAttributeFile | yes | yes | **open** |
-| ReadAttributeFilei | yes | yes | **open** |
-| ReadAttrPrtDebugInfo | yes | yes | **open** |
-| ReadEntry | yes | yes | **open** |
-| real_text_file_p | yes | yes | **open** |
-| reclaim | yes |  | **open** |
-| RecordChildPid | yes | yes | **open** |
-| RecordMainServerPid | yes | yes | **open** |
-| RecordPid | yes | yes | **open** |
-| recursive_enumeration | yes | yes | **open** |
-| register_file | yes | yes | **open** |
-| RejectErrorToString |  | yes | **open** |
-| release | yes | yes | **open** |
-| release_context_locks | yes | yes | **open** |
-| ReleaseAllContextsLocks | yes | yes | **open** |
-| ReleaseExclusiveImplicitLock | yes | yes | **open** |
-| ReleaseExclusiveLock | yes | yes | **open** |
-| ReleaseSharedImplicitLock | yes | yes | **open** |
-| ReleaseSharedLock | yes | yes | **open** |
-| remote_address | yes | yes | **open** |
-| RemoveAttributeFromSequence | yes | yes | **open** |
-| RemoveEntry | yes | yes | **open** |
-| RemoveNullAttributesFromSequence | yes | yes | **open** |
-| RenameHandles | yes | yes | **open** |
-| reset_continuance_timer | yes | yes | **open** |
-| ResetFIDInconsistent | yes | yes | **open** |
-| ResetLogAndFree | yes | yes | **open** |
-| restore_context | yes | yes | **open** |
-| restore_current_context | yes | yes | **open** |
-| ReturnAccessError | yes | yes | **open** |
-| ReturnArgumentError | yes | yes | **open** |
-| ReturnAttributeTypeError | yes | yes | **open** |
-| ReturnAttributeValueError | yes | yes | **open** |
-| ReturnAuthenticationError | yes | yes | **open** |
-| ReturnConnectionError | yes | yes | **open** |
-| ReturnControlTypeError | yes | yes | **open** |
-| ReturnControlValueError | yes | yes | **open** |
-| ReturnHandleError | yes | yes | **open** |
-| ReturnInsertionError | yes | yes | **open** |
-| ReturnNoSuchProcedureValueError | yes | yes | **open** |
-| ReturnRangeError | yes | yes | **open** |
-| ReturnScopeTypeError | yes | yes | **open** |
-| ReturnScopeValueError | yes | yes | **open** |
-| ReturnServiceError | yes | yes | **open** |
-| ReturnSessionError | yes | yes | **open** |
-| ReturnSpaceError | yes | yes | **open** |
-| ReturnTransferError | yes | yes | **open** |
-| ReturnUndefinedError | yes | yes | **open** |
-| RPC_End_CleanUp | yes | yes | **open** |
-| RPC_Start | yes | yes | **open** |
-| rpc_Timeout | yes | yes | **open** |
-| save_regs_in_stack | yes |  | **open** |
-| SaveAccelTable | yes | yes | **open** |
-| SaveExtAttributes | yes | yes | **open** |
-| SaveFsSharedMemID | yes | yes | **open** |
-| Search_For_Member |  | yes | **open** |
-| SegViolationSignalHandler | yes | yes | **open** |
-| send_attributes | yes | yes | **open** |
+| put_segment | yes | yes | checked (List: each file in a next segment, empty last; depth, direction, ordering; unreadable subdirectories passed over (tests a_deep_list_gives_each_folder_then_its_contents_walking_each_level_in_the_scopes_direction, a_list_of_depth_zero_gives_nothing_and_a_count_of_zero_sets_no_limit); count overrun at depth>1 not copied) |
+| put_version_in_handle | yes | yes | checked (versions: next is highest+1, a given one that exists InsertionError [fileNotUnique], +/- in pathnames (filing::create, pick; test a_name_the_host_cannot_hold_keeps_its_xerox_name_and_a_second_store_is_version_two)) |
+| raise | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| read_filter | yes | yes | checked (filters (filing::attributes::Filter, leaf, matches; tests in attributes.rs); filter none TRUE not copied) |
+| ReadAccelFile | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| ReadAttributeFile | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| ReadAttributeFilei | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| ReadAttrPrtDebugInfo | yes | yes | n/a (debug and console printing) |
+| ReadEntry | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| real_text_file_p | yes | yes | n/a (not called) |
+| reclaim | yes |  | n/a (memory allocator and garbage collector) |
+| RecordChildPid | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| RecordMainServerPid | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| RecordPid | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| recursive_enumeration | yes | yes | checked (List: each file in a next segment, empty last; depth, direction, ordering; unreadable subdirectories passed over (tests a_deep_list_gives_each_folder_then_its_contents_walking_each_level_in_the_scopes_direction, a_list_of_depth_zero_gives_nothing_and_a_count_of_zero_sets_no_limit); count overrun at depth>1 not copied) |
+| register_file | yes | yes | n/a (not called or log plumbing) |
+| RejectErrorToString |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| release | yes | yes | n/a (not called or log plumbing) |
+| release_context_locks | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| ReleaseAllContextsLocks | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| ReleaseExclusiveImplicitLock | yes | yes | checked (implicit locks per call, fileInUse (Service::implicit; tests another_sessions_exclusive_lock_stops_reading_and_its_share_lock_stops_changing, serialize_checks_read_on_the_tree_before_its_sink_takes_a_null_one_and_stops_at_a_locked_file)) |
+| ReleaseExclusiveLock | yes | yes | checked (handle locks: a session's own never conflict, exclusive/shared fileInUse (Service::lockable; tests a_file_open_in_another_session_is_in_use_for_delete_and_an_exclusive_lock_but_not_in_its_own, change_controls_changes_only_the_controls_it_names)) |
+| ReleaseSharedImplicitLock | yes | yes | checked (implicit locks per call, fileInUse (Service::implicit; tests another_sessions_exclusive_lock_stops_reading_and_its_share_lock_stops_changing, serialize_checks_read_on_the_tree_before_its_sink_takes_a_null_one_and_stops_at_a_locked_file)) |
+| ReleaseSharedLock | yes | yes | checked (handle locks: a session's own never conflict, exclusive/shared fileInUse (Service::lockable; tests a_file_open_in_another_session_is_in_use_for_delete_and_an_exclusive_lock_but_not_in_its_own, change_controls_changes_only_the_controls_it_names)) |
+| remote_address | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| RemoveAttributeFromSequence | yes | yes | n/a (attribute sequence and status helpers) |
+| RemoveEntry | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| RemoveNullAttributesFromSequence | yes | yes | n/a (attribute sequence and status helpers) |
+| RenameHandles | yes | yes | read (handles follow a moved or renamed file (Service::moved)) |
+| reset_continuance_timer | yes | yes | checked (3000 s idle ends the server process and its sessions; Continue 600 s) |
+| ResetFIDInconsistent | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| ResetLogAndFree | yes | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
+| restore_context | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| restore_current_context | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| ReturnAccessError | yes | yes | checked (Filing errors and their arguments (Fail::outcome; every test asserting an abort)) |
+| ReturnArgumentError | yes | yes | n/a (not called) |
+| ReturnAttributeTypeError | yes | yes | checked (Filing errors and their arguments (Fail::outcome; every test asserting an abort)) |
+| ReturnAttributeValueError | yes | yes | checked (Filing errors and their arguments (Fail::outcome; every test asserting an abort)) |
+| ReturnAuthenticationError | yes | yes | checked (Filing errors and their arguments (Fail::outcome; every test asserting an abort)) |
+| ReturnConnectionError | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| ReturnControlTypeError | yes | yes | checked (Filing errors and their arguments (Fail::outcome; every test asserting an abort)) |
+| ReturnControlValueError | yes | yes | checked (Filing errors and their arguments (Fail::outcome; every test asserting an abort)) |
+| ReturnHandleError | yes | yes | checked (Filing errors and their arguments (Fail::outcome; every test asserting an abort)) |
+| ReturnInsertionError | yes | yes | checked (Filing errors and their arguments (Fail::outcome; every test asserting an abort)) |
+| ReturnNoSuchProcedureValueError | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| ReturnRangeError | yes | yes | checked (Filing errors and their arguments (Fail::outcome; every test asserting an abort)) |
+| ReturnScopeTypeError | yes | yes | checked (Filing errors and their arguments (Fail::outcome; every test asserting an abort)) |
+| ReturnScopeValueError | yes | yes | checked (Filing errors and their arguments (Fail::outcome; every test asserting an abort)) |
+| ReturnServiceError | yes | yes | checked (Filing errors and their arguments (Fail::outcome; every test asserting an abort)) |
+| ReturnSessionError | yes | yes | checked (Filing errors and their arguments (Fail::outcome; every test asserting an abort)) |
+| ReturnSpaceError | yes | yes | checked (Filing errors and their arguments (Fail::outcome; every test asserting an abort)) |
+| ReturnTransferError | yes | yes | checked (Filing errors and their arguments (Fail::outcome; every test asserting an abort)) |
+| ReturnUndefinedError | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| RPC_End_CleanUp | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| RPC_Start | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| rpc_Timeout | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| save_regs_in_stack | yes |  | n/a (memory allocator and garbage collector) |
+| SaveAccelTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| SaveExtAttributes | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| SaveFsSharedMemID | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| Search_For_Member |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| SegViolationSignalHandler | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| send_attributes | yes | yes | checked (List: each file in a next segment, empty last; depth, direction, ordering; unreadable subdirectories passed over (tests a_deep_list_gives_each_folder_then_its_contents_walking_each_level_in_the_scopes_direction, a_list_of_depth_zero_gives_nothing_and_a_count_of_zero_sets_no_limit); count overrun at depth>1 not copied) |
 | serialize_file | yes | yes | checked (attributes, content (dir: .XNSDirContent or null), children count; read marked) |
-| server_Filing5_ChangeAttributes | yes |  | **open** |
-| server_Filing5_ChangeControls | yes |  | **open** |
-| server_Filing5_Close | yes |  | **open** |
-| server_Filing5_Continue | yes |  | **open** |
-| server_Filing5_Copy | yes |  | **open** |
-| server_Filing5_Create | yes |  | **open** |
-| server_Filing5_Delete | yes |  | **open** |
-| server_Filing5_Deserialize | yes |  | **open** |
-| server_Filing5_establish_another | yes | yes | **open** |
-| server_Filing5_Find | yes |  | **open** |
-| server_Filing5_GetAttributes | yes |  | **open** |
-| server_Filing5_GetControls | yes |  | **open** |
-| server_Filing5_List | yes |  | **open** |
-| server_Filing5_Logoff | yes |  | **open** |
-| server_Filing5_Logon | yes |  | **open** |
-| server_Filing5_Move | yes |  | **open** |
-| server_Filing5_Open | yes |  | **open** |
-| server_Filing5_Replace | yes |  | **open** |
-| server_Filing5_ReplaceBytes | yes |  | **open** |
-| server_Filing5_Retrieve | yes |  | **open** |
-| server_Filing5_RetrieveBytes | yes |  | **open** |
-| server_Filing5_Serialize | yes |  | **open** |
-| server_Filing5_Store | yes |  | **open** |
-| server_Filing5_UnifyAccessLists | yes |  | **open** |
-| ServerExit | yes | yes | **open** |
-| ServerStart | yes | yes | **open** |
-| set_access_to_defaulted | yes | yes | checked (UnifyAccessLists) |
-| Set_CHS_Address | yes | yes | **open** |
-| set_continuance_timer | yes | yes | **open** |
-| set_des_key_block | yes |  | **open** |
-| set_des_password | yes |  | **open** |
-| set_filedate_from_xns | yes | yes | **open** |
-| set_key | yes |  | **open** |
-| Set_String_To_Lowercase | yes | yes | **open** |
-| SetAccessType | yes | yes | **open** |
-| SetExclusiveImplicitLock | yes | yes | **open** |
-| SetExclusiveLock | yes | yes | **open** |
-| SetFIDInconsistent | yes | yes | **open** |
-| SetFileModeBit | yes | yes | **open** |
-| SetGroupExecBit | yes | yes | **open** |
-| SetNodeLimit | yes | yes | **open** |
-| SetNodePath | yes | yes | **open** |
-| SetNodeSize | yes | yes | **open** |
-| SetSharedImplicitLock | yes | yes | **open** |
-| SetSharedLock | yes | yes | **open** |
-| SetSizeLimit | yes | yes | **open** |
-| SetWorldExecBit | yes | yes | **open** |
-| setxnsuent | yes | yes | **open** |
-| ShiftAttrSeq | yes | yes | **open** |
-| ShowHostAddress | yes | yes | **open** |
-| ShowService | yes | yes | **open** |
-| SigChildSignalHandler | yes | yes | **open** |
-| simple_directory_recursion | yes | yes | **open** |
-| SortAccelTable | yes | yes | **open** |
-| start | yes |  | **open** |
-| StopServiceSignalHandler_Child | yes | yes | **open** |
-| StopServiceSignalHandler_MainServer | yes | yes | **open** |
-| StoreAccelTable | yes | yes | **open** |
-| str_to_bin | yes | yes | **open** |
-| strcmpci | yes | yes | **open** |
-| string_to_property | yes | yes | **open** |
-| StringFromName | yes | yes | **open** |
-| StringToAttr | yes | yes | **open** |
-| StringToItem | yes | yes | **open** |
-| stringtotype | yes | yes | **open** |
-| strinsert | yes | yes | **open** |
-| StripUnixPath | yes | yes | **open** |
-| strong_key_does_not_exists | yes | yes | **open** |
-| strtolower | yes | yes | **open** |
-| strtoupper | yes | yes | **open** |
-| SubtractRootSizes | yes | yes | **open** |
-| SubtreeSizeUtility | yes | yes | **open** |
-| sufficient_hb | yes |  | **open** |
-| SuspiciousXnsNameInEntry | yes | yes | **open** |
-| TableEntryFilename | yes | yes | **open** |
-| TempAttrToOrdering | yes | yes | **open** |
-| termset | yes | yes | **open** |
-| TheOnlyPid | yes | yes | **open** |
-| TimeStampCurrentContext | yes | yes | **open** |
-| tl_mark | yes |  | **open** |
-| tl_mark_all | yes |  | **open** |
-| to_external_handle | yes | yes | **open** |
-| toascii | yes |  | **open** |
-| ToLower |  | yes | **open** |
-| TPN_equal |  | yes | **open** |
-| TraverseSTTree | yes | yes | **open** |
-| typetostring | yes | yes | **open** |
-| unix_raise | yes | yes | **open** |
-| unix_to_xnstime | yes | yes | **open** |
-| UnixToXnsName | yes | yes | **open** |
-| UnixToXnsPathname | yes | yes | **open** |
-| unlock_allocation_table | yes | yes | **open** |
-| unlock_context | yes | yes | **open** |
-| unlock_context_and_allocation | yes | yes | **open** |
-| unlock_current_context | yes | yes | **open** |
-| unlock_father | yes | yes | **open** |
-| unlock_file_locks | yes | yes | **open** |
-| UnMaskPosition | yes | yes | **open** |
-| UnprefixSpecialChars |  | yes | **open** |
-| UnsetFileModeBit | yes | yes | **open** |
-| UnsetGroupExecBit | yes | yes | **open** |
-| UnsetWorldExecBit | yes | yes | **open** |
-| UpdateAccessFromEntry | yes | yes | **open** |
-| UpdateAttributeFile | yes | yes | **open** |
-| UpdateContextAccessRights | yes | yes | **open** |
-| UpdateEntryInAccelTable | yes | yes | **open** |
-| UpdateEntryPosition | yes | yes | **open** |
-| UpdateMembershipCache | yes | yes | **open** |
-| UpdateUnixPathForFileID | yes | yes | **open** |
-| uppercase | yes | yes | **open** |
-| uppercasen | yes | yes | **open** |
-| user_prompt | yes | yes | **open** |
-| UserMatches | yes | yes | **open** |
-| UserToAttr | yes | yes | **open** |
-| verifier_from_context | yes | yes | **open** |
-| verifier_to_context | yes | yes | **open** |
-| VerifyLicence |  | yes | **open** |
-| WeLockedContext | yes | yes | **open** |
-| WriteAttribute | yes | yes | **open** |
-| xns_ctime | yes | yes | **open** |
-| xns_to_unixtime | yes | yes | **open** |
-| XNSCatFF00 | yes | yes | **open** |
-| XnsToUnixPathname | yes | yes | **open** |
-| XOR_64_Bit |  | yes | **open** |
-| xor_block | yes |  | **open** |
+| server_Filing5_ChangeAttributes | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| server_Filing5_ChangeControls | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| server_Filing5_Close | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| server_Filing5_Continue | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| server_Filing5_Copy | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| server_Filing5_Create | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| server_Filing5_Delete | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| server_Filing5_Deserialize | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| server_Filing5_establish_another | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| server_Filing5_Find | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| server_Filing5_GetAttributes | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| server_Filing5_GetControls | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| server_Filing5_List | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| server_Filing5_Logoff | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| server_Filing5_Logon | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| server_Filing5_Move | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| server_Filing5_Open | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| server_Filing5_Replace | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| server_Filing5_ReplaceBytes | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| server_Filing5_Retrieve | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| server_Filing5_RetrieveBytes | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| server_Filing5_Serialize | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| server_Filing5_Store | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| server_Filing5_UnifyAccessLists | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| ServerExit | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| ServerStart | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| set_access_to_defaulted | yes | yes | checked (defaulted lists shown expanded and marked (test a_file_access_list_decides_and_one_without_takes_its_directorys_default, unifying_access_lists_marks_each_file_that_had_its_own_as_modified)) |
+| Set_CHS_Address | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| set_continuance_timer | yes | yes | checked (3000 s idle ends the server process and its sessions; Continue 600 s) |
+| set_des_key_block | yes |  | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| set_des_password | yes |  | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| set_filedate_from_xns | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| set_key | yes |  | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| Set_String_To_Lowercase | yes | yes | n/a (C library and string helpers) |
+| SetAccessType | yes | yes | checked (administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)) |
+| SetExclusiveImplicitLock | yes | yes | checked (implicit locks per call, fileInUse (Service::implicit; tests another_sessions_exclusive_lock_stops_reading_and_its_share_lock_stops_changing, serialize_checks_read_on_the_tree_before_its_sink_takes_a_null_one_and_stops_at_a_locked_file)) |
+| SetExclusiveLock | yes | yes | checked (handle locks: a session's own never conflict, exclusive/shared fileInUse (Service::lockable; tests a_file_open_in_another_session_is_in_use_for_delete_and_an_exclusive_lock_but_not_in_its_own, change_controls_changes_only_the_controls_it_names)) |
+| SetFIDInconsistent | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| SetFileModeBit | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| SetGroupExecBit | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| SetNodeLimit | yes | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| SetNodePath | yes | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| SetNodeSize | yes | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| SetSharedImplicitLock | yes | yes | checked (implicit locks per call, fileInUse (Service::implicit; tests another_sessions_exclusive_lock_stops_reading_and_its_share_lock_stops_changing, serialize_checks_read_on_the_tree_before_its_sink_takes_a_null_one_and_stops_at_a_locked_file)) |
+| SetSharedLock | yes | yes | checked (handle locks: a session's own never conflict, exclusive/shared fileInUse (Service::lockable; tests a_file_open_in_another_session_is_in_use_for_delete_and_an_exclusive_lock_but_not_in_its_own, change_controls_changes_only_the_controls_it_names)) |
+| SetSizeLimit | yes | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| SetWorldExecBit | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| setxnsuent | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| ShiftAttrSeq | yes | yes | n/a (attribute sequence and status helpers) |
+| ShowHostAddress | yes | yes | n/a (debug and console printing) |
+| ShowService | yes | yes | n/a (debug and console printing) |
+| SigChildSignalHandler | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| simple_directory_recursion | yes | yes | checked (UnifyAccessLists, Move and ChangeAttributes over a subtree (test unifying_access_lists_marks_each_file_that_had_its_own_as_modified)) |
+| SortAccelTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| start | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| StopServiceSignalHandler_Child | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| StopServiceSignalHandler_MainServer | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| StoreAccelTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| str_to_bin | yes | yes | n/a (C library and string helpers) |
+| strcmpci | yes | yes | n/a (C library and string helpers) |
+| string_to_property | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| StringFromName | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| StringToAttr | yes | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| StringToItem | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| stringtotype | yes | yes | n/a (C library and string helpers) |
+| strinsert | yes | yes | n/a (C library and string helpers) |
+| StripUnixPath | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| strong_key_does_not_exists | yes | yes | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
+| strtolower | yes | yes | n/a (C library and string helpers) |
+| strtoupper | yes | yes | n/a (C library and string helpers) |
+| SubtractRootSizes | yes | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| SubtreeSizeUtility | yes | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| sufficient_hb | yes |  | n/a (memory allocator and garbage collector) |
+| SuspiciousXnsNameInEntry | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| TableEntryFilename | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| TempAttrToOrdering | yes | yes | read (Serialize normalises ordering and user-name attributes before writing (GetSerAttributes); not traced to values) |
+| termset | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| TheOnlyPid | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| TimeStampCurrentContext | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| tl_mark | yes |  | n/a (memory allocator and garbage collector) |
+| tl_mark_all | yes |  | n/a (memory allocator and garbage collector) |
+| to_external_handle | yes | yes | checked (handles: invalid HandleError [invalid], null where disallowed [nullDisallowed] (Service::handle)) |
+| toascii | yes |  | n/a (C library and string helpers) |
+| ToLower |  | yes | n/a (C library and string helpers) |
+| TPN_equal |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| TraverseSTTree | yes | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| typetostring | yes | yes | n/a (C library and string helpers) |
+| unix_raise | yes | yes | checked (host errno to Filing error (test a_host_error_becomes_the_filing_error_sds_raises_for_it)) |
+| unix_to_xnstime | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| UnixToXnsName | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| UnixToXnsPathname | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| unlock_allocation_table | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| unlock_context | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| unlock_context_and_allocation | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| unlock_current_context | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| unlock_father | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| unlock_file_locks | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| UnMaskPosition | yes | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
+| UnprefixSpecialChars |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| UnsetFileModeBit | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| UnsetGroupExecBit | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| UnsetWorldExecBit | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| UpdateAccessFromEntry | yes | yes | checked (administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)) |
+| UpdateAttributeFile | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| UpdateContextAccessRights | yes | yes | checked (a handle's access control limits its rights (Service::effective; test a_handle_opened_for_reading_only_may_not_write_and_gets_its_controls_back_one_by_one)) |
+| UpdateEntryInAccelTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| UpdateEntryPosition | yes | yes | read (children kept in name, date or position order; Drongo orders each listing by the directory's ordering (test a_scope_ordering_orders_each_directory_and_a_descending_one_walks_it_backward)) |
+| UpdateMembershipCache | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| UpdateUnixPathForFileID | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| uppercase | yes | yes | n/a (C library and string helpers) |
+| uppercasen | yes | yes | n/a (C library and string helpers) |
+| user_prompt | yes | yes | n/a (debug and console printing) |
+| UserMatches | yes | yes | checked (administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)) |
+| UserToAttr | yes | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| verifier_from_context | yes | yes | checked (strong verifier kept per session, never refused after Logon (test a_session_is_known_by_its_token_whatever_verifier_comes_with_it)) |
+| verifier_to_context | yes | yes | checked (strong verifier kept per session, never refused after Logon (test a_session_is_known_by_its_token_whatever_verifier_comes_with_it)) |
+| VerifyLicence |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| WeLockedContext | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| WriteAttribute | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| xns_ctime | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| xns_to_unixtime | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| XNSCatFF00 | yes | yes | n/a (C library and string helpers) |
+| XnsToUnixPathname | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| XOR_64_Bit |  | yes | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| xor_block | yes |  | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
 
-## fileservice-p10.v4: Filing 4 server (51/1091)
+## fileservice-p10.v4: Filing 4 server (955/1091)
 
 Drongo: src/xns/filing
 
 | Function | SDS 12 | SDS 14 | Status |
 |---|---|---|---|
-| AccelFileName | yes | yes | **open** |
-| AccessListToAttr | yes | yes | **open** |
-| AccessListToAttr4 | yes | yes | **open** |
-| AccessListToAttr5 | yes | yes | **open** |
-| AcquireExclusiveImplicitLock | yes | yes | **open** |
-| AcquireSharedImplicitLock | yes | yes | **open** |
-| add_attr_seq_in_sequence | yes | yes | **open** |
-| Add_DBS_SecondaryProperty | yes | yes | **open** |
-| add_hblklist | yes |  | **open** |
-| Add_SecondaryProperty |  | yes | **open** |
-| AddAccelTable | yes | yes | **open** |
-| AddAllExtAttributes | yes | yes | **open** |
-| AddAttrInSequence | yes | yes | **open** |
-| addAttrSeqInPreallocSequence | yes | yes | **open** |
-| AddAttrToAttrRecord | yes | yes | **open** |
-| AddEntryChangeAttr | yes | yes | **open** |
-| AddEntryCopy | yes | yes | **open** |
-| AddEntryCreate | yes | yes | **open** |
-| AddEntryDelete | yes | yes | **open** |
-| AddEntryDeserialize | yes | yes | **open** |
-| AddEntryInAccelTable | yes | yes | **open** |
-| AddEntryInTable | yes | yes | **open** |
-| AddEntryInternal | yes | yes | **open** |
-| AddEntryMove | yes | yes | **open** |
-| AddEntryRename | yes | yes | **open** |
-| AddEntryStore | yes | yes | **open** |
-| AddFileInAccelTable | yes | yes | **open** |
-| AddGroupPropertyID | yes | yes | **open** |
-| AddMember | yes | yes | **open** |
-| AddRandomDiscrAttribute | yes | yes | **open** |
-| affiche | yes |  | **open** |
-| AllFilesUnique | yes | yes | **open** |
-| alloc_context | yes | yes | **open** |
-| alloc_file_handle | yes | yes | **open** |
-| alloc_file_handle0 | yes | yes | **open** |
-| alloc_internal_file_handle | yes | yes | **open** |
-| allocaobj | yes |  | **open** |
-| Allocate | yes | yes | **open** |
-| Allocate_Sequence_of_Unspecified | yes | yes | **open** |
-| AllocateFilterNode | yes | yes | **open** |
-| AllocateSTNode | yes | yes | **open** |
-| allochblk | yes |  | **open** |
-| allocobj | yes |  | **open** |
-| AreSimpleCredentialsValid | yes | yes | **open** |
-| ASCIItoInteger | yes | yes | **open** |
-| AssignNewPositionsForDir | yes | yes | **open** |
-| AssignNewPositionsForTable | yes | yes | **open** |
-| ATH_BUILD_KEY |  | yes | **open** |
-| ATH_DECRYPT_CBCC |  | yes | **open** |
-| ATH_ENCRYPT_CBCC |  | yes | **open** |
-| ATH_ENCRYPT_ECB |  | yes | **open** |
-| ATH_SET_ODD_PARITY |  | yes | **open** |
-| atoib |  | yes | **open** |
-| AttrDirAccess | yes | yes | **open** |
-| AttrDirName | yes | yes | **open** |
-| AttrFileAccess | yes | yes | **open** |
-| AttrFileName | yes | yes | **open** |
+| AccelFileName | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| AccessListToAttr | yes | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| AccessListToAttr4 | yes | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| AccessListToAttr5 | yes | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| AcquireExclusiveImplicitLock | yes | yes | checked (implicit locks per call, fileInUse (Service::implicit; tests another_sessions_exclusive_lock_stops_reading_and_its_share_lock_stops_changing, serialize_checks_read_on_the_tree_before_its_sink_takes_a_null_one_and_stops_at_a_locked_file)) |
+| AcquireSharedImplicitLock | yes | yes | checked (implicit locks per call, fileInUse (Service::implicit; tests another_sessions_exclusive_lock_stops_reading_and_its_share_lock_stops_changing, serialize_checks_read_on_the_tree_before_its_sink_takes_a_null_one_and_stops_at_a_locked_file)) |
+| add_attr_seq_in_sequence | yes | yes | n/a (attribute sequence and status helpers) |
+| Add_DBS_SecondaryProperty | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| add_hblklist | yes |  | n/a (memory allocator and garbage collector) |
+| Add_SecondaryProperty |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| AddAccelTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| AddAllExtAttributes | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| AddAttrInSequence | yes | yes | n/a (attribute sequence and status helpers) |
+| addAttrSeqInPreallocSequence | yes | yes | n/a (attribute sequence and status helpers) |
+| AddAttrToAttrRecord | yes | yes | n/a (attribute sequence and status helpers) |
+| AddEntryChangeAttr | yes | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
+| AddEntryCopy | yes | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
+| AddEntryCreate | yes | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
+| AddEntryDelete | yes | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
+| AddEntryDeserialize | yes | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
+| AddEntryInAccelTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| AddEntryInTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| AddEntryInternal | yes | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
+| AddEntryMove | yes | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
+| AddEntryRename | yes | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
+| AddEntryStore | yes | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
+| AddFileInAccelTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| AddGroupPropertyID | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| AddMember | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| AddRandomDiscrAttribute | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| affiche | yes |  | n/a (debug and console printing) |
+| AllFilesUnique | yes | yes | checked (childrenUniquelyNamed, names compared without case (tests a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused, a_rename_keeping_the_name_keeps_the_version_and_a_unique_folder_does_not_count_the_file_itself)) |
+| alloc_context | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| alloc_file_handle | yes | yes | checked (handles: invalid HandleError [invalid], null where disallowed [nullDisallowed] (Service::handle)) |
+| alloc_file_handle0 | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| alloc_internal_file_handle | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| allocaobj | yes |  | n/a (memory allocator and garbage collector) |
+| Allocate | yes | yes | n/a (memory allocator and garbage collector) |
+| Allocate_Sequence_of_Unspecified | yes | yes | n/a (memory allocator and garbage collector) |
+| AllocateFilterNode | yes | yes | checked (filters (filing::attributes::Filter, leaf, matches; tests in attributes.rs); filter none TRUE not copied) |
+| AllocateSTNode | yes | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| allochblk | yes |  | n/a (memory allocator and garbage collector) |
+| allocobj | yes |  | n/a (memory allocator and garbage collector) |
+| AreSimpleCredentialsValid | yes | yes | read (simple credentials checked with the Authentication Service, distinguished name from the Clearinghouse; Drongo checks in-process (ProcessSimpleAuth)) |
+| ASCIItoInteger | yes | yes | n/a (C library and string helpers) |
+| AssignNewPositionsForDir | yes | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
+| AssignNewPositionsForTable | yes | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
+| ATH_BUILD_KEY |  | yes | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| ATH_DECRYPT_CBCC |  | yes | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| ATH_ENCRYPT_CBCC |  | yes | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| ATH_ENCRYPT_ECB |  | yes | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| ATH_SET_ODD_PARITY |  | yes | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| atoib |  | yes | n/a (C library and string helpers) |
+| AttrDirAccess | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| AttrDirName | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| AttrFileAccess | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| AttrFileName | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | attribute_file_p | yes | yes | n/a (SDS attribute files; Drongo keeps attributes in .xns-attributes, hidden as clutter) |
-| attribute_here | yes | yes | **open** |
-| AttributeFileDate | yes | yes | **open** |
-| AttrInAccelFile | yes | yes | **open** |
-| AttrToAccessList | yes | yes | **open** |
-| AttrToAccessList4 | yes | yes | **open** |
-| AttrToAccessList5 | yes | yes | **open** |
-| AttrToBoolean | yes | yes | **open** |
-| AttrToCardinal | yes | yes | **open** |
-| AttrToCHNameString | yes | yes | **open** |
-| AttrToFileID | yes | yes | **open** |
-| AttrToLongCardinal | yes | yes | **open** |
-| AttrToOrdering | yes | yes | **open** |
-| AttrToPosition | yes | yes | **open** |
-| AttrToString | yes | yes | **open** |
-| AttrToUser | yes | yes | **open** |
-| AttrTypeInSequence | yes | yes | **open** |
-| Auth_CredCheck | yes |  | **open** |
-| Authentication2_ChangeSimpleKey | yes | yes | **open** |
-| Authentication2_ChangeStrongKey | yes | yes | **open** |
-| Authentication2_CheckSimpleCredentials | yes | yes | **open** |
-| Authentication2_CreateSimpleKey | yes | yes | **open** |
-| Authentication2_CreateStrongKey | yes | yes | **open** |
-| Authentication2_DeleteSimpleKey | yes | yes | **open** |
-| Authentication2_DeleteStrongKey | yes | yes | **open** |
-| Authentication2_GetStrongCredentials | yes | yes | **open** |
-| BackoutChanges | yes | yes | **open** |
-| bd_check | yes | yes | **open** |
-| bdt_error | yes | yes | **open** |
-| bdt_sink_chservers | yes |  | **open** |
-| bdt_sink_servers | yes | yes | **open** |
-| bdt_source_group_propid | yes | yes | **open** |
-| bdt_termination_procedure | yes | yes | **open** |
-| BooleanToAttr | yes | yes | **open** |
-| BroadcastForServers | yes | yes | **open** |
-| BuildAccelTable | yes | yes | **open** |
-| BuildFilterTree | yes | yes | **open** |
-| BuildSTTree | yes | yes | **open** |
-| BusErrorSignalHandler | yes | yes | **open** |
-| Bytes_Copy |  | yes | **open** |
-| Cache_Get_Members | yes |  | **open** |
-| Cache_Online_CHS_Addresses | yes | yes | **open** |
-| Cache_Search_Member | yes |  | **open** |
-| Cache_Sink_CHSMembers | yes |  | **open** |
-| Cache_Sink_Doms | yes | yes | **open** |
-| Cache_Sink_Members | yes | yes | **open** |
-| Cache_Sink_Objects | yes | yes | **open** |
-| Cache_Sink_Orgs | yes | yes | **open** |
-| Cache_Sink_Servers | yes |  | **open** |
-| Cache_Sink_Services | yes |  | **open** |
-| Caching_CHSMembers | yes | yes | **open** |
-| Caching_Domains | yes | yes | **open** |
-| Caching_Members | yes | yes | **open** |
-| Caching_Objects | yes | yes | **open** |
-| Caching_Organizations | yes | yes | **open** |
-| Caching_Servers | yes | yes | **open** |
-| Caching_Services | yes | yes | **open** |
-| cancel_continuance_timer | yes | yes | **open** |
-| CardinalToAttr | yes | yes | **open** |
-| cbcc_decrypt | yes |  | **open** |
-| cbcc_encrypt | yes |  | **open** |
-| CH_ExpandName | yes |  | **open** |
-| ch_name_from_strings | yes | yes | **open** |
-| CH_NameToString | yes | yes | **open** |
-| CH_StringToName | yes | yes | **open** |
-| ChangeAttribute | yes | yes | **open** |
-| ChangeAttributesInAccelTable | yes | yes | **open** |
-| ChangeAttrInSequence | yes | yes | **open** |
-| ChangeEntry | yes | yes | **open** |
-| ChangeExtAttribute | yes | yes | **open** |
-| ChangeLock | yes | yes | **open** |
-| ChangeMultiAttributes | yes | yes | **open** |
-| ChangeMultiExtAttributes | yes | yes | **open** |
-| ChangeOrderingFieldInAccelTable | yes | yes | **open** |
-| ChangeValue | yes | yes | **open** |
-| CHCS_AddSecondProperty |  | yes | **open** |
-| check_against_null_handle | yes | yes | **open** |
-| check_child_process_global_data | yes | yes | **open** |
-| check_configuration_file | yes | yes | **open** |
-| check_configuration_file_time | yes | yes | **open** |
-| check_destination | yes | yes | **open** |
-| check_destination_old | yes | yes | **open** |
+| attribute_here | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| AttributeFileDate | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| AttrInAccelFile | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| AttrToAccessList | yes | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| AttrToAccessList4 | yes | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| AttrToAccessList5 | yes | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| AttrToBoolean | yes | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| AttrToCardinal | yes | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| AttrToCHNameString | yes | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| AttrToFileID | yes | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| AttrToLongCardinal | yes | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| AttrToOrdering | yes | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| AttrToPosition | yes | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| AttrToString | yes | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| AttrToUser | yes | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| AttrTypeInSequence | yes | yes | n/a (attribute sequence and status helpers) |
+| Auth_CredCheck | yes |  | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
+| Authentication2_ChangeSimpleKey | yes | yes | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
+| Authentication2_ChangeStrongKey | yes | yes | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
+| Authentication2_CheckSimpleCredentials | yes | yes | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
+| Authentication2_CreateSimpleKey | yes | yes | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
+| Authentication2_CreateStrongKey | yes | yes | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
+| Authentication2_DeleteSimpleKey | yes | yes | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
+| Authentication2_DeleteStrongKey | yes | yes | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
+| Authentication2_GetStrongCredentials | yes | yes | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
+| BackoutChanges | yes | yes | checked (a failed Store or Deserialize leaves nothing (test a_store_larger_than_memory_bulk_data_goes_to_disk_whole_and_an_abandoned_one_leaves_nothing)) |
+| bd_check | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| bdt_error | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| bdt_sink_chservers | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| bdt_sink_servers | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| bdt_source_group_propid | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| bdt_termination_procedure | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| BooleanToAttr | yes | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| BroadcastForServers | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| BuildAccelTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| BuildFilterTree | yes | yes | checked (filters (filing::attributes::Filter, leaf, matches; tests in attributes.rs); filter none TRUE not copied) |
+| BuildSTTree | yes | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| BusErrorSignalHandler | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| Bytes_Copy |  | yes | n/a (C library and string helpers) |
+| Cache_Get_Members | yes |  | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Cache_Online_CHS_Addresses | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Cache_Search_Member | yes |  | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Cache_Sink_CHSMembers | yes |  | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Cache_Sink_Doms | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Cache_Sink_Members | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Cache_Sink_Objects | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Cache_Sink_Orgs | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Cache_Sink_Servers | yes |  | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Cache_Sink_Services | yes |  | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Caching_CHSMembers | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Caching_Domains | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Caching_Members | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Caching_Objects | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Caching_Organizations | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Caching_Servers | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Caching_Services | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| cancel_continuance_timer | yes | yes | checked (3000 s idle ends the server process and its sessions; Continue 600 s) |
+| CardinalToAttr | yes | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| cbcc_decrypt | yes |  | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| cbcc_encrypt | yes |  | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| CH_ExpandName | yes |  | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| ch_name_from_strings | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| CH_NameToString | yes | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| CH_StringToName | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| ChangeAttribute | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| ChangeAttributesInAccelTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| ChangeAttrInSequence | yes | yes | n/a (attribute sequence and status helpers) |
+| ChangeEntry | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| ChangeExtAttribute | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| ChangeLock | yes | yes | checked (handle locks: a session's own never conflict, exclusive/shared fileInUse (Service::lockable; tests a_file_open_in_another_session_is_in_use_for_delete_and_an_exclusive_lock_but_not_in_its_own, change_controls_changes_only_the_controls_it_names)) |
+| ChangeMultiAttributes | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| ChangeMultiExtAttributes | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| ChangeOrderingFieldInAccelTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| ChangeValue | yes | yes | n/a (not called or log plumbing) |
+| CHCS_AddSecondProperty |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| check_against_null_handle | yes | yes | checked (handles: invalid HandleError [invalid], null where disallowed [nullDisallowed] (Service::handle)) |
+| check_child_process_global_data | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| check_configuration_file | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| check_configuration_file_time | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| check_destination | yes | yes | checked (Copy/Move into itself or below: InsertionError [loopInHierarchy]) |
+| check_destination_old | yes | yes | n/a (not called) |
 | check_for_forbidden_attributes | yes | yes | checked (per-procedure tables (filing::forbidden)) |
-| check_locks | yes | yes | **open** |
-| check_not_failure | yes | yes | **open** |
-| check_serialize_version | yes | yes | **open** |
+| check_locks | yes | yes | checked (handle locks: a session's own never conflict, exclusive/shared fileInUse (Service::lockable; tests a_file_open_in_another_session_is_in_use_for_delete_and_an_exclusive_lock_but_not_in_its_own, change_controls_changes_only_the_controls_it_names)) |
+| check_not_failure | yes | yes | n/a (attribute sequence and status helpers) |
+| check_serialize_version | yes | yes | checked (Deserialize (docs/audit/filing.md; tests a_serialized_folder_deserializes_into_the_same_tree, files_inside_a_deserialized_tree_take_their_places_and_a_data_file_makes_no_children)) |
 | check_session | yes | yes | checked (token only, verifier not checked; 3000 s idle (set_continuance_timer)) |
-| CheckAccelTableAttrs | yes | yes | **open** |
-| CheckAccessControl | yes | yes | **open** |
-| CheckAccessList | yes | yes | **open** |
-| CheckAccessListAliases | yes | yes | **open** |
-| CheckAccessListGroups | yes | yes | **open** |
-| CheckAccessListNames | yes | yes | **open** |
-| CheckAccessRights | yes | yes | checked (names then groups) |
-| CheckAccessRightsToSubtree | yes | yes | checked (Copy, Serialize) |
-| checkAllChildrenPids | yes | yes | **open** |
+| CheckAccelTableAttrs | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| CheckAccessControl | yes | yes | checked (a handle's access control limits its rights (Service::effective; test a_handle_opened_for_reading_only_may_not_write_and_gets_its_controls_back_one_by_one)) |
+| CheckAccessList | yes | yes | checked (administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)) |
+| CheckAccessListAliases | yes | yes | n/a (not called (aliases resolved by IsMemberOfGroup)) |
+| CheckAccessListGroups | yes | yes | checked (administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)) |
+| CheckAccessListNames | yes | yes | checked (administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)) |
+| CheckAccessRights | yes | yes | checked (administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)) |
+| CheckAccessRightsToSubtree | yes | yes | checked (read on a whole subtree for Copy and Serialize (Service::require_subtree)) |
+| checkAllChildrenPids | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
 | CheckAttribute | yes | yes | checked (no value: AttributeValueError [disallowed, type]) |
-| CheckChildrenPids | yes | yes | **open** |
-| CheckEffectiveAccess | yes | yes | checked (file list, else parent default, domain administrator all) |
-| CheckEntryPosition | yes | yes | **open** |
-| CheckFIDtableEntry | yes | yes | **open** |
-| CheckFileSizeConsistency | yes | yes | **open** |
-| CheckFsSharedMemID | yes | yes | **open** |
-| CheckGracePeriod | yes | yes | **open** |
-| CheckLimit | yes | yes | checked (drawer subtreeSizeLimit) |
-| CheckMainServersPids | yes | yes | **open** |
-| CheckMembershipCache | yes | yes | **open** |
-| CheckOrderingAttr | yes | yes | **open** |
-| CheckOrderingAttrInSeq | yes | yes | **open** |
-| CheckoutLicense | yes | yes | **open** |
-| CheckPartition |  | yes | **open** |
-| CheckPids | yes | yes | **open** |
-| CheckPointAccelTable | yes | yes | **open** |
-| CheckPositionsInDir | yes | yes | **open** |
-| CheckSimpleCredsWithAuthServer | yes | yes | **open** |
-| CheckUnixAccessRights | yes | yes | **open** |
-| CheckUserNameAttr | yes | yes | **open** |
-| CheckUserNameAttrInSeq | yes | yes | **open** |
-| CheckXNSAccessRights | yes | yes | checked (defaulting up to the drawer) |
-| ChekAccelFileAttrSeq | yes | yes | **open** |
-| ChekKeyParityBits | yes | yes | **open** |
-| childProcessTermination | yes | yes | **open** |
-| CHServers_To_Address | yes | yes | **open** |
-| CleanChildPid | yes | yes | **open** |
-| CleanInternalHandles | yes | yes | **open** |
-| CleanMainServerPid | yes | yes | **open** |
-| CleanPid | yes | yes | **open** |
-| Clear_Bytes |  | yes | **open** |
-| ClearAccelTable | yes | yes | **open** |
-| ClearDirTable | yes | yes | **open** |
-| ClearFilterNode | yes | yes | **open** |
-| Clearinghouse3_AddGroupProperty | yes | yes | **open** |
-| Clearinghouse3_AddItemProperty | yes | yes | **open** |
-| Clearinghouse3_AddMember | yes | yes | **open** |
-| Clearinghouse3_AddSelf | yes | yes | **open** |
-| Clearinghouse3_ChangeItem | yes | yes | **open** |
-| Clearinghouse3_CreateAlias | yes | yes | **open** |
-| Clearinghouse3_CreateObject | yes | yes | **open** |
-| Clearinghouse3_DeleteAlias | yes | yes | **open** |
-| Clearinghouse3_DeleteMember | yes | yes | **open** |
-| Clearinghouse3_DeleteObject | yes | yes | **open** |
-| Clearinghouse3_DeleteProperty | yes | yes | **open** |
-| Clearinghouse3_DeleteSelf | yes | yes | **open** |
-| Clearinghouse3_IsMember | yes | yes | **open** |
-| Clearinghouse3_ListAliases | yes | yes | **open** |
-| Clearinghouse3_ListAliasesOf | yes | yes | **open** |
-| Clearinghouse3_ListDomain | yes |  | **open** |
-| Clearinghouse3_ListDomains |  | yes | **open** |
-| Clearinghouse3_ListDomainServed | yes |  | **open** |
-| Clearinghouse3_ListDomainsServed |  | yes | **open** |
-| Clearinghouse3_ListObjects | yes | yes | **open** |
-| Clearinghouse3_ListOrganizations | yes | yes | **open** |
-| Clearinghouse3_ListProperties | yes | yes | **open** |
-| Clearinghouse3_LookupObject | yes | yes | **open** |
-| Clearinghouse3_RetrieveAddresses | yes | yes | **open** |
-| Clearinghouse3_RetrieveItem | yes | yes | **open** |
-| Clearinghouse3_RetrieveMembers | yes | yes | **open** |
-| ClearinghouseNameDefault | yes | yes | **open** |
-| CloseAccelTable | yes | yes | **open** |
-| CloseFIDtable | yes | yes | **open** |
-| cmpFID | yes | yes | **open** |
-| CmpnUnspecified | yes | yes | **open** |
-| Compare_Lower_String | yes | yes | **open** |
-| Compare_NSAddresses | yes | yes | **open** |
-| Compare_Server_With_Service | yes | yes | **open** |
-| Compare_Upper_String | yes | yes | **open** |
-| CompareMemberShip | yes | yes | **open** |
-| ComparePosition | yes | yes | **open** |
-| ComparePositionAttributes | yes | yes | **open** |
-| comparfn | yes | yes | **open** |
-| complete_handle_from_pathname | yes | yes | **open** |
-| CompleteAccelTable | yes | yes | **open** |
-| CompNameInAttrSequences | yes | yes | **open** |
-| CompStringAttributesCaseI | yes | yes | **open** |
-| compute_checksum | yes | yes | **open** |
-| ComputePosition | yes | yes | **open** |
-| ConnectToNextCHS | yes | yes | **open** |
-| ConnectToNextCHServers | yes | yes | **open** |
-| console_message | yes | yes | **open** |
-| continuance_expiration | yes | yes | **open** |
+| CheckChildrenPids | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| CheckEffectiveAccess | yes | yes | checked (a handle's access control limits its rights (Service::effective; test a_handle_opened_for_reading_only_may_not_write_and_gets_its_controls_back_one_by_one)) |
+| CheckEntryPosition | yes | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
+| CheckFIDtableEntry | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| CheckFileSizeConsistency | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| CheckFsSharedMemID | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| CheckGracePeriod | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| CheckLimit | yes | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| CheckMainServersPids | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| CheckMembershipCache | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| CheckOrderingAttr | yes | yes | read (Serialize normalises ordering and user-name attributes before writing (GetSerAttributes); not traced to values) |
+| CheckOrderingAttrInSeq | yes | yes | read (Serialize normalises ordering and user-name attributes before writing (GetSerAttributes); not traced to values) |
+| CheckoutLicense | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| CheckPartition |  | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| CheckPids | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| CheckPointAccelTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| CheckPositionsInDir | yes | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
+| CheckSimpleCredsWithAuthServer | yes | yes | read (simple credentials checked with the Authentication Service, distinguished name from the Clearinghouse; Drongo checks in-process (ProcessSimpleAuth)) |
+| CheckUnixAccessRights | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| CheckUserNameAttr | yes | yes | read (Serialize normalises ordering and user-name attributes before writing (GetSerAttributes); not traced to values) |
+| CheckUserNameAttrInSeq | yes | yes | read (Serialize normalises ordering and user-name attributes before writing (GetSerAttributes); not traced to values) |
+| CheckXNSAccessRights | yes | yes | checked (administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)) |
+| ChekAccelFileAttrSeq | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| ChekKeyParityBits | yes | yes | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| childProcessTermination | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| CHServers_To_Address | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| CleanChildPid | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| CleanInternalHandles | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| CleanMainServerPid | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| CleanPid | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| Clear_Bytes |  | yes | n/a (C library and string helpers) |
+| ClearAccelTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| ClearDirTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| ClearFilterNode | yes | yes | checked (filters (filing::attributes::Filter, leaf, matches; tests in attributes.rs); filter none TRUE not copied) |
+| Clearinghouse3_AddGroupProperty | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_AddItemProperty | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_AddMember | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_AddSelf | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_ChangeItem | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_CreateAlias | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_CreateObject | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_DeleteAlias | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_DeleteMember | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_DeleteObject | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_DeleteProperty | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_DeleteSelf | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_IsMember | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_ListAliases | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_ListAliasesOf | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_ListDomain | yes |  | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_ListDomains |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_ListDomainServed | yes |  | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_ListDomainsServed |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_ListObjects | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_ListOrganizations | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_ListProperties | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_LookupObject | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_RetrieveAddresses | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_RetrieveItem | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_RetrieveMembers | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| ClearinghouseNameDefault | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| CloseAccelTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| CloseFIDtable | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| cmpFID | yes | yes | n/a (C library and string helpers) |
+| CmpnUnspecified | yes | yes | n/a (C library and string helpers) |
+| Compare_Lower_String | yes | yes | n/a (C library and string helpers) |
+| Compare_NSAddresses | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Compare_Server_With_Service | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Compare_Upper_String | yes | yes | n/a (C library and string helpers) |
+| CompareMemberShip | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| ComparePosition | yes | yes | read (children kept in name, date or position order; Drongo orders each listing by the directory's ordering (test a_scope_ordering_orders_each_directory_and_a_descending_one_walks_it_backward)) |
+| ComparePositionAttributes | yes | yes | read (children kept in name, date or position order; Drongo orders each listing by the directory's ordering (test a_scope_ordering_orders_each_directory_and_a_descending_one_walks_it_backward)) |
+| comparfn | yes | yes | n/a (C library and string helpers) |
+| complete_handle_from_pathname | yes | yes | checked (Open by fileID, name and version, pathname (Service::identify, parse_pathname; test open_in_a_directory_needs_a_name_pathname_or_file_id_and_passes_over_other_attributes, a_file_id_opens_its_file_whatever_parent_id_comes_with_it)) |
+| CompleteAccelTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| CompNameInAttrSequences | yes | yes | n/a (attribute sequence and status helpers) |
+| CompStringAttributesCaseI | yes | yes | n/a (attribute sequence and status helpers) |
+| compute_checksum | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| ComputePosition | yes | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
+| ConnectToNextCHS | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| ConnectToNextCHServers | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| console_message | yes | yes | n/a (debug and console printing) |
+| continuance_expiration | yes | yes | checked (3000 s idle ends the server process and its sessions; Continue 600 s) |
 | convert_access_entry_4to5 | yes | yes | checked (Filing 4 access set word) |
 | convert_access_entry_5to4 | yes | yes | checked (Filing 4 access set word) |
-| Convert_ASCII_TO_XCC |  | yes | **open** |
-| convert_attribute_access_4to5 | yes | yes | **open** |
-| convert_attribute_access_5to4 | yes | yes | **open** |
+| Convert_ASCII_TO_XCC |  | yes | n/a (password hashing helper) |
+| convert_attribute_access_4to5 | yes | yes | checked (Filing 4 access sets and page sizes (test a_filing_4_client_gets_access_sets_and_sizes_in_pages)) |
+| convert_attribute_access_5to4 | yes | yes | checked (Filing 4 access sets and page sizes (test a_filing_4_client_gets_access_sets_and_sizes_in_pages)) |
 | convert_attribute_size_4to5 | yes | yes | checked (pages) |
 | convert_attribute_size_5to4 | yes | yes | checked (pages, rounded up) |
-| convert_attributes_4to5 | yes | yes | **open** |
-| convert_attributes_5to4 | yes | yes | **open** |
-| convert_buffer_to_cr | yes | yes | **open** |
-| convert_buffer_to_lf | yes | yes | **open** |
-| Convert_String_Pas_To_Blocks |  | yes | **open** |
-| copy_block | yes |  | **open** |
-| copy_data_file | yes | yes | **open** |
-| copy_directory | yes | yes | **open** |
-| copy_file | yes | yes | **open** |
-| copy_string | yes | yes | **open** |
-| CopyAttribute | yes | yes | **open** |
-| CopyKnownAccessTypes | yes | yes | **open** |
-| correct_key_parity | yes |  | **open** |
-| cour_addr_req | yes | yes | **open** |
-| cour_bdt_finish | yes | yes | **open** |
-| cour_bdt_fork | yes | yes | **open** |
-| cour_begin_passthru | yes | yes | **open** |
-| cour_begin_passthru_when_idle | yes | yes | **open** |
-| cour_client_request | yes | yes | **open** |
-| cour_close_conn | yes | yes | **open** |
-| cour_close_other_conns |  | yes | **open** |
-| cour_del_value | yes | yes | **open** |
-| cour_end_passthru | yes | yes | **open** |
-| cour_enter_service | yes | yes | **open** |
-| cour_establish_conn | yes | yes | **open** |
-| cour_establish_service | yes | yes | **open** |
-| cour_get_ret | yes | yes | **open** |
-| cour_get_value | yes | yes | **open** |
-| cour_handoff_fork | yes | yes | **open** |
-| cour_open_fd | yes | yes | **open** |
-| cour_poll_service | yes | yes | **open** |
-| cour_quit_service | yes | yes | **open** |
-| cour_raise | yes | yes | **open** |
-| cour_raise_system_error |  | yes | **open** |
-| cour_register_helper | yes | yes | **open** |
-| cour_rem_addr_req |  | yes | **open** |
-| cour_reset_uid | yes | yes | **open** |
-| cour_retrieve_item | yes | yes | **open** |
-| Cour_Retrieve_Item | yes | yes | **open** |
-| cour_send_call | yes | yes | **open** |
-| cour_send_call_get_ret | yes | yes | **open** |
-| cour_send_noproc_return | yes | yes | **open** |
-| cour_send_return | yes | yes | **open** |
-| cour_server_countdown | yes | yes | **open** |
-| cour_set_value | yes | yes | **open** |
-| cour_special_handoff_fork |  | yes | **open** |
-| cour_timer | yes | yes | **open** |
-| CpynUnspecified | yes | yes | **open** |
-| CrashSignalHandler | yes | yes | **open** |
-| Create_Strong_Key_From_Pas |  | yes | **open** |
-| Create_Strong_Service_Pas |  | yes | **open** |
-| CreateEmptyAttrFile | yes | yes | **open** |
-| CreateUserGroup | yes | yes | **open** |
-| Deallocate | yes | yes | **open** |
-| DebugAttributeSequence | yes | yes | **open** |
-| decrement_bdt_count | yes | yes | **open** |
-| decrypt_block | yes |  | **open** |
-| DegradeLock | yes | yes | **open** |
-| del_hblklist | yes |  | **open** |
-| delete_attribute_file | yes | yes | **open** |
-| delete_data_file | yes | yes | **open** |
-| delete_directory | yes | yes | **open** |
-| delete_file | yes | yes | **open** |
-| delete_file0 | yes | yes | **open** |
-| delete_file1 | yes | yes | **open** |
-| DeleteEntry | yes | yes | **open** |
-| DeleteEntryInAccelTable | yes | yes | **open** |
-| DeleteEntryInternal | yes | yes | **open** |
-| DeleteFileID | yes | yes | **open** |
-| DeleteFileIDFromPath | yes | yes | **open** |
-| DeleteFileInAccFile | yes | yes | **open** |
-| DeleteMember | yes | yes | **open** |
-| DeletePartiallyCreatedFiles | yes | yes | **open** |
-| DeleteSingleEntry | yes | yes | **open** |
-| DeleteSubTree | yes | yes | **open** |
-| DeleteTree | yes | yes | **open** |
-| deserialize_contents | yes | yes | **open** |
-| deserialize_data_file | yes | yes | **open** |
+| convert_attributes_4to5 | yes | yes | checked (Filing 4 access sets and page sizes (test a_filing_4_client_gets_access_sets_and_sizes_in_pages)) |
+| convert_attributes_5to4 | yes | yes | checked (Filing 4 access sets and page sizes (test a_filing_4_client_gets_access_sets_and_sizes_in_pages)) |
+| convert_buffer_to_cr | yes | yes | checked (text LF to CR on the way out; host file type from its first bytes (tests a_host_text_file_is_retrieved_with_line_feeds_as_carriage_returns_and_a_stored_one_as_stored, a_host_file_is_typed_by_its_first_bytes_and_made_by_nobody_in_particular)) |
+| convert_buffer_to_lf | yes | yes | n/a (not called) |
+| Convert_String_Pas_To_Blocks |  | yes | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| copy_block | yes |  | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| copy_data_file | yes | yes | checked (Copy (tests folders_move_and_copy_keep_their_contents_and_a_moved_file_keeps_its_id, replace_renews_created_and_a_copy_keeps_created_but_takes_the_next_version)) |
+| copy_directory | yes | yes | checked (Copy (tests folders_move_and_copy_keep_their_contents_and_a_moved_file_keeps_its_id, replace_renews_created_and_a_copy_keeps_created_but_takes_the_next_version)) |
+| copy_file | yes | yes | checked (Copy (tests folders_move_and_copy_keep_their_contents_and_a_moved_file_keeps_its_id, replace_renews_created_and_a_copy_keeps_created_but_takes_the_next_version)) |
+| copy_string | yes | yes | n/a (C library and string helpers) |
+| CopyAttribute | yes | yes | n/a (attribute sequence and status helpers) |
+| CopyKnownAccessTypes | yes | yes | checked (administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)) |
+| correct_key_parity | yes |  | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| cour_addr_req | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_bdt_finish | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_bdt_fork | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_begin_passthru | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_begin_passthru_when_idle | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_client_request | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_close_conn | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_close_other_conns |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_del_value | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_end_passthru | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_enter_service | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_establish_conn | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_establish_service | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_get_ret | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_get_value | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_handoff_fork | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_open_fd | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_poll_service | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_quit_service | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_raise | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_raise_system_error |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_register_helper | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_rem_addr_req |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_reset_uid | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_retrieve_item | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Cour_Retrieve_Item | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_send_call | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_send_call_get_ret | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_send_noproc_return | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_send_return | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_server_countdown | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_set_value | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_special_handoff_fork |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_timer | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| CpynUnspecified | yes | yes | n/a (C library and string helpers) |
+| CrashSignalHandler | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| Create_Strong_Key_From_Pas |  | yes | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| Create_Strong_Service_Pas |  | yes | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| CreateEmptyAttrFile | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| CreateUserGroup | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Deallocate | yes | yes | n/a (memory allocator and garbage collector) |
+| DebugAttributeSequence | yes | yes | n/a (debug and console printing) |
+| decrement_bdt_count | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| decrypt_block | yes |  | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| DegradeLock | yes | yes | checked (handle locks: a session's own never conflict, exclusive/shared fileInUse (Service::lockable; tests a_file_open_in_another_session_is_in_use_for_delete_and_an_exclusive_lock_but_not_in_its_own, change_controls_changes_only_the_controls_it_names)) |
+| del_hblklist | yes |  | n/a (memory allocator and garbage collector) |
+| delete_attribute_file | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| delete_data_file | yes | yes | checked (Delete: what the caller may write goes, the rest stays (test deleting_a_folder_removes_what_the_caller_may_write_and_keeps_the_rest_with_the_folder)) |
+| delete_directory | yes | yes | checked (Delete: what the caller may write goes, the rest stays (test deleting_a_folder_removes_what_the_caller_may_write_and_keeps_the_rest_with_the_folder)) |
+| delete_file | yes | yes | checked (Delete: what the caller may write goes, the rest stays (test deleting_a_folder_removes_what_the_caller_may_write_and_keeps_the_rest_with_the_folder)) |
+| delete_file0 | yes | yes | checked (Delete: what the caller may write goes, the rest stays (test deleting_a_folder_removes_what_the_caller_may_write_and_keeps_the_rest_with_the_folder)) |
+| delete_file1 | yes | yes | checked (Delete: what the caller may write goes, the rest stays (test deleting_a_folder_removes_what_the_caller_may_write_and_keeps_the_rest_with_the_folder)) |
+| DeleteEntry | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| DeleteEntryInAccelTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| DeleteEntryInternal | yes | yes | checked (Delete: what the caller may write goes, the rest stays (test deleting_a_folder_removes_what_the_caller_may_write_and_keeps_the_rest_with_the_folder)) |
+| DeleteFileID | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| DeleteFileIDFromPath | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| DeleteFileInAccFile | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| DeleteMember | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| DeletePartiallyCreatedFiles | yes | yes | checked (a failed Store or Deserialize leaves nothing (test a_store_larger_than_memory_bulk_data_goes_to_disk_whole_and_an_abandoned_one_leaves_nothing)) |
+| DeleteSingleEntry | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| DeleteSubTree | yes | yes | checked (Delete: what the caller may write goes, the rest stays (test deleting_a_folder_removes_what_the_caller_may_write_and_keeps_the_rest_with_the_folder)) |
+| DeleteTree | yes | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| deserialize_contents | yes | yes | checked (Deserialize (docs/audit/filing.md; tests a_serialized_folder_deserializes_into_the_same_tree, files_inside_a_deserialized_tree_take_their_places_and_a_data_file_makes_no_children)) |
+| deserialize_data_file | yes | yes | checked (Deserialize (docs/audit/filing.md; tests a_serialized_folder_deserializes_into_the_same_tree, files_inside_a_deserialized_tree_take_their_places_and_a_data_file_makes_no_children)) |
 | deserialize_directory | yes | yes | checked (directory content kept, children made) |
-| deserialize_file | yes | yes | **open** |
-| deserialize_main_file | yes | yes | **open** |
-| DetachChildServer | yes | yes | **open** |
-| DisplayAccessEntry | yes | yes | **open** |
-| DisplayAccessList | yes | yes | **open** |
-| DisplayAttribute | yes | yes | **open** |
-| DisplayAttributeFile | yes | yes | **open** |
-| DisplayAttributeInFile | yes | yes | **open** |
-| DisplayAttributeSequence | yes | yes | **open** |
-| DomainNameFromString | yes | yes | **open** |
-| DummyLinkerFooler | yes | yes | **open** |
-| DuplicateAttribute | yes | yes | **open** |
-| DuplicateAttrSequence | yes | yes | **open** |
-| DuplicatePosition | yes | yes | **open** |
-| ecb_decrypt | yes |  | **open** |
-| ecb_decrypt_sequence | yes |  | **open** |
-| ecb_encrypt | yes |  | **open** |
-| ecb_encrypt_sequence | yes |  | **open** |
-| encrypt_block | yes |  | **open** |
-| EndRPCCheckPointAccelTable | yes | yes | **open** |
-| endxnsuent | yes | yes | **open** |
-| enumerate_directory | yes | yes | **open** |
-| equal_fid | yes | yes | **open** |
-| equal_inode | yes | yes | **open** |
-| equal_verifier | yes | yes | **open** |
-| etext | yes |  | **open** |
-| EvalBoolAgainstBoolAttr | yes | yes | **open** |
-| EvalBooleanOp | yes | yes | **open** |
-| EvalCardAgainstCardAttr | yes | yes | **open** |
-| EvalDateAgainstDateAttr | yes | yes | **open** |
-| EvalLongCaAgainstLongCaAttr | yes | yes | **open** |
-| EvalLongCardinalOp | yes | yes | **open** |
-| EvalPosAgainstPosAttr | yes | yes | **open** |
-| EvalStringAgainstCHNameAttr | yes | yes | **open** |
-| EvalStringAgainstStringAttr | yes | yes | **open** |
-| EvalStringOp | yes | yes | **open** |
-| EvaluateFilter | yes | yes | **open** |
-| EvaluateFilterLeafNode | yes | yes | **open** |
-| evalue_date_filter | yes | yes | **open** |
-| evalue_filter | yes | yes | **open** |
-| evalue_name_filter | yes | yes | **open** |
-| evalue_position_filter | yes | yes | **open** |
-| evalue_type_filter | yes | yes | **open** |
-| evalue_version_filter | yes | yes | **open** |
-| EvalVersionAgainstVersionAttr | yes | yes | **open** |
-| ExistInAccelTable | yes | yes | **open** |
-| Expand_DomainName | yes | yes | **open** |
-| expand_hp | yes |  | **open** |
-| Expand_Name | yes | yes | **open** |
-| ExpandDefaultedAccessListAttr | yes | yes | checked (defaulted lists shown expanded) |
-| ExpandUnixPath | yes | yes | **open** |
-| ExtractAttributeFromSequence | yes | yes | **open** |
-| FetchExtAttribute | yes | yes | **open** |
-| FileDate | yes | yes | **open** |
-| FileDirName | yes | yes | **open** |
-| FileIDToAttr | yes | yes | **open** |
-| FileNameFromPathname | yes | yes | **open** |
-| FileUnique | yes | yes | **open** |
-| FileUnique2 |  | yes | **open** |
+| deserialize_file | yes | yes | checked (Deserialize (docs/audit/filing.md; tests a_serialized_folder_deserializes_into_the_same_tree, files_inside_a_deserialized_tree_take_their_places_and_a_data_file_makes_no_children)) |
+| deserialize_main_file | yes | yes | checked (Deserialize (docs/audit/filing.md; tests a_serialized_folder_deserializes_into_the_same_tree, files_inside_a_deserialized_tree_take_their_places_and_a_data_file_makes_no_children)) |
+| DetachChildServer | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| DisplayAccessEntry | yes | yes | n/a (debug and console printing) |
+| DisplayAccessList | yes | yes | n/a (debug and console printing) |
+| DisplayAttribute | yes | yes | n/a (debug and console printing) |
+| DisplayAttributeFile | yes | yes | n/a (debug and console printing) |
+| DisplayAttributeInFile | yes | yes | n/a (debug and console printing) |
+| DisplayAttributeSequence | yes | yes | n/a (debug and console printing) |
+| DomainNameFromString | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| DummyLinkerFooler | yes | yes | n/a (memory allocator and garbage collector) |
+| DuplicateAttribute | yes | yes | n/a (attribute sequence and status helpers) |
+| DuplicateAttrSequence | yes | yes | n/a (attribute sequence and status helpers) |
+| DuplicatePosition | yes | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
+| ecb_decrypt | yes |  | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| ecb_decrypt_sequence | yes |  | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| ecb_encrypt | yes |  | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| ecb_encrypt_sequence | yes |  | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| encrypt_block | yes |  | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| EndRPCCheckPointAccelTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| endxnsuent | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| enumerate_directory | yes | yes | checked (List: each file in a next segment, empty last; depth, direction, ordering; unreadable subdirectories passed over (tests a_deep_list_gives_each_folder_then_its_contents_walking_each_level_in_the_scopes_direction, a_list_of_depth_zero_gives_nothing_and_a_count_of_zero_sets_no_limit); count overrun at depth>1 not copied) |
+| equal_fid | yes | yes | n/a (C library and string helpers) |
+| equal_inode | yes | yes | n/a (C library and string helpers) |
+| equal_verifier | yes | yes | checked (strong verifier kept per session, never refused after Logon (test a_session_is_known_by_its_token_whatever_verifier_comes_with_it)) |
+| etext | yes |  | n/a (memory allocator and garbage collector) |
+| EvalBoolAgainstBoolAttr | yes | yes | checked (filters (filing::attributes::Filter, leaf, matches; tests in attributes.rs); filter none TRUE not copied) |
+| EvalBooleanOp | yes | yes | checked (filters (filing::attributes::Filter, leaf, matches; tests in attributes.rs); filter none TRUE not copied) |
+| EvalCardAgainstCardAttr | yes | yes | checked (filters (filing::attributes::Filter, leaf, matches; tests in attributes.rs); filter none TRUE not copied) |
+| EvalDateAgainstDateAttr | yes | yes | checked (filters (filing::attributes::Filter, leaf, matches; tests in attributes.rs); filter none TRUE not copied) |
+| EvalLongCaAgainstLongCaAttr | yes | yes | checked (filters (filing::attributes::Filter, leaf, matches; tests in attributes.rs); filter none TRUE not copied) |
+| EvalLongCardinalOp | yes | yes | checked (filters (filing::attributes::Filter, leaf, matches; tests in attributes.rs); filter none TRUE not copied) |
+| EvalPosAgainstPosAttr | yes | yes | checked (filters (filing::attributes::Filter, leaf, matches; tests in attributes.rs); filter none TRUE not copied) |
+| EvalStringAgainstCHNameAttr | yes | yes | checked (filters (filing::attributes::Filter, leaf, matches; tests in attributes.rs); filter none TRUE not copied) |
+| EvalStringAgainstStringAttr | yes | yes | checked (filters (filing::attributes::Filter, leaf, matches; tests in attributes.rs); filter none TRUE not copied) |
+| EvalStringOp | yes | yes | checked (filters (filing::attributes::Filter, leaf, matches; tests in attributes.rs); filter none TRUE not copied) |
+| EvaluateFilter | yes | yes | checked (filters (filing::attributes::Filter, leaf, matches; tests in attributes.rs); filter none TRUE not copied) |
+| EvaluateFilterLeafNode | yes | yes | checked (filters (filing::attributes::Filter, leaf, matches; tests in attributes.rs); filter none TRUE not copied) |
+| evalue_date_filter | yes | yes | n/a (older filter code, not called (pass_filter has no caller)) |
+| evalue_filter | yes | yes | n/a (older filter code, not called (pass_filter has no caller)) |
+| evalue_name_filter | yes | yes | n/a (older filter code, not called (pass_filter has no caller)) |
+| evalue_position_filter | yes | yes | n/a (older filter code, not called (pass_filter has no caller)) |
+| evalue_type_filter | yes | yes | n/a (older filter code, not called (pass_filter has no caller)) |
+| evalue_version_filter | yes | yes | n/a (older filter code, not called (pass_filter has no caller)) |
+| EvalVersionAgainstVersionAttr | yes | yes | checked (filters (filing::attributes::Filter, leaf, matches; tests in attributes.rs); filter none TRUE not copied) |
+| ExistInAccelTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| Expand_DomainName | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| expand_hp | yes |  | n/a (memory allocator and garbage collector) |
+| Expand_Name | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| ExpandDefaultedAccessListAttr | yes | yes | checked (defaulted lists shown expanded and marked (test a_file_access_list_decides_and_one_without_takes_its_directorys_default, unifying_access_lists_marks_each_file_that_had_its_own_as_modified)) |
+| ExpandUnixPath | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| ExtractAttributeFromSequence | yes | yes | n/a (attribute sequence and status helpers) |
+| FetchExtAttribute | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| FileDate | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| FileDirName | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| FileIDToAttr | yes | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| FileNameFromPathname | yes | yes | checked (Open by fileID, name and version, pathname (Service::identify, parse_pathname; test open_in_a_directory_needs_a_name_pathname_or_file_id_and_passes_over_other_attributes, a_file_id_opens_its_file_whatever_parent_id_comes_with_it)) |
+| FileUnique | yes | yes | checked (childrenUniquelyNamed, names compared without case (tests a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused, a_rename_keeping_the_name_keeps_the_version_and_a_unique_folder_does_not_count_the_file_itself)) |
+| FileUnique2 |  | yes | checked (childrenUniquelyNamed, names compared without case (tests a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused, a_rename_keeping_the_name_keeps_the_version_and_a_unique_folder_does_not_count_the_file_itself)) |
 | Filing4_ChangeAttributes | yes |  | **open** |
 | Filing4_ChangeAttributes_Server |  | yes | **open** |
 | Filing4_ChangeAttributes_Stub |  | yes | **open** |
@@ -1559,52 +1559,52 @@ Drongo: src/xns/filing
 | Filing4_UnifyAccessLists | yes |  | **open** |
 | Filing4_UnifyAccessLists_Server |  | yes | **open** |
 | Filing4_UnifyAccessLists_Stub |  | yes | **open** |
-| FillupStrWithChsName | yes | yes | **open** |
-| FilterAttrSequence | yes | yes | **open** |
-| FilterInAccelerator | yes | yes | **open** |
-| FilterToFilterLeaveNode | yes | yes | **open** |
-| find_address | yes | yes | **open** |
-| Find_CHS_CB_From_NSAddress | yes | yes | **open** |
-| Find_CHServer_CB_From_Name | yes | yes | **open** |
-| Find_Domain_CB | yes | yes | **open** |
-| find_if_is_directory | yes | yes | **open** |
-| Find_Organization_CB | yes | yes | **open** |
-| find_recursive_enumeration | yes | yes | **open** |
-| Find_Server_CB_From_Name | yes | yes | **open** |
-| Find_Server_CB_From_NSAddress | yes | yes | **open** |
-| Find_Service_CB_From_Name | yes | yes | **open** |
-| Find_Service_CB_From_NSAddress | yes | yes | **open** |
-| FindAccelTable | yes | yes | **open** |
-| FindEntryInAccelTable | yes | yes | **open** |
-| FindVersionNumber |  | yes | **open** |
-| FlushAndClose | yes | yes | **open** |
-| found_file | yes | yes | **open** |
-| Free_CHServer_CB | yes | yes | **open** |
+| FillupStrWithChsName | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| FilterAttrSequence | yes | yes | n/a (attribute sequence and status helpers) |
+| FilterInAccelerator | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| FilterToFilterLeaveNode | yes | yes | checked (filters (filing::attributes::Filter, leaf, matches; tests in attributes.rs); filter none TRUE not copied) |
+| find_address | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Find_CHS_CB_From_NSAddress | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Find_CHServer_CB_From_Name | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Find_Domain_CB | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| find_if_is_directory | yes | yes | checked (Open by fileID, name and version, pathname (Service::identify, parse_pathname; test open_in_a_directory_needs_a_name_pathname_or_file_id_and_passes_over_other_attributes, a_file_id_opens_its_file_whatever_parent_id_comes_with_it)) |
+| Find_Organization_CB | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| find_recursive_enumeration | yes | yes | checked (Find: first file passing, looking inside folders that fail (test find_passes_over_a_folder_that_fails_the_filter_but_looks_inside_it)) |
+| Find_Server_CB_From_Name | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Find_Server_CB_From_NSAddress | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Find_Service_CB_From_Name | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Find_Service_CB_From_NSAddress | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| FindAccelTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| FindEntryInAccelTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| FindVersionNumber |  | yes | checked (versions: next is highest+1, a given one that exists InsertionError [fileNotUnique], +/- in pathnames (filing::create, pick; test a_name_the_host_cannot_hold_keeps_its_xerox_name_and_a_second_store_is_version_two)) |
+| FlushAndClose | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| found_file | yes | yes | checked (Find: first file passing, looking inside folders that fail (test find_passes_over_a_folder_that_fails_the_filter_but_looks_inside_it)) |
+| Free_CHServer_CB | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
 | free_context | yes | yes | read (frees the context's file locks (free_file_locks)) |
-| Free_Domain_CB | yes | yes | **open** |
-| free_file_locks | yes | yes | **open** |
-| Free_Organization_CB | yes | yes | **open** |
-| Free_Server_CB | yes | yes | **open** |
-| Free_Service_CB | yes | yes | **open** |
-| FreeExtAttributes | yes | yes | **open** |
-| FreeFilterNode | yes | yes | **open** |
-| FreeFilterTree | yes | yes | **open** |
-| freehblk | yes |  | **open** |
-| from_external_handle | yes | yes | **open** |
-| fs_alloc_stats | yes | yes | **open** |
-| fs_bdt_read_end | yes |  | **open** |
-| fs_bdt_read_fill_buffer | yes |  | **open** |
-| fs_bdt_read_init | yes |  | **open** |
-| fs_bdt_write_end | yes |  | **open** |
-| fs_bdt_write_flush_buffer | yes |  | **open** |
-| fs_bdt_write_init | yes |  | **open** |
+| Free_Domain_CB | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| free_file_locks | yes | yes | checked (handle locks: a session's own never conflict, exclusive/shared fileInUse (Service::lockable; tests a_file_open_in_another_session_is_in_use_for_delete_and_an_exclusive_lock_but_not_in_its_own, change_controls_changes_only_the_controls_it_names)) |
+| Free_Organization_CB | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Free_Server_CB | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Free_Service_CB | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| FreeExtAttributes | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| FreeFilterNode | yes | yes | checked (filters (filing::attributes::Filter, leaf, matches; tests in attributes.rs); filter none TRUE not copied) |
+| FreeFilterTree | yes | yes | checked (filters (filing::attributes::Filter, leaf, matches; tests in attributes.rs); filter none TRUE not copied) |
+| freehblk | yes |  | n/a (memory allocator and garbage collector) |
+| from_external_handle | yes | yes | checked (handles: invalid HandleError [invalid], null where disallowed [nullDisallowed] (Service::handle)) |
+| fs_alloc_stats | yes | yes | n/a (memory allocator and garbage collector) |
+| fs_bdt_read_end | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| fs_bdt_read_fill_buffer | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| fs_bdt_read_init | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| fs_bdt_write_end | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| fs_bdt_write_flush_buffer | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| fs_bdt_write_init | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | FS_ChangeAttributes | yes | yes | checked (unchanged name/version dropped, rights, fileInUse, childrenUniquelyNamed) |
 | FS_ChangeControls | yes | yes | checked (only the named controls change; promote/degrade fileInUse; invalid lock and access rebuild not copied) |
 | FS_Close | yes | yes | checked (temporary file deleted) |
 | FS_Continue | yes | yes | checked (600 s) |
 | FS_Copy | yes | yes | checked (read on subtree, add on destination, modified/read/temporary/version) |
-| fs_cour_bdt_read | yes |  | **open** |
-| fs_cour_bdt_write | yes |  | **open** |
+| fs_cour_bdt_read | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| fs_cour_bdt_write | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | FS_Create | yes | yes | checked (forbidden, add on directory) |
 | FS_Delete | yes | yes | checked (write on file, remove on parent, fileInUse) |
 | FS_Deserialize | yes | yes | read (forbidden, add; serialized format not compared yet) |
@@ -1621,457 +1621,457 @@ Drongo: src/xns/filing
 | FS_Retrieve | yes | yes | checked (immediate only, read, LF to CR for text) |
 | FS_RetrieveBytes | yes | yes | checked (immediate only, read, range unreasonable, fileDamaged; Filing 4 too, end of file 0x1FFFFFFF) |
 | FS_Serialize | yes | yes | checked (subtree read first, null sink returns, each file share-locked, read marked) |
-| fs_stat | yes | yes | **open** |
+| fs_stat | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | FS_Store | yes | yes | checked (forbidden, immediate only, add on directory) |
-| fs_strtok | yes | yes | **open** |
+| fs_strtok | yes | yes | n/a (C library and string helpers) |
 | FS_UnifyAccessLists | yes | yes | checked (descendants defaulted) |
-| garbage_collect_contexts | yes | yes | **open** |
-| GarbageCollectEntry | yes | yes | **open** |
-| gc_free | yes |  | **open** |
-| gc_init | yes |  | **open** |
-| gc_malloc | yes |  | **open** |
-| gc_malloc_atomic | yes |  | **open** |
-| gc_printf | yes |  | **open** |
-| gc_realloc | yes |  | **open** |
-| gcollect | yes |  | **open** |
-| get_attribute_in_sequence_from_type | yes | yes | **open** |
-| get_auth_err_msg | yes | yes | **open** |
-| get_auth_pblm_msg | yes | yes | **open** |
-| get_bdt_segment | yes | yes | **open** |
-| get_children_uniquely_named_attributes | yes | yes | **open** |
-| Get_CHS_Members | yes | yes | **open** |
-| get_created_attributes | yes | yes | **open** |
-| get_current_sp | yes |  | **open** |
+| garbage_collect_contexts | yes | yes | n/a (memory allocator and garbage collector) |
+| GarbageCollectEntry | yes | yes | n/a (membership cache upkeep) |
+| gc_free | yes |  | n/a (memory allocator and garbage collector) |
+| gc_init | yes |  | n/a (memory allocator and garbage collector) |
+| gc_malloc | yes |  | n/a (memory allocator and garbage collector) |
+| gc_malloc_atomic | yes |  | n/a (memory allocator and garbage collector) |
+| gc_printf | yes |  | n/a (memory allocator and garbage collector) |
+| gc_realloc | yes |  | n/a (memory allocator and garbage collector) |
+| gcollect | yes |  | n/a (memory allocator and garbage collector) |
+| get_attribute_in_sequence_from_type | yes | yes | n/a (attribute sequence and status helpers) |
+| get_auth_err_msg | yes | yes | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
+| get_auth_pblm_msg | yes | yes | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
+| get_bdt_segment | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| get_children_uniquely_named_attributes | yes | yes | checked (Create/Store/Deserialize defaults and read marks (filing::create; tests files_made_get_filed_by_and_on_and_a_carried_checksum_is_not_kept, a_serialized_file_carries_the_sds_attributes_in_their_order_and_is_read_by_serializing)) |
+| Get_CHS_Members | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| get_created_attributes | yes | yes | checked (Create/Store/Deserialize defaults and read marks (filing::create; tests files_made_get_filed_by_and_on_and_a_carried_checksum_is_not_kept, a_serialized_file_carries_the_sds_attributes_in_their_order_and_is_read_by_serializing)) |
+| get_current_sp | yes |  | n/a (memory allocator and garbage collector) |
 | get_data_filename | yes | yes | checked (directory content in .XNSDirContent (Drongo .xns-content)) |
-| get_default_access_list_attributes | yes | yes | **open** |
-| get_default_checksum_attributes | yes | yes | **open** |
-| get_default_is_temporaty_attributes | yes | yes | **open** |
-| get_default_type_attributes | yes | yes | **open** |
-| get_des_key_block | yes |  | **open** |
-| get_directory_name | yes | yes | **open** |
-| get_distinguished_name | yes | yes | **open** |
-| get_file_handle | yes | yes | **open** |
-| get_filed_attributes | yes | yes | **open** |
-| get_handle_from_fid | yes | yes | **open** |
-| get_is_directory | yes | yes | **open** |
-| get_max_filename_length | yes | yes | **open** |
-| get_modification_attributes | yes | yes | **open** |
-| get_name | yes | yes | **open** |
-| get_null_handle | yes | yes | **open** |
-| get_null_read_attributes | yes | yes | **open** |
-| get_null_subtreesizelimit_attributes | yes | yes | **open** |
-| get_ordering_attributes | yes | yes | **open** |
-| get_position_attributes | yes | yes | **open** |
-| get_read_attributes | yes | yes | **open** |
-| get_service_root | yes | yes | **open** |
-| get_strong_verifier | yes |  | **open** |
-| get_tty | yes | yes | **open** |
-| get_unix_pathname | yes | yes | **open** |
-| get_version | yes | yes | **open** |
-| Get_XNS_User | yes | yes | **open** |
-| GetAccelTable | yes | yes | **open** |
-| GetAccessType | yes | yes | **open** |
-| GetAllAttributes | yes | yes | **open** |
-| GetAllExtAttributes | yes | yes | **open** |
-| GetAllUnixFileAttributes | yes | yes | **open** |
-| GetAttrFileSize | yes | yes | **open** |
-| GetAttribute | yes | yes | **open** |
-| GetAttributesInAccelTable | yes | yes | **open** |
-| GetAttrInSequence | yes | yes | **open** |
-| GetAttrInSequence0 | yes | yes | **open** |
-| GetAttrInSequence1 | yes | yes | **open** |
-| GetCalsType | yes | yes | **open** |
-| GetChildrenCount | yes | yes | **open** |
-| GetContextAccessRights | yes | yes | **open** |
-| GetCurrentUser | yes | yes | **open** |
+| get_default_access_list_attributes | yes | yes | checked (Create/Store/Deserialize defaults and read marks (filing::create; tests files_made_get_filed_by_and_on_and_a_carried_checksum_is_not_kept, a_serialized_file_carries_the_sds_attributes_in_their_order_and_is_read_by_serializing)) |
+| get_default_checksum_attributes | yes | yes | checked (Create/Store/Deserialize defaults and read marks (filing::create; tests files_made_get_filed_by_and_on_and_a_carried_checksum_is_not_kept, a_serialized_file_carries_the_sds_attributes_in_their_order_and_is_read_by_serializing)) |
+| get_default_is_temporaty_attributes | yes | yes | checked (Create/Store/Deserialize defaults and read marks (filing::create; tests files_made_get_filed_by_and_on_and_a_carried_checksum_is_not_kept, a_serialized_file_carries_the_sds_attributes_in_their_order_and_is_read_by_serializing)) |
+| get_default_type_attributes | yes | yes | checked (Create/Store/Deserialize defaults and read marks (filing::create; tests files_made_get_filed_by_and_on_and_a_carried_checksum_is_not_kept, a_serialized_file_carries_the_sds_attributes_in_their_order_and_is_read_by_serializing)) |
+| get_des_key_block | yes |  | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| get_directory_name | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| get_distinguished_name | yes | yes | read (simple credentials checked with the Authentication Service, distinguished name from the Clearinghouse; Drongo checks in-process (ProcessSimpleAuth)) |
+| get_file_handle | yes | yes | checked (handles: invalid HandleError [invalid], null where disallowed [nullDisallowed] (Service::handle)) |
+| get_filed_attributes | yes | yes | checked (Create/Store/Deserialize defaults and read marks (filing::create; tests files_made_get_filed_by_and_on_and_a_carried_checksum_is_not_kept, a_serialized_file_carries_the_sds_attributes_in_their_order_and_is_read_by_serializing)) |
+| get_handle_from_fid | yes | yes | checked (Open by fileID, name and version, pathname (Service::identify, parse_pathname; test open_in_a_directory_needs_a_name_pathname_or_file_id_and_passes_over_other_attributes, a_file_id_opens_its_file_whatever_parent_id_comes_with_it)) |
+| get_is_directory | yes | yes | checked (numberOfChildren, isDirectory, parentID, ordering attributes (Service::attribute)) |
+| get_max_filename_length | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| get_modification_attributes | yes | yes | checked (Create/Store/Deserialize defaults and read marks (filing::create; tests files_made_get_filed_by_and_on_and_a_carried_checksum_is_not_kept, a_serialized_file_carries_the_sds_attributes_in_their_order_and_is_read_by_serializing)) |
+| get_name | yes | yes | checked (Open by fileID, name and version, pathname (Service::identify, parse_pathname; test open_in_a_directory_needs_a_name_pathname_or_file_id_and_passes_over_other_attributes, a_file_id_opens_its_file_whatever_parent_id_comes_with_it)) |
+| get_null_handle | yes | yes | checked (handles: invalid HandleError [invalid], null where disallowed [nullDisallowed] (Service::handle)) |
+| get_null_read_attributes | yes | yes | checked (Create/Store/Deserialize defaults and read marks (filing::create; tests files_made_get_filed_by_and_on_and_a_carried_checksum_is_not_kept, a_serialized_file_carries_the_sds_attributes_in_their_order_and_is_read_by_serializing)) |
+| get_null_subtreesizelimit_attributes | yes | yes | checked (Create/Store/Deserialize defaults and read marks (filing::create; tests files_made_get_filed_by_and_on_and_a_carried_checksum_is_not_kept, a_serialized_file_carries_the_sds_attributes_in_their_order_and_is_read_by_serializing)) |
+| get_ordering_attributes | yes | yes | checked (Create/Store/Deserialize defaults and read marks (filing::create; tests files_made_get_filed_by_and_on_and_a_carried_checksum_is_not_kept, a_serialized_file_carries_the_sds_attributes_in_their_order_and_is_read_by_serializing)) |
+| get_position_attributes | yes | yes | checked (Create/Store/Deserialize defaults and read marks (filing::create; tests files_made_get_filed_by_and_on_and_a_carried_checksum_is_not_kept, a_serialized_file_carries_the_sds_attributes_in_their_order_and_is_read_by_serializing)) |
+| get_read_attributes | yes | yes | checked (Create/Store/Deserialize defaults and read marks (filing::create; tests files_made_get_filed_by_and_on_and_a_carried_checksum_is_not_kept, a_serialized_file_carries_the_sds_attributes_in_their_order_and_is_read_by_serializing)) |
+| get_service_root | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| get_strong_verifier | yes |  | checked (strong verifier kept per session, never refused after Logon (test a_session_is_known_by_its_token_whatever_verifier_comes_with_it)) |
+| get_tty | yes | yes | n/a (debug and console printing) |
+| get_unix_pathname | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| get_version | yes | yes | checked (versions: next is highest+1, a given one that exists InsertionError [fileNotUnique], +/- in pathnames (filing::create, pick; test a_name_the_host_cannot_hold_keeps_its_xerox_name_and_a_second_store_is_version_two)) |
+| Get_XNS_User | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetAccelTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| GetAccessType | yes | yes | checked (administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)) |
+| GetAllAttributes | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetAllExtAttributes | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetAllUnixFileAttributes | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetAttrFileSize | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetAttribute | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetAttributesInAccelTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| GetAttrInSequence | yes | yes | n/a (attribute sequence and status helpers) |
+| GetAttrInSequence0 | yes | yes | n/a (attribute sequence and status helpers) |
+| GetAttrInSequence1 | yes | yes | n/a (attribute sequence and status helpers) |
+| GetCalsType | yes | yes | checked (text LF to CR on the way out; host file type from its first bytes (tests a_host_text_file_is_retrieved_with_line_feeds_as_carriage_returns_and_a_stored_one_as_stored, a_host_file_is_typed_by_its_first_bytes_and_made_by_nobody_in_particular)) |
+| GetChildrenCount | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| GetContextAccessRights | yes | yes | checked (a handle's access control limits its rights (Service::effective; test a_handle_opened_for_reading_only_may_not_write_and_gets_its_controls_back_one_by_one)) |
+| GetCurrentUser | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | GetDataFile | yes | yes | checked (directory content file) |
-| GetDirectoryTable | yes | yes | **open** |
-| GetEmptyAttributeSequence | yes | yes | **open** |
-| GetEntryPosition | yes | yes | **open** |
-| GetExplicitAccessList | yes | yes | **open** |
-| GetExtAttribute | yes | yes | **open** |
-| GetFIDkeyFromUnixPath | yes | yes | **open** |
-| GetFileDrawer | yes | yes | **open** |
-| GetFileIDFromUnixPath | yes | yes | **open** |
-| GetFileIDFromUnixPathInternal | yes | yes | **open** |
-| GetFileRandomDiscr | yes | yes | **open** |
-| GetFilterAttributes | yes | yes | **open** |
-| GetFilterAttributeTypes | yes | yes | **open** |
-| GetFirstPosition | yes | yes | **open** |
-| GetFsSharedMemID | yes | yes | **open** |
-| GetGlobalChildrenCount | yes | yes | **open** |
-| GetHashKey |  | yes | **open** |
-| GetHighestVersion | yes | yes | **open** |
-| GetHighestVersionFromPath | yes | yes | **open** |
-| GetID | yes | yes | **open** |
-| GetLastModifiedTime | yes | yes | **open** |
-| GetLastPosition | yes | yes | **open** |
-| GetLimitFromNode | yes | yes | **open** |
-| GetLowestVersion | yes | yes | **open** |
-| GetLowestVersionFromPath | yes | yes | **open** |
-| GetMainServersCount | yes | yes | **open** |
-| GetMidPosition | yes | yes | **open** |
-| GetMultiAttributes | yes | yes | **open** |
-| GetMultiExtAttributes | yes | yes | **open** |
-| GetMultiUnixFileAttributes | yes | yes | **open** |
-| GetNameVersion | yes | yes | **open** |
-| GetNbOfSharedLocks | yes | yes | **open** |
-| GetNbOfSubFilesUsed | yes | yes | **open** |
-| GetNbOfUses | yes | yes | **open** |
-| GetNetworkAddress | yes | yes | **open** |
-| GetNumberOfChildren | yes | yes | **open** |
-| GetOperationLogSize | yes | yes | **open** |
-| GetOrderingAttr | yes | yes | **open** |
-| GetOrderingType | yes | yes | **open** |
-| GetParent | yes | yes | **open** |
-| GetParentName | yes | yes | **open** |
-| GetPathFromNode | yes | yes | **open** |
-| GetPidsCount | yes | yes | **open** |
-| GetPositionInAccelTable | yes | yes | **open** |
+| GetDirectoryTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| GetEmptyAttributeSequence | yes | yes | n/a (attribute sequence and status helpers) |
+| GetEntryPosition | yes | yes | read (children kept in name, date or position order; Drongo orders each listing by the directory's ordering (test a_scope_ordering_orders_each_directory_and_a_descending_one_walks_it_backward)) |
+| GetExplicitAccessList | yes | yes | checked (defaulted lists shown expanded and marked (test a_file_access_list_decides_and_one_without_takes_its_directorys_default, unifying_access_lists_marks_each_file_that_had_its_own_as_modified)) |
+| GetExtAttribute | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetFIDkeyFromUnixPath | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetFileDrawer | yes | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| GetFileIDFromUnixPath | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetFileIDFromUnixPathInternal | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetFileRandomDiscr | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetFilterAttributes | yes | yes | checked (filters (filing::attributes::Filter, leaf, matches; tests in attributes.rs); filter none TRUE not copied) |
+| GetFilterAttributeTypes | yes | yes | checked (filters (filing::attributes::Filter, leaf, matches; tests in attributes.rs); filter none TRUE not copied) |
+| GetFirstPosition | yes | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
+| GetFsSharedMemID | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| GetGlobalChildrenCount | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| GetHashKey |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| GetHighestVersion | yes | yes | checked (versions: next is highest+1, a given one that exists InsertionError [fileNotUnique], +/- in pathnames (filing::create, pick; test a_name_the_host_cannot_hold_keeps_its_xerox_name_and_a_second_store_is_version_two)) |
+| GetHighestVersionFromPath | yes | yes | checked (versions: next is highest+1, a given one that exists InsertionError [fileNotUnique], +/- in pathnames (filing::create, pick; test a_name_the_host_cannot_hold_keeps_its_xerox_name_and_a_second_store_is_version_two)) |
+| GetID | yes | yes | n/a (not called or log plumbing) |
+| GetLastModifiedTime | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetLastPosition | yes | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
+| GetLimitFromNode | yes | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| GetLowestVersion | yes | yes | checked (versions: next is highest+1, a given one that exists InsertionError [fileNotUnique], +/- in pathnames (filing::create, pick; test a_name_the_host_cannot_hold_keeps_its_xerox_name_and_a_second_store_is_version_two)) |
+| GetLowestVersionFromPath | yes | yes | checked (versions: next is highest+1, a given one that exists InsertionError [fileNotUnique], +/- in pathnames (filing::create, pick; test a_name_the_host_cannot_hold_keeps_its_xerox_name_and_a_second_store_is_version_two)) |
+| GetMainServersCount | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| GetMidPosition | yes | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
+| GetMultiAttributes | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetMultiExtAttributes | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetMultiUnixFileAttributes | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetNameVersion | yes | yes | checked (Open by fileID, name and version, pathname (Service::identify, parse_pathname; test open_in_a_directory_needs_a_name_pathname_or_file_id_and_passes_over_other_attributes, a_file_id_opens_its_file_whatever_parent_id_comes_with_it)) |
+| GetNbOfSharedLocks | yes | yes | checked (handle locks: a session's own never conflict, exclusive/shared fileInUse (Service::lockable; tests a_file_open_in_another_session_is_in_use_for_delete_and_an_exclusive_lock_but_not_in_its_own, change_controls_changes_only_the_controls_it_names)) |
+| GetNbOfSubFilesUsed | yes | yes | checked (other sessions' handles on a file or under it: fileInUse (Service::in_use)) |
+| GetNbOfUses | yes | yes | checked (other sessions' handles on a file or under it: fileInUse (Service::in_use)) |
+| GetNetworkAddress | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| GetNumberOfChildren | yes | yes | checked (numberOfChildren, isDirectory, parentID, ordering attributes (Service::attribute)) |
+| GetOperationLogSize | yes | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
+| GetOrderingAttr | yes | yes | checked (numberOfChildren, isDirectory, parentID, ordering attributes (Service::attribute)) |
+| GetOrderingType | yes | yes | checked (numberOfChildren, isDirectory, parentID, ordering attributes (Service::attribute)) |
+| GetParent | yes | yes | checked (numberOfChildren, isDirectory, parentID, ordering attributes (Service::attribute)) |
+| GetParentName | yes | yes | checked (numberOfChildren, isDirectory, parentID, ordering attributes (Service::attribute)) |
+| GetPathFromNode | yes | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| GetPidsCount | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| GetPositionInAccelTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
 | GetSerAttributes | yes | yes | checked (kept/dropped attributes (serial::KEPT, DROPPED)) |
-| GetSerInterpretedAttributes | yes | yes | **open** |
-| GetSizeFromNode | yes | yes | **open** |
-| GetSizeLimit | yes | yes | **open** |
-| GetStoredSize | yes | yes | **open** |
-| GetSubtreeSizeFromAttr | yes | yes | **open** |
-| GetSubtreeSizeFromFile | yes | yes | **open** |
-| getunix_name | yes | yes | **open** |
-| getunix_name_NoClose | yes | yes | **open** |
-| getunix_name_real | yes | yes | **open** |
-| GetUnixEquivalentUser | yes | yes | **open** |
-| GetUnixErrMsg | yes | yes | **open** |
-| GetUnixFile_type | yes | yes | **open** |
-| GetUnixFileAttribute | yes | yes | **open** |
-| GetUnixFileFromXnsName | yes | yes | **open** |
-| GetUnixPathFromFileID | yes | yes | **open** |
-| GetVersion | yes | yes | **open** |
-| getXNSuser | yes | yes | **open** |
-| getxnsuser_ent | yes | yes | **open** |
-| grab_context | yes | yes | **open** |
-| Hash_Pas |  | yes | **open** |
-| hashpass | yes | yes | **open** |
-| hex_val | yes | yes | **open** |
-| HighestVersion | yes | yes | **open** |
-| holdsigs | yes |  | **open** |
-| iGetNbOfSharedLocks | yes | yes | **open** |
-| iGetNbOfSubFilesUsed | yes | yes | **open** |
-| iGetNbOfUses | yes | yes | **open** |
-| iIsExclusivelyLocked | yes | yes | **open** |
-| increment_bdt_count_and_fork | yes | yes | **open** |
-| Init_CHServers | yes | yes | **open** |
-| init_context | yes | yes | **open** |
-| init_context_area | yes | yes | **open** |
-| Init_Domains | yes | yes | **open** |
-| init_file_handle | yes | yes | **open** |
-| init_hblklist | yes |  | **open** |
-| init_multi_calls | yes | yes | **open** |
-| Init_Organizations | yes | yes | **open** |
-| Init_Servers | yes | yes | **open** |
-| Init_Services | yes | yes | **open** |
-| init_size_map | yes |  | **open** |
-| InitAccelTable | yes | yes | **open** |
-| InitAccess | yes | yes | **open** |
-| InitContextLockFlags | yes | yes | **open** |
-| InitializeScavLog | yes | yes | **open** |
-| InitilizeOpLog | yes | yes | **open** |
-| InitPidsArray | yes | yes | **open** |
-| InsertEntryAfter | yes | yes | **open** |
-| InsertEntryBefore | yes | yes | **open** |
-| InsertEntryByDate | yes | yes | **open** |
-| InsertEntryByName | yes | yes | **open** |
-| InsertEntryByPosition | yes | yes | **open** |
-| InsertEntryInTable | yes | yes | **open** |
-| interprete_authentication_error | yes | yes | **open** |
-| interprete_authentication_problem | yes | yes | **open** |
+| GetSerInterpretedAttributes | yes | yes | checked (kept attributes by version (serial::KEPT, KEPT_V2)) |
+| GetSizeFromNode | yes | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| GetSizeLimit | yes | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| GetStoredSize | yes | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| GetSubtreeSizeFromAttr | yes | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| GetSubtreeSizeFromFile | yes | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| getunix_name | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| getunix_name_NoClose | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| getunix_name_real | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetUnixEquivalentUser | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetUnixErrMsg | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetUnixFile_type | yes | yes | checked (text LF to CR on the way out; host file type from its first bytes (tests a_host_text_file_is_retrieved_with_line_feeds_as_carriage_returns_and_a_stored_one_as_stored, a_host_file_is_typed_by_its_first_bytes_and_made_by_nobody_in_particular)) |
+| GetUnixFileAttribute | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetUnixFileFromXnsName | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetUnixPathFromFileID | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetVersion | yes | yes | checked (versions: next is highest+1, a given one that exists InsertionError [fileNotUnique], +/- in pathnames (filing::create, pick; test a_name_the_host_cannot_hold_keeps_its_xerox_name_and_a_second_store_is_version_two)) |
+| getXNSuser | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| getxnsuser_ent | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| grab_context | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| Hash_Pas |  | yes | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| hashpass | yes | yes | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| hex_val | yes | yes | n/a (C library and string helpers) |
+| HighestVersion | yes | yes | checked (versions: next is highest+1, a given one that exists InsertionError [fileNotUnique], +/- in pathnames (filing::create, pick; test a_name_the_host_cannot_hold_keeps_its_xerox_name_and_a_second_store_is_version_two)) |
+| holdsigs | yes |  | n/a (C library and string helpers) |
+| iGetNbOfSharedLocks | yes | yes | checked (handle locks: a session's own never conflict, exclusive/shared fileInUse (Service::lockable; tests a_file_open_in_another_session_is_in_use_for_delete_and_an_exclusive_lock_but_not_in_its_own, change_controls_changes_only_the_controls_it_names)) |
+| iGetNbOfSubFilesUsed | yes | yes | checked (other sessions' handles on a file or under it: fileInUse (Service::in_use)) |
+| iGetNbOfUses | yes | yes | checked (other sessions' handles on a file or under it: fileInUse (Service::in_use)) |
+| iIsExclusivelyLocked | yes | yes | checked (handle locks: a session's own never conflict, exclusive/shared fileInUse (Service::lockable; tests a_file_open_in_another_session_is_in_use_for_delete_and_an_exclusive_lock_but_not_in_its_own, change_controls_changes_only_the_controls_it_names)) |
+| increment_bdt_count_and_fork | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Init_CHServers | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| init_context | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| init_context_area | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| Init_Domains | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| init_file_handle | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| init_hblklist | yes |  | n/a (memory allocator and garbage collector) |
+| init_multi_calls | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Init_Organizations | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Init_Servers | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Init_Services | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| init_size_map | yes |  | n/a (memory allocator and garbage collector) |
+| InitAccelTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| InitAccess | yes | yes | checked (administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)) |
+| InitContextLockFlags | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| InitializeScavLog | yes | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
+| InitilizeOpLog | yes | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
+| InitPidsArray | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| InsertEntryAfter | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| InsertEntryBefore | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| InsertEntryByDate | yes | yes | read (children kept in name, date or position order; Drongo orders each listing by the directory's ordering (test a_scope_ordering_orders_each_directory_and_a_descending_one_walks_it_backward)) |
+| InsertEntryByName | yes | yes | read (children kept in name, date or position order; Drongo orders each listing by the directory's ordering (test a_scope_ordering_orders_each_directory_and_a_descending_one_walks_it_backward)) |
+| InsertEntryByPosition | yes | yes | read (children kept in name, date or position order; Drongo orders each listing by the directory's ordering (test a_scope_ordering_orders_each_directory_and_a_descending_one_walks_it_backward)) |
+| InsertEntryInTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| interprete_authentication_error | yes | yes | read (simple credentials checked with the Authentication Service, distinguished name from the Clearinghouse; Drongo checks in-process (ProcessSimpleAuth)) |
+| interprete_authentication_problem | yes | yes | read (simple credentials checked with the Authentication Service, distinguished name from the Clearinghouse; Drongo checks in-process (ProcessSimpleAuth)) |
 | interprete_controls | yes | yes | checked (defaults lock none, timeout 20, all access; invalid lock or access type ControlValueError [illegal, type]) |
 | interprete_file_attributes_for_store | yes | yes | checked (unique names, missing name, limit) |
-| interprete_scope | yes | yes | **open** |
+| interprete_scope | yes | yes | checked (defaults count 177777B, depth 1, forward, all; last of each type counts (test a_scope_takes_the_last_of_each_kind_a_zero_depth_and_an_ordering)) |
 | invisible_file_p | yes | yes | checked (.XNSDirContent and attribute files are no children (tree::is_clutter)) |
-| iRenameHandles | yes | yes | **open** |
-| is_correct_login | yes |  | **open** |
-| is_current_context_locked | yes | yes | **open** |
-| is_failure | yes | yes | **open** |
-| Is_Member | yes | yes | **open** |
-| is_not_failure | yes | yes | **open** |
-| is_not_success | yes | yes | **open** |
-| is_service_root | yes | yes | **open** |
-| is_success | yes | yes | **open** |
-| is_symbolic_link | yes | yes | **open** |
-| is_type | yes | yes | **open** |
-| is_unix_directory | yes | yes | **open** |
-| IsAccessTypeKnown | yes | yes | **open** |
-| isalnum | yes |  | **open** |
-| isalpha | yes |  | **open** |
-| isascii | yes |  | **open** |
-| iscntrl | yes |  | **open** |
-| isdigit | yes |  | **open** |
-| IsExclusivelyLocked | yes | yes | **open** |
-| IsExplicitName | yes | yes | **open** |
-| isExtAttr | yes | yes | **open** |
-| IsFsSharedMemIDValid | yes | yes | **open** |
-| isgraph | yes |  | **open** |
-| islower | yes |  | **open** |
-| IsMasterKey | yes | yes | **open** |
-| IsMediumFull | yes | yes | **open** |
-| IsMember | yes | yes | **open** |
-| IsMember_NoAlias | yes | yes | **open** |
-| IsMemberOfGroup | yes | yes | **open** |
-| IsMembershipCacheEntry | yes | yes | **open** |
-| IsNullCompInChName | yes | yes | **open** |
-| IsNullCompInChNameStr | yes | yes | **open** |
-| isprint | yes |  | **open** |
-| ispunct | yes |  | **open** |
-| isspace | yes |  | **open** |
-| isupper | yes |  | **open** |
-| IsUserAttrType | yes | yes | **open** |
-| IsVolumeOnline | yes | yes | **open** |
-| isxdigit | yes |  | **open** |
-| IsXnsAsciiFile | yes | yes | checked (type text: LF to CR on the way out) |
-| ItemToString | yes | yes | **open** |
-| l_allfeat | yes | yes | **open** |
-| l_any_set | yes | yes | **open** |
-| l_asc_date | yes | yes | **open** |
-| l_basic_conn | yes | yes | **open** |
-| l_bin_date | yes | yes | **open** |
-| l_br | yes | yes | **open** |
-| l_check | yes | yes | **open** |
-| l_checkoff | yes | yes | **open** |
-| l_cksum_ok | yes | yes | **open** |
-| l_clr_rcv_queue |  | yes | **open** |
-| l_conn_msg | yes | yes | **open** |
-| l_connect | yes | yes | **open** |
-| l_connect_port |  | yes | **open** |
-| l_crypt | yes | yes | **open** |
-| l_date | yes | yes | **open** |
-| l_extract_date | yes | yes | **open** |
-| l_featon | yes | yes | **open** |
-| l_get_cksum | yes | yes | **open** |
-| l_get_date | yes | yes | **open** |
-| l_get_id | yes | yes | **open** |
-| l_get_k_ver | yes |  | **open** |
-| l_get_lfile |  | yes | **open** |
-| l_get_port |  | yes | **open** |
-| l_getattr | yes | yes | **open** |
-| l_getattr_init | yes | yes | **open** |
-| l_getexp | yes | yes | **open** |
-| l_getid_type | yes |  | **open** |
-| l_handshake | yes | yes | **open** |
-| l_hbs | yes | yes | **open** |
-| l_host | yes | yes | **open** |
-| l_init_file | yes | yes | **open** |
-| l_int_month | yes | yes | **open** |
-| l_k_check | yes |  | **open** |
-| l_kern_peek | yes |  | **open** |
-| l_key | yes | yes | **open** |
-| l_lfclose |  | yes | **open** |
-| l_lfgets |  | yes | **open** |
-| l_lfseek |  | yes | **open** |
-| l_master_list | yes |  | **open** |
-| l_master_list_lfp |  | yes | **open** |
-| l_modify | yes | yes | **open** |
-| l_movelong | yes | yes | **open** |
-| l_msg_cksum | yes | yes | **open** |
-| l_msgrdy | yes | yes | **open** |
-| l_open_file | yes | yes | **open** |
-| l_parse_feature_line | yes | yes | **open** |
-| l_parse_server_line | yes | yes | **open** |
-| l_rcvheart | yes | yes | **open** |
-| l_rcvmsg | yes | yes | **open** |
-| l_rcvmsg_type |  | yes | **open** |
-| l_read_lfile |  | yes | **open** |
-| l_select_one | yes | yes | **open** |
-| l_sndmsg | yes | yes | **open** |
-| l_start_ok | yes | yes | **open** |
-| l_str_crypt | yes | yes | **open** |
-| l_str_dcrypt | yes | yes | **open** |
-| l_string_key | yes | yes | **open** |
-| l_upgrade_feat | yes | yes | **open** |
-| l_zinit | yes | yes | **open** |
-| lis_getunitid |  | yes | **open** |
-| lm_auth_data | yes | yes | **open** |
-| lm_check | yes | yes | **open** |
-| lm_checkout | yes | yes | **open** |
-| lm_disconn | yes | yes | **open** |
-| lm_display | yes | yes | **open** |
-| lm_errstring | yes | yes | **open** |
-| lm_flush_config | yes | yes | **open** |
-| lm_get_config | yes | yes | **open** |
-| lm_gethostid | yes |  | **open** |
-| lm_getid_type |  | yes | **open** |
-| lm_hostname | yes | yes | **open** |
-| lm_idle | yes | yes | **open** |
-| lm_init | yes | yes | **open** |
-| lm_lic_where | yes | yes | **open** |
-| lm_master_list |  | yes | **open** |
-| lm_next_conf | yes | yes | **open** |
-| lm_perror | yes | yes | **open** |
-| lm_set_attr | yes | yes | **open** |
-| lm_setup | yes | yes | **open** |
-| lm_status | yes | yes | **open** |
-| lm_test_conf | yes | yes | **open** |
-| lm_timer | yes | yes | **open** |
-| lm_username | yes | yes | **open** |
-| load_configuration_file | yes | yes | **open** |
-| local_address | yes | yes | **open** |
-| local_address_with_net | yes | yes | **open** |
-| lock_allocation_table | yes | yes | **open** |
-| lock_context | yes | yes | **open** |
-| lock_context_and_allocation | yes | yes | **open** |
-| lock_father | yes | yes | **open** |
-| lock_file_locks | yes | yes | **open** |
-| LockFile | yes | yes | **open** |
-| LongCardinalToAttr | yes | yes | **open** |
-| Lookup_CHServers_Address | yes | yes | **open** |
-| Lookup_WellKnown_CHServers | yes | yes | **open** |
-| LookupDistinguishedName | yes | yes | **open** |
-| LookupServiceRoot | yes | yes | **open** |
-| lowercase | yes | yes | **open** |
-| lowercasen | yes | yes | **open** |
-| LowestVersion | yes | yes | **open** |
-| lu_getdtablesize |  | yes | **open** |
-| lu_gethostid |  | yes | **open** |
+| iRenameHandles | yes | yes | read (handles follow a moved or renamed file (Service::moved)) |
+| is_correct_login | yes |  | n/a (not called or log plumbing) |
+| is_current_context_locked | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| is_failure | yes | yes | n/a (attribute sequence and status helpers) |
+| Is_Member | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| is_not_failure | yes | yes | n/a (attribute sequence and status helpers) |
+| is_not_success | yes | yes | n/a (attribute sequence and status helpers) |
+| is_service_root | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| is_success | yes | yes | n/a (attribute sequence and status helpers) |
+| is_symbolic_link | yes | yes | read (RetrieveBytes on a symbolic link RangeError [unreasonable], Serialize sends null content; Drongo makes no links) |
+| is_type | yes | yes | checked (text LF to CR on the way out; host file type from its first bytes (tests a_host_text_file_is_retrieved_with_line_feeds_as_carriage_returns_and_a_stored_one_as_stored, a_host_file_is_typed_by_its_first_bytes_and_made_by_nobody_in_particular)) |
+| is_unix_directory | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| IsAccessTypeKnown | yes | yes | checked (administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)) |
+| isalnum | yes |  | n/a (C library and string helpers) |
+| isalpha | yes |  | n/a (C library and string helpers) |
+| isascii | yes |  | n/a (C library and string helpers) |
+| iscntrl | yes |  | n/a (C library and string helpers) |
+| isdigit | yes |  | n/a (C library and string helpers) |
+| IsExclusivelyLocked | yes | yes | checked (handle locks: a session's own never conflict, exclusive/shared fileInUse (Service::lockable; tests a_file_open_in_another_session_is_in_use_for_delete_and_an_exclusive_lock_but_not_in_its_own, change_controls_changes_only_the_controls_it_names)) |
+| IsExplicitName | yes | yes | checked (Open by fileID, name and version, pathname (Service::identify, parse_pathname; test open_in_a_directory_needs_a_name_pathname_or_file_id_and_passes_over_other_attributes, a_file_id_opens_its_file_whatever_parent_id_comes_with_it)) |
+| isExtAttr | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| IsFsSharedMemIDValid | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| isgraph | yes |  | n/a (C library and string helpers) |
+| islower | yes |  | n/a (C library and string helpers) |
+| IsMasterKey | yes | yes | read (master-key backdoor: deliberate deviation, not copied) |
+| IsMediumFull | yes | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| IsMember | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| IsMember_NoAlias | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| IsMemberOfGroup | yes | yes | checked (administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)) |
+| IsMembershipCacheEntry | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| IsNullCompInChName | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| IsNullCompInChNameStr | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| isprint | yes |  | n/a (C library and string helpers) |
+| ispunct | yes |  | n/a (C library and string helpers) |
+| isspace | yes |  | n/a (C library and string helpers) |
+| isupper | yes |  | n/a (C library and string helpers) |
+| IsUserAttrType | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| IsVolumeOnline | yes | yes | read (an offline volume: Logon ServiceError [serviceUnavailable] (FS_Logon)) |
+| isxdigit | yes |  | n/a (C library and string helpers) |
+| IsXnsAsciiFile | yes | yes | checked (text LF to CR on the way out; host file type from its first bytes (tests a_host_text_file_is_retrieved_with_line_feeds_as_carriage_returns_and_a_stored_one_as_stored, a_host_file_is_typed_by_its_first_bytes_and_made_by_nobody_in_particular)) |
+| ItemToString | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| l_allfeat | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_any_set | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_asc_date | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_basic_conn | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_bin_date | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_br | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_check | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_checkoff | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_cksum_ok | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_clr_rcv_queue |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_conn_msg | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_connect | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_connect_port |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_crypt | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_date | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_extract_date | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_featon | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_get_cksum | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_get_date | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_get_id | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_get_k_ver | yes |  | n/a (FLEXlm software licensing (out of scope)) |
+| l_get_lfile |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_get_port |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_getattr | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_getattr_init | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_getexp | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_getid_type | yes |  | n/a (FLEXlm software licensing (out of scope)) |
+| l_handshake | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_hbs | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_host | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_init_file | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_int_month | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_k_check | yes |  | n/a (FLEXlm software licensing (out of scope)) |
+| l_kern_peek | yes |  | n/a (FLEXlm software licensing (out of scope)) |
+| l_key | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_lfclose |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_lfgets |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_lfseek |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_master_list | yes |  | n/a (FLEXlm software licensing (out of scope)) |
+| l_master_list_lfp |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_modify | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_movelong | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_msg_cksum | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_msgrdy | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_open_file | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_parse_feature_line | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_parse_server_line | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_rcvheart | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_rcvmsg | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_rcvmsg_type |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_read_lfile |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_select_one | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_sndmsg | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_start_ok | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_str_crypt | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_str_dcrypt | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_string_key | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_upgrade_feat | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_zinit | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lis_getunitid |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_auth_data | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_check | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_checkout | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_disconn | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_display | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_errstring | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_flush_config | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_get_config | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_gethostid | yes |  | n/a (FLEXlm software licensing (out of scope)) |
+| lm_getid_type |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_hostname | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_idle | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_init | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_lic_where | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_master_list |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_next_conf | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_perror | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_set_attr | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_setup | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_status | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_test_conf | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_timer | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_username | yes | yes | n/a (FLEXlm software licensing (out of scope)) |
+| load_configuration_file | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| local_address | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| local_address_with_net | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| lock_allocation_table | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| lock_context | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| lock_context_and_allocation | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| lock_father | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| lock_file_locks | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| LockFile | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| LongCardinalToAttr | yes | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| Lookup_CHServers_Address | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Lookup_WellKnown_CHServers | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| LookupDistinguishedName | yes | yes | read (simple credentials checked with the Authentication Service, distinguished name from the Clearinghouse; Drongo checks in-process (ProcessSimpleAuth)) |
+| LookupServiceRoot | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| lowercase | yes | yes | n/a (C library and string helpers) |
+| lowercasen | yes | yes | n/a (C library and string helpers) |
+| LowestVersion | yes | yes | checked (versions: next is highest+1, a given one that exists InsertionError [fileNotUnique], +/- in pathnames (filing::create, pick; test a_name_the_host_cannot_hold_keeps_its_xerox_name_and_a_second_store_is_version_two)) |
+| lu_getdtablesize |  | yes | n/a (C library and string helpers) |
+| lu_gethostid |  | yes | n/a (C library and string helpers) |
 | main | yes | yes | **open** |
-| make_control_sequence | yes | yes | **open** |
-| MakeAttributesWithTypes | yes | yes | **open** |
-| MakeAuth1SimCredsVer | yes | yes | **open** |
-| MakeDataFileName | yes | yes | **open** |
-| MakeDirectoryName | yes | yes | **open** |
-| MakeEntryFromAttributes | yes | yes | **open** |
-| MakeEntryFromFile | yes | yes | **open** |
-| MakeFileName | yes | yes | **open** |
-| MakeLocalAddressString | yes | yes | **open** |
-| MakeOplogPath | yes | yes | **open** |
-| MakeScavLogPath | yes | yes | **open** |
-| MakeSimCredsAndVer | yes | yes | **open** |
-| MakeSimCredsVer | yes | yes | **open** |
-| MakeSimpleCredsAndVerifier | yes | yes | **open** |
-| MakeStrongCredsAndVerifier | yes |  | **open** |
-| MakeUnixName | yes | yes | **open** |
-| MakeVersion | yes | yes | **open** |
-| mark | yes |  | **open** |
-| mark_all | yes |  | **open** |
-| mark_regs | yes |  | **open** |
-| mark_roots | yes |  | **open** |
-| MaskPosition | yes | yes | **open** |
-| match | yes | yes | **open** |
-| MemberFromString | yes | yes | **open** |
-| MembershipCacheMaint | yes | yes | **open** |
-| MergeAttributeSequences | yes | yes | **open** |
-| MergeAttrSeqsAndClear | yes | yes | **open** |
-| MidPosWithEnd | yes | yes | **open** |
-| MidPosWithStart | yes | yes | **open** |
-| NameFromString | yes | yes | **open** |
-| new_hblk | yes |  | **open** |
-| new_local_address | yes | yes | **open** |
-| NewPositionForEntry | yes | yes | **open** |
-| NullAttribute | yes | yes | **open** |
-| OpenFIDtable | yes | yes | **open** |
-| OrderingToAttr | yes | yes | **open** |
-| our_bdt_read_abort |  | yes | **open** |
-| our_bdt_read_end |  | yes | **open** |
-| our_bdt_read_fill_buffer |  | yes | **open** |
-| our_bdt_read_init |  | yes | **open** |
-| our_bdt_write_abort |  | yes | **open** |
-| our_bdt_write_end |  | yes | **open** |
-| our_bdt_write_flush_buffer |  | yes | **open** |
-| our_bdt_write_init |  | yes | **open** |
-| our_cour_bdt_read |  | yes | **open** |
-| our_cour_bdt_write |  | yes | **open** |
-| pass_filter | yes | yes | **open** |
-| PassFilter | yes | yes | **open** |
-| password_prompt | yes | yes | **open** |
-| PositionToAttr | yes | yes | **open** |
-| PositionUnavailableError | yes | yes | **open** |
-| PreAllocateAccelFileSeq | yes | yes | **open** |
-| PrefixSpecialChars |  | yes | **open** |
-| PreForkCheckPointAccelTable | yes | yes | **open** |
-| Print_Bytes |  | yes | **open** |
-| Print_Bytes_Bit |  | yes | **open** |
-| Print_Bytes_Decimal |  | yes | **open** |
-| Print_Bytes_Octal |  | yes | **open** |
-| PrintAccelTable | yes | yes | **open** |
-| printbytes | yes | yes | **open** |
-| PrintDirTable | yes | yes | **open** |
-| PrintEntry | yes | yes | **open** |
-| PrintProperties | yes | yes | **open** |
-| PrintStringName | yes | yes | **open** |
-| Process_Clr3_ErrorCodes | yes | yes | **open** |
-| ProcessDirChildren | yes | yes | **open** |
+| make_control_sequence | yes | yes | checked (a handle's access control limits its rights (Service::effective; test a_handle_opened_for_reading_only_may_not_write_and_gets_its_controls_back_one_by_one)) |
+| MakeAttributesWithTypes | yes | yes | n/a (attribute sequence and status helpers) |
+| MakeAuth1SimCredsVer | yes | yes | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
+| MakeDataFileName | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| MakeDirectoryName | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| MakeEntryFromAttributes | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| MakeEntryFromFile | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| MakeFileName | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| MakeLocalAddressString | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| MakeOplogPath | yes | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
+| MakeScavLogPath | yes | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
+| MakeSimCredsAndVer | yes | yes | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
+| MakeSimCredsVer | yes | yes | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
+| MakeSimpleCredsAndVerifier | yes | yes | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
+| MakeStrongCredsAndVerifier | yes |  | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
+| MakeUnixName | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| MakeVersion | yes | yes | checked (versions: next is highest+1, a given one that exists InsertionError [fileNotUnique], +/- in pathnames (filing::create, pick; test a_name_the_host_cannot_hold_keeps_its_xerox_name_and_a_second_store_is_version_two)) |
+| mark | yes |  | n/a (memory allocator and garbage collector) |
+| mark_all | yes |  | n/a (memory allocator and garbage collector) |
+| mark_regs | yes |  | n/a (memory allocator and garbage collector) |
+| mark_roots | yes |  | n/a (memory allocator and garbage collector) |
+| MaskPosition | yes | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
+| match | yes | yes | checked (filters (filing::attributes::Filter, leaf, matches; tests in attributes.rs); filter none TRUE not copied) |
+| MemberFromString | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| MembershipCacheMaint | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| MergeAttributeSequences | yes | yes | checked (client attributes over defaults (tests files_made_get_filed_by_and_on_and_a_carried_checksum_is_not_kept, files_inside_a_deserialized_tree_take_their_places_and_a_data_file_makes_no_children)) |
+| MergeAttrSeqsAndClear | yes | yes | checked (client attributes over defaults (tests files_made_get_filed_by_and_on_and_a_carried_checksum_is_not_kept, files_inside_a_deserialized_tree_take_their_places_and_a_data_file_makes_no_children)) |
+| MidPosWithEnd | yes | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
+| MidPosWithStart | yes | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
+| NameFromString | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| new_hblk | yes |  | n/a (memory allocator and garbage collector) |
+| new_local_address | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| NewPositionForEntry | yes | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
+| NullAttribute | yes | yes | n/a (attribute sequence and status helpers) |
+| OpenFIDtable | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| OrderingToAttr | yes | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| our_bdt_read_abort |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| our_bdt_read_end |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| our_bdt_read_fill_buffer |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| our_bdt_read_init |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| our_bdt_write_abort |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| our_bdt_write_end |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| our_bdt_write_flush_buffer |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| our_bdt_write_init |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| our_cour_bdt_read |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| our_cour_bdt_write |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| pass_filter | yes | yes | n/a (older filter code, not called (pass_filter has no caller)) |
+| PassFilter | yes | yes | checked (filters (filing::attributes::Filter, leaf, matches; tests in attributes.rs); filter none TRUE not copied) |
+| password_prompt | yes | yes | n/a (debug and console printing) |
+| PositionToAttr | yes | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| PositionUnavailableError | yes | yes | read (InsertionError [positionUnavailable]: Drongo never runs out of positions) |
+| PreAllocateAccelFileSeq | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| PrefixSpecialChars |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| PreForkCheckPointAccelTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| Print_Bytes |  | yes | n/a (debug and console printing) |
+| Print_Bytes_Bit |  | yes | n/a (debug and console printing) |
+| Print_Bytes_Decimal |  | yes | n/a (debug and console printing) |
+| Print_Bytes_Octal |  | yes | n/a (debug and console printing) |
+| PrintAccelTable | yes | yes | n/a (debug and console printing) |
+| printbytes | yes | yes | n/a (debug and console printing) |
+| PrintDirTable | yes | yes | n/a (debug and console printing) |
+| PrintEntry | yes | yes | n/a (debug and console printing) |
+| PrintProperties | yes | yes | n/a (debug and console printing) |
+| PrintStringName | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Process_Clr3_ErrorCodes | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| ProcessDirChildren | yes | yes | checked (read on a whole subtree for Copy and Serialize (Service::require_subtree)) |
 | ProcessSimpleAuth | yes | yes | read (Auth service check, distinguished name) |
 | ProcessStrongAuth | yes | yes | checked (credentialsExpired, verifierExpired past-only, reply verifier) |
-| PromoteLock | yes | yes | **open** |
-| PropagateSubtreeChanges | yes | yes | **open** |
-| PurgeAccelTable | yes | yes | **open** |
+| PromoteLock | yes | yes | checked (handle locks: a session's own never conflict, exclusive/shared fileInUse (Service::lockable; tests a_file_open_in_another_session_is_in_use_for_delete_and_an_exclusive_lock_but_not_in_its_own, change_controls_changes_only_the_controls_it_names)) |
+| PropagateSubtreeChanges | yes | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| PurgeAccelTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
 | put_attributes | yes | yes | checked (the attribute sequence) |
 | put_contents | yes | yes | checked (content in segments, text LF to CR, last byte flag; symbolic link null (not copied)) |
-| put_last_attribute_sequence | yes | yes | **open** |
-| put_last_segment | yes | yes | **open** |
-| put_mark_stack_bottom | yes |  | **open** |
+| put_last_attribute_sequence | yes | yes | checked (List: each file in a next segment, empty last; depth, direction, ordering; unreadable subdirectories passed over (tests a_deep_list_gives_each_folder_then_its_contents_walking_each_level_in_the_scopes_direction, a_list_of_depth_zero_gives_nothing_and_a_count_of_zero_sets_no_limit); count overrun at depth>1 not copied) |
+| put_last_segment | yes | yes | checked (List: each file in a next segment, empty last; depth, direction, ordering; unreadable subdirectories passed over (tests a_deep_list_gives_each_folder_then_its_contents_walking_each_level_in_the_scopes_direction, a_list_of_depth_zero_gives_nothing_and_a_count_of_zero_sets_no_limit); count overrun at depth>1 not copied) |
+| put_mark_stack_bottom | yes |  | n/a (memory allocator and garbage collector) |
 | put_null_contents | yes | yes | checked (empty last segment, TRUE) |
 | put_number_of_children | yes | yes | checked (CARDINAL after the content) |
-| put_segment | yes | yes | **open** |
-| put_version_in_handle | yes | yes | **open** |
-| raise | yes |  | **open** |
-| read_filter | yes | yes | **open** |
-| ReadAccelFile | yes | yes | **open** |
-| ReadAttributeFile | yes | yes | **open** |
-| ReadAttributeFilei | yes | yes | **open** |
-| ReadAttrPrtDebugInfo | yes | yes | **open** |
-| ReadEntry | yes | yes | **open** |
-| real_text_file_p | yes | yes | **open** |
-| reclaim | yes |  | **open** |
-| RecordChildPid | yes | yes | **open** |
-| RecordMainServerPid | yes | yes | **open** |
-| RecordPid | yes | yes | **open** |
-| recursive_enumeration | yes | yes | **open** |
-| register_file | yes | yes | **open** |
-| RejectErrorToString |  | yes | **open** |
-| release | yes | yes | **open** |
-| release_context_locks | yes | yes | **open** |
-| ReleaseAllContextsLocks | yes | yes | **open** |
-| ReleaseExclusiveImplicitLock | yes | yes | **open** |
-| ReleaseExclusiveLock | yes | yes | **open** |
-| ReleaseSharedImplicitLock | yes | yes | **open** |
-| ReleaseSharedLock | yes | yes | **open** |
-| remote_address | yes | yes | **open** |
-| RemoveAttributeFromSequence | yes | yes | **open** |
-| RemoveEntry | yes | yes | **open** |
-| RemoveNullAttributesFromSequence | yes | yes | **open** |
-| RenameHandles | yes | yes | **open** |
-| reset_continuance_timer | yes | yes | **open** |
-| ResetFIDInconsistent | yes | yes | **open** |
-| ResetLogAndFree | yes | yes | **open** |
-| restore_context | yes | yes | **open** |
-| restore_current_context | yes | yes | **open** |
-| ReturnAccessError | yes | yes | **open** |
-| ReturnArgumentError | yes | yes | **open** |
-| ReturnAttributeTypeError | yes | yes | **open** |
-| ReturnAttributeValueError | yes | yes | **open** |
-| ReturnAuthenticationError | yes | yes | **open** |
-| ReturnConnectionError | yes | yes | **open** |
-| ReturnControlTypeError | yes | yes | **open** |
-| ReturnControlValueError | yes | yes | **open** |
-| ReturnHandleError | yes | yes | **open** |
-| ReturnInsertionError | yes | yes | **open** |
-| ReturnNoSuchProcedureValueError | yes | yes | **open** |
-| ReturnRangeError | yes | yes | **open** |
-| ReturnScopeTypeError | yes | yes | **open** |
-| ReturnScopeValueError | yes | yes | **open** |
-| ReturnServiceError | yes | yes | **open** |
-| ReturnSessionError | yes | yes | **open** |
-| ReturnSpaceError | yes | yes | **open** |
-| ReturnTransferError | yes | yes | **open** |
-| ReturnUndefinedError | yes | yes | **open** |
-| RPC_End_CleanUp | yes | yes | **open** |
-| RPC_Start | yes | yes | **open** |
-| rpc_Timeout | yes | yes | **open** |
-| save_regs_in_stack | yes |  | **open** |
-| SaveAccelTable | yes | yes | **open** |
-| SaveExtAttributes | yes | yes | **open** |
-| SaveFsSharedMemID | yes | yes | **open** |
-| Search_For_Member |  | yes | **open** |
-| SegViolationSignalHandler | yes | yes | **open** |
-| send_attributes | yes | yes | **open** |
+| put_segment | yes | yes | checked (List: each file in a next segment, empty last; depth, direction, ordering; unreadable subdirectories passed over (tests a_deep_list_gives_each_folder_then_its_contents_walking_each_level_in_the_scopes_direction, a_list_of_depth_zero_gives_nothing_and_a_count_of_zero_sets_no_limit); count overrun at depth>1 not copied) |
+| put_version_in_handle | yes | yes | checked (versions: next is highest+1, a given one that exists InsertionError [fileNotUnique], +/- in pathnames (filing::create, pick; test a_name_the_host_cannot_hold_keeps_its_xerox_name_and_a_second_store_is_version_two)) |
+| raise | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| read_filter | yes | yes | checked (filters (filing::attributes::Filter, leaf, matches; tests in attributes.rs); filter none TRUE not copied) |
+| ReadAccelFile | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| ReadAttributeFile | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| ReadAttributeFilei | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| ReadAttrPrtDebugInfo | yes | yes | n/a (debug and console printing) |
+| ReadEntry | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| real_text_file_p | yes | yes | n/a (not called) |
+| reclaim | yes |  | n/a (memory allocator and garbage collector) |
+| RecordChildPid | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| RecordMainServerPid | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| RecordPid | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| recursive_enumeration | yes | yes | checked (List: each file in a next segment, empty last; depth, direction, ordering; unreadable subdirectories passed over (tests a_deep_list_gives_each_folder_then_its_contents_walking_each_level_in_the_scopes_direction, a_list_of_depth_zero_gives_nothing_and_a_count_of_zero_sets_no_limit); count overrun at depth>1 not copied) |
+| register_file | yes | yes | n/a (not called or log plumbing) |
+| RejectErrorToString |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| release | yes | yes | n/a (not called or log plumbing) |
+| release_context_locks | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| ReleaseAllContextsLocks | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| ReleaseExclusiveImplicitLock | yes | yes | checked (implicit locks per call, fileInUse (Service::implicit; tests another_sessions_exclusive_lock_stops_reading_and_its_share_lock_stops_changing, serialize_checks_read_on_the_tree_before_its_sink_takes_a_null_one_and_stops_at_a_locked_file)) |
+| ReleaseExclusiveLock | yes | yes | checked (handle locks: a session's own never conflict, exclusive/shared fileInUse (Service::lockable; tests a_file_open_in_another_session_is_in_use_for_delete_and_an_exclusive_lock_but_not_in_its_own, change_controls_changes_only_the_controls_it_names)) |
+| ReleaseSharedImplicitLock | yes | yes | checked (implicit locks per call, fileInUse (Service::implicit; tests another_sessions_exclusive_lock_stops_reading_and_its_share_lock_stops_changing, serialize_checks_read_on_the_tree_before_its_sink_takes_a_null_one_and_stops_at_a_locked_file)) |
+| ReleaseSharedLock | yes | yes | checked (handle locks: a session's own never conflict, exclusive/shared fileInUse (Service::lockable; tests a_file_open_in_another_session_is_in_use_for_delete_and_an_exclusive_lock_but_not_in_its_own, change_controls_changes_only_the_controls_it_names)) |
+| remote_address | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| RemoveAttributeFromSequence | yes | yes | n/a (attribute sequence and status helpers) |
+| RemoveEntry | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| RemoveNullAttributesFromSequence | yes | yes | n/a (attribute sequence and status helpers) |
+| RenameHandles | yes | yes | read (handles follow a moved or renamed file (Service::moved)) |
+| reset_continuance_timer | yes | yes | checked (3000 s idle ends the server process and its sessions; Continue 600 s) |
+| ResetFIDInconsistent | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| ResetLogAndFree | yes | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
+| restore_context | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| restore_current_context | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| ReturnAccessError | yes | yes | checked (Filing errors and their arguments (Fail::outcome; every test asserting an abort)) |
+| ReturnArgumentError | yes | yes | n/a (not called) |
+| ReturnAttributeTypeError | yes | yes | checked (Filing errors and their arguments (Fail::outcome; every test asserting an abort)) |
+| ReturnAttributeValueError | yes | yes | checked (Filing errors and their arguments (Fail::outcome; every test asserting an abort)) |
+| ReturnAuthenticationError | yes | yes | checked (Filing errors and their arguments (Fail::outcome; every test asserting an abort)) |
+| ReturnConnectionError | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| ReturnControlTypeError | yes | yes | checked (Filing errors and their arguments (Fail::outcome; every test asserting an abort)) |
+| ReturnControlValueError | yes | yes | checked (Filing errors and their arguments (Fail::outcome; every test asserting an abort)) |
+| ReturnHandleError | yes | yes | checked (Filing errors and their arguments (Fail::outcome; every test asserting an abort)) |
+| ReturnInsertionError | yes | yes | checked (Filing errors and their arguments (Fail::outcome; every test asserting an abort)) |
+| ReturnNoSuchProcedureValueError | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| ReturnRangeError | yes | yes | checked (Filing errors and their arguments (Fail::outcome; every test asserting an abort)) |
+| ReturnScopeTypeError | yes | yes | checked (Filing errors and their arguments (Fail::outcome; every test asserting an abort)) |
+| ReturnScopeValueError | yes | yes | checked (Filing errors and their arguments (Fail::outcome; every test asserting an abort)) |
+| ReturnServiceError | yes | yes | checked (Filing errors and their arguments (Fail::outcome; every test asserting an abort)) |
+| ReturnSessionError | yes | yes | checked (Filing errors and their arguments (Fail::outcome; every test asserting an abort)) |
+| ReturnSpaceError | yes | yes | checked (Filing errors and their arguments (Fail::outcome; every test asserting an abort)) |
+| ReturnTransferError | yes | yes | checked (Filing errors and their arguments (Fail::outcome; every test asserting an abort)) |
+| ReturnUndefinedError | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| RPC_End_CleanUp | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| RPC_Start | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| rpc_Timeout | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| save_regs_in_stack | yes |  | n/a (memory allocator and garbage collector) |
+| SaveAccelTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| SaveExtAttributes | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| SaveFsSharedMemID | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| Search_For_Member |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| SegViolationSignalHandler | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| send_attributes | yes | yes | checked (List: each file in a next segment, empty last; depth, direction, ordering; unreadable subdirectories passed over (tests a_deep_list_gives_each_folder_then_its_contents_walking_each_level_in_the_scopes_direction, a_list_of_depth_zero_gives_nothing_and_a_count_of_zero_sets_no_limit); count overrun at depth>1 not copied) |
 | serialize_file | yes | yes | checked (attributes, content (dir: .XNSDirContent or null), children count; read marked) |
 | server_Filing4_ChangeAttributes | yes |  | **open** |
 | server_Filing4_ChangeControls | yes |  | **open** |
@@ -2097,530 +2097,530 @@ Drongo: src/xns/filing
 | server_Filing4_Serialize | yes |  | **open** |
 | server_Filing4_Store | yes |  | **open** |
 | server_Filing4_UnifyAccessLists | yes |  | **open** |
-| ServerExit | yes | yes | **open** |
-| ServerStart | yes | yes | **open** |
-| set_access_to_defaulted | yes | yes | checked (UnifyAccessLists) |
-| Set_CHS_Address | yes | yes | **open** |
-| set_continuance_timer | yes | yes | **open** |
-| set_des_key_block | yes |  | **open** |
-| set_des_password | yes |  | **open** |
-| set_filedate_from_xns | yes | yes | **open** |
-| set_key | yes |  | **open** |
-| Set_String_To_Lowercase | yes | yes | **open** |
-| SetAccessType | yes | yes | **open** |
-| SetExclusiveImplicitLock | yes | yes | **open** |
-| SetExclusiveLock | yes | yes | **open** |
-| SetFIDInconsistent | yes | yes | **open** |
-| SetFileModeBit | yes | yes | **open** |
-| SetGroupExecBit | yes | yes | **open** |
-| SetNodeLimit | yes | yes | **open** |
-| SetNodePath | yes | yes | **open** |
-| SetNodeSize | yes | yes | **open** |
-| SetSharedImplicitLock | yes | yes | **open** |
-| SetSharedLock | yes | yes | **open** |
-| SetSizeLimit | yes | yes | **open** |
-| SetWorldExecBit | yes | yes | **open** |
-| setxnsuent | yes | yes | **open** |
-| ShiftAttrSeq | yes | yes | **open** |
-| ShowHostAddress | yes | yes | **open** |
-| ShowService | yes | yes | **open** |
-| SigChildSignalHandler | yes | yes | **open** |
-| simple_directory_recursion | yes | yes | **open** |
-| SortAccelTable | yes | yes | **open** |
-| start | yes |  | **open** |
-| StopServiceSignalHandler_Child | yes | yes | **open** |
-| StopServiceSignalHandler_MainServer | yes | yes | **open** |
-| StoreAccelTable | yes | yes | **open** |
-| str_to_bin | yes | yes | **open** |
-| strcmpci | yes | yes | **open** |
-| string_to_property | yes | yes | **open** |
-| StringFromName | yes | yes | **open** |
-| StringToAttr | yes | yes | **open** |
-| StringToItem | yes | yes | **open** |
-| stringtotype | yes | yes | **open** |
-| strinsert | yes | yes | **open** |
-| StripUnixPath | yes | yes | **open** |
-| strong_key_does_not_exists | yes | yes | **open** |
-| strtolower | yes | yes | **open** |
-| strtoupper | yes | yes | **open** |
-| SubtractRootSizes | yes | yes | **open** |
-| SubtreeSizeUtility | yes | yes | **open** |
-| sufficient_hb | yes |  | **open** |
-| SuspiciousXnsNameInEntry | yes | yes | **open** |
-| TableEntryFilename | yes | yes | **open** |
-| TempAttrToOrdering | yes | yes | **open** |
-| termset | yes | yes | **open** |
-| TheOnlyPid | yes | yes | **open** |
-| TimeStampCurrentContext | yes | yes | **open** |
-| tl_mark | yes |  | **open** |
-| tl_mark_all | yes |  | **open** |
-| to_external_handle | yes | yes | **open** |
-| toascii | yes |  | **open** |
-| ToLower |  | yes | **open** |
-| TPN_equal |  | yes | **open** |
-| TraverseSTTree | yes | yes | **open** |
-| typetostring | yes | yes | **open** |
-| unix_raise | yes | yes | **open** |
-| unix_to_xnstime | yes | yes | **open** |
-| UnixToXnsName | yes | yes | **open** |
-| UnixToXnsPathname | yes | yes | **open** |
-| unlock_allocation_table | yes | yes | **open** |
-| unlock_context | yes | yes | **open** |
-| unlock_context_and_allocation | yes | yes | **open** |
-| unlock_current_context | yes | yes | **open** |
-| unlock_father | yes | yes | **open** |
-| unlock_file_locks | yes | yes | **open** |
-| UnMaskPosition | yes | yes | **open** |
-| UnprefixSpecialChars |  | yes | **open** |
-| UnsetFileModeBit | yes | yes | **open** |
-| UnsetGroupExecBit | yes | yes | **open** |
-| UnsetWorldExecBit | yes | yes | **open** |
-| UpdateAccessFromEntry | yes | yes | **open** |
-| UpdateAttributeFile | yes | yes | **open** |
-| UpdateContextAccessRights | yes | yes | **open** |
-| UpdateEntryInAccelTable | yes | yes | **open** |
-| UpdateEntryPosition | yes | yes | **open** |
-| UpdateMembershipCache | yes | yes | **open** |
-| UpdateUnixPathForFileID | yes | yes | **open** |
-| uppercase | yes | yes | **open** |
-| uppercasen | yes | yes | **open** |
-| user_prompt | yes | yes | **open** |
-| UserMatches | yes | yes | **open** |
-| UserToAttr | yes | yes | **open** |
-| verifier_from_context | yes | yes | **open** |
-| verifier_to_context | yes | yes | **open** |
-| VerifyLicence |  | yes | **open** |
-| WeLockedContext | yes | yes | **open** |
-| WriteAttribute | yes | yes | **open** |
-| xns_ctime | yes | yes | **open** |
-| xns_to_unixtime | yes | yes | **open** |
-| XNSCatFF00 | yes | yes | **open** |
-| XnsToUnixPathname | yes | yes | **open** |
-| XOR_64_Bit |  | yes | **open** |
-| xor_block | yes |  | **open** |
+| ServerExit | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| ServerStart | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| set_access_to_defaulted | yes | yes | checked (defaulted lists shown expanded and marked (test a_file_access_list_decides_and_one_without_takes_its_directorys_default, unifying_access_lists_marks_each_file_that_had_its_own_as_modified)) |
+| Set_CHS_Address | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| set_continuance_timer | yes | yes | checked (3000 s idle ends the server process and its sessions; Continue 600 s) |
+| set_des_key_block | yes |  | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| set_des_password | yes |  | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| set_filedate_from_xns | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| set_key | yes |  | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| Set_String_To_Lowercase | yes | yes | n/a (C library and string helpers) |
+| SetAccessType | yes | yes | checked (administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)) |
+| SetExclusiveImplicitLock | yes | yes | checked (implicit locks per call, fileInUse (Service::implicit; tests another_sessions_exclusive_lock_stops_reading_and_its_share_lock_stops_changing, serialize_checks_read_on_the_tree_before_its_sink_takes_a_null_one_and_stops_at_a_locked_file)) |
+| SetExclusiveLock | yes | yes | checked (handle locks: a session's own never conflict, exclusive/shared fileInUse (Service::lockable; tests a_file_open_in_another_session_is_in_use_for_delete_and_an_exclusive_lock_but_not_in_its_own, change_controls_changes_only_the_controls_it_names)) |
+| SetFIDInconsistent | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| SetFileModeBit | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| SetGroupExecBit | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| SetNodeLimit | yes | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| SetNodePath | yes | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| SetNodeSize | yes | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| SetSharedImplicitLock | yes | yes | checked (implicit locks per call, fileInUse (Service::implicit; tests another_sessions_exclusive_lock_stops_reading_and_its_share_lock_stops_changing, serialize_checks_read_on_the_tree_before_its_sink_takes_a_null_one_and_stops_at_a_locked_file)) |
+| SetSharedLock | yes | yes | checked (handle locks: a session's own never conflict, exclusive/shared fileInUse (Service::lockable; tests a_file_open_in_another_session_is_in_use_for_delete_and_an_exclusive_lock_but_not_in_its_own, change_controls_changes_only_the_controls_it_names)) |
+| SetSizeLimit | yes | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| SetWorldExecBit | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| setxnsuent | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| ShiftAttrSeq | yes | yes | n/a (attribute sequence and status helpers) |
+| ShowHostAddress | yes | yes | n/a (debug and console printing) |
+| ShowService | yes | yes | n/a (debug and console printing) |
+| SigChildSignalHandler | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| simple_directory_recursion | yes | yes | checked (UnifyAccessLists, Move and ChangeAttributes over a subtree (test unifying_access_lists_marks_each_file_that_had_its_own_as_modified)) |
+| SortAccelTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| start | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| StopServiceSignalHandler_Child | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| StopServiceSignalHandler_MainServer | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| StoreAccelTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| str_to_bin | yes | yes | n/a (C library and string helpers) |
+| strcmpci | yes | yes | n/a (C library and string helpers) |
+| string_to_property | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| StringFromName | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| StringToAttr | yes | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| StringToItem | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| stringtotype | yes | yes | n/a (C library and string helpers) |
+| strinsert | yes | yes | n/a (C library and string helpers) |
+| StripUnixPath | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| strong_key_does_not_exists | yes | yes | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
+| strtolower | yes | yes | n/a (C library and string helpers) |
+| strtoupper | yes | yes | n/a (C library and string helpers) |
+| SubtractRootSizes | yes | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| SubtreeSizeUtility | yes | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| sufficient_hb | yes |  | n/a (memory allocator and garbage collector) |
+| SuspiciousXnsNameInEntry | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| TableEntryFilename | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| TempAttrToOrdering | yes | yes | read (Serialize normalises ordering and user-name attributes before writing (GetSerAttributes); not traced to values) |
+| termset | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| TheOnlyPid | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| TimeStampCurrentContext | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| tl_mark | yes |  | n/a (memory allocator and garbage collector) |
+| tl_mark_all | yes |  | n/a (memory allocator and garbage collector) |
+| to_external_handle | yes | yes | checked (handles: invalid HandleError [invalid], null where disallowed [nullDisallowed] (Service::handle)) |
+| toascii | yes |  | n/a (C library and string helpers) |
+| ToLower |  | yes | n/a (C library and string helpers) |
+| TPN_equal |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| TraverseSTTree | yes | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| typetostring | yes | yes | n/a (C library and string helpers) |
+| unix_raise | yes | yes | checked (host errno to Filing error (test a_host_error_becomes_the_filing_error_sds_raises_for_it)) |
+| unix_to_xnstime | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| UnixToXnsName | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| UnixToXnsPathname | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| unlock_allocation_table | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| unlock_context | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| unlock_context_and_allocation | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| unlock_current_context | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| unlock_father | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| unlock_file_locks | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| UnMaskPosition | yes | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
+| UnprefixSpecialChars |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| UnsetFileModeBit | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| UnsetGroupExecBit | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| UnsetWorldExecBit | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| UpdateAccessFromEntry | yes | yes | checked (administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)) |
+| UpdateAttributeFile | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| UpdateContextAccessRights | yes | yes | checked (a handle's access control limits its rights (Service::effective; test a_handle_opened_for_reading_only_may_not_write_and_gets_its_controls_back_one_by_one)) |
+| UpdateEntryInAccelTable | yes | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| UpdateEntryPosition | yes | yes | read (children kept in name, date or position order; Drongo orders each listing by the directory's ordering (test a_scope_ordering_orders_each_directory_and_a_descending_one_walks_it_backward)) |
+| UpdateMembershipCache | yes | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| UpdateUnixPathForFileID | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| uppercase | yes | yes | n/a (C library and string helpers) |
+| uppercasen | yes | yes | n/a (C library and string helpers) |
+| user_prompt | yes | yes | n/a (debug and console printing) |
+| UserMatches | yes | yes | checked (administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)) |
+| UserToAttr | yes | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| verifier_from_context | yes | yes | checked (strong verifier kept per session, never refused after Logon (test a_session_is_known_by_its_token_whatever_verifier_comes_with_it)) |
+| verifier_to_context | yes | yes | checked (strong verifier kept per session, never refused after Logon (test a_session_is_known_by_its_token_whatever_verifier_comes_with_it)) |
+| VerifyLicence |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| WeLockedContext | yes | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| WriteAttribute | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| xns_ctime | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| xns_to_unixtime | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| XNSCatFF00 | yes | yes | n/a (C library and string helpers) |
+| XnsToUnixPathname | yes | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| XOR_64_Bit |  | yes | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| xor_block | yes |  | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
 
-## fileservice-fsadm5: File Service administration (SDS 14 fsadm5; SDS 12 fsadmin5 is stripped) (16/1008)
+## fileservice-fsadm5: File Service administration (SDS 14 fsadm5; SDS 12 fsadmin5 is stripped) (732/1008)
 
 Drongo: src/exec/fs.rs, src/volumes.rs
 
 | Function | SDS 12 | SDS 14 | Status |
 |---|---|---|---|
-| AccelFileName |  | yes | **open** |
-| AccessListToAttr |  | yes | **open** |
-| AccessListToAttr4 |  | yes | **open** |
-| AccessListToAttr5 |  | yes | **open** |
+| AccelFileName |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| AccessListToAttr |  | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| AccessListToAttr4 |  | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| AccessListToAttr5 |  | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
 | AccessRightsIndeterminate |  | yes | **open** |
 | AccessRightsInsufficient |  | yes | **open** |
-| AcquireExclusiveImplicitLock |  | yes | **open** |
-| AcquireSharedImplicitLock |  | yes | **open** |
-| add_attr_seq_in_sequence |  | yes | **open** |
-| Add_DBS_SecondaryProperty |  | yes | **open** |
-| AddAccelTable |  | yes | **open** |
+| AcquireExclusiveImplicitLock |  | yes | checked (implicit locks per call, fileInUse (Service::implicit; tests another_sessions_exclusive_lock_stops_reading_and_its_share_lock_stops_changing, serialize_checks_read_on_the_tree_before_its_sink_takes_a_null_one_and_stops_at_a_locked_file)) |
+| AcquireSharedImplicitLock |  | yes | checked (implicit locks per call, fileInUse (Service::implicit; tests another_sessions_exclusive_lock_stops_reading_and_its_share_lock_stops_changing, serialize_checks_read_on_the_tree_before_its_sink_takes_a_null_one_and_stops_at_a_locked_file)) |
+| add_attr_seq_in_sequence |  | yes | n/a (attribute sequence and status helpers) |
+| Add_DBS_SecondaryProperty |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| AddAccelTable |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
 | AddAccessEntry |  | yes | **open** |
-| AddAllExtAttributes |  | yes | **open** |
-| AddAttrInSequence |  | yes | **open** |
-| addAttrSeqInPreallocSequence |  | yes | **open** |
+| AddAllExtAttributes |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| AddAttrInSequence |  | yes | n/a (attribute sequence and status helpers) |
+| addAttrSeqInPreallocSequence |  | yes | n/a (attribute sequence and status helpers) |
 | AddDesktopInSequence |  | yes | **open** |
-| AddEntryChangeAttr |  | yes | **open** |
-| AddEntryCopy |  | yes | **open** |
-| AddEntryCreate |  | yes | **open** |
-| AddEntryDelete |  | yes | **open** |
-| AddEntryDeserialize |  | yes | **open** |
-| AddEntryInAccelTable |  | yes | **open** |
-| AddEntryInTable |  | yes | **open** |
-| AddEntryInternal |  | yes | **open** |
-| AddEntryMove |  | yes | **open** |
-| AddEntryRename |  | yes | **open** |
-| AddEntryStore |  | yes | **open** |
+| AddEntryChangeAttr |  | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
+| AddEntryCopy |  | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
+| AddEntryCreate |  | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
+| AddEntryDelete |  | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
+| AddEntryDeserialize |  | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
+| AddEntryInAccelTable |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| AddEntryInTable |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| AddEntryInternal |  | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
+| AddEntryMove |  | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
+| AddEntryRename |  | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
+| AddEntryStore |  | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
 | AddFileDrawerInSequence |  | yes | **open** |
-| AddFileInAccelTable |  | yes | **open** |
-| AddGroupPropertyID |  | yes | **open** |
-| AddMember |  | yes | **open** |
+| AddFileInAccelTable |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| AddGroupPropertyID |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| AddMember |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
 | AddName |  | yes | **open** |
-| AddRandomDiscrAttribute |  | yes | **open** |
+| AddRandomDiscrAttribute |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | AddVolumeInSequence |  | yes | **open** |
-| alloc_context |  | yes | **open** |
-| alloc_file_handle |  | yes | **open** |
-| alloc_file_handle0 |  | yes | **open** |
-| alloc_internal_file_handle |  | yes | **open** |
-| Allocate |  | yes | **open** |
-| Allocate_Sequence_of_Unspecified |  | yes | **open** |
-| AllocateSTNode |  | yes | **open** |
-| ASCIItoInteger |  | yes | **open** |
+| alloc_context |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| alloc_file_handle |  | yes | checked (handles: invalid HandleError [invalid], null where disallowed [nullDisallowed] (Service::handle)) |
+| alloc_file_handle0 |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| alloc_internal_file_handle |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| Allocate |  | yes | n/a (memory allocator and garbage collector) |
+| Allocate_Sequence_of_Unspecified |  | yes | n/a (memory allocator and garbage collector) |
+| AllocateSTNode |  | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| ASCIItoInteger |  | yes | n/a (C library and string helpers) |
 | AssemblePermissionString |  | yes | **open** |
-| AssignNewPositionsForDir |  | yes | **open** |
-| AssignNewPositionsForTable |  | yes | **open** |
-| ATH_BUILD_KEY |  | yes | **open** |
-| ATH_DECRYPT_CBCC |  | yes | **open** |
-| ATH_ENCRYPT_CBCC |  | yes | **open** |
-| ATH_ENCRYPT_ECB |  | yes | **open** |
-| ATH_SET_ODD_PARITY |  | yes | **open** |
-| atoib |  | yes | **open** |
+| AssignNewPositionsForDir |  | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
+| AssignNewPositionsForTable |  | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
+| ATH_BUILD_KEY |  | yes | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| ATH_DECRYPT_CBCC |  | yes | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| ATH_ENCRYPT_CBCC |  | yes | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| ATH_ENCRYPT_ECB |  | yes | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| ATH_SET_ODD_PARITY |  | yes | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| atoib |  | yes | n/a (C library and string helpers) |
 | AttachContextArea |  | yes | **open** |
-| AttrDirAccess |  | yes | **open** |
+| AttrDirAccess |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | AttrDirExists |  | yes | **open** |
-| AttrDirName |  | yes | **open** |
-| AttrFileAccess |  | yes | **open** |
-| AttrFileName |  | yes | **open** |
+| AttrDirName |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| AttrFileAccess |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| AttrFileName |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | attribute_file_p |  | yes | n/a (SDS attribute files; Drongo keeps attributes in .xns-attributes, hidden as clutter) |
-| attribute_here |  | yes | **open** |
-| AttributeFileDate |  | yes | **open** |
-| AttrInAccelFile |  | yes | **open** |
-| AttrToAccessList |  | yes | **open** |
-| AttrToAccessList4 |  | yes | **open** |
-| AttrToAccessList5 |  | yes | **open** |
-| AttrToBoolean |  | yes | **open** |
-| AttrToCardinal |  | yes | **open** |
-| AttrToCHNameString |  | yes | **open** |
-| AttrToFileID |  | yes | **open** |
-| AttrToLongCardinal |  | yes | **open** |
-| AttrToOrdering |  | yes | **open** |
-| AttrToPosition |  | yes | **open** |
-| AttrToString |  | yes | **open** |
-| AttrToUser |  | yes | **open** |
-| AttrTypeInSequence |  | yes | **open** |
-| Authentication2_ChangeSimpleKey |  | yes | **open** |
-| Authentication2_ChangeStrongKey |  | yes | **open** |
-| Authentication2_CheckSimpleCredentials |  | yes | **open** |
-| Authentication2_CreateSimpleKey |  | yes | **open** |
-| Authentication2_CreateStrongKey |  | yes | **open** |
-| Authentication2_DeleteSimpleKey |  | yes | **open** |
-| Authentication2_DeleteStrongKey |  | yes | **open** |
-| Authentication2_GetStrongCredentials |  | yes | **open** |
-| BackoutChanges |  | yes | **open** |
-| bd_check |  | yes | **open** |
-| bdt_error |  | yes | **open** |
-| bdt_sink_servers |  | yes | **open** |
-| bdt_source_group_propid |  | yes | **open** |
-| bdt_termination_procedure |  | yes | **open** |
-| BooleanToAttr |  | yes | **open** |
-| BroadcastForServers |  | yes | **open** |
-| BuildAccelTable |  | yes | **open** |
-| BuildSTTree |  | yes | **open** |
-| BusErrorSignalHandler |  | yes | **open** |
-| Bytes_Copy |  | yes | **open** |
-| Cache_Online_CHS_Addresses |  | yes | **open** |
-| Cache_Sink_Doms |  | yes | **open** |
-| Cache_Sink_Members |  | yes | **open** |
-| Cache_Sink_Objects |  | yes | **open** |
-| Cache_Sink_Orgs |  | yes | **open** |
-| Caching_CHSMembers |  | yes | **open** |
-| Caching_Domains |  | yes | **open** |
-| Caching_Members |  | yes | **open** |
-| Caching_Objects |  | yes | **open** |
-| Caching_Organizations |  | yes | **open** |
-| Caching_Servers |  | yes | **open** |
-| Caching_Services |  | yes | **open** |
-| cancel_continuance_timer |  | yes | **open** |
-| CardinalToAttr |  | yes | **open** |
-| ch_name_from_strings |  | yes | **open** |
-| CH_NameToString |  | yes | **open** |
-| CH_StringToName |  | yes | **open** |
+| attribute_here |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| AttributeFileDate |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| AttrInAccelFile |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| AttrToAccessList |  | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| AttrToAccessList4 |  | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| AttrToAccessList5 |  | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| AttrToBoolean |  | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| AttrToCardinal |  | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| AttrToCHNameString |  | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| AttrToFileID |  | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| AttrToLongCardinal |  | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| AttrToOrdering |  | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| AttrToPosition |  | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| AttrToString |  | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| AttrToUser |  | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| AttrTypeInSequence |  | yes | n/a (attribute sequence and status helpers) |
+| Authentication2_ChangeSimpleKey |  | yes | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
+| Authentication2_ChangeStrongKey |  | yes | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
+| Authentication2_CheckSimpleCredentials |  | yes | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
+| Authentication2_CreateSimpleKey |  | yes | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
+| Authentication2_CreateStrongKey |  | yes | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
+| Authentication2_DeleteSimpleKey |  | yes | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
+| Authentication2_DeleteStrongKey |  | yes | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
+| Authentication2_GetStrongCredentials |  | yes | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
+| BackoutChanges |  | yes | checked (a failed Store or Deserialize leaves nothing (test a_store_larger_than_memory_bulk_data_goes_to_disk_whole_and_an_abandoned_one_leaves_nothing)) |
+| bd_check |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| bdt_error |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| bdt_sink_servers |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| bdt_source_group_propid |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| bdt_termination_procedure |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| BooleanToAttr |  | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| BroadcastForServers |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| BuildAccelTable |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| BuildSTTree |  | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| BusErrorSignalHandler |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| Bytes_Copy |  | yes | n/a (C library and string helpers) |
+| Cache_Online_CHS_Addresses |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Cache_Sink_Doms |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Cache_Sink_Members |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Cache_Sink_Objects |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Cache_Sink_Orgs |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Caching_CHSMembers |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Caching_Domains |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Caching_Members |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Caching_Objects |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Caching_Organizations |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Caching_Servers |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Caching_Services |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| cancel_continuance_timer |  | yes | checked (3000 s idle ends the server process and its sessions; Continue 600 s) |
+| CardinalToAttr |  | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| ch_name_from_strings |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| CH_NameToString |  | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| CH_StringToName |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
 | ChangeAdministratorPrivileges |  | yes | **open** |
-| ChangeAttribute |  | yes | **open** |
-| ChangeAttributesInAccelTable |  | yes | **open** |
-| ChangeAttrInSequence |  | yes | **open** |
-| ChangeEntry |  | yes | **open** |
-| ChangeExtAttribute |  | yes | **open** |
+| ChangeAttribute |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| ChangeAttributesInAccelTable |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| ChangeAttrInSequence |  | yes | n/a (attribute sequence and status helpers) |
+| ChangeEntry |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| ChangeExtAttribute |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | ChangeFileDrawer |  | yes | **open** |
-| ChangeLock |  | yes | **open** |
-| ChangeMultiAttributes |  | yes | **open** |
-| ChangeMultiExtAttributes |  | yes | **open** |
-| ChangeOrderingFieldInAccelTable |  | yes | **open** |
-| ChangeValue |  | yes | **open** |
+| ChangeLock |  | yes | checked (handle locks: a session's own never conflict, exclusive/shared fileInUse (Service::lockable; tests a_file_open_in_another_session_is_in_use_for_delete_and_an_exclusive_lock_but_not_in_its_own, change_controls_changes_only_the_controls_it_names)) |
+| ChangeMultiAttributes |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| ChangeMultiExtAttributes |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| ChangeOrderingFieldInAccelTable |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| ChangeValue |  | yes | n/a (not called or log plumbing) |
 | ChangeVolumeName |  | yes | **open** |
 | ChangeVolumeState |  | yes | **open** |
 | CharTranslation_Iso_To_Xerox |  | yes | **open** |
 | CharTranslation_Xerox_To_Iso |  | yes | **open** |
-| check_child_process_global_data |  | yes | **open** |
-| check_configuration_file |  | yes | **open** |
-| check_configuration_file_time |  | yes | **open** |
+| check_child_process_global_data |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| check_configuration_file |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| check_configuration_file_time |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | Check_deb_out |  | yes | **open** |
-| check_not_failure |  | yes | **open** |
+| check_not_failure |  | yes | n/a (attribute sequence and status helpers) |
 | check_session |  | yes | checked (token only, verifier not checked; 3000 s idle (set_continuance_timer)) |
-| CheckAccelTableAttrs |  | yes | **open** |
-| CheckAccessControl |  | yes | **open** |
-| CheckAccessList |  | yes | **open** |
-| CheckAccessListAliases |  | yes | **open** |
-| CheckAccessListGroups |  | yes | **open** |
-| CheckAccessListNames |  | yes | **open** |
-| CheckAccessRights |  | yes | checked (names then groups) |
-| CheckAccessRightsToSubtree |  | yes | checked (Copy, Serialize) |
-| checkAllChildrenPids |  | yes | **open** |
+| CheckAccelTableAttrs |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| CheckAccessControl |  | yes | checked (a handle's access control limits its rights (Service::effective; test a_handle_opened_for_reading_only_may_not_write_and_gets_its_controls_back_one_by_one)) |
+| CheckAccessList |  | yes | checked (administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)) |
+| CheckAccessListAliases |  | yes | n/a (not called (aliases resolved by IsMemberOfGroup)) |
+| CheckAccessListGroups |  | yes | checked (administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)) |
+| CheckAccessListNames |  | yes | checked (administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)) |
+| CheckAccessRights |  | yes | checked (administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)) |
+| CheckAccessRightsToSubtree |  | yes | checked (read on a whole subtree for Copy and Serialize (Service::require_subtree)) |
+| checkAllChildrenPids |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
 | CheckAndDeleteAttrFiles |  | yes | **open** |
 | CheckAttribute |  | yes | checked (no value: AttributeValueError [disallowed, type]) |
-| CheckChildrenPids |  | yes | **open** |
-| CheckEffectiveAccess |  | yes | checked (file list, else parent default, domain administrator all) |
-| CheckEntryPosition |  | yes | **open** |
-| CheckFIDtableEntry |  | yes | **open** |
-| CheckFileSizeConsistency |  | yes | **open** |
+| CheckChildrenPids |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| CheckEffectiveAccess |  | yes | checked (a handle's access control limits its rights (Service::effective; test a_handle_opened_for_reading_only_may_not_write_and_gets_its_controls_back_one_by_one)) |
+| CheckEntryPosition |  | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
+| CheckFIDtableEntry |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| CheckFileSizeConsistency |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | CheckForEmptyVolume |  | yes | **open** |
-| CheckFsSharedMemID |  | yes | **open** |
-| CheckGracePeriod |  | yes | **open** |
-| CheckMainServersPids |  | yes | **open** |
-| CheckMembershipCache |  | yes | **open** |
-| CheckoutLicense |  | yes | **open** |
-| CheckPids |  | yes | **open** |
-| CheckPointAccelTable |  | yes | **open** |
-| CheckPositionsInDir |  | yes | **open** |
+| CheckFsSharedMemID |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| CheckGracePeriod |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| CheckMainServersPids |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| CheckMembershipCache |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| CheckoutLicense |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| CheckPids |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| CheckPointAccelTable |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| CheckPositionsInDir |  | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
 | CheckScavenge |  | yes | **open** |
-| CheckSimpleCredsWithAuthServer |  | yes | **open** |
-| CheckUnixAccessRights |  | yes | **open** |
+| CheckSimpleCredsWithAuthServer |  | yes | read (simple credentials checked with the Authentication Service, distinguished name from the Clearinghouse; Drongo checks in-process (ProcessSimpleAuth)) |
+| CheckUnixAccessRights |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | CheckVolumeRegistration |  | yes | **open** |
 | CheckWildcardValidity |  | yes | **open** |
-| CheckXNSAccessRights |  | yes | checked (defaulting up to the drawer) |
-| ChekAccelFileAttrSeq |  | yes | **open** |
-| childProcessTermination |  | yes | **open** |
-| CHServers_To_Address |  | yes | **open** |
-| CleanChildPid |  | yes | **open** |
-| CleanInternalHandles |  | yes | **open** |
-| CleanMainServerPid |  | yes | **open** |
-| CleanPid |  | yes | **open** |
-| Clear_Bytes |  | yes | **open** |
-| ClearAccelTable |  | yes | **open** |
+| CheckXNSAccessRights |  | yes | checked (administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)) |
+| ChekAccelFileAttrSeq |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| childProcessTermination |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| CHServers_To_Address |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| CleanChildPid |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| CleanInternalHandles |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| CleanMainServerPid |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| CleanPid |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| Clear_Bytes |  | yes | n/a (C library and string helpers) |
+| ClearAccelTable |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
 | ClearChNameList |  | yes | **open** |
-| ClearDirTable |  | yes | **open** |
-| Clearinghouse3_AddGroupProperty |  | yes | **open** |
-| Clearinghouse3_AddItemProperty |  | yes | **open** |
-| Clearinghouse3_AddMember |  | yes | **open** |
-| Clearinghouse3_AddSelf |  | yes | **open** |
-| Clearinghouse3_ChangeItem |  | yes | **open** |
-| Clearinghouse3_CreateAlias |  | yes | **open** |
-| Clearinghouse3_CreateObject |  | yes | **open** |
-| Clearinghouse3_DeleteAlias |  | yes | **open** |
-| Clearinghouse3_DeleteMember |  | yes | **open** |
-| Clearinghouse3_DeleteObject |  | yes | **open** |
-| Clearinghouse3_DeleteProperty |  | yes | **open** |
-| Clearinghouse3_DeleteSelf |  | yes | **open** |
-| Clearinghouse3_IsMember |  | yes | **open** |
-| Clearinghouse3_ListAliases |  | yes | **open** |
-| Clearinghouse3_ListAliasesOf |  | yes | **open** |
-| Clearinghouse3_ListDomains |  | yes | **open** |
-| Clearinghouse3_ListDomainsServed |  | yes | **open** |
-| Clearinghouse3_ListObjects |  | yes | **open** |
-| Clearinghouse3_ListOrganizations |  | yes | **open** |
-| Clearinghouse3_ListProperties |  | yes | **open** |
-| Clearinghouse3_LookupObject |  | yes | **open** |
-| Clearinghouse3_RetrieveAddresses |  | yes | **open** |
-| Clearinghouse3_RetrieveItem |  | yes | **open** |
-| Clearinghouse3_RetrieveMembers |  | yes | **open** |
-| ClearinghouseNameDefault |  | yes | **open** |
-| CloseAccelTable |  | yes | **open** |
-| CloseFIDtable |  | yes | **open** |
+| ClearDirTable |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| Clearinghouse3_AddGroupProperty |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_AddItemProperty |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_AddMember |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_AddSelf |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_ChangeItem |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_CreateAlias |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_CreateObject |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_DeleteAlias |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_DeleteMember |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_DeleteObject |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_DeleteProperty |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_DeleteSelf |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_IsMember |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_ListAliases |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_ListAliasesOf |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_ListDomains |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_ListDomainsServed |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_ListObjects |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_ListOrganizations |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_ListProperties |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_LookupObject |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_RetrieveAddresses |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_RetrieveItem |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Clearinghouse3_RetrieveMembers |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| ClearinghouseNameDefault |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| CloseAccelTable |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| CloseFIDtable |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | CloseFileHandle |  | yes | **open** |
 | CloseFilingSession |  | yes | **open** |
-| cmpFID |  | yes | **open** |
+| cmpFID |  | yes | n/a (C library and string helpers) |
 | CmpNsAddr |  | yes | **open** |
-| CmpnUnspecified |  | yes | **open** |
+| CmpnUnspecified |  | yes | n/a (C library and string helpers) |
 | CompactFidTable |  | yes | **open** |
 | CompactVolFidTable |  | yes | **open** |
-| Compare_Lower_String |  | yes | **open** |
-| Compare_NSAddresses |  | yes | **open** |
-| Compare_Server_With_Service |  | yes | **open** |
-| Compare_Upper_String |  | yes | **open** |
-| CompareMemberShip |  | yes | **open** |
-| ComparePosition |  | yes | **open** |
-| ComparePositionAttributes |  | yes | **open** |
-| CompleteAccelTable |  | yes | **open** |
-| CompNameInAttrSequences |  | yes | **open** |
-| CompStringAttributesCaseI |  | yes | **open** |
-| compute_checksum |  | yes | **open** |
+| Compare_Lower_String |  | yes | n/a (C library and string helpers) |
+| Compare_NSAddresses |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Compare_Server_With_Service |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Compare_Upper_String |  | yes | n/a (C library and string helpers) |
+| CompareMemberShip |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| ComparePosition |  | yes | read (children kept in name, date or position order; Drongo orders each listing by the directory's ordering (test a_scope_ordering_orders_each_directory_and_a_descending_one_walks_it_backward)) |
+| ComparePositionAttributes |  | yes | read (children kept in name, date or position order; Drongo orders each listing by the directory's ordering (test a_scope_ordering_orders_each_directory_and_a_descending_one_walks_it_backward)) |
+| CompleteAccelTable |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| CompNameInAttrSequences |  | yes | n/a (attribute sequence and status helpers) |
+| CompStringAttributesCaseI |  | yes | n/a (attribute sequence and status helpers) |
+| compute_checksum |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | ComputeGMTOffset |  | yes | **open** |
-| ComputePosition |  | yes | **open** |
-| ConnectToNextCHS |  | yes | **open** |
-| ConnectToNextCHServers |  | yes | **open** |
-| console_message |  | yes | **open** |
-| continuance_expiration |  | yes | **open** |
+| ComputePosition |  | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
+| ConnectToNextCHS |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| ConnectToNextCHServers |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| console_message |  | yes | n/a (debug and console printing) |
+| continuance_expiration |  | yes | checked (3000 s idle ends the server process and its sessions; Continue 600 s) |
 | ConvAccessListToExt |  | yes | **open** |
 | ConvAccessListToInt |  | yes | **open** |
 | convert_access_entry_4to5 |  | yes | checked (Filing 4 access set word) |
 | convert_access_entry_5to4 |  | yes | checked (Filing 4 access set word) |
-| Convert_ASCII_TO_XCC |  | yes | **open** |
-| convert_attribute_access_4to5 |  | yes | **open** |
-| convert_attribute_access_5to4 |  | yes | **open** |
+| Convert_ASCII_TO_XCC |  | yes | n/a (password hashing helper) |
+| convert_attribute_access_4to5 |  | yes | checked (Filing 4 access sets and page sizes (test a_filing_4_client_gets_access_sets_and_sizes_in_pages)) |
+| convert_attribute_access_5to4 |  | yes | checked (Filing 4 access sets and page sizes (test a_filing_4_client_gets_access_sets_and_sizes_in_pages)) |
 | convert_attribute_size_4to5 |  | yes | checked (pages) |
 | convert_attribute_size_5to4 |  | yes | checked (pages, rounded up) |
-| convert_attributes_4to5 |  | yes | **open** |
-| convert_attributes_5to4 |  | yes | **open** |
-| Convert_String_Pas_To_Blocks |  | yes | **open** |
+| convert_attributes_4to5 |  | yes | checked (Filing 4 access sets and page sizes (test a_filing_4_client_gets_access_sets_and_sizes_in_pages)) |
+| convert_attributes_5to4 |  | yes | checked (Filing 4 access sets and page sizes (test a_filing_4_client_gets_access_sets_and_sizes_in_pages)) |
+| Convert_String_Pas_To_Blocks |  | yes | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
 | ConvertTime |  | yes | **open** |
-| copy_string |  | yes | **open** |
-| CopyAttribute |  | yes | **open** |
-| CopyKnownAccessTypes |  | yes | **open** |
+| copy_string |  | yes | n/a (C library and string helpers) |
+| CopyAttribute |  | yes | n/a (attribute sequence and status helpers) |
+| CopyKnownAccessTypes |  | yes | checked (administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)) |
 | CountEntries |  | yes | **open** |
-| cour_addr_req |  | yes | **open** |
-| cour_bdt_finish |  | yes | **open** |
-| cour_bdt_fork |  | yes | **open** |
-| cour_begin_passthru |  | yes | **open** |
-| cour_begin_passthru_when_idle |  | yes | **open** |
-| cour_client_request |  | yes | **open** |
-| cour_close_conn |  | yes | **open** |
-| cour_close_other_conns |  | yes | **open** |
-| cour_del_value |  | yes | **open** |
-| cour_end_passthru |  | yes | **open** |
-| cour_enter_service |  | yes | **open** |
-| cour_establish_conn |  | yes | **open** |
-| cour_establish_service |  | yes | **open** |
-| cour_get_ret |  | yes | **open** |
-| cour_get_value |  | yes | **open** |
-| cour_handoff_fork |  | yes | **open** |
-| cour_open_fd |  | yes | **open** |
-| cour_poll_service |  | yes | **open** |
-| cour_quit_service |  | yes | **open** |
-| cour_raise |  | yes | **open** |
-| cour_raise_system_error |  | yes | **open** |
-| cour_register_helper |  | yes | **open** |
-| cour_rem_addr_req |  | yes | **open** |
-| cour_reset_uid |  | yes | **open** |
-| Cour_Retrieve_Item |  | yes | **open** |
-| cour_retrieve_item |  | yes | **open** |
-| cour_send_call |  | yes | **open** |
-| cour_send_call_get_ret |  | yes | **open** |
-| cour_send_noproc_return |  | yes | **open** |
-| cour_send_return |  | yes | **open** |
-| cour_server_countdown |  | yes | **open** |
-| cour_set_value |  | yes | **open** |
-| cour_special_handoff_fork |  | yes | **open** |
-| cour_timer |  | yes | **open** |
-| CpynUnspecified |  | yes | **open** |
+| cour_addr_req |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_bdt_finish |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_bdt_fork |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_begin_passthru |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_begin_passthru_when_idle |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_client_request |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_close_conn |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_close_other_conns |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_del_value |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_end_passthru |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_enter_service |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_establish_conn |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_establish_service |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_get_ret |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_get_value |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_handoff_fork |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_open_fd |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_poll_service |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_quit_service |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_raise |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_raise_system_error |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_register_helper |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_rem_addr_req |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_reset_uid |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_retrieve_item |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Cour_Retrieve_Item |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_send_call |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_send_call_get_ret |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_send_noproc_return |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_send_return |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_server_countdown |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_set_value |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_special_handoff_fork |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_timer |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| CpynUnspecified |  | yes | n/a (C library and string helpers) |
 | CpySessionStruct |  | yes | **open** |
-| CrashSignalHandler |  | yes | **open** |
-| Create_Strong_Key_From_Pas |  | yes | **open** |
-| Create_Strong_Service_Pas |  | yes | **open** |
+| CrashSignalHandler |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| Create_Strong_Key_From_Pas |  | yes | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| Create_Strong_Service_Pas |  | yes | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
 | CreateClientStrongKey |  | yes | **open** |
 | CreateDesktopsDirAttributes |  | yes | **open** |
-| CreateEmptyAttrFile |  | yes | **open** |
+| CreateEmptyAttrFile |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | CreateEmptyOplog |  | yes | **open** |
 | CreateFidTable |  | yes | **open** |
 | CreateFileDrawer |  | yes | **open** |
-| CreateUserGroup |  | yes | **open** |
+| CreateUserGroup |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
 | CreateVolume |  | yes | **open** |
 | CreateVolumeAttributes |  | yes | **open** |
 | ctrlcHandler |  | yes | **open** |
-| Deallocate |  | yes | **open** |
-| DebugAttributeSequence |  | yes | **open** |
-| decrement_bdt_count |  | yes | **open** |
-| DegradeLock |  | yes | **open** |
+| Deallocate |  | yes | n/a (memory allocator and garbage collector) |
+| DebugAttributeSequence |  | yes | n/a (debug and console printing) |
+| decrement_bdt_count |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| DegradeLock |  | yes | checked (handle locks: a session's own never conflict, exclusive/shared fileInUse (Service::lockable; tests a_file_open_in_another_session_is_in_use_for_delete_and_an_exclusive_lock_but_not_in_its_own, change_controls_changes_only_the_controls_it_names)) |
 | DelChar |  | yes | **open** |
 | DeleteAttrFiles |  | yes | **open** |
 | DeleteDesktop |  | yes | **open** |
-| DeleteEntry |  | yes | **open** |
-| DeleteEntryInAccelTable |  | yes | **open** |
-| DeleteEntryInternal |  | yes | **open** |
+| DeleteEntry |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| DeleteEntryInAccelTable |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| DeleteEntryInternal |  | yes | checked (Delete: what the caller may write goes, the rest stays (test deleting_a_folder_removes_what_the_caller_may_write_and_keeps_the_rest_with_the_folder)) |
 | DeleteExtraAttrFiles |  | yes | **open** |
 | DeleteFidTable |  | yes | **open** |
 | DeleteFile |  | yes | **open** |
 | DeleteFileDrawer |  | yes | **open** |
-| DeleteFileID |  | yes | **open** |
-| DeleteFileIDFromPath |  | yes | **open** |
-| DeleteFileInAccFile |  | yes | **open** |
+| DeleteFileID |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| DeleteFileIDFromPath |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| DeleteFileInAccFile |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
 | DeleteFileTree |  | yes | **open** |
-| DeleteMember |  | yes | **open** |
+| DeleteMember |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
 | DeleteObject |  | yes | **open** |
 | DeleteOpLog |  | yes | **open** |
-| DeletePartiallyCreatedFiles |  | yes | **open** |
-| DeleteSingleEntry |  | yes | **open** |
-| DeleteSubTree |  | yes | **open** |
-| DeleteTree |  | yes | **open** |
+| DeletePartiallyCreatedFiles |  | yes | checked (a failed Store or Deserialize leaves nothing (test a_store_larger_than_memory_bulk_data_goes_to_disk_whole_and_an_abandoned_one_leaves_nothing)) |
+| DeleteSingleEntry |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| DeleteSubTree |  | yes | checked (Delete: what the caller may write goes, the rest stays (test deleting_a_folder_removes_what_the_caller_may_write_and_keeps_the_rest_with_the_folder)) |
+| DeleteTree |  | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
 | DeleteVolume |  | yes | **open** |
 | DestroyContextArea |  | yes | **open** |
-| DetachChildServer |  | yes | **open** |
-| DisplayAccessEntry |  | yes | **open** |
-| DisplayAccessList |  | yes | **open** |
-| DisplayAccessType |  | yes | **open** |
+| DetachChildServer |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| DisplayAccessEntry |  | yes | n/a (debug and console printing) |
+| DisplayAccessList |  | yes | n/a (debug and console printing) |
+| DisplayAccessType |  | yes | n/a (debug and console printing) |
 | DisplayActivity |  | yes | **open** |
-| DisplayAttribute |  | yes | **open** |
-| DisplayAttributeFile |  | yes | **open** |
-| DisplayAttributeInFile |  | yes | **open** |
-| DisplayAttributeSequence |  | yes | **open** |
+| DisplayAttribute |  | yes | n/a (debug and console printing) |
+| DisplayAttributeFile |  | yes | n/a (debug and console printing) |
+| DisplayAttributeInFile |  | yes | n/a (debug and console printing) |
+| DisplayAttributeSequence |  | yes | n/a (debug and console printing) |
 | displayChoices |  | yes | **open** |
 | DisplayDesktopInfo |  | yes | **open** |
 | DisplayVolumeInfo |  | yes | **open** |
-| DomainNameFromString |  | yes | **open** |
-| DuplicateAttribute |  | yes | **open** |
-| DuplicateAttrSequence |  | yes | **open** |
-| DuplicatePosition |  | yes | **open** |
+| DomainNameFromString |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| DuplicateAttribute |  | yes | n/a (attribute sequence and status helpers) |
+| DuplicateAttrSequence |  | yes | n/a (attribute sequence and status helpers) |
+| DuplicatePosition |  | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
 | EmptyOperationLog |  | yes | **open** |
 | EmStopServiceCmd |  | yes | **open** |
-| EndRPCCheckPointAccelTable |  | yes | **open** |
-| equal_verifier |  | yes | **open** |
+| EndRPCCheckPointAccelTable |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| equal_verifier |  | yes | checked (strong verifier kept per session, never refused after Logon (test a_session_is_known_by_its_token_whatever_verifier_comes_with_it)) |
 | ErrorInd |  | yes | **open** |
 | examDefault |  | yes | **open** |
 | excmd_service |  | yes | **open** |
-| ExistInAccelTable |  | yes | **open** |
-| Expand_DomainName |  | yes | **open** |
-| Expand_Name |  | yes | **open** |
-| ExpandDefaultedAccessListAttr |  | yes | checked (defaulted lists shown expanded) |
-| ExpandUnixPath |  | yes | **open** |
-| ExtractAttributeFromSequence |  | yes | **open** |
+| ExistInAccelTable |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| Expand_DomainName |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Expand_Name |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| ExpandDefaultedAccessListAttr |  | yes | checked (defaulted lists shown expanded and marked (test a_file_access_list_decides_and_one_without_takes_its_directorys_default, unifying_access_lists_marks_each_file_that_had_its_own_as_modified)) |
+| ExpandUnixPath |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| ExtractAttributeFromSequence |  | yes | n/a (attribute sequence and status helpers) |
 | ExtractNames |  | yes | **open** |
-| FetchExtAttribute |  | yes | **open** |
-| FileDate |  | yes | **open** |
-| FileDirName |  | yes | **open** |
-| FileExists |  | yes | **open** |
+| FetchExtAttribute |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| FileDate |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| FileDirName |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | fileExists |  | yes | **open** |
-| FileIDToAttr |  | yes | **open** |
+| FileExists |  | yes | **open** |
+| FileIDToAttr |  | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
 | FileInUse |  | yes | **open** |
-| FileNameFromPathname |  | yes | **open** |
+| FileNameFromPathname |  | yes | checked (Open by fileID, name and version, pathname (Service::identify, parse_pathname; test open_in_a_directory_needs_a_name_pathname_or_file_id_and_passes_over_other_attributes, a_file_id_opens_its_file_whatever_parent_id_comes_with_it)) |
 | FileNotFound |  | yes | **open** |
-| Filing5_ChangeAttributes |  | yes | **open** |
-| Filing5_ChangeControls |  | yes | **open** |
-| Filing5_Close |  | yes | **open** |
-| Filing5_Continue |  | yes | **open** |
-| Filing5_Copy |  | yes | **open** |
-| Filing5_Create |  | yes | **open** |
-| Filing5_Delete |  | yes | **open** |
-| Filing5_Deserialize |  | yes | **open** |
-| Filing5_Find |  | yes | **open** |
-| Filing5_GetAttributes |  | yes | **open** |
-| Filing5_GetControls |  | yes | **open** |
-| Filing5_List |  | yes | **open** |
-| Filing5_Logoff |  | yes | **open** |
-| Filing5_Logon |  | yes | **open** |
-| Filing5_Move |  | yes | **open** |
-| Filing5_Open |  | yes | **open** |
-| Filing5_Replace |  | yes | **open** |
-| Filing5_ReplaceBytes |  | yes | **open** |
-| Filing5_Retrieve |  | yes | **open** |
-| Filing5_RetrieveBytes |  | yes | **open** |
-| Filing5_Serialize |  | yes | **open** |
-| Filing5_Store |  | yes | **open** |
-| Filing5_UnifyAccessLists |  | yes | **open** |
-| FillupStrWithChsName |  | yes | **open** |
-| FilterAttrSequence |  | yes | **open** |
-| find_address |  | yes | **open** |
-| Find_CHS_CB_From_NSAddress |  | yes | **open** |
-| Find_CHServer_CB_From_Name |  | yes | **open** |
-| Find_Domain_CB |  | yes | **open** |
-| Find_Organization_CB |  | yes | **open** |
-| Find_Server_CB_From_Name |  | yes | **open** |
-| Find_Server_CB_From_NSAddress |  | yes | **open** |
-| Find_Service_CB_From_Name |  | yes | **open** |
-| Find_Service_CB_From_NSAddress |  | yes | **open** |
-| FindAccelTable |  | yes | **open** |
+| Filing5_ChangeAttributes |  | yes | n/a (Filing client stubs linked in, not called by the server) |
+| Filing5_ChangeControls |  | yes | n/a (Filing client stubs linked in, not called by the server) |
+| Filing5_Close |  | yes | n/a (Filing client stubs linked in, not called by the server) |
+| Filing5_Continue |  | yes | n/a (Filing client stubs linked in, not called by the server) |
+| Filing5_Copy |  | yes | n/a (Filing client stubs linked in, not called by the server) |
+| Filing5_Create |  | yes | n/a (Filing client stubs linked in, not called by the server) |
+| Filing5_Delete |  | yes | n/a (Filing client stubs linked in, not called by the server) |
+| Filing5_Deserialize |  | yes | n/a (Filing client stubs linked in, not called by the server) |
+| Filing5_Find |  | yes | n/a (Filing client stubs linked in, not called by the server) |
+| Filing5_GetAttributes |  | yes | n/a (Filing client stubs linked in, not called by the server) |
+| Filing5_GetControls |  | yes | n/a (Filing client stubs linked in, not called by the server) |
+| Filing5_List |  | yes | n/a (Filing client stubs linked in, not called by the server) |
+| Filing5_Logoff |  | yes | n/a (Filing client stubs linked in, not called by the server) |
+| Filing5_Logon |  | yes | n/a (Filing client stubs linked in, not called by the server) |
+| Filing5_Move |  | yes | n/a (Filing client stubs linked in, not called by the server) |
+| Filing5_Open |  | yes | n/a (Filing client stubs linked in, not called by the server) |
+| Filing5_Replace |  | yes | n/a (Filing client stubs linked in, not called by the server) |
+| Filing5_ReplaceBytes |  | yes | n/a (Filing client stubs linked in, not called by the server) |
+| Filing5_Retrieve |  | yes | n/a (Filing client stubs linked in, not called by the server) |
+| Filing5_RetrieveBytes |  | yes | n/a (Filing client stubs linked in, not called by the server) |
+| Filing5_Serialize |  | yes | n/a (Filing client stubs linked in, not called by the server) |
+| Filing5_Store |  | yes | n/a (Filing client stubs linked in, not called by the server) |
+| Filing5_UnifyAccessLists |  | yes | n/a (Filing client stubs linked in, not called by the server) |
+| FillupStrWithChsName |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| FilterAttrSequence |  | yes | n/a (attribute sequence and status helpers) |
+| find_address |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Find_CHS_CB_From_NSAddress |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Find_CHServer_CB_From_Name |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Find_Domain_CB |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Find_Organization_CB |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Find_Server_CB_From_Name |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Find_Server_CB_From_NSAddress |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Find_Service_CB_From_Name |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Find_Service_CB_From_NSAddress |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| FindAccelTable |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
 | FindAccess |  | yes | **open** |
 | FindAccessListName |  | yes | **open** |
-| FindEntryInAccelTable |  | yes | **open** |
+| FindEntryInAccelTable |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
 | FindName |  | yes | **open** |
-| FlushAndClose |  | yes | **open** |
-| Free_CHServer_CB |  | yes | **open** |
+| FlushAndClose |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| Free_CHServer_CB |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
 | free_context |  | yes | read (frees the context's file locks (free_file_locks)) |
-| Free_Domain_CB |  | yes | **open** |
-| free_file_locks |  | yes | **open** |
-| Free_Organization_CB |  | yes | **open** |
-| Free_Server_CB |  | yes | **open** |
-| Free_Service_CB |  | yes | **open** |
+| Free_Domain_CB |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| free_file_locks |  | yes | checked (handle locks: a session's own never conflict, exclusive/shared fileInUse (Service::lockable; tests a_file_open_in_another_session_is_in_use_for_delete_and_an_exclusive_lock_but_not_in_its_own, change_controls_changes_only_the_controls_it_names)) |
+| Free_Organization_CB |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Free_Server_CB |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Free_Service_CB |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
 | FreeDesktopInfoSequence |  | yes | **open** |
-| FreeExtAttributes |  | yes | **open** |
+| FreeExtAttributes |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | FreeFileDrawerInfoSequence |  | yes | **open** |
 | FreeIntAccessList |  | yes | **open** |
 | freeSessionInfoSequence |  | yes | **open** |
 | FreeVolumeInfoSequence |  | yes | **open** |
-| from_external_handle |  | yes | **open** |
-| fs_alloc_stats |  | yes | **open** |
+| from_external_handle |  | yes | checked (handles: invalid HandleError [invalid], null where disallowed [nullDisallowed] (Service::handle)) |
+| fs_alloc_stats |  | yes | n/a (memory allocator and garbage collector) |
 | FS_internalize_SegmentOfAttributeSequence |  | yes | **open** |
 | FS_internalize_StreamOfAttributeSequence |  | yes | **open** |
-| fs_stat |  | yes | **open** |
+| fs_stat |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | FSAddFileDrawer |  | yes | **open** |
 | FsAdminSessionttyName |  | yes | **open** |
 | FSChangeFileDrawer |  | yes | **open** |
@@ -2641,311 +2641,311 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | FSShowProfile |  | yes | **open** |
 | FSShowScavengerLog |  | yes | **open** |
 | FSStopService |  | yes | **open** |
-| garbage_collect_contexts |  | yes | **open** |
-| GarbageCollectEntry |  | yes | **open** |
-| get_auth_err_msg |  | yes | **open** |
-| get_auth_pblm_msg |  | yes | **open** |
-| Get_CHS_Members |  | yes | **open** |
+| garbage_collect_contexts |  | yes | n/a (memory allocator and garbage collector) |
+| GarbageCollectEntry |  | yes | n/a (membership cache upkeep) |
+| get_auth_err_msg |  | yes | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
+| get_auth_pblm_msg |  | yes | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
+| Get_CHS_Members |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
 | get_data_filename |  | yes | checked (directory content in .XNSDirContent (Drongo .xns-content)) |
-| get_directory_name |  | yes | **open** |
+| get_directory_name |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | get_home_address |  | yes | **open** |
-| get_is_directory |  | yes | **open** |
-| get_max_filename_length |  | yes | **open** |
-| get_name |  | yes | **open** |
+| get_is_directory |  | yes | checked (numberOfChildren, isDirectory, parentID, ordering attributes (Service::attribute)) |
+| get_max_filename_length |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| get_name |  | yes | checked (Open by fileID, name and version, pathname (Service::identify, parse_pathname; test open_in_a_directory_needs_a_name_pathname_or_file_id_and_passes_over_other_attributes, a_file_id_opens_its_file_whatever_parent_id_comes_with_it)) |
 | get_o_veri |  | yes | **open** |
-| get_service_root |  | yes | **open** |
-| get_tty |  | yes | **open** |
-| get_unix_pathname |  | yes | **open** |
-| get_version |  | yes | **open** |
-| Get_XNS_User |  | yes | **open** |
-| GetAccelTable |  | yes | **open** |
-| GetAccessType |  | yes | **open** |
-| GetAllAttributes |  | yes | **open** |
-| GetAllExtAttributes |  | yes | **open** |
-| GetAllUnixFileAttributes |  | yes | **open** |
-| GetAttrFileSize |  | yes | **open** |
-| GetAttribute |  | yes | **open** |
+| get_service_root |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| get_tty |  | yes | n/a (debug and console printing) |
+| get_unix_pathname |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| get_version |  | yes | checked (versions: next is highest+1, a given one that exists InsertionError [fileNotUnique], +/- in pathnames (filing::create, pick; test a_name_the_host_cannot_hold_keeps_its_xerox_name_and_a_second_store_is_version_two)) |
+| Get_XNS_User |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetAccelTable |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| GetAccessType |  | yes | checked (administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)) |
+| GetAllAttributes |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetAllExtAttributes |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetAllUnixFileAttributes |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetAttrFileSize |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetAttribute |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | GetAttributeSequences |  | yes | **open** |
-| GetAttributesInAccelTable |  | yes | **open** |
-| GetAttrInSequence |  | yes | **open** |
-| GetAttrInSequence0 |  | yes | **open** |
-| GetAttrInSequence1 |  | yes | **open** |
+| GetAttributesInAccelTable |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| GetAttrInSequence |  | yes | n/a (attribute sequence and status helpers) |
+| GetAttrInSequence0 |  | yes | n/a (attribute sequence and status helpers) |
+| GetAttrInSequence1 |  | yes | n/a (attribute sequence and status helpers) |
 | GetCachedFilingSession |  | yes | **open** |
-| GetCalsType |  | yes | **open** |
-| GetChildrenCount |  | yes | **open** |
+| GetCalsType |  | yes | checked (text LF to CR on the way out; host file type from its first bytes (tests a_host_text_file_is_retrieved_with_line_feeds_as_carriage_returns_and_a_stored_one_as_stored, a_host_file_is_typed_by_its_first_bytes_and_made_by_nobody_in_particular)) |
+| GetChildrenCount |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
 | GetChoice |  | yes | **open** |
 | GetCHSAddress |  | yes | **open** |
-| GetContextAccessRights |  | yes | **open** |
+| GetContextAccessRights |  | yes | checked (a handle's access control limits its rights (Service::effective; test a_handle_opened_for_reading_only_may_not_write_and_gets_its_controls_back_one_by_one)) |
 | getCurrentLoggedInUserName |  | yes | **open** |
 | getCurrentLoggedInUserPasswd |  | yes | **open** |
-| GetCurrentUser |  | yes | **open** |
+| GetCurrentUser |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | GetDataFile |  | yes | checked (directory content file) |
 | GetDecimal |  | yes | **open** |
-| GetDirectoryTable |  | yes | **open** |
+| GetDirectoryTable |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
 | GetDistNameStr |  | yes | **open** |
 | GetDistNameStr_SmsStub |  | yes | **open** |
 | GetDrawerName |  | yes | **open** |
 | GetDummyVolInfo |  | yes | **open** |
-| GetEmptyAttributeSequence |  | yes | **open** |
-| GetEntryPosition |  | yes | **open** |
-| GetExplicitAccessList |  | yes | **open** |
-| GetExtAttribute |  | yes | **open** |
-| GetFIDkeyFromUnixPath |  | yes | **open** |
-| GetFileIDFromUnixPath |  | yes | **open** |
-| GetFileIDFromUnixPathInternal |  | yes | **open** |
-| GetFileRandomDiscr |  | yes | **open** |
-| GetFirstPosition |  | yes | **open** |
-| GetFsSharedMemID |  | yes | **open** |
-| GetGlobalChildrenCount |  | yes | **open** |
-| GetHashKey |  | yes | **open** |
+| GetEmptyAttributeSequence |  | yes | n/a (attribute sequence and status helpers) |
+| GetEntryPosition |  | yes | read (children kept in name, date or position order; Drongo orders each listing by the directory's ordering (test a_scope_ordering_orders_each_directory_and_a_descending_one_walks_it_backward)) |
+| GetExplicitAccessList |  | yes | checked (defaulted lists shown expanded and marked (test a_file_access_list_decides_and_one_without_takes_its_directorys_default, unifying_access_lists_marks_each_file_that_had_its_own_as_modified)) |
+| GetExtAttribute |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetFIDkeyFromUnixPath |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetFileIDFromUnixPath |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetFileIDFromUnixPathInternal |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetFileRandomDiscr |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetFirstPosition |  | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
+| GetFsSharedMemID |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| GetGlobalChildrenCount |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| GetHashKey |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
 | GetHomeAddress |  | yes | **open** |
-| GetID |  | yes | **open** |
-| GetLastModifiedTime |  | yes | **open** |
-| GetLastPosition |  | yes | **open** |
+| GetID |  | yes | n/a (not called or log plumbing) |
+| GetLastModifiedTime |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetLastPosition |  | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
 | getLength |  | yes | **open** |
-| GetLimitFromNode |  | yes | **open** |
-| GetMainServersCount |  | yes | **open** |
-| GetMidPosition |  | yes | **open** |
-| GetMultiAttributes |  | yes | **open** |
-| GetMultiExtAttributes |  | yes | **open** |
-| GetMultiUnixFileAttributes |  | yes | **open** |
-| GetNameVersion |  | yes | **open** |
-| GetNbOfSharedLocks |  | yes | **open** |
-| GetNbOfSubFilesUsed |  | yes | **open** |
-| GetNbOfUses |  | yes | **open** |
-| GetNetworkAddress |  | yes | **open** |
+| GetLimitFromNode |  | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| GetMainServersCount |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| GetMidPosition |  | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
+| GetMultiAttributes |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetMultiExtAttributes |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetMultiUnixFileAttributes |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetNameVersion |  | yes | checked (Open by fileID, name and version, pathname (Service::identify, parse_pathname; test open_in_a_directory_needs_a_name_pathname_or_file_id_and_passes_over_other_attributes, a_file_id_opens_its_file_whatever_parent_id_comes_with_it)) |
+| GetNbOfSharedLocks |  | yes | checked (handle locks: a session's own never conflict, exclusive/shared fileInUse (Service::lockable; tests a_file_open_in_another_session_is_in_use_for_delete_and_an_exclusive_lock_but_not_in_its_own, change_controls_changes_only_the_controls_it_names)) |
+| GetNbOfSubFilesUsed |  | yes | checked (other sessions' handles on a file or under it: fileInUse (Service::in_use)) |
+| GetNbOfUses |  | yes | checked (other sessions' handles on a file or under it: fileInUse (Service::in_use)) |
+| GetNetworkAddress |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | GetNewVolumeName |  | yes | **open** |
-| GetNumberOfChildren |  | yes | **open** |
+| GetNumberOfChildren |  | yes | checked (numberOfChildren, isDirectory, parentID, ordering attributes (Service::attribute)) |
 | GetNumberOfVolumeSessions |  | yes | **open** |
-| GetOperationLogSize |  | yes | **open** |
-| GetOrderingAttr |  | yes | **open** |
-| GetOrderingType |  | yes | **open** |
-| GetParent |  | yes | **open** |
-| GetParentName |  | yes | **open** |
-| GetPathFromNode |  | yes | **open** |
-| GetPidsCount |  | yes | **open** |
-| GetPositionInAccelTable |  | yes | **open** |
+| GetOperationLogSize |  | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
+| GetOrderingAttr |  | yes | checked (numberOfChildren, isDirectory, parentID, ordering attributes (Service::attribute)) |
+| GetOrderingType |  | yes | checked (numberOfChildren, isDirectory, parentID, ordering attributes (Service::attribute)) |
+| GetParent |  | yes | checked (numberOfChildren, isDirectory, parentID, ordering attributes (Service::attribute)) |
+| GetParentName |  | yes | checked (numberOfChildren, isDirectory, parentID, ordering attributes (Service::attribute)) |
+| GetPathFromNode |  | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| GetPidsCount |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| GetPositionInAccelTable |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
 | GetScavengeStatus |  | yes | **open** |
-| GetSizeFromNode |  | yes | **open** |
-| GetSizeLimit |  | yes | **open** |
-| GetStoredSize |  | yes | **open** |
-| GetSubtreeSizeFromAttr |  | yes | **open** |
-| GetSubtreeSizeFromFile |  | yes | **open** |
+| GetSizeFromNode |  | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| GetSizeLimit |  | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| GetStoredSize |  | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| GetSubtreeSizeFromAttr |  | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| GetSubtreeSizeFromFile |  | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
 | GetText |  | yes | **open** |
 | GetTmpDbmPath |  | yes | **open** |
-| GetUnixErrMsg |  | yes | **open** |
-| GetUnixFile_type |  | yes | **open** |
-| GetUnixFileAttribute |  | yes | **open** |
-| GetUnixPathFromFileID |  | yes | **open** |
+| GetUnixErrMsg |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetUnixFile_type |  | yes | checked (text LF to CR on the way out; host file type from its first bytes (tests a_host_text_file_is_retrieved_with_line_feeds_as_carriage_returns_and_a_stored_one_as_stored, a_host_file_is_typed_by_its_first_bytes_and_made_by_nobody_in_particular)) |
+| GetUnixFileAttribute |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| GetUnixPathFromFileID |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | GetValidChsName |  | yes | **open** |
 | GetVolumeAttributes |  | yes | **open** |
 | GetVolumeName |  | yes | **open** |
 | GetVolumePath |  | yes | **open** |
-| getXNSuser |  | yes | **open** |
+| getXNSuser |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | GetYesNo |  | yes | **open** |
-| grab_context |  | yes | **open** |
-| Hash_Pas |  | yes | **open** |
-| hashpass |  | yes | **open** |
-| hex_val |  | yes | **open** |
-| iGetNbOfSharedLocks |  | yes | **open** |
-| iGetNbOfSubFilesUsed |  | yes | **open** |
-| iGetNbOfUses |  | yes | **open** |
-| iIsExclusivelyLocked |  | yes | **open** |
-| increment_bdt_count_and_fork |  | yes | **open** |
-| Init_CHServers |  | yes | **open** |
-| init_context |  | yes | **open** |
-| init_context_area |  | yes | **open** |
-| Init_Domains |  | yes | **open** |
-| init_file_handle |  | yes | **open** |
-| init_multi_calls |  | yes | **open** |
-| Init_Organizations |  | yes | **open** |
-| Init_Servers |  | yes | **open** |
-| Init_Services |  | yes | **open** |
-| InitAccelTable |  | yes | **open** |
-| InitAccess |  | yes | **open** |
-| InitContextLockFlags |  | yes | **open** |
+| grab_context |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| Hash_Pas |  | yes | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| hashpass |  | yes | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
+| hex_val |  | yes | n/a (C library and string helpers) |
+| iGetNbOfSharedLocks |  | yes | checked (handle locks: a session's own never conflict, exclusive/shared fileInUse (Service::lockable; tests a_file_open_in_another_session_is_in_use_for_delete_and_an_exclusive_lock_but_not_in_its_own, change_controls_changes_only_the_controls_it_names)) |
+| iGetNbOfSubFilesUsed |  | yes | checked (other sessions' handles on a file or under it: fileInUse (Service::in_use)) |
+| iGetNbOfUses |  | yes | checked (other sessions' handles on a file or under it: fileInUse (Service::in_use)) |
+| iIsExclusivelyLocked |  | yes | checked (handle locks: a session's own never conflict, exclusive/shared fileInUse (Service::lockable; tests a_file_open_in_another_session_is_in_use_for_delete_and_an_exclusive_lock_but_not_in_its_own, change_controls_changes_only_the_controls_it_names)) |
+| increment_bdt_count_and_fork |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Init_CHServers |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| init_context |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| init_context_area |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| Init_Domains |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| init_file_handle |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| init_multi_calls |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Init_Organizations |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Init_Servers |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Init_Services |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| InitAccelTable |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| InitAccess |  | yes | checked (administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)) |
+| InitContextLockFlags |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
 | InitializeProfileData |  | yes | **open** |
-| InitializeScavLog |  | yes | **open** |
-| InitilizeOpLog |  | yes | **open** |
-| InitPidsArray |  | yes | **open** |
-| InsertEntryAfter |  | yes | **open** |
-| InsertEntryBefore |  | yes | **open** |
-| InsertEntryByDate |  | yes | **open** |
-| InsertEntryByName |  | yes | **open** |
-| InsertEntryByPosition |  | yes | **open** |
-| InsertEntryInTable |  | yes | **open** |
+| InitializeScavLog |  | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
+| InitilizeOpLog |  | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
+| InitPidsArray |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| InsertEntryAfter |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| InsertEntryBefore |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| InsertEntryByDate |  | yes | read (children kept in name, date or position order; Drongo orders each listing by the directory's ordering (test a_scope_ordering_orders_each_directory_and_a_descending_one_walks_it_backward)) |
+| InsertEntryByName |  | yes | read (children kept in name, date or position order; Drongo orders each listing by the directory's ordering (test a_scope_ordering_orders_each_directory_and_a_descending_one_walks_it_backward)) |
+| InsertEntryByPosition |  | yes | read (children kept in name, date or position order; Drongo orders each listing by the directory's ordering (test a_scope_ordering_orders_each_directory_and_a_descending_one_walks_it_backward)) |
+| InsertEntryInTable |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
 | InterpretAnyError |  | yes | **open** |
 | InterpretAuthenticationError |  | yes | **open** |
 | InterpretClearinghouseError |  | yes | **open** |
-| interprete_authentication_error |  | yes | **open** |
-| interprete_authentication_problem |  | yes | **open** |
+| interprete_authentication_error |  | yes | read (simple credentials checked with the Authentication Service, distinguished name from the Clearinghouse; Drongo checks in-process (ProcessSimpleAuth)) |
+| interprete_authentication_problem |  | yes | read (simple credentials checked with the Authentication Service, distinguished name from the Clearinghouse; Drongo checks in-process (ProcessSimpleAuth)) |
 | InterpretFilingError |  | yes | **open** |
 | invisible_file_p |  | yes | checked (.XNSDirContent and attribute files are no children (tree::is_clutter)) |
-| iRenameHandles |  | yes | **open** |
+| iRenameHandles |  | yes | read (handles follow a moved or renamed file (Service::moved)) |
 | is3PartName |  | yes | **open** |
-| is_current_context_locked |  | yes | **open** |
-| is_failure |  | yes | **open** |
-| Is_Member |  | yes | **open** |
-| is_not_failure |  | yes | **open** |
-| is_not_success |  | yes | **open** |
-| is_service_root |  | yes | **open** |
-| is_success |  | yes | **open** |
-| is_symbolic_link |  | yes | **open** |
-| is_type |  | yes | **open** |
-| is_unix_directory |  | yes | **open** |
-| IsAccessTypeKnown |  | yes | **open** |
+| is_current_context_locked |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| is_failure |  | yes | n/a (attribute sequence and status helpers) |
+| Is_Member |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| is_not_failure |  | yes | n/a (attribute sequence and status helpers) |
+| is_not_success |  | yes | n/a (attribute sequence and status helpers) |
+| is_service_root |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| is_success |  | yes | n/a (attribute sequence and status helpers) |
+| is_symbolic_link |  | yes | read (RetrieveBytes on a symbolic link RangeError [unreasonable], Serialize sends null content; Drongo makes no links) |
+| is_type |  | yes | checked (text LF to CR on the way out; host file type from its first bytes (tests a_host_text_file_is_retrieved_with_line_feeds_as_carriage_returns_and_a_stored_one_as_stored, a_host_file_is_typed_by_its_first_bytes_and_made_by_nobody_in_particular)) |
+| is_unix_directory |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| IsAccessTypeKnown |  | yes | checked (administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)) |
 | IsAsciiStr |  | yes | **open** |
 | IsCurrentLoggedInUser |  | yes | **open** |
 | isDefFields |  | yes | **open** |
 | IsDeviceFull |  | yes | **open** |
 | IsDirectory |  | yes | **open** |
 | isEmpty |  | yes | **open** |
-| IsExclusivelyLocked |  | yes | **open** |
-| IsExplicitName |  | yes | **open** |
-| isExtAttr |  | yes | **open** |
+| IsExclusivelyLocked |  | yes | checked (handle locks: a session's own never conflict, exclusive/shared fileInUse (Service::lockable; tests a_file_open_in_another_session_is_in_use_for_delete_and_an_exclusive_lock_but_not_in_its_own, change_controls_changes_only_the_controls_it_names)) |
+| IsExplicitName |  | yes | checked (Open by fileID, name and version, pathname (Service::identify, parse_pathname; test open_in_a_directory_needs_a_name_pathname_or_file_id_and_passes_over_other_attributes, a_file_id_opens_its_file_whatever_parent_id_comes_with_it)) |
+| isExtAttr |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | IsFidTableConsistent |  | yes | **open** |
-| IsFsSharedMemIDValid |  | yes | **open** |
+| IsFsSharedMemIDValid |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
 | isFullQual |  | yes | **open** |
 | IsIllegalChar |  | yes | **open** |
-| IsMember |  | yes | **open** |
-| IsMember_NoAlias |  | yes | **open** |
-| IsMemberOfGroup |  | yes | **open** |
-| IsMembershipCacheEntry |  | yes | **open** |
+| IsMember |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| IsMember_NoAlias |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| IsMemberOfGroup |  | yes | checked (administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)) |
+| IsMembershipCacheEntry |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
 | isNSNdefault |  | yes | **open** |
-| IsNullCompInChName |  | yes | **open** |
-| IsNullCompInChNameStr |  | yes | **open** |
+| IsNullCompInChName |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| IsNullCompInChNameStr |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
 | IsSymbolicLink |  | yes | **open** |
 | isValidChar |  | yes | **open** |
-| IsXnsAsciiFile |  | yes | checked (type text: LF to CR on the way out) |
+| IsXnsAsciiFile |  | yes | checked (text LF to CR on the way out; host file type from its first bytes (tests a_host_text_file_is_retrieved_with_line_feeds_as_carriage_returns_and_a_stored_one_as_stored, a_host_file_is_typed_by_its_first_bytes_and_made_by_nobody_in_particular)) |
 | isYNdefault |  | yes | **open** |
-| ItemToString |  | yes | **open** |
+| ItemToString |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
 | itoa |  | yes | **open** |
 | KillAllChildrenProcesses |  | yes | **open** |
-| l_allfeat |  | yes | **open** |
-| l_any_set |  | yes | **open** |
-| l_asc_date |  | yes | **open** |
-| l_basic_conn |  | yes | **open** |
-| l_bin_date |  | yes | **open** |
-| l_br |  | yes | **open** |
-| l_check |  | yes | **open** |
-| l_checkoff |  | yes | **open** |
-| l_cksum_ok |  | yes | **open** |
-| l_clr_rcv_queue |  | yes | **open** |
-| l_conn_msg |  | yes | **open** |
-| l_connect |  | yes | **open** |
-| l_connect_port |  | yes | **open** |
-| l_crypt |  | yes | **open** |
-| l_date |  | yes | **open** |
-| l_extract_date |  | yes | **open** |
-| l_featon |  | yes | **open** |
-| l_get_cksum |  | yes | **open** |
-| l_get_date |  | yes | **open** |
-| l_get_id |  | yes | **open** |
-| l_get_lfile |  | yes | **open** |
-| l_get_port |  | yes | **open** |
-| l_getattr |  | yes | **open** |
-| l_getattr_init |  | yes | **open** |
-| l_getexp |  | yes | **open** |
-| l_handshake |  | yes | **open** |
-| l_hbs |  | yes | **open** |
-| l_host |  | yes | **open** |
-| l_init_file |  | yes | **open** |
-| l_int_month |  | yes | **open** |
-| l_key |  | yes | **open** |
-| l_lfclose |  | yes | **open** |
-| l_lfgets |  | yes | **open** |
-| l_lfseek |  | yes | **open** |
-| l_master_list_lfp |  | yes | **open** |
-| l_modify |  | yes | **open** |
-| l_movelong |  | yes | **open** |
-| l_msg_cksum |  | yes | **open** |
-| l_msgrdy |  | yes | **open** |
-| l_open_file |  | yes | **open** |
-| l_parse_feature_line |  | yes | **open** |
-| l_parse_server_line |  | yes | **open** |
-| l_rcvheart |  | yes | **open** |
-| l_rcvmsg |  | yes | **open** |
-| l_rcvmsg_type |  | yes | **open** |
-| l_read_lfile |  | yes | **open** |
-| l_select_one |  | yes | **open** |
-| l_sndmsg |  | yes | **open** |
-| l_start_ok |  | yes | **open** |
-| l_str_crypt |  | yes | **open** |
-| l_str_dcrypt |  | yes | **open** |
-| l_string_key |  | yes | **open** |
-| l_upgrade_feat |  | yes | **open** |
-| l_zinit |  | yes | **open** |
-| lis_getunitid |  | yes | **open** |
+| l_allfeat |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_any_set |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_asc_date |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_basic_conn |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_bin_date |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_br |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_check |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_checkoff |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_cksum_ok |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_clr_rcv_queue |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_conn_msg |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_connect |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_connect_port |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_crypt |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_date |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_extract_date |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_featon |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_get_cksum |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_get_date |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_get_id |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_get_lfile |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_get_port |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_getattr |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_getattr_init |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_getexp |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_handshake |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_hbs |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_host |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_init_file |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_int_month |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_key |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_lfclose |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_lfgets |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_lfseek |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_master_list_lfp |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_modify |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_movelong |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_msg_cksum |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_msgrdy |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_open_file |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_parse_feature_line |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_parse_server_line |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_rcvheart |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_rcvmsg |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_rcvmsg_type |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_read_lfile |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_select_one |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_sndmsg |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_start_ok |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_str_crypt |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_str_dcrypt |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_string_key |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_upgrade_feat |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| l_zinit |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lis_getunitid |  | yes | n/a (FLEXlm software licensing (out of scope)) |
 | ListDesktops |  | yes | **open** |
 | ListFileDrawers |  | yes | **open** |
 | ListVolumes |  | yes | **open** |
-| lm_auth_data |  | yes | **open** |
-| lm_check |  | yes | **open** |
-| lm_checkout |  | yes | **open** |
-| lm_disconn |  | yes | **open** |
-| lm_display |  | yes | **open** |
-| lm_errstring |  | yes | **open** |
-| lm_flush_config |  | yes | **open** |
-| lm_get_config |  | yes | **open** |
-| lm_getid_type |  | yes | **open** |
-| lm_hostname |  | yes | **open** |
-| lm_idle |  | yes | **open** |
-| lm_init |  | yes | **open** |
-| lm_lic_where |  | yes | **open** |
-| lm_master_list |  | yes | **open** |
-| lm_next_conf |  | yes | **open** |
-| lm_perror |  | yes | **open** |
-| lm_set_attr |  | yes | **open** |
-| lm_setup |  | yes | **open** |
-| lm_status |  | yes | **open** |
-| lm_test_conf |  | yes | **open** |
-| lm_timer |  | yes | **open** |
-| lm_username |  | yes | **open** |
-| load_configuration_file |  | yes | **open** |
-| local_address |  | yes | **open** |
-| local_address_with_net |  | yes | **open** |
-| lock_allocation_table |  | yes | **open** |
-| lock_context |  | yes | **open** |
-| lock_context_and_allocation |  | yes | **open** |
-| lock_file_locks |  | yes | **open** |
-| LockFile |  | yes | **open** |
+| lm_auth_data |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_check |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_checkout |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_disconn |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_display |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_errstring |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_flush_config |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_get_config |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_getid_type |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_hostname |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_idle |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_init |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_lic_where |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_master_list |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_next_conf |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_perror |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_set_attr |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_setup |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_status |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_test_conf |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_timer |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| lm_username |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| load_configuration_file |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| local_address |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| local_address_with_net |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| lock_allocation_table |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| lock_context |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| lock_context_and_allocation |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| lock_file_locks |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| LockFile |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
 | LockXNSVolumeLocation |  | yes | **open** |
-| LongCardinalToAttr |  | yes | **open** |
-| Lookup_CHServers_Address |  | yes | **open** |
-| Lookup_WellKnown_CHServers |  | yes | **open** |
-| LookupDistinguishedName |  | yes | **open** |
+| LongCardinalToAttr |  | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| Lookup_CHServers_Address |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| Lookup_WellKnown_CHServers |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| LookupDistinguishedName |  | yes | read (simple credentials checked with the Authentication Service, distinguished name from the Clearinghouse; Drongo checks in-process (ProcessSimpleAuth)) |
 | LookupObject |  | yes | **open** |
 | LookupObjectAndCHAddress |  | yes | **open** |
-| LookupServiceRoot |  | yes | **open** |
-| lowercase |  | yes | **open** |
-| lowercasen |  | yes | **open** |
-| lu_getdtablesize |  | yes | **open** |
-| lu_gethostid |  | yes | **open** |
+| LookupServiceRoot |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| lowercase |  | yes | n/a (C library and string helpers) |
+| lowercasen |  | yes | n/a (C library and string helpers) |
+| lu_getdtablesize |  | yes | n/a (C library and string helpers) |
+| lu_gethostid |  | yes | n/a (C library and string helpers) |
 | main |  | yes | **open** |
 | make01YN |  | yes | **open** |
-| MakeAttributesWithTypes |  | yes | **open** |
-| MakeAuth1SimCredsVer |  | yes | **open** |
+| MakeAttributesWithTypes |  | yes | n/a (attribute sequence and status helpers) |
+| MakeAuth1SimCredsVer |  | yes | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
 | MakeChoiceList |  | yes | **open** |
-| MakeDataFileName |  | yes | **open** |
-| MakeDirectoryName |  | yes | **open** |
-| MakeEntryFromAttributes |  | yes | **open** |
-| MakeEntryFromFile |  | yes | **open** |
-| MakeFileName |  | yes | **open** |
-| MakeLocalAddressString |  | yes | **open** |
-| MakeOplogPath |  | yes | **open** |
-| MakeScavLogPath |  | yes | **open** |
-| MakeSimCredsAndVer |  | yes | **open** |
-| MakeSimCredsVer |  | yes | **open** |
-| MakeSimpleCredsAndVerifier |  | yes | **open** |
+| MakeDataFileName |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| MakeDirectoryName |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| MakeEntryFromAttributes |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| MakeEntryFromFile |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| MakeFileName |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| MakeLocalAddressString |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| MakeOplogPath |  | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
+| MakeScavLogPath |  | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
+| MakeSimCredsAndVer |  | yes | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
+| MakeSimCredsVer |  | yes | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
+| MakeSimpleCredsAndVerifier |  | yes | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
 | MakeSpaceString |  | yes | **open** |
-| MakeUnixName |  | yes | **open** |
-| MakeVersion |  | yes | **open** |
+| MakeUnixName |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| MakeVersion |  | yes | checked (versions: next is highest+1, a given one that exists InsertionError [fileNotUnique], +/- in pathnames (filing::create, pick; test a_name_the_host_cannot_hold_keeps_its_xerox_name_and_a_second_store_is_version_two)) |
 | makeYN01 |  | yes | **open** |
-| MaskPosition |  | yes | **open** |
-| MemberFromString |  | yes | **open** |
-| MembershipCacheMaint |  | yes | **open** |
-| MergeAttributeSequences |  | yes | **open** |
-| MergeAttrSeqsAndClear |  | yes | **open** |
+| MaskPosition |  | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
+| MemberFromString |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| MembershipCacheMaint |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| MergeAttributeSequences |  | yes | checked (client attributes over defaults (tests files_made_get_filed_by_and_on_and_a_carried_checksum_is_not_kept, files_inside_a_deserialized_tree_take_their_places_and_a_data_file_makes_no_children)) |
+| MergeAttrSeqsAndClear |  | yes | checked (client attributes over defaults (tests files_made_get_filed_by_and_on_and_a_carried_checksum_is_not_kept, files_inside_a_deserialized_tree_take_their_places_and_a_data_file_makes_no_children)) |
 | MesDecRan |  | yes | **open** |
 | MesEntCom |  | yes | **open** |
 | MesInvCho |  | yes | **open** |
@@ -2957,304 +2957,304 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | MesParReq |  | yes | **open** |
 | MesSiChar |  | yes | **open** |
 | MesStrLong |  | yes | **open** |
-| MidPosWithEnd |  | yes | **open** |
-| MidPosWithStart |  | yes | **open** |
+| MidPosWithEnd |  | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
+| MidPosWithStart |  | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
 | mkStr |  | yes | **open** |
 | MoreText |  | yes | **open** |
 | MoveFile |  | yes | **open** |
-| NameFromString |  | yes | **open** |
+| NameFromString |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
 | NetAccessError |  | yes | **open** |
-| new_local_address |  | yes | **open** |
-| NewPositionForEntry |  | yes | **open** |
+| new_local_address |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| NewPositionForEntry |  | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
 | NewVolumePath |  | yes | **open** |
 | NoAccess |  | yes | **open** |
 | nop |  | yes | **open** |
 | NoSuchObject |  | yes | **open** |
 | NoSuchProperty |  | yes | **open** |
-| NullAttribute |  | yes | **open** |
+| NullAttribute |  | yes | n/a (attribute sequence and status helpers) |
 | OffLineVolume |  | yes | **open** |
 | OnlineVolume |  | yes | **open** |
 | OpenByFID |  | yes | **open** |
 | OpenCourierStream |  | yes | **open** |
 | OpenDbm |  | yes | **open** |
 | OpenDesktopDir |  | yes | **open** |
-| OpenFIDtable |  | yes | **open** |
+| OpenFIDtable |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | OpenFilingSession |  | yes | **open** |
 | openmsgfile |  | yes | **open** |
 | OpenRoot |  | yes | **open** |
-| OrderingToAttr |  | yes | **open** |
-| our_bdt_read_abort |  | yes | **open** |
-| our_bdt_read_end |  | yes | **open** |
-| our_bdt_read_fill_buffer |  | yes | **open** |
-| our_bdt_read_init |  | yes | **open** |
-| our_bdt_write_abort |  | yes | **open** |
-| our_bdt_write_end |  | yes | **open** |
-| our_bdt_write_flush_buffer |  | yes | **open** |
-| our_bdt_write_init |  | yes | **open** |
-| our_cour_bdt_read |  | yes | **open** |
-| our_cour_bdt_write |  | yes | **open** |
+| OrderingToAttr |  | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| our_bdt_read_abort |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| our_bdt_read_end |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| our_bdt_read_fill_buffer |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| our_bdt_read_init |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| our_bdt_write_abort |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| our_bdt_write_end |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| our_bdt_write_flush_buffer |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| our_bdt_write_init |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| our_cour_bdt_read |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| our_cour_bdt_write |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | ParentPathName |  | yes | **open** |
-| password_prompt |  | yes | **open** |
-| PositionToAttr |  | yes | **open** |
-| PositionUnavailableError |  | yes | **open** |
+| password_prompt |  | yes | n/a (debug and console printing) |
+| PositionToAttr |  | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| PositionUnavailableError |  | yes | read (InsertionError [positionUnavailable]: Drongo never runs out of positions) |
 | PostTime |  | yes | **open** |
-| PreAllocateAccelFileSeq |  | yes | **open** |
-| PrefixSpecialChars |  | yes | **open** |
-| PreForkCheckPointAccelTable |  | yes | **open** |
-| Print_Bytes |  | yes | **open** |
-| Print_Bytes_Bit |  | yes | **open** |
-| Print_Bytes_Decimal |  | yes | **open** |
-| Print_Bytes_Octal |  | yes | **open** |
-| PrintAccelTable |  | yes | **open** |
-| printbytes |  | yes | **open** |
+| PreAllocateAccelFileSeq |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| PrefixSpecialChars |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| PreForkCheckPointAccelTable |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| Print_Bytes |  | yes | n/a (debug and console printing) |
+| Print_Bytes_Bit |  | yes | n/a (debug and console printing) |
+| Print_Bytes_Decimal |  | yes | n/a (debug and console printing) |
+| Print_Bytes_Octal |  | yes | n/a (debug and console printing) |
+| PrintAccelTable |  | yes | n/a (debug and console printing) |
+| printbytes |  | yes | n/a (debug and console printing) |
 | PrintDesktopInfoSequence |  | yes | **open** |
-| PrintDirTable |  | yes | **open** |
-| PrintEntry |  | yes | **open** |
+| PrintDirTable |  | yes | n/a (debug and console printing) |
+| PrintEntry |  | yes | n/a (debug and console printing) |
 | PrintFileDrawerInfoSequence |  | yes | **open** |
 | PrintIntAccessList |  | yes | **open** |
 | PrintPercentDone |  | yes | **open** |
-| PrintProperties |  | yes | **open** |
+| PrintProperties |  | yes | n/a (debug and console printing) |
 | PrintSessionInfoSequence |  | yes | **open** |
 | printSessionInfoStruct |  | yes | **open** |
-| PrintStringName |  | yes | **open** |
+| PrintStringName |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
 | PrintVolumeInfoSequence |  | yes | **open** |
 | Process_Aut2_ErrorCodes |  | yes | **open** |
-| Process_Clr3_ErrorCodes |  | yes | **open** |
-| ProcessDirChildren |  | yes | **open** |
-| PromoteLock |  | yes | **open** |
-| PropagateSubtreeChanges |  | yes | **open** |
+| Process_Clr3_ErrorCodes |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| ProcessDirChildren |  | yes | checked (read on a whole subtree for Copy and Serialize (Service::require_subtree)) |
+| PromoteLock |  | yes | checked (handle locks: a session's own never conflict, exclusive/shared fileInUse (Service::lockable; tests a_file_open_in_another_session_is_in_use_for_delete_and_an_exclusive_lock_but_not_in_its_own, change_controls_changes_only_the_controls_it_names)) |
+| PropagateSubtreeChanges |  | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
 | PseudoMain |  | yes | **open** |
-| PurgeAccelTable |  | yes | **open** |
+| PurgeAccelTable |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
 | RaiseFsAdminError |  | yes | **open** |
 | RaiseScsxErrors |  | yes | **open** |
-| ReadAccelFile |  | yes | **open** |
-| ReadAttributeFile |  | yes | **open** |
-| ReadAttributeFilei |  | yes | **open** |
-| ReadAttrPrtDebugInfo |  | yes | **open** |
-| ReadEntry |  | yes | **open** |
+| ReadAccelFile |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| ReadAttributeFile |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| ReadAttributeFilei |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| ReadAttrPrtDebugInfo |  | yes | n/a (debug and console printing) |
+| ReadEntry |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
 | ReadProfile |  | yes | **open** |
-| real_text_file_p |  | yes | **open** |
+| real_text_file_p |  | yes | n/a (not called) |
 | RebuildFID |  | yes | **open** |
 | RebuildFidTable |  | yes | **open** |
 | RebuildPath |  | yes | **open** |
 | RebuildSubTreeSize |  | yes | **open** |
 | RebuildVolumeFidTable |  | yes | **open** |
-| RecordChildPid |  | yes | **open** |
-| RecordMainServerPid |  | yes | **open** |
-| RecordPid |  | yes | **open** |
+| RecordChildPid |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| RecordMainServerPid |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| RecordPid |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
 | RecursiveFidUpdate |  | yes | **open** |
 | RegisterVolume |  | yes | **open** |
 | RegStopServiceCmd |  | yes | **open** |
-| RejectErrorToString |  | yes | **open** |
-| release |  | yes | **open** |
-| release_context_locks |  | yes | **open** |
-| ReleaseAllContextsLocks |  | yes | **open** |
-| ReleaseExclusiveImplicitLock |  | yes | **open** |
-| ReleaseExclusiveLock |  | yes | **open** |
-| ReleaseSharedImplicitLock |  | yes | **open** |
-| ReleaseSharedLock |  | yes | **open** |
-| remote_address |  | yes | **open** |
-| RemoveAttributeFromSequence |  | yes | **open** |
+| RejectErrorToString |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| release |  | yes | n/a (not called or log plumbing) |
+| release_context_locks |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| ReleaseAllContextsLocks |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| ReleaseExclusiveImplicitLock |  | yes | checked (implicit locks per call, fileInUse (Service::implicit; tests another_sessions_exclusive_lock_stops_reading_and_its_share_lock_stops_changing, serialize_checks_read_on_the_tree_before_its_sink_takes_a_null_one_and_stops_at_a_locked_file)) |
+| ReleaseExclusiveLock |  | yes | checked (handle locks: a session's own never conflict, exclusive/shared fileInUse (Service::lockable; tests a_file_open_in_another_session_is_in_use_for_delete_and_an_exclusive_lock_but_not_in_its_own, change_controls_changes_only_the_controls_it_names)) |
+| ReleaseSharedImplicitLock |  | yes | checked (implicit locks per call, fileInUse (Service::implicit; tests another_sessions_exclusive_lock_stops_reading_and_its_share_lock_stops_changing, serialize_checks_read_on_the_tree_before_its_sink_takes_a_null_one_and_stops_at_a_locked_file)) |
+| ReleaseSharedLock |  | yes | checked (handle locks: a session's own never conflict, exclusive/shared fileInUse (Service::lockable; tests a_file_open_in_another_session_is_in_use_for_delete_and_an_exclusive_lock_but_not_in_its_own, change_controls_changes_only_the_controls_it_names)) |
+| remote_address |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| RemoveAttributeFromSequence |  | yes | n/a (attribute sequence and status helpers) |
 | removeBlanks |  | yes | **open** |
-| RemoveEntry |  | yes | **open** |
-| RemoveNullAttributesFromSequence |  | yes | **open** |
+| RemoveEntry |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| RemoveNullAttributesFromSequence |  | yes | n/a (attribute sequence and status helpers) |
 | RenameDaemons |  | yes | **open** |
 | RenameFidTable |  | yes | **open** |
-| RenameHandles |  | yes | **open** |
+| RenameHandles |  | yes | read (handles follow a moved or renamed file (Service::moved)) |
 | RenameOpLog |  | yes | **open** |
 | ReportSessionInfos |  | yes | **open** |
-| reset_continuance_timer |  | yes | **open** |
-| ResetFIDInconsistent |  | yes | **open** |
-| ResetLogAndFree |  | yes | **open** |
+| reset_continuance_timer |  | yes | checked (3000 s idle ends the server process and its sessions; Continue 600 s) |
+| ResetFIDInconsistent |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| ResetLogAndFree |  | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
 | ResolveEntry |  | yes | **open** |
-| restore_context |  | yes | **open** |
-| restore_current_context |  | yes | **open** |
+| restore_context |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| restore_current_context |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
 | Retrieve_Chs_Data |  | yes | **open** |
-| ReturnAccessError |  | yes | **open** |
-| ReturnArgumentError |  | yes | **open** |
-| ReturnAttributeTypeError |  | yes | **open** |
-| ReturnAttributeValueError |  | yes | **open** |
-| ReturnAuthenticationError |  | yes | **open** |
-| ReturnConnectionError |  | yes | **open** |
-| ReturnControlTypeError |  | yes | **open** |
-| ReturnControlValueError |  | yes | **open** |
-| ReturnHandleError |  | yes | **open** |
-| ReturnInsertionError |  | yes | **open** |
-| ReturnNoSuchProcedureValueError |  | yes | **open** |
-| ReturnRangeError |  | yes | **open** |
-| ReturnScopeTypeError |  | yes | **open** |
-| ReturnScopeValueError |  | yes | **open** |
-| ReturnServiceError |  | yes | **open** |
-| ReturnSessionError |  | yes | **open** |
-| ReturnSpaceError |  | yes | **open** |
-| ReturnTransferError |  | yes | **open** |
-| ReturnUndefinedError |  | yes | **open** |
+| ReturnAccessError |  | yes | checked (Filing errors and their arguments (Fail::outcome; every test asserting an abort)) |
+| ReturnArgumentError |  | yes | n/a (not called) |
+| ReturnAttributeTypeError |  | yes | checked (Filing errors and their arguments (Fail::outcome; every test asserting an abort)) |
+| ReturnAttributeValueError |  | yes | checked (Filing errors and their arguments (Fail::outcome; every test asserting an abort)) |
+| ReturnAuthenticationError |  | yes | checked (Filing errors and their arguments (Fail::outcome; every test asserting an abort)) |
+| ReturnConnectionError |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| ReturnControlTypeError |  | yes | checked (Filing errors and their arguments (Fail::outcome; every test asserting an abort)) |
+| ReturnControlValueError |  | yes | checked (Filing errors and their arguments (Fail::outcome; every test asserting an abort)) |
+| ReturnHandleError |  | yes | checked (Filing errors and their arguments (Fail::outcome; every test asserting an abort)) |
+| ReturnInsertionError |  | yes | checked (Filing errors and their arguments (Fail::outcome; every test asserting an abort)) |
+| ReturnNoSuchProcedureValueError |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| ReturnRangeError |  | yes | checked (Filing errors and their arguments (Fail::outcome; every test asserting an abort)) |
+| ReturnScopeTypeError |  | yes | checked (Filing errors and their arguments (Fail::outcome; every test asserting an abort)) |
+| ReturnScopeValueError |  | yes | checked (Filing errors and their arguments (Fail::outcome; every test asserting an abort)) |
+| ReturnServiceError |  | yes | checked (Filing errors and their arguments (Fail::outcome; every test asserting an abort)) |
+| ReturnSessionError |  | yes | checked (Filing errors and their arguments (Fail::outcome; every test asserting an abort)) |
+| ReturnSpaceError |  | yes | checked (Filing errors and their arguments (Fail::outcome; every test asserting an abort)) |
+| ReturnTransferError |  | yes | checked (Filing errors and their arguments (Fail::outcome; every test asserting an abort)) |
+| ReturnUndefinedError |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | reverse |  | yes | **open** |
-| RPC_End_CleanUp |  | yes | **open** |
-| RPC_Start |  | yes | **open** |
-| rpc_Timeout |  | yes | **open** |
-| SaveAccelTable |  | yes | **open** |
-| SaveExtAttributes |  | yes | **open** |
-| SaveFsSharedMemID |  | yes | **open** |
+| RPC_End_CleanUp |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| RPC_Start |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| rpc_Timeout |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| SaveAccelTable |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| SaveExtAttributes |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| SaveFsSharedMemID |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
 | ScavCheckAttribute |  | yes | **open** |
 | Scavenge |  | yes | **open** |
-| Search_For_Member |  | yes | **open** |
-| SegViolationSignalHandler |  | yes | **open** |
+| Search_For_Member |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| SegViolationSignalHandler |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
 | SelfRegister |  | yes | **open** |
 | SelfRegister0 |  | yes | **open** |
 | SendContinue |  | yes | **open** |
-| ServerExit |  | yes | **open** |
-| ServerStart |  | yes | **open** |
-| Set_CHS_Address |  | yes | **open** |
-| set_continuance_timer |  | yes | **open** |
-| set_filedate_from_xns |  | yes | **open** |
+| ServerExit |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| ServerStart |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Set_CHS_Address |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| set_continuance_timer |  | yes | checked (3000 s idle ends the server process and its sessions; Continue 600 s) |
+| set_filedate_from_xns |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | set_home_address |  | yes | **open** |
-| Set_String_To_Lowercase |  | yes | **open** |
+| Set_String_To_Lowercase |  | yes | n/a (C library and string helpers) |
 | SetAccess |  | yes | **open** |
-| SetAccessType |  | yes | **open** |
+| SetAccessType |  | yes | checked (administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)) |
 | SetCachedFilingSession |  | yes | **open** |
-| SetExclusiveImplicitLock |  | yes | **open** |
-| SetExclusiveLock |  | yes | **open** |
-| SetFIDInconsistent |  | yes | **open** |
-| SetFileModeBit |  | yes | **open** |
-| SetGroupExecBit |  | yes | **open** |
-| SetNodeLimit |  | yes | **open** |
-| SetNodePath |  | yes | **open** |
-| SetNodeSize |  | yes | **open** |
+| SetExclusiveImplicitLock |  | yes | checked (implicit locks per call, fileInUse (Service::implicit; tests another_sessions_exclusive_lock_stops_reading_and_its_share_lock_stops_changing, serialize_checks_read_on_the_tree_before_its_sink_takes_a_null_one_and_stops_at_a_locked_file)) |
+| SetExclusiveLock |  | yes | checked (handle locks: a session's own never conflict, exclusive/shared fileInUse (Service::lockable; tests a_file_open_in_another_session_is_in_use_for_delete_and_an_exclusive_lock_but_not_in_its_own, change_controls_changes_only_the_controls_it_names)) |
+| SetFIDInconsistent |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| SetFileModeBit |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| SetGroupExecBit |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| SetNodeLimit |  | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| SetNodePath |  | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| SetNodeSize |  | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
 | SetScavengerVolume |  | yes | **open** |
-| SetSharedImplicitLock |  | yes | **open** |
-| SetSharedLock |  | yes | **open** |
-| SetSizeLimit |  | yes | **open** |
-| SetWorldExecBit |  | yes | **open** |
+| SetSharedImplicitLock |  | yes | checked (implicit locks per call, fileInUse (Service::implicit; tests another_sessions_exclusive_lock_stops_reading_and_its_share_lock_stops_changing, serialize_checks_read_on_the_tree_before_its_sink_takes_a_null_one_and_stops_at_a_locked_file)) |
+| SetSharedLock |  | yes | checked (handle locks: a session's own never conflict, exclusive/shared fileInUse (Service::lockable; tests a_file_open_in_another_session_is_in_use_for_delete_and_an_exclusive_lock_but_not_in_its_own, change_controls_changes_only_the_controls_it_names)) |
+| SetSizeLimit |  | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| SetWorldExecBit |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | SetXNSDefaultsFromEnv |  | yes | **open** |
-| ShiftAttrSeq |  | yes | **open** |
+| ShiftAttrSeq |  | yes | n/a (attribute sequence and status helpers) |
 | ShowActivityCmd |  | yes | **open** |
-| ShowHostAddress |  | yes | **open** |
+| ShowHostAddress |  | yes | n/a (debug and console printing) |
 | ShowScavengerLog |  | yes | **open** |
-| ShowService |  | yes | **open** |
-| SigChildSignalHandler |  | yes | **open** |
-| SortAccelTable |  | yes | **open** |
+| ShowService |  | yes | n/a (debug and console printing) |
+| SigChildSignalHandler |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| SortAccelTable |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
 | StopFileServerProcess |  | yes | **open** |
 | StopService |  | yes | **open** |
 | StopServiceCmd |  | yes | **open** |
-| StopServiceSignalHandler_Child |  | yes | **open** |
-| StopServiceSignalHandler_MainServer |  | yes | **open** |
-| StoreAccelTable |  | yes | **open** |
-| str_to_bin |  | yes | **open** |
-| strcmpci |  | yes | **open** |
+| StopServiceSignalHandler_Child |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| StopServiceSignalHandler_MainServer |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| StoreAccelTable |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| str_to_bin |  | yes | n/a (C library and string helpers) |
+| strcmpci |  | yes | n/a (C library and string helpers) |
 | strcount |  | yes | **open** |
 | string_to_hexa |  | yes | **open** |
-| string_to_property |  | yes | **open** |
-| StringFromName |  | yes | **open** |
-| StringToAttr |  | yes | **open** |
-| StringToItem |  | yes | **open** |
-| stringtotype |  | yes | **open** |
-| strinsert |  | yes | **open** |
-| StripUnixPath |  | yes | **open** |
-| strong_key_does_not_exists |  | yes | **open** |
-| SubtractRootSizes |  | yes | **open** |
-| SubtreeSizeUtility |  | yes | **open** |
-| SuspiciousXnsNameInEntry |  | yes | **open** |
-| TableEntryFilename |  | yes | **open** |
-| TempAttrToOrdering |  | yes | **open** |
+| string_to_property |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| StringFromName |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| StringToAttr |  | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
+| StringToItem |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| stringtotype |  | yes | n/a (C library and string helpers) |
+| strinsert |  | yes | n/a (C library and string helpers) |
+| StripUnixPath |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| strong_key_does_not_exists |  | yes | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
+| SubtractRootSizes |  | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| SubtreeSizeUtility |  | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| SuspiciousXnsNameInEntry |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| TableEntryFilename |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| TempAttrToOrdering |  | yes | read (Serialize normalises ordering and user-name attributes before writing (GetSerAttributes); not traced to values) |
 | TerminateVolumeSessions |  | yes | **open** |
-| termset |  | yes | **open** |
-| TheOnlyPid |  | yes | **open** |
+| termset |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| TheOnlyPid |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
 | TIisprint |  | yes | **open** |
-| TimeStampCurrentContext |  | yes | **open** |
-| to_external_handle |  | yes | **open** |
-| ToLower |  | yes | **open** |
-| TPN_equal |  | yes | **open** |
+| TimeStampCurrentContext |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| to_external_handle |  | yes | checked (handles: invalid HandleError [invalid], null where disallowed [nullDisallowed] (Service::handle)) |
+| ToLower |  | yes | n/a (C library and string helpers) |
+| TPN_equal |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
 | TranslateIndex |  | yes | **open** |
 | TranslatePrompt |  | yes | **open** |
-| TraverseSTTree |  | yes | **open** |
-| typetostring |  | yes | **open** |
-| unix_raise |  | yes | **open** |
-| unix_to_xnstime |  | yes | **open** |
-| UnixToXnsName |  | yes | **open** |
-| UnixToXnsPathname |  | yes | **open** |
-| unlock_allocation_table |  | yes | **open** |
-| unlock_context |  | yes | **open** |
-| unlock_context_and_allocation |  | yes | **open** |
-| unlock_current_context |  | yes | **open** |
-| unlock_file_locks |  | yes | **open** |
+| TraverseSTTree |  | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
+| typetostring |  | yes | n/a (C library and string helpers) |
+| unix_raise |  | yes | checked (host errno to Filing error (test a_host_error_becomes_the_filing_error_sds_raises_for_it)) |
+| unix_to_xnstime |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| UnixToXnsName |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| UnixToXnsPathname |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| unlock_allocation_table |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| unlock_context |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| unlock_context_and_allocation |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| unlock_current_context |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
+| unlock_file_locks |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
 | UnlockXNSVolumeLocation |  | yes | **open** |
-| UnMaskPosition |  | yes | **open** |
-| UnsetFileModeBit |  | yes | **open** |
-| UnsetGroupExecBit |  | yes | **open** |
-| UnsetWorldExecBit |  | yes | **open** |
+| UnMaskPosition |  | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
+| UnsetFileModeBit |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| UnsetGroupExecBit |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| UnsetWorldExecBit |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | UnsetXNSDefaultsFromEnv |  | yes | **open** |
-| UpdateAccessFromEntry |  | yes | **open** |
-| UpdateAttributeFile |  | yes | **open** |
-| UpdateContextAccessRights |  | yes | **open** |
+| UpdateAccessFromEntry |  | yes | checked (administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)) |
+| UpdateAttributeFile |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| UpdateContextAccessRights |  | yes | checked (a handle's access control limits its rights (Service::effective; test a_handle_opened_for_reading_only_may_not_write_and_gets_its_controls_back_one_by_one)) |
 | UpdateEntryFromAccess |  | yes | **open** |
-| UpdateEntryInAccelTable |  | yes | **open** |
-| UpdateEntryPosition |  | yes | **open** |
-| UpdateMembershipCache |  | yes | **open** |
-| UpdateUnixPathForFileID |  | yes | **open** |
-| uppercase |  | yes | **open** |
-| uppercasen |  | yes | **open** |
-| user_prompt |  | yes | **open** |
-| UserMatches |  | yes | **open** |
-| UserToAttr |  | yes | **open** |
+| UpdateEntryInAccelTable |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
+| UpdateEntryPosition |  | yes | read (children kept in name, date or position order; Drongo orders each listing by the directory's ordering (test a_scope_ordering_orders_each_directory_and_a_descending_one_walks_it_backward)) |
+| UpdateMembershipCache |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
+| UpdateUnixPathForFileID |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| uppercase |  | yes | n/a (C library and string helpers) |
+| uppercasen |  | yes | n/a (C library and string helpers) |
+| user_prompt |  | yes | n/a (debug and console printing) |
+| UserMatches |  | yes | checked (administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)) |
+| UserToAttr |  | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
 | vcsc |  | yes | **open** |
-| verifier_from_context |  | yes | **open** |
-| verifier_to_context |  | yes | **open** |
-| VerifyLicence |  | yes | **open** |
-| WeLockedContext |  | yes | **open** |
+| verifier_from_context |  | yes | checked (strong verifier kept per session, never refused after Logon (test a_session_is_known_by_its_token_whatever_verifier_comes_with_it)) |
+| verifier_to_context |  | yes | checked (strong verifier kept per session, never refused after Logon (test a_session_is_known_by_its_token_whatever_verifier_comes_with_it)) |
+| VerifyLicence |  | yes | n/a (FLEXlm software licensing (out of scope)) |
+| WeLockedContext |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
 | WildCardInName |  | yes | **open** |
-| WriteAttribute |  | yes | **open** |
+| WriteAttribute |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | WriteProfile |  | yes | **open** |
 | WriteResultToLog |  | yes | **open** |
-| xns_ctime |  | yes | **open** |
-| xns_to_unixtime |  | yes | **open** |
-| XNSCatFF00 |  | yes | **open** |
+| xns_ctime |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| xns_to_unixtime |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
+| XNSCatFF00 |  | yes | n/a (C library and string helpers) |
 | XNSFormatTime |  | yes | **open** |
 | XNSMatch |  | yes | **open** |
 | XNSVolumeLocation |  | yes | **open** |
-| XOR_64_Bit |  | yes | **open** |
+| XOR_64_Bit |  | yes | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
 
-## gapbase-p3.v3: GAP 3 server (SDS 12 copy stripped) (1/52)
+## gapbase-p3.v3: GAP 3 server (SDS 12 copy stripped) (34/52)
 
 Drongo: src/xns/gap.rs
 
 | Function | SDS 12 | SDS 14 | Status |
 |---|---|---|---|
-| Allocate |  | yes | **open** |
+| Allocate |  | yes | n/a (memory allocator and garbage collector) |
 | cour_active |  | yes | **open** |
-| cour_addr_req |  | yes | **open** |
-| cour_bdt_finish |  | yes | **open** |
-| cour_bdt_fork |  | yes | **open** |
-| cour_begin_passthru |  | yes | **open** |
-| cour_begin_passthru_when_idle |  | yes | **open** |
-| cour_client_request |  | yes | **open** |
-| cour_close_conn |  | yes | **open** |
-| cour_del_value |  | yes | **open** |
-| cour_end_passthru |  | yes | **open** |
-| cour_enter_service |  | yes | **open** |
-| cour_establish_conn |  | yes | **open** |
-| cour_establish_service |  | yes | **open** |
-| cour_get_ret |  | yes | **open** |
-| cour_get_value |  | yes | **open** |
-| cour_handoff_fork |  | yes | **open** |
-| cour_open_fd |  | yes | **open** |
-| cour_poll_service |  | yes | **open** |
+| cour_addr_req |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_bdt_finish |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_bdt_fork |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_begin_passthru |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_begin_passthru_when_idle |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_client_request |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_close_conn |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_del_value |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_end_passthru |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_enter_service |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_establish_conn |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_establish_service |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_get_ret |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_get_value |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_handoff_fork |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_open_fd |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_poll_service |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_quiet |  | yes | **open** |
-| cour_quit_service |  | yes | **open** |
-| cour_raise |  | yes | **open** |
-| cour_register_helper |  | yes | **open** |
-| cour_rem_addr_req |  | yes | **open** |
-| cour_reset_uid |  | yes | **open** |
-| cour_retrieve_item |  | yes | **open** |
-| cour_send_call |  | yes | **open** |
-| cour_send_call_get_ret |  | yes | **open** |
-| cour_send_noproc_return |  | yes | **open** |
-| cour_send_return |  | yes | **open** |
-| cour_server_countdown |  | yes | **open** |
-| cour_set_value |  | yes | **open** |
-| cour_special_handoff_fork |  | yes | **open** |
-| cour_timer |  | yes | **open** |
-| Deallocate |  | yes | **open** |
+| cour_quit_service |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_raise |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_register_helper |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_rem_addr_req |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_reset_uid |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_retrieve_item |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_send_call |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_send_call_get_ret |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_send_noproc_return |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_send_return |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_server_countdown |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_set_value |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_special_handoff_fork |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_timer |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| Deallocate |  | yes | n/a (memory allocator and garbage collector) |
 | Gap3_Create |  | yes | checked (terminal session kinds, two transports, service, errors 0/2/17/19/20) |
 | Gap3_Delete |  | yes | **open** |
 | Gap3_Reset |  | yes | **open** |
@@ -3273,7 +3273,7 @@ Drongo: src/xns/gap.rs
 | telnet |  | yes | **open** |
 | wsname |  | yes | **open** |
 
-## scsx-58adm: Executive (4/318)
+## scsx-58adm: Executive (23/318)
 
 Drongo: src/exec
 
@@ -3310,7 +3310,7 @@ Drongo: src/exec
 | closedir | yes |  | **open** |
 | closelog | yes |  | **open** |
 | connect | yes |  | **open** |
-| copy_file | yes | yes | **open** |
+| copy_file | yes | yes | checked (Copy (tests folders_move_and_copy_keep_their_contents_and_a_moved_file_keeps_its_id, replace_renews_created_and_a_copy_keeps_created_but_takes_the_next_version)) |
 | CR_expand | yes | yes | read |
 | ctime | yes |  | **open** |
 | decimal_round | yes |  | **open** |
@@ -3330,7 +3330,7 @@ Drongo: src/exec
 | edit_value | yes | yes | **open** |
 | endnetgrent | yes |  | **open** |
 | endpwent | yes |  | **open** |
-| etext | yes |  | **open** |
+| etext | yes |  | n/a (memory allocator and garbage collector) |
 | execl | yes |  | **open** |
 | execlp | yes |  | **open** |
 | execv | yes |  | **open** |
@@ -3373,8 +3373,8 @@ Drongo: src/exec
 | get_entry | yes | yes | **open** |
 | get_mtime | yes | yes | **open** |
 | get_o_veri | yes | yes | **open** |
-| get_tty | yes | yes | **open** |
-| get_version | yes | yes | **open** |
+| get_tty | yes | yes | n/a (debug and console printing) |
+| get_version | yes | yes | checked (versions: next is highest+1, a given one that exists InsertionError [fileNotUnique], +/- in pathnames (filing::create, pick; test a_name_the_host_cannot_hold_keeps_its_xerox_name_and_a_second_store_is_version_two)) |
 | getcwd | yes |  | **open** |
 | getdents | yes |  | **open** |
 | getdomainname | yes |  | **open** |
@@ -3401,19 +3401,19 @@ Drongo: src/exec
 | innetgr | yes |  | **open** |
 | ioctl | yes |  | **open** |
 | is_exe | yes | yes | **open** |
-| isalnum | yes |  | **open** |
-| isalpha | yes |  | **open** |
-| isascii | yes |  | **open** |
+| isalnum | yes |  | n/a (C library and string helpers) |
+| isalpha | yes |  | n/a (C library and string helpers) |
+| isascii | yes |  | n/a (C library and string helpers) |
 | isatty | yes |  | **open** |
-| iscntrl | yes |  | **open** |
-| isdigit | yes |  | **open** |
-| isgraph | yes |  | **open** |
-| islower | yes |  | **open** |
-| isprint | yes |  | **open** |
-| ispunct | yes |  | **open** |
-| isspace | yes |  | **open** |
-| isupper | yes |  | **open** |
-| isxdigit | yes |  | **open** |
+| iscntrl | yes |  | n/a (C library and string helpers) |
+| isdigit | yes |  | n/a (C library and string helpers) |
+| isgraph | yes |  | n/a (C library and string helpers) |
+| islower | yes |  | n/a (C library and string helpers) |
+| isprint | yes |  | n/a (C library and string helpers) |
+| ispunct | yes |  | n/a (C library and string helpers) |
+| isspace | yes |  | n/a (C library and string helpers) |
+| isupper | yes |  | n/a (C library and string helpers) |
+| isxdigit | yes |  | n/a (C library and string helpers) |
 | kill | yes |  | **open** |
 | killpg | yes |  | **open** |
 | ld_double | yes |  | **open** |
@@ -3495,7 +3495,7 @@ Drongo: src/exec
 | st_float | yes |  | **open** |
 | st_float_foreff | yes |  | **open** |
 | st_int | yes |  | **open** |
-| start | yes |  | **open** |
+| start | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | start_58adm | yes | yes | **open** |
 | start_float | yes |  | **open** |
 | stat | yes |  | **open** |
@@ -3517,13 +3517,13 @@ Drongo: src/exec
 | syslog | yes |  | **open** |
 | system | yes |  | **open** |
 | TerminationSignalHandler |  | yes | **open** |
-| termset | yes | yes | **open** |
+| termset | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | textdomain | yes |  | **open** |
 | time | yes |  | **open** |
 | timegm | yes |  | **open** |
 | timelocal | yes |  | **open** |
 | timeoff | yes |  | **open** |
-| toascii | yes |  | **open** |
+| toascii | yes |  | n/a (C library and string helpers) |
 | tolower | yes |  | **open** |
 | trace_argv | yes | yes | **open** |
 | trace_close | yes | yes | **open** |
@@ -3598,7 +3598,7 @@ Drongo: src/exec
 | yp_unbind | yes |  | **open** |
 | ypprot_err | yes |  | **open** |
 
-## sdsbase-init_genesis: Genesis (0/29)
+## sdsbase-init_genesis: Genesis (16/29)
 
 Drongo: src/genesis.rs
 
@@ -3606,51 +3606,51 @@ Drongo: src/genesis.rs
 |---|---|---|---|
 | a2i | yes | yes | **open** |
 | activateinr | yes | yes | **open** |
-| etext | yes |  | **open** |
+| etext | yes |  | n/a (memory allocator and garbage collector) |
 | fx_init_net | yes | yes | **open** |
 | get_genesis_filename |  | yes | **open** |
 | get_system_dir |  | yes | **open** |
 | getnetworkid | yes | yes | **open** |
 | hex_digit | yes | yes | **open** |
-| hex_val | yes | yes | **open** |
-| isalnum | yes |  | **open** |
-| isalpha | yes |  | **open** |
-| isascii | yes |  | **open** |
-| iscntrl | yes |  | **open** |
-| isdigit | yes |  | **open** |
-| isgraph | yes |  | **open** |
-| islower | yes |  | **open** |
-| isprint | yes |  | **open** |
-| ispunct | yes |  | **open** |
-| isspace | yes |  | **open** |
-| isupper | yes |  | **open** |
-| isxdigit | yes |  | **open** |
+| hex_val | yes | yes | n/a (C library and string helpers) |
+| isalnum | yes |  | n/a (C library and string helpers) |
+| isalpha | yes |  | n/a (C library and string helpers) |
+| isascii | yes |  | n/a (C library and string helpers) |
+| iscntrl | yes |  | n/a (C library and string helpers) |
+| isdigit | yes |  | n/a (C library and string helpers) |
+| isgraph | yes |  | n/a (C library and string helpers) |
+| islower | yes |  | n/a (C library and string helpers) |
+| isprint | yes |  | n/a (C library and string helpers) |
+| ispunct | yes |  | n/a (C library and string helpers) |
+| isspace | yes |  | n/a (C library and string helpers) |
+| isupper | yes |  | n/a (C library and string helpers) |
+| isxdigit | yes |  | n/a (C library and string helpers) |
 | main | yes | yes | **open** |
 | rm_file | yes | yes | **open** |
 | setnetworkid | yes | yes | **open** |
-| start | yes |  | **open** |
-| toascii | yes |  | **open** |
+| start | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| toascii | yes |  | n/a (C library and string helpers) |
 | usage | yes | yes | **open** |
 | verify_dir | yes | yes | **open** |
 | view_file | yes | yes | **open** |
 
-## MailGV2Unix-gvxsend: GlobalView mail to Unix (SDS 12 only) (0/111)
+## MailGV2Unix-gvxsend: GlobalView mail to Unix (SDS 12 only) (31/111)
 
 Drongo: none
 
 | Function | SDS 12 | SDS 14 | Status |
 |---|---|---|---|
-| add_hblklist | yes |  | **open** |
-| allocaobj | yes |  | **open** |
-| allochblk | yes |  | **open** |
-| allocobj | yes |  | **open** |
+| add_hblklist | yes |  | n/a (memory allocator and garbage collector) |
+| allocaobj | yes |  | n/a (memory allocator and garbage collector) |
+| allochblk | yes |  | n/a (memory allocator and garbage collector) |
+| allocobj | yes |  | n/a (memory allocator and garbage collector) |
 | CopyNode | yes |  | **open** |
 | CreateMenuList | yes |  | **open** |
-| del_hblklist | yes |  | **open** |
+| del_hblklist | yes |  | n/a (memory allocator and garbage collector) |
 | EncodeBase64 | yes |  | **open** |
 | EqualProc | yes |  | **open** |
-| etext | yes |  | **open** |
-| expand_hp | yes |  | **open** |
+| etext | yes |  | n/a (memory allocator and garbage collector) |
+| expand_hp | yes |  | n/a (memory allocator and garbage collector) |
 | FileStream_CreateUpdate | yes |  | **open** |
 | FileStream_LockFileRead | yes |  | **open** |
 | FileStream_LockFileWrite | yes |  | **open** |
@@ -3662,20 +3662,20 @@ Drongo: none
 | FileStream_RenameFile | yes |  | **open** |
 | FileStream_UnlockFileRead | yes |  | **open** |
 | FileStream_UnlockFileWrite | yes |  | **open** |
-| freehblk | yes |  | **open** |
-| gc_free | yes |  | **open** |
-| gc_init | yes |  | **open** |
-| gc_malloc | yes |  | **open** |
-| gc_malloc_atomic | yes |  | **open** |
-| gc_printf | yes |  | **open** |
-| gc_realloc | yes |  | **open** |
-| gcollect | yes |  | **open** |
-| get_current_sp | yes |  | **open** |
+| freehblk | yes |  | n/a (memory allocator and garbage collector) |
+| gc_free | yes |  | n/a (memory allocator and garbage collector) |
+| gc_init | yes |  | n/a (memory allocator and garbage collector) |
+| gc_malloc | yes |  | n/a (memory allocator and garbage collector) |
+| gc_malloc_atomic | yes |  | n/a (memory allocator and garbage collector) |
+| gc_printf | yes |  | n/a (memory allocator and garbage collector) |
+| gc_realloc | yes |  | n/a (memory allocator and garbage collector) |
+| gcollect | yes |  | n/a (memory allocator and garbage collector) |
+| get_current_sp | yes |  | n/a (memory allocator and garbage collector) |
 | GetCCField | yes |  | **open** |
 | GetToField | yes |  | **open** |
-| holdsigs | yes |  | **open** |
-| init_hblklist | yes |  | **open** |
-| init_size_map | yes |  | **open** |
+| holdsigs | yes |  | n/a (C library and string helpers) |
+| init_hblklist | yes |  | n/a (memory allocator and garbage collector) |
+| init_size_map | yes |  | n/a (memory allocator and garbage collector) |
 | List_Append | yes |  | **open** |
 | List_Copy1 | yes |  | **open** |
 | List_Create | yes |  | **open** |
@@ -3692,14 +3692,14 @@ Drongo: none
 | List_Similar1 | yes |  | **open** |
 | List_Size | yes |  | **open** |
 | main | yes |  | **open** |
-| mark | yes |  | **open** |
-| mark_all | yes |  | **open** |
-| mark_regs | yes |  | **open** |
-| mark_roots | yes |  | **open** |
-| new_hblk | yes |  | **open** |
+| mark | yes |  | n/a (memory allocator and garbage collector) |
+| mark_all | yes |  | n/a (memory allocator and garbage collector) |
+| mark_regs | yes |  | n/a (memory allocator and garbage collector) |
+| mark_roots | yes |  | n/a (memory allocator and garbage collector) |
+| new_hblk | yes |  | n/a (memory allocator and garbage collector) |
 | OutputBase64Chunk | yes |  | **open** |
 | PrintMenuOfFiles | yes |  | **open** |
-| put_mark_stack_bottom | yes |  | **open** |
+| put_mark_stack_bottom | yes |  | n/a (memory allocator and garbage collector) |
 | Rd_Close | yes |  | **open** |
 | Rd_GetCharFromFile | yes |  | **open** |
 | Rd_GetCharFromStdin | yes |  | **open** |
@@ -3710,7 +3710,7 @@ Drongo: none
 | Rd_IsEof | yes |  | **open** |
 | Rd_UngetChar | yes |  | **open** |
 | Rd_UnGetStringFromFile | yes |  | **open** |
-| reclaim | yes |  | **open** |
+| reclaim | yes |  | n/a (memory allocator and garbage collector) |
 | Rope_Append | yes |  | **open** |
 | Rope_C2R | yes |  | **open** |
 | Rope_Cat | yes |  | **open** |
@@ -3733,12 +3733,12 @@ Drongo: none
 | Rope_Similar | yes |  | **open** |
 | Rope_Size | yes |  | **open** |
 | Rope_Substring | yes |  | **open** |
-| save_regs_in_stack | yes |  | **open** |
+| save_regs_in_stack | yes |  | n/a (memory allocator and garbage collector) |
 | SendMail | yes |  | **open** |
-| start | yes |  | **open** |
-| sufficient_hb | yes |  | **open** |
-| tl_mark | yes |  | **open** |
-| tl_mark_all | yes |  | **open** |
+| start | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| sufficient_hb | yes |  | n/a (memory allocator and garbage collector) |
+| tl_mark | yes |  | n/a (memory allocator and garbage collector) |
+| tl_mark_all | yes |  | n/a (memory allocator and garbage collector) |
 | Wr_Close | yes |  | **open** |
 | Wr_Flush | yes |  | **open** |
 | Wr_GetFileDescriptor | yes |  | **open** |
@@ -3752,7 +3752,7 @@ Drongo: none
 | WriteMIMEBodyFormat | yes |  | **open** |
 | WriteRFC822Header | yes |  | **open** |
 
-## MailGV2Unix-gvxdecode: GlobalView mail decoding (SDS 12 only) (0/23)
+## MailGV2Unix-gvxdecode: GlobalView mail decoding (SDS 12 only) (15/23)
 
 Drongo: none
 
@@ -3761,28 +3761,28 @@ Drongo: none
 | char64 | yes |  | **open** |
 | CopyData | yes |  | **open** |
 | DecodeBase64 | yes |  | **open** |
-| etext | yes |  | **open** |
+| etext | yes |  | n/a (memory allocator and garbage collector) |
 | FindMessage | yes |  | **open** |
 | GetFilename | yes |  | **open** |
-| isalnum | yes |  | **open** |
-| isalpha | yes |  | **open** |
-| isascii | yes |  | **open** |
-| iscntrl | yes |  | **open** |
-| isdigit | yes |  | **open** |
-| isgraph | yes |  | **open** |
-| islower | yes |  | **open** |
-| isprint | yes |  | **open** |
-| ispunct | yes |  | **open** |
-| isspace | yes |  | **open** |
-| isupper | yes |  | **open** |
-| isxdigit | yes |  | **open** |
+| isalnum | yes |  | n/a (C library and string helpers) |
+| isalpha | yes |  | n/a (C library and string helpers) |
+| isascii | yes |  | n/a (C library and string helpers) |
+| iscntrl | yes |  | n/a (C library and string helpers) |
+| isdigit | yes |  | n/a (C library and string helpers) |
+| isgraph | yes |  | n/a (C library and string helpers) |
+| islower | yes |  | n/a (C library and string helpers) |
+| isprint | yes |  | n/a (C library and string helpers) |
+| ispunct | yes |  | n/a (C library and string helpers) |
+| isspace | yes |  | n/a (C library and string helpers) |
+| isupper | yes |  | n/a (C library and string helpers) |
+| isxdigit | yes |  | n/a (C library and string helpers) |
 | main | yes |  | **open** |
 | MakeTempFileName | yes |  | **open** |
 | ReadHeader | yes |  | **open** |
-| start | yes |  | **open** |
-| toascii | yes |  | **open** |
+| start | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| toascii | yes |  | n/a (C library and string helpers) |
 
-## etcxns-xnshelper: XNS helper (SDS 12 only) (0/313)
+## etcxns-xnshelper: XNS helper (SDS 12 only) (51/313)
 
 Drongo: n/a (Drongo has its own transport)
 
@@ -3793,7 +3793,7 @@ Drongo: n/a (Drongo has its own transport)
 | advertise_ch | yes |  | **open** |
 | advertise_tr | yes |  | **open** |
 | alarm | yes |  | **open** |
-| Allocate | yes |  | **open** |
+| Allocate | yes |  | n/a (memory allocator and garbage collector) |
 | asctime | yes |  | **open** |
 | atoi | yes |  | **open** |
 | authnone_create | yes |  | **open** |
@@ -3810,9 +3810,9 @@ Drongo: n/a (Drongo has its own transport)
 | ch_add | yes |  | **open** |
 | ch_augment_with_broadcast | yes |  | **open** |
 | ch_lookup_addr | yes |  | **open** |
-| CH_NameToString | yes |  | **open** |
+| CH_NameToString | yes |  | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
 | ch_retrieve_item | yes |  | **open** |
-| CH_StringToName | yes |  | **open** |
+| CH_StringToName | yes |  | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
 | Clearinghouse2_AddGroupProperty | yes |  | **open** |
 | Clearinghouse2_AddItemProperty | yes |  | **open** |
 | Clearinghouse2_AddMember | yes |  | **open** |
@@ -3843,47 +3843,47 @@ Drongo: n/a (Drongo has its own transport)
 | closelog | yes |  | **open** |
 | connect | yes |  | **open** |
 | cour_active | yes |  | **open** |
-| cour_addr_req | yes |  | **open** |
-| cour_bdt_finish | yes |  | **open** |
-| cour_bdt_fork | yes |  | **open** |
-| cour_begin_passthru | yes |  | **open** |
-| cour_begin_passthru_when_idle | yes |  | **open** |
-| cour_client_request | yes |  | **open** |
-| cour_close_conn | yes |  | **open** |
-| cour_del_value | yes |  | **open** |
-| cour_end_passthru | yes |  | **open** |
-| cour_enter_service | yes |  | **open** |
-| cour_establish_conn | yes |  | **open** |
-| cour_establish_service | yes |  | **open** |
-| cour_get_ret | yes |  | **open** |
-| cour_get_value | yes |  | **open** |
-| cour_handoff_fork | yes |  | **open** |
-| cour_open_fd | yes |  | **open** |
-| cour_poll_service | yes |  | **open** |
+| cour_addr_req | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_bdt_finish | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_bdt_fork | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_begin_passthru | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_begin_passthru_when_idle | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_client_request | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_close_conn | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_del_value | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_end_passthru | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_enter_service | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_establish_conn | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_establish_service | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_get_ret | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_get_value | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_handoff_fork | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_open_fd | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_poll_service | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_quiet | yes |  | **open** |
-| cour_quit_service | yes |  | **open** |
-| cour_raise | yes |  | **open** |
-| cour_register_helper | yes |  | **open** |
-| cour_rem_addr_req | yes |  | **open** |
-| cour_reset_uid | yes |  | **open** |
-| cour_retrieve_item | yes |  | **open** |
-| cour_send_call | yes |  | **open** |
-| cour_send_call_get_ret | yes |  | **open** |
-| cour_send_noproc_return | yes |  | **open** |
-| cour_send_return | yes |  | **open** |
-| cour_server_countdown | yes |  | **open** |
-| cour_set_value | yes |  | **open** |
-| cour_special_handoff_fork | yes |  | **open** |
-| cour_timer | yes |  | **open** |
+| cour_quit_service | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_raise | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_register_helper | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_rem_addr_req | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_reset_uid | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_retrieve_item | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_send_call | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_send_call_get_ret | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_send_noproc_return | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_send_return | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_server_countdown | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_set_value | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_special_handoff_fork | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_timer | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | ctime | yes |  | **open** |
-| Deallocate | yes |  | **open** |
+| Deallocate | yes |  | n/a (memory allocator and garbage collector) |
 | decimal_round | yes |  | **open** |
 | double_to_decimal | yes |  | **open** |
 | dup | yes |  | **open** |
 | dup2 | yes |  | **open** |
 | econvert | yes |  | **open** |
 | endhostent | yes |  | **open** |
-| etext | yes |  | **open** |
+| etext | yes |  | n/a (memory allocator and garbage collector) |
 | execl | yes |  | **open** |
 | execve | yes |  | **open** |
 | exit | yes |  | **open** |
@@ -3930,19 +3930,19 @@ Drongo: n/a (Drongo has its own transport)
 | inet_ntoa | yes |  | **open** |
 | init_statics | yes |  | **open** |
 | ioctl | yes |  | **open** |
-| isalnum | yes |  | **open** |
-| isalpha | yes |  | **open** |
-| isascii | yes |  | **open** |
+| isalnum | yes |  | n/a (C library and string helpers) |
+| isalpha | yes |  | n/a (C library and string helpers) |
+| isascii | yes |  | n/a (C library and string helpers) |
 | isatty | yes |  | **open** |
-| iscntrl | yes |  | **open** |
-| isdigit | yes |  | **open** |
-| isgraph | yes |  | **open** |
-| islower | yes |  | **open** |
-| isprint | yes |  | **open** |
-| ispunct | yes |  | **open** |
-| isspace | yes |  | **open** |
-| isupper | yes |  | **open** |
-| isxdigit | yes |  | **open** |
+| iscntrl | yes |  | n/a (C library and string helpers) |
+| isdigit | yes |  | n/a (C library and string helpers) |
+| isgraph | yes |  | n/a (C library and string helpers) |
+| islower | yes |  | n/a (C library and string helpers) |
+| isprint | yes |  | n/a (C library and string helpers) |
+| ispunct | yes |  | n/a (C library and string helpers) |
+| isspace | yes |  | n/a (C library and string helpers) |
+| isupper | yes |  | n/a (C library and string helpers) |
+| isxdigit | yes |  | n/a (C library and string helpers) |
 | kill | yes |  | **open** |
 | killpg | yes |  | **open** |
 | localdtconv | yes |  | **open** |
@@ -3999,9 +3999,9 @@ Drongo: n/a (Drongo has its own transport)
 | socket | yes |  | **open** |
 | sprintf | yes |  | **open** |
 | srand | yes |  | **open** |
-| start | yes |  | **open** |
+| start | yes |  | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | start_float | yes |  | **open** |
-| str_to_bin | yes |  | **open** |
+| str_to_bin | yes |  | n/a (C library and string helpers) |
 | strcasecmp | yes |  | **open** |
 | strcat | yes |  | **open** |
 | strchr | yes |  | **open** |
@@ -4037,7 +4037,7 @@ Drongo: n/a (Drongo has its own transport)
 | timegm | yes |  | **open** |
 | timelocal | yes |  | **open** |
 | timeoff | yes |  | **open** |
-| toascii | yes |  | **open** |
+| toascii | yes |  | n/a (C library and string helpers) |
 | tolower | yes |  | **open** |
 | tr_add | yes |  | **open** |
 | tr_from_name_and_uid | yes |  | **open** |
