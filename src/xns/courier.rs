@@ -320,15 +320,19 @@ impl Session {
         }
         let mut out = Vec::new();
         if let Phase::Receiving { data: bulk, .. } = &mut self.phase {
-            if sst == SST_BULK {
-                if bulk.len() + data.len() > MAX_BULK {
-                    self.finish_bulk(Err(Aborted), &mut out);
-                } else {
-                    bulk.extend_from_slice(data);
-                    if eom {
-                        let all = std::mem::take(bulk);
-                        self.finish_bulk(Ok(all), &mut out);
-                    }
+            if sst != SST_BULK {
+                // The subsequence type changed before the end of the
+                // message: the source gave the transfer up (GlobalView
+                // NSDataStreamImpl), and what follows is Courier again.
+                self.finish_bulk(Err(Aborted), &mut out);
+            } else if bulk.len() + data.len() > MAX_BULK {
+                self.finish_bulk(Err(Aborted), &mut out);
+                return out;
+            } else {
+                bulk.extend_from_slice(data);
+                if eom {
+                    let all = std::mem::take(bulk);
+                    self.finish_bulk(Ok(all), &mut out);
                 }
                 return out;
             }
@@ -474,6 +478,17 @@ mod tests {
         assert_eq!(out[0].data, vec![0, 3, 0, 2, 0, 14, 0, 0], "an abort");
         // And calls go on as before.
         assert_eq!(s.data(0, &call(3, 0, &[]), true, &Echo)[0].data, vec![0, 2, 0, 3]);
+    }
+
+    #[test]
+    fn a_source_that_goes_back_to_courier_before_the_end_aborts_its_transfer_and_the_call_is_heard() {
+        let mut s = Session::default();
+        assert_eq!(s.data(0, &[0, 3, 0, 3], false, &Echo).len(), 1);
+        assert!(s.data(0, &call(1, 2, &[]), true, &Echo).is_empty());
+        assert!(s.data(SST_BULK, &[9; 5], false, &Echo).is_empty());
+        let out = s.data(0, &call(2, 0, &[]), true, &Echo);
+        assert_eq!(out[0].data, vec![0, 3, 0, 1, 0, 14, 0, 0], "the transfer is answered as aborted");
+        assert_eq!(out[1].data, vec![0, 2, 0, 2], "and the next call is answered");
     }
 
     #[test]

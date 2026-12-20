@@ -128,3 +128,24 @@ fn the_courier_trace_shows_filing_arguments_but_not_logon_or_other_programs() {
     assert_eq!(traced_arguments(&call(authentication::PROGRAM, 1, &[0, 1])), None);
     assert!(traced_arguments(&call(filing::PROGRAM, 18, &[1; 400])).unwrap().ends_with(" ..."), "long arguments are cut");
 }
+
+#[test]
+fn the_courier_trace_says_how_a_call_taking_bulk_data_ended() {
+    let d = std::env::temp_dir().join(format!("drongo-bulk-trace-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    let t = Arc::new(crate::trace::Traces::open(&d).unwrap());
+    t.start(crate::trace::COURIER).unwrap();
+    let call = courier::Call { tid: 0, program: filing::PROGRAM, version: 5, procedure: 12, args: Vec::new() };
+    let take = || courier::Finish::outcome(|got: Result<Vec<u8>, courier::Aborted>| match got {
+        Ok(_) => Outcome::Return(vec![0, 1]),
+        Err(_) => Outcome::Return(Vec::new()),
+    });
+    for got in [Ok(vec![0; 6]), Err(courier::Aborted)] {
+        let Outcome::ReceiveBulk(finish) = traced_bulk_end(take(), t.clone(), &call) else { panic!("still takes bulk data") };
+        (finish.0)(got);
+    }
+    let lines = std::fs::read_to_string(d.join(format!("COURIER_{}", std::process::id()))).unwrap();
+    assert!(lines.contains("program 10 version 5 procedure 12: bulk data 6 bytes taken; "), "{lines}");
+    assert!(lines.contains("program 10 version 5 procedure 12: bulk data aborted; "), "{lines}");
+    let _ = std::fs::remove_dir_all(&d);
+}

@@ -27,7 +27,7 @@ pub mod spp;
 
 use super::{services::Services, PupNet, ET_XNS};
 use crate::chs::{self, property, Name};
-use courier::{Call, Dispatch, Outcome, Reject, Session, Writer};
+use courier::{Call, Dispatch, Finish, Outcome, Reject, Session, Writer};
 use idp::{Addr, Packet};
 use std::collections::hash_map::Entry;
 use std::collections::HashMap;
@@ -200,7 +200,11 @@ pub struct Programs {
 
 impl Dispatch for Programs {
     fn call(&self, call: &Call) -> Outcome {
-        let outcome = self.answer(call);
+        let mut outcome = self.answer(call);
+        // A call that takes bulk data ends later: trace how, then.
+        if let (true, Some(t)) = (matches!(outcome, Outcome::ReceiveBulk(_)), &self.traces) {
+            outcome = traced_bulk_end(outcome, t.clone(), call);
+        }
         if let Some(t) = &self.traces {
             t.write(crate::trace::COURIER, &format!("program {} version {} procedure {}: {}", call.program, call.version, call.procedure, ended(&outcome)));
             if let Some(words) = traced_arguments(call) {
@@ -221,6 +225,22 @@ impl Dispatch for Programs {
         }
         outcome
     }
+}
+
+/// A call taking bulk data, with how it ends written to the Courier
+/// trace: how many bytes came, or that the source gave up, and the answer.
+fn traced_bulk_end(outcome: Outcome, t: Arc<crate::trace::Traces>, call: &Call) -> Outcome {
+    let Outcome::ReceiveBulk(finish) = outcome else { return outcome };
+    let head = format!("program {} version {} procedure {}", call.program, call.version, call.procedure);
+    Finish::outcome(move |got| {
+        let took = match &got {
+            Ok(b) => format!("bulk data {} bytes taken", b.len()),
+            Err(_) => "bulk data aborted".to_string(),
+        };
+        let end = (finish.0)(got);
+        t.write(crate::trace::COURIER, &format!("{head}: {took}; {}", ended(&end)));
+        end
+    })
 }
 
 /// The arguments the Courier trace shows, as hexadecimal words (the
