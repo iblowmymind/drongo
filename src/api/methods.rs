@@ -735,20 +735,31 @@ fn mail_mailboxes(c: &Call) -> Result<Value, Fault> {
     ))
 }
 
+/// Add Mailbox as the Executive does: the user must be registered, and the
+/// mailbox is recorded in the user's Clearinghouse entry, which is what a
+/// workstation reads to find it.  A mailbox in the store whose entry lacks
+/// the property (as this call made them before) gets the property.
 fn mail_mailbox_add(c: &Call) -> Result<Value, Fault> {
-    let n = c.name("name")?.to_string();
-    if !c.server.mail.add_mailbox(&n).map_err(|e| refused(e.to_string()))? {
-        return Err(refused(format!("{n} already has a mailbox.")));
+    let typed = c.name("name")?;
+    let u = c.server.chs.lookup(&typed).map_err(|_| refused(format!("{typed} is not registered.")))?;
+    let stored = c.server.mail.has_mailbox(&u.to_string());
+    let recorded = c.server.chs.retrieve_item(&u, crate::chs::property::MAILBOXES).is_ok();
+    match (stored, recorded) {
+        (true, true) => return Err(refused(format!("{u} already has a mailbox."))),
+        (false, true) => return Err(refused(format!("{u} has a mailbox registered on another server; Add Mailbox in the Executive moves it here."))),
+        _ => {}
     }
-    Ok(Value::String(n))
+    crate::exec::ms::give_mailbox(c.server, &u).map_err(refused)?;
+    Ok(Value::String(u.to_string()))
 }
 
 fn mail_mailbox_delete(c: &Call) -> Result<Value, Fault> {
-    let n = c.name("name")?.to_string();
-    if !c.server.mail.has_mailbox(&n) {
-        return Err(refused(format!("{n} has no mailbox.")));
+    let typed = c.name("name")?;
+    let u = c.server.chs.lookup(&typed).unwrap_or(typed);
+    if !c.server.mail.has_mailbox(&u.to_string()) {
+        return Err(refused(format!("{u} has no mailbox.")));
     }
-    c.server.mail.delete_mailbox(&n).map_err(|e| refused(e.to_string()))?;
+    crate::exec::ms::take_mailbox(c.server, &u).map_err(refused)?;
     Ok(Value::Null)
 }
 

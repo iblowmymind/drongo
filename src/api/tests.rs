@@ -406,6 +406,45 @@ fn printers_fonts_boot_files_and_mail_are_managed_with_base64_payloads() {
     assert_eq!((&m["result"][0]["originator"], &m["result"][0]["bytes"]), (&json!("Babbage:Drongo:Xerox"), &json!(5)), "{m}");
 }
 
+/// GlobalView shows a user's Inbasket only when MailTransport GetLocations
+/// finds the mailboxes property (31) in the user's entry; a mailbox added
+/// here must be recorded there as the Executive's Add Mailbox records it.
+#[test]
+fn a_mailbox_added_by_the_api_is_recorded_in_the_users_clearinghouse_entry() {
+    use crate::chs::{property, Name};
+    let s = server("mailbox-ch");
+    let admin = token(&s, "Admin", Scope::Admin);
+    let r = call(&s, &admin, "mail.mailbox.add", json!({"name": "Nobody"}));
+    assert_eq!(r["error"]["message"], "Nobody:Drongo:Xerox is not registered.", "{r}");
+    assert!(!s.mail.has_mailbox("Nobody:Drongo:Xerox"));
+
+    let ada = Name::new("Ada Lovelace", "Drongo", "Xerox");
+    crate::xns::add_user(&s.chs, &ada, "pw", None, "").unwrap();
+    let r = call(&s, &admin, "mail.mailbox.add", json!({"name": "ada lovelace"}));
+    assert_eq!(r["result"], "Ada Lovelace:Drongo:Xerox", "{r}");
+    assert!(s.mail.has_mailbox("Ada Lovelace:Drongo:Xerox"));
+    let (_, item) = s.chs.retrieve_item(&ada, property::MAILBOXES).expect("the mailbox is in the user's entry");
+    let mut w = crate::xns::courier::Writer::default();
+    w.word(1);
+    Name::parse(&s.name(), &Name::default()).write(&mut w);
+    let tail: Vec<u16> = w.done().chunks(2).map(|c| u16::from_be_bytes([c[0], *c.get(1).unwrap_or(&0)])).collect();
+    assert_eq!(&item[2..], &tail[..], "time, then this server as the one mail service");
+    let r = call(&s, &admin, "mail.mailbox.add", json!({"name": "Ada Lovelace"}));
+    assert_eq!(r["error"]["message"], "Ada Lovelace:Drongo:Xerox already has a mailbox.", "{r}");
+
+    let bob = Name::new("Bob", "Drongo", "Xerox");
+    crate::xns::add_user(&s.chs, &bob, "pw", None, "").unwrap();
+    s.mail.add_mailbox("Bob:Drongo:Xerox").unwrap();
+    let r = call(&s, &admin, "mail.mailbox.add", json!({"name": "Bob"}));
+    assert_eq!(r["result"], "Bob:Drongo:Xerox", "a mailbox with no entry gets one: {r}");
+    assert!(s.chs.retrieve_item(&bob, property::MAILBOXES).is_ok());
+
+    let r = call(&s, &admin, "mail.mailbox.delete", json!({"name": "Ada Lovelace"}));
+    assert!(r.get("error").is_none(), "{r}");
+    assert!(!s.mail.has_mailbox("Ada Lovelace:Drongo:Xerox"));
+    assert!(s.chs.retrieve_item(&ada, property::MAILBOXES).is_err(), "the entry no longer names a mailbox");
+}
+
 #[test]
 fn an_open_executive_takes_answers_to_a_commands_questions_in_later_calls() {
     let s = server("exec-open");

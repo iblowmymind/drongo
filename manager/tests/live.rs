@@ -241,7 +241,8 @@ fn the_api_2_reads_parse_and_its_changes_take_the_managers_parameters() {
     assert!(files.profile.iter().any(|e| e.name == "Dove.germ" && !e.here));
     call(&mut c, "boot.file.delete", json!({"name": "Test.boot"}));
 
-    // Mailboxes.
+    // Mailboxes, for registered users only.
+    call(&mut c, "chs.user.add", json!({"name": "Alice Ames", "password": "secret"}));
     call(&mut c, "mail.mailbox.add", json!({"name": "Alice Ames"}));
     let boxes = model::parse::<Vec<model::Mailbox>>("mail.mailboxes", call(&mut c, "mail.mailboxes", json!({}))).unwrap();
     let name = boxes.first().expect("a mailbox").name.clone();

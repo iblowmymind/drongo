@@ -1,12 +1,16 @@
 //! The Mail Service context (MS): mailboxes, as the Mail Service booklet
 //! and the Services Maintenance Guide show them.  Adding a mailbox also
 //! records it in the user's Clearinghouse entry (mailboxes, 31), which is
-//! how workstations find the Mail Service that holds their mail.
+//! how workstations find the Mail Service that holds their mail: GlobalView
+//! puts the Inbasket in the Directory's Workspace divider only when
+//! MailTransport GetLocations finds that property and an address for each
+//! mail service it names (MailStubConfig `GetLocations`, Mail `MailboxExists`).
 
 use super::{Access, Command, Outcome, Session, Stop};
 use crate::catalog::Service;
 use crate::chs::{property, Name};
 use crate::mail::stats::{DELAYS, FATES, LENGTHS, OPS};
+use crate::server::Server;
 use crate::xns::courier::Writer;
 use super::format;
 
@@ -57,13 +61,29 @@ fn mailboxes_item(server: &Name) -> Vec<u16> {
     w.done().chunks(2).map(|c| u16::from_be_bytes([c[0], *c.get(1).unwrap_or(&0)])).collect()
 }
 
+/// Give a registered user (by distinguished name) a mailbox on this
+/// server: the mailbox in the Mail Service's store, and the user's
+/// mailboxes property naming this server.  Both are needed; a mailbox with
+/// no property takes mail but no workstation finds it.
+pub(crate) fn give_mailbox(server: &Server, user: &Name) -> Result<(), String> {
+    let here = Name::parse(&server.name(), &Name::default());
+    server.mail.add_mailbox(&user.to_string()).map_err(|e| e.to_string())?;
+    server.chs.set_item(user, property::MAILBOXES, &mailboxes_item(&here)).map(|_| ()).map_err(|e| super::chs::problem(&e))
+}
+
+/// Take a user's mailbox away as Delete Mailbox does: the property and the
+/// mailbox with its messages.
+pub(crate) fn take_mailbox(server: &Server, user: &Name) -> Result<(), String> {
+    let _ = server.chs.delete_property(user, property::MAILBOXES);
+    server.mail.delete_mailbox(&user.to_string()).map_err(|e| e.to_string())
+}
+
 fn add_mailbox(s: &mut Session) -> Outcome {
     let Some(u) = user(s)? else { return Ok(()) };
     s.say(&format!("Adding Mailbox {u}"))?;
     if !s.confirm("Confirm?")? {
         return Ok(());
     }
-    let server = Name::parse(&s.server.name(), &Name::default());
     let elsewhere = s.server.chs.retrieve_item(&u, property::MAILBOXES).is_ok() && !s.server.mail.has_mailbox(&u.to_string());
     if elsewhere {
         s.say("Warning: Mailbox is registered on another server.")?;
@@ -71,8 +91,7 @@ fn add_mailbox(s: &mut Session) -> Outcome {
             return Ok(());
         }
     }
-    let r = s.server.mail.add_mailbox(&u.to_string()).map_err(|e| e.to_string()).and_then(|_| s.server.chs.set_item(&u, property::MAILBOXES, &mailboxes_item(&server)).map(|_| ()).map_err(|e| super::chs::problem(&e)));
-    match r {
+    match give_mailbox(&s.server, &u) {
         Ok(()) => s.say("Done").map_err(Stop::from),
         Err(e) => s.say(&e).map_err(Stop::from),
     }
@@ -88,8 +107,7 @@ fn delete_mailbox(s: &mut Session) -> Outcome {
     if !s.confirm("Confirm?")? {
         return Ok(());
     }
-    let _ = s.server.chs.delete_property(&u, property::MAILBOXES);
-    match s.server.mail.delete_mailbox(&u.to_string()) {
+    match take_mailbox(&s.server, &u) {
         Ok(()) => s.say("Done").map_err(Stop::from),
         Err(e) => s.say(&format!("Problem: {e}")).map_err(Stop::from),
     }
