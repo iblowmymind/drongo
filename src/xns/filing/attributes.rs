@@ -146,9 +146,20 @@ pub fn read_user(value: &[u16]) -> Result<User, Malformed> {
     Ok([r.string()?, r.string()?, r.string()?])
 }
 
-/// An access list's entries: names (patterns allowed) and their rights,
-/// as `volumes::rights` bits.
+/// An access list's entries: names (patterns allowed) as object, domain
+/// and organization, and their rights as `volumes::rights` bits.
 pub type Entries = Vec<([String; 3], u8)>;
+
+/// An entry's key as the wire has it, a Clearinghouse name (organization,
+/// domain, object), in the entries' order.
+fn read_key(r: &mut Reader) -> Result<[String; 3], Malformed> {
+    let [organization, domain, object] = [r.string()?, r.string()?, r.string()?];
+    Ok([object, domain, organization])
+}
+
+fn write_key(w: &mut Writer, key: &[String; 3]) {
+    w.string(&key[2]).string(&key[1]).string(&key[0]);
+}
 
 /// `fullAccess`, the one-element AccessSequence that grants every right.
 const FULL_ACCESS: u16 = 0xffff;
@@ -175,7 +186,7 @@ pub fn read_access_list(value: &[u16]) -> Result<(Entries, bool), Malformed> {
     let n = r.word()?;
     let mut out = Vec::new();
     for _ in 0..n {
-        let name = [r.string()?, r.string()?, r.string()?];
+        let name = read_key(&mut r)?;
         let k = r.word()?;
         let mut have = 0;
         for _ in 0..k {
@@ -192,7 +203,7 @@ pub fn access_list_value(entries: &Entries, defaulted: bool) -> Vec<u16> {
     let mut w = Writer::default();
     w.word(entries.len().min(0xffff) as u16);
     for (name, have) in entries.iter().take(0xffff) {
-        w.string(&name[0]).string(&name[1]).string(&name[2]);
+        write_key(&mut w, name);
         if *have == rights::ALL {
             w.word(1).word(FULL_ACCESS);
         } else {
@@ -229,7 +240,7 @@ fn access_list_4to5(value: &[u16]) -> Result<Vec<u16>, Malformed> {
     let n = r.word()?;
     let mut out = Vec::new();
     for _ in 0..n {
-        let name = [r.string()?, r.string()?, r.string()?];
+        let name = read_key(&mut r)?;
         let set = r.word()?;
         let have = if set == FULL_ACCESS { crate::volumes::rights::ALL } else { V4_BITS.iter().filter(|(bit, _)| set & bit != 0).fold(0, |h, (_, r)| h | r) };
         out.push((name, have));
@@ -242,7 +253,7 @@ fn access_list_5to4(value: &[u16]) -> Result<Vec<u16>, Malformed> {
     let mut w = Writer::default();
     w.word(entries.len() as u16);
     for (name, have) in &entries {
-        w.string(&name[0]).string(&name[1]).string(&name[2]);
+        write_key(&mut w, name);
         let set = if *have == crate::volumes::rights::ALL { FULL_ACCESS } else { V4_BITS.iter().filter(|(_, r)| have & r != 0).fold(0, |s, (bit, _)| s | bit) };
         w.word(set);
     }

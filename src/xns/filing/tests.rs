@@ -581,7 +581,7 @@ fn a_filing_4_client_gets_access_sets_and_sizes_in_pages() {
     let sess = session(&s, 4);
     let d = drawer(&s, 4, &sess);
     let mut w = Writer::default();
-    w.word(1).string("John Smith").string("Dunnock").string("Xerox").word(0x10 | 0x08).bool(false);
+    w.word(1).string("Xerox").string("Dunnock").string("John Smith").word(0x10 | 0x08).bool(false);
     let v4_list = words(&w.done());
     let f = store(&s, 4, &sess, d, &[attr(NAME, string_value(b"Old")), attr(ACCESS_LIST, v4_list.clone())], &[7; 600]);
     let got = get_attributes(&s, 4, &sess, f, &[ACCESS_LIST, STORED_SIZE]);
@@ -760,4 +760,32 @@ fn every_attribute_type_asked_for_is_answered_in_order_one_a_file_lacks_with_an_
     for k in [SUBTREE_SIZE_LIMIT, CHILDREN_UNIQUELY_NAMED, ORDERING, DEFAULT_ACCESS_LIST] {
         assert!(all.iter().any(|a| a.kind == k), "a directory's all has {k}");
     }
+}
+
+/// An access list on the wire names each entry as a Clearinghouse name,
+/// organization first (Filing AccessEntry key).
+#[test]
+fn access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way() {
+    use crate::volumes::rights;
+    let s = service_with_policy("aclorder", &[("John Smith:Dunnock:Xerox", rights::ALL)], 0);
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let wire = |org: &str, domain: &str, object: &str, types: &[u16], defaulted: bool| {
+        let mut w = Writer::default();
+        w.word(1).string(org).string(domain).string(object).word(types.len() as u16);
+        for t in types {
+            w.word(*t);
+        }
+        w.bool(defaulted);
+        words(&w.done())
+    };
+    assert_eq!(value(&get_attributes(&s, 5, &sess, d, &[ACCESS_LIST]), ACCESS_LIST), wire("Xerox", "Dunnock", "John Smith", &[0xffff], true));
+    // A list a client gives grants John read only: Replace is refused.
+    let f = store(&s, 5, &sess, d, &[attr(NAME, string_value(b"Mine")), attr(ACCESS_LIST, wire("Xerox", "Dunnock", "John Smith", &[0], false))], b"m");
+    assert!(matches!(open(&s, 5, &sess, d, &[attr(NAME, string_value(b"Mine"))]), Outcome::Return(_)), "read");
+    let mut w = Writer::default();
+    w.long(f);
+    write_sequence(&mut w, &[]);
+    w.word(1).bytes(&sess);
+    assert_eq!(aborted(s.call(5, 14, &w.done())), (6, vec![0, 0]), "no write");
 }
