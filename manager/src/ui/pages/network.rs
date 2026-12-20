@@ -16,19 +16,19 @@ pub struct State {
 
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     let s = here.snap.clone();
-    kit::header(ui, "Network & Sessions", "", |_| {});
+    kit::header(ui, &t!("network-title"), "", |_| {});
     widgets::page(ui, |ui| {
-        widgets::card(ui, "Ethernet", |ui| {
+        widgets::card(ui, &t!("network-ethernet-title"), |ui| {
             widgets::form(ui, "net", |ui| {
-                widgets::row(ui, "Connection", |ui| ui.label(&s.info.network));
-                widgets::row(ui, "Network number", |ui| ui.label(format!("{} ({:o}B)", kit::xerox_number(s.info.network_number), s.info.network_number)));
+                widgets::row(ui, &t!("network-connection-label"), |ui| ui.label(&s.info.network));
+                widgets::row(ui, &t!("network-number-label"), |ui| ui.label(t!("network-number", number = kit::xerox_number(s.info.network_number), octal = format!("{:o}", s.info.network_number))));
             });
         });
-        widgets::card(ui, "Connected workstations", |ui| match &s.stations {
-            None => widgets::hint(ui, "This server joins another network, so it can't list workstations."),
-            Some(list) if list.is_empty() => widgets::hint(ui, "No workstations are connected."),
+        widgets::card(ui, &t!("network-stations-title"), |ui| match &s.stations {
+            None => widgets::hint(ui, &t!("network-stations-elsewhere")),
+            Some(list) if list.is_empty() => widgets::hint(ui, &t!("network-no-stations")),
             Some(list) => {
-                kit::table(ui, "stations", &["Station", "Connected from"], None, list.len(), None, 240., |r, c, ui| {
+                kit::table(ui, "stations", &[&t!("network-station-header"), &t!("network-connected-from-header")], None, list.len(), None, 240., |r, c, ui| {
                     let Some(x) = list.get(r) else { return };
                     match c {
                         0 => drop(ui.label(x.id.to_string())),
@@ -37,33 +37,33 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
                 });
             }
         });
-        widgets::card(ui, "Executives", |ui| match &s.executives {
-            None => kit::unavailable(ui, "Executives", here.allowed("server.executives")),
-            Some(list) if list.is_empty() => widgets::hint(ui, "No Executive is open."),
+        widgets::card(ui, &t!("network-executives-title"), |ui| match &s.executives {
+            None => kit::unavailable(ui, &t!("network-unavailable-executives"), here.allowed("server.executives")),
+            Some(list) if list.is_empty() => widgets::hint(ui, &t!("network-no-executives")),
             Some(list) => {
                 let now = s.info.now;
-                kit::table(ui, "execs", &["From", "Logged on", "Enabled", "Opened", "Last activity"], None, list.len(), None, 200., |r, c, ui| {
+                kit::table(ui, "execs", &[&t!("network-from-header"), &t!("network-logged-on-header"), &t!("network-enabled-header"), &t!("network-opened-header"), &t!("network-last-activity-header")], None, list.len(), None, 200., |r, c, ui| {
                     let Some(e) = list.get(r) else { return };
                     match c {
                         0 => drop(ui.label(&e.host)),
                         1 => drop(ui.label(e.user.as_deref().unwrap_or("—"))),
-                        2 => drop(ui.label(if e.enabled { RichText::new("Yes").color(style::warn(ui.visuals())) } else { RichText::new("No") })),
+                        2 => drop(ui.label(if e.enabled { RichText::new(t!("network-enabled-yes")).color(style::warn(ui.visuals())) } else { RichText::new(t!("network-enabled-no")) })),
                         3 => drop(ui.label(kit::ago(e.created, now))),
                         _ => drop(ui.label(kit::ago(e.last_activity, now))),
                     }
                 });
             }
         });
-        widgets::card(ui, "Client sessions", |ui| match here.allowed("server.sessions") {
+        widgets::card(ui, &t!("network-sessions-title"), |ui| match here.allowed("server.sessions") {
             Allowed::Yes => {
                 st.sessions.keep_fresh(here.conn, "server.sessions", json!({}), Duration::from_secs(5));
                 let Some(list) = st.sessions.show(ui) else { return };
                 if list.is_empty() {
-                    widgets::hint(ui, "No client is connected.");
+                    widgets::hint(ui, &t!("network-no-sessions"));
                     return;
                 }
                 let now = s.info.now;
-                kit::table(ui, "sessions", &["Service", "Protocol", "User", "Peer", "Since", "Last activity"], None, list.len(), None, 300., |r, c, ui| {
+                kit::table(ui, "sessions", &[&t!("network-service-header"), &t!("network-protocol-header"), &t!("network-user-header"), &t!("network-peer-header"), &t!("network-since-header"), &t!("network-last-activity-header")], None, list.len(), None, 300., |r, c, ui| {
                     let Some(x) = list.get(r) else { return };
                     let text = match c {
                         0 => x.service.clone(),
@@ -76,7 +76,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
                     ui.label(text);
                 });
             }
-            other @ (Allowed::Scope(_) | Allowed::Missing | Allowed::Unknown) => kit::unavailable(ui, "client sessions", other),
+            other @ (Allowed::Scope(_) | Allowed::Missing | Allowed::Unknown) => kit::unavailable(ui, &t!("network-unavailable-sessions"), other),
         });
     });
 }

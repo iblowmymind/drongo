@@ -21,19 +21,19 @@ pub struct State {
 
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     let Some(boxes) = here.snap.mailboxes.clone() else {
-        super::services::header(ui, here, "MS", "Mail Service", "", |_, _| {});
-        kit::unavailable(ui, "mailboxes", here.allowed("mail.mailboxes"));
+        super::services::header(ui, here, "MS", &t!("mail-title"), "", |_, _| {});
+        kit::unavailable(ui, &t!("mail-unavailable-mailboxes"), here.allowed("mail.mailboxes"));
         return;
     };
     let new: u64 = boxes.iter().map(|b| b.new).sum();
-    super::services::header(ui, here, "MS", "Mail Service", &if new > 0 { format!("{} unread", kit::count(new as f64)) } else { String::new() }, |ui, here| {
-        if here.button(ui, "mail.mailbox.add", "Add Mailbox…") {
+    super::services::header(ui, here, "MS", &t!("mail-title"), &if new > 0 { t!("mail-unread", count = new, shown = kit::count(new as f64)) } else { String::new() }, |ui, here| {
+        if here.button(ui, "mail.mailbox.add", &t!("mail-add-mailbox-button")) {
             st.adding = Some(String::new());
         }
     });
     kit::split(ui, 0.5, |ui, side| match side {
-        kit::Side::Left => widgets::card(ui, "Mailboxes", |ui| {
-            kit::filter(ui, &mut st.filter, "Filter mailboxes", 240.);
+        kit::Side::Left => widgets::card(ui, &t!("mail-mailboxes-title"), |ui| {
+            kit::filter(ui, &mut st.filter, &t!("mail-filter-mailboxes"), 240.);
             ui.add_space(4.);
             let mut rows: Vec<&Mailbox> = boxes.iter().filter(|b| kit::matches(&st.filter, &b.name)).collect();
             st.sort.apply(&mut rows, |b, c| match c {
@@ -42,11 +42,11 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
                 _ => kit::SortKey::Number(b.new as f64),
             });
             if rows.is_empty() {
-                widgets::hint(ui, "No mailboxes yet. Use Add Mailbox, or give a user one when you add them.");
+                widgets::hint(ui, &t!("mail-no-mailboxes"));
                 return;
             }
             let selected = rows.iter().position(|b| Some(&b.name) == st.selected.as_ref());
-            let clicked = kit::table(ui, "mailboxes", &["Mailbox", "Messages", "Unread"], Some(&mut st.sort), rows.len(), selected, ui.available_height() - 40., |r, c, ui| {
+            let clicked = kit::table(ui, "mailboxes", &[&t!("mail-mailbox-header"), &t!("mail-messages-header"), &t!("mail-unread-header")], Some(&mut st.sort), rows.len(), selected, ui.available_height() - 40., |r, c, ui| {
                 let Some(b) = rows.get(r) else { return };
                 match c {
                     0 => drop(ui.label(&b.name)),
@@ -60,14 +60,14 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         }),
         kit::Side::Right => widgets::card(ui, "", |ui| {
             let Some(name) = st.selected.clone() else {
-                widgets::hint(ui, "Choose a mailbox.");
+                widgets::hint(ui, &t!("mail-choose-mailbox"));
                 return;
             };
             ui.horizontal(|ui| {
                 widgets::title_label(ui, &name);
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if here.primary(ui, "mail.mailbox.delete", "Delete Mailbox", true) {
-                        here.confirm("Delete Mailbox", format!("Delete the mailbox of {name} and every message in it? This cannot be undone."), "Delete", true, format!("Deleted the mailbox of {name}"), vec![("mail.mailbox.delete", json!({"name": name}))]);
+                    if here.primary(ui, "mail.mailbox.delete", &t!("mail-delete-mailbox-button"), true) {
+                        here.confirm(&t!("mail-delete-mailbox-title"), t!("mail-delete-mailbox-text", name = name), &t!("mail-delete-button"), true, t!("mail-deleted-mailbox", name = name), vec![("mail.mailbox.delete", json!({"name": name}))]);
                         st.selected = None;
                     }
                 });
@@ -81,30 +81,30 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
                     st.messages.keep_fresh(here.conn, "mail.messages", json!({"mailbox": name}), Duration::from_secs(10));
                     let Some(list) = st.messages.show(ui) else { return };
                     let now = here.snap.info.now;
-                    kit::table(ui, "messages", &["#", "From", "Posted", "Size", "Status"], None, list.len(), None, 300., |r, c, ui| {
+                    kit::table(ui, "messages", &[&t!("mail-number-header"), &t!("mail-from-header"), &t!("mail-posted-header"), &t!("mail-size-header"), &t!("mail-status-header")], None, list.len(), None, 300., |r, c, ui| {
                         let Some(m) = list.get(r) else { return };
                         let text = match c {
                             0 => m.index.to_string(),
                             1 => m.originator.clone(),
                             2 => kit::ago(m.posted, now),
                             3 => kit::bytes(m.bytes as f64),
-                            _ => (if m.known { "Read" } else { "New" }).to_string(),
+                            _ => if m.known { t!("mail-status-read") } else { t!("mail-status-new") },
                         };
                         ui.label(text);
                     });
                 }
-                other @ (Allowed::Scope(_) | Allowed::Missing | Allowed::Unknown) => kit::unavailable(ui, "messages", other),
+                other @ (Allowed::Scope(_) | Allowed::Missing | Allowed::Unknown) => kit::unavailable(ui, &t!("mail-unavailable-messages"), other),
             }
         }),
     });
     if let Some(name) = &mut st.adding {
         let mut open = true;
         let mut close = false;
-        widgets::dialog("Add Mailbox", &mut open).show(ui.ctx(), |ui| {
-            widgets::form(ui, "mbox", |ui| widgets::row(ui, "User", |ui| ui.add(widgets::text_edit(name).desired_width(260.))));
-            match widgets::dialog_buttons(ui, "Add", !name.trim().is_empty(), false) {
+        widgets::dialog(&t!("mail-add-mailbox-title"), &mut open).show(ui.ctx(), |ui| {
+            widgets::form(ui, "mbox", |ui| widgets::row(ui, &t!("mail-user-label"), |ui| ui.add(widgets::text_edit(name).desired_width(260.))));
+            match widgets::dialog_buttons(ui, &t!("mail-add-button"), !name.trim().is_empty(), false) {
                 Some(true) => {
-                    here.change(format!("Added a mailbox for {}", name.trim()), "mail.mailbox.add", json!({"name": name.trim()}));
+                    here.change(t!("mail-added-mailbox", name = name.trim()), "mail.mailbox.add", json!({"name": name.trim()}));
                     close = true;
                 }
                 Some(false) => close = true,

@@ -9,44 +9,54 @@ use eframe::egui::{self, RichText};
 use serde_json::{json, Value};
 use std::time::Duration;
 
-/// The well-known property numbers, by name.
+/// The well-known property numbers, by their names' message ids.
 pub const PROPERTIES: &[(u32, &str)] = &[
-    (3, "Members"),
-    (4, "Address List"),
-    (6, "Authentication Keys"),
-    (8, "Authentication Level"),
-    (31, "Mailboxes"),
-    (10000, "File Service"),
-    (10001, "Print Service"),
-    (10002, "Internetwork Routing Service"),
-    (10003, "User"),
-    (10004, "Mail Service"),
-    (10005, "Workstation"),
-    (10006, "External Communication Service"),
-    (10007, "RS-232-C Port"),
-    (10008, "Interactive Terminal Service"),
-    (10009, "Gateway Service"),
-    (10010, "IBM 3270 Host"),
-    (10011, "Mail Gateway"),
-    (10016, "Authentication Service"),
-    (10017, "Remote Batch Service"),
-    (10018, "Network"),
-    (10020, "Communications Interface Unit"),
-    (10021, "Clearinghouse Service"),
-    (10022, "User Group"),
-    (10025, "Boot Service"),
-    (20000, "User Data"),
-    (20001, "RS-232-C Data"),
-    (20101, "User Password"),
-    (30005, "Associated Workstation"),
+    (3, t_id!("chs-property-members")),
+    (4, t_id!("chs-property-address-list")),
+    (6, t_id!("chs-property-authentication-keys")),
+    (8, t_id!("chs-property-authentication-level")),
+    (31, t_id!("chs-property-mailboxes")),
+    (10000, t_id!("chs-property-file-service")),
+    (10001, t_id!("chs-property-print-service")),
+    (10002, t_id!("chs-property-internetwork-routing-service")),
+    (10003, t_id!("chs-property-user")),
+    (10004, t_id!("chs-property-mail-service")),
+    (10005, t_id!("chs-property-workstation")),
+    (10006, t_id!("chs-property-external-communication-service")),
+    (10007, t_id!("chs-property-rs232c-port")),
+    (10008, t_id!("chs-property-interactive-terminal-service")),
+    (10009, t_id!("chs-property-gateway-service")),
+    (10010, t_id!("chs-property-ibm-3270-host")),
+    (10011, t_id!("chs-property-mail-gateway")),
+    (10016, t_id!("chs-property-authentication-service")),
+    (10017, t_id!("chs-property-remote-batch-service")),
+    (10018, t_id!("chs-property-network")),
+    (10020, t_id!("chs-property-communications-interface-unit")),
+    (10021, t_id!("chs-property-clearinghouse-service")),
+    (10022, t_id!("chs-property-user-group")),
+    (10025, t_id!("chs-property-boot-service")),
+    (20000, t_id!("chs-property-user-data")),
+    (20001, t_id!("chs-property-rs232c-data")),
+    (20101, t_id!("chs-property-user-password")),
+    (30005, t_id!("chs-property-associated-workstation")),
 ];
 
 pub fn property_name(n: u32) -> String {
-    PROPERTIES.iter().find(|(p, _)| *p == n).map_or_else(|| format!("Property {n}"), |(_, t)| (*t).to_string())
+    PROPERTIES.iter().find(|(p, _)| *p == n).map_or_else(|| t!("chs-property-unknown", number = n), |(_, id)| crate::i18n::text(id, None))
 }
 
 /// The kinds of object the list can be narrowed to: a property each has.
-const KINDS: &[(u32, &str)] = &[(0, "All objects"), (10003, "Users"), (10022, "User groups"), (10005, "Workstations"), (10000, "File services"), (10001, "Print services"), (10004, "Mail services"), (10007, "RS-232-C ports"), (10021, "Clearinghouse services")];
+const KINDS: &[(u32, &str)] = &[
+    (0, t_id!("chs-filter-all-objects")),
+    (10003, t_id!("chs-filter-users")),
+    (10022, t_id!("chs-filter-user-groups")),
+    (10005, t_id!("chs-filter-workstations")),
+    (10000, t_id!("chs-filter-file-services")),
+    (10001, t_id!("chs-filter-print-services")),
+    (10004, t_id!("chs-filter-mail-services")),
+    (10007, t_id!("chs-filter-rs232c-ports")),
+    (10021, t_id!("chs-filter-clearinghouse-services")),
+];
 
 /// What Add Object adds, in the order the menu offers them.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -64,15 +74,15 @@ enum Kind {
 impl Kind {
     const ALL: [Kind; 7] = [Kind::User, Kind::Group, Kind::Workstation, Kind::Alias, Kind::Member, Kind::Domain, Kind::Other];
 
-    fn text(self) -> &'static str {
+    fn text(self) -> String {
         match self {
-            Kind::User => "User",
-            Kind::Group => "Group",
-            Kind::Workstation => "Workstation",
-            Kind::Alias => "Alias",
-            Kind::Member => "Member of a group",
-            Kind::Domain => "Domain",
-            Kind::Other => "Other object",
+            Kind::User => t!("chs-kind-user"),
+            Kind::Group => t!("chs-kind-group"),
+            Kind::Workstation => t!("chs-kind-workstation"),
+            Kind::Alias => t!("chs-kind-alias"),
+            Kind::Member => t!("chs-kind-member"),
+            Kind::Domain => t!("chs-kind-domain"),
+            Kind::Other => t!("chs-kind-other"),
         }
     }
 
@@ -111,7 +121,7 @@ struct AddForm {
 impl AddForm {
     /// The change to send, with what to say when it is done, or why it
     /// can't be sent yet. `qualify` completes a name in the domain shown.
-    fn request(&self, qualify: &dyn Fn(&str) -> String) -> Result<(String, Value), &'static str> {
+    fn request(&self, qualify: &dyn Fn(&str) -> String) -> Result<(String, Value), String> {
         let given = |s: &str| !s.trim().is_empty();
         let name = || qualify(&self.name);
         let description = self.description.trim();
@@ -119,16 +129,16 @@ impl AddForm {
             Kind::User => {
                 let full = [self.first.trim(), self.last.trim()].iter().filter(|p| !p.is_empty()).copied().collect::<Vec<_>>().join(" ");
                 if full.is_empty() {
-                    return Err("Type the user's name.");
+                    return Err(t!("chs-error-user-name"));
                 }
                 if full.len() > 40 {
-                    return Err("First, middle and last names together must be 40 characters or fewer.");
+                    return Err(t!("chs-error-name-too-long"));
                 }
                 if self.password.is_empty() {
-                    return Err("Type a password.");
+                    return Err(t!("chs-error-password"));
                 }
                 if self.password != self.again {
-                    return Err("The passwords differ.");
+                    return Err(t!("chs-error-passwords-differ"));
                 }
                 let full = qualify(&full);
                 let mut p = serde_json::Map::new();
@@ -142,43 +152,43 @@ impl AddForm {
                 if !aliases.is_empty() {
                     p.insert("aliases".into(), json!(aliases));
                 }
-                Ok((format!("Added user {full}"), Value::Object(p)))
+                Ok((t!("chs-added-user", name = full), Value::Object(p)))
             }
             Kind::Group | Kind::Workstation => {
                 if !given(&self.name) {
-                    return Err("Type a name.");
+                    return Err(t!("chs-error-name"));
                 }
-                let what = if self.kind == Kind::Group { "group" } else { "workstation" };
-                Ok((format!("Added {what} {}", name()), json!({"name": name(), "description": description})))
+                let done = if self.kind == Kind::Group { t!("chs-added-group", name = name()) } else { t!("chs-added-workstation", name = name()) };
+                Ok((done, json!({"name": name(), "description": description})))
             }
             Kind::Alias => {
                 if !given(&self.target) || !given(&self.name) {
-                    return Err("Type the name and its new alias.");
+                    return Err(t!("chs-error-alias"));
                 }
                 let alias = name();
-                Ok((format!("Added alias {alias}"), json!({"alias": alias, "name": qualify(&self.target)})))
+                Ok((t!("chs-added-alias", alias = alias), json!({"alias": alias, "name": qualify(&self.target)})))
             }
             Kind::Member => {
                 if !given(&self.target) || !given(&self.name) {
-                    return Err("Type the group and its new member.");
+                    return Err(t!("chs-error-member"));
                 }
                 let (group, member) = (qualify(&self.target), qualify(&self.name));
-                Ok((format!("Added {member} to {group}"), json!({"name": group, "property": 3, "member": member})))
+                Ok((t!("chs-added-member", member = member, group = group), json!({"name": group, "property": 3, "member": member})))
             }
             Kind::Domain => {
                 // A blank organization is the one shown.
                 let d = self.name.trim();
                 let o = if self.organization.trim().is_empty() { self.current_organization.trim() } else { self.organization.trim() };
                 if d.is_empty() || o.is_empty() || d.contains(':') || o.contains(':') {
-                    return Err("Type a domain and its organization.");
+                    return Err(t!("chs-error-domain"));
                 }
-                Ok((format!("Added domain {d}:{o}"), json!({"domain": format!("{d}:{o}")})))
+                Ok((t!("chs-added-domain", domain = format!("{d}:{o}")), json!({"domain": format!("{d}:{o}")})))
             }
             Kind::Other => {
                 if !given(&self.name) {
-                    return Err("Type a name.");
+                    return Err(t!("chs-error-name"));
                 }
-                Ok((format!("Created {}", name()), json!({"name": name()})))
+                Ok((t!("chs-created", name = name()), json!({"name": name()})))
             }
         }
     }
@@ -232,14 +242,14 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         let pattern = format!("*:{}:{}", d.domain, d.organization);
         st.groups.keep_fresh(here.conn, "chs.objects", json!({"pattern": pattern, "property": 10022}), Duration::from_secs(10));
     }
-    super::services::header(ui, here, "CHS", "Clearinghouse", "", |ui, here| {
-        if here.primary(ui, "chs.create", "Add Object…", false) {
+    super::services::header(ui, here, "CHS", &t!("chs-title"), "", |ui, here| {
+        if here.primary(ui, "chs.create", &t!("chs-add-object-button"), false) {
             st.dialog = Dialog::Add(Box::default());
         }
     });
     kit::split(ui, 0.2, |ui, side| match side {
         Side::Left => {
-            widgets::card(ui, "Domains", |ui| {
+            widgets::card(ui, &t!("chs-domains-title"), |ui| {
                 let mut org = "";
                 for d in &domains {
                     if d.organization != org {
@@ -254,18 +264,18 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
                 }
                 widgets::divider(ui, 6.);
                 ui.horizontal_wrapped(|ui| {
-                    if here.button(ui, "chs.domain.add", "Add…") {
+                    if here.button(ui, "chs.domain.add", &t!("chs-add-domain-button")) {
                         st.dialog = Dialog::Add(Box::new(AddForm { kind: Kind::Domain, ..AddForm::default() }));
                     }
                     if let Some(d) = st.domain.clone() {
-                        if here.button(ui, "chs.domain.delete", "Delete…") {
+                        if here.button(ui, "chs.domain.delete", &t!("chs-delete-domain-button")) {
                             let full = format!("{}:{}", d.domain, d.organization);
                             here.confirm(
-                                "Delete Domain",
-                                format!("Delete the domain {full} and every object in it, users included? This cannot be undone."),
-                                "Delete",
+                                &t!("chs-delete-domain-title"),
+                                t!("chs-delete-domain-text", domain = full),
+                                &t!("chs-delete-button"),
                                 true,
-                                format!("Deleted domain {full}"),
+                                t!("chs-deleted-domain", domain = full),
                                 vec![("chs.domain.delete", json!({"domain": full}))],
                             );
                             st.domain = None;
@@ -286,10 +296,10 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
 fn list(ui: &mut egui::Ui, st: &mut State) {
     widgets::card(ui, "", |ui| {
         ui.horizontal(|ui| {
-            kit::filter(ui, &mut st.filter, "Filter names", 180.);
-            egui::ComboBox::from_id_salt("ch-kind").selected_text(KINDS.iter().find(|(p, _)| *p == st.kind).map_or("All objects", |(_, t)| *t)).show_ui(ui, |ui| {
-                for (p, t) in KINDS {
-                    ui.selectable_value(&mut st.kind, *p, *t);
+            kit::filter(ui, &mut st.filter, &t!("chs-filter-names"), 180.);
+            egui::ComboBox::from_id_salt("ch-kind").selected_text(KINDS.iter().find(|(p, _)| *p == st.kind).map_or_else(|| t!("chs-filter-all-objects"), |(_, id)| crate::i18n::text(id, None))).show_ui(ui, |ui| {
+                for (p, id) in KINDS {
+                    ui.selectable_value(&mut st.kind, *p, crate::i18n::text(id, None));
                 }
             });
         });
@@ -299,7 +309,7 @@ fn list(ui: &mut egui::Ui, st: &mut State) {
         st.sort.apply(&mut names, |n, _| kit::text_key(n));
         let selected = names.iter().position(|n| st.selected.as_deref() == Some(n.as_str()));
         let h = (ui.available_height() - 30.).max(200.);
-        let clicked = kit::table(ui, "ch-objects", &["Name"], Some(&mut st.sort), names.len(), selected, h, |r, _, ui| {
+        let clicked = kit::table(ui, "ch-objects", &[&t!("chs-name-header")], Some(&mut st.sort), names.len(), selected, h, |r, _, ui| {
             if let Some(n) = names.get(r) {
                 ui.label(n.split(':').next().unwrap_or(n));
             }
@@ -308,14 +318,14 @@ fn list(ui: &mut egui::Ui, st: &mut State) {
             st.selected = Some((*n).clone());
             st.object = Fetch::default();
         }
-        widgets::quiet(ui, RichText::new(format!("{} of {}", names.len(), all.len())).small());
+        widgets::quiet(ui, RichText::new(t!("chs-list-count", shown = names.len(), total = all.len())).small());
     });
 }
 
 fn inspector(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     widgets::card(ui, "", |ui| {
         let Some(name) = st.selected.clone() else {
-            widgets::hint(ui, "Choose an object to see it.");
+            widgets::hint(ui, &t!("chs-choose-object"));
             return;
         };
         widgets::title_label(ui, short(&name));
@@ -327,55 +337,55 @@ fn inspector(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         });
         ui.add_space(4.);
         widgets::form(ui, "ch-obj", |ui| {
-            widgets::row(ui, "Full name", |ui| ui.label(&name));
-            widgets::row(ui, "Kind", |ui| ui.label(o.kind.as_deref().unwrap_or("Other object")));
+            widgets::row(ui, &t!("chs-full-name-label"), |ui| ui.label(&name));
+            widgets::row(ui, &t!("chs-kind-label"), |ui| ui.label(o.kind.clone().unwrap_or_else(|| t!("chs-kind-other"))));
             if o.kind.is_some() {
-                widgets::row(ui, "Description", |ui| {
-                    ui.label(o.description.as_deref().filter(|d| !d.is_empty()).unwrap_or("None"));
-                    if here.button(ui, "chs.description.set", "Change…") {
+                widgets::row(ui, &t!("chs-description-label"), |ui| {
+                    ui.label(o.description.clone().filter(|d| !d.is_empty()).unwrap_or_else(|| t!("chs-description-none")));
+                    if here.button(ui, "chs.description.set", &t!("chs-change-button")) {
                         st.dialog = Dialog::Description { text: o.description.clone().unwrap_or_default() };
                     }
                 });
             }
             if user {
-                widgets::row(ui, "Home File Service", |ui| {
-                    ui.label(o.home.as_deref().unwrap_or("None"));
-                    if here.button(ui, "chs.home.set", "Change…") {
+                widgets::row(ui, &t!("chs-home-label"), |ui| {
+                    ui.label(o.home.clone().unwrap_or_else(|| t!("chs-home-none")));
+                    if here.button(ui, "chs.home.set", &t!("chs-change-button")) {
                         st.dialog = Dialog::Home { file_service: o.home.clone().unwrap_or_default() };
                     }
                 });
             }
             if user || o.password {
-                widgets::row(ui, "Password", |ui| {
-                    let (c, t) = if o.password { (style::ok(ui.visuals()), "Set") } else { (style::secondary(ui.visuals()), "None") };
+                widgets::row(ui, &t!("chs-password-label"), |ui| {
+                    let (c, t) = if o.password { (style::ok(ui.visuals()), t!("chs-password-is-set")) } else { (style::secondary(ui.visuals()), t!("chs-password-none")) };
                     ui.label(RichText::new(t).color(c));
-                    if here.button(ui, "chs.password.set", if o.password { "Change…" } else { "Set…" }) {
+                    if here.button(ui, "chs.password.set", &if o.password { t!("chs-change-button") } else { t!("chs-set-button") }) {
                         st.dialog = Dialog::Password { password: String::new(), again: String::new() };
                     }
                 });
             }
         });
         ui.add_space(6.);
-        names_section(ui, here, "Aliases", &o.aliases, "No aliases", "chs.alias.delete", |a| (format!("Deleted alias {a}"), "chs.alias.delete", json!({"alias": a})));
-        if here.button(ui, "chs.alias.add", "Add Alias…") {
+        names_section(ui, here, &t!("chs-aliases-title"), &o.aliases, &t!("chs-no-aliases"), "chs.alias.delete", |a| (t!("chs-deleted-alias", alias = a), "chs.alias.delete", json!({"alias": a})));
+        if here.button(ui, "chs.alias.add", &t!("chs-add-alias-button")) {
             st.dialog = Dialog::Alias { alias: String::new() };
         }
         if let Some(members) = &group {
-            names_section(ui, here, "Members", members, "No members", "chs.member.delete", |m| (format!("Removed {m} from {name}"), "chs.member.delete", json!({"name": name, "property": 3, "member": m})));
-            if here.button(ui, "chs.member.add", "Add Member…") {
+            names_section(ui, here, &t!("chs-members-title"), members, &t!("chs-no-members"), "chs.member.delete", |m| (t!("chs-removed-member", member = m, group = name), "chs.member.delete", json!({"name": name, "property": 3, "member": m})));
+            if here.button(ui, "chs.member.add", &t!("chs-add-member-button")) {
                 st.dialog = Dialog::Member { property: 3, member: String::new() };
             }
         } else {
-            names_section(ui, here, "Member of", &o.member_of, "No groups", "chs.member.delete", |g| (format!("Removed {name} from {g}"), "chs.member.delete", json!({"name": g, "property": 3, "member": name})));
-            if here.button(ui, "chs.member.add", "Add to Group…") {
+            names_section(ui, here, &t!("chs-member-of-title"), &o.member_of, &t!("chs-no-groups"), "chs.member.delete", |g| (t!("chs-removed-member", member = name, group = g), "chs.member.delete", json!({"name": g, "property": 3, "member": name})));
+            if here.button(ui, "chs.member.add", &t!("chs-add-to-group-button")) {
                 st.dialog = Dialog::Join { group: String::new() };
             }
         }
         ui.add_space(8.);
-        egui::CollapsingHeader::new("All properties").id_salt(("ch-raw", &name)).show(ui, |ui| raw_properties(ui, here, st, &name, &o));
+        egui::CollapsingHeader::new(t!("chs-all-properties")).id_salt(("ch-raw", &name)).show(ui, |ui| raw_properties(ui, here, st, &name, &o));
         ui.add_space(8.);
-        if here.primary(ui, "chs.delete", "Delete Object", true) {
-            here.confirm("Delete Object", format!("Delete {name} and everything it holds? Its aliases are deleted too. This cannot be undone."), "Delete", true, format!("Deleted {name}"), vec![("chs.delete", json!({"name": name}))]);
+        if here.primary(ui, "chs.delete", &t!("chs-delete-object-button"), true) {
+            here.confirm(&t!("chs-delete-object-title"), t!("chs-delete-object-text", name = name), &t!("chs-delete-button"), true, t!("chs-deleted-object", name = name), vec![("chs.delete", json!({"name": name}))]);
             st.selected = None;
         }
     });
@@ -393,7 +403,7 @@ fn names_section(ui: &mut egui::Ui, here: &mut Here, title: &str, names: &[Strin
     for n in names {
         ui.horizontal(|ui| {
             ui.label(n);
-            if here.may(method) && ui.small_button("Remove").clicked() {
+            if here.may(method) && ui.small_button(t!("chs-remove-button")).clicked() {
                 let (done, m, p) = remove(n);
                 here.change(done, m, p);
             }
@@ -410,26 +420,26 @@ fn raw_properties(ui: &mut egui::Ui, here: &mut Here, st: &mut State, name: &str
         widgets::divider(ui, 4.);
         ui.horizontal(|ui| {
             ui.label(widgets::strong(ui, property_name(p.number())));
-            widgets::quiet(ui, RichText::new(format!("{} · {}", p.number(), match p { Property::Item { .. } => "item", Property::Group { .. } => "group" })).small());
+            widgets::quiet(ui, RichText::new(match p { Property::Item { .. } => t!("chs-property-item", number = p.number()), Property::Group { .. } => t!("chs-property-group", number = p.number()) }).small());
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if here.button(ui, "chs.property.delete", "Delete") {
+                if here.button(ui, "chs.property.delete", &t!("chs-delete-button")) {
                     here.confirm(
-                        "Delete Property",
-                        format!("Delete {} from {name}?", property_name(p.number())),
-                        "Delete",
+                        &t!("chs-delete-property-title"),
+                        t!("chs-delete-property-text", property = property_name(p.number()), name = name),
+                        &t!("chs-delete-button"),
                         true,
-                        format!("Deleted {} from {name}", property_name(p.number())),
+                        t!("chs-deleted-property", property = property_name(p.number()), name = name),
                         vec![("chs.property.delete", json!({"name": name, "property": p.number()}))],
                     );
                 }
                 match p {
                     Property::Item { property, text, .. } => {
-                        if here.button(ui, "chs.item.set", "Edit…") {
+                        if here.button(ui, "chs.item.set", &t!("chs-edit-button")) {
                             st.dialog = Dialog::Item { property: *property, text: text.clone() };
                         }
                     }
                     Property::Group { property, .. } => {
-                        if here.button(ui, "chs.member.add", "Add Member…") {
+                        if here.button(ui, "chs.member.add", &t!("chs-add-member-button")) {
                             st.dialog = Dialog::Member { property: *property, member: String::new() };
                         }
                     }
@@ -438,7 +448,13 @@ fn raw_properties(ui: &mut egui::Ui, here: &mut Here, st: &mut State, name: &str
         });
         match p {
             Property::Item { property, text, words } => {
-                let shown = if *property == 6 || *property == 20101 { "(hidden)".to_string() } else if text.chars().all(|c| !c.is_control()) && !text.is_empty() { text.clone() } else { format!("{} words: {}", words.len(), words.iter().take(12).map(|w| format!("{w:04x}")).collect::<Vec<_>>().join(" ")) };
+                let shown = if *property == 6 || *property == 20101 {
+                    t!("chs-hidden")
+                } else if text.chars().all(|c| !c.is_control()) && !text.is_empty() {
+                    text.clone()
+                } else {
+                    t!("chs-property-words", count = words.len(), words = words.iter().take(12).map(|w| format!("{w:04x}")).collect::<Vec<_>>().join(" "))
+                };
                 ui.add(egui::Label::new(RichText::new(shown).monospace()).wrap());
             }
             Property::Group { members, .. } => {
@@ -446,21 +462,21 @@ fn raw_properties(ui: &mut egui::Ui, here: &mut Here, st: &mut State, name: &str
                     ui.label(m);
                 }
                 if members.is_empty() {
-                    widgets::quiet(ui, "No members");
+                    widgets::quiet(ui, t!("chs-no-members"));
                 }
             }
         }
     }
     ui.add_space(6.);
-    if here.button(ui, "chs.item.set", "Add Property…") {
+    if here.button(ui, "chs.item.set", &t!("chs-add-property-button")) {
         st.dialog = Dialog::Item { property: 10003, text: String::new() };
     }
 }
 
 fn property_picker(ui: &mut egui::Ui, property: &mut u32) {
     egui::ComboBox::from_id_salt("prop-pick").selected_text(property_name(*property)).width(240.).show_ui(ui, |ui| {
-        for (p, t) in PROPERTIES {
-            ui.selectable_value(property, *p, format!("{t} ({p})"));
+        for (p, id) in PROPERTIES {
+            ui.selectable_value(property, *p, t!("chs-property-choice", name = crate::i18n::text(id, None), number = *p));
         }
     });
     ui.add(egui::DragValue::new(property).range(0..=u32::MAX));
@@ -483,7 +499,7 @@ fn name_field(ui: &mut egui::Ui, id: &str, text: &mut String, hint: &str, choice
 /// Add Object: the kind first, then the fields the Executive asks for it.
 fn add_form(ui: &mut egui::Ui, f: &mut AddForm, groups: &[String], objects: &[String]) {
     widgets::form(ui, "add-obj", |ui| {
-        widgets::row(ui, "Kind", |ui| {
+        widgets::row(ui, &t!("chs-kind-label"), |ui| {
             egui::ComboBox::from_id_salt("add-kind").selected_text(f.kind.text()).width(260.).height(400.).show_ui(ui, |ui| {
                 for k in Kind::ALL {
                     ui.selectable_value(&mut f.kind, k, k.text());
@@ -498,32 +514,32 @@ fn add_form(ui: &mut egui::Ui, f: &mut AddForm, groups: &[String], objects: &[St
         };
         match f.kind {
             Kind::User => {
-                field(ui, "First and middle names", &mut f.first, "");
-                field(ui, "Last name", &mut f.last, "");
-                secret(ui, "Password", &mut f.password);
-                secret(ui, "Again", &mut f.again);
-                field(ui, "Description", &mut f.description, "");
-                field(ui, "Home File Service", &mut f.home, "none");
-                field(ui, "Aliases", &mut f.aliases, "separated by commas");
+                field(ui, &t!("chs-first-names-label"), &mut f.first, "");
+                field(ui, &t!("chs-last-name-label"), &mut f.last, "");
+                secret(ui, &t!("chs-password-label"), &mut f.password);
+                secret(ui, &t!("chs-again-label"), &mut f.again);
+                field(ui, &t!("chs-description-label"), &mut f.description, "");
+                field(ui, &t!("chs-home-label"), &mut f.home, &t!("chs-home-hint"));
+                field(ui, &t!("chs-aliases-label"), &mut f.aliases, &t!("chs-aliases-hint"));
             }
             Kind::Group | Kind::Workstation => {
-                field(ui, "Name", &mut f.name, "");
-                field(ui, "Description", &mut f.description, "");
+                field(ui, &t!("chs-name-label"), &mut f.name, "");
+                field(ui, &t!("chs-description-label"), &mut f.description, "");
             }
             Kind::Alias => {
-                widgets::row(ui, "Alias for", |ui| name_field(ui, "add-target", &mut f.target, "an object's name", objects));
-                field(ui, "New alias", &mut f.name, "");
+                widgets::row(ui, &t!("chs-alias-for-label"), |ui| name_field(ui, "add-target", &mut f.target, &t!("chs-object-name-hint"), objects));
+                field(ui, &t!("chs-new-alias-label"), &mut f.name, "");
             }
             Kind::Member => {
-                widgets::row(ui, "Group", |ui| name_field(ui, "add-group", &mut f.target, "a group's name", groups));
-                widgets::row(ui, "Member", |ui| name_field(ui, "add-member", &mut f.name, "a name, or *:domain:organization", objects));
+                widgets::row(ui, &t!("chs-group-label"), |ui| name_field(ui, "add-group", &mut f.target, &t!("chs-group-name-hint"), groups));
+                widgets::row(ui, &t!("chs-member-label"), |ui| name_field(ui, "add-member", &mut f.name, &t!("chs-member-hint"), objects));
             }
             Kind::Domain => {
-                field(ui, "Domain", &mut f.name, "");
+                field(ui, &t!("chs-domain-label"), &mut f.name, "");
                 let current = f.current_organization.clone();
-                field(ui, "Organization", &mut f.organization, &current);
+                field(ui, &t!("chs-organization-label"), &mut f.organization, &current);
             }
-            Kind::Other => field(ui, "Name", &mut f.name, ""),
+            Kind::Other => field(ui, &t!("chs-name-label"), &mut f.name, ""),
         }
     });
 }
@@ -536,10 +552,11 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
     let qualify = |n: &str| if n.contains(':') { n.trim().to_string() } else { format!("{}{domain}", n.trim()) };
     let groups: Vec<String> = st.groups.value.as_ref().and_then(|v| v.as_ref().ok()).map(|g| g.iter().map(|n| qualify(n)).collect()).unwrap_or_default();
     let objects: Vec<String> = st.objects.value.as_ref().and_then(|v| v.as_ref().ok()).cloned().unwrap_or_default();
-    // A simple dialog: one form, one button; `send` gives the change when confirmed.
-    let mut simple = |title: &str, confirm: &str, ok: bool, fields: &mut dyn FnMut(&mut egui::Ui), send: &mut dyn FnMut() -> (String, &'static str, Value)| {
+    // A simple dialog: one form (`form` is its id), one button; `send`
+    // gives the change when confirmed.
+    let mut simple = |form: &str, title: &str, confirm: &str, ok: bool, fields: &mut dyn FnMut(&mut egui::Ui), send: &mut dyn FnMut() -> (String, &'static str, Value)| {
         widgets::dialog(title, &mut open).default_width(420.).show(ctx, |ui| {
-            widgets::form(ui, title, |ui| fields(ui));
+            widgets::form(ui, form, |ui| fields(ui));
             ui.add_space(8.);
             match widgets::dialog_buttons(ui, confirm, ok, false) {
                 Some(true) => {
@@ -559,18 +576,18 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
             let request = f.request(&qualify);
             let method = f.kind.method();
             let mut send = None;
-            widgets::dialog("Add Object", &mut open).default_width(480.).show(ctx, |ui| {
+            widgets::dialog(&t!("chs-add-object-title"), &mut open).default_width(480.).show(ctx, |ui| {
                 add_form(ui, f, &groups, &objects);
                 ui.add_space(4.);
                 let typed = !(f.first.is_empty() && f.last.is_empty() && f.name.is_empty() && f.target.is_empty());
                 match &request {
-                    Err(why) if typed => widgets::quiet(ui, *why),
-                    Ok((_, p)) if f.kind != Kind::Domain => widgets::quiet(ui, format!("Full name: {}", p.get("alias").or(p.get("name")).and_then(Value::as_str).unwrap_or(""))),
+                    Err(why) if typed => widgets::quiet(ui, why.as_str()),
+                    Ok((_, p)) if f.kind != Kind::Domain => widgets::quiet(ui, t!("chs-full-name-preview", name = p.get("alias").or(p.get("name")).and_then(Value::as_str).unwrap_or(""))),
                     _ => ui.label(""),
                 };
                 ui.add_space(8.);
                 let allowed = here.may(method);
-                match widgets::dialog_buttons(ui, "Add", request.is_ok() && allowed, false) {
+                match widgets::dialog_buttons(ui, &t!("chs-add-button"), request.is_ok() && allowed, false) {
                     Some(true) => send = request.clone().ok(),
                     Some(false) => close = true,
                     None => {}
@@ -583,7 +600,7 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
                 here.change(done, method, params);
                 if let Some(name) = mailbox {
                     let shown = name.as_str().unwrap_or("").to_string();
-                    here.change(format!("Added a mailbox for {shown}"), "mail.mailbox.add", json!({"name": name}));
+                    here.change(t!("chs-added-mailbox", name = shown), "mail.mailbox.add", json!({"name": name}));
                 }
                 close = true;
             }
@@ -593,51 +610,53 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
             let p = password.clone();
             simple(
                 "Set Password",
-                "Set",
+                &t!("chs-set-password-title"),
+                &t!("chs-set-confirm"),
                 ok,
                 &mut |ui| {
-                    widgets::row(ui, "Password", |ui| ui.add(widgets::text_edit(password).password(true).desired_width(240.)));
-                    widgets::row(ui, "Again", |ui| ui.add(widgets::text_edit(again).password(true).desired_width(240.)));
+                    widgets::row(ui, &t!("chs-password-label"), |ui| ui.add(widgets::text_edit(password).password(true).desired_width(240.)));
+                    widgets::row(ui, &t!("chs-again-label"), |ui| ui.add(widgets::text_edit(again).password(true).desired_width(240.)));
                 },
-                &mut || (format!("Set the password of {name}"), "chs.password.set", json!({"name": name, "password": p})),
+                &mut || (t!("chs-set-password-done", name = name), "chs.password.set", json!({"name": name, "password": p})),
             );
         }
         Dialog::Description { text } => {
             let t = text.trim().to_string();
-            simple("Change Description", "Change", true, &mut |ui| { widgets::row(ui, "Description", |ui| ui.add(widgets::text_edit(text).desired_width(300.))); }, &mut || {
-                (format!("Changed the description of {name}"), "chs.description.set", json!({"name": name, "description": t}))
+            simple("Change Description", &t!("chs-change-description-title"), &t!("chs-change-confirm"), true, &mut |ui| { widgets::row(ui, &t!("chs-description-label"), |ui| ui.add(widgets::text_edit(text).desired_width(300.))); }, &mut || {
+                (t!("chs-changed-description", name = name), "chs.description.set", json!({"name": name, "description": t}))
             });
         }
         Dialog::Home { file_service } => {
             let fs = file_service.trim().to_string();
             let fs = if fs.is_empty() { fs } else { qualify(&fs) };
-            simple("Change Home File Service", "Change", true, &mut |ui| { widgets::row(ui, "Home File Service", |ui| ui.add(widgets::text_edit(file_service).hint_text("none").desired_width(260.))); }, &mut || {
-                (format!("Changed the home File Service of {name}"), "chs.home.set", json!({"name": name, "fileService": fs}))
+            simple("Change Home File Service", &t!("chs-change-home-title"), &t!("chs-change-confirm"), true, &mut |ui| { widgets::row(ui, &t!("chs-home-label"), |ui| ui.add(widgets::text_edit(file_service).hint_text(t!("chs-home-hint")).desired_width(260.))); }, &mut || {
+                (t!("chs-changed-home", name = name), "chs.home.set", json!({"name": name, "fileService": fs}))
             });
         }
         Dialog::Alias { alias } => {
             let full = qualify(alias);
             let ok = !alias.trim().is_empty();
-            simple("Add Alias", "Add", ok, &mut |ui| { widgets::row(ui, "Alias", |ui| ui.add(widgets::text_edit(alias).desired_width(240.))); }, &mut || (format!("Added alias {full}"), "chs.alias.add", json!({"alias": full, "name": name})));
+            simple("Add Alias", &t!("chs-add-alias-title"), &t!("chs-add-button"), ok, &mut |ui| { widgets::row(ui, &t!("chs-alias-label"), |ui| ui.add(widgets::text_edit(alias).desired_width(240.))); }, &mut || (t!("chs-added-alias", alias = full), "chs.alias.add", json!({"alias": full, "name": name})));
         }
         Dialog::Join { group } => {
             let full = qualify(group);
             let ok = !group.trim().is_empty();
-            simple("Add to Group", "Add", ok, &mut |ui| widgets::row(ui, "Group", |ui| name_field(ui, "join-group", group, "a group's name", &groups)), &mut || {
-                (format!("Added {name} to {full}"), "chs.member.add", json!({"name": full, "property": 3, "member": name}))
+            simple("Add to Group", &t!("chs-add-to-group-title"), &t!("chs-add-button"), ok, &mut |ui| widgets::row(ui, &t!("chs-group-label"), |ui| name_field(ui, "join-group", group, &t!("chs-group-name-hint"), &groups)), &mut || {
+                (t!("chs-added-member", member = name, group = full), "chs.member.add", json!({"name": full, "property": 3, "member": name}))
             });
         }
         Dialog::Item { property, text } => {
             let (p, t) = (*property, text.clone());
             simple(
                 "Set Property",
-                "Set",
+                &t!("chs-set-property-title"),
+                &t!("chs-set-confirm"),
                 true,
                 &mut |ui| {
-                    widgets::row(ui, "Property", |ui| property_picker(ui, property));
-                    widgets::row(ui, "Text", |ui| ui.add(widgets::text_edit(text).desired_width(300.)));
+                    widgets::row(ui, &t!("chs-property-label"), |ui| property_picker(ui, property));
+                    widgets::row(ui, &t!("chs-text-label"), |ui| ui.add(widgets::text_edit(text).desired_width(300.)));
                 },
-                &mut || (format!("Set {} of {name}", property_name(p)), "chs.item.set", json!({"name": name, "property": p, "text": t})),
+                &mut || (t!("chs-set-property-done", property = property_name(p), name = name), "chs.item.set", json!({"name": name, "property": p, "text": t})),
             );
         }
         Dialog::Member { property, member } => {
@@ -645,13 +664,14 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
             let ok = !member.trim().is_empty();
             simple(
                 "Add Member",
-                "Add",
+                &t!("chs-add-member-title"),
+                &t!("chs-add-button"),
                 ok,
                 &mut |ui| {
-                    widgets::row(ui, "Group", |ui| ui.label(property_name(p)));
-                    widgets::row(ui, "Member", |ui| name_field(ui, "member-pick", member, "a name, or *:domain:organization", &objects));
+                    widgets::row(ui, &t!("chs-group-label"), |ui| ui.label(property_name(p)));
+                    widgets::row(ui, &t!("chs-member-label"), |ui| name_field(ui, "member-pick", member, &t!("chs-member-hint"), &objects));
                 },
-                &mut || (format!("Added {full} to {name}"), "chs.member.add", json!({"name": name, "property": p, "member": full})),
+                &mut || (t!("chs-added-member", member = full, group = name), "chs.member.add", json!({"name": name, "property": p, "member": full})),
             );
         }
     }
@@ -680,7 +700,7 @@ mod tests {
         let (_, p) = f.request(&qualify).unwrap();
         assert_eq!((p["fileService"].as_str(), p["aliases"].clone()), (Some("Aqua:Home:Chaos"), json!(["Alice:Home:Chaos", "AA:Home:Chaos"])));
         f.again = "other".into();
-        assert_eq!(f.request(&qualify), Err("The passwords differ."));
+        assert_eq!(f.request(&qualify), Err(t!("chs-error-passwords-differ")));
     }
 
     #[test]

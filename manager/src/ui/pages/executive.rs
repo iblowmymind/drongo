@@ -16,7 +16,8 @@ const POLL: Duration = Duration::from_millis(200);
 /// Lines kept to scroll back through.
 const MAX_LINES: usize = 5000;
 
-/// Commands worth a button, as the Executive spells them.
+/// Commands worth a button, as the Executive spells them (its command
+/// language, typed as they are, so not translated).
 const COMMON: &[&str] = &["List Services", "Show Profile", "Show Network", "Show Time", "List Executives", "List Stations", "Show Server Log", "?"];
 
 /// What the terminal shows: lines of text and where the next character
@@ -124,7 +125,7 @@ impl State {
     fn ended(&mut self, why: Option<String>) {
         self.screen.put(match &why {
             Some(e) => format!("\n[{e}]\n"),
-            None => "\n[The Executive has ended.]\n".into(),
+            None => format!("\n[{}]\n", t!("executive-ended")),
         }.as_str());
         self.link = Link::Ended;
     }
@@ -141,7 +142,7 @@ impl State {
                     self.screen.put(v.get("output").and_then(Value::as_str).unwrap_or(""));
                     match id {
                         Some(id) => self.link = Link::Open { id, call: None, last: Some(Instant::now()) },
-                        None => self.ended(Some("The server did not open an Executive.".into())),
+                        None => self.ended(Some(t!("executive-not-opened"))),
                     }
                 }
                 Some(Err(e)) => self.ended(Some(e.to_string())),
@@ -185,17 +186,17 @@ impl State {
 
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     let mut reopen = false;
-    super::super::kit::header(ui, "Executive", "", |ui| {
-        if ui.button("Copy Transcript").clicked() {
+    super::super::kit::header(ui, &t!("executive-title"), "", |ui| {
+        if ui.button(t!("executive-copy-transcript")).clicked() {
             ui.ctx().copy_text(st.screen.text());
         }
-        if ui.button("Clear").clicked() {
+        if ui.button(t!("executive-clear")).clicked() {
             st.screen = Screen::default();
         }
-        reopen = matches!(st.link, Link::Ended) && ui.button("Open Again").clicked();
+        reopen = matches!(st.link, Link::Ended) && ui.button(t!("executive-open-again")).clicked();
     });
     if !here.may("executive.open") {
-        super::super::kit::unavailable(ui, "the Executive", here.allowed("executive.open"));
+        super::super::kit::unavailable(ui, &t!("executive-unavailable"), here.allowed("executive.open"));
         return;
     }
     if reopen {
@@ -205,7 +206,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     let open = matches!(st.link, Link::Open { .. });
     ui.horizontal_wrapped(|ui| {
         for c in COMMON {
-            if ui.add_enabled(open, egui::Button::new(*c).small()).on_hover_text(format!("Type {c} and RETURN")).clicked() {
+            if ui.add_enabled(open, egui::Button::new(*c).small()).on_hover_text(t!("executive-type-command", command = *c)).clicked() {
                 st.keys.push_str(c);
                 st.keys.push('\r');
             }
@@ -248,7 +249,7 @@ fn terminal(ui: &mut egui::Ui, st: &mut State, open: bool) {
     }
     if !focused {
         if open {
-            widgets::hint(ui, "Click the Executive to type into it.");
+            widgets::hint(ui, &t!("executive-click-to-type"));
         }
         return;
     }
