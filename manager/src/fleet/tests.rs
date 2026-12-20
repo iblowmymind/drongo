@@ -22,8 +22,8 @@ fn activity_never_shows_a_secret() {
 fn gauges_sum_what_the_dashboard_graphs() {
     let s = Snapshot {
         printers: Some(vec![
-            Printer { name: "A".into(), queuing: Switch::Started, printing: Switch::Started, paper: "Letter".into(), substitution: "Modern".into(), pending: 2 },
-            Printer { name: "B".into(), queuing: Switch::Started, printing: Switch::Started, paper: "A4".into(), substitution: "Modern".into(), pending: 3 },
+            Printer { name: "A".into(), queuing: Switch::Started, printing: Switch::Started, paper: "Letter".into(), substitution: "Modern".into(), model: "4045".into(), pending: 2 },
+            Printer { name: "B".into(), queuing: Switch::Started, printing: Switch::Started, paper: "A4".into(), substitution: "Modern".into(), model: "4045".into(), pending: 3 },
         ]),
         ..Snapshot::default()
     };

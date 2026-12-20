@@ -170,7 +170,7 @@ pub static METHODS: &[Method] = &[
     m("print.printers", Scope::Read, "Printers, their queues and paper.", print_printers),
     m("print.jobs", Scope::Read, "A printer's documents {printer, done?}.", print_jobs),
     m("print.cancel", Scope::Operate, "Cancel a document {id}.", print_cancel),
-    m("print.printer.set", Scope::Operate, "Start or stop queuing and printing, change paper or substitution {name, queuing?, printing?, reason?, paper?, substitution?}.", print_printer_set),
+    m("print.printer.set", Scope::Operate, "Start or stop queuing and printing, change paper, substitution or printer model {name, queuing?, printing?, reason?, paper?, substitution?, model? (4045, 4850-red, 4850-green, 4850-blue)}.", print_printer_set),
     m("print.printer.add", Scope::Admin, "Add a printer {name}.", more::print_printer_add),
     m("print.printer.delete", Scope::Admin, "Delete a printer and its spool {name}.", more::print_printer_delete),
     m("print.fonts", Scope::Read, "A printer's Interpress fonts {printer}.", more::print_fonts),
@@ -662,7 +662,7 @@ fn print_printers(c: &Call) -> Result<Value, Fault> {
     Ok(Value::Array(
         printers
             .iter()
-            .map(|p| json!({"name": p.name, "queuing": switch(&p.queuing), "printing": switch(&p.printing), "paper": p.paper, "substitution": p.substitution, "pending": sp.documents(&p.name, false).map(|d| d.len()).unwrap_or(0)}))
+            .map(|p| json!({"name": p.name, "queuing": switch(&p.queuing), "printing": switch(&p.printing), "paper": p.paper, "substitution": p.substitution, "model": p.model.code(), "pending": sp.documents(&p.name, false).map(|d| d.len()).unwrap_or(0)}))
             .collect(),
     ))
 }
@@ -715,6 +715,12 @@ fn print_printer_set(c: &Call) -> Result<Value, Fault> {
     if let Some(f) = c.params.get("substitution").and_then(Value::as_str) {
         let f = ["Modern", "Classic"].into_iter().find(|x| x.eq_ignore_ascii_case(f)).ok_or_else(|| bad("\"substitution\" is Modern or Classic"))?;
         sp.set_substitution(&name, f).map_err(fail)?;
+    }
+    if let Some(m) = c.params.get("model").and_then(Value::as_str) {
+        let m = crate::print::spooler::Model::parse(m).ok_or_else(|| bad("\"model\" is 4045, 4850-red, 4850-green or 4850-blue"))?;
+        sp.set_model(&name, m).map_err(fail)?;
+        let server = crate::chs::Name::parse(&c.server.name(), &crate::chs::Name::default());
+        let _ = crate::xns::set_print_color(&c.server.chs, &crate::chs::Name::parse(&name, &server), m.has_color());
     }
     Ok(Value::Null)
 }

@@ -149,3 +149,21 @@ fn the_courier_trace_says_how_a_call_taking_bulk_data_ended() {
     assert!(lines.contains("program 10 version 5 procedure 12: bulk data aborted; "), "{lines}");
     let _ = std::fs::remove_dir_all(&d);
 }
+
+#[test]
+fn a_color_printers_clearinghouse_entry_says_it_has_color_and_a_black_only_ones_does_not() {
+    use crate::chs::property::PRINT_SERVICE_EXTENDED_SUPPORT;
+    let db = chs::Database::memory(Name::new("", "Drongo", "Xerox"));
+    let n = Name::new("Siena", "Drongo", "Xerox");
+    let addr = Addr { net: [0, 0, 0, 1], host: [2, 0, 0, 0, 0, 1], socket: 0 };
+    register_service(&db, &n, addr, chs::property::PRINT_SERVICE).unwrap();
+    set_print_color(&db, &n, true).unwrap();
+    assert_eq!(db.retrieve_item(&n, PRINT_SERVICE_EXTENDED_SUPPORT).unwrap().1, [1]);
+    set_print_color(&db, &n, false).unwrap();
+    assert!(db.retrieve_item(&n, PRINT_SERVICE_EXTENDED_SUPPORT).is_err());
+    // An entry that is no print service is not given it.
+    let user = Name::new("Tom Sawyer", "Drongo", "Xerox");
+    add_user(&db, &user, "fence", None, "Tom").unwrap();
+    set_print_color(&db, &user, true).unwrap();
+    assert!(db.retrieve_item(&user, PRINT_SERVICE_EXTENDED_SUPPORT).is_err());
+}

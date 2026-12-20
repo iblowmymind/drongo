@@ -77,6 +77,13 @@ pub mod property {
     /// AddSalientServer); Remote System Administration asks for it
     /// beside each Network Management divider's property.
     pub const SALIENT_SERVER: u32 = 10066;
+    /// A print service's extended support ("PS ES PID"): GlobalView's
+    /// Printer Registration Tool sets it (`PrinterRegCommandsImpl`, GVX 1.0
+    /// and 2.1, adds it after the address list) and Remote Printing's
+    /// back end reads it to know a printer with color or extended
+    /// capabilities.  One word: 0 extended, 1 color, 2 both.  No CHEntries
+    /// file names it; SDS 12 and 14's Print Service never set it.
+    pub const PRINT_SERVICE_EXTENDED_SUPPORT: u32 = 20037;
     /// Drongo's number for the Communications Monitoring Service, which
     /// Services 11 names but no CHEntries list numbers.
     pub const COMMUNICATIONS_MONITORING_SERVICE: u32 = 10026;

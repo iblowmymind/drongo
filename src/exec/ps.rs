@@ -6,7 +6,7 @@
 use super::{Access, Command, Outcome, Session, Stop};
 use crate::catalog::Service;
 use crate::print::interpress::font::font_files;
-use crate::print::spooler::{Banner, Power, Printer, Stat, Status, Switch};
+use crate::print::spooler::{Banner, Model, Power, Printer, Stat, Status, Switch};
 
 const fn cmd(words: &'static str, access: Access, run: fn(&mut Session) -> Outcome) -> Command {
     Command { words, context: Some(Service::Print), access, when: super::always, run }
@@ -138,7 +138,7 @@ fn show_status(s: &mut Session) -> Outcome {
     let state = if s.server.state(Service::Print) == Some(crate::server::Run::Started) { "started" } else { "stopped" };
     let target = s.server.spool.target(&p.name).ok().flatten();
     let option = match &target {
-        None => format!("Printing option: 4045 Laser CP\nPaper size = {}\nPrinter {}; Status: Okay.\n", p.paper, if busy { "Busy" } else { "Idle" }),
+        None => format!("Printing option: {}\nPaper size = {}\nPrinter {}; Status: Okay.\n", p.model.text(), p.paper, if busy { "Busy" } else { "Idle" }),
         Some(t) => format!(
             "Printing option: Formatting Print Service\nTarget Print Service: {}{}\n{}Forwarder {}; Forwarding status = {}\n",
             if t.name.is_empty() { String::new() } else { format!("{} ", t.name) },
@@ -472,7 +472,7 @@ fn set_parameters(s: &mut Session) -> Outcome {
     let Some(p) = select_printer(s)? else { return Ok(()) };
     loop {
         let Some(now) = s.server.spool.printer(&p.name).ok().flatten() else { return Ok(()) };
-        let items = vec![format!("Paper size ({})", now.paper), format!("Banner ({})", now.banner.text()), "Exit".to_string()];
+        let items = vec![format!("Paper size ({})", now.paper), format!("Banner ({})", now.banner.text()), format!("Printer ({})", now.model.text()), "Exit".to_string()];
         match s.choose("Select parameter", &items)? {
             Some(0) => {
                 let sizes = ["Letter".to_string(), "Legal".to_string(), "A4".to_string()];
@@ -483,9 +483,25 @@ fn set_parameters(s: &mut Session) -> Outcome {
                 }
             }
             Some(1) => choose_banner(s, &now)?,
+            Some(2) => choose_model(s, &now)?,
             _ => return Ok(()),
         }
     }
+}
+
+/// The printer the Print Service prints on (Drongo's: Services chose
+/// it at installation).  A highlight color printer's Clearinghouse entry
+/// says it has color, so GlobalView offers color printing on it.
+fn choose_model(s: &mut Session, p: &Printer) -> Outcome {
+    let items: Vec<String> = Model::ALL.iter().map(|m| m.text()).collect();
+    let Some(i) = s.choose("Select printer", &items)? else { return Ok(()) };
+    let m = Model::ALL[i];
+    if let Err(e) = s.server.spool.set_model(&p.name, m) {
+        return s.say(&format!("Problem: {e}")).map_err(Stop::from);
+    }
+    let server = crate::chs::Name::parse(&s.server.name(), &crate::chs::Name::default());
+    let _ = crate::xns::set_print_color(&s.server.chs, &crate::chs::Name::parse(&p.name, &server), m.has_color());
+    s.say(&format!("Printer: {}", m.text())).map_err(Stop::from)
 }
 
 fn shutdown_printer(s: &mut Session) -> Outcome {

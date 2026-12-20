@@ -170,6 +170,20 @@ pub fn register_service(db: &chs::Database, volume: &Name, address: Addr, prop: 
     Ok(())
 }
 
+/// Say in a print service's Clearinghouse entry whether its printer
+/// prints in color: GlobalView's Remote Printing offers color printing
+/// (its Color Processing option and color printing instructions) only to
+/// a print service whose entry says so.  Only a print service's entry
+/// gets it.
+pub fn set_print_color(db: &chs::Database, n: &Name, color: bool) -> chs::Result<()> {
+    if color && db.retrieve_item(n, property::PRINT_SERVICE).is_ok() {
+        db.set_item(n, property::PRINT_SERVICE_EXTENDED_SUPPORT, &[crate::print::highlight4850::COLOR_CAPABILITIES])?;
+    } else if db.retrieve_item(n, property::PRINT_SERVICE_EXTENDED_SUPPORT).is_ok() {
+        db.delete_property(n, property::PRINT_SERVICE_EXTENDED_SUPPORT)?;
+    }
+    Ok(())
+}
+
 /// Add a user as Add User does: the object, its user and user data
 /// properties, and its keys from the password.
 pub fn add_user(db: &chs::Database, user: &Name, password: &str, home: Option<&Name>, description: &str) -> chs::Result<()> {
@@ -490,6 +504,10 @@ impl Xns {
         }
         if let Some(first) = printers.first().filter(|p| !serves(&p.as_str())) {
             let _ = register_service(&db, &Name::parse(first, &server), address, property::PRINT_SERVICE);
+        }
+        if let (Some(sp), Some(first)) = (&s.spooler, printers.first()) {
+            let color = sp.printer(first).ok().flatten().is_some_and(|p| p.model.has_color());
+            let _ = set_print_color(&db, &Name::parse(first, &server), color);
         }
         let printing = s.spooler.clone().zip(printers.first().cloned()).map(|(spooler, printer)| Arc::new(printing::Service { spooler, printer }));
         let counters = s.directory_counters.clone().unwrap_or_default();

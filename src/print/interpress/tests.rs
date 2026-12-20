@@ -272,3 +272,108 @@ fn a_printer_font_prints_with_the_size_nearest_the_one_shown() {
     let n = at(22);
     assert!((2 * 300..2 * 400).contains(&n), "{n}");
 }
+
+/// Dots of `d` in a region counted up from the bottom of a Letter page,
+/// as the master's coordinates count.
+fn dots(r: &raster::Raster, d: raster::Dot, x0: usize, y0: usize, x1: usize, y1: usize) -> usize {
+    (y0..y1).flat_map(|y| (x0..x1).map(move |x| (x, y))).filter(|&(x, y)| r.at(x, r.height - 1 - y) == d).count()
+}
+
+/// One page: a 240-dot square from (30, 30) dots, in the color `color`
+/// leaves on the stack.
+fn square_in(color: impl FnOnce(Master) -> Master) -> Vec<u8> {
+    use op::*;
+    let m = Master::new().op(BEGIN).op(LBRACE).op(RBRACE).op(LBRACE);
+    let m = color(m).n(13).op(ISET);
+    // 0.1 inch in, 0.8 inch a side.
+    let m = m.r(254, 100000).r(254, 100000).r(2032, 100000).r(2032, 100000).op(MASKRECTANGLE);
+    m.op(RBRACE).op(END).0
+}
+
+/// `[Xerox, RGBLinear]` with sWhite 255, sBlack 0, no map and no hints,
+/// applied to `rgb`.
+fn rgb(m: Master, [r, g, b]: [i32; 3]) -> Master {
+    use op::*;
+    let m = m.n(r).n(g).n(b).n(3).op(MAKEVEC);
+    let m = m.n(255).n(0).n(0).n(0).n(4).op(MAKEVEC).id("Xerox").id("RGBLinear").n(2).op(MAKEVEC).op(FINDCOLORMODELOPERATOR).op(DO);
+    m.op(DO)
+}
+
+fn on(master: &[u8], c: Option<crate::print::highlight4850::HighlightColor>) -> raster::Raster {
+    let mut r = render_on(master, &FontLibrary::default(), Medium::LETTER, c.map(|c| c.ink())).unwrap();
+    assert!(r.warnings.is_empty(), "{:?}", r.warnings);
+    r.pages.remove(0)
+}
+
+#[test]
+fn a_red_square_prints_in_highlight_toner_on_a_red_4850_in_black_on_a_blue_one_and_gray_on_the_4045() {
+    use crate::print::highlight4850::HighlightColor;
+    use raster::Dot;
+    let m = square_in(|m| rgb(m, [255, 0, 0]));
+    let red = on(&m, Some(HighlightColor::Red));
+    assert!(dots(&red, Dot::Highlight, 40, 40, 260, 260) > 220 * 220 * 95 / 100);
+    assert_eq!(dots(&red, Dot::Highlight, 300, 300, 400, 400), 0);
+    // Red has no blue in it: on blue toner it is its darkness in black,
+    // as on a black-only printer.
+    let blue = on(&m, Some(HighlightColor::Blue));
+    assert_eq!(dots(&blue, Dot::Highlight, 40, 40, 260, 260), 0);
+    let mono = on(&m, None);
+    assert_eq!(dots(&blue, Dot::Black, 40, 40, 260, 260), dots(&mono, Dot::Black, 40, 40, 260, 260));
+    let k = dots(&mono, Dot::Black, 40, 40, 264, 264) as f64 / (224.0 * 224.0);
+    assert!((k - 0.747).abs() < 0.02, "red as gray: {k}");
+}
+
+#[test]
+fn a_highlight_linear_color_prints_its_black_and_highlight_amounts_in_any_highlight_toner() {
+    use crate::print::highlight4850::HighlightColor;
+    use op::*;
+    use raster::Dot;
+    // [sWhite 100, sBlack 0, no map, base white, highlight red, no hints]
+    // at [base 25, highlight 50]: a quarter white, half highlight, a
+    // quarter black.
+    let m = square_in(|m| {
+        let m = m.n(25).n(50).n(2).op(MAKEVEC).n(100).n(0).n(0);
+        let m = m.id("Xerox").id("Solid").id("White").n(3).op(MAKEVEC).op(FINDCOLOR).id("Xerox").id("Solid").id("Red").n(3).op(MAKEVEC).op(FINDCOLOR);
+        m.n(0).n(6).op(MAKEVEC).id("Xerox").id("HighlightLinear").n(2).op(MAKEVEC).op(FINDCOLORMODELOPERATOR).op(DO).op(DO)
+    });
+    let p = on(&m, Some(HighlightColor::Green));
+    let n = 224.0 * 224.0;
+    let (k, h) = (dots(&p, Dot::Black, 40, 40, 264, 264) as f64 / n, dots(&p, Dot::Highlight, 40, 40, 264, 264) as f64 / n);
+    assert!((k - 0.25).abs() < 0.02 && (h - 0.5).abs() < 0.02, "{k} {h}");
+}
+
+#[test]
+fn the_named_highlight_color_is_all_highlight_toner() {
+    use crate::print::highlight4850::HighlightColor;
+    use op::*;
+    use raster::Dot;
+    let m = square_in(|m| m.id("Xerox").id("Highlight").n(2).op(MAKEVEC).op(FINDCOLOR));
+    let p = on(&m, Some(HighlightColor::Blue));
+    assert_eq!(dots(&p, Dot::Highlight, 40, 40, 264, 264), 224 * 224);
+}
+
+#[test]
+fn a_sampled_color_prints_each_pixel_through_its_color_operator_on_a_highlight_printer() {
+    use crate::print::highlight4850::HighlightColor;
+    use op::*;
+    use raster::Dot;
+    // One red pixel an inch square, laid on the page from its corner.
+    let m = Master::new().op(BEGIN).op(LBRACE).op(RBRACE).op(LBRACE);
+    let m = m.n(1).n(1).n(3).n(255).n(1).r(254, 10000).op(SCALE).n(255).n(0).n(0).n(3).op(MAKEVEC).op(MAKEPIXELARRAY);
+    let m = m.n(1).op(SCALE);
+    let m = m.n(255).n(0).n(0).n(0).n(4).op(MAKEVEC).id("Xerox").id("RGBLinear").n(2).op(MAKEVEC).op(FINDCOLORMODELOPERATOR).op(DO);
+    let m = m.op(SETSAMPLEDCOLOR);
+    let m = m.r(254, 100000).r(254, 100000).r(2032, 100000).r(2032, 100000).op(MASKRECTANGLE).op(RBRACE).op(END).0;
+    let p = on(&m, Some(HighlightColor::Red));
+    assert!(dots(&p, Dot::Highlight, 40, 40, 260, 260) > 220 * 220 * 95 / 100);
+}
+
+#[test]
+fn a_black_and_white_page_prints_the_same_on_the_4850_as_on_the_4045() {
+    use crate::print::highlight4850::HighlightColor;
+    let mono = render(&hello(), &FontLibrary::default(), Medium::LETTER).unwrap();
+    let hl = render_on(&hello(), &FontLibrary::default(), Medium::LETTER, Some(HighlightColor::Red.ink())).unwrap();
+    assert_eq!(mono.pages[0].bits, hl.pages[0].bits);
+    assert!(hl.pages[0].highlight.as_ref().unwrap().iter().all(|&b| b == 0));
+}
+

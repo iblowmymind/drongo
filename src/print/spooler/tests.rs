@@ -171,3 +171,31 @@ fn a_high_priority_request_prints_before_older_normal_ones() {
     .collect();
     assert_eq!(order, [c, b, a]);
 }
+
+#[test]
+fn a_4850_printer_keeps_its_model_and_prints_its_history_in_color() {
+    let s = spooler("color");
+    s.add_printer("Siena:Drongo:Xerox").unwrap();
+    // A printer is a 4045 until it is set otherwise, as every printer was.
+    assert_eq!(s.printer("Siena:Drongo:Xerox").unwrap().unwrap().model, Model::Laser4045);
+    let model = Model::Highlight4850(HighlightColor::Green);
+    s.set_model("Siena:Drongo:Xerox", model).unwrap();
+    assert_eq!(s.printer("Siena:Drongo:Xerox").unwrap().unwrap().model, model);
+    let id = s.submit("Siena:Drongo:Xerox", &square(), "Square", "Tom Sawyer:Drongo:Xerox", 1).unwrap();
+    s.print(&s.document(id).unwrap().unwrap()).unwrap();
+    let d = s.document(id).unwrap().unwrap();
+    assert_eq!(d.status, Status::Completed, "{}", d.message);
+    let pdf = std::fs::read(s.history_file(&d)).unwrap();
+    // The banner and the square, as images of white, black and green.
+    assert!(pages_in(&pdf, 2));
+    let green = b"/Indexed /DeviceRGB 2 <FFFFFF00FF00000000>";
+    assert_eq!(pdf.windows(green.len()).filter(|w| w == green).count(), 2);
+}
+
+#[test]
+fn every_model_reads_back_as_it_is_kept() {
+    for m in Model::ALL {
+        assert_eq!(Model::parse(&m.code()), Some(m));
+    }
+    assert_eq!(Model::parse("4850-mauve"), None);
+}

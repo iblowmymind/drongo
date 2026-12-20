@@ -23,13 +23,15 @@
 //! count a master can raise (steps, stack, vectors, pages, nesting) is
 //! bounded.
 
+pub mod color;
 pub mod font;
 pub mod printer_font;
 pub mod raster;
 pub mod writer;
 
 use font::{Face, FontLibrary};
-use raster::{Clip, Paint, Pixels, Raster};
+use color::{ColorOp, Constant, Ink};
+use raster::{Clip, Paint, Pixels, Raster, TonerPixels};
 use std::rc::Rc;
 
 /// The printer's resolution, dots per inch.
@@ -168,6 +170,23 @@ impl PixelArray {
         self.samples.get(j).copied().unwrap_or(0)
     }
 
+    /// Each pixel as black and highlight toner, through `op`.
+    fn toners(&self, op: &ColorOp, ink: &Ink) -> TonerPixels {
+        let n = op.samples();
+        let mut toners = Vec::with_capacity(self.x_pixels * self.y_pixels);
+        let mut s = vec![0.0; n];
+        for x in 0..self.x_pixels {
+            for y in 0..self.y_pixels {
+                for (i, v) in s.iter_mut().enumerate() {
+                    *v = f64::from(self.sample(x, y, i.min(self.per_pixel.saturating_sub(1))));
+                }
+                let (k, h) = color::toners(&op.apply(&s), ink);
+                toners.push([(k * 255.0).round() as u8, (h * 255.0).round() as u8]);
+            }
+        }
+        TonerPixels { x_pixels: self.x_pixels, y_pixels: self.y_pixels, toners }
+    }
+
     /// Its first sample of each pixel, for a mask or a black.
     fn plane(&self) -> Pixels {
         let mut samples = Vec::with_capacity(self.x_pixels * self.y_pixels);
@@ -182,25 +201,28 @@ impl PixelArray {
 
 #[derive(Clone, Debug)]
 pub enum Color {
-    Gray(f64),
+    Constant(Constant),
     /// MAKESAMPLEDBLACK: `um` takes the pixel array to device coordinates.
     SampledBlack { pa: Rc<PixelArray>, um: Tf, clear: bool },
+    /// MAKESAMPLEDCOLOR with a color operator the printer has: each pixel
+    /// is the color `op` makes of its samples.
+    Sampled { pa: Rc<PixelArray>, um: Tf, op: Rc<ColorOp> },
 }
 
-/// A color model operator's model, or a color operator made from one.
-#[derive(Clone, Debug, PartialEq)]
-pub enum ColorModel {
-    GrayLinear,
-    Rgb,
+impl Color {
+    fn gray(f: f64) -> Color {
+        Color::Constant(Constant::Gray(f))
+    }
 }
 
 #[derive(Debug)]
 pub enum Operator {
     Composed { body: Rc<Body>, frame: Rc<Vec<Value>> },
     Packed,
-    ColorModel(ColorModel),
-    /// A model with its parameters: coordinates in, a constant color out.
-    Color(ColorModel, Vec<f64>),
+    /// A color model operator: parameters in, a color operator out.
+    ColorModel(color::Model),
+    /// A color operator: samples in, a constant color out.
+    Color(Rc<ColorOp>),
 }
 
 /// A font: its face and the transformation from character coordinates
@@ -693,7 +715,7 @@ impl Imager {
             medium: (0.0, 0.0),
             field: (0.0, 0.0, 0.0, 0.0),
             font: None,
-            color: Rc::new(Color::Gray(1.0)),
+            color: Rc::new(Color::gray(1.0)),
             no_image: 0.0,
             stroke_width: 0.0,
             stroke_end: 0.0,
@@ -736,11 +758,17 @@ struct Interp<'a> {
     fonts: &'a FontLibrary,
     faces: font::Cache,
     warnings: Vec<String>,
+    /// A highlight color printer's highlight toner; None on a black-only
+    /// printer.
+    ink: Option<Ink>,
+    /// The last sampled color made into toner, kept for the masks that
+    /// follow with it.
+    sampled: std::cell::RefCell<Option<(Rc<Color>, Rc<TonerPixels>)>>,
 }
 
 impl<'a> Interp<'a> {
     fn new(fonts: &'a FontLibrary) -> Interp<'a> {
-        Interp { stack: Vec::new(), steps: 0, depth: 0, st: Imager::new(), page: None, fonts, faces: font::Cache::default(), warnings: Vec::new() }
+        Interp { stack: Vec::new(), steps: 0, depth: 0, st: Imager::new(), page: None, fonts, faces: font::Cache::default(), warnings: Vec::new(), ink: None, sampled: Default::default() }
     }
 
     fn warn(&mut self, w: String) {
@@ -905,13 +933,15 @@ impl<'a> Interp<'a> {
             }
             Operator::ColorModel(m) => {
                 let params = self.vec()?;
-                let p = params.items.iter().map(|v| if let Value::Num(n) = v { *n } else { 0.0 }).collect();
-                self.push(Value::Op(Rc::new(Operator::Color(m.clone(), p))))
+                match color::make(*m, &params.items) {
+                    Ok(op) => self.push(Value::Op(Rc::new(Operator::Color(Rc::new(op))))),
+                    Err(e) => master(e),
+                }
             }
-            Operator::Color(m, p) => {
+            Operator::Color(op) => {
                 let c = self.vec()?;
                 let c: Vec<f64> = c.items.iter().map(|v| if let Value::Num(n) = v { *n } else { 0.0 }).collect();
-                self.push(Value::Color(Rc::new(Color::Gray(model_gray(m, p, &c)))))
+                self.push(Value::Color(Rc::new(Color::Constant(op.apply(&c)))))
             }
         }
     }
@@ -1245,7 +1275,7 @@ impl<'a> Interp<'a> {
             // Color.
             MAKEGRAY | SETGRAY => {
                 let f = self.num()?.clamp(0.0, 1.0);
-                let c = Rc::new(Color::Gray(f));
+                let c = Rc::new(Color::gray(f));
                 if o == MAKEGRAY {
                     self.push(Value::Color(c))?;
                 } else {
@@ -1255,21 +1285,29 @@ impl<'a> Interp<'a> {
             FINDCOLOR => {
                 let v = self.vec()?;
                 let n = name_of(&v);
-                let g = match n.rsplit('/').next().unwrap_or("") {
-                    "white" => 0.0,
-                    "black" => 1.0,
+                let c = match (color::named(&n), n.rsplit('/').next().unwrap_or("")) {
+                    (Some(c), _) => c,
+                    (None, "white") => Constant::Gray(0.0),
+                    (None, "black") => Constant::Gray(1.0),
                     _ => {
                         self.warn(format!("color {n} printed as black"));
-                        1.0
+                        Constant::Gray(1.0)
                     }
                 };
-                self.push(Value::Color(Rc::new(Color::Gray(g))))?;
+                self.push(Value::Color(Rc::new(Color::Constant(c))))?;
             }
             FINDCOLOROPERATOR | FINDCOLORMODELOPERATOR => {
                 let v = self.vec()?;
                 let n = name_of(&v);
-                let m = if n.contains("rgb") { ColorModel::Rgb } else { ColorModel::GrayLinear };
-                let o = if o == FINDCOLORMODELOPERATOR { Operator::ColorModel(m) } else { Operator::Color(m, vec![]) };
+                let o = if o == FINDCOLORMODELOPERATOR {
+                    Operator::ColorModel(color::Model::by_name(&n).unwrap_or_else(|| {
+                        let m = if n.contains("rgb") { color::Model::ResearchRgbLinear } else { color::Model::GrayLinear };
+                        self.warn(format!("color model {n} taken as {m:?}"));
+                        m
+                    }))
+                } else {
+                    Operator::Color(Rc::new(color::found(&n)))
+                };
                 self.push(Value::Op(Rc::new(o)))?;
             }
             MAKESAMPLEDBLACK | SETSAMPLEDBLACK => {
@@ -1285,12 +1323,23 @@ impl<'a> Interp<'a> {
                 }
             }
             MAKESAMPLEDCOLOR | SETSAMPLEDCOLOR => {
-                self.pop()?;
+                let op = match self.pop()? {
+                    Value::Op(o) => match &*o {
+                        Operator::Color(c) => Some(c.clone()),
+                        _ => None,
+                    },
+                    _ => None,
+                };
                 let m = self.tf()?;
                 let pa = self.pixels()?;
-                self.warn("sampled color printed as black where the samples are dark".into());
                 let um = if o == SETSAMPLEDCOLOR { m.then(&self.st.t) } else { m };
-                let c = Rc::new(Color::SampledBlack { pa, um, clear: false });
+                let c = match op {
+                    Some(op) if self.ink.is_some() => Rc::new(Color::Sampled { pa, um, op }),
+                    _ => {
+                        self.warn("sampled color printed as black where the samples are dark".into());
+                        Rc::new(Color::SampledBlack { pa, um, clear: false })
+                    }
+                };
                 if o == MAKESAMPLEDCOLOR {
                     self.push(Value::Color(c))?;
                 } else {
@@ -1646,11 +1695,30 @@ impl<'a> Interp<'a> {
     }
 
     fn paint_now(&self) -> Option<Paint> {
-        (self.st.no_image == 0.0 && self.page.is_some()).then(|| match &*self.st.color {
-            Color::Gray(g) => Paint::Gray(*g),
-            Color::SampledBlack { pa, um, clear } => {
-                let to_pixels = pa.m.then(um).inverse().unwrap_or(Tf::IDENTITY);
-                Paint::Sampled { pixels: Rc::new(pa.plane()), inverse: [to_pixels.a, to_pixels.b, to_pixels.c, to_pixels.d, to_pixels.e, to_pixels.f], clear: *clear }
+        let inverse = |pa: &PixelArray, um: &Tf| {
+            let t = pa.m.then(um).inverse().unwrap_or(Tf::IDENTITY);
+            [t.a, t.b, t.c, t.d, t.e, t.f]
+        };
+        (self.st.no_image == 0.0 && self.page.is_some()).then(|| match (&*self.st.color, &self.ink) {
+            (Color::Constant(Constant::Gray(g)), _) => Paint::Gray(*g),
+            (Color::Constant(c), None) => Paint::Gray(c.gray()),
+            (Color::Constant(c), Some(ink)) => {
+                let (black, highlight) = color::toners(c, ink);
+                Paint::Toners { black, highlight }
+            }
+            (Color::SampledBlack { pa, um, clear }, _) => Paint::Sampled { pixels: Rc::new(pa.plane()), inverse: inverse(pa, um), clear: *clear },
+            (Color::Sampled { pa, um, .. }, None) => Paint::Sampled { pixels: Rc::new(pa.plane()), inverse: inverse(pa, um), clear: false },
+            (Color::Sampled { pa, um, op }, Some(ink)) => {
+                let mut cache = self.sampled.borrow_mut();
+                let pixels = match &*cache {
+                    Some((c, p)) if Rc::ptr_eq(c, &self.st.color) => p.clone(),
+                    _ => {
+                        let p = Rc::new(pa.toners(op, ink));
+                        *cache = Some((self.st.color.clone(), p.clone()));
+                        p
+                    }
+                };
+                Paint::SampledToners { pixels, inverse: inverse(pa, um) }
             }
         })
     }
@@ -1797,21 +1865,6 @@ pub fn name_of(v: &Vector) -> String {
     v.items.iter().map(|x| if let Value::Id(s) = x { s.to_string() } else { "?".into() }).collect::<Vec<_>>().join("/")
 }
 
-fn model_gray(m: &ColorModel, p: &[f64], c: &[f64]) -> f64 {
-    match m {
-        ColorModel::GrayLinear => {
-            let (white, black) = (p.first().copied().unwrap_or(0.0), p.get(1).copied().unwrap_or(1.0));
-            let s = c.first().copied().unwrap_or(1.0);
-            if black == white { 1.0 } else { ((s - white) / (black - white)).clamp(0.0, 1.0) }
-        }
-        ColorModel::Rgb => {
-            let max = p.first().copied().filter(|&m| m > 0.0).unwrap_or(1.0);
-            let l = 0.3 * c.first().unwrap_or(&0.0) + 0.59 * c.get(1).unwrap_or(&0.0) + 0.11 * c.get(2).unwrap_or(&0.0);
-            (1.0 - l / max).clamp(0.0, 1.0)
-        }
-    }
-}
-
 /// [Xerox, packed]: bits per sample, samples per scan line, then the scan
 /// lines' bits in 16-bit words, each line padded to 32 bits.
 fn unpack(v: &Vector) -> Result<Value> {
@@ -1911,10 +1964,18 @@ fn dashes(t: &[(f64, f64)], pattern: &[f64], offset: f64, length: f64) -> Vec<Ve
     out
 }
 
-/// Image a master's pages on `medium`.
+/// Image a master's pages on `medium`, black only.
 pub fn render(master: &[u8], fonts: &FontLibrary, medium: Medium) -> Result<Rendered> {
+    render_on(master, fonts, medium, None)
+}
+
+/// Image a master's pages on `medium`, on a highlight color printer if
+/// `ink` names its highlight toner: each page then has highlight dots as
+/// well as black ones.
+pub fn render_on(master: &[u8], fonts: &FontLibrary, medium: Medium, ink: Option<Ink>) -> Result<Rendered> {
     let sk = parse(master)?;
     let mut ip = Interp::new(fonts);
+    ip.ink = ink;
     let mut pages = Vec::new();
     if let Some(b) = &sk.instructions {
         // Printing instructions: run for their errors, the results unused.
@@ -1961,7 +2022,7 @@ fn block(ip: &mut Interp, b: &Block, initial: Vec<Value>, medium: Medium, pages:
             Node::Page(body) => {
                 let k = DPI / METERS_PER_INCH;
                 let (w, h) = ((medium.width * k).round() as usize, (medium.height * k).round() as usize);
-                ip.page = Some(Raster::new(w, h));
+                ip.page = Some(if ip.ink.is_some() { Raster::with_highlight(w, h) } else { Raster::new(w, h) });
                 let start = ip.st.clone();
                 ip.st.t = Tf { a: k, b: 0.0, c: 0.0, d: 0.0, e: -k, f: h as f64 };
                 ip.st.medium = (medium.width, medium.height);

@@ -1,11 +1,13 @@
 //! The Print Service's printers and queue (`print/config.db`).  A printer
 //! keeps its fonts in `print/<printer>/fnt/`, the masters waiting in
 //! `spool/` and every document it printed as a PDF in `hist/`.  A master
-//! is imaged by the Interpress interpreter, sent to the 4045 Laser CP
-//! emulation in its bitmap mode, and the 4045's job is what goes in the
-//! history.
+//! is imaged by the Interpress interpreter for the printer it has: sent
+//! to the 4045 Laser CP emulation in its bitmap mode, the 4045's job
+//! going in the history, or imaged in black and highlight for a 4850
+//! Highlight Color Laser Printing System, whose job goes there in color.
 
 use super::interpress::{self, font::FontLibrary, Medium};
+use super::highlight4850::{self, HighlightColor};
 use super::laser4045::{self, Laser4045};
 use crate::prefix::{Db, Error};
 use crate::xns::filing::tree::host_name;
@@ -96,6 +98,49 @@ pub struct Printer {
     pub substitution: String,
     pub banner: Banner,
     pub power: Power,
+    pub model: Model,
+}
+
+/// The printer a Print Service prints on.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Model {
+    /// Black only, on the 4045's bitmap mode (as before printers had a
+    /// model).
+    Laser4045,
+    /// Black and this highlight color.
+    Highlight4850(HighlightColor),
+}
+
+impl Model {
+    pub const ALL: [Model; 4] = [Model::Laser4045, Model::Highlight4850(HighlightColor::Red), Model::Highlight4850(HighlightColor::Green), Model::Highlight4850(HighlightColor::Blue)];
+
+    /// As Show Status names the printing option.
+    pub fn text(self) -> String {
+        match self {
+            Model::Laser4045 => "4045 Laser CP".into(),
+            Model::Highlight4850(c) => format!("4850 Highlight Color Laser Printing System, {} highlight", c.text().to_lowercase()),
+        }
+    }
+
+    /// Whether it prints in color (its Clearinghouse entry says so).
+    pub fn has_color(self) -> bool {
+        matches!(self, Model::Highlight4850(_))
+    }
+
+    /// How config.db keeps it.
+    pub fn code(self) -> String {
+        match self {
+            Model::Laser4045 => "4045".into(),
+            Model::Highlight4850(c) => format!("4850-{}", c.text().to_lowercase()),
+        }
+    }
+
+    pub fn parse(s: &str) -> Option<Model> {
+        match s.trim().to_ascii_lowercase().as_str() {
+            "4045" => Some(Model::Laser4045),
+            x => x.strip_prefix("4850-").and_then(HighlightColor::parse).map(Model::Highlight4850),
+        }
+    }
 }
 
 /// When a banner page goes before a document (Set Banner).
@@ -358,7 +403,7 @@ impl Spooler {
         {
             // Prefixes made before these columns lack them.
             let c = db.lock();
-            for (table, column, kind) in [("printers", "banner", "TEXT NOT NULL DEFAULT 'set'"), ("printers", "power", "TEXT NOT NULL DEFAULT 'full'"), ("documents", "retried", "INTEGER NOT NULL DEFAULT 0"), ("documents", "finished", "INTEGER NOT NULL DEFAULT 0"), ("documents", "first_page", "INTEGER NOT NULL DEFAULT 0"), ("documents", "last_page", "INTEGER NOT NULL DEFAULT 0"), ("documents", "priority", "INTEGER NOT NULL DEFAULT 1"), ("documents", "recipient", "TEXT NOT NULL DEFAULT ''")] {
+            for (table, column, kind) in [("printers", "banner", "TEXT NOT NULL DEFAULT 'set'"), ("printers", "power", "TEXT NOT NULL DEFAULT 'full'"), ("printers", "model", "TEXT NOT NULL DEFAULT '4045'"), ("documents", "retried", "INTEGER NOT NULL DEFAULT 0"), ("documents", "finished", "INTEGER NOT NULL DEFAULT 0"), ("documents", "first_page", "INTEGER NOT NULL DEFAULT 0"), ("documents", "last_page", "INTEGER NOT NULL DEFAULT 0"), ("documents", "priority", "INTEGER NOT NULL DEFAULT 1"), ("documents", "recipient", "TEXT NOT NULL DEFAULT ''")] {
                 let has: bool = c.prepare(&format!("SELECT 1 FROM pragma_table_info('{table}') WHERE name = '{column}'"))?.exists([])?;
                 if !has {
                     c.execute(&format!("ALTER TABLE {table} ADD COLUMN {column} {kind}"), [])?;
@@ -511,7 +556,7 @@ impl Spooler {
 
     pub fn printers(&self) -> Result<Vec<Printer>> {
         let c = self.db.lock();
-        let mut q = c.prepare("SELECT name, queuing_by, queuing_reason, printing_by, printing_reason, paper, substitution, banner, power FROM printers ORDER BY name")?;
+        let mut q = c.prepare("SELECT name, queuing_by, queuing_reason, printing_by, printing_reason, paper, substitution, banner, power, model FROM printers ORDER BY name")?;
         let v = q
             .query_map([], |r| {
                 Ok(Printer {
@@ -522,6 +567,7 @@ impl Spooler {
                     substitution: r.get(6)?,
                     banner: Banner::parse(&r.get::<_, String>(7)?),
                     power: if r.get::<_, String>(8)? == "low" { Power::Low } else { Power::Full },
+                    model: Model::parse(&r.get::<_, String>(9)?).unwrap_or(Model::Laser4045),
                 })
             })?
             .collect::<std::result::Result<_, _>>()?;
@@ -630,6 +676,11 @@ impl Spooler {
 
     pub fn set_substitution(&self, name: &str, face: &str) -> Result<()> {
         self.db.lock().execute("UPDATE printers SET substitution = ?2 WHERE name = ?1", params![name, face])?;
+        Ok(())
+    }
+
+    pub fn set_model(&self, name: &str, model: Model) -> Result<()> {
+        self.db.lock().execute("UPDATE printers SET model = ?2 WHERE name = ?1", params![name, model.code()])?;
         Ok(())
     }
 
@@ -889,9 +940,14 @@ impl Spooler {
             _ => Medium::LETTER,
         };
         let fonts = FontLibrary::load_dir(&self.fonts_dir(&d.printer)).with_substitution(&p.substitution);
+        let highlight = match p.model {
+            Model::Laser4045 => None,
+            Model::Highlight4850(c) => Some(c),
+        };
+        let render = |m: &[u8]| interpress::render_on(m, &fonts, medium, highlight.map(HighlightColor::ink));
         let outcome = match master {
             Err(e) => Err(e.to_string()),
-            Ok(m) => interpress::render(&m, &fonts, medium).map_err(|e| e.to_string()),
+            Ok(m) => render(&m).map_err(|e| e.to_string()),
         };
         let _ = std::fs::remove_file(self.spool_file(d));
         if self.document(d.id)?.is_some_and(|x| x.status == Status::Canceled) {
@@ -901,7 +957,6 @@ impl Spooler {
             Err(e) => self.set_status(d.id, Status::Rejected, &e, 0),
             Ok(r) => {
                 let chosen = d.options.pages.map_or(0..r.pages.len(), |range| selected(range, r.pages.len()));
-                let pages: Vec<(usize, usize, &[u8])> = r.pages[chosen.clone()].iter().map(|p| (p.width, p.height, p.bits.as_slice())).collect();
                 let when = crate::time::DateTime::from_unix(crate::store::now_unix() + crate::time::host_utc_offset());
                 let banner = match p.banner {
                     _ if d.sender == "Test Pattern" => None,
@@ -909,27 +964,43 @@ impl Spooler {
                     b => {
                         let to = if d.options.recipient.is_empty() { &d.sender } else { &d.options.recipient };
                         let m = super::pages::banner(&d.name, to, &when.date_string(), p.name.split(':').next().unwrap_or(""));
-                        interpress::render(&m, &fonts, medium).ok().map(|r| (b, r))
+                        render(&m).ok().map(|r| (b, r))
                     }
                 };
-                let banner_pages: Vec<(usize, usize, &[u8])> = banner.as_ref().map(|(_, r)| r.pages.iter().map(|p| (p.width, p.height, p.bits.as_slice())).collect()).unwrap_or_default();
-                let mut engine = Laser4045::keeping(&d.name);
-                if matches!(banner, Some((Banner::EverySet, _))) {
-                    engine.write(&laser4045::bitmap_stream(&banner_pages));
+                // The page sets in the order they print.
+                let mut sets: Vec<&[interpress::raster::Raster]> = Vec::new();
+                let banner_set = banner.as_ref().map(|(_, r)| r.pages.as_slice());
+                if let (Some((Banner::EverySet, _)), Some(b)) = (&banner, banner_set) {
+                    sets.push(b);
                 }
                 for _ in 0..d.copies.min(MAX_COPIES) {
-                    if matches!(banner, Some((Banner::EveryCopy, _))) {
-                        engine.write(&laser4045::bitmap_stream(&banner_pages));
+                    if let (Some((Banner::EveryCopy, _)), Some(b)) = (&banner, banner_set) {
+                        sets.push(b);
                     }
-                    engine.write(&laser4045::bitmap_stream(&pages));
+                    sets.push(&r.pages[chosen.clone()]);
                 }
-                let jobs = engine.take_jobs();
-                let mut pdf = Vec::new();
-                if let Some(j) = jobs.first() {
-                    let mut all = j.clone();
-                    all.pages = jobs.iter().flat_map(|j| j.pages.clone()).collect();
-                    pdf = all.to_pdf();
-                }
+                let pdf = match highlight {
+                    None => {
+                        let mut engine = Laser4045::keeping(&d.name);
+                        for set in &sets {
+                            let set: Vec<(usize, usize, &[u8])> = set.iter().map(|p| (p.width, p.height, p.bits.as_slice())).collect();
+                            engine.write(&laser4045::bitmap_stream(&set));
+                        }
+                        let jobs = engine.take_jobs();
+                        let mut pdf = Vec::new();
+                        if let Some(j) = jobs.first() {
+                            let mut all = j.clone();
+                            all.pages = jobs.iter().flat_map(|j| j.pages.clone()).collect();
+                            pdf = all.to_pdf();
+                        }
+                        pdf
+                    }
+                    Some(c) => {
+                        let paper = super::Paper::by_name(&p.paper).unwrap_or(super::Paper::LETTER);
+                        let pages: Vec<&interpress::raster::Raster> = sets.iter().flat_map(|s| s.iter()).collect();
+                        highlight4850::job(&d.name, paper, &pages, c).to_pdf()
+                    }
+                };
                 std::fs::create_dir_all(self.dir(&d.printer).join("hist"))?;
                 crate::fs::write_atomic(&self.history_file(d), &pdf)?;
                 let (s, m) = if r.warnings.is_empty() { (Status::Completed, String::new()) } else { (Status::CompletedWithWarning, r.warnings.join("; ")) };

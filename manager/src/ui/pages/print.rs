@@ -131,6 +131,18 @@ fn printer_card(ui: &mut egui::Ui, here: &mut Here, st: &mut State, p: &Printer)
                     here.change(format!("Set {} to {paper} paper", p.name), "print.printer.set", json!({"name": p.name, "paper": paper}));
                 }
             });
+            widgets::row(ui, "Printer", |ui| {
+                let mut m = p.model.clone();
+                let label = |code: &str| crate::model::PRINTER_MODELS.iter().find(|(c, _)| *c == code).map_or(code.to_string(), |(_, t)| (*t).to_string());
+                egui::ComboBox::from_id_salt(("model", &p.name)).selected_text(label(&m)).show_ui(ui, |ui| {
+                    for (code, text) in crate::model::PRINTER_MODELS {
+                        ui.selectable_value(&mut m, code.to_string(), text);
+                    }
+                });
+                if m != p.model && here.may("print.printer.set") {
+                    here.change(format!("Set {} to print on the {}", p.name, label(&m)), "print.printer.set", json!({"name": p.name, "model": m}));
+                }
+            });
             widgets::row(ui, "Font substitution", |ui| {
                 let mut f = p.substitution.clone();
                 egui::ComboBox::from_id_salt(("subst", &p.name)).selected_text(&f).show_ui(ui, |ui| {

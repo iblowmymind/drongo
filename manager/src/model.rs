@@ -211,8 +211,20 @@ pub struct Printer {
     pub printing: Switch,
     pub paper: String,
     pub substitution: String,
+    /// The printer it prints on: "4045", or "4850-red", "-green" or
+    /// "-blue" for a highlight color printer; a server from before
+    /// printers had a model sends none, and has only the 4045.
+    #[serde(default = "laser_4045")]
+    pub model: String,
     pub pending: u64,
 }
+
+fn laser_4045() -> String {
+    "4045".into()
+}
+
+/// The printers a Print Service can print on, by `model` code.
+pub const PRINTER_MODELS: [(&str, &str); 4] = [("4045", "4045 Laser CP"), ("4850-red", "4850 Highlight Color, red"), ("4850-green", "4850 Highlight Color, green"), ("4850-blue", "4850 Highlight Color, blue")];
 
 /// Where a document is (the Print Service's status text).
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]

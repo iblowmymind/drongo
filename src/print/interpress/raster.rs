@@ -1,5 +1,7 @@
 //! The page a print server images on: a 1-bit raster at the printer's
-//! resolution, painted through polygons in device coordinates.
+//! resolution, painted through polygons in device coordinates; a
+//! highlight color printer's page has a second plane, the dots of
+//! highlight toner, and each dot is white, black or highlight.
 //!
 //! Device coordinates have their origin at the sheet's top-left corner,
 //! x to the right and y down, one unit per dot.  A mask paints its color
@@ -9,11 +11,18 @@
 /// The most edges one polygon may have (a guest outline is bounded).
 pub const MAX_EDGES: usize = 200_000;
 
-/// How a color comes out on a 1-bit page.
+/// How a color comes out on a page.
 #[derive(Clone, Debug)]
 pub enum Paint {
     /// 0 white .. 1 black, halftoned.
     Gray(f64),
+    /// Black and highlight toner, each 0 .. 1 of the area, halftoned on
+    /// screens that put highlight dots where black ones are not, so up to
+    /// a full dot between them neither overlaps the other.
+    Toners { black: f64, highlight: f64 },
+    /// A sampled color on a highlight page: each pixel's black and
+    /// highlight toner (0 .. 255), looked up as for `Sampled`.
+    SampledToners { pixels: std::rc::Rc<TonerPixels>, inverse: [f64; 6] },
     /// A sampled color: a dot's sample is looked up through `inverse`,
     /// device to pixel-array coordinates; a sample at or above half the
     /// maximum is black, the others white or, if `clear`, untouched.
@@ -39,6 +48,33 @@ impl Pixels {
     }
 }
 
+/// A sampled color's pixels as toner amounts, `x * y_pixels + y` order.
+#[derive(Debug)]
+pub struct TonerPixels {
+    pub x_pixels: usize,
+    pub y_pixels: usize,
+    /// Black and highlight, each 0 .. 255.
+    pub toners: Vec<[u8; 2]>,
+}
+
+impl TonerPixels {
+    fn get(&self, x: f64, y: f64) -> Option<[u8; 2]> {
+        if x < 0.0 || y < 0.0 {
+            return None;
+        }
+        let (x, y) = (x as usize, y as usize);
+        (x < self.x_pixels && y < self.y_pixels).then(|| self.toners.get(x * self.y_pixels + y).copied().unwrap_or([0, 0]))
+    }
+}
+
+/// What one dot of a page holds.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Dot {
+    White,
+    Black,
+    Highlight,
+}
+
 /// An 8x8 ordered-dither threshold, 0..64.
 const BAYER: [[u8; 8]; 8] = [
     [0, 32, 8, 40, 2, 34, 10, 42],
@@ -51,19 +87,45 @@ const BAYER: [[u8; 8]; 8] = [
     [63, 31, 55, 23, 61, 29, 53, 21],
 ];
 
-/// Whether a dot of `paint` at (x, y) is black (Some(true)), white
-/// (Some(false)) or left alone (None).
-pub fn dot(paint: &Paint, x: usize, y: usize) -> Option<bool> {
+/// Whether `level` (0 .. 1) of toner covers the dot at (x, y): black
+/// on the threshold matrix, highlight on its complement, so that black
+/// and highlight levels adding up to at most 1 never share a dot.
+fn covered(level: f64, x: usize, y: usize, highlight: bool) -> bool {
+    let t = BAYER[y % 8][x % 8];
+    let t = if highlight { 63 - t } else { t };
+    level * 64.0 > f64::from(t) + 0.5
+}
+
+fn toners(black: f64, highlight: f64, x: usize, y: usize) -> Dot {
+    if covered(black, x, y, false) {
+        Dot::Black
+    } else if covered(highlight, x, y, true) {
+        Dot::Highlight
+    } else {
+        Dot::White
+    }
+}
+
+/// What a dot of `paint` at (x, y) becomes, or None to leave it alone.
+pub fn dot(paint: &Paint, x: usize, y: usize) -> Option<Dot> {
+    let at = |m: &[f64; 6]| {
+        let (cx, cy) = (x as f64 + 0.5, y as f64 + 0.5);
+        (m[0] * cx + m[1] * cy + m[2], m[3] * cx + m[4] * cy + m[5])
+    };
     match paint {
-        Paint::Gray(g) => Some(*g * 64.0 > f64::from(BAYER[y % 8][x % 8]) + 0.5),
+        Paint::Gray(g) => Some(if covered(*g, x, y, false) { Dot::Black } else { Dot::White }),
+        Paint::Toners { black, highlight } => Some(toners(*black, *highlight, x, y)),
         Paint::Sampled { pixels, inverse: m, clear } => {
-            let (cx, cy) = (x as f64 + 0.5, y as f64 + 0.5);
-            let (px, py) = (m[0] * cx + m[1] * cy + m[2], m[3] * cx + m[4] * cy + m[5]);
+            let (px, py) = at(m);
             match pixels.get(px, py) {
-                Some(s) if f64::from(s) * 2.0 >= pixels.max && pixels.max > 0.0 => Some(true),
-                Some(_) if !clear => Some(false),
+                Some(s) if f64::from(s) * 2.0 >= pixels.max && pixels.max > 0.0 => Some(Dot::Black),
+                Some(_) if !clear => Some(Dot::White),
                 _ => None,
             }
+        }
+        Paint::SampledToners { pixels, inverse: m } => {
+            let (px, py) = at(m);
+            pixels.get(px, py).map(|[k, h]| toners(f64::from(k) / 255.0, f64::from(h) / 255.0, x, y))
         }
     }
 }
@@ -80,31 +142,67 @@ pub struct Clip {
 pub struct Raster {
     pub width: usize,
     pub height: usize,
-    /// Rows of `(width + 7) / 8` bytes, most significant bit leftmost.
+    /// Rows of `(width + 7) / 8` bytes, most significant bit leftmost:
+    /// the black dots.
     pub bits: Vec<u8>,
+    /// A highlight color page's highlight dots, laid out as `bits`; a dot
+    /// is never both.  None on a black-only page, where highlight toner
+    /// prints black.
+    pub highlight: Option<Vec<u8>>,
 }
 
 impl Raster {
     pub fn new(width: usize, height: usize) -> Raster {
-        Raster { width, height, bits: vec![0; width.div_ceil(8) * height] }
+        Raster { width, height, bits: vec![0; width.div_ceil(8) * height], highlight: None }
+    }
+
+    /// A page with a plane of highlight dots as well.
+    pub fn with_highlight(width: usize, height: usize) -> Raster {
+        Raster { highlight: Some(vec![0; width.div_ceil(8) * height]), ..Raster::new(width, height) }
     }
 
     pub fn row_bytes(&self) -> usize {
         self.width.div_ceil(8)
     }
 
-    fn set(&mut self, x: usize, y: usize, black: bool) {
+    fn set(&mut self, x: usize, y: usize, d: Dot) {
         let i = y * self.row_bytes() + x / 8;
         let bit = 0x80 >> (x % 8);
+        let (black, highlight) = match (d, &self.highlight) {
+            (Dot::White, _) => (false, false),
+            (Dot::Black, _) | (Dot::Highlight, None) => (true, false),
+            (Dot::Highlight, Some(_)) => (false, true),
+        };
         if black {
             self.bits[i] |= bit;
         } else {
             self.bits[i] &= !bit;
         }
+        if let Some(h) = self.highlight.as_mut() {
+            if highlight {
+                h[i] |= bit;
+            } else {
+                h[i] &= !bit;
+            }
+        }
     }
 
+    /// Whether the dot at (x, y) is black.
     pub fn get(&self, x: usize, y: usize) -> bool {
         self.bits[y * self.row_bytes() + x / 8] & (0x80 >> (x % 8)) != 0
+    }
+
+    /// What the dot at (x, y) holds.
+    pub fn at(&self, x: usize, y: usize) -> Dot {
+        let i = y * self.row_bytes() + x / 8;
+        let bit = 0x80 >> (x % 8);
+        if self.bits[i] & bit != 0 {
+            Dot::Black
+        } else if self.highlight.as_ref().is_some_and(|h| h[i] & bit != 0) {
+            Dot::Highlight
+        } else {
+            Dot::White
+        }
     }
 
     /// Paint the dots inside `polys` (closed polygons in device
@@ -165,8 +263,8 @@ impl Raster {
                     let to = xs[end].0.min(xhi);
                     let mut x = from as usize;
                     while (x as f64) + 0.5 < to && x < self.width {
-                        if let Some(b) = dot(paint, x, y) {
-                            self.set(x, y, b);
+                        if let Some(d) = dot(paint, x, y) {
+                            self.set(x, y, d);
                         }
                         x += 1;
                     }
@@ -214,5 +312,21 @@ mod tests {
         r.fill(&[vec![(0.0, 0.0), (10.0, 0.0), (10.0, 10.0), (0.0, 10.0)]], false, &Paint::Gray(1.0), Clip { x0: 2.0, y0: 3.0, x1: 4.0, y1: 5.0 });
         let n = (0..10).flat_map(|y| (0..10).map(move |x| (x, y))).filter(|&(x, y)| r.get(x, y)).count();
         assert_eq!(n, 4);
+    }
+
+    #[test]
+    fn black_and_highlight_toner_cover_their_shares_of_the_area_and_never_the_same_dot() {
+        let mut r = Raster::with_highlight(64, 64);
+        r.fill(&[vec![(0.0, 0.0), (64.0, 0.0), (64.0, 64.0), (0.0, 64.0)]], false, &Paint::Toners { black: 0.25, highlight: 0.5 }, all());
+        let count = |d| (0..64).flat_map(|y| (0..64).map(move |x| (x, y))).filter(|&(x, y)| r.at(x, y) == d).count();
+        assert_eq!((count(Dot::Black), count(Dot::Highlight), count(Dot::White)), (1024, 2048, 1024));
+        assert!(r.bits.iter().zip(r.highlight.as_ref().unwrap()).all(|(b, h)| b & h == 0));
+    }
+
+    #[test]
+    fn on_a_black_only_page_highlight_toner_prints_black() {
+        let mut r = Raster::new(8, 8);
+        r.fill(&[vec![(0.0, 0.0), (8.0, 0.0), (8.0, 8.0), (0.0, 8.0)]], false, &Paint::Toners { black: 0.0, highlight: 1.0 }, all());
+        assert!(r.bits.iter().all(|&b| b == 0xff) && r.highlight.is_none());
     }
 }
