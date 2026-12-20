@@ -27,16 +27,25 @@ fn running(s: &Session, f: Family) -> bool {
     ecs_started(s) && s.server.ecs.emulating(f)
 }
 
+/// A family's emulation was stopped without disconnecting its users and
+/// some are still on (Services' quiescing state, 2): Stop may be given
+/// again, and neither Start nor the configuration commands are offered
+/// (ECSOperator entries 14 and 44, the families' state compared with 4,
+/// stopped).
+fn quiescing(s: &Session, f: Family) -> bool {
+    ecs_started(s) && !s.server.ecs.emulating(f) && s.server.ecs.sessions(f).active() > 0
+}
+
 fn configurable<const F: u8>(s: &Session) -> bool {
-    !running(s, family::<F>())
+    !running(s, family::<F>()) && !quiescing(s, family::<F>())
 }
 
 fn startable<const F: u8>(s: &Session) -> bool {
-    ecs_started(s) && !s.server.ecs.emulating(family::<F>())
+    ecs_started(s) && !s.server.ecs.emulating(family::<F>()) && !quiescing(s, family::<F>())
 }
 
 fn stoppable<const F: u8>(s: &Session) -> bool {
-    running(s, family::<F>())
+    running(s, family::<F>()) || quiescing(s, family::<F>())
 }
 
 const fn cmd(words: &'static str, access: Access, when: fn(&Session) -> bool, run: fn(&mut Session) -> Outcome) -> Command {
@@ -462,28 +471,56 @@ pub(super) fn siemens_controller(c: &Controller, h: &Host, n: &crate::chs::Name)
     lines
 }
 
+/// What the service says when a family's emulation has started: IBM's and
+/// Siemens' "... Emulation is started."; the later families say the
+/// Start command's own words (ECSOperatorSupportImpl6 entry 8 puts
+/// "Start Fujitsu 6650 Emulation", there being no "is started" text).
+fn started_text(f: Family) -> String {
+    if f.western() {
+        format!("{} Emulation is started.", f.name())
+    } else {
+        format!("Start {} Emulation", f.name())
+    }
+}
+
+/// And when it has stopped (ECSOperatorSupportImpl2 entry 12, Impl4's,
+/// Impl6 entry 11 with the Stop command's words).
+fn stopped_text(f: Family) -> String {
+    if f.western() {
+        format!("{} Emulation is stopped.", f.name())
+    } else {
+        format!("Stop {} Emulation", f.name())
+    }
+}
+
 fn start<const F: u8>(s: &mut Session) -> Outcome {
     let f = family::<F>();
     if let Err(e) = s.server.ecs.set_emulating(f, true) {
         return say(s, &e.to_string());
     }
-    say(s, &format!("{} Emulation is started.", f.name()))
+    say(s, &started_text(f))
 }
 
+/// Stop ... Emulation (ECSOperator entry 45 and its kin): "Disconnect
+/// active users"; No says the emulation is quiescing before the stop is
+/// begun, whether or not anyone is on, and the stop is said once the last
+/// user is off.  New sessions are refused at once either way.
 fn stop<const F: u8>(s: &mut Session) -> Outcome {
     let f = family::<F>();
     let disconnect = s.confirm("Disconnect active users?")?;
     let sessions = s.server.ecs.sessions(f);
-    // New sessions are refused at once; those open are ended, or end by
-    // themselves.
     if let Err(e) = s.server.ecs.set_emulating(f, false) {
         return say(s, &e.to_string());
     }
-    if !disconnect && sessions.active() > 0 {
-        return say(s, &format!("{} Emulation is quiescing.", f.name()));
+    if disconnect {
+        sessions.stop();
+    } else {
+        s.say(&format!("{} Emulation is quiescing.", f.name()))?;
+        if sessions.active() > 0 {
+            return Ok(());
+        }
     }
-    sessions.stop();
-    say(s, &format!("{} Emulation is stopped.", f.name()))
+    say(s, &stopped_text(f))
 }
 
 #[cfg(test)]

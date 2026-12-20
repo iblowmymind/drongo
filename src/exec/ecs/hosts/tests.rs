@@ -279,3 +279,29 @@ fn the_later_families_ask_the_fujitsu_xid_and_the_hitachi_buffer_prompt_on_a_swi
     let h = srv.ecs.host(Family::Univac50, "Sperry:Drongo:Xerox").unwrap().unwrap();
     assert_eq!((h.controllers[0].xid.as_str(), h.controllers[0].buffer), ("0A1", 300));
 }
+
+#[test]
+fn the_later_families_say_their_commands_words_and_a_quiescing_emulation_can_only_be_stopped() {
+    let srv = server("quiesce");
+    let out = run(&srv, "external communication service\rstart nec 6300 emulation\rstop nec 6300 emulation\rn\r");
+    assert!(out.contains("Start NEC 6300 Emulation\n"), "{out}");
+    // No users on: quiescing is said all the same, then the stop.
+    assert!(out.contains("NEC 6300 Emulation is quiescing.\nStop NEC 6300 Emulation\n"), "{out}");
+    assert!(!out.contains("is started") && !out.contains("is stopped"), "{out}");
+
+    // A user on and No to disconnecting: quiescing until the user is off;
+    // only Stop is offered meanwhile, and Yes then disconnects.
+    run(&srv, "external communication service\rstart nec 6300 emulation\r");
+    let sessions = srv.ecs.sessions(Family::Nec6300);
+    let user = sessions.take("Tokyo:Drongo:Xerox", 0, "WS", 0).unwrap();
+    let out = run(&srv, "external communication service\rstop nec 6300 emulation\rn\r");
+    assert!(out.contains("NEC 6300 Emulation is quiescing.\n") && !out.contains("Stop NEC 6300 Emulation\n"), "{out}");
+    let out = run(&srv, "external communication service\rstart nec 6300 emulation\radd nec 6300 host\r");
+    assert!(!out.contains("Start NEC 6300 Emulation\n") && !out.contains("Name:"), "{out}");
+    let out = run(&srv, "external communication service\rstop nec 6300 emulation\ry\r");
+    assert!(out.contains("Stop NEC 6300 Emulation\n"), "{out}");
+    assert!(user.load(std::sync::atomic::Ordering::Relaxed), "the user is disconnected");
+    sessions.give_back("Tokyo:Drongo:Xerox", 0, 0);
+    let out = run(&srv, "external communication service\rstart nec 6300 emulation\r");
+    assert!(out.contains("Start NEC 6300 Emulation\n"), "{out}");
+}
