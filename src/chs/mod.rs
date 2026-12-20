@@ -858,8 +858,17 @@ impl Database {
         Ok(n > 0)
     }
 
+    /// Whether `who` is on an access list: named, matched by a pattern,
+    /// or a member of a group on it (through groups' members), by the
+    /// name given or, when that is an alias, by its object's name. SDS 14
+    /// GVDS `CHReader.AuthenticateAndCheckAccessRights` asks IsMember with
+    /// secondary property members, then again with the caller's
+    /// distinguished name.
     pub fn in_acl(&self, scope: &Scope, list: AccessList, who: &Name) -> bool {
-        self.acl(scope, list).is_ok_and(|v| v.iter().any(|m| covers(m, who)))
+        let Ok(members) = self.acl(scope, list) else { return false };
+        let who = self.complete(who);
+        let real = self.distinguished(&who).filter(|d| !d.same(&who));
+        std::iter::once(who).chain(real).any(|w| self.in_group(&members, property::MEMBERS, &w, &mut Vec::new()))
     }
 
     /// Whether anyone administers anything yet; until then the server is

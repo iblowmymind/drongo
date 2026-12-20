@@ -111,6 +111,22 @@ fn genesis_lasts_until_someone_administers_a_domain() {
 }
 
 #[test]
+fn an_access_list_admits_members_of_its_groups_and_aliases_of_its_names() {
+    let d = db();
+    for o in ["Tom Sawyer", "Huck Finn", "Admins"] {
+        d.create_object(&n(o)).unwrap();
+    }
+    d.create_alias(&n("Tom"), &n("Tom Sawyer")).unwrap();
+    d.add_group(&n("Admins"), property::MEMBERS, &[n("Huck Finn")]).unwrap();
+    let dev = Scope::Domain("Drongo".into(), "Dev".into());
+    d.set_acl(&dev, AccessList::Administrators, &n("Admins"), true).unwrap();
+    d.set_acl(&dev, AccessList::Administrators, &n("Tom Sawyer"), true).unwrap();
+    assert!(d.administers(&n("Huck Finn"), "Drongo", "Dev"), "a member of a group on the list");
+    assert!(d.administers(&n("Tom"), "Drongo", "Dev"), "an alias of a name on the list");
+    assert!(!d.administers(&n("Becky Thatcher"), "Drongo", "Dev"));
+}
+
+#[test]
 fn deleting_the_last_domain_takes_its_organization_and_objects() {
     let d = db();
     d.create_object(&n("Tom Sawyer")).unwrap();
