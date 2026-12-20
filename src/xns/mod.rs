@@ -38,6 +38,11 @@ use std::time::Duration;
 pub const COURIER_SOCKET: u16 = 5;
 const CLEARINGHOUSE_SOCKET: u16 = 20;
 const AUTHENTICATION_SOCKET: u16 = 21;
+/// Where a Mail Service takes expedited calls: GlobalView's mail client
+/// polls for mail services there (MailStubConfig `MailCommonCourier.GetSocket`
+/// answers 26, and `ServerPollBroadcast`/`DirectServerPoll` use it), as
+/// Star and ViewPoint did.
+pub const MAIL_SOCKET: u16 = 26;
 
 /// The Clearinghouse as the XNS programs reach it: the database, and
 /// this server's name and address in it.
@@ -282,6 +287,24 @@ pub struct Programs {
     /// When the server started (Unix seconds), for Network Management.
     started: i64,
     traces: Option<Arc<crate::trace::Traces>>,
+}
+
+/// The calls a Mail Service answers on the mail socket, as SDS 14's
+/// `MailTransportServerImpl.ExpeditedCheck` and
+/// `InbasketServerImpl.ExpeditedCheck` allow them: MailTransport ServerPoll
+/// (0) and version 4's MailPoll (7), Inbasket 1's MailCheck (6) and
+/// Inbasket 2's MailPoll (7).  Any other procedure needs a Courier
+/// connection.
+struct MailPolls<'a>(&'a Programs);
+
+impl Dispatch for MailPolls<'_> {
+    fn call(&self, call: &Call) -> Outcome {
+        match (call.program, call.procedure) {
+            (mail::TRANSPORT, 0 | 7) | (mail::INBASKET, 6 | 7) => self.0.call(call),
+            (mail::TRANSPORT | mail::INBASKET, _) => Outcome::Reject(Reject::NoSuchProcedure),
+            _ => Outcome::Reject(Reject::NoSuchProgram),
+        }
+    }
 }
 
 impl Dispatch for Programs {
@@ -530,9 +553,9 @@ impl Xns {
         let Some(p) = f.get(14..).and_then(Packet::parse) else { return false };
         let Ok(mac) = <[u8; 6]>::try_from(&f[6..12]) else { return false };
         match (p.ptype, p.dst.socket) {
-            (idp::PEX, CLEARINGHOUSE_SOCKET | AUTHENTICATION_SOCKET) => {
-                if let Some(body) = courier::expedited(p.data, self.programs.as_ref()) {
-                    net.log(format!("xns: server location answered on socket {}", p.dst.socket));
+            (idp::PEX, CLEARINGHOUSE_SOCKET | AUTHENTICATION_SOCKET | MAIL_SOCKET) => {
+                if let Some(body) = self.expedited(p.dst.socket, p.data) {
+                    net.log(format!("xns: expedited call answered on socket {}", p.dst.socket));
                     net.frame(mac, ET_XNS, &idp::reply(&p, net.here, idp::PEX, true, &body));
                 }
                 true
@@ -554,6 +577,18 @@ impl Xns {
                 true
             }
             _ => false,
+        }
+    }
+
+    /// The reply to an expedited call (a PEX body) arriving on `socket`:
+    /// the Clearinghouse and Authentication sockets answer the expanding
+    /// ring broadcast for servers, and the mail socket, while there is a
+    /// Mail Service, its polls.
+    fn expedited(&self, socket: u16, pex: &[u8]) -> Option<Vec<u8>> {
+        match socket {
+            CLEARINGHOUSE_SOCKET | AUTHENTICATION_SOCKET => courier::expedited(pex, self.programs.as_ref()),
+            MAIL_SOCKET if self.programs.mail.is_some() => courier::expedited(pex, &MailPolls(self.programs.as_ref())),
+            _ => None,
         }
     }
 

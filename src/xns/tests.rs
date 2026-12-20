@@ -30,6 +30,41 @@ fn the_expanding_ring_broadcast_finds_this_server() {
     assert_eq!(r.rest(), &Addr { net: idp::Here::default().net, host: idp::Here::default().host, socket: COURIER_SOCKET }.bytes());
 }
 
+/// GlobalView finds a Mail Service to post to by an expedited
+/// MailTransport ServerPoll on the mail socket (26), broadcast or sent to
+/// the addresses the Clearinghouse gives; with no answer it says it
+/// could not contact any mail server.
+#[test]
+fn a_mail_service_answers_server_poll_on_the_mail_socket_and_nothing_else_there() {
+    let d = std::env::temp_dir().join(format!("drongo-xns-mailpoll-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    let mut s = Services { clearinghouse: true, xns_organization: "Xerox".into(), xns_domain: "Dunnock".into(), ..Default::default() };
+    let without = Xns::for_services(&s).unwrap();
+    s.mail = Some(Arc::new(crate::mail::Store::open(&d).unwrap()));
+    let x = Xns::for_services(&s).unwrap();
+    // PEX id, client type 2, versions 3-3, call tid 0, program 17 version 5 procedure.
+    let poll = |procedure: u16| Writer::default().long(0x55aa).word(2).word(3).word(3).word(0).word(0).long(17).word(5).word(procedure).done();
+
+    let reply = x.expedited(MAIL_SOCKET, &poll(0)).expect("ServerPoll is answered on the mail socket");
+    let mut r = Reader::new(&reply);
+    assert_eq!((r.long().unwrap(), r.word().unwrap(), r.word().unwrap(), r.word().unwrap()), (0x55aa, 2, 3, 3));
+    assert_eq!((r.word().unwrap(), r.word().unwrap()), (2, 0), "a return for tid 0");
+    let n = r.word().unwrap();
+    for _ in 0..n {
+        r.word().unwrap();
+    }
+    assert_eq!(r.word().unwrap(), 1, "one address");
+    for _ in 0..5 {
+        r.word().unwrap();
+    }
+    assert_eq!(r.word().unwrap(), COURIER_SOCKET, "where to post: the Courier socket");
+
+    let reply = x.expedited(MAIL_SOCKET, &poll(1)).expect("a reject");
+    let mut r = Reader::new(&reply[10..]);
+    assert_eq!((r.word().unwrap(), r.word().unwrap(), r.word().unwrap()), (1, 0, 2), "BeginPost needs a connection: noSuchProcedure");
+    assert!(without.expedited(MAIL_SOCKET, &poll(0)).is_none(), "no Mail Service, no answer");
+}
+
 #[test]
 fn a_courier_call_over_spp_checks_a_password_and_retrieves_user_data() {
     let x = xns();
