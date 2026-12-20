@@ -2707,3 +2707,26 @@ PacketExchangeImpl	checked	Packet Exchange: a packet of another type on a PEX so
 NetworkStreamMgr	checked	SPP listener (entry 12): drops a packet to or from a multicast host; another packet type gets invalidPacketType (5); a first packet with destination ID not 0, source ID 0, sequence not 0 or no system bit gets protocolViolation (6); a duplicate of an open connection is dropped (the_courier_and_expedited_sockets_answer_wrong_packets_with_errors)
 ChecksumsImpl	checked	IDP checksum: set (1), test (2: FFFFH = none, else the add-and-rotate sum over length words), software sum (3), hop increment update (4); Drongo now drops bad-checksum and short packets as RouterImpl.15 does (an_xns_packet_with_a_bad_checksum_or_length_is_dropped)
 CourierImplS	checked	Courier server connection: version pair written back whatever the client sent, connection deleted when 3 is outside its range (entry 4); reject messages by reason as Drongo (entry 1); 60 s stream wait noted, not built (versions_without_ours_get_our_pair_and_the_connection_ends)
+RoutingTableImpl	read	Pilot's own routing table (the Services INR replaces it as router; INRImpl checked): its RIP socket takes only responses (operation 2) from other hosts and answers no requests (entry 20); a route of delay 16 or more fails a send with noRoute (entry 25); when forwarding with no route it sends Error Protocol 1002B (destination unreachable) to the source unless the source is itself (entry 15), and drops at hop 15 silently; timers 90 s, 25 s, 2.5 s, 2 s (main body, entry 14; uses not decoded). Drongo's router drops a packet with no route without an error: not built (the INR is the reference for Drongo's router)
+SocketImpl	n/a	socket channels: buffer queues, address swap for replies (entry 17, used by RouterImpl.2: read), length setting (entry 5); Drongo has no socket objects
+DispatcherImpl	n/a	communication dispatcher: driver input/output queues and the network list (Pilot process plumbing)
+PacketStreamMgr	read	SPP connection table: connection IDs, lookup by remote address and ID, duplicate opening packets dropped (entry 11, used by NetworkStreamMgr.12); Drongo keys connections by remote address and ID the same way
+NetworkStreamImpl	read	SPP stream: an Error Protocol packet on a connection: noSocket ends it, 3/4/10001 end it while opening, 1005B/1006B close it when enabled (entry 38; client side checked, a_no_socket_error_ends_a_connection_and_an_exchange_at_once); another packet type on a connection socket gets invalidPacketType (5); wait times in ms converted to pulses, infinite above 4294967 (entry 8); retransmission, allocation and close handshake timing not decoded (no symbols)
+NewNetworkStreamImpl	read	SPP negotiation (SppNegotiation) and the newer stream create/listen; listener checks as NetworkStreamMgr.12 (listenerReject 4 when refused, protocolViolation 6 for a bad opener); constants 1000, 2000, 5000 ms; not built
+StreamCoupleImpl	n/a	couples two Pilot streams (copies one into another, a Pilot stream utility)
+NSDataStreamImpl	read	bulk data streams (BulkData/NSDataStream source and sink over a Courier connection); Drongo's bulk data follows GlobalView NSDataStreamImpl (an abandoned transfer: subsequence type change), checked in xns/courier
+PacketTimerImpl	read	expedited Courier retransmission timer: initial 10 s, adaptive interval held between 200 ms and 30 s (entry 5); Drongo's client resends each second within the caller's wait
+SubCourierImpl	n/a	Courier configuration start (one entry calling CourierImplM)
+CourierImplC	read	Courier marshalling (descriptors, read/write of words and blocks over streams); Drongo's courier Reader/Writer checked against SDS 14 per program
+CourierImplF	n/a	Courier stream helpers over Pilot Stream (StreamImpl)
+CourierImplM	read	Courier management: the exported-program registry, server processes per connection, call bookkeeping; Drongo dispatches by program and version (xns/mod Programs)
+CourierImplN	n/a	Courier network glue: listening and connecting through NetworkStreamMgr/NewNetworkStreamImpl
+CourierImplU	n/a	Courier client (user) side call sequence; Drongo's client (xns/client Courier) sends its pair 3-3 and one call at a time
+ExpeditedCourierImpl	read	expedited Courier over PEX: a server answers only a request whose version range takes in 3, dropping others with no reply (entry 7), as Drongo's courier::expedited; client broadcast with PacketTimer retransmission
+NetworkBindingClient	read	finding a server's address for a Courier binding (Clearinghouse lookup, expanding ring broadcast with expedited Courier); Drongo's client finds servers through its own Clearinghouse
+NetworkBindingServer	read	the server side of network binding (answers the expanding ring broadcast for exported programs); Drongo answers it on sockets 20 and 21 (xns tests the_expanding_ring_broadcast_finds_this_server)
+Boss	n/a	communication system processes and the list of drivers (Pilot plumbing)
+BufferMgr	n/a	communication buffer pools (Pilot memory)
+CommunicationControl	n/a	starting and stopping the communication software
+PilotCommUtil	n/a	communication utilities (signals, heaps)
+StatsHot	n/a	communication statistics counters (Drongo keeps its own for Show Ethernet Statistics)

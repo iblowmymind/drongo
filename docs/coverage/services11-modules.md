@@ -502,32 +502,32 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | P1Impl | DistSvcConfig/P1P2Config | 65 | none yet | read (X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built) |
 | P2Impl | DistSvcConfig/P1P2Config | 45 | none yet | read (X.400 P2 (interpersonal message) X.409 encoding and decoding; not built) |
 
-## Pilot (92/115)
+## Pilot (104/115)
 
 | Module | Configuration | Entries | Drongo | Status |
 |---|---|---|---|---|
 | BcdOpsImpl | ServicesPilotConfig/Loader | 14 | n/a (operating system) | n/a (Pilot loader and runtime (BCD loading, load states, unloading)) |
-| Boss | ServicesPilotConfig/Base | 15 | n/a (operating system) | **open** |
-| BufferMgr | ServicesPilotConfig/Base | 32 | n/a (operating system) | **open** |
+| Boss | ServicesPilotConfig/Base | 15 | n/a (operating system) | n/a (communication system processes and the list of drivers (Pilot plumbing)) |
+| BufferMgr | ServicesPilotConfig/Base | 32 | n/a (operating system) | n/a (communication buffer pools (Pilot memory)) |
 | ChecksumsImpl | ServicesPilotConfig/Level1 | 5 | n/a (operating system) | checked (IDP checksum: set (1), test (2: FFFFH = none, else the add-and-rotate sum over length words), software sum (3), hop increment update (4); Drongo now drops bad-checksum and short packets as RouterImpl.15 does (an_xns_packet_with_a_bad_checksum_or_length_is_dropped)) |
-| CommunicationControl | ServicesPilotConfig/Base | 2 | n/a (operating system) | **open** |
-| CourierImplC | ServicesPilotConfig/SubCourierConfig | 52 | n/a (operating system) | **open** |
-| CourierImplF | ServicesPilotConfig/SubCourierConfig | 13 | n/a (operating system) | **open** |
-| CourierImplM | ServicesPilotConfig/SubCourierConfig | 30 | n/a (operating system) | **open** |
-| CourierImplN | ServicesPilotConfig/SubCourierConfig | 12 | n/a (operating system) | **open** |
+| CommunicationControl | ServicesPilotConfig/Base | 2 | n/a (operating system) | n/a (starting and stopping the communication software) |
+| CourierImplC | ServicesPilotConfig/SubCourierConfig | 52 | n/a (operating system) | read (Courier marshalling (descriptors, read/write of words and blocks over streams); Drongo's courier Reader/Writer checked against SDS 14 per program) |
+| CourierImplF | ServicesPilotConfig/SubCourierConfig | 13 | n/a (operating system) | n/a (Courier stream helpers over Pilot Stream (StreamImpl)) |
+| CourierImplM | ServicesPilotConfig/SubCourierConfig | 30 | n/a (operating system) | read (Courier management: the exported-program registry, server processes per connection, call bookkeeping; Drongo dispatches by program and version (xns/mod Programs)) |
+| CourierImplN | ServicesPilotConfig/SubCourierConfig | 12 | n/a (operating system) | n/a (Courier network glue: listening and connecting through NetworkStreamMgr/NewNetworkStreamImpl) |
 | CourierImplS | ServicesPilotConfig/SubCourierConfig | 7 | n/a (operating system) | checked (Courier server connection: version pair written back whatever the client sent, connection deleted when 3 is outside its range (entry 4); reject messages by reason as Drongo (entry 1); 60 s stream wait noted, not built (versions_without_ours_get_our_pair_and_the_connection_ends)) |
-| CourierImplU | ServicesPilotConfig/SubCourierConfig | 6 | n/a (operating system) | **open** |
+| CourierImplU | ServicesPilotConfig/SubCourierConfig | 6 | n/a (operating system) | n/a (Courier client (user) side call sequence; Drongo's client (xns/client Courier) sends its pair 3-3 and one call at a time) |
 | DiskBackingStoreImpl | ServicesPilotConfig/FileBasics | 16 | n/a (operating system) | n/a (Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)) |
 | DiskChannelResident | ServicesPilotConfig/DiskDrivers | 23 | n/a (operating system) | n/a (Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)) |
 | DiskChannelSwappable | ServicesPilotConfig/DiskDrivers | 16 | n/a (operating system) | n/a (Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)) |
-| DispatcherImpl | ServicesPilotConfig/Level0 | 23 | n/a (operating system) | **open** |
+| DispatcherImpl | ServicesPilotConfig/Level0 | 23 | n/a (operating system) | n/a (communication dispatcher: driver input/output queues and the network list (Pilot process plumbing)) |
 | EarlyVMAllocImpl | ServicesPilotConfig/ResMemMgr | 9 | n/a (operating system) | n/a (Pilot virtual memory and real memory management) |
 | EchoServerImpl | ServicesPilotConfig/Level2 | 7 | n/a (operating system) | checked (echo server (socket 2): echo request answered; any other packet type or operation answered with Error Protocol protocolViolation (6) from the echo socket, as EchoServerImpl.1 via RouterImpl.2; type 5 (debugger request) not built) |
 | ElevatorSchedulerImpl | ServicesPilotConfig/CoreCommonConfig | 9 | n/a (operating system) | n/a (Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)) |
 | EthernetDriver | ServicesPilotConfig/Level0 | 26 | n/a (operating system) | n/a (Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)) |
 | EthernetHeadDLion | BasicHeadsTriDLion | 13 | n/a (processor heads) | n/a (Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)) |
 | EthernetOneHeadDLion | BasicHeadsTriDLion | 7 | n/a (processor heads) | n/a (Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)) |
-| ExpeditedCourierImpl | ServicesPilotConfig/SubCourierConfig | 31 | n/a (operating system) | **open** |
+| ExpeditedCourierImpl | ServicesPilotConfig/SubCourierConfig | 31 | n/a (operating system) | read (expedited Courier over PEX: a server answers only a request whose version range takes in 3, dropping others with no reply (entry 7), as Drongo's courier::expedited; client broadcast with PacketTimer retransmission) |
 | FileImpl | ServicesPilotConfig/FileMgr | 54 | n/a (operating system) | n/a (Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)) |
 | FloppyChannelImpl | ServicesPilotConfig/DiskDrivers | 49 | n/a (operating system) | n/a (Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)) |
 | FloppyHeadDLion | BasicHeadsTriDLion | 28 | n/a (processor heads) | n/a (Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)) |
@@ -544,21 +544,21 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | LoaderImpl | ServicesPilotConfig/Loader | 2 | n/a (operating system) | n/a (Pilot loader and runtime (BCD loading, load states, unloading)) |
 | MStoreImpl | ServicesPilotConfig/ResMemMgr | 27 | n/a (operating system) | n/a (Pilot virtual memory and real memory management) |
 | MapLogImpl | ServicesPilotConfig/VMMgr | 8 | n/a (operating system) | n/a (Pilot virtual memory and real memory management) |
-| NSDataStreamImpl | ServicesPilotConfig/SubCourierConfig | 52 | n/a (operating system) | **open** |
-| NetworkBindingClient | ServicesPilotConfig/SubCourierConfig | 37 | n/a (operating system) | **open** |
-| NetworkBindingServer | ServicesPilotConfig/SubCourierConfig | 15 | n/a (operating system) | **open** |
-| NetworkStreamImpl | ServicesPilotConfig/Level2 | 56 | n/a (operating system) | **open** |
+| NSDataStreamImpl | ServicesPilotConfig/SubCourierConfig | 52 | n/a (operating system) | read (bulk data streams (BulkData/NSDataStream source and sink over a Courier connection); Drongo's bulk data follows GlobalView NSDataStreamImpl (an abandoned transfer: subsequence type change), checked in xns/courier) |
+| NetworkBindingClient | ServicesPilotConfig/SubCourierConfig | 37 | n/a (operating system) | read (finding a server's address for a Courier binding (Clearinghouse lookup, expanding ring broadcast with expedited Courier); Drongo's client finds servers through its own Clearinghouse) |
+| NetworkBindingServer | ServicesPilotConfig/SubCourierConfig | 15 | n/a (operating system) | read (the server side of network binding (answers the expanding ring broadcast for exported programs); Drongo answers it on sockets 20 and 21 (xns tests the_expanding_ring_broadcast_finds_this_server)) |
+| NetworkStreamImpl | ServicesPilotConfig/Level2 | 56 | n/a (operating system) | read (SPP stream: an Error Protocol packet on a connection: noSocket ends it, 3/4/10001 end it while opening, 1005B/1006B close it when enabled (entry 38; client side checked, a_no_socket_error_ends_a_connection_and_an_exchange_at_once); another packet type on a connection socket gets invalidPacketType (5); wait times in ms converted to pulses, infinite above 4294967 (entry 8); retransmission, allocation and close handshake timing not decoded (no symbols)) |
 | NetworkStreamMgr | ServicesPilotConfig/Level2 | 15 | n/a (operating system) | checked (SPP listener (entry 12): drops a packet to or from a multicast host; another packet type gets invalidPacketType (5); a first packet with destination ID not 0, source ID 0, sequence not 0 or no system bit gets protocolViolation (6); a duplicate of an open connection is dropped (the_courier_and_expedited_sockets_answer_wrong_packets_with_errors)) |
-| NewNetworkStreamImpl | ServicesPilotConfig/Level2 | 17 | n/a (operating system) | **open** |
+| NewNetworkStreamImpl | ServicesPilotConfig/Level2 | 17 | n/a (operating system) | read (SPP negotiation (SppNegotiation) and the newer stream create/listen; listener checks as NetworkStreamMgr.12 (listenerReject 4 when refused, protocolViolation 6 for a bad opener); constants 1000, 2000, 5000 ms; not built) |
 | ObjAllocImpl | ServicesPilotConfig/Misc | 13 | n/a (operating system) | n/a (Mesa runtime: processes, signals, traps, heaps, zones, strings, sorting) |
 | OthelloOpsImpl | ServicesPilotConfig | 23 | n/a (operating system) | n/a (Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)) |
 | PacketExchangeImpl | ServicesPilotConfig/Level2 | 17 | n/a (operating system) | checked (Packet Exchange: a packet of another type on a PEX socket answered with invalidPacketType (5) (entry 7); a client request ends on an error packet about it (entry 8); default wait 2 s per try (main body 2000 ms), Drongo client resends each 1 s within the caller's wait (the_courier_and_expedited_sockets_answer_wrong_packets_with_errors, a_no_socket_error_ends_a_connection_and_an_exchange_at_once)) |
-| PacketStreamMgr | ServicesPilotConfig/Level2 | 20 | n/a (operating system) | **open** |
-| PacketTimerImpl | ServicesPilotConfig/SubCourierConfig | 11 | n/a (operating system) | **open** |
+| PacketStreamMgr | ServicesPilotConfig/Level2 | 20 | n/a (operating system) | read (SPP connection table: connection IDs, lookup by remote address and ID, duplicate opening packets dropped (entry 11, used by NetworkStreamMgr.12); Drongo keys connections by remote address and ID the same way) |
+| PacketTimerImpl | ServicesPilotConfig/SubCourierConfig | 11 | n/a (operating system) | read (expedited Courier retransmission timer: initial 10 s, adaptive interval held between 200 ms and 30 s (entry 5); Drongo's client resends each second within the caller's wait) |
 | PageFaultImpl | ServicesPilotConfig/VMDriver | 14 | n/a (operating system) | n/a (Pilot virtual memory and real memory management) |
 | PhysicalVolumeImpl | ServicesPilotConfig/FileMgr | 75 | n/a (operating system) | n/a (Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)) |
 | PhysicalVolumeScavengerImpl | ServicesPilotConfig/FileMgr | 35 | n/a (operating system) | n/a (Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)) |
-| PilotCommUtil | ServicesPilotConfig/Base | 11 | n/a (operating system) | **open** |
+| PilotCommUtil | ServicesPilotConfig/Base | 11 | n/a (operating system) | n/a (communication utilities (signals, heaps)) |
 | PilotControl | ServicesPilotConfig/Control | 13 | n/a (operating system) | n/a (Pilot control, supervisor, system clock and debugger nub (Drongo runs on the host clock and has no Mesa debugger)) |
 | PilotNub | ServicesPilotConfig/ResMemMgr | 28 | n/a (operating system) | n/a (Pilot control, supervisor, system clock and debugger nub (Drongo runs on the host clock and has no Mesa debugger)) |
 | PinningImpl | ServicesPilotConfig/VMDriver | 8 | n/a (operating system) | n/a (Pilot virtual memory and real memory management) |
@@ -569,7 +569,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | ResidentHeapImpl | ServicesPilotConfig/ResMemMgr | 6 | n/a (operating system) | n/a (Pilot virtual memory and real memory management) |
 | ResidentMemoryImpl | ServicesPilotConfig/ResMemMgr | 5 | n/a (operating system) | n/a (Pilot virtual memory and real memory management) |
 | RouterImpl | ServicesPilotConfig/Level1 | 37 | n/a (operating system) | checked (Pilot router input and Error Protocol: noSocket (2) for a packet to this host on no socket (entry 15; bad checksum dropped silently); entry 2 builds errors (none to multicast or for an error packet; from socket 3, or for 4-6 from the socket hit; error, parameter, offending packet up to 542 bytes) (xns::error tests, a_packet_to_this_host_on_a_socket_nobody_serves_gets_a_no_socket_error)) |
-| RoutingTableImpl | ServicesPilotConfig/Level1 | 36 | n/a (operating system) | **open** |
+| RoutingTableImpl | ServicesPilotConfig/Level1 | 36 | n/a (operating system) | read (Pilot's own routing table (the Services INR replaces it as router; INRImpl checked): its RIP socket takes only responses (operation 2) from other hosts and answers no requests (entry 20); a route of delay 16 or more fails a send with noRoute (entry 25); when forwarding with no route it sends Error Protocol 1002B (destination unreachable) to the source unless the source is itself (entry 15), and drops at hop 15 silently; timers 90 s, 25 s, 2.5 s, 2 s (main body, entry 14; uses not decoded). Drongo's router drops a packet with no route without an error: not built (the INR is the reference for Drongo's router)) |
 | RunElevatorScheduler | ServicesPilotConfig/CoreCommonConfig | 1 | n/a (operating system) | n/a (Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)) |
 | RuntimeLoaderImpl | ServicesPilotConfig/Loader | 9 | n/a (operating system) | n/a (Pilot loader and runtime (BCD loading, load states, unloading)) |
 | ScavengerConversionImplA | ServicesPilotConfig/FileMgr | 33 | n/a (operating system) | n/a (Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)) |
@@ -584,18 +584,18 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | SimpleFileImpl | ServicesPilotConfig/FileBasics | 23 | n/a (operating system) | n/a (Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)) |
 | SimpleTTY | ServicesPilotConfig/SelectAdmOrLFConfig | 20 | n/a (operating system) | n/a (boot-time console choice and console TTY (Drongo's console is its own Executive)) |
 | SnapshotImpl | ServicesPilotConfig/MesaRuntime | 24 | n/a (operating system) | n/a (Pilot control, supervisor, system clock and debugger nub (Drongo runs on the host clock and has no Mesa debugger)) |
-| SocketImpl | ServicesPilotConfig/Level1 | 26 | n/a (operating system) | **open** |
+| SocketImpl | ServicesPilotConfig/Level1 | 26 | n/a (operating system) | n/a (socket channels: buffer queues, address swap for replies (entry 17, used by RouterImpl.2: read), length setting (entry 5); Drongo has no socket objects) |
 | SpaceAllocImpl | ServicesPilotConfig/VMMgr | 16 | n/a (operating system) | n/a (Pilot virtual memory and real memory management) |
 | SpaceCheckPack | ServicesPilotConfig/AugmentedPilotKernel | 7 | n/a (operating system) | n/a (Pilot virtual memory and real memory management) |
 | SpaceImpl | ServicesPilotConfig/VMMgr | 59 | n/a (operating system) | n/a (Pilot virtual memory and real memory management) |
 | StartChainPlug | ServicesPilotConfig/DiskDrivers | 2 | n/a (operating system) | n/a (Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)) |
 | StartChainPlug | ServicesPilotConfig/UserTerminalDriver | 2 | n/a (operating system) | n/a (Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)) |
-| StatsHot | ServicesPilotConfig/Base | 6 | n/a (operating system) | **open** |
-| StreamCoupleImpl | ServicesPilotConfig/SubCourierConfig | 11 | n/a (operating system) | **open** |
+| StatsHot | ServicesPilotConfig/Base | 6 | n/a (operating system) | n/a (communication statistics counters (Drongo keeps its own for Show Ethernet Statistics)) |
+| StreamCoupleImpl | ServicesPilotConfig/SubCourierConfig | 11 | n/a (operating system) | n/a (couples two Pilot streams (copies one into another, a Pilot stream utility)) |
 | StreamImpl | ServicesPilotConfig/Misc | 20 | n/a (operating system) | n/a (Mesa runtime: processes, signals, traps, heaps, zones, strings, sorting) |
 | StringsImplA | ServicesPilotConfig/CoreCommonConfig | 16 | n/a (operating system) | n/a (Mesa runtime: processes, signals, traps, heaps, zones, strings, sorting) |
 | StringsImplB | ServicesPilotConfig/CoreCommonConfig | 17 | n/a (operating system) | n/a (Mesa runtime: processes, signals, traps, heaps, zones, strings, sorting) |
-| SubCourierImpl | ServicesPilotConfig/CourierConfig | 1 | n/a (operating system) | **open** |
+| SubCourierImpl | ServicesPilotConfig/CourierConfig | 1 | n/a (operating system) | n/a (Courier configuration start (one entry calling CourierImplM)) |
 | SupervisorImpl | ServicesPilotConfig/CoreCommonConfig | 18 | n/a (operating system) | n/a (Pilot control, supervisor, system clock and debugger nub (Drongo runs on the host clock and has no Mesa debugger)) |
 | SwapBufferImpl | ServicesPilotConfig/VMDriver | 5 | n/a (operating system) | n/a (Pilot virtual memory and real memory management) |
 | SystemImpl | ServicesPilotConfig/Control | 22 | n/a (operating system) | n/a (Pilot control, supervisor, system clock and debugger nub (Drongo runs on the host clock and has no Mesa debugger)) |
