@@ -56,7 +56,7 @@ What each reading found, and what Drongo changed for it, is written under the se
 | SPACE completes, extends to the common prefix, ignored with no word begun | NSExecBImpl entries 24, 12, 17, 16 | checked (9ef9afe) |
 | ESC completes without running, RETURN completes and runs | NSExecBImpl entry 18; Handbook 1983 p. 1-17 | checked |
 | BACKSPACE/DEL, Ctrl-W, Ctrl-X, Ctrl-C | NSExecBImpl entry 29; Handbook p. 1-19 | checked |
-| "(more?)" at a full screen, any key goes on, Ctrl-C cancels | Handbook p. 1-19; NSTTY SetPagination | done (page length 23 assumed) |
+| "(More)" at a full screen, any key goes on (a new line follows; "(More)" stays), Ctrl-C cancels | Services 11.2 NSTTYBImpl entries 6, 4, 9 (TextInput message 19 "(More)"); Handbook p. 1-19 | checked (`a_long_listing_stops_at_more_until_a_key_and_ctrl_c_there_cancels`; Drongo said "(more?)" and took it back; page length 23 assumed) |
 | Passwords echo `*` | TextInput GetText echoStars; Handbook p. 1-20 | checked (4e42768) |
 | Prompt defaults shown after the colon, first key replaces, editing keys keep | PARC TextInput.mesa | done |
 | `?` inside a prompt calls the prompt's help | PARC TextInput.mesa helpProc; Services 11.2 TextInputImpl (status proc entry 56 raises on `?`; GetChoice entry 45 catch puts `?`, CR, helpProc, then the list and prompt again) | done (passwords keep `?` as a character: not read from code) |
@@ -210,7 +210,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Close Volume | yes | yes |  | done |
 | Compare Databases | yes |  |  | done (both ways over the Clearinghouse protocol; see Clearinghouse below) |
 | Copy Container | yes |  |  | n/a (copies a floppy increment; Drongo backs up to rigid volumes only: "No floppy drive can be found.") |
-| Copy Volume | yes | yes |  | done (volume onto volume; neither online) |
+| Copy Volume | yes | yes |  | checked (ServerCmdsImpl entry 28: the same destination refused with "Destination must differ from source." and asked again, "Confirm" with Y offered then "Are you sure?", a no to either "Command Cancelled" (Drongo said "Command aborted."), "Copying..." and "done"; Services asks for drives, Drongo for volumes, as its volumes are folders; test `copy_volume_makes_the_destination_a_copy_of_the_source`) |
 | Create Database |  | yes |  | done (Services 11.2 LibrarianService.messages words; texts per command read from LibServControl) |
 | Create Volume | yes | yes |  | done |
 | Deactivate | yes |  |  | n/a (Services 10 booklet's name for Deactivate Service) |
@@ -286,7 +286,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | List Desktops | yes |  |  | done |
 | List Documents | yes |  |  | done |
 | List Domains | yes |  |  | done |
-| List Executives | yes | yes |  | done |
+| List Executives | yes | yes |  | checked (ServerCmdsImpl entries 32, 48: a blank line, then per Executive "User:  " (two blanks) and the status only when someone is logged on (no ", Enabled"), "Host address" except for the server's own terminal, created, last activity and a blank line; Drongo printed "User: None", "Not logged on" and ", Enabled"; tests `list_executives_shows_who_is_logged_on_and_leaves_out_the_servers_own_terminal`, `remote_executives_quit_and_are_listed_while_open`) |
 | List External Communication Services |  |  |  | done |
 | List File Attributes | yes |  |  | done (Interactive Terminal Service user command) |
 | List File Drawers | yes |  |  | done |
@@ -343,7 +343,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Put Submit Number |  |  |  | done (Adobe Service: XDE 5.0 AdobeService.bcd command name and texts; questions in the order of 610E00220 chapter 2) |
 | Put System Description |  |  |  | done (Adobe Service: XDE 5.0 AdobeService.bcd command name and texts; questions in the order of 610E00220 chapter 2) |
 | Query Target Print Service | yes |  |  | done (Formatting Print Service, manual-sourced) |
-| Quit Connection |  | yes | yes | done |
+| Quit Connection |  | yes | yes | checked (ServerCmdsImpl entry 17: "Executive disconnected." before the connection ends; Drongo said nothing) |
 | Recover Database |  | yes |  | done (Services 11.2 LibrarianService.messages words; texts per command read from LibServControl) |
 | Register Database |  | yes |  | done (Services 11.2 LibrarianService.messages words; texts per command read from LibServControl) |
 | Register Server |  | yes | yes | done |
@@ -414,7 +414,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Show History | yes |  |  | done |
 | Show Interpretation | yes |  |  | done (Remote Batch Service, manual-sourced) |
 | Show Log | yes |  |  | done (Communications Monitoring Service, manual-sourced) |
-| Show Logged On User | yes | yes | yes | done |
+| Show Logged On User | yes | yes | yes | checked (ServerCmdsImpl entry 19: eight blanks, "User:  " and the name or None; a status line only for a System Administrator, ", Enabled" when enabled; Drongo printed "User: " with one blank, no indent, and "Status: Non System Administrator"; test `show_logged_on_user_is_indented_and_gives_an_administrators_status`) |
 | Show Mail Service |  |  |  | done |
 | Show Message Lengths | yes |  |  | done |
 | Show Monitored Server Statistics | yes | yes |  | done |

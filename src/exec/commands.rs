@@ -129,19 +129,31 @@ fn disable(s: &mut Session) -> Outcome {
     Ok(())
 }
 
+/// Show Logged On User (Services 11.2 ServerCmdsImpl entry 19): eight
+/// blanks, "User:  " and the name or "None"; a System Administrator's
+/// status line follows, ", Enabled" when enabled; no line for anyone else.
 fn show_logged_on_user(s: &mut Session) -> Outcome {
-    let text = match &s.logon {
-        Logon::Off => "User:  None".to_string(),
+    const INDENT: &str = "        ";
+    let mut text = format!("{INDENT}User:  ");
+    match &s.logon {
+        Logon::Off => text.push_str("None"),
         Logon::On(u) | Logon::Enabled(u) => {
-            let status = if u.admin { "Status: System Administrator" } else { "Status: Non System Administrator" };
-            let enabled = if matches!(s.logon, Logon::Enabled(_)) { ", Enabled" } else { "" };
-            format!("User: {}\n{status}{enabled}", u.name)
+            text.push_str(&u.name);
+            let enabled = matches!(s.logon, Logon::Enabled(_));
+            if u.admin {
+                text.push_str(&format!("\n{INDENT}Status: System Administrator{}", if enabled { ", Enabled" } else { "" }));
+            } else if enabled {
+                text.push_str(&format!("\n{INDENT}Status: Enabled"));
+            }
         }
-    };
+    }
     s.say(&text).map_err(Stop::from)
 }
 
-fn quit(_: &mut Session) -> Outcome {
+/// Quit Connection (ServerCmdsImpl entry 17): "Executive disconnected.",
+/// then the connection ends.
+fn quit(s: &mut Session) -> Outcome {
+    s.say("Executive disconnected.")?;
     Err(Stop::Hangup)
 }
 
@@ -196,22 +208,22 @@ fn list_services(s: &mut Session) -> Outcome {
     s.term.put(&out).map_err(Stop::from)
 }
 
+/// List Executives (ServerCmdsImpl entries 32 and 48): a blank line,
+/// then each open Executive: "User:  " and the status (System or Non
+/// System Administrator) only when someone is logged on, "Host address: "
+/// except for the server's own terminal, when it was created and its last
+/// activity, and a blank line.
 fn list_executives(s: &mut Session) -> Outcome {
-    let mut out = String::new();
+    let mut out = String::from("\n");
     for e in s.server.executives() {
-        let (user, status) = match e.user() {
-            Some((u, enabled)) => {
-                let st = if u.admin { "System Administrator" } else { "Non System Administrator" };
-                (u.name, format!("{st}{}", if enabled { ", Enabled" } else { "" }))
-            }
-            None => ("None".to_string(), "Not logged on".to_string()),
-        };
-        out.push_str(&format!(
-            "\nUser: {user}\nStatus: {status}\nHost address: {}\nExecutive created: {}\nLast activity: {}\n",
-            e.host,
-            local_date(e.created),
-            local_date(e.last_activity())
-        ));
+        if let Some((u, _)) = e.user() {
+            let st = if u.admin { "System Administrator" } else { "Non System Administrator" };
+            out.push_str(&format!("User:  {}\nStatus: {st}\n", u.name));
+        }
+        if e.host != server::LOCAL {
+            out.push_str(&format!("Host address: {}\n", e.host));
+        }
+        out.push_str(&format!("Executive created: {}\nLast activity: {}\n\n", local_date(e.created), local_date(e.last_activity())));
     }
     s.term.put(&out).map_err(Stop::from)
 }
@@ -233,31 +245,42 @@ fn show_connection_statistics(s: &mut Session) -> Outcome {
 }
 
 /// Copy Volume: copy one volume onto another; neither may be online.
+/// ServerCmdsImpl entry 28: the source, then the destination, asked
+/// again after "Destination must differ from source."; the warning;
+/// "Confirm" (Y offered) and "Are you sure?", either answered N being
+/// "Command Cancelled"; "Copying..." and "done"; then the counts.
+/// Services asks for drives; Drongo's volumes are folders, so it asks
+/// for volumes.
 fn copy_volume(s: &mut Session) -> Outcome {
     let vols: Vec<String> = s.server.fs.volumes().unwrap_or_default().into_iter().filter(|v| v.state != crate::volumes::State::Online).map(|v| v.name).collect();
     if vols.len() < 2 {
         return s.say(if vols.is_empty() { "No open volumes." } else { "Destination must differ from source." }).map_err(Stop::from);
     }
     let Some(from) = s.choose("Enter source volume", &vols)? else { return Ok(()) };
-    let Some(to) = s.choose("Enter destination volume", &vols)? else { return Ok(()) };
-    if from == to {
-        return s.say("Destination must differ from source.").map_err(Stop::from);
-    }
+    let to = loop {
+        let Some(to) = s.choose("Enter destination volume", &vols)? else { return Ok(()) };
+        if to != from {
+            break to;
+        }
+        s.say("Destination must differ from source.")?;
+    };
     s.say("WARNING: This operation will destroy all previous contents of the destination volume.")?;
-    if !s.confirm("Are you sure?")? {
-        return s.say("Command aborted.").map_err(Stop::from);
+    if !s.confirm_default("Confirm", true)? || !s.confirm("Are you sure?")? {
+        return s.say("Command Cancelled").map_err(Stop::from);
     }
     let start = crate::store::now_unix();
     s.say(&format!("Copy Volume started at {}", local_date(start)))?;
-    s.say(&format!("Copying volume {} to {}", vols[from], vols[to]))?;
+    s.term.put("Copying...")?;
     match s.server.fs.copy_volume(&vols[from], &vols[to]) {
         Ok(c) => {
             let end = crate::store::now_unix();
+            s.say("done")?;
             s.say(&format!("{} files copied.   {} total pages.   Elapsed time to complete copy: {}", c.files, c.bytes.div_ceil(512), format::duration(end - start)))?;
             s.say(&format!("Copy volume finished at {}", local_date(end)))?;
             s.server.log("Server", &format!("{} copied to {}.", vols[from], vols[to]));
         }
         Err(e) => {
+            s.say("")?;
             s.say("Unexpected Error.  Command aborted.")?;
             s.server.log("Server", &format!("Copy Volume failed: {e}"));
         }

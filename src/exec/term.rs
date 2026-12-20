@@ -23,7 +23,7 @@ pub trait Term {
     fn echoes(&self) -> bool {
         false
     }
-    /// Lines in a screenful: after so many, output stops at "(more?)"
+    /// Lines in a screenful: after so many, output stops at "(More)"
     /// until a key (0: never, for scripts and line-mode consoles).
     fn page(&self) -> usize {
         PAGE
@@ -48,7 +48,7 @@ pub trait Term {
     }
 }
 
-/// A 24-line terminal's screenful, with the last line for "(more?)".
+/// A 24-line terminal's screenful, with the last line for "(More)".
 pub const PAGE: usize = 23;
 
 const IAC: u8 = 255;
@@ -404,7 +404,7 @@ impl Term for Channels {
 pub struct Script {
     pub keys: std::collections::VecDeque<u8>,
     pub out: String,
-    /// Lines before "(more?)"; 0 (the default) never stops.
+    /// Lines before "(More)"; 0 (the default) never stops.
     pub page: usize,
     /// The keys are typed ahead, while the Executive pauses (a flashing
     /// `?`); by default each comes only when it is waited for.

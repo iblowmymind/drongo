@@ -88,7 +88,7 @@ impl Term for Channel {
         }
     }
 
-    /// The window scrolls back: output never stops at "(more?)".
+    /// The window scrolls back: output never stops at "(More)".
     fn page(&self) -> usize {
         0
     }

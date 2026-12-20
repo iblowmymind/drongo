@@ -159,9 +159,11 @@ fn a_long_listing_stops_at_more_until_a_key_and_ctrl_c_there_cancels() {
         let mut s = Session::new(srv.clone(), &mut t, "test".into(), false);
         s.run();
     }
-    let first = t.out.find("(more?)").expect("a (more?)");
+    // Services 11.2 NSTTYBImpl entry 6: "(More)" (TextInput message 19),
+    // a key, then a new line; "(More)" is not taken back.
+    let first = t.out.find("(More)").expect("a (More)");
     assert_eq!(t.out[..first].matches('\n').count(), 5, "{:?}", t.out);
-    assert!(t.out.contains(&format!("(more?){}", "\x08 \x08".repeat(7))), "{:?}", t.out);
+    assert!(t.out.contains("(More)\n") && !t.out.contains("(More)\x08"), "{:?}", t.out);
     assert!(t.out.contains("Command Cancelled\n>"), "{:?}", t.out);
 }
 
@@ -241,8 +243,55 @@ fn backspace_ctrl_w_and_ctrl_x_edit_the_line_and_ctrl_c_cancels_a_prompt() {
 fn remote_executives_quit_and_are_listed_while_open() {
     let srv = server("remote");
     let out = session(&srv, "list executives\rquit connection\rshow time\r", true);
-    assert!(out.contains("User: None\nStatus: Not logged on\nHost address: test\nExecutive created: "), "{out}");
+    // ServerCmdsImpl entry 48: no User or Status lines for an Executive
+    // nobody is logged on to.
+    assert!(out.contains(">List executives\n\nHost address: test\nExecutive created: "), "{out}");
+    assert!(!out.contains("User:"), "{out}");
+    // Entry 17: Quit Connection says so before the connection ends.
+    assert!(out.contains(">Quit connection\nExecutive disconnected.\n"), "{out}");
     assert!(!out.contains("offset from GMT"), "nothing runs after Quit Connection: {out}");
+}
+
+#[test]
+fn list_executives_shows_who_is_logged_on_and_leaves_out_the_servers_own_terminal() {
+    let srv = server("list-execs");
+    tom_administers(&srv);
+    let mut t = Script::typing("logon\rTom Sawyer\rfence\renable\rlist executives\r");
+    {
+        let mut s = Session::new(srv.clone(), &mut t, crate::server::LOCAL.into(), false);
+        s.run();
+    }
+    let out = screen(&t.out);
+    // ServerCmdsImpl entry 48: "User:  " (two blanks), the status without
+    // ", Enabled", no host address for the server's own terminal, and a
+    // blank line after each Executive.
+    assert!(out.contains("!List executives\n\nUser:  Tom Sawyer:Drongo:Xerox\nStatus: System Administrator\nExecutive created: "), "{out}");
+    assert!(!out.contains("Host address"), "{out}");
+    assert!(out.contains("Last activity: ") && out.ends_with("\n\n!"), "{out:?}");
+}
+
+#[test]
+fn show_logged_on_user_is_indented_and_gives_an_administrators_status() {
+    let srv = server("logged-on");
+    tom_administers(&srv);
+    let huck = crate::chs::Name::new("Huck Finn", "Drongo", "Xerox");
+    crate::xns::add_user(&srv.chs, &huck, "raft", None, "Huck").unwrap();
+    let out = session(&srv, "show logged on user\rlogon\rTom Sawyer\rfence\rshow logged on user\renable\rshow logged on user\r", false);
+    // ServerCmdsImpl entry 19: eight blanks, "User:  ", the name or None;
+    // a System Administrator's status, ", Enabled" once enabled.
+    assert!(out.contains(">Show Logged On user\n        User:  None\n>"), "{out}");
+    assert!(out.contains(">Show Logged On user\n        User:  Tom Sawyer:Drongo:Xerox\n        Status: System Administrator\n>"), "{out}");
+    assert!(out.contains("!Show Logged On user\n        User:  Tom Sawyer:Drongo:Xerox\n        Status: System Administrator, Enabled\n!"), "{out}");
+    // No status line for anyone else.
+    let out = session(&srv, "logon\rHuck Finn\rraft\rshow logged on user\r", false);
+    assert!(out.contains(">Show Logged On user\n        User:  Huck Finn:Drongo:Xerox\n>"), "{out}");
+}
+
+/// Tom Sawyer (password "fence") is a domain administrator.
+fn tom_administers(srv: &Arc<Server>) {
+    let tom = crate::chs::Name::new("Tom Sawyer", "Drongo", "Xerox");
+    crate::xns::add_user(&srv.chs, &tom, "fence", None, "Tom").unwrap();
+    srv.chs.set_acl(&crate::chs::Scope::Domain("Xerox".into(), "Drongo".into()), crate::chs::AccessList::Administrators, &tom, true).unwrap();
 }
 
 #[test]
@@ -375,9 +424,15 @@ fn copy_volume_makes_the_destination_a_copy_of_the_source() {
     srv.fs.add_drawer("Spare:Drongo:Xerox", "Old", "", 0).unwrap();
     srv.fs.add_drawer(&a, "Tom", "Tom Sawyer:Drongo:Xerox", 100).unwrap();
     std::fs::write(srv.fs.drawer_dir(&a, "Tom").join("Fence"), vec![7u8; 600]).unwrap();
-    let out = session(&srv, "copy volume\r1\r1\rcopy volume\r1\r2\ry\r", false);
-    assert!(out.contains("Destination must differ from source."), "{out}");
-    assert!(out.contains("WARNING: This operation will destroy all previous contents of the destination volume.\nAre you sure? (Y/N):  y\nCopy Volume started at "), "{out}");
+    // ServerCmdsImpl entry 28: the same destination is refused and asked
+    // again; "Confirm" (Y offered) and then "Are you sure?"; a no to
+    // either is "Command Cancelled".
+    let out = session(&srv, "copy volume\r1\r1\r\x03copy volume\r1\r2\r\rn\r", false);
+    assert!(out.contains("Destination must differ from source.\n"), "{out}");
+    assert!(out.contains("Confirm (Y/N):  Y\nAre you sure? (Y/N):  n\nCommand Cancelled\n"), "{out}");
+    let out = session(&srv, "copy volume\r1\r2\r\ry\r", false);
+    assert!(out.contains("WARNING: This operation will destroy all previous contents of the destination volume.\nConfirm (Y/N):  Y\nAre you sure? (Y/N):  y\nCopy Volume started at "), "{out}");
+    assert!(out.contains("Copying...done\n"), "{out}");
     assert!(out.contains("1 files copied.   2 total pages.   Elapsed time to complete copy: 00:00:0"), "{out}");
     let names: Vec<String> = srv.fs.drawers("Spare:Drongo:Xerox").unwrap().into_iter().map(|d| d.name).collect();
     assert!(names.contains(&"Tom".to_string()) && !names.contains(&"Old".to_string()), "{names:?}");

@@ -13,7 +13,7 @@
 //! line, "List Executives, Services, Volumes"), then puts the prompt and
 //! the line back.  BACKSPACE (Ctrl-H) deletes a character, Ctrl-W a word,
 //! Ctrl-X the line, and Ctrl-C cancels.  Output stops at each screenful
-//! with "(more?)" until a key.  Commands ask for what they need ("User
+//! with "(More)" until a key.  Commands ask for what they need ("User
 //! name:", "Enter choice number:").
 //!
 //! The prompt is `>`, or `!` once a System Administrator has enabled;
@@ -93,7 +93,7 @@ pub enum Stop {
 }
 
 impl From<io::Error> for Stop {
-    /// Ctrl-C at "(more?)" cancels the command; any other failure means
+    /// Ctrl-C at "(More)" cancels the command; any other failure means
     /// the user has gone.
     fn from(e: io::Error) -> Stop {
         match e.get_ref().is_some_and(|x| x.is::<MoreCancelled>()) {
@@ -216,7 +216,7 @@ impl CommandLine<'_> {
     }
 }
 
-/// A terminal that stops at each screenful with "(more?)" until a key
+/// A terminal that stops at each screenful with "(More)" until a key
 /// (Ctrl-C there cancels the command), as the Services Executive does.
 pub struct Pager<'a> {
     inner: &'a mut dyn Term,
@@ -224,13 +224,13 @@ pub struct Pager<'a> {
     lines: usize,
 }
 
-/// The error a Ctrl-C at "(more?)" ends output with.
+/// The error a Ctrl-C at "(More)" ends output with.
 #[derive(Debug)]
 struct MoreCancelled;
 
 impl std::fmt::Display for MoreCancelled {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str("cancelled at (more?)")
+        f.write_str("cancelled at (More)")
     }
 }
 
@@ -267,11 +267,13 @@ impl<'a> Pager<'a> {
         self.inner.echoes()
     }
 
+    /// Services 11.2 NSTTYBImpl entry 6: TextInput's message 19,
+    /// "(More)", then a key, then a new line (entries 4 and 9: the line
+    /// count starts again and "(More)" stays on the screen).
     fn more(&mut self) -> io::Result<()> {
-        const MORE: &str = "(more?)";
-        self.inner.put(MORE)?;
+        self.inner.put("(More)")?;
         let k = self.inner.key()?;
-        self.inner.put(&"\x08 \x08".repeat(MORE.len()))?;
+        self.inner.put("\n")?;
         self.lines = 0;
         if k == term::CTRL_C {
             return Err(io::Error::other(MoreCancelled));
@@ -501,6 +503,20 @@ impl<'a> Session<'a> {
     pub fn confirm(&mut self, question: &str) -> Result<bool, Stop> {
         loop {
             let a = self.ask(&format!("{question} (Y/N)"))?;
+            match a.to_ascii_lowercase().as_str() {
+                "y" | "yes" => return Ok(true),
+                "n" | "no" => return Ok(false),
+                _ => {}
+            }
+        }
+    }
+
+    /// A yes-or-no question with an answer offered, typed in after the
+    /// prompt (TextInputImpl entry 21: "Y" or "N" when its default is
+    /// yes or no).
+    pub fn confirm_default(&mut self, question: &str, yes: bool) -> Result<bool, Stop> {
+        loop {
+            let a = self.ask_default(&format!("{question} (Y/N)"), if yes { "Y" } else { "N" })?;
             match a.to_ascii_lowercase().as_str() {
                 "y" | "yes" => return Ok(true),
                 "n" | "no" => return Ok(false),
