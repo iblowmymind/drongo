@@ -12,7 +12,38 @@ use crate::xns::spool::Spool;
 use std::io::{BufRead, Write};
 use std::path::Path;
 
-pub const CURRENT_VERSION: u32 = 3;
+/// The serialized-file versions the SDS File Service writes and reads
+/// (check_serialize_version): Filing 5 and 6 calls get version 3, Filing 4
+/// calls version 2, whose attributes are in Filing 4's form.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Version {
+    Two,
+    Three,
+}
+
+impl Version {
+    /// The version a call of Filing `filing` serializes in (SDS p10.v4
+    /// FS_Serialize writes 2, p10.v5 writes 3).
+    pub fn for_filing(filing: u16) -> Version {
+        if filing == 4 { Version::Two } else { Version::Three }
+    }
+
+    pub fn number(self) -> u32 {
+        match self {
+            Version::Two => 2,
+            Version::Three => 3,
+        }
+    }
+
+    /// The interpreted attributes this version keeps, in SDS's order
+    /// (GetSerInterpretedAttributes).
+    fn kept(self) -> &'static [u32] {
+        match self {
+            Version::Two => &KEPT_V2,
+            Version::Three => &KEPT,
+        }
+    }
+}
 /// The deepest tree taken or given.
 const MAX_DEPTH: usize = 64;
 /// The most words in one segment of a stream.
@@ -22,6 +53,9 @@ const SEGMENT: usize = 0x7fff;
 /// Service's order (GetSerInterpretedAttributes, version 3): none that
 /// name its place, its version, or when it was modified or read.
 const KEPT: [u32; 9] = [ACCESS_LIST, 23, CHECKSUM, CREATED_BY, CREATED_ON, DATA_SIZE, IS_DIRECTORY, NAME, TYPE];
+/// Version 2's (Filing 4's) list: storedSize and subtreeSize as well, in
+/// its own order.
+const KEPT_V2: [u32; 11] = [ACCESS_LIST, 23, CHECKSUM, CREATED_BY, CREATED_ON, IS_DIRECTORY, NAME, DATA_SIZE, STORED_SIZE, SUBTREE_SIZE, TYPE];
 /// What a directory keeps besides.
 const KEPT_DIR: [u32; 4] = [CHILDREN_UNIQUELY_NAMED, DEFAULT_ACCESS_LIST, ORDERING, SUBTREE_SIZE_LIMIT];
 /// Uninterpreted attributes SDS GetSerAttributes leaves out too: filed
@@ -71,29 +105,33 @@ pub fn read_stream(r: &mut Reader, limit: usize) -> std::result::Result<Vec<u16>
 /// each file serialized is read now by them (SDS serialize_file).
 pub fn serialize(me: &Service, n: &Node, session: Option<u32>) -> Result<Vec<u8>> {
     let mut out = Vec::new();
-    serialize_to(me, n, session, &mut out)?;
+    serialize_to(me, n, session, Version::Three, &mut out)?;
     Ok(out)
 }
 
 /// The same, written to `out` as it goes: each file's content is read
 /// from the disk a segment at a time, so a tree of any size serializes
 /// (SDS serialize_file has no limit either).
-pub fn serialize_to(me: &Service, n: &Node, session: Option<u32>, out: &mut dyn Write) -> Result<()> {
-    out.write_all(&CURRENT_VERSION.to_be_bytes())?;
-    tree(me, n, out, 0, session)
+pub fn serialize_to(me: &Service, n: &Node, session: Option<u32>, version: Version, out: &mut dyn Write) -> Result<()> {
+    out.write_all(&version.number().to_be_bytes())?;
+    tree(me, n, out, 0, session, version)
 }
 
-fn tree(me: &Service, n: &Node, out: &mut dyn Write, depth: usize, session: Option<u32>) -> Result<()> {
+fn tree(me: &Service, n: &Node, out: &mut dyn Write, depth: usize, session: Option<u32>, version: Version) -> Result<()> {
     if depth > MAX_DEPTH {
         return Err(Fail::Space(SpaceProblem::MediumFull));
     }
     let is_dir = me.tree.is_dir(n);
-    let mut kinds = KEPT.to_vec();
+    let mut kinds = version.kept().to_vec();
     if is_dir {
         kinds.extend(KEPT_DIR);
     }
     kinds.extend(me.tree.meta(n).extra.keys().copied().filter(|k| !interpreted(*k) && !DROPPED.contains(k)));
     let attrs = me.present(n, &kinds);
+    let attrs: Vec<Attribute> = match version {
+        Version::Two => attrs.into_iter().map(to_v4).collect(),
+        Version::Three => attrs,
+    };
     let mut w = Writer::default();
     write_sequence(&mut w, &attrs);
     out.write_all(&w.done())?;
@@ -113,7 +151,7 @@ fn tree(me: &Service, n: &Node, out: &mut dyn Write, depth: usize, session: Opti
     let kids: Vec<Node> = if is_dir { me.tree.children(n).iter().filter_map(|c| me.tree.child_node(n, &c.host)).collect() } else { Vec::new() };
     out.write_all(&(kids.len().min(0xffff) as u16).to_be_bytes())?;
     for k in kids.iter().take(0xffff) {
-        tree(me, k, out, depth + 1, session)?;
+        tree(me, k, out, depth + 1, session, version)?;
     }
     Ok(())
 }
@@ -243,16 +281,23 @@ fn check(r: &mut dyn BufRead) -> Result<()> {
 
 fn make_from(me: &Service, dir: &Node, over: &[Attribute], r: &mut dyn BufRead, session: u32) -> Result<Node> {
     let mut i = In { r };
-    i.long().map_err(|_| Fail::Transfer(TransferProblem::FormatIncorrect))?;
-    make(me, dir, &mut i, over, session, 0)
+    let version = i.long().map_err(|_| Fail::Transfer(TransferProblem::FormatIncorrect))?;
+    // A version 2 file's attributes are in Filing 4's form
+    // (deserialize_main_file: convert_attributes_4to5).
+    let form = if version == 2 { Version::Two } else { Version::Three };
+    make(me, dir, &mut i, over, session, 0, form)
 }
 
-fn make(me: &Service, dir: &Node, i: &mut In, over: &[Attribute], session: u32, depth: usize) -> Result<Node> {
+fn make(me: &Service, dir: &Node, i: &mut In, over: &[Attribute], session: u32, depth: usize, form: Version) -> Result<Node> {
     let bad = |_| Fail::Transfer(TransferProblem::FormatIncorrect);
     if depth > MAX_DEPTH {
         return Err(bad(Malformed));
     }
     let attrs = i.attributes().map_err(bad)?;
+    let attrs: Vec<Attribute> = match form {
+        Version::Two => attrs.into_iter().map(from_v4).collect(),
+        Version::Three => attrs,
+    };
     let mut attrs: Vec<Attribute> = attrs.into_iter().filter(|a| !over.iter().any(|o| o.kind == a.kind)).filter(|a| (!matches!(a.kind, DATA_SIZE | CHECKSUM) && (KEPT.contains(&a.kind) || KEPT_DIR.contains(&a.kind) || TAKEN.contains(&a.kind))) || !interpreted(a.kind)).collect();
     attrs.extend(over.iter().cloned());
     // The content goes to a spool in the directory it lands in.
@@ -269,7 +314,7 @@ fn make(me: &Service, dir: &Node, i: &mut In, over: &[Attribute], session: u32, 
     }
     let n = i.word().map_err(bad)?;
     for _ in 0..n {
-        make(me, &node, i, &[], session, depth + 1)?;
+        make(me, &node, i, &[], session, depth + 1, form)?;
     }
     Ok(node)
 }

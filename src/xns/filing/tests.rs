@@ -275,6 +275,41 @@ fn a_serialized_folder_deserializes_into_the_same_tree() {
     assert!(matches!(give_bulk(f, &[0, 0, 0, 3, 0xff]), Outcome::Abort { error: 14, args } if args == [0, 2]), "formatIncorrect");
 }
 
+/// SDS p10.v4 FS_Serialize writes version 2: its attribute list
+/// (GetSerInterpretedAttributes) adds storedSize and subtreeSize, in
+/// Filing 4's form (sizes in pages); p10.v5 writes version 3. Either reads
+/// back into the same file.
+#[test]
+fn filing_four_serializes_in_version_two_with_sizes_in_pages_and_reads_it_back() {
+    let (s, dir) = service("serial4");
+    for v in [4, 5] {
+        let sess = session(&s, v);
+        let d = drawer(&s, v, &sess);
+        let name = format!("Note{v}");
+        let f = store(&s, v, &sess, d, &[attr(NAME, string_value(name.as_bytes()))], &[7u8; 1000]);
+        let mut w = Writer::default();
+        w.long(f).word(1).bytes(&sess);
+        let Some(bulk) = sent(s.call(v, 15, &w.done())) else { panic!("serialize {v}") };
+        let mut r = Reader::new(&bulk);
+        assert_eq!(r.long().unwrap(), if v == 4 { 2 } else { 3 }, "version for Filing {v}");
+        let attrs = read_sequence(&mut r).unwrap();
+        let kinds: Vec<u32> = attrs.iter().map(|a| a.kind).collect();
+        if v == 4 {
+            assert_eq!(kinds, [ACCESS_LIST, CHECKSUM, CREATED_BY, CREATED_ON, IS_DIRECTORY, NAME, DATA_SIZE, STORED_SIZE, SUBTREE_SIZE, TYPE]);
+            assert_eq!(value(&attrs, STORED_SIZE), long_value(2), "two pages");
+        } else {
+            assert!(!kinds.contains(&STORED_SIZE));
+        }
+        let again = format!("Again{v}");
+        let mut w = Writer::default();
+        w.long(d);
+        write_sequence(&mut w, &[attr(NAME, string_value(again.as_bytes()))]);
+        w.word(0).word(1).bytes(&sess);
+        handle(give_bulk(s.call(v, 16, &w.done()), &bulk));
+        assert_eq!(std::fs::read(dir.join(&again)).unwrap(), [7u8; 1000]);
+    }
+}
+
 #[test]
 fn a_deserialized_file_keeps_the_modified_and_read_times_it_carries() {
     let (s, _dir) = service("sertimes");

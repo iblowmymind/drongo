@@ -185,7 +185,7 @@ fn store(c: &Call, d: &Drawer, parts: &[String], it: &Item) -> Result<(String, u
     let server = crate::chs::Name::parse(&c.server.name(), &crate::chs::Name::default());
     let fallback: User = [server.organization.clone(), server.domain.clone(), server.object.clone()];
     let mut w = Writer::default();
-    w.long(serial::CURRENT_VERSION);
+    w.long(serial::Version::Three.number());
     serialize(it, &fallback, &mut w);
     let filing = crate::exec::remote::filing_over(c.server, Tree::new(d.tree.shares.clone()));
     let node = serial::deserialize(&filing, &dir, &[], &w.done(), 0).map_err(|e| refused(store_failure(&e)))?;

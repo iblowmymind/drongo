@@ -1854,7 +1854,7 @@ impl Service {
                     // from there: a tree of any size.
                     let at = try_!(self.tree.path(&n).and_then(|p| p.parent().map(Path::to_path_buf)).ok_or(Fail::Access(AccessProblem::FileNotFound)));
                     let mut spool = try_!(Spool::create(&at).map_err(Fail::from));
-                    try_!(serial::serialize_to(self, &n, Some(s), &mut spool));
+                    try_!(serial::serialize_to(self, &n, Some(s), serial::Version::for_filing(version), &mut spool));
                     Done::File(try_!(FileSource::from_spool(spool).map_err(Fail::from)))
                 } else {
                     try_!(self.effective(h, &n, s, crate::volumes::rights::READ));

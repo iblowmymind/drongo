@@ -573,7 +573,9 @@ What GlobalView 2.3's Filing client sends and expects (`NSFileCourierClientImpl`
 
 SDS `FS_Store` writes the bulk data to the file 10000 bytes at a time as it arrives, with no size or time limit; it drops dataSize unread and checks space only once the data is in (IsMediumFull is SpaceError [mediumFull], the drawer's limit SpaceError [allocationExceeded], and the file is deleted). Drongo does the same, and every other File Service transfer too: `courier::MAX_BULK` now bounds only bulk data other services take into memory.
 
-Still to do: the serialized-file format against `deserialize_*` and Filing 4's Serialize version 2 (both waiting on a GlobalView workspace store trace). `fsadm5` Add File Drawer matches.
+- Filing 4 Serialize writes serialized-file version 2 (p10.v4 FS_Serialize), whose attribute list adds storedSize and subtreeSize (GetSerInterpretedAttributes: accessList, 23, checksum, createdBy, createdOn, isDirectory, name, dataSize, storedSize, subtreeSize, type) in Filing 4's form; Filing 5 and 6 write version 3. Deserialize reads a version 2 file's attributes as Filing 4's (convert_attributes_4to5).
+
+Still to do: the serialized-file format against `deserialize_*`. `fsadm5` Add File Drawer matches.
 
 ### Mail Service
 
