@@ -374,10 +374,7 @@ fn change_user(s: &mut Session) -> Outcome {
     let home = s.ask("\"Home\" File Service")?;
     if !home.is_empty() {
         let h = parse(s, &home);
-        let last = db.retrieve_item(&user, property::USER_DATA).ok().and_then(|(_, w)| w.first().copied()).unwrap_or(0);
-        let mut data = vec![last];
-        data.extend(chs::name_item(&h));
-        if let Err(e) = db.set_item(&user, property::USER_DATA, &data) {
+        if let Err(e) = xns::set_home(&db, &user, Some(&h)) {
             return say_problem(s, &e);
         }
     }
@@ -446,9 +443,7 @@ fn add_workstation(s: &mut Session) -> Outcome {
         return denied(s);
     }
     let description = s.ask("Description")?;
-    let db = s.server.chs.clone();
-    let r = db.create_object(&n).and_then(|n| db.add_item(&n, property::WORKSTATION, &chs::string_item(&description)));
-    match r {
+    match xns::add_workstation(&s.server.chs, &n, &description) {
         Ok(_) => s.say(&format!("Done.  {n} (Workstation) added.")).map_err(Stop::from),
         Err(e) => say_problem(s, &e),
     }
@@ -526,12 +521,7 @@ fn add_group(s: &mut Session) -> Outcome {
         return denied(s);
     }
     let description = s.ask("Description")?;
-    let db = s.server.chs.clone();
-    let r = db
-        .create_object(&n)
-        .and_then(|n| db.add_item(&n, property::USER_GROUP, &chs::string_item(&description)))
-        .and_then(|n| db.add_group(&n, property::MEMBERS, &[]));
-    match r {
+    match xns::add_group(&s.server.chs, &n, &description) {
         Ok(n) => s.say(&format!("Done. {n} (Group) added.")).map_err(Stop::from),
         Err(e) => say_problem(s, &e),
     }
@@ -834,15 +824,7 @@ fn register_print_service(s: &mut Session, n: &Name, verb: &str) -> Outcome {
         return s.say("Database unchanged").map_err(Stop::from);
     }
     let addr = crate::xns::idp::Addr { net: net.to_be_bytes(), host, socket: crate::xns::COURIER_SOCKET };
-    let r = (|| {
-        if db.distinguished(n).is_none() {
-            db.create_object(n)?;
-        }
-        db.set_item(n, property::PRINT_SERVICE, &chs::string_item(&description))?;
-        db.set_item(n, property::ADDRESS_LIST, &xns::address_item(addr))?;
-        db.set_item(n, property::AUTHENTICATION_LEVEL, &[1, 0])
-    })();
-    match r {
+    match xns::add_print_service(&db, n, &description, addr) {
         Ok(_) => s.say(&format!("Done.  {n} (Print Service) {verb}.")).map_err(Stop::from),
         Err(e) => say_problem(s, &e),
     }

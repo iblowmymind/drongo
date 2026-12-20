@@ -147,7 +147,12 @@ pub static METHODS: &[Method] = &[
     m("chs.member.add", Scope::Admin, "Add a group member {name, property, member}.", chs_member_add),
     m("chs.member.delete", Scope::Admin, "Delete a group member {name, property, member}.", chs_member_delete),
     m("chs.password.set", Scope::Admin, "Set a user's password (simple and strong keys) {name, password}.", chs_password_set),
-    m("chs.user.add", Scope::Admin, "Add a user as Add User does {name, password, fileService?, description?}.", chs_user_add),
+    m("chs.user.add", Scope::Admin, "Add a user as Add User does {name, password, fileService?, description?, aliases?}.", chs_user_add),
+    m("chs.group.add", Scope::Admin, "Add a group as Add Group does {name, description?}.", chs_group_add),
+    m("chs.workstation.add", Scope::Admin, "Add a workstation as Add Workstation does {name, description?}.", chs_workstation_add),
+    m("chs.printService.add", Scope::Admin, "Register a print service that cannot register itself {name, description?, network, processor}.", chs_print_service_add),
+    m("chs.description.set", Scope::Admin, "Change an object's description {name, description}.", chs_description_set),
+    m("chs.home.set", Scope::Admin, "Change a user's home File Service {name, fileService?}; none clears it.", chs_home_set),
     m("fs.volumes", Scope::Read, "File Service volumes and their drawers.", fs_volumes),
     m("fs.volume.create", Scope::Admin, "Create a volume {name}.", fs_volume_create),
     m("fs.volume.state", Scope::Admin, "Set a volume closed, open or online {name, state}.", fs_volume_state),
@@ -418,14 +423,44 @@ fn chs_object(c: &Call) -> Result<Value, Fault> {
     let (name, props) = db.properties(&c.name("name")?).map_err(|e| ch(&e))?;
     let aliases = db.aliases_of(&name).map(|(_, a)| a).unwrap_or_default();
     let mut out = Vec::new();
-    for p in props {
+    for &p in &props {
         if let Ok((_, members)) = db.retrieve_members(&name, p) {
             out.push(json!({"property": p, "type": "group", "members": members.iter().map(ToString::to_string).collect::<Vec<_>>()}));
         } else if let Ok((_, words)) = db.retrieve_item(&name, p) {
             out.push(json!({"property": p, "type": "item", "words": words, "text": chs::item_string(&words)}));
         }
     }
-    Ok(json!({"name": name.to_string(), "aliases": aliases.iter().map(ToString::to_string).collect::<Vec<_>>(), "properties": out, "password": db.simple_key(&name).is_some()}))
+    let kind = crate::xns::kind_of(&props);
+    let description = kind.and_then(|(p, _)| db.retrieve_item(&name, p).ok()).and_then(|(_, w)| chs::item_string(&w));
+    let home = if kind.is_some_and(|(p, _)| p == property::USER) {
+        db.retrieve_item(&name, property::USER_DATA).ok().and_then(|(_, w)| crate::exec::chs::home_of(&w)).filter(|h| !h.object.is_empty()).map(|h| h.to_string())
+    } else {
+        None
+    };
+    Ok(json!({
+        "name": name.to_string(),
+        "kind": kind.map(|(_, k)| k),
+        "description": description,
+        "home": home,
+        "memberOf": member_of(db, &name),
+        "aliases": aliases.iter().map(ToString::to_string).collect::<Vec<_>>(),
+        "properties": out,
+        "password": db.simple_key(&name).is_some(),
+    }))
+}
+
+/// The groups that list the object as a member, in any domain here.
+fn member_of(db: &chs::Database, name: &Name) -> Vec<String> {
+    let domains = db.all_domains().unwrap_or_default();
+    domains
+        .into_iter()
+        .flat_map(|(organization, domain)| {
+            let groups = db.list_objects(&Name { organization: organization.clone(), domain: domain.clone(), object: "*".into() }, property::USER_GROUP).unwrap_or_default();
+            groups.into_iter().map(move |g| Name::new(&g, &domain, &organization))
+        })
+        .filter(|g| db.retrieve_members(g, property::MEMBERS).is_ok_and(|(_, m)| m.iter().any(|m| m.same(name))))
+        .map(|g| g.to_string())
+        .collect()
 }
 
 fn done(r: chs::Result<Name>) -> Result<Value, Fault> {
@@ -470,8 +505,10 @@ fn chs_property_delete(c: &Call) -> Result<Value, Fault> {
 }
 
 fn chs_member_add(c: &Call) -> Result<Value, Fault> {
-    let (n, p, who) = (c.name("name")?, c.property()?, c.name("member")?);
+    let (n, p, typed) = (c.name("name")?, c.property()?, c.name("member")?);
     let db = &c.server.chs;
+    // A pattern is kept as typed; a name is the object it names (Add Member).
+    let who = if typed.object.contains('*') { typed } else { db.lookup(&typed).unwrap_or(typed) };
     match db.retrieve_members(&n, p) {
         Ok(_) => done(db.add_member(&n, p, &who)),
         // No group yet: make one with this member.
@@ -497,8 +534,49 @@ fn chs_user_add(c: &Call) -> Result<Value, Fault> {
         Some(_) => Some(c.name("fileService")?),
     };
     let description = c.text_or("description", &n.object)?.to_string();
-    crate::xns::add_user(&c.server.chs, &n, c.text("password")?, home.as_ref(), &description).map_err(|e| ch(&e))?;
+    let aliases = match c.params.get("aliases") {
+        None | Some(Value::Null) => Vec::new(),
+        Some(Value::Array(a)) => a.iter().map(|v| v.as_str().filter(|t| !t.trim().is_empty()).map(|t| Name::parse(&c.server.qualify(t), &Name::default())).ok_or_else(|| bad("\"aliases\" must be a list of names"))).collect::<Result<Vec<_>, _>>()?,
+        Some(_) => return Err(bad("\"aliases\" must be a list of names")),
+    };
+    let db = &c.server.chs;
+    crate::xns::add_user(db, &n, c.text("password")?, home.as_ref(), &description).map_err(|e| ch(&e))?;
+    for a in &aliases {
+        db.create_alias(a, &n).map_err(|e| ch(&e))?;
+    }
     Ok(Value::String(n.to_string()))
+}
+
+fn chs_group_add(c: &Call) -> Result<Value, Fault> {
+    done(crate::xns::add_group(&c.server.chs, &c.name("name")?, c.text_or("description", "")?))
+}
+
+fn chs_workstation_add(c: &Call) -> Result<Value, Fault> {
+    done(crate::xns::add_workstation(&c.server.chs, &c.name("name")?, c.text_or("description", "")?))
+}
+
+fn chs_print_service_add(c: &Call) -> Result<Value, Fault> {
+    let n = c.name("name")?;
+    let net = crate::genesis::parse_network(c.text("network")?).map_err(bad)?;
+    let host = crate::prefix::profile::parse_processor(c.text("processor")?).ok_or_else(|| bad("That is not a processor number."))?;
+    let db = &c.server.chs;
+    if db.distinguished(&n).is_some() {
+        return Err(refused(format!("{n} is already registered.")));
+    }
+    let addr = crate::xns::idp::Addr { net: net.to_be_bytes(), host, socket: crate::xns::COURIER_SOCKET };
+    done(crate::xns::add_print_service(db, &n, c.text_or("description", "")?, addr))
+}
+
+fn chs_description_set(c: &Call) -> Result<Value, Fault> {
+    done(crate::xns::set_description(&c.server.chs, &c.name("name")?, c.text("description")?))
+}
+
+fn chs_home_set(c: &Call) -> Result<Value, Fault> {
+    let home = match c.params.get("fileService").and_then(Value::as_str).map(str::trim) {
+        None | Some("") => None,
+        Some(_) => Some(c.name("fileService")?),
+    };
+    done(crate::xns::set_home(&c.server.chs, &c.name("name")?, home.as_ref()))
 }
 
 // --- File Service ---

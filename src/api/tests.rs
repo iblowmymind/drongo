@@ -98,6 +98,32 @@ fn clearinghouse_objects_are_made_read_and_given_passwords_through_the_api() {
 }
 
 #[test]
+fn clearinghouse_objects_are_added_by_kind_and_read_back_as_descriptions_homes_and_groups() {
+    let s = server("chskinds");
+    let admin = token(&s, "Admin", Scope::Admin);
+    let ok = |r: Value| assert!(r.get("error").is_none(), "{r}");
+    ok(call(&s, &admin, "chs.user.add", json!({"name": "Ada Lovelace", "password": "engine", "description": "Analyst", "aliases": ["Ada"]})));
+    ok(call(&s, &admin, "chs.group.add", json!({"name": "Engineers", "description": "Engine builders"})));
+    ok(call(&s, &admin, "chs.workstation.add", json!({"name": "Daybreak", "description": "Lab 6085"})));
+    ok(call(&s, &admin, "chs.printService.add", json!({"name": "Dover", "description": "9700", "network": "1-34", "processor": "2-852-002-500"})));
+    ok(call(&s, &admin, "chs.member.add", json!({"name": "Engineers", "property": 3, "member": "Ada"})));
+    ok(call(&s, &admin, "chs.home.set", json!({"name": "Ada Lovelace", "fileService": "Disk"})));
+    ok(call(&s, &admin, "chs.description.set", json!({"name": "Ada", "description": "Countess"})));
+    let o = &call(&s, &admin, "chs.object", json!({"name": "Ada"}))["result"];
+    assert_eq!((o["kind"].as_str(), o["description"].as_str(), o["home"].as_str()), (Some("User"), Some("Countess"), Some("Disk:Drongo:Xerox")), "{o}");
+    assert_eq!(o["memberOf"], json!(["Engineers:Drongo:Xerox"]), "{o}");
+    assert_eq!(o["aliases"], json!(["Ada:Drongo:Xerox"]), "{o}");
+    ok(call(&s, &admin, "chs.home.set", json!({"name": "Ada Lovelace", "fileService": ""})));
+    assert!(call(&s, &admin, "chs.object", json!({"name": "Ada"}))["result"]["home"].is_null());
+    for (name, kind, description) in [("Engineers", "Group", "Engine builders"), ("Daybreak", "Workstation", "Lab 6085"), ("Dover", "Print Service", "9700")] {
+        let o = &call(&s, &admin, "chs.object", json!({"name": name}))["result"];
+        assert_eq!((o["kind"].as_str(), o["description"].as_str()), (Some(kind), Some(description)), "{o}");
+    }
+    let r = call(&s, &admin, "chs.printService.add", json!({"name": "Dover", "network": "1", "processor": "1"}));
+    assert_eq!(r["error"]["code"], methods::REFUSED, "{r}");
+}
+
+#[test]
 fn ports_are_added_through_the_api_only_while_the_communication_service_is_stopped() {
     let s = server("ecs");
     let admin = token(&s, "Admin", Scope::Admin);

@@ -184,6 +184,77 @@ pub fn add_user(db: &chs::Database, user: &Name, password: &str, home: Option<&N
     db.set_password(user, password)
 }
 
+/// What kind of object a Clearinghouse entry is, by the first property
+/// it has in this list, and the property that holds its description.
+pub const KINDS: &[(u32, &str)] = &[
+    (property::USER, "User"),
+    (property::USER_GROUP, "Group"),
+    (property::WORKSTATION, "Workstation"),
+    (property::SERVER, "Server"),
+    (property::CLEARINGHOUSE_SERVICE, "Clearinghouse Service"),
+    (property::FILE_SERVICE, "File Service"),
+    (property::PRINT_SERVICE, "Print Service"),
+    (property::MAIL_SERVICE, "Mail Service"),
+    (property::EXTERNAL_COMMUNICATIONS_SERVICE, "External Communication Service"),
+    (property::INTERACTIVE_TERMINAL_SERVICE, "Interactive Terminal Service"),
+    (property::INTERNETWORK_ROUTING_SERVICE, "Internetwork Routing Service"),
+    (property::REMOTE_BATCH_SERVICE, "Remote Batch Service"),
+    (property::BOOT_SERVICE, "Boot Service"),
+    (property::GATEWAY_SERVICE, "Gateway Service"),
+    (property::MAIL_GATEWAY, "Mail Gateway"),
+    (property::LIBRARIAN_SERVICE, "Librarian Service"),
+    (property::ADOBE_SERVICE, "Adobe Service"),
+    (property::AUTHENTICATION_SERVICE, "Authentication Service"),
+    (property::RS232C_PORT, "RS-232-C Port"),
+    (property::IBM3270_HOST, "IBM 3270 Host"),
+    (property::COMMUNICATIONS_INTERFACE_UNIT, "Communications Interface Unit"),
+];
+
+/// An object's kind and the property holding its description, from the
+/// properties it has.
+pub fn kind_of(properties: &[u32]) -> Option<(u32, &'static str)> {
+    KINDS.iter().find(|(p, _)| properties.contains(p)).copied()
+}
+
+/// Add a group as Add Group does: the object, its description and an
+/// empty member list.
+pub fn add_group(db: &chs::Database, group: &Name, description: &str) -> chs::Result<Name> {
+    db.create_object(group).and_then(|n| db.add_item(&n, property::USER_GROUP, &chs::string_item(description))).and_then(|n| db.add_group(&n, property::MEMBERS, &[]))
+}
+
+/// Add a workstation as Add Workstation does: the object and its description.
+pub fn add_workstation(db: &chs::Database, workstation: &Name, description: &str) -> chs::Result<Name> {
+    db.create_object(workstation).and_then(|n| db.add_item(&n, property::WORKSTATION, &chs::string_item(description)))
+}
+
+/// Register a print service that cannot register itself (Add Print
+/// Service): its description, address and simple authentication.
+pub fn add_print_service(db: &chs::Database, n: &Name, description: &str, address: Addr) -> chs::Result<Name> {
+    if db.distinguished(n).is_none() {
+        db.create_object(n)?;
+    }
+    db.set_item(n, property::PRINT_SERVICE, &chs::string_item(description))?;
+    db.set_item(n, property::ADDRESS_LIST, &address_item(address))?;
+    db.set_item(n, property::AUTHENTICATION_LEVEL, &[1, 0])
+}
+
+/// Give a user a home File Service, or none, keeping where the last
+/// name starts (Change User).
+pub fn set_home(db: &chs::Database, user: &Name, home: Option<&Name>) -> chs::Result<Name> {
+    let last = db.retrieve_item(user, property::USER_DATA).ok().and_then(|(_, w)| w.first().copied()).unwrap_or(0);
+    let mut data = vec![last];
+    data.extend(chs::name_item(home.unwrap_or(&Name::default())));
+    db.set_item(user, property::USER_DATA, &data)
+}
+
+/// Change an object's description: the item of the property its kind
+/// keeps it in.
+pub fn set_description(db: &chs::Database, n: &Name, description: &str) -> chs::Result<Name> {
+    let (name, props) = db.properties(n)?;
+    let Some((p, _)) = kind_of(&props) else { return Err(chs::Error::Other(format!("{name} has no description to change."))) };
+    db.set_item(&name, p, &chs::string_item(description))
+}
+
 /// The programs a Courier call can reach.
 pub struct Programs {
     dir: Arc<Directory>,
