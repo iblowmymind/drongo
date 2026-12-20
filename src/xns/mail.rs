@@ -579,6 +579,10 @@ impl Service {
                 Outcome::Return(w.done())
             }
             // RetrieveEnvelopes [last, whichMsg, session] -> [envelope, status, next].
+            // No such message is not an error: SDS's RetrieveEnvelope
+            // returns an empty envelope with index 0, which is how a
+            // workstation knows it has taken every message (it then logs
+            // off; an IndexError stops it with "Nonvalid message index").
             2 => {
                 let last = r.long()?;
                 let which = r.word()?;
@@ -589,7 +593,9 @@ impl Service {
                     0 => all.into_iter().find(|d| d.index == last),
                     _ => all.into_iter().find(|d| d.index > last),
                 };
-                let Some(d) = d else { return Ok(abort(INDEX, &[0])) };
+                let Some(d) = d else {
+                    return Ok(Outcome::Return(Writer::default().word(0).word(0).word(0).word(0).long(0).done()));
+                };
                 let mut w = Writer::default();
                 w.bytes(&self.envelope(&d));
                 w.word(d.user_status).word(u16::from(d.known)).word(d.message.parts.len() as u16);
@@ -631,20 +637,31 @@ impl Service {
                 }
                 Outcome::Return(Vec::new())
             }
-            // ChangeBodyPartsStatus [index, setStatusTo, session] -> deleted.
+            // ChangeBodyPartsStatus [index, changes: [bodyPart, keep], session]
+            // -> messageDeleted.  As SDS's ChangeBodyPartsStatus: a change
+            // with keep FALSE deletes that body part, a body part past the
+            // message's last is IndexError invalidBodyPartIndex, and when
+            // every body part is deleted the message leaves the mailbox and
+            // the answer is TRUE.  This is how a workstation takes mail it
+            // has retrieved off the server.
             3 => {
                 let index = r.long()?;
                 let n = r.word()?;
-                for _ in 0..n.min(500) {
-                    r.word()?;
-                    r.word()?;
-                }
+                let changes: Vec<(u16, bool)> = (0..n.min(500)).map(|_| Ok((r.word()?, r.bool()?))).collect::<Result<_, Malformed>>()?;
                 let t = Self::read_session(r)?;
                 let Some(m) = self.session_mailbox(t) else { return Ok(abort(SESSION, &[0])) };
-                if !self.store.deliveries(&m).unwrap_or_default().iter().any(|d| d.index == index) {
+                let Some(d) = self.store.deliveries(&m).unwrap_or_default().into_iter().find(|d| d.index == index) else {
                     return Ok(abort(INDEX, &[0]));
+                };
+                let parts = d.message.parts.len();
+                if changes.iter().any(|&(p, _)| usize::from(p) >= parts) {
+                    return Ok(abort(INDEX, &[1]));
                 }
-                Outcome::Return(Writer::default().bool(false).done())
+                let all_deleted = (0..parts).all(|p| changes.iter().any(|&(c, keep)| usize::from(c) == p && !keep));
+                if all_deleted && self.store.delete(&m, index, index).is_err() {
+                    return Ok(abort(SERVICE, &[2]));
+                }
+                Outcome::Return(Writer::default().bool(all_deleted).done())
             }
             // Delete [range, session].
             1 => {

@@ -88,6 +88,53 @@ fn a_posted_message_reaches_the_inbasket_with_its_envelope_and_body() {
     assert!(matches!(s.call_inbasket(2, 9, &w.done()), Outcome::Abort { .. }));
 }
 
+/// GlobalView's New Mail: Logon, RetrieveEnvelopes for the next message,
+/// RetrieveBodyParts, ChangeBodyPartsStatus deleting every body part, then
+/// RetrieveEnvelopes again until an empty envelope says there is no more.
+/// The message must leave the mailbox, or every New Mail fetches it again.
+#[test]
+fn retrieved_mail_leaves_the_mailbox_when_its_body_parts_are_deleted_and_the_end_is_an_empty_envelope() {
+    let s = service("retrieve");
+    let b = returned(begin_post(&s, &["John Smith"], false));
+    let sess = session_of(&b);
+    let mut w = Writer::default();
+    w.bytes(&sess).long(1).word(1);
+    let Outcome::ReceiveBulk(f) = s.call_transport(5, 8, &w.done()) else { panic!("body part takes bulk") };
+    returned((f.0)(Ok(b"Hello".to_vec())));
+    let mut w = Writer::default();
+    w.bytes(&sess).bool(false);
+    returned(s.call_transport(5, 9, &w.done()));
+
+    let mut w = Writer::default();
+    Name::new("John Smith", "Dunnock", "Xerox").write(&mut w);
+    agent(&mut w, "John Smith", "secret");
+    let ib = session_of(&returned(s.call_inbasket(2, 5, &w.done())));
+    let mut w = Writer::default();
+    w.long(0).word(1).bytes(&ib);
+    let env = returned(s.call_inbasket(2, 2, &w.done()));
+    let index = u32::from_be_bytes(env[env.len() - 4..].try_into().unwrap());
+    assert_eq!(index, 1);
+
+    // A body part past the last is invalidBodyPartIndex; keeping the one
+    // part keeps the message.
+    let mut w = Writer::default();
+    w.long(index).word(1).word(1).bool(false).bytes(&ib);
+    assert!(matches!(s.call_inbasket(2, 3, &w.done()), Outcome::Abort { error: inbasket::INDEX, ref args } if args == &[0, 1]));
+    let mut w = Writer::default();
+    w.long(index).word(1).word(0).bool(true).bytes(&ib);
+    assert_eq!(returned(s.call_inbasket(2, 3, &w.done())), vec![0, 0], "kept: not deleted");
+    assert_eq!(s.store.deliveries("John Smith:Dunnock:Xerox").unwrap().len(), 1);
+
+    let mut w = Writer::default();
+    w.long(index).word(1).word(0).bool(false).bytes(&ib);
+    assert_eq!(returned(s.call_inbasket(2, 3, &w.done())), vec![0, 1], "every body part deleted: the message is deleted");
+    assert!(s.store.deliveries("John Smith:Dunnock:Xerox").unwrap().is_empty());
+
+    let mut w = Writer::default();
+    w.long(index).word(1).bytes(&ib);
+    assert_eq!(returned(s.call_inbasket(2, 2, &w.done())), vec![0; 12], "no next message: an empty envelope and index 0, not IndexError");
+}
+
 #[test]
 fn an_unknown_recipient_is_refused_unless_the_poster_posts_anyway() {
     let s = service("invalid");
