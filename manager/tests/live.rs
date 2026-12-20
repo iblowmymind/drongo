@@ -2,7 +2,10 @@
 //! a poll reads parses, changes land, and the alarms follow.  These catch
 //! the manager and the API drifting apart.
 
-#![expect(clippy::unwrap_used, reason = "a test fails by panicking, its helpers included")]
+// Rust 1.100's clippy counts an integration test's helpers as test code
+// (allow-unwrap-in-tests) and 1.97's does not, so an expectation would go
+// unfulfilled on one of them.
+#![allow(clippy::unwrap_used, reason = "a test fails by panicking, its helpers included")]
 
 use drongo::api::tokens::{self, Scope};
 use drongo::prefix::Prefix;
