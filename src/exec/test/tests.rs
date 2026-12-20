@@ -80,7 +80,7 @@ fn an_echo_test_to_another_server_counts_every_packet_echoed_until_break() {
     let hub = a.attachment().strip_prefix("Hosting NetHub at ").and_then(|r| r.split(' ').next()).unwrap().to_string();
     let b = server_on("echo-b", "00-00-AA-00-00-5B", Some(&hub));
     // Ten packets (each key typed during the test is one more), then Break.
-    let out = session(&a, &format!("test\recho\r?1.0AA00005BH\r\r\r4\ry\ry\r{}\x03", "x".repeat(10)));
+    let out = session(&a, &format!("test\recho\r\r?1.0AA00005BH\ry\r4\r\r\ry\r{}\x03", "x".repeat(10)));
     assert!(out.contains("Echo destination name or address:  ?\nexamples of name: Ajax\n"), "{out}");
     assert!(out.contains("  Echo Test Parameters\nEcho source is local.\nLocal network Address: 0-001.2-852-126-810.0-000\nEcho destination: 0-001.2-852-126-811.0-000\nData pattern: Incrementing\nThe test will wait for a response before sending the next packet.\nReal-time feedback keys:\n"), "{out}");
     assert!(out.contains("Echo test is started. Press Break key to stop.\n!!!!!!!!!!\nFinal Results\nTotal number of packets attempted = 10\nTotal number of good packets received = 10\nNumber of late packets = 0\nNumber of timed-out packets = 0\nNumber of unexpected packets = 0\n"), "{out}");
@@ -91,8 +91,47 @@ fn an_echo_test_to_another_server_counts_every_packet_echoed_until_break() {
 #[test]
 fn an_echo_test_to_this_server_is_not_run() {
     let a = server_on("echo-self", "00-00-AA-00-00-6A", None);
-    let out = session(&a, "test\recho\r1.0AA00006AH.\r");
+    let out = session(&a, "test\recho\r\r1.0AA00006AH.\r");
     assert!(out.contains("Echo test source and destination identical.  Test not run."), "{out}");
+}
+
+#[test]
+fn echo_asks_services_questions_in_services_order_with_its_ranges_and_defaults() {
+    let a = server_on("echo-ask", "00-00-AA-00-00-7A", None);
+    // Local; a destination nobody answers; no feedback; Constant (170);
+    // sizes 2 and 512 (1 and 513 refused); no waiting, 100 ms (40000
+    // refused); then Break.
+    let out = session(&a, "test\recho\r\r1.0AA00007BH\rn\r3\r\r1\r\r513\r\rn\r40000\r\r\x03");
+    let mut at = 0;
+    for want in [
+        "        Echo Source:\n        1    Local\n        2    Remote\n",
+        "Echo destination name or address",
+        "Display real-time feedback ? (Y/N)",
+        "        Data pattern:\n",
+        "Enter constant value:  170",
+        "Minimum packet size in bytes:  2",
+        "1\nPlease try again.\nMinimum packet size in bytes:  2",
+        "Maximum packet size in bytes:  512",
+        "513\nPlease try again.\nMaximum packet size in bytes:  512",
+        "Wait for response before sending next packet (Y/N)",
+        "Enter delay between packets in milliseconds:  100",
+        "40000\nPlease try again.\n",
+        "Echo source is local.\n",
+        "Data pattern: Constant\nThe test will NOT wait for a response before sending the next packet: Delay between packets = 100\n",
+    ] {
+        let Some(i) = out[at..].find(want) else { panic!("{want:?} after {at} in {out}") };
+        at += i;
+    }
+    assert!(!out.contains("Real-time feedback keys"), "{out}");
+}
+
+#[test]
+fn an_echo_from_a_remote_source_is_not_started_here() {
+    let a = server_on("echo-remote", "00-00-AA-00-00-8A", None);
+    let out = session(&a, "test\recho\r2\r1.0AA00008BH\r1.0AA00008BH\recho\r2\r1.0AA00008BH\r1.0AA00008CH\r");
+    assert!(out.contains("Echo source name or address"), "{out}");
+    assert!(out.contains("Echo test source and destination identical.  Test not run."), "{out}");
+    assert!(out.contains("Echo source is remote.\nDrongo does not start an echo test on another server.  Test not run."), "{out}");
 }
 
 #[test]

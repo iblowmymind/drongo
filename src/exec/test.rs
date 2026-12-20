@@ -128,9 +128,11 @@ mod tests;
 /// How long an echo is waited for before it counts as timed out
 /// (Drongo's; the Services value is not known).
 const ECHO_WAIT: std::time::Duration = std::time::Duration::from_secs(2);
-/// The largest echo packet's data, in bytes (Basic Troubleshooting:
-/// "299 bytes or less").
-const MAX_ECHO: usize = 299;
+/// The echo packet sizes Services asks for, in bytes; a packet's first
+/// two are its sequence number (Services keeps the answer less 2).
+const ECHO_SIZES: std::ops::RangeInclusive<usize> = 2..=512;
+/// The longest delay between packets Services takes, in milliseconds.
+const MAX_DELAY: usize = 32767;
 /// Results are shown this often while the test runs.
 const INTERMEDIATE: std::time::Duration = std::time::Duration::from_secs(45);
 const PATTERNS: [&str; 4] = ["All 0's", "All 1's", "Constant", "Incrementing"];
@@ -185,11 +187,11 @@ fn ask_number(s: &mut Session, prompt: &str, default: usize, range: std::ops::Ra
 /// What "?" at the echo destination prompt shows.
 const ECHO_HELP: &str = "examples of name: Ajax\n              or: Ajax:Acme South\n              or: Ajax:Acme South:Xerox\nexamples of address (in decimal): 0-065.2-852-457-127.\n               or     (in octal): 74B.25200004562B.\n               or       (in hex): 3CH.0AA000011H.\n               or (mixed format): 65D.2AA60B179H.";
 
-/// Where an echo goes: a name looked up in the Clearinghouse, or a
-/// network address.
-fn echo_destination(s: &mut Session) -> Result<Option<crate::xns::idp::Addr>, Stop> {
+/// Where an echo goes or comes from (`prompt`): a name looked up in the
+/// Clearinghouse, or a network address.
+fn echo_destination(s: &mut Session, prompt: &str) -> Result<Option<crate::xns::idp::Addr>, Stop> {
     loop {
-        let typed = s.ask_help("Echo destination name or address", ECHO_HELP)?;
+        let typed = s.ask_help(prompt, ECHO_HELP)?;
         if typed.is_empty() {
             return Ok(None);
         }
@@ -222,23 +224,35 @@ fn echo_destination(s: &mut Session) -> Result<Option<crate::xns::idp::Addr>, St
 }
 
 /// Echo: packets to another machine's echo socket and back, until Break
-/// (Ctrl-C), with the Services 11.2 diagnostics' questions, feedback
-/// characters and results.
+/// (Ctrl-C), with the Services 11.2 diagnostics' questions in their order
+/// (EchoTestImpl), feedback characters and results.  A remote source is
+/// asked for, but Drongo starts no test on another server (Services does
+/// that with Courier program 50).
 fn echo(s: &mut Session) -> Outcome {
     use super::term::Term as _;
-    let Some(to) = echo_destination(s)? else { return Ok(()) };
+    let remote = s.choose_default("Echo Source:", &["Local", "Remote"], Some(0))? == 1;
     let here = s.server.here();
-    if to.net == here.net && to.host == here.host {
+    let from = if remote {
+        let Some(a) = echo_destination(s, "Echo source name or address")? else { return Ok(()) };
+        a
+    } else {
+        crate::xns::idp::Addr { net: here.net, host: here.host, socket: 0 }
+    };
+    let Some(to) = echo_destination(s, "Echo destination name or address")? else { return Ok(()) };
+    if to.net == from.net && to.host == from.host {
         return s.say("Echo test source and destination identical.  Test not run.").map_err(Stop::from);
     }
-    let min = ask_number(s, "Minimum packet size in bytes", 0, 0..=MAX_ECHO)?;
-    let max = ask_number(s, "Maximum packet size in bytes", MAX_ECHO, min..=MAX_ECHO)?;
+    if from.net != here.net || from.host != here.host {
+        return s.say("Echo source is remote.\nDrongo does not start an echo test on another server.  Test not run.").map_err(Stop::from);
+    }
+    let feedback = s.confirm("Display real-time feedback ?")?;
     let items: Vec<String> = PATTERNS.iter().map(|p| (*p).to_string()).collect();
     let pattern = s.choose("Data pattern:", &items)?.unwrap_or(0);
-    let constant = if pattern == 2 { ask_number(s, "Enter constant value", 0, 0..=255)? as u8 } else { 0 };
+    let constant = if pattern == 2 { ask_number(s, "Enter constant value", 170, 0..=255)? as u8 } else { 0 };
+    let min = ask_number(s, "Minimum packet size in bytes", *ECHO_SIZES.start(), ECHO_SIZES)?;
+    let max = ask_number(s, "Maximum packet size in bytes", *ECHO_SIZES.end(), min..=*ECHO_SIZES.end())?;
     let wait = s.confirm("Wait for response before sending next packet")?;
-    let delay = if wait { 0 } else { ask_number(s, "Enter delay between packets in milliseconds", 100, 0..=60_000)? };
-    let feedback = s.confirm("Display real-time feedback ?")?;
+    let delay = if wait { 0 } else { ask_number(s, "Enter delay between packets in milliseconds", 100, 0..=MAX_DELAY)? };
     let addr = |a: crate::xns::idp::Addr| format::host_address(u32::from_be_bytes(a.net), a.host, 0);
     let mut text = format!("  Echo Test Parameters\nEcho source is local.\nLocal network Address: {}\nEcho destination: {}\n", addr(crate::xns::idp::Addr { net: here.net, host: here.host, socket: 0 }), addr(to));
     if to.net != here.net {
@@ -284,7 +298,7 @@ fn echo(s: &mut Session) -> Outcome {
             _ => {}
         }
         seq = seq.wrapping_add(1);
-        let data = echo_data(pattern, constant, size);
+        let data = echo_data(pattern, constant, size - 2);
         c.attempted += 1;
         if echoer.send(to, seq, &data).is_ok() {
             pending.insert(seq, (std::time::Instant::now(), data));
@@ -388,8 +402,10 @@ fn ciu(s: &mut Session) -> Outcome {
 }
 
 /// Terminal: a screen pattern, then each key typed shown back, until
-/// Break (Drongo's: the server's terminal is whatever reaches the
-/// Executive, so there is no keyboard map to draw).
+/// Break.  Drongo's addition: Services 11.2 has the word "Terminal" among
+/// its diagnostics texts but registers no such command (DiagnosticsImpl),
+/// and the server's terminal is whatever reaches the Executive, so there
+/// is no keyboard map to draw.
 fn terminal(s: &mut Session) -> Outcome {
     let mut pattern = String::new();
     for row in 0..8u8 {
