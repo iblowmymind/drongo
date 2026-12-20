@@ -337,8 +337,8 @@ fn interserver_remote_create_mailbox_makes_the_mailbox_the_clearinghouse_names()
 }
 
 /// ForwardMessage version 3's arguments: [server, SLInfo [Name, length
-/// hint, Postmark, Recipient, CARDINAL, enumeration, BOOLEAN], AuthPair,
-/// immediate source].
+/// hint, Postmark [RName, Time], MessageID (five words), CARDINAL,
+/// enumeration, BOOLEAN], AuthPair, immediate source].
 fn forward_args(server: &Name, hint: u32) -> Vec<u8> {
     let mut w = Writer::default();
     server.write(&mut w);
@@ -347,12 +347,64 @@ fn forward_args(server: &Name, hint: u32) -> Vec<u8> {
     w.word(0);
     Name::new("Other Mail", "Dunnock", "Xerox").write(&mut w);
     w.long(0x9d00_0000);
-    w.word(0);
-    Name::new("John Smith", "Dunnock", "Xerox").write(&mut w);
-    w.word(1).word(0).word(0).word(0).bool(false);
+    for x in [0x4D53, 0, 0, 0, 7] {
+        w.word(x);
+    }
+    w.word(0xffff).word(1).bool(false);
     agent(&mut w, "Tom Sawyer", "fence");
     w.word(1);
     w.done()
+}
+
+/// SLInfo's fourth field is a MessageID, five words (`DescribeSLInfo`
+/// +0x14 takes MailTransportCourier item 5, `DescribeMessageID`, in a
+/// 12-byte slot; a Recipient takes 16): a Mail Service's ForwardMessage
+/// whose message ID starts with "MS" is read and answered.
+#[test]
+fn interserver_forward_message_reads_slinfo_with_a_message_id() {
+    let s = service("isid");
+    let me = s.dir.server.clone();
+    assert!(matches!(s.call_interserver(3, 2, &forward_args(&me, 100)), Outcome::ReceiveBulk(_)));
+    let other = Name::new("Elsewhere", "Dunnock", "Xerox");
+    assert_eq!(returned(s.call_interserver(3, 2, &forward_args(&other, 100))), [0, 10]);
+}
+
+/// ForwardMessage version 2's arguments (`MSInterserverBC.DescribeArguments`
+/// 0x22): [AuthPair, sender's server, server, length hint, postmark
+/// server, postmark time, MessageID, old encoded list, source].
+fn forward2_args(server: &Name, hint: u32, source: bool) -> Vec<u8> {
+    let mut w = Writer::default();
+    agent(&mut w, "Tom Sawyer", "fence");
+    Name::new("Other Mail", "Dunnock", "Xerox").write(&mut w);
+    server.write(&mut w);
+    w.long(hint);
+    Name::new("Other Mail", "Dunnock", "Xerox").write(&mut w);
+    w.long(0x9d00_0000);
+    for x in [0x4D53, 0, 0, 0, 7] {
+        w.word(x);
+    }
+    // The inbasket envelope `ForwardMsgToOldServer` sends: [1000: [0]].
+    w.word(1).long(1000).word(1).word(0);
+    if source {
+        w.word(1);
+    }
+    w.done()
+}
+
+/// Version 2 ForwardMessage is read to its end: another server's name is
+/// 10, a length hint past the limit 22 (`MSInterserverBCImpl`'s
+/// `DoForwardMessage` checks both as version 3 does), and otherwise the
+/// stream, whose segment framing is not known, is refused (2); arguments
+/// that stop short are invalid.
+#[test]
+fn interserver_version_2_forward_message_is_read_and_refused() {
+    let s = service("isf2");
+    let me = s.dir.server.clone();
+    let other = Name::new("Elsewhere", "Dunnock", "Xerox");
+    assert_eq!(returned(s.call_interserver(2, 2, &forward2_args(&other, 100, true))), [0, 10]);
+    assert_eq!(returned(s.call_interserver(2, 2, &forward2_args(&me, 64 << 20, true))), [0, 22]);
+    assert_eq!(returned(s.call_interserver(2, 2, &forward2_args(&me, 100, true))), [0, 2]);
+    assert_eq!(s.call_interserver(2, 2, &forward2_args(&me, 100, false)), Outcome::Reject(Reject::InvalidArguments));
 }
 
 /// `ReceiveForwardedMsg`, `CopyStream`: the forwarded stream is the

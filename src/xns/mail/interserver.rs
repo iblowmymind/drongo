@@ -7,8 +7,8 @@
 //!
 //! Drongo serves QueryUp, SendCacheFlush, RemoteCreateMailbox and version 3
 //! ForwardMessage, delivering what another Mail Service forwards to
-//! mailboxes here; version 2 ForwardMessage is refused after its name
-//! check, its further arguments not being read.
+//! mailboxes here; version 2 ForwardMessage is decoded and answered as
+//! version 3 is up to taking its stream, which it refuses.
 
 use super::super::courier::{Bulk, Finish, Malformed, Outcome, Reader, Reject, Writer};
 use std::sync::Arc;
@@ -32,6 +32,11 @@ pub const TOO_LONG: u16 = 22;
 pub const CREATED: u16 = 0;
 pub const POLICY_REFUSED: u16 = 1;
 pub const FAILED: u16 = 2;
+
+/// A MessageID's length in words (`DescribeMessageID`: ten bytes).
+const MESSAGE_ID_WORDS: usize = 5;
+/// The most items of version 2's old encoded list (`DescribeOldEncodedList`).
+const OLD_ENVELOPE_ITEMS: usize = 500;
 
 /// Whether a procedure goes over the Packet Exchange on the mail socket
 /// (`MSInterserverImpl.ExpeditedCheck`: QueryUp and SendCacheFlush in both
@@ -83,7 +88,8 @@ impl Service {
 
     /// ForwardMessage, version 3: [server, SLInfo, AuthPair, source]
     /// (`DescribeForwardArgs`; SLInfo by `DescribeSLInfo`: [Name, LONG
-    /// length hint, Postmark, Recipient, CARDINAL, enumeration, BOOLEAN]).
+    /// length hint, Postmark [RName, Time], MessageID (five words,
+    /// MailTransportCourier item 5), CARDINAL, enumeration, BOOLEAN]).
     /// `DoForwardMessage`: a first name that is not this server is 10, a
     /// length hint past what the service takes 22, otherwise 0 once the
     /// stream is in: the forwarded recipients (`SLName`s up to an empty
@@ -95,9 +101,9 @@ impl Service {
         let hint = r.long()?;
         super::read_rname(r)?;
         r.long()?;
-        super::read_rname(r)?;
-        r.word()?;
-        r.word()?;
+        for _ in 0..MESSAGE_ID_WORDS {
+            r.word()?;
+        }
         r.word()?;
         r.word()?;
         r.bool()?;
@@ -192,16 +198,46 @@ impl Service {
         self.store.post(&originator, contents_type, &w.done(), &parts, &to).map_err(|_| Malformed)
     }
 
-    /// ForwardMessage, version 2: [AuthPair, sender's server, server,
-    /// length hint, ...]; the second name must be this server
-    /// (`MSInterserverBCImpl.DoForwardMessage`).
+    /// ForwardMessage, version 2 (`MSInterserverBC.DescribeArguments`
+    /// 0x22): [AuthPair, sender's server, server, LONG length hint,
+    /// postmark server, LONG postmark time, MessageID (five words), an
+    /// old encoded list (SEQUENCE of [LONG type, SEQUENCE OF UNSPECIFIED],
+    /// at most 500, `DescribeOldEncodedList`), source].  `DoForwardMessage`
+    /// answers 10 when the second name is not this server and 22 for a
+    /// length hint past the limit, as version 3 does.  The stream (the
+    /// recipients' names in `XStream`'s counted segments, then the old
+    /// envelope and the old content, `OldEnvelopeAndContentsToNew`) is not
+    /// taken: the segment framing is `XStreamImpl`'s, not in the sources
+    /// read, so the rest is refused (2).
     fn forward2(&self, r: &mut Reader) -> Result<Outcome, Malformed> {
         r.word()?;
         r.words()?;
         r.words()?;
         Name::read(r)?;
         let server = Name::read(r)?;
-        Ok(Outcome::Return(Writer::default().word(if self.is_this_server(&server) { REFUSED } else { NOT_THIS_SERVER }).done()))
+        let hint = r.long()?;
+        Name::read(r)?;
+        r.long()?;
+        for _ in 0..MESSAGE_ID_WORDS {
+            r.word()?;
+        }
+        let items = r.word()?;
+        if usize::from(items) > OLD_ENVELOPE_ITEMS {
+            return Err(Malformed);
+        }
+        for _ in 0..items {
+            r.long()?;
+            r.words()?;
+        }
+        r.bulk()?;
+        let answer = if !self.is_this_server(&server) {
+            NOT_THIS_SERVER
+        } else if hint as usize > crate::mail::MAX_MESSAGE {
+            TOO_LONG
+        } else {
+            REFUSED
+        };
+        Ok(Outcome::Return(Writer::default().word(answer).done()))
     }
 
     /// RemoteCreateMailbox [name, NetworkAddress, AuthPair]
