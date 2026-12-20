@@ -169,6 +169,8 @@ pub struct Server {
     /// The Executives opened since the server started, the latest
     /// MAX_SESSIONS of them.
     execs: Mutex<std::collections::VecDeque<Arc<ExecInfo>>>,
+    /// Executives opened through the management API.
+    pub api_executives: crate::api::terminal::Terminals,
     /// The server itself, for the sessions it starts (GAP).
     me: Weak<Server>,
     /// How Stop Server can end this server, when what runs it lets it.
@@ -264,6 +266,7 @@ impl Server {
             started: now_unix(),
             state: Mutex::new(State { run: BTreeMap::new(), attachment: Attachment::Detached("starting".into()), attached: None, attached_with: Default::default(), held: startup == Startup::Interrupted }),
             execs: Mutex::new(std::collections::VecDeque::new()),
+            api_executives: crate::api::terminal::Terminals::default(),
             me: me.clone(),
             stop: Mutex::default(),
         });

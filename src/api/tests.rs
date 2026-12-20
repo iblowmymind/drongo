@@ -379,3 +379,39 @@ fn printers_fonts_boot_files_and_mail_are_managed_with_base64_payloads() {
     let m = call(&s, &admin, "mail.messages", json!({"mailbox": "Ada"}));
     assert_eq!((&m["result"][0]["originator"], &m["result"][0]["bytes"]), (&json!("Babbage:Drongo:Xerox"), &json!(5)), "{m}");
 }
+
+#[test]
+fn an_open_executive_takes_answers_to_a_commands_questions_in_later_calls() {
+    let s = server("exec-open");
+    let admin = token(&s, "Admin", Scope::Admin);
+    let r = call(&s, &admin, "executive.open", json!({}));
+    let id = r["result"]["id"].as_u64().unwrap();
+    assert_eq!(r["result"]["output"], json!("!"), "an enabled prompt");
+    let r = call(&s, &admin, "executive.send", json!({"id": id, "keys": "start trace\r"}));
+    let out = r["result"]["output"].as_str().unwrap();
+    assert!(out.contains("Enter choice number:"), "the question waits for its answer: {out}");
+    let r = call(&s, &admin, "executive.send", json!({"id": id, "keys": "2\r"}));
+    let out = r["result"]["output"].as_str().unwrap();
+    assert!(out.contains("2\n"), "the answer is echoed by the Executive: {out:?}");
+    assert!(!out.contains(" ?"), "the answer is not taken as a command: {out}");
+    assert!(out.ends_with('!'), "back at the prompt: {out}");
+    assert_eq!(r["result"]["open"], json!(true));
+    call(&s, &admin, "executive.close", json!({"id": id}));
+    let r = call(&s, &admin, "executive.read", json!({"id": id}));
+    assert!(r["error"]["message"].as_str().unwrap().contains("no such Executive"), "{r}");
+}
+
+#[test]
+fn an_open_executive_hides_a_typed_password_and_belongs_to_its_token() {
+    let s = server("exec-hidden");
+    let admin = token(&s, "Admin", Scope::Admin);
+    let other = token(&s, "Other", Scope::Admin);
+    let id = call(&s, &admin, "executive.open", json!({}))["result"]["id"].as_u64().unwrap();
+    let r = call(&s, &other, "executive.send", json!({"id": id, "keys": "list services\r"}));
+    assert!(r["error"].is_object(), "another token cannot type into it: {r}");
+    call(&s, &admin, "executive.send", json!({"id": id, "keys": "logoff\r"}));
+    let r = call(&s, &admin, "executive.send", json!({"id": id, "keys": "logon\rSomeone\rsecret\r"}));
+    let out = r["result"]["output"].as_str().unwrap();
+    assert!(out.contains("Password:  ******"), "stars for the password: {out}");
+    assert!(!out.contains("secret"), "{out}");
+}

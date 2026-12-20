@@ -193,6 +193,10 @@ pub static METHODS: &[Method] = &[
     m("tokens.create", Scope::Admin, "Make a token {name, scope}; the secret is shown once.", tokens_create),
     m("tokens.delete", Scope::Admin, "Take a token away {name}.", tokens_delete),
     m("executive.run", Scope::Admin, "Type into an enabled Executive and return what it shows {input}.", executive_run),
+    m("executive.open", Scope::Admin, "Open an enabled Executive that stays between calls; returns {id, output}.", executive_open),
+    m("executive.send", Scope::Admin, "Type keys into an open Executive (RETURN ends a line) and return what it shows {id, keys, wait? (ms)} -> {output, open}.", executive_send),
+    m("executive.read", Scope::Admin, "What an open Executive has shown since the last call, waiting up to wait ms (default 250) {id, wait?} -> {output, open}.", executive_read),
+    m("executive.close", Scope::Admin, "Log off an open Executive {id}.", executive_close),
 ];
 
 /// Call a method as a token.
@@ -205,7 +209,9 @@ pub fn dispatch(server: &Arc<Server>, token: &Token, method: &str, params: &Valu
         return Err(bad("params must be an object"));
     }
     let r = (m.run)(&Call { server, token, params });
-    if m.scope > Scope::Read {
+    // An open Executive's keys and screens are not logged one by one:
+    // its opening and closing are, and its commands as at any Executive.
+    if m.scope > Scope::Read && !matches!(m.name, "executive.send" | "executive.read") {
         let outcome = match &r {
             Ok(_) => "done".to_string(),
             Err(f) => format!("refused: {}", f.message),
@@ -998,4 +1004,54 @@ fn executive_run(c: &Call) -> Result<Value, Fault> {
         s.run();
     }
     Ok(json!({"output": t.out}))
+}
+
+/// How long `executive.open`, `send` and `read` wait for output.
+const EXEC_WAIT: std::time::Duration = std::time::Duration::from_millis(250);
+
+fn terminal_fault(r: super::terminal::Refusal) -> Fault {
+    use super::terminal::Refusal;
+    match r {
+        Refusal::TooMany => Fault::new(REFUSED, format!("at most {} Executives can be open through the API at once", super::terminal::MAX_OPEN)),
+        Refusal::NoSuchSession => bad("no such Executive: it was closed or logged off"),
+        Refusal::CannotStart(e) => Fault::new(REFUSED, format!("cannot open an Executive: {e}")),
+    }
+}
+
+fn exec_id(c: &Call) -> Result<u64, Fault> {
+    c.number("id")?.ok_or_else(|| bad("\"id\" (a number) is required"))
+}
+
+/// How long to wait for output: `wait` milliseconds (at most 1000),
+/// else EXEC_WAIT.
+fn exec_wait(c: &Call) -> Result<std::time::Duration, Fault> {
+    Ok(c.number("wait")?.map_or(EXEC_WAIT, |ms| std::time::Duration::from_millis(ms.min(1000))))
+}
+
+fn shown(s: super::terminal::Shown) -> Value {
+    json!({"output": s.output, "open": s.open})
+}
+
+fn executive_open(c: &Call) -> Result<Value, Fault> {
+    let t = &c.server.api_executives;
+    let id = t.open(c.server, &c.token.name).map_err(terminal_fault)?;
+    let s = t.read(id, &c.token.name, EXEC_WAIT).map_err(terminal_fault)?;
+    Ok(json!({"id": id, "output": s.output, "open": s.open}))
+}
+
+fn executive_send(c: &Call) -> Result<Value, Fault> {
+    let keys = c.text("keys")?;
+    if keys.len() > super::terminal::MAX_KEYS {
+        return Err(bad(format!("\"keys\" is at most {} bytes", super::terminal::MAX_KEYS)));
+    }
+    c.server.api_executives.send(exec_id(c)?, &c.token.name, keys, exec_wait(c)?).map(shown).map_err(terminal_fault)
+}
+
+fn executive_read(c: &Call) -> Result<Value, Fault> {
+    c.server.api_executives.read(exec_id(c)?, &c.token.name, exec_wait(c)?).map(shown).map_err(terminal_fault)
+}
+
+fn executive_close(c: &Call) -> Result<Value, Fault> {
+    c.server.api_executives.close(exec_id(c)?, &c.token.name).map_err(terminal_fault)?;
+    Ok(json!({}))
 }
