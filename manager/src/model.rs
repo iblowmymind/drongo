@@ -239,6 +239,11 @@ pub struct Printer {
     /// printers had a model sends none, and has only the 4045.
     #[serde(default = "laser_4045")]
     pub model: String,
+    /// When a banner page goes before a document: "copy" (before every
+    /// copy), "set" (before every set of copies) or "none"; None from a
+    /// server too old to say.
+    #[serde(default)]
+    pub banner: Option<String>,
     pub pending: u64,
 }
 

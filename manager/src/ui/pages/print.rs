@@ -134,6 +134,15 @@ fn substitution_label(substitution: &str) -> String {
     }
 }
 
+/// A banner setting's label; the code sent to the server stays as it is.
+fn banner_label(code: &str) -> String {
+    match code {
+        "copy" => t!("print-banner-copy"),
+        "none" => t!("print-banner-none"),
+        _ => t!("print-banner-set"),
+    }
+}
+
 fn printer_card(ui: &mut egui::Ui, here: &mut Here, st: &mut State, p: &Printer) {
     let sel = st.printer.as_deref() == Some(p.name.as_str());
     let v = ui.visuals().clone();
@@ -202,6 +211,21 @@ fn printer_card(ui: &mut egui::Ui, here: &mut Here, st: &mut State, p: &Printer)
                     here.change(t!("print-set-substitution", name = p.name, fonts = substitution_label(&f)), "print.printer.set", json!({"name": p.name, "substitution": f}));
                 }
             });
+            // The PS Executive's Set Banner: before every copy, before every
+            // set of copies, or none.  A server too old to say shows none.
+            if let Some(banner) = &p.banner {
+                widgets::row(ui, &t!("print-row-banner"), |ui| {
+                    let mut b = banner.clone();
+                    egui::ComboBox::from_id_salt(("banner", &p.name)).selected_text(banner_label(&b)).show_ui(ui, |ui| {
+                        for x in ["copy", "set", "none"] {
+                            ui.selectable_value(&mut b, x.to_string(), banner_label(x));
+                        }
+                    });
+                    if &b != banner && here.may("print.printer.set") {
+                        here.change(t!("print-set-banner", name = p.name, banner = banner_label(&b)), "print.printer.set", json!({"name": p.name, "banner": b}));
+                    }
+                });
+            }
             // Kept by the manager, not the server: what this computer does
             // with each document the printer finishes.
             widgets::row(ui, &t!("print-row-default-action"), |ui| {

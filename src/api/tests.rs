@@ -568,3 +568,19 @@ fn server_stop_stops_the_server_as_stop_server_does() {
     assert_eq!(r["result"], Value::Null, "{r}");
     assert!(s.stop_requested());
 }
+
+/// Rule: a printer's banner page (Set Banner) is read and set through the
+/// API as copy, set or none.
+#[test]
+fn a_printers_banner_page_is_read_and_set_through_the_api() {
+    let s = server("banner");
+    let admin = token(&s, "Admin", Scope::Admin);
+    s.spool.add_printer("Laser:Drongo:Xerox").unwrap();
+    let banner = |s: &Arc<Server>| call(s, &admin, "print.printers", Value::Null)["result"].as_array().unwrap().iter().find(|p| p["name"] == "Laser:Drongo:Xerox").unwrap()["banner"].clone();
+    assert_eq!(banner(&s), "set", "a new printer bans every set of copies");
+    let r = call(&s, &admin, "print.printer.set", json!({"name": "Laser:Drongo:Xerox", "banner": "none"}));
+    assert_eq!(r["result"], Value::Null, "{r}");
+    assert_eq!(banner(&s), "none");
+    let r = call(&s, &admin, "print.printer.set", json!({"name": "Laser:Drongo:Xerox", "banner": "sometimes"}));
+    assert!(r["error"].is_object(), "{r}");
+}

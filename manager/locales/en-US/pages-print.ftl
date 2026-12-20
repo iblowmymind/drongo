@@ -110,6 +110,14 @@ print-stop-button = Stop
 print-stopped-printing = Stopped printing on { $name }
 print-stopped-queuing = Stopped queuing on { $name }
 
+## A printer's banner page, as the PS Executive's Set Banner offers it.
+print-row-banner = Banner page
+print-banner-copy = For every copy of a document
+print-banner-set = For every set of copies of a document
+print-banner-none = Suppressed
+# $banner is the setting's label.
+print-set-banner = Set { $name }'s banner page to { $banner }
+
 ## A printer's default action: what this computer does with each document it finishes.
 print-row-default-action = Default printer action
 print-default-action-hint = What this computer does with each document the printer finishes, while the manager is open.

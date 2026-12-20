@@ -162,7 +162,8 @@ impl Banner {
         }
     }
 
-    fn code(self) -> &'static str {
+    /// As the management API names it.
+    pub fn code(self) -> &'static str {
         match self {
             Banner::EveryCopy => "copy",
             Banner::EverySet => "set",
