@@ -72,6 +72,10 @@ fn an_ibm_3270_host_is_added_on_an_sna_port_as_the_booklets_screens_ask_and_regi
     let dev = Name::new("Development", "Drongo", "Xerox");
     let item = srv.chs.retrieve_item(&dev, property::IBM3270_HOST).unwrap().1;
     assert_eq!(crate::chs::item_string(&item).as_deref(), Some("First Floor, Rm 202"));
+    // ibm3270HostData: one controller at 193 with 4 ports, SDLC (0),
+    // English (US) as Services numbers it (0), every port open.
+    let data = srv.chs.retrieve_item(&dev, property::IBM3270_HOST_DATA).unwrap().1;
+    assert_eq!(data, [1, 193, 4, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
     assert_eq!(srv.ecs.port("Sna:Drongo:Xerox").unwrap().map(|p| crate::ecs::data_item(&p)[1]), Some(5), "the port belongs to ibm3270Host");
 }
 
@@ -82,15 +86,19 @@ fn a_bsc_host_asks_no_dial_up_and_takes_controller_addresses_up_to_31() {
     // A BSC port: full duplex, 9600; no encoding or dialer questions.
     let out = run(&srv, "external communication service\radd rs232c port\rPort1\rlocal port supporting 3270 BSC to host\r5\r1\r2\r1\r13\ry\rn\r");
     assert!(!out.contains("encodes data using") && !out.contains("autodialer"), "{out}");
-    let typed = "external communication service\radd ibm 3270 host\rEngineering\rIBM Host entry for 3270 BSC use\r1\r32\r1\r\r8\ry\rn\rMarketing\rMarketing\rResearch:R&D\r\r\r\r\r\r9\ry\rn\r\ry\rn\rlist ibm 3270 hosts\r";
+    let typed = "external communication service\radd ibm 3270 host\rEngineering\rIBM Host entry for 3270 BSC use\r1\r32\r1\r2\r8\ry\rn\rMarketing\rMarketing\rResearch:R&D\r\r\r\r\r\r9\ry\rn\r\ry\rn\rlist ibm 3270 hosts\r";
     let out = run(&srv, typed);
     assert!(!out.contains("dial-up"), "{out}");
     assert!(out.contains("Enter the Emulated 3276 Controller's address (0-31)"), "{out}");
-    assert!(out.contains("Size of buffers to IBM 3270 Host (60..512)"), "{out}");
+    // BSC buffers are a choice of three sizes, not a number.
+    assert!(out.contains("        Size of buffers to IBM 3270 Host\n        1    128\n        2    256\n        3    512\n        Enter choice number: "), "{out}");
     assert!(out.contains("Enter the name of the group allowed access to port 7"), "{out}");
     assert!(out.contains("Link Type   BSC\n"), "{out}");
     let h = srv.ecs.host(Family::Ibm3270, "Engineering:Drongo:Xerox").unwrap().unwrap();
-    assert_eq!((h.controllers[0].address, h.controllers[0].buffer, h.controllers[0].group(2)), (1, 265, "Research:R&D"));
+    assert_eq!((h.controllers[0].address, h.controllers[0].buffer, h.controllers[0].group(2)), (1, 256, "Research:R&D"));
+    // ibm3270HostData: link type 1 (BSC), English (US) as Services' 0.
+    let data = srv.chs.retrieve_item(&Name::new("Engineering", "Drongo", "Xerox"), property::IBM3270_HOST_DATA).unwrap().1;
+    assert_eq!(data[..6], [1, 1, 8, 1, 0, 8], "{data:?}");
 }
 
 #[test]
@@ -154,4 +162,49 @@ fn every_family_has_its_own_commands_and_the_later_ones_keep_their_words() {
         assert!(out.contains(want), "{want:?} in {out}");
     }
     assert!(!out.contains("Clearinghouse update complete"), "no CHEntries property for NEC hosts: {out}");
+}
+
+/// A Siemens 9750 MSV1 port on local line 4: no autodialer, nrz, marks,
+/// full duplex, 9600 bps.
+const MSV_PORT: &str = "add rs232c port\rMsv\rMSV1 line\r6\r1\r4\rn\r1\r1\r1\r13\ry\rn\r";
+
+#[test]
+fn a_siemens_9750_host_takes_addresses_0_to_7_one_buffer_size_and_is_registered_with_its_controllers() {
+    let srv = server("siemens");
+    srv.stop_service(Service::ExternalCommunication).unwrap();
+    run(&srv, &format!("external communication service\r{MSV_PORT}"));
+    // Munich, through Msv, leased: a controller at 5 (9 refused), 3 ports,
+    // Marketing on port 0, English (US); another at 6 with 1 port,
+    // Austrian.
+    let typed = "external communication service\radd siemens 9750 host\rMunich\rBS2000\r1\rn\r9\r5\r\r3\ry\rn\rMarketing\r\r\r9\ry\ry\r6\r\r1\rn\r1\ry\rn\ry\rn\rlist siemens 9750 hosts\r";
+    let out = run(&srv, typed);
+    for want in [
+        "9\nPlease try again.\nEnter the Emulated 8171 Controller's address (0-7):",
+        "        Size of buffers to Siemens 9750 Host\n        1    256\n        Enter choice number: 1\n",
+        "Clearinghouse update complete\nDone.  Munich (Siemens 9750 Host) added.\n",
+        "Name   Munich\nDescription   BS2000\nDomain name   Drongo\nOrganization name   Xerox\nController Address: 5\nNumber of Ports on Controller: 3\nLanguage: English (US)\nRS232C port: Msv\nLink Type: Siemens 8171 Emulation Protocol\nBuffer Size: 256\nfor port 0: Marketing:Drongo:Xerox\nController Address: 6\n",
+    ] {
+        assert!(out.contains(want), "{want:?} in {out}");
+    }
+    assert!(!out.contains("XID") && !out.contains("(60-512)") && !out.contains("Link Type   SDLC/SNA"), "{out}");
+    let h = srv.ecs.host(Family::Siemens9750, "Munich:Drongo:Xerox").unwrap().unwrap();
+    assert_eq!((h.controllers[0].address, h.controllers[0].buffer, h.controllers[1].address), (5, 256, 6));
+
+    // siemens9750HostData: two controllers, each address, ports, link
+    // type 0FFFFH, language in Services' numbering (English (US) 0,
+    // Austrian 1), then each port's word and group.
+    let mut w = crate::xns::courier::Writer::default();
+    w.word(2).word(5).word(3).word(0xffff).word(0).word(3);
+    w.word(0);
+    Name::new("Marketing", "Drongo", "Xerox").write(&mut w);
+    for _ in 0..2 {
+        w.word(0);
+        Name::default().write(&mut w);
+    }
+    w.word(6).word(1).word(0xffff).word(1).word(1).word(0);
+    Name::default().write(&mut w);
+    let want: Vec<u16> = w.done().chunks(2).map(|c| u16::from_be_bytes([c[0], c[1]])).collect();
+    let munich = Name::new("Munich", "Drongo", "Xerox");
+    assert_eq!(srv.chs.retrieve_item(&munich, property::SIEMENS_9750_HOST_DATA).unwrap().1, want);
+    assert_eq!(crate::chs::item_string(&srv.chs.retrieve_item(&munich, property::SIEMENS_9750_HOST).unwrap().1).as_deref(), Some("BS2000"));
 }

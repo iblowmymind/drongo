@@ -93,6 +93,16 @@ impl Family {
         }
     }
 
+    /// The property its hosts' controllers are registered under
+    /// (ibm3270HostData, siemens9750HostData), where it has one.
+    pub fn data_property(self) -> Option<u32> {
+        match self {
+            Family::Ibm3270 => Some(crate::chs::property::IBM3270_HOST_DATA),
+            Family::Siemens9750 => Some(crate::chs::property::SIEMENS_9750_HOST_DATA),
+            Family::Fujitsu6650 | Family::Hitachi560 | Family::Nec6300 | Family::Univac50 => None,
+        }
+    }
+
     /// Whether its commands are the Services 11 IBM and Siemens ones
     /// (Assign ... Default Host, List ... Hosts) rather than the later
     /// Japanese families' (Assign ... Host, List ... Host).
@@ -136,6 +146,73 @@ pub const LANGUAGES: [&str; 27] = [
 /// English (US), which the booklet says to choose unless told otherwise.
 pub const ENGLISH_US: u8 = 8;
 
+/// The languages in Services' own numbering, as a controller's language
+/// word holds it in the Clearinghouse and List reads it back
+/// (ECServiceConfig's List switch): English (US) is 0, and anything past
+/// Spanish Speaking and English (UK) is Japanese (Kanji).
+pub const SERVICES_LANGUAGES: [&str; 27] = [
+    "English (US)",
+    "Austrian",
+    "Austrian (Alternate)",
+    "German",
+    "German (Alternate)",
+    "Belgian",
+    "Brazilian",
+    "Canadian (French)",
+    "Danish",
+    "Danish (Alternate)",
+    "Norwegian",
+    "Norwegian (Alternate)",
+    "Finnish",
+    "Finnish (Alternate)",
+    "Swedish",
+    "Swedish (Alternate)",
+    "French",
+    "International",
+    "Italian",
+    "Japanese (English)",
+    "Japanese (Kana)",
+    "Portugese",
+    "Spanish",
+    "Spanish (Alternate)",
+    "Spanish Speaking",
+    "English (UK)",
+    "Japanese (Kanji)",
+];
+
+/// A language (an index into LANGUAGES) as Services numbers it.
+pub fn services_language(language: u8) -> u16 {
+    let name = LANGUAGES.get(usize::from(language)).copied().unwrap_or("English (US)");
+    SERVICES_LANGUAGES.iter().position(|l| *l == name).map_or(0, |i| i as u16)
+}
+
+/// The sizes of buffers to an IBM 3270 host on a BSC line, as Services
+/// offers them (a choice, not a number).
+pub const BSC_BUFFERS: [u16; 3] = [128, 256, 512];
+/// The one size of buffers to a Siemens 9750 host.
+pub const SIEMENS_BUFFER: u16 = 256;
+/// The addresses of an emulated Siemens 8171 controller.
+pub const SIEMENS_ADDRESSES: std::ops::RangeInclusive<u8> = 0..=7;
+
+/// A controller's link type word in the Clearinghouse: 0 SDLC/SNA, 1 BSC;
+/// a Siemens controller keeps 0FFFFH, which List shows as the Siemens
+/// 8171 Emulation Protocol.
+pub fn link_word(f: Family, bsc: bool) -> u16 {
+    match f {
+        Family::Siemens9750 => 0xffff,
+        _ => u16::from(bsc),
+    }
+}
+
+/// What List shows for a link type word.
+pub fn link_text(word: u16) -> &'static str {
+    match word {
+        0 => "SDLC/SNA",
+        1 => "BSC",
+        _ => "Siemens 8171 Emulation Protocol",
+    }
+}
+
 /// The buffer sizes a host takes (PU MAXDATA), and the usual one.
 pub const BUFFERS: std::ops::RangeInclusive<u16> = 60..=512;
 pub const USUAL_BUFFER: u16 = 265;
@@ -147,7 +224,7 @@ pub const MAX_CONTROLLERS: usize = 16;
 /// One emulated cluster controller of a host.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Controller {
-    /// BSC: 0-31; SDLC: the station address, 1-255.
+    /// BSC: 0-31; SDLC: the station address, 1-255; a Siemens 8171: 0-7.
     pub address: u8,
     /// A switched SDLC line's exchange identification (PU IDNUM), in hex.
     pub xid: String,
@@ -391,10 +468,36 @@ impl Sessions {
     }
 }
 
+/// A host's controllers as ibm3270HostData (20002) and
+/// siemens9750HostData (20003) hold them, the layout Services writes
+/// (ECServiceConfig's IBM and Siemens host utilities, described by
+/// CHEntriesImpl): a sequence of controllers, each its address, its number
+/// of ports, its link type word, its language in Services' numbering, then
+/// a sequence of its ports, each a word (0: Services' meaning of it was
+/// not found) and the group allowed on the port (an empty name for
+/// everyone).  `bsc` says whether the host's port is a BSC line.
+pub fn data_item(h: &Host, bsc: bool) -> Vec<u16> {
+    let n = crate::chs::Name::parse(&h.name, &crate::chs::Name::default());
+    let mut w = crate::xns::courier::Writer::default();
+    w.word(h.controllers.len() as u16);
+    for c in &h.controllers {
+        w.word(u16::from(c.address)).word(u16::from(c.ports)).word(link_word(h.family, bsc)).word(services_language(c.language));
+        w.word(u16::from(c.ports));
+        for p in 0..c.ports {
+            w.word(0);
+            let g = c.group(p);
+            let group = if g.is_empty() { crate::chs::Name::default() } else { crate::chs::Name::parse(g, &crate::chs::Name::new("", &n.domain, &n.organization)) };
+            group.write(&mut w);
+        }
+    }
+    w.done().chunks(2).map(|c| u16::from_be_bytes([c[0], *c.get(1).unwrap_or(&0)])).collect()
+}
+
 /// Register a host in the Clearinghouse, under its family's property
-/// with its description, and this server's address (where its sessions
-/// are had).  Families with no property are kept only here.
-pub fn register(chs: &crate::chs::Database, h: &Host, at: crate::xns::idp::Addr) -> crate::chs::Result<()> {
+/// with its description, its controllers (`data_item`) and this server's
+/// address (where its sessions are had).  Families with no property are
+/// kept only here.
+pub fn register(chs: &crate::chs::Database, h: &Host, bsc: bool, at: crate::xns::idp::Addr) -> crate::chs::Result<()> {
     let Some(property) = h.family.property() else { return Ok(()) };
     let n = crate::chs::Name::parse(&h.name, &crate::chs::Name::default());
     chs.create_organization(&n.organization)?;
@@ -403,6 +506,9 @@ pub fn register(chs: &crate::chs::Database, h: &Host, at: crate::xns::idp::Addr)
         chs.create_object(&n)?;
     }
     chs.set_item(&n, property, &crate::chs::string_item(&h.description))?;
+    if let Some(data) = h.family.data_property() {
+        chs.set_item(&n, data, &data_item(h, bsc))?;
+    }
     chs.set_item(&n, crate::chs::property::ADDRESS_LIST, &crate::xns::address_item(at))?;
     Ok(())
 }

@@ -61,3 +61,15 @@ fn stored_controllers_out_of_range_are_left_out() {
     assert!(phone_ok("9#5551212*") && !phone_ok("555-1212") && !phone_ok(""));
     assert!(xid_ok("054fd") && !xid_ok("05G") && !xid_ok(""));
 }
+
+#[test]
+fn languages_are_written_in_services_own_numbering() {
+    assert_eq!(services_language(ENGLISH_US), 0);
+    let at = |name: &str| LANGUAGES.iter().position(|l| *l == name).unwrap() as u8;
+    assert_eq!(services_language(at("Austrian")), 1);
+    assert_eq!(services_language(at("Danish")), 8);
+    assert_eq!(services_language(at("English (UK)")), 25);
+    assert_eq!(services_language(at("Japanese (Kanji)")), 26);
+    assert!(LANGUAGES.iter().all(|l| SERVICES_LANGUAGES.contains(l)), "the same 27 languages");
+    assert_eq!((link_text(link_word(Family::Ibm3270, false)), link_text(link_word(Family::Ibm3270, true)), link_text(link_word(Family::Siemens9750, false))), ("SDLC/SNA", "BSC", "Siemens 8171 Emulation Protocol"));
+}

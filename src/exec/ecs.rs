@@ -526,7 +526,8 @@ fn verify(s: &mut Session) -> Outcome {
     for f in crate::ecs::hosts::Family::ALL {
         for h in s.server.ecs.hosts(f).unwrap_or_default().into_iter().filter(|_| f.property().is_some()) {
             s.say(&format!("Attempting to update entry for {} Host, {}.", f.name(), h.name))?;
-            if let Err(e) = crate::ecs::hosts::register(&s.server.chs, &h, s.server.courier_address()) {
+            let bsc = s.server.ecs.port(&h.port).ok().flatten().is_some_and(|p| p.usage == crate::ecs::BSC);
+            if let Err(e) = crate::ecs::hosts::register(&s.server.chs, &h, bsc, s.server.courier_address()) {
                 s.say(&format!("Name could not be updated in Clearinghouse: Clearinghouse reports {}", super::chs::problem(&e)))?;
             }
         }

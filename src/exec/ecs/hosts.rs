@@ -9,7 +9,7 @@
 
 use super::super::{Access, Command, Outcome, Session, Stop};
 use crate::catalog::Service;
-use crate::ecs::hosts::{self, Controller, Family, Host, BUFFERS, LANGUAGES, PORTS};
+use crate::ecs::hosts::{self, Controller, Family, Host, BSC_BUFFERS, BUFFERS, LANGUAGES, PORTS, SIEMENS_ADDRESSES, SIEMENS_BUFFER};
 use crate::ecs::{Port, BSC};
 use crate::server::Run;
 
@@ -178,11 +178,28 @@ fn ask_controller(s: &mut Session, f: Family, bsc: bool, dial_up: bool, was: &Co
         } else {
             c.xid.clear();
         }
-        let (range, text) = if bsc { (0..=31, "0-31") } else { (1..=255, "1-255") };
-        let address = if range.contains(&was.address) { was.address } else { *range.start() };
-        c.address = number(s, &format!("Enter the {}'s address ({text})", controller(f)), range, address)?;
-        let buffers = if bsc { format!("Size of buffers to {} (60..512)", kind(f)) } else { format!("Enter the size of buffers to {} (60-512)", kind(f)) };
-        c.buffer = number(s, &buffers, BUFFERS, was.buffer)?;
+        // A Siemens 8171 is addressed 0-7 (its old address, no higher
+        // than 7, offered), a BSC controller 0-31, an SDLC one 1-255.
+        if f == Family::Siemens9750 {
+            c.address = number(s, &format!("Enter the {}'s address (0-7)", controller(f)), SIEMENS_ADDRESSES, was.address.min(*SIEMENS_ADDRESSES.end()))?;
+        } else {
+            let (range, text) = if bsc { (0..=31, "0-31") } else { (1..=255, "1-255") };
+            let address = if range.contains(&was.address) { was.address } else { *range.start() };
+            c.address = number(s, &format!("Enter the {}'s address ({text})", controller(f)), range, address)?;
+        }
+        // The buffers: Siemens offers one size, BSC three, SDLC any
+        // number from 60 to 512.
+        c.buffer = if f == Family::Siemens9750 {
+            s.choose_default(&format!("Size of buffers to {}", kind(f)), &["256"], Some(0))?;
+            SIEMENS_BUFFER
+        } else if bsc {
+            let sizes: Vec<String> = BSC_BUFFERS.iter().map(u16::to_string).collect();
+            let sizes: Vec<&str> = sizes.iter().map(String::as_str).collect();
+            let i = s.choose_default(&format!("Size of buffers to {}", kind(f)), &sizes, BSC_BUFFERS.iter().position(|b| *b == was.buffer))?;
+            BSC_BUFFERS[i]
+        } else {
+            number(s, &format!("Enter the size of buffers to {} (60-512)", kind(f)), BUFFERS, was.buffer)?
+        };
         c.ports = number(s, &format!("Enter the number of ports on the emulated {} Controller (1-8)", f.controller()), PORTS, was.ports)?;
         c.access = vec![String::new(); usize::from(c.ports)];
         if s.confirm("Is access control desired?")? {
@@ -284,7 +301,8 @@ fn save(s: &mut Session, was: Option<&Host>, h: &Host, done: &str) -> Result<boo
         return Ok(false);
     }
     if f.property().is_some() {
-        match hosts::register(&s.server.chs, h, s.server.courier_address()) {
+        let bsc = s.server.ecs.port(&h.port).ok().flatten().is_some_and(|p| p.usage == BSC);
+        match hosts::register(&s.server.chs, h, bsc, s.server.courier_address()) {
             Ok(()) => s.say("Clearinghouse update complete")?,
             Err(e) => s.say(&format!("Name could not be updated in Clearinghouse: Clearinghouse reports {}", super::super::chs::problem(&e)))?,
         }
@@ -385,14 +403,12 @@ fn list<const F: u8>(s: &mut Session) -> Outcome {
             Some(BSC) => "BSC",
             _ => "SDLC/SNA",
         };
-        let mut lines = vec![
-            format!("Name   {}", n.object),
-            format!("Description   {}", h.description),
-            format!("Domain name   {}", n.domain),
-            format!("Organization name   {}", n.organization),
-            format!("RS232C port   {}", short(&h.port)),
-            format!("Link Type   {link}"),
-        ];
+        // Siemens lists the port and the link type with each controller.
+        let siemens = f == Family::Siemens9750;
+        let mut lines = vec![format!("Name   {}", n.object), format!("Description   {}", h.description), format!("Domain name   {}", n.domain), format!("Organization name   {}", n.organization)];
+        if !siemens {
+            lines.extend([format!("RS232C port   {}", short(&h.port)), format!("Link Type   {link}")]);
+        }
         if !h.phone.is_empty() {
             lines.push(format!("Phone Number   {}", h.phone));
         }
@@ -402,7 +418,10 @@ fn list<const F: u8>(s: &mut Session) -> Outcome {
         if !h.address.is_empty() {
             lines.push(format!("Host address   {}", h.address));
         }
-        for c in &h.controllers {
+        for c in h.controllers.iter().filter(|_| siemens) {
+            lines.extend(siemens_controller(c, &h, &n));
+        }
+        for c in h.controllers.iter().filter(|_| !siemens) {
             lines.push(format!("Controller Address   {}", c.address));
             if !c.xid.is_empty() {
                 lines.push(format!("XID   {}", c.xid));
@@ -421,6 +440,27 @@ fn list<const F: u8>(s: &mut Session) -> Outcome {
         s.say("")?;
     }
     Ok(())
+}
+
+/// A Siemens controller as List Siemens 9750 Hosts gives it (ECServiceConfig's
+/// List, label and value parted by ": "): its address and ports, its
+/// language, the port, the link type and the buffer size, then each
+/// port's group ("for port 2: Marketing:Drongo:Xerox"); a port open to
+/// everyone is not listed.
+fn siemens_controller(c: &Controller, h: &Host, n: &crate::chs::Name) -> Vec<String> {
+    let mut lines = vec![
+        format!("Controller Address: {}", c.address),
+        format!("Number of Ports on Controller: {}", c.ports),
+        format!("Language: {}", LANGUAGES[usize::from(c.language).min(LANGUAGES.len() - 1)]),
+        format!("RS232C port: {}", short(&h.port)),
+        format!("Link Type: {}", hosts::link_text(hosts::link_word(h.family, false))),
+        format!("Buffer Size: {}", c.buffer),
+    ];
+    for (i, g) in c.access.iter().enumerate().filter(|(_, g)| !g.is_empty()) {
+        let g = crate::chs::Name::parse(g, &crate::chs::Name::new("", &n.domain, &n.organization));
+        lines.push(format!("for port {i}: {}:{}:{}", g.object, g.domain, g.organization));
+    }
+    lines
 }
 
 fn start<const F: u8>(s: &mut Session) -> Outcome {

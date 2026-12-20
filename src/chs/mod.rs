@@ -62,6 +62,8 @@ pub mod property {
     pub const AUTHENTICATION_SERVICE: u32 = 10016;
     pub const USER_DATA: u32 = 20000;
     pub const RS232C_DATA: u32 = 20001;
+    pub const IBM3270_HOST_DATA: u32 = 20002;
+    pub const SIEMENS_9750_HOST_DATA: u32 = 20003;
     pub const ASSOCIATED_WORKSTATION: u32 = 30005;
     pub const USER_PASSWORD: u32 = 20101;
     /// The Services 10 Boot Service and others with no CHEntries name.
