@@ -24,6 +24,12 @@ const KEPT_DIR: [u32; 4] = [CHILDREN_UNIQUELY_NAMED, DEFAULT_ACCESS_LIST, ORDERI
 /// Uninterpreted attributes SDS GetSerAttributes leaves out too: filed
 /// by and on, and 4122.
 const DROPPED: [u32; 3] = [24, 25, 0x101a];
+/// When and by whom a file was last changed and read: SDS never writes
+/// them (GetSerInterpretedAttributes) but keeps them when a serialized
+/// file carries them, as a workstation's own Serialize does: the bulk
+/// data's attributes are merged over its modification defaults
+/// (deserialize_main_file).
+const TAKEN: [u32; 4] = [MODIFIED_BY, MODIFIED_ON, READ_BY, READ_ON];
 
 /// The words of a stream of unspecified: segments, the last marked.
 pub fn write_stream(w: &mut Writer, data: &[u16]) {
@@ -129,7 +135,7 @@ pub fn deserialize(me: &Service, dir: &Node, over: &[Attribute], data: &[u8], se
 }
 
 fn make(me: &Service, dir: &Node, p: Parsed, over: &[Attribute], session: u32) -> Result<Node> {
-    let mut attrs: Vec<Attribute> = p.attrs.into_iter().filter(|a| !over.iter().any(|o| o.kind == a.kind)).filter(|a| (!matches!(a.kind, DATA_SIZE | CHECKSUM) && (KEPT.contains(&a.kind) || KEPT_DIR.contains(&a.kind))) || !interpreted(a.kind)).collect();
+    let mut attrs: Vec<Attribute> = p.attrs.into_iter().filter(|a| !over.iter().any(|o| o.kind == a.kind)).filter(|a| (!matches!(a.kind, DATA_SIZE | CHECKSUM) && (KEPT.contains(&a.kind) || KEPT_DIR.contains(&a.kind) || TAKEN.contains(&a.kind))) || !interpreted(a.kind)).collect();
     attrs.extend(over.iter().cloned());
     let node = me.create(dir, &attrs, session, Some(&p.data))?;
     for c in p.children {

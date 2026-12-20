@@ -266,6 +266,27 @@ fn a_serialized_folder_deserializes_into_the_same_tree() {
 }
 
 #[test]
+fn a_deserialized_file_keeps_the_modified_and_read_times_it_carries() {
+    let (s, _dir) = service("sertimes");
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let mut w = Writer::default();
+    w.long(3);
+    write_sequence(&mut w, &[attr(NAME, string_value(b"Old")), attr(MODIFIED_ON, long_value(2_900_000_000)), attr(READ_ON, long_value(2_900_000_100))]);
+    serial::write_stream(&mut w, &[0x4142]);
+    w.bool(true).word(0);
+    let bulk = w.done();
+    let mut w = Writer::default();
+    w.long(d);
+    write_sequence(&mut w, &[]);
+    w.word(0).word(1).bytes(&sess);
+    let h = handle(give_bulk(s.call(5, 16, &w.done()), &bulk));
+    let a = get_attributes(&s, 5, &sess, h, &[MODIFIED_ON, READ_ON]);
+    assert_eq!(value(&a, MODIFIED_ON), long_value(2_900_000_000));
+    assert_eq!(value(&a, READ_ON), long_value(2_900_000_100));
+}
+
+#[test]
 fn byte_ranges_read_and_write_in_filing_four_and_five_with_each_ones_end_of_file() {
     let (s, dir) = service("bytes");
     for (v, eof) in [(4, 0x1fff_ffff), (5, u32::MAX)] {
