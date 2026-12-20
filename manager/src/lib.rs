@@ -8,6 +8,7 @@
 //! - `history`, `alarms`: trends and conditions from the polls.
 //! - `saved`: the servers and preferences kept between runs.
 //! - `base64`: files sent to and from the API.
+//! - `i18n`: the words on screen, from the Fluent files in `locales/`.
 //! - `ui`: the window.
 //!
 //! Rules for the pages:
@@ -36,6 +37,8 @@
 //!   selectable, and every field takes Cut, Copy and Paste from the keys
 //!   and the Edit menu.  Commands live once, in `ui::menu`'s table, which
 //!   makes both the in-window menu bar and the macOS menu bar.
+//! - Every word on screen is a Fluent message (`t!`, see `i18n`), in
+//!   `locales/en-US/<the module>.ftl`; what is sent to a server never is.
 //! - Times are shown, copied and typed in this computer's time zone,
 //!   through `ui::kit::stamp` and `ui::kit::parse_stamp`.
 
@@ -45,6 +48,7 @@ pub mod client;
 pub mod file_types;
 pub mod fleet;
 pub mod history;
+pub mod i18n;
 pub mod model;
 pub mod saved;
 pub mod ui;
