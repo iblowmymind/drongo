@@ -193,37 +193,37 @@ Status: **open** (not yet read), **read** (read, behaviour noted in COVERAGE.md)
 
 | Module | Procedures | Status |
 |---|---|---|
-| CoreMessageFileImpl | 3 | **open** |
-| LogWatch1ClientImpl | 4 | **open** |
-| LogWatch1Description | 15 | **open** |
-| LogWindowImpl | 30 | **open** |
-| NSClientTableImpl | 48 | **open** |
-| NSDeviceDescription | 60 | **open** |
-| NSDeviceImpl | 14 | **open** |
-| NSDeviceObjectImpl | 55 | **open** |
-| NSDeviceServerStubImpl | 17 | **open** |
-| NSDeviceTableImpl | 27 | **open** |
-| NSExecImpl | 31 | **open** |
-| NSProfileImpl | 3 | **open** |
-| NSUtilityImpl | 32 | **open** |
-| NSVerbsMsgFileImpl | 3 | **open** |
-| SCDataImpl | 7 | **open** |
-| SCImpl | 61 | **open** |
-| SCMessageFileImpl | 3 | **open** |
-| SESharedKeysImpl | 0 | **open** |
+| CoreMessageFileImpl | 3 | n/a (loads the external core messages file) |
+| LogWatch1ClientImpl | 4 | read (CharsCallBack client of program 32) |
+| LogWatch1Description | 15 | read (program 32 v1 descriptions (the layouts of p32.v1, which src/xns/logwatch.rs serves)) |
+| LogWindowImpl | 30 | n/a (GlobalView log window) |
+| NSClientTableImpl | 48 | read (commands per client and their order; Drongo's help order follows Services 11.2) |
+| NSDeviceDescription | 60 | read (program 1420 argument and result descriptions (form items)) |
+| NSDeviceImpl | 14 | read (form device interface behind program 1420) |
+| NSDeviceObjectImpl | 55 | read (form device objects and the TTY simulator) |
+| NSDeviceServerStubImpl | 17 | read (Courier program 1420 v1-2 (NSDevice) procedures 0-10, 12; not served (only SDS setty and the GV window call it)) |
+| NSDeviceTableImpl | 27 | read (device table (client id, address, start time, user)) |
+| NSExecImpl | 31 | read (client table, identities, logon state (GlobalView side of the Executive)) |
+| NSProfileImpl | 3 | n/a (profile file open/close/delete) |
+| NSUtilityImpl | 32 | n/a (item, string and name allocation and copying for forms) |
+| NSVerbsMsgFileImpl | 3 | n/a (loads the external verbs messages file) |
+| SCDataImpl | 7 | read (genesis flag file and network number (Drongo: Server Name set)) |
+| SCImpl | 61 | read (SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2) |
+| SCMessageFileImpl | 3 | n/a (loads the external SC messages file) |
+| SESharedKeysImpl | 0 | n/a (shared keys holder (no procedures)) |
 | SelfRegImpl | 22 | read (self-registered properties: 4, 10066, 8, own property with description) |
-| SendMsg2DescImpl | 4 | **open** |
-| SendMsgClient2Impl | 14 | **open** |
-| SendMsgClientImpl | 14 | **open** |
-| SendMsgDescImpl | 4 | **open** |
-| ServerCharWatchImpl | 24 | **open** |
+| SendMsg2DescImpl | 4 | read (program 2552 descriptions) |
+| SendMsgClient2Impl | 14 | read (client of program 2552 (SDS plumbing; nothing to answer)) |
+| SendMsgClientImpl | 14 | read (client of program 1421 (SDS plumbing; nothing to answer)) |
+| SendMsgDescImpl | 4 | read (program 1421 descriptions) |
+| ServerCharWatchImpl | 24 | read (activity characters for LogWatch kind 1 (Drongo writes none)) |
 | ServerLogImpl | 40 | read (log file format, logging on/off, observers and start pages (LogWatch)) |
-| StartTimeoutCacheImpl | 0 | **open** |
-| SvsLogWatch1Description | 0 | **open** |
-| SvsLogWatch1Impl | 8 | **open** |
-| SvsLogWatch1ServerImpl | 9 | **open** |
-| TextIOImpl | 33 | **open** |
-| XStringUtilityImpl | 2 | **open** |
+| StartTimeoutCacheImpl | 0 | n/a (SendMsg connection cache timer) |
+| SvsLogWatch1Description | 0 | n/a (SvsLogWatch1 descriptions (no procedures)) |
+| SvsLogWatch1Impl | 8 | read (GlobalView side of LogWatch (see LogWatch)) |
+| SvsLogWatch1ServerImpl | 9 | read (internal SvsLogWatch1 dispatcher behind p32.v1 (see LogWatch)) |
+| TextIOImpl | 33 | read (form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec) |
+| XStringUtilityImpl | 2 | n/a (character-set scan and string compare) |
 
 ## Time Service (1/4)
 

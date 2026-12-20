@@ -1358,3 +1358,32 @@ AdjustTimeToolMsgFileImpl	n/a	loads the tool's external messages file
 GenesisUtilImpl	checked	Apply's checks and order (genesis_checks_as_the_network_initialization_utility_does_and_in_its_order); CH database size not asked
 GenesisUtilWinImpl	n/a	GlobalView form window for GenesisUtilImpl (Drongo: the Manager's genesis page); CheckGenesis = CH genesis lookup
 GenesisUtilMessagesFileImpl	n/a	loads the external messages file (texts not on the CD)
+SCImpl	read	SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCDataImpl	read	genesis flag file and network number (Drongo: Server Name set)
+SCMessageFileImpl	n/a	loads the external SC messages file
+StartTimeoutCacheImpl	n/a	SendMsg connection cache timer
+TextIOImpl	read	form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
+NSExecImpl	read	client table, identities, logon state (GlobalView side of the Executive)
+NSClientTableImpl	read	commands per client and their order; Drongo's help order follows Services 11.2
+NSProfileImpl	n/a	profile file open/close/delete
+NSVerbsMsgFileImpl	n/a	loads the external verbs messages file
+NSDeviceImpl	read	form device interface behind program 1420
+NSDeviceTableImpl	read	device table (client id, address, start time, user)
+NSDeviceObjectImpl	read	form device objects and the TTY simulator
+NSDeviceServerStubImpl	read	Courier program 1420 v1-2 (NSDevice) procedures 0-10, 12; not served (only SDS setty and the GV window call it)
+NSDeviceDescription	read	program 1420 argument and result descriptions (form items)
+NSUtilityImpl	n/a	item, string and name allocation and copying for forms
+XStringUtilityImpl	n/a	character-set scan and string compare
+LogWindowImpl	n/a	GlobalView log window
+CoreMessageFileImpl	n/a	loads the external core messages file
+SESharedKeysImpl	n/a	shared keys holder (no procedures)
+ServerCharWatchImpl	read	activity characters for LogWatch kind 1 (Drongo writes none)
+SvsLogWatch1ServerImpl	read	internal SvsLogWatch1 dispatcher behind p32.v1 (see LogWatch)
+SvsLogWatch1Impl	read	GlobalView side of LogWatch (see LogWatch)
+SvsLogWatch1Description	n/a	SvsLogWatch1 descriptions (no procedures)
+LogWatch1Description	read	program 32 v1 descriptions (the layouts of p32.v1, which src/xns/logwatch.rs serves)
+LogWatch1ClientImpl	read	CharsCallBack client of program 32
+SendMsgClientImpl	read	client of program 1421 (SDS plumbing; nothing to answer)
+SendMsgClient2Impl	read	client of program 2552 (SDS plumbing; nothing to answer)
+SendMsgDescImpl	read	program 1421 descriptions
+SendMsg2DescImpl	read	program 2552 descriptions
