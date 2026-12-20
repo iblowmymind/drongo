@@ -7,11 +7,13 @@
 //! (`crate::xns::netmgt`), which answers its boot time, as Services 11.2
 //! `ServerMonitorImpl` polls (entry 16).  How a poll moves the state is
 //! `ServerMonitorImpl` entry 23's: an answer is responding; a miss after
-//! responding is "not sure yet", and otherwise "not responding".  Services also
-//! registers itself as an event recipient with the server's event
-//! reporting service (ESR, Courier program 34 for the reports); Drongo
-//! has no event reporting service to register with, so, as Services does
-//! for such a server, it only polls.
+//! responding is "not sure yet", and otherwise "not responding".  Add
+//! Monitored Server and Verify also register this server as an event
+//! recipient (entity 2, the IRS phone-line events) with the monitored
+//! server's Event Site Registration (Courier program 139,
+//! `crate::xns::esr`), as Services does (`ServerMonitorImpl` entry 32);
+//! reports then come back on program 140.  A server without it is only
+//! polled.
 
 use crate::prefix::{Db, Error};
 use rusqlite::params;

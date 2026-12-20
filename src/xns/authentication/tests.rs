@@ -251,3 +251,14 @@ fn a_strong_key_with_a_byte_of_even_parity_is_bad_key() {
     assert!(odd_parity(&good), "a key made from a password has odd parity");
     assert_eq!(key_call(&dir, 4, &john, |w| { for x in sealed(good) { w.word(x); } }), Outcome::Return(Vec::new()));
 }
+
+#[test]
+fn this_server_makes_its_own_strong_credentials_for_a_server_whose_key_it_keeps() {
+    let dir = directory();
+    let me = Name::new("Drongo", "Dunnock", "Xerox");
+    let b = own_credentials(&dir.db, &me, &dir.server, dir.address.host, 0).expect("the server's key is here");
+    let c = Credentials::read(&mut Reader::new(&b)).unwrap();
+    assert!(matches!(c, Credentials::Strong { .. }));
+    assert_eq!(check(&dir, &c).unwrap().name, Some(me), "the recipient opens them as from the initiator");
+    assert_eq!(own_credentials(&dir.db, &dir.server, &Name::new("Nowhere", "Dunnock", "Xerox"), dir.address.host, 0), None);
+}

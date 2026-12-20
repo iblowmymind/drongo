@@ -6,7 +6,9 @@ use super::{format, Access, Command, Outcome, Session, Stop};
 use crate::catalog::Service;
 use crate::chs::Name;
 use crate::server::Run;
+use crate::esr::Recipient;
 use crate::sms::{Notification, Watched, BACKUP_FILE, MAX_RATE};
+use crate::xns::esr::{self, Failure};
 
 const fn cmd(words: &'static str, access: Access, when: fn(&Session) -> bool, run: fn(&mut Session) -> Outcome) -> Command {
     Command { words, context: Some(Service::ServerMonitor), access, when, run }
@@ -21,9 +23,9 @@ pub static COMMANDS: &[Command] = &[
     cmd("Add User Notification", Access::Enabled, always, add_user),
     cmd("Backup Server Monitor", Access::Enabled, always, backup),
     cmd("Change Sampling Rate", Access::Enabled, always, change_rate),
-    cmd("Delete Remote Server's Event Recipient", Access::Enabled, always, event_recipients),
+    cmd("Delete Remote Server's Event Recipient", Access::Enabled, always, delete_recipient),
     cmd("List Monitored Servers", Access::Anyone, always, list_servers),
-    cmd("List Remote Server's Event Recipients", Access::Anyone, always, event_recipients),
+    cmd("List Remote Server's Event Recipients", Access::Anyone, always, list_recipients),
     cmd("List User Notifications", Access::Anyone, always, list_users),
     cmd("Remove Monitored Server", Access::Enabled, always, remove_server),
     cmd("Remove User Notification", Access::Enabled, always, remove_user),
@@ -124,7 +126,11 @@ fn add_server(s: &mut Session) -> Outcome {
                             let rate = rate(s, "Sampling rate in minutes", 5)?;
                             let w = Watched { name: text(&found), net: u32::from_be_bytes(at.net), host: at.host, rate };
                             match s.server.sms.add(&w, crate::store::now_unix()) {
-                                Ok(true) => s.say("Added but register failed. Server does not have event reporting service, but SMS will monitor it.")?,
+                                Ok(true) => match register(s, &w) {
+                                    Ok(()) => {}
+                                    Err(Failure::NoProgram) => s.say("Added but register failed. Server does not have event reporting service, but SMS will monitor it.")?,
+                                    Err(f) => s.say(&format!("Added but register failed. {} Retry later with Verify Monitored Server commmand.", failure_text(&f)))?,
+                                },
                                 Ok(false) => s.say(&format!("\"{}\" is already being monitored by this Server Monitor.", w.name))?,
                                 Err(_) => s.say("Unexpected Server Monitor problem. Please try again.")?,
                             }
@@ -143,6 +149,10 @@ fn remove_server(s: &mut Session) -> Outcome {
     let Some(w) = monitored(s, "Server name")? else { return Ok(()) };
     if !s.confirm("Are you sure?")? {
         return Ok(());
+    }
+    match unregister(s, &w, &me(s)) {
+        Ok(()) | Err(Failure::NoProgram) => {}
+        Err(f) => s.say(&format!("Removing but unregister failed. {}", failure_text(&f)))?,
     }
     let _ = s.server.sms.remove(&w.name);
     say(s, "Done")
@@ -337,8 +347,8 @@ fn stop(s: &mut Session) -> Outcome {
     say(s, "This Server Monitor is now stopped.")
 }
 
-/// Verify polls the server now; it has no event reporting service to
-/// register with (see `crate::sms`).
+/// Verify polls the server now and registers this server as its event
+/// recipient again (`SMOperatorImpl`, `ServerMonitorImpl` entry 32).
 fn verify(s: &mut Session) -> Outcome {
     let options = ["All monitored servers".to_string(), "Specified monitored server".to_string()];
     let Some(i) = s.choose("Choose option", &options)? else { return Ok(()) };
@@ -356,7 +366,13 @@ fn verify(s: &mut Session) -> Outcome {
         if let Some(c) = s.server.sms.polled(&w.name, booted, crate::store::now_unix()) {
             s.server.notify_monitor_change(&c);
         }
-        s.say(&format!("Verify {} failed. Server does not have event reporting service, but SMS monitors it.", w.name))?;
+        match register(s, w) {
+            Ok(()) => s.say(&format!("Verified {}.", w.name))?,
+            Err(Failure::NoProgram) => s.say(&format!("Verify {} failed. Server does not have event reporting service, but SMS monitors it.", w.name))?,
+            // Registered already: the one answer Verify takes as no failure.
+            Err(Failure::Error { error: esr::ESR_ERROR, problem: 0 }) => s.say("Server is already verified.")?,
+            Err(f) => s.say(&format!("Verify {} failed. {}", w.name, failure_text(&f)))?,
+        }
     }
     if i == 0 {
         s.say("Verify all monitored servers - end.")?;
@@ -364,12 +380,140 @@ fn verify(s: &mut Session) -> Outcome {
     Ok(())
 }
 
-/// A monitored server's event recipients: Drongo has no event
-/// reporting service to ask, so it has none to list or delete.
-fn event_recipients(s: &mut Session) -> Outcome {
+/// A monitored server's Courier address.
+fn courier_at(w: &Watched) -> crate::xns::idp::Addr {
+    crate::xns::idp::Addr { net: w.net.to_be_bytes(), host: w.host, socket: crate::xns::COURIER_SOCKET }
+}
+
+/// This server as an event recipient (`ServerMonitorImpl` entry 32): its
+/// name twice, not privileged (the monitored server decides that), and
+/// its Courier address.
+fn me(s: &Session) -> Recipient {
+    let n = Name::parse(&s.server.name(), &Name::default());
+    Recipient { name: n.clone(), privileged: 0, server_name: n, address: s.server.courier_address() }
+}
+
+/// The credentials the Server Monitor calls a monitored server's Event
+/// Site Registration with: this server's own strong credentials when its
+/// Clearinghouse keeps the monitored server's key (as Services, which
+/// calls with the server's own identity), otherwise the logged-on user's
+/// simple credentials, otherwise none.
+fn credentials(s: &Session, w: &Watched) -> Vec<u8> {
+    let me = Name::parse(&s.server.name(), &Name::default());
+    let them = Name::parse(&w.name, &Name::default());
+    if let Some(c) = crate::xns::authentication::own_credentials(&s.server.chs, &me, &them, w.host, s.server.clock_offset()) {
+        return c;
+    }
+    let who = s.user().and_then(|u| u.key.map(|key| crate::xns::client::Who { name: Name::parse(&u.name, &Name::default()), key }));
+    let mut b = crate::xns::courier::Writer::default();
+    crate::xns::client::simple_credentials(&mut b, who.as_ref());
+    b.done()
+}
+
+/// Whether a monitored server is this server itself, which its own
+/// network connections do not reach: its Event Site Registration is then
+/// called here, as the call over the network would have it.
+fn is_me(s: &Session, w: &Watched) -> bool {
+    let here = s.server.courier_address();
+    here.net == w.net.to_be_bytes() && here.host == w.host
+}
+
+fn local<T>(r: crate::esr::Result<T>) -> Result<T, Failure> {
+    r.map_err(|f| match f {
+        crate::esr::Failed::Problem(p) => Failure::Error { error: esr::ESR_ERROR, problem: p as u16 },
+        crate::esr::Failed::Store(_) => Failure::Error { error: esr::ACCESS_ERROR, problem: esr::Access::AccessRightsIndeterminate as u16 },
+    })
+}
+
+/// Register this server with a monitored server for the Server Monitor's
+/// events (entity 2).
+fn register(s: &Session, w: &Watched) -> Result<(), Failure> {
+    if is_me(s, w) {
+        let mut r = me(s);
+        let (d, o) = s.server.domain();
+        r.privileged = u16::from(s.server.chs.administers(&r.name, &o, &d));
+        return local(s.server.esr.register(esr::SERVER_MONITOR_ENTITY, &r)).map(|_| ());
+    }
+    esr::register(&s.server.client, courier_at(w), &credentials(s, w), esr::SERVER_MONITOR_ENTITY, &me(s))
+}
+
+fn unregister(s: &Session, w: &Watched, r: &Recipient) -> Result<(), Failure> {
+    if is_me(s, w) {
+        return local(s.server.esr.unregister(esr::SERVER_MONITOR_ENTITY, &r.address));
+    }
+    esr::unregister(&s.server.client, courier_at(w), &credentials(s, w), esr::SERVER_MONITOR_ENTITY, r)
+}
+
+/// What the Server Monitor says of a failed call (`SMS.messages`
+/// 126-149, matched to the errors by their order: the findings' Q6).
+pub fn failure_text(f: &Failure) -> &'static str {
+    const ESR: [&str; 7] = ["Server is already verified.", "Invalid client entity id.", "No such event recipient.", "No such client entity.", "Too many event recipients.", "Too many client entities.", "Invalid address."];
+    const ACCESS: [&str; 3] = ["Credentials invalid.", "Access rights insufficient.", "Access rights indeterminate."];
+    const AUTH: [&str; 7] = ["Authenication Service is too busy.", "Cannot reach Authenication Service.", "Keys unavailable.", "Strong key does not exist.", "Simple key does not exist.", "Bad password in identity.", "Other error reason."];
+    let pick = |table: &[&'static str], i: u16| table.get(usize::from(i)).copied();
+    match f {
+        Failure::Error { error: esr::ESR_ERROR, problem } => pick(&ESR, *problem),
+        Failure::Error { error: esr::ACCESS_ERROR, problem } => pick(&ACCESS, *problem),
+        Failure::Error { error: esr::AUTH_CALL_ERROR, problem } => Some(pick(&AUTH, *problem).unwrap_or("Other error reason.")),
+        Failure::Rejected(1) => Some("Protocol version mismatch."),
+        Failure::Rejected(2) => Some("Procedure is not available."),
+        Failure::NoProgram => Some("Not implemented."),
+        _ => None,
+    }
+    .unwrap_or("Unknown error reason.")
+}
+
+/// A recipient as the Server Monitor lists it: "<server> (Net <net>,
+/// Processor <processor>)".
+fn recipient_line(r: &Recipient) -> String {
+    format!("{} (Net {},  Processor {})", r.server_name, format::number(u64::from(u32::from_be_bytes(r.address.net))), format::processor(r.address.host))
+}
+
+/// The Server Monitor's event recipients at a monitored server (entity 2,
+/// procedure 4), or None (said why).
+fn remote_recipients(s: &mut Session, w: &Watched) -> Result<Option<Vec<Recipient>>, Stop> {
+    let got = if is_me(s, w) { local(s.server.esr.recipients(esr::SERVER_MONITOR_ENTITY)) } else { esr::recipients(&s.server.client, courier_at(w), &credentials(s, w), esr::SERVER_MONITOR_ENTITY) };
+    match got {
+        Ok(all) => Ok(Some(all)),
+        // No slot for the entity: nobody registered.
+        Err(Failure::Error { error: esr::ESR_ERROR, problem: 3 }) => Ok(Some(Vec::new())),
+        Err(f) => {
+            s.say(failure_text(&f))?;
+            Ok(None)
+        }
+    }
+}
+
+fn list_recipients(s: &mut Session) -> Outcome {
     let Some(w) = monitored(s, "Server name")? else { return Ok(()) };
-    let _ = w;
-    say(s, "Not implemented.")
+    let Some(all) = remote_recipients(s, &w)? else { return Ok(()) };
+    if all.is_empty() {
+        return say(s, "There are no SMS Event Recipients.");
+    }
+    let mut out = String::new();
+    for r in &all {
+        out.push_str(&recipient_line(r));
+        out.push('\n');
+    }
+    out.push_str(&format!("Total SMS Event Recipients: {}\n", all.len()));
+    s.term.put(&out).map_err(Stop::from)
+}
+
+fn delete_recipient(s: &mut Session) -> Outcome {
+    let Some(w) = monitored(s, "Server name")? else { return Ok(()) };
+    let Some(all) = remote_recipients(s, &w)? else { return Ok(()) };
+    if all.is_empty() {
+        return say(s, "There are no SMS Event Recipients.");
+    }
+    let labels: Vec<String> = all.iter().map(recipient_line).collect();
+    let Some(i) = s.choose("Choose option", &labels)? else { return Ok(()) };
+    if !s.confirm("Are you sure?")? {
+        return Ok(());
+    }
+    match unregister(s, &w, &all[i]) {
+        Ok(()) => say(s, "Done"),
+        Err(f) => say(s, failure_text(&f)),
+    }
 }
 
 #[cfg(test)]

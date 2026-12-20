@@ -307,5 +307,65 @@ pub fn notify(events: Option<&dyn super::Events>, from: Option<Addr>, version: u
     }
 }
 
+/// Why a call to another server's Event Site Registration failed.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Failure {
+    /// It has no Event Site Registration (the call was rejected
+    /// NoSuchProgram).
+    NoProgram,
+    /// Another reject, by its reason.
+    Rejected(u16),
+    /// A remote error: its number and problem.
+    Error { error: u16, problem: u16 },
+    /// The call itself failed.
+    Call(super::client::Error),
+    /// The answer did not read as the procedure's results.
+    Garbled,
+}
+
+/// Call program 139 at `to` (its Courier socket): the results.
+fn call_remote(ep: &std::sync::Arc<super::client::Endpoint>, to: Addr, procedure: u16, args: &[u8]) -> Result<Vec<u8>, Failure> {
+    let mut c = super::client::Courier::open(ep, to).map_err(Failure::Call)?;
+    let reply = c.call(REGISTRATION, VERSION, procedure, args, None);
+    c.close();
+    match reply.map_err(Failure::Call)? {
+        super::client::Reply::Return { results, .. } => Ok(results),
+        super::client::Reply::Reject { reason: 0, .. } => Err(Failure::NoProgram),
+        super::client::Reply::Reject { reason, .. } => Err(Failure::Rejected(reason)),
+        super::client::Reply::Abort { error, args } => Err(Failure::Error { error, problem: Reader::new(&args).word().unwrap_or(0) }),
+    }
+}
+
+fn recipient_args(auth: &[u8], entity: u16, r: &Recipient) -> Vec<u8> {
+    let mut w = Writer::default();
+    w.bytes(auth).word(entity);
+    write_recipient(&mut w, r);
+    w.done()
+}
+
+/// Register `r` as an event recipient of `entity` with the server at
+/// `to`, as a Server Monitor does (`ESRRegisterClient` entry 6); `auth`
+/// is the credentials and verifier as the call carries them.
+pub fn register(ep: &std::sync::Arc<super::client::Endpoint>, to: Addr, auth: &[u8], entity: u16, r: &Recipient) -> Result<(), Failure> {
+    call_remote(ep, to, REGISTER, &recipient_args(auth, entity, r)).map(|_| ())
+}
+
+/// Unregister `r` (known there by its network and host).
+pub fn unregister(ep: &std::sync::Arc<super::client::Endpoint>, to: Addr, auth: &[u8], entity: u16, r: &Recipient) -> Result<(), Failure> {
+    call_remote(ep, to, UNREGISTER, &recipient_args(auth, entity, r)).map(|_| ())
+}
+
+/// The event recipients of `entity` at the server at `to`.
+pub fn recipients(ep: &std::sync::Arc<super::client::Endpoint>, to: Addr, auth: &[u8], entity: u16) -> Result<Vec<Recipient>, Failure> {
+    let results = call_remote(ep, to, RECIPIENTS, &Writer::default().bytes(auth).word(entity).done())?;
+    let mut r = Reader::new(&results);
+    let read = |r: &mut Reader| -> Result<Vec<Recipient>, Malformed> {
+        r.words()?;
+        let n = r.word()?;
+        (0..n).map(|_| read_recipient(r)).collect()
+    };
+    read(&mut r).map_err(|_| Failure::Garbled)
+}
+
 #[cfg(test)]
 mod tests;

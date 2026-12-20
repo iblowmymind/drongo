@@ -353,6 +353,31 @@ fn strong_credentials(dir: &Directory, initiator: &Name, recipient: &Name, nonce
     Outcome::Return(w.done())
 }
 
+/// Strong credentials and their verifier, as a call carries them, for
+/// `initiator` to call `recipient` (at processor `host`), made here from
+/// the recipient's strong key in this server's own database as this
+/// server's Authentication Service would make them: how Drongo calls
+/// another server of a domain it keeps as itself.  None when the
+/// database has no strong key for the recipient.
+pub fn own_credentials(db: &crate::chs::Database, initiator: &Name, recipient: &Name, host: [u8; 6], clock_offset: i64) -> Option<Vec<u8>> {
+    let rkey = db.strong_key(&db.complete(recipient))?;
+    let ck = conversation_key();
+    let t = (crate::store::now_unix() + clock_offset + crate::xns::filing::tree::XEROX_EPOCH) as u32;
+    let mut sc = Writer::default();
+    sc.bytes(&ck).long(t.wrapping_add(CREDENTIALS_LIFE));
+    initiator.write(&mut sc);
+    let sealed = crypto::cbcc_encrypt(&rkey, &sc.done());
+    let mut stamp = [0u8; 8];
+    stamp[..4].copy_from_slice(&t.to_be_bytes());
+    for (s, h) in stamp.iter_mut().zip(host) {
+        *s ^= h;
+    }
+    let verifier = crypto::ecb_encrypt(&ck, stamp);
+    let mut w = Writer::default();
+    w.word(1).word((sealed.len() / 2) as u16).bytes(&sealed).word(4).bytes(&verifier);
+    Some(w.done())
+}
+
 /// The Authentication Service's well-known name.
 pub fn well_known() -> Name {
     Name::new("Authentication Service", "CHServers", "CHServers")
