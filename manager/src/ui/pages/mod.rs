@@ -5,6 +5,7 @@
 pub mod activity;
 pub mod alarms;
 pub mod boot;
+pub mod browse;
 pub mod chs;
 pub mod config;
 pub mod console;

@@ -552,11 +552,15 @@ pub struct ObjectDetail {
 }
 
 /// A file or folder in a drawer (`fs.browse`).  At a volume's top the
-/// entries are its drawers, with pages and nothing else.
-#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+/// entries are its drawers, with pages and nothing else; attributes an
+/// older server does not send are None.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct FileEntry {
     pub name: String,
+    /// The Filing file ID, in hex.
+    #[serde(default, rename = "fileID", alias = "id")]
+    pub id: Option<String>,
     #[serde(default)]
     pub version: Option<u32>,
     pub is_directory: bool,
@@ -567,11 +571,74 @@ pub struct FileEntry {
     #[serde(default, rename = "type")]
     pub file_type: Option<u64>,
     #[serde(default)]
+    pub created_on: Option<i64>,
+    #[serde(default)]
+    pub created_by: Option<String>,
+    #[serde(default)]
     pub modified_on: Option<i64>,
     #[serde(default)]
     pub modified_by: Option<String>,
     #[serde(default)]
-    pub created_by: Option<String>,
+    pub read_on: Option<i64>,
+    #[serde(default)]
+    pub read_by: Option<String>,
+    #[serde(default)]
+    pub number_of_children: Option<u64>,
+    #[serde(default)]
+    pub temporary: Option<bool>,
+}
+
+impl FileEntry {
+    /// The entry's name as a path part: with its version when it has one.
+    pub fn path_name(&self) -> String {
+        match self.version {
+            Some(v) if !self.is_directory => format!("{}!{v}", self.name),
+            Some(_) | None => self.name.clone(),
+        }
+    }
+}
+
+/// NSFile types the browser names; others show as numbers.
+pub const FILE_TYPES: [(u64, &str); 4] = [(0, "Unspecified"), (1, "Directory"), (2, "Text"), (0x1123, "Application")];
+
+pub fn file_type_name(t: u64) -> String {
+    FILE_TYPES.iter().find(|(n, _)| *n == t).map_or_else(|| t.to_string(), |(_, name)| (*name).to_string())
+}
+
+/// How a file crosses to or from the manager.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum FileFormat {
+    /// Just the file's bytes (its data segment).
+    #[default]
+    Raw,
+    /// GlobalView PC File Access (NSInterop): the file with all its
+    /// attributes, or a folder with everything in it.
+    Pcfa,
+}
+
+impl FileFormat {
+    pub fn api(self) -> &'static str {
+        match self {
+            FileFormat::Raw => "raw",
+            FileFormat::Pcfa => "pcfa",
+        }
+    }
+
+    /// PCFA files start with the NSInterop seal 0x17EE (0x0A65 for one
+    /// NSFile type).
+    pub fn sniff(head: &[u8]) -> FileFormat {
+        match head {
+            [0x17, 0xEE, ..] | [0x0A, 0x65, ..] => FileFormat::Pcfa,
+            _ => FileFormat::Raw,
+        }
+    }
+}
+
+/// A file as `fs.file.get` sends it.
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+pub struct FileData {
+    pub name: String,
+    pub data: String,
 }
 
 /// An Interpress font installed on a printer (`print.fonts`).

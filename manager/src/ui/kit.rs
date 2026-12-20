@@ -394,6 +394,30 @@ pub fn stamp(time: i64) -> String {
     format!("{y:04}-{m:02}-{d:02} {:02}:{:02}:{:02}", secs / 3600, secs / 60 % 60, secs % 60)
 }
 
+/// A UTC "2026-12-19 21:04:11" (seconds optional) as Unix time, as
+/// `stamp` writes it; None when it is not one.
+pub fn parse_stamp(text: &str) -> Option<i64> {
+    let (date, time) = text.trim().split_once(' ').unwrap_or((text.trim(), "00:00:00"));
+    let mut d = date.split('-').map(|x| x.parse::<i64>().ok());
+    let (y, m, day) = (d.next()??, d.next()??, d.next()??);
+    let mut t = time.trim().split(':').map(|x| x.parse::<i64>().ok());
+    let (h, min, sec) = (t.next()??, t.next()??, t.next().unwrap_or(Some(0))?);
+    if d.next().is_some() || t.next().is_some() || !(1..=12).contains(&m) || !(1..=31).contains(&day) || !(0..24).contains(&h) || !(0..60).contains(&min) || !(0..60).contains(&sec) {
+        return None;
+    }
+    // Howard Hinnant's days_from_civil.
+    let yy = if m <= 2 { y - 1 } else { y };
+    let era = yy.div_euclid(400);
+    let yoe = yy - era * 400;
+    let mp = if m > 2 { m - 3 } else { m + 9 };
+    let doy = (153 * mp + 2) / 5 + day - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    let days = era * 146_097 + doe - 719_468;
+    let unix = days * 86400 + h * 3600 + min * 60 + sec;
+    // A day past the month's end (February 30) comes back as another date.
+    stamp(unix).starts_with(&format!("{y:04}-{m:02}-{day:02}")).then_some(unix)
+}
+
 /// A count of bytes: "1.4 MB".
 pub fn bytes(n: f64) -> String {
     let units = ["B", "KB", "MB", "GB", "TB"];
@@ -751,6 +775,17 @@ mod tests {
         assert_eq!(super::xerox_number(1), "0-001");
     }
 
+    #[test]
+    fn a_time_typed_as_shown_reads_back_and_a_wrong_one_does_not() {
+        for t in [0, 951_782_400, 1_797_721_451, -2_177_452_800] {
+            assert_eq!(super::parse_stamp(&super::stamp(t)), Some(t), "{}", super::stamp(t));
+        }
+        assert_eq!(super::parse_stamp("2026-12-19"), super::parse_stamp("2026-12-19 00:00:00"));
+        for bad in ["2026-13-01 00:00", "2026-02-30 00:00", "yesterday", "2026-12-19 25:00"] {
+            assert_eq!(super::parse_stamp(bad), None, "{bad}");
+        }
+    }
+
     use super::*;
 
     #[test]
@@ -833,22 +868,35 @@ pub fn downloads() -> Option<std::path::PathBuf> {
 /// Save a base64 PDF as `name`.pdf in `downloads()`, never over a file
 /// already there; returns where it went.
 pub fn save_pdf(name: &str, data: &str) -> Result<std::path::PathBuf, String> {
+    let stem = name.strip_suffix(".pdf").unwrap_or(name);
+    save_file(&format!("{stem}.pdf"), data)
+}
+
+/// Save base64 `data` as `name` in `downloads()`, never over a file
+/// already there (a second copy is "name (1).ext"); returns where it went.
+pub fn save_file(name: &str, data: &str) -> Result<std::path::PathBuf, String> {
     let bytes = crate::base64::decode(data).ok_or("The server sent a file that is not base64.")?;
     let dir = downloads().ok_or("There is no home folder to save in.")?;
-    let safe: String = name.chars().map(|c| if c.is_alphanumeric() || " .-_()".contains(c) { c } else { '_' }).collect();
-    let safe = if safe.trim().is_empty() { "document".to_string() } else { safe.trim().to_string() };
-    let stem = safe.strip_suffix(".pdf").unwrap_or(&safe).to_string();
+    let safe: String = name.chars().map(|c| if c.is_alphanumeric() || " .-_()!".contains(c) { c } else { '_' }).collect();
+    let safe = match safe.trim().trim_start_matches('.') {
+        "" => "file".to_string(),
+        s => s.to_string(),
+    };
+    let (stem, ext) = match safe.rsplit_once('.') {
+        Some((s, e)) if !s.is_empty() => (s.to_string(), format!(".{e}")),
+        _ => (safe.clone(), String::new()),
+    };
     for n in 0..1000 {
-        let file = if n == 0 { format!("{stem}.pdf") } else { format!("{stem} ({n}).pdf") };
+        let file = if n == 0 { format!("{stem}{ext}") } else { format!("{stem} ({n}){ext}") };
         let path = dir.join(file);
         match std::fs::OpenOptions::new().write(true).create_new(true).open(&path) {
             Ok(mut f) => {
                 use std::io::Write;
-                return f.write_all(&bytes).map(|()| path).map_err(|e| format!("The PDF could not be written: {e}"));
+                return f.write_all(&bytes).map(|()| path).map_err(|e| format!("The file could not be written: {e}"));
             }
             Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {}
-            Err(e) => return Err(format!("The PDF could not be saved in {}: {e}", dir.display())),
+            Err(e) => return Err(format!("The file could not be saved in {}: {e}", dir.display())),
         }
     }
-    Err(format!("Too many copies of {stem}.pdf in {}.", dir.display()))
+    Err(format!("Too many copies of {stem}{ext} in {}.", dir.display()))
 }

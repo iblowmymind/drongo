@@ -1,10 +1,11 @@
 //! The File Service: volumes, their state, the file drawers on each with
 //! owner, size, limit and access list.
 
-use super::super::kit::{self, Fetch, Here, Sort};
+use super::super::kit::{self, Here, Sort};
+use super::browse;
 use super::super::{style, widgets};
 use crate::fleet::Allowed;
-use crate::model::{Drawer, FileEntry, Rights, Volume, VolumeState};
+use crate::model::{Drawer, Rights, Volume, VolumeState};
 use eframe::egui;
 use serde_json::json;
 
@@ -25,11 +26,15 @@ pub struct State {
     filter: String,
     sort: Sort,
     dialog: Dialog,
-    /// The folder shown in Files: the drawer, then folders in it.
-    path: Vec<String>,
-    files: Fetch<Vec<FileEntry>>,
-    /// What `files` was asked for: volume and path.
-    browsed: Option<(String, String)>,
+    tab: Tab,
+    browse: browse::State,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+enum Tab {
+    #[default]
+    Drawers,
+    Browse,
 }
 
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
@@ -51,6 +56,13 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
             st.dialog = Dialog::Volume { name: String::new() };
         }
     });
+    kit::tabs(ui, &[(Tab::Drawers, "Volumes and Drawers"), (Tab::Browse, "Browse Files")], &mut st.tab);
+    ui.add_space(4.);
+    if st.tab == Tab::Browse {
+        browse::show(ui, here, &mut st.browse, &volumes);
+        dialogs(ui.ctx(), here, st);
+        return;
+    }
     let current = volumes.iter().find(|v| Some(&v.name) == st.volume.as_ref()).cloned();
     kit::split(ui, 0.26, |ui, side| match side {
         kit::Side::Left => {
@@ -191,66 +203,11 @@ fn drawers_card(ui: &mut egui::Ui, here: &mut Here, st: &mut State, v: &Volume) 
             widgets::hint(ui, "This server's Drongo cannot change access lists through the API yet; use the Executive.");
         }
         widgets::divider(ui, 8.);
-        files(ui, here, st, v, &d);
-    });
-}
-
-/// The files in the chosen drawer, a folder at a time.
-fn files(ui: &mut egui::Ui, here: &mut Here, st: &mut State, v: &Volume, d: &Drawer) {
-    if st.path.first() != Some(&d.name) {
-        st.path = vec![d.name.clone()];
-    }
-    let path = st.path.join("/");
-    ui.horizontal(|ui| {
-        widgets::quiet(ui, "Files in");
-        let mut back = None;
-        for (i, part) in st.path.iter().enumerate() {
-            if i > 0 {
-                widgets::quiet(ui, "›");
-            }
-            if ui.link(part).clicked() {
-                back = Some(i + 1);
-            }
-        }
-        if let Some(n) = back {
-            st.path.truncate(n);
+        if ui.button("Browse Files").clicked() {
+            st.browse.open(&v.name, &d.name);
+            st.tab = Tab::Browse;
         }
     });
-    match here.allowed("fs.browse") {
-        Allowed::Yes => {}
-        other @ (Allowed::Scope(_) | Allowed::Missing | Allowed::Unknown) => return kit::unavailable(ui, "files", other),
-    }
-    let key = (v.name.clone(), path.clone());
-    if st.browsed.as_ref() != Some(&key) {
-        st.files = Fetch::default();
-        st.browsed = Some(key);
-    }
-    st.files.keep_fresh(here.conn, "fs.browse", json!({"volume": v.name, "path": path}), std::time::Duration::from_secs(10));
-    let Some(list) = st.files.show(ui) else { return };
-    if list.is_empty() {
-        widgets::hint(ui, "Empty.");
-        return;
-    }
-    let now = here.snap.info.now;
-    let mut open = None;
-    kit::table(ui, "files", &["Name", "Version", "Size", "Modified", "By"], None, list.len(), None, 260., |r, c, ui| {
-        let Some(f) = list.get(r) else { return };
-        match c {
-            0 if f.is_directory => {
-                if ui.link(format!("{}/", f.name)).clicked() {
-                    open = Some(f.name.clone());
-                }
-            }
-            0 => drop(ui.label(&f.name)),
-            1 => drop(ui.label(f.version.map_or_else(String::new, |v| format!("!{v}")))),
-            2 => drop(ui.label(f.size.map_or_else(String::new, |b| kit::bytes(b as f64)))),
-            3 => drop(ui.label(f.modified_on.map_or_else(String::new, |t| kit::ago(t, now)))),
-            _ => drop(ui.label(f.modified_by.clone().unwrap_or_default())),
-        }
-    });
-    if let Some(name) = open {
-        st.path.push(name);
-    }
 }
 
 fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
