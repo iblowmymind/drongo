@@ -137,6 +137,16 @@ pub fn ask_on(term: &mut dyn Term, prompt: &str, echo: Echo, default: &str) -> R
     ask_helped(term, prompt, echo, default, &mut |_| Ok(()))
 }
 
+/// Ask for a line after `text` exactly as given, with no colon added: a
+/// prompt that is not TextInput's (the Greeter's "Please enter your
+/// choice: ").  A "?" is taken as a line of its own.
+pub fn ask_plain(term: &mut dyn Term, text: &str, echo: Echo) -> Result<String, Stop> {
+    match prompt_once(term, text, echo, "")? {
+        Typed::Line(l) => Ok(l.trim().to_string()),
+        Typed::Help => Ok("?".into()),
+    }
+}
+
 /// Ask for a line, calling `help` when "?" is typed and then asking
 /// again (Services 11.2 TextInputImpl: the "?" is echoed, the line ends,
 /// the caller's helpProc runs and the prompt is put again).  The prompt

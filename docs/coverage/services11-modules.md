@@ -622,7 +622,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | XStreamImpl | ServicesPilotConfig/SubCourierConfig | 36 | n/a (operating system) | n/a (client bulk data ("BulkDataTransfer") streams over Courier and SPP) |
 | ZoneImpl | ServicesPilotConfig/ResMemMgr | 24 | n/a (operating system) | n/a (Mesa runtime: processes, signals, traps, heaps, zones, strings, sorting) |
 
-## Remote System Administration (0/8)
+## Remote System Administration (1/8)
 
 | Module | Configuration | Entries | Drongo | Status |
 |---|---|---|---|---|
@@ -631,9 +631,9 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | GateStreamInstance | ServicesBaseConfig/GateStubConfig | 18 | src/xns/gap.rs | **open** |
 | GateStreamService | ServicesBaseConfig/GateService | 13 | src/xns/gap.rs | **open** |
 | GateStubImpl | ServicesBaseConfig/GateStubConfig | 22 | src/xns/gap.rs | **open** |
-| GreeterImpl | GreeterConfig | 14 | src/xns/gap.rs, src/exec | **open** |
+| GreeterImpl | GreeterConfig | 14 | src/xns/gap.rs, src/exec | read (takes GAP Creates for the Greeter through GateStream and runs GreeterUserImpl per caller) |
 | GreeterMessagesImpl | GreeterConfig | 2 | src/xns/gap.rs, src/exec | read (Greeter's built-in texts; the pattern listing, busy and GAP failure texts are for what Drongo does not build (COVERAGE: Greeter)) |
-| GreeterUserImpl | GreeterConfig | 31 | src/xns/gap.rs, src/exec | **open** |
+| GreeterUserImpl | GreeterConfig | 31 | src/xns/gap.rs, src/exec | checked (numbered service-type menu (ITS, Mesa Executive, Services Executive) and choice by number or Quit, as Drongo now does; pattern listing and remote GAP errors read) |
 
 ## Server (80/99)
 

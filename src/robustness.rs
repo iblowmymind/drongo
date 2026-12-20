@@ -100,7 +100,7 @@ fn text_parsers_refuse_what_they_cannot_read() {
         let _ = crate::mail::gateway::parse_time(&s);
         let _ = crate::cms::shown(s.as_bytes(), crate::cms::Format::Ascii);
         let _ = crate::exec::ps::parse_address(&s);
-        let _ = crate::greeter::kind(&s);
+        let _ = crate::greeter::choice(&s);
         let _ = crate::exec::format::parse_address(&s);
         let _ = crate::ecs::telnet_data(s.as_bytes());
         let _ = crate::ecs::hosts::controllers_from(&s);

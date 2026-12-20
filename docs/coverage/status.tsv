@@ -2708,3 +2708,5 @@ BufferMgr	n/a	communication buffer pools (Pilot memory)
 CommunicationControl	n/a	starting and stopping the communication software
 PilotCommUtil	n/a	communication utilities (signals, heaps)
 StatsHot	n/a	communication statistics counters (Drongo keeps its own for Show Ethernet Statistics)
+GreeterUserImpl	checked	numbered service-type menu (ITS, Mesa Executive, Services Executive) and choice by number or Quit, as Drongo now does; pattern listing and remote GAP errors read
+GreeterImpl	read	takes GAP Creates for the Greeter through GateStream and runs GreeterUserImpl per caller

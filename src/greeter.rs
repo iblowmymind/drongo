@@ -1,7 +1,8 @@
 //! The Greeter: what answers a call on an External Communication
 //! Service dial-in port (Services 11 GreeterConfig, TTYGreeter
 //! messages).  A caller is greeted and chooses the Interactive Terminal
-//! Service or the Services Executive, or, on a port set to connect
+//! Service, a workstation's Mesa Executive or the Services Executive by
+//! number, or quits, or, on a port set to connect
 //! dial-in users to the local ITS, goes straight there.
 //!
 //! A Drongo port has no modem: its dial-in address is a TCP address,
@@ -11,7 +12,7 @@ use crate::catalog::Service;
 use crate::chs::Name;
 use crate::ecs::Port;
 use crate::exec::term::{Telnet, Term};
-use crate::exec::{ask_on, Echo, Stop};
+use crate::exec::{ask_plain, Echo, Stop};
 use crate::server::{Run, Server};
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
@@ -21,43 +22,61 @@ use std::time::Duration;
 pub const BEGIN: &str = "Services 11.0 Greeter. Type CR to begin.";
 pub const CHOOSE: &str = "Services 11.0 Greeter.  Choose a service type or enter \"Quit\" to disconnect.";
 pub const DISCONNECTING: &str = "Greeter disconnecting.";
-/// The service types, in the messages' order (the Mesa Executive is not
-/// offered: a Drongo server has none).
-const TYPES: [Kind; 3] = [Kind::Its, Kind::Executive, Kind::Quit];
+/// The service types, numbered from 1 in this order (GreeterUserImpl's
+/// main body fills its table so: the Interactive Terminal Service
+/// (Clearinghouse property 10008, GAP service 3), the Mesa Executive
+/// (property 10005, a workstation's, service 2) and the Services
+/// Executive (property 10024, a server's, service 1)).
+pub const TYPES: [Kind; 3] = [Kind::Its, Kind::MesaExecutive, Kind::Executive];
 /// The longest answer the Greeter takes.
 const MAX_INPUT: usize = 100;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
     Its,
+    /// A workstation's Mesa Executive: listed and asked for, but a Drongo
+    /// server opens no GAP connection to a workstation.
+    MesaExecutive,
     Executive,
-    Quit,
 }
 
 impl Kind {
     pub fn text(self) -> &'static str {
         match self {
             Kind::Its => "Interactive Terminal Service",
+            Kind::MesaExecutive => "Mesa Executive",
             Kind::Executive => "Services Executive",
-            Kind::Quit => "Quit",
         }
     }
 }
 
-/// The service type an answer names: its words, or their beginnings
-/// ("its", "serv exec", "q"), in any case.
-pub fn kind(typed: &str) -> Option<Kind> {
+/// What an answer to "Please enter your choice: " chooses.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Choice {
+    Type(Kind),
+    Quit,
+}
+
+/// The choice an answer names (GreeterUserImpl entry 10): "Quit" in any
+/// case, else a type's number in decimal; anything else, the empty answer
+/// included, is no choice.
+pub fn choice(typed: &str) -> Option<Choice> {
     let typed = typed.trim();
-    if typed.is_empty() {
-        return None;
+    if !typed.is_empty() && "quit".starts_with(&typed.to_ascii_lowercase()) {
+        return Some(Choice::Quit);
     }
-    TYPES.into_iter().find(|k| {
-        let words: Vec<&str> = k.text().split(' ').collect();
-        let typed_words: Vec<&str> = typed.split_whitespace().collect();
-        let initials: String = words.iter().filter_map(|w| w.chars().next()).collect();
-        (words.len() > 1 && typed.eq_ignore_ascii_case(&initials))
-            || typed_words.len() <= words.len() && typed_words.iter().zip(&words).all(|(t, w)| w.to_ascii_lowercase().starts_with(&t.to_ascii_lowercase()))
-    })
+    let n: usize = typed.parse().ok()?;
+    TYPES.get(n.checked_sub(1)?).map(|&k| Choice::Type(k))
+}
+
+/// The menu: "Service types are: ", then each type's number right in four
+/// columns, two spaces and its name (GreeterUserImpl entries 22, 14, 8).
+pub fn menu() -> String {
+    let mut s = String::from("Service types are: \n");
+    for (i, k) in TYPES.iter().enumerate() {
+        s.push_str(&format!("{:>4}  {}\n", i + 1, k.text()));
+    }
+    s
 }
 
 /// Listen at every dial-in port's address while the External
@@ -122,9 +141,8 @@ pub fn greet(server: &Arc<Server>, t: &mut dyn Term, port: &Port) -> Result<(), 
     while t.key()? != b'\r' {}
     t.put("\n")?;
     loop {
-        let list: Vec<&str> = TYPES.iter().map(|k| k.text()).collect();
-        t.put(&format!("{CHOOSE}\nService types are: {}\n", list.join(", ")))?;
-        let typed = match ask_on(t, "Please enter your choice", Echo::Plain, "") {
+        t.put(&format!("{CHOOSE}\n{}", menu()))?;
+        let typed = match ask_plain(t, "Please enter your choice: ", Echo::Plain) {
             Ok(a) => a,
             Err(Stop::Cancel) => {
                 t.put("  ...cancelled.\n")?;
@@ -136,11 +154,11 @@ pub fn greet(server: &Arc<Server>, t: &mut dyn Term, port: &Port) -> Result<(), 
             t.put("Input too long.  Reenter.\n")?;
             continue;
         }
-        match kind(&typed) {
+        match choice(&typed) {
             None => t.put("Invalid choice.  Reenter.\n")?,
-            Some(Kind::Quit) => break,
-            Some(k) => {
-                let name = match ask_on(t, &format!("Please specify name of {}", k.text()), Echo::Plain, "") {
+            Some(Choice::Quit) => break,
+            Some(Choice::Type(k)) => {
+                let name = match ask_plain(t, &format!("Please specify name of {}: ", k.text()), Echo::Plain) {
                     Ok(n) => n,
                     Err(Stop::Cancel) => {
                         t.put("  ...cancelled.\n")?;
@@ -176,11 +194,12 @@ fn connect(server: &Arc<Server>, t: &mut dyn Term, k: Kind, typed: &str) -> Resu
     let me = Name::parse(&server.name(), &Name::default());
     let property = match k {
         Kind::Its => crate::chs::property::INTERACTIVE_TERMINAL_SERVICE,
-        _ => crate::chs::property::ADDRESS_LIST,
+        Kind::MesaExecutive => crate::chs::property::WORKSTATION,
+        Kind::Executive => crate::chs::property::SERVER,
     };
     // The ITS answers to its own name, or the server's.
     let its_here = k == Kind::Its && server.its.name().is_some_and(|(its, _)| Name::parse(&its, &Name::default()).same(&n));
-    let here = n.same(&me) || its_here;
+    let here = k != Kind::MesaExecutive && (n.same(&me) || its_here);
     if !here {
         let known = server.chs.retrieve_item(&n, crate::chs::property::ADDRESS_LIST).is_ok();
         let typed_right = server.chs.retrieve_item(&n, property).is_ok();
@@ -205,7 +224,7 @@ fn connect(server: &Arc<Server>, t: &mut dyn Term, k: Kind, typed: &str) -> Resu
             let mut s = crate::exec::Session::new(server.clone(), t, "Greeter".into(), true);
             s.run();
         }
-        Kind::Quit => {}
+        Kind::MesaExecutive => {}
     }
     Ok(())
 }
