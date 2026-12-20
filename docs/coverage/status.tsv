@@ -1387,7 +1387,7 @@ SendMsgClientImpl	read	client of program 1421 (SDS plumbing; nothing to answer)
 SendMsgClient2Impl	read	client of program 2552 (SDS plumbing; nothing to answer)
 SendMsgDescImpl	read	program 1421 descriptions
 SendMsg2DescImpl	read	program 2552 descriptions
-InbasketServerImpl	checked	procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize's missing credentials check not copied
+InbasketServerImpl	checked	procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
 InbasketCourierImpl	checked	Inbasket 2 argument descriptions by procedure (GetSize at 9 with Logon's arguments)
 RNameImpl	read	RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
 MailFormatImpl	read	heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same

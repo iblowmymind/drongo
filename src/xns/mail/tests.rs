@@ -152,16 +152,9 @@ fn retrieved_mail_leaves_the_mailbox_when_its_body_parts_are_deleted_and_the_end
     w.long(index).word(1).bytes(&ib);
     assert_eq!(returned(s.call_inbasket(2, 2, &w.done())), vec![0; 12], "no next message: an empty envelope and index 0, not IndexError");
 
-    // The deletion is the session's until Logoff: another session still
-    // sees the message, and a session that never logs off keeps nothing.
-    assert_eq!(s.store.deliveries("John Smith:Dunnock:Xerox").unwrap().len(), 1);
-    let mut w = Writer::default();
-    Name::new("John Smith", "Dunnock", "Xerox").write(&mut w);
-    agent(&mut w, "John Smith", "secret");
-    let other = session_of(&returned(s.call_inbasket(2, 5, &w.done())));
-    let mut w = Writer::default();
-    w.long(0).word(1).bytes(&other);
-    assert_ne!(returned(s.call_inbasket(2, 2, &w.done())), vec![0; 12], "not yet permanent");
+    // The deletion is the session's until Logoff: the mailbox still holds
+    // the message (and no other session may open it meanwhile).
+    assert_eq!(s.store.deliveries("John Smith:Dunnock:Xerox").unwrap().len(), 1, "not yet permanent");
     let mut w = Writer::default();
     w.bytes(&ib);
     returned(s.call_inbasket(2, 4, &w.done()));
@@ -477,4 +470,44 @@ fn interserver_forward_message_delivers_the_forwarded_stream_here() {
     assert_eq!(got.len(), 1);
     let m = &got[0].message;
     assert_eq!((m.originator.as_str(), m.contents_type, m.parts.as_slice()), ("Tom Sawyer:Dunnock:Xerox", 4, &[(0, 2), (5, 4)][..]));
+}
+
+/// A second Logon to a mailbox another Inbasket session holds is
+/// InbasketInUse [user] with the holder's name (SDS 14
+/// InbasketServerImpl.Logon checks the mailbox out); after Logoff the
+/// mailbox is free again.
+#[test]
+fn a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder() {
+    let s = service("inuse");
+    let logon = |s: &std::sync::Arc<Service>| {
+        let mut w = Writer::default();
+        Name::new("John Smith", "Dunnock", "Xerox").write(&mut w);
+        agent(&mut w, "John Smith", "secret");
+        s.call_inbasket(2, 5, &w.done())
+    };
+    let ib = session_of(&returned(logon(&s)));
+    let Outcome::Abort { error, args } = logon(&s) else { panic!("the mailbox is in use") };
+    assert_eq!(error, 10);
+    let mut holder = Writer::default();
+    Name::new("John Smith", "Dunnock", "Xerox").write(&mut holder);
+    assert_eq!(args, holder.done());
+    // MailTransport's BeginRetrieval checks the same mailbox out:
+    // AccessError deliverySlotInUse (2) while the Inbasket session holds it.
+    let begin = |s: &std::sync::Arc<Service>| {
+        let mut w = Writer::default();
+        Name::new("John Smith", "Dunnock", "Xerox").write(&mut w);
+        agent(&mut w, "John Smith", "secret");
+        s.call_transport(5, 2, &w.done())
+    };
+    let Outcome::Abort { error, args } = begin(&s) else { panic!("the delivery slot is in use") };
+    assert_eq!((error, args), (0, vec![0, 2]));
+    let mut w = Writer::default();
+    w.bytes(&ib);
+    returned(s.call_inbasket(2, 4, &w.done()));
+    let mt = session_of(&returned(begin(&s)));
+    assert!(matches!(logon(&s), Outcome::Abort { error: 10, .. }), "a retrieval holds it too");
+    let mut w = Writer::default();
+    w.bytes(&mt);
+    returned(s.call_transport(5, 3, &w.done()));
+    returned(logon(&s));
 }

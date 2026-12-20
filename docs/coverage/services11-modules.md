@@ -412,7 +412,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | InbasketExtrasImpl | MailStubConfig | 16 | src/xns/mail.rs | **open** |
 | InbasketOldCourierImpl | DistSvcConfig/ProtocolConfig | 15 | src/xns/mail.rs | checked (Inbasket 1 layouts, List stream) |
 | InbasketOldServerImpl | DistSvcConfig/ProtocolConfig | 52 | src/xns/mail.rs | checked (Inbasket 1 served (src/xns/mail/old.rs)) |
-| InbasketServerImpl | DistSvcConfig/ProtocolConfig | 36 | src/xns/mail.rs | checked (procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize's missing credentials check not copied) |
+| InbasketServerImpl | DistSvcConfig/ProtocolConfig | 36 | src/xns/mail.rs | checked (procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped) |
 | MSBackDoorImpl | DistSvcConfig/MSTransportConfig | 5 | src/mail.rs, src/xns/mail.rs | read (internal PostMail/ReadMail for the server's own mail (CH mailer)) |
 | MSBackupImpl | DistSvcConfig/MSCommandConfig | 34 | src/exec/ms.rs, src/mail | read (backup to a File Service: parameters, force, auto, restore (Drongo: src/mail/backup.rs, Services 11.2 command names)) |
 | MSDatabaseConversionImpl | DistSvcConfig/MSTransportConfig | 30 | src/mail.rs, src/xns/mail.rs | **open** |

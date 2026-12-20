@@ -229,8 +229,14 @@ impl Service {
                     Ok(m) => m,
                     Err(p) => return Ok(abort(ACCESS, &[p])),
                 };
+                // The mailbox is checked out: deliverySlotInUse (2) while
+                // another retrieval or Inbasket session holds it (SDS 14
+                // MailTransportServerImpl.Logon).
+                if self.holder(&mailbox).is_some() {
+                    return Ok(abort(ACCESS, &[2]));
+                }
                 self.store.stats.count(Op::Logon);
-                let t = self.open(Session::Retrieve { mailbox, taken: Vec::new() });
+                let t = self.open(Session::Retrieve { mailbox, taken: Vec::new(), user: who, used: std::time::Instant::now() });
                 let mut w = Writer::default();
                 Self::write_session(&mut w, t);
                 Outcome::Return(w.done())
@@ -239,7 +245,8 @@ impl Service {
             5 => {
                 let t = Self::read_session(r)?;
                 let mut g = self.sessions.lock().unwrap_or_else(|p| p.into_inner());
-                let Some(Session::Retrieve { mailbox, taken }) = g.1.get_mut(&t) else { return Ok(abort(SESSION, &[0])) };
+                let Some(Session::Retrieve { mailbox, taken, used, .. }) = g.1.get_mut(&t) else { return Ok(abort(SESSION, &[0])) };
+                *used = std::time::Instant::now();
                 let next = self.store.deliveries(mailbox).unwrap_or_default().into_iter().find(|d| !taken.contains(&d.index));
                 let mut w = Writer::default();
                 match next {
@@ -262,7 +269,7 @@ impl Service {
                 let sink = r.bulk()?;
                 let d = {
                     let g = self.sessions.lock().unwrap_or_else(|p| p.into_inner());
-                    let Some(Session::Retrieve { mailbox, taken }) = g.1.get(&t) else { return Ok(abort(SESSION, &[0])) };
+                    let Some(Session::Retrieve { mailbox, taken, .. }) = g.1.get(&t) else { return Ok(abort(SESSION, &[0])) };
                     let Some(&last) = taken.last() else { return Ok(abort(SESSION, &[1])) };
                     self.store.deliveries(mailbox).unwrap_or_default().into_iter().find(|d| d.index == last)
                 };
@@ -281,7 +288,7 @@ impl Service {
                     r.word()?;
                 }
                 let s = self.close(t);
-                let Some(Session::Retrieve { mailbox, taken }) = s else { return Ok(abort(SESSION, &[0])) };
+                let Some(Session::Retrieve { mailbox, taken, .. }) = s else { return Ok(abort(SESSION, &[0])) };
                 if procedure == 6 {
                     for i in taken {
                         let _ = self.store.delete(&mailbox, i, i);
@@ -340,7 +347,7 @@ impl Service {
                     return Ok(Outcome::Return(self.old_state(&mailbox)));
                 }
                 self.store.stats.count(Op::Logon);
-                let t = self.open(Session::Inbasket { mailbox, deleted: std::collections::BTreeSet::new() });
+                let t = self.open(Session::Inbasket { mailbox, deleted: std::collections::BTreeSet::new(), user: who, used: std::time::Instant::now() });
                 let mut w = Writer::default();
                 Self::write_session(&mut w, t);
                 // cacheStatus: SDS answers 2 whatever the cache verifier.

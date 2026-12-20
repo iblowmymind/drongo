@@ -63,7 +63,7 @@ Status: **open** (not yet read), **read** (read, behaviour noted in COVERAGE.md)
 | InbasketImpl | 15 | read (client stub; calls GetSize as procedure 9 (see InbasketServerImpl)) |
 | InbasketOldCourierImpl | 21 | checked (Inbasket 1 layouts, List stream) |
 | InbasketOldServerImpl | 52 | checked (Inbasket 1 served (src/xns/mail/old.rs)) |
-| InbasketServerImpl | 82 | checked (procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize's missing credentials check not copied) |
+| InbasketServerImpl | 82 | checked (procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped) |
 | LKAMImpl | 28 | n/a (keyed access method (name hash, key pages)) |
 | LogDisplayImpl | 10 | read (log by name and LogWatch export (entries 2-4 only)) |
 | MCHBitmapImpl | 6 | n/a (volume page bitmap) |
