@@ -464,6 +464,15 @@ fn read_content(p: &Path) -> Result<Vec<u8>> {
     Ok(std::fs::read(p)?)
 }
 
+/// How `relocate` takes a file to its new place.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Relocation {
+    Copy,
+    Move,
+    /// ChangeAttributes of name or version: the same directory.
+    Rename,
+}
+
 /// A host file's type as the SDS File Service reads it from its first
 /// 2048 bytes (GetUnixFile_type): "rasterencoding", "imgformat" or
 /// "interpress/xerox" starting within the first 50 bytes (case ignored),
@@ -1250,9 +1259,8 @@ impl Service {
         attrs.retain(|a| !matches!(a.kind, NAME | VERSION) || current(a.kind).as_ref() != Some(&a.value));
         let parent = self.tree.parent(n);
         let on_parent = |need| parent.as_ref().ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient)).and_then(|p| self.require(p, s, need));
-        if attrs.iter().any(|a| !matches!(a.kind, ACCESS_LIST | DEFAULT_ACCESS_LIST)) {
-            self.effective(h, n, s, WRITE)?;
-        }
+        // Write on the file always, even for its access lists alone.
+        self.effective(h, n, s, WRITE)?;
         if attrs.iter().any(|a| matches!(a.kind, NAME | VERSION | SUBTREE_SIZE_LIMIT | POSITION)) {
             on_parent(WRITE)?;
         }
@@ -1277,16 +1285,13 @@ impl Service {
             }
             let parent = parent.clone().ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient))?;
             if let Some(name) = attrs.iter().find(|a| a.kind == NAME).and_then(|a| read_string(&a.value).ok()) {
-                let clash = self.tree.children(&parent).iter().any(|c| c.name().eq_ignore_ascii_case(&name));
+                // SDS FileUnique2: any other file of the name.
+                let clash = self.tree.children(&parent).iter().any(|c| c.name().eq_ignore_ascii_case(&name) && self.tree.child_node(&parent, &c.host).as_ref() != Some(n));
                 if clash && unique(&parent) {
                     return Err(Fail::AttributeType(Problem::Unreasonable, CHILDREN_UNIQUELY_NAMED));
                 }
             }
-            let to = self.relocate(n, &parent, &attrs, false, s)?;
-            let mut meta = self.tree.meta(&to);
-            meta.modified_on = Some(tree::now());
-            meta.modified_by = Some(self.user(s));
-            self.tree.set_meta(&to, meta)?;
+            self.relocate(n, &parent, &attrs, Relocation::Rename, s)?;
         } else {
             let mut meta = self.tree.meta(n);
             self.apply(&mut meta, &attrs, false)?;
@@ -1321,10 +1326,17 @@ impl Service {
         Ok(())
     }
 
-    fn delete(&self, n: &Node) -> Result<()> {
+    /// Delete a file, and a folder with what is in it: each file under it
+    /// needs write, one without it stays (with the folders holding it) and
+    /// the rest go, and then the call fails with AccessError
+    /// [accessRightsInsufficient] (SDS delete_file1).
+    fn delete(&self, n: &Node, session: u32) -> Result<()> {
         let path = self.tree.path(n).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient))?;
         if matches!(self.tree.parent(n), Some(Node::Root(_))) {
             // A drawer is the user's folder on the host: never removed.
+            return Err(Fail::Access(AccessProblem::AccessRightsInsufficient));
+        }
+        if path.is_dir() && !self.delete_contents(n, session, 0)? {
             return Err(Fail::Access(AccessProblem::AccessRightsInsufficient));
         }
         if path.is_dir() { std::fs::remove_dir_all(&path)? } else { std::fs::remove_file(&path)? }
@@ -1333,8 +1345,29 @@ impl Service {
         Ok(())
     }
 
+    /// Delete what a folder holds that the caller may write; whether all of it went.
+    fn delete_contents(&self, dir: &Node, session: u32, depth: usize) -> Result<bool> {
+        if depth > 256 {
+            return Ok(false);
+        }
+        let mut all = true;
+        for c in self.tree.children(dir) {
+            let Some(k) = self.tree.child_node(dir, &c.host) else { continue };
+            let emptied = !c.is_dir || self.delete_contents(&k, session, depth + 1)?;
+            if emptied && self.require(&k, session, crate::volumes::rights::WRITE).is_ok() {
+                if c.is_dir { std::fs::remove_dir_all(&c.path)? } else { std::fs::remove_file(&c.path)? }
+                self.tree.set_meta(&k, Meta::default())?;
+                self.moved(&k, None);
+            } else {
+                all = false;
+            }
+        }
+        Ok(all)
+    }
+
     /// Move or copy `n` into `dir`, with attributes changed; the new node.
-    fn relocate(&self, n: &Node, dir: &Node, attrs: &[Attribute], copy: bool, session: u32) -> Result<Node> {
+    fn relocate(&self, n: &Node, dir: &Node, attrs: &[Attribute], how: Relocation, session: u32) -> Result<Node> {
+        let copy = how == Relocation::Copy;
         if matches!(dir, Node::Root(_)) || matches!(self.tree.parent(n), Some(Node::Root(_)) | None) {
             return Err(Fail::Access(AccessProblem::AccessRightsInsufficient));
         }
@@ -1346,8 +1379,12 @@ impl Service {
         let mut meta = self.tree.meta(n);
         let host_now = self.tree.rel(n).and_then(Path::file_name).map(|h| h.to_string_lossy().into_owned()).unwrap_or_default();
         let old_name = meta.name.clone().unwrap_or_else(|| host_now.clone().into_bytes());
-        meta.name = Some(old_name);
-        meta.version.get_or_insert(1);
+        meta.name = Some(old_name.clone());
+        let old_version = *meta.version.get_or_insert(1);
+        // Move and ChangeAttributes make the file modified now by the
+        // caller, under what the client gives.
+        meta.modified_on = Some(tree::now());
+        meta.modified_by = Some(self.user(session));
         if copy {
             // A copy is modified now by the caller, unread, not temporary,
             // and takes neither the version nor the position (SDS FS_Copy).
@@ -1362,15 +1399,25 @@ impl Service {
         }
         self.apply(&mut meta, attrs, false)?;
         let name = meta.name.clone().unwrap_or_default();
-        let version = match meta.version {
-            Some(v) if v != VERSION_HIGHEST => v,
-            _ if copy => self.tree.children(dir).iter().filter(|c| c.name().eq_ignore_ascii_case(&name)).map(Child::version).max().map_or(1, |v| v.saturating_add(1)),
-            _ => 1,
-        };
-        meta.version = Some(version);
-        if pick(self.tree.children(dir), &name, version).is_some_and(|c| self.tree.child_node(dir, &c.host).as_ref() != Some(n)) {
+        // The other files of the name where it goes; a directory whose
+        // children are uniquely named takes none beside it (Copy, Move:
+        // InsertionError [fileNotUnique]).
+        let same: Vec<u16> = self.tree.children(dir).iter().filter(|c| c.name().eq_ignore_ascii_case(&name) && (copy || self.tree.child_node(dir, &c.host).as_ref() != Some(n))).map(Child::version).collect();
+        let unique = self.attribute(dir, CHILDREN_UNIQUELY_NAMED, None).is_some_and(|v| v.first().is_some_and(|w| *w != 0));
+        if how != Relocation::Rename && unique && !same.is_empty() {
             return Err(Fail::Insertion(InsertionProblem::FileNotUnique));
         }
+        // A version the client gives must be free; else a rename keeping
+        // the name (case ignored) keeps the version, and anything else
+        // takes the next version of the name there (SDS GetVersion).
+        let given = attrs.iter().find(|a| a.kind == VERSION).and_then(|a| read_word(&a.value).ok()).filter(|v| *v != VERSION_HIGHEST);
+        let version = match given {
+            Some(v) if same.contains(&v) => return Err(Fail::Insertion(InsertionProblem::FileNotUnique)),
+            Some(v) => v,
+            None if how == Relocation::Rename && name.eq_ignore_ascii_case(&old_name) => old_version,
+            None => same.iter().max().map_or(1, |v| v.saturating_add(1)),
+        };
+        meta.version = Some(version);
         let host = self.tree.new_host_name(dir, &name, version).ok_or(Fail::Insertion(InsertionProblem::FileNotUnique))?;
         let to = self.tree.child_node(dir, &host).ok_or(Fail::Access(AccessProblem::FileNotFound))?;
         let (from_path, to_path) = (self.tree.path(n).unwrap_or_default(), self.tree.path(&to).unwrap_or_default());
@@ -1585,7 +1632,7 @@ impl Service {
                 let n = try_!(self.handle(h, s, false));
                 let temporary = self.state.lock().unwrap().handles.remove(&h).is_some_and(|o| o.temporary);
                 if temporary && matches!(n, Node::In { .. }) && !self.in_use(&n, s) {
-                    let _ = self.delete(&n);
+                    let _ = self.delete(&n, s);
                 }
                 Done::Return(empty())
             }
@@ -1616,7 +1663,7 @@ impl Service {
                 if self.in_use(&n, s) {
                     return Ok(Err(Fail::Access(AccessProblem::FileInUse)));
                 }
-                try_!(self.delete(&n));
+                try_!(self.delete(&n, s));
                 Done::Return(empty())
             }
             // GetControls [file, types, session] -> controls; access is the
@@ -1708,7 +1755,7 @@ impl Service {
                 try_!(self.require_subtree(&n, s, crate::volumes::rights::READ));
                 try_!(self.implicit(&[Some(&n)], s, false));
                 try_!(self.implicit(&[Some(&d)], s, true));
-                let new = try_!(self.relocate(&n, &d, &attrs, true, s));
+                let new = try_!(self.relocate(&n, &d, &attrs, Relocation::Copy, s));
                 Done::Return(try_!(self.open_handle(new, s, controls)))
             }
             // Move [file, destinationDirectory, attributes, session].
@@ -1729,7 +1776,7 @@ impl Service {
                     try_!(self.require(&p, s, crate::volumes::rights::REMOVE));
                 }
                 try_!(self.implicit(&[Some(&n), self.tree.parent(&n).as_ref(), Some(&d)], s, true));
-                try_!(self.relocate(&n, &d, &attrs, false, s));
+                try_!(self.relocate(&n, &d, &attrs, Relocation::Move, s));
                 Done::Return(empty())
             }
             // Store [directory, attributes, controls, content, session] -> file;

@@ -1076,3 +1076,81 @@ fn replace_keeps_a_created_date_the_client_gives_and_a_type_of_directory_makes_n
     handle(s.call(5, 4, &w.done()));
     assert!(dir.join("Typed").is_file(), "only isDirectory makes a directory");
 }
+
+#[test]
+fn a_moved_file_takes_the_next_version_where_it_goes_and_is_modified_now() {
+    let (s, dir) = service("moveversion");
+    std::fs::create_dir(dir.join("Inbox")).unwrap();
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let inbox = handle(open(&s, 5, &sess, d, &[attr(NAME, string_value(b"Inbox"))]));
+    store(&s, 5, &sess, inbox, &[attr(NAME, string_value(b"Memo"))], b"one");
+    std::fs::write(dir.join("Memo"), b"two").unwrap();
+    let old = std::time::UNIX_EPOCH + std::time::Duration::from_secs(1_000_000_000);
+    std::fs::File::options().write(true).open(dir.join("Memo")).unwrap().set_modified(old).unwrap();
+    let f = handle(open(&s, 5, &sess, d, &[attr(NAME, string_value(b"Memo"))]));
+    let before = read_long(&value(&get_attributes(&s, 5, &sess, f, &[MODIFIED_ON]), MODIFIED_ON)).unwrap();
+    let mut w = Writer::default();
+    w.long(f).long(inbox).word(0).bytes(&sess);
+    returned(s.call(5, 11, &w.done()));
+    let a = get_attributes(&s, 5, &sess, f, &[VERSION, MODIFIED_ON]);
+    assert_eq!(value(&a, VERSION), vec![2]);
+    assert!(read_long(&value(&a, MODIFIED_ON)).unwrap() > before);
+}
+
+#[test]
+fn a_rename_keeping_the_name_keeps_the_version_and_a_unique_folder_does_not_count_the_file_itself() {
+    let (s, _dir) = service("renameversion");
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let mut w = Writer::default();
+    w.long(d);
+    write_sequence(&mut w, &[attr(NAME, string_value(b"Unique")), attr(IS_DIRECTORY, bool_value(true)), attr(CHILDREN_UNIQUELY_NAMED, bool_value(true))]);
+    w.word(0).bytes(&sess);
+    let u = handle(s.call(5, 4, &w.done()));
+    let f = store(&s, 5, &sess, u, &[attr(NAME, string_value(b"memo")), attr(VERSION, vec![7])], b"x");
+    returned(change_attributes(&s, 5, &sess, f, &[attr(NAME, string_value(b"MEMO"))]));
+    assert_eq!(value(&get_attributes(&s, 5, &sess, f, &[VERSION]), VERSION), vec![7]);
+    returned(change_attributes(&s, 5, &sess, f, &[attr(NAME, string_value(b"Note"))]));
+    assert_eq!(value(&get_attributes(&s, 5, &sess, f, &[VERSION]), VERSION), vec![1], "a new name takes its next version");
+    // Copying Note into its own unique folder: InsertionError [fileNotUnique].
+    let mut w = Writer::default();
+    w.long(f).long(u).word(0).word(0).bytes(&sess);
+    assert_eq!(aborted(s.call(5, 10, &w.done())), (10, vec![0, 1]));
+}
+
+#[test]
+fn changing_only_an_access_list_still_needs_write_on_the_file() {
+    let (s, _dir) = service("aclwrite");
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let f = store(&s, 5, &sess, d, &[attr(NAME, string_value(b"Memo"))], b"x");
+    returned(close(&s, 5, &sess, f));
+    // Open with access (owner) alone.
+    let mut w = Writer::default();
+    write_sequence(&mut w, &[attr(NAME, string_value(b"Memo"))]);
+    w.long(d).word(1).word(2).word(1).word(2).bytes(&sess);
+    let o = handle(s.call(5, 2, &w.done()));
+    let acl = access_list(&[("John Smith", crate::volumes::rights::ALL)], false);
+    assert_eq!(aborted(change_attributes(&s, 5, &sess, o, &[attr(ACCESS_LIST, acl)])), (6, vec![0, 0]));
+}
+
+#[test]
+fn deleting_a_folder_removes_what_the_caller_may_write_and_keeps_the_rest_with_the_folder() {
+    let s = service_with_policy("deletefolder", &[("*:Dunnock:Xerox", crate::volumes::rights::ALL)], 0);
+    let dir = s.tree.shares[0].dir.clone();
+    std::fs::create_dir(dir.join("Box")).unwrap();
+    std::fs::write(dir.join("Box/mine"), b"m").unwrap();
+    std::fs::write(dir.join("Box/theirs"), b"t").unwrap();
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let b = handle(open(&s, 5, &sess, d, &[attr(NAME, string_value(b"Box"))]));
+    let t = handle(open(&s, 5, &sess, b, &[attr(NAME, string_value(b"theirs"))]));
+    let theirs = access_list(&[("Someone Else", crate::volumes::rights::ALL)], false);
+    returned(change_attributes(&s, 5, &sess, t, &[attr(ACCESS_LIST, theirs)]));
+    returned(close(&s, 5, &sess, t));
+    let mut w = Writer::default();
+    w.long(b).bytes(&sess);
+    assert_eq!(aborted(s.call(5, 5, &w.done())), (6, vec![0, 0]));
+    assert!(!dir.join("Box/mine").exists() && dir.join("Box/theirs").exists());
+}
