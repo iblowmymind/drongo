@@ -54,10 +54,22 @@ pub fn show(ui: &mut egui::Ui, servers: &mut [Managed], alarms: &Book, g: &mut s
         tiles(ui, servers, alarms, view);
         ui.add_space(style::PAD);
         let mut go = None;
-        kit::split(ui, 0.68, |ui, side| match side {
-            kit::Side::Left => widgets::card(ui, &t!("dashboard-services-by-server"), |ui| matrix(ui, servers, &mut s.sort, &mut go)),
-            kit::Side::Right => widgets::card(ui, &t!("dashboard-open-alarms"), |ui| open_alarms(ui, alarms, &mut go, servers)),
+        // The two cards side by side are as tall as the taller one needed
+        // last frame, so their bottoms line up.
+        let row = ui.scope_id().with("dashboard-row");
+        let height = ui.ctx().data(|d| d.get_temp::<f32>(row)).unwrap_or(0.);
+        let mut needed = 0_f32;
+        kit::split(ui, 0.68, |ui, side| {
+            let ((), n) = match side {
+                kit::Side::Left => widgets::card_at_least(ui, &t!("dashboard-services-by-server"), height, |ui| matrix(ui, servers, &mut s.sort, &mut go)),
+                kit::Side::Right => widgets::card_at_least(ui, &t!("dashboard-open-alarms"), height, |ui| open_alarms(ui, alarms, &mut go, servers)),
+            };
+            needed = needed.max(n);
         });
+        if (needed - height).abs() > 0.5 {
+            ui.ctx().data_mut(|d| d.insert_temp(row, needed));
+            ui.ctx().request_repaint();
+        }
         if let Some(v) = go {
             *view = v;
         }

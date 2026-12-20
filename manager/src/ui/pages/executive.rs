@@ -5,7 +5,7 @@
 //! as stars) work as over Telnet.
 
 use super::super::kit::Here;
-use super::super::{style, widgets};
+use super::super::style;
 use crate::fleet::Purpose;
 use eframe::egui::{self, RichText};
 use serde_json::{json, Value};
@@ -248,9 +248,6 @@ fn terminal(ui: &mut egui::Ui, st: &mut State, open: bool) {
         ui.memory_mut(|m| m.request_focus(id));
     }
     if !focused {
-        if open {
-            widgets::hint(ui, &t!("executive-click-to-type"));
-        }
         return;
     }
     // Keep Tab, arrows and Escape for the Executive while it has focus.

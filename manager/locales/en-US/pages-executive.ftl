@@ -8,7 +8,6 @@ executive-clear = Clear
 executive-open-again = Open Again
 # Tooltip on a command button; $command is the Executive command it types. RETURN is the key.
 executive-type-command = Type { $command } and RETURN
-executive-click-to-type = Click the Executive to type into it.
 # Shown in brackets in the terminal when the Executive ends.
 executive-ended = The Executive has ended.
 # Shown in brackets in the terminal.

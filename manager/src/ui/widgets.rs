@@ -136,6 +136,18 @@ pub fn card<R>(ui: &mut egui::Ui, title: &str, content: impl FnOnce(&mut egui::U
     ui.add_space(style::PAD - ui.spacing().item_spacing.y);
     inner
 }
+/// A card at least `height` tall inside its frame, for cards side by
+/// side that should match: returns the content's result and the height
+/// it needed, to pass as `height` to each card in the row next frame.
+pub fn card_at_least<R>(ui: &mut egui::Ui, title: &str, height: f32, content: impl FnOnce(&mut egui::Ui) -> R) -> (R, f32) {
+    card(ui, title, |ui| {
+        let top = ui.min_rect().top();
+        let r = content(ui);
+        let needed = ui.min_rect().bottom() - top;
+        ui.set_min_height(height);
+        (r, needed)
+    })
+}
 /// A hairline across a group, between two parts of it, with `space`
 /// above and below.
 pub fn divider(ui: &mut egui::Ui, space: f32) {
