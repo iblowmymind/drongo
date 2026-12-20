@@ -18,7 +18,7 @@ pub struct State {
 }
 
 /// Commands worth a button, as the Executive spells them.
-const COMMON: &[&str] = &["List Services", "Show Profile", "Show Network", "Show Time", "List Executives", "List Stations", "Show Server Log", "List Software Options", "?"];
+const COMMON: &[&str] = &["List Services", "Show Profile", "Show Network", "Show Time", "List Executives", "List Stations", "Show Server Log", "?"];
 
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     if let Some(id) = st.waiting {
