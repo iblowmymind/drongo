@@ -205,7 +205,7 @@ fn the_api_2_reads_parse_and_its_changes_take_the_managers_parameters() {
     call(&mut c, "print.printer.add", json!({"name": "Dover"}));
     let font = drongo_manager::base64::encode(b"not a font");
     let refused = c.call("print.font.install", json!({"printer": "Dover", "name": "Test.ipfont", "data": font}));
-    assert!(matches!(&refused, Err(Error::Fault(f)) if f.message.starts_with("Not an Interpress font")), "the file reached the server and was read: {refused:?}");
+    assert!(matches!(&refused, Err(Error::Fault(f)) if f.message == "Please check if the file is a font file."), "the file reached the server and was read: {refused:?}");
     model::parse::<Vec<model::Font>>("print.fonts", call(&mut c, "print.fonts", json!({"printer": "Dover"}))).unwrap();
     call(&mut c, "print.printer.delete", json!({"name": "Dover"}));
 
@@ -213,6 +213,14 @@ fn the_api_2_reads_parse_and_its_changes_take_the_managers_parameters() {
     call(&mut c, "boot.file.put", json!({"name": "Test.boot", "data": drongo_manager::base64::encode(&[1, 2, 3, 4])}));
     let files = model::parse::<model::BootFiles>("boot.files", call(&mut c, "boot.files", json!({}))).unwrap();
     assert!(files.files.iter().any(|f| f.name == "Test.boot" && f.length == 4));
+    let number = drongo_manager::ui::kit::parse_boot_number("25200004040B").unwrap();
+    call(&mut c, "boot.number.set", json!({"hardware": "Dove", "type": "Boot", "number": number, "file": "Test.boot"}));
+    let r = call(&mut c, "boot.profile.import", json!({"text": "Key: Dove Germ 25200004030 Dove.germ\n", "from": "BootService.profile"}));
+    assert_eq!(r["missing"], json!(["Dove.germ"]), "{r}");
+    let files = model::parse::<model::BootFiles>("boot.files", call(&mut c, "boot.files", json!({}))).unwrap();
+    let e = files.profile.iter().find(|e| e.name == "Test.boot").expect("the number given");
+    assert_eq!((e.number, e.hardware.as_str(), e.kind.as_str(), e.here), (0xAA00_0820, "Dove", "Boot", true));
+    assert!(files.profile.iter().any(|e| e.name == "Dove.germ" && !e.here));
     call(&mut c, "boot.file.delete", json!({"name": "Test.boot"}));
 
     // Mailboxes.
@@ -359,4 +367,49 @@ fn an_executive_question_is_answered_in_the_executive_the_manager_keeps_open() {
     });
     assert!(text.contains("Enter choice number:  2\nStarting EXEC ... done."), "{text}");
     assert!(!text.contains(" ?"), "the answer was not taken as a command: {text}");
+}
+
+/// Fonts sent as Install Font Folder sends them: every file of a folder,
+/// one call each.  With DRONGO_GVX_FONTS naming GlobalView's
+/// InterpressPrinterFonts folder (the GVX CD's), all of them install.
+#[test]
+fn a_folder_of_fonts_installs_one_file_after_another_with_one_summary() {
+    use drongo_manager::ui::kit::{Batch, Job};
+    let (_s, ep) = server("fonts", Scope::Admin);
+    let mut c = open(ep);
+    let dir = match std::env::var_os("DRONGO_GVX_FONTS") {
+        Some(d) => std::path::PathBuf::from(d),
+        None => {
+            let d = std::env::temp_dir().join(format!("drongo-manager-fonts-{}", std::process::id()));
+            let _ = std::fs::remove_dir_all(&d);
+            std::fs::create_dir_all(d.join("Standard")).unwrap();
+            std::fs::write(d.join("Standard").join("Xerox.XC1:e1:e1.Modern.ip"), b"Interpress/Xerox/3.0 BEGIN {} END").unwrap();
+            std::fs::write(d.join("Standard").join("Notes.txt"), b"not a font").unwrap();
+            d
+        }
+    };
+    let mut files = Vec::new();
+    let mut stack = vec![dir];
+    while let Some(d) = stack.pop() {
+        for e in std::fs::read_dir(d).unwrap().flatten() {
+            let p = e.path();
+            if p.is_dir() {
+                stack.push(p);
+            } else if !p.ends_with("YMTRANS.TBL") {
+                files.push(p);
+            }
+        }
+    }
+    let wrong = files.iter().filter(|p| p.ends_with("Notes.txt")).count();
+    let jobs = files.iter().map(|f| Job { label: drongo_manager::ui::kit::file_name(f), method: "print.font.install", params: json!({"printer": "Drongo:Drongo:Xerox", "name": drongo_manager::ui::kit::file_name(f)}), file: Some(f.clone()) }).collect();
+    let mut b = Batch::new("Installing fonts", jobs);
+    let t = Instant::now();
+    while !b.pump(&mut c) {
+        assert!(t.elapsed() < Duration::from_secs(300), "timed out installing fonts");
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    assert_eq!(b.succeeded(), files.len() - wrong);
+    let q = c.ask("print.fonts", json!({"printer": "Drongo:Drongo:Xerox"}), Purpose::Query);
+    let fonts = model::parse::<Vec<model::Font>>("print.fonts", answer(&c, q).unwrap()).unwrap();
+    assert_eq!(fonts.len(), files.len() - wrong);
 }

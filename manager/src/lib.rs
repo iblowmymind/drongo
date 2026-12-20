@@ -23,8 +23,10 @@
 //!   happens and what to do, in plain sentences.  Leave out how it is
 //!   done (polls, batches, scopes, sockets, files inside the prefix,
 //!   method names) and numbers they never need, like processor numbers.
-//! - A file sent to a server is picked with `ui::kit::FilePick` (a path,
-//!   or a file dropped on the window); one received is saved with
+//! - Files sent to a server are picked in the system's file picker
+//!   (`ui::kit::pick_files`, `pick_folder_files`) and sent one after
+//!   another with `ui::kit::Batch`, which shows progress and one summary;
+//!   one received is saved with
 //!   `ui::kit::save_pdf` or `ui::kit::save_in`, never over a file already
 //!   there, and the page says where.
 //! - Files move in Browse Files, laid out as VSEmu's File Manager inside

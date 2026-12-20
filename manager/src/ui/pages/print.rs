@@ -21,7 +21,6 @@ enum Dialog {
     None,
     Stop { printer: String, what: &'static str, reason: String },
     AddPrinter { name: String },
-    InstallFont { printer: String, pick: kit::FilePick, name: String, error: Option<String> },
 }
 
 #[derive(Default)]
@@ -36,6 +35,7 @@ pub struct State {
     dialog: Dialog,
     fonts: Fetch<Vec<Font>>,
     fonts_of: Option<String>,
+    installing: kit::Batch,
     pdf: Fetch<Pdf>,
     /// Where the last PDF was saved, or why it was not.
     saved: Option<Result<String, String>>,
@@ -263,11 +263,34 @@ fn fonts(ui: &mut egui::Ui, here: &mut Here, st: &mut State, printer: &str) {
         }
         st.fonts.keep_fresh(here.conn, "print.fonts", json!({"printer": printer}), Duration::from_secs(15));
         ui.horizontal(|ui| {
-            if here.button(ui, "print.font.install", "Install Font…") {
-                st.dialog = Dialog::InstallFont { printer: printer.to_string(), pick: kit::FilePick::default(), name: String::new(), error: None };
+            let files = if here.button(ui, "print.font.install", "Install Fonts…") {
+                kit::pick_files("Install Fonts")
+            } else if here.button(ui, "print.font.install", "Install Font Folder…") {
+                kit::pick_folder_files("Install Font Folder")
+            } else {
+                Vec::new()
+            };
+            if !files.is_empty() {
+                // The server names each font from the name inside an
+                // NSInterop file, or else from the file's name.
+                let jobs = files
+                    .into_iter()
+                    .map(|f| {
+                        let name = kit::file_name(&f);
+                        kit::Job { label: name.clone(), method: "print.font.install", params: json!({"printer": printer, "name": name}), file: Some(f) }
+                    })
+                    .collect();
+                st.installing = kit::Batch::new("Installing fonts", jobs);
             }
             widgets::quiet(ui, "Fonts that aren't installed print in a similar font.");
         });
+        if st.installing.pump(here.conn) {
+            st.fonts.request(here.conn, "print.fonts", json!({"printer": printer}));
+        }
+        let n = st.installing.succeeded();
+        if st.installing.show(ui, &format!("Installed {n} font{}.", kit::plural(n))) {
+            st.installing = kit::Batch::default();
+        }
         let Some(list) = st.fonts.show(ui) else { return };
         if list.is_empty() {
             widgets::hint(ui, "No fonts installed yet.");
@@ -299,34 +322,7 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
             }
         });
     }
-    if let Dialog::InstallFont { printer, pick, name, error } = &mut st.dialog {
-        widgets::dialog("Install Font", &mut open).default_width(460.).show(ctx, |ui| {
-            widgets::form(ui, "font", |ui| {
-                widgets::row(ui, "Printer", |ui| ui.label(printer.as_str()));
-                let before = pick.name();
-                pick.row(ui, "Font file");
-                if name.is_empty() || *name == before {
-                    *name = pick.name();
-                }
-                widgets::row(ui, "Install as", |ui| ui.add(widgets::text_edit(name).desired_width(300.)));
-            });
-            if let Some(e) = error {
-                widgets::warning(ui, e);
-            }
-            match widgets::dialog_buttons(ui, "Install", !pick.path.trim().is_empty() && !name.trim().is_empty(), false) {
-                Some(true) => match pick.read() {
-                    Ok(data) => {
-                        here.change(format!("Installed font {} on {printer}", name.trim()), "print.font.install", json!({"printer": printer, "name": name.trim(), "data": data}));
-                        st.fonts = Fetch::default();
-                        close = true;
-                    }
-                    Err(e) => *error = Some(e),
-                },
-                Some(false) => close = true,
-                None => {}
-            }
-        });
-    }
+
     if let Dialog::Stop { printer, what, reason } = &mut st.dialog {
         let title = if *what == "printing" { "Stop Printing" } else { "Stop Queuing" };
         widgets::dialog(title, &mut open).show(ctx, |ui| {

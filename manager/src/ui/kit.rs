@@ -819,6 +819,17 @@ mod tests {
     }
 
     #[test]
+    fn boot_file_numbers_are_typed_in_hex_or_octal_and_shown_in_both() {
+        for typed in ["0xAA000200", "AA000200H", "aa000200h", "25200001000B", "025200001000", "25200001000b"] {
+            assert_eq!(super::parse_boot_number(typed), Ok(0xAA00_0200), "{typed}");
+        }
+        assert!(super::parse_boot_number("25200001000").unwrap_err().contains("End a hexadecimal number with H"), "bare digits are ambiguous");
+        assert!(super::parse_boot_number("AA00020B").is_err(), "B ends octal, and A is no octal digit");
+        assert!(super::parse_boot_number("1FFFFFFFFFFFFH").is_err(), "more than 48 bits");
+        assert_eq!(super::boot_number(0xAA00_0200), "AA000200H = 25200001000B");
+    }
+
+    #[test]
     fn numbers_are_written_in_xerox_groups_as_the_executive_writes_them() {
         assert_eq!(super::xerox_number(1034), "1-034");
         assert_eq!(super::xerox_number(66), "0-066");
@@ -886,31 +897,187 @@ mod tests {
 /// The most a file sent through the API may hold, as Drongo caps it.
 pub const MAX_PAYLOAD: u64 = 16 << 20;
 
-/// A file to send to a server: a path typed, or a file dropped on the
-/// window while the dialog is open.
-#[derive(Clone, Debug, Default)]
-pub struct FilePick {
-    pub path: String,
+/// Files of this computer picked in the system's own file picker; none
+/// if it was cancelled.
+pub fn pick_files(title: &str) -> Vec<std::path::PathBuf> {
+    rfd::FileDialog::new().set_title(title).pick_files().unwrap_or_default()
 }
 
-impl FilePick {
-    /// A row for a `widgets::form`, taking a dropped file as well.
-    pub fn row(&mut self, ui: &mut egui::Ui, label: &str) {
-        if let Some(p) = ui.ctx().input(|i| i.raw.dropped_files.first().map(|f| f.path().to_path_buf())) {
-            self.path = p.display().to_string();
+/// Folders picked in the system's file picker, and every file inside
+/// them (folders within included, hidden files and CD directory tables
+/// left out), in name order.
+pub fn pick_folder_files(title: &str) -> Vec<std::path::PathBuf> {
+    let mut out = Vec::new();
+    for dir in rfd::FileDialog::new().set_title(title).pick_folders().unwrap_or_default() {
+        files_in(&dir, 0, &mut out);
+    }
+    out
+}
+
+fn files_in(dir: &std::path::Path, depth: usize, out: &mut Vec<std::path::PathBuf>) {
+    let Ok(rd) = std::fs::read_dir(dir) else { return };
+    let mut entries: Vec<_> = rd.flatten().map(|e| e.path()).collect();
+    entries.sort();
+    for p in entries {
+        let name = p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+        if name.starts_with('.') || name.eq_ignore_ascii_case("YMTRANS.TBL") || name.eq_ignore_ascii_case("TRANS.TBL") {
+            continue;
         }
-        widgets::row(ui, label, |ui| ui.add(widgets::text_edit(&mut self.path).hint_text("a path, or drop a file on the window").desired_width(300.)));
+        if p.is_dir() {
+            if depth < 16 {
+                files_in(&p, depth + 1, out);
+            }
+        } else if out.len() < 10_000 {
+            out.push(p);
+        }
+    }
+}
+
+/// A file's name, without its folder.
+pub fn file_name(path: &std::path::Path) -> String {
+    path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()
+}
+
+/// One call of a `Batch`: a method and its parameters, with a file of this
+/// computer read into `data` (base64) when it is sent.
+#[derive(Clone, Debug)]
+pub struct Job {
+    /// What it is about, for the summary ("Elite.Printwheel").
+    pub label: String,
+    pub method: &'static str,
+    pub params: Value,
+    pub file: Option<std::path::PathBuf>,
+}
+
+/// Calls made one after another (files sent to a server), with progress
+/// shown on the page and one summary at the end instead of a note each.
+/// Each is still a change, listed in Activity.
+#[derive(Debug, Default)]
+pub struct Batch {
+    /// "Installing fonts", "Adding boot files".
+    title: String,
+    waiting: std::collections::VecDeque<Job>,
+    out: Option<(u64, Job)>,
+    total: usize,
+    done: Vec<(Job, Value)>,
+    failed: Vec<(String, String)>,
+    finished: bool,
+}
+
+impl Batch {
+    pub fn new(title: &str, jobs: Vec<Job>) -> Batch {
+        Batch { title: title.into(), total: jobs.len(), waiting: jobs.into(), ..Batch::default() }
     }
 
-    /// The file's name, without its folder.
-    pub fn name(&self) -> String {
-        std::path::Path::new(self.path.trim()).file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()
+    pub fn running(&self) -> bool {
+        !self.finished && self.total > 0
     }
 
-    /// The file's bytes as base64, or why it cannot be sent.
-    pub fn read(&self) -> Result<String, String> {
-        read_file(std::path::Path::new(self.path.trim())).map(|b| crate::base64::encode(&b))
+    /// Take an answer in and send the next call; true when the last one
+    /// has just been answered.
+    pub fn pump(&mut self, conn: &mut Connection) -> bool {
+        if self.finished || self.total == 0 {
+            return false;
+        }
+        if let Some((id, _)) = &self.out {
+            let Some(r) = conn.answer(*id) else { return false };
+            if let Some((_, job)) = self.out.take() {
+                match r {
+                    Ok(v) => self.done.push((job, v)),
+                    Err(e) => self.failed.push((job.label, e.to_string())),
+                }
+            }
+        }
+        while let Some(mut job) = self.waiting.pop_front() {
+            if let Some(path) = &job.file {
+                match read_file(path) {
+                    Ok(b) => {
+                        if let Some(o) = job.params.as_object_mut() {
+                            o.insert("data".into(), Value::String(crate::base64::encode(&b)));
+                        }
+                    }
+                    Err(e) => {
+                        self.failed.push((job.label, e));
+                        continue;
+                    }
+                }
+            }
+            let id = conn.ask(job.method, job.params.clone(), Purpose::Change);
+            // The file's bytes need not stay in memory while it goes.
+            if let Some(o) = job.params.as_object_mut() {
+                o.remove("data");
+            }
+            self.out = Some((id, job));
+            return false;
+        }
+        self.finished = true;
+        true
     }
+
+    /// The answers of the calls that went through, with their jobs.
+    pub fn answers(&self) -> &[(Job, Value)] {
+        &self.done
+    }
+
+    /// Progress while it runs; the summary and what failed when it is
+    /// done, until dismissed.  Returns true when dismissed.
+    pub fn show(&self, ui: &mut egui::Ui, done_text: &str) -> bool {
+        if self.total == 0 {
+            return false;
+        }
+        let mut dismissed = false;
+        widgets::card(ui, "", |ui| {
+            if !self.finished {
+                ui.horizontal(|ui| {
+                    ui.spinner();
+                    ui.label(format!("{}: {} of {}", self.title, self.done.len() + self.failed.len() + 1, self.total));
+                });
+                return;
+            }
+            ui.horizontal(|ui| {
+                ui.label(RichText::new(done_text).strong());
+                if ui.button("Dismiss").clicked() {
+                    dismissed = true;
+                }
+            });
+            if !self.failed.is_empty() {
+                widgets::warning(ui, &format!("{} of {} could not be added:", self.failed.len(), self.total));
+                egui::ScrollArea::vertical().max_height(160.).id_salt("batch-failed").show(ui, |ui| {
+                    for (what, why) in &self.failed {
+                        ui.label(format!("{what}: {why}"));
+                    }
+                });
+            }
+        });
+        dismissed
+    }
+
+    /// How many went through.
+    pub fn succeeded(&self) -> usize {
+        self.done.len()
+    }
+}
+
+/// A boot file number as typed: hexadecimal as `0xAA000200` or
+/// `AA000200H`, octal as `25200001000B` or `025200001000`.
+pub fn parse_boot_number(text: &str) -> Result<u64, String> {
+    let t = text.trim().replace(['_', ' '], "");
+    let hex = t.strip_prefix("0x").or_else(|| t.strip_prefix("0X")).or_else(|| t.strip_suffix(['H', 'h']));
+    let octal = || t.strip_suffix(['B', 'b']).or_else(|| t.strip_prefix('0').filter(|r| !r.is_empty())).filter(|r| r.bytes().all(|b| (b'0'..=b'7').contains(&b)));
+    let n = match (hex, octal()) {
+        (Some(h), _) if !h.is_empty() => u64::from_str_radix(h, 16).map_err(|_| format!("{text} is not a hexadecimal number."))?,
+        (_, Some(o)) => u64::from_str_radix(o, 8).map_err(|_| format!("{text} is not an octal number."))?,
+        _ => return Err("End a hexadecimal number with H (or start it with 0x) and an octal one with B.".into()),
+    };
+    if n > 0xffff_ffff_ffff {
+        return Err(format!("{text} is more than 48 bits."));
+    }
+    Ok(n)
+}
+
+/// A boot file number in both forms: `AA000200H = 25200001000B`.
+pub fn boot_number(n: u64) -> String {
+    format!("{n:X}H = {n:o}B")
 }
 
 /// A file of this computer to send to a server, or why it cannot be sent.

@@ -367,6 +367,20 @@ pub struct BootEntry {
     pub number: u64,
     pub xns: bool,
     pub name: String,
+    /// The machine it is for (DLion, Dove, Alto…) and the kind of file
+    /// (Boot, Germ, Microcode), as the profile says; older servers send
+    /// neither.
+    #[serde(default)]
+    pub hardware: String,
+    #[serde(default, rename = "type")]
+    pub kind: String,
+    /// Whether the file is in the working directory (older servers: true).
+    #[serde(default = "yes")]
+    pub here: bool,
+}
+
+fn yes() -> bool {
+    true
 }
 
 /// `boot.files`.
