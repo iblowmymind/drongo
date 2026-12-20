@@ -83,9 +83,17 @@ pub enum Frame {
     /// A text block: its data (DLE doubling taken out), whether it ends a
     /// file (ETX), whether it was transparent.
     Text { data: Vec<u8>, last: bool, transparent: bool },
+    /// A bid with the station's identification before the ENQ (a
+    /// switched line's ID sequence).
+    Id(Vec<u8>),
+    /// DLE EOT: the other station asks to hang up.
+    DisconnectRequest,
     /// Characters that make no frame.
     Garbled,
 }
+
+/// The longest identification before an ENQ (GA27-3004: 15).
+const MAX_ID: usize = 15;
 
 /// Read one frame, or None when nothing came within `wait`.
 pub fn read_frame(line: &mut dyn Line, wait: Duration) -> io::Result<Option<Frame>> {
@@ -100,7 +108,7 @@ pub fn read_frame(line: &mut dyn Line, wait: Duration) -> io::Result<Option<Fram
             ACK1 => Frame::Ack(1),
             WACK => Frame::Wack,
             RVI => Frame::Rvi,
-            EOT => Frame::Eot,
+            EOT => Frame::DisconnectRequest,
             STX => {
                 let mut data = Vec::new();
                 loop {
@@ -142,7 +150,16 @@ pub fn read_frame(line: &mut dyn Line, wait: Duration) -> io::Result<Option<Fram
                 }
             }
         }
-        _ => Frame::Garbled,
+        other => {
+            let mut id = vec![other];
+            loop {
+                match line.next(ANSWER)? {
+                    Some(ENQ) => break Frame::Id(id),
+                    Some(c) if id.len() < MAX_ID && !matches!(c, STX | SOH | DLE | EOT | ETX | ETB) => id.push(c),
+                    _ => break Frame::Garbled,
+                }
+            }
+        }
     }))
 }
 
@@ -213,7 +230,7 @@ impl Station<'_> {
             self.counts.enqs_sent += 1;
             match read_frame(self.line, ANSWER)? {
                 Some(Frame::Ack(0)) => return Ok(()),
-                Some(Frame::Enq) => {
+                Some(Frame::Enq | Frame::Id(_)) => {
                     self.counts.enqs_received += 1;
                     if !self.primary {
                         return Err(Failed::Contention);
@@ -301,7 +318,7 @@ impl Station<'_> {
         loop {
             match read_frame(self.line, RECEIVE)? {
                 None => return Err(Failed::NoAnswer),
-                Some(Frame::Eot) => {
+                Some(Frame::Eot | Frame::DisconnectRequest) => {
                     if !current.blocks.is_empty() {
                         files.push(std::mem::take(&mut current));
                     }

@@ -93,6 +93,7 @@ irs/config.db     Internetwork Routing Service circuits
 sms/config.db     Server Monitor Service: monitored servers, who is told
 its/config.db     Interactive Terminal Service: resources, name, profiles of users without an ITS User Profiles drawer
 rbs/config.db     Remote Batch Service: name, RS-232-C port and communication partners
+gws/config.db     850/860 Gateway Service: name, mail clerk and port
 boot/             the Boot Service's working directory, BootService.profile
 time/  log/       the Time Service's state, the server log files
 ```
@@ -120,6 +121,7 @@ prefix's `secret.key`.
 | Server Monitor Service | Polls other servers and mails their administrators when one goes down or comes back. |
 | Interactive Terminal Service | Mail, filing (with XModem) and printing for plain terminals, over Telnet at the ITS Address (default port 3336) or GAP. |
 | Remote Batch Service | Jobs between file drawers and an IBM host as a 2770, 2780 or 3780 over bisync, the line a TCP connection as Hercules' 2703 BSC adapter carries it. |
+| 850/860 Gateway Service | Dial-in mail for Xerox 850 and 860 word processors over bisync: documents go to a mail clerk, polls fetch a user's mail. |
 | Internetwork Routing Service | Joins networks: circuits between Drongo servers over TCP, routing information every 30 seconds. |
 | Pup | FTP, Leaf, Grapevine mail, name and time lookup, EFTP and Pup boot for the Alto, Dolphin and Dorado. |
 
@@ -146,7 +148,7 @@ network then reach the services and workstations on the other.
 The Executive takes the commands of the Xerox Services 10/11 Executive
 with the same syntax and the same line editing: `?` lists what can be
 typed next, SPACE completes a word, and every service has its context
-(`CHS>`, `FS>`, `PS>`, `MS>`, `ECS>`, `BS>`, `IRS>`, `SMS>`, `ITS>`, `RBS>`). Logon, Enable,
+(`CHS>`, `FS>`, `PS>`, `MS>`, `ECS>`, `BS>`, `IRS>`, `SMS>`, `ITS>`, `RBS>`, `GWS>`). Logon, Enable,
 List Services, Change Profile, Add User, List Volumes, Backup File
 System and the rest work as their manuals describe. Commands Drongo adds
 for an emulated server, such as Insert Floppy and Add Management Token,

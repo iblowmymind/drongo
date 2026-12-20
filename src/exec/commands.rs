@@ -446,6 +446,9 @@ fn run_service(s: &mut Session) -> Outcome {
                 if svc == Service::RemoteBatch {
                     super::rbs::on_start(s)?;
                 }
+                if svc == Service::Gateway {
+                    super::gws::on_start(s)?;
+                }
             }
             Err(_) => s.say(&format!("{} not run.", svc.name()))?,
         }
@@ -459,6 +462,7 @@ fn start_service(s: &mut Session) -> Outcome {
         s.say(&format!("Starting {}.", svc.name()))?;
         match s.server.start_service(svc) {
             Ok(()) if svc == Service::RemoteBatch => super::rbs::on_start(s)?,
+            Ok(()) if svc == Service::Gateway => super::gws::on_start(s)?,
             Ok(()) => {}
             Err(e) => s.say(refusal(e))?,
         }
@@ -571,7 +575,7 @@ fn proceed(s: &mut Session) -> Outcome {
     Ok(())
 }
 
-fn refusal(r: Refused) -> &'static str {
+pub(crate) fn refusal(r: Refused) -> &'static str {
     match r {
         Refused::NotRun => "No services are available to start.",
         Refused::AlreadyRun => "One or more services have already been run or loaded.",

@@ -36,6 +36,7 @@ pub mod irs;
 pub mod ms;
 pub mod ps;
 pub mod remote;
+pub mod gws;
 pub mod its;
 pub mod rbs;
 pub mod sms;
@@ -319,6 +320,7 @@ impl<'a> Session<'a> {
             .chain(sms::COMMANDS)
             .chain(its::COMMANDS)
             .chain(rbs::COMMANDS)
+            .chain(gws::COMMANDS)
             .chain(fs::COMMANDS)
             .chain(fs::BACKUP_COMMANDS)
             .chain(ps::COMMANDS)

@@ -330,9 +330,10 @@ fn add_port(s: &mut Session) -> Outcome {
 }
 
 /// Whether the External Communication Service has a port of that name
-/// (its ports are always started with it).
+/// (its ports are always started with it), or the 850/860 Gateway
+/// Service holds the local port.
 fn autostarted_elsewhere(s: &Session, name: &str) -> bool {
-    s.server.ecs.port(name).ok().flatten().is_some()
+    s.server.ecs.port(name).ok().flatten().is_some() || s.server.gws.config().is_some()
 }
 
 fn change_port(s: &mut Session) -> Outcome {

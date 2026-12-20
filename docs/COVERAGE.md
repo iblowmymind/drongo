@@ -93,7 +93,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Add Boot Preset |  |  |  | done |
 | Add Circuit | yes |  |  | done |
 | Add Communication Interface Unit | yes | yes |  | **missing** |
-| Add Configuration | yes |  |  | **missing** |
+| Add Configuration | yes |  |  | done (850/860 Gateway Service, manual-sourced) |
 | Add Domain | yes |  |  | done |
 | Add File Drawer | yes |  |  | done |
 | Add Foreign Domain | yes |  |  | **missing** |
@@ -132,7 +132,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Cancel Document | yes |  |  | done |
 | Change Circuit | yes |  |  | done |
 | Change Communication Interface Unit | yes | yes |  | **missing** |
-| Change Configuration | yes |  |  | **missing** |
+| Change Configuration | yes |  |  | done (850/860 Gateway Service, manual-sourced) |
 | Change Default | yes |  |  | done |
 | Change Domain Access | yes |  |  | done |
 | Change File Drawer | yes |  |  | done |
@@ -168,7 +168,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Delete Any RS232C Port |  | yes |  | **missing** |
 | Delete Circuit | yes |  |  | done |
 | Delete Communication Interface Unit | yes | yes |  | **missing** |
-| Delete Configuration | yes |  |  | **missing** |
+| Delete Configuration | yes |  |  | done (850/860 Gateway Service, manual-sourced) |
 | Delete Desktop | yes |  |  | done |
 | Delete Domain | yes |  |  | done |
 | Delete File Drawer | yes |  |  | done |
@@ -219,7 +219,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | List Circuits | yes |  |  | done |
 | List Clearinghouse Services |  |  |  | done |
 | List Communication Interface Units | yes | yes |  | **missing** |
-| List Configuration | yes |  |  | **missing** |
+| List Configuration | yes |  |  | done (850/860 Gateway Service, manual-sourced) |
 | List Contents | yes |  |  | done (Remote Batch Service, manual-sourced) |
 | List Databases |  | yes |  | **missing** |
 | List Desktops | yes |  |  | done |
@@ -411,7 +411,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 - Print Service: Set Target Print Service.
 - External Communication Service: List All RS232C Ports, Delete Any RS232C Port, Set Flow Control, Set Protocol, Communication Interface Units, IBM 3270, Siemens 9750, Fujitsu 6650, Hitachi 560, NEC 6300 and Univac 50 hosts and emulation.
 - Internetwork Routing Service: Add/Delete X.25 Network.
-- Services not yet in Drongo: Communications Monitoring Service, Gateway Service, Librarian Service.
+- Services not yet in Drongo: Communications Monitoring Service, Librarian Service.
 - SDS 14 only: List/Start/Stop/Delete Trace, Show Server, Unregister Server.
 
 ## Behaviour by service
@@ -490,6 +490,15 @@ No RBS code exists in any source (Services 11.2 floppies, SDS 12, SDS 14), so th
 - Tasks: a folder in the job submission drawer, checked every N minutes; its "Instructions..." document's lines `DP:`, `WP:`, `XNS:` (Filing Serialize), `Foreign:`; sent tasks are deleted, failed ones are copied to "Error Folder" in the drawer and their creator gets a mail note. ETX after each file or only after the last (Allow to insert ETX). SIGNON/SIGNOFF records for mainframes. Received files go to the output drawer as `<hh:mm:ss> (<DP|WP|XNS|Foreign>) <partner>` unless `RBSRECEIVEDFILENAME:(n) name` is in the first 100 lines or a `//*RBSRECEIVEDFILENAME:` comment was sent in JCL; XNS data is Filing Deserialize.
 - Executive (RBS>): Add/Change/Delete Partner, Add/Change/Delete/Show Port, List Contents, Rename Service, Set/Show Interpretation, Show Partner, Show Statistics (every section of the guide's report), and the start screens (initializing, validating, scratch space, port and partner checks, the default partner, the partner choice) with the guides' words. Set Interpretation lasts until the service stops, as the guide says.
 - Not done: 860 document conversion (Tables 14-1 and 14-2 of the Activities Guide; no 860 format in any source): DP and WP send text files only; the "answer within 30 sec." timeout (the question waits); the initial bid response (Drongo always answers a bid with ACK0, never WACK); hardware line speed and duplex are recorded but mean nothing over TCP.
+
+### 850/860 Gateway Service
+
+No GWS code exists in any source (Services 11.2 floppies, SDS 12, SDS 14), so this follows the 850/860 Gateway Service 10.0 booklet (610E02830), the 1988 Maintenance Guide (chapter 14) and Guide to System Administration Activities (chapter 15). Code check: none possible; recorded as manual-sourced.
+
+- The line: one caller at a time, answered at the configuration's line address (Drongo's question; the port is TCP carrying BSC characters as for the Remote Batch Service).
+- Documents the 850/860 sends are delivered as mail to the mail clerk (the booklet: the 850/860 protocols can't address recipients). A block whose text is `name/password` is a poll: the user's messages are sent to the caller, each deleted once sent (booklet: "Invalid file polls occur when the format differs from this: name/password"). Two-minute get, put and control timeouts; DLE EOT is a remote disconnect; statistics with the booklet's words, those other than sessions, blocks sent and good blocks received listed only when not zero.
+- Executive (GWS>): Add, Change, Delete and List Configuration (mail clerk name, domain and organization defaulting to the GWS's, duplex, the eight line speeds of the Maintenance Guide's menu), Start (initializing the name and description the first time, then "Validating Clearinghouse entry for", gatewayService 10009) and Stop ("Disconnect active users?"). Add Configuration refuses when the Remote Batch Service holds the local port, and Add Port refuses the other way.
+- Drongo's reading, not documented: the 860's identification is taken as an ID sequence before its ENQ containing "850" or "860"; a call that never bids counts as an invalid terminal ID. Documents are delivered as text notes (EBCDIC records converted, transparent data as bytes); 850 to 860 conversion and the 860 document format are not known, so 850 translation and format statistics stay at zero.
 
 ### Server Monitor
 

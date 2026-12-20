@@ -19,13 +19,15 @@ pub enum Service {
     InteractiveTerminal,
     /// Jobs to and from IBM hosts over a bisync line.
     RemoteBatch,
+    /// Dial-in mail for Xerox 850 and 860 word processors.
+    Gateway,
     /// Pup (PARC Universal Packet) services: FTP, Leaf, Grapevine, name
     /// and time lookup, EFTP boot.
     Pup,
 }
 
 impl Service {
-    pub const ALL: [Service; 12] = [
+    pub const ALL: [Service; 13] = [
         Service::Clearinghouse,
         Service::File,
         Service::Print,
@@ -37,6 +39,7 @@ impl Service {
         Service::ServerMonitor,
         Service::InteractiveTerminal,
         Service::RemoteBatch,
+        Service::Gateway,
         Service::Pup,
     ];
 
@@ -53,6 +56,7 @@ impl Service {
             Service::ServerMonitor => "Server Monitor Service",
             Service::InteractiveTerminal => "Interactive Terminal Service",
             Service::RemoteBatch => "Remote Batch Service",
+            Service::Gateway => "850/860 Gateway Service",
             Service::Pup => "Pup Service",
         }
     }
@@ -71,6 +75,7 @@ impl Service {
             Service::ServerMonitor => "SMS",
             Service::InteractiveTerminal => "ITS",
             Service::RemoteBatch => "RBS",
+            Service::Gateway => "GWS",
             Service::Pup => "PUP",
         }
     }

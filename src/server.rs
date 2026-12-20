@@ -137,6 +137,8 @@ pub struct Server {
     pub its: crate::its::Store,
     /// The Remote Batch Service's name, port and partners (`rbs/`).
     pub rbs: crate::rbs::Store,
+    /// The 850/860 Gateway Service's name and configuration (`gws/`).
+    pub gws: crate::gws::Store,
     /// The File Service's connections and statistics (Show Activity,
     /// Show Statistics).
     pub filing_activity: Arc<crate::xns::filing::activity::Activity>,
@@ -217,6 +219,7 @@ impl Server {
         let sms = Arc::new(crate::sms::Monitor::open(&prefix.path("sms"))?);
         let its = crate::its::Store::open(&prefix.path("its"))?;
         let rbs = crate::rbs::Store::open(&prefix.path("rbs"))?;
+        let gws = crate::gws::Store::open(&prefix.path("gws"))?;
         let s = Arc::new_cyclic(|me| Server {
             prefix,
             chs,
@@ -229,6 +232,7 @@ impl Server {
             sms,
             its,
             rbs,
+            gws,
             filing_activity: Arc::default(),
             directory_counters: Arc::default(),
             ethernet: Arc::default(),
@@ -625,6 +629,12 @@ impl Server {
                 self.log("Interactive Terminal Service", "ITS: Interactive Terminal Service is started.");
             }
             Service::RemoteBatch => self.rbs_starting(),
+            Service::Gateway => {
+                if let (Some((name, description)), Some(me)) = (self.gws.name(), self.me.upgrade()) {
+                    let _ = crate::exec::gws::register(self, &Name::parse(&name, &Name::default()), &description);
+                    self.gws.start(&me);
+                }
+            }
             _ => {}
         }
     }
@@ -637,6 +647,9 @@ impl Server {
         }
         if s == Service::InteractiveTerminal {
             self.its.end_all();
+        }
+        if s == Service::Gateway {
+            self.gws.stop(false);
         }
         if s == Service::RemoteBatch {
             // The worker takes the server's lock: it is not waited for.

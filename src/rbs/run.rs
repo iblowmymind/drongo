@@ -160,7 +160,7 @@ fn session(server: &Arc<Server>, p: &Partner, mut line: TcpStream, stop: &Atomic
             }
         }
         match bsc::read_frame(st.line, Duration::from_secs(1)) {
-            Ok(Some(Frame::Enq)) => {
+            Ok(Some(Frame::Enq | Frame::Id(_))) => {
                 st.counts.enqs_received += 1;
                 let t0 = now_unix();
                 match st.receive() {
@@ -178,6 +178,7 @@ fn session(server: &Arc<Server>, p: &Partner, mut line: TcpStream, stop: &Atomic
                 }
                 last_activity = now_unix();
             }
+            Ok(Some(Frame::DisconnectRequest)) => break,
             Ok(Some(_)) => st.counts.garbled += 1,
             Ok(None) => {}
             Err(_) => ok = false,

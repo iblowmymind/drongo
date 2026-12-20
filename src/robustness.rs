@@ -87,6 +87,9 @@ fn text_parsers_refuse_what_they_cannot_read() {
         let _ = crate::rbs::run::instructions(&s);
         let _ = crate::rbs::run::dial_address(&s);
         let _ = crate::rbs::parse_time(&s);
+        let _ = crate::gws::Config::parse(&s);
+        let _ = crate::gws::parse_poll(&s);
+        let _ = crate::gws::identifies(s.as_bytes());
     }
 }
 
