@@ -143,3 +143,31 @@ fn a_test_pattern_prints_with_printing_stopped_and_is_counted() {
     assert_eq!(s.stat("Dover:Drongo:Xerox", Stat::TestPatterns), (1, 1));
     assert_eq!(s.stat("Dover:Drongo:Xerox", Stat::Printed), (0, 0));
 }
+
+#[test]
+fn pages_to_print_choose_a_range_counted_from_one_and_clipped_to_the_master() {
+    assert_eq!(selected((2, 3), 5), 1..3);
+    assert_eq!(selected((0, 1), 5), 0..1);
+    assert_eq!(selected((4, 9), 5), 3..5);
+    assert_eq!(selected((7, 9), 5), 5..5);
+    assert_eq!(selected((3, 2), 5), 2..2);
+}
+
+#[test]
+fn a_high_priority_request_prints_before_older_normal_ones() {
+    let s = spooler("priority");
+    s.add_printer("P:D:O").unwrap();
+    s.set_printing("P:D:O", &Switch::Started).unwrap();
+    let low = Options { priority: Priority::Low, ..Options::default() };
+    let high = Options { priority: Priority::High, ..Options::default() };
+    let a = s.submit_with("P:D:O", &square(), "Low", "x", 1, &low).unwrap();
+    let b = s.submit("P:D:O", &square(), "Normal", "x", 1).unwrap();
+    let c = s.submit_with("P:D:O", &square(), "High", "x", 1, &high).unwrap();
+    let order: Vec<i64> = std::iter::from_fn(|| {
+        let d = s.next()?;
+        s.cancel(d.id).unwrap();
+        Some(d.id)
+    })
+    .collect();
+    assert_eq!(order, [c, b, a]);
+}

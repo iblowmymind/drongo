@@ -41,6 +41,11 @@ pub enum Status {
 }
 
 impl Status {
+    /// Whether the document is done with: completed, aborted, rejected or canceled.
+    pub fn is_final(self) -> bool {
+        matches!(self, Status::Completed | Status::CompletedWithWarning | Status::Rejected | Status::Aborted | Status::Canceled)
+    }
+
     fn from_code(c: i64) -> Status {
         match c {
             0 => Status::Pending,
@@ -182,6 +187,40 @@ pub struct Document {
     pub message: String,
     pub pages: u32,
     pub copies: u32,
+    /// When it was completed, aborted or canceled (0 until then).
+    pub finished: i64,
+    pub options: Options,
+}
+
+/// A request's priority (Printing's priorityHint): higher prints first.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Priority {
+    Low = 0,
+    #[default]
+    Normal = 1,
+    High = 2,
+}
+
+impl Priority {
+    fn from_code(c: i64) -> Priority {
+        match c {
+            0 => Priority::Low,
+            2 => Priority::High,
+            _ => Priority::Normal,
+        }
+    }
+}
+
+/// What a request asks of its printing beyond the copies.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Options {
+    /// The pages to print, first and last, counted from 1 (Printing's
+    /// pagesToPrint); all when none.
+    pub pages: Option<(u16, u16)>,
+    pub priority: Priority,
+    /// Whom the output is for, named on the banner page (Printing's
+    /// recipientName; the sender when empty).
+    pub recipient: String,
 }
 
 const SCHEMA: &str = "
@@ -302,6 +341,15 @@ fn switch(by: Option<String>, reason: Option<String>) -> Switch {
     }
 }
 
+/// The pages a request's pagesToPrint selects of `n`, as indexes: from
+/// the first (0 meaning 1) to the last, counted from 1 (SDS 14
+/// `NSPrintImpl.ConvertPagesToPrintAndAppend` skips first - 1 pages and
+/// prints last - first + 1).
+pub fn selected((first, last): (u16, u16), n: usize) -> std::ops::Range<usize> {
+    let start = (usize::from(first.max(1)) - 1).min(n);
+    start..usize::from(last).clamp(start, n)
+}
+
 impl Spooler {
     /// Open `print/config.db` under the prefix folder `root` (`print/`).
     pub fn open(root: &Path) -> Result<Arc<Spooler>> {
@@ -310,7 +358,7 @@ impl Spooler {
         {
             // Prefixes made before these columns lack them.
             let c = db.lock();
-            for (table, column, kind) in [("printers", "banner", "TEXT NOT NULL DEFAULT 'set'"), ("printers", "power", "TEXT NOT NULL DEFAULT 'full'"), ("documents", "retried", "INTEGER NOT NULL DEFAULT 0")] {
+            for (table, column, kind) in [("printers", "banner", "TEXT NOT NULL DEFAULT 'set'"), ("printers", "power", "TEXT NOT NULL DEFAULT 'full'"), ("documents", "retried", "INTEGER NOT NULL DEFAULT 0"), ("documents", "finished", "INTEGER NOT NULL DEFAULT 0"), ("documents", "first_page", "INTEGER NOT NULL DEFAULT 0"), ("documents", "last_page", "INTEGER NOT NULL DEFAULT 0"), ("documents", "priority", "INTEGER NOT NULL DEFAULT 1"), ("documents", "recipient", "TEXT NOT NULL DEFAULT ''")] {
                 let has: bool = c.prepare(&format!("SELECT 1 FROM pragma_table_info('{table}') WHERE name = '{column}'"))?.exists([])?;
                 if !has {
                     c.execute(&format!("ALTER TABLE {table} ADD COLUMN {column} {kind}"), [])?;
@@ -576,10 +624,19 @@ impl Spooler {
             message: r.get(6)?,
             pages: r.get(7)?,
             copies: r.get(8)?,
+            finished: r.get(9)?,
+            options: Options {
+                pages: match (r.get::<_, i64>(10)?, r.get::<_, i64>(11)?) {
+                    (0, 0) => None,
+                    (first, last) => Some((first.clamp(0, 0xffff) as u16, last.clamp(0, 0xffff) as u16)),
+                },
+                priority: Priority::from_code(r.get(12)?),
+                recipient: r.get(13)?,
+            },
         })
     }
 
-    const COLUMNS: &'static str = "id, printer, name, sender, submitted, status, message, pages, copies";
+    const COLUMNS: &'static str = "id, printer, name, sender, submitted, status, message, pages, copies, finished, first_page, last_page, priority, recipient";
 
     pub fn document(&self, id: i64) -> Result<Option<Document>> {
         let c = self.db.lock();
@@ -598,6 +655,11 @@ impl Spooler {
 
     /// Queue a master; the document's ID.
     pub fn submit(&self, printer: &str, master: &[u8], name: &str, sender: &str, copies: u32) -> Result<i64> {
+        self.submit_with(printer, master, name, sender, copies, &Options::default())
+    }
+
+    /// Queue a master with what its request asks of the printing.
+    pub fn submit_with(&self, printer: &str, master: &[u8], name: &str, sender: &str, copies: u32, o: &Options) -> Result<i64> {
         let queued = self.documents(printer, false)?.len();
         if queued >= MAX_QUEUE {
             self.count(printer, Stat::QueueFailures);
@@ -606,8 +668,8 @@ impl Spooler {
         let id = {
             let c = self.db.lock();
             c.execute(
-                "INSERT INTO documents (printer, name, sender, submitted, status, copies) VALUES (?1, ?2, ?3, ?4, 0, ?5)",
-                params![printer, name, sender, crate::store::now_unix(), copies.clamp(1, 999)],
+                "INSERT INTO documents (printer, name, sender, submitted, status, copies, first_page, last_page, priority, recipient) VALUES (?1, ?2, ?3, ?4, 0, ?5, ?6, ?7, ?8, ?9)",
+                params![printer, name, sender, crate::store::now_unix(), copies.clamp(1, 999), o.pages.map_or(0, |p| p.0), o.pages.map_or(0, |p| p.1), o.priority as i64, o.recipient],
             )?;
             c.last_insert_rowid()
         };
@@ -620,7 +682,7 @@ impl Spooler {
 
     /// Cancel a queued document; false if it is not in the queue.
     pub fn cancel(&self, id: i64) -> Result<bool> {
-        let n = self.db.lock().execute("UPDATE documents SET status = 7 WHERE id = ?1 AND status IN (0, 1)", [id])?;
+        let n = self.db.lock().execute("UPDATE documents SET status = 7, finished = ?2 WHERE id = ?1 AND status IN (0, 1)", params![id, crate::store::now_unix()])?;
         self.kick();
         if let Some(d) = self.document(id)? {
             let _ = std::fs::remove_file(self.spool_file(&d));
@@ -637,7 +699,8 @@ impl Spooler {
                 _ => {}
             }
         }
-        self.db.lock().execute("UPDATE documents SET status = ?2, message = ?3, pages = ?4 WHERE id = ?1", params![id, s as i64, message, pages])?;
+        let finished = if s.is_final() { crate::store::now_unix() } else { 0 };
+        self.db.lock().execute("UPDATE documents SET status = ?2, message = ?3, pages = ?4, finished = ?5 WHERE id = ?1", params![id, s as i64, message, pages, finished])?;
         Ok(())
     }
 
@@ -767,7 +830,7 @@ impl Spooler {
     fn next(&self) -> Option<Document> {
         let printing: Vec<String> = self.printers().ok()?.into_iter().filter(|p| p.printing == Switch::Started).map(|p| p.name).collect();
         let c = self.db.lock();
-        let mut q = c.prepare(&format!("SELECT {} FROM documents WHERE status = 0 ORDER BY id", Self::COLUMNS)).ok()?;
+        let mut q = c.prepare(&format!("SELECT {} FROM documents WHERE status = 0 ORDER BY priority DESC, id", Self::COLUMNS)).ok()?;
         let v: Vec<Document> = q.query_map([], Self::row).ok()?.flatten().collect();
         v.into_iter().find(|d| printing.iter().any(|p| p.eq_ignore_ascii_case(&d.printer)))
     }
@@ -812,13 +875,15 @@ impl Spooler {
         match outcome {
             Err(e) => self.set_status(d.id, Status::Rejected, &e, 0),
             Ok(r) => {
-                let pages: Vec<(usize, usize, &[u8])> = r.pages.iter().map(|p| (p.width, p.height, p.bits.as_slice())).collect();
+                let chosen = d.options.pages.map_or(0..r.pages.len(), |range| selected(range, r.pages.len()));
+                let pages: Vec<(usize, usize, &[u8])> = r.pages[chosen.clone()].iter().map(|p| (p.width, p.height, p.bits.as_slice())).collect();
                 let when = crate::time::DateTime::from_unix(crate::store::now_unix() + crate::time::host_utc_offset());
                 let banner = match p.banner {
                     _ if d.sender == "Test Pattern" => None,
                     Banner::Suppressed => None,
                     b => {
-                        let m = super::pages::banner(&d.name, &d.sender, &when.date_string(), p.name.split(':').next().unwrap_or(""));
+                        let to = if d.options.recipient.is_empty() { &d.sender } else { &d.options.recipient };
+                        let m = super::pages::banner(&d.name, to, &when.date_string(), p.name.split(':').next().unwrap_or(""));
                         interpress::render(&m, &fonts, medium).ok().map(|r| (b, r))
                     }
                 };
@@ -843,7 +908,7 @@ impl Spooler {
                 std::fs::create_dir_all(self.dir(&d.printer).join("hist"))?;
                 crate::fs::write_atomic(&self.history_file(d), &pdf)?;
                 let (s, m) = if r.warnings.is_empty() { (Status::Completed, String::new()) } else { (Status::CompletedWithWarning, r.warnings.join("; ")) };
-                self.set_status(d.id, s, &m, r.pages.len() as u32)
+                self.set_status(d.id, s, &m, chosen.len() as u32)
             }
         }
     }

@@ -4,20 +4,35 @@
 //! the server's first printer (the one its Courier address serves).
 
 use super::courier::{Aborted, Bulk, Finish, Malformed, Outcome, Reader, Reject, Writer};
-use crate::print::spooler::{Spooler, Status, Switch};
+use crate::print::spooler::{Options, Priority, Spooler, Status, Switch};
 use std::sync::Arc;
 
 pub const PROGRAM: u32 = 4;
 pub const VERSION: u16 = 3;
 
 /// Remote errors (Printing3.cr).
+const INVALID_PRINT_PARAMETERS: u16 = 2;
+const MASTER_TOO_LARGE: u16 = 3;
+const SERVICE_UNAVAILABLE: u16 = 5;
 const SPOOLING_DISABLED: u16 = 6;
 const SPOOLING_QUEUE_FULL: u16 = 7;
 const SYSTEM_ERROR: u16 = 8;
-const INVALID_PRINT_PARAMETERS: u16 = 2;
-const MASTER_TOO_LARGE: u16 = 3;
-const SERVICE_UNAVAILABLE: u16 = 4;
 const TRANSFER_ERROR: u16 = 12;
+
+/// The status message GetPrintRequestStatus gives with a request's status,
+/// as SDS 14's `NSPrintImpl.InternalGetRequestStatus` makes it (texts from
+/// the "XNS Printing Protocol" messages): a pending request tells whether
+/// the service is printing, one in progress its pages so far, a finished
+/// one when it finished; any other says nothing.
+fn status_message(d: &crate::print::spooler::Document, printing: bool) -> String {
+    match d.status {
+        Status::Pending if printing => "Service Status: started.  ".into(),
+        Status::Pending => "Service Status: stopped.  ".into(),
+        Status::InProgress => format!("Total Pages: {}", d.pages),
+        s if s.is_final() => format!("Completion Date: {}", crate::exec::format::local_date(d.finished)),
+        _ => String::new(),
+    }
+}
 
 /// The paper sizes Printing knows, by its KnownPaperSize numbers.
 fn paper_number(paper: &str) -> u16 {
@@ -44,6 +59,7 @@ struct Request {
     name: String,
     sender: String,
     copies: u32,
+    options: Options,
 }
 
 fn read_request(r: &mut Reader) -> Result<Option<Request>, Malformed> {
@@ -71,14 +87,12 @@ fn read_request(r: &mut Reader) -> Result<Option<Request>, Malformed> {
             0 => {
                 r.long()?;
             }
-            1 | 2 => {
+            1 => q.options.recipient = r.string()?,
+            2 => {
                 r.string()?;
             }
             3 => q.copies = u32::from(r.word()?).max(1),
-            4 => {
-                r.word()?;
-                r.word()?;
-            }
+            4 => q.options.pages = Some((r.word()?, r.word()?)),
             // mediumHint: Medium (paper) of Paper (unknown, known size, other size).
             5 => {
                 if r.word()? != 0 {
@@ -96,7 +110,15 @@ fn read_request(r: &mut Reader) -> Result<Option<Request>, Malformed> {
                     _ => return Ok(None),
                 }
             }
-            6 | 7 => {
+            6 => {
+                q.options.priority = match r.word()? {
+                    0 => Priority::Low,
+                    1 => Priority::Normal,
+                    2 => Priority::High,
+                    _ => return Ok(None),
+                }
+            }
+            7 => {
                 r.word()?;
             }
             8 | 9 => {
@@ -161,7 +183,7 @@ impl Service {
                         return abort(MASTER_TOO_LARGE);
                     }
                     let name = if q.name.is_empty() { "Untitled".to_string() } else { q.name.clone() };
-                    match me.spooler.submit(&me.printer, &master, &name, &q.sender, q.copies) {
+                    match me.spooler.submit_with(&me.printer, &master, &name, &q.sender, q.copies, &q.options) {
                         Ok(id) => {
                             let mut w = Writer::default();
                             for x in request_id(id) {
@@ -196,7 +218,8 @@ impl Service {
             2 => {
                 let id: Vec<u16> = (0..5).map(|_| r.word()).collect::<Result<_, _>>()?;
                 let doc = if id[0] == 0x4452 { self.spooler.document(i64::from(id[3]) << 16 | i64::from(id[4])).ok().flatten() } else { None };
-                let (status, message) = doc.map_or((Status::Unknown, String::new()), |d| (d.status, d.message));
+                let printing = printer.printing == Switch::Started;
+                let (status, message) = doc.map_or((Status::Unknown, String::new()), |d| (d.status, status_message(&d, printing)));
                 let mut w = Writer::default();
                 w.word(2).word(0).word(status as u16).word(1).string(&message);
                 Outcome::Return(w.done())

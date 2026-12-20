@@ -30,8 +30,35 @@ fn print_queues_the_master_and_its_request_status_says_pending() {
     let queued = s.spooler.documents("Dover:Drongo:Xerox", false).unwrap();
     assert_eq!((queued[0].name.as_str(), queued[0].copies), ("Memo", 2));
     let Outcome::Return(st) = s.call(3, 2, &id) else { panic!("status") };
-    // [status pending, statusMessage ""].
-    assert_eq!(words(&st), vec![2, 0, 0, 1, 0]);
+    // [status pending, statusMessage "Service Status: started.  "].
+    let text = "Service Status: started.  ";
+    let mut want = vec![2, 0, 0, 1, text.len() as u16];
+    want.extend(words(text.as_bytes()));
+    assert_eq!(words(&st), want);
+}
+
+#[test]
+fn a_canceled_request_says_when_it_finished() {
+    let s = service("finished");
+    let Outcome::ReceiveBulk(f) = s.call(3, 0, &print_args("Memo")) else { panic!("print takes bulk data") };
+    let Outcome::Return(id) = (f.0)(Ok(b"Interpress/Xerox/3.0 ".to_vec())) else { panic!("no request ID") };
+    let doc = s.spooler.documents("Dover:Drongo:Xerox", false).unwrap()[0].id;
+    let status = |s: &Arc<Service>| {
+        let Outcome::Return(st) = s.call(3, 2, &id) else { panic!("status") };
+        let w = words(&st);
+        let n = w[4] as usize;
+        (w[2], String::from_utf8(st[10..10 + n].to_vec()).unwrap())
+    };
+    s.spooler.cancel(doc).unwrap();
+    let (code, message) = status(&s);
+    assert_eq!(code, Status::Canceled as u16);
+    assert!(message.starts_with("Completion Date: "), "{message}");
+}
+
+#[test]
+fn a_service_without_its_printer_is_service_unavailable_not_medium_unavailable() {
+    let s = Arc::new(Service { spooler: service("noprinter").spooler.clone(), printer: "Nowhere:Drongo:Xerox".into() });
+    assert!(matches!(s.call(3, 1, &[]), Outcome::Abort { error: 5, .. }));
 }
 
 #[test]
