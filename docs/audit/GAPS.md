@@ -1,4 +1,4 @@
-# What is left to check (2026-12-20)
+# What is left to check (2026-12-20, updated after the first sweep)
 
 An honest count of how much of the reference code has been compared with Drongo, so the sweep can be
 resumed and its progress measured. The per-module lists are in
@@ -40,9 +40,9 @@ Rows that are not done or checked:
 
 | Source | Units | Checked | Read | Open |
 |---|---|---|---|---|
-| Services 11.2 (disassembled BCD modules) | 697 modules | 37 | 31 | 629 |
-| SDS 12/14 UNIX programs (functions) | 4037 functions | 88 | 5 | 3944 |
-| SDS 14 GVDS (named modules) | 197 modules, ~4300 procedures | 14 | 11 | 172 |
+| Services 11.2 (disassembled BCD modules) | 697 modules | 43 | 82 (+31 n/a) | 541 |
+| SDS 12/14 UNIX programs (functions) | 4037 functions | 692 | 112 (+2311 n/a) | 922 |
+| SDS 14 GVDS (named modules) | 197 modules, ~4300 procedures | 24 | 105 (+68 n/a) | 0 |
 | PARC Courier `.cr` | 8 specs | CHOps3, Authentication2 compared procedure by procedure; Filing5, Printing3, MailTransport5, Inbasket2, Time2, CHACLOps1 compared earlier at the argument/result level | | |
 | GlobalView 2.3 sources | client side | used for the Filing, CH and mail clients' expectations; not swept module by module | | |
 
@@ -58,6 +58,11 @@ be n/a once looked at, but that has not been done yet.
 GVDS by application: Clearinghouse 7/44, Common Software 6/74, Print 0/38, SE Core 0/31, Time 1/4,
 Network Initialization 0/3, Adjust Time Tool 0/2. GVDS Mail is only a starter; SDS 14 mail is on the UNIX
 side (MailGV2Unix, not in the archives here).
+
+After the first sweep (Clearinghouse, Filing 5/4, Print, Time, Common Software, SE Core, Genesis), every GVDS
+module and nearly all of the Filing servers have a status. "Read" still means the behaviour was noted but not
+held to a test; a read module can still hide a difference. The open work is now the Services 11.2 modules
+and the rest of the SDS programs (fsadm5's own functions, scsx-58adm, xnshelper, gvxsend).
 
 ## 3. Read but not built or tested
 

@@ -136,7 +136,7 @@ Status: **open** (not yet read), **read** (read, behaviour noted in COVERAGE.md)
 
 | Module | Procedures | Status |
 |---|---|---|
-| MSStarter | 0 | **open** |
+| MSStarter | 0 | n/a (starter that loads the Mail Service configuration; SDS 14 mail runs on the UNIX side) |
 
 ## Network Initialization Utility (1/3)
 

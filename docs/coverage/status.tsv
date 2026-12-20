@@ -1451,3 +1451,4 @@ Writer	n/a	heap writer
 StableStorageImpl	n/a	stable storage
 StableStorageRestart	n/a	stable storage restart
 LKAMImpl	n/a	keyed access method (name hash, key pages)
+MSStarter	n/a	starter that loads the Mail Service configuration; SDS 14 mail runs on the UNIX side
