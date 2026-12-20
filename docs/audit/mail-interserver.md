@@ -40,6 +40,14 @@ its alias gives 10; `MSPolicy.CheckLengthHint` on the length hint gives 22 or 23
 accepted, after which the worker opens a mail session (`MailServerInternal.NewSession` with the
 caller's AuthPair) and reads the stream (`NSSession` 12). Counts are kept of 21, 22 and 23.
 
+Taking the message in (`ReceiveForwardedMsg` P1140, its body Q6252, `CopyStream`, `Accept`):
+the receiver writes a queue header (`MSQueue.WriteSLHeader`: the SLInfo above, with the
+sender's name as an RName and the time received) and copies the bulk-data stream as it comes
+into an object of its own message store (`ObjectStream.CreateWriterStream`), then queues it
+(`MSQueue.Write`, priority 0, or 3 when the interserver queue is in use) and logs it. So the
+stream is a Mail Service's stored message in its own object format, which only the sender
+(`SendObject`, `SendData`, `CopyTOC`, `CheckOutTOC`) shows; that is the next thing to read.
+
 ## Still to read
 
 The forwarded stream (`DoForward`, `SendData`, `SendObject`, `CopyStream`, `CopyTOC`,
