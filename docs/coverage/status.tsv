@@ -115,3 +115,37 @@ FujiHostSvcUtilitiesImpl	checked	types 10029-10032, property 60
 ECSOperatorCommandImpl4	checked	Show RS232C Port Statistics
 CHIsMemberClosureImpl	checked	breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
 AuthServerOpsImpl	checked	CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
+CHAdminAImpl	read	cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
+CHAdminBImpl	read	locked add of organizations and domains, sibling-domain copy and local destroy (replication); n/a to a single server
+CHAdminDataImpl	n/a	server name and expunging flag kept in the CH profile; Drongo keeps its own configuration
+CHAntiEntropyImpl	n/a	replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design
+CHDBImpl	n/a	in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite
+CHDBRestart	n/a	database restart: version check (no downgrade), scavenging dead, duplicate and invalid objects
+CHDomainAccessImpl	read	lookup/enumerate/update/insert with retries; GetReturnCode not-found codes as Drongo for local domains; WrongServer never arises (no glue)
+CHIntentionImpl	n/a	intention log for crash recovery of updates and server state; Drongo relies on SQLite transactions
+CHLogImpl	n/a	formats Clearinghouse log lines into ServerLog
+CHMailer	n/a	update propagation by mail between replicas (not built by design)
+CHMiscPolicyControls	read	registers statistics (uptime, database pages, MUX heap, auth stub cache, future timestamps) in CHPolicy, which Drongo does not have
+CHNetMgtCourierImpl	read	argument and result layouts of program 142, which Drongo does not serve
+CHObjectHandler	read	object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC
+CHObjectHandlerGroups	read	group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo
+CHPolicyImpl	read	named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
+CHProfileImpl	read	service profile in the option file (name, description, database size, CHS name, expunging, health)
+CHSMessagesFileBImpl	n/a	reads the Clearinghouse message file (texts not in the reference set)
+CHServerPacketExchanger	read	expedited calls: procedure 0 always, others only if CHProtocol marks them (table in the GVX base, not read), else CallError useCourier; open
+CHTimeImpl	n/a	update timestamps [GMT, host, sequence] for replication, zombie discard; Drongo keeps no timestamps
+StubStarter	n/a	starts the Clearinghouse stub (no procedures)
+ChSvcAuthMessagesFileImpl	n/a	reads the Authentication message file (no procedures)
+ChSvcAuthGlossImpl	read	Executive text for Authentication call and authentication problems
+ChSvcDatabase	checked	Add Domain: organization password from MakePassword, creator administers the new organization and domain
+ChSvcTop	read	command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
+ChSvcUtilities	read	name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
+ChSvcAddOrChangeMisc	read	Add Alias/Service/Workstation/Server, Change Workstation, Change Password (UserOk compares the name with the server's own)
+ChSvcAddOrChangeUser	read	Add/Change User; lastNameIndex where the last word starts, as Drongo
+ChSvcBackup	read	Backup and Restore to a file service, two versions kept, as Drongo
+ChSvcDelete	read	Delete Alias, Delete (object)
+ChSvcGroups	read	groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
+ChSvcList	read	List Aliases, Domains, Organizations, Objects, Services, Hosts
+ChSvcMisc	read	Change/Show Default, Show Status (database status report)
+ChSvcShow	read	Show Server, Service, Workstation, Network Host, User (10003 and 31), Domain, Organization, Size
+ChSvcShowHostsAndPorts	read	Show Host and Show RS232C Port (SDS 14 only)

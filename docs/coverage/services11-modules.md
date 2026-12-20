@@ -23,57 +23,57 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | FloppyImplPublicC | ServicesBaseConfig/FloppyImpl | 16 | src/floppy.rs | **open** |
 | FloppyImplPublicD | ServicesBaseConfig/FloppyImpl | 9 | src/floppy.rs | **open** |
 
-## Clearinghouse (6/71)
+## Clearinghouse (16/71)
 
 | Module | Configuration | Entries | Drongo | Status |
 |---|---|---|---|---|
 | CHADC | DistSvcConfig/CHServer | 33 | src/chs, src/xns/clearinghouse.rs | checked (update order: arguments and lookups before rights; illegal properties (this commit)) |
-| CHAdminAImpl | DistSvcConfig/CHServer | 69 | src/chs, src/xns/clearinghouse.rs | **open** |
-| CHAdminBImpl | DistSvcConfig/CHServer | 20 | src/chs, src/xns/clearinghouse.rs | **open** |
-| CHAdminDataImpl | DistSvcConfig/CHServer | 10 | src/chs, src/xns/clearinghouse.rs | **open** |
-| CHAntiEntropyImpl | DistSvcConfig/CHServer | 51 | src/chs, src/xns/clearinghouse.rs | **open** |
+| CHAdminAImpl | DistSvcConfig/CHServer | 69 | src/chs, src/xns/clearinghouse.rs | read (cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo) |
+| CHAdminBImpl | DistSvcConfig/CHServer | 20 | src/chs, src/xns/clearinghouse.rs | read (locked add of organizations and domains, sibling-domain copy and local destroy (replication); n/a to a single server) |
+| CHAdminDataImpl | DistSvcConfig/CHServer | 10 | src/chs, src/xns/clearinghouse.rs | n/a (server name and expunging flag kept in the CH profile; Drongo keeps its own configuration) |
+| CHAntiEntropyImpl | DistSvcConfig/CHServer | 51 | src/chs, src/xns/clearinghouse.rs | n/a (replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design) |
 | CHConvertSupport1 | DistSvcConfig/RestartAndOrConvertDB | 14 | src/chs (SQLite) | **open** |
 | CHConvertSupport2 | DistSvcConfig/RestartAndOrConvertDB | 25 | src/chs (SQLite) | **open** |
-| CHDBImpl | DistSvcConfig/CHServer | 41 | src/chs, src/xns/clearinghouse.rs | **open** |
-| CHDBRestart | DistSvcConfig/RestartAndOrConvertDB | 10 | src/chs (SQLite) | **open** |
-| CHDomainAccessImpl | DistSvcConfig/CHServer | 26 | src/chs, src/xns/clearinghouse.rs | **open** |
+| CHDBImpl | DistSvcConfig/CHServer | 41 | src/chs, src/xns/clearinghouse.rs | n/a (in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite) |
+| CHDBRestart | DistSvcConfig/RestartAndOrConvertDB | 10 | src/chs (SQLite) | n/a (database restart: version check (no downgrade), scavenging dead, duplicate and invalid objects) |
+| CHDomainAccessImpl | DistSvcConfig/CHServer | 26 | src/chs, src/xns/clearinghouse.rs | read (lookup/enumerate/update/insert with retries; GetReturnCode not-found codes as Drongo for local domains; WrongServer never arises (no glue)) |
 | CHEntryConvertImpl | DistSvcConfig/RestartAndOrConvertDB | 18 | src/chs (SQLite) | checked (old property numbers for ListObjects and RetrieveItem; old value layouts rebuilt (27/28/54 passed as new)) |
-| CHIntentionImpl | DistSvcConfig/CHServer | 31 | src/chs, src/xns/clearinghouse.rs | **open** |
+| CHIntentionImpl | DistSvcConfig/CHServer | 31 | src/chs, src/xns/clearinghouse.rs | n/a (intention log for crash recovery of updates and server state; Drongo relies on SQLite transactions) |
 | CHIsMemberClosureImpl | DistSvcConfig/CHServer | 30 | src/chs, src/xns/clearinghouse.rs | checked (breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)) |
-| CHLogImpl | DistSvcConfig/CHServer | 8 | src/chs, src/xns/clearinghouse.rs | **open** |
-| CHMailer | DistSvcConfig/CHServer | 25 | src/chs, src/xns/clearinghouse.rs | **open** |
-| CHMiscPolicyControls | DistSvcConfig/CHServer | 6 | src/chs, src/xns/clearinghouse.rs | **open** |
-| CHNetMgtCourierImpl | DistSvcConfig/CHServer | 17 | src/chs, src/xns/clearinghouse.rs | **open** |
+| CHLogImpl | DistSvcConfig/CHServer | 8 | src/chs, src/xns/clearinghouse.rs | n/a (formats Clearinghouse log lines into ServerLog) |
+| CHMailer | DistSvcConfig/CHServer | 25 | src/chs, src/xns/clearinghouse.rs | n/a (update propagation by mail between replicas (not built by design)) |
+| CHMiscPolicyControls | DistSvcConfig/CHServer | 6 | src/chs, src/xns/clearinghouse.rs | read (registers statistics (uptime, database pages, MUX heap, auth stub cache, future timestamps) in CHPolicy, which Drongo does not have) |
+| CHNetMgtCourierImpl | DistSvcConfig/CHServer | 17 | src/chs, src/xns/clearinghouse.rs | read (argument and result layouts of program 142, which Drongo does not serve) |
 | CHNetMgtServerImpl | DistSvcConfig/CHServer | 20 | src/chs, src/xns/clearinghouse.rs | read (program 142: CHPolicy remote control; not served (no CHPolicy, no client)) |
-| CHObjectHandler | DistSvcConfig/CHServer | 52 | src/chs, src/xns/clearinghouse.rs | **open** |
-| CHObjectHandlerGroups | DistSvcConfig/CHServer | 48 | src/chs, src/xns/clearinghouse.rs | **open** |
-| CHPolicyImpl | DistSvcConfig/CHServer | 51 | src/chs, src/xns/clearinghouse.rs | **open** |
+| CHObjectHandler | DistSvcConfig/CHServer | 52 | src/chs, src/xns/clearinghouse.rs | read (object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC) |
+| CHObjectHandlerGroups | DistSvcConfig/CHServer | 48 | src/chs, src/xns/clearinghouse.rs | read (group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo) |
+| CHPolicyImpl | DistSvcConfig/CHServer | 51 | src/chs, src/xns/clearinghouse.rs | read (named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)) |
 | CHReader | DistSvcConfig/CHServer | 35 | src/chs, src/xns/clearinghouse.rs | checked (access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open) |
 | CHSAnnouncer | CHSAnnouncer | 1 | src/server.rs | **open** |
 | CHSMessagesBImpl | DistSvcConfig/CHServer | 6 | src/chs, src/xns/clearinghouse.rs | **open** |
 | CHServerDispatcher | DistSvcConfig/CHServer | 27 | src/chs, src/xns/clearinghouse.rs | checked (procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)) |
-| CHServerPacketExchanger | DistSvcConfig/CHServer | 9 | src/chs, src/xns/clearinghouse.rs | **open** |
-| CHTimeImpl | DistSvcConfig/CHServer | 16 | src/chs, src/xns/clearinghouse.rs | **open** |
+| CHServerPacketExchanger | DistSvcConfig/CHServer | 9 | src/chs, src/xns/clearinghouse.rs | read (expedited calls: procedure 0 always, others only if CHProtocol marks them (table in the GVX base, not read), else CallError useCourier; open) |
+| CHTimeImpl | DistSvcConfig/CHServer | 16 | src/chs, src/xns/clearinghouse.rs | n/a (update timestamps [GMT, host, sequence] for replication, zombie discard; Drongo keeps no timestamps) |
 | ChSvcAddOrChangeCIU | DistSvcConfig/CHExtInterface | 9 | src/exec/chs.rs | **open** |
 | ChSvcAddOrChangeIBM3270Host | DistSvcConfig/CHExtInterface | 14 | src/exec/chs.rs | **open** |
-| ChSvcAddOrChangeMisc | DistSvcConfig/CHExtInterface | 13 | src/exec/chs.rs | **open** |
+| ChSvcAddOrChangeMisc | DistSvcConfig/CHExtInterface | 13 | src/exec/chs.rs | read (Add Alias/Service/Workstation/Server, Change Workstation, Change Password (UserOk compares the name with the server's own)) |
 | ChSvcAddOrChangeRS232CPort | DistSvcConfig/CHExtInterface | 34 | src/exec/chs.rs | **open** |
-| ChSvcAddOrChangeUser | DistSvcConfig/CHExtInterface | 14 | src/exec/chs.rs | **open** |
-| ChSvcAuthGlossImpl | DistSvcConfig/CHExtInterface | 4 | src/exec/chs.rs | **open** |
+| ChSvcAddOrChangeUser | DistSvcConfig/CHExtInterface | 14 | src/exec/chs.rs | read (Add/Change User; lastNameIndex where the last word starts, as Drongo) |
+| ChSvcAuthGlossImpl | DistSvcConfig/CHExtInterface | 4 | src/exec/chs.rs | read (Executive text for Authentication call and authentication problems) |
 | ChSvcAuthMessagesImpl | DistSvcConfig/CHExtInterface | 5 | src/exec/chs.rs | **open** |
-| ChSvcBackup | DistSvcConfig/CHExtInterface | 26 | src/exec/chs.rs | **open** |
-| ChSvcDatabase | DistSvcConfig/CHExtInterface | 13 | src/exec/chs.rs | **open** |
-| ChSvcDelete | DistSvcConfig/CHExtInterface | 5 | src/exec/chs.rs | **open** |
-| ChSvcGroups | DistSvcConfig/CHExtInterface | 26 | src/exec/chs.rs | **open** |
-| ChSvcList | DistSvcConfig/CHExtInterface | 17 | src/exec/chs.rs | **open** |
+| ChSvcBackup | DistSvcConfig/CHExtInterface | 26 | src/exec/chs.rs | read (Backup and Restore to a file service, two versions kept, as Drongo) |
+| ChSvcDatabase | DistSvcConfig/CHExtInterface | 13 | src/exec/chs.rs | checked (Add Domain: organization password from MakePassword, creator administers the new organization and domain) |
+| ChSvcDelete | DistSvcConfig/CHExtInterface | 5 | src/exec/chs.rs | read (Delete Alias, Delete (object)) |
+| ChSvcGroups | DistSvcConfig/CHExtInterface | 26 | src/exec/chs.rs | read (groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)) |
+| ChSvcList | DistSvcConfig/CHExtInterface | 17 | src/exec/chs.rs | read (List Aliases, Domains, Organizations, Objects, Services, Hosts) |
 | ChSvcMessagesAImpl | DistSvcConfig/CHExtInterface | 7 | src/exec/chs.rs | **open** |
 | ChSvcMessagesCImpl | DistSvcConfig/CHExtInterface | 5 | src/exec/chs.rs | **open** |
-| ChSvcMisc | DistSvcConfig/CHExtInterface | 11 | src/exec/chs.rs | **open** |
+| ChSvcMisc | DistSvcConfig/CHExtInterface | 11 | src/exec/chs.rs | read (Change/Show Default, Show Status (database status report)) |
 | ChSvcQueries | DistSvcConfig/CHExtInterface | 13 | src/exec/chs.rs | **open** |
-| ChSvcShow | DistSvcConfig/CHExtInterface | 19 | src/exec/chs.rs | **open** |
-| ChSvcShowHostsAndPorts | DistSvcConfig/CHExtInterface | 14 | src/exec/chs.rs | **open** |
-| ChSvcTop | DistSvcConfig/CHExtInterface | 106 | src/exec/chs.rs | **open** |
-| ChSvcUtilities | DistSvcConfig/CHExtInterface | 58 | src/exec/chs.rs | **open** |
+| ChSvcShow | DistSvcConfig/CHExtInterface | 19 | src/exec/chs.rs | read (Show Server, Service, Workstation, Network Host, User (10003 and 31), Domain, Organization, Size) |
+| ChSvcShowHostsAndPorts | DistSvcConfig/CHExtInterface | 14 | src/exec/chs.rs | read (Show Host and Show RS232C Port (SDS 14 only)) |
+| ChSvcTop | DistSvcConfig/CHExtInterface | 106 | src/exec/chs.rs | read (command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE) |
+| ChSvcUtilities | DistSvcConfig/CHExtInterface | 58 | src/exec/chs.rs | read (name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming) |
 | ClearinghouseSDF | ClearinghouseSDF | 2 | src/catalog.rs | **open** |
 | Compactor | DistSvcConfig/Objects | 19 | src/chs (SQLite) | **open** |
 | FileCommon | DistSvcConfig/VMConfig | 3 | src/chs (SQLite) | **open** |
@@ -87,7 +87,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | ReaderAlloc | DistSvcConfig/Objects | 15 | src/chs (SQLite) | **open** |
 | StableStorageImpl | DistSvcConfig/Objects | 25 | src/chs (SQLite) | **open** |
 | StableStorageRestart | DistSvcConfig/Objects | 12 | src/chs (SQLite) | **open** |
-| StubStarter | DistSvcConfig/CHServer | 1 | src/chs, src/xns/clearinghouse.rs | **open** |
+| StubStarter | DistSvcConfig/CHServer | 1 | src/chs, src/xns/clearinghouse.rs | n/a (starts the Clearinghouse stub (no procedures)) |
 | VMCacheMgr | DistSvcConfig/VMConfig | 23 | src/chs (SQLite) | **open** |
 | VMCacheOps | DistSvcConfig/VMConfig | 21 | src/chs (SQLite) | **open** |
 | VMControl | DistSvcConfig/VMConfig | 3 | src/chs (SQLite) | **open** |

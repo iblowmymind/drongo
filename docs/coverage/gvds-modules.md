@@ -4,54 +4,54 @@ Every module of the SDS 14 GVDS applications (the Services Mesa code ported to G
 
 Status: **open** (not yet read), **read** (read, behaviour noted in COVERAGE.md), **checked** (Drongo matches it, with a test), **n/a** (GlobalView, UNIX or storage internals Drongo has no need of).
 
-## Clearinghouse Service (9/44)
+## Clearinghouse Service (10/44)
 
 | Module | Procedures | Status |
 |---|---|---|
 | AuthRemoteProgramImpl | 18 | checked (internal to Courier CallProblem (GenerateCallError)) |
 | AuthServerOpsImpl | 34 | checked (CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s) |
 | CHADC | 34 | checked (update order: arguments and lookups before rights; illegal properties (this commit)) |
-| CHAdminAImpl | 64 | **open** |
-| CHAdminBImpl | 19 | **open** |
-| CHAdminDataImpl | 5 | **open** |
-| CHAntiEntropyImpl | 50 | **open** |
-| CHDBImpl | 40 | **open** |
-| CHDBRestart | 9 | **open** |
-| CHDomainAccessImpl | 26 | **open** |
+| CHAdminAImpl | 64 | read (cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo) |
+| CHAdminBImpl | 19 | read (locked add of organizations and domains, sibling-domain copy and local destroy (replication); n/a to a single server) |
+| CHAdminDataImpl | 5 | n/a (server name and expunging flag kept in the CH profile; Drongo keeps its own configuration) |
+| CHAntiEntropyImpl | 50 | n/a (replica reconciliation (checksums, global timestamps); Drongo keeps one replica per domain by design) |
+| CHDBImpl | 40 | n/a (in-memory index of the object store (name hashes, keys, entry cache, domain and organization tables); Drongo uses SQLite) |
+| CHDBRestart | 9 | n/a (database restart: version check (no downgrade), scavenging dead, duplicate and invalid objects) |
+| CHDomainAccessImpl | 26 | read (lookup/enumerate/update/insert with retries; GetReturnCode not-found codes as Drongo for local domains; WrongServer never arises (no glue)) |
 | CHEntryConvertImpl | 3 | checked (old property numbers for ListObjects and RetrieveItem; old value layouts rebuilt (27/28/54 passed as new)) |
-| CHIntentionImpl | 30 | **open** |
+| CHIntentionImpl | 30 | n/a (intention log for crash recovery of updates and server state; Drongo relies on SQLite transactions) |
 | CHIsMemberClosureImpl | 30 | checked (breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)) |
-| CHLogImpl | 6 | **open** |
-| CHMailer | 26 | **open** |
-| CHMiscPolicyControls | 6 | **open** |
-| CHNetMgtCourierImpl | 24 | **open** |
+| CHLogImpl | 6 | n/a (formats Clearinghouse log lines into ServerLog) |
+| CHMailer | 26 | n/a (update propagation by mail between replicas (not built by design)) |
+| CHMiscPolicyControls | 6 | read (registers statistics (uptime, database pages, MUX heap, auth stub cache, future timestamps) in CHPolicy, which Drongo does not have) |
+| CHNetMgtCourierImpl | 24 | read (argument and result layouts of program 142, which Drongo does not serve) |
 | CHNetMgtServerImpl | 20 | read (program 142: CHPolicy remote control; not served (no CHPolicy, no client)) |
-| CHObjectHandler | 56 | **open** |
-| CHObjectHandlerGroups | 52 | **open** |
-| CHPolicyImpl | 50 | **open** |
-| CHProfileImpl | 23 | **open** |
+| CHObjectHandler | 56 | read (object layout (timestamps, alive/deleted properties), replica merge, casing choice, checksums, repair; nothing Courier-visible beyond CHReader/CHADC) |
+| CHObjectHandlerGroups | 52 | read (group layout factored by organization and domain, members sorted with case ignored; RetrieveMembers order as Drongo) |
+| CHPolicyImpl | 50 | read (named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)) |
+| CHProfileImpl | 23 | read (service profile in the option file (name, description, database size, CHS name, expunging, health)) |
 | CHReader | 34 | checked (access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open) |
-| CHSMessagesFileBImpl | 4 | **open** |
+| CHSMessagesFileBImpl | 4 | n/a (reads the Clearinghouse message file (texts not in the reference set)) |
 | CHServerDispatcher | 39 | checked (procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)) |
-| CHServerPacketExchanger | 0 | **open** |
-| CHTimeImpl | 16 | **open** |
-| ChSvcAddOrChangeMisc | 16 | **open** |
-| ChSvcAddOrChangeUser | 11 | **open** |
-| ChSvcAuthGlossImpl | 3 | **open** |
-| ChSvcAuthMessagesFileImpl | 0 | **open** |
-| ChSvcBackup | 24 | **open** |
-| ChSvcDatabase | 34 | **open** |
-| ChSvcDelete | 4 | **open** |
-| ChSvcGroups | 39 | **open** |
-| ChSvcList | 22 | **open** |
-| ChSvcMisc | 12 | **open** |
-| ChSvcShow | 21 | **open** |
-| ChSvcShowHostsAndPorts | 11 | **open** |
-| ChSvcTop | 38 | **open** |
-| ChSvcUtilities | 75 | **open** |
+| CHServerPacketExchanger | 0 | read (expedited calls: procedure 0 always, others only if CHProtocol marks them (table in the GVX base, not read), else CallError useCourier; open) |
+| CHTimeImpl | 16 | n/a (update timestamps [GMT, host, sequence] for replication, zombie discard; Drongo keeps no timestamps) |
+| ChSvcAddOrChangeMisc | 16 | read (Add Alias/Service/Workstation/Server, Change Workstation, Change Password (UserOk compares the name with the server's own)) |
+| ChSvcAddOrChangeUser | 11 | read (Add/Change User; lastNameIndex where the last word starts, as Drongo) |
+| ChSvcAuthGlossImpl | 3 | read (Executive text for Authentication call and authentication problems) |
+| ChSvcAuthMessagesFileImpl | 0 | n/a (reads the Authentication message file (no procedures)) |
+| ChSvcBackup | 24 | read (Backup and Restore to a file service, two versions kept, as Drongo) |
+| ChSvcDatabase | 34 | checked (Add Domain: organization password from MakePassword, creator administers the new organization and domain) |
+| ChSvcDelete | 4 | read (Delete Alias, Delete (object)) |
+| ChSvcGroups | 39 | read (groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)) |
+| ChSvcList | 22 | read (List Aliases, Domains, Organizations, Objects, Services, Hosts) |
+| ChSvcMisc | 12 | read (Change/Show Default, Show Status (database status report)) |
+| ChSvcShow | 21 | read (Show Server, Service, Workstation, Network Host, User (10003 and 31), Domain, Organization, Size) |
+| ChSvcShowHostsAndPorts | 11 | read (Show Host and Show RS232C Port (SDS 14 only)) |
+| ChSvcTop | 38 | read (command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE) |
+| ChSvcUtilities | 75 | read (name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming) |
 | KeyStoreImpl | 27 | checked (key procedures' CallErrors (SDS 14 GVDS RaiseCallError)) |
 | OldCHEntriesImpl | 24 | checked (UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open) |
-| StubStarter | 0 | **open** |
+| StubStarter | 0 | n/a (starts the Clearinghouse stub (no procedures)) |
 
 ## Distributed Services Common Software (6/74)
 
