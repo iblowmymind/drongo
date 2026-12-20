@@ -502,7 +502,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | P1Impl | DistSvcConfig/P1P2Config | 65 | none yet | read (X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built) |
 | P2Impl | DistSvcConfig/P1P2Config | 45 | none yet | read (X.400 P2 (interpersonal message) X.409 encoding and decoding; not built) |
 
-## Pilot (86/115)
+## Pilot (88/115)
 
 | Module | Configuration | Entries | Drongo | Status |
 |---|---|---|---|---|
@@ -522,7 +522,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | DiskChannelSwappable | ServicesPilotConfig/DiskDrivers | 16 | n/a (operating system) | n/a (Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)) |
 | DispatcherImpl | ServicesPilotConfig/Level0 | 23 | n/a (operating system) | **open** |
 | EarlyVMAllocImpl | ServicesPilotConfig/ResMemMgr | 9 | n/a (operating system) | n/a (Pilot virtual memory and real memory management) |
-| EchoServerImpl | ServicesPilotConfig/Level2 | 7 | n/a (operating system) | read (echo server (socket 2): an echo request (packet type 2, operation 1) goes back as a reply (operation 2), as Drongo; packet type 5 there is a debugger request (SwatRequest, not built), and any other packet or operation is passed to RouterImpl.2 to be returned as an Error Protocol packet, which Drongo does not send (no Error Protocol at all; open)) |
+| EchoServerImpl | ServicesPilotConfig/Level2 | 7 | n/a (operating system) | checked (echo server (socket 2): echo request answered; any other packet type or operation answered with Error Protocol protocolViolation (6) from the echo socket, as EchoServerImpl.1 via RouterImpl.2; type 5 (debugger request) not built) |
 | ElevatorSchedulerImpl | ServicesPilotConfig/CoreCommonConfig | 9 | n/a (operating system) | n/a (Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)) |
 | EthernetDriver | ServicesPilotConfig/Level0 | 26 | n/a (operating system) | n/a (Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)) |
 | EthernetHeadDLion | BasicHeadsTriDLion | 13 | n/a (processor heads) | n/a (Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)) |
@@ -568,7 +568,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | RealMemoryImplDLion | BasicHeadsTriDLion | 9 | n/a (processor heads) | n/a (Pilot virtual memory and real memory management) |
 | ResidentHeapImpl | ServicesPilotConfig/ResMemMgr | 6 | n/a (operating system) | n/a (Pilot virtual memory and real memory management) |
 | ResidentMemoryImpl | ServicesPilotConfig/ResMemMgr | 5 | n/a (operating system) | n/a (Pilot virtual memory and real memory management) |
-| RouterImpl | ServicesPilotConfig/Level1 | 37 | n/a (operating system) | **open** |
+| RouterImpl | ServicesPilotConfig/Level1 | 37 | n/a (operating system) | checked (Pilot router input and Error Protocol: noSocket (2) for a packet to this host on no socket (entry 15; bad checksum dropped silently); entry 2 builds errors (none to multicast or for an error packet; from socket 3, or for 4-6 from the socket hit; error, parameter, offending packet up to 542 bytes) (xns::error tests, a_packet_to_this_host_on_a_socket_nobody_serves_gets_a_no_socket_error)) |
 | RoutingTableImpl | ServicesPilotConfig/Level1 | 36 | n/a (operating system) | **open** |
 | RunElevatorScheduler | ServicesPilotConfig/CoreCommonConfig | 1 | n/a (operating system) | n/a (Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)) |
 | RuntimeLoaderImpl | ServicesPilotConfig/Loader | 9 | n/a (operating system) | n/a (Pilot loader and runtime (BCD loading, load states, unloading)) |

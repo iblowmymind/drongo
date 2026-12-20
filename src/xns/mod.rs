@@ -14,6 +14,7 @@ pub mod asyn;
 pub mod authentication;
 pub mod client;
 pub mod clearinghouse;
+pub mod error;
 pub mod esr;
 pub mod courier;
 pub mod filing;
@@ -667,13 +668,24 @@ impl Xns {
                 true
             }
             (idp::SPP, COURIER_SOCKET) => {
-                for pkt in self.spp(net, &p) {
+                for pkt in self.spp(net, &p, &f[14..]) {
                     net.frame(mac, ET_XNS, &pkt);
                 }
                 true
             }
             (idp::ERROR, COURIER_SOCKET) => {
                 self.refused(net, &p);
+                true
+            }
+            // Another type of packet to a Packet Exchange socket or to the
+            // Courier listener: invalidPacketType (Services 11.2 Pilot
+            // PacketExchangeImpl, NetworkStreamMgr.12).
+            (t, CLEARINGHOUSE_SOCKET | AUTHENTICATION_SOCKET | MAIL_SOCKET | wsinfo::SOCKET) if t != idp::PEX => {
+                self.reject(net, mac, &f[14..], error::INVALID_PACKET_TYPE);
+                true
+            }
+            (t, COURIER_SOCKET) if t != idp::SPP => {
+                self.reject(net, mac, &f[14..], error::INVALID_PACKET_TYPE);
                 true
             }
             _ => false,
@@ -717,8 +729,16 @@ impl Xns {
         }
     }
 
-    fn spp(&self, net: &PupNet, p: &Packet) -> Vec<Vec<u8>> {
-        let Some((theirs, mine)) = spp::ids(p) else { return Vec::new() };
+    /// An Error Protocol packet back to a packet's sender, when one goes.
+    fn reject(&self, net: &PupNet, mac: [u8; 6], pkt: &[u8], code: u16) {
+        if let Some(e) = error::report(pkt, net.here, code, 0) {
+            net.log(format!("xns: error {code} to {:02x?}", &pkt[22..28]));
+            net.frame(mac, ET_XNS, &e);
+        }
+    }
+
+    fn spp(&self, net: &PupNet, p: &Packet, raw: &[u8]) -> Vec<Vec<u8>> {
+        let Some((theirs, _)) = spp::ids(p) else { return Vec::new() };
         let now = net.clock.now();
         let mut conns = self.conns.lock().unwrap();
         let src_addr = Addr { net: if p.src.net == [0; 4] { net.here.net } else { p.src.net }, ..p.src };
@@ -732,7 +752,9 @@ impl Xns {
         }
         let c = match conns.entry(key) {
             Entry::Occupied(e) => e.into_mut(),
-            Entry::Vacant(_) if mine != 0 => return Vec::new(),
+            // A packet of no connection that cannot open one: the
+            // listener's protocolViolation (NetworkStreamMgr.12).
+            Entry::Vacant(_) if !spp::opens(p) => return error::report(raw, net.here, error::PROTOCOL_VIOLATION, 0).into_iter().collect(),
             Entry::Vacant(e) => {
                 let id = {
                     let mut n = self.next_id.lock().unwrap();

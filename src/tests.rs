@@ -399,9 +399,38 @@ fn an_xns_echo_request_comes_back_as_a_reply_with_its_data() {
     assert_eq!(u16::from_be_bytes([reply[30], reply[31]]), ECHO_REPLY);
     assert_eq!(&reply[32..36], b"ping");
     assert_eq!(&reply[10..16], &[0x00, 0x00, 0xaa, 0x11, 0x22, 0x33], "back to the sender");
-    // A reply is not answered again.
+    // A reply is not answered with another: anything but an echo request
+    // on the echo socket goes back as an Error Protocol protocol
+    // violation (6) from the echo socket (Services 11.2 Pilot
+    // EchoServerImpl.1), as does another packet type there.
     echo[30..32].copy_from_slice(&ECHO_REPLY.to_be_bytes());
+    let e = xns_rip_or_time(&echo, xns::idp::Here::default(), &[], false, 0, None, &|_| {}).expect("an error packet");
+    let p = xns::idp::Packet::parse(&e).unwrap();
+    assert_eq!((p.ptype, p.src.socket, &p.data[..4]), (xns::error::ERROR, XNS_ECHO_SOCKET, &[0u8, 6, 0, 0][..]));
+    assert_eq!(&p.data[4..], &echo[..]);
+    echo[5] = xns::idp::PEX;
+    assert_eq!(xns_rip_or_time(&echo, xns::idp::Here::default(), &[], false, 0, None, &|_| {}).map(|e| e[5]), Some(xns::error::ERROR));
+    // None to a broadcast.
+    echo[10..16].copy_from_slice(&[0xff; 6]);
     assert!(xns_rip_or_time(&echo, xns::idp::Here::default(), &[], false, 0, None, &|_| {}).is_none());
+}
+
+#[test]
+fn a_packet_to_this_host_on_a_socket_nobody_serves_gets_a_no_socket_error() {
+    // Services 11.2 Pilot RouterImpl.15: no socket takes it, so
+    // RouterImpl.2 sends error 2 from the error socket (3).
+    let here = xns::idp::Here::default();
+    let ws = xns::idp::Addr { net: [0, 0, 0, 1], host: [2, 0, 0, 0, 0, 9], socket: 0x4001 };
+    let to = |socket: u16, host: [u8; 6]| xns::idp::build(xns::idp::PEX, xns::idp::Addr { net: here.net, host, socket }, ws, &[0; 6]);
+    let none = |_: u16| false;
+    let e = no_socket(&to(77, here.host), here, &none).expect("an error");
+    let p = xns::idp::Packet::parse(&e).unwrap();
+    assert_eq!((p.ptype, p.dst, p.src.socket, &p.data[..4]), (3, ws, 3, &[0u8, 2, 0, 0][..]));
+    assert!(no_socket(&to(77, [0xff; 6]), here, &none).is_none(), "not for a broadcast");
+    assert!(no_socket(&to(77, [2, 0, 0, 0, 0, 5]), here, &none).is_none(), "not for another host");
+    assert!(no_socket(&to(5, here.host), here, &|s| unclaimed_served(s, true, false)).is_none(), "Courier is served");
+    assert!(no_socket(&to(5, here.host), here, &|s| unclaimed_served(s, false, false)).is_some(), "not without the XNS services");
+    assert!(no_socket(&to(8, here.host), here, &|s| unclaimed_served(s, true, false)).is_some(), "time only when served");
 }
 
 #[test]
@@ -860,3 +889,51 @@ fn an_spp_boot_retransmits_an_unacknowledged_page_and_isolates_repeated_requests
     std::fs::remove_dir_all(&dir).ok();
 }
 
+#[test]
+fn the_courier_and_expedited_sockets_answer_wrong_packets_with_errors() {
+    // Services 11.2 Pilot: a Packet Exchange socket answers another
+    // packet type with invalidPacketType (PacketExchangeImpl), the SPP
+    // listener the same, and a first packet that cannot open a connection
+    // with protocolViolation (NetworkStreamMgr.12); each from the socket
+    // the packet went to.
+    let s = services::Services {
+        clearinghouse: true,
+        xns_organization: "Xerox".into(),
+        xns_domain: "Dunnock".into(),
+        ..Default::default()
+    };
+    let me = [2, 0, 0xaa, 1, 2, 3];
+    let mut l = LocalLink::start(s, 0, me);
+    let here = xns::idp::Here::default();
+    let ws = xns::idp::Addr { net: here.net, host: me, socket: 0x4001 };
+    let send = |l: &mut LocalLink, ptype: u8, socket: u16, body: &[u8]| -> Vec<u8> {
+        let mut f = here.host.to_vec();
+        f.extend_from_slice(&me);
+        f.extend_from_slice(&ET_XNS);
+        f.extend(xns::idp::build(ptype, xns::idp::Addr { net: here.net, host: here.host, socket }, ws, body));
+        l.send(&f);
+        for _ in 0..200 {
+            if let Some(r) = l.poll() {
+                return r[14..].to_vec();
+            }
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        panic!("no answer");
+    };
+    let check = |pkt: &[u8], code: u8, socket: u16| {
+        let p = xns::idp::Packet::parse(pkt).unwrap();
+        assert_eq!((p.ptype, p.src.socket, p.dst, &p.data[..4]), (xns::error::ERROR, socket, ws, &[0u8, code, 0, 0][..]));
+    };
+    check(&send(&mut l, xns::idp::ROUTING, 20, &[0, 1]), 5, 20);
+    check(&send(&mut l, xns::idp::PEX, 5, &[0; 12]), 5, 5);
+    // SPP: a packet without a source ID, then one with a destination ID.
+    let spp = |cc: u8, ids: (u16, u16), seq: u16| -> Vec<u8> { [vec![cc, 0], ids.0.to_be_bytes().to_vec(), ids.1.to_be_bytes().to_vec(), seq.to_be_bytes().to_vec(), vec![0, 0, 0, 3]].concat() };
+    check(&send(&mut l, xns::idp::SPP, 5, &spp(0xc0, (0, 0), 0)), 6, 5);
+    check(&send(&mut l, xns::idp::SPP, 5, &spp(0xc0, (0x4321, 0x77), 0)), 6, 5);
+    check(&send(&mut l, xns::idp::SPP, 5, &spp(0xc0, (0x4321, 0), 1)), 6, 5);
+    // A system packet opens one: answered with SPP.
+    let r = send(&mut l, xns::idp::SPP, 5, &spp(0xc0, (0x4321, 0), 0));
+    assert_eq!(r[5], xns::idp::SPP);
+    // Nobody on socket 77: noSocket from the error socket.
+    check(&send(&mut l, xns::idp::PEX, 77, &[0; 6]), 2, 3);
+}

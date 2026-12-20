@@ -341,10 +341,11 @@ pub fn ids(pkt: &Packet) -> Option<(u16, u16)> {
     Some((u16::from_be_bytes([h[2], h[3]]), u16::from_be_bytes([h[4], h[5]])))
 }
 
-/// Whether a packet opens a connection: it is the first, and carries no
-/// connection ID of ours.
+/// Whether a packet opens a connection: it is the first, and carries a
+/// connection ID of its own and none of ours. Services 11.2 Pilot's listener
+/// (`NetworkStreamMgr.12`) also wants a system packet; here data may open too.
 pub fn opens(pkt: &Packet) -> bool {
-    ids(pkt).is_some_and(|(_, ours)| ours == 0) && pkt.data.get(6..8) == Some(&[0, 0])
+    ids(pkt).is_some_and(|(theirs, ours)| theirs != 0 && ours == 0) && pkt.data.get(6..8) == Some(&[0, 0])
 }
 
 #[cfg(test)]

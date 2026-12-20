@@ -267,7 +267,7 @@ fn nsinstaller_pre_1986_spp_establish_and_auth_v2_succeeds() {
     // 2. Client opens SPP with SYSTEM (0x80), dst_id = 0, SEND_ACK = 0 (pre-Dec 1985 Pilot).
     let open = from_ws(0x80, 0, (0x2222, 0), 0, 0, 0, &[]);
     let p = Packet::parse(&open).unwrap();
-    let replies = x.spp(&net, &p);
+    let replies = x.spp(&net, &p, &open);
     assert_eq!(replies.len(), 1, "server must answer pre-Dec 1985 SYSTEM establish");
     let (_, _, theirs, seq, ack, _, _) = header(&replies[0]);
     assert_eq!((theirs, seq, ack), (0x2222, 0, 0));
@@ -283,7 +283,7 @@ fn nsinstaller_pre_1986_spp_establish_and_auth_v2_succeeds() {
     let mut msg = Writer::default().word(3).word(3).done();
     msg.extend(Writer::default().word(0).word(1).long(14).word(2).word(2).bytes(&args.done()).done());
     let call_pkt = from_ws(0x10, 0, (0x2222, mine), 0, 0, 4, &msg);
-    let out = x.spp(&net, &Packet::parse(&call_pkt).unwrap());
+    let out = x.spp(&net, &Packet::parse(&call_pkt).unwrap(), &call_pkt);
     let data: Vec<u8> = out.iter().flat_map(|r| header(r).6).collect();
     assert_eq!(data, vec![0, 3, 0, 3, 0, 2, 0, 1, 0, 1], "Auth v2 CheckSimpleCredentials returns ok TRUE");
 }
@@ -292,7 +292,7 @@ fn nsinstaller_pre_1986_spp_establish_and_auth_v2_succeeds() {
 /// connection ID.
 fn open(x: &Xns, net: &crate::PupNet, theirs: u16) -> Option<u16> {
     let opening = from_ws(0xc0, 0, (theirs, 0), 0, 0, 4, &[]);
-    let out = x.spp(net, &Packet::parse(&opening).unwrap());
+    let out = x.spp(net, &Packet::parse(&opening).unwrap(), &opening);
     out.first().and_then(|a| spp::ids(&Packet::parse(a)?)).map(|(mine, _)| mine)
 }
 
@@ -305,10 +305,12 @@ fn a_restarted_workstation_opens_a_connection_it_had_before() {
     let first = open(&x, &net, 0x2222).unwrap();
     assert_eq!(open(&x, &net, 0x2222), Some(first), "an open sent twice is one connection");
     let versions = [0, 3, 0, 3];
-    x.spp(&net, &Packet::parse(&from_ws(0, 0, (0x2222, first), 0, 0, 4, &versions)).unwrap());
+    let pkt = from_ws(0, 0, (0x2222, first), 0, 0, 4, &versions);
+    x.spp(&net, &Packet::parse(&pkt).unwrap(), &pkt);
     let second = open(&x, &net, 0x2222).unwrap();
     assert_ne!(second, first);
-    let out = x.spp(&net, &Packet::parse(&from_ws(0, 0, (0x2222, second), 0, 0, 4, &versions)).unwrap());
+    let pkt = from_ws(0, 0, (0x2222, second), 0, 0, 4, &versions);
+    let out = x.spp(&net, &Packet::parse(&pkt).unwrap(), &pkt);
     assert_eq!(header(&out[0]).6, versions, "the new connection starts from the beginning");
 }
 

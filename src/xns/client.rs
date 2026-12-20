@@ -132,6 +132,11 @@ impl Endpoint {
         }
     }
 
+    /// Whether one of the endpoint's sockets is open.
+    pub(crate) fn owns(&self, socket: u16) -> bool {
+        lock(&self.sockets).contains_key(&socket)
+    }
+
     fn learn(&self, here: Here, router: [u8; 6], data: &[u8]) {
         if data.len() < 2 || u16::from_be_bytes([data[0], data[1]]) != RIP_RESPONSE {
             return;

@@ -797,6 +797,13 @@ pub(crate) fn xns_rip_or_time(idp: &[u8], here: xns::idp::Here, routes: &[([u8; 
         let src = xns::idp::Addr { net: here.net, host: here.host, socket: XNS_ECHO_SOCKET };
         return Some(xns::idp::build(IDP_ECHO, req.src, src, &body));
     }
+    // Anything else on the echo socket (another packet type, or not an
+    // echo request) goes back as a protocol violation (Services 11.2
+    // Pilot EchoServerImpl.1; type 5 there, a debugger request, is not
+    // served here).
+    if dst_socket == XNS_ECHO_SOCKET && ptype != xns::error::ERROR {
+        return xns::error::report(&idp[..ln], here, xns::error::PROTOCOL_VIOLATION, 0);
+    }
     if ptype == IDP_RIP && dst_socket == XNS_RIP_SOCKET && payload.len() >= 2 && u16::from_be_bytes([payload[0], payload[1]]) == RIP_REQUEST {
         let mut body = Vec::with_capacity(8);
         body.extend_from_slice(&RIP_RESPONSE.to_be_bytes());
@@ -874,6 +881,30 @@ pub(crate) fn xns_rip_or_time(idp: &[u8], here: xns::idp::Here, routes: &[([u8; 
 /// Periodic Gateway Information broadcast interval (30 s, per Pup Gateway
 /// Information Protocol / jdersch IFS).
 const GATEWAY_INFO_PERIOD_NS: u64 = 30_000_000_000;
+
+/// The sockets served here whose packets may go unanswered without an
+/// error: routing, echo, errors, the boot server and Pup address
+/// translation always; Courier, its expedited sockets and workstation
+/// information with the XNS services; time when it is served.
+fn unclaimed_served(socket: u16, xns: bool, time: bool) -> bool {
+    match socket {
+        XNS_RIP_SOCKET | XNS_ECHO_SOCKET | xns::error::SOCKET | 9 | 10 => true,
+        XNS_TIME_SOCKET => time,
+        5 | 20 | 21 | 24 | 26 => xns,
+        _ => false,
+    }
+}
+
+/// The noSocket error (2) for a packet to this host (not a broadcast) on
+/// a socket nobody serves, as Services 11.2 Pilot's router input
+/// (RouterImpl.15) sends it when no socket takes the packet.
+fn no_socket(idp: &[u8], here: xns::idp::Here, served: &dyn Fn(u16) -> bool) -> Option<Vec<u8>> {
+    let p = xns::idp::Packet::parse(idp)?;
+    if p.dst.host != here.host || served(p.dst.socket) {
+        return None;
+    }
+    xns::error::report(idp, here, xns::error::NO_SOCKET, 0)
+}
 
 /// Local Pup services (multi-host FTP, LookupFile, Grapevine,
 /// name/time/gateway) bridged onto the 3 Mb/s Ethernet used by Alto, Dolphin
@@ -1097,6 +1128,11 @@ impl LocalLink {
                         net.frame(f[6..12].try_into().unwrap(), ET_XNS, &reply);
                     } else if !xns.as_ref().is_some_and(|x| x.receive(&net, f)) {
                         boot.xns(&net, f);
+                        let served = |s: u16| unclaimed_served(s, xns.is_some(), xns_time) || client.as_ref().is_some_and(|c| c.owns(s));
+                        if let Some(e) = no_socket(&f[14..], net.here, &served) {
+                            net.log(format!("xns: no socket {} here: error to {}", u16::from_be_bytes([f[30], f[31]]), hex(&f[36..42])));
+                            net.frame(f[6..12].try_into().unwrap(), ET_XNS, &e);
+                        }
                     }
                 });
             }
