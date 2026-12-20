@@ -24,12 +24,8 @@ menu-alarms = Alarms
 menu-activity = Activity
 menu-go-to = Go To…
 menu-refresh = Refresh
-menu-follow-system = Follow the System
-menu-light = Light
-menu-dark = Dark
 
 menu-api-console = API Console
-menu-copy-alarms = Copy Alarms as CSV
 menu-about = About Drongo Manager
 
 menu-undo = Undo

@@ -12,10 +12,8 @@ app-change-failed = { $server }: { $change } failed. { $error }
 app-set-up-kept = { $server } is set up as { $name } on network { $network }; its admin token is saved in place of the setup token.
 app-set-up-this-run = { $server } is set up as { $name } on network { $network }; its admin token is used for this run only; add the server to keep it.
 app-removed-server = Removed { $server }. Nothing on the server changed.
-app-copied-alarms = Copied the open alarms as CSV.
 app-about-title = About Drongo Manager
 app-about-version = Drongo Manager { $version }
-app-about-text = Drongo Manager looks after your Drongo servers. To add one you need its address and a token, which you make at the server's Executive with Add Management Token.
 
 ## Toolbar
 app-add-server = Add Server

@@ -8,7 +8,6 @@
 
 use super::pages::Page;
 use super::widgets;
-use crate::saved::Appearance;
 use eframe::egui;
 
 /// On macOS the manager's own window keeps its menu in the system menu bar.
@@ -46,11 +45,9 @@ pub enum MenuAction {
     Activity,
     GoTo,
     Refresh,
-    Appearance(Appearance),
     /// A page of the server shown.
     Page(Page),
     ApiConsole,
-    CopyAlarms,
     About,
 }
 
@@ -73,10 +70,8 @@ impl MenuAction {
             | MenuAction::RemoveServer
             | MenuAction::Preferences
             | MenuAction::Quit
-            | MenuAction::Appearance(_)
             | MenuAction::Page(_)
             | MenuAction::ApiConsole
-            | MenuAction::CopyAlarms
             | MenuAction::About => return None,
         })
     }
@@ -114,32 +109,20 @@ fn parse_accelerator(accelerator: &str) -> Option<egui::KeyboardShortcut> {
 pub struct MenuState {
     /// A server's page is shown, so the server commands apply to it.
     pub server: bool,
-    pub appearance: Appearance,
     pub bar: Bar,
     /// The language shown, so a change renames the native menu's items.
     pub locale: String,
 }
 
-/// How an item shows its state.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Mark {
-    None,
-    /// One of a set (a radio button in the window, a tick in the native menu).
-    Radio(bool),
-}
-
 /// One row of a menu, rendered by both the native and the in-window menus.
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum Node {
-    Item { action: MenuAction, text: String, enabled: bool, mark: Mark },
+    Item { action: MenuAction, text: String, enabled: bool },
     Separator,
 }
 
 fn item(action: MenuAction, text: impl Into<String>, enabled: bool) -> Node {
-    Node::Item { action, text: text.into(), enabled, mark: Mark::None }
-}
-fn radio(action: MenuAction, text: impl Into<String>, on: bool) -> Node {
-    Node::Item { action, text: text.into(), enabled: true, mark: Mark::Radio(on) }
+    Node::Item { action, text: text.into(), enabled }
 }
 
 /// The menu bar, left to right. macOS adds its application, Edit and
@@ -162,22 +145,16 @@ fn menus(st: &MenuState) -> Vec<(String, Vec<Node>)> {
             true,
         ),
     ];
-    let mut view = vec![
+    let view = vec![
         item(MenuAction::Dashboard, t!("menu-dashboard"), true),
         item(MenuAction::Alarms, t!("menu-alarms"), true),
         item(MenuAction::Activity, t!("menu-activity"), true),
         Node::Separator,
         item(MenuAction::GoTo, t!("menu-go-to"), true),
         item(MenuAction::Refresh, t!("menu-refresh"), true),
-        Node::Separator,
     ];
-    if st.bar != Bar::Embedded {
-        view.extend([(Appearance::System, t!("menu-follow-system")), (Appearance::Light, t!("menu-light")), (Appearance::Dark, t!("menu-dark"))].map(|(a, t)| radio(MenuAction::Appearance(a), t, st.appearance == a)));
-    } else {
-        view.pop();
-    }
     let server = Page::ALL.iter().map(|&p| item(MenuAction::Page(p), p.label(), st.server)).collect();
-    let tools = vec![item(MenuAction::ApiConsole, t!("menu-api-console"), true), item(MenuAction::CopyAlarms, t!("menu-copy-alarms"), true)];
+    let tools = vec![item(MenuAction::ApiConsole, t!("menu-api-console"), true)];
     let help = vec![item(MenuAction::About, t!("menu-about"), true)];
     vec![(t!("menu-file"), file), (t!("menu-view"), view), (t!("menu-server"), server), (t!("menu-tools"), tools), (t!("menu-help"), help)]
 }
@@ -231,14 +208,9 @@ pub fn menu_bar(ui: &mut egui::Ui, st: &MenuState) -> Option<MenuAction> {
 
 fn egui_node(ui: &mut egui::Ui, node: Node, chosen: &mut Option<MenuAction>) {
     match node {
-        Node::Item { action, text, enabled, mark } => {
-            let clicked = match mark {
-                Mark::None => {
-                    let shortcut = action.shortcut().map(|s| widgets::shortcut_text(ui.ctx(), &s)).unwrap_or_default();
-                    ui.add_enabled(enabled, egui::Button::new(text).frame(false).shortcut_text(shortcut)).clicked()
-                }
-                Mark::Radio(on) => ui.add_enabled(enabled, egui::RadioButton::new(on, text)).clicked(),
-            };
+        Node::Item { action, text, enabled } => {
+            let shortcut = action.shortcut().map(|s| widgets::shortcut_text(ui.ctx(), &s)).unwrap_or_default();
+            let clicked = ui.add_enabled(enabled, egui::Button::new(text).frame(false).shortcut_text(shortcut)).clicked();
             if clicked {
                 *chosen = Some(action);
                 ui.close();
@@ -457,13 +429,12 @@ mod native {
     use super::{menus, native_nodes, queue_edit, MenuAction, MenuState, Node, EDIT_ITEMS, EDIT_SEPARATORS};
     use eframe::egui;
     use muda::accelerator::Accelerator;
-    use muda::{CheckMenuItem, Menu, MenuEvent, MenuId, MenuItem, PredefinedMenuItem as P, Submenu};
+    use muda::{Menu, MenuEvent, MenuId, MenuItem, PredefinedMenuItem as P, Submenu};
     use std::sync::mpsc::{channel, Receiver};
 
     /// A built row of a native menu, matching a `Node`.
     enum Entry {
         Item(MenuAction, MenuItem),
-        Check(MenuAction, CheckMenuItem),
         Separator,
     }
 
@@ -475,15 +446,10 @@ mod native {
         let mut entries = Vec::new();
         for node in nodes {
             let entry = match node {
-                Node::Item { action, text, enabled, mark: super::Mark::None } => {
+                Node::Item { action, text, enabled } => {
                     let item = MenuItem::new(text, *enabled, accelerator(*action));
                     let _ = menu.append(&item);
                     Entry::Item(*action, item)
-                }
-                Node::Item { action, text, enabled, mark: super::Mark::Radio(on) } => {
-                    let item = CheckMenuItem::new(text, *enabled, *on, accelerator(*action));
-                    let _ = menu.append(&item);
-                    Entry::Check(*action, item)
                 }
                 Node::Separator => {
                     let _ = menu.append(&P::separator());
@@ -502,12 +468,7 @@ mod native {
                     item.set_text(text);
                     item.set_enabled(*enabled);
                 }
-                (Node::Item { text, enabled, mark, .. }, Entry::Check(_, item)) => {
-                    item.set_text(text);
-                    item.set_enabled(*enabled);
-                    item.set_checked(*mark == super::Mark::Radio(true));
-                }
-                (Node::Separator, Entry::Item(..) | Entry::Check(..) | Entry::Separator) | (Node::Item { .. }, Entry::Separator) => {}
+                (Node::Separator, Entry::Item(..) | Entry::Separator) | (Node::Item { .. }, Entry::Separator) => {}
             }
         }
     }
@@ -515,8 +476,7 @@ mod native {
     fn find(entries: &[Entry], id: &MenuId) -> Option<MenuAction> {
         entries.iter().find_map(|entry| match entry {
             Entry::Item(action, item) if item.id() == id => Some(*action),
-            Entry::Check(action, item) if item.id() == id => Some(*action),
-            Entry::Item(..) | Entry::Check(..) | Entry::Separator => None,
+            Entry::Item(..) | Entry::Separator => None,
         })
     }
 
@@ -634,9 +594,6 @@ mod native {
                 if let Some(a) = app.or_else(|| self.bar.iter().find_map(|(_, entries)| find(entries, &id))) {
                     out.push(a);
                 }
-                // Check items toggle themselves when chosen; the next
-                // `refresh` puts them back to the application's state.
-                self.state = None;
             }
             out
         }
@@ -653,7 +610,7 @@ mod tests {
     }
 
     fn state() -> MenuState {
-        MenuState { server: false, appearance: Appearance::System, bar: Bar::own(), locale: crate::i18n::current() }
+        MenuState { server: false, bar: Bar::own(), locale: crate::i18n::current() }
     }
 
     fn all_items(nodes: &[Node], out: &mut Vec<MenuAction>) {
@@ -665,13 +622,12 @@ mod tests {
     }
 
     #[test]
-    fn inside_another_program_the_menus_offer_no_appearance_and_close_rather_than_quit() {
+    fn inside_another_program_the_menus_close_rather_than_quit() {
         let st = MenuState { bar: Bar::Embedded, ..state() };
         let mut actions = Vec::new();
         for (_, nodes) in menus(&st) {
             all_items(&nodes, &mut actions);
         }
-        assert!(!actions.iter().any(|a| matches!(a, MenuAction::Appearance(_))));
         let file = menus(&st).into_iter().next().map(|(_, n)| n).unwrap_or_default();
         assert!(file.iter().any(|n| matches!(n, Node::Item { action: MenuAction::Quit, text, .. } if text == "Close Drongo Manager")));
         assert!(matches!(menus(&st).get(1).and_then(|(_, n)| n.last()), Some(Node::Item { .. })), "no separator left at the end of View");

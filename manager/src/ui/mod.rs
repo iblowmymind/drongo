@@ -249,7 +249,7 @@ impl App {
 
     /// What the menus need to know.
     fn menu_state(&self) -> menu::MenuState {
-        menu::MenuState { server: matches!(self.view, View::Server(..)), appearance: self.settings.appearance, bar: self.bar, locale: crate::i18n::current() }
+        menu::MenuState { server: matches!(self.view, View::Server(..)), bar: self.bar, locale: crate::i18n::current() }
     }
 
     /// Do what a menu command (or its shortcut) asks.
@@ -278,21 +278,12 @@ impl App {
             M::Activity => self.view = View::Activity,
             M::GoTo => self.palette = if self.palette.is_some() { None } else { Some(Palette::default()) },
             M::Refresh => self.refresh(),
-            M::Appearance(a) => {
-                self.settings.appearance = a;
-                style::set_appearance(ctx, a);
-                self.save();
-            }
             M::Page(p) => {
                 if let Some(i) = current {
                     self.view = View::Server(i, p);
                 }
             }
             M::ApiConsole => self.view = View::Console,
-            M::CopyAlarms => {
-                ctx.copy_text(pages::alarms::csv(&self.alarms));
-                self.toast(ToastKind::Done, t!("app-copied-alarms"));
-            }
             M::About => self.about = true,
         }
     }
@@ -326,7 +317,6 @@ impl App {
         let mut open = true;
         widgets::dialog(&t!("app-about-title"), &mut open).show(ctx, |ui| {
             ui.label(widgets::strong(ui, t!("app-about-version", version = env!("CARGO_PKG_VERSION"))));
-            widgets::hint(ui, &t!("app-about-text"));
         });
         self.about = open;
     }
