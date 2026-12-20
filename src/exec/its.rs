@@ -56,15 +56,9 @@ fn list_users(s: &mut Session) -> Outcome {
 /// and the new entry validated.
 fn rename(s: &mut Session) -> Outcome {
     let (d, o) = s.server.domain();
-    let db = s.server.chs.clone();
-    let me = Name::parse(&s.server.name(), &Name::default());
-    let old = s.server.its.name().map_or_else(|| me.clone(), |(n, _)| Name::parse(&n, &Name::default()));
+    let old = registered_as(&s.server);
     say(s, &format!("Deleting Clearinghouse entry for {old}"))?;
-    if old.same(&me) {
-        let _ = db.delete_property(&me, property::INTERACTIVE_TERMINAL_SERVICE);
-    } else {
-        let _ = db.delete_object(&old);
-    }
+    delete_entry(&s.server);
     say(s, "Done.")?;
     say(s, "Service name and description unknown.")?;
     let (new, description) = loop {
@@ -79,25 +73,49 @@ fn rename(s: &mut Session) -> Outcome {
         }
     };
     say(s, &format!("Validating Clearinghouse entry for {new}"))?;
-    let created = db.distinguished(&new).is_none();
-    if created {
-        if let Err(e) = db.create_object(&new) {
-            return say(s, &super::chs::problem(&e));
+    match validate_entry(&s.server, &new, &description) {
+        Err(why) => say(s, &why),
+        Ok(created) => {
+            if created {
+                say(s, "A new Clearinghouse entry was created.")?;
+            }
+            say(s, "Done")
         }
     }
-    let address = crate::xns::address_item(s.server.courier_address());
-    let r = db.set_item(&new, property::ADDRESS_LIST, &address).and_then(|_| db.set_item(&new, property::INTERACTIVE_TERMINAL_SERVICE, &crate::chs::string_item(&description)));
-    if let Err(e) = r {
-        return say(s, &super::chs::problem(&e));
+}
+
+/// The Clearinghouse name the ITS is registered by now.
+pub fn registered_as(server: &crate::server::Server) -> Name {
+    let me = Name::parse(&server.name(), &Name::default());
+    server.its.name().map_or(me, |(n, _)| Name::parse(&n, &Name::default()))
+}
+
+/// Rename's first step: take away the ITS's Clearinghouse entry (its
+/// property on the server's own entry, or its own object).
+pub fn delete_entry(server: &crate::server::Server) {
+    let me = Name::parse(&server.name(), &Name::default());
+    let old = registered_as(server);
+    if old.same(&me) {
+        let _ = server.chs.delete_property(&me, property::INTERACTIVE_TERMINAL_SERVICE);
+    } else {
+        let _ = server.chs.delete_object(&old);
     }
-    if let Err(e) = s.server.its.set_name(&new.to_string(), &description) {
-        return say(s, &format!("Failed: {e}"));
-    }
-    s.server.refresh_services();
+}
+
+/// Rename's last step: register the ITS under its new name and
+/// description.  Ok(true) when a new Clearinghouse object was made; Err
+/// what the Executive says of a failure.
+pub fn validate_entry(server: &crate::server::Server, new: &Name, description: &str) -> Result<bool, String> {
+    let db = &server.chs;
+    let created = db.distinguished(new).is_none();
     if created {
-        say(s, "A new Clearinghouse entry was created.")?;
+        db.create_object(new).map_err(|e| super::chs::problem(&e))?;
     }
-    say(s, "Done")
+    let address = crate::xns::address_item(server.courier_address());
+    db.set_item(new, property::ADDRESS_LIST, &address).and_then(|_| db.set_item(new, property::INTERACTIVE_TERMINAL_SERVICE, &crate::chs::string_item(description))).map_err(|e| super::chs::problem(&e))?;
+    server.its.set_name(&new.to_string(), description).map_err(|e| format!("Failed: {e}"))?;
+    server.refresh_services();
+    Ok(created)
 }
 
 /// Set Resources: what Services asked at a Run Service without a

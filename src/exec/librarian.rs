@@ -184,12 +184,17 @@ fn backup(s: &mut Session) -> Outcome {
         match r {
             Ok(()) => say(s, &format!("{}: backup completed.", d.name))?,
             Err(why) => {
-                say(s, &format!("Store of {}{}.{} failed:  {why}", d.backup_path, d.name, BACKUP_TYPE))?;
+                say(s, &backup_failed(&d, &why))?;
                 say(s, "  Continuing to next database.")?;
             }
         }
     }
     Ok(())
+}
+
+/// What Backup Databases says when a database's backup was not stored.
+pub fn backup_failed(d: &Database, why: &str) -> String {
+    format!("Store of {}{}.{} failed:  {why}", d.backup_path, d.name, BACKUP_TYPE)
 }
 
 /// Store one database's backup, with the server's own credentials (the
@@ -248,7 +253,12 @@ fn recover(s: &mut Session) -> Outcome {
 /// A database's Clearinghouse name: as typed, in the server's domain and
 /// organization unless they are given.
 fn ch_name(s: &Session, database: &str) -> Name {
-    let (d, o) = s.server.domain();
+    ch_name_at(&s.server, database)
+}
+
+/// The same, for the server itself (the management API).
+pub fn ch_name_at(server: &crate::server::Server, database: &str) -> Name {
+    let (d, o) = server.domain();
     Name::parse(database, &Name::new("", &d, &o))
 }
 
@@ -305,10 +315,16 @@ pub fn register(server: &crate::server::Server, n: &Name) -> crate::chs::Result<
 fn unregister_database(s: &mut Session) -> Outcome {
     let Some((d, n)) = named_ch(s)? else { return Ok(()) };
     s.term.put(&format!("Unregistering '{n}' ... "))?;
-    let _ = s.server.chs.delete_object(&n);
-    let _ = s.server.chs.delete_member(&service(&s.server), property::LIBRARIAN_SERVICE, &n);
-    let _ = s.server.librarian.set_registered(&d.name, false);
+    unregister(&s.server, &d, &n);
     say(s, "done.")
+}
+
+/// Take a database out of the Clearinghouse: its object, and its name
+/// from the service's group.
+pub fn unregister(server: &crate::server::Server, d: &Database, n: &Name) {
+    let _ = server.chs.delete_object(n);
+    let _ = server.chs.delete_member(&service(server), property::LIBRARIAN_SERVICE, n);
+    let _ = server.librarian.set_registered(&d.name, false);
 }
 
 fn toggle_tracing(s: &mut Session) -> Outcome {

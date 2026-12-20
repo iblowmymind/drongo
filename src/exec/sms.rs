@@ -5,8 +5,9 @@
 use super::{format, Access, Command, Outcome, Session, Stop};
 use crate::catalog::Service;
 use crate::chs::Name;
-use crate::server::Run;
+use crate::server::{Run, Server};
 use crate::esr::Recipient;
+use crate::xns::client::Who;
 use crate::sms::{Notification, Watched, BACKUP_FILE, MAX_RATE};
 use crate::xns::esr::{self, Failure};
 
@@ -51,7 +52,12 @@ fn say(s: &mut Session, text: &str) -> Outcome {
 /// A name as typed, in this server's domain and organization unless it
 /// gives its own; Err is the message for a part that is too long.
 fn full_name(s: &Session, typed: &str) -> Result<Name, String> {
-    let (d, o) = s.server.domain();
+    full_name_at(&s.server, typed)
+}
+
+/// The same, for the server itself (the management API).
+pub fn full_name_at(server: &Server, typed: &str) -> Result<Name, String> {
+    let (d, o) = server.domain();
     let n = Name::parse(typed.trim(), &Name::new("", &d, &o));
     let typed = typed.trim();
     if n.object.len() > crate::chs::MAX_OBJECT {
@@ -66,7 +72,7 @@ fn full_name(s: &Session, typed: &str) -> Result<Name, String> {
     Ok(n)
 }
 
-fn text(n: &Name) -> String {
+pub fn text(n: &Name) -> String {
     format!("{}:{}:{}", n.object, n.domain, n.organization)
 }
 
@@ -119,20 +125,15 @@ fn add_server(s: &mut Session) -> Outcome {
                 if s.server.sms.server(&name).is_some() {
                     s.say(&format!("\"{name}\" is already being monitored by this Server Monitor."))?;
                 } else {
-                    let who = s.user().and_then(|u| u.key.map(|key| crate::xns::client::Who { name: Name::parse(&u.name, &Name::default()), key }));
+                    let who = who(s);
                     match crate::xns::client::clearinghouse::locate(&s.server.client, &s.server.chs, &n, who.as_ref()) {
                         None => s.say(&format!("Cannot find \"{name}\" in the Clearinghouse."))?,
                         Some((found, at)) => {
                             let rate = rate(s, "Sampling rate in minutes", 5)?;
                             let w = Watched { name: text(&found), net: u32::from_be_bytes(at.net), host: at.host, rate };
-                            match s.server.sms.add(&w, crate::store::now_unix()) {
-                                Ok(true) => match register(s, &w) {
-                                    Ok(()) => {}
-                                    Err(Failure::NoProgram) => s.say("Added but register failed. Server does not have event reporting service, but SMS will monitor it.")?,
-                                    Err(f) => s.say(&format!("Added but register failed. {} Retry later with Verify Monitored Server commmand.", failure_text(&f)))?,
-                                },
-                                Ok(false) => s.say(&format!("\"{}\" is already being monitored by this Server Monitor.", w.name))?,
-                                Err(_) => s.say("Unexpected Server Monitor problem. Please try again.")?,
+                            match add_located(&s.server, &w, who.as_ref()) {
+                                Ok(None) => {}
+                                Ok(Some(warning)) | Err(warning) => s.say(&warning)?,
                             }
                         }
                     }
@@ -150,12 +151,45 @@ fn remove_server(s: &mut Session) -> Outcome {
     if !s.confirm("Are you sure?")? {
         return Ok(());
     }
-    match unregister(s, &w, &me(s)) {
-        Ok(()) | Err(Failure::NoProgram) => {}
-        Err(f) => s.say(&format!("Removing but unregister failed. {}", failure_text(&f)))?,
+    let who = who(s);
+    if let Some(warning) = remove_monitored(&s.server, &w, who.as_ref()) {
+        s.say(&warning)?;
     }
-    let _ = s.server.sms.remove(&w.name);
     say(s, "Done")
+}
+
+/// Add a server found in the Clearinghouse and register this server as
+/// its event recipient, as Add Monitored Server does: Ok(None) when both
+/// went through, Ok(Some) what the Executive says when the server was
+/// added but registering failed, Err why it was not added.
+pub fn add_located(server: &Server, w: &Watched, who: Option<&Who>) -> Result<Option<String>, String> {
+    match server.sms.add(w, crate::store::now_unix()) {
+        Ok(true) => Ok(match register(server, w, who) {
+            Ok(()) => None,
+            Err(Failure::NoProgram) => Some("Added but register failed. Server does not have event reporting service, but SMS will monitor it.".into()),
+            Err(f) => Some(format!("Added but register failed. {} Retry later with Verify Monitored Server commmand.", failure_text(&f))),
+        }),
+        Ok(false) => Err(format!("\"{}\" is already being monitored by this Server Monitor.", w.name)),
+        Err(_) => Err("Unexpected Server Monitor problem. Please try again.".into()),
+    }
+}
+
+/// Stop monitoring a server, as Remove Monitored Server does once
+/// confirmed: unregister from it, then remove it and its notifications.
+/// Some when unregistering failed (the server is removed all the same).
+pub fn remove_monitored(server: &Server, w: &Watched, who: Option<&Who>) -> Option<String> {
+    let warning = match unregister(server, w, &me(server), who) {
+        Ok(()) | Err(Failure::NoProgram) => None,
+        Err(f) => Some(format!("Removing but unregister failed. {}", failure_text(&f))),
+    };
+    let _ = server.sms.remove(&w.name);
+    warning
+}
+
+/// The logged-on user, for the credentials a call to another server
+/// falls back on.
+fn who(s: &Session) -> Option<Who> {
+    s.user().and_then(|u| u.key.map(|key| Who { name: Name::parse(&u.name, &Name::default()), key }))
 }
 
 fn change_rate(s: &mut Session) -> Outcome {
@@ -361,23 +395,31 @@ fn verify(s: &mut Session) -> Outcome {
             None => return Ok(()),
         }
     };
+    let who = who(s);
     for w in &chosen {
-        let booted = s.server.poll(w);
-        if let Some(c) = s.server.sms.polled(&w.name, booted, crate::store::now_unix()) {
-            s.server.notify_monitor_change(&c);
-        }
-        match register(s, w) {
-            Ok(()) => s.say(&format!("Verified {}.", w.name))?,
-            Err(Failure::NoProgram) => s.say(&format!("Verify {} failed. Server does not have event reporting service, but SMS monitors it.", w.name))?,
-            // Registered already: the one answer Verify takes as no failure.
-            Err(Failure::Error { error: esr::ESR_ERROR, problem: 0 }) => s.say("Server is already verified.")?,
-            Err(f) => s.say(&format!("Verify {} failed. {}", w.name, failure_text(&f)))?,
-        }
+        let line = verify_one(&s.server, w, who.as_ref());
+        s.say(&line)?;
     }
     if i == 0 {
         s.say("Verify all monitored servers - end.")?;
     }
     Ok(())
+}
+
+/// Verify one server: poll it now and register again; what the Executive
+/// says of it.
+pub fn verify_one(server: &Server, w: &Watched, who: Option<&Who>) -> String {
+    let booted = server.poll(w);
+    if let Some(c) = server.sms.polled(&w.name, booted, crate::store::now_unix()) {
+        server.notify_monitor_change(&c);
+    }
+    match register(server, w, who) {
+        Ok(()) => format!("Verified {}.", w.name),
+        Err(Failure::NoProgram) => format!("Verify {} failed. Server does not have event reporting service, but SMS monitors it.", w.name),
+        // Registered already: the one answer Verify takes as no failure.
+        Err(Failure::Error { error: esr::ESR_ERROR, problem: 0 }) => "Server is already verified.".into(),
+        Err(f) => format!("Verify {} failed. {}", w.name, failure_text(&f)),
+    }
 }
 
 /// A monitored server's Courier address.
@@ -388,9 +430,9 @@ fn courier_at(w: &Watched) -> crate::xns::idp::Addr {
 /// This server as an event recipient (`ServerMonitorImpl` entry 32): its
 /// name twice, not privileged (the monitored server decides that), and
 /// its Courier address.
-fn me(s: &Session) -> Recipient {
-    let n = Name::parse(&s.server.name(), &Name::default());
-    Recipient { name: n.clone(), privileged: 0, server_name: n, address: s.server.courier_address() }
+fn me(server: &Server) -> Recipient {
+    let n = Name::parse(&server.name(), &Name::default());
+    Recipient { name: n.clone(), privileged: 0, server_name: n, address: server.courier_address() }
 }
 
 /// The credentials the Server Monitor calls a monitored server's Event
@@ -398,23 +440,22 @@ fn me(s: &Session) -> Recipient {
 /// Clearinghouse keeps the monitored server's key (as Services, which
 /// calls with the server's own identity), otherwise the logged-on user's
 /// simple credentials, otherwise none.
-fn credentials(s: &Session, w: &Watched) -> Vec<u8> {
-    let me = Name::parse(&s.server.name(), &Name::default());
+fn credentials(server: &Server, w: &Watched, who: Option<&Who>) -> Vec<u8> {
+    let me = Name::parse(&server.name(), &Name::default());
     let them = Name::parse(&w.name, &Name::default());
-    if let Some(c) = crate::xns::authentication::own_credentials(&s.server.chs, &me, &them, w.host, s.server.clock_offset()) {
+    if let Some(c) = crate::xns::authentication::own_credentials(&server.chs, &me, &them, w.host, server.clock_offset()) {
         return c;
     }
-    let who = s.user().and_then(|u| u.key.map(|key| crate::xns::client::Who { name: Name::parse(&u.name, &Name::default()), key }));
     let mut b = crate::xns::courier::Writer::default();
-    crate::xns::client::simple_credentials(&mut b, who.as_ref());
+    crate::xns::client::simple_credentials(&mut b, who);
     b.done()
 }
 
 /// Whether a monitored server is this server itself, which its own
 /// network connections do not reach: its Event Site Registration is then
 /// called here, as the call over the network would have it.
-fn is_me(s: &Session, w: &Watched) -> bool {
-    let here = s.server.courier_address();
+fn is_me(server: &Server, w: &Watched) -> bool {
+    let here = server.courier_address();
     here.net == w.net.to_be_bytes() && here.host == w.host
 }
 
@@ -427,21 +468,21 @@ fn local<T>(r: crate::esr::Result<T>) -> Result<T, Failure> {
 
 /// Register this server with a monitored server for the Server Monitor's
 /// events (entity 2).
-fn register(s: &Session, w: &Watched) -> Result<(), Failure> {
-    if is_me(s, w) {
-        let mut r = me(s);
-        let (d, o) = s.server.domain();
-        r.privileged = u16::from(s.server.chs.administers(&r.name, &o, &d));
-        return local(s.server.esr.register(esr::SERVER_MONITOR_ENTITY, &r)).map(|_| ());
+fn register(server: &Server, w: &Watched, who: Option<&Who>) -> Result<(), Failure> {
+    if is_me(server, w) {
+        let mut r = me(server);
+        let (d, o) = server.domain();
+        r.privileged = u16::from(server.chs.administers(&r.name, &o, &d));
+        return local(server.esr.register(esr::SERVER_MONITOR_ENTITY, &r)).map(|_| ());
     }
-    esr::register(&s.server.client, courier_at(w), &credentials(s, w), esr::SERVER_MONITOR_ENTITY, &me(s))
+    esr::register(&server.client, courier_at(w), &credentials(server, w, who), esr::SERVER_MONITOR_ENTITY, &me(server))
 }
 
-fn unregister(s: &Session, w: &Watched, r: &Recipient) -> Result<(), Failure> {
-    if is_me(s, w) {
-        return local(s.server.esr.unregister(esr::SERVER_MONITOR_ENTITY, &r.address));
+fn unregister(server: &Server, w: &Watched, r: &Recipient, who: Option<&Who>) -> Result<(), Failure> {
+    if is_me(server, w) {
+        return local(server.esr.unregister(esr::SERVER_MONITOR_ENTITY, &r.address));
     }
-    esr::unregister(&s.server.client, courier_at(w), &credentials(s, w), esr::SERVER_MONITOR_ENTITY, r)
+    esr::unregister(&server.client, courier_at(w), &credentials(server, w, who), esr::SERVER_MONITOR_ENTITY, r)
 }
 
 /// What the Server Monitor says of a failed call (`SMS.messages`
@@ -472,7 +513,8 @@ fn recipient_line(r: &Recipient) -> String {
 /// The Server Monitor's event recipients at a monitored server (entity 2,
 /// procedure 4), or None (said why).
 fn remote_recipients(s: &mut Session, w: &Watched) -> Result<Option<Vec<Recipient>>, Stop> {
-    let got = if is_me(s, w) { local(s.server.esr.recipients(esr::SERVER_MONITOR_ENTITY)) } else { esr::recipients(&s.server.client, courier_at(w), &credentials(s, w), esr::SERVER_MONITOR_ENTITY) };
+    let who = who(s);
+    let got = if is_me(&s.server, w) { local(s.server.esr.recipients(esr::SERVER_MONITOR_ENTITY)) } else { esr::recipients(&s.server.client, courier_at(w), &credentials(&s.server, w, who.as_ref()), esr::SERVER_MONITOR_ENTITY) };
     match got {
         Ok(all) => Ok(Some(all)),
         // No slot for the entity: nobody registered.
@@ -510,7 +552,8 @@ fn delete_recipient(s: &mut Session) -> Outcome {
     if !s.confirm("Are you sure?")? {
         return Ok(());
     }
-    match unregister(s, &w, &all[i]) {
+    let who = who(s);
+    match unregister(&s.server, &w, &all[i], who.as_ref()) {
         Ok(()) => say(s, "Done"),
         Err(f) => say(s, failure_text(&f)),
     }

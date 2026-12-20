@@ -268,6 +268,16 @@ impl Store {
         Ok(None)
     }
 
+    /// Up to `limit` libjects after `after` (by name, case ignored), with
+    /// who has each checked out.
+    pub fn libjects(&self, database: &str, after: &str, limit: usize) -> Result<Vec<Libject>, Error> {
+        let db = self.libjects_db(database)?;
+        let c = db.lock();
+        let mut q = c.prepare("SELECT name, checked_out_by FROM libjects WHERE name > ?1 COLLATE NOCASE ORDER BY name COLLATE NOCASE LIMIT ?2")?;
+        let v = q.query_map(params![after, i64::try_from(limit).unwrap_or(i64::MAX)], |r| Ok(Libject { name: r.get(0)?, checked_out_by: r.get(1)? }))?.collect::<rusqlite::Result<_>>()?;
+        Ok(v)
+    }
+
     /// A database's file as one block, for a backup.
     pub fn snapshot(&self, name: &str) -> Result<Vec<u8>, Error> {
         let tmp = self.dir.join(format!("{name}.backup"));
