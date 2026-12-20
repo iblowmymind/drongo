@@ -3,6 +3,7 @@
 
 use super::super::kit::{self, Fetch, Here, Sort};
 use super::super::{style, widgets};
+use crate::fleet::Allowed;
 use crate::model::{Font, Job, Pdf, Printer, Switch};
 use eframe::egui::{self, RichText};
 use serde_json::json;
@@ -43,7 +44,7 @@ pub struct State {
 
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     let Some(printers) = here.snap.printers.clone() else {
-        kit::header(ui, "Print Service", "", |_| {});
+        super::services::header(ui, here, "PS", "Print Service", "", |_, _| {});
         kit::unavailable(ui, "printers", here.allowed("print.printers"));
         return;
     };
@@ -51,15 +52,9 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         st.printer = printers.first().map(|p| p.name.clone());
     }
     let pending: u64 = printers.iter().map(|p| p.pending).sum();
-    let chosen = st.printer.clone();
-    kit::header(ui, "Print Service", &if pending > 0 { format!("{pending} waiting") } else { String::new() }, |ui| {
+    super::services::header(ui, here, "PS", "Print Service", &if pending > 0 { format!("{pending} waiting") } else { String::new() }, |ui, here| {
         if here.button(ui, "print.printer.add", "Add Printer…") {
             st.dialog = Dialog::AddPrinter { name: String::new() };
-        }
-        if let Some(name) = &chosen {
-            if here.button(ui, "print.printer.delete", "Delete Printer…") {
-                here.confirm("Delete Printer", format!("Delete the printer {name}, its queue, history and fonts? This cannot be undone."), "Delete", true, format!("Deleted printer {name}"), vec![("print.printer.delete", json!({"name": name}))]);
-            }
         }
     });
     widgets::page(ui, |ui| {
@@ -115,6 +110,15 @@ fn printer_card(ui: &mut egui::Ui, here: &mut Here, st: &mut State, p: &Printer)
             let (rect, _) = ui.allocate_exact_size(egui::vec2(10., 16.), egui::Sense::hover());
             widgets::lamp(ui.painter(), rect.center(), lamp, style::secondary(&v));
             widgets::title_label(ui, p.name.split(':').next().unwrap_or(&p.name));
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                let allowed = here.allowed("print.printer.delete");
+                let r = ui.add_enabled(allowed == Allowed::Yes, egui::Button::new("−").min_size(egui::vec2(style::CONTROL, style::CONTROL)));
+                let r = if allowed == Allowed::Yes { r.on_hover_text("Delete Printer…") } else { r.on_disabled_hover_text("Your token can't delete printers.") };
+                if r.clicked() {
+                    let name = &p.name;
+                    here.confirm("Delete Printer", format!("Delete the printer {name}, its queue, history and fonts? This cannot be undone."), "Delete", true, format!("Deleted printer {name}"), vec![("print.printer.delete", json!({"name": name}))]);
+                }
+            });
         });
         widgets::form(ui, &format!("printer-{}", p.name), |ui| {
             widgets::row(ui, "Queuing", |ui| switch_text(ui, &p.queuing));
@@ -294,7 +298,6 @@ fn fonts(ui: &mut egui::Ui, here: &mut Here, st: &mut State, printer: &str) {
                     .collect();
                 st.installing = kit::Batch::new("Installing fonts", jobs);
             }
-            widgets::quiet(ui, "Fonts that aren't installed print in a similar font.");
         });
         if st.installing.pump(here.conn) {
             st.fonts.request(here.conn, "print.fonts", json!({"printer": printer}));

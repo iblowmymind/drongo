@@ -57,13 +57,12 @@ enum Kind {
     Workstation,
     Alias,
     Member,
-    PrintService,
     Domain,
     Other,
 }
 
 impl Kind {
-    const ALL: [Kind; 8] = [Kind::User, Kind::Group, Kind::Workstation, Kind::Alias, Kind::Member, Kind::PrintService, Kind::Domain, Kind::Other];
+    const ALL: [Kind; 7] = [Kind::User, Kind::Group, Kind::Workstation, Kind::Alias, Kind::Member, Kind::Domain, Kind::Other];
 
     fn text(self) -> &'static str {
         match self {
@@ -72,7 +71,6 @@ impl Kind {
             Kind::Workstation => "Workstation",
             Kind::Alias => "Alias",
             Kind::Member => "Member of a group",
-            Kind::PrintService => "Print Service (one that can't register itself)",
             Kind::Domain => "Domain",
             Kind::Other => "Other object",
         }
@@ -85,7 +83,6 @@ impl Kind {
             Kind::Workstation => "chs.workstation.add",
             Kind::Alias => "chs.alias.add",
             Kind::Member => "chs.member.add",
-            Kind::PrintService => "chs.printService.add",
             Kind::Domain => "chs.domain.add",
             Kind::Other => "chs.create",
         }
@@ -106,9 +103,9 @@ struct AddForm {
     home: String,
     aliases: String,
     target: String,
-    network: String,
-    processor: String,
     organization: String,
+    /// The organization shown: a domain's when its own is left blank.
+    current_organization: String,
 }
 
 impl AddForm {
@@ -168,14 +165,10 @@ impl AddForm {
                 let (group, member) = (qualify(&self.target), qualify(&self.name));
                 Ok((format!("Added {member} to {group}"), json!({"name": group, "property": 3, "member": member})))
             }
-            Kind::PrintService => {
-                if !given(&self.name) || !given(&self.network) || !given(&self.processor) {
-                    return Err("Type the name, network number and processor number.");
-                }
-                Ok((format!("Added print service {}", name()), json!({"name": name(), "description": description, "network": self.network.trim(), "processor": self.processor.trim()})))
-            }
             Kind::Domain => {
-                let (d, o) = (self.name.trim(), self.organization.trim());
+                // A blank organization is the one shown.
+                let d = self.name.trim();
+                let o = if self.organization.trim().is_empty() { self.current_organization.trim() } else { self.organization.trim() };
                 if d.is_empty() || o.is_empty() || d.contains(':') || o.contains(':') {
                     return Err("Type a domain and its organization.");
                 }
@@ -239,7 +232,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         let pattern = format!("*:{}:{}", d.domain, d.organization);
         st.groups.keep_fresh(here.conn, "chs.objects", json!({"pattern": pattern, "property": 10022}), Duration::from_secs(10));
     }
-    kit::header(ui, "Clearinghouse", "", |ui| {
+    super::services::header(ui, here, "CHS", "Clearinghouse", "", |ui, here| {
         if here.primary(ui, "chs.create", "Add Object…", false) {
             st.dialog = Dialog::Add(Box::default());
         }
@@ -262,8 +255,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
                 widgets::divider(ui, 6.);
                 ui.horizontal_wrapped(|ui| {
                     if here.button(ui, "chs.domain.add", "Add…") {
-                        let organization = st.domain.as_ref().map(|d| d.organization.clone()).unwrap_or_default();
-                        st.dialog = Dialog::Add(Box::new(AddForm { kind: Kind::Domain, organization, ..AddForm::default() }));
+                        st.dialog = Dialog::Add(Box::new(AddForm { kind: Kind::Domain, ..AddForm::default() }));
                     }
                     if let Some(d) = st.domain.clone() {
                         if here.button(ui, "chs.domain.delete", "Delete…") {
@@ -526,15 +518,10 @@ fn add_form(ui: &mut egui::Ui, f: &mut AddForm, groups: &[String], objects: &[St
                 widgets::row(ui, "Group", |ui| name_field(ui, "add-group", &mut f.target, "a group's name", groups));
                 widgets::row(ui, "Member", |ui| name_field(ui, "add-member", &mut f.name, "a name, or *:domain:organization", objects));
             }
-            Kind::PrintService => {
-                field(ui, "Name", &mut f.name, "");
-                field(ui, "Description", &mut f.description, "");
-                field(ui, "Network number", &mut f.network, "the printer's network");
-                field(ui, "Processor number", &mut f.processor, "the printer's processor number");
-            }
             Kind::Domain => {
-                field(ui, "Domain", &mut f.name, "Engineering");
-                field(ui, "Organization", &mut f.organization, "Xerox");
+                field(ui, "Domain", &mut f.name, "");
+                let current = f.current_organization.clone();
+                field(ui, "Organization", &mut f.organization, &current);
             }
             Kind::Other => field(ui, "Name", &mut f.name, ""),
         }
@@ -568,6 +555,7 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
     match &mut st.dialog {
         Dialog::None => return,
         Dialog::Add(f) => {
+            f.current_organization = st.domain.as_ref().map(|d| d.organization.clone()).unwrap_or_default();
             let request = f.request(&qualify);
             let method = f.kind.method();
             let mut send = None;
@@ -589,7 +577,14 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
                 }
             });
             if let Some((done, params)) = send {
+                // A new user gets a mailbox too, as GlobalView expects one,
+                // when this server has a Mail Service.
+                let mailbox = (f.kind == Kind::User && here.snap.service("MS").is_some() && here.may("mail.mailbox.add")).then(|| params.get("name").cloned()).flatten();
                 here.change(done, method, params);
+                if let Some(name) = mailbox {
+                    let shown = name.as_str().unwrap_or("").to_string();
+                    here.change(format!("Added a mailbox for {shown}"), "mail.mailbox.add", json!({"name": name}));
+                }
                 close = true;
             }
         }
@@ -690,13 +685,12 @@ mod tests {
 
     #[test]
     fn each_kind_of_object_is_added_by_its_own_change() {
-        let f = |kind, name: &str, target: &str| AddForm { kind, name: name.into(), target: target.into(), network: "1".into(), processor: "2".into(), organization: "Chaos".into(), ..AddForm::default() };
+        let f = |kind, name: &str, target: &str| AddForm { kind, name: name.into(), target: target.into(), organization: "Chaos".into(), ..AddForm::default() };
         let cases = [
             (Kind::Group, "Staff", "", json!({"name": "Staff:Home:Chaos", "description": ""})),
             (Kind::Workstation, "Lab", "", json!({"name": "Lab:Home:Chaos", "description": ""})),
             (Kind::Alias, "AA", "Alice Ames", json!({"alias": "AA:Home:Chaos", "name": "Alice Ames:Home:Chaos"})),
             (Kind::Member, "Alice Ames", "Staff", json!({"name": "Staff:Home:Chaos", "property": 3, "member": "Alice Ames:Home:Chaos"})),
-            (Kind::PrintService, "Dover", "", json!({"name": "Dover:Home:Chaos", "description": "", "network": "1", "processor": "2"})),
             (Kind::Domain, "Sales", "", json!({"domain": "Sales:Chaos"})),
             (Kind::Other, "Thing", "", json!({"name": "Thing:Home:Chaos"})),
         ];

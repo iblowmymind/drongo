@@ -21,12 +21,12 @@ pub struct State {
 
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     let Some(boxes) = here.snap.mailboxes.clone() else {
-        kit::header(ui, "Mail Service", "", |_| {});
+        super::services::header(ui, here, "MS", "Mail Service", "", |_, _| {});
         kit::unavailable(ui, "mailboxes", here.allowed("mail.mailboxes"));
         return;
     };
     let new: u64 = boxes.iter().map(|b| b.new).sum();
-    kit::header(ui, "Mail Service", &if new > 0 { format!("{} unread", kit::count(new as f64)) } else { String::new() }, |ui| {
+    super::services::header(ui, here, "MS", "Mail Service", &if new > 0 { format!("{} unread", kit::count(new as f64)) } else { String::new() }, |ui, here| {
         if here.button(ui, "mail.mailbox.add", "Add Mailbox…") {
             st.adding = Some(String::new());
         }
@@ -80,9 +80,6 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
                     }
                     st.messages.keep_fresh(here.conn, "mail.messages", json!({"mailbox": name}), Duration::from_secs(10));
                     let Some(list) = st.messages.show(ui) else { return };
-                    if list.is_empty() {
-                        widgets::hint(ui, "The mailbox is empty.");
-                    }
                     let now = here.snap.info.now;
                     kit::table(ui, "messages", &["#", "From", "Posted", "Size", "Status"], None, list.len(), None, 300., |r, c, ui| {
                         let Some(m) = list.get(r) else { return };

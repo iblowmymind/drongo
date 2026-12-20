@@ -51,14 +51,14 @@ pub struct State {
 
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     let Some(circuits) = here.snap.circuits.clone() else {
-        kit::header(ui, "Internetwork Routing", "", |_| {});
+        super::services::header(ui, here, "IRS", "Internetwork Routing", "", |_, _| {});
         kit::unavailable(ui, "circuits", here.allowed("irs.circuits"));
         return;
     };
     let routes = here.snap.routes.clone().unwrap_or_default();
     let started = here.snap.service("IRS").is_some_and(|s| s.state == RunState::Started);
     let up = circuits.iter().filter(|c| matches!(c.status, CircuitState::Up { .. })).count();
-    kit::header(ui, "Internetwork Routing", &if up < circuits.len() { format!("{} circuit{} down", circuits.len() - up, kit::plural(circuits.len() - up)) } else { String::new() }, |ui| {
+    super::services::header(ui, here, "IRS", "Internetwork Routing", &if up < circuits.len() { format!("{} circuit{} down", circuits.len() - up, kit::plural(circuits.len() - up)) } else { String::new() }, |ui, here| {
         if here.button(ui, "irs.circuit.put", "Add Circuit…") {
             st.edit = Some(Edit::new());
         }

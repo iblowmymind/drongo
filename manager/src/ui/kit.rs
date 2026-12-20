@@ -826,7 +826,7 @@ mod tests {
         assert!(super::parse_boot_number("25200001000").unwrap_err().contains("End a hexadecimal number with H"), "bare digits are ambiguous");
         assert!(super::parse_boot_number("AA00020B").is_err(), "B ends octal, and A is no octal digit");
         assert!(super::parse_boot_number("1FFFFFFFFFFFFH").is_err(), "more than 48 bits");
-        assert_eq!(super::boot_number(0xAA00_0200), "AA000200H = 25200001000B");
+        assert_eq!(super::boot_number(0xAA00_0200), "AA000200H (25200001000B)");
     }
 
     #[test]
@@ -1075,9 +1075,9 @@ pub fn parse_boot_number(text: &str) -> Result<u64, String> {
     Ok(n)
 }
 
-/// A boot file number in both forms: `AA000200H = 25200001000B`.
+/// A boot file number in both forms: `AA000200H (25200001000B)`.
 pub fn boot_number(n: u64) -> String {
-    format!("{n:X}H = {n:o}B")
+    format!("{n:X}H ({n:o}B)")
 }
 
 /// A file of this computer to send to a server, or why it cannot be sent.

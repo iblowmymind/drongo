@@ -36,6 +36,9 @@ pub fn show(ui: &mut egui::Ui, servers: &mut [Managed], g: &mut super::Global) {
             }
         }
     }
+    // The method list fills the page's height: the split gives its sides
+    // no height of their own, so the list measures down to the page's foot.
+    let foot = ui.max_rect().bottom();
     kit::split(ui, 0.34, |ui, side| match side {
         Side::Left => {
             widgets::card(ui, "Methods", |ui| {
@@ -49,7 +52,7 @@ pub fn show(ui: &mut egui::Ui, servers: &mut [Managed], g: &mut super::Global) {
                 });
                 ui.add_space(4.);
                 let methods = servers.get(s.server).and_then(|m| m.conn.methods()).unwrap_or_default();
-                egui::ScrollArea::vertical().max_height(ui.available_height() - 4.).auto_shrink([false, false]).show(ui, |ui| {
+                egui::ScrollArea::vertical().max_height((foot - ui.cursor().top() - 2. * style::PAD).max(120.)).auto_shrink([false, false]).show(ui, |ui| {
                     for m in methods.iter().filter(|m| kit::matches(&s.filter, &format!("{} {}", m.name, m.summary))) {
                         let sel = s.method == m.name;
                         let r = ui.add(egui::Button::selectable(sel, RichText::new(&m.name).monospace()).min_size(egui::vec2(ui.available_width(), 22.)));

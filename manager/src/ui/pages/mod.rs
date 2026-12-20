@@ -75,7 +75,7 @@ impl Page {
             Page::Files => "File Service",
             Page::Print => "Print Service",
             Page::Mail => "Mail Service",
-            Page::Communication => "Communication",
+            Page::Communication => "External Communication",
             Page::Routing => "Internetwork Routing",
             Page::Boot => "Boot Service",
             Page::Network => "Network & Sessions",
@@ -119,9 +119,13 @@ impl Page {
         }
     }
 
-    /// Whether to leave a page out of the inventory: its service is off
-    /// (not run and not on the active list).
+    /// Whether to leave a page out of the inventory: the server isn't
+    /// online (only Overview shows then), or the page's service is
+    /// disabled (not run and not on the active list).
     pub fn hidden(self, conn: &Connection) -> bool {
+        if self != Page::Overview && conn.link() != Link::Online {
+            return true;
+        }
         let (Some(acronym), Some(snap)) = (self.service(), conn.snapshot()) else { return false };
         snap.service(acronym).is_some_and(|s| !s.active && s.state == crate::model::RunState::NotRun)
     }
@@ -210,7 +214,7 @@ pub fn palette_entries(servers: &[Managed]) -> Vec<Entry> {
         .collect();
     for (i, m) in servers.iter().enumerate() {
         let l = &m.conn.label;
-        for p in Page::ALL {
+        for p in Page::ALL.into_iter().filter(|p| !p.hidden(&m.conn)) {
             out.push(Entry { text: format!("{l} › {}", p.label()), view: View::Server(i, p) });
         }
         let Some(s) = m.conn.snapshot() else { continue };

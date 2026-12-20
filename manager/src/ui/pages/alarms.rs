@@ -113,7 +113,7 @@ fn cleared(ui: &mut egui::Ui, book: &Book, s: &mut State) {
 
 fn thresholds(ui: &mut egui::Ui, rules: &mut Rules) {
     widgets::card(ui, "When to raise an alarm", |ui| {
-        widgets::hint(ui, "Some alarms are always on: a server you can't reach, a service that has stopped, a stopped printer, a volume taken offline, a circuit that is down. These set the rest, for every server.");
+        widgets::hint(ui, "Some alarms are always on: a server you can't reach, a service that has stopped, a stopped printer, a volume taken offline, a circuit that is down.");
         ui.add_space(6.);
         widgets::form(ui, "rules", |ui| {
             widgets::row(ui, "Drawer full at", |ui| {

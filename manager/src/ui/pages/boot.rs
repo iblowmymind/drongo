@@ -102,7 +102,7 @@ fn plan(picked: Vec<PathBuf>) -> (Vec<kit::Job>, Vec<String>) {
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     st.files.keep_fresh(here.conn, "boot.files", json!({}), Duration::from_secs(10));
     let stats = here.snap.boot.unwrap_or_default();
-    kit::header(ui, "Boot Service", "", |ui| {
+    super::services::header(ui, here, "BS", "Boot Service", "", |ui, here| {
         if !st.adding.running() && here.button(ui, "boot.file.put", "Add Boot Files…") {
             let picked = kit::pick_files("Add Boot Files");
             if !picked.is_empty() {
@@ -148,7 +148,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         });
         let Some(files) = st.files.show(ui).cloned() else { return };
         kit::split(ui, 0.55, |ui, side| match side {
-            kit::Side::Left => widgets::card(ui, "Boot file numbers", |ui| {
+            kit::Side::Left => widgets::card(ui, "Boot mapping", |ui| {
                 if files.profile.is_empty() {
                     widgets::hint(ui, "No boot numbers are set up yet. Add a BootService.profile, or give a boot file a number.");
                     return;

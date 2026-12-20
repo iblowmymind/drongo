@@ -96,13 +96,13 @@ pub struct State {
 
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     let Some(ports) = here.snap.ports.clone() else {
-        kit::header(ui, "External Communication", "", |_| {});
+        super::services::header(ui, here, "ECS", "External Communication", "", |_, _| {});
         kit::unavailable(ui, "ports", here.allowed("ecs.ports"));
         return;
     };
     let running = here.snap.service("ECS").is_some_and(|s| s.state == RunState::Started);
     let in_use: u64 = ports.iter().map(|p| p.statistics.in_use).sum();
-    kit::header(ui, "External Communication", &if in_use > 0 { format!("{in_use} in use") } else { String::new() }, |ui| {
+    super::services::header(ui, here, "ECS", "External Communication", &if in_use > 0 { format!("{in_use} in use") } else { String::new() }, |ui, here| {
         if ui.add_enabled(!running && here.may("ecs.port.put"), egui::Button::new("Add Port…")).on_disabled_hover_text("Stop the service to change ports.").clicked() {
             let next = ports.iter().map(|p| p.line).max().unwrap_or(0).saturating_add(1);
             st.edit = Some(Edit::new(next));
@@ -111,12 +111,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     widgets::page(ui, |ui| {
         if running {
             widgets::card(ui, "", |ui| {
-                ui.horizontal(|ui| {
-                    widgets::hint(ui, "Stop the External Communication Service to add, change or delete ports.");
-                    if here.button(ui, "services.stop", "Stop Service") {
-                        here.change("Stopped External Communication Service", "services.stop", json!({"service": "ECS"}));
-                    }
-                });
+                widgets::hint(ui, "Stop the External Communication Service to add, change or delete ports.");
             });
         }
         widgets::card(ui, "Ports", |ui| {

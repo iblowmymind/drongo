@@ -68,23 +68,17 @@ pub fn show(ui: &mut egui::Ui, servers: &mut [Managed], alarms: &Book, g: &mut s
 fn tiles(ui: &mut egui::Ui, servers: &[Managed], alarms: &Book, view: &mut View) {
     let snaps: Vec<_> = servers.iter().filter_map(|m| m.conn.snapshot()).collect();
     let online = servers.iter().filter(|m| m.conn.link() == Link::Online).count();
-    let started: usize = snaps.iter().map(|s| s.services.iter().filter(|x| x.state == RunState::Started).count()).sum();
-    let active: usize = snaps.iter().map(|s| s.services.iter().filter(|x| x.active).count()).sum();
     let pending: u64 = snaps.iter().flat_map(|s| s.printers.iter().flatten()).map(|p| p.pending).sum();
     let stopped_printers = snaps.iter().flat_map(|s| s.printers.iter().flatten()).filter(|p| !p.printing.started()).count();
     let messages: u64 = snaps.iter().flat_map(|s| s.mailboxes.iter().flatten()).map(|m| m.messages).sum();
     let new: u64 = snaps.iter().flat_map(|s| s.mailboxes.iter().flatten()).map(|m| m.new).sum();
-    let circuits: Vec<_> = snaps.iter().flat_map(|s| s.circuits.iter().flatten()).collect();
-    let up = circuits.iter().filter(|c| matches!(c.status, crate::model::CircuitState::Up { .. })).count();
     let counts = alarms.counts();
     let bad = counts.get(&Severity::Critical).copied().unwrap_or(0) + counts.get(&Severity::Major).copied().unwrap_or(0);
     let v = ui.visuals().clone();
-    let items: [(&str, String, String, Option<egui::Color32>, View); 6] = [
+    let items: [(&str, String, String, Option<egui::Color32>, View); 4] = [
         ("Servers online", format!("{online} / {}", servers.len()), if online == servers.len() { String::new() } else { format!("{} unreachable", servers.len() - online) }, (online < servers.len()).then(|| style::error(&v)), View::Dashboard),
-        ("Services started", format!("{started} / {active}"), if started < active { format!("{} not started", active - started) } else { String::new() }, (started < active).then(|| style::amber(&v)), View::Dashboard),
         ("Print queue", kit::count(pending as f64), if stopped_printers == 0 { String::new() } else { format!("{stopped_printers} printer{} stopped", kit::plural(stopped_printers)) }, (stopped_printers > 0).then(|| style::amber(&v)), View::Dashboard),
         ("Mail held", kit::count(messages as f64), if new == 0 { String::new() } else { format!("{} unread", kit::count(new as f64)) }, None, View::Dashboard),
-        ("IRS circuits up", format!("{up} / {}", circuits.len()), if up == circuits.len() { String::new() } else { format!("{} down", circuits.len() - up) }, (up < circuits.len()).then(|| style::amber(&v)), View::Dashboard),
         ("Alarms", format!("{bad}"), if alarms.open().len() == bad { String::new() } else { format!("{} open in all", alarms.open().len()) }, (bad > 0).then(|| style::error(&v)), View::Alarms),
     ];
     ui.columns(items.len(), |cols| {

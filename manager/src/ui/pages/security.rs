@@ -90,18 +90,6 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
                 st.tokens = Fetch::default();
             }
         });
-        widgets::card(ui, "What each kind of token can do", |ui| {
-            let methods = here.conn.methods().unwrap_or_default();
-            for s in Scope::ALL {
-                ui.horizontal(|ui| {
-                    ui.label(widgets::strong(ui, s.name()));
-                    widgets::quiet(ui, s.describe());
-                });
-                let names: Vec<&str> = methods.iter().filter(|m| m.scope == s).map(|m| m.name.as_str()).collect();
-                ui.add(egui::Label::new(RichText::new(names.join("  ")).monospace().small()).wrap());
-                ui.add_space(6.);
-            }
-        });
     });
     dialogs(ui.ctx(), here, st);
 }

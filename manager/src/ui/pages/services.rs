@@ -1,5 +1,6 @@
-//! Every service on the server: switched on or off (whether the server
-//! runs it at all), started or stopped, and what each one is doing.
+//! Every service on the server: started or stopped (the switch at the
+//! left), enabled or disabled (whether the server runs it at all, the
+//! button at the right), and what each one is doing.
 
 use super::super::kit::{self, Here};
 use super::super::{style, widgets};
@@ -15,22 +16,6 @@ pub struct State {
     chosen: BTreeSet<String>,
 }
 
-/// What a service does, for the operator who has not met it.
-fn about(acronym: &str) -> &'static str {
-    match acronym {
-        "CHS" => "The directory of every user, workstation and service.",
-        "FS" => "Shared file drawers for workstations.",
-        "PS" => "Prints documents sent from workstations.",
-        "MS" => "Mail for every user with a mailbox here.",
-        "ECS" => "Serial ports for terminal sessions with other computers.",
-        "BS" => "Starts workstations over the network.",
-        "IRS" => "Connects this network to networks at other servers.",
-        "TS" => "Gives workstations the time.",
-        "PUP" => "Services for Altos and other Pup machines.",
-        _ => "",
-    }
-}
-
 /// Whether a service is on: run, or on the active list to run at start.
 fn on(s: &Service) -> bool {
     s.active || s.state != RunState::NotRun
@@ -40,7 +25,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     let snap = here.snap.clone();
     let on_count = snap.services.iter().filter(|s| on(s)).count();
     let started = snap.services.iter().filter(|s| s.state == RunState::Started).count();
-    kit::header(ui, "Services", &if started < on_count { format!("{} turned on but not started", on_count - started) } else { String::new() }, |ui| {
+    kit::header(ui, "Services", &if started < on_count { format!("{} enabled but not started", on_count - started) } else { String::new() }, |ui| {
         let chosen: Vec<Service> = snap.services.iter().filter(|s| st.chosen.contains(&s.acronym)).cloned().collect();
         if !chosen.is_empty() {
             if here.button(ui, "services.stop", &format!("Stop {}", chosen.len())) {
@@ -57,12 +42,11 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         }
     });
     widgets::page(ui, |ui| {
-        widgets::card(ui, "", |ui| {
-            if on_count == 0 {
-                widgets::hint(ui, "Nothing runs on this server yet. Turn on the services it should offer; each one's page appears in the sidebar once it is on.");
-            }
-            widgets::hint(ui, "A service that is turned off doesn't run, even after a restart. Stop pauses a service until you start it again.");
-        });
+        if on_count == 0 {
+            widgets::card(ui, "", |ui| {
+                widgets::hint(ui, "Nothing runs on this server yet. Enable the services it should offer; each one's page appears in the sidebar once it is enabled.");
+            });
+        }
         for s in snap.services.clone() {
             row(ui, here, st, &s);
         }
@@ -90,51 +74,31 @@ fn row(ui: &mut egui::Ui, here: &mut Here, st: &mut State, s: &Service) {
                     st.chosen.remove(&s.acronym);
                 }
             }
-            let is_on = on(s);
-            let (enable, disable) = (here.allowed("services.enable"), here.allowed("services.disable"));
-            // Older servers: on is activate + run/start, off is stop + deactivate.
-            let fallback = enable == Allowed::Missing;
-            let can = if fallback { here.may("services.activate") && here.may("services.deactivate") } else { enable == Allowed::Yes && disable == Allowed::Yes };
-            let r = kit::switch(ui, is_on, can);
-            let r = if can { r.on_hover_text(if is_on { "Turn this service off" } else { "Turn this service on" }) } else { r.on_hover_text("Your token can't turn services on or off. It needs admin access.") };
-            if r.clicked() {
-                toggle(here, s, is_on, fallback);
-            }
+            start_stop(ui, here, s);
             ui.add_space(6.);
-            ui.vertical(|ui| {
-                ui.horizontal(|ui| {
-                    ui.label(widgets::strong(ui, &s.name));
-                    widgets::quiet(ui, RichText::new(&s.acronym).small());
-                });
-                widgets::quiet(ui, RichText::new(about(&s.acronym)).small());
+            ui.horizontal(|ui| {
+                ui.label(widgets::strong(ui, &s.name));
+                widgets::quiet(ui, RichText::new(&s.acronym).small());
             });
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                match s.state {
-                    RunState::Started => {
-                        if here.button(ui, "services.stop", "Stop") {
-                            here.change(format!("Stopped {}", s.name), "services.stop", json!({"service": s.acronym}));
-                        }
-                    }
-                    RunState::Stopped => {
-                        if here.button(ui, "services.start", "Start") {
-                            start(here, s);
-                        }
-                    }
-                    RunState::NotRun if is_on => {
-                        if here.button(ui, "services.run", "Run Now") {
-                            start(here, s);
-                        }
-                    }
-                    RunState::NotRun => {}
+                let is_on = on(s);
+                let (enable, disable) = (here.allowed("services.enable"), here.allowed("services.disable"));
+                // Older servers: on is activate + run/start, off is stop + deactivate.
+                let fallback = enable == Allowed::Missing;
+                let can = if fallback { here.may("services.activate") && here.may("services.deactivate") } else { enable == Allowed::Yes && disable == Allowed::Yes };
+                let text = if is_on { "Disable" } else { "Enable" };
+                let r = ui.add_enabled(can, egui::Button::new(text)).on_disabled_hover_text("Your token can't enable or disable services. It needs admin access.");
+                if r.clicked() {
+                    toggle(here, s, is_on, fallback);
                 }
                 ui.add_space(8.);
                 let (lamp, text) = match (is_on, s.state) {
-                    (false, _) => (None, "Off".to_string()),
-                    (true, RunState::Started) => (Some(style::ok(&v)), "Started".into()),
-                    (true, RunState::Stopped) => (Some(style::amber(&v)), "Stopped".into()),
-                    (true, RunState::NotRun) => (Some(style::amber(&v)), "On, runs at next start".into()),
+                    (false, _) => (None, "Disabled"),
+                    (true, RunState::Started) => (Some(style::ok(&v)), "Started"),
+                    (true, RunState::Stopped) => (Some(style::amber(&v)), "Stopped"),
+                    (true, RunState::NotRun) => (Some(style::amber(&v)), "Enabled, runs at next start"),
                 };
-                ui.add_sized([170., 20.], |ui: &mut egui::Ui| ui.horizontal(|ui| kit::state(ui, lamp, &text)).response);
+                ui.add_sized([170., 20.], |ui: &mut egui::Ui| ui.horizontal(|ui| kit::state(ui, lamp, text)).response);
             });
         });
     });
@@ -146,11 +110,11 @@ fn toggle(here: &mut Here, s: &Service, is_on: bool, fallback: bool) {
     let p = json!({"service": s.acronym});
     match (is_on, fallback) {
         (true, false) => here.confirm(
-            "Turn Service Off",
-            format!("Turn {name} off? It stops now and stays off after a restart."),
-            "Turn Off",
+            "Disable Service",
+            format!("Disable {name}? It stops now and stays off after a restart."),
+            "Disable",
             true,
-            format!("Turned {name} off"),
+            format!("Disabled {name}"),
             vec![("services.disable", p)],
         ),
         (true, true) => {
@@ -160,18 +124,60 @@ fn toggle(here: &mut Here, s: &Service, is_on: bool, fallback: bool) {
             }
             calls.push(("services.deactivate", p));
             here.confirm(
-                "Turn Service Off",
-                format!("Turn {name} off? It stops now and stays off after a restart."),
-                "Turn Off",
+                "Disable Service",
+                format!("Disable {name}? It stops now and stays off after a restart."),
+                "Disable",
                 true,
-                format!("Turned {name} off"),
+                format!("Disabled {name}"),
                 calls,
             );
         }
-        (false, false) => here.change(format!("Turned {name} on"), "services.enable", p),
+        (false, false) => here.change(format!("Enabled {name}"), "services.enable", p),
         (false, true) => {
-            here.change(format!("Turned {name} on"), "services.activate", p);
+            here.change(format!("Enabled {name}"), "services.activate", p);
             start(here, s);
         }
     }
+}
+
+/// The switch that starts and stops a service: on while it runs.
+pub fn start_stop(ui: &mut egui::Ui, here: &mut Here, s: &Service) {
+    let started = s.state == RunState::Started;
+    let method = match s.state {
+        RunState::Started => "services.stop",
+        RunState::Stopped => "services.start",
+        RunState::NotRun => "services.run",
+    };
+    let allowed = here.allowed(method);
+    let r = kit::switch(ui, started, allowed == Allowed::Yes);
+    let r = match allowed {
+        Allowed::Yes => r.on_hover_text(if started { "Stop this service" } else { "Start this service" }),
+        Allowed::Scope(sc) => r.on_hover_text(format!("Your token can't start or stop services. It needs {} access.", sc.name())),
+        Allowed::Missing => r.on_hover_text("This server's Drongo is too old for this."),
+        Allowed::Unknown => r.on_hover_text("Waiting for the server."),
+    };
+    if r.clicked() {
+        if started {
+            here.change(format!("Stopped {}", s.name), "services.stop", json!({"service": s.acronym}));
+        } else {
+            start(here, s);
+        }
+    }
+}
+
+/// A service page's title, with the switch that starts and stops the
+/// service to its left.
+pub fn header(ui: &mut egui::Ui, here: &mut Here, acronym: &str, title: &str, note: &str, right: impl FnOnce(&mut egui::Ui, &mut Here)) {
+    let service = here.snap.service(acronym).cloned();
+    ui.horizontal(|ui| {
+        if let Some(s) = &service {
+            start_stop(ui, here, s);
+            ui.add_space(4.);
+        }
+        ui.label(RichText::new(title).heading().color(ui.visuals().strong_text_color()));
+        ui.add_space(8.);
+        widgets::quiet(ui, note);
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| right(ui, here));
+    });
+    ui.add_space(8.);
 }

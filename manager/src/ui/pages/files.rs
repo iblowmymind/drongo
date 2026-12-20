@@ -39,7 +39,7 @@ enum Tab {
 
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     let Some(volumes) = here.snap.volumes.clone() else {
-        kit::header(ui, "File Service", "", |_| {});
+        super::services::header(ui, here, "FS", "File Service", "", |_, _| {});
         kit::unavailable(ui, "volumes", here.allowed("fs.volumes"));
         return;
     };
@@ -48,7 +48,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     }
     let drawers: usize = volumes.iter().map(|v| v.drawers.len()).sum();
     let pages: u64 = volumes.iter().flat_map(|v| &v.drawers).map(|d| d.pages).sum();
-    kit::header(ui, "File Service", &format!("{} volume{}, {drawers} drawer{}, {} pages", volumes.len(), kit::plural(volumes.len()), kit::plural(drawers), kit::count(pages as f64)), |ui| {
+    super::services::header(ui, here, "FS", "File Service", &format!("{} volume{}, {drawers} drawer{}, {} pages", volumes.len(), kit::plural(volumes.len()), kit::plural(drawers), kit::count(pages as f64)), |ui, here| {
         if !volumes.is_empty() && here.button(ui, "fs.drawer.add", "Add Drawer…") {
             st.dialog = Dialog::Drawer { name: String::new(), owner: String::new(), limit: 0 };
         }
@@ -96,7 +96,6 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
             });
             if let Some(v) = &current {
                 widgets::card(ui, "Volume state", |ui| {
-                    widgets::hint(ui, "Online: users can reach it. Open and Closed: they can't.");
                     ui.horizontal(|ui| {
                         for s in VolumeState::ALL {
                             let sel = v.state == s;
@@ -115,9 +114,6 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
                             format!("Deleted volume {}", v.name),
                             vec![("fs.volume.delete", json!({"name": v.name, "force": true}))],
                         );
-                    }
-                    if v.state == VolumeState::Online && here.may("fs.volume.delete") {
-                        widgets::hint(ui, "To delete the volume, take it offline (Open or Closed) first.");
                     }
                 });
             }
@@ -187,7 +183,7 @@ fn drawers_card(ui: &mut egui::Ui, here: &mut Here, st: &mut State, v: &Volume) 
                         vec![("fs.drawer.delete", json!({"volume": v.name, "name": d.name}))],
                     );
                 }
-                if here.button(ui, "fs.drawer.set", "Rename, Owner, Limit…") {
+                if here.button(ui, "fs.drawer.set", "Properties…") {
                     st.dialog = Dialog::Limit { drawer: d.name.clone(), name: d.name.clone(), owner: d.owner.clone(), limit: d.page_limit };
                 }
                 if here.button(ui, "fs.drawer.access.set", "Add Access…") {

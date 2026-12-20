@@ -351,25 +351,7 @@ impl App {
             if widgets::icon_text_button(ui, Icon::Refresh, "Refresh", false, false).on_hover_text("Refresh every server now (F5)").clicked() {
                 self.refresh();
             }
-            let mut secs = self.settings.interval;
-            egui::ComboBox::from_id_salt("interval")
-                .selected_text(format!("Every {}", kit::duration(i64::try_from(secs).unwrap_or(5))))
-                .show_ui(ui, |ui| {
-                    for s in [2u64, 5, 10, 30, 60, 300] {
-                        ui.selectable_value(&mut secs, s, format!("Every {}", kit::duration(i64::try_from(s).unwrap_or(5))));
-                    }
-                });
-            if secs != self.settings.interval {
-                self.settings.interval = secs;
-                for m in &self.servers {
-                    m.conn.set_interval(self.interval());
-                }
-                self.save();
-            }
-            ui.add_space(16.);
-            let shortcut = widgets::shortcut_text(ui.ctx(), &egui::KeyboardShortcut::new(egui::Modifiers::COMMAND, egui::Key::K));
-            let go = widgets::icon_text_button(ui, Icon::Search, &format!("Go to a page, server, printer, drawer…   {shortcut}"), true, false);
-            if go.clicked() {
+            if widgets::search_field(ui, "Search", 300.).clicked() {
                 self.palette = Some(Palette::default());
             }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -470,13 +452,6 @@ impl App {
             let total = self.servers.len();
             widgets::dot(ui, online == total && total > 0);
             widgets::quiet(ui, RichText::new(format!("{online} of {total} server{} online", kit::plural(total))).small());
-            if let View::Server(i, _) = self.view {
-                if let Some(m) = self.servers.get(i) {
-                    ui.add_space(12.);
-                    let who = m.conn.snapshot().and_then(|s| s.whoami.clone()).map(|w| format!(" · signed in as {} ({} access)", w.name, w.scope.name())).unwrap_or_default();
-                    widgets::quiet(ui, RichText::new(format!("{} at {}{who}", m.conn.label, m.conn.endpoint.address)).small());
-                }
-            }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 let busy: usize = self.servers.iter().map(|m| m.conn.busy()).sum();
                 if busy > 0 {
@@ -526,6 +501,9 @@ impl App {
                     }
                     return;
                 }
+                // A page hidden from the sidebar (the server isn't online, or
+                // its service is disabled) shows the Overview instead.
+                let page = if page.hidden(&m.conn) { Page::Overview } else { page };
                 let Some(snap) = m.conn.snapshot() else {
                     pages::waiting(ui, &m.conn);
                     return;
@@ -575,10 +553,8 @@ impl App {
         let mut decision = None;
         let title = if a.editing.is_some() { "Edit Server" } else { "Add Server" };
         widgets::dialog(title, &mut open).default_width(420.).show(ctx, |ui| {
-            widgets::hint(ui, "The server's address and a token for it. Make a token at the server's Executive with Add Management Token. For a new server, use the setup token it shows when it starts, and the manager will help you set it up.");
-            ui.add_space(8.);
             widgets::form(ui, "add-server", |ui| {
-                widgets::row(ui, "Name", |ui| ui.add(widgets::text_edit(&mut a.label).hint_text("as the manager shows it").desired_width(260.)));
+                widgets::row(ui, "Name", |ui| ui.add(widgets::text_edit(&mut a.label).desired_width(260.)));
                 widgets::row(ui, "Address", |ui| ui.add(widgets::text_edit(&mut a.address).hint_text("localhost:3335").desired_width(260.)));
                 widgets::row(ui, "Token", |ui| ui.add(widgets::text_edit(&mut a.token).password(true).hint_text("drongo-…").desired_width(260.)));
             });
@@ -638,10 +614,21 @@ impl App {
         let hits: Vec<&pages::Entry> = entries.iter().filter(|e| q.split_whitespace().all(|w| e.text.to_lowercase().contains(w))).take(12).collect();
         let mut close = false;
         let mut chosen = None;
+        // The rest of the window darkens behind the palette, and a click
+        // there closes it.
+        let screen = ctx.content_rect();
+        let shade = egui::Area::new(egui::Id::unique("drongo-manager-palette-shade")).fixed_pos(screen.min).order(egui::Order::Middle).show(ctx, |ui| {
+            let r = ui.allocate_rect(screen, egui::Sense::click());
+            ui.painter().rect_filled(screen, 0., egui::Color32::from_black_alpha(110));
+            r
+        });
+        if shade.inner.clicked() {
+            close = true;
+        }
         egui::Area::new(egui::Id::unique("drongo-manager-palette")).anchor(egui::Align2::CENTER_TOP, [0., 90.]).order(egui::Order::Foreground).show(ctx, |ui| {
             egui::Frame::popup(ui.style()).inner_margin(egui::Margin::same(8)).show(ui, |ui| {
                 ui.set_width(520.);
-                let r = ui.add(widgets::text_edit(&mut p.query).hint_text("Go to a page, server, user, printer, drawer…").desired_width(f32::INFINITY));
+                let r = ui.add(widgets::text_edit(&mut p.query).hint_text("Search").desired_width(f32::INFINITY));
                 r.request_focus();
                 if r.changed() {
                     p.chosen = 0;
