@@ -62,7 +62,7 @@ fn credentials_to_the_clearinghouse_services_well_known_name_are_good_at_this_se
 #[test]
 fn a_stale_strong_verifier_or_tampered_credentials_are_refused() {
     let dir = directory();
-    assert_eq!(check(&dir, &strong(&dir, "John Smith", "secret", -3600)), Err(Problem::VerifierExpired));
+    assert_eq!(check(&dir, &strong(&dir, "John Smith", "secret", -1200)), Err(Problem::VerifierExpired));
     let Credentials::Strong { mut value, verifier } = strong(&dir, "John Smith", "secret", 0) else { unreachable!() };
     value[0] ^= 0x40;
     assert!(check(&dir, &Credentials::Strong { value, verifier }).is_err());
@@ -162,7 +162,7 @@ fn a_file_service_takes_a_verifier_hours_old_or_from_the_future_but_not_older_th
     assert!(at(-3600).is_ok(), "an hour behind");
     assert!(at(7200).is_ok(), "two hours ahead");
     assert_eq!(at(-36_100), Err(Problem::VerifierExpired));
-    assert_eq!(check(&dir, &strong(&dir, "John Smith", "secret", 7200)), Err(Problem::VerifierInvalid), "the usual window either way");
+    assert_eq!(check(&dir, &strong(&dir, "John Smith", "secret", 5400)), Err(Problem::VerifierInvalid), "the usual window either way");
 }
 
 /// Services 11.2 AuthRecipientImpl: ten minutes either way; a verifier
@@ -204,7 +204,7 @@ fn a_refused_check_is_reported_with_how_far_the_workstation_clock_is_off() {
     let told = std::sync::Arc::new(std::sync::Mutex::new(Vec::<String>::new()));
     let t = told.clone();
     dir.counters.refusals.set(std::sync::Arc::new(move |m: &str| t.lock().unwrap().push(m.to_string())));
-    let stale = strong(&dir, "John Smith", "secret", -3 * 3600);
+    let stale = strong(&dir, "John Smith", "secret", -3 * 3600 - 1200);
     let _ = check(&dir, &stale);
     let mut w = Writer::default();
     Name::new("Nobody", "Dunnock", "Xerox").write(&mut w);
@@ -215,4 +215,17 @@ fn a_refused_check_is_reported_with_how_far_the_workstation_clock_is_off() {
     assert_eq!(told.len(), 2, "{told:?}");
     assert!(told[0].ends_with("were refused: verifierExpired (the workstation's clock is 3 hours behind this server's)."), "{told:?}");
     assert!(told[1].ends_with("were refused: Nobody:Dunnock:Xerox has no strong key."), "{told:?}");
+}
+
+#[test]
+fn a_verifier_off_by_a_whole_time_zone_is_taken_but_a_late_one_is_not() {
+    // GlobalView for Windows seals the host's local time: three hours
+    // off GMT in a zone three hours from it.
+    let dir = directory();
+    for skew in [-3 * 3600, -3 * 3600 + 30, 5 * 3600, -14 * 3600] {
+        assert!(check(&dir, &strong(&dir, "John Smith", "secret", skew)).is_ok(), "{skew}");
+    }
+    for skew in [-3 * 3600 - 20 * 60, -1200, 5400, 2 * 24 * 3600] {
+        assert!(check(&dir, &strong(&dir, "John Smith", "secret", skew)).is_err(), "{skew}");
+    }
 }

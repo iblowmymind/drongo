@@ -68,6 +68,30 @@ const VERIFIER_WINDOW: i64 = 600;
 /// A verifier more than two days off is not a late one but a wrong one.
 const VERIFIER_NONSENSE: i64 = 2 * 24 * 3600;
 
+/// The farthest a time zone is from GMT (UTC+14).
+const MAX_ZONE: i64 = 14 * 3600;
+
+/// A verifier off by whole hours (up to 14) and otherwise inside the
+/// window is taken as in time.  Services compares GMT with GMT; a
+/// workstation that keeps its clock in local time (GlobalView for Windows
+/// takes the host's) seals its zone's offset into every verifier, and
+/// Services refuses them all.  Drongo forgives the zone, not the
+/// lateness: what is left over must still be inside the ten-minute
+/// window.  The File Service's ten hours behind already covers most
+/// zones and is left as SDS has it.  A Drongo addition.
+fn zone_forgiven(off: i64, fresh: Freshness) -> i64 {
+    let Freshness::Around(w) = fresh else { return off };
+    if off.abs() <= w || off.abs() > MAX_ZONE + w {
+        return off;
+    }
+    let rest = off - (off + 1800).div_euclid(3600) * 3600;
+    if rest.abs() <= w {
+        rest
+    } else {
+        off
+    }
+}
+
 /// How far a strong verifier's time may be from the server's clock.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Freshness {
@@ -231,7 +255,7 @@ fn check_credentials(dir: &Directory, c: &Credentials, recipient: &Name, fresh: 
                 *s ^= p;
             }
             let at = u32::from_be_bytes([stamp[0], stamp[1], stamp[2], stamp[3]]);
-            let off = i64::from(at) - t;
+            let off = zone_forgiven(i64::from(at) - t, fresh);
             match fresh {
                 Freshness::Around(w) if off.abs() > w && (off > 0 || -off > VERIFIER_NONSENSE) => return Err(Problem::VerifierInvalid),
                 Freshness::Around(w) if off.abs() > w => return Err(Problem::VerifierExpired),
