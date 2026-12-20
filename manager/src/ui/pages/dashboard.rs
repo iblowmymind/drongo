@@ -43,7 +43,7 @@ const COLUMNS: [&str; 9] = ["CHS", "FS", "PS", "MS", "ECS", "BS", "IRS", "TS", "
 
 pub fn show(ui: &mut egui::Ui, servers: &mut [Managed], alarms: &Book, g: &mut super::Global, view: &mut View) {
     let s = &mut g.dashboard;
-    kit::header(ui, "Dashboard", &format!("{} server{}", servers.len(), kit::plural(servers.len())), |ui| {
+    kit::header(ui, "Dashboard", "", |ui| {
         egui::ComboBox::from_id_salt("span").selected_text(s.span.text()).show_ui(ui, |ui| {
             for sp in [Span::Minutes15, Span::Hour] {
                 ui.selectable_value(&mut s.span, sp, sp.text());
@@ -80,12 +80,12 @@ fn tiles(ui: &mut egui::Ui, servers: &[Managed], alarms: &Book, view: &mut View)
     let bad = counts.get(&Severity::Critical).copied().unwrap_or(0) + counts.get(&Severity::Major).copied().unwrap_or(0);
     let v = ui.visuals().clone();
     let items: [(&str, String, String, Option<egui::Color32>, View); 6] = [
-        ("Servers online", format!("{online} / {}", servers.len()), if online == servers.len() { "All reachable".into() } else { format!("{} unreachable", servers.len() - online) }, (online < servers.len()).then(|| style::error(&v)), View::Dashboard),
-        ("Services started", format!("{started}"), format!("of {active} turned on"), (started < active).then(|| style::amber(&v)), View::Dashboard),
-        ("Print queue", kit::count(pending as f64), if stopped_printers == 0 { "Every printer printing".into() } else { format!("{stopped_printers} printer{} stopped", kit::plural(stopped_printers)) }, (stopped_printers > 0).then(|| style::amber(&v)), View::Dashboard),
-        ("Mail held", kit::count(messages as f64), format!("{} unread", kit::count(new as f64)), None, View::Dashboard),
-        ("IRS circuits up", format!("{up} / {}", circuits.len()), if circuits.is_empty() { "No circuits".into() } else { format!("{} down", circuits.len() - up) }, (up < circuits.len()).then(|| style::amber(&v)), View::Dashboard),
-        ("Alarms", format!("{bad}"), format!("{} open in all", alarms.open().len()), (bad > 0).then(|| style::error(&v)), View::Alarms),
+        ("Servers online", format!("{online} / {}", servers.len()), if online == servers.len() { String::new() } else { format!("{} unreachable", servers.len() - online) }, (online < servers.len()).then(|| style::error(&v)), View::Dashboard),
+        ("Services started", format!("{started} / {active}"), if started < active { format!("{} not started", active - started) } else { String::new() }, (started < active).then(|| style::amber(&v)), View::Dashboard),
+        ("Print queue", kit::count(pending as f64), if stopped_printers == 0 { String::new() } else { format!("{stopped_printers} printer{} stopped", kit::plural(stopped_printers)) }, (stopped_printers > 0).then(|| style::amber(&v)), View::Dashboard),
+        ("Mail held", kit::count(messages as f64), if new == 0 { String::new() } else { format!("{} unread", kit::count(new as f64)) }, None, View::Dashboard),
+        ("IRS circuits up", format!("{up} / {}", circuits.len()), if up == circuits.len() { String::new() } else { format!("{} down", circuits.len() - up) }, (up < circuits.len()).then(|| style::amber(&v)), View::Dashboard),
+        ("Alarms", format!("{bad}"), if alarms.open().len() == bad { String::new() } else { format!("{} open in all", alarms.open().len()) }, (bad > 0).then(|| style::error(&v)), View::Alarms),
     ];
     ui.columns(items.len(), |cols| {
         for (col, (label, value, note, color, go)) in cols.iter_mut().zip(items) {
@@ -195,8 +195,6 @@ fn trends(ui: &mut egui::Ui, servers: &[Managed], span: Span) {
                         .filter(|(_, s)| !s.is_empty())
                         .collect();
                     kit::graph(ui, 60., &series, fmt);
-                    let latest: f64 = series.iter().filter_map(|(_, s)| s.last().map(|x| x.1)).sum();
-                    widgets::quiet(ui, RichText::new(format!("Now {} across {} server{}", fmt(latest), series.len(), kit::plural(series.len()))).small());
                 });
             }
         });

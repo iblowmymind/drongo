@@ -25,9 +25,8 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         kit::unavailable(ui, "mailboxes", here.allowed("mail.mailboxes"));
         return;
     };
-    let total: u64 = boxes.iter().map(|b| b.messages).sum();
     let new: u64 = boxes.iter().map(|b| b.new).sum();
-    kit::header(ui, "Mail Service", &format!("{} mailbox{} · {} messages, {} unread", boxes.len(), if boxes.len() == 1 { "" } else { "es" }, kit::count(total as f64), kit::count(new as f64)), |ui| {
+    kit::header(ui, "Mail Service", &if new > 0 { format!("{} unread", kit::count(new as f64)) } else { String::new() }, |ui| {
         if here.button(ui, "mail.mailbox.add", "Add Mailbox…") {
             st.adding = Some(String::new());
         }

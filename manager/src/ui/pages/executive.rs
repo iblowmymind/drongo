@@ -185,7 +185,7 @@ impl State {
 
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     let mut reopen = false;
-    super::super::kit::header(ui, "Executive", "Drongo Services Executive", |ui| {
+    super::super::kit::header(ui, "Executive", "", |ui| {
         if ui.button("Copy Transcript").clicked() {
             ui.ctx().copy_text(st.screen.text());
         }
@@ -196,7 +196,6 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     });
     if !here.may("executive.open") {
         super::super::kit::unavailable(ui, "the Executive", here.allowed("executive.open"));
-        widgets::hint(ui, "You can also open it with drongo-executive, or with telnet.");
         return;
     }
     if reopen {

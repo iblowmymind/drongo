@@ -102,7 +102,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     };
     let running = here.snap.service("ECS").is_some_and(|s| s.state == RunState::Started);
     let in_use: u64 = ports.iter().map(|p| p.statistics.in_use).sum();
-    kit::header(ui, "External Communication", &format!("{} port{} · {in_use} in use", ports.len(), kit::plural(ports.len())), |ui| {
+    kit::header(ui, "External Communication", &if in_use > 0 { format!("{in_use} in use") } else { String::new() }, |ui| {
         if ui.add_enabled(!running && here.may("ecs.port.put"), egui::Button::new("Add Port…")).on_disabled_hover_text("Stop the service to change ports.").clicked() {
             let next = ports.iter().map(|p| p.line).max().unwrap_or(0).saturating_add(1);
             st.edit = Some(Edit::new(next));

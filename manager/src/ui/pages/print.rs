@@ -52,7 +52,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     }
     let pending: u64 = printers.iter().map(|p| p.pending).sum();
     let chosen = st.printer.clone();
-    kit::header(ui, "Print Service", &format!("{} printer{} · {pending} waiting · Interpress to PDF", printers.len(), kit::plural(printers.len())), |ui| {
+    kit::header(ui, "Print Service", &if pending > 0 { format!("{pending} waiting") } else { String::new() }, |ui| {
         if here.button(ui, "print.printer.add", "Add Printer…") {
             st.dialog = Dialog::AddPrinter { name: String::new() };
         }

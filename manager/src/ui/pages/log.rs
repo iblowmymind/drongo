@@ -39,7 +39,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     sources.sort();
     sources.dedup();
     let shown: Vec<&LogLine> = lines.values().filter(|l| st.source.as_ref().is_none_or(|s| *s == l.source) && kit::matches(&st.filter, &format!("{} {}", l.source, l.message))).collect();
-    kit::header(ui, "Event Log", &format!("{} line{} held", lines.len(), kit::plural(lines.len())), |ui| {
+    kit::header(ui, "Event Log", "", |ui| {
         if ui.button("Copy as CSV").clicked() {
             let rows: Vec<Vec<String>> = shown.iter().map(|l| vec![kit::stamp(l.time), l.source.clone(), l.message.clone()]).collect();
             ui.ctx().copy_text(kit::csv(&["Time", "Source", "Message"], &rows));

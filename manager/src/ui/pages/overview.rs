@@ -76,10 +76,10 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, _st: &mut State) {
         let figures: [(&str, String, String, Page); 6] = [
             ("Clearinghouse", s.domains.as_ref().map_or("—".into(), |d| d.len().to_string()), "domains".into(), Page::Clearinghouse),
             ("File Service", kit::count(num("fs.drawers")), format!("drawers, {} pages", kit::count(num("fs.pages"))), Page::Files),
-            ("Print Service", kit::count(num("print.pending")), format!("waiting on {} printer{}", s.printers.as_ref().map_or(0, Vec::len), kit::plural(s.printers.as_ref().map_or(0, Vec::len))), Page::Print),
-            ("Mail Service", kit::count(num("mail.messages")), format!("held, {} unread", kit::count(num("mail.new"))), Page::Mail),
+            ("Print Service", kit::count(num("print.pending")), "waiting".into(), Page::Print),
+            ("Mail Service", kit::count(num("mail.messages")), if num("mail.new") > 0. { format!("held, {} unread", kit::count(num("mail.new"))) } else { "held".into() }, Page::Mail),
             ("Communication", kit::count(num("ecs.inUse")), format!("of {} ports in use", s.ports.as_ref().map_or(0, Vec::len)), Page::Communication),
-            ("Routing", kit::count(num("irs.up")), format!("circuits up, {} routes", kit::count(num("irs.routes"))), Page::Routing),
+            ("Routing", kit::count(num("irs.up")), "circuits up".into(), Page::Routing),
         ];
         ui.columns(figures.len(), |cols| {
             for (col, (label, value, note, page)) in cols.iter_mut().zip(figures) {

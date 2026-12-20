@@ -21,7 +21,7 @@ pub struct State {
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     st.files.keep_fresh(here.conn, "boot.files", json!({}), Duration::from_secs(10));
     let stats = here.snap.boot.unwrap_or_default();
-    kit::header(ui, "Boot Service", "Starts workstations over the network", |ui| {
+    kit::header(ui, "Boot Service", "", |ui| {
         if here.button(ui, "boot.file.put", "Add Boot File…") {
             st.adding = Some((kit::FilePick::default(), String::new(), None));
         }
@@ -38,7 +38,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         ];
         ui.columns(4, |c| {
             for (ui, (l, n)) in c.iter_mut().zip(tiles) {
-                kit::tile(ui, l, &kit::count(n as f64), "since the server started", None);
+                kit::tile(ui, l, &kit::count(n as f64), "", None);
             }
         });
         ui.add_space(8.);
@@ -50,7 +50,6 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         let Some(files) = st.files.show(ui).cloned() else { return };
         kit::split(ui, 0.5, |ui, side| match side {
             kit::Side::Left => widgets::card(ui, "Boot file numbers", |ui| {
-                widgets::hint(ui, "The file each boot number starts.");
                 if files.profile.is_empty() {
                     widgets::hint(ui, "No boot numbers are set up yet.");
                     return;
@@ -102,7 +101,6 @@ fn add_dialog(ctx: &egui::Context, here: &mut Here, st: &mut State) {
     let mut open = true;
     let mut close = false;
     widgets::dialog("Add Boot File", &mut open).default_width(460.).show(ctx, |ui| {
-        widgets::hint(ui, "The file is added to the boot files under this name.");
         widgets::form(ui, "boot-put", |ui| {
             let before = pick.name();
             pick.row(ui, "File");

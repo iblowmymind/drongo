@@ -227,7 +227,6 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
         Dialog::None => return,
         Dialog::Volume { name } => {
             widgets::dialog("New Volume", &mut open).show(ctx, |ui| {
-                widgets::hint(ui, "A volume holds file drawers. Users see it by this name.");
                 widgets::form(ui, "vol", |ui| widgets::row(ui, "Name", |ui| ui.add(widgets::text_edit(name).hint_text("Archive").desired_width(240.))));
                 match widgets::dialog_buttons(ui, "Create", !name.trim().is_empty(), false) {
                     Some(true) => {

@@ -7,7 +7,7 @@ use eframe::egui;
 
 pub fn show(ui: &mut egui::Ui, s: &mut Settings) -> bool {
     let before = s.clone();
-    kit::header(ui, "Preferences", "Kept in your configuration folder", |_| {});
+    kit::header(ui, "Preferences", "", |_| {});
     widgets::page(ui, |ui| {
         widgets::card(ui, "Polling", |ui| {
             widgets::form(ui, "prefs-poll", |ui| {

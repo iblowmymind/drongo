@@ -461,8 +461,10 @@ impl App {
             }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 let busy: usize = self.servers.iter().map(|m| m.conn.busy()).sum();
-                widgets::quiet(ui, RichText::new(if busy == 0 { "Idle".to_string() } else { format!("{busy} call{} running", kit::plural(busy)) }).small());
-                ui.add_space(12.);
+                if busy > 0 {
+                    widgets::quiet(ui, RichText::new(format!("{busy} call{} running", kit::plural(busy))).small());
+                    ui.add_space(12.);
+                }
                 let newest = self.servers.iter().filter_map(|m| m.conn.polled()).min();
                 if let Some(d) = newest {
                     widgets::quiet(ui, RichText::new(format!("Updated {} ago", kit::duration(i64::try_from(d.as_secs()).unwrap_or(0)))).small());

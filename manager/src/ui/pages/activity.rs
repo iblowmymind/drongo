@@ -14,7 +14,7 @@ pub fn show(ui: &mut egui::Ui, servers: &[Managed], g: &mut super::Global) {
     let mut all: Vec<_> = servers.iter().flat_map(|m| m.conn.activity()).collect();
     all.sort_by_key(|a| std::cmp::Reverse(a.time));
     let rows: Vec<_> = all.iter().filter(|a| kit::matches(&s.filter, &format!("{} {} {}", a.server, a.method, a.params))).collect();
-    kit::header(ui, "Activity", "Changes made from this manager since it started", |ui| {
+    kit::header(ui, "Activity", "", |ui| {
         if ui.button("Copy as CSV").clicked() {
             let r: Vec<Vec<String>> = rows.iter().map(|a| vec![kit::stamp(a.time), a.server.clone(), a.method.clone(), a.params.clone(), a.outcome.clone().err().unwrap_or_else(|| "done".into())]).collect();
             ui.ctx().copy_text(kit::csv(&["Time", "Server", "Method", "Parameters", "Outcome"], &r));
@@ -23,7 +23,7 @@ pub fn show(ui: &mut egui::Ui, servers: &[Managed], g: &mut super::Global) {
     kit::filter(ui, &mut s.filter, "Filter", 320.);
     ui.add_space(6.);
     if rows.is_empty() {
-        widgets::hint(ui, "Nothing changed yet. Changes you make here are listed with how they went.");
+        widgets::hint(ui, "Nothing changed yet.");
         return;
     }
     kit::table(ui, "activity", &["Time", "Server", "Method", "Parameters", "Outcome"], None, rows.len(), None, ui.available_height() - 8., |r, c, ui| {

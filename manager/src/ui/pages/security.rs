@@ -37,7 +37,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         }
     }
     let who = here.snap.whoami.clone();
-    kit::header(ui, "Security", "Tokens", |ui| {
+    kit::header(ui, "Security", "", |ui| {
         if here.primary(ui, "tokens.create", "New Token…", false) {
             st.dialog = Dialog::Create { name: String::new(), scope: Some(Scope::Read) };
         }

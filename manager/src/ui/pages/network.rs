@@ -16,14 +16,13 @@ pub struct State {
 
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     let s = here.snap.clone();
-    kit::header(ui, "Network & Sessions", &s.info.network, |_| {});
+    kit::header(ui, "Network & Sessions", "", |_| {});
     widgets::page(ui, |ui| {
         widgets::card(ui, "Ethernet", |ui| {
             widgets::form(ui, "net", |ui| {
                 widgets::row(ui, "Connection", |ui| ui.label(&s.info.network));
                 widgets::row(ui, "Network number", |ui| ui.label(format!("{} ({:o}B)", kit::xerox_number(s.info.network_number), s.info.network_number)));
             });
-            widgets::hint(ui, "To change how the server connects, see Configuration › Network.");
         });
         widgets::card(ui, "Connected workstations", |ui| match &s.stations {
             None => widgets::hint(ui, "This server joins another network, so it can't list workstations."),

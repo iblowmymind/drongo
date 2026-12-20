@@ -657,7 +657,8 @@ pub fn state(ui: &mut egui::Ui, lit: Option<Color32>, text: &str) {
     });
 }
 
-/// A figure on a tile: a label, a big value, a note.
+/// A figure on a tile: a label, a big value, and a note when there is
+/// something to say (an empty one keeps the tiles level).
 pub fn tile(ui: &mut egui::Ui, label: &str, value: &str, note: &str, color: Option<Color32>) -> egui::Response {
     style::group_frame(ui.visuals())
         .show(ui, |ui| {
@@ -668,7 +669,7 @@ pub fn tile(ui: &mut egui::Ui, label: &str, value: &str, note: &str, color: Opti
                 t = t.color(c);
             }
             ui.label(t);
-            widgets::quiet(ui, RichText::new(note).small());
+            widgets::quiet(ui, RichText::new(if note.is_empty() { " " } else { note }).small());
         })
         .response
         .interact(egui::Sense::click())

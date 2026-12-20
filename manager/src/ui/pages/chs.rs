@@ -89,8 +89,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     if let Some(name) = st.selected.clone() {
         st.object.keep_fresh(here.conn, "chs.object", json!({"name": name}), Duration::from_secs(10));
     }
-    let n = st.objects.ok().map_or(0, Vec::len);
-    kit::header(ui, "Clearinghouse", &format!("{} domain{} · {n} object{} here", domains.len(), kit::plural(domains.len()), kit::plural(n)), |ui| {
+    kit::header(ui, "Clearinghouse", "", |ui| {
         if here.button(ui, "chs.create", "New Object…") {
             st.dialog = Dialog::NewObject { name: String::new() };
         }
@@ -288,7 +287,6 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
         Dialog::None => return,
         Dialog::AddUser { name: user, password, again, file_service, description } => {
             widgets::dialog("Add User", &mut open).default_width(420.).show(ctx, |ui| {
-                widgets::hint(ui, "The user can log on anywhere on the network with this password.");
                 widgets::form(ui, "add-user", |ui| {
                     widgets::row(ui, "Name", |ui| ui.add(widgets::text_edit(user).hint_text("Alice Ames").desired_width(240.)));
                     widgets::row(ui, "Description", |ui| ui.add(widgets::text_edit(description).hint_text("the user's full name").desired_width(240.)));
@@ -339,7 +337,6 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
         }
         Dialog::Password { password, again } => {
             widgets::dialog("Set Password", &mut open).show(ctx, |ui| {
-                widgets::hint(ui, &format!("The new password for {name}."));
                 widgets::form(ui, "pw", |ui| {
                     widgets::row(ui, "Password", |ui| ui.add(widgets::text_edit(password).password(true).desired_width(240.)));
                     widgets::row(ui, "Again", |ui| ui.add(widgets::text_edit(again).password(true).desired_width(240.)));
@@ -375,7 +372,6 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
                     widgets::row(ui, "Property", |ui| property_picker(ui, property));
                     widgets::row(ui, "Text", |ui| ui.add(widgets::text_edit(text).desired_width(300.)));
                 });
-                widgets::hint(ui, "The new value.");
                 match widgets::dialog_buttons(ui, "Set", true, false) {
                     Some(true) => {
                         here.change(format!("Set {} of {name}", property_name(*property)), "chs.item.set", json!({"name": name, "property": property, "text": text}));

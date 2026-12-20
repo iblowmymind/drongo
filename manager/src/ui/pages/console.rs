@@ -22,7 +22,7 @@ pub struct State {
 
 pub fn show(ui: &mut egui::Ui, servers: &mut [Managed], g: &mut super::Global) {
     let s = &mut g.console;
-    kit::header(ui, "API Console", "Call any management method directly", |_| {});
+    kit::header(ui, "API Console", "", |_| {});
     if servers.is_empty() {
         widgets::hint(ui, "Add a server first.");
         return;
@@ -98,7 +98,7 @@ pub fn show(ui: &mut egui::Ui, servers: &mut [Managed], g: &mut super::Global) {
                 });
             });
             widgets::card(ui, "Answer", |ui| match &s.answer {
-                None => widgets::hint(ui, "The answer shows here."),
+                None => {}
                 Some(Ok(text)) => {
                     if ui.small_button("Copy").clicked() {
                         ui.ctx().copy_text(text.clone());

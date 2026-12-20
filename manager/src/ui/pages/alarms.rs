@@ -25,8 +25,7 @@ pub struct State {
 
 pub fn show(ui: &mut egui::Ui, book: &mut Book, rules: &mut Rules, g: &mut super::Global) {
     let s = &mut g.alarms;
-    let open = book.open().len();
-    kit::header(ui, "Alarms", &format!("{open} open, {} cleared", book.cleared.len()), |ui| {
+    kit::header(ui, "Alarms", "", |ui| {
         if ui.button("Acknowledge All").clicked() {
             let keys: Vec<(String, String)> = book.open().iter().map(|a| (a.server.clone(), a.condition.key.clone())).collect();
             for (srv, k) in keys {
@@ -132,7 +131,6 @@ fn thresholds(ui: &mut egui::Ui, rules: &mut Rules) {
                 widgets::quiet(ui, "0 is never");
             });
         });
-        widgets::hint(ui, "Changes take effect at once and are saved with your settings.");
     });
 }
 

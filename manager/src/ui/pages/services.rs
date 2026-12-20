@@ -40,7 +40,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     let snap = here.snap.clone();
     let on_count = snap.services.iter().filter(|s| on(s)).count();
     let started = snap.services.iter().filter(|s| s.state == RunState::Started).count();
-    kit::header(ui, "Services", &format!("{} · {on_count} of {} on, {started} started", snap.info.name, snap.services.len()), |ui| {
+    kit::header(ui, "Services", &if started < on_count { format!("{} turned on but not started", on_count - started) } else { String::new() }, |ui| {
         let chosen: Vec<Service> = snap.services.iter().filter(|s| st.chosen.contains(&s.acronym)).cloned().collect();
         if !chosen.is_empty() {
             if here.button(ui, "services.stop", &format!("Stop {}", chosen.len())) {
