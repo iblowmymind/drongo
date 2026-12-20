@@ -235,6 +235,58 @@ impl Endpoint {
     }
 }
 
+/// An Echo test's own socket (the Test context's Echo): numbered
+/// requests out, their answers back.
+pub struct Echoer {
+    ep: Arc<Endpoint>,
+    socket: u16,
+    rx: Receiver<Vec<u8>>,
+    from: Addr,
+}
+
+/// An answer to an Echo request.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Echoed {
+    pub seq: u16,
+    pub data: Vec<u8>,
+    pub from: Addr,
+}
+
+impl Echoer {
+    pub fn open(ep: &Arc<Endpoint>) -> Result<Echoer> {
+        let here = ep.here().ok_or(Error::Detached)?;
+        let (socket, rx) = ep.open_socket()?;
+        Ok(Echoer { ep: ep.clone(), socket, rx, from: Addr { net: here.net, host: here.host, socket } })
+    }
+
+    /// Send request `seq` carrying `data` to `to`'s echo socket.
+    pub fn send(&self, to: Addr, seq: u16, data: &[u8]) -> Result<()> {
+        let body = Writer::default().word(crate::ECHO_REQUEST).word(seq).bytes(data).done();
+        self.ep.send(&idp::build(crate::IDP_ECHO, Addr { socket: crate::XNS_ECHO_SOCKET, ..to }, self.from, &body))
+    }
+
+    /// The next echo answer within `wait`.
+    pub fn recv(&self, wait: Duration) -> Option<Echoed> {
+        let end = Instant::now() + wait;
+        while let Ok(pkt) = self.rx.recv_timeout(end.saturating_duration_since(Instant::now())) {
+            let Some(p) = Packet::parse(&pkt) else { continue };
+            let mut r = Reader::new(p.data);
+            if p.ptype == crate::IDP_ECHO && r.word() == Ok(crate::ECHO_REPLY) {
+                if let Ok(seq) = r.word() {
+                    return Some(Echoed { seq, data: r.rest().to_vec(), from: p.src });
+                }
+            }
+        }
+        None
+    }
+}
+
+impl Drop for Echoer {
+    fn drop(&mut self) {
+        self.ep.close_socket(self.socket);
+    }
+}
+
 /// Sequence numbers wrap: a is before b.
 fn before(a: u16, b: u16) -> bool {
     (b.wrapping_sub(a) as i16) > 0

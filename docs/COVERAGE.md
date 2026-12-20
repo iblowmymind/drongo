@@ -154,6 +154,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Change Univac 50 Host |  | yes |  | **missing** |
 | Change User | yes |  |  | done |
 | Change Volume | yes | yes |  | done |
+| CIU | yes | yes |  | done (Test: waits for an 873 boot request; Drongo emulates no CIU) |
 | Close Volume | yes | yes |  | done |
 | Compare Databases | yes |  |  | done (both ways over the Clearinghouse protocol; see Clearinghouse below) |
 | Copy Container | yes |  |  | n/a (copies a floppy increment; Drongo backs up to rigid volumes only: "No floppy drive can be found.") |
@@ -200,12 +201,14 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Describe RS232C Port | yes | yes |  | done |
 | Disable | yes | yes |  | done |
 | Display Bad Page Table | yes |  |  | n/a (offline disk diagnostics; Drongo has no disk packs) |
-| Display Summary Log |  | yes |  | **missing** (Test's Floppy diagnostic) |
+| Display Summary Log |  | yes |  | done (Test's Floppy) |
+| Echo | yes | yes |  | done (Test: Services 11.2 SCS Echo Diagnostics strings) |
 | Eject Floppy |  |  |  | done |
 | Enable | yes | yes | yes | done |
 | Enable Manual Registration | yes |  |  | done |
 | Expunge Mail Gateway | yes |  |  | **missing** |
 | Expunge Service | yes | yes | yes | done (at `drongo <prefix> --interrupt`; deletes CH domains, printers, mailboxes, ports, circuits; FS keeps drawers as Services did) |
+| Floppy | yes | yes |  | done (Test: the inserted image, never written) |
 | Force Backup | yes |  |  | done |
 | Insert Floppy |  |  |  | done |
 | Install Font |  |  |  | done |
@@ -396,6 +399,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Stop Trace |  |  | yes | **missing** |
 | Stop Univac 50 Emulation |  | yes |  | **missing** |
 | Store Files |  | yes |  | done (coresident or another server's) |
+| Terminal | yes | yes |  | done (Test: Drongo's screen pattern and key echo) |
 | Test |  | yes |  | done |
 | Unload Service |  |  |  | done |
 | Unregister Server |  |  | yes | **missing** |
@@ -405,8 +409,8 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 
 ### Missing commands by service
 
-- Test (diagnostics): Echo, CIU, Floppy (and its Display Summary Log), Terminal. Done: Test, Show Ethernet Statistics, Dialer and RS232C (answer that the hardware is absent).
-- Server: Display Summary Log goes with Test's Floppy, Save Log with the Communications Monitoring Service.
+- Test (diagnostics): none left. Echo, List Servers, Floppy (the inserted image), CIU and Terminal were added; Dialer and RS232C answer that the hardware is absent.
+- Server: Save Log goes with the Communications Monitoring Service.
 - Clearinghouse: none left. Deactivate is the Services 10 booklet's name for Deactivate Service (done).
 - File Service: none left (List Contents is a Remote Batch Service command).
 - Mail Service: Add/Change/Delete/List/Show Foreign Gateway(s), Add/Delete/List Foreign Domain(s), Expunge Mail Gateway.

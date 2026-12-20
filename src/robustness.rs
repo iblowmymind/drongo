@@ -92,6 +92,7 @@ fn text_parsers_refuse_what_they_cannot_read() {
         let _ = crate::gws::identifies(s.as_bytes());
         let _ = crate::exec::ps::parse_address(&s);
         let _ = crate::greeter::kind(&s);
+        let _ = crate::exec::format::parse_address(&s);
         let _ = crate::ecs::telnet_data(s.as_bytes());
         let _ = crate::xns::client::printing::parse_properties(s.as_bytes());
         let _ = crate::xns::client::printing::parse_status(s.as_bytes());

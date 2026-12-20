@@ -59,6 +59,9 @@ pub fn parse_address(text: &str) -> Option<(u32, [u8; 6])> {
             // A hexadecimal number starts with a numeral.
             return if h.starts_with(|c: char| c.is_ascii_digit()) { u64::from_str_radix(h.trim(), 16).ok() } else { None };
         }
+        if let Some(d) = p.strip_suffix(['d', 'D']) {
+            return d.trim().parse().ok();
+        }
         if let Some(o) = p.strip_suffix(['b', 'B']) {
             return u64::from_str_radix(o.trim(), 8).ok();
         }

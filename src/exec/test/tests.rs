@@ -57,3 +57,62 @@ fn tests_of_hardware_drongo_has_not_got_say_so_as_services_does() {
     let out = session(&srv, "test\rdialer\r");
     assert!(out.contains("No RS232C port with dialer found. Test aborted."), "{out}");
 }
+
+fn server_on(tag: &str, processor: &str, hub: Option<&str>) -> Arc<Server> {
+    let d = std::env::temp_dir().join(format!("drongo-test-{tag}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    let p = Prefix::open(&d).unwrap();
+    crate::genesis::for_tests(&p);
+    match hub {
+        Some(a) => {
+            p.set("Network", "Attachment", "Join NetHub").unwrap();
+            p.set("Network", "NetHub Address", a).unwrap();
+        }
+        None => p.set("Network", "NetHub Address", "127.0.0.1:0").unwrap(),
+    }
+    p.set("Server", "Processor Number", processor).unwrap();
+    Server::start(p).unwrap()
+}
+
+#[test]
+fn an_echo_test_to_another_server_counts_every_packet_echoed_until_break() {
+    let a = server_on("echo-a", "00-00-AA-00-00-5A", None);
+    let hub = a.attachment().strip_prefix("Hosting NetHub at ").and_then(|r| r.split(' ').next()).unwrap().to_string();
+    let b = server_on("echo-b", "00-00-AA-00-00-5B", Some(&hub));
+    // Ten packets (each key typed during the test is one more), then Break.
+    let out = session(&a, &format!("test\recho\r?\r1.0AA00005BH\r\r\r4\ry\ry\r{}\x03", "x".repeat(10)));
+    assert!(out.contains("examples of name: Ajax\n"), "{out}");
+    assert!(out.contains("  Echo Test Parameters\nEcho source is local.\nLocal network Address: 0-001.2-852-126-810.0-000\nEcho destination: 0-001.2-852-126-811.0-000\nData pattern: Incrementing\nThe test will wait for a response before sending the next packet.\nReal-time feedback keys:\n"), "{out}");
+    assert!(out.contains("Echo test is started. Press Break key to stop.\n!!!!!!!!!!\nFinal Results\nTotal number of packets attempted = 10\nTotal number of good packets received = 10\nNumber of late packets = 0\nNumber of timed-out packets = 0\nNumber of unexpected packets = 0\n"), "{out}");
+    assert!(out.contains("Percent packets transmitted that were received correctly = 100\n"), "{out}");
+    drop(b);
+}
+
+#[test]
+fn an_echo_test_to_this_server_is_not_run() {
+    let a = server_on("echo-self", "00-00-AA-00-00-6A", None);
+    let out = session(&a, "test\recho\r1.0AA00006AH.\r");
+    assert!(out.contains("Echo test source and destination identical.  Test not run."), "{out}");
+}
+
+#[test]
+fn the_floppy_test_reads_the_inserted_image_and_never_formats_it() {
+    let srv = server("floppy");
+    let out = session(&srv, "test\rfloppy\r5\r");
+    assert!(out.contains("        The floppy is not ready.\n        Make it ready and try again."), "{out}");
+    let img = std::env::temp_dir().join(format!("drongo-test-floppy-{}.img", std::process::id()));
+    std::fs::write(&img, vec![0u8; 1024]).unwrap();
+    *srv.floppy.lock().unwrap() = Some(img.clone());
+    let out = session(&srv, "test\rfloppy\r4\rfloppy\r5\rfloppy\r2\r");
+    assert!(out.contains("        The floppy is not a diagnostic diskette.\n        Insert a diagnostic diskette and try again."), "{out}");
+    assert!(out.contains("        An error was found.\n"), "a blank image is no Pilot floppy: {out}");
+    assert_eq!(std::fs::read(&img).unwrap(), vec![0u8; 1024], "the image is untouched");
+}
+
+#[test]
+fn list_servers_in_test_gives_each_address_in_decimal_octal_and_hexadecimal() {
+    let srv = server("list-servers");
+    let out = session(&srv, "test\rlist servers\r\r");
+    assert!(out.contains("Enquiring Network Servers from Clearinghouse...\nServers in Drongo:Xerox\nDrongo\n    0-001."), "{out}");
+    assert!(out.contains("B.") && out.contains("H."), "{out}");
+}
