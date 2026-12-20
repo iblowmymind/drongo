@@ -1310,9 +1310,10 @@ impl Service {
         Ok(())
     }
 
-    /// Every file under `dir` takes its access list from above
-    /// (SDS set_access_to_defaulted).
-    fn unify(&self, dir: &Node) -> Result<()> {
+    /// Every file under `dir` takes its access list from above, and one
+    /// that had its own is modified now by the caller (SDS
+    /// set_access_to_defaulted).
+    fn unify(&self, dir: &Node, session: u32) -> Result<()> {
         let mut stack = vec![dir.clone()];
         let mut seen = 0;
         while let Some(d) = stack.pop() {
@@ -1324,6 +1325,8 @@ impl Service {
                 let Some(k) = self.tree.child_node(&d, &c.host) else { continue };
                 let mut meta = c.meta.clone();
                 if meta.extra.remove(&ACCESS_LIST).is_some() {
+                    meta.modified_on = Some(tree::now());
+                    meta.modified_by = Some(self.user(session));
                     self.tree.set_meta(&k, meta)?;
                 }
                 if c.is_dir {
@@ -1947,7 +1950,7 @@ impl Service {
                     return Ok(Err(Fail::Handle(HandleProblem::DirectoryRequired)));
                 }
                 try_!(self.effective(dir, &d, s, crate::volumes::rights::WRITE));
-                try_!(self.unify(&d));
+                try_!(self.unify(&d, s));
                 Done::Return(empty())
             }
             // SetService [service, session] (version 4).

@@ -1184,3 +1184,28 @@ fn a_serialized_file_carries_the_sds_attributes_in_their_order_and_is_read_by_se
     assert_eq!(kinds, [ACCESS_LIST, CHECKSUM, CREATED_BY, CREATED_ON, DATA_SIZE, IS_DIRECTORY, NAME, TYPE], "no version, modified, read or ordering");
     assert_ne!(value(&get_attributes(&s, 5, &sess, f, &[READ_ON]), READ_ON), long_value(0), "serializing reads it");
 }
+
+#[test]
+fn unifying_access_lists_marks_each_file_that_had_its_own_as_modified() {
+    let (s, dir) = service("unify");
+    std::fs::create_dir(dir.join("Box")).unwrap();
+    std::fs::write(dir.join("Box/own"), b"o").unwrap();
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let b = handle(open(&s, 5, &sess, d, &[attr(NAME, string_value(b"Box"))]));
+    let f = handle(open(&s, 5, &sess, b, &[attr(NAME, string_value(b"own"))]));
+    let mut w = Writer::default();
+    w.long(f);
+    write_sequence(&mut w, &[attr(ACCESS_LIST, access_list(&[("John Smith", crate::volumes::rights::ALL)], false))]);
+    w.bytes(&sess);
+    returned(s.call(5, 9, &w.done()));
+    // Back-date its modification, as if long ago.
+    let node = s.handle(f, Reader::new(&sess).long().unwrap(), false).unwrap();
+    let mut meta = s.tree.meta(&node);
+    meta.modified_on = Some(5);
+    s.tree.set_meta(&node, meta).unwrap();
+    let mut w = Writer::default();
+    w.long(b).bytes(&sess);
+    returned(s.call(5, 20, &w.done()));
+    assert!(read_long(&value(&get_attributes(&s, 5, &sess, f, &[MODIFIED_ON]), MODIFIED_ON)).unwrap() > 5);
+}
