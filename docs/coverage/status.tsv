@@ -1317,3 +1317,37 @@ NSPrintImpl	checked	Print (client limit 10, priority, options onto the job, erro
 NSPrintCourierServerImpl	checked	Printing 3 dispatcher (procedures 0-3), NSPrintError mapping
 NSPrintCourierUtilityImpl	read	Courier descriptions of the Printing 3 arguments and results: same layout as Printing3.cr; enums unchecked
 NSPrintMessagesFileImpl	read	loads the "XNS Printing Protocol" message domain (NSPrint.3.2g texts used by NSPrintImpl)
+CheckAlpineFileImpl	n/a	at start, looks for a UNIX file (the "Alpine" printer support) and logs "Looking For ..."; a GlobalView/UNIX check Drongo has no equivalent of
+ForLocalPrinting	n/a	sets GlobalView's RopeFileParam ("32768 100 512 4") for local printing; a GlobalView setting
+SEUIApplicationFolderImpl	n/a	the Print Service's GlobalView application folder hook
+StatusHandlerMessagesFileImpl	n/a	loads the "Local Status Window" messages (StatusHandler.3.2g) of GlobalView's local printing status window
+StatusHandlerMsgUtilityImpl	read	composes the local printing status window's service and job messages (StatusHandler.3.2g: printer needs attention, toner, jams, job requeued or aborted); GlobalView local printing, not the network Print Service; Drongo's status texts follow the Services 10 booklet
+StatusQueueImpl	n/a	a ring queue of status records between the print core and the status window (enqueue, wait for space, consume); GlobalView internals
+PSExecMessagesFileImpl	n/a	loads the PS Executive's message domains (PSExecutive.3.3hS, PSExecutiveHelp)
+PSExecHelpMessagesFileImpl	n/a	loads the PS Executive's help texts
+PSExecMsgUtilitiesImpl	n/a	expands PS Executive messages with their arguments (<1>, <2>)
+PSExecHelpImpl	read	DisplayHelpMsg: one help text per command (PSExecutiveHelp.3.3h); Drongo's help follows the Services 10 commands
+PSExecContextImpl	n/a	per-command settings kept between calls of a GlobalView Executive command
+PSExecClientDataImpl	n/a	per-client data of the GlobalView Executive
+PSExecLockImpl	read	a shared lock for ordinary PS Executive commands and an exclusive one for service-wide ones; a command that cannot take it says "Print Service is busy, please execute this command later." (text 97); Drongo's commands are single database changes and need no lock
+PSExecInitImpl	n/a	starts the PS Executive in GlobalView, checks product factoring (software option licensing, out of scope), announces the service
+PSExecInitializeImpl	n/a	registers and runs the Print Service's initialization procedures in GlobalView
+PSExecSwapSpaceMonitorImpl	n/a	watches UNIX swap space and stops the service when it runs short (texts 196, 197); no equivalent in Drongo
+PSExecStatusImpl	read	predicates that say when each PS Executive command is offered (system administrator, service started or stopped, printing or spooling started or stopped); SDS's command set differs from Services 10's, which Drongo keeps with its own started/always rule
+PSStatusWatcherImpl	read	shows the print core's job and service status changes in the Executive's message area (texts from StatusHandler); Drongo logs its own status changes as Services 10 did
+PSSvcDefsImpl	n/a	Clearinghouse name and network address helpers for the PS Executive (enumerate, compare, pattern, format), the same work as Drongo's own CH client
+PSSvcUtilitiesImpl	n/a	the PS Executive's input and output helpers (GetChoice, GetInteger, GetYesNo, PutMessage, log messages) over GlobalView's Executive; Drongo's terminal session does this
+PSSvcProfileImpl	n/a	reads and writes the service profile file (name, description, key, start after running); Drongo keeps these in its prefix
+PSExecSvcProfileImpl	read	Show/Change Service Profile (texts 6, 18, 240, 245, 246, 256: description, start after running); SDS's own commands; Drongo keeps Services 10's
+PSDataImpl	n/a	private, service and mailbox data records of the PS Executive
+PSChoicesImpl	read	watches the font directory and builds the font family list for default font choices (Change Interpress Parameters' families); Drongo lists its installed fonts the same way, from the fnt directory
+PSCommandAImpl	read	start/stop service, printing and spooling, register/remove the service on the network, rename, expunge: each a TransactionRequest to GlobalView's print core (not carved); SDS's stop offers Immediately or After Current Job Completes (texts 264-269), Drongo keeps Services 10's stop with a reason
+PSCommandBImpl	read	system parameters: default font, break page (enabled, frequency, format, medium, master), error page, copy mode, output mode, printer data directory: SDS's Interpress parameters; Drongo keeps Services 10's Set Parameters and Change Interpress Parameters' substitution font
+PSCommandCImpl	read	cancel, delete, change priority, release and list jobs: each one TransactionRequest call to the print core (not carved), so queue rules are not here; list display statuses (Pending, In Progress, Being Canceled, Completed (W), Held ...)
+PSCommandDImpl	read	current media, hints for a test pattern (medium, plex, copies), Print Test Pattern and Show Status through the print core, statistics reset, diagnostic status procedures
+PSCommandEImpl	read	printer data files (FNT, FRM, LGO, IMG, LIB, SPL, SEQ, XCS directories): add, delete, list; font file types 4298, 4499, 4500 (KnownFontFileType, in COVERAGE); copy into FNT fails while the directory is locked (texts 101, 109)
+PSExecAImpl	read	PS Executive Start/Stop Service, Printing, Spooling, Change Service Name, Service Expunge (texts 21-26, 47, 48, 68, 182, 201, 259): SDS's commands; Drongo keeps Services 10's Start/Stop Printing and Queuing
+PSExecCImpl	read	Cancel Job, Cancel All Jobs, Change Job Priority, Delete Job, Delete All Jobs, List Jobs, Release Job (Release Job built in Drongo, see COVERAGE); priority menu 0x65-0x69 (system low to system high); Drongo keeps Services 10's List/Cancel Document
+PSExecDImpl	read	Show Status, Show Statistics (jobs, pages, jams since reset, boot, total: texts 137, 138, 149, 206), Reset Statistics; SDS's forms; Drongo keeps Services 10's
+PSExecEImpl	read	Add, Delete and List Data Files from a desktop or remote File Service folder (texts 3, 10, 13, 87, 88, 107); Drongo installs fonts and test patterns by its Services 10 commands and from floppies
+PSExecTestPatternImpl	checked	Print Test Pattern: no patterns gives text 280, a medium asked when the printer has more than one, 1 to 100 copies (Drongo had 1 to 99; now 100, test a_test_pattern_prints_up_to_a_hundred_copies), a pattern that is not an Interpress file (type 4361) is refused (text 281)

@@ -23,8 +23,9 @@ pub type Result<T> = std::result::Result<T, Error>;
 /// The most bytes one master may have, and documents a queue holds.
 pub const MAX_MASTER: usize = 32 << 20;
 pub const MAX_QUEUE: usize = 500;
-/// The most copies of one document.
-const MAX_COPIES: u32 = 99;
+/// The most copies of one document printed (Drongo's bound on one
+/// output; SDS 14's Print Test Pattern takes up to 100).
+const MAX_COPIES: u32 = 100;
 /// How many finished documents' records are kept per printer.
 const HISTORY: i64 = 2000;
 

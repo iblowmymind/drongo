@@ -161,3 +161,17 @@ fn a_print_service_run_with_no_printer_is_named_first_and_its_printer_made_under
     assert!(out.contains("Validating Clearinghouse entry for: Laser:Drongo:Xerox\nDone."), "{out}");
     assert_eq!(srv.spool.printers().unwrap().iter().map(|p| p.name.clone()).collect::<Vec<_>>(), ["Laser:Drongo:Xerox"]);
 }
+
+/// Print Test Pattern takes from 1 to 100 copies, as SDS 14
+/// `PSExecTestPatternImpl.PrintTestPattern` asks for them (`GetReal`
+/// from 1 to 100, default 1).
+#[test]
+fn a_test_pattern_prints_up_to_a_hundred_copies() {
+    let srv = server("tpcopies");
+    session(&srv, "print\rstop printing\rTest\r");
+    let out = session(&srv, "print\rprint test pattern\r1\r101\r100\r");
+    assert!(out.contains("Type a number from 1 to 100."), "{out}");
+    assert!(out.contains("sent to the printer."), "{out}");
+    let docs = srv.spool.documents(&srv.name(), true).unwrap();
+    assert!(docs.iter().any(|d| d.sender == "Test Pattern" && d.copies == 100), "{docs:?}");
+}

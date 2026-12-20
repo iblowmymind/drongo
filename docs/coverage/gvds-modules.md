@@ -146,48 +146,48 @@ Status: **open** (not yet read), **read** (read, behaviour noted in COVERAGE.md)
 | GenesisUtilMessagesFileImpl | 0 | **open** |
 | GenesisUtilWinImpl | 10 | **open** |
 
-## Print Service (2/38)
+## Print Service (3/38)
 
 | Module | Procedures | Status |
 |---|---|---|
-| CheckAlpineFileImpl | 2 | **open** |
-| ForLocalPrinting | 1 | **open** |
+| CheckAlpineFileImpl | 2 | n/a (at start, looks for a UNIX file (the "Alpine" printer support) and logs "Looking For ..."; a GlobalView/UNIX check Drongo has no equivalent of) |
+| ForLocalPrinting | 1 | n/a (sets GlobalView's RopeFileParam ("32768 100 512 4") for local printing; a GlobalView setting) |
 | NSPrintCourierServerImpl | 0 | checked (Printing 3 dispatcher (procedures 0-3), NSPrintError mapping) |
 | NSPrintCourierUtilityImpl | 0 | read (Courier descriptions of the Printing 3 arguments and results: same layout as Printing3.cr; enums unchecked) |
 | NSPrintImpl | 28 | checked (Print (client limit 10, priority, options onto the job, error mapping), GetPrinterProperties, GetPrinterStatus, GetPrintRequestStatus status and messages) |
 | NSPrintMessagesFileImpl | 0 | read (loads the "XNS Printing Protocol" message domain (NSPrint.3.2g texts used by NSPrintImpl)) |
-| PSChoicesImpl | 26 | **open** |
-| PSCommandAImpl | 21 | **open** |
-| PSCommandBImpl | 31 | **open** |
-| PSCommandCImpl | 14 | **open** |
-| PSCommandDImpl | 23 | **open** |
-| PSCommandEImpl | 24 | **open** |
-| PSDataImpl | 9 | **open** |
-| PSExecAImpl | 30 | **open** |
-| PSExecCImpl | 30 | **open** |
-| PSExecClientDataImpl | 3 | **open** |
-| PSExecContextImpl | 6 | **open** |
-| PSExecDImpl | 24 | **open** |
-| PSExecEImpl | 40 | **open** |
-| PSExecHelpImpl | 1 | **open** |
-| PSExecHelpMessagesFileImpl | 0 | **open** |
-| PSExecInitImpl | 14 | **open** |
-| PSExecInitializeImpl | 6 | **open** |
-| PSExecLockImpl | 8 | **open** |
-| PSExecMessagesFileImpl | 5 | **open** |
-| PSExecMsgUtilitiesImpl | 6 | **open** |
-| PSExecStatusImpl | 17 | **open** |
-| PSExecSvcProfileImpl | 14 | **open** |
-| PSExecSwapSpaceMonitorImpl | 0 | **open** |
-| PSExecTestPatternImpl | 10 | **open** |
-| PSStatusWatcherImpl | 9 | **open** |
-| PSSvcDefsImpl | 17 | **open** |
-| PSSvcProfileImpl | 15 | **open** |
-| PSSvcUtilitiesImpl | 31 | **open** |
-| SEUIApplicationFolderImpl | 0 | **open** |
-| StatusHandlerMessagesFileImpl | 0 | **open** |
-| StatusHandlerMsgUtilityImpl | 0 | **open** |
-| StatusQueueImpl | 21 | **open** |
+| PSChoicesImpl | 26 | read (watches the font directory and builds the font family list for default font choices (Change Interpress Parameters' families); Drongo lists its installed fonts the same way, from the fnt directory) |
+| PSCommandAImpl | 21 | read (start/stop service, printing and spooling, register/remove the service on the network, rename, expunge: each a TransactionRequest to GlobalView's print core (not carved); SDS's stop offers Immediately or After Current Job Completes (texts 264-269), Drongo keeps Services 10's stop with a reason) |
+| PSCommandBImpl | 31 | read (system parameters: default font, break page (enabled, frequency, format, medium, master), error page, copy mode, output mode, printer data directory: SDS's Interpress parameters; Drongo keeps Services 10's Set Parameters and Change Interpress Parameters' substitution font) |
+| PSCommandCImpl | 14 | read (cancel, delete, change priority, release and list jobs: each one TransactionRequest call to the print core (not carved), so queue rules are not here; list display statuses (Pending, In Progress, Being Canceled, Completed (W), Held ...)) |
+| PSCommandDImpl | 23 | read (current media, hints for a test pattern (medium, plex, copies), Print Test Pattern and Show Status through the print core, statistics reset, diagnostic status procedures) |
+| PSCommandEImpl | 24 | read (printer data files (FNT, FRM, LGO, IMG, LIB, SPL, SEQ, XCS directories): add, delete, list; font file types 4298, 4499, 4500 (KnownFontFileType, in COVERAGE); copy into FNT fails while the directory is locked (texts 101, 109)) |
+| PSDataImpl | 9 | n/a (private, service and mailbox data records of the PS Executive) |
+| PSExecAImpl | 30 | read (PS Executive Start/Stop Service, Printing, Spooling, Change Service Name, Service Expunge (texts 21-26, 47, 48, 68, 182, 201, 259): SDS's commands; Drongo keeps Services 10's Start/Stop Printing and Queuing) |
+| PSExecCImpl | 30 | read (Cancel Job, Cancel All Jobs, Change Job Priority, Delete Job, Delete All Jobs, List Jobs, Release Job (Release Job built in Drongo, see COVERAGE); priority menu 0x65-0x69 (system low to system high); Drongo keeps Services 10's List/Cancel Document) |
+| PSExecClientDataImpl | 3 | n/a (per-client data of the GlobalView Executive) |
+| PSExecContextImpl | 6 | n/a (per-command settings kept between calls of a GlobalView Executive command) |
+| PSExecDImpl | 24 | read (Show Status, Show Statistics (jobs, pages, jams since reset, boot, total: texts 137, 138, 149, 206), Reset Statistics; SDS's forms; Drongo keeps Services 10's) |
+| PSExecEImpl | 40 | read (Add, Delete and List Data Files from a desktop or remote File Service folder (texts 3, 10, 13, 87, 88, 107); Drongo installs fonts and test patterns by its Services 10 commands and from floppies) |
+| PSExecHelpImpl | 1 | read (DisplayHelpMsg: one help text per command (PSExecutiveHelp.3.3h); Drongo's help follows the Services 10 commands) |
+| PSExecHelpMessagesFileImpl | 0 | n/a (loads the PS Executive's help texts) |
+| PSExecInitImpl | 14 | n/a (starts the PS Executive in GlobalView, checks product factoring (software option licensing, out of scope), announces the service) |
+| PSExecInitializeImpl | 6 | n/a (registers and runs the Print Service's initialization procedures in GlobalView) |
+| PSExecLockImpl | 8 | read (a shared lock for ordinary PS Executive commands and an exclusive one for service-wide ones; a command that cannot take it says "Print Service is busy, please execute this command later." (text 97); Drongo's commands are single database changes and need no lock) |
+| PSExecMessagesFileImpl | 5 | n/a (loads the PS Executive's message domains (PSExecutive.3.3hS, PSExecutiveHelp)) |
+| PSExecMsgUtilitiesImpl | 6 | n/a (expands PS Executive messages with their arguments (<1>, <2>)) |
+| PSExecStatusImpl | 17 | read (predicates that say when each PS Executive command is offered (system administrator, service started or stopped, printing or spooling started or stopped); SDS's command set differs from Services 10's, which Drongo keeps with its own started/always rule) |
+| PSExecSvcProfileImpl | 14 | read (Show/Change Service Profile (texts 6, 18, 240, 245, 246, 256: description, start after running); SDS's own commands; Drongo keeps Services 10's) |
+| PSExecSwapSpaceMonitorImpl | 0 | n/a (watches UNIX swap space and stops the service when it runs short (texts 196, 197); no equivalent in Drongo) |
+| PSExecTestPatternImpl | 10 | checked (Print Test Pattern: no patterns gives text 280, a medium asked when the printer has more than one, 1 to 100 copies (Drongo had 1 to 99; now 100, test a_test_pattern_prints_up_to_a_hundred_copies), a pattern that is not an Interpress file (type 4361) is refused (text 281)) |
+| PSStatusWatcherImpl | 9 | read (shows the print core's job and service status changes in the Executive's message area (texts from StatusHandler); Drongo logs its own status changes as Services 10 did) |
+| PSSvcDefsImpl | 17 | n/a (Clearinghouse name and network address helpers for the PS Executive (enumerate, compare, pattern, format), the same work as Drongo's own CH client) |
+| PSSvcProfileImpl | 15 | n/a (reads and writes the service profile file (name, description, key, start after running); Drongo keeps these in its prefix) |
+| PSSvcUtilitiesImpl | 31 | n/a (the PS Executive's input and output helpers (GetChoice, GetInteger, GetYesNo, PutMessage, log messages) over GlobalView's Executive; Drongo's terminal session does this) |
+| SEUIApplicationFolderImpl | 0 | n/a (the Print Service's GlobalView application folder hook) |
+| StatusHandlerMessagesFileImpl | 0 | n/a (loads the "Local Status Window" messages (StatusHandler.3.2g) of GlobalView's local printing status window) |
+| StatusHandlerMsgUtilityImpl | 0 | read (composes the local printing status window's service and job messages (StatusHandler.3.2g: printer needs attention, toner, jams, job requeued or aborted); GlobalView local printing, not the network Print Service; Drongo's status texts follow the Services 10 booklet) |
+| StatusQueueImpl | 21 | n/a (a ring queue of status records between the print core and the status window (enqueue, wait for space, consume); GlobalView internals) |
 
 ## SE Core (0/31)
 

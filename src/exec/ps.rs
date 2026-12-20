@@ -369,11 +369,12 @@ fn print_test_pattern(s: &mut Session) -> Outcome {
         return s.say("No test patterns installed.").map_err(Stop::from);
     }
     let Some(i) = s.choose("Select test pattern", &names)? else { return Ok(()) };
+    // From 1 to 100 copies (SDS 14 `PSExecTestPatternImpl.PrintTestPattern`).
     let copies = loop {
         let typed = s.ask_default("Number of copies", "1")?;
         match typed.trim().parse::<u32>() {
-            Ok(n) if (1..=99).contains(&n) => break n,
-            _ => s.say("Type a number from 1 to 99.")?,
+            Ok(n) if (1..=100).contains(&n) => break n,
+            _ => s.say("Type a number from 1 to 100.")?,
         }
     };
     let spool = s.server.spool.clone();
