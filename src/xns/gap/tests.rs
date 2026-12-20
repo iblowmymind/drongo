@@ -185,3 +185,28 @@ fn a_3270_terminal_transport_names_a_device_of_a_host_controller() {
         o => panic!("{o:?}"),
     }
 }
+
+/// A gateway that has no lines and remembers what it refused.
+#[derive(Default)]
+struct NoLines(Mutex<Vec<String>>);
+
+impl Gateway for NoLines {
+    fn open(&self, _gate: Gate, _from: &str) -> Result<Terminal, Refusal> {
+        Err(Refusal::NoCommunicationHardware)
+    }
+    fn refused(&self, asked: &str, why: Refusal) {
+        self.0.lock().unwrap().push(format!("{}: {asked}", why.name()));
+    }
+}
+
+#[test]
+fn a_refused_create_tells_the_gateway_what_it_asked_for() {
+    let gw = NoLines::default();
+    let dir = crate::xns::clearinghouse::tests::directory_with(&[], crate::xns::Offered::default());
+    // rs232c: directConn, duplex, line type, speed, two preempts, phone "", reserveNeeded line 4.
+    let line: &[u16] = &[0, 0, 0, 2, 12, 0, 0, 0, 1, 4];
+    let _ = call(&dir, Some(&gw), 3, 2, &create(3, &[line, &[2]]));
+    let _ = call(&dir, Some(&gw), 3, 2, &create(3, &[&[7, 0, 9], &[2]]));
+    let got = gw.0.lock().unwrap().clone();
+    assert_eq!(got, ["noCommunicationHardware: session type 22, RS-232-C line 4, teletype", "serviceNotFound: session type 22, service 9, teletype"]);
+}

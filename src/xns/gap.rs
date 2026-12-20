@@ -137,6 +137,65 @@ impl Terminal {
 /// "GAP" when there were none (version 2, or anonymous).
 pub trait Gateway: Send + Sync {
     fn open(&self, gate: Gate, from: &str) -> Result<Terminal, Refusal>;
+
+    /// A Create that got no session: what it asked for, in words, and
+    /// why.  The server logs it, so an administrator can see what a
+    /// workstation wanted.
+    fn refused(&self, _asked: &str, _why: Refusal) {}
+}
+
+impl Refusal {
+    /// The error's name, as GAP.cr gives it.
+    pub fn name(self) -> &'static str {
+        match self {
+            Refusal::Unimplemented => "unimplemented",
+            Refusal::NoCommunicationHardware => "noCommunicationHardware",
+            Refusal::IllegalTransport => "illegalTransport",
+            Refusal::MediumConnectFailed => "mediumConnectFailed",
+            Refusal::TransmissionMediumUnavailable => "transmissionMediumUnavailable",
+            Refusal::InconsistentParams => "inconsistentParams",
+            Refusal::TooManyGateStreams => "tooManyGateStreams",
+            Refusal::ControllerDoesNotExist => "controllerDoesNotExist",
+            Refusal::TerminalAddressInUse => "terminalAddressInUse",
+            Refusal::TerminalAddressInvalid => "terminalAddressInvalid",
+            Refusal::ServiceTooBusy => "serviceTooBusy",
+            Refusal::UserNotAuthenticated => "userNotAuthenticated",
+            Refusal::UserNotAuthorized => "userNotAuthorized",
+            Refusal::ServiceNotFound => "serviceNotFound",
+        }
+    }
+}
+
+/// A Create's request in words: the session kind and each transport, as
+/// far as they could be read.
+fn describe(args: &[u8], version: u16) -> String {
+    let mut r = Reader::new(args);
+    let Ok(kind) = r.word() else { return "nothing readable".into() };
+    let mut r = Reader::new(args);
+    let mut parts = vec![format!("session type {kind}")];
+    if skip_session_parameters(&mut r, version).is_err() {
+        return parts.join(", ");
+    }
+    let Ok(n) = r.word() else { return parts.join(", ") };
+    for _ in 0..n.min(8) {
+        let Ok(t) = read_transport(&mut r, version) else {
+            parts.push("a transport that can't be read".into());
+            break;
+        };
+        parts.push(match t {
+            Transport::Line(n) => format!("RS-232-C line {n}"),
+            Transport::Reserved => "a reserved RS-232-C line".into(),
+            Transport::Teletype => "teletype".into(),
+            Transport::Service(id) => format!("service {id}"),
+            Transport::Controller => "a controller".into(),
+            Transport::Device { controller, address } => format!("device {address} of {controller}"),
+            Transport::Other => {
+                parts.push("another transport".into());
+                break;
+            }
+        });
+    }
+    parts.join(", ")
 }
 
 /// A SessionParameterObject: its variant, and the words after it.
@@ -263,7 +322,12 @@ pub fn call(dir: &Directory, gateway: Option<&dyn Gateway>, version: u16, proced
             let opened = create_request(args, version, dir).and_then(|(gate, user)| gateway.ok_or(Refusal::ServiceNotFound)?.open(gate, user.as_deref().unwrap_or("GAP")));
             match opened {
                 Ok(t) => Outcome::Stream { results: Writer::default().word(0).word(1).done(), stream: Box::new(Session { term: t, record: Vec::new(), started: false, ended: false }) },
-                Err(why) => Outcome::Abort { error: why.number(version), args: Vec::new() },
+                Err(why) => {
+                    if let Some(g) = gateway {
+                        g.refused(&describe(args, version), why);
+                    }
+                    Outcome::Abort { error: why.number(version), args: Vec::new() }
+                }
             }
         }
         _ => Outcome::Reject(Reject::NoSuchProcedure),

@@ -1227,6 +1227,12 @@ impl Server {
 struct Gateway(Weak<Server>);
 
 impl crate::xns::gap::Gateway for Gateway {
+    fn refused(&self, asked: &str, why: Refusal) {
+        if let Some(server) = self.0.upgrade() {
+            server.log("Server", &format!("A remote terminal session was refused ({}): it asked for {asked}.", why.name()));
+        }
+    }
+
     fn open(&self, gate: Gate, from: &str) -> Result<Terminal, Refusal> {
         let server = self.0.upgrade().ok_or(Refusal::ServiceNotFound)?;
         match gate {
