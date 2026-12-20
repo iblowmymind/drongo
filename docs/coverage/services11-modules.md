@@ -404,15 +404,15 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | LibrarianSDF | LibrarianSDF | 2 | none yet | **open** |
 | XStringHashTableImpl | LibrarianService | 31 | none yet | **open** |
 
-## Mail (6/51)
+## Mail (8/51)
 
 | Module | Configuration | Entries | Drongo | Status |
 |---|---|---|---|---|
-| InbasketCourierImpl | MailStubConfig | 18 | src/xns/mail.rs | **open** |
+| InbasketCourierImpl | MailStubConfig | 18 | src/xns/mail.rs | checked (Inbasket 2 argument descriptions by procedure (GetSize at 9 with Logon's arguments)) |
 | InbasketExtrasImpl | MailStubConfig | 16 | src/xns/mail.rs | **open** |
 | InbasketOldCourierImpl | DistSvcConfig/ProtocolConfig | 15 | src/xns/mail.rs | checked (Inbasket 1 layouts, List stream) |
 | InbasketOldServerImpl | DistSvcConfig/ProtocolConfig | 52 | src/xns/mail.rs | checked (Inbasket 1 served (src/xns/mail/old.rs)) |
-| InbasketServerImpl | DistSvcConfig/ProtocolConfig | 36 | src/xns/mail.rs | **open** |
+| InbasketServerImpl | DistSvcConfig/ProtocolConfig | 36 | src/xns/mail.rs | checked (procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize's missing credentials check not copied) |
 | MSBackDoorImpl | DistSvcConfig/MSTransportConfig | 5 | src/mail.rs, src/xns/mail.rs | **open** |
 | MSBackupImpl | DistSvcConfig/MSCommandConfig | 34 | src/exec/ms.rs, src/mail | **open** |
 | MSDatabaseConversionImpl | DistSvcConfig/MSTransportConfig | 30 | src/mail.rs, src/xns/mail.rs | **open** |

@@ -1387,3 +1387,5 @@ SendMsgClientImpl	read	client of program 1421 (SDS plumbing; nothing to answer)
 SendMsgClient2Impl	read	client of program 2552 (SDS plumbing; nothing to answer)
 SendMsgDescImpl	read	program 1421 descriptions
 SendMsg2DescImpl	read	program 2552 descriptions
+InbasketServerImpl	checked	procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize's missing credentials check not copied
+InbasketCourierImpl	checked	Inbasket 2 argument descriptions by procedure (GetSize at 9 with Logon's arguments)

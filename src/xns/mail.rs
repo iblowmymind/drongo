@@ -69,9 +69,8 @@ enum Session {
     /// MailTransport retrieval: the mailbox, and the messages handed out.
     Retrieve { mailbox: String, taken: Vec<u32> },
     /// An Inbasket session: the mailbox, and the messages deleted in it
-    /// and not yet made permanent (Inbasket 2: Delete and
-    /// ChangeBodyPartsStatus take effect at MakePermanent or Logoff; a
-    /// session that is dropped keeps none of them).
+    /// and not yet made permanent (Delete and ChangeBodyPartsStatus take
+    /// effect at Logoff; a session that is dropped keeps none of them).
     Inbasket { mailbox: String, deleted: BTreeSet<u32> },
 }
 
@@ -178,25 +177,11 @@ impl Service {
         s
     }
 
-    /// Mark messages deleted in an Inbasket session, until MakePermanent or
-    /// Logoff.
+    /// Mark messages deleted in an Inbasket session, until Logoff.
     fn mark_deleted(&self, t: u32, indices: impl IntoIterator<Item = u32>) {
         if let Some(Session::Inbasket { deleted, .. }) = self.sessions.lock().unwrap_or_else(|p| p.into_inner()).1.get_mut(&t) {
             deleted.extend(indices);
         }
-    }
-
-    /// MakePermanent: carry out the session's deletions now.  False if
-    /// there is no such Inbasket session.
-    fn make_permanent(&self, t: u32) -> crate::mail::Result<bool> {
-        let (mailbox, gone) = match self.sessions.lock().unwrap_or_else(|p| p.into_inner()).1.get_mut(&t) {
-            Some(Session::Inbasket { mailbox, deleted }) => (mailbox.clone(), std::mem::take(deleted)),
-            _ => return Ok(false),
-        };
-        for i in gone {
-            self.store.delete(&mailbox, i, i)?;
-        }
-        Ok(true)
     }
 
     /// The messages an Inbasket session sees: its mailbox's, less those
@@ -572,7 +557,12 @@ impl Service {
         };
         Ok(match procedure {
             // Logon / MailPoll / GetSize [inbasket, credentials, verifier].
-            5 | 7 | 10 => {
+            // GetSize is procedure 9 in SDS 14 (InbasketServerImpl.Dispatch,
+            // InbasketCourierImpl.DescribeArguments) and in GlobalView's
+            // client (InbasketImpl.GetSize calls 9); Inbasket2.cr numbers it
+            // 10 beside a MakePermanent = 9 it leaves commented out.  Both
+            // are answered.
+            5 | 7 | 9 | 10 => {
                 let slot = Name::read(r)?;
                 let who = match self.credentials(r)? {
                     Ok(n) => n,
@@ -687,7 +677,7 @@ impl Service {
             // every body part is deleted the message leaves the mailbox and
             // the answer is TRUE.  This is how a workstation takes mail it
             // has retrieved off the server; the deletion is made permanent
-            // at MakePermanent or Logoff, as Delete's is.
+            // at Logoff, as Delete's is.
             3 => {
                 let index = r.long()?;
                 let n = r.word()?;
@@ -708,23 +698,13 @@ impl Service {
                 Outcome::Return(Writer::default().bool(all_deleted).done())
             }
             // Delete [range, session]: the messages leave the session's
-            // view now and the mailbox at MakePermanent or Logoff.
+            // view now and the mailbox at Logoff.
             1 => {
                 let (low, high) = (r.long()?, r.long()?);
                 let t = Self::read_session(r)?;
                 let Some((_, all)) = self.session_messages(t) else { return Ok(abort(SESSION, &[0])) };
                 self.mark_deleted(t, all.iter().map(|d| d.index).filter(|i| (low..=high).contains(i)));
                 Outcome::Return(Vec::new())
-            }
-            // MakePermanent [session]: the session's deletions are carried
-            // out (status changes are kept as they are made).
-            9 => {
-                let t = Self::read_session(r)?;
-                match self.make_permanent(t) {
-                    Ok(true) => Outcome::Return(Vec::new()),
-                    Ok(false) => abort(SESSION, &[0]),
-                    Err(_) => abort(SERVICE, &[2]),
-                }
             }
             _ => Outcome::Reject(Reject::NoSuchProcedure),
         })

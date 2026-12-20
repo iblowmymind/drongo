@@ -21,7 +21,7 @@ done, missing or open) and the other notes in `docs/audit/`.
 All audit commits are on main (up to e9f59b5), plus the owner's mail fixes 108ece9 and 83c6fac.
 Done in this pass, latest first:
 
-- Inbasket: deletions are kept per session and made permanent at MakePermanent or Logoff (83c6fac);
+- Inbasket: deletions are kept per session and made permanent at Logoff (83c6fac; MakePermanent dropped: procedure 9 is GetSize in SDS 14 and GlobalView);
   ChangeBodyPartsStatus deletes, RetrieveEnvelopes past the end answers an empty envelope (108ece9).
   Checked against `Inbasket2.cr` and SDS 14 `RetrieveEnvelope`.
 - Filing 4 Serialize writes version 2 with Filing 4 attributes (sizes in pages), and version 2 files

@@ -75,17 +75,36 @@ fn a_posted_message_reaches_the_inbasket_with_its_envelope_and_body() {
     let mut w = Writer::default();
     w.bytes(&ib);
     assert_eq!(returned(s.call_inbasket(2, 6, &w.done())), vec![0, 0, 0, 1]);
-    // MakePermanent keeps what the session changed; after Logoff the
-    // session is gone and MakePermanent is a session error.
-    let mut w = Writer::default();
-    w.bytes(&ib);
-    assert_eq!(returned(s.call_inbasket(2, 9, &w.done())), Vec::<u8>::new());
+    // After Logoff the session is gone: MailCheck is a session error.
     let mut w = Writer::default();
     w.bytes(&ib);
     returned(s.call_inbasket(2, 4, &w.done()));
     let mut w = Writer::default();
     w.bytes(&ib);
-    assert!(matches!(s.call_inbasket(2, 9, &w.done()), Outcome::Abort { .. }));
+    assert!(matches!(s.call_inbasket(2, 6, &w.done()), Outcome::Abort { .. }));
+}
+
+/// GetSize is procedure 9 to SDS 14's server and GlobalView's client
+/// (InbasketServerImpl.Dispatch, InbasketImpl.GetSize), 10 in Inbasket2.cr:
+/// both answer the mailbox's size.
+#[test]
+fn get_size_answers_as_procedure_9_and_10() {
+    let s = service("getsize");
+    let b = returned(begin_post(&s, &["John Smith"], false));
+    let sess = session_of(&b);
+    let mut w = Writer::default();
+    w.bytes(&sess).long(1).word(1);
+    let Outcome::ReceiveBulk(f) = s.call_transport(5, 8, &w.done()) else { panic!("body part takes bulk") };
+    returned((f.0)(Ok(b"Hello".to_vec())));
+    let mut w = Writer::default();
+    w.bytes(&sess).bool(false);
+    returned(s.call_transport(5, 9, &w.done()));
+    for procedure in [9, 10] {
+        let mut w = Writer::default();
+        Name::new("John Smith", "Dunnock", "Xerox").write(&mut w);
+        agent(&mut w, "John Smith", "secret");
+        assert_eq!(returned(s.call_inbasket(2, procedure, &w.done())), vec![0, 0, 0, 5], "procedure {procedure}");
+    }
 }
 
 /// GlobalView's New Mail: Logon, RetrieveEnvelopes for the next message,
@@ -149,10 +168,10 @@ fn retrieved_mail_leaves_the_mailbox_when_its_body_parts_are_deleted_and_the_end
     assert!(s.store.deliveries("John Smith:Dunnock:Xerox").unwrap().is_empty(), "Logoff makes it permanent");
 }
 
-/// Delete takes effect at MakePermanent (or Logoff), as Inbasket 2 says;
-/// until then the session no longer sees the messages.
+/// Delete takes effect at Logoff; until then the session no longer sees
+/// the messages.
 #[test]
-fn deleted_messages_leave_the_mailbox_at_make_permanent() {
+fn deleted_messages_leave_the_mailbox_at_logoff() {
     let s = service("permanent");
     for _ in 0..2 {
         let b = returned(begin_post(&s, &["John Smith"], false));
@@ -178,7 +197,7 @@ fn deleted_messages_leave_the_mailbox_at_make_permanent() {
     assert_eq!(s.store.deliveries("John Smith:Dunnock:Xerox").unwrap().len(), 2, "the mailbox still holds both");
     let mut w = Writer::default();
     w.bytes(&ib);
-    returned(s.call_inbasket(2, 9, &w.done()));
+    returned(s.call_inbasket(2, 4, &w.done()));
     let left: Vec<u32> = s.store.deliveries("John Smith:Dunnock:Xerox").unwrap().iter().map(|d| d.index).collect();
     assert_eq!(left, vec![2]);
 }

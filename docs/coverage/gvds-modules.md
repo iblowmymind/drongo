@@ -53,17 +53,17 @@ Status: **open** (not yet read), **read** (read, behaviour noted in COVERAGE.md)
 | OldCHEntriesImpl | 24 | checked (UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open) |
 | StubStarter | 0 | n/a (starts the Clearinghouse stub (no procedures)) |
 
-## Distributed Services Common Software (6/74)
+## Distributed Services Common Software (8/74)
 
 | Module | Procedures | Status |
 |---|---|---|
 | CompactorImpl | 29 | **open** |
 | FileCommon | 2 | **open** |
-| InbasketCourierImpl | 68 | **open** |
+| InbasketCourierImpl | 68 | checked (Inbasket 2 argument descriptions by procedure (GetSize at 9 with Logon's arguments)) |
 | InbasketImpl | 15 | **open** |
 | InbasketOldCourierImpl | 21 | checked (Inbasket 1 layouts, List stream) |
 | InbasketOldServerImpl | 52 | checked (Inbasket 1 served (src/xns/mail/old.rs)) |
-| InbasketServerImpl | 82 | **open** |
+| InbasketServerImpl | 82 | checked (procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize's missing credentials check not copied) |
 | LKAMImpl | 28 | **open** |
 | LogDisplayImpl | 10 | read (log by name and LogWatch export (entries 2-4 only)) |
 | MCHBitmapImpl | 6 | **open** |
