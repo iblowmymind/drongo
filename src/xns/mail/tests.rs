@@ -268,3 +268,68 @@ fn mail_poll_says_whether_a_slot_has_mail_without_asking_who_owns_it() {
     assert_eq!(returned(ask(7)), [0, 0], "nothing posted yet: BeginPost alone delivers nothing");
     assert!(matches!(ask(2), Outcome::Abort { error: 0, .. }), "BeginRetrieval still needs the owner");
 }
+
+fn interserver_name(w: &mut Writer, n: &Name) {
+    n.write(w);
+}
+
+/// Program 126 (SDS 14 `MSInterserverImpl`): QueryUp answers TRUE for
+/// this server's name and FALSE for another's, in version 3 [server,
+/// asker, BOOLEAN] and version 2 [server]; SendCacheFlush returns; a
+/// procedure past the version's last is noSuchProcedure
+/// (`ValidProcedureNumber`: 0-3 in version 3, 0-2 in version 2).
+#[test]
+fn interserver_query_up_answers_for_this_mail_service_only() {
+    let s = service("isq");
+    let me = s.dir.server.clone();
+    let other = Name::new("Elsewhere", "Dunnock", "Xerox");
+    for (n, want) in [(&me, 1), (&other, 0)] {
+        let mut w = Writer::default();
+        interserver_name(&mut w, n);
+        interserver_name(&mut w, &other);
+        w.bool(false);
+        assert_eq!(returned(s.call_interserver(3, 0, &w.done())), [0, want]);
+        let mut w = Writer::default();
+        interserver_name(&mut w, n);
+        assert_eq!(returned(s.call_interserver(2, 0, &w.done())), [0, want]);
+    }
+    let mut w = Writer::default();
+    interserver_name(&mut w, &other);
+    let flush = w.done();
+    assert_eq!(returned(s.call_interserver(3, 1, &flush)), [0, 0]);
+    assert_eq!(returned(s.call_interserver(2, 1, &flush)), Vec::<u8>::new());
+    assert_eq!(s.call_interserver(3, 4, &flush), Outcome::Reject(Reject::NoSuchProcedure));
+    assert_eq!(s.call_interserver(2, 3, &flush), Outcome::Reject(Reject::NoSuchProcedure));
+    assert_eq!(s.call_interserver(4, 0, &flush), Outcome::Reject(Reject::NoSuchVersion { low: 2, high: 3 }));
+    // ForwardMessage to another server's name: 10 (`DoForwardMessage`).
+    assert_eq!(returned(s.call_interserver(3, 2, &flush)), [0, 10]);
+}
+
+/// RemoteCreateMailbox is procedure 3 (the client `RemoteCreateMailbox`
+/// calls 3, `DescribeArguments` 3 is [Name, NetworkAddress, AuthPair]):
+/// with good credentials, a user whose mailboxes property names this
+/// server gets the mailbox here (`Mailbox.ValidateMailbox`); bad
+/// credentials fail.
+#[test]
+fn interserver_remote_create_mailbox_makes_the_mailbox_the_clearinghouse_names() {
+    let s = service("isc");
+    let me = s.dir.server.clone();
+    let alice = Name::new("Tom Sawyer", "Dunnock", "Xerox");
+    let mut item = Writer::default();
+    item.long(0).word(1);
+    me.write(&mut item);
+    let item: Vec<u16> = item.done().chunks(2).map(|c| u16::from_be_bytes([c[0], c[1]])).collect();
+    s.dir.db.set_item(&alice, crate::chs::property::MAILBOXES, &item).unwrap();
+    s.store.delete_mailbox("Tom Sawyer:Dunnock:Xerox").unwrap();
+    let call = |pw: &str| {
+        let mut w = Writer::default();
+        alice.write(&mut w);
+        w.long(0).word(0).word(0).word(0).word(26);
+        agent(&mut w, "John Smith", pw);
+        s.call_interserver(3, 3, &w.done())
+    };
+    assert_eq!(returned(call("wrong")), [0, 2]);
+    assert!(!s.store.has_mailbox("Tom Sawyer:Dunnock:Xerox"));
+    assert_eq!(returned(call("secret")), [0, 0]);
+    assert!(s.store.has_mailbox("Tom Sawyer:Dunnock:Xerox"));
+}

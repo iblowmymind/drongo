@@ -17,13 +17,16 @@ after `SetOldParamRecord`. Arguments are a choice on the procedure (`DescribeArg
 |---|---|---|---|
 | 0 QueryUp | [Name, Name, BOOLEAN] (`DescribeQueryUpArgs`) | BOOLEAN | `DoQueryUp` |
 | 1 SendCacheFlush | Name | none | `DoSendCacheFlush` |
-| 2 RemoteCreateMailbox | [Name, NSAddr address, AuthPair] (`DescribeRemoteCreateArgs`) | enumeration | `DoRemoteCreateMailbox` |
-| 3 ForwardMessage | [Name, Name list (0x2c-byte record), AuthPair, XStream source] (`DescribeForwardArgs`) | enumeration | `DoForwardMessage` |
+| 2 ForwardMessage | [Name, SLInfo (0x2c-byte record, `DescribeSLInfo`), AuthPair, XStream source] (`DescribeForwardArgs`) | enumeration | `DoForwardMessage` |
+| 3 RemoteCreateMailbox | [Name, NSAddr address, AuthPair] (`DescribeRemoteCreateArgs`) | enumeration | `DoRemoteCreateMailbox` |
 
 `ValidProcedureNumber` takes procedures 0-3 in version 3 and 0-2 in version 2 (kept
-internally as 0x20-0x22); any other is NoSuchProcedure. The names come from the order of the
-`Do*` workers and the result shapes (QueryUp's worker sets the BOOLEAN result; SendCacheFlush
-has no result). The client (`QueryUp` P120) calls version 3 first, through
+internally as 0x20-0x22); any other is NoSuchProcedure. Procedure 2 is ForwardMessage and 3
+RemoteCreateMailbox, not the other way round as the workers' order suggests: `DescribeArguments`
+case 2 takes the descriptor at 0xa94cc, which points at `DescribeForwardArgs`, case 3 the one at
+0xa94bc (`DescribeRemoteCreateArgs`), the dispatcher's case 2 runs `DoForwardMessage`, and the
+client `RemoteCreateMailbox` puts 3 in its call (read 2026-12-20; the table above was corrected).
+ForwardMessage's second argument's descriptor (0xa94c4) points at `DescribeSLInfo`. The client (`QueryUp` P120) calls version 3 first, through
 `MailStubInternal.CallWithoutSession`, and falls back to `MSInterserverBC.QueryUpOldServer` (version
 2) when the server is an old one. AuthPair is
 MailCommonCourier's credentials and verifier. `DescribeSLInfo` (a forwarded message's
@@ -103,3 +106,32 @@ content. Not yet read: `DoRemoteCreateMailbox`, the result enumerations' names, 
 layouts (`MSInterserverBC`), and when a Mail Service forwards rather than delivers
 (`DoesRemoteWantOldVersion`, the `MSQueueReader` routing). Drongo does not serve or send program
 126 yet.
+
+## Served (2026-12-20)
+
+Drongo serves program 126 versions 2 and 3 (`src/xns/mail/interserver.rs`, tests
+`interserver_query_up_answers_for_this_mail_service_only`,
+`interserver_remote_create_mailbox_makes_the_mailbox_the_clearinghouse_names`,
+`a_mail_service_answers_interserver_query_up_on_the_mail_socket`):
+
+- Results (`DescribeResults`): QueryUp a BOOLEAN; SendCacheFlush in version 3 one word (case 1
+  describes a one-word local holding 0 with the notes' +0xc procedure, taken as a size note), in
+  version 2 nothing (`MSInterserverBC.DescribeResults` has no case for 0x21); ForwardMessage and
+  RemoteCreateMailbox an enumeration.
+- QueryUp: TRUE when the server named is this one or its alias. SDS also checks its heap
+  (`Object` 33, 85 per cent); Drongo has no heap limit. Version 2 takes only the server's name.
+- SendCacheFlush: SDS drops the name from its site cache (`MSSiteCache` 8); Drongo keeps none.
+- RemoteCreateMailbox: `DoRemoteCreateMailbox` refuses with 1 when the policy says so, opens a
+  mail session with the caller's AuthPair, then `Mailbox.ValidateMailbox(name, address)`
+  (`MailboxMgrImpl`), which expands the name and makes the mailbox agree with the Clearinghouse.
+  Drongo: bad credentials 2, a user whose mailboxes property names this server gets the
+  mailbox, answer 0. The result codes for a failed session and `ValidateMailbox`'s other
+  branches (groups and aliases are queued for the remote queue, `RQEnqueue`) were not read.
+- Expedited (`ExpeditedCheck`): QueryUp and SendCacheFlush in both versions on the mail socket.
+- ForwardMessage: a first name (version 2: the second, after the AuthPair and the sender's
+  server) that is not this server answers 10; otherwise Drongo answers 2, the policy's refusal,
+  because taking the stream needs the SLInfo record's two MailTransportCourier records (items 10
+  and 9) and `EncodeVariantEnvelope`'s layout, which are not read yet. Version 2's further
+  arguments (`MSInterserverBC.DescribeArguments` 0x22: a LONG length hint, a Name, a LONG, a
+  Recipient and two records by descriptors 0xaafdc and 0xaafc4) are also still to read.
+  Drongo never forwards to another Mail Service.

@@ -731,6 +731,7 @@ impl Service {
     }
 }
 
+pub mod interserver;
 mod old;
 
 #[cfg(test)]

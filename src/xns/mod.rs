@@ -301,7 +301,8 @@ impl Dispatch for MailPolls<'_> {
     fn call(&self, call: &Call) -> Outcome {
         match (call.program, call.procedure) {
             (mail::TRANSPORT, 0 | 7) | (mail::INBASKET, 6 | 7) => self.0.call(call),
-            (mail::TRANSPORT | mail::INBASKET, _) => Outcome::Reject(Reject::NoSuchProcedure),
+            (mail::interserver::PROGRAM, p) if mail::interserver::expedited(call.version, p) => self.0.call(call),
+            (mail::TRANSPORT | mail::INBASKET | mail::interserver::PROGRAM, _) => Outcome::Reject(Reject::NoSuchProcedure),
             _ => Outcome::Reject(Reject::NoSuchProgram),
         }
     }
@@ -417,6 +418,7 @@ impl Programs {
             (filing::PROGRAM, Some(f)) => f.call(call.version, call.procedure, &call.args),
             (mail::TRANSPORT, _) if self.mail.is_some() => self.mail.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |m| m.call_transport(call.version, call.procedure, &call.args)),
             (mail::INBASKET, _) if self.mail.is_some() => self.mail.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |m| m.call_inbasket(call.version, call.procedure, &call.args)),
+            (mail::interserver::PROGRAM, _) if self.mail.is_some() => self.mail.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |m| m.call_interserver(call.version, call.procedure, &call.args)),
             (gap::PROGRAM, _) => gap::call(&self.dir, self.gateway.as_deref(), call.version, call.procedure, &call.args),
             (librarian::PROGRAM, _) if self.librarian.is_some() => self.librarian.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |l| l.call(call.version, call.procedure, &call.args)),
             (adobe::PROGRAM, _) if self.adobe.is_some() => self.adobe.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |a| a.call(call.version, call.procedure, &call.args)),

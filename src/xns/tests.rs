@@ -34,6 +34,36 @@ fn the_expanding_ring_broadcast_finds_this_server() {
 /// MailTransport ServerPoll on the mail socket (26), broadcast or sent to
 /// the addresses the Clearinghouse gives; with no answer it says it
 /// could not contact any mail server.
+/// `MSInterserverImpl.ExpeditedCheck`: program 126 takes QueryUp (0) and
+/// SendCacheFlush (1) on the mail socket, in versions 2 and 3; ForwardMessage
+/// needs a connection.
+#[test]
+fn a_mail_service_answers_interserver_query_up_on_the_mail_socket() {
+    let d = std::env::temp_dir().join(format!("drongo-xns-isq-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    let mut s = Services { clearinghouse: true, xns_organization: "Xerox".into(), xns_domain: "Dunnock".into(), ..Default::default() };
+    s.mail = Some(Arc::new(crate::mail::Store::open(&d).unwrap()));
+    let x = Xns::for_services(&s).unwrap();
+    let call = |version: u16, procedure: u16| {
+        let mut w = Writer::default();
+        w.long(0x55aa).word(2).word(3).word(3).word(0).word(0).long(126).word(version).word(procedure);
+        crate::chs::Name::new("Nobody", "Dunnock", "Xerox").write(&mut w);
+        if version == 3 {
+            crate::chs::Name::new("Nobody", "Dunnock", "Xerox").write(&mut w);
+            w.bool(false);
+        }
+        w.done()
+    };
+    for v in [2, 3] {
+        let reply = x.expedited(MAIL_SOCKET, &call(v, 0)).expect("QueryUp is answered on the mail socket");
+        let mut r = Reader::new(&reply[10..]);
+        assert_eq!((r.word().unwrap(), r.word().unwrap()), (2, 0), "a return for version {v}");
+        let reply = x.expedited(MAIL_SOCKET, &call(v, 2)).expect("a reject");
+        let mut r = Reader::new(&reply[10..]);
+        assert_eq!((r.word().unwrap(), r.word().unwrap(), r.word().unwrap()), (1, 0, 2), "ForwardMessage needs a connection");
+    }
+}
+
 #[test]
 fn a_mail_service_answers_server_poll_on_the_mail_socket_and_nothing_else_there() {
     let d = std::env::temp_dir().join(format!("drongo-xns-mailpoll-{}", std::process::id()));
