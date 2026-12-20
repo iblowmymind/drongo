@@ -305,7 +305,7 @@ fn skip(i: &mut In, depth: usize) -> Result<()> {
 
 /// Make one serialized file in `dir`; `place` is its index among its
 /// siblings inside the tree (None for the top file).
-#[allow(clippy::too_many_arguments)]
+#[allow(clippy::too_many_arguments, reason = "the tree walk carries its whole context")]
 fn make(me: &Service, dir: &Node, i: &mut In, over: &[Attribute], session: u32, depth: usize, form: Version, place: Option<u32>) -> Result<Node> {
     let bad = |_| Fail::Transfer(TransferProblem::FormatIncorrect);
     if depth > MAX_DEPTH {
