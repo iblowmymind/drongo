@@ -26,6 +26,15 @@ fn server(tag: &str, scope: Scope) -> (Arc<Server>, Endpoint) {
     p.set("Network", "NetHub Address", "127.0.0.1:0").unwrap();
     p.set(drongo::prefix::profile::SERVER, "Management Address", "127.0.0.1:0").unwrap();
     p.set(drongo::prefix::profile::SERVER, "Executive Address", "127.0.0.1:0").unwrap();
+    // Set up as an administrator would: a new prefix has no volume or
+    // printer and runs no service.
+    let volumes = drongo::volumes::Volumes::open(&p.path("fs")).unwrap();
+    volumes.create("Drongo:Drongo:Xerox").unwrap();
+    volumes.set_state("Drongo:Drongo:Xerox", drongo::volumes::State::Online).unwrap();
+    drongo::print::spooler::Spooler::open(&p.path("print")).unwrap().add_printer("Drongo:Drongo:Xerox").unwrap();
+    for svc in drongo::catalog::Service::ALL {
+        p.set_active(svc, true).unwrap();
+    }
     let secret = tokens::create(&p.config, "manager", scope).unwrap();
     let s = Server::start(p).unwrap();
     let addr = drongo::api::serve(&s).unwrap();
@@ -265,7 +274,7 @@ fn a_new_prefix_is_set_up_from_the_manager_and_then_managed_with_the_token_genes
     let snap = c.snapshot().unwrap();
     assert_eq!(snap.info.name, "Drongo:Engineering:Xerox");
     assert_eq!(snap.whoami.as_ref().map(|w| w.scope), Some(model::Scope::Admin));
-    assert!(snap.volumes.iter().flatten().any(|v| v.name.starts_with("Drongo")), "the administrator's file service has its volume");
+    assert!(snap.volumes.iter().flatten().next().is_none(), "genesis makes no volume: the administrator creates them");
 }
 
 #[test]
