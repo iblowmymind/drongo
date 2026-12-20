@@ -30,6 +30,9 @@ fn names_outside_the_database_or_badly_formed_are_refused() {
     assert_eq!(d.lookup(&n("x:Dev:Nobody")), Err(Error::Argument(ArgumentProblem::NoSuchOrganization, Which::First)));
     assert_eq!(d.create_object(&n("a*b")), Err(Error::Argument(ArgumentProblem::IllegalObjectName, Which::First)));
     assert_eq!(d.create_object(&n(&"x".repeat(41))), Err(Error::Argument(ArgumentProblem::IllegalObjectName, Which::First)));
+    for name in ["Smith, John", "Room #3", "<Print>"] {
+        assert!(d.create_object(&n(name)).is_ok(), "{name}: only * is refused");
+    }
 }
 
 #[test]

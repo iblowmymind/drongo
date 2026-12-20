@@ -333,10 +333,12 @@ fn blob_item(b: &[u8]) -> Vec<u16> {
     b.chunks(2).map(|c| u16::from_be_bytes([c[0], *c.get(1).unwrap_or(&0)])).collect()
 }
 
-/// A part of a name that is to be created: its length and characters.
+/// A part of a name that is to be created: not empty, not too long, and
+/// no `*` (that makes a pattern). Nothing else is refused: the SDS 14
+/// Clearinghouse stub's `CheckName` and `CheckString` look only at the
+/// length and the `*`, so "Smith, John" is a name.
 fn check_part(s: &str, max: usize, problem: ArgumentProblem, which: Which) -> Result<()> {
-    let bad = |c: char| matches!(c, '*' | '[' | ']' | '<' | '>' | '#' | ',' | ';' | ':') || c.is_control();
-    if s.is_empty() || s.len() > max || s.chars().any(bad) {
+    if s.is_empty() || s.len() > max || s.contains('*') {
         return Err(Error::Argument(problem, which));
     }
     Ok(())
