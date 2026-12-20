@@ -197,7 +197,7 @@ proxy.
 ## Drongo Manager
 
 ```
-cargo run --release -p drongo-manager
+cd manager && cargo run --release
 drongo-manager --connect localhost:3335 --token drongo-…
 ```
 
@@ -253,7 +253,12 @@ difference fixed. [docs/audit/](docs/audit/) holds the detailed notes.
 ```
 cargo test --lib --bins
 cargo clippy --all-targets -- -D warnings
+cd manager && cargo test && cargo clippy --all-targets -- -D warnings
 ```
+
+The manager is a workspace of its own, with its own `Cargo.lock`, so
+that Drongo declares no workspace and can be a path dependency of
+another one (Dunnock takes it as a submodule).
 
 The tests are named for the behaviour they check. Everything read from a
 file or the network is bounded and checked; parsers have robustness

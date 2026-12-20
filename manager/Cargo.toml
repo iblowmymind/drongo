@@ -6,6 +6,12 @@ license = "MIT"
 description = "Drongo Manager: a management console for Drongo servers, over their JSON-RPC management API"
 repository = "https://github.com/iblowmymind/drongo"
 
+# A workspace of its own: Drongo itself declares none, so a project that
+# takes Drongo as a path dependency (Dunnock, by submodule) keeps its own
+# workspace, and the services build without a windowing stack. Build and
+# test the manager from this folder; it has its own Cargo.lock.
+[workspace]
+
 [[bin]]
 name = "drongo-manager"
 path = "src/main.rs"
