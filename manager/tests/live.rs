@@ -334,3 +334,29 @@ fn files_go_in_and_out_plain_and_as_pcfa_with_their_attributes() {
     let list = model::parse::<Vec<model::FileEntry>>("fs.browse", call(&mut c, "fs.browse", json!({"volume": vol, "path": "Plans"}))).unwrap();
     assert!(!list.iter().any(|e| e.name == "Old"), "the folder went with its contents");
 }
+
+#[test]
+fn an_executive_question_is_answered_in_the_executive_the_manager_keeps_open() {
+    use drongo_manager::ui::pages::executive::Screen;
+    let (_s, ep) = server("exec", Scope::Admin);
+    let mut c = open(ep);
+    assert_eq!(c.can("executive.open"), Allowed::Yes);
+    let mut screen = Screen::default();
+    let v = { let q = c.ask("executive.open", json!({}), Purpose::Query); answer(&c, q).unwrap() };
+    let id = v["id"].as_u64().unwrap();
+    screen.put(v["output"].as_str().unwrap());
+    // The page's own calls: keys as typed, then what came back.
+    for keys in ["start trace\r", "2\r"] {
+        let v = { let q = c.ask("executive.send", json!({"id": id, "keys": keys, "wait": 100}), Purpose::Query); answer(&c, q).unwrap() };
+        screen.put(v["output"].as_str().unwrap());
+    }
+    let mut text = screen.text();
+    wait_for("the prompt again", || {
+        let v = { let q = c.ask("executive.read", json!({"id": id, "wait": 0}), Purpose::Query); answer(&c, q).unwrap() };
+        screen.put(v["output"].as_str().unwrap());
+        text = screen.text();
+        text.ends_with('!')
+    });
+    assert!(text.contains("Enter choice number:  2\nStarting EXEC ... done."), "{text}");
+    assert!(!text.contains(" ?"), "the answer was not taken as a command: {text}");
+}
