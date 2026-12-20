@@ -80,3 +80,36 @@ CourierServerLogWatch	checked	Courier program 32 export, dispatcher, procedures 
 ServerLogImpl	read	log file format, logging on/off, observers and start pages (LogWatch)
 ServerLogWatchImpl	read	activity-character watchers (LogWatch kind 1; Drongo writes none)
 LogDisplayImpl	read	log by name and LogWatch export (entries 2-4 only)
+CHNetMgtServerImpl	read	program 142: CHPolicy remote control; not served (no CHPolicy, no client)
+MSNetMgtCourierImpl	read	program 135 v2 layouts recorded (SDS 14 GVDS); not served (no client)
+TomPImpl	read	program 35 decoded; not served (no client)
+TimerTomP	read	the one TomP object, "Timer"
+ESRImpl	checked	recipient store limits and keys (src/esr.rs tests)
+ESRRegisterServer	checked	program 139 v0 (src/xns/esr.rs tests)
+ESRRegisterSupport	checked	program 139 descriptions
+ESRRegisterClient	checked	Server Monitor registers with 139 (exec/sms.rs tests)
+ESRTransmitServer	checked	program 140 v0 Notify
+ESRTransmitClient	read	Drongo sends no 140 reports yet (IRS payload meanings unsettled)
+ESRStableDataImpl	read	EventRecipients.database; Drongo keeps esr/config.db
+SMEventsIRSImpl	read	IRS event record (19 words); field meanings inferred
+ServerMonitorNotify	checked	IRS event notice lines (src/xns/esr.rs tests)
+NetMgtServiceImplC	read	procedures 15-17 (program load), 8010 only; not served
+NetMgtServiceImplD	checked	procedures 21-24 served; 10-12 reports read, not served
+NetMgtServiceImplE	checked	procedures 21-24 (netmgt tests)
+NetMgtSupport	checked	result descriptions
+NetMgtServiceSupportImpl	read	support for program 30
+ServerInfoImpl	read	client of 1-8, 18, 21-24
+DiagServer	read	program 50 decoded; not served
+DiagClient	read	program 51 decoded; not served
+DiagnosticsImpl	read	Test commands registered; Terminal is Drongos
+EtherDiagEchoImpl	read	echo test and Ethernet statistics workers
+RS232CDiagnosticImpl	read	RS-232-C and dialer tests; no hardware
+RemoteLineMonitorServer	read	program 49 decoded; not served (no lines)
+RemoteLineMonitorSupport	read	program 49 descriptions
+IBMHostSvcUserInterfaceImpl	checked	IBM 3270 host commands (exec/ecs/hosts tests)
+IBMHostSvcUtilitiesImpl	checked	ibm3270HostData 20002 layout
+SiemensHostSvcUserInterfaceImpl	checked	Siemens 9750 host commands
+SiemensHostSvcUtilitiesImpl	checked	siemens9750HostData 20003 layout
+FujiHostSvcUserInterfaceImpl	checked	Fujitsu/Hitachi/NEC/Univac host commands
+FujiHostSvcUtilitiesImpl	checked	types 10029-10032, property 60
+ECSOperatorCommandImpl4	checked	Show RS232C Port Statistics

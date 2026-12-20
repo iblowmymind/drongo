@@ -289,8 +289,8 @@ Drongo: src/xns/filing
 | cour_register_helper | yes | yes | **open** |
 | cour_rem_addr_req |  | yes | **open** |
 | cour_reset_uid | yes | yes | **open** |
-| cour_retrieve_item | yes | yes | **open** |
 | Cour_Retrieve_Item | yes | yes | **open** |
+| cour_retrieve_item | yes | yes | **open** |
 | cour_send_call | yes | yes | **open** |
 | cour_send_call_get_ret | yes | yes | **open** |
 | cour_send_noproc_return | yes | yes | **open** |
@@ -1388,8 +1388,8 @@ Drongo: src/xns/filing
 | cour_register_helper | yes | yes | **open** |
 | cour_rem_addr_req |  | yes | **open** |
 | cour_reset_uid | yes | yes | **open** |
-| cour_retrieve_item | yes | yes | **open** |
 | Cour_Retrieve_Item | yes | yes | **open** |
+| cour_retrieve_item | yes | yes | **open** |
 | cour_send_call | yes | yes | **open** |
 | cour_send_call_get_ret | yes | yes | **open** |
 | cour_send_noproc_return | yes | yes | **open** |
@@ -2472,8 +2472,8 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | cour_register_helper |  | yes | **open** |
 | cour_rem_addr_req |  | yes | **open** |
 | cour_reset_uid |  | yes | **open** |
-| cour_retrieve_item |  | yes | **open** |
 | Cour_Retrieve_Item |  | yes | **open** |
+| cour_retrieve_item |  | yes | **open** |
 | cour_send_call |  | yes | **open** |
 | cour_send_call_get_ret |  | yes | **open** |
 | cour_send_noproc_return |  | yes | **open** |
@@ -2557,8 +2557,8 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | FetchExtAttribute |  | yes | **open** |
 | FileDate |  | yes | **open** |
 | FileDirName |  | yes | **open** |
-| FileExists |  | yes | **open** |
 | fileExists |  | yes | **open** |
+| FileExists |  | yes | **open** |
 | FileIDToAttr |  | yes | **open** |
 | FileInUse |  | yes | **open** |
 | FileNameFromPathname |  | yes | **open** |

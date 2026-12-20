@@ -44,7 +44,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | CHMailer | DistSvcConfig/CHServer | 25 | src/chs, src/xns/clearinghouse.rs | **open** |
 | CHMiscPolicyControls | DistSvcConfig/CHServer | 6 | src/chs, src/xns/clearinghouse.rs | **open** |
 | CHNetMgtCourierImpl | DistSvcConfig/CHServer | 17 | src/chs, src/xns/clearinghouse.rs | **open** |
-| CHNetMgtServerImpl | DistSvcConfig/CHServer | 20 | src/chs, src/xns/clearinghouse.rs | **open** |
+| CHNetMgtServerImpl | DistSvcConfig/CHServer | 20 | src/chs, src/xns/clearinghouse.rs | read (program 142: CHPolicy remote control; not served (no CHPolicy, no client)) |
 | CHObjectHandler | DistSvcConfig/CHServer | 52 | src/chs, src/xns/clearinghouse.rs | **open** |
 | CHObjectHandlerGroups | DistSvcConfig/CHServer | 48 | src/chs, src/xns/clearinghouse.rs | **open** |
 | CHPolicyImpl | DistSvcConfig/CHServer | 51 | src/chs, src/xns/clearinghouse.rs | **open** |
@@ -159,20 +159,20 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | SerializedFile8Impl | ServicesBaseConfig/Filing5Stub | 18 | src/xns/client/filing.rs | **open** |
 | SharedKeysNamesImpl | ServicesBaseConfig/AuthStub | 1 | src/xns/client.rs | **open** |
 | StubImpl | ServicesBaseConfig/CHStub | 33 | src/xns/client/clearinghouse.rs | **open** |
-| TimerTomP | ServicesBaseConfig/TomStub | 3 | src/xns/client.rs | **open** |
-| TomPImpl | ServicesBaseConfig/TomStub | 43 | src/xns/client.rs | **open** |
+| TimerTomP | ServicesBaseConfig/TomStub | 3 | src/xns/client.rs | read (the one TomP object, "Timer") |
+| TomPImpl | ServicesBaseConfig/TomStub | 43 | src/xns/client.rs | read (program 35 decoded; not served (no client)) |
 
-## ESR (0/7)
+## ESR (5/7)
 
 | Module | Configuration | Entries | Drongo | Status |
 |---|---|---|---|---|
-| ESRImpl | ESRConfig | 45 | none yet | **open** |
-| ESRRegisterClient | ESRConfig | 14 | none yet | **open** |
-| ESRRegisterServer | ESRConfig | 20 | none yet | **open** |
-| ESRRegisterSupport | ESRConfig | 13 | none yet | **open** |
-| ESRStableDataImpl | ESRConfig | 5 | none yet | **open** |
-| ESRTransmitClient | ESRConfig | 11 | none yet | **open** |
-| ESRTransmitServer | ESRConfig | 13 | none yet | **open** |
+| ESRImpl | ESRConfig | 45 | none yet | checked (recipient store limits and keys (src/esr.rs tests)) |
+| ESRRegisterClient | ESRConfig | 14 | none yet | checked (Server Monitor registers with 139 (exec/sms.rs tests)) |
+| ESRRegisterServer | ESRConfig | 20 | none yet | checked (program 139 v0 (src/xns/esr.rs tests)) |
+| ESRRegisterSupport | ESRConfig | 13 | none yet | checked (program 139 descriptions) |
+| ESRStableDataImpl | ESRConfig | 5 | none yet | read (EventRecipients.database; Drongo keeps esr/config.db) |
+| ESRTransmitClient | ESRConfig | 11 | none yet | read (Drongo sends no 140 reports yet (IRS payload meanings unsettled)) |
+| ESRTransmitServer | ESRConfig | 13 | none yet | checked (program 140 v0 Notify) |
 
 ## Executive (1/38)
 
@@ -217,7 +217,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | XC82ToStandardImpl | ServicesBaseConfig/NSStringConvertConfig | 2 | src/exec | **open** |
 | XFormatSCSImpl | ServicesBaseConfig/NSStringConfig | 4 | src/exec | **open** |
 
-## External Communication (0/127)
+## External Communication (7/127)
 
 | Module | Configuration | Entries | Drongo | Status |
 |---|---|---|---|---|
@@ -266,7 +266,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | ECSOperatorCommandImpl1 | ECServiceConfig | 16 | src/ecs.rs, src/exec/ecs.rs | **open** |
 | ECSOperatorCommandImpl2 | ECServiceConfig | 30 | src/ecs.rs, src/exec/ecs.rs | **open** |
 | ECSOperatorCommandImpl3 | ECServiceConfig | 24 | src/ecs.rs, src/exec/ecs.rs | **open** |
-| ECSOperatorCommandImpl4 | ECServiceConfig | 15 | src/ecs.rs, src/exec/ecs.rs | **open** |
+| ECSOperatorCommandImpl4 | ECServiceConfig | 15 | src/ecs.rs, src/exec/ecs.rs | checked (Show RS232C Port Statistics) |
 | ECSOperatorCommandImpl5 | ECServiceConfig | 15 | src/ecs.rs, src/exec/ecs.rs | **open** |
 | ECSOperatorMonitor | ECServiceConfig | 1 | src/ecs.rs, src/exec/ecs.rs | **open** |
 | ECSOperatorPrivImpl | ECServiceConfig | 19 | src/ecs.rs, src/exec/ecs.rs | **open** |
@@ -280,16 +280,16 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | FujiHostMessagesImpl | ECServiceConfig | 2 | src/ecs.rs, src/exec/ecs.rs | **open** |
 | FujiHostPrivateImpl | ECServiceConfig | 16 | src/ecs.rs, src/exec/ecs.rs | **open** |
 | FujiHostStableDataImpl | ECServiceConfig | 30 | src/ecs.rs, src/exec/ecs.rs | **open** |
-| FujiHostSvcUserInterfaceImpl | ECServiceConfig | 59 | src/ecs.rs, src/exec/ecs.rs | **open** |
-| FujiHostSvcUtilitiesImpl | ECServiceConfig | 35 | src/ecs.rs, src/exec/ecs.rs | **open** |
+| FujiHostSvcUserInterfaceImpl | ECServiceConfig | 59 | src/ecs.rs, src/exec/ecs.rs | checked (Fujitsu/Hitachi/NEC/Univac host commands) |
+| FujiHostSvcUtilitiesImpl | ECServiceConfig | 35 | src/ecs.rs, src/exec/ecs.rs | checked (types 10029-10032, property 60) |
 | GateFramerInstance | RS232CCommon/GateStreamBSCDriver | 30 | src/ecs.rs | **open** |
 | GateStreamMgr | RS232CCommon/GateStreamMisc | 39 | src/ecs.rs | **open** |
 | GateStreamMgrInstance | RS232CCommon/GateStreamMisc | 13 | src/ecs.rs | **open** |
 | GateStreamParametersImpl | RS232CCommon/GateDrivers | 3 | src/ecs.rs | **open** |
 | GateTeletype | RS232CCommon/GateStreamMisc | 15 | src/ecs.rs | **open** |
 | IBMHostMessagesImpl | ECServiceConfig | 2 | src/ecs.rs, src/exec/ecs.rs | **open** |
-| IBMHostSvcUserInterfaceImpl | ECServiceConfig | 32 | src/ecs.rs, src/exec/ecs.rs | **open** |
-| IBMHostSvcUtilitiesImpl | ECServiceConfig | 37 | src/ecs.rs, src/exec/ecs.rs | **open** |
+| IBMHostSvcUserInterfaceImpl | ECServiceConfig | 32 | src/ecs.rs, src/exec/ecs.rs | checked (IBM 3270 host commands (exec/ecs/hosts tests)) |
+| IBMHostSvcUtilitiesImpl | ECServiceConfig | 37 | src/ecs.rs, src/exec/ecs.rs | checked (ibm3270HostData 20002 layout) |
 | IbmHostStableDataImpl | ECServiceConfig | 30 | src/ecs.rs, src/exec/ecs.rs | **open** |
 | ModemInitializeImpl | RS232CCommon | 12 | src/ecs.rs | **open** |
 | MultiIndividualRS232CHeadDLionImpl1 | CIUMultiRS232CHeads/MultiRS232CIOHeadsDLion | 33 | n/a (CIU hardware) | **open** |
@@ -308,8 +308,8 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | RS366HeadDLion | CIURS232CHeadsDLion/RS232CIOHeadsDLion | 6 | n/a (RS232C hardware) | **open** |
 | RS366SubDriver | CIURS232CHeadsDLion/RS232CIOHeadsDLion | 4 | n/a (RS232C hardware) | **open** |
 | RSTransducerInstance | RS232CCommon/GateStreamMisc | 40 | src/ecs.rs | **open** |
-| RemoteLineMonitorServer | RS232CCommon/RemoteLineMonitorService | 28 | src/ecs.rs | **open** |
-| RemoteLineMonitorSupport | RS232CCommon/RemoteLineMonitorService | 7 | src/ecs.rs | **open** |
+| RemoteLineMonitorServer | RS232CCommon/RemoteLineMonitorService | 28 | src/ecs.rs | read (program 49 decoded; not served (no lines)) |
+| RemoteLineMonitorSupport | RS232CCommon/RemoteLineMonitorService | 7 | src/ecs.rs | read (program 49 descriptions) |
 | SDLCDriverImpl | RS232CCommon/SNADriver | 65 | src/ecs.rs | **open** |
 | SNA3270NetMgtImpl | RS232CCommon/SNADriver | 5 | src/ecs.rs | **open** |
 | SNABufferImpl | RS232CCommon/SNADriver | 9 | src/ecs.rs | **open** |
@@ -328,8 +328,8 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | ShowPortMessagesImpl | RS232CCommon/RS232CMisc | 2 | src/ecs.rs | **open** |
 | SiemensHostMessagesImpl | ECServiceConfig | 2 | src/ecs.rs, src/exec/ecs.rs | **open** |
 | SiemensHostStableDataImpl | ECServiceConfig | 30 | src/ecs.rs, src/exec/ecs.rs | **open** |
-| SiemensHostSvcUserInterfaceImpl | ECServiceConfig | 29 | src/ecs.rs, src/exec/ecs.rs | **open** |
-| SiemensHostSvcUtilitiesImpl | ECServiceConfig | 35 | src/ecs.rs, src/exec/ecs.rs | **open** |
+| SiemensHostSvcUserInterfaceImpl | ECServiceConfig | 29 | src/ecs.rs, src/exec/ecs.rs | checked (Siemens 9750 host commands) |
+| SiemensHostSvcUtilitiesImpl | ECServiceConfig | 35 | src/ecs.rs, src/exec/ecs.rs | checked (siemens9750HostData 20003 layout) |
 | SiemensMSV1DriverImpl | RS232CCommon/GateStreamMSV1Driver | 28 | src/ecs.rs | **open** |
 | SiemensMuxImpl | RS232CCommon/GateStreamMSV1Driver | 32 | src/ecs.rs | **open** |
 | SiemensSelectPollImpl | RS232CCommon/GateStreamMSV1Driver | 18 | src/ecs.rs | **open** |
@@ -428,7 +428,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | MSLookupsImpl | DistSvcConfig/MSCommandConfig | 57 | src/exec/ms.rs, src/mail | **open** |
 | MSMessageKeysImpl | DistSvcConfig/MSCommandConfig | 6 | src/exec/ms.rs, src/mail | **open** |
 | MSMessageMgtImpl | DistSvcConfig/MSTransportConfig | 41 | src/mail.rs, src/xns/mail.rs | **open** |
-| MSNetMgtCourierImpl | DistSvcConfig/MSCommandConfig | 68 | src/exec/ms.rs, src/mail | **open** |
+| MSNetMgtCourierImpl | DistSvcConfig/MSCommandConfig | 68 | src/exec/ms.rs, src/mail | read (program 135 v2 layouts recorded (SDS 14 GVDS); not served (no client)) |
 | MSPatternsImpl | MailStubConfig | 9 | src/xns/mail.rs | **open** |
 | MSPolicyImpl | DistSvcConfig/MSTransportConfig | 31 | src/mail.rs, src/xns/mail.rs | checked (willingness formula (Drongo at no load)) |
 | MSQueueImpl | DistSvcConfig/MSTransportConfig | 29 | src/mail.rs, src/xns/mail.rs | **open** |
@@ -635,7 +635,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | GreeterMessagesImpl | GreeterConfig | 2 | src/xns/gap.rs, src/exec | **open** |
 | GreeterUserImpl | GreeterConfig | 31 | src/xns/gap.rs, src/exec | **open** |
 
-## Server (4/99)
+## Server (7/99)
 
 | Module | Configuration | Entries | Drongo | Status |
 |---|---|---|---|---|
@@ -691,11 +691,11 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | NetMgtClientImpl | ServicesBaseConfig/NetMgtClientConfig | 4 | src/xns/client.rs | checked (Create program 30 version 0; poll call) |
 | NetMgtServiceImplA | ServicesBaseConfig/NetMgtServiceConfig | 19 | src/exec (statistics commands) | checked (Courier program 30 v0 export and dispatcher table) |
 | NetMgtServiceImplB | ServicesBaseConfig/NetMgtServiceConfig | 13 | src/exec (statistics commands) | read (procedures 1 and 2 served; 3, 6-8, 13, 14, 18 not) |
-| NetMgtServiceImplC | ServicesBaseConfig/NetMgtServiceConfig | 12 | src/exec (statistics commands) | **open** |
-| NetMgtServiceImplD | ServicesBaseConfig/NetMgtServiceConfig | 19 | src/exec (statistics commands) | **open** |
-| NetMgtServiceImplE | ServicesBaseConfig/NetMgtServiceConfig | 10 | src/exec (statistics commands) | **open** |
-| NetMgtServiceSupportImpl | ServicesBaseConfig/NetMgtServiceConfig | 9 | src/exec (statistics commands) | **open** |
-| NetMgtSupport | ServicesBaseConfig/NetMgtServiceConfig | 34 | src/exec (statistics commands) | **open** |
+| NetMgtServiceImplC | ServicesBaseConfig/NetMgtServiceConfig | 12 | src/exec (statistics commands) | read (procedures 15-17 (program load), 8010 only; not served) |
+| NetMgtServiceImplD | ServicesBaseConfig/NetMgtServiceConfig | 19 | src/exec (statistics commands) | checked (procedures 21-24 served; 10-12 reports read, not served) |
+| NetMgtServiceImplE | ServicesBaseConfig/NetMgtServiceConfig | 10 | src/exec (statistics commands) | checked (procedures 21-24 (netmgt tests)) |
+| NetMgtServiceSupportImpl | ServicesBaseConfig/NetMgtServiceConfig | 9 | src/exec (statistics commands) | read (support for program 30) |
+| NetMgtSupport | ServicesBaseConfig/NetMgtServiceConfig | 34 | src/exec (statistics commands) | checked (result descriptions) |
 | OptionFileImpl | ServicesBaseConfig/PFConfig | 17 | src/volumes.rs | **open** |
 | OptionFileTextImpl | ServicesBaseConfig/PFConfig | 27 | src/volumes.rs | **open** |
 | PilotErrorMessagesImpl | ServicesBaseConfig/ServicesErrorConfig | 3 | src/server.rs | **open** |
@@ -709,7 +709,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | SegmentOpsImpl | ServicesBaseConfig/ClientOpsConfig | 43 | src/server.rs | **open** |
 | SelfRegImpl | ServicesBaseConfig/SelfRegConfig | 43 | src/server.rs (register_server) | read (self-registered properties: 4, 10066, 8, own property with description) |
 | SelfRegMessagesImpl | ServicesBaseConfig/SelfRegConfig | 3 | src/server.rs (register_server) | **open** |
-| ServerInfoImpl | ServicesBaseConfig/NetMgtClientConfig | 20 | src/xns/client.rs | **open** |
+| ServerInfoImpl | ServicesBaseConfig/NetMgtClientConfig | 20 | src/xns/client.rs | read (client of 1-8, 18, 21-24) |
 | ServerLogImpl | DistSvcConfig/LogConfig | 20 | src/server.rs (log) | read (log file format, logging on/off, observers and start pages (LogWatch)) |
 | ServerLogWatchImpl | DistSvcConfig/LogConfig | 8 | src/server.rs (log) | read (activity-character watchers (LogWatch kind 1; Drongo writes none)) |
 | ServiceDomainNamesImpl | ServicesBaseConfig/MessageConfig | 1 | src/exec | **open** |
@@ -739,12 +739,12 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | XTimeImpl | ServicesBaseConfig/BWSComSoftConfig | 12 | src/server.rs | **open** |
 | XTimeImplB | ServicesBaseConfig/BWSComSoftConfig | 27 | src/server.rs | **open** |
 
-## Server Monitor (1/12)
+## Server Monitor (2/12)
 
 | Module | Configuration | Entries | Drongo | Status |
 |---|---|---|---|---|
 | AsynMessagesImpl | SMServiceConfig/ServerMonitorConfig | 16 | none yet | read (exports Courier program 34 (events, immediate notices; not built)) |
-| SMEventsIRSImpl | SMServiceConfig | 3 | none yet | **open** |
+| SMEventsIRSImpl | SMServiceConfig | 3 | none yet | read (IRS event record (19 words); field meanings inferred) |
 | SMFunXMessagesImpl | SMServiceConfig/ServerMonitorConfig | 4 | none yet | **open** |
 | SMOperatorImpl | SMServiceConfig/SMOperatorConfig | 68 | none yet | read (commands and prompts from SMS.messages (Drongo sms)) |
 | SMOperatorSupport | SMServiceConfig/SMOperatorConfig | 31 | none yet | **open** |
@@ -752,7 +752,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | SMXMessagesImplA | SMServiceConfig/SMOperatorConfig | 4 | none yet | **open** |
 | SMXMessagesImplB | SMServiceConfig/SMOperatorConfig | 2 | none yet | **open** |
 | ServerMonitorImpl | SMServiceConfig/ServerMonitorConfig | 50 | none yet | checked (poll by Network Management procedure 1; poll states (entry 23); Last restart) |
-| ServerMonitorNotify | SMServiceConfig/ServerMonitorConfig | 16 | none yet | **open** |
+| ServerMonitorNotify | SMServiceConfig/ServerMonitorConfig | 16 | none yet | checked (IRS event notice lines (src/xns/esr.rs tests)) |
 | ServerMonitorSDF | ServerMonitorSDF | 2 | none yet | **open** |
 | ServerMonitorSupport | SMServiceConfig/ServerMonitorConfig | 14 | none yet | **open** |
 
@@ -761,17 +761,17 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | Module | Configuration | Entries | Drongo | Status |
 |---|---|---|---|---|
 | CIUTestImpl | DiagnosticsConfig | 7 | src/exec/test.rs | **open** |
-| DiagClient | DiagnosticsConfig/CommDiagClient | 28 | src/exec/test.rs | **open** |
+| DiagClient | DiagnosticsConfig/CommDiagClient | 28 | src/exec/test.rs | read (program 51 decoded; not served) |
 | DiagDescriptions | DiagnosticsConfig/CommDiagClient | 22 | src/exec/test.rs | **open** |
 | DiagDescriptions | DiagnosticsConfig/CommDiagServer | 22 | src/exec/test.rs | **open** |
 | DiagMessageImplA | DiagnosticsConfig | 9 | src/exec/test.rs | **open** |
 | DiagMessageImplB | DiagnosticsConfig | 4 | src/exec/test.rs | **open** |
 | DiagSDF | DiagnosticsConfig | 3 | src/exec/test.rs | **open** |
-| DiagServer | DiagnosticsConfig/CommDiagServer | 24 | src/exec/test.rs | **open** |
-| DiagnosticsImpl | DiagnosticsConfig | 17 | src/exec/test.rs | **open** |
+| DiagServer | DiagnosticsConfig/CommDiagServer | 24 | src/exec/test.rs | read (program 50 decoded; not served) |
+| DiagnosticsImpl | DiagnosticsConfig | 17 | src/exec/test.rs | read (Test commands registered; Terminal is Drongos) |
 | DialerTestImpl | DiagnosticsConfig | 5 | src/exec/test.rs | **open** |
 | EchoTestImpl | DiagnosticsConfig | 22 | src/exec/test.rs | **open** |
-| EtherDiagEchoImpl | DiagnosticsConfig/CommDiagServer | 20 | src/exec/test.rs | **open** |
+| EtherDiagEchoImpl | DiagnosticsConfig/CommDiagServer | 20 | src/exec/test.rs | read (echo test and Ethernet statistics workers) |
 | FloppyOnlineDiagnosticsImpl | DiagnosticsConfig/OnlineDiagnosticsConfig | 46 | src/exec/test.rs | **open** |
 | FloppyTestImpl | DiagnosticsConfig | 15 | src/exec/test.rs | **open** |
 | FloppyTestSupportImpl | DiagnosticsConfig | 5 | src/exec/test.rs | **open** |
@@ -779,7 +779,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | ListServersImpl | DiagnosticsConfig | 8 | src/exec/test.rs | **open** |
 | OnlineKeyboardDiscriptionsImpl | DiagnosticsConfig/OnlineDiagnosticsConfig | 1 | src/exec/test.rs | **open** |
 | OnlineKeyboardDisplayDiagImpl | DiagnosticsConfig/OnlineDiagnosticsConfig | 16 | src/exec/test.rs | **open** |
-| RS232CDiagnosticImpl | DiagnosticsConfig/CommDiagServer | 22 | src/exec/test.rs | **open** |
+| RS232CDiagnosticImpl | DiagnosticsConfig/CommDiagServer | 22 | src/exec/test.rs | read (RS-232-C and dialer tests; no hardware) |
 | RS232CTestImpl | DiagnosticsConfig | 24 | src/exec/test.rs | **open** |
 | ShowEtherStatImpl | DiagnosticsConfig | 13 | src/exec/test.rs | **open** |
 
