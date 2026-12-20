@@ -136,12 +136,13 @@ pub struct Agent {
 
 impl Agent {
     /// The verifier a server returns for strong credentials: the
-    /// client's time plus one, sealed again with the conversation key
-    /// (SDS FS_Logon); None for simple credentials.
+    /// client's ticks plus one, carrying into its time, sealed again
+    /// with the conversation key (SDS ProcessStrongAuth); None for
+    /// simple credentials.
     pub fn reply_verifier(&self, dir: &Directory) -> Option<Vec<u16>> {
         let (ck, mut stamp) = (self.conversation?, self.stamp?);
-        let at = u32::from_be_bytes([stamp[0], stamp[1], stamp[2], stamp[3]]).wrapping_add(1);
-        stamp[..4].copy_from_slice(&at.to_be_bytes());
+        let ticks = u64::from_be_bytes(stamp).wrapping_add(1);
+        stamp = ticks.to_be_bytes();
         for (s, p) in stamp.iter_mut().zip(dir.address.host) {
             *s ^= p;
         }

@@ -9,7 +9,7 @@ SPACE_expand	checked	(9ef9afe)
 CR_expand	read
 check_for_forbidden_attributes	checked	per-procedure tables (filing::forbidden)
 check_session	checked	token only, verifier not checked; 3000 s idle (set_continuance_timer)
-FS_Logon	checked	unknown volume serviceUnavailable; strong verifier 36000 s, time+1 returned
+FS_Logon	checked	unknown volume serviceUnavailable; strong verifier 36000 s, ticks+1 returned (carry into time)
 ProcessStrongAuth	checked	credentialsExpired, verifierExpired past-only, reply verifier
 ProcessSimpleAuth	read	Auth service check, distinguished name
 FS_Continue	checked	600 s

@@ -5,7 +5,7 @@
 //!
 //! Every call but Logon carries a session (three words the server made,
 //! then a verifier) and every result but Logoff's ends with a verifier:
-//! empty for simple credentials, the caller's time plus one sealed with
+//! empty for simple credentials, the caller's ticks plus one sealed with
 //! the conversation key for strong ones.  The procedures:
 //!
 //! | # | Drongo's name | arguments | results |

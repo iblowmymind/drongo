@@ -515,7 +515,7 @@ Drongo: src/xns/filing
 | FS_GetControls | yes | yes | checked (access control = caller's rights) |
 | FS_List | yes | yes | checked (read on directory, immediate only, unreadable subdirectories skipped) |
 | FS_Logoff | yes | yes | **open** |
-| FS_Logon | yes | yes | checked (unknown volume serviceUnavailable; strong verifier 36000 s, time+1 returned) |
+| FS_Logon | yes | yes | checked (unknown volume serviceUnavailable; strong verifier 36000 s, ticks+1 returned (carry into time)) |
 | FS_Move | yes | yes | checked (fileInUse, rights, loop) |
 | FS_Open | yes | yes | checked (missing fileID, directoryRequired, fileID/name/pathname order, locks fileInUse) |
 | FS_Replace | yes | yes | checked (forbidden, immediate only, write, created and modified renewed) |
@@ -1613,7 +1613,7 @@ Drongo: src/xns/filing
 | FS_GetControls | yes | yes | checked (access control = caller's rights) |
 | FS_List | yes | yes | checked (read on directory, immediate only, unreadable subdirectories skipped) |
 | FS_Logoff | yes | yes | **open** |
-| FS_Logon | yes | yes | checked (unknown volume serviceUnavailable; strong verifier 36000 s, time+1 returned) |
+| FS_Logon | yes | yes | checked (unknown volume serviceUnavailable; strong verifier 36000 s, ticks+1 returned (carry into time)) |
 | FS_Move | yes | yes | checked (fileInUse, rights, loop) |
 | FS_Open | yes | yes | checked (missing fileID, directoryRequired, fileID/name/pathname order, locks fileInUse) |
 | FS_Replace | yes | yes | checked (forbidden, immediate only, write, created and modified renewed) |

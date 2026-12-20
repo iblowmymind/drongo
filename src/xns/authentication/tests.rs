@@ -179,10 +179,11 @@ fn a_verifier_ten_minutes_off_passes_later_ones_are_invalid_and_earlier_ones_exp
     assert_eq!(at(-3 * 24 * 3600), Err(Problem::VerifierInvalid));
 }
 
-/// The verifier a server returns is the client's time plus one, sealed
-/// with the conversation key as the client sealed its own.
+/// The verifier a server returns is the client's ticks plus one (SDS
+/// ProcessStrongAuth), sealed with the conversation key as the client
+/// sealed its own.
 #[test]
-fn the_returned_strong_verifier_is_the_clients_time_plus_one() {
+fn the_returned_strong_verifier_is_the_clients_ticks_plus_one() {
     let dir = directory();
     let c = strong(&dir, "John Smith", "secret", 0);
     let a = check(&dir, &c).unwrap();
@@ -192,9 +193,13 @@ fn the_returned_strong_verifier_is_the_clients_time_plus_one() {
         *s ^= h;
     }
     let sent = a.stamp.unwrap();
-    let t = |b: &Block| u32::from_be_bytes([b[0], b[1], b[2], b[3]]);
-    assert_eq!(t(&stamp), t(&sent) + 1);
-    assert_eq!(stamp[4..], sent[4..]);
+    assert_eq!(u64::from_be_bytes(stamp), u64::from_be_bytes(sent) + 1);
+    let carried = Agent { stamp: Some([0, 0, 0, 7, 0xff, 0xff, 0xff, 0xff]), ..a.clone() }.reply_verifier(&dir).unwrap();
+    let mut stamp = crypto::ecb_decrypt(&a.conversation.unwrap(), block(&carried).unwrap());
+    for (s, h) in stamp.iter_mut().zip(dir.address.host) {
+        *s ^= h;
+    }
+    assert_eq!(stamp, [0, 0, 0, 8, 0, 0, 0, 0], "ticks that wrap carry into the time");
     assert_eq!(Agent { name: None, conversation: None, stamp: None }.reply_verifier(&dir), None, "simple credentials echo theirs");
 }
 
