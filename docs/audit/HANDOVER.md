@@ -1,0 +1,115 @@
+# Code audit handover (2026-12-20)
+
+What the code audit of Drongo against the real Services code has done, what is left, and where
+everything it used lives. Read with `docs/COVERAGE.md` (the ledger: every row says checked, read,
+done, missing or open) and the other notes in `docs/audit/`.
+
+## Goal and rules
+
+- Every behaviour, protocol, procedure, error and timing of every Drongo service is checked at code
+  level against Services 11.2 (Mesa floppies), SDS 12 and SDS 14 (GVDS GlobalView apps and the
+  SCSX UNIX file server), the PARC archive and the GlobalView 2.3 sources, then fixed with a test
+  that fails without the fix, and recorded in `docs/COVERAGE.md`.
+- Keep compatibility with older clients (Filing 4, older Clearinghouse property numbers, Auth v1).
+- Out of scope: Services software options (licensing keys). Never copy the SDS file server's
+  master-key backdoor (a simple verifier of the single word 0x0F0F gives local admin).
+- Also deliberately not copied from SDS: filter type `none` evaluating TRUE, List count overrun
+  with depth > 1, ChangeControls with an invalid lock setting the timeout, the 3 s lock-retry sleeps.
+
+## State
+
+All audit commits are on main (up to e9f59b5), plus the owner's mail fixes 108ece9 and 83c6fac.
+Done in this pass, latest first:
+
+- Inbasket: deletions are kept per session and made permanent at MakePermanent or Logoff (83c6fac);
+  ChangeBodyPartsStatus deletes, RetrieveEnvelopes past the end answers an empty envelope (108ece9).
+  Checked against `Inbasket2.cr` and SDS 14 `RetrieveEnvelope`.
+- Filing 4 Serialize writes version 2 with Filing 4 attributes (sizes in pages), and version 2 files
+  deserialize through Filing 4's form (e9f59b5). SDS `GetSerInterpretedAttributes` lists:
+  v3 = [19, 23, 0, 2, 3, 16, 5, 9, 17], v2 = [19, 23, 0, 2, 3, 5, 9, 16, 26, 27, 17], directories
+  add [1, 20, 11, 28].
+- Interpress font masters whose character masks are an encrypted "Xerox/LCE" sequence (type 14)
+  report `Error::Encrypted` and still install from a floppy; printing falls back with a warning
+  (6567f29). 47 of 85 GVX CD type-4499 masters are encrypted; list in
+  `/mnt/project-files/audit-handoff/gvx-ip-fonts-encryption.tsv`.
+- Mail interserver (program 126) forwarded stream, SLName and stored message layout written down in
+  `docs/audit/mail-interserver.md` (ecd60d2). Not served yet.
+- Earlier: Filing 4/5 procedure by procedure vs SDS p10.v4/p10.v5/fsadm5 (`docs/audit/filing.md`),
+  deserialize keeps modifiedOn, host error mapping, Auth times and key rules, CH argument-before-rights
+  order, Time before 1968, Librarian and Adobe services, Executive line editor and prompts.
+
+## Continued 2026-12-20 (branch `claude/audit-mail-format`)
+
+- 1 done: old clients' Note as `ConvertBodyParts` builds it (every note, 8000 characters,
+  "[...]." once per cause) and forwarded headings as `AppendForwardedMessagesToNote` and
+  `FormatForwardedHeader` write them. Open: the Mail Service message file's words (not on the
+  CDs), the "Undeliverable Mail" default subject's condition.
+- 2 mostly done: program 126 served (QueryUp, SendCacheFlush, RemoteCreateMailbox, version 3
+  ForwardMessage delivered here); procedure numbers corrected (2 Forward, 3 RemoteCreate). Open:
+  version 2 ForwardMessage's arguments, and Drongo sending to another Mail Service
+  (`MSQueueReader`, `ForwardMsg`). See `docs/audit/mail-interserver.md`.
+- Sources: the five archives that fit the 11 MB limit were fetched from the Dunnock & Drongo
+  project Library (`audit-handoff/`); `decomp-svc11-sds12-sds14.tgz` and `xde5-projmgmt.tgz` are
+  too big to fetch that way.
+
+## What is left
+
+In the order I would do them (mail first, since GlobalView uses it now):
+
+1. **MSFormatConversionImplB**: forwarded headings and report texts (how the Mail Service rewrites
+   a message it forwards or reports on). Source: GVDS Common Software, `MSFormatConversionImplB`.
+2. **Mail interserver (126) send and accept.** Resume at "Not yet read" in
+   `docs/audit/mail-interserver.md`: `DoRemoteCreateMailbox`, result enumeration names, version 2
+   layouts (`MSInterserverBC`), when a server forwards rather than delivers
+   (`DoesRemoteWantOldVersion`, `MSQueueReader` routing). Then serve and send it, with tests.
+3. **Print**: password release key, medium check, printing instructions (GVDS Print,
+   `PSExecutive*.messages`, `PSCommandEImpl`). Optional: use an encrypted font's clear
+   character metrics for the fallback face's spacing (offered, not answered).
+4. **File Service**: Deserialize field by field against SDS `deserialize_main_file` (merges the bulk
+   attributes over the modification defaults, then the override attributes). Streaming >64 MiB on
+   Retrieve/Deserialize/ReplaceBytes is Network services' item (see project memory).
+5. **Authentication**: badKey for weak strong keys (check SDS/GVDS Auth key rules).
+6. **Clearinghouse**: CHReader details, internal procedures, `CHPolicyImpl`, replication between
+   servers; compare `Clearinghouse3_*` in scsx `Register` procedure by procedure.
+7. **Network management**: program 142 (CH, `CHNetMgtServerImpl`), 135 (Mail, `MSNetMgtCourierImpl`),
+   the rest of program 30 (Drongo serves 1 and 2), 35 (`TomPImpl`).
+8. **LogWatch** (program 32, GVDS native p32.v1), **ESR** (139/140, ESRConfig), **Server Monitor**
+   (34) procedures.
+9. **ECS**: host procedures (rows say "procedures not yet read"), SNA/BSC statistics;
+   `siemens9750HostData` layout from scsx `Register`.
+10. **49** remote line monitor, **50/51** diagnostics, the time surveyor, Services 11 Executive texts
+    and prompt help where only manual words are used.
+11. Cannot be done (no code anywhere): X.400 gateway commands, 850/860 Memorywriter, FPS
+    formatting, SNA/X.25, IRS/RBS/ITS internals (manual-sourced).
+
+## Where the sources are
+
+The container's `/home/user/ref` is gone with the container. Everything needed is in project files
+`/mnt/project-files/audit-handoff/` (see its `README.md`):
+
+- `decomp-svc11-sds12-sds14.tgz`: mesatools info/dis of Services 11.2 BCDs, gvxtranslate C of SDS.
+- `ghidra/dec14-gvds.tgz`: GVDS SDS 14 decompiled, interface calls named (`elfN.r.c`); tools also in
+  `tools/gvds/` (how-to `docs/audit/gvds.md`; Ghidra 11.4.2 headless).
+- `gvds-carved-sds12-sds14.tgz`, `gvds-messages/`: carved objects and Print/Services message texts.
+- `fsdec-scsx-file-server.tgz`: SDS file server p10.v5/p10.v4/fsadm5 decompiled (SPARC `unimp`
+  words patched to nop first, `notes.md` has the findings).
+- `sds14-c-and-txt.tgz`, `svc11-binaries-and-messages.tgz`, `xde5-projmgmt.tgz`.
+- Scripts: `ann.py` (objdump with strings), `orgpw.py` (Services org password), `dn.sh`/`st.sh`
+  (Dunnock harness for the live Services 11.2 server), `regionstr.py`, `dmk2imd.py`, `xprobe.py`.
+- GlobalView 2.3 Mesa sources: the owner's `fx_sources.zip` (CR line ends; `tr '\r' '\n'`).
+  Courier client notes: APilot `Courier.mesa`; Filing client `AServices/NSFileCourierClientImpl`.
+- PARC archive `.cr` files: Inbasket2, MailTransport5, MailFormat3, Filing5, Printing3, CHOps3,
+  Adobe2 (`<dir>/.index.html`, files `<name>%21<v>`).
+- Original media: bitsavers `bits/Xerox/Services/Services_11.2_imd.zip`,
+  `bits/Xerox/XSoft/GVX/` (SDS 14 ISO, GVX 1.0 ISO with p10.v4/p10.v5 and InterpressPrinterFonts).
+
+## Reading tips
+
+- GVX Courier notes by byte offset: +8 site, +0x10 CARDINAL, +0x18 enumeration, +0x1c LONG
+  CARDINAL, +0x24 BOOLEAN, +0x28 record, +0x2c choice tag, +0x38 bytes, +0x3c sequence, +0x44
+  disjoint data. Interface item k = offset/4 - 4.
+- Services 11.2 Mesa has no symbols: find the module in GVDS SDS 14 (named) first, then confirm in
+  the BCD. Mesa GMT = Xerox seconds; 0x7E059280 is the 1968 epoch.
+- CH internal result codes map to Courier problems by range (1-5, 70 CallError; 10-16 Argument;
+  20-21 Property; 30-33 Update; 50 WrongServer; 60-65 Auth).
+- Checks before each commit: `cargo clippy --all-targets -- -D warnings`, `cargo test --lib --bins`.
