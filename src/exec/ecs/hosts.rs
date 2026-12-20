@@ -160,11 +160,13 @@ fn number<T: std::str::FromStr + std::fmt::Display + PartialOrd + Copy>(s: &mut 
 fn ask_controller(s: &mut Session, f: Family, bsc: bool, dial_up: bool, was: &Controller) -> Result<Option<Controller>, Stop> {
     loop {
         let mut c = was.clone();
-        // A switched SDLC line names its controller by XID (IBM's, and
-        // Fujitsu's, which ask for it too).
-        if dial_up && matches!(f, Family::Ibm3270 | Family::Fujitsu6650) {
+        // A switched SDLC line names its controller by XID.  The later
+        // families share FujiHostPrivateImpl's prompt (entry 5), which is
+        // the Fujitsu 6651's for all four.
+        if dial_up {
+            let named = if f.western() { f } else { Family::Fujitsu6650 };
             c.xid = loop {
-                let x = s.ask_default(&format!("Enter {}'s XID", controller(f)), &was.xid)?;
+                let x = s.ask_default(&format!("Enter {}'s XID", controller(named)), &was.xid)?;
                 if hosts::xid_ok(x.trim()) {
                     break x.trim().to_ascii_uppercase();
                 }
@@ -193,7 +195,10 @@ fn ask_controller(s: &mut Session, f: Family, bsc: bool, dial_up: bool, was: &Co
             let i = s.choose_default(&format!("Size of buffers to {}", kind(f)), &sizes, BSC_BUFFERS.iter().position(|b| *b == was.buffer))?;
             BSC_BUFFERS[i]
         } else {
-            number(s, &format!("Enter the size of buffers to {} (60-512)", kind(f)), BUFFERS, was.buffer)?
+            // The later families' SDLC prompt names the Hitachi 560 host
+            // for all four (FujiHostPrivateImpl entries 11 and 12).
+            let named = if f.western() { f } else { Family::Hitachi560 };
+            number(s, &format!("Enter the size of buffers to {} (60-512)", kind(named)), BUFFERS, was.buffer)?
         };
         c.ports = number(s, &format!("Enter the number of ports on the emulated {} Controller (1-8)", f.controller()), PORTS, was.ports)?;
         c.access = vec![String::new(); usize::from(c.ports)];
@@ -267,7 +272,9 @@ fn ask_host(s: &mut Session, f: Family, was: Option<&Host>) -> Result<Option<Hos
     let description = s.ask_default("Description", was.map_or("", |h| h.description.as_str()))?;
     let Some(port) = choose_port(s, f, was.map(|h| h.port.as_str()))? else { return Ok(None) };
     let bsc = port.usage == BSC;
-    let phone = if !bsc && s.confirm("Is this a dial-up line?")? {
+    // Siemens asks no dial-up question (SiemensHostSvcUserInterfaceImpl
+    // entry 5 goes from the port to the controllers), nor does a BSC line.
+    let phone = if !bsc && f != Family::Siemens9750 && s.confirm("Is this a dial-up line?")? {
         loop {
             let p = s.ask_default("Enter the phone number to be dialed", was.map_or("", |h| h.phone.as_str()))?;
             if hosts::phone_ok(p.trim()) {

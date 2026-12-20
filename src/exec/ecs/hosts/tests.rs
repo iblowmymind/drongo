@@ -180,7 +180,7 @@ fn a_siemens_9750_host_takes_addresses_0_to_7_one_buffer_size_and_is_registered_
     // Munich, through Msv, leased: a controller at 5 (9 refused), 3 ports,
     // Marketing on port 0, English (US); another at 6 with 1 port,
     // Austrian.
-    let typed = "external communication service\radd siemens 9750 host\rMunich\rBS2000\r1\rn\r9\r5\r\r3\ry\rn\rMarketing\r\r\r9\ry\ry\r6\r\r1\rn\r1\ry\rn\ry\rn\rlist siemens 9750 hosts\rassign siemens 9750 default host\r1\r1\rdescribe rs232c port\r1\r";
+    let typed = "external communication service\radd siemens 9750 host\rMunich\rBS2000\r1\r9\r5\r\r3\ry\rn\rMarketing\r\r\r9\ry\ry\r6\r\r1\rn\r1\ry\rn\ry\rn\rlist siemens 9750 hosts\rassign siemens 9750 default host\r1\r1\rdescribe rs232c port\r1\r";
     let out = run(&srv, typed);
     for want in [
         "9\nPlease try again.\nEnter the Emulated 8171 Controller's address (0-7):",
@@ -191,7 +191,7 @@ fn a_siemens_9750_host_takes_addresses_0_to_7_one_buffer_size_and_is_registered_
     ] {
         assert!(out.contains(want), "{want:?} in {out}");
     }
-    assert!(!out.contains("XID") && !out.contains("(60-512)") && !out.contains("Link Type   SDLC/SNA"), "{out}");
+    assert!(!out.contains("XID") && !out.contains("(60-512)") && !out.contains("dial-up"), "{out}");
     let h = srv.ecs.host(Family::Siemens9750, "Munich:Drongo:Xerox").unwrap().unwrap();
     assert_eq!((h.controllers[0].address, h.controllers[0].buffer, h.controllers[1].address), (5, 256, 6));
 
@@ -257,4 +257,25 @@ fn change_chooses_the_host_keeps_its_name_and_starts_over_when_not_confirmed() {
     let out = run(&srv, "external communication service\radd ibm 3270 host\rTest\rT\r1\rn\r1\r265\r1\rn\r9\ry\rn\r\rn\r\r");
     assert_eq!(out.matches("Name:").count(), 2, "{out}");
     assert!(srv.ecs.host(Family::Ibm3270, "Test:Drongo:Xerox").unwrap().is_none());
+}
+
+#[test]
+fn the_later_families_ask_the_fujitsu_xid_and_the_hitachi_buffer_prompt_on_a_switched_line() {
+    let srv = server("univac");
+    srv.stop_service(Service::ExternalCommunication).unwrap();
+    // A Univac 50 port on local line 4, then a host dialed at 5551212:
+    // XID 0A1, address 3, buffers 300, 2 ports.
+    let typed = "external communication service\radd rs232c port\rUniLine\rUnivac\r10\r1\r4\rn\r1\r1\r1\r13\ry\rn\radd univac 50 host\rSperry\rUnivac host\r1\ry\r5551212\r0a1\r3\r300\r2\rn\r9\ry\rn\ry\rn\r";
+    let out = run(&srv, typed);
+    for want in [
+        "Enter Emulated 6651 Controller's XID",
+        "Enter the Emulated 50 Controller's address (1-255)",
+        "Enter the size of buffers to Hitachi 560 Host (60-512)",
+        "Enter the number of ports on the emulated 50 Controller (1-8)",
+        "Done.  Sperry (Univac 50 Host) added.",
+    ] {
+        assert!(out.contains(want), "{want:?} in {out}");
+    }
+    let h = srv.ecs.host(Family::Univac50, "Sperry:Drongo:Xerox").unwrap().unwrap();
+    assert_eq!((h.controllers[0].xid.as_str(), h.controllers[0].buffer), ("0A1", 300));
 }
