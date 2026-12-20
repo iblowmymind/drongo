@@ -20,8 +20,12 @@ after `SetOldParamRecord`. Arguments are a choice on the procedure (`DescribeArg
 | 2 RemoteCreateMailbox | [Name, NSAddr address, AuthPair] (`DescribeRemoteCreateArgs`) | enumeration | `DoRemoteCreateMailbox` |
 | 3 ForwardMessage | [Name, Name list (0x2c-byte record), AuthPair, XStream source] (`DescribeForwardArgs`) | enumeration | `DoForwardMessage` |
 
-(The procedure-to-name mapping is from the order of the `Do*` workers and the result shapes;
-to be confirmed from `ValidProcedureNumber` and the client `Call` sites.) AuthPair is
+`ValidProcedureNumber` takes procedures 0-3 in version 3 and 0-2 in version 2 (kept
+internally as 0x20-0x22); any other is NoSuchProcedure. The names come from the order of the
+`Do*` workers and the result shapes (QueryUp's worker sets the BOOLEAN result; SendCacheFlush
+has no result). The client (`QueryUp` P120) calls version 3 first, through
+`MailStubInternal.CallWithoutSession`, and falls back to `MSInterserverBC.QueryUpOldServer` (version
+2) when the server is an old one. AuthPair is
 MailCommonCourier's credentials and verifier. `DescribeSLInfo` (a forwarded message's
 envelope: [Name, LONG, Postmark, MessageID, CARDINAL, enumeration, BOOLEAN]) describes what
 travels in the stream.
