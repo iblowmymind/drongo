@@ -1452,3 +1452,61 @@ StableStorageImpl	n/a	stable storage
 StableStorageRestart	n/a	stable storage restart
 LKAMImpl	n/a	keyed access method (name hash, key pages)
 MSStarter	n/a	starter that loads the Mail Service configuration; SDS 14 mail runs on the UNIX side
+CHConvertSupport1	n/a	converts an older Clearinghouse database (object store versions 32095-32097) entry by entry at restart; Drongo keeps SQLite and reads old property numbers on the wire instead
+CHConvertSupport2	n/a	the conversion's store side (CHDBImpl, object directory); see CHConvertSupport1
+CHSAnnouncer	n/a	one procedure that calls CHSControl to announce the Clearinghouse Service to the Services Executive (Drongo: catalog)
+CHSMessagesBImpl	read	Clearinghouse Service message keys to ClearinghouseService.messages numbers (keys 0-39 from 0x1dd); texts used by Drongo's CHS context
+ChSvcAuthMessagesImpl	read	loads ClearinghouseService.messages (domain "ClearinghouseService") and maps Authentication problems to texts 1-29 (Drongo's CHS problem texts)
+ChSvcMessagesAImpl	read	CHS Executive message keys to texts (e.g. 134 -> 96 name characters, 186-202 the object type nouns 147-167)
+ChSvcMessagesCImpl	read	CHS Executive message key tables (continued)
+ChSvcAddOrChangeCIU	read	CHS context Add and Change Communication Interface Unit (registered in ChSvcTop beside Add User); Drongo registers CIUs from the ECS context only; CHS commands not built
+ChSvcAddOrChangeIBM3270Host	read	CHS context Add and Change IBM 3270 Host (Add another Emulated 3276 Controller, text 370); Drongo has these in the ECS context only; CHS commands not built
+ChSvcAddOrChangeRS232CPort	read	CHS context Add and Change RS232C Port (CIU port name text 343, line speed warnings 357, 364); Drongo has these in the ECS context only; CHS commands not built
+ChSvcQueries	checked	name prompts: controls, [ ] < > # , ; refused, * only in a pattern's first part, : refused in a first or last name; text 96 and the question again (test a_name_with_a_refused_character_is_asked_for_again)
+ClearinghouseSDF	read	service description: "Clearinghouse Service", configurations MailStubConfig, DistSvcConfig, CHSAnnouncer, CommSvcComSoft, SMStub, ESRConfig, messages ClearinghouseService.messages and EventRecipients.database (Drongo: catalog, esr)
+Compactor	n/a	heap compactor of the object store
+HeapStringImpl	n/a	strings kept in the virtual-memory heap
+PatternsImpl	read	* matching with case folded by XChar; a floating diacritic (set 0 codes 301B-317B, set 53B 300B-337B) is compared with the letter after it; Drongo matches decoded characters (same results for plain ASCII)
+VMIO	n/a	virtual-memory file page input and output
+XNameImpl	read	three-part names: make, copy (parts at most 20, 20 and 40, as chs::MAX_*), compare part by part, free
+InbasketExtrasImpl	n/a	client side of Inbasket (workstation and server-as-client calls through MailStubDispatcherImpl); Drongo serves Inbasket, checked against the server modules
+MSDatabaseConversionImpl	n/a	converts an older Mail Service database's queue files (MS.QInput, MS.QForward, MS.QPending, MS.Express, MS.PreGateway, MS.PostGWXNS1/2, MS.PostGWX4001/2) and mailbox table at restart
+MSMessageKeysImpl	read	the Mail Service Executive's texts (MailService.messages defaults): Drongo's Shutdown printed a literal \n between two of them, fixed (test shutdown_says_the_service_stopped_and_shutdown_finished_on_two_lines); Add/Delete/List Mailbox wording still Drongo's (COVERAGE)
+MSPatternsImpl	read	the mail stub's copy of PatternsImpl (same * matching and diacritic handling)
+MailErrorsForBackwardCompatibilityImpl	n/a	signals only (empty main body): Services 8 mail errors raised by MailStubSvs8vs10Impl
+MailStubSvs8vs10Impl	n/a	client side: maps Services 8 and 10 mail errors to each other and finds a user's Mail Services from mailboxes (31) through CHCommonLookups
+MailTransportExtrasImpl	n/a	client side of MailTransport (ServerPoll broadcast and expedited calls, Post with bulk data); Drongo serves MailTransport, checked against the server modules
+MailboxConversionImpl	n/a	converts an older Mail Service mailbox file (MS.Mailboxes) at restart
+RNameExtrasImpl	n/a	RName to and from strings for the client library
+XStreamImpl	n/a	client bulk data ("BulkDataTransfer") streams over Courier and SPP
+MGWBCImpl	read	Mail Gateway port data kept in the CIU stable data, older layout converted (role from links)
+MGWControlImplB	read	X.400 gateway message processing (P1, X.409, MailFormat), role from links; X.400 not built
+MGWExtInterfaceImplA	read	Mail Gateway commands (X.400 partners, message domains, ports; texts in MGWMessageKeysImpl); X.400 commands not built
+MGWExtInterfaceImplB	read	Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplC	read	address entry for the gateway commands ("Problem: Could not scan name or address", NSAP/X.121 conversion); not built
+MGWExtInterfaceImplD	read	Expunge Mail Gateway (MSRestart, CIU port data); Drongo's Expunge Mail Gateway uses the same texts
+MGWForwardingMapImpl	read	X.400 forwarding map (which partner routes a domain); not built
+MGWHayesImpl	read	Hayes dialer: init " &F &S1 S7=20 E1 Q0 &W", answer "S0=1 E0", results CONNECT (0600/1200/2400), NO CARRIER, BUSY, ERROR, NO DIALTONE, NO ANSWER; Drongo dials TCP or Hercules digits by design
+MGWLogImpl	read	gateway log lines (Observe Gateway Log: XNS and X.400 sent/received, reports, RTS associations); Drongo logs its own XNS gateway lines
+MGWMessageConversionImplA	read	X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplB	read	X.400 conversion helpers; not built
+MGWMessageConversionImplC	read	X.400 O/R name attributes (FreeFormName, TelephoneNumber, X121Address, TerminalID, UAIdentifier) to RNames; not built
+MGWMessageConversionImplD	read	XNS to X.400 P1 envelope conversion; not built
+MGWMessageConversionImplE	read	XNS to X.400 P2 heading conversion; not built
+MGWMessageConversionImplF	read	X.400 conversion of names and texts; not built
+MGWMessageConversionImplG	read	X.400 P2 body parts; not built
+MGWMessageConversionImplH	read	X.400 reports to XNS; not built
+MGWMessageKeysImpl	read	MailGateway.messages texts: Drongo's foreign gateway commands use them; the CH comment "Mail Gateway to <domain>:<org>" for routing entries noted
+MGWOSIControlImpl	read	OSI stack control for X.400 (ISO 8073, CLNP, X.25); not built
+MGWObjectImpl	read	gateway message objects (.x409 files); not built
+MGWOrgCacheImpl	read	cache of organizations from the Clearinghouse for gateway routing; not built
+MGWRTSImplA	read	X.400 RTS sending ("Sending message to", retry when RTS too busy); not built
+MGWRTSImplB	read	X.400 RTS receiving; not built
+MGWRTSImplC	read	X.400 messages spooled to files; not built
+MGWStreamImpl	read	dial-up XNS link: Hayes modem, HDLC, then a network stream (SPP); Drongo uses its own TCP framing by design
+MGWXNSBCImpl	read	XNS gateway transfer to an old (Services 8) Mail Service through MSFormatConversionImplB (new to old), MailTransport descriptions
+MGWXNSPolicyImpl	read	XNS gateway queue policy (when to call, MSPolicy load)
+MGWXNSQueueMgtImpl	read	XNS gateway queue entries and recipient lists (more than 1000 recipients refused: "unreasonable Recipient List")
+MGWXNSQueueReaderImpl	read	XNS gateway transfer: Courier MailTransport over the dial-up stream, old or new Mail Service at the other end, serialized-file contents only, refuses when the database is full
+P1Impl	read	X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P2Impl	read	X.400 P2 (interpersonal message) X.409 encoding and decoding; not built
