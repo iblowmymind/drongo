@@ -66,6 +66,12 @@ pub mod property {
     pub const USER_PASSWORD: u32 = 20101;
     /// The Services 10 Boot Service and others with no CHEntries name.
     pub const BOOT_SERVICE: u32 = 10025;
+    /// A Services server itself: Services 11.2 registers every server
+    /// with it (SelfRegImpl, called from NSNameImpl with 10024), and
+    /// GlobalView's Remote System Administration lists the objects that
+    /// have it in a domain's Network Management divider
+    /// (SetUpRSADivider). No CHEntries file names it.
+    pub const SERVER: u32 = 10024;
     /// Drongo's number for the Communications Monitoring Service, which
     /// Services 11 names but no CHEntries list numbers.
     pub const COMMUNICATIONS_MONITORING_SERVICE: u32 = 10026;

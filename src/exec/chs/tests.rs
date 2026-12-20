@@ -134,3 +134,23 @@ fn backup_keeps_the_database_in_the_clearinghouse_drawer_and_restore_brings_it_b
     assert!(srv.chs.distinguished(&crew).is_none(), "the group added after the backup is gone");
     assert!(srv.chs.check_password(&crate::chs::Name::new("Tom Sawyer", "Drongo", "Xerox"), "fence"), "the user and password are back");
 }
+
+/// Rule: a server registers itself with the server property (10024) and
+/// its description, as Services 11.2 SelfRegImpl does; GlobalView's
+/// Network Management divider lists servers by it, and so does List
+/// Servers.
+#[test]
+fn a_server_registers_as_a_server_with_its_description_and_list_servers_finds_it() {
+    let d = std::env::temp_dir().join(format!("drongo-chs-servers-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    let p = Prefix::open(&d).unwrap();
+    crate::genesis::for_tests(&p);
+    p.set("Network", "NetHub Address", "127.0.0.1:0").unwrap();
+    p.set("Server", "Server Description", "Building 35 server").unwrap();
+    let srv = Server::start(p).unwrap();
+    let me = crate::chs::Name::parse(&srv.name(), &crate::chs::Name::default());
+    let (_, item) = srv.chs.retrieve_item(&me, crate::chs::property::SERVER).expect("registered as a server");
+    assert_eq!(item, crate::chs::string_item("Building 35 server"));
+    let out = session(&srv, "clearinghouse\rlist servers\r\r");
+    assert!(out.contains(&me.object), "{out}");
+}

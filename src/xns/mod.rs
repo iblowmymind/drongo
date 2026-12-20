@@ -85,7 +85,7 @@ pub(crate) fn address_item(a: Addr) -> Vec<u16> {
 /// organization and domain, its object with its address and the services
 /// it offers, a strong key of its own, and the well-known names of the
 /// Authentication, Clearinghouse and (when it offers mail) Mail Services.  What is there already is brought up to date.
-pub fn register(db: &chs::Database, server: &Name, address: Addr, offered: Offered, description: &str) -> chs::Result<()> {
+pub fn register(db: &chs::Database, server: &Name, address: Addr, offered: Offered, description: &str, server_description: &str) -> chs::Result<()> {
     let mut names = vec![server.clone(), authentication::well_known(), authentication::clearinghouse_well_known()];
     if offered.mail {
         names.push(authentication::mail_well_known());
@@ -102,6 +102,7 @@ pub fn register(db: &chs::Database, server: &Name, address: Addr, offered: Offer
         db.set_item(n, property::AUTHENTICATION_SERVICE, &chs::string_item(description))?;
     }
     db.set_item(server, property::CLEARINGHOUSE_SERVICE, &chs::string_item(description))?;
+    db.set_item(server, property::SERVER, &chs::string_item(if server_description.is_empty() { description } else { server_description }))?;
     let services = [(offered.filing, property::FILE_SERVICE), (offered.printing, property::PRINT_SERVICE), (offered.mail, property::MAIL_SERVICE), (offered.communication, property::EXTERNAL_COMMUNICATIONS_SERVICE), (offered.routing, property::INTERNETWORK_ROUTING_SERVICE), (offered.terminal, property::INTERACTIVE_TERMINAL_SERVICE)];
     for (on, p) in services {
         if on {
@@ -286,14 +287,14 @@ impl Xns {
                 let db = Arc::new(chs::Database::memory(Name::new("", &domain, &organization)));
                 for a in s.accounts.iter().filter(|a| a.on && !a.user.trim().is_empty()) {
                     let user = Name::new(&user_object(a.user.trim()), &domain, &organization);
-                    let _ = register(&db, &server, address, offered, "").and_then(|()| add_user(&db, &user, &a.password, s.xns_filing.then_some(&server), &user.object));
+                    let _ = register(&db, &server, address, offered, "", "").and_then(|()| add_user(&db, &user, &a.password, s.xns_filing.then_some(&server), &user.object));
                 }
                 db
             }
         };
         // A failed registration leaves the database as it was; calls are
         // answered from what is there.
-        let _ = register(&db, &server, address, offered, &format!("{} Clearinghouse", server.object));
+        let _ = register(&db, &server, address, offered, &format!("{} Clearinghouse", server.object), &s.server_description);
         if s.xns_filing {
             for v in volumes.iter().filter(|v| !serves(v)) {
                 let _ = register_service(&db, &Name::parse(v, &server), address, property::FILE_SERVICE);

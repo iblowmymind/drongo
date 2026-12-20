@@ -245,6 +245,8 @@ pub struct Services {
     pub directory: Option<std::sync::Arc<crate::chs::Database>>,
     /// The server's object name in the Clearinghouse.
     pub server_object: String,
+    /// The server's description, as its Clearinghouse entry gives it.
+    pub server_description: String,
     /// Access lists and page limits of file drawers; a drawer with none
     /// is open to everyone without limit.
     pub drawer_policy: Vec<DrawerPolicy>,
@@ -344,6 +346,7 @@ impl Services {
             client_name: Some(get("client_name")).filter(|n| !n.trim().is_empty()).unwrap_or_else(|| "Workstation".into()),
             directory: None,
             server_object: DEFAULT_SERVER.into(),
+            server_description: String::new(),
             drawer_policy: Vec::new(),
             filing_activity: None,
             traces: None,

@@ -671,7 +671,7 @@ fn list_workstations(s: &mut Session) -> Outcome {
 }
 
 fn list_servers(s: &mut Session) -> Outcome {
-    list_with(s, property::ADDRESS_LIST, "Server")
+    list_with(s, property::SERVER, "Server")
 }
 
 fn list_clearinghouses(s: &mut Session) -> Outcome {

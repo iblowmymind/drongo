@@ -10,7 +10,7 @@ pub(crate) fn directory_with(users: &[(&str, &str)], offered: Offered) -> Arc<Di
     let db = Arc::new(chs::Database::memory(Name::new("", "Dunnock", "Xerox")));
     let address = Addr { net: [0, 0, 0, 1], host: SERVER_MAC, socket: 5 };
     let server = Name::new("Dunnock", "Dunnock", "Xerox");
-    register(&db, &server, address, offered, "Dunnock").unwrap();
+    register(&db, &server, address, offered, "Dunnock", "").unwrap();
     for (u, p) in users {
         add_user(&db, &Name::new(u, "Dunnock", "Xerox"), p, None, u).unwrap();
     }

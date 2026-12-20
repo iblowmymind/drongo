@@ -946,6 +946,7 @@ impl Server {
             client_name: self.profile(PUP, "Client Name"),
             directory: Some(self.chs.clone()),
             server_object: server.clone(),
+            server_description: self.profile(SERVER, "Server Description"),
             drawer_policy: self.fs.policy(),
             filing_activity: Some(self.filing_activity.clone()),
             traces: Some(self.traces.clone()),
