@@ -723,12 +723,24 @@ pub(crate) fn xns_rip_or_time(idp: &[u8], here: xns::idp::Here, routes: &[([u8; 
     if ptype == IDP_RIP && dst_socket == XNS_RIP_SOCKET && payload.len() >= 2 && u16::from_be_bytes([payload[0], payload[1]]) == RIP_REQUEST {
         let mut body = Vec::with_capacity(8);
         body.extend_from_slice(&RIP_RESPONSE.to_be_bytes());
-        body.extend_from_slice(&here.net);
-        body.extend_from_slice(&1u16.to_be_bytes());
-        // Networks the Internetwork Routing Service reaches.
-        for (net, delay) in routes {
-            body.extend_from_slice(net);
-            body.extend_from_slice(&delay.to_be_bytes());
+        // This network, and those the Internetwork Routing Service reaches.
+        let table: Vec<([u8; 4], u16)> = std::iter::once((here.net, 1)).chain(routes.iter().copied()).collect();
+        // A request names the networks it asks about; one tuple for all
+        // networks (FFFFFFFF) asks for the whole table, and a network the
+        // router does not know is answered with the infinite delay, 16
+        // (Services 11.2 INRImpl entry 34).
+        let asked: Vec<[u8; 4]> = payload[2..].as_chunks::<6>().0.iter().map(|t| [t[0], t[1], t[2], t[3]]).collect();
+        if asked.contains(&[0xff; 4]) {
+            for (net, delay) in &table {
+                body.extend_from_slice(net);
+                body.extend_from_slice(&delay.to_be_bytes());
+            }
+        } else {
+            for net in asked {
+                let delay = table.iter().find(|(n, _)| *n == net).map_or(16, |(_, d)| *d);
+                body.extend_from_slice(&net);
+                body.extend_from_slice(&delay.to_be_bytes());
+            }
         }
         let req = xns::idp::Packet::parse(idp)?;
         let dst = xns::idp::Addr { net: here.net, ..req.src };

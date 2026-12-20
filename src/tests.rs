@@ -405,6 +405,36 @@ fn an_xns_echo_request_comes_back_as_a_reply_with_its_data() {
 }
 
 #[test]
+fn a_rip_request_is_answered_for_the_networks_it_names() {
+    // Services 11.2 INRImpl entry 34: each named network with its delay,
+    // 16 for one not known; the all-networks tuple brings the whole table.
+    let request = |nets: &[[u8; 4]]| {
+        let mut rip = vec![0u8; 32];
+        rip[5] = IDP_RIP;
+        rip[16..18].copy_from_slice(&XNS_RIP_SOCKET.to_be_bytes());
+        rip[22..28].copy_from_slice(&[0x00, 0x00, 0xaa, 0x11, 0x22, 0x33]);
+        rip[28..30].copy_from_slice(&0x4000u16.to_be_bytes());
+        rip[30..32].copy_from_slice(&RIP_REQUEST.to_be_bytes());
+        for n in nets {
+            rip.extend_from_slice(n);
+            rip.extend_from_slice(&16u16.to_be_bytes());
+        }
+        let len = rip.len() as u16;
+        rip[2..4].copy_from_slice(&len.to_be_bytes());
+        rip
+    };
+    let here = xns::idp::Here { net: [0, 0, 0, 7], ..Default::default() };
+    let routes = [([0, 0, 0, 9], 3u16), ([0, 0, 0, 12], 2u16)];
+    let entries = |reply: &[u8]| reply[32..].chunks(6).map(|t| ([t[0], t[1], t[2], t[3]], u16::from_be_bytes([t[4], t[5]]))).collect::<Vec<_>>();
+    let reply = xns_rip_or_time(&request(&[[0, 0, 0, 9], [0, 0, 0, 44]]), here, &routes, false, 0, None, &|_| {}).expect("a response");
+    assert_eq!(entries(&reply), vec![([0, 0, 0, 9], 3), ([0, 0, 0, 44], 16)]);
+    let reply = xns_rip_or_time(&request(&[[0, 0, 0, 7]]), here, &routes, false, 0, None, &|_| {}).expect("a response");
+    assert_eq!(entries(&reply), vec![([0, 0, 0, 7], 1)]);
+    let reply = xns_rip_or_time(&request(&[[0xff; 4]]), here, &routes, false, 0, None, &|_| {}).expect("a response");
+    assert_eq!(entries(&reply), vec![([0, 0, 0, 7], 1), ([0, 0, 0, 9], 3), ([0, 0, 0, 12], 2)]);
+}
+
+#[test]
 fn xns_rip_and_time_v1_v2_responses() {
     // RIP request on socket 1
     let mut rip = vec![0u8; 32];
