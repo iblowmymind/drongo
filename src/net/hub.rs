@@ -4,16 +4,24 @@
 //! first, no preamble or FCS).  Every frame goes to every other station;
 //! stations filter by address themselves.
 //!
+//! A station that stops reading (an emulator paused or busy) must not
+//! stop the others: each TCP station has its own writer and a bounded
+//! queue, and frames it cannot take are dropped, as a busy Ethernet
+//! interface drops them.
+//!
 //! Drongo either hosts a hub (its services one station, emulators the
 //! others) or joins someone else's as a station.
 
 use super::Port;
 use std::io::{self, Read, Write};
 use std::net::{Shutdown, TcpListener, TcpStream, ToSocketAddrs};
-use std::sync::mpsc::{channel, Receiver, Sender};
+use std::sync::mpsc::{channel, sync_channel, Receiver, Sender, SyncSender, TrySendError};
 use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::Duration;
+
+/// Frames waiting for one TCP station before more are dropped.
+const STATION_QUEUE: usize = 512;
 
 /// The longest frame a station may send.
 pub const MAX_FRAME: usize = 1514 + 64;
@@ -32,8 +40,24 @@ struct Station {
 }
 
 enum StationOut {
-    Tcp(TcpStream),
+    /// A TCP station's queue; its writer thread empties it.
+    Tcp(SyncSender<Vec<u8>>, TcpStream),
     Local(Sender<Vec<u8>>),
+}
+
+/// A TCP station's writer: frames from its queue onto its socket, until
+/// either goes.
+fn tcp_out(mut w: TcpStream, peer: &str) -> SyncSender<Vec<u8>> {
+    let (tx, rx) = sync_channel::<Vec<u8>>(STATION_QUEUE);
+    let _ = thread::Builder::new().name(format!("nethub out {peer}")).spawn(move || {
+        while let Ok(f) = rx.recv() {
+            if write_frame(&mut w, &f).is_err() {
+                let _ = w.shutdown(Shutdown::Both);
+                return;
+            }
+        }
+    });
+    tx
 }
 
 #[derive(Default)]
@@ -67,8 +91,8 @@ impl Hub {
                 let Ok(s) = s else { continue };
                 let peer = s.peer_addr().map(|a| a.to_string()).unwrap_or_default();
                 s.set_nodelay(true).ok();
-                let Ok(writer) = s.try_clone() else { continue };
-                let id = h.add(peer.clone(), StationOut::Tcp(writer));
+                let (Ok(writer), Ok(closer)) = (s.try_clone(), s.try_clone()) else { continue };
+                let id = h.add(peer.clone(), StationOut::Tcp(tcp_out(writer, &peer), closer));
                 if let Some(e) = &events {
                     let _ = e.send(Event::Joined(id, peer.clone()));
                 }
@@ -123,7 +147,8 @@ impl Hub {
         let mut dead = Vec::new();
         for s in st.list.iter_mut().filter(|s| s.id != from) {
             let ok = match &mut s.out {
-                StationOut::Tcp(w) => write_frame(w, f).is_ok(),
+                // A full queue: the station is not reading; this frame is lost to it.
+                StationOut::Tcp(q, _) => !matches!(q.try_send(f.to_vec()), Err(TrySendError::Disconnected(_))),
                 StationOut::Local(tx) => tx.send(f.to_vec()).is_ok(),
             };
             if !ok {
@@ -132,7 +157,7 @@ impl Hub {
         }
         for id in dead {
             if let Some(s) = st.list.iter().find(|s| s.id == id) {
-                if let StationOut::Tcp(w) = &s.out {
+                if let StationOut::Tcp(_, w) = &s.out {
                     let _ = w.shutdown(Shutdown::Both);
                 }
             }
@@ -239,6 +264,42 @@ mod tests {
         write_frame(&mut b, b"from b").unwrap();
         assert_eq!(read_frame(&mut a).unwrap(), b"from b");
         assert!(read_frame(&mut b).is_err(), "a station does not hear itself");
+    }
+
+    #[test]
+    fn a_station_that_stops_reading_does_not_stop_the_others() {
+        let hub = Hub::serve("127.0.0.1:0", None).unwrap();
+        // A station that connects and then never reads (a paused emulator).
+        let _deaf = TcpStream::connect(hub.addr).unwrap();
+        for _ in 0..100 {
+            if hub.stations().len() == 1 {
+                break;
+            }
+            thread::sleep(Duration::from_millis(10));
+        }
+        let sender = hub.attach("sender");
+        let listener = hub.attach("listener");
+        // Far more than the deaf station's socket buffers hold.
+        let frame = vec![0x5a; 1500];
+        let (n, last) = (40_000, b"the last frame".to_vec());
+        let feeder = thread::spawn(move || {
+            for _ in 0..n {
+                sender.tx.send(frame.clone()).unwrap();
+            }
+            sender.tx.send(last).unwrap();
+            sender
+        });
+        let deadline = std::time::Instant::now() + Duration::from_secs(20);
+        let mut heard = 0;
+        loop {
+            let f = listener.rx.recv_timeout(deadline.saturating_duration_since(std::time::Instant::now())).expect("the hub stopped relaying");
+            heard += 1;
+            if f == b"the last frame" {
+                break;
+            }
+        }
+        assert_eq!(heard, n + 1, "the listening station heard every frame");
+        drop(feeder.join());
     }
 
     #[test]
