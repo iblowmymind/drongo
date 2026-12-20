@@ -82,6 +82,16 @@ fn too_complex() -> String {
     format!("[{}].\r\r", words::TOO_COMPLEX)
 }
 
+/// SDS 14 `NewToOldAttributes`: no subject, and no extra text from the
+/// caller (the old Inbasket's readers give none), is "Undeliverable Mail".
+#[test]
+fn a_message_with_no_subject_reads_as_undeliverable_mail_to_an_old_client() {
+    let parts = vec![(HEADING_PART, vec![0, 0]), (MULTINATIONAL_NOTE, string("Hi"))];
+    let (file, _) = to_old(&parts, "Tom Sawyer:Dunnock:Xerox");
+    assert_eq!(decode(read_file(&file).unwrap().attributes).0.subject, UNDELIVERABLE);
+    assert_eq!(UNDELIVERABLE, "Undeliverable Mail");
+}
+
 #[test]
 fn body_parts_an_old_client_cannot_hold_are_named_in_the_note() {
     let parts = vec![(HEADING_PART, vec![0, 0]), (MULTINATIONAL_NOTE, string("Hi")), (12, vec![1, 2])];

@@ -630,6 +630,10 @@ fn forwarded_group(list: &[Forwarded], mut i: usize, parent: Option<usize>, inde
 /// puts "[...]." before the Note, and so do an ISO 6937 note, a JP1 note
 /// and a note left out for length, each once
 /// (`PrependTooComplexMessage`).
+/// The subject an old client is shown for a message that has none
+/// (SDS 14 `MSFormatConversionImplB`, a literal, not a message file text).
+pub const UNDELIVERABLE: &str = "Undeliverable Mail";
+
 fn old_message(parts: &[(u32, Vec<u8>)], originator: &str) -> (OldHeading, Tree) {
     let mut h = OldHeading { body_type: EMPTY_BODY, ..OldHeading::default() };
     let mut authorizing = Vec::new();
@@ -705,6 +709,13 @@ fn old_message(parts: &[(u32, Vec<u8>)], originator: &str) -> (OldHeading, Tree)
         prefix.push_str(&format!("[{}].\r\r", words::TOO_COMPLEX));
     }
     h.note = prefix + &note;
+    // `NewToOldAttributes`: a message with no subject gets "Undeliverable
+    // Mail" when the caller gives no extra text, which every reader of
+    // old messages (`InbasketOldServerImpl`, `ConvertMailFormat` with a
+    // NIL fourth argument) does.
+    if h.subject.is_empty() {
+        h.subject = UNDELIVERABLE.to_string();
+    }
     (h, body.unwrap_or_default())
 }
 
