@@ -94,16 +94,19 @@ fn partner_json(p: &Partner, enabled: bool) -> Value {
 }
 
 /// rbs.status: the service's name, its port, the partner it runs with
-/// and how received data is taken now.
+/// and how received data is taken now (as Show Interpretation shows it:
+/// Set Interpretation's, else the current or first partner's).
 pub fn rbs_status(c: &Call) -> Result<Value, Fault> {
     let rbs = &c.server.rbs;
     let (name, description) = rbs.name().unwrap_or_default();
+    let partners = rbs.partners();
+    let interpretation = rbs.interpretation().or_else(|| partners.first().map(|p| p.interpretation));
     Ok(json!({
         "name": name, "description": description,
         "port": rbs.port().as_ref().map(port_json),
         "current": rbs.current().map(|p| p.name),
-        "interpretation": rbs.interpretation().as_ref().map(interpretation_json),
-        "partners": rbs.partners().len(),
+        "interpretation": interpretation.as_ref().map(interpretation_json),
+        "partners": partners.len(),
     }))
 }
 
