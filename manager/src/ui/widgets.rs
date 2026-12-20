@@ -144,7 +144,11 @@ pub fn card_at_least<R>(ui: &mut egui::Ui, title: &str, height: f32, content: im
         let top = ui.min_rect().top();
         let r = content(ui);
         let needed = ui.min_rect().bottom() - top;
-        ui.set_min_height(height);
+        // Up to `height` from the top: `set_min_height` would add it
+        // below the content.
+        if height > needed {
+            ui.add_space(height - needed);
+        }
         (r, needed)
     })
 }
