@@ -10,7 +10,15 @@ fn server(tag: &str) -> Arc<Server> {
     let p = Prefix::open(&d).unwrap();
     crate::genesis::for_tests(&p);
     p.set("Network", "NetHub Address", "127.0.0.1:0").unwrap();
-    Server::start(p).unwrap()
+    let srv = Server::start(p).unwrap();
+    // The drawers' owners, which fsadm5 GetValidChsName finds in the
+    // Clearinghouse.
+    srv.chs.create_organization("Xerox").unwrap();
+    srv.chs.create_domain("Xerox", "Drongo").unwrap();
+    for user in ["Debbie M. Jansen", "Tom", "Baker"] {
+        srv.chs.create_object(&crate::chs::Name::new(user, "Drongo", "Xerox")).unwrap();
+    }
+    srv
 }
 
 fn session(srv: &Arc<Server>, keys: &str) -> String {
@@ -162,4 +170,41 @@ fn a_volume_is_backed_up_in_increments_to_a_backup_volume_and_restored_from_them
     // Floppies and a second run at once are refused.
     let out = session(&srv, "file\rbackup file system\r1\rn\r1\r\r7\rcopy container\r");
     assert!(out.matches("No floppy drive can be found.").count() == 2, "{out}");
+}
+
+#[test]
+fn a_new_drawer_name_with_an_illegal_character_is_asked_again() {
+    // SDS 14 fsadm5 GetDrawerName: IsIllegalChar refuses # : ; < ' > [ * ] ,
+    // in a new drawer's name, says "Illegal character." and asks again.
+    let srv = server("illegal");
+    let out = session(&srv, &format!("file\radd file drawer\rBad*Name\rGood:One\r{}\rDocs\rTom\r0\rn\r", "x".repeat(101)));
+    assert_eq!(out.matches("Illegal character.").count(), 2, "{out}");
+    assert!(out.contains("Maximum number of characters is 100"), "{out}");
+    let v = srv.fs.volumes().unwrap()[0].name.clone();
+    assert!(srv.fs.drawer(&v, "Docs").unwrap().is_some());
+    assert!(srv.fs.drawer(&v, "Bad*Name").unwrap().is_none());
+}
+
+#[test]
+fn owners_and_access_list_names_are_checked_in_the_clearinghouse_as_fsadm5_does() {
+    // SDS 14 fsadm5 GetValidChsName: a name with no `*` must be in the
+    // Clearinghouse; an owner takes no `*`; an access list's patterns
+    // (CheckWildcardValidity) are all-`*` parts, a wild domain only with a
+    // wild name, and a named domain must exist.
+    let srv = server("chsname");
+    let out = session(
+        &srv,
+        "file\radd file drawer\rPlans\rNobody\rT*m\rTom\r0\ry\r\
+         T*:Drongo:Xerox\r*:*:Xerox\ry\ry\rn\rn\rn\ry\r\
+         *:Nowhere:Xerox\r*:Drongo:Xerox\ry\rn\rn\rn\rn\rn\r",
+    );
+    assert!(out.contains("Owner's name:  Nobody\nUser, alias, or group name could not be validated.\n"), "{out}");
+    assert!(out.contains("T*m\nIllegal character.\n"), "{out}");
+    assert!(out.contains("T*:Drongo:Xerox\nIllegal Name\n"), "{out}");
+    assert!(out.contains("*:Nowhere:Xerox\nUser, alias, or group name could not be validated.\n"), "{out}");
+    let v = srv.fs.volumes().unwrap()[0].name.clone();
+    let d = srv.fs.drawer(&v, "Plans").unwrap().unwrap();
+    assert_eq!(d.owner, "Tom:Drongo:Xerox");
+    let members: Vec<&str> = d.access.iter().map(|(m, _)| m.as_str()).collect();
+    assert_eq!(members, ["Tom:Drongo:Xerox", "*:*:Xerox", "*:Drongo:Xerox"], "{out}");
 }

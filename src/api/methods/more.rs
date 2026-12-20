@@ -218,8 +218,11 @@ pub fn fs_drawer_access_set(c: &Call) -> Result<Value, Fault> {
 pub fn fs_drawer_set(c: &Call) -> Result<Value, Fault> {
     let (volume, d) = drawer_param(c)?;
     let name = c.text_or("name", &d.name)?.trim().to_string();
-    if name.is_empty() || name.contains(['/', '\\']) || name.len() > 100 {
-        return Err(bad("a drawer name is 1 to 100 characters, without slashes"));
+    if name.is_empty() {
+        return Err(bad("a drawer name is 1 to 100 characters"));
+    }
+    if let Some(why) = crate::volumes::drawer_name_problem(&name).filter(|_| name != d.name) {
+        return Err(bad(why));
     }
     let owner = match c.params.get("owner") {
         None | Some(Value::Null) => d.owner.clone(),

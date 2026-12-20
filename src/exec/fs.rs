@@ -142,9 +142,8 @@ fn ask_pages(s: &mut Session, prompt: &str, old: u32) -> Result<u32, Stop> {
 /// Change entries of a drawer's access list until no more are wanted.
 fn edit_access(s: &mut Session, volume: &str, drawer: &str) -> Outcome {
     loop {
-        let typed = s.ask("Enter User, Alias, or Group Name")?;
-        if !typed.is_empty() {
-            let member = s.server.qualify(&typed);
+        let member = ask_chs_name(s, "Enter User, Alias, or Group Name", true, true)?;
+        if !member.is_empty() {
             let had = s.server.fs.drawer(volume, drawer).ok().flatten().is_some_and(|d| d.access.iter().any(|(m, _)| m.eq_ignore_ascii_case(&member)));
             if !had {
                 s.say("Adding new name to access list")?;
@@ -165,17 +164,81 @@ fn edit_access(s: &mut Session, volume: &str, drawer: &str) -> Outcome {
     }
 }
 
+/// A Clearinghouse name for a drawer's owner or access list, asked until
+/// it is one, as SDS 14 fsadm5 GetValidChsName takes it: at most 82
+/// characters; a name with no `*` must be in the Clearinghouse and is
+/// taken as its distinguished name ("User, alias, or group name could not
+/// be validated." otherwise); `*` only where `wild` (an access list's
+/// names; an owner's has "Illegal character."), and then
+/// (CheckWildcardValidity) a part is all `*` or has none, a wild domain
+/// needs a wild name and a wild organization a wild domain ("Illegal
+/// Name"), and a named domain must be in the Clearinghouse.  Empty when
+/// nothing is typed and `empty` allows it; otherwise asked again.
+fn ask_chs_name(s: &mut Session, prompt: &str, wild: bool, empty: bool) -> Result<String, Stop> {
+    const MAX_NAME: usize = 82;
+    const NOT_VALID: &str = "User, alias, or group name could not be validated.";
+    loop {
+        let typed = s.ask(prompt)?;
+        if typed.is_empty() {
+            if empty {
+                return Ok(typed);
+            }
+            s.say("Minimum number of characters is 1")?;
+            continue;
+        }
+        if typed.chars().count() > MAX_NAME {
+            s.say(&format!("Maximum number of characters is {MAX_NAME}"))?;
+            continue;
+        }
+        let n = crate::chs::Name::parse(&s.server.qualify(&typed), &s.server.chs.default);
+        let parts = [&n.object, &n.domain, &n.organization];
+        if parts.iter().any(|p| p.contains('*')) {
+            if !wild {
+                s.say("Illegal character.")?;
+                continue;
+            }
+            let all = |p: &str| p == "*";
+            let ok = parts.iter().all(|p| !p.contains('*') || all(p)) && (all(&n.object) || !all(&n.domain)) && (all(&n.domain) || !all(&n.organization));
+            if !ok {
+                s.say("Illegal Name")?;
+                continue;
+            }
+            if !all(&n.domain) && !s.server.chs.domain_exists(&n.organization, &n.domain) {
+                s.say(NOT_VALID)?;
+                continue;
+            }
+            return Ok(n.to_string());
+        }
+        match s.server.chs.lookup(&n) {
+            Ok(d) => return Ok(d.to_string()),
+            Err(_) => s.say(NOT_VALID)?,
+        }
+    }
+}
+
+/// A new drawer's name, asked until it is one (SDS 14 fsadm5
+/// GetDrawerName for a new name: "Illegal character." and the question
+/// again); empty when nothing is typed.
+fn ask_new_drawer_name(s: &mut Session, prompt: &str) -> Result<String, Stop> {
+    loop {
+        let name = s.ask(prompt)?;
+        match crate::volumes::drawer_name_problem(&name) {
+            Some(why) => s.say(&why)?,
+            None => return Ok(name),
+        }
+    }
+}
+
 fn add_file_drawer(s: &mut Session) -> Outcome {
     let Some(v) = select_volume(s, SERVED)? else { return Ok(()) };
-    let name = s.ask("File drawer name")?;
+    let name = ask_new_drawer_name(s, "File drawer name")?;
     if name.is_empty() {
         return Ok(());
     }
     if s.server.fs.drawer(&v, &name).ok().flatten().is_some() {
         return s.say(&format!("File drawer {name} already exists.")).map_err(Stop::from);
     }
-    let owner = s.ask("Owner's name")?;
-    let owner = s.server.qualify(&owner);
+    let owner = ask_chs_name(s, "Owner's name", false, false)?;
     let pages = ask_pages(s, "Page limit", 0)?;
     match s.server.fs.add_drawer(&v, &name, &owner, pages) {
         Ok(true) => {}
@@ -194,7 +257,7 @@ fn add_file_drawer(s: &mut Session) -> Outcome {
 /// of an archive, say), with no copy.
 fn add_host_file_drawer(s: &mut Session) -> Outcome {
     let Some(v) = select_volume(s, SERVED)? else { return Ok(()) };
-    let name = s.ask("File drawer name")?;
+    let name = ask_new_drawer_name(s, "File drawer name")?;
     if name.is_empty() {
         return Ok(());
     }
@@ -209,8 +272,7 @@ fn add_host_file_drawer(s: &mut Session) -> Outcome {
     if !folder.is_dir() {
         return s.say(&format!("No host folder {}.", folder.display())).map_err(Stop::from);
     }
-    let owner = s.ask("Owner's name")?;
-    let owner = s.server.qualify(&owner);
+    let owner = ask_chs_name(s, "Owner's name", false, false)?;
     match s.server.fs.add_host_drawer(&v, &name, &owner, &folder) {
         Ok(true) => {}
         Ok(false) => return s.say(&format!("File drawer {name} already exists.")).map_err(Stop::from),
@@ -230,10 +292,10 @@ fn change_file_drawer(s: &mut Session) -> Outcome {
     let Some(d) = s.server.fs.drawer(&v, &name).ok().flatten() else {
         return s.say(&format!("No file drawer named {name}.")).map_err(Stop::from);
     };
-    let new_name = s.ask("New file drawer name")?;
+    let new_name = ask_new_drawer_name(s, "New file drawer name")?;
     let new_name = if new_name.is_empty() { d.name.clone() } else { new_name };
-    let owner = s.ask("New owner's name")?;
-    let owner = if owner.is_empty() { d.owner.clone() } else { s.server.qualify(&owner) };
+    let owner = ask_chs_name(s, "New owner's name", false, true)?;
+    let owner = if owner.is_empty() { d.owner.clone() } else { owner };
     let pages = ask_pages(s, "New page limit", d.page_limit)?;
     let before = d.access.clone();
     if s.confirm("Change Access List?")? {

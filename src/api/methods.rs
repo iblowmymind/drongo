@@ -690,8 +690,11 @@ fn fs_drawer_add(c: &Call) -> Result<Value, Fault> {
     let owner = c.name("owner")?.to_string();
     let limit = u32::try_from(c.number("pageLimit")?.unwrap_or(0)).map_err(|_| bad("\"pageLimit\" is out of range"))?;
     let name = c.text("name")?;
-    if name.trim().is_empty() || name.contains(['/', '\\']) || name.len() > 100 {
-        return Err(bad("a drawer name is 1 to 100 characters, without slashes"));
+    if name.trim().is_empty() {
+        return Err(bad("a drawer name is 1 to 100 characters"));
+    }
+    if let Some(why) = crate::volumes::drawer_name_problem(name.trim()) {
+        return Err(bad(why));
     }
     let path = c.text_or("path", "")?;
     let added = if path.is_empty() { c.server.fs.add_drawer(&volume, name.trim(), &owner, limit) } else { c.server.fs.add_host_drawer(&volume, name.trim(), &owner, std::path::Path::new(path)) };

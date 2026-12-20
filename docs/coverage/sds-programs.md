@@ -289,8 +289,8 @@ Drongo: src/xns/filing
 | cour_register_helper | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_rem_addr_req |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_reset_uid | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
-| cour_retrieve_item | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | Cour_Retrieve_Item | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_retrieve_item | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_send_call | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_send_call_get_ret | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_send_noproc_return | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
@@ -1388,8 +1388,8 @@ Drongo: src/xns/filing
 | cour_register_helper | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_rem_addr_req |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_reset_uid | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
-| cour_retrieve_item | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | Cour_Retrieve_Item | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_retrieve_item | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_send_call | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_send_call_get_ret | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_send_noproc_return | yes | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
@@ -2199,7 +2199,7 @@ Drongo: src/xns/filing
 | XOR_64_Bit |  | yes | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
 | xor_block | yes |  | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
 
-## fileservice-fsadm5: File Service administration (SDS 14 fsadm5; SDS 12 fsadmin5 is stripped) (732/1008)
+## fileservice-fsadm5: File Service administration (SDS 14 fsadm5; SDS 12 fsadmin5 is stripped) (943/1008)
 
 Drongo: src/exec/fs.rs, src/volumes.rs
 
@@ -2209,18 +2209,18 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | AccessListToAttr |  | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
 | AccessListToAttr4 |  | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
 | AccessListToAttr5 |  | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
-| AccessRightsIndeterminate |  | yes | **open** |
-| AccessRightsInsufficient |  | yes | **open** |
+| AccessRightsIndeterminate |  | yes | n/a (turns Filing, Authentication and Clearinghouse errors into texts: fsadm5 works as a Filing client of its own server; Drongo's Executive changes its store directly) |
+| AccessRightsInsufficient |  | yes | n/a (turns Filing, Authentication and Clearinghouse errors into texts: fsadm5 works as a Filing client of its own server; Drongo's Executive changes its store directly) |
 | AcquireExclusiveImplicitLock |  | yes | checked (implicit locks per call, fileInUse (Service::implicit; tests another_sessions_exclusive_lock_stops_reading_and_its_share_lock_stops_changing, serialize_checks_read_on_the_tree_before_its_sink_takes_a_null_one_and_stops_at_a_locked_file)) |
 | AcquireSharedImplicitLock |  | yes | checked (implicit locks per call, fileInUse (Service::implicit; tests another_sessions_exclusive_lock_stops_reading_and_its_share_lock_stops_changing, serialize_checks_read_on_the_tree_before_its_sink_takes_a_null_one_and_stops_at_a_locked_file)) |
 | add_attr_seq_in_sequence |  | yes | n/a (attribute sequence and status helpers) |
 | Add_DBS_SecondaryProperty |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
 | AddAccelTable |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
-| AddAccessEntry |  | yes | **open** |
+| AddAccessEntry |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
 | AddAllExtAttributes |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | AddAttrInSequence |  | yes | n/a (attribute sequence and status helpers) |
 | addAttrSeqInPreallocSequence |  | yes | n/a (attribute sequence and status helpers) |
-| AddDesktopInSequence |  | yes | **open** |
+| AddDesktopInSequence |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
 | AddEntryChangeAttr |  | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
 | AddEntryCopy |  | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
 | AddEntryCreate |  | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
@@ -2232,13 +2232,13 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | AddEntryMove |  | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
 | AddEntryRename |  | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
 | AddEntryStore |  | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
-| AddFileDrawerInSequence |  | yes | **open** |
+| AddFileDrawerInSequence |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
 | AddFileInAccelTable |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
 | AddGroupPropertyID |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
 | AddMember |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
-| AddName |  | yes | **open** |
+| AddName |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
 | AddRandomDiscrAttribute |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
-| AddVolumeInSequence |  | yes | **open** |
+| AddVolumeInSequence |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
 | alloc_context |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
 | alloc_file_handle |  | yes | checked (handles: invalid HandleError [invalid], null where disallowed [nullDisallowed] (Service::handle)) |
 | alloc_file_handle0 |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
@@ -2247,7 +2247,7 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | Allocate_Sequence_of_Unspecified |  | yes | n/a (memory allocator and garbage collector) |
 | AllocateSTNode |  | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
 | ASCIItoInteger |  | yes | n/a (C library and string helpers) |
-| AssemblePermissionString |  | yes | **open** |
+| AssemblePermissionString |  | yes | checked (List File Drawers: owner, size, access list with permissions (test a_file_drawer_is_added_with_an_access_list_and_listed_as_the_guide_shows)) |
 | AssignNewPositionsForDir |  | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
 | AssignNewPositionsForTable |  | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
 | ATH_BUILD_KEY |  | yes | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
@@ -2256,9 +2256,9 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | ATH_ENCRYPT_ECB |  | yes | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
 | ATH_SET_ODD_PARITY |  | yes | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
 | atoib |  | yes | n/a (C library and string helpers) |
-| AttachContextArea |  | yes | **open** |
+| AttachContextArea |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
 | AttrDirAccess |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
-| AttrDirExists |  | yes | **open** |
+| AttrDirExists |  | yes | n/a (UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders) |
 | AttrDirName |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | AttrFileAccess |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | AttrFileName |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
@@ -2316,26 +2316,26 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | ch_name_from_strings |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
 | CH_NameToString |  | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
 | CH_StringToName |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
-| ChangeAdministratorPrivileges |  | yes | **open** |
+| ChangeAdministratorPrivileges |  | yes | n/a (marks the Filing session it opens as the administrator's (context area, privileges, time); Drongo's Executive needs no session of its own) |
 | ChangeAttribute |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | ChangeAttributesInAccelTable |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
 | ChangeAttrInSequence |  | yes | n/a (attribute sequence and status helpers) |
 | ChangeEntry |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
 | ChangeExtAttribute |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
-| ChangeFileDrawer |  | yes | **open** |
+| ChangeFileDrawer |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
 | ChangeLock |  | yes | checked (handle locks: a session's own never conflict, exclusive/shared fileInUse (Service::lockable; tests a_file_open_in_another_session_is_in_use_for_delete_and_an_exclusive_lock_but_not_in_its_own, change_controls_changes_only_the_controls_it_names)) |
 | ChangeMultiAttributes |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | ChangeMultiExtAttributes |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | ChangeOrderingFieldInAccelTable |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
 | ChangeValue |  | yes | n/a (not called or log plumbing) |
-| ChangeVolumeName |  | yes | **open** |
-| ChangeVolumeState |  | yes | **open** |
-| CharTranslation_Iso_To_Xerox |  | yes | **open** |
-| CharTranslation_Xerox_To_Iso |  | yes | **open** |
+| ChangeVolumeName |  | yes | checked (Change Volume and Delete Volume (off-line volume, emptied, confirmed); Drongo as SDS (test a_volume_is_renamed_when_offline_and_deleted_once_confirmed)) |
+| ChangeVolumeState |  | yes | checked (volume state on-line/off-line; Drongo as SDS (test a_volume_taken_offline_serves_no_drawers_until_online_again)) |
+| CharTranslation_Iso_To_Xerox |  | yes | n/a (ISO 8859-1 / Xerox character set tables read from iso_xerox.tbl and xerox_iso.tbl for the terminal; Drongo converts with its own tables (xns charset)) |
+| CharTranslation_Xerox_To_Iso |  | yes | n/a (ISO 8859-1 / Xerox character set tables read from iso_xerox.tbl and xerox_iso.tbl for the terminal; Drongo converts with its own tables (xns charset)) |
 | check_child_process_global_data |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
 | check_configuration_file |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | check_configuration_file_time |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
-| Check_deb_out |  | yes | **open** |
+| Check_deb_out |  | yes | n/a (UNIX process and environment handling (daemons, signals, tty, environment, message catalog, trace output)) |
 | check_not_failure |  | yes | n/a (attribute sequence and status helpers) |
 | check_session |  | yes | checked (token only, verifier not checked; 3000 s idle (set_continuance_timer)) |
 | CheckAccelTableAttrs |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
@@ -2347,14 +2347,14 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | CheckAccessRights |  | yes | checked (administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)) |
 | CheckAccessRightsToSubtree |  | yes | checked (read on a whole subtree for Copy and Serialize (Service::require_subtree)) |
 | checkAllChildrenPids |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
-| CheckAndDeleteAttrFiles |  | yes | **open** |
+| CheckAndDeleteAttrFiles |  | yes | n/a (UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders) |
 | CheckAttribute |  | yes | checked (no value: AttributeValueError [disallowed, type]) |
 | CheckChildrenPids |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
 | CheckEffectiveAccess |  | yes | checked (a handle's access control limits its rights (Service::effective; test a_handle_opened_for_reading_only_may_not_write_and_gets_its_controls_back_one_by_one)) |
 | CheckEntryPosition |  | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
 | CheckFIDtableEntry |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | CheckFileSizeConsistency |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
-| CheckForEmptyVolume |  | yes | **open** |
+| CheckForEmptyVolume |  | yes | checked (Change Volume and Delete Volume (off-line volume, emptied, confirmed); Drongo as SDS (test a_volume_is_renamed_when_offline_and_deleted_once_confirmed)) |
 | CheckFsSharedMemID |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
 | CheckGracePeriod |  | yes | n/a (FLEXlm software licensing (out of scope)) |
 | CheckMainServersPids |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
@@ -2363,11 +2363,11 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | CheckPids |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
 | CheckPointAccelTable |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
 | CheckPositionsInDir |  | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
-| CheckScavenge |  | yes | **open** |
+| CheckScavenge |  | yes | read (Scavenge Volume and its log: rebuilds the fid table and attribute files of the UNIX store; Drongo scavenges its own store (volumes::scavenge, test scavenge_puts_a_damaged_volume_right_and_its_log_names_each_problem)) |
 | CheckSimpleCredsWithAuthServer |  | yes | read (simple credentials checked with the Authentication Service, distinguished name from the Clearinghouse; Drongo checks in-process (ProcessSimpleAuth)) |
 | CheckUnixAccessRights |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
-| CheckVolumeRegistration |  | yes | **open** |
-| CheckWildcardValidity |  | yes | **open** |
+| CheckVolumeRegistration |  | yes | read (registers the volume (and the server) in the Clearinghouse; Drongo registers volumes with their service (refresh_services)) |
+| CheckWildcardValidity |  | yes | checked (owner and access-list names: in the Clearinghouse (distinguished name), wildcard parts whole and ordered, named domain must exist (test owners_and_access_list_names_are_checked_in_the_clearinghouse_as_fsadm5_does)) |
 | CheckXNSAccessRights |  | yes | checked (administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)) |
 | ChekAccelFileAttrSeq |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
 | childProcessTermination |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
@@ -2378,7 +2378,7 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | CleanPid |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
 | Clear_Bytes |  | yes | n/a (C library and string helpers) |
 | ClearAccelTable |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
-| ClearChNameList |  | yes | **open** |
+| ClearChNameList |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
 | ClearDirTable |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
 | Clearinghouse3_AddGroupProperty |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
 | Clearinghouse3_AddItemProperty |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
@@ -2407,13 +2407,13 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | ClearinghouseNameDefault |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
 | CloseAccelTable |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
 | CloseFIDtable |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
-| CloseFileHandle |  | yes | **open** |
-| CloseFilingSession |  | yes | **open** |
+| CloseFileHandle |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
+| CloseFilingSession |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
 | cmpFID |  | yes | n/a (C library and string helpers) |
-| CmpNsAddr |  | yes | **open** |
+| CmpNsAddr |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
 | CmpnUnspecified |  | yes | n/a (C library and string helpers) |
-| CompactFidTable |  | yes | **open** |
-| CompactVolFidTable |  | yes | **open** |
+| CompactFidTable |  | yes | n/a (UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders) |
+| CompactVolFidTable |  | yes | n/a (UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders) |
 | Compare_Lower_String |  | yes | n/a (C library and string helpers) |
 | Compare_NSAddresses |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
 | Compare_Server_With_Service |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
@@ -2425,14 +2425,14 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | CompNameInAttrSequences |  | yes | n/a (attribute sequence and status helpers) |
 | CompStringAttributesCaseI |  | yes | n/a (attribute sequence and status helpers) |
 | compute_checksum |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
-| ComputeGMTOffset |  | yes | **open** |
+| ComputeGMTOffset |  | yes | n/a (string, number and time helpers) |
 | ComputePosition |  | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
 | ConnectToNextCHS |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
 | ConnectToNextCHServers |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
 | console_message |  | yes | n/a (debug and console printing) |
 | continuance_expiration |  | yes | checked (3000 s idle ends the server process and its sessions; Continue 600 s) |
-| ConvAccessListToExt |  | yes | **open** |
-| ConvAccessListToInt |  | yes | **open** |
+| ConvAccessListToExt |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
+| ConvAccessListToInt |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
 | convert_access_entry_4to5 |  | yes | checked (Filing 4 access set word) |
 | convert_access_entry_5to4 |  | yes | checked (Filing 4 access set word) |
 | Convert_ASCII_TO_XCC |  | yes | n/a (password hashing helper) |
@@ -2443,11 +2443,11 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | convert_attributes_4to5 |  | yes | checked (Filing 4 access sets and page sizes (test a_filing_4_client_gets_access_sets_and_sizes_in_pages)) |
 | convert_attributes_5to4 |  | yes | checked (Filing 4 access sets and page sizes (test a_filing_4_client_gets_access_sets_and_sizes_in_pages)) |
 | Convert_String_Pas_To_Blocks |  | yes | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
-| ConvertTime |  | yes | **open** |
+| ConvertTime |  | yes | n/a (string, number and time helpers) |
 | copy_string |  | yes | n/a (C library and string helpers) |
 | CopyAttribute |  | yes | n/a (attribute sequence and status helpers) |
 | CopyKnownAccessTypes |  | yes | checked (administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)) |
-| CountEntries |  | yes | **open** |
+| CountEntries |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
 | cour_addr_req |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_bdt_finish |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_bdt_fork |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
@@ -2472,8 +2472,8 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | cour_register_helper |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_rem_addr_req |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_reset_uid |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
-| cour_retrieve_item |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | Cour_Retrieve_Item |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
+| cour_retrieve_item |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_send_call |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_send_call_get_ret |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_send_noproc_return |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
@@ -2483,86 +2483,86 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | cour_special_handoff_fork |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | cour_timer |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | CpynUnspecified |  | yes | n/a (C library and string helpers) |
-| CpySessionStruct |  | yes | **open** |
+| CpySessionStruct |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
 | CrashSignalHandler |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
 | Create_Strong_Key_From_Pas |  | yes | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
 | Create_Strong_Service_Pas |  | yes | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
-| CreateClientStrongKey |  | yes | **open** |
-| CreateDesktopsDirAttributes |  | yes | **open** |
+| CreateClientStrongKey |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
+| CreateDesktopsDirAttributes |  | yes | checked (Desktops directory made with each volume, *:*:* read/add/remove (volumes::DESKTOPS_RIGHTS)) |
 | CreateEmptyAttrFile |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
-| CreateEmptyOplog |  | yes | **open** |
-| CreateFidTable |  | yes | **open** |
-| CreateFileDrawer |  | yes | **open** |
+| CreateEmptyOplog |  | yes | n/a (UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders) |
+| CreateFidTable |  | yes | n/a (UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders) |
+| CreateFileDrawer |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
 | CreateUserGroup |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
-| CreateVolume |  | yes | **open** |
-| CreateVolumeAttributes |  | yes | **open** |
-| ctrlcHandler |  | yes | **open** |
+| CreateVolume |  | yes | read (Create Volume / List Volumes: SDS volumes are local names (at most 40, ASCII, no IsIllegalChar characters); Drongo volumes are Clearinghouse names as on Services (COVERAGE File Service, fsadm5)) |
+| CreateVolumeAttributes |  | yes | n/a (UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders) |
+| ctrlcHandler |  | yes | n/a (UNIX process and environment handling (daemons, signals, tty, environment, message catalog, trace output)) |
 | Deallocate |  | yes | n/a (memory allocator and garbage collector) |
 | DebugAttributeSequence |  | yes | n/a (debug and console printing) |
 | decrement_bdt_count |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | DegradeLock |  | yes | checked (handle locks: a session's own never conflict, exclusive/shared fileInUse (Service::lockable; tests a_file_open_in_another_session_is_in_use_for_delete_and_an_exclusive_lock_but_not_in_its_own, change_controls_changes_only_the_controls_it_names)) |
-| DelChar |  | yes | **open** |
-| DeleteAttrFiles |  | yes | **open** |
-| DeleteDesktop |  | yes | **open** |
+| DelChar |  | yes | n/a (TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line) |
+| DeleteAttrFiles |  | yes | n/a (UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders) |
+| DeleteDesktop |  | yes | checked (List Desktops and Delete Desktop (test desktops_are_listed_and_deleted_and_their_directory_cannot_be)) |
 | DeleteEntry |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
 | DeleteEntryInAccelTable |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
 | DeleteEntryInternal |  | yes | checked (Delete: what the caller may write goes, the rest stays (test deleting_a_folder_removes_what_the_caller_may_write_and_keeps_the_rest_with_the_folder)) |
-| DeleteExtraAttrFiles |  | yes | **open** |
-| DeleteFidTable |  | yes | **open** |
-| DeleteFile |  | yes | **open** |
-| DeleteFileDrawer |  | yes | **open** |
+| DeleteExtraAttrFiles |  | yes | n/a (UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders) |
+| DeleteFidTable |  | yes | n/a (UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders) |
+| DeleteFile |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
+| DeleteFileDrawer |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
 | DeleteFileID |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | DeleteFileIDFromPath |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | DeleteFileInAccFile |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
-| DeleteFileTree |  | yes | **open** |
+| DeleteFileTree |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
 | DeleteMember |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
-| DeleteObject |  | yes | **open** |
-| DeleteOpLog |  | yes | **open** |
+| DeleteObject |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
+| DeleteOpLog |  | yes | n/a (UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders) |
 | DeletePartiallyCreatedFiles |  | yes | checked (a failed Store or Deserialize leaves nothing (test a_store_larger_than_memory_bulk_data_goes_to_disk_whole_and_an_abandoned_one_leaves_nothing)) |
 | DeleteSingleEntry |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
 | DeleteSubTree |  | yes | checked (Delete: what the caller may write goes, the rest stays (test deleting_a_folder_removes_what_the_caller_may_write_and_keeps_the_rest_with_the_folder)) |
 | DeleteTree |  | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
-| DeleteVolume |  | yes | **open** |
-| DestroyContextArea |  | yes | **open** |
+| DeleteVolume |  | yes | checked (Change Volume and Delete Volume (off-line volume, emptied, confirmed); Drongo as SDS (test a_volume_is_renamed_when_offline_and_deleted_once_confirmed)) |
+| DestroyContextArea |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
 | DetachChildServer |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
 | DisplayAccessEntry |  | yes | n/a (debug and console printing) |
 | DisplayAccessList |  | yes | n/a (debug and console printing) |
 | DisplayAccessType |  | yes | n/a (debug and console printing) |
-| DisplayActivity |  | yes | **open** |
+| DisplayActivity |  | yes | checked (Show Activity: the File Service sessions (test activity_and_statistics_show_the_file_service_connections_and_counts)) |
 | DisplayAttribute |  | yes | n/a (debug and console printing) |
 | DisplayAttributeFile |  | yes | n/a (debug and console printing) |
 | DisplayAttributeInFile |  | yes | n/a (debug and console printing) |
 | DisplayAttributeSequence |  | yes | n/a (debug and console printing) |
-| displayChoices |  | yes | **open** |
-| DisplayDesktopInfo |  | yes | **open** |
-| DisplayVolumeInfo |  | yes | **open** |
+| displayChoices |  | yes | n/a (TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line) |
+| DisplayDesktopInfo |  | yes | checked (List Desktops and Delete Desktop (test desktops_are_listed_and_deleted_and_their_directory_cannot_be)) |
+| DisplayVolumeInfo |  | yes | read (Create Volume / List Volumes: SDS volumes are local names (at most 40, ASCII, no IsIllegalChar characters); Drongo volumes are Clearinghouse names as on Services (COVERAGE File Service, fsadm5)) |
 | DomainNameFromString |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
 | DuplicateAttribute |  | yes | n/a (attribute sequence and status helpers) |
 | DuplicateAttrSequence |  | yes | n/a (attribute sequence and status helpers) |
 | DuplicatePosition |  | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
-| EmptyOperationLog |  | yes | **open** |
-| EmStopServiceCmd |  | yes | **open** |
+| EmptyOperationLog |  | yes | n/a (UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders) |
+| EmStopServiceCmd |  | yes | read (Stop Service: stops the UNIX file server process and its volume sessions; Drongo stops the service in-process (Executive Stop Service)) |
 | EndRPCCheckPointAccelTable |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
 | equal_verifier |  | yes | checked (strong verifier kept per session, never refused after Logon (test a_session_is_known_by_its_token_whatever_verifier_comes_with_it)) |
-| ErrorInd |  | yes | **open** |
-| examDefault |  | yes | **open** |
-| excmd_service |  | yes | **open** |
+| ErrorInd |  | yes | n/a (turns Filing, Authentication and Clearinghouse errors into texts: fsadm5 works as a Filing client of its own server; Drongo's Executive changes its store directly) |
+| examDefault |  | yes | n/a (TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line) |
+| excmd_service |  | yes | n/a (dispatches the command named on fsadm5's command line ("Invalid %s command"); Drongo's commands are its Executive's) |
 | ExistInAccelTable |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
 | Expand_DomainName |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
 | Expand_Name |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
 | ExpandDefaultedAccessListAttr |  | yes | checked (defaulted lists shown expanded and marked (test a_file_access_list_decides_and_one_without_takes_its_directorys_default, unifying_access_lists_marks_each_file_that_had_its_own_as_modified)) |
 | ExpandUnixPath |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | ExtractAttributeFromSequence |  | yes | n/a (attribute sequence and status helpers) |
-| ExtractNames |  | yes | **open** |
+| ExtractNames |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
 | FetchExtAttribute |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | FileDate |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | FileDirName |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
-| fileExists |  | yes | **open** |
-| FileExists |  | yes | **open** |
+| fileExists |  | yes | n/a (UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders) |
+| FileExists |  | yes | n/a (UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders) |
 | FileIDToAttr |  | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
-| FileInUse |  | yes | **open** |
+| FileInUse |  | yes | n/a (turns Filing, Authentication and Clearinghouse errors into texts: fsadm5 works as a Filing client of its own server; Drongo's Executive changes its store directly) |
 | FileNameFromPathname |  | yes | checked (Open by fileID, name and version, pathname (Service::identify, parse_pathname; test open_in_a_directory_needs_a_name_pathname_or_file_id_and_passes_over_other_attributes, a_file_id_opens_its_file_whatever_parent_id_comes_with_it)) |
-| FileNotFound |  | yes | **open** |
+| FileNotFound |  | yes | n/a (turns Filing, Authentication and Clearinghouse errors into texts: fsadm5 works as a Filing client of its own server; Drongo's Executive changes its store directly) |
 | Filing5_ChangeAttributes |  | yes | n/a (Filing client stubs linked in, not called by the server) |
 | Filing5_ChangeControls |  | yes | n/a (Filing client stubs linked in, not called by the server) |
 | Filing5_Close |  | yes | n/a (Filing client stubs linked in, not called by the server) |
@@ -2598,10 +2598,10 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | Find_Service_CB_From_Name |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
 | Find_Service_CB_From_NSAddress |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
 | FindAccelTable |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
-| FindAccess |  | yes | **open** |
-| FindAccessListName |  | yes | **open** |
+| FindAccess |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
+| FindAccessListName |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
 | FindEntryInAccelTable |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
-| FindName |  | yes | **open** |
+| FindName |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
 | FlushAndClose |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
 | Free_CHServer_CB |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
 | free_context |  | yes | read (frees the context's file locks (free_file_locks)) |
@@ -2610,37 +2610,37 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | Free_Organization_CB |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
 | Free_Server_CB |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
 | Free_Service_CB |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
-| FreeDesktopInfoSequence |  | yes | **open** |
+| FreeDesktopInfoSequence |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
 | FreeExtAttributes |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
-| FreeFileDrawerInfoSequence |  | yes | **open** |
-| FreeIntAccessList |  | yes | **open** |
-| freeSessionInfoSequence |  | yes | **open** |
-| FreeVolumeInfoSequence |  | yes | **open** |
+| FreeFileDrawerInfoSequence |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
+| FreeIntAccessList |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
+| freeSessionInfoSequence |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
+| FreeVolumeInfoSequence |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
 | from_external_handle |  | yes | checked (handles: invalid HandleError [invalid], null where disallowed [nullDisallowed] (Service::handle)) |
 | fs_alloc_stats |  | yes | n/a (memory allocator and garbage collector) |
-| FS_internalize_SegmentOfAttributeSequence |  | yes | **open** |
-| FS_internalize_StreamOfAttributeSequence |  | yes | **open** |
+| FS_internalize_SegmentOfAttributeSequence |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
+| FS_internalize_StreamOfAttributeSequence |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
 | fs_stat |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
-| FSAddFileDrawer |  | yes | **open** |
-| FsAdminSessionttyName |  | yes | **open** |
-| FSChangeFileDrawer |  | yes | **open** |
-| FSChangeProfile |  | yes | **open** |
-| FSChangeVolume |  | yes | **open** |
-| FSCreateVolume |  | yes | **open** |
-| FSDeleteDesktop |  | yes | **open** |
-| FSDeleteFileDrawer |  | yes | **open** |
-| FSDeleteVolume |  | yes | **open** |
-| FSListDesktops |  | yes | **open** |
-| FSListFileDrawers |  | yes | **open** |
-| FSListVolumes |  | yes | **open** |
-| FSOfflineVolume |  | yes | **open** |
-| FSOnlineVolume |  | yes | **open** |
-| FSResetScavengerLog |  | yes | **open** |
-| FSScavengeVolume |  | yes | **open** |
-| FSShowActivity |  | yes | **open** |
-| FSShowProfile |  | yes | **open** |
-| FSShowScavengerLog |  | yes | **open** |
-| FSStopService |  | yes | **open** |
+| FSAddFileDrawer |  | yes | checked (new drawer name: at most 100, IsIllegalChar # : ; < ' > [ * ] , refused with "Illegal character." and asked again; Drongo refuses / and \ too (test a_new_drawer_name_with_an_illegal_character_is_asked_again)) |
+| FsAdminSessionttyName |  | yes | n/a (UNIX process and environment handling (daemons, signals, tty, environment, message catalog, trace output)) |
+| FSChangeFileDrawer |  | yes | checked (owner and access-list names: in the Clearinghouse (distinguished name), wildcard parts whole and ordered, named domain must exist (test owners_and_access_list_names_are_checked_in_the_clearinghouse_as_fsadm5_does)) |
+| FSChangeProfile |  | yes | read (File Service profile (Show/Change Profile): SDS keeps its own profile file; Drongo follows the Services profile) |
+| FSChangeVolume |  | yes | checked (Change Volume and Delete Volume (off-line volume, emptied, confirmed); Drongo as SDS (test a_volume_is_renamed_when_offline_and_deleted_once_confirmed)) |
+| FSCreateVolume |  | yes | read (Create Volume / List Volumes: SDS volumes are local names (at most 40, ASCII, no IsIllegalChar characters); Drongo volumes are Clearinghouse names as on Services (COVERAGE File Service, fsadm5)) |
+| FSDeleteDesktop |  | yes | checked (List Desktops and Delete Desktop (test desktops_are_listed_and_deleted_and_their_directory_cannot_be)) |
+| FSDeleteFileDrawer |  | yes | checked (Delete File Drawer: Desktops refused, Delete <name>?, not empty asked again; as Drongo (test desktops_are_listed_and_deleted_and_their_directory_cannot_be)) |
+| FSDeleteVolume |  | yes | checked (Change Volume and Delete Volume (off-line volume, emptied, confirmed); Drongo as SDS (test a_volume_is_renamed_when_offline_and_deleted_once_confirmed)) |
+| FSListDesktops |  | yes | checked (List Desktops and Delete Desktop (test desktops_are_listed_and_deleted_and_their_directory_cannot_be)) |
+| FSListFileDrawers |  | yes | checked (List File Drawers: owner, size, access list with permissions (test a_file_drawer_is_added_with_an_access_list_and_listed_as_the_guide_shows)) |
+| FSListVolumes |  | yes | read (Create Volume / List Volumes: SDS volumes are local names (at most 40, ASCII, no IsIllegalChar characters); Drongo volumes are Clearinghouse names as on Services (COVERAGE File Service, fsadm5)) |
+| FSOfflineVolume |  | yes | checked (volume state on-line/off-line; Drongo as SDS (test a_volume_taken_offline_serves_no_drawers_until_online_again)) |
+| FSOnlineVolume |  | yes | checked (volume state on-line/off-line; Drongo as SDS (test a_volume_taken_offline_serves_no_drawers_until_online_again)) |
+| FSResetScavengerLog |  | yes | read (Scavenge Volume and its log: rebuilds the fid table and attribute files of the UNIX store; Drongo scavenges its own store (volumes::scavenge, test scavenge_puts_a_damaged_volume_right_and_its_log_names_each_problem)) |
+| FSScavengeVolume |  | yes | read (Scavenge Volume and its log: rebuilds the fid table and attribute files of the UNIX store; Drongo scavenges its own store (volumes::scavenge, test scavenge_puts_a_damaged_volume_right_and_its_log_names_each_problem)) |
+| FSShowActivity |  | yes | checked (Show Activity: the File Service sessions (test activity_and_statistics_show_the_file_service_connections_and_counts)) |
+| FSShowProfile |  | yes | read (File Service profile (Show/Change Profile): SDS keeps its own profile file; Drongo follows the Services profile) |
+| FSShowScavengerLog |  | yes | read (Scavenge Volume and its log: rebuilds the fid table and attribute files of the UNIX store; Drongo scavenges its own store (volumes::scavenge, test scavenge_puts_a_damaged_volume_right_and_its_log_names_each_problem)) |
+| FSStopService |  | yes | read (Stop Service: stops the UNIX file server process and its volume sessions; Drongo stops the service in-process (Executive Stop Service)) |
 | garbage_collect_contexts |  | yes | n/a (memory allocator and garbage collector) |
 | GarbageCollectEntry |  | yes | n/a (membership cache upkeep) |
 | get_auth_err_msg |  | yes | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
@@ -2648,11 +2648,11 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | Get_CHS_Members |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
 | get_data_filename |  | yes | checked (directory content in .XNSDirContent (Drongo .xns-content)) |
 | get_directory_name |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
-| get_home_address |  | yes | **open** |
+| get_home_address |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
 | get_is_directory |  | yes | checked (numberOfChildren, isDirectory, parentID, ordering attributes (Service::attribute)) |
 | get_max_filename_length |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | get_name |  | yes | checked (Open by fileID, name and version, pathname (Service::identify, parse_pathname; test open_in_a_directory_needs_a_name_pathname_or_file_id_and_passes_over_other_attributes, a_file_id_opens_its_file_whatever_parent_id_comes_with_it)) |
-| get_o_veri |  | yes | **open** |
+| get_o_veri |  | yes | n/a (UNIX process and environment handling (daemons, signals, tty, environment, message catalog, trace output)) |
 | get_service_root |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | get_tty |  | yes | n/a (debug and console printing) |
 | get_unix_pathname |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
@@ -2665,27 +2665,27 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | GetAllUnixFileAttributes |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | GetAttrFileSize |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | GetAttribute |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
-| GetAttributeSequences |  | yes | **open** |
+| GetAttributeSequences |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
 | GetAttributesInAccelTable |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
 | GetAttrInSequence |  | yes | n/a (attribute sequence and status helpers) |
 | GetAttrInSequence0 |  | yes | n/a (attribute sequence and status helpers) |
 | GetAttrInSequence1 |  | yes | n/a (attribute sequence and status helpers) |
-| GetCachedFilingSession |  | yes | **open** |
+| GetCachedFilingSession |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
 | GetCalsType |  | yes | checked (text LF to CR on the way out; host file type from its first bytes (tests a_host_text_file_is_retrieved_with_line_feeds_as_carriage_returns_and_a_stored_one_as_stored, a_host_file_is_typed_by_its_first_bytes_and_made_by_nobody_in_particular)) |
 | GetChildrenCount |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
-| GetChoice |  | yes | **open** |
-| GetCHSAddress |  | yes | **open** |
+| GetChoice |  | yes | n/a (TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line) |
+| GetCHSAddress |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
 | GetContextAccessRights |  | yes | checked (a handle's access control limits its rights (Service::effective; test a_handle_opened_for_reading_only_may_not_write_and_gets_its_controls_back_one_by_one)) |
-| getCurrentLoggedInUserName |  | yes | **open** |
-| getCurrentLoggedInUserPasswd |  | yes | **open** |
+| getCurrentLoggedInUserName |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
+| getCurrentLoggedInUserPasswd |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
 | GetCurrentUser |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | GetDataFile |  | yes | checked (directory content file) |
-| GetDecimal |  | yes | **open** |
+| GetDecimal |  | yes | n/a (TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line) |
 | GetDirectoryTable |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
-| GetDistNameStr |  | yes | **open** |
-| GetDistNameStr_SmsStub |  | yes | **open** |
-| GetDrawerName |  | yes | **open** |
-| GetDummyVolInfo |  | yes | **open** |
+| GetDistNameStr |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
+| GetDistNameStr_SmsStub |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
+| GetDrawerName |  | yes | checked (new drawer name: at most 100, IsIllegalChar # : ; < ' > [ * ] , refused with "Illegal character." and asked again; Drongo refuses / and \ too (test a_new_drawer_name_with_an_illegal_character_is_asked_again)) |
+| GetDummyVolInfo |  | yes | n/a (UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders) |
 | GetEmptyAttributeSequence |  | yes | n/a (attribute sequence and status helpers) |
 | GetEntryPosition |  | yes | read (children kept in name, date or position order; Drongo orders each listing by the directory's ordering (test a_scope_ordering_orders_each_directory_and_a_descending_one_walks_it_backward)) |
 | GetExplicitAccessList |  | yes | checked (defaulted lists shown expanded and marked (test a_file_access_list_decides_and_one_without_takes_its_directorys_default, unifying_access_lists_marks_each_file_that_had_its_own_as_modified)) |
@@ -2698,11 +2698,11 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | GetFsSharedMemID |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
 | GetGlobalChildrenCount |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
 | GetHashKey |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
-| GetHomeAddress |  | yes | **open** |
+| GetHomeAddress |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
 | GetID |  | yes | n/a (not called or log plumbing) |
 | GetLastModifiedTime |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | GetLastPosition |  | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
-| getLength |  | yes | **open** |
+| getLength |  | yes | n/a (TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line) |
 | GetLimitFromNode |  | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
 | GetMainServersCount |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
 | GetMidPosition |  | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
@@ -2714,9 +2714,9 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | GetNbOfSubFilesUsed |  | yes | checked (other sessions' handles on a file or under it: fileInUse (Service::in_use)) |
 | GetNbOfUses |  | yes | checked (other sessions' handles on a file or under it: fileInUse (Service::in_use)) |
 | GetNetworkAddress |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
-| GetNewVolumeName |  | yes | **open** |
+| GetNewVolumeName |  | yes | read (Create Volume / List Volumes: SDS volumes are local names (at most 40, ASCII, no IsIllegalChar characters); Drongo volumes are Clearinghouse names as on Services (COVERAGE File Service, fsadm5)) |
 | GetNumberOfChildren |  | yes | checked (numberOfChildren, isDirectory, parentID, ordering attributes (Service::attribute)) |
-| GetNumberOfVolumeSessions |  | yes | **open** |
+| GetNumberOfVolumeSessions |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
 | GetOperationLogSize |  | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
 | GetOrderingAttr |  | yes | checked (numberOfChildren, isDirectory, parentID, ordering attributes (Service::attribute)) |
 | GetOrderingType |  | yes | checked (numberOfChildren, isDirectory, parentID, ordering attributes (Service::attribute)) |
@@ -2725,24 +2725,24 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | GetPathFromNode |  | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
 | GetPidsCount |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
 | GetPositionInAccelTable |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
-| GetScavengeStatus |  | yes | **open** |
+| GetScavengeStatus |  | yes | read (Scavenge Volume and its log: rebuilds the fid table and attribute files of the UNIX store; Drongo scavenges its own store (volumes::scavenge, test scavenge_puts_a_damaged_volume_right_and_its_log_names_each_problem)) |
 | GetSizeFromNode |  | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
 | GetSizeLimit |  | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
 | GetStoredSize |  | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
 | GetSubtreeSizeFromAttr |  | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
 | GetSubtreeSizeFromFile |  | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
-| GetText |  | yes | **open** |
-| GetTmpDbmPath |  | yes | **open** |
+| GetText |  | yes | n/a (TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line) |
+| GetTmpDbmPath |  | yes | n/a (UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders) |
 | GetUnixErrMsg |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | GetUnixFile_type |  | yes | checked (text LF to CR on the way out; host file type from its first bytes (tests a_host_text_file_is_retrieved_with_line_feeds_as_carriage_returns_and_a_stored_one_as_stored, a_host_file_is_typed_by_its_first_bytes_and_made_by_nobody_in_particular)) |
 | GetUnixFileAttribute |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | GetUnixPathFromFileID |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
-| GetValidChsName |  | yes | **open** |
-| GetVolumeAttributes |  | yes | **open** |
-| GetVolumeName |  | yes | **open** |
-| GetVolumePath |  | yes | **open** |
+| GetValidChsName |  | yes | checked (owner and access-list names: in the Clearinghouse (distinguished name), wildcard parts whole and ordered, named domain must exist (test owners_and_access_list_names_are_checked_in_the_clearinghouse_as_fsadm5_does)) |
+| GetVolumeAttributes |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
+| GetVolumeName |  | yes | read (Create Volume / List Volumes: SDS volumes are local names (at most 40, ASCII, no IsIllegalChar characters); Drongo volumes are Clearinghouse names as on Services (COVERAGE File Service, fsadm5)) |
+| GetVolumePath |  | yes | n/a (UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders) |
 | getXNSuser |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
-| GetYesNo |  | yes | **open** |
+| GetYesNo |  | yes | n/a (TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line) |
 | grab_context |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
 | Hash_Pas |  | yes | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
 | hashpass |  | yes | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
@@ -2764,7 +2764,7 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | InitAccelTable |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
 | InitAccess |  | yes | checked (administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)) |
 | InitContextLockFlags |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
-| InitializeProfileData |  | yes | **open** |
+| InitializeProfileData |  | yes | read (File Service profile (Show/Change Profile): SDS keeps its own profile file; Drongo follows the Services profile) |
 | InitializeScavLog |  | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
 | InitilizeOpLog |  | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
 | InitPidsArray |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
@@ -2774,15 +2774,15 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | InsertEntryByName |  | yes | read (children kept in name, date or position order; Drongo orders each listing by the directory's ordering (test a_scope_ordering_orders_each_directory_and_a_descending_one_walks_it_backward)) |
 | InsertEntryByPosition |  | yes | read (children kept in name, date or position order; Drongo orders each listing by the directory's ordering (test a_scope_ordering_orders_each_directory_and_a_descending_one_walks_it_backward)) |
 | InsertEntryInTable |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
-| InterpretAnyError |  | yes | **open** |
-| InterpretAuthenticationError |  | yes | **open** |
-| InterpretClearinghouseError |  | yes | **open** |
+| InterpretAnyError |  | yes | n/a (turns Filing, Authentication and Clearinghouse errors into texts: fsadm5 works as a Filing client of its own server; Drongo's Executive changes its store directly) |
+| InterpretAuthenticationError |  | yes | n/a (turns Filing, Authentication and Clearinghouse errors into texts: fsadm5 works as a Filing client of its own server; Drongo's Executive changes its store directly) |
+| InterpretClearinghouseError |  | yes | n/a (turns Filing, Authentication and Clearinghouse errors into texts: fsadm5 works as a Filing client of its own server; Drongo's Executive changes its store directly) |
 | interprete_authentication_error |  | yes | read (simple credentials checked with the Authentication Service, distinguished name from the Clearinghouse; Drongo checks in-process (ProcessSimpleAuth)) |
 | interprete_authentication_problem |  | yes | read (simple credentials checked with the Authentication Service, distinguished name from the Clearinghouse; Drongo checks in-process (ProcessSimpleAuth)) |
-| InterpretFilingError |  | yes | **open** |
+| InterpretFilingError |  | yes | n/a (turns Filing, Authentication and Clearinghouse errors into texts: fsadm5 works as a Filing client of its own server; Drongo's Executive changes its store directly) |
 | invisible_file_p |  | yes | checked (.XNSDirContent and attribute files are no children (tree::is_clutter)) |
 | iRenameHandles |  | yes | read (handles follow a moved or renamed file (Service::moved)) |
-| is3PartName |  | yes | **open** |
+| is3PartName |  | yes | n/a (TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line) |
 | is_current_context_locked |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
 | is_failure |  | yes | n/a (attribute sequence and status helpers) |
 | Is_Member |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
@@ -2794,33 +2794,33 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | is_type |  | yes | checked (text LF to CR on the way out; host file type from its first bytes (tests a_host_text_file_is_retrieved_with_line_feeds_as_carriage_returns_and_a_stored_one_as_stored, a_host_file_is_typed_by_its_first_bytes_and_made_by_nobody_in_particular)) |
 | is_unix_directory |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | IsAccessTypeKnown |  | yes | checked (administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)) |
-| IsAsciiStr |  | yes | **open** |
-| IsCurrentLoggedInUser |  | yes | **open** |
-| isDefFields |  | yes | **open** |
-| IsDeviceFull |  | yes | **open** |
-| IsDirectory |  | yes | **open** |
-| isEmpty |  | yes | **open** |
+| IsAsciiStr |  | yes | n/a (TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line) |
+| IsCurrentLoggedInUser |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
+| isDefFields |  | yes | n/a (TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line) |
+| IsDeviceFull |  | yes | n/a (UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders) |
+| IsDirectory |  | yes | n/a (UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders) |
+| isEmpty |  | yes | n/a (TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line) |
 | IsExclusivelyLocked |  | yes | checked (handle locks: a session's own never conflict, exclusive/shared fileInUse (Service::lockable; tests a_file_open_in_another_session_is_in_use_for_delete_and_an_exclusive_lock_but_not_in_its_own, change_controls_changes_only_the_controls_it_names)) |
 | IsExplicitName |  | yes | checked (Open by fileID, name and version, pathname (Service::identify, parse_pathname; test open_in_a_directory_needs_a_name_pathname_or_file_id_and_passes_over_other_attributes, a_file_id_opens_its_file_whatever_parent_id_comes_with_it)) |
 | isExtAttr |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
-| IsFidTableConsistent |  | yes | **open** |
+| IsFidTableConsistent |  | yes | n/a (UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders) |
 | IsFsSharedMemIDValid |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
-| isFullQual |  | yes | **open** |
-| IsIllegalChar |  | yes | **open** |
+| isFullQual |  | yes | n/a (TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line) |
+| IsIllegalChar |  | yes | checked (new drawer name: at most 100, IsIllegalChar # : ; < ' > [ * ] , refused with "Illegal character." and asked again; Drongo refuses / and \ too (test a_new_drawer_name_with_an_illegal_character_is_asked_again)) |
 | IsMember |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
 | IsMember_NoAlias |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
 | IsMemberOfGroup |  | yes | checked (administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)) |
 | IsMembershipCacheEntry |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
-| isNSNdefault |  | yes | **open** |
+| isNSNdefault |  | yes | n/a (TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line) |
 | IsNullCompInChName |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
 | IsNullCompInChNameStr |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
-| IsSymbolicLink |  | yes | **open** |
-| isValidChar |  | yes | **open** |
+| IsSymbolicLink |  | yes | n/a (UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders) |
+| isValidChar |  | yes | n/a (TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line) |
 | IsXnsAsciiFile |  | yes | checked (text LF to CR on the way out; host file type from its first bytes (tests a_host_text_file_is_retrieved_with_line_feeds_as_carriage_returns_and_a_stored_one_as_stored, a_host_file_is_typed_by_its_first_bytes_and_made_by_nobody_in_particular)) |
-| isYNdefault |  | yes | **open** |
+| isYNdefault |  | yes | n/a (TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line) |
 | ItemToString |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
-| itoa |  | yes | **open** |
-| KillAllChildrenProcesses |  | yes | **open** |
+| itoa |  | yes | n/a (string, number and time helpers) |
+| KillAllChildrenProcesses |  | yes | n/a (UNIX process and environment handling (daemons, signals, tty, environment, message catalog, trace output)) |
 | l_allfeat |  | yes | n/a (FLEXlm software licensing (out of scope)) |
 | l_any_set |  | yes | n/a (FLEXlm software licensing (out of scope)) |
 | l_asc_date |  | yes | n/a (FLEXlm software licensing (out of scope)) |
@@ -2876,9 +2876,9 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | l_upgrade_feat |  | yes | n/a (FLEXlm software licensing (out of scope)) |
 | l_zinit |  | yes | n/a (FLEXlm software licensing (out of scope)) |
 | lis_getunitid |  | yes | n/a (FLEXlm software licensing (out of scope)) |
-| ListDesktops |  | yes | **open** |
-| ListFileDrawers |  | yes | **open** |
-| ListVolumes |  | yes | **open** |
+| ListDesktops |  | yes | checked (List Desktops and Delete Desktop (test desktops_are_listed_and_deleted_and_their_directory_cannot_be)) |
+| ListFileDrawers |  | yes | checked (List File Drawers: owner, size, access list with permissions (test a_file_drawer_is_added_with_an_access_list_and_listed_as_the_guide_shows)) |
+| ListVolumes |  | yes | read (Create Volume / List Volumes: SDS volumes are local names (at most 40, ASCII, no IsIllegalChar characters); Drongo volumes are Clearinghouse names as on Services (COVERAGE File Service, fsadm5)) |
 | lm_auth_data |  | yes | n/a (FLEXlm software licensing (out of scope)) |
 | lm_check |  | yes | n/a (FLEXlm software licensing (out of scope)) |
 | lm_checkout |  | yes | n/a (FLEXlm software licensing (out of scope)) |
@@ -2909,23 +2909,23 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | lock_context_and_allocation |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
 | lock_file_locks |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
 | LockFile |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
-| LockXNSVolumeLocation |  | yes | **open** |
+| LockXNSVolumeLocation |  | yes | n/a (UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders) |
 | LongCardinalToAttr |  | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
 | Lookup_CHServers_Address |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
 | Lookup_WellKnown_CHServers |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
 | LookupDistinguishedName |  | yes | read (simple credentials checked with the Authentication Service, distinguished name from the Clearinghouse; Drongo checks in-process (ProcessSimpleAuth)) |
-| LookupObject |  | yes | **open** |
-| LookupObjectAndCHAddress |  | yes | **open** |
+| LookupObject |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
+| LookupObjectAndCHAddress |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
 | LookupServiceRoot |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | lowercase |  | yes | n/a (C library and string helpers) |
 | lowercasen |  | yes | n/a (C library and string helpers) |
 | lu_getdtablesize |  | yes | n/a (C library and string helpers) |
 | lu_gethostid |  | yes | n/a (C library and string helpers) |
-| main |  | yes | **open** |
-| make01YN |  | yes | **open** |
+| main |  | yes | n/a (UNIX process and environment handling (daemons, signals, tty, environment, message catalog, trace output)) |
+| make01YN |  | yes | n/a (TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line) |
 | MakeAttributesWithTypes |  | yes | n/a (attribute sequence and status helpers) |
 | MakeAuth1SimCredsVer |  | yes | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
-| MakeChoiceList |  | yes | **open** |
+| MakeChoiceList |  | yes | n/a (TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line) |
 | MakeDataFileName |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | MakeDirectoryName |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | MakeEntryFromAttributes |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
@@ -2937,51 +2937,51 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | MakeSimCredsAndVer |  | yes | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
 | MakeSimCredsVer |  | yes | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
 | MakeSimpleCredsAndVerifier |  | yes | n/a (Authentication client stubs; Drongo checks credentials in-process (xns::authentication)) |
-| MakeSpaceString |  | yes | **open** |
+| MakeSpaceString |  | yes | n/a (TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line) |
 | MakeUnixName |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | MakeVersion |  | yes | checked (versions: next is highest+1, a given one that exists InsertionError [fileNotUnique], +/- in pathnames (filing::create, pick; test a_name_the_host_cannot_hold_keeps_its_xerox_name_and_a_second_store_is_version_two)) |
-| makeYN01 |  | yes | **open** |
+| makeYN01 |  | yes | n/a (TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line) |
 | MaskPosition |  | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
 | MemberFromString |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
 | MembershipCacheMaint |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
 | MergeAttributeSequences |  | yes | checked (client attributes over defaults (tests files_made_get_filed_by_and_on_and_a_carried_checksum_is_not_kept, files_inside_a_deserialized_tree_take_their_places_and_a_data_file_makes_no_children)) |
 | MergeAttrSeqsAndClear |  | yes | checked (client attributes over defaults (tests files_made_get_filed_by_and_on_and_a_carried_checksum_is_not_kept, files_inside_a_deserialized_tree_take_their_places_and_a_data_file_makes_no_children)) |
-| MesDecRan |  | yes | **open** |
-| MesEntCom |  | yes | **open** |
-| MesInvCho |  | yes | **open** |
-| MesMaxLen |  | yes | **open** |
-| MesMinLen |  | yes | **open** |
-| MesMore |  | yes | **open** |
-| MesMustSp |  | yes | **open** |
-| MesOutRan |  | yes | **open** |
-| MesParReq |  | yes | **open** |
-| MesSiChar |  | yes | **open** |
-| MesStrLong |  | yes | **open** |
+| MesDecRan |  | yes | n/a (TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line) |
+| MesEntCom |  | yes | n/a (TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line) |
+| MesInvCho |  | yes | n/a (TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line) |
+| MesMaxLen |  | yes | n/a (TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line) |
+| MesMinLen |  | yes | n/a (TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line) |
+| MesMore |  | yes | n/a (TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line) |
+| MesMustSp |  | yes | n/a (TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line) |
+| MesOutRan |  | yes | n/a (TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line) |
+| MesParReq |  | yes | n/a (TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line) |
+| MesSiChar |  | yes | n/a (TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line) |
+| MesStrLong |  | yes | n/a (TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line) |
 | MidPosWithEnd |  | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
 | MidPosWithStart |  | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
-| mkStr |  | yes | **open** |
-| MoreText |  | yes | **open** |
-| MoveFile |  | yes | **open** |
+| mkStr |  | yes | n/a (TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line) |
+| MoreText |  | yes | n/a (TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line) |
+| MoveFile |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
 | NameFromString |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
-| NetAccessError |  | yes | **open** |
+| NetAccessError |  | yes | n/a (turns Filing, Authentication and Clearinghouse errors into texts: fsadm5 works as a Filing client of its own server; Drongo's Executive changes its store directly) |
 | new_local_address |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | NewPositionForEntry |  | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
-| NewVolumePath |  | yes | **open** |
-| NoAccess |  | yes | **open** |
-| nop |  | yes | **open** |
-| NoSuchObject |  | yes | **open** |
-| NoSuchProperty |  | yes | **open** |
+| NewVolumePath |  | yes | n/a (UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders) |
+| NoAccess |  | yes | n/a (turns Filing, Authentication and Clearinghouse errors into texts: fsadm5 works as a Filing client of its own server; Drongo's Executive changes its store directly) |
+| nop |  | yes | n/a (UNIX process and environment handling (daemons, signals, tty, environment, message catalog, trace output)) |
+| NoSuchObject |  | yes | n/a (turns Filing, Authentication and Clearinghouse errors into texts: fsadm5 works as a Filing client of its own server; Drongo's Executive changes its store directly) |
+| NoSuchProperty |  | yes | n/a (turns Filing, Authentication and Clearinghouse errors into texts: fsadm5 works as a Filing client of its own server; Drongo's Executive changes its store directly) |
 | NullAttribute |  | yes | n/a (attribute sequence and status helpers) |
-| OffLineVolume |  | yes | **open** |
-| OnlineVolume |  | yes | **open** |
-| OpenByFID |  | yes | **open** |
-| OpenCourierStream |  | yes | **open** |
-| OpenDbm |  | yes | **open** |
-| OpenDesktopDir |  | yes | **open** |
+| OffLineVolume |  | yes | checked (volume state on-line/off-line; Drongo as SDS (test a_volume_taken_offline_serves_no_drawers_until_online_again)) |
+| OnlineVolume |  | yes | checked (volume state on-line/off-line; Drongo as SDS (test a_volume_taken_offline_serves_no_drawers_until_online_again)) |
+| OpenByFID |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
+| OpenCourierStream |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
+| OpenDbm |  | yes | n/a (UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders) |
+| OpenDesktopDir |  | yes | n/a (UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders) |
 | OpenFIDtable |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
-| OpenFilingSession |  | yes | **open** |
-| openmsgfile |  | yes | **open** |
-| OpenRoot |  | yes | **open** |
+| OpenFilingSession |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
+| openmsgfile |  | yes | n/a (UNIX process and environment handling (daemons, signals, tty, environment, message catalog, trace output)) |
+| OpenRoot |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
 | OrderingToAttr |  | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
 | our_bdt_read_abort |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | our_bdt_read_end |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
@@ -2993,11 +2993,11 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | our_bdt_write_init |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | our_cour_bdt_read |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | our_cour_bdt_write |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
-| ParentPathName |  | yes | **open** |
+| ParentPathName |  | yes | n/a (UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders) |
 | password_prompt |  | yes | n/a (debug and console printing) |
 | PositionToAttr |  | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
 | PositionUnavailableError |  | yes | read (InsertionError [positionUnavailable]: Drongo never runs out of positions) |
-| PostTime |  | yes | **open** |
+| PostTime |  | yes | n/a (string, number and time helpers) |
 | PreAllocateAccelFileSeq |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
 | PrefixSpecialChars |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | PreForkCheckPointAccelTable |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
@@ -3007,44 +3007,44 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | Print_Bytes_Octal |  | yes | n/a (debug and console printing) |
 | PrintAccelTable |  | yes | n/a (debug and console printing) |
 | printbytes |  | yes | n/a (debug and console printing) |
-| PrintDesktopInfoSequence |  | yes | **open** |
+| PrintDesktopInfoSequence |  | yes | checked (List Desktops and Delete Desktop (test desktops_are_listed_and_deleted_and_their_directory_cannot_be)) |
 | PrintDirTable |  | yes | n/a (debug and console printing) |
 | PrintEntry |  | yes | n/a (debug and console printing) |
-| PrintFileDrawerInfoSequence |  | yes | **open** |
-| PrintIntAccessList |  | yes | **open** |
-| PrintPercentDone |  | yes | **open** |
+| PrintFileDrawerInfoSequence |  | yes | checked (List File Drawers: owner, size, access list with permissions (test a_file_drawer_is_added_with_an_access_list_and_listed_as_the_guide_shows)) |
+| PrintIntAccessList |  | yes | checked (List File Drawers: owner, size, access list with permissions (test a_file_drawer_is_added_with_an_access_list_and_listed_as_the_guide_shows)) |
+| PrintPercentDone |  | yes | read (Scavenge Volume and its log: rebuilds the fid table and attribute files of the UNIX store; Drongo scavenges its own store (volumes::scavenge, test scavenge_puts_a_damaged_volume_right_and_its_log_names_each_problem)) |
 | PrintProperties |  | yes | n/a (debug and console printing) |
-| PrintSessionInfoSequence |  | yes | **open** |
-| printSessionInfoStruct |  | yes | **open** |
+| PrintSessionInfoSequence |  | yes | checked (Show Activity: the File Service sessions (test activity_and_statistics_show_the_file_service_connections_and_counts)) |
+| printSessionInfoStruct |  | yes | checked (Show Activity: the File Service sessions (test activity_and_statistics_show_the_file_service_connections_and_counts)) |
 | PrintStringName |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
-| PrintVolumeInfoSequence |  | yes | **open** |
-| Process_Aut2_ErrorCodes |  | yes | **open** |
+| PrintVolumeInfoSequence |  | yes | read (Create Volume / List Volumes: SDS volumes are local names (at most 40, ASCII, no IsIllegalChar characters); Drongo volumes are Clearinghouse names as on Services (COVERAGE File Service, fsadm5)) |
+| Process_Aut2_ErrorCodes |  | yes | n/a (turns Filing, Authentication and Clearinghouse errors into texts: fsadm5 works as a Filing client of its own server; Drongo's Executive changes its store directly) |
 | Process_Clr3_ErrorCodes |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
 | ProcessDirChildren |  | yes | checked (read on a whole subtree for Copy and Serialize (Service::require_subtree)) |
 | PromoteLock |  | yes | checked (handle locks: a session's own never conflict, exclusive/shared fileInUse (Service::lockable; tests a_file_open_in_another_session_is_in_use_for_delete_and_an_exclusive_lock_but_not_in_its_own, change_controls_changes_only_the_controls_it_names)) |
 | PropagateSubtreeChanges |  | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
-| PseudoMain |  | yes | **open** |
+| PseudoMain |  | yes | n/a (UNIX process and environment handling (daemons, signals, tty, environment, message catalog, trace output)) |
 | PurgeAccelTable |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
-| RaiseFsAdminError |  | yes | **open** |
-| RaiseScsxErrors |  | yes | **open** |
+| RaiseFsAdminError |  | yes | n/a (turns Filing, Authentication and Clearinghouse errors into texts: fsadm5 works as a Filing client of its own server; Drongo's Executive changes its store directly) |
+| RaiseScsxErrors |  | yes | n/a (turns Filing, Authentication and Clearinghouse errors into texts: fsadm5 works as a Filing client of its own server; Drongo's Executive changes its store directly) |
 | ReadAccelFile |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
 | ReadAttributeFile |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | ReadAttributeFilei |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | ReadAttrPrtDebugInfo |  | yes | n/a (debug and console printing) |
 | ReadEntry |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
-| ReadProfile |  | yes | **open** |
+| ReadProfile |  | yes | read (File Service profile (Show/Change Profile): SDS keeps its own profile file; Drongo follows the Services profile) |
 | real_text_file_p |  | yes | n/a (not called) |
-| RebuildFID |  | yes | **open** |
-| RebuildFidTable |  | yes | **open** |
-| RebuildPath |  | yes | **open** |
-| RebuildSubTreeSize |  | yes | **open** |
-| RebuildVolumeFidTable |  | yes | **open** |
+| RebuildFID |  | yes | n/a (UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders) |
+| RebuildFidTable |  | yes | n/a (UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders) |
+| RebuildPath |  | yes | n/a (UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders) |
+| RebuildSubTreeSize |  | yes | n/a (UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders) |
+| RebuildVolumeFidTable |  | yes | n/a (UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders) |
 | RecordChildPid |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
 | RecordMainServerPid |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
 | RecordPid |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
-| RecursiveFidUpdate |  | yes | **open** |
-| RegisterVolume |  | yes | **open** |
-| RegStopServiceCmd |  | yes | **open** |
+| RecursiveFidUpdate |  | yes | n/a (UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders) |
+| RegisterVolume |  | yes | read (registers the volume (and the server) in the Clearinghouse; Drongo registers volumes with their service (refresh_services)) |
+| RegStopServiceCmd |  | yes | read (Stop Service: stops the UNIX file server process and its volume sessions; Drongo stops the service in-process (Executive Stop Service)) |
 | RejectErrorToString |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | release |  | yes | n/a (not called or log plumbing) |
 | release_context_locks |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
@@ -3055,21 +3055,21 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | ReleaseSharedLock |  | yes | checked (handle locks: a session's own never conflict, exclusive/shared fileInUse (Service::lockable; tests a_file_open_in_another_session_is_in_use_for_delete_and_an_exclusive_lock_but_not_in_its_own, change_controls_changes_only_the_controls_it_names)) |
 | remote_address |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | RemoveAttributeFromSequence |  | yes | n/a (attribute sequence and status helpers) |
-| removeBlanks |  | yes | **open** |
+| removeBlanks |  | yes | n/a (TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line) |
 | RemoveEntry |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
 | RemoveNullAttributesFromSequence |  | yes | n/a (attribute sequence and status helpers) |
-| RenameDaemons |  | yes | **open** |
-| RenameFidTable |  | yes | **open** |
+| RenameDaemons |  | yes | n/a (UNIX process and environment handling (daemons, signals, tty, environment, message catalog, trace output)) |
+| RenameFidTable |  | yes | n/a (UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders) |
 | RenameHandles |  | yes | read (handles follow a moved or renamed file (Service::moved)) |
-| RenameOpLog |  | yes | **open** |
-| ReportSessionInfos |  | yes | **open** |
+| RenameOpLog |  | yes | n/a (UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders) |
+| ReportSessionInfos |  | yes | checked (Show Activity: the File Service sessions (test activity_and_statistics_show_the_file_service_connections_and_counts)) |
 | reset_continuance_timer |  | yes | checked (3000 s idle ends the server process and its sessions; Continue 600 s) |
 | ResetFIDInconsistent |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | ResetLogAndFree |  | yes | n/a (SDS operation and scavenger logs (crash recovery of the accelerator files)) |
-| ResolveEntry |  | yes | **open** |
+| ResolveEntry |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
 | restore_context |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
 | restore_current_context |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
-| Retrieve_Chs_Data |  | yes | **open** |
+| Retrieve_Chs_Data |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
 | ReturnAccessError |  | yes | checked (Filing errors and their arguments (Fail::outcome; every test asserting an abort)) |
 | ReturnArgumentError |  | yes | n/a (not called) |
 | ReturnAttributeTypeError |  | yes | checked (Filing errors and their arguments (Fail::outcome; every test asserting an abort)) |
@@ -3089,30 +3089,30 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | ReturnSpaceError |  | yes | checked (Filing errors and their arguments (Fail::outcome; every test asserting an abort)) |
 | ReturnTransferError |  | yes | checked (Filing errors and their arguments (Fail::outcome; every test asserting an abort)) |
 | ReturnUndefinedError |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
-| reverse |  | yes | **open** |
+| reverse |  | yes | n/a (string, number and time helpers) |
 | RPC_End_CleanUp |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | RPC_Start |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | rpc_Timeout |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | SaveAccelTable |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
 | SaveExtAttributes |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | SaveFsSharedMemID |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
-| ScavCheckAttribute |  | yes | **open** |
-| Scavenge |  | yes | **open** |
+| ScavCheckAttribute |  | yes | n/a (UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders) |
+| Scavenge |  | yes | read (Scavenge Volume and its log: rebuilds the fid table and attribute files of the UNIX store; Drongo scavenges its own store (volumes::scavenge, test scavenge_puts_a_damaged_volume_right_and_its_log_names_each_problem)) |
 | Search_For_Member |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
 | SegViolationSignalHandler |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
-| SelfRegister |  | yes | **open** |
-| SelfRegister0 |  | yes | **open** |
-| SendContinue |  | yes | **open** |
+| SelfRegister |  | yes | read (registers the volume (and the server) in the Clearinghouse; Drongo registers volumes with their service (refresh_services)) |
+| SelfRegister0 |  | yes | read (registers the volume (and the server) in the Clearinghouse; Drongo registers volumes with their service (refresh_services)) |
+| SendContinue |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
 | ServerExit |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | ServerStart |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | Set_CHS_Address |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
 | set_continuance_timer |  | yes | checked (3000 s idle ends the server process and its sessions; Continue 600 s) |
 | set_filedate_from_xns |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
-| set_home_address |  | yes | **open** |
+| set_home_address |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
 | Set_String_To_Lowercase |  | yes | n/a (C library and string helpers) |
-| SetAccess |  | yes | **open** |
+| SetAccess |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
 | SetAccessType |  | yes | checked (administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)) |
-| SetCachedFilingSession |  | yes | **open** |
+| SetCachedFilingSession |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
 | SetExclusiveImplicitLock |  | yes | checked (implicit locks per call, fileInUse (Service::implicit; tests another_sessions_exclusive_lock_stops_reading_and_its_share_lock_stops_changing, serialize_checks_read_on_the_tree_before_its_sink_takes_a_null_one_and_stops_at_a_locked_file)) |
 | SetExclusiveLock |  | yes | checked (handle locks: a session's own never conflict, exclusive/shared fileInUse (Service::lockable; tests a_file_open_in_another_session_is_in_use_for_delete_and_an_exclusive_lock_but_not_in_its_own, change_controls_changes_only_the_controls_it_names)) |
 | SetFIDInconsistent |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
@@ -3121,29 +3121,29 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | SetNodeLimit |  | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
 | SetNodePath |  | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
 | SetNodeSize |  | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
-| SetScavengerVolume |  | yes | **open** |
+| SetScavengerVolume |  | yes | read (Scavenge Volume and its log: rebuilds the fid table and attribute files of the UNIX store; Drongo scavenges its own store (volumes::scavenge, test scavenge_puts_a_damaged_volume_right_and_its_log_names_each_problem)) |
 | SetSharedImplicitLock |  | yes | checked (implicit locks per call, fileInUse (Service::implicit; tests another_sessions_exclusive_lock_stops_reading_and_its_share_lock_stops_changing, serialize_checks_read_on_the_tree_before_its_sink_takes_a_null_one_and_stops_at_a_locked_file)) |
 | SetSharedLock |  | yes | checked (handle locks: a session's own never conflict, exclusive/shared fileInUse (Service::lockable; tests a_file_open_in_another_session_is_in_use_for_delete_and_an_exclusive_lock_but_not_in_its_own, change_controls_changes_only_the_controls_it_names)) |
 | SetSizeLimit |  | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
 | SetWorldExecBit |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
-| SetXNSDefaultsFromEnv |  | yes | **open** |
+| SetXNSDefaultsFromEnv |  | yes | n/a (UNIX process and environment handling (daemons, signals, tty, environment, message catalog, trace output)) |
 | ShiftAttrSeq |  | yes | n/a (attribute sequence and status helpers) |
-| ShowActivityCmd |  | yes | **open** |
+| ShowActivityCmd |  | yes | checked (Show Activity: the File Service sessions (test activity_and_statistics_show_the_file_service_connections_and_counts)) |
 | ShowHostAddress |  | yes | n/a (debug and console printing) |
-| ShowScavengerLog |  | yes | **open** |
+| ShowScavengerLog |  | yes | read (Scavenge Volume and its log: rebuilds the fid table and attribute files of the UNIX store; Drongo scavenges its own store (volumes::scavenge, test scavenge_puts_a_damaged_volume_right_and_its_log_names_each_problem)) |
 | ShowService |  | yes | n/a (debug and console printing) |
 | SigChildSignalHandler |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
 | SortAccelTable |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
-| StopFileServerProcess |  | yes | **open** |
-| StopService |  | yes | **open** |
-| StopServiceCmd |  | yes | **open** |
+| StopFileServerProcess |  | yes | n/a (UNIX process and environment handling (daemons, signals, tty, environment, message catalog, trace output)) |
+| StopService |  | yes | read (Stop Service: stops the UNIX file server process and its volume sessions; Drongo stops the service in-process (Executive Stop Service)) |
+| StopServiceCmd |  | yes | read (Stop Service: stops the UNIX file server process and its volume sessions; Drongo stops the service in-process (Executive Stop Service)) |
 | StopServiceSignalHandler_Child |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
 | StopServiceSignalHandler_MainServer |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
 | StoreAccelTable |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
 | str_to_bin |  | yes | n/a (C library and string helpers) |
 | strcmpci |  | yes | n/a (C library and string helpers) |
-| strcount |  | yes | **open** |
-| string_to_hexa |  | yes | **open** |
+| strcount |  | yes | n/a (string, number and time helpers) |
+| string_to_hexa |  | yes | n/a (string, number and time helpers) |
 | string_to_property |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
 | StringFromName |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
 | StringToAttr |  | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
@@ -3157,16 +3157,16 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | SuspiciousXnsNameInEntry |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
 | TableEntryFilename |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
 | TempAttrToOrdering |  | yes | read (Serialize normalises ordering and user-name attributes before writing (GetSerAttributes); not traced to values) |
-| TerminateVolumeSessions |  | yes | **open** |
+| TerminateVolumeSessions |  | yes | read (Stop Service: stops the UNIX file server process and its volume sessions; Drongo stops the service in-process (Executive Stop Service)) |
 | termset |  | yes | n/a (Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)) |
 | TheOnlyPid |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
-| TIisprint |  | yes | **open** |
+| TIisprint |  | yes | n/a (TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line) |
 | TimeStampCurrentContext |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
 | to_external_handle |  | yes | checked (handles: invalid HandleError [invalid], null where disallowed [nullDisallowed] (Service::handle)) |
 | ToLower |  | yes | n/a (C library and string helpers) |
 | TPN_equal |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
-| TranslateIndex |  | yes | **open** |
-| TranslatePrompt |  | yes | **open** |
+| TranslateIndex |  | yes | n/a (TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line) |
+| TranslatePrompt |  | yes | n/a (TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line) |
 | TraverseSTTree |  | yes | checked (the drawer's subtreeSizeLimit (allocationExceeded) and the disk (mediumFull) (tests a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded, a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused)) |
 | typetostring |  | yes | n/a (C library and string helpers) |
 | unix_raise |  | yes | checked (host errno to Filing error (test a_host_error_becomes_the_filing_error_sds_raises_for_it)) |
@@ -3178,16 +3178,16 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | unlock_context_and_allocation |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
 | unlock_current_context |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
 | unlock_file_locks |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
-| UnlockXNSVolumeLocation |  | yes | **open** |
+| UnlockXNSVolumeLocation |  | yes | n/a (UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders) |
 | UnMaskPosition |  | yes | read (SDS computes a position between neighbours (words up to 32767), InsertionError [positionUnavailable] when none is left; Drongo numbers files in the order they come and keeps a given position, so the order is the same but the words differ) |
 | UnsetFileModeBit |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | UnsetGroupExecBit |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | UnsetWorldExecBit |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
-| UnsetXNSDefaultsFromEnv |  | yes | **open** |
+| UnsetXNSDefaultsFromEnv |  | yes | n/a (UNIX process and environment handling (daemons, signals, tty, environment, message catalog, trace output)) |
 | UpdateAccessFromEntry |  | yes | checked (administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)) |
 | UpdateAttributeFile |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | UpdateContextAccessRights |  | yes | checked (a handle's access control limits its rights (Service::effective; test a_handle_opened_for_reading_only_may_not_write_and_gets_its_controls_back_one_by_one)) |
-| UpdateEntryFromAccess |  | yes | **open** |
+| UpdateEntryFromAccess |  | yes | n/a (Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)) |
 | UpdateEntryInAccelTable |  | yes | n/a (SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes) |
 | UpdateEntryPosition |  | yes | read (children kept in name, date or position order; Drongo orders each listing by the directory's ordering (test a_scope_ordering_orders_each_directory_and_a_descending_one_walks_it_backward)) |
 | UpdateMembershipCache |  | yes | n/a (Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process) |
@@ -3197,21 +3197,21 @@ Drongo: src/exec/fs.rs, src/volumes.rs
 | user_prompt |  | yes | n/a (debug and console printing) |
 | UserMatches |  | yes | checked (administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)) |
 | UserToAttr |  | yes | checked (value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)) |
-| vcsc |  | yes | **open** |
+| vcsc |  | yes | n/a (UNIX process and environment handling (daemons, signals, tty, environment, message catalog, trace output)) |
 | verifier_from_context |  | yes | checked (strong verifier kept per session, never refused after Logon (test a_session_is_known_by_its_token_whatever_verifier_comes_with_it)) |
 | verifier_to_context |  | yes | checked (strong verifier kept per session, never refused after Logon (test a_session_is_known_by_its_token_whatever_verifier_comes_with_it)) |
 | VerifyLicence |  | yes | n/a (FLEXlm software licensing (out of scope)) |
 | WeLockedContext |  | yes | n/a (UNIX processes, signals, shared memory and context locking) |
-| WildCardInName |  | yes | **open** |
+| WildCardInName |  | yes | checked (owner and access-list names: in the Clearinghouse (distinguished name), wildcard parts whole and ordered, named domain must exist (test owners_and_access_list_names_are_checked_in_the_clearinghouse_as_fsadm5_does)) |
 | WriteAttribute |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
-| WriteProfile |  | yes | **open** |
-| WriteResultToLog |  | yes | **open** |
+| WriteProfile |  | yes | read (File Service profile (Show/Change Profile): SDS keeps its own profile file; Drongo follows the Services profile) |
+| WriteResultToLog |  | yes | read (Scavenge Volume and its log: rebuilds the fid table and attribute files of the UNIX store; Drongo scavenges its own store (volumes::scavenge, test scavenge_puts_a_damaged_volume_right_and_its_log_names_each_problem)) |
 | xns_ctime |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | xns_to_unixtime |  | yes | n/a (host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)) |
 | XNSCatFF00 |  | yes | n/a (C library and string helpers) |
-| XNSFormatTime |  | yes | **open** |
-| XNSMatch |  | yes | **open** |
-| XNSVolumeLocation |  | yes | **open** |
+| XNSFormatTime |  | yes | n/a (string, number and time helpers) |
+| XNSMatch |  | yes | read (case-insensitive pattern match: * any run, # any one character, ' quotes the next; nothing in fsadm5 or 58adm calls it) |
+| XNSVolumeLocation |  | yes | n/a (UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders) |
 | XOR_64_Bit |  | yes | n/a (DES and password hashing primitives; Drongo has its own in xns::authentication) |
 
 ## gapbase-p3.v3: GAP 3 server (SDS 12 copy stripped) (51/52)

@@ -1868,3 +1868,248 @@ t_snd_mediumup	checked	mediumUp attention once the session is up (test create_fo
 wsname	n/a	builds the workstation's name for the UNIX login record (utmp host)
 gapbase-p3.v3:cour_active	n/a	Courier multiplexer library (UNIX transport); Drongo has its own Courier (xns::courier)
 gapbase-p3.v3:cour_quiet	n/a	Courier multiplexer library (UNIX transport); Drongo has its own Courier (xns::courier)
+fileservice-fsadm5:AccessRightsIndeterminate	n/a	turns Filing, Authentication and Clearinghouse errors into texts: fsadm5 works as a Filing client of its own server; Drongo's Executive changes its store directly
+fileservice-fsadm5:AccessRightsInsufficient	n/a	turns Filing, Authentication and Clearinghouse errors into texts: fsadm5 works as a Filing client of its own server; Drongo's Executive changes its store directly
+fileservice-fsadm5:AddAccessEntry	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:AddDesktopInSequence	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:AddFileDrawerInSequence	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:AddName	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:AddVolumeInSequence	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:AssemblePermissionString	checked	List File Drawers: owner, size, access list with permissions (test a_file_drawer_is_added_with_an_access_list_and_listed_as_the_guide_shows)
+fileservice-fsadm5:AttachContextArea	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:AttrDirExists	n/a	UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders
+fileservice-fsadm5:ChangeFileDrawer	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:ChangeVolumeName	checked	Change Volume and Delete Volume (off-line volume, emptied, confirmed); Drongo as SDS (test a_volume_is_renamed_when_offline_and_deleted_once_confirmed)
+fileservice-fsadm5:ChangeVolumeState	checked	volume state on-line/off-line; Drongo as SDS (test a_volume_taken_offline_serves_no_drawers_until_online_again)
+fileservice-fsadm5:CharTranslation_Iso_To_Xerox	n/a	ISO 8859-1 / Xerox character set tables read from iso_xerox.tbl and xerox_iso.tbl for the terminal; Drongo converts with its own tables (xns charset)
+fileservice-fsadm5:CharTranslation_Xerox_To_Iso	n/a	ISO 8859-1 / Xerox character set tables read from iso_xerox.tbl and xerox_iso.tbl for the terminal; Drongo converts with its own tables (xns charset)
+fileservice-fsadm5:Check_deb_out	n/a	UNIX process and environment handling (daemons, signals, tty, environment, message catalog, trace output)
+fileservice-fsadm5:CheckAndDeleteAttrFiles	n/a	UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders
+fileservice-fsadm5:CheckForEmptyVolume	checked	Change Volume and Delete Volume (off-line volume, emptied, confirmed); Drongo as SDS (test a_volume_is_renamed_when_offline_and_deleted_once_confirmed)
+fileservice-fsadm5:CheckScavenge	read	Scavenge Volume and its log: rebuilds the fid table and attribute files of the UNIX store; Drongo scavenges its own store (volumes::scavenge, test scavenge_puts_a_damaged_volume_right_and_its_log_names_each_problem)
+fileservice-fsadm5:CheckVolumeRegistration	read	registers the volume (and the server) in the Clearinghouse; Drongo registers volumes with their service (refresh_services)
+fileservice-fsadm5:CheckWildcardValidity	checked	owner and access-list names: in the Clearinghouse (distinguished name), wildcard parts whole and ordered, named domain must exist (test owners_and_access_list_names_are_checked_in_the_clearinghouse_as_fsadm5_does)
+fileservice-fsadm5:ClearChNameList	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:CloseFileHandle	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:CloseFilingSession	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:CmpNsAddr	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:CompactFidTable	n/a	UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders
+fileservice-fsadm5:CompactVolFidTable	n/a	UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders
+fileservice-fsadm5:ComputeGMTOffset	n/a	string, number and time helpers
+fileservice-fsadm5:ConvAccessListToExt	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:ConvAccessListToInt	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:ConvertTime	n/a	string, number and time helpers
+fileservice-fsadm5:CountEntries	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:CpySessionStruct	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:CreateClientStrongKey	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:CreateDesktopsDirAttributes	checked	Desktops directory made with each volume, *:*:* read/add/remove (volumes::DESKTOPS_RIGHTS)
+fileservice-fsadm5:CreateEmptyOplog	n/a	UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders
+fileservice-fsadm5:CreateFidTable	n/a	UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders
+fileservice-fsadm5:CreateFileDrawer	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:CreateVolume	read	Create Volume / List Volumes: SDS volumes are local names (at most 40, ASCII, no IsIllegalChar characters); Drongo volumes are Clearinghouse names as on Services (COVERAGE File Service, fsadm5)
+fileservice-fsadm5:CreateVolumeAttributes	n/a	UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders
+fileservice-fsadm5:ctrlcHandler	n/a	UNIX process and environment handling (daemons, signals, tty, environment, message catalog, trace output)
+fileservice-fsadm5:DelChar	n/a	TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line
+fileservice-fsadm5:DeleteAttrFiles	n/a	UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders
+fileservice-fsadm5:DeleteDesktop	checked	List Desktops and Delete Desktop (test desktops_are_listed_and_deleted_and_their_directory_cannot_be)
+fileservice-fsadm5:DeleteExtraAttrFiles	n/a	UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders
+fileservice-fsadm5:DeleteFidTable	n/a	UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders
+fileservice-fsadm5:DeleteFile	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:DeleteFileDrawer	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:DeleteFileTree	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:DeleteObject	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:DeleteOpLog	n/a	UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders
+fileservice-fsadm5:DeleteVolume	checked	Change Volume and Delete Volume (off-line volume, emptied, confirmed); Drongo as SDS (test a_volume_is_renamed_when_offline_and_deleted_once_confirmed)
+fileservice-fsadm5:DestroyContextArea	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:DisplayActivity	checked	Show Activity: the File Service sessions (test activity_and_statistics_show_the_file_service_connections_and_counts)
+fileservice-fsadm5:displayChoices	n/a	TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line
+fileservice-fsadm5:DisplayDesktopInfo	checked	List Desktops and Delete Desktop (test desktops_are_listed_and_deleted_and_their_directory_cannot_be)
+fileservice-fsadm5:DisplayVolumeInfo	read	Create Volume / List Volumes: SDS volumes are local names (at most 40, ASCII, no IsIllegalChar characters); Drongo volumes are Clearinghouse names as on Services (COVERAGE File Service, fsadm5)
+fileservice-fsadm5:EmptyOperationLog	n/a	UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders
+fileservice-fsadm5:EmStopServiceCmd	read	Stop Service: stops the UNIX file server process and its volume sessions; Drongo stops the service in-process (Executive Stop Service)
+fileservice-fsadm5:ErrorInd	n/a	turns Filing, Authentication and Clearinghouse errors into texts: fsadm5 works as a Filing client of its own server; Drongo's Executive changes its store directly
+fileservice-fsadm5:examDefault	n/a	TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line
+fileservice-fsadm5:ExtractNames	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:FileExists	n/a	UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders
+fileservice-fsadm5:fileExists	n/a	UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders
+fileservice-fsadm5:FileInUse	n/a	turns Filing, Authentication and Clearinghouse errors into texts: fsadm5 works as a Filing client of its own server; Drongo's Executive changes its store directly
+fileservice-fsadm5:FileNotFound	n/a	turns Filing, Authentication and Clearinghouse errors into texts: fsadm5 works as a Filing client of its own server; Drongo's Executive changes its store directly
+fileservice-fsadm5:FindAccess	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:FindAccessListName	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:FindName	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:FreeDesktopInfoSequence	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:FreeFileDrawerInfoSequence	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:FreeIntAccessList	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:freeSessionInfoSequence	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:FreeVolumeInfoSequence	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:FS_internalize_SegmentOfAttributeSequence	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:FS_internalize_StreamOfAttributeSequence	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:FSAddFileDrawer	checked	new drawer name: at most 100, IsIllegalChar # : ; < ' > [ * ] , refused with "Illegal character." and asked again; Drongo refuses / and \ too (test a_new_drawer_name_with_an_illegal_character_is_asked_again)
+fileservice-fsadm5:FsAdminSessionttyName	n/a	UNIX process and environment handling (daemons, signals, tty, environment, message catalog, trace output)
+fileservice-fsadm5:FSChangeFileDrawer	checked	owner and access-list names: in the Clearinghouse (distinguished name), wildcard parts whole and ordered, named domain must exist (test owners_and_access_list_names_are_checked_in_the_clearinghouse_as_fsadm5_does)
+fileservice-fsadm5:FSChangeProfile	read	File Service profile (Show/Change Profile): SDS keeps its own profile file; Drongo follows the Services profile
+fileservice-fsadm5:FSChangeVolume	checked	Change Volume and Delete Volume (off-line volume, emptied, confirmed); Drongo as SDS (test a_volume_is_renamed_when_offline_and_deleted_once_confirmed)
+fileservice-fsadm5:FSCreateVolume	read	Create Volume / List Volumes: SDS volumes are local names (at most 40, ASCII, no IsIllegalChar characters); Drongo volumes are Clearinghouse names as on Services (COVERAGE File Service, fsadm5)
+fileservice-fsadm5:FSDeleteDesktop	checked	List Desktops and Delete Desktop (test desktops_are_listed_and_deleted_and_their_directory_cannot_be)
+fileservice-fsadm5:FSDeleteFileDrawer	checked	Delete File Drawer: Desktops refused, Delete <name>?, not empty asked again; as Drongo (test desktops_are_listed_and_deleted_and_their_directory_cannot_be)
+fileservice-fsadm5:FSDeleteVolume	checked	Change Volume and Delete Volume (off-line volume, emptied, confirmed); Drongo as SDS (test a_volume_is_renamed_when_offline_and_deleted_once_confirmed)
+fileservice-fsadm5:FSListDesktops	checked	List Desktops and Delete Desktop (test desktops_are_listed_and_deleted_and_their_directory_cannot_be)
+fileservice-fsadm5:FSListFileDrawers	checked	List File Drawers: owner, size, access list with permissions (test a_file_drawer_is_added_with_an_access_list_and_listed_as_the_guide_shows)
+fileservice-fsadm5:FSListVolumes	read	Create Volume / List Volumes: SDS volumes are local names (at most 40, ASCII, no IsIllegalChar characters); Drongo volumes are Clearinghouse names as on Services (COVERAGE File Service, fsadm5)
+fileservice-fsadm5:FSOfflineVolume	checked	volume state on-line/off-line; Drongo as SDS (test a_volume_taken_offline_serves_no_drawers_until_online_again)
+fileservice-fsadm5:FSOnlineVolume	checked	volume state on-line/off-line; Drongo as SDS (test a_volume_taken_offline_serves_no_drawers_until_online_again)
+fileservice-fsadm5:FSResetScavengerLog	read	Scavenge Volume and its log: rebuilds the fid table and attribute files of the UNIX store; Drongo scavenges its own store (volumes::scavenge, test scavenge_puts_a_damaged_volume_right_and_its_log_names_each_problem)
+fileservice-fsadm5:FSScavengeVolume	read	Scavenge Volume and its log: rebuilds the fid table and attribute files of the UNIX store; Drongo scavenges its own store (volumes::scavenge, test scavenge_puts_a_damaged_volume_right_and_its_log_names_each_problem)
+fileservice-fsadm5:FSShowActivity	checked	Show Activity: the File Service sessions (test activity_and_statistics_show_the_file_service_connections_and_counts)
+fileservice-fsadm5:FSShowProfile	read	File Service profile (Show/Change Profile): SDS keeps its own profile file; Drongo follows the Services profile
+fileservice-fsadm5:FSShowScavengerLog	read	Scavenge Volume and its log: rebuilds the fid table and attribute files of the UNIX store; Drongo scavenges its own store (volumes::scavenge, test scavenge_puts_a_damaged_volume_right_and_its_log_names_each_problem)
+fileservice-fsadm5:FSStopService	read	Stop Service: stops the UNIX file server process and its volume sessions; Drongo stops the service in-process (Executive Stop Service)
+fileservice-fsadm5:get_home_address	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:get_o_veri	n/a	UNIX process and environment handling (daemons, signals, tty, environment, message catalog, trace output)
+fileservice-fsadm5:GetAttributeSequences	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:GetCachedFilingSession	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:GetChoice	n/a	TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line
+fileservice-fsadm5:GetCHSAddress	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:getCurrentLoggedInUserName	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:getCurrentLoggedInUserPasswd	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:GetDecimal	n/a	TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line
+fileservice-fsadm5:GetDistNameStr	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:GetDistNameStr_SmsStub	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:GetDrawerName	checked	new drawer name: at most 100, IsIllegalChar # : ; < ' > [ * ] , refused with "Illegal character." and asked again; Drongo refuses / and \ too (test a_new_drawer_name_with_an_illegal_character_is_asked_again)
+fileservice-fsadm5:GetDummyVolInfo	n/a	UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders
+fileservice-fsadm5:GetHomeAddress	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:getLength	n/a	TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line
+fileservice-fsadm5:GetNewVolumeName	read	Create Volume / List Volumes: SDS volumes are local names (at most 40, ASCII, no IsIllegalChar characters); Drongo volumes are Clearinghouse names as on Services (COVERAGE File Service, fsadm5)
+fileservice-fsadm5:GetNumberOfVolumeSessions	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:GetScavengeStatus	read	Scavenge Volume and its log: rebuilds the fid table and attribute files of the UNIX store; Drongo scavenges its own store (volumes::scavenge, test scavenge_puts_a_damaged_volume_right_and_its_log_names_each_problem)
+fileservice-fsadm5:GetText	n/a	TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line
+fileservice-fsadm5:GetTmpDbmPath	n/a	UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders
+fileservice-fsadm5:GetValidChsName	checked	owner and access-list names: in the Clearinghouse (distinguished name), wildcard parts whole and ordered, named domain must exist (test owners_and_access_list_names_are_checked_in_the_clearinghouse_as_fsadm5_does)
+fileservice-fsadm5:GetVolumeAttributes	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:GetVolumeName	read	Create Volume / List Volumes: SDS volumes are local names (at most 40, ASCII, no IsIllegalChar characters); Drongo volumes are Clearinghouse names as on Services (COVERAGE File Service, fsadm5)
+fileservice-fsadm5:GetVolumePath	n/a	UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders
+fileservice-fsadm5:GetYesNo	n/a	TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line
+fileservice-fsadm5:InitializeProfileData	read	File Service profile (Show/Change Profile): SDS keeps its own profile file; Drongo follows the Services profile
+fileservice-fsadm5:InterpretAnyError	n/a	turns Filing, Authentication and Clearinghouse errors into texts: fsadm5 works as a Filing client of its own server; Drongo's Executive changes its store directly
+fileservice-fsadm5:InterpretAuthenticationError	n/a	turns Filing, Authentication and Clearinghouse errors into texts: fsadm5 works as a Filing client of its own server; Drongo's Executive changes its store directly
+fileservice-fsadm5:InterpretClearinghouseError	n/a	turns Filing, Authentication and Clearinghouse errors into texts: fsadm5 works as a Filing client of its own server; Drongo's Executive changes its store directly
+fileservice-fsadm5:InterpretFilingError	n/a	turns Filing, Authentication and Clearinghouse errors into texts: fsadm5 works as a Filing client of its own server; Drongo's Executive changes its store directly
+fileservice-fsadm5:is3PartName	n/a	TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line
+fileservice-fsadm5:IsAsciiStr	n/a	TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line
+fileservice-fsadm5:IsCurrentLoggedInUser	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:isDefFields	n/a	TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line
+fileservice-fsadm5:IsDeviceFull	n/a	UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders
+fileservice-fsadm5:IsDirectory	n/a	UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders
+fileservice-fsadm5:isEmpty	n/a	TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line
+fileservice-fsadm5:IsFidTableConsistent	n/a	UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders
+fileservice-fsadm5:isFullQual	n/a	TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line
+fileservice-fsadm5:IsIllegalChar	checked	new drawer name: at most 100, IsIllegalChar # : ; < ' > [ * ] , refused with "Illegal character." and asked again; Drongo refuses / and \ too (test a_new_drawer_name_with_an_illegal_character_is_asked_again)
+fileservice-fsadm5:isNSNdefault	n/a	TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line
+fileservice-fsadm5:IsSymbolicLink	n/a	UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders
+fileservice-fsadm5:isValidChar	n/a	TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line
+fileservice-fsadm5:isYNdefault	n/a	TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line
+fileservice-fsadm5:itoa	n/a	string, number and time helpers
+fileservice-fsadm5:KillAllChildrenProcesses	n/a	UNIX process and environment handling (daemons, signals, tty, environment, message catalog, trace output)
+fileservice-fsadm5:ListDesktops	checked	List Desktops and Delete Desktop (test desktops_are_listed_and_deleted_and_their_directory_cannot_be)
+fileservice-fsadm5:ListFileDrawers	checked	List File Drawers: owner, size, access list with permissions (test a_file_drawer_is_added_with_an_access_list_and_listed_as_the_guide_shows)
+fileservice-fsadm5:ListVolumes	read	Create Volume / List Volumes: SDS volumes are local names (at most 40, ASCII, no IsIllegalChar characters); Drongo volumes are Clearinghouse names as on Services (COVERAGE File Service, fsadm5)
+fileservice-fsadm5:LockXNSVolumeLocation	n/a	UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders
+fileservice-fsadm5:LookupObject	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:LookupObjectAndCHAddress	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:main	n/a	UNIX process and environment handling (daemons, signals, tty, environment, message catalog, trace output)
+fileservice-fsadm5:make01YN	n/a	TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line
+fileservice-fsadm5:MakeChoiceList	n/a	TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line
+fileservice-fsadm5:MakeSpaceString	n/a	TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line
+fileservice-fsadm5:makeYN01	n/a	TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line
+fileservice-fsadm5:MesDecRan	n/a	TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line
+fileservice-fsadm5:MesEntCom	n/a	TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line
+fileservice-fsadm5:MesInvCho	n/a	TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line
+fileservice-fsadm5:MesMaxLen	n/a	TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line
+fileservice-fsadm5:MesMinLen	n/a	TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line
+fileservice-fsadm5:MesMore	n/a	TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line
+fileservice-fsadm5:MesMustSp	n/a	TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line
+fileservice-fsadm5:MesOutRan	n/a	TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line
+fileservice-fsadm5:MesParReq	n/a	TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line
+fileservice-fsadm5:MesSiChar	n/a	TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line
+fileservice-fsadm5:MesStrLong	n/a	TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line
+fileservice-fsadm5:mkStr	n/a	TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line
+fileservice-fsadm5:MoreText	n/a	TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line
+fileservice-fsadm5:MoveFile	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:NetAccessError	n/a	turns Filing, Authentication and Clearinghouse errors into texts: fsadm5 works as a Filing client of its own server; Drongo's Executive changes its store directly
+fileservice-fsadm5:NewVolumePath	n/a	UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders
+fileservice-fsadm5:NoAccess	n/a	turns Filing, Authentication and Clearinghouse errors into texts: fsadm5 works as a Filing client of its own server; Drongo's Executive changes its store directly
+fileservice-fsadm5:nop	n/a	UNIX process and environment handling (daemons, signals, tty, environment, message catalog, trace output)
+fileservice-fsadm5:NoSuchObject	n/a	turns Filing, Authentication and Clearinghouse errors into texts: fsadm5 works as a Filing client of its own server; Drongo's Executive changes its store directly
+fileservice-fsadm5:NoSuchProperty	n/a	turns Filing, Authentication and Clearinghouse errors into texts: fsadm5 works as a Filing client of its own server; Drongo's Executive changes its store directly
+fileservice-fsadm5:OffLineVolume	checked	volume state on-line/off-line; Drongo as SDS (test a_volume_taken_offline_serves_no_drawers_until_online_again)
+fileservice-fsadm5:OnlineVolume	checked	volume state on-line/off-line; Drongo as SDS (test a_volume_taken_offline_serves_no_drawers_until_online_again)
+fileservice-fsadm5:OpenByFID	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:OpenCourierStream	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:OpenDbm	n/a	UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders
+fileservice-fsadm5:OpenDesktopDir	n/a	UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders
+fileservice-fsadm5:OpenFilingSession	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:openmsgfile	n/a	UNIX process and environment handling (daemons, signals, tty, environment, message catalog, trace output)
+fileservice-fsadm5:OpenRoot	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:ParentPathName	n/a	UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders
+fileservice-fsadm5:PostTime	n/a	string, number and time helpers
+fileservice-fsadm5:PrintDesktopInfoSequence	checked	List Desktops and Delete Desktop (test desktops_are_listed_and_deleted_and_their_directory_cannot_be)
+fileservice-fsadm5:PrintFileDrawerInfoSequence	checked	List File Drawers: owner, size, access list with permissions (test a_file_drawer_is_added_with_an_access_list_and_listed_as_the_guide_shows)
+fileservice-fsadm5:PrintIntAccessList	checked	List File Drawers: owner, size, access list with permissions (test a_file_drawer_is_added_with_an_access_list_and_listed_as_the_guide_shows)
+fileservice-fsadm5:PrintPercentDone	read	Scavenge Volume and its log: rebuilds the fid table and attribute files of the UNIX store; Drongo scavenges its own store (volumes::scavenge, test scavenge_puts_a_damaged_volume_right_and_its_log_names_each_problem)
+fileservice-fsadm5:PrintSessionInfoSequence	checked	Show Activity: the File Service sessions (test activity_and_statistics_show_the_file_service_connections_and_counts)
+fileservice-fsadm5:printSessionInfoStruct	checked	Show Activity: the File Service sessions (test activity_and_statistics_show_the_file_service_connections_and_counts)
+fileservice-fsadm5:PrintVolumeInfoSequence	read	Create Volume / List Volumes: SDS volumes are local names (at most 40, ASCII, no IsIllegalChar characters); Drongo volumes are Clearinghouse names as on Services (COVERAGE File Service, fsadm5)
+fileservice-fsadm5:Process_Aut2_ErrorCodes	n/a	turns Filing, Authentication and Clearinghouse errors into texts: fsadm5 works as a Filing client of its own server; Drongo's Executive changes its store directly
+fileservice-fsadm5:PseudoMain	n/a	UNIX process and environment handling (daemons, signals, tty, environment, message catalog, trace output)
+fileservice-fsadm5:RaiseFsAdminError	n/a	turns Filing, Authentication and Clearinghouse errors into texts: fsadm5 works as a Filing client of its own server; Drongo's Executive changes its store directly
+fileservice-fsadm5:RaiseScsxErrors	n/a	turns Filing, Authentication and Clearinghouse errors into texts: fsadm5 works as a Filing client of its own server; Drongo's Executive changes its store directly
+fileservice-fsadm5:ReadProfile	read	File Service profile (Show/Change Profile): SDS keeps its own profile file; Drongo follows the Services profile
+fileservice-fsadm5:RebuildFID	n/a	UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders
+fileservice-fsadm5:RebuildFidTable	n/a	UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders
+fileservice-fsadm5:RebuildPath	n/a	UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders
+fileservice-fsadm5:RebuildSubTreeSize	n/a	UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders
+fileservice-fsadm5:RebuildVolumeFidTable	n/a	UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders
+fileservice-fsadm5:RecursiveFidUpdate	n/a	UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders
+fileservice-fsadm5:RegisterVolume	read	registers the volume (and the server) in the Clearinghouse; Drongo registers volumes with their service (refresh_services)
+fileservice-fsadm5:RegStopServiceCmd	read	Stop Service: stops the UNIX file server process and its volume sessions; Drongo stops the service in-process (Executive Stop Service)
+fileservice-fsadm5:removeBlanks	n/a	TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line
+fileservice-fsadm5:RenameDaemons	n/a	UNIX process and environment handling (daemons, signals, tty, environment, message catalog, trace output)
+fileservice-fsadm5:RenameFidTable	n/a	UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders
+fileservice-fsadm5:RenameOpLog	n/a	UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders
+fileservice-fsadm5:ReportSessionInfos	checked	Show Activity: the File Service sessions (test activity_and_statistics_show_the_file_service_connections_and_counts)
+fileservice-fsadm5:ResolveEntry	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:Retrieve_Chs_Data	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:reverse	n/a	string, number and time helpers
+fileservice-fsadm5:ScavCheckAttribute	n/a	UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders
+fileservice-fsadm5:Scavenge	read	Scavenge Volume and its log: rebuilds the fid table and attribute files of the UNIX store; Drongo scavenges its own store (volumes::scavenge, test scavenge_puts_a_damaged_volume_right_and_its_log_names_each_problem)
+fileservice-fsadm5:SelfRegister	read	registers the volume (and the server) in the Clearinghouse; Drongo registers volumes with their service (refresh_services)
+fileservice-fsadm5:SelfRegister0	read	registers the volume (and the server) in the Clearinghouse; Drongo registers volumes with their service (refresh_services)
+fileservice-fsadm5:SendContinue	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:set_home_address	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:SetAccess	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:SetCachedFilingSession	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:SetScavengerVolume	read	Scavenge Volume and its log: rebuilds the fid table and attribute files of the UNIX store; Drongo scavenges its own store (volumes::scavenge, test scavenge_puts_a_damaged_volume_right_and_its_log_names_each_problem)
+fileservice-fsadm5:SetXNSDefaultsFromEnv	n/a	UNIX process and environment handling (daemons, signals, tty, environment, message catalog, trace output)
+fileservice-fsadm5:ShowActivityCmd	checked	Show Activity: the File Service sessions (test activity_and_statistics_show_the_file_service_connections_and_counts)
+fileservice-fsadm5:ShowScavengerLog	read	Scavenge Volume and its log: rebuilds the fid table and attribute files of the UNIX store; Drongo scavenges its own store (volumes::scavenge, test scavenge_puts_a_damaged_volume_right_and_its_log_names_each_problem)
+fileservice-fsadm5:StopFileServerProcess	n/a	UNIX process and environment handling (daemons, signals, tty, environment, message catalog, trace output)
+fileservice-fsadm5:StopService	read	Stop Service: stops the UNIX file server process and its volume sessions; Drongo stops the service in-process (Executive Stop Service)
+fileservice-fsadm5:StopServiceCmd	read	Stop Service: stops the UNIX file server process and its volume sessions; Drongo stops the service in-process (Executive Stop Service)
+fileservice-fsadm5:strcount	n/a	string, number and time helpers
+fileservice-fsadm5:string_to_hexa	n/a	string, number and time helpers
+fileservice-fsadm5:TerminateVolumeSessions	read	Stop Service: stops the UNIX file server process and its volume sessions; Drongo stops the service in-process (Executive Stop Service)
+fileservice-fsadm5:TIisprint	n/a	TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line
+fileservice-fsadm5:TranslateIndex	n/a	TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line
+fileservice-fsadm5:TranslatePrompt	n/a	TextInput prompt library (line editing, choices, yes/no, messages); Drongo's Executive has its own (exec::term), compared under Executive command line
+fileservice-fsadm5:UnlockXNSVolumeLocation	n/a	UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders
+fileservice-fsadm5:UnsetXNSDefaultsFromEnv	n/a	UNIX process and environment handling (daemons, signals, tty, environment, message catalog, trace output)
+fileservice-fsadm5:UpdateEntryFromAccess	n/a	Filing 5 / Clearinghouse client plumbing of fsadm5 (sessions, handles, attribute and access-list conversion); Drongo's Executive changes its store directly (volumes.rs)
+fileservice-fsadm5:vcsc	n/a	UNIX process and environment handling (daemons, signals, tty, environment, message catalog, trace output)
+fileservice-fsadm5:WildCardInName	checked	owner and access-list names: in the Clearinghouse (distinguished name), wildcard parts whole and ordered, named domain must exist (test owners_and_access_list_names_are_checked_in_the_clearinghouse_as_fsadm5_does)
+fileservice-fsadm5:WriteProfile	read	File Service profile (Show/Change Profile): SDS keeps its own profile file; Drongo follows the Services profile
+fileservice-fsadm5:WriteResultToLog	read	Scavenge Volume and its log: rebuilds the fid table and attribute files of the UNIX store; Drongo scavenges its own store (volumes::scavenge, test scavenge_puts_a_damaged_volume_right_and_its_log_names_each_problem)
+fileservice-fsadm5:XNSFormatTime	n/a	string, number and time helpers
+fileservice-fsadm5:XNSMatch	read	case-insensitive pattern match: * any run, # any one character, ' quotes the next; nothing in fsadm5 or 58adm calls it
+fileservice-fsadm5:XNSVolumeLocation	n/a	UNIX store internals (fid tables, attribute files, operation log, volume location lock, dbm); Drongo keeps its store in SQLite and host folders
+fileservice-fsadm5:ChangeAdministratorPrivileges	n/a	marks the Filing session it opens as the administrator's (context area, privileges, time); Drongo's Executive needs no session of its own
+fileservice-fsadm5:excmd_service	n/a	dispatches the command named on fsadm5's command line ("Invalid %s command"); Drongo's commands are its Executive's

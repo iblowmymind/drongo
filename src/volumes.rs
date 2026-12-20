@@ -119,6 +119,25 @@ pub const DESKTOPS_RIGHTS: u8 = rights::READ | rights::ADD | rights::REMOVE;
 pub const MAX_VOLUMES: usize = 64;
 pub const MAX_DRAWERS: usize = 10_000;
 
+/// A new drawer name's longest (SDS 14 fsadm5 GetDrawerName: GetText of
+/// at most 100 characters).
+pub const MAX_DRAWER_NAME: usize = 100;
+
+/// What is wrong with a new drawer name, in SDS 14 fsadm5's words, or
+/// none.  GetDrawerName refuses the characters IsIllegalChar names
+/// (`# : ; < ' > [ * ] ,`) in a new name; Drongo refuses `/` and `\`
+/// as well (SDS allows `/` there), since a drawer is a host folder and
+/// `/` parts a Filing pathname.
+pub fn drawer_name_problem(name: &str) -> Option<String> {
+    if name.chars().any(|c| "#:;<'>[*],/\\".contains(c)) {
+        Some("Illegal character.".into())
+    } else if name.chars().count() > MAX_DRAWER_NAME {
+        Some(format!("Maximum number of characters is {MAX_DRAWER_NAME}"))
+    } else {
+        None
+    }
+}
+
 pub struct Volumes {
     db: Db,
     root: PathBuf,
