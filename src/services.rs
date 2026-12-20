@@ -272,6 +272,9 @@ pub struct Services {
     /// Where GAP terminal sessions go (Remote System Administration, RS-232C
     /// lines); None refuses them.
     pub gateway: Option<std::sync::Arc<dyn crate::xns::gap::Gateway>>,
+    /// What the server does with messages and event reports other
+    /// machines send it (Asynchronous Messages, Event Site Notification).
+    pub events: Option<std::sync::Arc<dyn crate::xns::Events>>,
     /// The Internetwork Routing Service's router, while it is started:
     /// packets for other networks go through it.
     pub router: Option<std::sync::Arc<dyn Router>>,
@@ -370,6 +373,7 @@ impl Services {
             started: 0,
             here: Default::default(),
             gateway: None,
+            events: None,
             external_communication: false,
             interactive_terminal: false,
             router: None,

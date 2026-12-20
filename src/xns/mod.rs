@@ -10,6 +10,7 @@
 //! Clearinghouse2.cr, CHOps3.cr, Authentication2.cr, CHEntries0.cr,
 //! XNSServerLocationImpl, XNSAuthImpl, CrRPCSImpl).
 
+pub mod asyn;
 pub mod authentication;
 pub mod client;
 pub mod clearinghouse;
@@ -275,6 +276,13 @@ pub fn set_description(db: &chs::Database, n: &Name, description: &str) -> chs::
     db.set_item(&name, p, &chs::string_item(description))
 }
 
+/// What the server does with what other machines tell it unasked.
+pub trait Events: Send + Sync {
+    /// An Asynchronous Messages call (program 34): a line of text, who
+    /// sent it when the call says, and from where.
+    fn message(&self, from: Option<Addr>, text: &str, sender: Option<&Name>);
+}
+
 /// The programs a Courier call can reach.
 pub struct Programs {
     dir: Arc<Directory>,
@@ -287,6 +295,22 @@ pub struct Programs {
     /// When the server started (Unix seconds), for Network Management.
     started: i64,
     traces: Option<Arc<crate::trace::Traces>>,
+    /// Where messages and event reports go.
+    events: Option<Arc<dyn Events>>,
+}
+
+/// The programs as a call from `from` reaches them: the address a
+/// connection or packet came from, which some procedures take as the
+/// caller's.
+struct Caller<'a> {
+    programs: &'a Programs,
+    from: Addr,
+}
+
+impl Dispatch for Caller<'_> {
+    fn call(&self, call: &Call) -> Outcome {
+        self.programs.call_from(call, Some(self.from))
+    }
 }
 
 /// The calls a Mail Service answers on the mail socket, as SDS 14's
@@ -310,7 +334,14 @@ impl Dispatch for MailPolls<'_> {
 
 impl Dispatch for Programs {
     fn call(&self, call: &Call) -> Outcome {
-        let mut outcome = self.answer(call);
+        self.call_from(call, None)
+    }
+}
+
+impl Programs {
+    /// Answer a call, from `from` when it is known, and trace it.
+    fn call_from(&self, call: &Call, from: Option<Addr>) -> Outcome {
+        let mut outcome = self.answer(call, from);
         // A call that takes bulk data ends later: trace how, then.
         if let (true, Some(t)) = (matches!(outcome, Outcome::ReceiveBulk(_) | Outcome::ReceiveSpool(_)), &self.traces) {
             outcome = traced_bulk_end(outcome, t.clone(), call);
@@ -410,7 +441,7 @@ fn ended(o: &Outcome) -> String {
 }
 
 impl Programs {
-    fn answer(&self, call: &Call) -> Outcome {
+    fn answer(&self, call: &Call, from: Option<Addr>) -> Outcome {
         match (call.program, &self.filing) {
             (clearinghouse::PROGRAM, _) => clearinghouse::call(&self.dir, call.version, call.procedure, &call.args),
             (clearinghouse::ACL_PROGRAM, _) => clearinghouse::call_acl(&self.dir, call.version, call.procedure, &call.args),
@@ -424,6 +455,7 @@ impl Programs {
             (adobe::PROGRAM, _) if self.adobe.is_some() => self.adobe.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |a| a.call(call.version, call.procedure, &call.args)),
             (printing::PROGRAM, _) if self.printing.is_some() => self.printing.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |p| p.call(call.version, call.procedure, &call.args)),
             (netmgt::PROGRAM, _) => netmgt::call(self.started, super::store::now_unix() + self.dir.clock_offset, call.version, call.procedure),
+            (asyn::PROGRAM, _) => asyn::call(self.events.as_deref(), from, call.version, call.procedure, &call.args),
             _ => Outcome::Reject(Reject::NoSuchProgram),
         }
     }
@@ -433,11 +465,13 @@ impl Programs {
 struct Courier {
     session: Session,
     programs: Arc<Programs>,
+    /// The other end of the connection.
+    remote: Addr,
 }
 
 impl spp::Client for Courier {
     fn data(&mut self, sst: u8, data: &[u8], eom: bool) -> Vec<spp::Out> {
-        self.session.data(sst, data, eom, self.programs.as_ref())
+        self.session.data(sst, data, eom, &Caller { programs: self.programs.as_ref(), from: self.remote })
     }
 
     fn attention(&mut self, byte: u8) -> Vec<spp::Out> {
@@ -547,7 +581,7 @@ impl Xns {
         let mail = s.mail.clone().map(|store| Arc::new(mail::Service::new(store, dir.clone())));
         let librarian = s.librarian.clone().map(|store| Arc::new(librarian::Service::new(store, dir.clone())));
         let adobe = s.adobe.clone().map(|store| Arc::new(adobe::Service::new(store)));
-        Some(Xns { programs: Arc::new(Programs { dir, filing, printing, mail, gateway: s.gateway.clone(), librarian, adobe, started: s.started, traces: s.traces.clone() }), conns: Mutex::new(HashMap::new()), next_id: Mutex::new((super::store::now_unix() as u16) | 1) })
+        Some(Xns { programs: Arc::new(Programs { dir, filing, printing, mail, gateway: s.gateway.clone(), librarian, adobe, started: s.started, traces: s.traces.clone(), events: s.events.clone() }), conns: Mutex::new(HashMap::new()), next_id: Mutex::new((super::store::now_unix() as u16) | 1) })
     }
 
     /// An XNS frame for these services: answer it and say so.
@@ -556,7 +590,7 @@ impl Xns {
         let Ok(mac) = <[u8; 6]>::try_from(&f[6..12]) else { return false };
         match (p.ptype, p.dst.socket) {
             (idp::PEX, CLEARINGHOUSE_SOCKET | AUTHENTICATION_SOCKET | MAIL_SOCKET) => {
-                if let Some(body) = self.expedited(p.dst.socket, p.data) {
+                if let Some(body) = self.expedited(p.dst.socket, p.src, p.data) {
                     net.log(format!("xns: expedited call answered on socket {}", p.dst.socket));
                     net.frame(mac, ET_XNS, &idp::reply(&p, net.here, idp::PEX, true, &body));
                 }
@@ -586,9 +620,9 @@ impl Xns {
     /// the Clearinghouse and Authentication sockets answer the expanding
     /// ring broadcast for servers, and the mail socket, while there is a
     /// Mail Service, its polls.
-    fn expedited(&self, socket: u16, pex: &[u8]) -> Option<Vec<u8>> {
+    fn expedited(&self, socket: u16, from: Addr, pex: &[u8]) -> Option<Vec<u8>> {
         match socket {
-            CLEARINGHOUSE_SOCKET | AUTHENTICATION_SOCKET => courier::expedited(pex, self.programs.as_ref()),
+            CLEARINGHOUSE_SOCKET | AUTHENTICATION_SOCKET => courier::expedited(pex, &Caller { programs: self.programs.as_ref(), from }),
             MAIL_SOCKET if self.programs.mail.is_some() => courier::expedited(pex, &MailPolls(self.programs.as_ref())),
             _ => None,
         }
@@ -608,7 +642,7 @@ impl Xns {
                     *n = n.wrapping_add(0x9e37) | 1;
                     *n
                 };
-                let courier = Courier { session: Session::default(), programs: self.programs.clone() };
+                let courier = Courier { session: Session::default(), programs: self.programs.clone(), remote: p.src };
                 let Some(c) = spp::Connection::open(p, net.here.host, id, courier, now) else { return Vec::new() };
                 net.log(format!("xns: Courier connection from {:02x?} socket {}", p.src.host, p.src.socket));
                 e.insert(c)

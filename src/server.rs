@@ -1029,6 +1029,7 @@ impl Server {
             boot_stats: Some(self.boot.stats.clone()),
             started: self.started,
             gateway: Some(Arc::new(Gateway(self.me.clone()))),
+            events: Some(Arc::new(Events(self.me.clone()))),
             external_communication: on(Service::ExternalCommunication),
             interactive_terminal: on(Service::InteractiveTerminal) && self.its.name().is_none(),
             router: on(Service::InternetworkRouting).then(|| {
@@ -1247,6 +1248,18 @@ impl Server {
 /// Where GAP sessions go: the Services Executive for Remote System
 /// Administration.
 struct Gateway(Weak<Server>);
+
+/// Where messages and event reports from other machines go: the server
+/// log, and the Server Monitor.
+struct Events(Weak<Server>);
+
+impl crate::xns::Events for Events {
+    fn message(&self, from: Option<crate::xns::idp::Addr>, text: &str, sender: Option<&Name>) {
+        if let Some(s) = self.0.upgrade() {
+            s.log("Asynchronous Messages", &crate::xns::asyn::log_line(from, text, sender));
+        }
+    }
+}
 
 impl crate::xns::gap::Gateway for Gateway {
     fn refused(&self, asked: &str, why: Refusal) {

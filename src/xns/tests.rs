@@ -55,10 +55,10 @@ fn a_mail_service_answers_interserver_query_up_on_the_mail_socket() {
         w.done()
     };
     for v in [2, 3] {
-        let reply = x.expedited(MAIL_SOCKET, &call(v, 0)).expect("QueryUp is answered on the mail socket");
+        let reply = x.expedited(MAIL_SOCKET, ws(), &call(v, 0)).expect("QueryUp is answered on the mail socket");
         let mut r = Reader::new(&reply[10..]);
         assert_eq!((r.word().unwrap(), r.word().unwrap()), (2, 0), "a return for version {v}");
-        let reply = x.expedited(MAIL_SOCKET, &call(v, 2)).expect("a reject");
+        let reply = x.expedited(MAIL_SOCKET, ws(), &call(v, 2)).expect("a reject");
         let mut r = Reader::new(&reply[10..]);
         assert_eq!((r.word().unwrap(), r.word().unwrap(), r.word().unwrap()), (1, 0, 2), "ForwardMessage needs a connection");
     }
@@ -75,7 +75,7 @@ fn a_mail_service_answers_server_poll_on_the_mail_socket_and_nothing_else_there(
     // PEX id, client type 2, versions 3-3, call tid 0, program 17 version 5 procedure.
     let poll = |procedure: u16| Writer::default().long(0x55aa).word(2).word(3).word(3).word(0).word(0).long(17).word(5).word(procedure).done();
 
-    let reply = x.expedited(MAIL_SOCKET, &poll(0)).expect("ServerPoll is answered on the mail socket");
+    let reply = x.expedited(MAIL_SOCKET, ws(), &poll(0)).expect("ServerPoll is answered on the mail socket");
     let mut r = Reader::new(&reply);
     assert_eq!((r.long().unwrap(), r.word().unwrap(), r.word().unwrap(), r.word().unwrap()), (0x55aa, 2, 3, 3));
     assert_eq!((r.word().unwrap(), r.word().unwrap()), (2, 0), "a return for tid 0");
@@ -89,10 +89,10 @@ fn a_mail_service_answers_server_poll_on_the_mail_socket_and_nothing_else_there(
     }
     assert_eq!(r.word().unwrap(), COURIER_SOCKET, "where to post: the Courier socket");
 
-    let reply = x.expedited(MAIL_SOCKET, &poll(1)).expect("a reject");
+    let reply = x.expedited(MAIL_SOCKET, ws(), &poll(1)).expect("a reject");
     let mut r = Reader::new(&reply[10..]);
     assert_eq!((r.word().unwrap(), r.word().unwrap(), r.word().unwrap()), (1, 0, 2), "BeginPost needs a connection: noSuchProcedure");
-    assert!(without.expedited(MAIL_SOCKET, &poll(0)).is_none(), "no Mail Service, no answer");
+    assert!(without.expedited(MAIL_SOCKET, ws(), &poll(0)).is_none(), "no Mail Service, no answer");
 }
 
 #[test]
@@ -104,7 +104,7 @@ fn a_courier_call_over_spp_checks_a_password_and_retrieves_user_data() {
         let p = Packet::parse(&pkt).unwrap();
         let (theirs, _) = spp::ids(&p).unwrap();
         let c = conns.entry((p.src, theirs)).or_insert_with(|| {
-            spp::Connection::open(&p, crate::SERVER_MAC, 0x77, Courier { session: Session::default(), programs: x.programs.clone() }, now).unwrap()
+            spp::Connection::open(&p, crate::SERVER_MAC, 0x77, Courier { session: Session::default(), programs: x.programs.clone(), remote: ws() }, now).unwrap()
         });
         c.receive(&p, now)
     };
@@ -144,7 +144,7 @@ fn a_file_stored_over_spp_arrives_whole_from_its_bulk_data_packets() {
     };
     let x = Xns::for_services(&s).unwrap();
     let now = Duration::ZERO;
-    let mut c = spp::Connection::open(&Packet::parse(&from_ws(0, 0, (0x4321, 0), 0, 0, 4, &[])).unwrap(), crate::SERVER_MAC, 0x77, Courier { session: Session::default(), programs: x.programs.clone() }, now).unwrap();
+    let mut c = spp::Connection::open(&Packet::parse(&from_ws(0, 0, (0x4321, 0), 0, 0, 4, &[])).unwrap(), crate::SERVER_MAC, 0x77, Courier { session: Session::default(), programs: x.programs.clone(), remote: ws() }, now).unwrap();
     let mut seq = 0;
     let mut send = |cc: u8, sst: u8, data: &[u8]| -> Vec<u8> {
         let pkt = from_ws(cc, sst, (0x4321, 0x77), seq, 0, 4, data);
