@@ -5,7 +5,10 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 fn main() {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("locales");
+    // Read when the script runs, not when it is built: a build script
+    // compiled for another checkout must bundle this one's files.
+    let Some(manifest) = std::env::var_os("CARGO_MANIFEST_DIR") else { return };
+    let root = Path::new(&manifest).join("locales");
     println!("cargo:rerun-if-changed={}", root.display());
     let mut locales: Vec<(String, Vec<std::path::PathBuf>)> = Vec::new();
     if let Ok(dirs) = std::fs::read_dir(&root) {
