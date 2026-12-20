@@ -2,6 +2,7 @@
 //! servers down the left, the chosen page in the middle and a status bar
 //! at the foot.  Pages live in `pages`; what they share in `kit`.
 
+pub mod autoprint;
 pub mod icons;
 pub mod kit;
 pub mod menu;
@@ -54,6 +55,8 @@ pub struct Managed {
     pub conn: Connection,
     pub pages: pages::ServerPages,
     pub expanded: bool,
+    /// Its printers' documents, printed here as their default action says.
+    pub autoprint: autoprint::AutoPrint,
 }
 
 /// The Add Server dialog.
@@ -170,7 +173,7 @@ impl App {
 
     fn open(&mut self, s: &SavedServer) {
         let conn = Connection::open(s.label.clone(), Endpoint { address: s.address.clone(), token: s.token.clone() }, self.interval(), self.wake.clone());
-        self.servers.push(Managed { conn, pages: pages::ServerPages::default(), expanded: self.servers.is_empty() });
+        self.servers.push(Managed { conn, pages: pages::ServerPages::default(), expanded: self.servers.is_empty(), autoprint: autoprint::AutoPrint::default() });
     }
 
     fn save(&mut self) {
@@ -204,6 +207,19 @@ impl App {
             match r {
                 Ok(_) => self.toast(ToastKind::Done, t!("app-change-done", server = server, change = label)),
                 Err(e) => self.toast(ToastKind::Error, t!("app-change-failed", server = server, change = label, error = e.to_string())),
+            }
+        }
+        for m in &mut self.servers {
+            if m.conn.link() != Link::Online {
+                continue;
+            }
+            let label = m.conn.label.clone();
+            for note in m.autoprint.pump(&mut m.conn, self.settings.printer_actions.get(&label)) {
+                let (kind, text) = match note {
+                    Ok(t) => (ToastKind::Done, t),
+                    Err(t) => (ToastKind::Error, t),
+                };
+                self.toasts.push(Toast::new(kind, t!("app-change-done", server = label, change = text)));
             }
         }
         if self.judged.is_none_or(|t| t.elapsed() > Duration::from_millis(500)) {
@@ -496,10 +512,18 @@ impl App {
                     pages::waiting(ui, &m.conn);
                     return;
                 };
-                let mut here = Here::new(&mut m.conn, snap, &mut self.pending, &mut self.confirm);
+                let actions = self.settings.printer_actions.entry(m.conn.label.clone()).or_default();
+                let before = actions.clone();
+                let mut here = Here::new(&mut m.conn, snap, &mut self.pending, &mut self.confirm, actions);
                 pages::show(ui, page, &mut here, &mut m.pages);
-                if let Some(v) = here.go.take() {
+                let go = here.go.take();
+                let changed = *here.printer_actions != before;
+                if let Some(v) = go {
                     self.view = View::Server(i, v);
+                }
+                if changed {
+                    self.settings.printer_actions.retain(|_, a| !a.is_empty());
+                    self.save();
                 }
             }
         }

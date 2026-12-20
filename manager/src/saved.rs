@@ -15,6 +15,21 @@ pub struct SavedServer {
     pub token: String,
 }
 
+/// What the manager does with each document a printer prints: nothing
+/// (it waits in the printer's History), print it on this computer's
+/// default printer, or open the system's print dialog for it.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum PrinterAction {
+    #[default]
+    None,
+    Print,
+    Dialog,
+}
+
+impl PrinterAction {
+    pub const ALL: [PrinterAction; 3] = [PrinterAction::Print, PrinterAction::Dialog, PrinterAction::None];
+}
+
 /// Follow the system's theme, or hold one.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Appearance {
@@ -35,11 +50,14 @@ pub struct Settings {
     /// The language shown (a bundled locale, `tr-TR`); None follows the
     /// system's.
     pub language: Option<String>,
+    /// Each printer's default action, by server and printer name; a
+    /// printer not here does nothing.
+    pub printer_actions: std::collections::BTreeMap<String, std::collections::BTreeMap<String, PrinterAction>>,
 }
 
 impl Default for Settings {
     fn default() -> Settings {
-        Settings { servers: Vec::new(), interval: 5, appearance: Appearance::System, rules: crate::alarms::Rules::default(), language: None }
+        Settings { servers: Vec::new(), interval: 5, appearance: Appearance::System, rules: crate::alarms::Rules::default(), language: None, printer_actions: std::collections::BTreeMap::new() }
     }
 }
 

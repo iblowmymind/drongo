@@ -4,7 +4,9 @@
 use super::super::kit::{self, Fetch, Here, Sort};
 use super::super::{style, widgets};
 use crate::fleet::Allowed;
+use super::super::autoprint;
 use crate::model::{Font, Job, Pdf, Printer, Switch};
+use crate::saved::PrinterAction;
 use eframe::egui::{self, RichText};
 use serde_json::json;
 use std::time::Duration;
@@ -38,8 +40,20 @@ pub struct State {
     fonts_of: Option<String>,
     installing: kit::Batch,
     pdf: Fetch<Pdf>,
-    /// Where the last PDF was saved, or why it was not.
+    /// What the PDF being fetched is for.
+    pdf_use: PdfUse,
+    /// What became of the last PDF fetched, or why it failed.
     saved: Option<Result<String, String>>,
+}
+
+/// What a document's PDF is fetched for: saved in Downloads, printed on
+/// this computer's default printer, or printed through the print dialog.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+enum PdfUse {
+    #[default]
+    Save,
+    Print,
+    Dialog,
 }
 
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
@@ -99,6 +113,15 @@ fn paper_label(paper: &str) -> String {
         "Legal" => t!("print-paper-legal"),
         "A4" => t!("print-paper-a4"),
         other => other.to_string(),
+    }
+}
+
+/// A default printer action's label.
+fn action_label(a: PrinterAction) -> String {
+    match a {
+        PrinterAction::Print => t!("print-action-print"),
+        PrinterAction::Dialog => t!("print-action-dialog"),
+        PrinterAction::None => t!("print-action-none"),
     }
 }
 
@@ -177,6 +200,23 @@ fn printer_card(ui: &mut egui::Ui, here: &mut Here, st: &mut State, p: &Printer)
                 });
                 if f != p.substitution && here.may("print.printer.set") {
                     here.change(t!("print-set-substitution", name = p.name, fonts = substitution_label(&f)), "print.printer.set", json!({"name": p.name, "substitution": f}));
+                }
+            });
+            // Kept by the manager, not the server: what this computer does
+            // with each document the printer finishes.
+            widgets::row(ui, &t!("print-row-default-action"), |ui| {
+                let mut a = here.printer_actions.get(&p.name).copied().unwrap_or_default();
+                egui::ComboBox::from_id_salt(("action", &p.name)).selected_text(action_label(a)).show_ui(ui, |ui| {
+                    for x in PrinterAction::ALL {
+                        ui.selectable_value(&mut a, x, action_label(x));
+                    }
+                })
+                .response
+                .on_hover_text(t!("print-default-action-hint"));
+                if a == PrinterAction::None {
+                    here.printer_actions.remove(&p.name);
+                } else {
+                    here.printer_actions.insert(p.name.clone(), a);
                 }
             });
         });
@@ -263,23 +303,28 @@ fn queue(ui: &mut egui::Ui, here: &mut Here, st: &mut State, printer: &str) {
                 if j.status.pending() && here.primary(ui, "print.cancel", &t!("print-cancel-document"), true) {
                     here.confirm(&t!("print-cancel-document"), t!("print-cancel-document-text", id = j.id, name = j.name, sender = j.sender), &t!("print-cancel-document"), true, t!("print-canceled-document", id = j.id), vec![("print.cancel", json!({"id": j.id}))]);
                 }
-                if !j.status.pending() && here.button(ui, "print.document.pdf", &t!("print-save-pdf")) {
-                    st.pdf.request(here.conn, "print.document.pdf", json!({"id": j.id}));
-                    st.saved = None;
+                if !j.status.pending() {
+                    for (with, text) in [(PdfUse::Save, t!("print-save-pdf")), (PdfUse::Print, t!("print-print")), (PdfUse::Dialog, t!("print-print-dialog"))] {
+                        if here.button(ui, "print.document.pdf", &text) {
+                            st.pdf.request(here.conn, "print.document.pdf", json!({"id": j.id}));
+                            st.pdf_use = with;
+                            st.saved = None;
+                        }
+                    }
                 }
                 if !j.message.is_empty() {
                     widgets::quiet(ui, &j.message);
                 }
             }
-            if ui.button(t!("print-copy-csv")).clicked() {
-                let r: Vec<Vec<String>> = rows.iter().map(|j| vec![j.id.to_string(), j.name.clone(), j.sender.clone(), j.status.text(), j.pages.to_string(), j.copies.to_string(), kit::stamp(j.submitted)]).collect();
-                let headers = [t!("print-csv-id"), t!("print-col-document"), t!("print-col-sender"), t!("print-col-status"), t!("print-col-pages"), t!("print-col-copies"), t!("print-col-submitted")];
-                let headers: Vec<&str> = headers.iter().map(String::as_str).collect();
-                ui.ctx().copy_text(kit::csv(&headers, &r));
-            }
         });
         if st.pdf.poll(here.conn) {
-            st.saved = st.pdf.value.take().map(|r| r.and_then(|p| kit::save_pdf(&p.name, &p.pdf)).map(|path| path.display().to_string()));
+            st.saved = st.pdf.value.take().map(|r| {
+                r.and_then(|p| match st.pdf_use {
+                    PdfUse::Save => kit::save_pdf(&p.name, &p.pdf).map(|path| t!("print-saved-pdf", path = path.display().to_string())),
+                    PdfUse::Print => autoprint::print_pdf(&p, false),
+                    PdfUse::Dialog => autoprint::print_pdf(&p, true),
+                })
+            });
         }
         if st.pdf.loading() {
             ui.horizontal(|ui| {
@@ -288,7 +333,7 @@ fn queue(ui: &mut egui::Ui, here: &mut Here, st: &mut State, printer: &str) {
             });
         }
         match &st.saved {
-            Some(Ok(path)) => drop(widgets::quiet(ui, t!("print-saved-pdf", path = path))),
+            Some(Ok(done)) => drop(widgets::quiet(ui, done.as_str())),
             Some(Err(e)) => widgets::warning(ui, e),
             None => {}
         }

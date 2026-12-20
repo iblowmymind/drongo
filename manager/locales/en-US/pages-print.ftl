@@ -70,9 +70,6 @@ print-cancel-document = Cancel Document
 print-cancel-document-text = Cancel document { $id } ({ $name }) from { $sender }?
 print-canceled-document = Canceled document { $id }
 print-save-pdf = Save PDF
-print-copy-csv = Copy as CSV
-# The CSV column of document numbers.
-print-csv-id = Id
 print-fetching-pdf = Fetching the PDF…
 # $path is where the PDF was saved.
 print-saved-pdf = Saved { $path }
@@ -112,3 +109,13 @@ print-stop-reason-hint = shown to users and operators
 print-stop-button = Stop
 print-stopped-printing = Stopped printing on { $name }
 print-stopped-queuing = Stopped queuing on { $name }
+
+## A printer's default action: what this computer does with each document it finishes.
+print-row-default-action = Default printer action
+print-default-action-hint = What this computer does with each document the printer finishes, while the manager is open.
+print-action-print = Print
+print-action-dialog = Print Dialog
+print-action-none = None
+# Buttons under the History, for the chosen document.
+print-print = Print
+print-print-dialog = Print Dialog

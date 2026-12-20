@@ -53,4 +53,5 @@ pub mod fleet;
 pub mod history;
 pub mod model;
 pub mod saved;
+pub mod system_print;
 pub mod ui;

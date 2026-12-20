@@ -59,11 +59,13 @@ pub struct Here<'a> {
     confirm: &'a mut Option<Confirm>,
     /// Another page of this server to show next.
     pub go: Option<super::pages::Page>,
+    /// This server's printers' default actions, kept in the settings.
+    pub printer_actions: &'a mut std::collections::BTreeMap<String, crate::saved::PrinterAction>,
 }
 
 impl<'a> Here<'a> {
-    pub fn new(conn: &'a mut Connection, snap: Arc<Snapshot>, pending: &'a mut Vec<Pending>, confirm: &'a mut Option<Confirm>) -> Here<'a> {
-        Here { conn, snap, pending, confirm, go: None }
+    pub fn new(conn: &'a mut Connection, snap: Arc<Snapshot>, pending: &'a mut Vec<Pending>, confirm: &'a mut Option<Confirm>, printer_actions: &'a mut std::collections::BTreeMap<String, crate::saved::PrinterAction>) -> Here<'a> {
+        Here { conn, snap, pending, confirm, go: None, printer_actions }
     }
 
     /// Make a change now; a note says how it went.
