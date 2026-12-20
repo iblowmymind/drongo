@@ -156,3 +156,19 @@ fn a_server_registers_as_a_server_with_its_description_and_list_servers_finds_it
     let out = session(&srv, "clearinghouse\rlist servers\r\r");
     assert!(out.contains(&me.object), "{out}");
 }
+
+#[test]
+fn stop_server_asks_first_and_only_stops_a_server_its_program_can_stop() {
+    let srv = server("stop");
+    let enabled = format!("{GENESIS}logon\rTom Sawyer\rfence\renable\r");
+    let out = session(&srv, &format!("{enabled}stop server\r"));
+    assert!(out.contains("This server is stopped from the program that runs it."), "{out}");
+    assert!(!srv.stop_requested());
+    srv.allow_stop();
+    let out = session(&srv, "logon\rTom Sawyer\rfence\renable\rstop server\rn\r");
+    assert!(out.contains("Stop the server and end every session on it?"), "{out}");
+    assert!(!srv.stop_requested(), "No leaves it running");
+    let out = session(&srv, "logon\rTom Sawyer\rfence\renable\rstop server\ry\r");
+    assert!(out.contains("Stopping server."), "{out}");
+    assert!(srv.stop_requested());
+}

@@ -169,6 +169,18 @@ pub struct Server {
     execs: Mutex<std::collections::VecDeque<Arc<ExecInfo>>>,
     /// The server itself, for the sessions it starts (GAP).
     me: Weak<Server>,
+    /// How Stop Server can end this server, when what runs it lets it.
+    stop: Mutex<StopServer>,
+}
+
+/// Whether Stop Server may stop the server, and whether it was asked to.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum StopServer {
+    /// Run inside another program (Dunnock), which stops it itself.
+    #[default]
+    NotHere,
+    Allowed,
+    Requested,
 }
 
 /// A failure to run, start or stop a service.
@@ -260,6 +272,7 @@ impl Server {
             state: Mutex::new(State { run: BTreeMap::new(), attachment: Attachment::Detached("starting".into()), attached: None, held: startup == Startup::Interrupted }),
             execs: Mutex::new(std::collections::VecDeque::new()),
             me: me.clone(),
+            stop: Mutex::default(),
         });
         s.cms.attach(Arc::downgrade(&s));
         let me = Arc::downgrade(&s);
@@ -625,6 +638,34 @@ impl Server {
                 Err(Refused::NotInstalled)
             }
         }
+    }
+
+    /// Let Stop Server stop this server: the program running it on its
+    /// own (drongo) watches for the request.
+    pub fn allow_stop(&self) {
+        let mut st = self.stop.lock().unwrap_or_else(|p| p.into_inner());
+        if *st == StopServer::NotHere {
+            *st = StopServer::Allowed;
+        }
+    }
+
+    /// Ask the server to stop; false if what runs it does not let it.
+    pub fn request_stop(&self) -> bool {
+        let mut st = self.stop.lock().unwrap_or_else(|p| p.into_inner());
+        if *st == StopServer::NotHere {
+            return false;
+        }
+        *st = StopServer::Requested;
+        true
+    }
+
+    /// Whether Stop Server can stop this server.
+    pub fn request_stop_allowed(&self) -> bool {
+        *self.stop.lock().unwrap_or_else(|p| p.into_inner()) != StopServer::NotHere
+    }
+
+    pub fn stop_requested(&self) -> bool {
+        *self.stop.lock().unwrap_or_else(|p| p.into_inner()) == StopServer::Requested
     }
 
     /// Register Server: verify the server's Clearinghouse entry (its

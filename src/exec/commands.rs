@@ -47,6 +47,7 @@ pub static ALL: &[Command] = &[
     cmd("Show Logged On User", Access::Anyone, always, show_logged_on_user),
     cmd("Show Network", Access::Anyone, always, show_network),
     cmd("Show Profile", Access::Enabled, always, show_profile),
+    cmd("Stop Server", Access::Enabled, always, stop_server),
     cmd("Show Scavenger Log", Access::Enabled, always, show_scavenger_log),
     cmd("Show Server Log", Access::Enabled, always, show_server_log),
     cmd("Show Time", Access::Anyone, always, show_time),
@@ -361,6 +362,21 @@ fn show_backstop_log(s: &mut Session) -> Outcome {
 }
 
 // --- Drongo's network ---
+
+/// Stop Server (Drongo's): end the server and every session on it, as
+/// switching a Services server off did.
+fn stop_server(s: &mut Session) -> Outcome {
+    if !s.server.request_stop_allowed() {
+        return s.say("This server is stopped from the program that runs it.").map_err(Stop::from);
+    }
+    if !s.confirm("Stop the server and end every session on it?")? {
+        return Ok(());
+    }
+    s.say("Stopping server.")?;
+    s.server.log("Server", "Stopped from the Executive.");
+    s.server.request_stop();
+    Ok(())
+}
 
 fn show_network(s: &mut Session) -> Outcome {
     let text = format!(

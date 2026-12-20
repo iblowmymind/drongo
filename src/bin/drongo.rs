@@ -104,6 +104,7 @@ fn main() {
             std::process::exit(1);
         }
     };
+    server.allow_stop();
     print!("{}", server.herald());
     println!("Prefix: {}", root.display());
     println!("Network: {}", server.attachment());
@@ -122,6 +123,23 @@ fn main() {
         Ok(a) => println!("Management: http://{a}/rpc"),
         Err(e) => println!("Management: not listening ({e})"),
     }
+    // Stop Server in any Executive: end the local one (which puts the
+    // terminal back) or, with none, the process.
+    let flags = tty.as_ref().map(|t| (t.quit.clone(), t.cancel.clone()));
+    let watched = server.clone();
+    std::thread::spawn(move || loop {
+        std::thread::sleep(std::time::Duration::from_millis(200));
+        if watched.stop_requested() {
+            match &flags {
+                Some((quit, cancel)) => {
+                    quit.store(true, std::sync::atomic::Ordering::SeqCst);
+                    cancel.store(true, std::sync::atomic::Ordering::SeqCst);
+                }
+                None => std::process::exit(0),
+            }
+            return;
+        }
+    });
     if let Some(mut t) = tty {
         println!("Ctrl-\\ stops the server.");
         let quit = t.quit.clone();
