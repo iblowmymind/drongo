@@ -2718,3 +2718,5 @@ GateStreamInstance	n/a	gate stream plumbing between a session and its Courier co
 ShowEtherStatImpl	checked	heading, elapsed time, count lines (number in 10 columns, 12 blanks, name), only non-zero counters, rates only for increments, Reset shows the increment first
 EchoTestImpl	read	questions as Drongo asks them (checked earlier); result lines use DiagnosticsImpl.16 layout but their texts were not decoded
 ListNetworkServersImpl	read	Clearinghouse enumeration of servers with address and description, as Drongo List Servers
+SMOperatorSupport	checked	name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
+ServerMonitorSupport	n/a	Courier descriptions of the Server Monitor records for its database and backup (Drongo keeps sms/config.db)

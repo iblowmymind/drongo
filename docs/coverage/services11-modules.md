@@ -739,7 +739,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | XTimeImpl | ServicesBaseConfig/BWSComSoftConfig | 12 | src/server.rs | n/a (time format library) |
 | XTimeImplB | ServicesBaseConfig/BWSComSoftConfig | 27 | src/server.rs | n/a (time format library) |
 
-## Server Monitor (4/12)
+## Server Monitor (6/12)
 
 | Module | Configuration | Entries | Drongo | Status |
 |---|---|---|---|---|
@@ -747,14 +747,14 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | SMEventsIRSImpl | SMServiceConfig | 3 | none yet | read (IRS event record (19 words); field meanings inferred) |
 | SMFunXMessagesImpl | SMServiceConfig/ServerMonitorConfig | 4 | none yet | read (Server Monitor texts; those Drongo shows are from SMS.messages) |
 | SMOperatorImpl | SMServiceConfig/SMOperatorConfig | 68 | none yet | read (commands and prompts from SMS.messages (Drongo sms)) |
-| SMOperatorSupport | SMServiceConfig/SMOperatorConfig | 31 | none yet | **open** |
+| SMOperatorSupport | SMServiceConfig/SMOperatorConfig | 31 | none yet | checked (name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read) |
 | SMSPFImpl | SMServiceConfig/SMOperatorConfig | 16 | none yet | n/a (Server Monitor software option (out of scope)) |
 | SMXMessagesImplA | SMServiceConfig/SMOperatorConfig | 4 | none yet | read (Server Monitor texts) |
 | SMXMessagesImplB | SMServiceConfig/SMOperatorConfig | 2 | none yet | read (Server Monitor texts) |
 | ServerMonitorImpl | SMServiceConfig/ServerMonitorConfig | 50 | none yet | checked (poll by Network Management procedure 1; poll states (entry 23); Last restart) |
 | ServerMonitorNotify | SMServiceConfig/ServerMonitorConfig | 16 | none yet | checked (IRS event notice lines (src/xns/esr.rs tests)) |
 | ServerMonitorSDF | ServerMonitorSDF | 2 | none yet | n/a (service descriptor file) |
-| ServerMonitorSupport | SMServiceConfig/ServerMonitorConfig | 14 | none yet | **open** |
+| ServerMonitorSupport | SMServiceConfig/ServerMonitorConfig | 14 | none yet | n/a (Courier descriptions of the Server Monitor records for its database and backup (Drongo keeps sms/config.db)) |
 
 ## Test (12/22)
 

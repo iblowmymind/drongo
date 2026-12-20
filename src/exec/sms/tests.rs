@@ -130,3 +130,14 @@ fn a_failed_call_says_what_the_server_monitor_says() {
     assert_eq!(super::failure_text(&Failure::Rejected(1)), "Protocol version mismatch.");
     assert_eq!(super::failure_text(&Failure::Call(crate::xns::client::Error::NoAnswer)), "Unknown error reason.");
 }
+
+#[test]
+fn a_part_too_long_is_said_with_the_kind_of_name_as_sm_operator_support_says_it() {
+    let srv = server("too-long");
+    let long = "x".repeat(41);
+    let out = run(&srv, &format!("server monitor\radd monitored server\r{long}\r\r"));
+    assert!(out.contains("Failed. Server local name is too long."), "{out}");
+    assert!(!out.contains(&format!("Failed. {long}")), "{out}");
+    let out = run(&srv, &format!("server monitor\radd monitored server\rDrongo:{}\r\r", "d".repeat(21)));
+    assert!(out.contains("Failed. Server domain name is too long."), "{out}");
+}

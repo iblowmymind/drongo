@@ -49,25 +49,47 @@ fn say(s: &mut Session, text: &str) -> Outcome {
     s.say(text).map_err(Stop::from)
 }
 
-/// A name as typed, in this server's domain and organization unless it
-/// gives its own; Err is the message for a part that is too long.
-fn full_name(s: &Session, typed: &str) -> Result<Name, String> {
-    full_name_at(&s.server, typed)
+/// What a typed name names, for the message about a part too long: its
+/// `<1>` is the kind's word (SMS.messages 91-93), not the name (Services
+/// 11.2 SMOperatorSupport entry 9).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum NameKind {
+    Server,
+    User,
+    Workstation,
 }
 
-/// The same, for the server itself (the management API).
-pub fn full_name_at(server: &Server, typed: &str) -> Result<Name, String> {
+impl NameKind {
+    fn word(self) -> &'static str {
+        match self {
+            NameKind::Server => "Server",
+            NameKind::User => "User",
+            NameKind::Workstation => "Workstation",
+        }
+    }
+}
+
+/// A name as typed, in this server's domain and organization unless it
+/// gives its own; Err is the message for a part that is too long.
+fn full_name(s: &Session, typed: &str, kind: NameKind) -> Result<Name, String> {
+    full_name_at(&s.server, typed, kind)
+}
+
+/// The same, for the server itself (the management API).  The local name
+/// is checked first, then the domain, then the organization
+/// (SMOperatorSupport entry 9).
+pub fn full_name_at(server: &Server, typed: &str, kind: NameKind) -> Result<Name, String> {
     let (d, o) = server.domain();
     let n = Name::parse(typed.trim(), &Name::new("", &d, &o));
-    let typed = typed.trim();
+    let kind = kind.word();
     if n.object.len() > crate::chs::MAX_OBJECT {
-        return Err(format!("Failed. {typed} local name is too long."));
+        return Err(format!("Failed. {kind} local name is too long."));
     }
     if n.domain.len() > crate::chs::MAX_DOMAIN {
-        return Err(format!("Failed. {typed} domain name is too long."));
+        return Err(format!("Failed. {kind} domain name is too long."));
     }
     if n.organization.len() > crate::chs::MAX_ORGANIZATION {
-        return Err(format!("Failed. {typed} organization name is too long."));
+        return Err(format!("Failed. {kind} organization name is too long."));
     }
     Ok(n)
 }
@@ -86,7 +108,7 @@ fn monitored(s: &mut Session, prompt: &str) -> Result<Option<Watched>, Stop> {
     if typed.trim().is_empty() {
         return Ok(None);
     }
-    let name = match full_name(s, &typed) {
+    let name = match full_name(s, &typed, NameKind::Server) {
         Ok(n) => text(&n),
         Err(why) => {
             s.say(&why)?;
@@ -118,7 +140,7 @@ fn add_server(s: &mut Session) -> Outcome {
         if typed.trim().is_empty() {
             return Ok(());
         }
-        match full_name(s, &typed) {
+        match full_name(s, &typed, NameKind::Server) {
             Err(why) => s.say(&why)?,
             Ok(n) => {
                 let name = text(&n);
@@ -206,7 +228,7 @@ fn add_user(s: &mut Session) -> Outcome {
         if typed.trim().is_empty() {
             return Ok(());
         }
-        match full_name(s, &typed) {
+        match full_name(s, &typed, NameKind::User) {
             Err(why) => s.say(&why)?,
             Ok(n) => {
                 let workstation = if s.confirm("Immediate Notification?")? { s.ask("Workstation name (or address)")? } else { String::new() };

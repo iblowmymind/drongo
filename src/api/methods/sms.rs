@@ -37,7 +37,8 @@ fn typed_name(c: &Call, key: &str) -> Result<crate::chs::Name, Fault> {
     if v.trim().is_empty() {
         return Err(bad(format!("\"{key}\" is empty")));
     }
-    exec::full_name_at(c.server, v).map_err(refused)
+    let kind = if key.contains("user") { exec::NameKind::User } else { exec::NameKind::Server };
+    exec::full_name_at(c.server, v, kind).map_err(refused)
 }
 
 /// The monitored server a parameter names.
