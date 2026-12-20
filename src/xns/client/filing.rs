@@ -10,8 +10,9 @@ use crate::xns::idp::Addr;
 use std::sync::Arc;
 
 pub const PROGRAM: u32 = 10;
-/// The most segments of one listing read.
-const MAX_SEGMENTS: usize = 4096;
+/// The most segments of one listing read: an SDS server sends each file
+/// in a segment of its own.
+const MAX_SEGMENTS: usize = 100_000;
 
 /// Why a Filing call failed.
 #[derive(Clone, Debug, PartialEq, Eq)]

@@ -108,10 +108,23 @@ fn list(s: &Arc<Service>, v: u16, sess: &[u8], dir: u32, types: &[u32]) -> Vec<V
     }
     w.word(0).word(1).bytes(sess);
     let Outcome::ReturnWithBulk { bulk, .. } = s.call(v, 18, &w.done()) else { panic!("list") };
-    let mut r = Reader::new(&bulk);
-    assert_eq!(r.word().unwrap(), 1, "one last segment");
-    let n = r.word().unwrap();
-    (0..n).map(|_| read_sequence(&mut r).unwrap()).collect()
+    segments(&bulk)
+}
+
+/// A listing's attribute sequences: each file in a next segment of one,
+/// then an empty last segment.
+fn segments(bulk: &[u8]) -> Vec<Vec<Attribute>> {
+    let mut r = Reader::new(bulk);
+    let mut out = Vec::new();
+    loop {
+        let last = r.word().unwrap() == 1;
+        let n = r.word().unwrap();
+        assert_eq!(n, u16::from(!last), "one file per next segment and none in the last");
+        out.extend((0..n).map(|_| read_sequence(&mut r).unwrap()));
+        if last {
+            return out;
+        }
+    }
 }
 
 fn retrieve(s: &Arc<Service>, v: u16, sess: &[u8], h: u32) -> Vec<u8> {
@@ -293,10 +306,9 @@ fn find_and_list_follow_the_scope_and_a_drawer_is_never_deleted() {
     let mut w = Writer::default();
     w.long(d).word(1).long(NAME).word(2).word(1).word(1).word(0).word(2).word(1).bytes(&sess);
     let Outcome::ReturnWithBulk { bulk, .. } = s.call(6, 18, &w.done()) else { panic!("list") };
-    let mut r = Reader::new(&bulk);
-    r.word().unwrap();
-    assert_eq!(r.word().unwrap(), 2);
-    assert_eq!(read_string(&value(&read_sequence(&mut r).unwrap(), NAME)).unwrap(), b"cherry");
+    let listed = segments(&bulk);
+    assert_eq!(listed.len(), 2);
+    assert_eq!(read_string(&value(&listed[0], NAME)).unwrap(), b"cherry");
     // Delete the drawer: refused.
     let mut w = Writer::default();
     w.long(d).bytes(&sess);
@@ -700,9 +712,7 @@ fn a_volume_root_listed_for_file_drawers_shows_its_drawers_but_not_desktops() {
     w.word(1).word(2).word(2).long(TYPE).word(2).long(T_FILE_DRAWER).word(0);
     w.word(1).bytes(&sess);
     let Outcome::ReturnWithBulk { bulk, .. } = s.call(5, 18, &w.done()) else { panic!("list") };
-    let mut r = Reader::new(&bulk);
-    assert_eq!(r.word().unwrap(), 1);
-    let names: Vec<Vec<u16>> = (0..r.word().unwrap()).map(|_| value(&read_sequence(&mut r).unwrap(), NAME)).collect();
+    let names: Vec<Vec<u16>> = segments(&bulk).iter().map(|a| value(a, NAME)).collect();
     assert_eq!(names, vec![string_value(b"Fs1")]);
     let types: Vec<u32> = list(&s, 5, &sess, 0, &[TYPE]).iter().map(|a| read_long(&value(a, TYPE)).unwrap()).collect();
     assert_eq!(types, vec![T_DESKTOPS, T_FILE_DRAWER]);
@@ -712,7 +722,8 @@ fn a_volume_root_listed_for_file_drawers_shows_its_drawers_but_not_desktops() {
 }
 
 /// A drawer carries its owner as attribute 4351, a string, as SDS
-/// fsadmin CreateFileDrawer gives it; a folder inside has none.
+/// fsadmin CreateFileDrawer gives it; a folder inside has none (asked
+/// for it, it answers an empty value).
 #[test]
 fn a_drawer_gives_its_owner_as_attribute_4351_and_a_folder_inside_does_not() {
     let s = service_with_policy("drawer-owner", &[("John Smith:Dunnock:Xerox", crate::volumes::rights::ALL)], 0);
@@ -723,5 +734,30 @@ fn a_drawer_gives_its_owner_as_attribute_4351_and_a_folder_inside_does_not() {
     std::fs::create_dir_all(s.tree.shares[0].dir.join("Inner")).unwrap();
     let inner = list(&s, 5, &sess, d, &[NAME, DRAWER_OWNER]);
     assert_eq!(inner.len(), 1);
-    assert!(inner[0].iter().all(|a| a.kind != DRAWER_OWNER), "{inner:?}");
+    assert_eq!(value(&inner[0], DRAWER_OWNER), Vec::<u16>::new(), "asked for, so answered, with no value");
+}
+
+#[test]
+fn every_attribute_type_asked_for_is_answered_in_order_one_a_file_lacks_with_an_empty_value() {
+    let (s, _) = service("asked");
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let f = store(&s, 5, &sess, d, &[attr(NAME, string_value(b"Memo"))], b"hi");
+    // The types GlobalView lists a folder with; 4420 is its own.
+    let types = [FILE_ID, IS_DIRECTORY, NAME, PARENT_ID, POSITION, TYPE, VERSION, 4420];
+    for got in [list(&s, 5, &sess, d, &types).remove(0), get_attributes(&s, 5, &sess, f, &types)] {
+        assert_eq!(got.iter().map(|a| a.kind).collect::<Vec<_>>(), types, "every type, in the order asked");
+        assert_eq!(value(&got, 4420), Vec::<u16>::new(), "no value: an empty one");
+    }
+    // A file asked for its ordering gives the default; all of a file's
+    // attributes leave out those only a directory has.
+    assert_eq!(value(&get_attributes(&s, 5, &sess, f, &[ORDERING]), ORDERING), Order::default().value());
+    let all = get_attributes(&s, 5, &sess, f, &[ALL]);
+    for k in [SUBTREE_SIZE_LIMIT, CHILDREN_UNIQUELY_NAMED, ORDERING, DEFAULT_ACCESS_LIST] {
+        assert!(all.iter().all(|a| a.kind != k), "a file's all has no {k}");
+    }
+    let all = get_attributes(&s, 5, &sess, d, &[ALL]);
+    for k in [SUBTREE_SIZE_LIMIT, CHILDREN_UNIQUELY_NAMED, ORDERING, DEFAULT_ACCESS_LIST] {
+        assert!(all.iter().any(|a| a.kind == k), "a directory's all has {k}");
+    }
 }

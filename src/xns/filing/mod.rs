@@ -945,25 +945,40 @@ impl Service {
                 },
                 _ => return None,
             },
-            ORDERING | DEFAULT_ACCESS_LIST => return None,
+            // A file asked for its ordering gives the default one (SDS
+            // GetMultiUnixFileAttributes); it has no default access list.
+            ORDERING => Order::default().value(),
+            DEFAULT_ACCESS_LIST => return None,
             other => m?.extra.get(&other)?.clone(),
         })
     }
 
+    /// The attributes a call asks for (SDS GetMultiAttributes,
+    /// GetAllAttributes). Types named one by one are all answered, in the
+    /// order asked, one the file has no value for with an empty value.
+    /// "All" gives the interpreted attributes and those stored, a file's
+    /// without subtreeSizeLimit, childrenUniquelyNamed, ordering and
+    /// defaultAccessList, and leaves out what has no value.
     fn attributes(&self, n: &Node, types: &[u32], child: Option<&Child>) -> Vec<Attribute> {
-        let all = types == [ALL];
-        let mut kinds: Vec<u32> = if all { INTERPRETED.to_vec() } else { types.to_vec() };
-        if all {
-            let extra = match child {
-                Some(c) => c.meta.extra.keys().copied().collect::<Vec<_>>(),
-                None => self.tree.meta(n).extra.keys().copied().collect(),
-            };
-            kinds.extend(extra.into_iter().filter(|k| !interpreted(*k)));
-            if !kinds.contains(&DRAWER_OWNER) {
-                kinds.push(DRAWER_OWNER);
-            }
+        if types != [ALL] {
+            return types.iter().map(|&k| Attribute { kind: k, value: self.attribute(n, k, child).unwrap_or_default() }).collect();
+        }
+        let is_dir = child.map_or_else(|| self.tree.is_dir(n), |c| c.is_dir);
+        let mut kinds: Vec<u32> = INTERPRETED.iter().copied().filter(|k| is_dir || !matches!(*k, SUBTREE_SIZE_LIMIT | CHILDREN_UNIQUELY_NAMED | ORDERING | DEFAULT_ACCESS_LIST)).collect();
+        let extra = match child {
+            Some(c) => c.meta.extra.keys().copied().collect::<Vec<_>>(),
+            None => self.tree.meta(n).extra.keys().copied().collect(),
+        };
+        kinds.extend(extra.into_iter().filter(|k| !interpreted(*k)));
+        if !kinds.contains(&DRAWER_OWNER) {
+            kinds.push(DRAWER_OWNER);
         }
         kinds.into_iter().filter_map(|k| Some(Attribute { kind: k, value: self.attribute(n, k, child)? })).collect()
+    }
+
+    /// Those of `kinds` the file has a value for.
+    fn present(&self, n: &Node, kinds: &[u32]) -> Vec<Attribute> {
+        kinds.iter().filter_map(|&k| Some(Attribute { kind: k, value: self.attribute(n, k, None)? })).collect()
     }
 
     /// Apply attributes a client gives (to a new file or one it changes).
@@ -1650,11 +1665,13 @@ impl Service {
                         st.ids.insert(id, n.clone());
                     }
                 }
-                // One last segment of all the attribute sequences.
-                w.word(1).word(hits.len().min(0xffff) as u16);
-                for (n, c) in hits.iter().take(0xffff) {
+                // Each file in a next segment of its own, then an empty
+                // last segment (SDS send_attributes, put_last_attribute_sequence).
+                for (n, c) in &hits {
+                    w.word(0).word(1);
                     write_sequence(&mut w, &attrs_out(version, self.attributes(n, &types, Some(c))));
                 }
+                w.word(1).word(0);
                 Done::Bulk(w.done(), empty())
             }
             // Continue [session] -> continuance.

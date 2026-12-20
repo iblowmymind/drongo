@@ -67,7 +67,7 @@ fn tree(me: &Service, n: &Node, w: &mut Writer, depth: usize) -> Result<()> {
     }
     let mut kinds = KEPT.to_vec();
     kinds.extend(me.tree.meta(n).extra.keys().copied().filter(|k| !interpreted(*k)));
-    let attrs = me.attributes(n, &kinds, None);
+    let attrs = me.present(n, &kinds);
     write_sequence(w, &attrs);
     let is_dir = me.tree.is_dir(n);
     let data = if is_dir { Vec::new() } else { me.content(n)? };
