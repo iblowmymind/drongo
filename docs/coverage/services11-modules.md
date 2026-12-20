@@ -502,7 +502,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | P1Impl | DistSvcConfig/P1P2Config | 65 | none yet | read (X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built) |
 | P2Impl | DistSvcConfig/P1P2Config | 45 | none yet | read (X.400 P2 (interpersonal message) X.409 encoding and decoding; not built) |
 
-## Pilot (91/115)
+## Pilot (92/115)
 
 | Module | Configuration | Entries | Drongo | Status |
 |---|---|---|---|---|
@@ -515,7 +515,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | CourierImplF | ServicesPilotConfig/SubCourierConfig | 13 | n/a (operating system) | **open** |
 | CourierImplM | ServicesPilotConfig/SubCourierConfig | 30 | n/a (operating system) | **open** |
 | CourierImplN | ServicesPilotConfig/SubCourierConfig | 12 | n/a (operating system) | **open** |
-| CourierImplS | ServicesPilotConfig/SubCourierConfig | 7 | n/a (operating system) | **open** |
+| CourierImplS | ServicesPilotConfig/SubCourierConfig | 7 | n/a (operating system) | checked (Courier server connection: version pair written back whatever the client sent, connection deleted when 3 is outside its range (entry 4); reject messages by reason as Drongo (entry 1); 60 s stream wait noted, not built (versions_without_ours_get_our_pair_and_the_connection_ends)) |
 | CourierImplU | ServicesPilotConfig/SubCourierConfig | 6 | n/a (operating system) | **open** |
 | DiskBackingStoreImpl | ServicesPilotConfig/FileBasics | 16 | n/a (operating system) | n/a (Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)) |
 | DiskChannelResident | ServicesPilotConfig/DiskDrivers | 23 | n/a (operating system) | n/a (Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)) |

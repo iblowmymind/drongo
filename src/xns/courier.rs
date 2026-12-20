@@ -435,6 +435,8 @@ enum Phase {
     Sending { tid: u16, source: Box<FileSource>, results: Vec<u8>, failed: (u16, Vec<u8>) },
     /// The connection is a stream now.
     Stream(Box<dyn Stream>),
+    /// The client's versions did not take in ours: closing.
+    Ended,
 }
 
 /// Where bulk data being taken goes.
@@ -531,11 +533,22 @@ impl Session {
             let mut r = Reader::new(&self.input);
             let (low, high) = (r.word().unwrap_or(0), r.word().unwrap_or(0));
             self.input.drain(..4);
+            // Our version pair goes back whatever the client's, and a
+            // range without ours ends the connection (Services 11.2 Pilot
+            // CourierImplS.4: the pair is written, then the connection is
+            // deleted when 3 is outside the client's range).
+            out.push(Out { sst: SST_COURIER, data: Writer::default().word(VERSION).word(VERSION).done(), eom: false, attention: false });
             if !(low..=high).contains(&VERSION) {
+                self.phase = Phase::Ended;
+                self.input.clear();
+                out.push(Out { sst: super::spp::SST_END, data: Vec::new(), eom: true, attention: false });
                 return out;
             }
             self.phase = Phase::Open;
-            out.push(Out { sst: SST_COURIER, data: Writer::default().word(VERSION).word(VERSION).done(), eom: false, attention: false });
+        }
+        if matches!(self.phase, Phase::Ended) {
+            self.input.clear();
+            return out;
         }
         if eom && matches!(self.phase, Phase::Open) {
             let msg = std::mem::take(&mut self.input);
@@ -672,6 +685,20 @@ mod tests {
 
     fn call(tid: u16, procedure: u16, args: &[u8]) -> Vec<u8> {
         Writer::default().word(CALL).word(tid).long(2).word(2).word(procedure).bytes(args).done()
+    }
+
+    #[test]
+    fn versions_without_ours_get_our_pair_and_the_connection_ends() {
+        // Services 11.2 Pilot CourierImplS.4: the server's pair goes
+        // back, then a range without 3 deletes the connection.
+        let mut s = Session::default();
+        let mut first = Writer::default().word(4).word(5).done();
+        first.extend(call(7, 0, &[0, 9]));
+        let out = s.data(0, &first, true, &Echo);
+        assert_eq!(out.len(), 2);
+        assert_eq!(out[0], Out { sst: 0, data: vec![0, 3, 0, 3], eom: false, attention: false });
+        assert_eq!(out[1].sst, crate::xns::spp::SST_END);
+        assert!(s.data(0, &call(8, 0, &[]), true, &Echo).is_empty(), "no calls after");
     }
 
     #[test]
