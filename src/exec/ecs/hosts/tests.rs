@@ -109,7 +109,7 @@ fn a_3270_device_session_reaches_the_hosts_tn3270_server_while_emulation_runs() 
     run(&srv, &format!("external communication service\r{SNA_PORT}"));
     let typed = format!("external communication service\radd ibm 3270 host\rDevelopment\rDev\r1\rn\r193\r265\r2\rn\r9\ry\rn\r{tn}\ry\rn\rassign ibm 3270 default host\r1\r1\r");
     let out = run(&srv, &typed);
-    assert!(out.contains("        Possible IBM 3270 Hosts are\n        1    Development\n") && out.contains("        1    Development\n        Enter choice number: 1\nDone.\n"), "{out}");
+    assert!(out.contains("        Possible IBM 3270 Hosts are\n        1    Development\n") && out.contains("        1    Development\n        Enter choice number: 1\nDone\n"), "{out}");
     assert_eq!(srv.ecs.default_host("Sna:Drongo:Xerox", Family::Ibm3270).unwrap().as_deref(), Some("Development:Drongo:Xerox"));
 
     let gw = srv.services_now().gateway.unwrap();

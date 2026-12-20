@@ -425,7 +425,9 @@ fn assign<const F: u8>(s: &mut Session) -> Outcome {
     if let Err(e) = s.server.ecs.set_default_host(&port.name, f, &all[i].name) {
         return say(s, &e.to_string());
     }
-    say(s, "Done.")
+    // IBM 3270 text 276, "Done", has no period (IBMHostSvcUserInterfaceImpl
+    // entry 23).
+    say(s, "Done")
 }
 
 /// List ... Host(s) (IBMHostSvcUserInterfaceImpl entries 17 and 25, and
