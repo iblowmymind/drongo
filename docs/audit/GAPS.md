@@ -1,4 +1,4 @@
-# What is left to check (2026-12-20, updated after the first sweep)
+# What is left to check (2026-12-20, updated at the end of the day)
 
 An honest count of how much of the reference code has been compared with Drongo, so the sweep can be
 resumed and its progress measured. The per-module lists are in
@@ -40,8 +40,8 @@ Rows that are not done or checked:
 
 | Source | Units | Checked | Read | Open |
 |---|---|---|---|---|
-| Services 11.2 (disassembled BCD modules) | 697 modules | 43 | 82 (+31 n/a) | 541 |
-| SDS 12/14 UNIX programs (functions) | 4037 functions | 692 | 112 (+2311 n/a) | 922 |
+| Services 11.2 (disassembled BCD modules) | 697 modules | 67 | 209 (+371 n/a) | 50 (on main; branches claude/audit-sweep-net and -rest close most of them) |
+| SDS 12/14 UNIX programs (functions) | 4037 functions | 736 | 188 (+3106 n/a) | 0 |
 | SDS 14 GVDS (named modules) | 197 modules, ~4300 procedures | 24 | 105 (+68 n/a) | 0 |
 | PARC Courier `.cr` | 8 specs | CHOps3, Authentication2 compared procedure by procedure; Filing5, Printing3, MailTransport5, Inbasket2, Time2, CHACLOps1 compared earlier at the argument/result level | | |
 | GlobalView 2.3 sources | client side | used for the Filing, CH and mail clients' expectations; not swept module by module | | |

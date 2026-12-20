@@ -19,6 +19,20 @@ done, missing or open) and the other notes in `docs/audit/`.
   derived from a new organization's name in Add Domain; Drongo does not, and must not, ask for,
   derive, set or check one.
 
+## Where the audit stopped (2026-12-20, 17:20 UTC)
+- On main (e5ec04e): everything through the second sweep: GVDS, Filing 5/4, Print, Time, Mail,
+  Executive, Services 11.2 CH/Mail/Time/Executive/Server/Comm Server/Librarian, SDS programs. Counts in
+  docs/audit/GAPS.md and docs/coverage/*.md (statuses in docs/coverage/status.tsv).
+- Not merged, pushed for review: `claude/audit-sweep-rest` (5 commits: Greeter menu, Show Ethernet
+  Statistics, Server Monitor name errors, List Volumes layout, floppy/FileOps coverage; tested by its
+  worker) and `claude/audit-sweep-net` (5 tested commits: Error Protocol, bad checksums dropped,
+  Courier version reject, Error Protocol ending SPP/PEX, Pilot coverage; plus a last WIP commit of
+  unfinished edits). Rebase each on main, rerun clippy and tests, then merge.
+- Next: the ~50 open Services 11.2 modules those branches don't close; then build what is only
+  "read" (GAPS.md section 3: Filing 2 and 3, Mail Service mailbox texts, Run Service "Normal startup?",
+  CHS-context CIU/3270/RS232C commands, program 142/135/49/50/35). The sweep brief used for workers
+  is kept in /mnt/project-files/audit-handoff/sweep-brief.md.
+
 ## State
 
 All audit commits are on main (up to e9f59b5), plus the owner's mail fixes 108ece9 and 83c6fac.
