@@ -502,11 +502,11 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | P1Impl | DistSvcConfig/P1P2Config | 65 | none yet | read (X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built) |
 | P2Impl | DistSvcConfig/P1P2Config | 45 | none yet | read (X.400 P2 (interpersonal message) X.409 encoding and decoding; not built) |
 
-## Pilot (1/115)
+## Pilot (86/115)
 
 | Module | Configuration | Entries | Drongo | Status |
 |---|---|---|---|---|
-| BcdOpsImpl | ServicesPilotConfig/Loader | 14 | n/a (operating system) | **open** |
+| BcdOpsImpl | ServicesPilotConfig/Loader | 14 | n/a (operating system) | n/a (Pilot loader and runtime (BCD loading, load states, unloading)) |
 | Boss | ServicesPilotConfig/Base | 15 | n/a (operating system) | **open** |
 | BufferMgr | ServicesPilotConfig/Base | 32 | n/a (operating system) | **open** |
 | ChecksumsImpl | ServicesPilotConfig/Level1 | 5 | n/a (operating system) | **open** |
@@ -517,110 +517,110 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | CourierImplN | ServicesPilotConfig/SubCourierConfig | 12 | n/a (operating system) | **open** |
 | CourierImplS | ServicesPilotConfig/SubCourierConfig | 7 | n/a (operating system) | **open** |
 | CourierImplU | ServicesPilotConfig/SubCourierConfig | 6 | n/a (operating system) | **open** |
-| DiskBackingStoreImpl | ServicesPilotConfig/FileBasics | 16 | n/a (operating system) | **open** |
-| DiskChannelResident | ServicesPilotConfig/DiskDrivers | 23 | n/a (operating system) | **open** |
-| DiskChannelSwappable | ServicesPilotConfig/DiskDrivers | 16 | n/a (operating system) | **open** |
+| DiskBackingStoreImpl | ServicesPilotConfig/FileBasics | 16 | n/a (operating system) | n/a (Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)) |
+| DiskChannelResident | ServicesPilotConfig/DiskDrivers | 23 | n/a (operating system) | n/a (Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)) |
+| DiskChannelSwappable | ServicesPilotConfig/DiskDrivers | 16 | n/a (operating system) | n/a (Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)) |
 | DispatcherImpl | ServicesPilotConfig/Level0 | 23 | n/a (operating system) | **open** |
-| EarlyVMAllocImpl | ServicesPilotConfig/ResMemMgr | 9 | n/a (operating system) | **open** |
-| EchoServerImpl | ServicesPilotConfig/Level2 | 7 | n/a (operating system) | **open** |
-| ElevatorSchedulerImpl | ServicesPilotConfig/CoreCommonConfig | 9 | n/a (operating system) | **open** |
-| EthernetDriver | ServicesPilotConfig/Level0 | 26 | n/a (operating system) | **open** |
-| EthernetHeadDLion | BasicHeadsTriDLion | 13 | n/a (processor heads) | **open** |
-| EthernetOneHeadDLion | BasicHeadsTriDLion | 7 | n/a (processor heads) | **open** |
+| EarlyVMAllocImpl | ServicesPilotConfig/ResMemMgr | 9 | n/a (operating system) | n/a (Pilot virtual memory and real memory management) |
+| EchoServerImpl | ServicesPilotConfig/Level2 | 7 | n/a (operating system) | read (echo server (socket 2): an echo request (packet type 2, operation 1) goes back as a reply (operation 2), as Drongo; packet type 5 there is a debugger request (SwatRequest, not built), and any other packet or operation is passed to RouterImpl.2 to be returned as an Error Protocol packet, which Drongo does not send (no Error Protocol at all; open)) |
+| ElevatorSchedulerImpl | ServicesPilotConfig/CoreCommonConfig | 9 | n/a (operating system) | n/a (Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)) |
+| EthernetDriver | ServicesPilotConfig/Level0 | 26 | n/a (operating system) | n/a (Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)) |
+| EthernetHeadDLion | BasicHeadsTriDLion | 13 | n/a (processor heads) | n/a (Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)) |
+| EthernetOneHeadDLion | BasicHeadsTriDLion | 7 | n/a (processor heads) | n/a (Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)) |
 | ExpeditedCourierImpl | ServicesPilotConfig/SubCourierConfig | 31 | n/a (operating system) | **open** |
-| FileImpl | ServicesPilotConfig/FileMgr | 54 | n/a (operating system) | **open** |
-| FloppyChannelImpl | ServicesPilotConfig/DiskDrivers | 49 | n/a (operating system) | **open** |
-| FloppyHeadDLion | BasicHeadsTriDLion | 28 | n/a (processor heads) | **open** |
-| FormatImpl | ServicesPilotConfig/CoreCommonConfig | 23 | n/a (operating system) | **open** |
-| FrameImpl | ServicesPilotConfig/ResMemMgr | 5 | n/a (operating system) | **open** |
-| HeadStartChainPlug | BasicHeadsTriDLion | 2 | n/a (processor heads) | **open** |
-| HeapCheckPack | ServicesPilotConfig/CoreCommonConfig | 6 | n/a (operating system) | **open** |
-| HeapImpl | ServicesPilotConfig/CoreCommonConfig | 67 | n/a (operating system) | **open** |
-| LabelTransferImpl | ServicesPilotConfig/FileBasics | 15 | n/a (operating system) | **open** |
-| LoadStateImpl | ServicesPilotConfig/MesaRuntime | 41 | n/a (operating system) | **open** |
-| LoadedMemImpl | ServicesPilotConfig/Loader | 34 | n/a (operating system) | **open** |
-| LoaderCoreImplA | ServicesPilotConfig/Loader | 37 | n/a (operating system) | **open** |
-| LoaderCoreImplB | ServicesPilotConfig/Loader | 27 | n/a (operating system) | **open** |
-| LoaderImpl | ServicesPilotConfig/Loader | 2 | n/a (operating system) | **open** |
-| MStoreImpl | ServicesPilotConfig/ResMemMgr | 27 | n/a (operating system) | **open** |
-| MapLogImpl | ServicesPilotConfig/VMMgr | 8 | n/a (operating system) | **open** |
+| FileImpl | ServicesPilotConfig/FileMgr | 54 | n/a (operating system) | n/a (Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)) |
+| FloppyChannelImpl | ServicesPilotConfig/DiskDrivers | 49 | n/a (operating system) | n/a (Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)) |
+| FloppyHeadDLion | BasicHeadsTriDLion | 28 | n/a (processor heads) | n/a (Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)) |
+| FormatImpl | ServicesPilotConfig/CoreCommonConfig | 23 | n/a (operating system) | n/a (Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)) |
+| FrameImpl | ServicesPilotConfig/ResMemMgr | 5 | n/a (operating system) | n/a (Pilot virtual memory and real memory management) |
+| HeadStartChainPlug | BasicHeadsTriDLion | 2 | n/a (processor heads) | n/a (Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)) |
+| HeapCheckPack | ServicesPilotConfig/CoreCommonConfig | 6 | n/a (operating system) | n/a (Mesa runtime: processes, signals, traps, heaps, zones, strings, sorting) |
+| HeapImpl | ServicesPilotConfig/CoreCommonConfig | 67 | n/a (operating system) | n/a (Mesa runtime: processes, signals, traps, heaps, zones, strings, sorting) |
+| LabelTransferImpl | ServicesPilotConfig/FileBasics | 15 | n/a (operating system) | n/a (Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)) |
+| LoadStateImpl | ServicesPilotConfig/MesaRuntime | 41 | n/a (operating system) | n/a (Pilot loader and runtime (BCD loading, load states, unloading)) |
+| LoadedMemImpl | ServicesPilotConfig/Loader | 34 | n/a (operating system) | n/a (Pilot loader and runtime (BCD loading, load states, unloading)) |
+| LoaderCoreImplA | ServicesPilotConfig/Loader | 37 | n/a (operating system) | n/a (Pilot loader and runtime (BCD loading, load states, unloading)) |
+| LoaderCoreImplB | ServicesPilotConfig/Loader | 27 | n/a (operating system) | n/a (Pilot loader and runtime (BCD loading, load states, unloading)) |
+| LoaderImpl | ServicesPilotConfig/Loader | 2 | n/a (operating system) | n/a (Pilot loader and runtime (BCD loading, load states, unloading)) |
+| MStoreImpl | ServicesPilotConfig/ResMemMgr | 27 | n/a (operating system) | n/a (Pilot virtual memory and real memory management) |
+| MapLogImpl | ServicesPilotConfig/VMMgr | 8 | n/a (operating system) | n/a (Pilot virtual memory and real memory management) |
 | NSDataStreamImpl | ServicesPilotConfig/SubCourierConfig | 52 | n/a (operating system) | **open** |
 | NetworkBindingClient | ServicesPilotConfig/SubCourierConfig | 37 | n/a (operating system) | **open** |
 | NetworkBindingServer | ServicesPilotConfig/SubCourierConfig | 15 | n/a (operating system) | **open** |
 | NetworkStreamImpl | ServicesPilotConfig/Level2 | 56 | n/a (operating system) | **open** |
 | NetworkStreamMgr | ServicesPilotConfig/Level2 | 15 | n/a (operating system) | **open** |
 | NewNetworkStreamImpl | ServicesPilotConfig/Level2 | 17 | n/a (operating system) | **open** |
-| ObjAllocImpl | ServicesPilotConfig/Misc | 13 | n/a (operating system) | **open** |
-| OthelloOpsImpl | ServicesPilotConfig | 23 | n/a (operating system) | **open** |
+| ObjAllocImpl | ServicesPilotConfig/Misc | 13 | n/a (operating system) | n/a (Mesa runtime: processes, signals, traps, heaps, zones, strings, sorting) |
+| OthelloOpsImpl | ServicesPilotConfig | 23 | n/a (operating system) | n/a (Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)) |
 | PacketExchangeImpl | ServicesPilotConfig/Level2 | 17 | n/a (operating system) | **open** |
 | PacketStreamMgr | ServicesPilotConfig/Level2 | 20 | n/a (operating system) | **open** |
 | PacketTimerImpl | ServicesPilotConfig/SubCourierConfig | 11 | n/a (operating system) | **open** |
-| PageFaultImpl | ServicesPilotConfig/VMDriver | 14 | n/a (operating system) | **open** |
-| PhysicalVolumeImpl | ServicesPilotConfig/FileMgr | 75 | n/a (operating system) | **open** |
-| PhysicalVolumeScavengerImpl | ServicesPilotConfig/FileMgr | 35 | n/a (operating system) | **open** |
+| PageFaultImpl | ServicesPilotConfig/VMDriver | 14 | n/a (operating system) | n/a (Pilot virtual memory and real memory management) |
+| PhysicalVolumeImpl | ServicesPilotConfig/FileMgr | 75 | n/a (operating system) | n/a (Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)) |
+| PhysicalVolumeScavengerImpl | ServicesPilotConfig/FileMgr | 35 | n/a (operating system) | n/a (Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)) |
 | PilotCommUtil | ServicesPilotConfig/Base | 11 | n/a (operating system) | **open** |
-| PilotControl | ServicesPilotConfig/Control | 13 | n/a (operating system) | **open** |
-| PilotNub | ServicesPilotConfig/ResMemMgr | 28 | n/a (operating system) | **open** |
-| PinningImpl | ServicesPilotConfig/VMDriver | 8 | n/a (operating system) | **open** |
-| Processes | ServicesPilotConfig/MesaRuntime | 32 | n/a (operating system) | **open** |
-| ProcessorHeadDLion | BasicHeadsTriDLion | 19 | n/a (processor heads) | **open** |
-| QuickSortImpl | ServicesPilotConfig/SubCourierConfig | 3 | n/a (operating system) | **open** |
-| RealMemoryImplDLion | BasicHeadsTriDLion | 9 | n/a (processor heads) | **open** |
-| ResidentHeapImpl | ServicesPilotConfig/ResMemMgr | 6 | n/a (operating system) | **open** |
-| ResidentMemoryImpl | ServicesPilotConfig/ResMemMgr | 5 | n/a (operating system) | **open** |
+| PilotControl | ServicesPilotConfig/Control | 13 | n/a (operating system) | n/a (Pilot control, supervisor, system clock and debugger nub (Drongo runs on the host clock and has no Mesa debugger)) |
+| PilotNub | ServicesPilotConfig/ResMemMgr | 28 | n/a (operating system) | n/a (Pilot control, supervisor, system clock and debugger nub (Drongo runs on the host clock and has no Mesa debugger)) |
+| PinningImpl | ServicesPilotConfig/VMDriver | 8 | n/a (operating system) | n/a (Pilot virtual memory and real memory management) |
+| Processes | ServicesPilotConfig/MesaRuntime | 32 | n/a (operating system) | n/a (Mesa runtime: processes, signals, traps, heaps, zones, strings, sorting) |
+| ProcessorHeadDLion | BasicHeadsTriDLion | 19 | n/a (processor heads) | n/a (Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)) |
+| QuickSortImpl | ServicesPilotConfig/SubCourierConfig | 3 | n/a (operating system) | n/a (Mesa runtime: processes, signals, traps, heaps, zones, strings, sorting) |
+| RealMemoryImplDLion | BasicHeadsTriDLion | 9 | n/a (processor heads) | n/a (Pilot virtual memory and real memory management) |
+| ResidentHeapImpl | ServicesPilotConfig/ResMemMgr | 6 | n/a (operating system) | n/a (Pilot virtual memory and real memory management) |
+| ResidentMemoryImpl | ServicesPilotConfig/ResMemMgr | 5 | n/a (operating system) | n/a (Pilot virtual memory and real memory management) |
 | RouterImpl | ServicesPilotConfig/Level1 | 37 | n/a (operating system) | **open** |
 | RoutingTableImpl | ServicesPilotConfig/Level1 | 36 | n/a (operating system) | **open** |
-| RunElevatorScheduler | ServicesPilotConfig/CoreCommonConfig | 1 | n/a (operating system) | **open** |
-| RuntimeLoaderImpl | ServicesPilotConfig/Loader | 9 | n/a (operating system) | **open** |
-| ScavengerConversionImplA | ServicesPilotConfig/FileMgr | 33 | n/a (operating system) | **open** |
-| ScavengerConversionImplB | ServicesPilotConfig/FileMgr | 31 | n/a (operating system) | **open** |
-| ScavengerImplA | ServicesPilotConfig/FileMgr | 22 | n/a (operating system) | **open** |
-| ScavengerImplB | ServicesPilotConfig/FileMgr | 37 | n/a (operating system) | **open** |
-| ScavengerImplC | ServicesPilotConfig/FileMgr | 33 | n/a (operating system) | **open** |
-| ScavengerUtilitiesImpl | ServicesPilotConfig/FileMgr | 21 | n/a (operating system) | **open** |
-| SelectAdmOrLFImpl | ServicesPilotConfig/SelectAdmOrLFConfig | 3 | n/a (operating system) | **open** |
-| SetGMTUsingEthernet | BasicHeadsTriDLion | 6 | n/a (processor heads) | **open** |
-| Signals | ServicesPilotConfig/MesaRuntime | 12 | n/a (operating system) | **open** |
-| SimpleFileImpl | ServicesPilotConfig/FileBasics | 23 | n/a (operating system) | **open** |
-| SimpleTTY | ServicesPilotConfig/SelectAdmOrLFConfig | 20 | n/a (operating system) | **open** |
-| SnapshotImpl | ServicesPilotConfig/MesaRuntime | 24 | n/a (operating system) | **open** |
+| RunElevatorScheduler | ServicesPilotConfig/CoreCommonConfig | 1 | n/a (operating system) | n/a (Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)) |
+| RuntimeLoaderImpl | ServicesPilotConfig/Loader | 9 | n/a (operating system) | n/a (Pilot loader and runtime (BCD loading, load states, unloading)) |
+| ScavengerConversionImplA | ServicesPilotConfig/FileMgr | 33 | n/a (operating system) | n/a (Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)) |
+| ScavengerConversionImplB | ServicesPilotConfig/FileMgr | 31 | n/a (operating system) | n/a (Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)) |
+| ScavengerImplA | ServicesPilotConfig/FileMgr | 22 | n/a (operating system) | n/a (Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)) |
+| ScavengerImplB | ServicesPilotConfig/FileMgr | 37 | n/a (operating system) | n/a (Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)) |
+| ScavengerImplC | ServicesPilotConfig/FileMgr | 33 | n/a (operating system) | n/a (Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)) |
+| ScavengerUtilitiesImpl | ServicesPilotConfig/FileMgr | 21 | n/a (operating system) | n/a (Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)) |
+| SelectAdmOrLFImpl | ServicesPilotConfig/SelectAdmOrLFConfig | 3 | n/a (operating system) | n/a (boot-time console choice and console TTY (Drongo's console is its own Executive)) |
+| SetGMTUsingEthernet | BasicHeadsTriDLion | 6 | n/a (processor heads) | n/a (sets the Pilot clock at boot from a Time server on the Ethernet (a client); Drongo uses the host clock and serves Time) |
+| Signals | ServicesPilotConfig/MesaRuntime | 12 | n/a (operating system) | n/a (Mesa runtime: processes, signals, traps, heaps, zones, strings, sorting) |
+| SimpleFileImpl | ServicesPilotConfig/FileBasics | 23 | n/a (operating system) | n/a (Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)) |
+| SimpleTTY | ServicesPilotConfig/SelectAdmOrLFConfig | 20 | n/a (operating system) | n/a (boot-time console choice and console TTY (Drongo's console is its own Executive)) |
+| SnapshotImpl | ServicesPilotConfig/MesaRuntime | 24 | n/a (operating system) | n/a (Pilot control, supervisor, system clock and debugger nub (Drongo runs on the host clock and has no Mesa debugger)) |
 | SocketImpl | ServicesPilotConfig/Level1 | 26 | n/a (operating system) | **open** |
-| SpaceAllocImpl | ServicesPilotConfig/VMMgr | 16 | n/a (operating system) | **open** |
-| SpaceCheckPack | ServicesPilotConfig/AugmentedPilotKernel | 7 | n/a (operating system) | **open** |
-| SpaceImpl | ServicesPilotConfig/VMMgr | 59 | n/a (operating system) | **open** |
-| StartChainPlug | ServicesPilotConfig/DiskDrivers | 2 | n/a (operating system) | **open** |
-| StartChainPlug | ServicesPilotConfig/UserTerminalDriver | 2 | n/a (operating system) | **open** |
+| SpaceAllocImpl | ServicesPilotConfig/VMMgr | 16 | n/a (operating system) | n/a (Pilot virtual memory and real memory management) |
+| SpaceCheckPack | ServicesPilotConfig/AugmentedPilotKernel | 7 | n/a (operating system) | n/a (Pilot virtual memory and real memory management) |
+| SpaceImpl | ServicesPilotConfig/VMMgr | 59 | n/a (operating system) | n/a (Pilot virtual memory and real memory management) |
+| StartChainPlug | ServicesPilotConfig/DiskDrivers | 2 | n/a (operating system) | n/a (Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)) |
+| StartChainPlug | ServicesPilotConfig/UserTerminalDriver | 2 | n/a (operating system) | n/a (Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)) |
 | StatsHot | ServicesPilotConfig/Base | 6 | n/a (operating system) | **open** |
 | StreamCoupleImpl | ServicesPilotConfig/SubCourierConfig | 11 | n/a (operating system) | **open** |
-| StreamImpl | ServicesPilotConfig/Misc | 20 | n/a (operating system) | **open** |
-| StringsImplA | ServicesPilotConfig/CoreCommonConfig | 16 | n/a (operating system) | **open** |
-| StringsImplB | ServicesPilotConfig/CoreCommonConfig | 17 | n/a (operating system) | **open** |
+| StreamImpl | ServicesPilotConfig/Misc | 20 | n/a (operating system) | n/a (Mesa runtime: processes, signals, traps, heaps, zones, strings, sorting) |
+| StringsImplA | ServicesPilotConfig/CoreCommonConfig | 16 | n/a (operating system) | n/a (Mesa runtime: processes, signals, traps, heaps, zones, strings, sorting) |
+| StringsImplB | ServicesPilotConfig/CoreCommonConfig | 17 | n/a (operating system) | n/a (Mesa runtime: processes, signals, traps, heaps, zones, strings, sorting) |
 | SubCourierImpl | ServicesPilotConfig/CourierConfig | 1 | n/a (operating system) | **open** |
-| SupervisorImpl | ServicesPilotConfig/CoreCommonConfig | 18 | n/a (operating system) | **open** |
-| SwapBufferImpl | ServicesPilotConfig/VMDriver | 5 | n/a (operating system) | **open** |
-| SystemImpl | ServicesPilotConfig/Control | 22 | n/a (operating system) | **open** |
-| TTYLearSiegler | ServicesPilotConfig/AdmConfig | 9 | n/a (operating system) | **open** |
-| TTYPortChannel | ServicesPilotConfig/AdmConfig | 17 | n/a (operating system) | **open** |
-| TTYPortHeadDLion | BasicHeadsTriDLion | 11 | n/a (processor heads) | **open** |
-| TimeImpl | ServicesPilotConfig/CoreCommonConfig | 12 | n/a (operating system) | **open** |
-| Traps | ServicesPilotConfig/MesaRuntime | 22 | n/a (operating system) | **open** |
-| TridentHeadDLion | BasicHeadsTriDLion | 28 | n/a (processor heads) | **open** |
-| Unformatter | ServicesPilotConfig | 8 | n/a (operating system) | **open** |
-| UnloaderCoreImpl | ServicesPilotConfig/Loader | 4 | n/a (operating system) | **open** |
-| UserTerminalHeadDLion | BasicHeadsTriDLion | 25 | n/a (processor heads) | **open** |
-| UserTerminalImpl | ServicesPilotConfig/UserTerminalDriver | 19 | n/a (operating system) | **open** |
-| VMDataImpl | ServicesPilotConfig/ResMemMgr | 20 | n/a (operating system) | **open** |
-| VMDataMapImpl | ServicesPilotConfig/ResMemMgr | 20 | n/a (operating system) | **open** |
-| VMDataUtilities | ServicesPilotConfig/ResMemMgr | 12 | n/a (operating system) | **open** |
-| VMImpl | ServicesPilotConfig/VMDriver | 58 | n/a (operating system) | **open** |
-| VMUtilities | ServicesPilotConfig/VMDriver | 14 | n/a (operating system) | **open** |
-| VolAllocMapImpl | ServicesPilotConfig/FileBasics | 15 | n/a (operating system) | **open** |
-| VolBackingStoreImpl | ServicesPilotConfig/FileBasics | 3 | n/a (operating system) | **open** |
-| VolFileMapImpl | ServicesPilotConfig/FileBasics | 37 | n/a (operating system) | **open** |
-| VolTableImpl | ServicesPilotConfig/FileBasics | 79 | n/a (operating system) | **open** |
-| VolumeImpl | ServicesPilotConfig/FileMgr | 69 | n/a (operating system) | **open** |
+| SupervisorImpl | ServicesPilotConfig/CoreCommonConfig | 18 | n/a (operating system) | n/a (Pilot control, supervisor, system clock and debugger nub (Drongo runs on the host clock and has no Mesa debugger)) |
+| SwapBufferImpl | ServicesPilotConfig/VMDriver | 5 | n/a (operating system) | n/a (Pilot virtual memory and real memory management) |
+| SystemImpl | ServicesPilotConfig/Control | 22 | n/a (operating system) | n/a (Pilot control, supervisor, system clock and debugger nub (Drongo runs on the host clock and has no Mesa debugger)) |
+| TTYLearSiegler | ServicesPilotConfig/AdmConfig | 9 | n/a (operating system) | n/a (boot-time console choice and console TTY (Drongo's console is its own Executive)) |
+| TTYPortChannel | ServicesPilotConfig/AdmConfig | 17 | n/a (operating system) | n/a (Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)) |
+| TTYPortHeadDLion | BasicHeadsTriDLion | 11 | n/a (processor heads) | n/a (Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)) |
+| TimeImpl | ServicesPilotConfig/CoreCommonConfig | 12 | n/a (operating system) | n/a (Pilot control, supervisor, system clock and debugger nub (Drongo runs on the host clock and has no Mesa debugger)) |
+| Traps | ServicesPilotConfig/MesaRuntime | 22 | n/a (operating system) | n/a (Mesa runtime: processes, signals, traps, heaps, zones, strings, sorting) |
+| TridentHeadDLion | BasicHeadsTriDLion | 28 | n/a (processor heads) | n/a (Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)) |
+| Unformatter | ServicesPilotConfig | 8 | n/a (operating system) | n/a (Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)) |
+| UnloaderCoreImpl | ServicesPilotConfig/Loader | 4 | n/a (operating system) | n/a (Pilot loader and runtime (BCD loading, load states, unloading)) |
+| UserTerminalHeadDLion | BasicHeadsTriDLion | 25 | n/a (processor heads) | n/a (Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)) |
+| UserTerminalImpl | ServicesPilotConfig/UserTerminalDriver | 19 | n/a (operating system) | n/a (Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)) |
+| VMDataImpl | ServicesPilotConfig/ResMemMgr | 20 | n/a (operating system) | n/a (Pilot virtual memory and real memory management) |
+| VMDataMapImpl | ServicesPilotConfig/ResMemMgr | 20 | n/a (operating system) | n/a (Pilot virtual memory and real memory management) |
+| VMDataUtilities | ServicesPilotConfig/ResMemMgr | 12 | n/a (operating system) | n/a (Pilot virtual memory and real memory management) |
+| VMImpl | ServicesPilotConfig/VMDriver | 58 | n/a (operating system) | n/a (Pilot virtual memory and real memory management) |
+| VMUtilities | ServicesPilotConfig/VMDriver | 14 | n/a (operating system) | n/a (Pilot virtual memory and real memory management) |
+| VolAllocMapImpl | ServicesPilotConfig/FileBasics | 15 | n/a (operating system) | n/a (Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)) |
+| VolBackingStoreImpl | ServicesPilotConfig/FileBasics | 3 | n/a (operating system) | n/a (Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)) |
+| VolFileMapImpl | ServicesPilotConfig/FileBasics | 37 | n/a (operating system) | n/a (Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)) |
+| VolTableImpl | ServicesPilotConfig/FileBasics | 79 | n/a (operating system) | n/a (Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)) |
+| VolumeImpl | ServicesPilotConfig/FileMgr | 69 | n/a (operating system) | n/a (Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)) |
 | XStreamImpl | ServicesPilotConfig/SubCourierConfig | 36 | n/a (operating system) | n/a (client bulk data ("BulkDataTransfer") streams over Courier and SPP) |
-| ZoneImpl | ServicesPilotConfig/ResMemMgr | 24 | n/a (operating system) | **open** |
+| ZoneImpl | ServicesPilotConfig/ResMemMgr | 24 | n/a (operating system) | n/a (Mesa runtime: processes, signals, traps, heaps, zones, strings, sorting) |
 
 ## Remote System Administration (0/8)
 

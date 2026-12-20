@@ -98,7 +98,7 @@ What each reading found, and what Drongo changed for it, is written under the se
 | Adobe (75) | 2 | 0 GetNextSubmitNumber … 22 MakeAcceleratorFileForField (23) | all 23 | none (XDE 5.0 AdobeService.bcd; PARC Adobe2.cr and AdobeP75V2ClientImpl) | done, see Adobe |
 | Network Management (30) | 0 | 1 … 32 (22 served by Services) | 1 (boot and current time), 2 (build time), 3 (memory), 4 (version), 5 (programs), 6-8 (drives, volumes, boot files, as a diskless server), 18 (console message), 21-24 (Executive sessions, services, service state, logged-on user) | none (Services 11.2 `NetMgtServiceImplA`-`E`) | done for every procedure a client in the sources calls; 10-17, 31, 32 not served (see Network Management) |
 | Time (15) | 2 | broadcast request | served | — | done |
-| Echo (IDP type 2, socket 2) | — | echo request → reply | served, counted for Show Ethernet Statistics | — | done |
+| Echo (IDP type 2, socket 2) | — | echo request → reply | served, counted for Show Ethernet Statistics | Services 11.2 Pilot `EchoServerImpl` (read 2026-12-20) | done; Pilot also takes packet type 5 there as a debugger request (SwatRequest; not built) and hands any other packet or operation on the echo socket to `RouterImpl.2` to go back as an Error Protocol packet. Drongo sends no Error Protocol packets anywhere (open: Pilot's `RouterImpl`, which would say for which errors, is not yet read) |
 | Boot (SPP/Simple) | — | | served | — | done; 8010 and 6085 boot to the Network Executive |
 
 ### Courier programs a Services 11.2 server exports

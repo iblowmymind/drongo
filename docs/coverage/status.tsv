@@ -2594,3 +2594,88 @@ timelocal	n/a	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS progr
 scsx-58adm:loadmessages	n/a	loads the message catalog (SDS 12)
 fileservice-p10.v5:main	read	cour_establish_service(10, 5, 5, 24 procedures) then serves; Drongo dispatches Filing 4 and 5 (xns::filing)
 fileservice-p10.v4:main	read	cour_establish_service(10, 4, 4, 24 procedures) then serves; Drongo dispatches Filing 4 and 5 (xns::filing)
+BcdOpsImpl	n/a	Pilot loader and runtime (BCD loading, load states, unloading)
+DiskBackingStoreImpl	n/a	Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)
+DiskChannelResident	n/a	Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)
+DiskChannelSwappable	n/a	Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)
+EarlyVMAllocImpl	n/a	Pilot virtual memory and real memory management
+EchoServerImpl	read	echo server (socket 2): an echo request (packet type 2, operation 1) goes back as a reply (operation 2), as Drongo; packet type 5 there is a debugger request (SwatRequest, not built), and any other packet or operation is passed to RouterImpl.2 to be returned as an Error Protocol packet, which Drongo does not send (no Error Protocol at all; open)
+ElevatorSchedulerImpl	n/a	Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)
+EthernetDriver	n/a	Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)
+EthernetHeadDLion	n/a	Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)
+EthernetOneHeadDLion	n/a	Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)
+FileImpl	n/a	Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)
+FloppyChannelImpl	n/a	Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)
+FloppyHeadDLion	n/a	Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)
+FormatImpl	n/a	Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)
+FrameImpl	n/a	Pilot virtual memory and real memory management
+HeadStartChainPlug	n/a	Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)
+HeapCheckPack	n/a	Mesa runtime: processes, signals, traps, heaps, zones, strings, sorting
+HeapImpl	n/a	Mesa runtime: processes, signals, traps, heaps, zones, strings, sorting
+LabelTransferImpl	n/a	Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)
+LoadStateImpl	n/a	Pilot loader and runtime (BCD loading, load states, unloading)
+LoadedMemImpl	n/a	Pilot loader and runtime (BCD loading, load states, unloading)
+LoaderCoreImplA	n/a	Pilot loader and runtime (BCD loading, load states, unloading)
+LoaderCoreImplB	n/a	Pilot loader and runtime (BCD loading, load states, unloading)
+LoaderImpl	n/a	Pilot loader and runtime (BCD loading, load states, unloading)
+MStoreImpl	n/a	Pilot virtual memory and real memory management
+MapLogImpl	n/a	Pilot virtual memory and real memory management
+ObjAllocImpl	n/a	Mesa runtime: processes, signals, traps, heaps, zones, strings, sorting
+OthelloOpsImpl	n/a	Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)
+PageFaultImpl	n/a	Pilot virtual memory and real memory management
+PhysicalVolumeImpl	n/a	Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)
+PhysicalVolumeScavengerImpl	n/a	Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)
+PilotControl	n/a	Pilot control, supervisor, system clock and debugger nub (Drongo runs on the host clock and has no Mesa debugger)
+PilotNub	n/a	Pilot control, supervisor, system clock and debugger nub (Drongo runs on the host clock and has no Mesa debugger)
+PinningImpl	n/a	Pilot virtual memory and real memory management
+Processes	n/a	Mesa runtime: processes, signals, traps, heaps, zones, strings, sorting
+ProcessorHeadDLion	n/a	Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)
+QuickSortImpl	n/a	Mesa runtime: processes, signals, traps, heaps, zones, strings, sorting
+RealMemoryImplDLion	n/a	Pilot virtual memory and real memory management
+ResidentHeapImpl	n/a	Pilot virtual memory and real memory management
+ResidentMemoryImpl	n/a	Pilot virtual memory and real memory management
+RunElevatorScheduler	n/a	Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)
+RuntimeLoaderImpl	n/a	Pilot loader and runtime (BCD loading, load states, unloading)
+ScavengerConversionImplA	n/a	Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)
+ScavengerConversionImplB	n/a	Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)
+ScavengerImplA	n/a	Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)
+ScavengerImplB	n/a	Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)
+ScavengerImplC	n/a	Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)
+ScavengerUtilitiesImpl	n/a	Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)
+SelectAdmOrLFImpl	n/a	boot-time console choice and console TTY (Drongo's console is its own Executive)
+SetGMTUsingEthernet	n/a	sets the Pilot clock at boot from a Time server on the Ethernet (a client); Drongo uses the host clock and serves Time
+Signals	n/a	Mesa runtime: processes, signals, traps, heaps, zones, strings, sorting
+SimpleFileImpl	n/a	Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)
+SimpleTTY	n/a	boot-time console choice and console TTY (Drongo's console is its own Executive)
+SnapshotImpl	n/a	Pilot control, supervisor, system clock and debugger nub (Drongo runs on the host clock and has no Mesa debugger)
+SpaceAllocImpl	n/a	Pilot virtual memory and real memory management
+SpaceCheckPack	n/a	Pilot virtual memory and real memory management
+SpaceImpl	n/a	Pilot virtual memory and real memory management
+StartChainPlug	n/a	Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)
+StreamImpl	n/a	Mesa runtime: processes, signals, traps, heaps, zones, strings, sorting
+StringsImplA	n/a	Mesa runtime: processes, signals, traps, heaps, zones, strings, sorting
+StringsImplB	n/a	Mesa runtime: processes, signals, traps, heaps, zones, strings, sorting
+SupervisorImpl	n/a	Pilot control, supervisor, system clock and debugger nub (Drongo runs on the host clock and has no Mesa debugger)
+SwapBufferImpl	n/a	Pilot virtual memory and real memory management
+SystemImpl	n/a	Pilot control, supervisor, system clock and debugger nub (Drongo runs on the host clock and has no Mesa debugger)
+TTYLearSiegler	n/a	boot-time console choice and console TTY (Drongo's console is its own Executive)
+TTYPortChannel	n/a	Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)
+TTYPortHeadDLion	n/a	Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)
+TimeImpl	n/a	Pilot control, supervisor, system clock and debugger nub (Drongo runs on the host clock and has no Mesa debugger)
+Traps	n/a	Mesa runtime: processes, signals, traps, heaps, zones, strings, sorting
+TridentHeadDLion	n/a	Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)
+Unformatter	n/a	Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)
+UnloaderCoreImpl	n/a	Pilot loader and runtime (BCD loading, load states, unloading)
+UserTerminalHeadDLion	n/a	Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)
+UserTerminalImpl	n/a	Dandelion hardware heads and device drivers (disk, floppy, Ethernet, processor, terminal, TTY port)
+VMDataImpl	n/a	Pilot virtual memory and real memory management
+VMDataMapImpl	n/a	Pilot virtual memory and real memory management
+VMDataUtilities	n/a	Pilot virtual memory and real memory management
+VMImpl	n/a	Pilot virtual memory and real memory management
+VMUtilities	n/a	Pilot virtual memory and real memory management
+VolAllocMapImpl	n/a	Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)
+VolBackingStoreImpl	n/a	Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)
+VolFileMapImpl	n/a	Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)
+VolTableImpl	n/a	Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)
+VolumeImpl	n/a	Pilot file system, volumes and their scavenger (Drongo keeps its store on the host)
+ZoneImpl	n/a	Mesa runtime: processes, signals, traps, heaps, zones, strings, sorting
