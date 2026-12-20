@@ -344,11 +344,15 @@ fn queue(ui: &mut egui::Ui, here: &mut Here, st: &mut State, printer: &str) {
         if st.pdf.poll(here.conn) {
             st.saved = st.pdf.value.take().map(|r| {
                 r.and_then(|p| match st.pdf_use {
-                    PdfUse::Save => kit::save_pdf(&p.name, &p.pdf).map(|path| t!("print-saved-pdf", path = path.display().to_string())),
+                    PdfUse::Save => kit::save_pdf(&p.name, &p.pdf).map(|path| path.map(|path| t!("print-saved-pdf", path = path.display().to_string())).unwrap_or_default()),
                     PdfUse::Print => autoprint::print_pdf(&p, false),
                     PdfUse::Dialog => autoprint::print_pdf(&p, true),
                 })
             });
+            // A cancelled Save As dialog leaves nothing to say.
+            if matches!(&st.saved, Some(Ok(done)) if done.is_empty()) {
+                st.saved = None;
+            }
         }
         if st.pdf.loading() {
             ui.horizontal(|ui| {

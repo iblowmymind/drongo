@@ -27,9 +27,9 @@
 //! - Files sent to a server are picked in the system's file picker
 //!   (`ui::kit::pick_files`, `pick_folder_files`) and sent one after
 //!   another with `ui::kit::Batch`, which shows progress and one summary;
-//!   one received is saved with
-//!   `ui::kit::save_pdf` or `ui::kit::save_in`, never over a file already
-//!   there, and the page says where.
+//!   one received is saved where the user picks in the Save As dialog
+//!   (`ui::kit::save_pdf`), or with `ui::kit::save_in` never over a file
+//!   already there, and the page says where.
 //! - Files move in Browse Files, laid out as VSEmu's File Manager inside
 //!   the page: two panes (this computer or a volume), copies between them
 //!   queued in its Activity, attributes edited in its Inspector.

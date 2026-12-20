@@ -96,7 +96,9 @@ kit-number-too-big = { $text } is more than 48 bits.
 ## Files of this computer. $error is the system's reason.
 kit-cannot-read = { $file } cannot be read: { $error }
 kit-file-too-big = { $file } is { $size }; the server takes at most { $most }.
-kit-no-home-folder = There is no home folder to save in.
+# The Save As dialog for a document's PDF.
+kit-save-pdf-title = Save PDF
+kit-pdf-filter = PDF document
 kit-damaged-file = The server sent a damaged file.
 kit-cannot-write = The file could not be written: { $error }
 kit-cannot-save-in = The file could not be saved in { $folder }: { $error }

@@ -1141,29 +1141,34 @@ pub fn read_file(path: &std::path::Path) -> Result<Vec<u8>, String> {
     std::fs::read(path).map_err(|e| t!("kit-cannot-read", file = shown.to_string(), error = e.to_string()))
 }
 
-/// Where files received from a server are saved: the Downloads folder,
-/// else the home folder.
+/// Where the Save As dialog for a file from a server starts: the
+/// Downloads folder, else the home folder.
 pub fn downloads() -> Option<std::path::PathBuf> {
     let home = std::env::var_os("HOME").or_else(|| std::env::var_os("USERPROFILE")).map(std::path::PathBuf::from)?;
     let d = home.join("Downloads");
     Some(if d.is_dir() { d } else { home })
 }
 
-/// Save a base64 PDF as `name`.pdf in `downloads()`, never over a file
-/// already there; returns where it went.
-pub fn save_pdf(name: &str, data: &str) -> Result<std::path::PathBuf, String> {
+/// Save a base64 PDF where the user picks in the system's Save As
+/// dialog, named `name`.pdf to start with; returns where it went, or
+/// None if the dialog was cancelled.  The dialog asks before replacing a
+/// file.
+pub fn save_pdf(name: &str, data: &str) -> Result<Option<std::path::PathBuf>, String> {
     let stem = name.strip_suffix(".pdf").unwrap_or(name);
-    save_file(&format!("{stem}.pdf"), data)
+    let safe: String = stem.chars().map(|c| if c.is_alphanumeric() || " .-_()!".contains(c) { c } else { '_' }).collect();
+    let mut dialog = rfd::FileDialog::new().set_title(t!("kit-save-pdf-title")).set_file_name(format!("{}.pdf", safe.trim())).add_filter(t!("kit-pdf-filter"), &["pdf"]);
+    if let Some(dir) = downloads() {
+        dialog = dialog.set_directory(dir);
+    }
+    let Some(path) = dialog.save_file() else {
+        return Ok(None);
+    };
+    let bytes = crate::base64::decode(data).ok_or_else(|| t!("kit-damaged-file"))?;
+    std::fs::write(&path, bytes).map(|()| Some(path)).map_err(|e| t!("kit-cannot-write", error = e.to_string()))
 }
 
-/// Save base64 `data` as `name` in `downloads()`, never over a file
-/// already there (a second copy is "name (1).ext"); returns where it went.
-pub fn save_file(name: &str, data: &str) -> Result<std::path::PathBuf, String> {
-    let dir = downloads().ok_or_else(|| t!("kit-no-home-folder"))?;
-    save_in(&dir, name, data)
-}
-
-/// Save base64 `data` as `name` in `dir`, as `save_file` does.
+/// Save base64 `data` as `name` in `dir`, never over a file already
+/// there (a second copy is "name (1).ext"); returns where it went.
 pub fn save_in(dir: &std::path::Path, name: &str, data: &str) -> Result<std::path::PathBuf, String> {
     let bytes = crate::base64::decode(data).ok_or_else(|| t!("kit-damaged-file"))?;
     let (path, mut f) = create_new(dir, name)?;
