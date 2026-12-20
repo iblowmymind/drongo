@@ -165,6 +165,25 @@ fn create_reports_what_it_cannot_give_by_the_versions_error_numbers() {
     }
 }
 
+/// GlobalView's Network Management Terminal Emulator asks for RS-232-C
+/// line 32001; Services takes a line 32000 + K as service K, so that is
+/// the Executive (Remote System Administration), and 32003 the ITS.
+#[test]
+fn rs232c_line_32001_reaches_the_executive_as_service_1_does() {
+    let gw = Arc::new(Shouting::default());
+    let programs = programs(gw.clone());
+    let dir = &programs.dir;
+    let line = |n: u16| -> Vec<u16> { vec![0, 0, 0, 2, 12, 0, 0, 0, 1, n] };
+    assert!(matches!(call(dir, Some(gw.as_ref()), 3, 2, &create(3, &[&line(32001), &[2]])), Outcome::Stream { .. }));
+    assert_eq!(gw.0.lock().unwrap().last(), Some(&Gate::Executive));
+    assert!(matches!(call(dir, Some(gw.as_ref()), 3, 2, &create(3, &[&line(32003), &[2]])), Outcome::Stream { .. }));
+    assert_eq!(gw.0.lock().unwrap().last(), Some(&Gate::Its));
+    match call(dir, Some(gw.as_ref()), 3, 2, &create(3, &[&line(32009), &[2]])) {
+        Outcome::Abort { error, .. } => assert_eq!(error, 20),
+        o => panic!("{o:?}"),
+    }
+}
+
 #[test]
 fn a_3270_terminal_transport_names_a_device_of_a_host_controller() {
     let gw = Arc::new(Shouting::default());

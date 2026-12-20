@@ -36,6 +36,12 @@ pub const SERVICE_ANY: u32 = 0;
 pub const SERVICE_ADMINISTRATOR: u32 = 1;
 pub const SERVICE_EXECUTIVE: u32 = 2;
 pub const SERVICE_ITS: u32 = 3;
+/// An RS-232-C line numbered at or above this names the service whose
+/// number is the rest: Services 11.2 GateStubImpl matches a registered
+/// service key K against a service transport K and an rs232c line
+/// K + 32000, and GlobalView's Remote System Administration port asks
+/// for line 32001 (RSAImpl CreateFile).
+pub const LINE_SERVICES: u16 = 32000;
 
 /// What a Create asks to reach.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -296,6 +302,13 @@ fn create_request(args: &[u8], version: u16, dir: &Directory) -> Result<(Gate, O
         let anonymous = matches!(&c, Credentials::Simple { name, .. } if name.object.is_empty());
         if !anonymous {
             user = authentication::check(dir, &c).map_err(|_| Refusal::UserNotAuthenticated)?.name.map(|n| n.to_string());
+        }
+    }
+    for t in &mut transports {
+        if let Transport::Line(n) = *t {
+            if n >= LINE_SERVICES {
+                *t = Transport::Service(u32::from(n - LINE_SERVICES));
+            }
         }
     }
     let gate = match transports.as_slice() {
