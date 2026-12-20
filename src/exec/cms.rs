@@ -9,7 +9,7 @@ use super::{Access, Command, Outcome, Session, Stop};
 use crate::catalog::Service;
 use crate::chs::{property, Name};
 use crate::cms::{Banner, Format, Level, Profile, Protocol, Remote, BYTES, ENTRIES, LOCAL_LINE, MAX_COMMENT};
-use crate::server::Run;
+use crate::server::{Run, Server};
 
 const fn cmd(words: &'static str, access: Access, when: fn(&Session) -> bool, run: fn(&mut Session) -> Outcome) -> Command {
     Command { words, context: Some(Service::CommunicationsMonitoring), access, when, run }
@@ -86,19 +86,20 @@ fn number(s: &mut Session, prompt: &str, cur: u32, lo: u32, hi: u32) -> Result<u
 
 /// A port that can be monitored: the local port and the External
 /// Communication Service's.
-struct PortChoice {
-    line: u16,
-    label: String,
+pub struct PortChoice {
+    pub line: u16,
+    pub label: String,
     /// The banner's words: `LocalPort name` or `CIUPort CIU-A1`.
-    banner: String,
+    pub banner: String,
 }
 
-fn ports(s: &Session) -> Vec<PortChoice> {
-    let server_object = Name::parse(&s.server.name(), &Name::default()).object;
+/// The ports Set Monitoring Profile offers, the local port first.
+pub fn ports(server: &Server) -> Vec<PortChoice> {
+    let server_object = Name::parse(&server.name(), &Name::default()).object;
     let mut v = vec![PortChoice { line: LOCAL_LINE, label: format!("LocalPort, Line # {LOCAL_LINE}"), banner: format!("LocalPort {server_object}LocalPort") }];
-    for p in s.server.ecs.ports().unwrap_or_default() {
+    for p in server.ecs.ports().unwrap_or_default() {
         let object = Name::parse(&p.name, &Name::default()).object;
-        let banner = match (crate::ecs::ciu_slot(p.line), s.server.ecs.ciu_of(p.line)) {
+        let banner = match (crate::ecs::ciu_slot(p.line), server.ecs.ciu_of(p.line)) {
             (Some((_, slot)), Some(ciu)) => format!("CIUPort {}-{}", Name::parse(&ciu.name, &Name::default()).object, crate::ecs::CIU_PORTS[usize::from(slot)]),
             _ => format!("LocalPort {object}"),
         };
@@ -113,7 +114,7 @@ fn ports(s: &Session) -> Vec<PortChoice> {
 }
 
 fn choose_port(s: &mut Session, cur: u16) -> Result<u16, Stop> {
-    let v = ports(s);
+    let v = ports(&s.server);
     let labels: Vec<&str> = v.iter().map(|p| p.label.as_str()).collect();
     let at = v.iter().position(|p| p.line == cur).unwrap_or(0);
     let i = menu(s, "Choose RS232C port to monitor", &labels, at)?;
@@ -321,42 +322,66 @@ fn show_active_log(s: &mut Session) -> Outcome {
 }
 
 /// The banner of logs made now.
-fn banner(s: &Session, line: u16) -> Banner {
-    let here = s.server.here();
-    let service = cms_name(&s.server);
-    let port = ports(s).into_iter().find(|p| p.line == line).map_or_else(|| format!("Port {line}"), |p| p.banner);
+fn banner(server: &Server, line: u16) -> Banner {
+    let here = server.here();
+    let service = cms_name(server);
+    let port = ports(server).into_iter().find(|p| p.line == line).map_or_else(|| format!("Port {line}"), |p| p.banner);
     Banner {
         version: crate::server::version(),
         service,
-        server: s.server.name(),
+        server: server.name(),
         network: super::format::number(u64::from(u32::from_be_bytes(here.net))),
         processor: super::format::processor(here.host),
         port,
     }
 }
 
-fn start_logging(s: &mut Session) -> Outcome {
-    let mut p = s.server.cms.profile();
-    if p.protocol == Protocol::Rs232c && !ports(s).iter().any(|c| c.line == p.line) {
+/// What Start Logging did: whether the profile's port had gone (the
+/// local port was used instead), and the working log started, with when,
+/// or why logging did not start.
+pub struct Began {
+    pub line_reset: bool,
+    pub log: Result<(usize, String), crate::cms::NotStarted>,
+}
+
+/// Start Logging: the profile's port checked, then logging started into
+/// the next working log.
+pub fn begin_logging(server: &Server) -> Result<Began, crate::prefix::Error> {
+    let mut p = server.cms.profile();
+    let line_reset = p.protocol == Protocol::Rs232c && !ports(server).iter().any(|c| c.line == p.line);
+    if line_reset {
         // The port named in the profile has gone: the local port is used.
-        say(s, "Profile ERROR found in <Line Number> entry.")?;
-        say(s, "Illegal line number specified.")?;
-        say(s, "Default line number being used.")?;
         if p.log_name == crate::cms::default_log_name(p.protocol, p.line) {
             p.log_name = crate::cms::default_log_name(p.protocol, LOCAL_LINE);
         }
         p.line = LOCAL_LINE;
-        if let Err(e) = s.server.cms.set_profile(&p) {
+        server.cms.set_profile(&p)?;
+    }
+    let log = server.cms.start_logging(banner(server, p.line)).map(|n| {
+        let when = super::format::local_date(crate::store::now_unix());
+        server.log(crate::cms::SOURCE, &format!("Log # {} started at {when}.", n + 1));
+        (n, when)
+    });
+    Ok(Began { line_reset, log })
+}
+
+fn start_logging(s: &mut Session) -> Outcome {
+    let began = match begin_logging(&s.server) {
+        Ok(b) => b,
+        Err(e) => {
+            say(s, "Profile ERROR found in <Line Number> entry.")?;
+            say(s, "Illegal line number specified.")?;
+            say(s, "Default line number being used.")?;
             return say(s, &format!("Failed: {e}"));
         }
+    };
+    if began.line_reset {
+        say(s, "Profile ERROR found in <Line Number> entry.")?;
+        say(s, "Illegal line number specified.")?;
+        say(s, "Default line number being used.")?;
     }
-    let b = banner(s, p.line);
-    match s.server.cms.start_logging(b) {
-        Ok(n) => {
-            let when = super::format::local_date(crate::store::now_unix());
-            s.server.log(crate::cms::SOURCE, &format!("Log # {} started at {when}.", n + 1));
-            say(s, &format!("Log # {} started at {when}.", n + 1))
-        }
+    match began.log {
+        Ok((n, when)) => say(s, &format!("Log # {} started at {when}.", n + 1)),
         Err(why) => {
             say(s, why.text())?;
             say(s, "Logging NOT started.")

@@ -310,7 +310,7 @@ fn ask_port(s: &mut Session, base: Option<&Port>) -> Result<Port, Stop> {
 
 fn add_port(s: &mut Session) -> Outcome {
     let p = ask_port(s, None)?;
-    if p.autostart && autostarted_elsewhere(s, &p.name) {
+    if p.autostart && autostarted_elsewhere(&s.server, &p.name) {
         return say(s, "Failed: another service is auto-starting local RS232C port. New entry not added to profile file (but old entry was deleted).");
     }
     if let Err(e) = s.server.rbs.set_port(Some(&p)) {
@@ -322,14 +322,14 @@ fn add_port(s: &mut Session) -> Outcome {
 /// Whether the External Communication Service has a port of that name
 /// (its ports are always started with it), or the 850/860 Gateway
 /// Service holds the local port.
-fn autostarted_elsewhere(s: &Session, name: &str) -> bool {
-    s.server.ecs.port(name).ok().flatten().is_some() || s.server.gws.config().is_some()
+pub fn autostarted_elsewhere(server: &crate::server::Server, name: &str) -> bool {
+    server.ecs.port(name).ok().flatten().is_some() || server.gws.config().is_some()
 }
 
 fn change_port(s: &mut Session) -> Outcome {
     let cur = s.server.rbs.port();
     let p = ask_port(s, cur.as_ref())?;
-    if p.autostart && autostarted_elsewhere(s, &p.name) {
+    if p.autostart && autostarted_elsewhere(&s.server, &p.name) {
         let _ = s.server.rbs.set_port(None);
         return say(s, "Failed: another service is auto-starting local RS232C port. New entry not added to profile file (but old entry was deleted).");
     }

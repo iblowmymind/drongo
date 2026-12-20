@@ -86,6 +86,11 @@ macro_rules! stats {
             pub fn lines(&self) -> Vec<(u64, &'static str)> {
                 vec![$((self.$f, $text)),+]
             }
+
+            /// Each statistic with its field's name.
+            pub fn named(&self) -> Vec<(&'static str, u64)> {
+                vec![$((stringify!($f), self.$f)),+]
+            }
         }
     };
 }

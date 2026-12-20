@@ -363,6 +363,11 @@ macro_rules! counters {
             pub fn since(&self, o: &Counts) -> Counts {
                 Counts { $($f: self.$f.saturating_sub(o.$f)),+ }
             }
+
+            /// Each count with its field's name.
+            pub fn named(&self) -> Vec<(&'static str, u64)> {
+                vec![$((stringify!($f), self.$f)),+]
+            }
         }
     };
 }
