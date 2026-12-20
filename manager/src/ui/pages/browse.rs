@@ -108,7 +108,8 @@ enum Column {
     Date,
 }
 
-const COLUMNS: [(Column, &str); 5] = [(Column::Name, "Name"), (Column::Size, "Size"), (Column::Kind, "Type"), (Column::Version, "Ver"), (Column::Date, "Modified")];
+/// The list's columns, with their headings' message ids.
+const COLUMNS: [(Column, &str); 5] = [(Column::Name, t_id!("browse-column-name")), (Column::Size, t_id!("browse-column-size")), (Column::Kind, t_id!("browse-column-type")), (Column::Version, t_id!("browse-column-version")), (Column::Date, t_id!("browse-column-modified"))];
 
 /// How big an entry is: bytes for a file, pages for a drawer, entries for
 /// a folder.
@@ -125,8 +126,8 @@ impl Size {
         match self {
             Size::Unknown => "—".into(),
             Size::Bytes(b) => kit::bytes(b as f64),
-            Size::Pages(p) => format!("{} pages", kit::count(p as f64)),
-            Size::Items(n) => format!("{n} item{}", kit::plural(usize::try_from(n).unwrap_or(0))),
+            Size::Pages(p) => t!("browse-size-pages", count = p, shown = kit::count(p as f64)),
+            Size::Items(n) => t!("browse-size-items", count = n),
         }
     }
 }
@@ -173,11 +174,11 @@ pub fn server_item(e: &FileEntry, top: bool) -> Item {
     };
     let application = !top && e.is_directory && e.file_type == Some(file_types::APPLICATION);
     let kind = match (top, e.is_directory, e.file_type) {
-        (true, _, _) => "Drawer".to_string(),
-        _ if application => "Application".to_string(),
+        (true, _, _) => t!("browse-kind-drawer"),
+        _ if application => t!("browse-kind-application"),
         (false, _, Some(t)) if t != 1 && file_types::is_container(t) => file_types::name(t),
-        (false, true, _) => "Folder".to_string(),
-        (false, false, t) => t.map_or_else(|| "File".to_string(), file_types::name),
+        (false, true, _) => t!("browse-kind-folder"),
+        (false, false, t) => t.map_or_else(|| t!("browse-kind-file"), file_types::name),
     };
     Item { key: e.path_name(), name: e.name.clone(), folder: (e.is_directory && !application) || top, size, kind, version: e.version, modified: e.modified_on, source: Source::Server(Box::new(e.clone())) }
 }
@@ -188,12 +189,12 @@ fn host_item(path: &Path) -> Option<Item> {
     let name = path.file_name()?.to_string_lossy().into_owned();
     let folder = meta.is_dir();
     let kind = if folder {
-        "Folder".to_string()
+        t!("browse-kind-folder")
     } else {
         match (file_types::for_file_name(&name), path.extension().map(|e| e.to_string_lossy().to_uppercase())) {
             (Some(t), _) => file_types::name(t),
-            (None, Some(e)) if !e.is_empty() => format!("{e} file"),
-            (None, Some(_) | None) => "File".to_string(),
+            (None, Some(e)) if !e.is_empty() => t!("browse-kind-suffix-file", suffix = e),
+            (None, Some(_) | None) => t!("browse-kind-file"),
         }
     };
     let modified = meta.modified().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).and_then(|d| i64::try_from(d.as_secs()).ok());
@@ -202,7 +203,7 @@ fn host_item(path: &Path) -> Option<Item> {
 
 /// The entries of a folder of this computer, hidden ones left out.
 fn list_host(dir: &Path) -> Result<Vec<Item>, String> {
-    let entries = std::fs::read_dir(dir).map_err(|e| format!("{} cannot be read: {e}", dir.display()))?;
+    let entries = std::fs::read_dir(dir).map_err(|e| t!("browse-cannot-read", path = dir.display().to_string(), error = e.to_string()))?;
     Ok(entries.filter_map(Result::ok).filter(|e| !e.file_name().to_string_lossy().starts_with('.')).filter_map(|e| host_item(&e.path())).collect())
 }
 
@@ -219,14 +220,14 @@ fn home() -> PathBuf {
     std::env::var_os("HOME").or_else(|| std::env::var_os("USERPROFILE")).map_or_else(|| PathBuf::from("/"), PathBuf::from)
 }
 
-/// The folders of this computer a pane can jump to.
-fn favourites() -> Vec<(Icon, &'static str, PathBuf)> {
+/// The folders of this computer a pane can jump to, with their labels.
+fn favourites() -> Vec<(Icon, String, PathBuf)> {
     let home = home();
-    let mut list = vec![(Icon::Home, "Home", home.clone())];
-    for (icon, name) in [(Icon::Download, "Downloads"), (Icon::Desktop, "Desktop")] {
-        let d = home.join(name);
+    let mut list = vec![(Icon::Home, t!("browse-favourite-home"), home.clone())];
+    for (icon, folder, label) in [(Icon::Download, "Downloads", t!("browse-favourite-downloads")), (Icon::Desktop, "Desktop", t!("browse-favourite-desktop"))] {
+        let d = home.join(folder);
         if d.is_dir() {
-            list.push((icon, name, d));
+            list.push((icon, label, d));
         }
     }
     list
@@ -270,15 +271,21 @@ pub fn click_select(selected: &mut BTreeSet<String>, anchor: &mut Option<String>
     }
 }
 
+/// What several items are: "files", "folders" or "items" of both. A
+/// selector for the messages that name them, never shown.
+fn selection_kind(items: &[Item]) -> &'static str {
+    let folders = items.iter().filter(|i| i.folder).count();
+    match (items.len(), folders) {
+        (_, 0) => "files",
+        (n, f) if f == n => "folders",
+        _ => "items",
+    }
+}
+
 /// The Inspector's name for several items: "3 files", "2 folders" or
 /// "5 items" of both.
 fn selection_name(items: &[Item]) -> String {
-    let folders = items.iter().filter(|i| i.folder).count();
-    match (items.len(), folders) {
-        (n, 0) => format!("{n} files"),
-        (n, f) if f == n => format!("{n} folders"),
-        (n, _) => format!("{n} items"),
-    }
+    t!("browse-selection", kind = selection_kind(items), count = items.len())
 }
 
 struct Pane {
@@ -505,7 +512,7 @@ impl State {
             return;
         }
         if matches!(to, Place::Server { ref path, .. } if path.is_empty()) {
-            self.pane_mut(from.other()).error = Some("Open a drawer here to copy files into it.".into());
+            self.pane_mut(from.other()).error = Some(t!("browse-open-a-drawer"));
             return;
         }
         for item in items {
@@ -527,7 +534,7 @@ impl State {
             let Some(item) = host_item(&file) else { continue };
             let source = Place::Host(file.parent().map(Path::to_path_buf).unwrap_or_default());
             if matches!(to, Place::Server { ref path, .. } if path.is_empty()) {
-                self.pane_mut(side).error = Some("Open a drawer here to copy files into it.".into());
+                self.pane_mut(side).error = Some(t!("browse-open-a-drawer"));
                 return;
             }
             match plan(&source, &to, &item, self.export) {
@@ -559,28 +566,28 @@ impl State {
 pub fn plan(source: &Place, to: &Place, item: &Item, export: FileFormat) -> Result<(String, Task), (String, String)> {
     match (source, to, &item.source) {
         (Place::Host(_), Place::Host(into), Source::Host(file)) => {
-            Ok((format!("Copy {}", item.name), Task::Local { file: file.clone(), into: into.clone() }))
+            Ok((t!("browse-job-copy", name = item.name), Task::Local { file: file.clone(), into: into.clone() }))
         }
         (Place::Host(_), Place::Server { volume, path }, Source::Host(file)) => {
-            let label = format!("Copy {} to {}", item.name, path.join(" › "));
+            let label = t!("browse-job-copy-to", name = item.name, folder = path.join(" › "));
             let (volume, folder) = (volume.clone(), path.join("/"));
             Ok((label, if item.folder { Task::Folder { dir: file.clone(), volume, folder } } else { Task::Import { file: file.clone(), volume, folder } }))
         }
         (Place::Server { volume, path }, Place::Host(into), Source::Server(_)) if item.application() && export == FileFormat::Raw => {
-            Ok((format!("Save {} as a folder", item.name), Task::ExportFolder { volume: volume.clone(), path: server_path(path, &item.key), name: item.name.clone(), into: into.clone() }))
+            Ok((t!("browse-job-save-as-folder", name = item.name), Task::ExportFolder { volume: volume.clone(), path: server_path(path, &item.key), name: item.name.clone(), into: into.clone() }))
         }
         (Place::Server { volume, path }, Place::Host(into), Source::Server(_)) => {
             let format = if item.folder { FileFormat::Pcfa } else { export };
             let label = match format {
-                FileFormat::Raw => format!("Save {}", item.name),
-                FileFormat::Pcfa => format!("Save {} as PCFA", item.name),
+                FileFormat::Raw => t!("browse-job-save", name = item.name),
+                FileFormat::Pcfa => t!("browse-job-save-as-pcfa", name = item.name),
             };
             Ok((label, Task::Export { volume: volume.clone(), path: server_path(path, &item.key), format, into: into.clone() }))
         }
         (Place::Server { volume, path }, Place::Server { volume: to_volume, path: to_path }, Source::Server(_)) => {
-            Ok((format!("Copy {} to {}", item.name, to_path.join(" › ")), Task::Copy { volume: volume.clone(), path: server_path(path, &item.key), to_volume: to_volume.clone(), folder: to_path.join("/") }))
+            Ok((t!("browse-job-copy-to", name = item.name, folder = to_path.join(" › ")), Task::Copy { volume: volume.clone(), path: server_path(path, &item.key), to_volume: to_volume.clone(), folder: to_path.join("/") }))
         }
-        (Place::Host(_), _, Source::Server(_)) | (Place::Server { .. }, _, Source::Host(_)) => Err((format!("Copy {}", item.name), "The entry is not where its pane is.".into())),
+        (Place::Host(_), _, Source::Server(_)) | (Place::Server { .. }, _, Source::Host(_)) => Err((t!("browse-job-copy", name = item.name), t!("browse-not-in-its-pane"))),
     }
 }
 
@@ -601,13 +608,11 @@ pub fn import_params(volume: &str, folder: &str, name: &str, bytes: &[u8]) -> Va
 
 /// What a finished store says in Activity.
 fn stored_text(s: &Stored) -> String {
-    let more = if s.items > 1 { format!(", {} entries in all", s.items) } else { String::new() };
-    let mut text = format!("Stored as {} (version {}{more})", s.name, s.version);
-    if let Some(note) = &s.not_kept {
-        text.push_str(". ");
-        text.push_str(note);
+    let text = if s.items > 1 { t!("browse-stored-entries", name = s.name, version = s.version, count = s.items) } else { t!("browse-stored", name = s.name, version = s.version) };
+    match &s.not_kept {
+        Some(note) => t!("browse-stored-note", stored = text, note = note),
+        None => text,
     }
-    text
 }
 
 /// Move the transfers on: take what the server answered, start the next.
@@ -622,7 +627,7 @@ fn pump(here: &mut Here, st: &mut State) {
             let task = st.jobs.get(n).and_then(|j| j.task.clone());
             match (f.value.take(), task) {
                 (Some(Ok(data)), Some(Task::Export { into, .. })) => {
-                    let done = kit::save_in(&into, &data.file_name(), &data.data).map(|p| format!("Saved as {}", p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()));
+                    let done = kit::save_in(&into, &data.file_name(), &data.data).map(|p| t!("browse-saved-as", file = p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()));
                     st.finish(n, done.map_or_else(JobState::Failed, JobState::Done));
                     st.relist(&Place::Host(into));
                 }
@@ -632,7 +637,7 @@ fn pump(here: &mut Here, st: &mut State) {
                     st.running = Running::Putting(n, put);
                 }
                 (Some(Err(e)), _) => st.finish(n, JobState::Failed(e)),
-                (Some(Ok(_)) | None, Some(Task::Import { .. } | Task::Local { .. } | Task::Folder { .. } | Task::ExportFolder { .. }) | None) | (None, Some(Task::Export { .. } | Task::Copy { .. })) => st.finish(n, JobState::Failed("The server did not answer.".into())),
+                (Some(Ok(_)) | None, Some(Task::Import { .. } | Task::Local { .. } | Task::Folder { .. } | Task::ExportFolder { .. }) | None) | (None, Some(Task::Export { .. } | Task::Copy { .. })) => st.finish(n, JobState::Failed(t!("browse-no-answer"))),
             }
         }
         Running::Putting(n, mut f) => {
@@ -643,7 +648,7 @@ fn pump(here: &mut Here, st: &mut State) {
             let state = match f.value.take() {
                 Some(Ok(s)) => JobState::Done(stored_text(&s)),
                 Some(Err(e)) => JobState::Failed(e),
-                None => JobState::Failed("The server did not answer.".into()),
+                None => JobState::Failed(t!("browse-no-answer")),
             };
             st.finish(n, state);
             let task = st.jobs.get(n).and_then(|j| j.task.clone());
@@ -668,15 +673,15 @@ fn pump(here: &mut Here, st: &mut State) {
                         } else {
                             Task::Export { volume: volume.clone(), path: inside, format: FileFormat::Raw, into: made.clone() }
                         };
-                        st.jobs.push(Job { label: format!("Save {}", e.name), task: Some(task), state: JobState::Queued });
+                        st.jobs.push(Job { label: t!("browse-job-save", name = e.name), task: Some(task), state: JobState::Queued });
                     }
                     st.finish(n, JobState::Done(match entries.len() {
-                        0 => format!("Made the folder {name}; it was empty"),
-                        k => format!("Made the folder {name}; {k} entr{} queued", if k == 1 { "y" } else { "ies" }),
+                        0 => t!("browse-made-folder-empty", name = name),
+                        k => t!("browse-made-folder-queued", name = name, count = k),
                     }));
                 }
                 Some(Err(e)) => st.finish(n, JobState::Failed(e)),
-                None => st.finish(n, JobState::Failed("The server did not answer.".into())),
+                None => st.finish(n, JobState::Failed(t!("browse-no-answer"))),
             }
             st.relist(&Place::Host(into));
         }
@@ -693,14 +698,14 @@ fn pump(here: &mut Here, st: &mut State) {
                     let inside = format!("{folder}/{name}");
                     let queued = queue_folder(st, &dir, &volume, &inside);
                     st.finish(n, match queued {
-                        Ok(0) => JobState::Done(format!("Made the folder {name}; it was empty")),
-                        Ok(k) => JobState::Done(format!("Made the folder {name}; {k} entr{} queued", if k == 1 { "y" } else { "ies" })),
+                        Ok(0) => JobState::Done(t!("browse-made-folder-empty", name = name)),
+                        Ok(k) => JobState::Done(t!("browse-made-folder-queued", name = name, count = k)),
                         Err(e) => JobState::Failed(e),
                     });
                     st.relist(&Place::Server { volume, path: folder.split('/').map(str::to_string).collect() });
                 }
                 Some(Err(e)) => st.finish(n, JobState::Failed(e)),
-                None => st.finish(n, JobState::Failed("The server did not answer.".into())),
+                None => st.finish(n, JobState::Failed(t!("browse-no-answer"))),
             }
         }
     }
@@ -731,7 +736,7 @@ fn start_next(here: &mut Here, st: &mut State) {
             st.running = Running::Getting(n, get);
         }
         Task::Local { file, into } => {
-            let done = copy_local(&file, &into).map(|p| format!("Saved as {}", p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()));
+            let done = copy_local(&file, &into).map(|p| t!("browse-saved-as", file = p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()));
             st.finish(n, done.map_or_else(JobState::Failed, JobState::Done));
             st.relist(&Place::Host(into));
         }
@@ -774,15 +779,15 @@ pub fn copy_local(from: &Path, into: &Path) -> Result<PathBuf, String> {
     let name = from.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
     if !from.is_dir() {
         let (path, mut out) = kit::create_new(into, &name)?;
-        let mut input = std::fs::File::open(from).map_err(|e| format!("{} cannot be read: {e}", from.display()))?;
-        std::io::copy(&mut input, &mut out).map_err(|e| format!("The copy could not be written: {e}"))?;
+        let mut input = std::fs::File::open(from).map_err(|e| t!("browse-cannot-read", path = from.display().to_string(), error = e.to_string()))?;
+        std::io::copy(&mut input, &mut out).map_err(|e| t!("browse-copy-not-written", error = e.to_string()))?;
         return Ok(path);
     }
     if into.starts_with(from) {
-        return Err(format!("{name} cannot be copied into itself."));
+        return Err(t!("browse-copy-into-itself", name = name));
     }
     let made = make_dir(into, &name)?;
-    let entries = std::fs::read_dir(from).map_err(|e| format!("{} cannot be read: {e}", from.display()))?;
+    let entries = std::fs::read_dir(from).map_err(|e| t!("browse-cannot-read", path = from.display().to_string(), error = e.to_string()))?;
     for e in entries.filter_map(Result::ok) {
         copy_local(&e.path(), &made)?;
     }
@@ -797,9 +802,9 @@ fn make_dir(into: &Path, name: &str) -> Result<PathBuf, String> {
         .find_map(|p| match std::fs::create_dir(&p) {
             Ok(()) => Some(Ok(p)),
             Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => None,
-            Err(e) => Some(Err(format!("The folder could not be made in {}: {e}", into.display()))),
+            Err(e) => Some(Err(t!("browse-folder-not-made", path = into.display().to_string(), error = e.to_string()))),
         })
-        .unwrap_or_else(|| Err(format!("Too many copies of {name} in {}.", into.display())))
+        .unwrap_or_else(|| Err(t!("browse-too-many-copies", name = name, path = into.display().to_string())))
 }
 
 /// Delete entries of this computer: files, and folders with everything in
@@ -810,7 +815,7 @@ pub fn remove_local(items: &[Item]) -> Vec<String> {
         .filter_map(|i| match &i.source {
             Source::Host(p) => {
                 let r = if p.is_dir() { std::fs::remove_dir_all(p) } else { std::fs::remove_file(p) };
-                r.err().map(|e| format!("{} could not be deleted: {e}", i.name))
+                r.err().map(|e| t!("browse-not-deleted", name = i.name, error = e.to_string()))
             }
             Source::Server(_) => None,
         })
@@ -818,13 +823,13 @@ pub fn remove_local(items: &[Item]) -> Vec<String> {
 }
 
 fn job_progress(job: &Job) -> String {
-    format!("{}…", job.label)
+    t!("browse-job-progress", job = job.label)
 }
 
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[Volume]) {
     match here.allowed("fs.browse") {
         Allowed::Yes => {}
-        other @ (Allowed::Scope(_) | Allowed::Missing | Allowed::Unknown) => return kit::unavailable(ui, "files", other),
+        other @ (Allowed::Scope(_) | Allowed::Missing | Allowed::Unknown) => return kit::unavailable(ui, &t!("browse-unavailable-what"), other),
     }
     // A pane on a volume that is gone goes to the first one there is.
     for side in Side::BOTH {
@@ -900,10 +905,10 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[Volum
 }
 
 fn toolbar_ui(ui: &mut egui::Ui, st: &mut State) {
-    ui.label("Save from the server as");
+    ui.label(t!("browse-save-as"));
     let name = |f: FileFormat| match f {
-        FileFormat::Raw => "Plain files",
-        FileFormat::Pcfa => "PCFA (keeps attributes)",
+        FileFormat::Raw => t!("browse-format-plain"),
+        FileFormat::Pcfa => t!("browse-format-pcfa"),
     };
     egui::ComboBox::from_id_salt("browse-export").width(190.).selected_text(name(st.export)).show_ui(ui, |ui| {
         for f in [FileFormat::Raw, FileFormat::Pcfa] {
@@ -911,24 +916,24 @@ fn toolbar_ui(ui: &mut egui::Ui, st: &mut State) {
         }
     })
     .response
-    .on_hover_text("Plain files carry only their contents. PCFA files (GlobalView PC File Access) keep a file's name, type, dates and owner, and a folder with everything in it; mesatools and GlobalView read them. Folders always leave as PCFA, and copies between drawers keep everything.");
+    .on_hover_text(t!("browse-format-hint"));
     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
         ui.spacing_mut().item_spacing.x = 4.;
-        if widgets::icon_button(ui, Icon::Info, st.inspector, "Inspector").clicked() {
+        if widgets::icon_button(ui, Icon::Info, st.inspector, &t!("browse-inspector")).clicked() {
             st.inspector = !st.inspector;
         }
         let running = st.jobs.iter().filter(|j| j.state == JobState::Running).count();
         let waiting = st.jobs.iter().filter(|j| j.state == JobState::Queued).count();
         let hint = match (running, waiting) {
-            (0, 0) => "Activity".to_string(),
-            (r, 0) => format!("Activity ({r} running)"),
-            (r, w) => format!("Activity ({r} running, {w} waiting)"),
+            (0, 0) => t!("browse-activity"),
+            (r, 0) => t!("browse-activity-running", running = r),
+            (r, w) => t!("browse-activity-running-waiting", running = r, waiting = w),
         };
         if widgets::icon_button(ui, Icon::Activity, st.activity, &hint).clicked() {
             st.activity = !st.activity;
         }
         ui.add_space(style::GAP);
-        let field = ui.add(egui::TextEdit::singleline(&mut st.filter).hint_text("Filter").margin(egui::Margin { left: 26, right: 6, top: 4, bottom: 4 }).desired_width(170.));
+        let field = ui.add(egui::TextEdit::singleline(&mut st.filter).hint_text(t!("browse-filter")).margin(egui::Margin { left: 26, right: 6, top: 4, bottom: 4 }).desired_width(170.));
         icons::paint(ui.painter(), Icon::Search, field.rect.left_center() + egui::vec2(13., 0.), 13., style::secondary(ui.visuals()));
     });
 }
@@ -941,16 +946,15 @@ fn status_line(ui: &mut egui::Ui, st: &State) {
             ui.label(job_progress(job));
             let waiting = st.jobs.iter().filter(|j| j.state == JobState::Queued).count();
             if waiting > 0 {
-                widgets::quiet(ui, format!("{waiting} more waiting"));
+                widgets::quiet(ui, t!("browse-more-waiting", count = waiting));
             }
         }
         None => {
             let pane = st.pane(st.focus);
-            let count = |n: usize| if n == 1 { "1 item".to_string() } else { format!("{n} items") };
             let n = st.visible(st.focus).len();
             widgets::quiet(ui, match pane.selected.len() {
-                0 => count(n),
-                s => format!("{s} of {} selected", count(n)),
+                0 => t!("browse-status-items", count = n),
+                s => t!("browse-status-selected", selected = s, count = n),
             });
         }
     }
@@ -1013,14 +1017,14 @@ fn pane_ui(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side, volum
     ui.horizontal(|ui| {
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             ui.spacing_mut().item_spacing.x = 2.;
-            if widgets::icon_button(ui, Icon::Refresh, false, "Refresh").clicked() {
+            if widgets::icon_button(ui, Icon::Refresh, false, &t!("browse-refresh")).clicked() {
                 st.pane_mut(side).relist();
             }
             let pane = st.pane_mut(side);
-            if widgets::icon_button(ui, Icon::Grid, pane.view == View::Icons, "Icons").clicked() {
+            if widgets::icon_button(ui, Icon::Grid, pane.view == View::Icons, &t!("browse-view-icons")).clicked() {
                 pane.view = View::Icons;
             }
-            if widgets::icon_button(ui, Icon::List, pane.view == View::List, "List").clicked() {
+            if widgets::icon_button(ui, Icon::List, pane.view == View::List, &t!("browse-view-list")).clicked() {
                 pane.view = View::List;
             }
             ui.add_space(6.);
@@ -1028,28 +1032,28 @@ fn pane_ui(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side, volum
                 Side::Left => Icon::ArrowRight,
                 Side::Right => Icon::ArrowLeft,
             };
-            let copy = ui.add_enabled_ui(!pane.selected.is_empty(), |ui| widgets::icon_text_button(ui, icon, "Copy", true, false));
-            if copy.inner.on_hover_text("Copy the selection to the other side").clicked() {
+            let copy = ui.add_enabled_ui(!pane.selected.is_empty(), |ui| widgets::icon_text_button(ui, icon, &t!("browse-copy"), true, false));
+            if copy.inner.on_hover_text(t!("browse-copy-hint")).clicked() {
                 st.focus = side;
                 st.transfer(side);
             }
             ui.add_space(6.);
             ui.with_layout(egui::Layout::left_to_right(egui::Align::Center).with_main_wrap(true), |ui| {
                 for (icon, label, path) in favourites() {
-                    if widgets::icon_text_button(ui, icon, label, false, false).clicked() {
+                    if widgets::icon_text_button(ui, icon, &label, false, false).clicked() {
                         st.pane_mut(side).go(Place::Host(path));
                     }
                 }
-                let r = widgets::icon_text_button(ui, Icon::Disk, "Volumes", false, false);
+                let r = widgets::icon_text_button(ui, Icon::Disk, &t!("browse-volumes"), false, false);
                 egui::Popup::menu(&r).show(|ui| {
-                    widgets::caption(ui, &format!("On {}", here.conn.label));
+                    widgets::caption(ui, &t!("browse-volumes-on", server = here.conn.label));
                     for v in volumes {
                         if widgets::menu_item(ui, v.name.split(':').next().unwrap_or(&v.name), true).clicked() {
                             st.pane_mut(side).go(Place::Server { volume: v.name.clone(), path: Vec::new() });
                         }
                     }
                     if volumes.is_empty() {
-                        widgets::menu_item(ui, "The server has no volumes", false);
+                        widgets::menu_item(ui, t!("browse-no-volumes"), false);
                     }
                 });
             });
@@ -1072,10 +1076,10 @@ fn pane_ui(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side, volum
     }
     background.context_menu(|ui| {
         let folder = st.pane(side).place.drop_folder();
-        if ui.add_enabled(folder.is_some() && here.may("fs.folder.add"), egui::Button::new("New Folder…")).clicked() {
+        if ui.add_enabled(folder.is_some() && here.may("fs.folder.add"), egui::Button::new(t!("browse-new-folder"))).clicked() {
             st.new_folder = Some(NewFolder { side, name: String::new() });
         }
-        if ui.button("Refresh").clicked() {
+        if ui.button(t!("browse-refresh")).clicked() {
             st.pane_mut(side).relist();
         }
     });
@@ -1086,7 +1090,7 @@ fn pane_ui(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side, volum
             None => {
                 ui.horizontal(|ui| {
                     ui.spinner();
-                    widgets::quiet(ui, "Asking the server…");
+                    widgets::quiet(ui, t!("browse-asking"));
                 });
             }
             Some(Err(e)) => widgets::warning(ui, &e),
@@ -1118,7 +1122,7 @@ fn path_bar(ui: &mut egui::Ui, st: &mut State, side: Side) {
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 4.;
         let parent = st.pane(side).place.parent();
-        let up = ui.add_enabled_ui(parent.is_some(), |ui| widgets::icon_button(ui, Icon::Up, false, "Up one folder"));
+        let up = ui.add_enabled_ui(parent.is_some(), |ui| widgets::icon_button(ui, Icon::Up, false, &t!("browse-up")));
         if up.inner.clicked() {
             go = parent;
         }
@@ -1202,7 +1206,7 @@ fn path_bar(ui: &mut egui::Ui, st: &mut State, side: Side) {
             egui::Popup::menu(&arrow).show(|ui| {
                 let folders = subfolders(folder);
                 if folders.is_empty() {
-                    widgets::menu_item(ui, "No folders", false);
+                    widgets::menu_item(ui, t!("browse-no-folders"), false);
                 }
                 egui::ScrollArea::vertical().max_height(360.).show(ui, |ui| {
                     for sub in folders {
@@ -1233,7 +1237,7 @@ fn crumbs(place: &Place) -> Vec<(String, Place)> {
             let mut list: Vec<_> = path
                 .ancestors()
                 .map(|a| {
-                    let name = a.file_name().map_or_else(|| if a == Path::new("/") { "Computer".to_string() } else { a.display().to_string() }, |n| n.to_string_lossy().into_owned());
+                    let name = a.file_name().map_or_else(|| if a == Path::new("/") { t!("browse-computer") } else { a.display().to_string() }, |n| n.to_string_lossy().into_owned());
                     (name, Place::Host(a.to_path_buf()))
                 })
                 .collect();
@@ -1257,7 +1261,7 @@ pub fn typed_place(place: &Place, typed: &str) -> Result<Place, String> {
     match place {
         Place::Host(_) => {
             let p = PathBuf::from(typed);
-            if p.is_dir() { Ok(Place::Host(p)) } else { Err(format!("There is no folder at {typed}.")) }
+            if p.is_dir() { Ok(Place::Host(p)) } else { Err(t!("browse-no-folder-at", path = typed)) }
         }
         Place::Server { volume, .. } => Ok(Place::Server { volume: volume.clone(), path: typed.split(['/', '>', '›']).map(str::trim).filter(|s| !s.is_empty()).map(str::to_string).collect() }),
     }
@@ -1318,7 +1322,7 @@ fn list_view(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side) {
             let header = cell(ui, width, |ui| {
                 ui.add_space(5.);
                 let color = style::secondary(ui.visuals());
-                ui.label(egui::RichText::new(label).small().color(color));
+                ui.label(egui::RichText::new(crate::i18n::text(label, None)).small().color(color));
                 // The sort's way, drawn: the fonts have no arrows.
                 if let Some(ascending) = mark {
                     let (rect, _) = ui.allocate_exact_size(egui::vec2(8., 8.), egui::Sense::hover());
@@ -1395,7 +1399,7 @@ fn list_view(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side) {
         ui.add_space(style::GAP);
         ui.horizontal(|ui| {
             ui.add_space(style::GAP);
-            widgets::quiet(ui, if st.filter.trim().is_empty() { "Empty" } else { "Nothing matches the filter" });
+            widgets::quiet(ui, if st.filter.trim().is_empty() { t!("browse-empty") } else { t!("browse-nothing-matches") });
         });
     }
 }
@@ -1456,29 +1460,29 @@ fn item_response(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side,
         response.dnd_set_drag_payload((side, keys));
     }
     response.context_menu(|ui| {
-        if ui.add_enabled(item.folder, egui::Button::new("Open")).clicked() {
+        if ui.add_enabled(item.folder, egui::Button::new(t!("browse-open"))).clicked() {
             open_item(st, side, item);
         }
         ui.separator();
-        if ui.button("Copy to the Other Side").clicked() {
+        if ui.button(t!("browse-copy-to-other-side")).clicked() {
             st.transfer(side);
         }
-        if ui.button("Copy Name").clicked() {
+        if ui.button(t!("browse-copy-name")).clicked() {
             ui.ctx().copy_text(item.name.clone());
         }
         if let Source::Host(path) = &item.source {
-            if ui.button("Copy Path").clicked() {
+            if ui.button(t!("browse-copy-path")).clicked() {
                 ui.ctx().copy_text(path.display().to_string());
             }
         }
         match (st.pane(side).place.clone(), &item.source) {
             (Place::Server { volume, path }, Source::Server(_)) => {
-                if ui.add_enabled(!path.is_empty() && here.may("fs.file.delete"), egui::Button::new("Delete…")).clicked() {
+                if ui.add_enabled(!path.is_empty() && here.may("fs.file.delete"), egui::Button::new(t!("browse-delete-menu"))).clicked() {
                     delete(here, st, side, &volume, &path);
                 }
             }
             (Place::Host(_), Source::Host(_)) => {
-                if ui.button("Delete…").clicked() {
+                if ui.button(t!("browse-delete-menu")).clicked() {
                     st.deleting = Some(st.selected_items(side));
                 }
             }
@@ -1501,17 +1505,17 @@ fn open_item(st: &mut State, side: Side, item: &Item) {
 /// Ask before deleting the selection of a server pane.
 fn delete(here: &mut Here, st: &State, side: Side, volume: &str, path: &[String]) {
     let items = st.selected_items(side);
-    let what = match items.as_slice() {
-        [one] if one.folder => format!("the folder {} and everything in it", one.name),
-        [one] => format!("{} (version {})", one.name, one.version.unwrap_or(0)),
-        many => format!("these {}", selection_name(many)),
+    let question = match items.as_slice() {
+        [one] if one.folder => t!("browse-delete-server-folder", name = one.name),
+        [one] => t!("browse-delete-server-file", name = one.name, version = one.version.unwrap_or(0)),
+        many => t!("browse-delete-server-many", kind = selection_kind(many), count = many.len()),
     };
     let calls = items.iter().map(|i| ("fs.file.delete", json!({"volume": volume, "path": server_path(path, &i.key)}))).collect();
     let done = match items.as_slice() {
-        [one] => format!("Deleted {}", one.name),
-        many => format!("Deleted {}", selection_name(many)),
+        [one] => t!("browse-deleted-one", name = one.name),
+        many => t!("browse-deleted-many", kind = selection_kind(many), count = many.len()),
     };
-    here.confirm("Delete", format!("Delete {what}? This cannot be undone."), "Delete", true, done, calls);
+    here.confirm(&t!("browse-delete-title"), question, &t!("browse-delete-button"), true, done, calls);
 }
 
 /// Files dropped on the window from this computer come into the pane
@@ -1552,10 +1556,10 @@ fn side_panel(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
 
 fn activity(ui: &mut egui::Ui, st: &mut State) {
     ui.horizontal(|ui| {
-        widgets::title_label(ui, "Activity");
+        widgets::title_label(ui, &t!("browse-activity"));
         if !st.jobs.is_empty() {
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if ui.button("Clear").clicked() {
+                if ui.button(t!("browse-clear")).clicked() {
                     st.jobs.retain(|j| matches!(j.state, JobState::Queued | JobState::Running));
                 }
             });
@@ -1563,7 +1567,7 @@ fn activity(ui: &mut egui::Ui, st: &mut State) {
     });
     ui.add_space(4.);
     if st.jobs.is_empty() {
-        widgets::quiet(ui, "No transfers yet");
+        widgets::quiet(ui, t!("browse-no-transfers"));
     }
     for (n, job) in st.jobs.iter().rev().enumerate() {
         if n > 0 {
@@ -1582,8 +1586,8 @@ fn activity(ui: &mut egui::Ui, st: &mut State) {
                 ui.spacing_mut().item_spacing.y = 2.;
                 ui.add(egui::Label::new(&job.label).wrap());
                 let detail = match &job.state {
-                    JobState::Queued => "Waiting".to_string(),
-                    JobState::Running => "Under way".to_string(),
+                    JobState::Queued => t!("browse-job-waiting"),
+                    JobState::Running => t!("browse-job-under-way"),
                     JobState::Done(t) | JobState::Failed(t) => t.clone(),
                 };
                 ui.add(egui::Label::new(egui::RichText::new(detail).small().color(style::secondary(ui.visuals()))).wrap());
@@ -1593,13 +1597,13 @@ fn activity(ui: &mut egui::Ui, st: &mut State) {
 }
 
 fn inspector(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
-    widgets::title_label(ui, "Inspector");
+    widgets::title_label(ui, &t!("browse-inspector"));
     ui.add_space(4.);
     let chosen = st.selected_items(st.focus);
     let item = match chosen.as_slice() {
         [] => {
             st.inspecting = None;
-            widgets::quiet(ui, "No selection");
+            widgets::quiet(ui, t!("browse-no-selection"));
             return;
         }
         [one] => one.clone(),
@@ -1608,7 +1612,7 @@ fn inspector(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
             ui.add(egui::Label::new(widgets::strong(ui, selection_name(many))).wrap());
             ui.add_space(4.);
             let bytes: Option<u64> = many.iter().map(|i| if let Size::Bytes(b) = i.size { Some(b) } else { None }).sum();
-            grid(ui, |row| row("Size", bytes.map_or_else(|| "—".into(), |b| kit::bytes(b as f64))));
+            grid(ui, |row| row(&t!("browse-fact-size"), bytes.map_or_else(|| "—".into(), |b| kit::bytes(b as f64))));
             return;
         }
     };
@@ -1621,22 +1625,22 @@ fn inspector(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     match (&item.source, st.pane(st.focus).place.clone()) {
         (Source::Host(path), _) => {
             grid(ui, |row| {
-                row("Kind", item.kind.clone());
-                row("Size", item.size.text());
-                row("Modified", date_text(item.modified));
+                row(&t!("browse-fact-kind"), item.kind.clone());
+                row(&t!("browse-fact-size"), item.size.text());
+                row(&t!("browse-fact-modified"), date_text(item.modified));
             });
             ui.add_space(4.);
-            widgets::quiet(ui, "Where");
+            widgets::quiet(ui, t!("browse-fact-where"));
             ui.add(egui::Label::new(path.display().to_string()).wrap());
         }
         (Source::Server(e), Place::Server { volume, path }) => {
             let at = server_path(&path, &item.key);
             if path.is_empty() {
                 grid(ui, |row| {
-                    row("Kind", item.kind.clone());
-                    row("Size", item.size.text());
+                    row(&t!("browse-fact-kind"), item.kind.clone());
+                    row(&t!("browse-fact-size"), item.size.text());
                 });
-                widgets::hint(ui, "Change a drawer's owner, limit and access under Volumes and Drawers.");
+                widgets::hint(ui, &t!("browse-drawer-hint"));
                 return;
             }
             if st.inspecting.as_ref().is_none_or(|a| a.path != at || a.was != **e) {
@@ -1652,48 +1656,54 @@ fn inspector(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
                         ui.add(widgets::text_edit(text).hint_text(hint).desired_width(wide));
                         ui.end_row();
                     };
-                    edit(ui, "Name", &mut a.name, "");
-                    edit(ui, "Type", &mut a.file_type, "a number or a name");
-                    edit(ui, "Created", &mut a.created_on, "YYYY-MM-DD HH:MM:SS");
-                    edit(ui, "Modified", &mut a.modified_on, "YYYY-MM-DD HH:MM:SS");
+                    edit(ui, &t!("browse-attr-name"), &mut a.name, "");
+                    edit(ui, &t!("browse-attr-type"), &mut a.file_type, &t!("browse-attr-type-hint"));
+                    edit(ui, &t!("browse-attr-created"), &mut a.created_on, &t!("browse-attr-time-hint"));
+                    edit(ui, &t!("browse-attr-modified"), &mut a.modified_on, &t!("browse-attr-time-hint"));
                 });
             });
             if let Ok(Some(t)) = parse_type(&a.file_type) {
-                widgets::quiet(ui, format!("Type: {}", file_types::name(t)));
+                widgets::quiet(ui, t!("browse-type-is", name = file_types::name(t)));
             }
             if let Some(err) = &a.error {
                 widgets::warning(ui, err);
             }
             let changed = matches!(a.params(&volume), Ok(Some(_)) | Err(_));
             ui.horizontal(|ui| {
-                let save = if may && changed { widgets::primary_button(ui, "Save", false) } else { egui::Button::new("Save") };
+                let save_label = t!("browse-save");
+                let save = if may && changed { widgets::primary_button(ui, &save_label, false) } else { egui::Button::new(save_label) };
                 if ui.add_enabled(may && changed, save).clicked() {
                     match a.params(&volume) {
                         Ok(Some(p)) => {
-                            here.change(format!("Changed {}", a.was.name), "fs.file.attributes.set", p);
+                            here.change(t!("browse-changed", name = a.was.name), "fs.file.attributes.set", p);
                             a.error = None;
                         }
                         Ok(None) => {}
                         Err(err) => a.error = Some(err),
                     }
                 }
-                if ui.add_enabled(changed, egui::Button::new("Revert")).clicked() {
+                if ui.add_enabled(changed, egui::Button::new(t!("browse-revert"))).clicked() {
                     *a = Attributes::new(a.path.clone(), &a.was);
                 }
             });
             if !may {
-                widgets::hint(ui, "Your token can't change attributes.");
+                widgets::hint(ui, &t!("browse-attrs-not-allowed"));
             }
             ui.add_space(4.);
             grid(ui, |row| {
-                row("Version", e.version.map_or_else(|| "—".into(), |v| v.to_string()));
-                row("Size", item.size.text());
-                row("Created by", e.created_by.clone().unwrap_or_else(|| "—".into()));
-                row("Modified by", e.modified_by.clone().unwrap_or_else(|| "—".into()));
-                row("Read", e.read_on.map_or_else(|| "Never".into(), |t| format!("{}{}", date_text(Some(t)), e.read_by.as_deref().map(|b| format!(" by {b}")).unwrap_or_default())));
+                row(&t!("browse-fact-version"), e.version.map_or_else(|| "—".into(), |v| v.to_string()));
+                row(&t!("browse-fact-size"), item.size.text());
+                row(&t!("browse-fact-created-by"), e.created_by.clone().unwrap_or_else(|| "—".into()));
+                row(&t!("browse-fact-modified-by"), e.modified_by.clone().unwrap_or_else(|| "—".into()));
+                let read = match (e.read_on, e.read_by.as_deref()) {
+                    (None, _) => t!("browse-read-never"),
+                    (Some(t), None) => date_text(Some(t)),
+                    (Some(t), Some(b)) => t!("browse-read-on-by", date = date_text(Some(t)), who = b),
+                };
+                row(&t!("browse-fact-read"), read);
             });
             ui.add_space(4.);
-            widgets::quiet(ui, "Where");
+            widgets::quiet(ui, t!("browse-fact-where"));
             ui.add(egui::Label::new(format!("{} › {}", volume.split(':').next().unwrap_or(&volume), path.join(" › "))).wrap());
         }
         (Source::Server(_), Place::Host(_)) => {}
@@ -1714,19 +1724,19 @@ fn grid(ui: &mut egui::Ui, rows: impl FnOnce(&mut dyn FnMut(&str, String))) {
 /// Ask before deleting entries of this computer, which cannot be undone.
 fn delete_dialog(ctx: &egui::Context, st: &mut State) {
     let Some(items) = &st.deleting else { return };
-    let what = match items.as_slice() {
-        [one] if one.folder => format!("the folder {} and everything in it", one.name),
-        [one] => one.name.clone(),
-        many => format!("these {}", selection_name(many)),
+    let question = match items.as_slice() {
+        [one] if one.folder => t!("browse-delete-local-folder", name = one.name),
+        [one] => t!("browse-delete-local-file", name = one.name),
+        many => t!("browse-delete-local-many", kind = selection_kind(many), count = many.len()),
     };
     let mut answer = None;
     egui::Modal::new(egui::Id::unique("browse-delete")).show(ctx, |ui| {
         ui.set_width(360.);
-        ui.label(widgets::strong(ui, format!("Delete {what}?")));
+        ui.label(widgets::strong(ui, question));
         ui.add_space(style::GAP);
-        widgets::hint(ui, "This deletes from this computer for good; nothing goes to the bin.");
+        widgets::hint(ui, &t!("browse-delete-local-hint"));
         ui.add_space(style::GAP);
-        answer = widgets::dialog_buttons_here(ui, "Delete", true, true);
+        answer = widgets::dialog_buttons_here(ui, &t!("browse-delete-button"), true, true);
         if ui.input(|i| i.key_pressed(egui::Key::Escape)) {
             answer = Some(false);
         }
@@ -1735,7 +1745,7 @@ fn delete_dialog(ctx: &egui::Context, st: &mut State) {
         Some(true) => {
             let items = st.deleting.take().unwrap_or_default();
             for why in remove_local(&items) {
-                st.jobs.push(Job { label: "Delete".into(), task: None, state: JobState::Failed(why) });
+                st.jobs.push(Job { label: t!("browse-job-delete"), task: None, state: JobState::Failed(why) });
                 st.activity = true;
             }
             for side in Side::BOTH {
@@ -1760,11 +1770,11 @@ fn new_folder_dialog(ctx: &egui::Context, here: &mut Here, st: &mut State) {
     let Some(nf) = &mut st.new_folder else { return };
     let mut open = true;
     let mut close = false;
-    widgets::dialog("New Folder", &mut open).show(ctx, |ui| {
-        widgets::form(ui, "folder", |ui| widgets::row(ui, "Name", |ui| ui.add(widgets::text_edit(&mut nf.name).desired_width(260.))));
-        match widgets::dialog_buttons(ui, "Make", !nf.name.trim().is_empty(), false) {
+    widgets::dialog(&t!("browse-new-folder-title"), &mut open).show(ctx, |ui| {
+        widgets::form(ui, "folder", |ui| widgets::row(ui, &t!("browse-new-folder-name"), |ui| ui.add(widgets::text_edit(&mut nf.name).desired_width(260.))));
+        match widgets::dialog_buttons(ui, &t!("browse-new-folder-make"), !nf.name.trim().is_empty(), false) {
             Some(true) => {
-                here.change(format!("Made folder {}", nf.name.trim()), "fs.folder.add", json!({"volume": volume, "path": folder, "name": nf.name.trim()}));
+                here.change(t!("browse-made-folder", name = nf.name.trim()), "fs.folder.add", json!({"volume": volume, "path": folder, "name": nf.name.trim()}));
                 close = true;
             }
             Some(false) => close = true,
@@ -1801,7 +1811,7 @@ impl Attributes {
         let e = &self.was;
         if self.name.trim() != e.name {
             if self.name.trim().is_empty() {
-                return Err("A name is needed.".into());
+                return Err(t!("browse-name-needed"));
             }
             p.insert("name".into(), json!(self.name.trim()));
         }
@@ -1813,7 +1823,7 @@ impl Attributes {
             if text.trim().is_empty() {
                 continue;
             }
-            let t = kit::parse_stamp(text).ok_or_else(|| format!("{text} is not a time like 2026-12-19 21:04:11."))?;
+            let t = kit::parse_stamp(text).ok_or_else(|| t!("browse-not-a-time", text = text))?;
             if Some(t) != was {
                 p.insert(key.into(), json!(t));
             }
@@ -1844,7 +1854,7 @@ pub fn parse_type(text: &str) -> Result<Option<u64>, String> {
     } else {
         t.parse().ok()
     };
-    n.filter(|&n| n <= u64::from(u32::MAX)).map(Some).ok_or_else(|| format!("{t} is not a file type (a number, 4353, 10401B or 1101H, or a name such as Text)."))
+    n.filter(|&n| n <= u64::from(u32::MAX)).map(Some).ok_or_else(|| t!("browse-not-a-type", text = t))
 }
 
 #[cfg(test)]
