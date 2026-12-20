@@ -411,7 +411,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | InbasketCourierImpl | MailStubConfig | 18 | src/xns/mail.rs | **open** |
 | InbasketExtrasImpl | MailStubConfig | 16 | src/xns/mail.rs | **open** |
 | InbasketOldCourierImpl | DistSvcConfig/ProtocolConfig | 15 | src/xns/mail.rs | **open** |
-| InbasketOldServerImpl | DistSvcConfig/ProtocolConfig | 52 | src/xns/mail.rs | **open** |
+| InbasketOldServerImpl | DistSvcConfig/ProtocolConfig | 52 | src/xns/mail.rs | read (Inbasket 1 served; Drongo lacks it) |
 | InbasketServerImpl | DistSvcConfig/ProtocolConfig | 36 | src/xns/mail.rs | **open** |
 | MSBackDoorImpl | DistSvcConfig/MSTransportConfig | 5 | src/mail.rs, src/xns/mail.rs | **open** |
 | MSBackupImpl | DistSvcConfig/MSCommandConfig | 34 | src/exec/ms.rs, src/mail | **open** |
@@ -430,7 +430,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | MSMessageMgtImpl | DistSvcConfig/MSTransportConfig | 41 | src/mail.rs, src/xns/mail.rs | **open** |
 | MSNetMgtCourierImpl | DistSvcConfig/MSCommandConfig | 68 | src/exec/ms.rs, src/mail | **open** |
 | MSPatternsImpl | MailStubConfig | 9 | src/xns/mail.rs | **open** |
-| MSPolicyImpl | DistSvcConfig/MSTransportConfig | 31 | src/mail.rs, src/xns/mail.rs | **open** |
+| MSPolicyImpl | DistSvcConfig/MSTransportConfig | 31 | src/mail.rs, src/xns/mail.rs | read (willingness formula) |
 | MSQueueImpl | DistSvcConfig/MSTransportConfig | 29 | src/mail.rs, src/xns/mail.rs | **open** |
 | MSQueueReaderImpl | DistSvcConfig/MSTransportConfig | 35 | src/mail.rs, src/xns/mail.rs | **open** |
 | MSRestartImpl | DistSvcConfig/MSCommandConfig | 28 | src/exec/ms.rs, src/mail | **open** |
@@ -439,7 +439,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | MSSiteCacheImpl | DistSvcConfig/MSTransportConfig | 14 | src/mail.rs, src/xns/mail.rs | **open** |
 | MSSiteCacheInternalImpl | DistSvcConfig/MSTransportConfig | 15 | src/mail.rs, src/xns/mail.rs | **open** |
 | MSStatsImpl | DistSvcConfig/MSCommandConfig | 6 | src/exec/ms.rs, src/mail | **open** |
-| MTBCImpl | DistSvcConfig/ProtocolConfig | 21 | src/xns/mail.rs | **open** |
+| MTBCImpl | DistSvcConfig/ProtocolConfig | 21 | src/xns/mail.rs | read (MailTransport 4 served by converting to 5; Drongo lacks it) |
 | MailCommonCourierImpl | MailStubConfig | 7 | src/xns/mail.rs | **open** |
 | MailErrorsForBackwardCompatibilityImpl | DistSvcConfig/ProtocolConfig | 1 | src/xns/mail.rs | **open** |
 | MailErrorsForBackwardCompatibilityImpl | MailStubConfig | 1 | src/xns/mail.rs | **open** |
@@ -451,7 +451,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | MailTransportCourierImpl | MailStubConfig | 18 | src/xns/mail.rs | **open** |
 | MailTransportEnvelopeFormatImpl | MailStubConfig | 43 | src/xns/mail.rs | **open** |
 | MailTransportExtrasImpl | MailStubConfig | 39 | src/xns/mail.rs | **open** |
-| MailTransportServerImpl | DistSvcConfig/ProtocolConfig | 37 | src/xns/mail.rs | **open** |
+| MailTransportServerImpl | DistSvcConfig/ProtocolConfig | 37 | src/xns/mail.rs | read (procedures, ServerPoll, MailPoll (SDS 14 GVDS)) |
 | MailTransportServerInternalImpl | DistSvcConfig/ProtocolConfig | 28 | src/xns/mail.rs | **open** |
 | MailboxConversionImpl | DistSvcConfig/MSTransportConfig | 37 | src/mail.rs, src/xns/mail.rs | **open** |
 | MailboxImpl | DistSvcConfig/MSTransportConfig | 82 | src/mail.rs, src/xns/mail.rs | **open** |

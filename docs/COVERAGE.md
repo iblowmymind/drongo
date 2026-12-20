@@ -82,9 +82,9 @@ What each reading found, and what Drongo changed for it, is written under the se
 | Authentication (14) | 1, 2, 3 | 0, 1 GetStrongCredentials … 8 DeleteSimpleKey | all 9 | `Authentication3_*` | done; version 3 differences to check |
 | Filing (10) | 4, 5 | 0 Logon … 23 ReplaceBytes (24); 21 SetService v4 only | all; SetService on v4 only, as SDS p10.v5 has none | `FS_*`, `Filing5_*_Server` | done; procedure-by-procedure comparison with `p10.v5` open |
 | Filing (10) | 6 | | not served | none in SDS 14 | n/a until a client needs it |
-| Printing (4) | 3 | 0 Print … 3 GetPrinterStatus | all 4 | none (SDS has no print server) | done |
-| MailTransport (17) | 5 | 0 ServerPoll … 9 EndPost | all 10 | none | done |
-| Inbasket (18) | 2 | 0 ChangeMessageStatus … 10 GetSize | all 11 (MakePermanent added) | none | done |
+| Printing (4) | 3 | 0 Print … 3 GetPrinterStatus | all 4 | GVDS Print Service `NSPrintCourierServerImpl`, `NSPrintImpl` | done, see Print Service |
+| MailTransport (17) | 4, 5 | 0 ServerPoll … 9 EndPost | version 5, all 10 | GVDS Common Software `MailTransportServerImpl`, `MTBCImpl` (4) | 5 done; 4 missing, see Mail Service |
+| Inbasket (18) | 1, 2 | 0 ChangeMessageStatus … 10 GetSize | version 2, all 11 (MakePermanent added) | GVDS Common Software `InbasketServerImpl`, `InbasketOld*` (1) | 2 done; 1 missing, see Mail Service |
 | GAP (3) | 2, 3 | Reset, Create, Delete | 0, 2, 3 | `gapbase/p3.v3` | done; compare with `p3.v3` open |
 | Librarian (20) | 1, 2 | 0 … 12 (13) | all 13 | none (Services 11.2 LibrarianService) | done, see Librarian |
 | Adobe (75) | 2 | 0 GetNextSubmitNumber … 22 MakeAcceleratorFileForField (23) | all 23 | none (XDE 5.0 AdobeService.bcd; PARC Adobe2.cr and AdobeP75V2ClientImpl) | done, see Adobe |
@@ -521,6 +521,12 @@ Still to do: the serialized-file format against `deserialize_*`, and the File Se
 
 ### Mail Service
 
+Read from SDS 14 GVDS Common Software (named; `MailServerDispatcherImpl`, `MailTransportServerImpl`, `MTBCImpl`, `InbasketServerImpl`, `InbasketOld*`, `MSPolicyImpl`):
+
+- Programs: MailTransport (17) versions 4 and 5, Inbasket (18) versions 1 and 2 (`Courier.ExportRemoteProgram(0x11, 0x40005)`, `(0x12, 0x10002)`). MailTransport 4 is turned into 5 by `MTBCImpl` (procedures 0 ServerPoll, 1 Post with one content and the old envelope, 2 BeginRetrieval, 3-6 on a session, 7 MailPoll); Inbasket 1 by `InbasketOld*` (ChangeStatus 0, Delete 1, List 2, Locate 3, Logoff 4, Logon 5, MailCheck 6, MailPoll 7, Retrieve 8; old envelope items Postmark 0, MessageID 1, ContentsType 2, ContentsSize 3, Originator 4 as a plain name, TransportProblem 6, ReturnToName 7, PreviousRecipients 8, Status 1000, BodyType 17). Interlisp's Lafite (PARC `[phylum]<LispLibrary>Lyric>NSMAIL`) speaks only these older versions. Drongo serves 5 and 2 only: **missing**, to be built.
+- ServerPoll's willingness (`MSPolicy.ComputeWillingness`): three entries plus one per size class (1, 8, 64, ... bytes up to the free space), each 10 less the load (queue lengths and space), at least 1; an empty list when the service is full or closed, which ServerPoll turns into ServiceError. Drongo answers twelve entries of 10 (MailTransport5.cr allows 12).
+- A mailbox has an access list (`Mailbox.ActOnACL`, checked at Logon/BeginRetrieval); Drongo opens a mailbox to its owner only. MailPoll asks only whether the slot is here (noSuchDeliverySlot 3, or deliverySlotIndeterminate 4 when the Clearinghouse can't say). Not changed yet.
+
 ### Mail Gateway
 
 The XNS External Mail Gateway. Services 11.2 has its code in `DistSvcConfig` (no symbols; not read) and its texts in the MailGateway message file; this follows the Mail Service 10.0 booklet (610E02820) and those texts. Code check: the texts only; recorded as manual-sourced.
@@ -585,6 +591,15 @@ No GWS code exists in any source (Services 11.2 floppies, SDS 12, SDS 14), so th
 - Documents the 850/860 sends are delivered as mail to the mail clerk (the booklet: the 850/860 protocols can't address recipients). A block whose text is `name/password` is a poll: the user's messages are sent to the caller, each deleted once sent (booklet: "Invalid file polls occur when the format differs from this: name/password"). Two-minute get, put and control timeouts; DLE EOT is a remote disconnect; statistics with the booklet's words, those other than sessions, blocks sent and good blocks received listed only when not zero.
 - Executive (GWS>): Add, Change, Delete and List Configuration (mail clerk name, domain and organization defaulting to the GWS's, duplex, the eight line speeds of the Maintenance Guide's menu), Start (initializing the name and description the first time, then "Validating Clearinghouse entry for", gatewayService 10009) and Stop ("Disconnect active users?"). Add Configuration refuses when the Remote Batch Service holds the local port, and Add Port refuses the other way.
 - Drongo's reading, not documented: the 860's identification is taken as an ID sequence before its ENQ containing "850" or "860"; a call that never bids counts as an invalid terminal ID. Documents are delivered as text notes (EBCDIC records converted, transparent data as bytes); 850 to 860 conversion and the 860 document format are not known, so 850 translation and format statistics stay at zero.
+
+### Print Service
+
+Read from SDS 14 GVDS: Print Service (named; `NSPrintCourierServerImpl` serves Printing 3, `NSPrintImpl` does the work) and PARC Cedar `Printing3.cr`:
+
+- Errors: `NSPrintImpl`'s internal codes map to Printing 3's: 1 InsufficientSpoolSpace (1), 2 MediumUnavailable (4), 3 SpoolingQueueFull (7), 4 Busy (0), 6 SpoolingDisabled (6), 0xf and 0x13 ServiceUnavailable (5), 0x16 TooManyClients (9), anything else SystemError (8). Drongo answered a printer it does not have with 4, which is MediumUnavailable; it now answers ServiceUnavailable 5 (test).
+- GetPrintRequestStatus: the status and a message. Pending says "Service Status: started.  " or "Service Status: stopped.  " (printing on or off, two blanks as in the code), in progress "Total Pages: n", a finished request (completed, with warning, rejected, aborted, canceled) "Completion Date: " and when it finished. Drongo now keeps when a request finished and says so (tests). The date's form is Drongo's own (`exec::format::local_date`): the code fills it from a template that is not in the carved data.
+- Print options honoured as `NSPrintImpl` does: copyCount, recipientName (named on the banner page instead of the sender), pagesToPrint (first and last page counted from 1, clipped to the master; test), priorityHint (low 0, normal 1, high 2; a high request prints before older normal ones, test; another value is InvalidPrintParameters). printObjectSize, message, staple and twoSided are taken and not acted on; mediumHint is taken without checking the paper (SDS answers MediumUnavailable when no paper matches, not done); releaseKey (SDS's "Release Job" with a password, from the PS Executive messages) is not done: Drongo follows the Services 10 command set, which has no release.
+- Commands: SDS's PS Executive (`PSExecutive*.messages`: jobs, priority, password release, data files) differs from Services 10; Drongo keeps Services 10's.
 
 ### Formatting Print Service
 

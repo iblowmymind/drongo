@@ -61,3 +61,9 @@ AuthRemoteProgramImpl	checked	internal to Courier CallProblem (GenerateCallError
 CHEntryConvertImpl	read	old property numbers for ListObjects; RetrieveItem old layouts open
 TimeServerClockImpl	read	tolerance from ErrorInternal; surveyor not served (Drongo uses the host clock)
 SelfRegImpl	read	self-registered properties: 4, 10066, 8, own property with description
+MailTransportServerImpl	read	procedures, ServerPoll, MailPoll (SDS 14 GVDS)
+MTBCImpl	read	MailTransport 4 served by converting to 5; Drongo lacks it
+InbasketOldServerImpl	read	Inbasket 1 served; Drongo lacks it
+MSPolicyImpl	read	willingness formula
+NSPrintImpl	read	error mapping, request status messages, options (copies, recipient, pages, priority); release key and medium check open
+NSPrintCourierServerImpl	read	Printing 3 procedures 0-3
