@@ -62,6 +62,7 @@ fn stored_controllers_out_of_range_are_left_out() {
     assert_eq!(controllers_from(&text).len(), 1);
     assert!(controllers_from("not json").is_empty());
     assert!(phone_ok("9#5551212*") && !phone_ok("555-1212") && !phone_ok(""));
+    assert!(phone_ok(&"5".repeat(50)) && !phone_ok(&"5".repeat(51)));
     assert!(xid_ok("054fd") && !xid_ok("05G") && !xid_ok(""));
 }
 

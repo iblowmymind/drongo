@@ -274,9 +274,10 @@ pub struct Host {
 }
 
 /// A phone number as the service takes it: digits and the dialer's
-/// marks (`# * = < >`).
+/// marks (`# * = < >`), up to 50 of them (IBMHostSvcUserInterfaceImpl
+/// entry 16 reads it into 50 characters).
 pub fn phone_ok(s: &str) -> bool {
-    !s.is_empty() && s.len() <= 40 && s.chars().all(|c| c.is_ascii_digit() || "#*=<>".contains(c))
+    !s.is_empty() && s.len() <= 50 && s.chars().all(|c| c.is_ascii_digit() || "#*=<>".contains(c))
 }
 
 /// An XID as the service takes it: hex digits only (the five of PU IDNUM).
