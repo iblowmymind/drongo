@@ -12,6 +12,8 @@ use crate::xns::filing::tree::host_name;
 use rusqlite::{params, OptionalExtension};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Condvar, Mutex, Weak};
+use crate::xns::client::{printing, Endpoint};
+use crate::xns::idp::Addr;
 use std::time::Duration;
 
 pub type Result<T> = std::result::Result<T, Error>;
@@ -196,6 +198,16 @@ CREATE TABLE IF NOT EXISTS stats (
     total INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (printer, k)
 );
+CREATE TABLE IF NOT EXISTS targets (
+    printer TEXT PRIMARY KEY COLLATE NOCASE,
+    name TEXT NOT NULL,
+    net INTEGER NOT NULL,
+    host BLOB NOT NULL,
+    papers TEXT NOT NULL DEFAULT '1',
+    staple INTEGER NOT NULL DEFAULT 0,
+    two_sided INTEGER NOT NULL DEFAULT 0,
+    forwarding TEXT NOT NULL DEFAULT 'Okay.'
+);
 CREATE TABLE IF NOT EXISTS documents (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     printer TEXT NOT NULL COLLATE NOCASE,
@@ -216,6 +228,71 @@ pub struct Spooler {
     since_boot: Mutex<std::collections::HashMap<(String, &'static str), u64>>,
     /// Woken when a document is queued or printing starts.
     wake: (Mutex<bool>, Condvar),
+    /// Where a Formatting Print Service's connections start.
+    client: Mutex<Weak<Endpoint>>,
+    /// Forwarding problems, for the server log (Executives show it).
+    log: Mutex<Option<Logger>>,
+}
+
+type Logger = Box<dyn Fn(&str) + Send + Sync>;
+
+/// How long a Formatting Print Service waits before it tries a document
+/// its Target Print Service did not take again.
+const FORWARD_RETRY: Duration = Duration::from_secs(10);
+
+/// A Formatting Print Service's Target Print Service (Set Target Print
+/// Service): where its documents go, and the paper handling it last
+/// reported.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Target {
+    /// Its Clearinghouse name; empty if it was given as an address.
+    pub name: String,
+    pub net: u32,
+    pub host: [u8; 6],
+    /// KnownPaperSize numbers (Printing3.cr): usLetter 1, usLegal 2, A4 7.
+    pub papers: Vec<u16>,
+    pub staple: bool,
+    pub two_sided: bool,
+    /// The last forwarding status, as Show Status gives it ("Okay.").
+    pub forwarding: String,
+}
+
+impl Target {
+    /// The Printing program's address: the Courier socket.
+    pub fn addr(&self) -> Addr {
+        Addr { net: self.net.to_be_bytes(), host: self.host, socket: crate::xns::COURIER_SOCKET }
+    }
+}
+
+/// The Print Service's words for a paper size: "8.5\" x 11\"".
+pub fn paper_text(n: u16) -> &'static str {
+    match n {
+        1 => "8.5\" x 11\"",
+        2 => "8.5\" x 14\"",
+        7 => "A4",
+        _ => "other",
+    }
+}
+
+/// "Forwarding status = …" for a failed Print call (Print Service 10.0,
+/// Formatting Print Service status messages).
+pub fn forwarding_text(f: &printing::Failure) -> &'static str {
+    match f {
+        printing::Failure::Net(crate::xns::client::Error::Detached) => "Transmission medium problem.",
+        printing::Failure::Net(crate::xns::client::Error::NoAnswer) => "Target Print Service not responding.",
+        printing::Failure::Net(crate::xns::client::Error::Busy) => "Target Print Service busy.",
+        printing::Failure::Net(_) => "Connection error.",
+        printing::Failure::Remote(0 | 9) => "Target Print Service busy.",
+        printing::Failure::Remote(1) => "Insufficient space on Target Print Service.",
+        printing::Failure::Remote(3) => "Document too large.",
+        printing::Failure::Remote(4) => "Target Print Service unavailable.",
+        printing::Failure::Remote(5) => "Requested paper size unavailable.",
+        printing::Failure::Remote(6) => "Queuing disabled at Target Print Service.",
+        printing::Failure::Remote(7) => "Target Print Service queue full.",
+        printing::Failure::Remote(11) => "Connection error.",
+        printing::Failure::Remote(12) => "Transfer error.",
+        printing::Failure::Remote(_) | printing::Failure::Protocol => "Unknown problem.",
+    }
 }
 
 fn switch(by: Option<String>, reason: Option<String>) -> Switch {
@@ -240,7 +317,7 @@ impl Spooler {
                 }
             }
         }
-        let s = Arc::new(Spooler { db, root: root.to_path_buf(), since_boot: Mutex::new(Default::default()), wake: (Mutex::new(false), Condvar::new()) });
+        let s = Arc::new(Spooler { db, root: root.to_path_buf(), since_boot: Mutex::new(Default::default()), wake: (Mutex::new(false), Condvar::new()), client: Mutex::new(Weak::new()), log: Mutex::new(None) });
         // A document found in progress at restart is tried once more; one
         // found in progress again is aborted.
         let found: Vec<(i64, String, bool)> = {
@@ -341,6 +418,7 @@ impl Spooler {
         c.execute("UPDATE printers SET name = ?2 WHERE name = ?1", params![name, new_name])?;
         c.execute("UPDATE documents SET printer = ?2 WHERE printer = ?1", params![name, new_name])?;
         c.execute("UPDATE stats SET printer = ?2 WHERE printer = ?1", params![name, new_name])?;
+        c.execute("UPDATE targets SET printer = ?2 WHERE printer = ?1", params![name, new_name])?;
         Ok(true)
     }
 
@@ -427,6 +505,7 @@ impl Spooler {
             let c = self.db.lock();
             c.execute("DELETE FROM documents WHERE printer = ?1", [&p.name])?;
             c.execute("DELETE FROM stats WHERE printer = ?1", [&p.name])?;
+            c.execute("DELETE FROM targets WHERE printer = ?1", [&p.name])?;
             c.execute("DELETE FROM printers WHERE name = ?1", [&p.name])?;
         }
         let d = self.dir(&p.name);
@@ -542,6 +621,7 @@ impl Spooler {
     /// Cancel a queued document; false if it is not in the queue.
     pub fn cancel(&self, id: i64) -> Result<bool> {
         let n = self.db.lock().execute("UPDATE documents SET status = 7 WHERE id = ?1 AND status IN (0, 1)", [id])?;
+        self.kick();
         if let Some(d) = self.document(id)? {
             let _ = std::fs::remove_file(self.spool_file(&d));
         }
@@ -561,6 +641,123 @@ impl Spooler {
         Ok(())
     }
 
+    /// Where this server's connections to a Target Print Service start,
+    /// and where forwarding problems are reported.
+    pub fn set_client(&self, client: &Arc<Endpoint>, log: Logger) {
+        *self.client.lock().unwrap_or_else(|p| p.into_inner()) = Arc::downgrade(client);
+        *self.log.lock().unwrap_or_else(|p| p.into_inner()) = Some(log);
+    }
+
+    /// The printer's Target Print Service, if it is a Formatting Print
+    /// Service.
+    pub fn target(&self, printer: &str) -> Result<Option<Target>> {
+        let c = self.db.lock();
+        let t = c
+            .query_row("SELECT name, net, host, papers, staple, two_sided, forwarding FROM targets WHERE printer = ?1", [printer], |r| {
+                let host: Vec<u8> = r.get(2)?;
+                let papers: String = r.get(3)?;
+                Ok(Target {
+                    name: r.get(0)?,
+                    net: r.get::<_, i64>(1)? as u32,
+                    host: host.try_into().unwrap_or([0; 6]),
+                    papers: papers.split(',').filter_map(|p| p.parse().ok()).take(16).collect(),
+                    staple: r.get::<_, i64>(4)? != 0,
+                    two_sided: r.get::<_, i64>(5)? != 0,
+                    forwarding: r.get(6)?,
+                })
+            })
+            .optional()?;
+        Ok(t)
+    }
+
+    /// Make the printer a Formatting Print Service sending to `t`, or
+    /// (None) a printer of its own again.
+    pub fn set_target(&self, printer: &str, t: Option<&Target>) -> Result<()> {
+        let c = self.db.lock();
+        match t {
+            None => {
+                c.execute("DELETE FROM targets WHERE printer = ?1", [printer])?;
+            }
+            Some(t) => {
+                let papers: Vec<String> = t.papers.iter().map(u16::to_string).collect();
+                c.execute(
+                    "INSERT OR REPLACE INTO targets (printer, name, net, host, papers, staple, two_sided, forwarding) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
+                    params![printer, t.name, i64::from(t.net), t.host.to_vec(), papers.join(","), i64::from(t.staple), i64::from(t.two_sided), t.forwarding],
+                )?;
+            }
+        }
+        drop(c);
+        self.kick();
+        Ok(())
+    }
+
+    /// Ask a Target Print Service for its paper handling, as `t` gives
+    /// it.
+    pub fn ask_properties(&self, t: &Target) -> std::result::Result<printing::Properties, printing::Failure> {
+        let ep = self.client.lock().unwrap_or_else(|p| p.into_inner()).upgrade().ok_or(printing::Failure::Net(crate::xns::client::Error::Detached))?;
+        printing::properties(&ep, t.addr())
+    }
+
+    /// Query Target Print Service: the target's status, and its paper
+    /// handling kept as the printer's.
+    pub fn query_target(&self, printer: &str) -> std::result::Result<(Target, printing::Status), printing::Failure> {
+        let t = self.target(printer).ok().flatten().ok_or(printing::Failure::Protocol)?;
+        let ep = self.client.lock().unwrap_or_else(|p| p.into_inner()).upgrade().ok_or(printing::Failure::Net(crate::xns::client::Error::Detached))?;
+        let status = printing::status(&ep, t.addr())?;
+        let props = printing::properties(&ep, t.addr())?;
+        let t = Target { papers: props.papers, staple: props.staple, two_sided: props.two_sided, ..t };
+        // Only the paper handling changes; the forwarding status stays.
+        let papers: Vec<String> = t.papers.iter().map(u16::to_string).collect();
+        let _ = self.db.lock().execute("UPDATE targets SET papers = ?2, staple = ?3, two_sided = ?4 WHERE printer = ?1", params![printer, papers.join(","), i64::from(t.staple), i64::from(t.two_sided)]);
+        Ok((t, status))
+    }
+
+    /// Record the forwarding status; a change goes to the server log.
+    fn set_forwarding(&self, printer: &str, t: &Target, status: &str) {
+        if t.forwarding != status {
+            let _ = self.db.lock().execute("UPDATE targets SET forwarding = ?2 WHERE printer = ?1", params![printer, status]);
+            if let Some(log) = self.log.lock().unwrap_or_else(|p| p.into_inner()).as_ref() {
+                log(&format!("**Forwarding status = {status}"));
+            }
+        }
+    }
+
+    /// Send a document to the Target Print Service unchanged.  Pending
+    /// again, with the reason, if it did not take it: the caller waits
+    /// before the next try.
+    fn forward(&self, d: &Document, t: &Target) -> Result<bool> {
+        let master = match std::fs::read(self.spool_file(d)) {
+            Ok(m) => m,
+            Err(e) => {
+                self.set_status(d.id, Status::Rejected, &e.to_string(), 0)?;
+                return Ok(true);
+            }
+        };
+        let client = self.client.lock().unwrap_or_else(|p| p.into_inner()).upgrade();
+        let outcome = match client {
+            None => Err(printing::Failure::Net(crate::xns::client::Error::Detached)),
+            Some(ep) => printing::print(&ep, t.addr(), &master, &d.name, &d.sender, d.copies),
+        };
+        if self.document(d.id)?.is_some_and(|x| x.status == Status::Canceled) {
+            let _ = std::fs::remove_file(self.spool_file(d));
+            return Ok(true);
+        }
+        match outcome {
+            Ok(_) => {
+                let _ = std::fs::remove_file(self.spool_file(d));
+                self.set_forwarding(&d.printer, t, "Okay.");
+                self.set_status(d.id, Status::Completed, "Forwarded.", 0)?;
+                Ok(true)
+            }
+            Err(f) => {
+                let why = forwarding_text(&f);
+                self.set_forwarding(&d.printer, t, why);
+                self.set_status(d.id, Status::Pending, why, 0)?;
+                Ok(false)
+            }
+        }
+    }
+
     fn kick(&self) {
         *self.wake.0.lock().unwrap_or_else(|p| p.into_inner()) = true;
         self.wake.1.notify_all();
@@ -578,7 +775,20 @@ impl Spooler {
     /// Print one document: image it, send it through the 4045 and keep
     /// the PDF.
     pub fn print(&self, d: &Document) -> Result<()> {
+        self.print_or_forward(d).map(|_| ())
+    }
+
+    /// Print a document, or forward it if the printer is a Formatting
+    /// Print Service; false if forwarding failed and is to be tried later.
+    fn print_or_forward(&self, d: &Document) -> Result<bool> {
         self.set_status(d.id, Status::InProgress, "", 0)?;
+        if let Some(t) = self.target(&d.printer)? {
+            return self.forward(d, &t);
+        }
+        self.render(d).map(|()| true)
+    }
+
+    fn render(&self, d: &Document) -> Result<()> {
         let p = self.printer(&d.printer)?.ok_or_else(|| Error::Io(std::io::Error::other("no such printer")))?;
         if p.power == Power::Low {
             // A printer in low power wakes for the next document.
@@ -645,11 +855,20 @@ impl Spooler {
         std::thread::spawn(move || loop {
             let Some(s) = weak.upgrade() else { return };
             match s.next() {
-                Some(d) => {
-                    if let Err(e) = s.print(&d) {
+                Some(d) => match s.print_or_forward(&d) {
+                    Ok(true) => {}
+                    Ok(false) => {
+                        // The Target Print Service did not take it: wait,
+                        // unless something changes (Set Target Print
+                        // Service, Cancel Document).
+                        let g = s.wake.0.lock().unwrap_or_else(|p| p.into_inner());
+                        let (mut g, _) = s.wake.1.wait_timeout_while(g, FORWARD_RETRY, |w| !*w).unwrap_or_else(|p| p.into_inner());
+                        *g = false;
+                    }
+                    Err(e) => {
                         let _ = s.set_status(d.id, Status::Aborted, &e.to_string(), 0);
                     }
-                }
+                },
                 None => {
                     let g = s.wake.0.lock().unwrap_or_else(|p| p.into_inner());
                     let (mut g, _) = s.wake.1.wait_timeout_while(g, Duration::from_millis(500), |w| !*w).unwrap_or_else(|p| p.into_inner());

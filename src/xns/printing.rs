@@ -115,9 +115,23 @@ fn request_id(id: i64) -> [u16; 5] {
 
 impl Service {
     fn media(&self, w: &mut Writer) {
+        // A Formatting Print Service has its Target Print Service's paper.
+        if let Ok(Some(t)) = self.spooler.target(&self.printer) {
+            w.word(t.papers.len() as u16);
+            for &p in &t.papers {
+                w.word(0).word(1).word(p);
+            }
+            return;
+        }
         let paper = self.spooler.printer(&self.printer).ok().flatten().map_or_else(|| "Letter".to_string(), |p| p.paper);
         // Media: one medium, paper of a known size.
         w.word(1).word(0).word(1).word(paper_number(&paper));
+    }
+
+    /// Stapling and two-sided copies: a Formatting Print Service's
+    /// target's; the 4045 has neither.
+    fn finishing(&self) -> (bool, bool) {
+        self.spooler.target(&self.printer).ok().flatten().map_or((false, false), |t| (t.staple, t.two_sided))
     }
 
     pub fn call(self: &Arc<Self>, version: u16, procedure: u16, args: &[u8]) -> Outcome {
@@ -174,7 +188,8 @@ impl Service {
                 let mut w = Writer::default();
                 w.word(3).word(0);
                 self.media(&mut w);
-                w.word(1).bool(false).word(2).bool(false);
+                let (staple, two_sided) = self.finishing();
+                w.word(1).bool(staple).word(2).bool(two_sided);
                 Outcome::Return(w.done())
             }
             // GetPrintRequestStatus [printRequestID] -> [status, statusMessage].

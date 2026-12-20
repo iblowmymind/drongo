@@ -12,9 +12,19 @@ const fn cmd(words: &'static str, access: Access, run: fn(&mut Session) -> Outco
     Command { words, context: Some(Service::Print), access, when: super::always, run }
 }
 
+/// A command available only while the Print Service is started.
+const fn started_cmd(words: &'static str, access: Access, run: fn(&mut Session) -> Outcome) -> Command {
+    Command { words, context: Some(Service::Print), access, when: started, run }
+}
+
+fn started(s: &Session) -> bool {
+    s.server.state(Service::Print) == Some(crate::server::Run::Started)
+}
+
 pub static COMMANDS: &[Command] = &[
     cmd("Cancel Document", Access::LoggedOn, cancel_document),
     cmd("Delete Font", Access::Enabled, delete_font),
+    started_cmd("Delete Target Print Service", Access::Enabled, delete_target),
     cmd("Delete Test Pattern", Access::Enabled, delete_test_pattern),
     cmd("Install Font", Access::Enabled, install_font),
     cmd("Install From Floppy", Access::Enabled, install_from_floppy),
@@ -23,11 +33,13 @@ pub static COMMANDS: &[Command] = &[
     cmd("List Fonts", Access::Anyone, list_fonts),
     cmd("List Test Patterns", Access::Anyone, list_test_patterns),
     cmd("Print Test Pattern", Access::Anyone, print_test_pattern),
+    started_cmd("Query Target Print Service", Access::Anyone, query_target),
     cmd("Rename Print Service", Access::Enabled, rename_print_service),
     cmd("Reset Statistics", Access::Enabled, reset_statistics),
     cmd("Set Banner", Access::Enabled, set_banner),
     cmd("Set Default Substitution Font", Access::Enabled, set_substitution),
     cmd("Set Parameters", Access::Enabled, set_parameters),
+    started_cmd("Set Target Print Service", Access::Enabled, set_target),
     cmd("Show Status", Access::Anyone, show_status),
     cmd("Shutdown Printer", Access::Enabled, shutdown_printer),
     cmd("Start", Access::LoggedOn, start_both),
@@ -124,15 +136,25 @@ fn show_status(s: &mut Session) -> Outcome {
     let pages: u64 = std::fs::read_dir(s.server.spool.dir(&p.name).join("spool")).map_or(0, |r| r.flatten().filter_map(|e| e.metadata().ok()).map(|m| m.len().div_ceil(512)).sum());
     let font_pages: u64 = font_files(&s.server.spool.fonts_dir(&p.name)).iter().filter_map(|(_, f)| std::fs::metadata(f).ok()).map(|m| m.len().div_ceil(512)).sum();
     let state = if s.server.state(Service::Print) == Some(crate::server::Run::Started) { "started" } else { "stopped" };
+    let target = s.server.spool.target(&p.name).ok().flatten();
+    let option = match &target {
+        None => format!("Printing option: 4045 Laser CP\nPaper size = {}\nPrinter {}; Status: Okay.\n", p.paper, if busy { "Busy" } else { "Idle" }),
+        Some(t) => format!(
+            "Printing option: Formatting Print Service\nTarget Print Service: {}{}\n{}Forwarder {}; Forwarding status = {}\n",
+            if t.name.is_empty() { String::new() } else { format!("{} ", t.name) },
+            target_address(t),
+            paper_handling(t),
+            if busy { "Busy" } else { "Idle" },
+            t.forwarding
+        ),
+    };
     let text = format!(
-        "Print Service \"{}\" {state}\n{}\n{}\nLast booted {}\nQueue disk pages allocated = {pages}\nFont directory disk pages allocated = {font_pages}\nDefault substitution font = {}\nPrinting option: 4045 Laser CP\nPaper size = {}\nPrinter {}; Status: Okay.\n{} document(s) queued.\n",
+        "Print Service \"{}\" {state}\n{}\n{}\nLast booted {}\nQueue disk pages allocated = {pages}\nFont directory disk pages allocated = {font_pages}\nDefault substitution font = {}\n{option}{} document(s) queued.\n",
         p.name.split(':').next().unwrap_or(""),
         switch_text("Queuing", &p.queuing),
         switch_text("Printing", &p.printing),
         super::format::date(crate::time::DateTime::from_unix(s.server.started + crate::time::host_utc_offset())),
         p.substitution,
-        p.paper,
-        if busy { "Busy" } else { "Idle" },
         queue.len()
     );
     let mut text = text;
@@ -156,10 +178,19 @@ fn list_documents(s: &mut Session) -> Outcome {
     if docs.is_empty() {
         return s.say("No documents in the queue.").map_err(Stop::from);
     }
+    let forwarding = s.server.spool.target(&p.name).ok().flatten().is_some();
     let mut out = String::new();
     for d in docs {
         let when = super::format::date(crate::time::DateTime::from_unix(d.submitted + crate::time::host_utc_offset()));
-        out.push_str(&format!("{} ({})  sent by {}  {when}\n", d.name, d.status.text(), if d.sender.is_empty() { "?" } else { &d.sender }));
+        // A Formatting Print Service forwards rather than prints.
+        let status = match d.status {
+            Status::InProgress if forwarding => "Being forwarded",
+            // Pending again after a try the Target Print Service refused.
+            Status::Pending if forwarding && !d.message.is_empty() => "Being forwarded",
+            Status::Completed if forwarding => "Forwarded",
+            st => st.text(),
+        };
+        out.push_str(&format!("{} ({status})  sent by {}  {when}\n", d.name, if d.sender.is_empty() { "?" } else { &d.sender }));
     }
     s.term.put(&out).map_err(Stop::from)
 }
@@ -529,6 +560,129 @@ fn rename_print_service(s: &mut Session) -> Outcome {
         let _ = s.server.chs.delete_object(&old);
     }
     s.say("Done.").map_err(Stop::from)
+}
+
+/// A network address as the Formatting Print Service takes one:
+/// `network.host.`, each number decimal (in groups of three digits joined
+/// by hyphens, or not), octal with a `B` or hexadecimal with an `H`, the
+/// final period optional (Print Service 10.0, Changing the Target Print
+/// Service).
+pub fn parse_address(text: &str) -> Option<(u32, [u8; 6])> {
+    let t = text.trim();
+    let t = t.strip_suffix('.').unwrap_or(t);
+    let (net, host) = t.split_once('.')?;
+    let number = |p: &str| -> Option<u64> {
+        let p = p.trim();
+        if let Some(h) = p.strip_suffix(['h', 'H']) {
+            // A hexadecimal number starts with a numeral.
+            return if h.starts_with(|c: char| c.is_ascii_digit()) { u64::from_str_radix(h.trim(), 16).ok() } else { None };
+        }
+        if let Some(o) = p.strip_suffix(['b', 'B']) {
+            return u64::from_str_radix(o.trim(), 8).ok();
+        }
+        let groups: Vec<&str> = p.split('-').collect();
+        if groups.iter().any(|g| g.is_empty() || g.len() > 3 && groups.len() > 1 || !g.bytes().all(|b| b.is_ascii_digit())) {
+            return None;
+        }
+        groups.iter().try_fold(0u64, |n, g| n.checked_mul(1000)?.checked_add(g.parse().ok()?))
+    };
+    let net = u32::try_from(number(net)?).ok()?;
+    let host = number(host)?;
+    if host >> 48 != 0 {
+        return None;
+    }
+    let b = host.to_be_bytes();
+    Some((net, [b[2], b[3], b[4], b[5], b[6], b[7]]))
+}
+
+/// Set Target Print Service: make the printer a Formatting Print
+/// Service, sending its documents to a Target Print Service named in
+/// the Clearinghouse or by network address.
+fn set_target(s: &mut Session) -> Outcome {
+    let Some(p) = select_printer(s)? else { return Ok(()) };
+    let typed = s.ask("Enter Clearinghouse name or network address")?;
+    if typed.trim().is_empty() {
+        return Ok(());
+    }
+    let (name, net, host) = match parse_address(&typed) {
+        Some((net, host)) => (String::new(), net, host),
+        None => {
+            // A bare name is in the Print Service's domain and organization.
+            let n = crate::chs::Name::parse(typed.trim(), &crate::chs::Name::parse(&p.name, &crate::chs::Name::default()));
+            let who = s.user().and_then(|u| u.key.map(|key| crate::xns::client::Who { name: crate::chs::Name::parse(&u.name, &crate::chs::Name::default()), key }));
+            match crate::xns::client::clearinghouse::locate(&s.server.client, &s.server.chs, &n, who.as_ref()) {
+                Some((found, at)) => (format!("{}:{}:{}", found.object, found.domain, found.organization), u32::from_be_bytes(at.net), at.host),
+                None => return s.say(&format!("Cannot find \"{}:{}:{}\" in the Clearinghouse.", n.object, n.domain, n.organization)).map_err(Stop::from),
+            }
+        }
+    };
+    let here = s.server.here();
+    if net == u32::from_be_bytes(here.net) && host == here.host {
+        return s.say("The Target Print Service cannot be this server.").map_err(Stop::from);
+    }
+    let mut t = crate::print::spooler::Target { name, net, host, papers: vec![1], staple: false, two_sided: false, forwarding: "Okay.".into() };
+    match s.server.spool.ask_properties(&t) {
+        Ok(pr) => {
+            t.papers = pr.papers;
+            t.staple = pr.staple;
+            t.two_sided = pr.two_sided;
+        }
+        Err(_) => s.say("Warning: Target Print Service unavailable. Use Query Target Print Service later to get its paper handling.")?,
+    }
+    match s.server.spool.set_target(&p.name, Some(&t)) {
+        Ok(()) => s.say("Done.").map_err(Stop::from),
+        Err(e) => s.say(&format!("Problem: {e}")).map_err(Stop::from),
+    }
+}
+
+/// Delete Target Print Service (Drongo's): the printer prints its
+/// documents itself again.
+fn delete_target(s: &mut Session) -> Outcome {
+    let Some(p) = select_printer(s)? else { return Ok(()) };
+    if s.server.spool.target(&p.name).ok().flatten().is_none() {
+        return s.say("This Print Service has no Target Print Service.").map_err(Stop::from);
+    }
+    if !s.confirm("Please confirm Delete Target Print Service")? {
+        return Ok(());
+    }
+    match s.server.spool.set_target(&p.name, None) {
+        Ok(()) => s.say("Done.").map_err(Stop::from),
+        Err(e) => s.say(&format!("Problem: {e}")).map_err(Stop::from),
+    }
+}
+
+/// The Target Print Service's paper handling, as Show Status and Query
+/// Target Print Service give it.
+fn paper_handling(t: &crate::print::spooler::Target) -> String {
+    let papers: Vec<&str> = t.papers.iter().map(|&n| crate::print::spooler::paper_text(n)).collect();
+    let avail = |b: bool| if b { "available" } else { "unavailable" };
+    format!("Paper size = {}\nTwo-sided copy = {}\nStapling = {}\n", if papers.is_empty() { "unknown".to_string() } else { papers.join(", ") }, avail(t.two_sided), avail(t.staple))
+}
+
+fn target_address(t: &crate::print::spooler::Target) -> String {
+    super::format::host_address(t.net, t.host, 0)
+}
+
+/// Query Target Print Service: the target's status and paper handling,
+/// kept as the Formatting Print Service's.
+fn query_target(s: &mut Session) -> Outcome {
+    let Some(p) = select_printer(s)? else { return Ok(()) };
+    let Some(t) = s.server.spool.target(&p.name).ok().flatten() else {
+        return s.say("This Print Service has no Target Print Service.").map_err(Stop::from);
+    };
+    let mut out = String::new();
+    if !t.name.is_empty() {
+        out.push_str(&format!("Clearinghouse name: {}\n", t.name));
+    }
+    out.push_str(&format!("Network address: {}\n", target_address(&t)));
+    match s.server.spool.query_target(&p.name) {
+        Ok((t, st)) => {
+            out.push_str(&format!("Spooler: {}\nFormatter: {}\nPrinter: {}\n", st.spooler_text(), st.formatter_text(), st.printer_text()));
+            out.push_str(&paper_handling(&t));
+        }
+        Err(f) => out.push_str(&format!("Problem: {}\n", f.text())),
+    }
+    s.term.put(&out).map_err(Stop::from)
 }
 
 #[cfg(test)]

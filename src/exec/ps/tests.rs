@@ -68,3 +68,79 @@ fn the_print_service_commands_of_the_booklet_set_the_banner_power_and_statistics
     assert!(out.contains("Statistics reset."), "{out}");
     assert!(out.contains("Printing and queuing started."), "{out}");
 }
+
+/// A server on network 1 with processor `processor`, joining the NetHub
+/// at `hub` or hosting its own.
+fn server_on(tag: &str, processor: &str, hub: Option<&str>) -> Arc<Server> {
+    let d = std::env::temp_dir().join(format!("drongo-ps-{tag}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    let p = Prefix::open(&d).unwrap();
+    crate::genesis::for_tests(&p);
+    match hub {
+        Some(a) => {
+            p.set("Network", "Attachment", "Join NetHub").unwrap();
+            p.set("Network", "NetHub Address", a).unwrap();
+        }
+        None => p.set("Network", "NetHub Address", "127.0.0.1:0").unwrap(),
+    }
+    p.set("Server", "Network Number", "1").unwrap();
+    p.set("Server", "Processor Number", processor).unwrap();
+    Server::start(p).unwrap()
+}
+
+#[test]
+fn target_addresses_are_taken_in_decimal_octal_and_hexadecimal() {
+    use super::parse_address;
+    assert_eq!(parse_address("1-345.64-128-241."), Some((1345, [0, 0, 0x03, 0xD2, 0x84, 0xF1])));
+    assert_eq!(parse_address("0-065.2-852-132-894.0"), None, "a socket is not part of it");
+    assert_eq!(parse_address("25018B.1."), None, "8 is not octal");
+    assert_eq!(parse_address("2501B.3645023B."), Some((0o2501, [0, 0, 0, 0x0F, 0x4A, 0x13])));
+    assert_eq!(parse_address("541H.30284F1H."), Some((0x541, [0, 0, 0x03, 0x02, 0x84, 0xF1])));
+    assert_eq!(parse_address("541H.AA00002BH."), None, "a hexadecimal number starts with a numeral");
+    assert_eq!(parse_address("1.0AA00002BH"), Some((1, [0, 0, 0xAA, 0, 0, 0x2B])));
+    assert_eq!(parse_address("Target9700:Home Office:ABC Company"), None);
+    assert_eq!(parse_address("1.281474976710656."), None, "a host is 48 bits");
+}
+
+#[test]
+fn a_formatting_print_service_forwards_documents_to_its_target_print_service() {
+    let target = server_on("fps-target", "00-00-AA-00-00-2B", None);
+    let hub = target.attachment().strip_prefix("Hosting NetHub at ").and_then(|r| r.split(' ').next()).unwrap().to_string();
+    let fps = server_on("fps", "00-00-AA-00-00-2A", Some(&hub));
+    // The target prints nothing, so the forwarded document stays queued there.
+    session(&target, "print\rstop printing\rTest\rset parameters\r1\r3\r3\r");
+    let out = session(&fps, "print\rset target print service\r1.0AA00002BH\rshow status\r");
+    assert!(out.contains("Enter Clearinghouse name or network address: 1.0AA00002BH\nDone."), "{out}");
+    assert!(out.contains("Printing option: Formatting Print Service\nTarget Print Service: 0-001.2-852-126-763.0-000\nPaper size = A4\nTwo-sided copy = unavailable\nStapling = unavailable\n"), "{out}");
+    let id = fps.spool.submit(&fps.name(), b"Interpress/Xerox/3.0 ", "Quarterly Plan", "Ada", 2).unwrap();
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(20);
+    while fps.spool.document(id).unwrap().unwrap().status != crate::print::spooler::Status::Completed {
+        assert!(std::time::Instant::now() < deadline, "not forwarded: {:?}", fps.spool.document(id));
+        std::thread::sleep(std::time::Duration::from_millis(100));
+    }
+    assert_eq!(fps.spool.document(id).unwrap().unwrap().message, "Forwarded.");
+    let there = target.spool.documents(&target.name(), false).unwrap();
+    assert_eq!(there.len(), 1, "{there:?}");
+    assert_eq!((there[0].name.as_str(), there[0].sender.as_str(), there[0].copies), ("Quarterly Plan", "Ada", 2));
+    let out = session(&fps, "print\rquery target print service\r");
+    assert!(out.contains("Network address: 0-001.2-852-126-763.0-000\nSpooler: available\nFormatter: disabled\nPrinter: disabled\nPaper size = A4\n"), "{out}");
+}
+
+#[test]
+fn a_target_print_service_that_does_not_answer_leaves_the_document_queued_with_the_reason() {
+    let fps = server_on("fps-alone", "00-00-AA-00-00-3A", None);
+    let out = session(&fps, "print\rset target print service\r1.0AA00003BH.\r");
+    assert!(out.contains("Warning: Target Print Service unavailable."), "{out}");
+    assert!(out.ends_with("Done.\nPS> ") || out.contains("Done."), "{out}");
+    let id = fps.spool.submit(&fps.name(), b"Interpress/Xerox/3.0 ", "Memo", "Ada", 1).unwrap();
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
+    while fps.spool.document(id).unwrap().unwrap().message.is_empty() {
+        assert!(std::time::Instant::now() < deadline, "never tried");
+        std::thread::sleep(std::time::Duration::from_millis(100));
+    }
+    let d = fps.spool.document(id).unwrap().unwrap();
+    assert_eq!((d.status, d.message.as_str()), (crate::print::spooler::Status::Pending, "Target Print Service not responding."));
+    let out = session(&fps, "print\rlist documents\rshow status\r");
+    assert!(out.contains("Memo (Being forwarded)  sent by Ada"), "{out}");
+    assert!(out.contains("Forwarding status = Target Print Service not responding."), "{out}");
+}

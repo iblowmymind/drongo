@@ -191,6 +191,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Delete RS232C Port | yes | yes |  | done |
 | Delete Scavenger Log | yes | yes |  | done |
 | Delete Siemens 9750 Host |  | yes |  | **missing** |
+| Delete Target Print Service |  |  |  | done (Drongo: the printer prints its own documents again) |
 | Delete Test Pattern | yes |  |  | done |
 | Delete Trace |  |  | yes | **missing** |
 | Delete Univac 50 Host |  | yes |  | **missing** |
@@ -276,6 +277,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Open Volume | yes | yes |  | done |
 | Print Test Pattern | yes |  |  | done |
 | Proceed | yes | yes |  | done |
+| Query Target Print Service | yes |  |  | done (Formatting Print Service, manual-sourced) |
 | Quit Connection |  | yes | yes | done |
 | Register Database |  | yes |  | **missing** |
 | Register Server |  | yes | yes | done |
@@ -319,7 +321,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Set Remote Log Handling | yes |  |  | **missing** |
 | Set Resources |  |  |  | done (Drongo, ITS context: the non-normal startup questions of Run Service) |
 | Set Software Options | yes | yes |  | out of scope (owner: no software options) |
-| Set Target Print Service | yes |  |  | **missing** |
+| Set Target Print Service | yes |  |  | done (Formatting Print Service, manual-sourced) |
 | Set Tracing | yes |  |  | done (ITS context) |
 | Set Writers |  | yes |  | **missing** |
 | Show Active Log | yes |  |  | **missing** |
@@ -408,7 +410,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 - Clearinghouse: Compare Databases (needs a Clearinghouse client to reach another CHS). Deactivate is the Services 10 booklet's name for Deactivate Service (done).
 - File Service: none left (List Contents is a Remote Batch Service command).
 - Mail Service: Add/Change/Delete/List/Show Foreign Gateway(s), Add/Delete/List Foreign Domain(s), Expunge Mail Gateway.
-- Print Service: Set Target Print Service.
+- Print Service: none left.
 - External Communication Service: List All RS232C Ports, Delete Any RS232C Port, Set Flow Control, Set Protocol, Communication Interface Units, IBM 3270, Siemens 9750, Fujitsu 6650, Hitachi 560, NEC 6300 and Univac 50 hosts and emulation.
 - Internetwork Routing Service: Add/Delete X.25 Network.
 - Services not yet in Drongo: Communications Monitoring Service, Librarian Service.
@@ -499,6 +501,16 @@ No GWS code exists in any source (Services 11.2 floppies, SDS 12, SDS 14), so th
 - Documents the 850/860 sends are delivered as mail to the mail clerk (the booklet: the 850/860 protocols can't address recipients). A block whose text is `name/password` is a poll: the user's messages are sent to the caller, each deleted once sent (booklet: "Invalid file polls occur when the format differs from this: name/password"). Two-minute get, put and control timeouts; DLE EOT is a remote disconnect; statistics with the booklet's words, those other than sessions, blocks sent and good blocks received listed only when not zero.
 - Executive (GWS>): Add, Change, Delete and List Configuration (mail clerk name, domain and organization defaulting to the GWS's, duplex, the eight line speeds of the Maintenance Guide's menu), Start (initializing the name and description the first time, then "Validating Clearinghouse entry for", gatewayService 10009) and Stop ("Disconnect active users?"). Add Configuration refuses when the Remote Batch Service holds the local port, and Add Port refuses the other way.
 - Drongo's reading, not documented: the 860's identification is taken as an ID sequence before its ENQ containing "850" or "860"; a call that never bids counts as an invalid terminal ID. Documents are delivered as text notes (EBCDIC records converted, transparent data as bytes); 850 to 860 conversion and the 860 document format are not known, so 850 translation and format statistics stay at zero.
+
+### Formatting Print Service
+
+No Print Service code exists in any source (Services 11.2 floppies, SDS 12, SDS 14), so this follows the Print Service 10.0 booklet (610E02810: Formatting Print Service maintenance and status messages) and the 1988 Maintenance Guide (Changing the Target Print Service, Updating paper handling options). Code check: none possible; recorded as manual-sourced.
+
+- Set Target Print Service makes a printer a Formatting Print Service: "Enter Clearinghouse name or network address"; a name missing its domain or organization takes the Print Service's and is looked up (this server's Clearinghouse, then others found by broadcast); an address is `network.host.` in decimal (hyphen groups allowed), octal with `B` or hexadecimal with `H` starting with a numeral. The target's paper handling (GetPrinterProperties) is asked for and kept; if it does not answer, a warning and Letter, no stapling, one-sided. The choice survives restarts (print/config.db, table targets), and the target is asked again each time the Print Service starts.
+- Forwarding: documents go to the target unchanged by Printing 3 Print (immediate bulk data, name, sender, copy count), in queue order. A refusal leaves the document queued with the booklet's forwarding status ("Target Print Service not responding.", "busy", "queue full", "Queuing disabled at Target Print Service.", "Document too large." and the rest, from the Printing 3 error), logged once per change, and it is tried again every 10 s (Drongo's interval) or at once after Set Target Print Service or Cancel Document. A forwarded document's master is deleted and it reads "Forwarded"; List Documents says "Being forwarded" while it waits.
+- GetPrinterProperties and media in GetPrinterStatus report the target's papers, stapling and two-sided copy, so workstation printer icons see the target's options.
+- Query Target Print Service shows the Clearinghouse name, network address, spooler, formatter and printer states and the paper handling, as the Maintenance Guide's example, and keeps the paper handling. Show Status shows "Printing option: Formatting Print Service", the target, its paper handling and the forwarding status.
+- Not done: the FPS's own formatting (Services 10 decomposed masters into a secondary Interpress master for the 9700/8700; Drongo forwards the master as it came). Delete Target Print Service is Drongo's (Services chose the printing option at installation).
 
 ### Server Monitor
 

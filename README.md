@@ -112,7 +112,7 @@ prefix's `secret.key`.
 | Clearinghouse | Names of users, groups, servers, printers and every other object, with their properties; read-write and saved as it changes. Locates services for workstations by expanding-ring broadcast. |
 | Authentication | Simple and strong credentials for every service. |
 | File Service | Filing 4, 5 and 6: volumes, file drawers, folders, versions, access lists per file, serialize and deserialize, byte ranges; backup and restore. |
-| Print Service | Printing 3: Interpress masters rendered through an emulated Xerox 4045 laser printer, kept as PDFs. Interpress printer fonts can be installed per printer. |
+| Print Service | Printing 3: Interpress masters rendered through an emulated Xerox 4045 laser printer, kept as PDFs. Interpress printer fonts can be installed per printer. A printer can instead be a Formatting Print Service that forwards its documents to a Target Print Service on another server. |
 | Mail Service | Mail Transport and Inbasket: posting, delivery, mailboxes, distribution lists. |
 | External Communication Service | RS-232-C ports a workstation's terminal emulator reaches through GAP; a port can be a bridge to a TCP host (Telnet). |
 | Remote System Administration | The Services Executive over GAP, from a workstation's terminal emulator. |

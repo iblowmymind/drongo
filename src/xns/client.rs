@@ -591,6 +591,7 @@ pub fn simple_credentials(w: &mut Writer, who: Option<&Who>) {
 
 pub mod clearinghouse;
 pub mod filing;
+pub mod printing;
 
 #[cfg(test)]
 mod tests;

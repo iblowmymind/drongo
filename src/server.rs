@@ -244,6 +244,15 @@ impl Server {
             execs: Mutex::new(std::collections::VecDeque::new()),
             me: me.clone(),
         });
+        let me = Arc::downgrade(&s);
+        s.spool.set_client(
+            &s.client,
+            Box::new(move |m| {
+                if let Some(s) = me.upgrade() {
+                    s.log("Print Service", m);
+                }
+            }),
+        );
         {
             let mut st = s.lock();
             st.attachment = s.attach_network();
@@ -629,6 +638,16 @@ impl Server {
                 self.log("Interactive Terminal Service", "ITS: Interactive Terminal Service is started.");
             }
             Service::RemoteBatch => self.rbs_starting(),
+            Service::Print => {
+                // A Formatting Print Service asks its Target Print Service
+                // for its paper handling as it starts.
+                let spool = self.spool.clone();
+                std::thread::spawn(move || {
+                    for p in spool.printers().unwrap_or_default() {
+                        let _ = spool.query_target(&p.name);
+                    }
+                });
+            }
             Service::Gateway => {
                 if let (Some((name, description)), Some(me)) = (self.gws.name(), self.me.upgrade()) {
                     let _ = crate::exec::gws::register(self, &Name::parse(&name, &Name::default()), &description);

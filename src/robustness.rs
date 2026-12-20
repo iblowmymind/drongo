@@ -90,6 +90,9 @@ fn text_parsers_refuse_what_they_cannot_read() {
         let _ = crate::gws::Config::parse(&s);
         let _ = crate::gws::parse_poll(&s);
         let _ = crate::gws::identifies(s.as_bytes());
+        let _ = crate::exec::ps::parse_address(&s);
+        let _ = crate::xns::client::printing::parse_properties(s.as_bytes());
+        let _ = crate::xns::client::printing::parse_status(s.as_bytes());
     }
 }
 
