@@ -24,19 +24,19 @@ pub struct Heading {
     pub in_reply_to: Option<String>,
 }
 
+/// An RName: CHOICE xns(0) of a Clearinghouse Name, whose record is
+/// organization, domain, object.
 fn rname(w: &mut Writer, n: &str) {
     let mut parts = n.splitn(3, ':');
-    w.word(0);
-    for _ in 0..3 {
-        w.string(parts.next().unwrap_or(""));
-    }
+    let (o, d, g) = (parts.next().unwrap_or(""), parts.next().unwrap_or(""), parts.next().unwrap_or(""));
+    w.word(0).string(g).string(d).string(o);
 }
 
 fn read_rname(r: &mut Reader) -> Option<String> {
     // RName = CHOICE { xns(0) => Name }; other choices (X.400) are not
     // names a terminal can use.
     (r.word().ok()? == 0).then_some(())?;
-    let (o, d, g) = (r.string().ok()?, r.string().ok()?, r.string().ok()?);
+    let (g, d, o) = (r.string().ok()?, r.string().ok()?, r.string().ok()?);
     Some(format!("{o}:{d}:{g}"))
 }
 

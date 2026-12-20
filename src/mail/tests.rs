@@ -34,3 +34,15 @@ fn indexes_keep_rising_so_a_deleted_message_is_never_named_again() {
     s.post("x", 4, &[], &[(1, vec![2])], &to).unwrap();
     assert_eq!(s.deliveries("Tom:D:O").unwrap()[0].index, 2);
 }
+
+#[test]
+fn a_heading_writes_names_as_clearinghouse_records_organization_first() {
+    let h = format::Heading { originator: Some("Tom Sawyer:Dunnock:Xerox".into()), to: vec!["John Smith:Dunnock:Xerox".into()], ..format::Heading::default() };
+    let b = h.encode();
+    let mut w = crate::xns::courier::Writer::default();
+    w.word(0);
+    crate::chs::Name::new("Tom Sawyer", "Dunnock", "Xerox").write(&mut w);
+    let name = w.done();
+    assert!(b.windows(name.len()).any(|x| x == name), "the originator is a Name record");
+    assert_eq!(format::Heading::decode(&b), h);
+}
