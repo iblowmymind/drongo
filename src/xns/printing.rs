@@ -66,7 +66,14 @@ struct Client(Arc<AtomicUsize>);
 
 impl Client {
     fn take(count: &Arc<AtomicUsize>) -> Option<Client> {
-        count.fetch_update(Ordering::SeqCst, Ordering::SeqCst, |n| (n < MAX_CLIENTS).then_some(n + 1)).ok().map(|_| Client(count.clone()))
+        let mut n = count.load(Ordering::SeqCst);
+        while n < MAX_CLIENTS {
+            match count.compare_exchange(n, n + 1, Ordering::SeqCst, Ordering::SeqCst) {
+                Ok(_) => return Some(Client(count.clone())),
+                Err(now) => n = now,
+            }
+        }
+        None
     }
 }
 
