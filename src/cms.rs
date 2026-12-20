@@ -658,6 +658,13 @@ impl crate::exec::term::Term for TappedTerm<'_> {
         }
         Ok(b)
     }
+    fn key_within(&mut self, wait: std::time::Duration) -> std::io::Result<Option<u8>> {
+        let k = self.inner.key_within(wait)?;
+        if let Some(k) = k {
+            self.tap.get(&[k]);
+        }
+        Ok(k)
+    }
 }
 
 #[cfg(test)]

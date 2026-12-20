@@ -37,6 +37,15 @@ pub trait Term {
     fn byte_within(&mut self, _wait: std::time::Duration) -> io::Result<Option<u8>> {
         self.key().map(Some)
     }
+    /// The next key, as `key` gives it, if one is typed within `wait`;
+    /// otherwise `wait` passes and there is none.  A terminal that can't
+    /// tell (a script, a line-mode console) just waits.
+    fn key_within(&mut self, wait: std::time::Duration) -> io::Result<Option<u8>> {
+        if !cfg!(test) {
+            std::thread::sleep(wait);
+        }
+        Ok(None)
+    }
 }
 
 /// A 24-line terminal's screenful, with the last line for "(more?)".
@@ -77,28 +86,30 @@ impl Telnet {
             _ => Ok(b[0]),
         }
     }
-}
 
-impl Term for Telnet {
-    fn put(&mut self, s: &str) -> io::Result<()> {
-        let mut out = Vec::with_capacity(s.len() + 8);
-        for b in s.bytes() {
-            match b {
-                b'\n' => out.extend_from_slice(b"\r\n"),
-                IAC => out.extend_from_slice(&[IAC, IAC]),
-                _ => out.push(b),
-            }
+    /// The next byte if one comes by `until` (None: no byte by then).
+    fn byte_by(&mut self, until: Option<std::time::Instant>) -> io::Result<Option<u8>> {
+        let Some(until) = until else { return self.byte().map(Some) };
+        let left = until.saturating_duration_since(std::time::Instant::now());
+        self.s.set_read_timeout(Some(left.max(std::time::Duration::from_millis(1))))?;
+        let r = self.byte();
+        self.s.set_read_timeout(None)?;
+        match r {
+            Ok(b) => Ok(Some(b)),
+            Err(e) if matches!(e.kind(), io::ErrorKind::WouldBlock | io::ErrorKind::TimedOut) => Ok(None),
+            Err(e) => Err(e),
         }
-        self.s.write_all(&out)
     }
 
-    fn key(&mut self) -> io::Result<u8> {
+    /// The next key, if one is typed by `until` (None: wait for it).  Once
+    /// a key has begun (a Telnet command), its other bytes are waited for.
+    fn key_by(&mut self, until: Option<std::time::Instant>) -> io::Result<Option<u8>> {
         loop {
-            let b = self.byte()?;
+            let Some(b) = self.byte_by(until)? else { return Ok(None) };
             let was_cr = std::mem::replace(&mut self.after_cr, false);
             match b {
                 IAC => match self.byte()? {
-                    IAC => return Ok(IAC),
+                    IAC => return Ok(Some(IAC)),
                     DO | DONT | WILL | WONT => {
                         self.byte()?;
                     }
@@ -118,11 +129,33 @@ impl Term for Telnet {
                 b'\n' | 0 if was_cr => {}
                 b'\r' | b'\n' => {
                     self.after_cr = b == b'\r';
-                    return Ok(RETURN);
+                    return Ok(Some(RETURN));
                 }
-                _ => return Ok(b),
+                _ => return Ok(Some(b)),
             }
         }
+    }
+}
+
+impl Term for Telnet {
+    fn put(&mut self, s: &str) -> io::Result<()> {
+        let mut out = Vec::with_capacity(s.len() + 8);
+        for b in s.bytes() {
+            match b {
+                b'\n' => out.extend_from_slice(b"\r\n"),
+                IAC => out.extend_from_slice(&[IAC, IAC]),
+                _ => out.push(b),
+            }
+        }
+        self.s.write_all(&out)
+    }
+
+    fn key(&mut self) -> io::Result<u8> {
+        self.key_by(None)?.ok_or_else(|| io::ErrorKind::UnexpectedEof.into())
+    }
+
+    fn key_within(&mut self, wait: std::time::Duration) -> io::Result<Option<u8>> {
+        self.key_by(Some(std::time::Instant::now() + wait))
     }
 
     fn put_bytes(&mut self, b: &[u8]) -> io::Result<()> {
@@ -312,6 +345,24 @@ impl Term for Tty {
             }
         }
     }
+
+    fn key_within(&mut self, wait: std::time::Duration) -> io::Result<Option<u8>> {
+        use std::sync::atomic::Ordering;
+        let keys = self.keys.lock().unwrap_or_else(|p| p.into_inner());
+        if self.cancel.load(Ordering::SeqCst) {
+            return Err(io::ErrorKind::Interrupted.into());
+        }
+        match keys.recv_timeout(wait) {
+            Ok(QUIT) => {
+                self.quit.store(true, Ordering::SeqCst);
+                Err(io::ErrorKind::Interrupted.into())
+            }
+            Ok(b'\n') => Ok(Some(RETURN)),
+            Ok(k) => Ok(Some(k)),
+            Err(std::sync::mpsc::RecvTimeoutError::Timeout) => Ok(None),
+            Err(_) => Err(io::ErrorKind::UnexpectedEof.into()),
+        }
+    }
 }
 
 /// A terminal at the end of channels: a GAP session's keys come in, and
@@ -343,6 +394,9 @@ impl Term for Channels {
             Err(_) => Err(io::ErrorKind::UnexpectedEof.into()),
         }
     }
+    fn key_within(&mut self, wait: std::time::Duration) -> io::Result<Option<u8>> {
+        self.byte_within(wait)
+    }
 }
 
 /// Keys from a script; what is written is kept.
@@ -352,12 +406,15 @@ pub struct Script {
     pub out: String,
     /// Lines before "(more?)"; 0 (the default) never stops.
     pub page: usize,
+    /// The keys are typed ahead, while the Executive pauses (a flashing
+    /// `?`); by default each comes only when it is waited for.
+    pub ahead: bool,
 }
 
 impl Script {
     /// Keys as typed: `\r` is RETURN.
     pub fn typing(s: &str) -> Script {
-        Script { keys: s.bytes().collect(), out: String::new(), page: 0 }
+        Script { keys: s.bytes().collect(), out: String::new(), page: 0, ahead: false }
     }
 }
 
@@ -373,6 +430,10 @@ impl Term for Script {
 
     fn page(&self) -> usize {
         self.page
+    }
+
+    fn key_within(&mut self, _wait: std::time::Duration) -> io::Result<Option<u8>> {
+        Ok(if self.ahead { self.keys.pop_front() } else { None })
     }
 }
 

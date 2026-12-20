@@ -296,6 +296,14 @@ impl Term for Pager<'_> {
     fn page(&self) -> usize {
         self.inner.page()
     }
+
+    fn key_within(&mut self, wait: std::time::Duration) -> io::Result<Option<u8>> {
+        let k = self.inner.key_within(wait)?;
+        if k.is_some() {
+            self.lines = 0;
+        }
+        Ok(k)
+    }
 }
 
 /// An Executive session on one terminal.
@@ -746,20 +754,25 @@ const NO_COMMAND: &str = "No such command available";
 
 /// Flash a question mark, as the Executive does when it cannot take what
 /// was typed: `?` shown and taken back four times; the line stays.
-fn flash(term: &mut dyn Term) -> io::Result<()> {
+///
+/// Unlike Services, a key typed while it flashes ends the flashing at
+/// once (the `?` taken back) and is returned to be taken as typed, so
+/// typing goes on without waiting for the flashes (a deliberate change:
+/// docs/COVERAGE.md).
+fn flash(term: &mut dyn Term) -> io::Result<Option<u8>> {
+    use std::time::Duration;
     for _ in 0..4 {
         term.put("?")?;
-        pause(133);
+        let k = term.key_within(Duration::from_millis(133))?;
         term.put("\x08 \x08")?;
-        pause(67);
+        if k.is_some() {
+            return Ok(k);
+        }
+        if let Some(k) = term.key_within(Duration::from_millis(67))? {
+            return Ok(Some(k));
+        }
     }
-    Ok(())
-}
-
-fn pause(ms: u64) {
-    if !cfg!(test) {
-        std::thread::sleep(std::time::Duration::from_millis(ms));
-    }
+    Ok(None)
 }
 
 /// Edit a line: printable keys, BACKSPACE (Ctrl-H, DEL), Ctrl-W, Ctrl-X;
@@ -790,8 +803,13 @@ fn edit(term: &mut dyn Term, echo: Echo, line: Option<&CommandLine>, default: &s
     if shows {
         term.put(default)?;
     }
+    // A key typed while a `?` flashed, still to be taken.
+    let mut typed: Option<u8> = None;
     loop {
-        let k = term.key()?;
+        let k = match typed.take() {
+            Some(k) => k,
+            None => term.key()?,
+        };
         let first = std::mem::replace(&mut fresh, false);
         match k {
             term::RETURN => match line {
@@ -802,7 +820,7 @@ fn edit(term: &mut dyn Term, echo: Echo, line: Option<&CommandLine>, default: &s
                         show(term, &new[same..])?;
                         return Ok(Typed::Line(new));
                     }
-                    None => flash(term)?,
+                    None => typed = flash(term)?,
                 },
                 _ => return Ok(Typed::Line(buf)),
             },
@@ -872,7 +890,7 @@ fn edit(term: &mut dyn Term, echo: Echo, line: Option<&CommandLine>, default: &s
                     None if k == b' ' && !shows => buf.push(' '),
                     None => {
                         if shows {
-                            flash(term)?;
+                            typed = flash(term)?;
                         }
                     }
                 }

@@ -92,6 +92,13 @@ impl Term for Channel {
     fn page(&self) -> usize {
         0
     }
+    fn key_within(&mut self, wait: std::time::Duration) -> io::Result<Option<u8>> {
+        match self.keys.recv_timeout(wait) {
+            Ok(k) => Ok(Some(k)),
+            Err(RecvTimeoutError::Timeout) => Ok(None),
+            Err(RecvTimeoutError::Disconnected) => Err(io::ErrorKind::UnexpectedEof.into()),
+        }
+    }
 }
 
 impl Terminals {

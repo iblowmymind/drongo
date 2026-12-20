@@ -96,6 +96,31 @@ fn input_the_executive_cannot_take_flashes_a_question_mark_and_stays_to_be_put_r
 }
 
 #[test]
+fn a_key_typed_while_the_question_mark_flashes_stops_it_and_is_taken_at_once() {
+    // A change from Services (COVERAGE.md): typing during the flashes ends
+    // them, the "?" taken back, and the key counts as typed.
+    let srv = server("flash-typed");
+    let mut t = Script::typing("frobnicate\r\x18list services\r");
+    t.ahead = true;
+    {
+        let mut s = Session::new(srv.clone(), &mut t, "test".into(), false);
+        s.run();
+    }
+    // One "?" shown and taken back, then Ctrl-X clears the line at once.
+    assert!(t.out.starts_with(&format!(">frobnicate?\x08 \x08{}list", "\x08 \x08".repeat(10))), "{:?}", t.out);
+    assert!(screen(&t.out).starts_with(">List services\nDrongo Network Services. Version"), "{}", screen(&t.out));
+    // A printable key goes on the line: "lis" can't run, " se" finishes it.
+    let mut t = Script::typing("lis\r se\r");
+    t.ahead = true;
+    {
+        let mut s = Session::new(srv.clone(), &mut t, "test".into(), false);
+        s.run();
+    }
+    assert!(t.out.starts_with(">lis?\x08 \x08"), "{:?}", t.out);
+    assert!(screen(&t.out).starts_with(">List se\nDrongo Network Services. Version"), "{}", screen(&t.out));
+}
+
+#[test]
 fn a_question_mark_lists_the_verbs_then_puts_the_prompt_and_the_line_back() {
     let srv = server("help");
     // Nothing typed: the verbs and the contexts' first words, eight in,
