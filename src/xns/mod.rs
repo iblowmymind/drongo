@@ -14,6 +14,7 @@ pub mod asyn;
 pub mod authentication;
 pub mod client;
 pub mod clearinghouse;
+pub mod esr;
 pub mod courier;
 pub mod filing;
 pub mod gap;
@@ -297,6 +298,8 @@ pub struct Programs {
     traces: Option<Arc<crate::trace::Traces>>,
     /// Where messages and event reports go.
     events: Option<Arc<dyn Events>>,
+    /// The event recipients Event Site Registration keeps.
+    esr: Option<Arc<crate::esr::Store>>,
 }
 
 /// The programs as a call from `from` reaches them: the address a
@@ -455,6 +458,7 @@ impl Programs {
             (adobe::PROGRAM, _) if self.adobe.is_some() => self.adobe.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |a| a.call(call.version, call.procedure, &call.args)),
             (printing::PROGRAM, _) if self.printing.is_some() => self.printing.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |p| p.call(call.version, call.procedure, &call.args)),
             (netmgt::PROGRAM, _) => netmgt::call(self.started, super::store::now_unix() + self.dir.clock_offset, call.version, call.procedure),
+            (esr::REGISTRATION, _) if self.esr.is_some() => self.esr.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |e| esr::call(&self.dir, e, from, call.version, call.procedure, &call.args)),
             (asyn::PROGRAM, _) => asyn::call(self.events.as_deref(), from, call.version, call.procedure, &call.args),
             _ => Outcome::Reject(Reject::NoSuchProgram),
         }
@@ -581,7 +585,7 @@ impl Xns {
         let mail = s.mail.clone().map(|store| Arc::new(mail::Service::new(store, dir.clone())));
         let librarian = s.librarian.clone().map(|store| Arc::new(librarian::Service::new(store, dir.clone())));
         let adobe = s.adobe.clone().map(|store| Arc::new(adobe::Service::new(store)));
-        Some(Xns { programs: Arc::new(Programs { dir, filing, printing, mail, gateway: s.gateway.clone(), librarian, adobe, started: s.started, traces: s.traces.clone(), events: s.events.clone() }), conns: Mutex::new(HashMap::new()), next_id: Mutex::new((super::store::now_unix() as u16) | 1) })
+        Some(Xns { programs: Arc::new(Programs { dir, filing, printing, mail, gateway: s.gateway.clone(), librarian, adobe, started: s.started, traces: s.traces.clone(), events: s.events.clone(), esr: s.esr.clone() }), conns: Mutex::new(HashMap::new()), next_id: Mutex::new((super::store::now_unix() as u16) | 1) })
     }
 
     /// An XNS frame for these services: answer it and say so.

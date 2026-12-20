@@ -275,6 +275,9 @@ pub struct Services {
     /// What the server does with messages and event reports other
     /// machines send it (Asynchronous Messages, Event Site Notification).
     pub events: Option<std::sync::Arc<dyn crate::xns::Events>>,
+    /// The event recipients Event Site Registration keeps; None serves no
+    /// Event Site Registration.
+    pub esr: Option<std::sync::Arc<crate::esr::Store>>,
     /// The Internetwork Routing Service's router, while it is started:
     /// packets for other networks go through it.
     pub router: Option<std::sync::Arc<dyn Router>>,
@@ -374,6 +377,7 @@ impl Services {
             here: Default::default(),
             gateway: None,
             events: None,
+            esr: None,
             external_communication: false,
             interactive_terminal: false,
             router: None,

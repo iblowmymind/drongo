@@ -55,6 +55,7 @@ pub mod chs;
 pub mod clock;
 pub mod cms;
 pub mod ecs;
+pub mod esr;
 pub mod exec;
 pub mod floppy;
 pub mod genesis;

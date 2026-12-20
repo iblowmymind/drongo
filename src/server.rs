@@ -135,6 +135,8 @@ pub struct Server {
     pub irs: Arc<crate::irs::Router>,
     /// The Server Monitor Service's monitored servers (`sms/`).
     pub sms: Arc<crate::sms::Monitor>,
+    /// The event recipients Event Site Registration keeps (`esr/`).
+    pub esr: Arc<crate::esr::Store>,
     /// The Interactive Terminal Service's user profiles (`its/`).
     pub its: crate::its::Store,
     /// The Remote Batch Service's name, port and partners (`rbs/`).
@@ -233,6 +235,7 @@ impl Server {
         let ecs = Arc::new(crate::ecs::Ports::open(&prefix.path("ecs"))?);
         let irs = crate::irs::Router::open(&prefix.path("irs"))?;
         let sms = Arc::new(crate::sms::Monitor::open(&prefix.path("sms"))?);
+        let esr = Arc::new(crate::esr::Store::open(&prefix.path("esr"))?);
         let its = crate::its::Store::open(&prefix.path("its"))?;
         let rbs = crate::rbs::Store::open(&prefix.path("rbs"))?;
         let gws = crate::gws::Store::open(&prefix.path("gws"))?;
@@ -250,6 +253,7 @@ impl Server {
             ecs,
             irs,
             sms,
+            esr,
             its,
             rbs,
             gws,
@@ -1030,6 +1034,7 @@ impl Server {
             started: self.started,
             gateway: Some(Arc::new(Gateway(self.me.clone()))),
             events: Some(Arc::new(Events(self.me.clone()))),
+            esr: Some(self.esr.clone()),
             external_communication: on(Service::ExternalCommunication),
             interactive_terminal: on(Service::InteractiveTerminal) && self.its.name().is_none(),
             router: on(Service::InternetworkRouting).then(|| {
