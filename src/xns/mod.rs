@@ -451,6 +451,39 @@ fn ended(o: &Outcome) -> String {
 }
 
 impl Programs {
+    /// The Courier programs `answer` takes, with their versions, for
+    /// Network Management's procedure 5.  "Network Management" is the
+    /// name Services gives program 30 in its code; the other names are
+    /// Drongo's, from the programs' Courier descriptions.
+    pub fn exported(&self) -> Vec<netmgt::Exported> {
+        let e = |program, (low, high): (u16, u16), name| netmgt::Exported { program, low, high, name };
+        let mut v = vec![
+            e(clearinghouse::PROGRAM, clearinghouse::VERSIONS, "Clearinghouse"),
+            e(clearinghouse::ACL_PROGRAM, (clearinghouse::ACL_VERSION, clearinghouse::ACL_VERSION), "CHAccessControl"),
+            e(authentication::PROGRAM, authentication::VERSIONS, "Authentication"),
+        ];
+        if self.filing.is_some() {
+            v.push(e(filing::PROGRAM, filing::VERSIONS, "Filing"));
+        }
+        if self.mail.is_some() {
+            v.push(e(mail::TRANSPORT, (4, 5), "MailTransport"));
+            v.push(e(mail::INBASKET, (1, 2), "Inbasket"));
+            v.push(e(mail::interserver::PROGRAM, (2, 3), "MailInterserver"));
+        }
+        v.push(e(gap::PROGRAM, (2, 3), "GAP"));
+        if self.librarian.is_some() {
+            v.push(e(librarian::PROGRAM, (librarian::VERSIONS[0], librarian::VERSIONS[1]), "Librarian"));
+        }
+        if self.adobe.is_some() {
+            v.push(e(adobe::PROGRAM, (adobe::VERSION, adobe::VERSION), "Adobe"));
+        }
+        if self.printing.is_some() {
+            v.push(e(printing::PROGRAM, (printing::VERSION, printing::VERSION), "Printing"));
+        }
+        v.push(e(netmgt::PROGRAM, (netmgt::VERSION, netmgt::VERSION), "Network Management"));
+        v
+    }
+
     fn answer(&self, call: &Call, from: Option<Addr>) -> Outcome {
         match (call.program, &self.filing) {
             (clearinghouse::PROGRAM, _) => clearinghouse::call(&self.dir, call.version, call.procedure, &call.args),
@@ -464,7 +497,11 @@ impl Programs {
             (librarian::PROGRAM, _) if self.librarian.is_some() => self.librarian.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |l| l.call(call.version, call.procedure, &call.args)),
             (adobe::PROGRAM, _) if self.adobe.is_some() => self.adobe.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |a| a.call(call.version, call.procedure, &call.args)),
             (printing::PROGRAM, _) if self.printing.is_some() => self.printing.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |p| p.call(call.version, call.procedure, &call.args)),
-            (netmgt::PROGRAM, _) => netmgt::call(self.started, super::store::now_unix() + self.dir.clock_offset, call.version, call.procedure),
+            (netmgt::PROGRAM, _) => {
+                let exported = self.exported();
+                let cx = netmgt::Context { started: self.started, now: super::store::now_unix() + self.dir.clock_offset, programs: &exported };
+                netmgt::call(&cx, call.version, call.procedure, &call.args)
+            }
             (esr::REGISTRATION, _) if self.esr.is_some() => self.esr.as_ref().map_or(Outcome::Reject(Reject::NoSuchProgram), |e| esr::call(&self.dir, e, from, call.version, call.procedure, &call.args)),
             (esr::NOTIFICATION, _) if self.esr.is_some() => esr::notify(self.events.as_deref(), from, call.version, call.procedure, &call.args),
             (asyn::PROGRAM, _) => asyn::call(self.events.as_deref(), from, call.version, call.procedure, &call.args),
