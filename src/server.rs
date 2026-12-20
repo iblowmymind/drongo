@@ -10,7 +10,7 @@ use crate::catalog::Service;
 use crate::chs::{Database, Name};
 use crate::exec::User;
 use crate::net::{self, hub::Hub, Port};
-use crate::prefix::profile::{self, BOOT, NETWORK, PUP, SERVER, TIME};
+use crate::prefix::profile::{self, NETWORK, PUP, SERVER, TIME};
 use crate::prefix::Prefix;
 use crate::xns::gap::{Gate, Refusal, Terminal};
 use crate::services::{Account, Services};
@@ -712,8 +712,8 @@ impl Server {
     fn starting(&self, s: Service) {
         match s {
             Service::Boot => {
-                let profile = self.profile(BOOT, "Profile File");
-                self.boot.activate(&profile, &|m| self.log("Boot Service", m));
+                let profile = crate::boot_service::PROFILE_FILE;
+                self.boot.activate(profile, &|m| self.log("Boot Service", m));
             }
             Service::InternetworkRouting => {
                 self.irs.set_here(self.here(), &self.name());
@@ -879,8 +879,8 @@ impl Server {
     /// changed profile or new boot file is served at once.
     pub fn reload_boot_profile(&self) {
         if self.state(Service::Boot) == Some(Run::Started) {
-            let profile = self.profile(crate::prefix::profile::BOOT, "Profile File");
-            self.boot.activate(&profile, &|m| self.log("Boot Service", m));
+            let profile = crate::boot_service::PROFILE_FILE;
+            self.boot.activate(profile, &|m| self.log("Boot Service", m));
             self.refresh_services();
         }
     }

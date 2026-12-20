@@ -1018,8 +1018,8 @@ fn boot_files(c: &Call) -> Result<Value, Fault> {
     let b = &c.server.boot;
     let files: Vec<Value> = b.list("*").into_iter().map(|(name, mtime, len)| json!({"name": name, "modified": mtime, "length": len})).collect();
     // The profile as written, each entry saying whether its file is here.
-    let name = c.server.profile(profile::BOOT, "Profile File");
-    let text = b.find(&name).and_then(|p| std::fs::read(p).ok()).map(|t| String::from_utf8_lossy(&t).into_owned()).unwrap_or_default();
+    let name = crate::boot_service::PROFILE_FILE;
+    let text = b.find(name).and_then(|p| std::fs::read(p).ok()).map(|t| String::from_utf8_lossy(&t).into_owned()).unwrap_or_default();
     let profile: Vec<Value> = crate::boot_service::parse_profile(&text)
         .0
         .iter()

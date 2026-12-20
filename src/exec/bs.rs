@@ -7,7 +7,6 @@ use super::{format, Access, Command, Outcome, Session};
 use crate::boot_service::{parse_profile, FileType};
 use crate::catalog::Service;
 use crate::floppy::Floppy;
-use crate::prefix::profile::BOOT;
 use std::io::{Seek, SeekFrom, Write};
 use std::sync::atomic::Ordering;
 
@@ -38,8 +37,8 @@ fn list_boot_statistics(s: &mut Session) -> Outcome {
 }
 
 fn list_boot_files(s: &mut Session) -> Outcome {
-    let profile = s.server.profile(BOOT, "Profile File");
-    let text = s.server.boot.find(&profile).and_then(|p| std::fs::read(p).ok()).map(|b| String::from_utf8_lossy(&b).into_owned());
+    let profile = crate::boot_service::PROFILE_FILE;
+    let text = s.server.boot.find(profile).and_then(|p| std::fs::read(p).ok()).map(|b| String::from_utf8_lossy(&b).into_owned());
     let Some(text) = text else {
         s.say(&format!("{profile} is not on this disk."))?;
         return Ok(());
@@ -83,8 +82,8 @@ fn add_boot_preset(s: &mut Session) -> Outcome {
     if !s.confirm("Add these entries to the profile?")? {
         return Ok(());
     }
-    let profile = s.server.profile(BOOT, "Profile File");
-    if let Err(e) = s.server.boot.merge_entries(&profile, &entries, &format!("{} ({})", p.id, p.label)) {
+    let profile = crate::boot_service::PROFILE_FILE;
+    if let Err(e) = s.server.boot.merge_entries(profile, &entries, &format!("{} ({})", p.id, p.label)) {
         return s.say(&e).map_err(super::Stop::from);
     }
     s.server.reload_boot_profile();

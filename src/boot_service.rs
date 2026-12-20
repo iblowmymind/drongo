@@ -2,8 +2,8 @@
 //! directory, the prefix's `boot/`), the configuration profile that
 //! numbers them, and the statistics List Boot Statistics shows.
 //!
-//! The profile (`BootService.profile` on the Standard Etherboot Files
-//! floppies, or the file the profile's Boot Service "Profile File" names)
+//! The profile (`BootService.profile`, as on the Standard Etherboot Files
+//! floppies; one imported from there is merged into the server's own)
 //! has an entry for each file, as the Boot Service booklet gives it:
 //!
 //! ```text
@@ -31,7 +31,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
 
-/// The profile's name when the server profile names none.
+/// The name of the server's own profile, in its working directory.
 pub const PROFILE_FILE: &str = "BootService.profile";
 /// The largest boot file the management API puts in the working directory.
 pub const MAX_BOOT_FILE: usize = 16 << 20;

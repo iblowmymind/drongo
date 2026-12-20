@@ -35,7 +35,6 @@ pub const SERVER: &str = "Server";
 pub const NETWORK: &str = "Network";
 pub const TIME: &str = "Time Service";
 pub const PUP: &str = "Pup Service";
-pub const BOOT: &str = "Boot Service";
 
 /// How the server reaches its Ethernet.
 pub const ATTACHMENTS: &[&str] = &["Host NetHub", "Join NetHub", "Ethernet Adapter"];
@@ -64,7 +63,6 @@ pub const PROFILE: &[Entry] = &[
     e(TIME, "Time Zone", "", Kind::Zone),
     e(TIME, "Daylight Savings Start", "0", Kind::Number { min: 0, max: 366 }),
     e(TIME, "Daylight Savings End", "0", Kind::Number { min: 0, max: 366 }),
-    e(BOOT, "Profile File", crate::boot_service::PROFILE_FILE, Kind::Text),
     e(PUP, "Pup Network Number", "5", Kind::Number { min: 1, max: 0o377 }),
     e(PUP, "Client Name", "Workstation", Kind::Text),
 ];

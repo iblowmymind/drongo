@@ -377,8 +377,8 @@ pub fn boot_profile_import(c: &Call) -> Result<Value, Fault> {
         return Err(refused(format!("{from} has no boot file entries.")));
     }
     let lines: Vec<String> = entries.iter().map(crate::boot_service::Entry::line).collect();
-    let profile = c.server.profile(crate::prefix::profile::BOOT, "Profile File");
-    c.server.boot.merge_entries(&profile, &lines, &format!("From {from}")).map_err(refused)?;
+    let profile = crate::boot_service::PROFILE_FILE;
+    c.server.boot.merge_entries(profile, &lines, &format!("From {from}")).map_err(refused)?;
     c.server.reload_boot_profile();
     let mut missing: Vec<&str> = entries.iter().map(|e| e.name.as_str()).filter(|n| !n.starts_with(['[', '<']) && c.server.boot.find(n).is_none()).collect();
     missing.sort_unstable();
@@ -397,8 +397,8 @@ pub fn boot_number_set(c: &Call) -> Result<Value, Fault> {
         return Err(refused(p));
     }
     let Some(e) = entries.first() else { return Err(bad("not a boot file entry")) };
-    let profile = c.server.profile(crate::prefix::profile::BOOT, "Profile File");
-    c.server.boot.merge_entries(&profile, &[e.line()], "Set from the manager").map_err(refused)?;
+    let profile = crate::boot_service::PROFILE_FILE;
+    c.server.boot.merge_entries(profile, &[e.line()], "Set from the manager").map_err(refused)?;
     c.server.reload_boot_profile();
     Ok(Value::Null)
 }
