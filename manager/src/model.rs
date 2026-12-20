@@ -106,9 +106,9 @@ impl VolumeState {
     pub const ALL: [VolumeState; 3] = [VolumeState::Closed, VolumeState::Open, VolumeState::Online];
     pub fn text(self) -> &'static str {
         match self {
-            VolumeState::Closed => "closed",
-            VolumeState::Open => "open",
-            VolumeState::Online => "online",
+            VolumeState::Closed => "Closed",
+            VolumeState::Open => "Open",
+            VolumeState::Online => "Online",
         }
     }
 }
@@ -599,7 +599,7 @@ impl FileEntry {
 }
 
 /// NSFile types the browser names; others show as numbers.
-pub const FILE_TYPES: [(u64, &str); 4] = [(0, "Unspecified"), (1, "Directory"), (2, "Text"), (0x1123, "Application")];
+pub const FILE_TYPES: [(u64, &str); 4] = [(0, "Unspecified"), (1, "Folder"), (2, "Text"), (0x1123, "Application")];
 
 pub fn file_type_name(t: u64) -> String {
     FILE_TYPES.iter().find(|(n, _)| *n == t).map_or_else(|| t.to_string(), |(_, name)| (*name).to_string())
@@ -634,11 +634,36 @@ impl FileFormat {
     }
 }
 
+/// What `fs.file.put` stored.
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct Stored {
+    pub name: String,
+    pub version: u32,
+    /// Files and folders stored, the top one included.
+    pub items: u64,
+    /// What a PCFA document had that a drawer file cannot hold, as a
+    /// sentence to show.
+    #[serde(default)]
+    pub not_kept: Option<String>,
+}
+
 /// A file as `fs.file.get` sends it.
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
 pub struct FileData {
     pub name: String,
+    /// "raw" or "pcfa".
+    #[serde(default)]
+    pub format: String,
     pub data: String,
+}
+
+impl FileData {
+    /// The name to save it under: PCFA files get ".pcfa", so they are not
+    /// taken for the file itself.
+    pub fn file_name(&self) -> String {
+        if self.format == FileFormat::Pcfa.api() { format!("{}.pcfa", self.name) } else { self.name.clone() }
+    }
 }
 
 /// An Interpress font installed on a printer (`print.fonts`).

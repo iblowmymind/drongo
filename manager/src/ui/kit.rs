@@ -154,6 +154,13 @@ impl<T: DeserializeOwned> Fetch<T> {
         self.id = Some(conn.ask(method, params, Purpose::Query));
     }
 
+    /// Ask for a change whose answer the page shows itself (it is in
+    /// Activity like any change).
+    pub fn change(&mut self, conn: &mut Connection, method: &str, params: Value) {
+        self.method = method.to_string();
+        self.id = Some(conn.ask(method, params, Purpose::Change));
+    }
+
     /// Take the answer if it has come; true when it just did.
     pub fn poll(&mut self, conn: &Connection) -> bool {
         let Some(id) = self.id else { return false };
@@ -531,9 +538,9 @@ pub fn table(
     widgets::list_well(ui, |ui| {
         ui.push_id(id, |ui| {
             let n = headers.len();
-            let mut b = TableBuilder::new(ui).striped(true).resizable(true).sense(egui::Sense::click()).cell_layout(egui::Layout::left_to_right(egui::Align::Center)).max_scroll_height(height).auto_shrink([false, true]);
+            let mut b = TableBuilder::new(ui).striped(true).resizable(false).sense(egui::Sense::click()).cell_layout(egui::Layout::left_to_right(egui::Align::Center)).max_scroll_height(height).auto_shrink([false, true]);
             for i in 0..n {
-                b = b.column(if i + 1 == n { Column::remainder().at_least(40.) } else { Column::auto().at_least(32.).clip(true) });
+                b = b.column(if i + 1 == n { Column::remainder().at_least(40.) } else { Column::auto().at_least(32.) });
             }
             b.header(22., |mut h| {
                 for (i, title) in headers.iter().enumerate() {
@@ -567,7 +574,11 @@ pub fn table(
                     let r = row.index();
                     row.set_selected(selected == Some(r));
                     for c in 0..n {
-                        row.col(|ui| cell(r, c, ui));
+                        row.col(|ui| {
+                            // A selectable label would take the click meant for the row.
+                            ui.style_mut().interaction.selectable_labels = false;
+                            cell(r, c, ui);
+                        });
                     }
                     if row.response().clicked() {
                         clicked = Some(r);

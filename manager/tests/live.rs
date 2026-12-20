@@ -267,3 +267,61 @@ fn a_new_prefix_is_set_up_from_the_manager_and_then_managed_with_the_token_genes
     assert_eq!(snap.whoami.as_ref().map(|w| w.scope), Some(model::Scope::Admin));
     assert!(snap.volumes.iter().flatten().any(|v| v.name.starts_with("Drongo")), "the administrator's file service has its volume");
 }
+
+#[test]
+fn files_go_in_and_out_plain_and_as_pcfa_with_their_attributes() {
+    use drongo_manager::base64;
+    use drongo_manager::ui::pages::browse::Attributes;
+    let (_s, ep) = server("files", Scope::Admin);
+    let mut c = Client::new(ep);
+    let call = |c: &mut Client, m: &str, p: Value| c.call(m, p).unwrap_or_else(|e| panic!("{m}: {e}"));
+    call(&mut c, "fs.volume.create", json!({"name": "Files"}));
+    let vol = model::parse::<Vec<model::Volume>>("fs.volumes", call(&mut c, "fs.volumes", json!({}))).unwrap().into_iter().find(|v| v.name.starts_with("Files")).unwrap().name;
+    call(&mut c, "fs.volume.state", json!({"name": vol, "state": "Online"}));
+    call(&mut c, "fs.drawer.add", json!({"volume": vol, "name": "Plans", "owner": "Alice Ames", "pageLimit": 0}));
+    call(&mut c, "fs.folder.add", json!({"volume": vol, "path": "Plans", "name": "Old"}));
+
+    // A plain file in, as the Import dialog sends it.
+    let text = b"Interpress is a page description language.".to_vec();
+    let stored = model::parse::<model::Stored>("fs.file.put", call(&mut c, "fs.file.put", json!({"volume": vol, "path": "Plans", "format": "raw", "data": base64::encode(&text), "name": "Notes", "type": 2}))).unwrap();
+    assert_eq!((stored.name.as_str(), stored.version), ("Notes", 1));
+    let list = model::parse::<Vec<model::FileEntry>>("fs.browse", call(&mut c, "fs.browse", json!({"volume": vol, "path": "Plans"}))).unwrap();
+    let notes = list.iter().find(|e| e.name == "Notes").expect("the file is listed").clone();
+    assert_eq!((notes.file_type, notes.size), (Some(2), Some(text.len() as u64)));
+    assert!(list.iter().any(|e| e.name == "Old" && e.is_directory));
+
+    // Out plain: the same bytes.
+    let got = model::parse::<model::FileData>("fs.file.get", call(&mut c, "fs.file.get", json!({"volume": vol, "path": "Plans/Notes", "format": "raw"}))).unwrap();
+    assert_eq!(base64::decode(&got.data), Some(text.clone()));
+
+    // Attributes, as the dialog sends them.
+    let mut a = Attributes::new(format!("Plans/{}", notes.path_name()), &notes);
+    a.name = "Notes on Interpress".into();
+    a.modified_on = drongo_manager::ui::kit::stamp(1_000_000_000);
+    call(&mut c, "fs.file.attributes.set", a.params(&vol).unwrap().unwrap());
+    let list = model::parse::<Vec<model::FileEntry>>("fs.browse", call(&mut c, "fs.browse", json!({"volume": vol, "path": "Plans"}))).unwrap();
+    let renamed = list.iter().find(|e| e.name == "Notes on Interpress").expect("renamed");
+    assert_eq!(renamed.modified_on, Some(1_000_000_000));
+
+    // Out as PCFA and back in elsewhere: name, type and contents survive.
+    let pcfa = model::parse::<model::FileData>("fs.file.get", call(&mut c, "fs.file.get", json!({"volume": vol, "path": "Plans/Notes on Interpress", "format": "pcfa"}))).unwrap();
+    assert_eq!(pcfa.file_name(), "Notes on Interpress.pcfa");
+    let bytes = base64::decode(&pcfa.data).unwrap();
+    assert_eq!(model::FileFormat::sniff(&bytes), model::FileFormat::Pcfa, "the export is a PC File Access file");
+    call(&mut c, "fs.file.put", json!({"volume": vol, "path": "Plans/Old", "format": "pcfa", "data": pcfa.data}));
+    let old = model::parse::<Vec<model::FileEntry>>("fs.browse", call(&mut c, "fs.browse", json!({"volume": vol, "path": "Plans/Old"}))).unwrap();
+    let copy = old.iter().find(|e| e.name == "Notes on Interpress").expect("the PCFA file keeps its name");
+    assert_eq!((copy.file_type, copy.size, copy.modified_on), (Some(2), Some(text.len() as u64), Some(1_000_000_000)));
+
+    // A folder goes out whole as PCFA.
+    let folder = model::parse::<model::FileData>("fs.file.get", call(&mut c, "fs.file.get", json!({"volume": vol, "path": "Plans/Old", "format": "pcfa"}))).unwrap();
+    assert_eq!(model::FileFormat::sniff(&base64::decode(&folder.data).unwrap()), model::FileFormat::Pcfa);
+
+    // A plain file sent as PCFA is refused in words.
+    let refused = c.call("fs.file.put", json!({"volume": vol, "path": "Plans", "format": "pcfa", "data": base64::encode(b"hello")}));
+    assert!(matches!(&refused, Err(Error::Fault(_))), "{refused:?}");
+
+    call(&mut c, "fs.file.delete", json!({"volume": vol, "path": "Plans/Old"}));
+    let list = model::parse::<Vec<model::FileEntry>>("fs.browse", call(&mut c, "fs.browse", json!({"volume": vol, "path": "Plans"}))).unwrap();
+    assert!(!list.iter().any(|e| e.name == "Old"), "the folder went with its contents");
+}

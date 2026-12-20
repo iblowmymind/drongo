@@ -8,7 +8,7 @@
 use super::super::kit::{self, Fetch, FilePick, Here, Sort};
 use super::super::{style, widgets};
 use crate::fleet::Allowed;
-use crate::model::{self, FileData, FileEntry, FileFormat, Volume};
+use crate::model::{self, FileData, FileEntry, FileFormat, Stored, Volume};
 use eframe::egui;
 use serde_json::{json, Value};
 use std::time::Duration;
@@ -30,9 +30,6 @@ pub struct Attributes {
     pub file_type: String,
     pub created_on: String,
     pub modified_on: String,
-    pub created_by: String,
-    pub modified_by: String,
-    pub temporary: bool,
     error: Option<String>,
 }
 
@@ -46,9 +43,6 @@ impl Attributes {
             file_type: e.file_type.map(|t| t.to_string()).unwrap_or_default(),
             created_on: time(e.created_on),
             modified_on: time(e.modified_on),
-            created_by: e.created_by.clone().unwrap_or_default(),
-            modified_by: e.modified_by.clone().unwrap_or_default(),
-            temporary: e.temporary.unwrap_or(false),
             error: None,
         }
     }
@@ -76,14 +70,6 @@ impl Attributes {
             if Some(t) != was {
                 p.insert(key.into(), json!(t));
             }
-        }
-        for (key, text, was) in [("createdBy", &self.created_by, &e.created_by), ("modifiedBy", &self.modified_by, &e.modified_by)] {
-            if !text.trim().is_empty() && Some(text.trim()) != was.as_deref() {
-                p.insert(key.into(), json!(text.trim()));
-            }
-        }
-        if Some(self.temporary) != e.temporary && (self.temporary || e.temporary.is_some()) {
-            p.insert("temporary".into(), json!(self.temporary));
         }
         if p.is_empty() {
             return Ok(None);
@@ -128,6 +114,7 @@ pub struct State {
     export: Fetch<FileData>,
     /// Where the last export was saved, or why it was not.
     saved: Option<Result<String, String>>,
+    import: Fetch<Stored>,
 }
 
 impl State {
@@ -259,11 +246,11 @@ fn table(ui: &mut egui::Ui, here: &mut Here, st: &mut State, list: &[FileEntry])
             0 => drop(ui.label(&e.name)),
             1 => drop(ui.label(e.version.map_or_else(String::new, |v| v.to_string()))),
             2 => drop(ui.label(e.file_type.map(model::file_type_name).unwrap_or_default())),
-            3 => drop(ui.label(match (e.size, e.pages, e.number_of_children) {
-                (_, _, Some(n)) if e.is_directory => format!("{n} item{}", kit::plural(usize::try_from(n).unwrap_or(0))),
-                (Some(b), _, _) => kit::bytes(b as f64),
-                (None, Some(p), _) => format!("{} pages", kit::count(p as f64)),
-                (None, None, _) => String::new(),
+            3 => drop(ui.label(match (e.is_directory, e.size, e.pages, e.number_of_children) {
+                (true, _, _, Some(n)) => format!("{n} item{}", kit::plural(usize::try_from(n).unwrap_or(0))),
+                (_, _, Some(p), _) => format!("{} pages", kit::count(p as f64)),
+                (false, Some(b), None, _) => kit::bytes(b as f64),
+                (true, _, None, None) | (false, None, None, _) => String::new(),
             })),
             4 => drop(ui.label(time(e.created_on)).on_hover_text(e.created_on.map(kit::stamp).unwrap_or_default())),
             5 => drop(ui.label(time(e.modified_on)).on_hover_text(e.modified_on.map(kit::stamp).unwrap_or_default())),
@@ -323,11 +310,22 @@ fn actions(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volume: &str, lis
             st.list = Fetch::default();
         }
     });
-    if st.export.loading() {
+    if st.export.loading() || st.import.loading() {
         ui.horizontal(|ui| {
             ui.spinner();
-            widgets::quiet(ui, "Exporting…");
+            widgets::quiet(ui, if st.import.loading() { "Importing…" } else { "Exporting…" });
         });
+    }
+    match &st.import.value {
+        Some(Ok(s)) => {
+            let more = if s.items > 1 { format!(", {} items in all", s.items) } else { String::new() };
+            ui.label(egui::RichText::new(format!("Imported {} (version {}{more}).", s.name, s.version)).color(style::ok(ui.visuals())));
+            if let Some(note) = &s.not_kept {
+                widgets::warning(ui, note);
+            }
+        }
+        Some(Err(e)) => widgets::warning(ui, &format!("The import failed: {e}")),
+        None => {}
     }
     match &st.saved {
         Some(Ok(path)) => drop(ui.label(egui::RichText::new(format!("Saved {path}")).color(style::ok(ui.visuals())))),
@@ -336,10 +334,13 @@ fn actions(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volume: &str, lis
     }
 }
 
-/// Save an export when it comes.
+/// Save an export when it comes; list the folder again after an import.
 fn take_export(here: &mut Here, st: &mut State) {
+    if st.import.poll(here.conn) {
+        st.list = Fetch::default();
+    }
     if st.export.poll(here.conn) {
-        st.saved = st.export.value.take().map(|r| r.and_then(|f| kit::save_file(&f.name, &f.data)).map(|p| p.display().to_string()));
+        st.saved = st.export.value.take().map(|r| r.and_then(|f| kit::save_file(&f.file_name(), &f.data)).map(|p| p.display().to_string()));
     }
 }
 
@@ -371,7 +372,7 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State, volume: &str) {
                     }
                 });
                 widgets::hint(ui, match format {
-                    FileFormat::Raw => "Added as a new version, with you as its creator.",
+                    FileFormat::Raw => "If a file of this name is there, this becomes its next version.",
                     FileFormat::Pcfa => "A PCFA file keeps its own name and attributes, and a folder brings everything in it.",
                 });
                 if let Some(e) = error {
@@ -381,16 +382,16 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State, volume: &str) {
                 match widgets::dialog_buttons(ui, "Import", ready, false) {
                     Some(true) => match (pick.read(), parse_type(file_type)) {
                         (Ok(data), Ok(t)) => {
-                            let mut p = json!({"volume": volume, "folder": folder, "format": format.api(), "data": data});
+                            let mut p = json!({"volume": volume, "path": folder, "format": format.api(), "data": data});
                             if let Some(o) = p.as_object_mut().filter(|_| *format == FileFormat::Raw) {
                                 o.insert("name".into(), json!(name.trim()));
                                 if let Some(t) = t {
                                     o.insert("type".into(), json!(t));
                                 }
                             }
-                            let what = if *format == FileFormat::Pcfa { pick.name() } else { name.trim().to_string() };
-                            here.change(format!("Imported {what}"), "fs.file.put", p);
-                            st.list = Fetch::default();
+                            st.import.value = None;
+                            st.import.change(here.conn, "fs.file.put", p);
+                            st.saved = None;
                             close = true;
                         }
                         (Err(e), _) | (_, Err(e)) => *error = Some(e),
@@ -405,7 +406,7 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State, volume: &str) {
                 widgets::form(ui, "folder", |ui| widgets::row(ui, "Name", |ui| ui.add(widgets::text_edit(name).desired_width(260.))));
                 match widgets::dialog_buttons(ui, "Make", !name.trim().is_empty(), false) {
                     Some(true) => {
-                        here.change(format!("Made folder {}", name.trim()), "fs.folder.add", json!({"volume": volume, "folder": folder, "name": name.trim()}));
+                        here.change(format!("Made folder {}", name.trim()), "fs.folder.add", json!({"volume": volume, "path": folder, "name": name.trim()}));
                         st.list = Fetch::default();
                         close = true;
                     }
@@ -418,21 +419,19 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State, volume: &str) {
             widgets::dialog("Attributes", &mut open).default_width(460.).show(ctx, |ui| {
                 widgets::form(ui, "attrs", |ui| {
                     widgets::row(ui, "Name", |ui| ui.add(widgets::text_edit(&mut a.name).desired_width(280.)));
-                    widgets::row(ui, "File ID", |ui| ui.label(a.was.id.clone().unwrap_or_else(|| "—".into())));
                     widgets::row(ui, "Version", |ui| ui.label(a.was.version.map_or_else(|| "—".into(), |v| v.to_string())));
                     widgets::row(ui, "Type", |ui| {
                         ui.add(widgets::text_edit(&mut a.file_type).desired_width(140.));
                         if let Ok(Some(t)) = parse_type(&a.file_type) {
-                            widgets::quiet(ui, format!("{} · {t:o}B · {t:X}H", model::file_type_name(t)));
+                            widgets::quiet(ui, model::file_type_name(t));
                         }
                     });
                     widgets::row(ui, "Created", |ui| ui.add(widgets::text_edit(&mut a.created_on).hint_text("YYYY-MM-DD HH:MM:SS (UTC)").desired_width(200.)));
-                    widgets::row(ui, "Created by", |ui| ui.add(widgets::text_edit(&mut a.created_by).desired_width(280.)));
+                    widgets::row(ui, "Created by", |ui| ui.label(a.was.created_by.clone().unwrap_or_else(|| "—".into())));
                     widgets::row(ui, "Modified", |ui| ui.add(widgets::text_edit(&mut a.modified_on).hint_text("YYYY-MM-DD HH:MM:SS (UTC)").desired_width(200.)));
-                    widgets::row(ui, "Modified by", |ui| ui.add(widgets::text_edit(&mut a.modified_by).desired_width(280.)));
+                    widgets::row(ui, "Modified by", |ui| ui.label(a.was.modified_by.clone().unwrap_or_else(|| "—".into())));
                     widgets::row(ui, "Read", |ui| ui.label(format!("{} {}", a.was.read_on.map(kit::stamp).unwrap_or_else(|| "never".into()), a.was.read_by.as_deref().map(|b| format!("by {b}")).unwrap_or_default())));
                     widgets::row(ui, "Size", |ui| ui.label(a.was.size.map_or_else(|| "—".into(), |b| format!("{} ({b} bytes)", kit::bytes(b as f64)))));
-                    widgets::row(ui, "Temporary", |ui| ui.checkbox(&mut a.temporary, "deleted when the session that made it ends"));
                 });
                 if let Some(e) = &a.error {
                     widgets::warning(ui, e);
