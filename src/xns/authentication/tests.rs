@@ -78,21 +78,78 @@ fn credentials_for_someone_without_a_strong_key_are_refused() {
     assert_eq!(call(&dir, 2, 1, &w.done()), call_error(CallProblem::StrongKeyDoesNotExist, WhichArg::Initiator));
 }
 
+/// Credentials and verifier as a call carries them.
+fn put(w: &mut Writer, c: &Credentials) {
+    match c {
+        Credentials::Strong { value, verifier } => {
+            w.word(1).word(value.len() as u16);
+            for v in value {
+                w.word(*v);
+            }
+            w.word(verifier.len() as u16);
+            for v in verifier {
+                w.word(*v);
+            }
+        }
+        Credentials::Simple { name, verifier } => {
+            let mut n = Writer::default();
+            name.write(&mut n);
+            let nb = n.done();
+            w.word(0).word((nb.len() / 2) as u16).bytes(&nb).word(1).word(verifier.unwrap_or(0));
+        }
+    }
+}
+
+fn simple(user: &str, password: &str) -> Credentials {
+    Credentials::Simple { name: Name::new(user, "Dunnock", "Xerox"), verifier: Some(hash(password)) }
+}
+
+fn key_call(dir: &Directory, procedure: u16, c: &Credentials, rest: impl FnOnce(&mut Writer)) -> Outcome {
+    let mut w = Writer::default();
+    put(&mut w, c);
+    rest(&mut w);
+    call(dir, 2, procedure, &w.done())
+}
+
 #[test]
-fn a_user_changes_their_own_simple_key_but_not_anothers() {
+fn a_user_changes_their_own_simple_key_with_simple_credentials() {
     let dir = directory();
-    let mut w = Writer::default();
-    w.word(0);
-    let mut n = Writer::default();
-    Name::new("John Smith", "Dunnock", "Xerox").write(&mut n);
-    let nb = n.done();
-    w.word((nb.len() / 2) as u16).bytes(&nb).word(1).word(hash("secret")).word(hash("newer"));
-    assert_eq!(call(&dir, 2, 7, &w.done()), Outcome::Return(Vec::new()));
+    assert_eq!(key_call(&dir, 7, &simple("John Smith", "secret"), |w| { w.word(hash("newer")); }), Outcome::Return(Vec::new()));
     assert_eq!(dir.db.simple_key(&Name::new("John Smith", "Dunnock", "Xerox")), Some(hash("newer")));
-    let mut w = Writer::default();
-    w.word(0).word((nb.len() / 2) as u16).bytes(&nb).word(1).word(hash("newer"));
-    Name::new("Tom Sawyer", "Dunnock", "Xerox").write(&mut w);
-    assert_eq!(call(&dir, 2, 8, &w.done()), call_error(CallProblem::AccessRightsInsufficient, WhichArg::Client));
+}
+
+/// SDS 14 AuthenticateCallerForDelete and ...ForCreate refuse simple
+/// credentials before anything else; a strong key's Change does too.
+#[test]
+fn creating_or_deleting_any_key_or_changing_a_strong_one_takes_strong_credentials() {
+    let dir = directory();
+    let tom = || { let mut n = Writer::default(); Name::new("Tom Sawyer", "Dunnock", "Xerox").write(&mut n); n.done() };
+    let refused = auth_error(Problem::InappropriateCredentials);
+    assert_eq!(key_call(&dir, 8, &simple("Tom Sawyer", "fence"), |w| { w.bytes(&tom()); }), refused, "DeleteSimpleKey");
+    assert_eq!(key_call(&dir, 6, &simple("Tom Sawyer", "fence"), |w| { w.bytes(&tom()).word(1); }), refused, "CreateSimpleKey");
+    assert_eq!(key_call(&dir, 4, &simple("Tom Sawyer", "fence"), |w| { w.word(0).word(0).word(0).word(0); }), refused, "ChangeStrongKey");
+    assert!(dir.db.simple_key(&Name::new("Tom Sawyer", "Dunnock", "Xerox")).is_some());
+}
+
+/// Only the owner or an administrator of the name's domain deletes a key
+/// (accessRightsInsufficient [notApplicable] for anyone else); a key that is
+/// not there is ...DoesNotExist [initiator]; Create's errors are badName,
+/// domainForNewKeyUnknown, ...AlreadyRegistered, and other for want of rights.
+#[test]
+fn key_updates_answer_with_the_key_stores_errors() {
+    let dir = directory();
+    let name = |o: &str, d: &str| { let mut n = Writer::default(); Name::new(o, d, "Xerox").write(&mut n); n.done() };
+    let john = strong(&dir, "John Smith", "secret", 0);
+    let tom = strong(&dir, "Tom Sawyer", "fence", 0);
+    assert_eq!(key_call(&dir, 8, &john, |w| { w.bytes(&name("Tom Sawyer", "Dunnock")); }), call_error(CallProblem::AccessRightsInsufficient, WhichArg::NotApplicable));
+    assert_eq!(key_call(&dir, 8, &john, |w| { w.bytes(&name("Nobody", "Dunnock")); }), call_error(CallProblem::Other, WhichArg::NotApplicable));
+    assert_eq!(key_call(&dir, 8, &john, |w| { w.bytes(&name("John Smith", "Dunnock")); }), Outcome::Return(Vec::new()), "the owner deletes their own");
+    assert_eq!(key_call(&dir, 8, &john, |w| { w.bytes(&name("John Smith", "Dunnock")); }), call_error(CallProblem::SimpleKeyDoesNotExist, WhichArg::Initiator));
+    assert_eq!(key_call(&dir, 6, &john, |w| { w.bytes(&name("John Smith", "Dunnock")).word(9); }), call_error(CallProblem::Other, WhichArg::NotApplicable), "not an administrator");
+    assert_eq!(key_call(&dir, 6, &tom, |w| { w.bytes(&name("John Smith", "Dunnock")).word(9); }), Outcome::Return(Vec::new()));
+    assert_eq!(key_call(&dir, 6, &tom, |w| { w.bytes(&name("John Smith", "Dunnock")).word(9); }), call_error(CallProblem::SimpleKeyAlreadyRegistered, WhichArg::NotApplicable));
+    assert_eq!(key_call(&dir, 6, &tom, |w| { w.bytes(&name("Nobody", "Dunnock")).word(9); }), call_error(CallProblem::BadName, WhichArg::NotApplicable));
+    assert_eq!(key_call(&dir, 6, &tom, |w| { w.bytes(&name("Nobody", "Elsewhere")).word(9); }), call_error(CallProblem::DomainForNewKeyUnknown, WhichArg::NotApplicable));
 }
 
 /// The SDS File Service takes a verifier up to ten hours old and any from

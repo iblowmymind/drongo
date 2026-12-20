@@ -293,19 +293,103 @@ pub fn is_well_known(n: &Name) -> bool {
     [well_known(), clearinghouse_well_known(), mail_well_known()].iter().any(|w| w.same(n))
 }
 
-/// Whether `agent` may manage `name`'s keys: the owner (when `owner_may`)
-/// or an administrator of its domain.
-fn may_manage(dir: &Directory, agent: &Agent, name: &Name, owner_may: bool) -> bool {
-    let Some(who) = &agent.name else { return false };
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Key {
+    Strong,
+    Simple,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum KeyOp {
+    Create,
+    Change,
+    Delete,
+}
+
+impl KeyOp {
+    fn from(procedure: u16) -> KeyOp {
+        match procedure % 3 {
+            0 => KeyOp::Create,
+            1 => KeyOp::Change,
+            _ => KeyOp::Delete,
+        }
+    }
+}
+
+enum KeyValue {
+    Strong(Block),
+    Simple(u16),
+}
+
+/// Create, change or delete a key, with the errors the SDS 14 key store
+/// gives (GVDS `KeyStoreImpl.RaiseCallError` turns the Clearinghouse's
+/// answer into one; `AuthRemoteProgramImpl.GenerateCallError` numbers it):
+/// - Create: an illegal or unknown name is badName, an unknown domain or
+///   organization domainForNewKeyUnknown, a key already there
+///   strong/simpleKeyAlreadyRegistered; the change is made with the
+///   caller's identity, and a refusal for want of rights comes back as
+///   other (the key store does not map the Clearinghouse's
+///   accessRightsInsufficient).
+/// - Delete: the name must be known (else other); the owner or an
+///   administrator of its domain may delete it, anyone else gets
+///   accessRightsInsufficient [notApplicable] (AuthenticateCallerForDelete).
+/// - Change and Delete of a key that is not there:
+///   strong/simpleKeyDoesNotExist [initiator].
+fn change_key(dir: &Directory, a: &Agent, name: &Name, kind: Key, op: KeyOp, key: Option<KeyValue>) -> Outcome {
     let n = dir.db.complete(name);
-    (owner_may && dir.db.distinguished(&n).is_some_and(|d| d.same(who))) || dir.db.administers(who, &n.organization, &n.domain)
+    let who = a.name.clone().unwrap_or_default();
+    let has = match kind {
+        Key::Strong => dir.db.strong_key(&n).is_some(),
+        Key::Simple => dir.db.simple_key(&n).is_some(),
+    };
+    let missing = match kind {
+        Key::Strong => CallProblem::StrongKeyDoesNotExist,
+        Key::Simple => CallProblem::SimpleKeyDoesNotExist,
+    };
+    match op {
+        KeyOp::Create => {
+            if crate::chs::check_name(&n, crate::chs::Which::First).is_err() {
+                return call_error(CallProblem::BadName, WhichArg::NotApplicable);
+            }
+            if !dir.db.domain_exists(&n.organization, &n.domain) {
+                return call_error(CallProblem::DomainForNewKeyUnknown, WhichArg::NotApplicable);
+            }
+            if dir.db.distinguished(&n).is_none() {
+                return call_error(CallProblem::BadName, WhichArg::NotApplicable);
+            }
+            if !dir.db.administers(&who, &n.organization, &n.domain) {
+                return call_error(CallProblem::Other, WhichArg::NotApplicable);
+            }
+            if has {
+                let p = if kind == Key::Strong { CallProblem::StrongKeyAlreadyRegistered } else { CallProblem::SimpleKeyAlreadyRegistered };
+                return call_error(p, WhichArg::NotApplicable);
+            }
+        }
+        KeyOp::Delete => {
+            let Some(d) = dir.db.distinguished(&n) else { return call_error(CallProblem::Other, WhichArg::NotApplicable) };
+            if !d.same(&who) && !dir.db.administers(&who, &n.organization, &n.domain) {
+                return call_error(CallProblem::AccessRightsInsufficient, WhichArg::NotApplicable);
+            }
+            if !has {
+                return call_error(missing, WhichArg::Initiator);
+            }
+        }
+        KeyOp::Change if !has => return call_error(missing, WhichArg::Initiator),
+        KeyOp::Change => {}
+    }
+    let r = match key {
+        Some(KeyValue::Strong(k)) => dir.db.set_strong_key(&n, Some(k)),
+        Some(KeyValue::Simple(k)) => dir.db.set_simple_key(&n, Some(k)),
+        None if kind == Key::Strong => dir.db.set_strong_key(&n, None),
+        None => dir.db.set_simple_key(&n, None),
+    };
+    match r {
+        Ok(()) => Outcome::Return(Vec::new()),
+        Err(_) => call_error(CallProblem::Other, WhichArg::NotApplicable),
+    }
 }
 
 fn serve(dir: &Directory, procedure: u16, r: &mut Reader) -> Result<Outcome, Malformed> {
-    // Procedures past 2 start with the caller's credentials.
-    let agent = |r: &mut Reader| -> Result<Result<Agent, Outcome>, Malformed> { Ok(check(dir, &Credentials::read(r)?).map_err(auth_error)) };
-    let denied = || call_error(CallProblem::AccessRightsInsufficient, WhichArg::Client);
-    let done = || Outcome::Return(Vec::new());
     Ok(match procedure {
         // The expanding ring broadcast asks every program for procedure 0.
         0 => Outcome::Return(dir.addresses()),
@@ -322,56 +406,33 @@ fn serve(dir: &Directory, procedure: u16, r: &mut Reader) -> Result<Outcome, Mal
                 Err(p) => auth_error(p),
             },
         },
-        // CreateStrongKey, ChangeStrongKey, DeleteStrongKey.
-        3..=5 => {
-            let a = match agent(r)? {
+        // CreateStrongKey, ChangeStrongKey, DeleteStrongKey; CreateSimpleKey,
+        // ChangeSimpleKey, DeleteSimpleKey.
+        3..=8 => {
+            let (kind, op) = (if procedure <= 5 { Key::Strong } else { Key::Simple }, KeyOp::from(procedure));
+            let c = Credentials::read(r)?;
+            // Create and Delete, and a strong key's Change, need strong
+            // credentials before anything else is looked at
+            // (AuthenticateCallerForCreate, ...ForChange, ...ForDelete).
+            if matches!(c, Credentials::Simple { .. }) && (op != KeyOp::Change || kind == Key::Strong) {
+                return Ok(auth_error(Problem::InappropriateCredentials));
+            }
+            let a = match check(dir, &c) {
                 Ok(a) => a,
-                Err(e) => return Ok(e),
+                Err(p) => return Ok(auth_error(p)),
             };
-            let name = if procedure == 4 { a.name.clone().unwrap_or_default() } else { Name::read(r)? };
-            if !may_manage(dir, &a, &name, procedure != 3) {
-                return Ok(denied());
-            }
-            let key = if procedure == 5 {
-                None
-            } else {
-                let sealed = block(&[r.word()?, r.word()?, r.word()?, r.word()?]).ok_or(Malformed)?;
-                // Sent sealed with the conversation key: strong credentials only.
-                let Some(ck) = a.conversation else { return Ok(auth_error(Problem::InappropriateCredentials)) };
-                Some(crypto::ecb_decrypt(&ck, sealed))
+            // Change is always of the caller's own key.
+            let name = if op == KeyOp::Change { a.name.clone().unwrap_or_default() } else { Name::read(r)? };
+            let key = match (op, kind) {
+                (KeyOp::Delete, _) => None,
+                (_, Key::Strong) => {
+                    let sealed = block(&[r.word()?, r.word()?, r.word()?, r.word()?]).ok_or(Malformed)?;
+                    let Some(ck) = a.conversation else { return Ok(auth_error(Problem::InappropriateCredentials)) };
+                    Some(KeyValue::Strong(crypto::ecb_decrypt(&ck, sealed)))
+                }
+                (_, Key::Simple) => Some(KeyValue::Simple(r.word()?)),
             };
-            if procedure == 3 && dir.db.strong_key(&name).is_some() {
-                return Ok(call_error(CallProblem::StrongKeyAlreadyRegistered, WhichArg::NotApplicable));
-            }
-            if procedure == 5 && dir.db.strong_key(&name).is_none() {
-                return Ok(call_error(CallProblem::StrongKeyDoesNotExist, WhichArg::NotApplicable));
-            }
-            match dir.db.set_strong_key(&name, key) {
-                Ok(()) => done(),
-                Err(_) => call_error(CallProblem::BadName, WhichArg::NotApplicable),
-            }
-        }
-        // CreateSimpleKey, ChangeSimpleKey, DeleteSimpleKey.
-        6..=8 => {
-            let a = match agent(r)? {
-                Ok(a) => a,
-                Err(e) => return Ok(e),
-            };
-            let name = if procedure == 7 { a.name.clone().unwrap_or_default() } else { Name::read(r)? };
-            if !may_manage(dir, &a, &name, procedure != 6) {
-                return Ok(denied());
-            }
-            let key = if procedure == 8 { None } else { Some(r.word()?) };
-            if procedure == 6 && dir.db.simple_key(&name).is_some() {
-                return Ok(call_error(CallProblem::SimpleKeyAlreadyRegistered, WhichArg::NotApplicable));
-            }
-            if procedure == 8 && dir.db.simple_key(&name).is_none() {
-                return Ok(call_error(CallProblem::SimpleKeyDoesNotExist, WhichArg::NotApplicable));
-            }
-            match dir.db.set_simple_key(&name, key) {
-                Ok(()) => done(),
-                Err(_) => call_error(CallProblem::BadName, WhichArg::NotApplicable),
-            }
+            change_key(dir, &a, &name, kind, op, key)
         }
         _ => Outcome::Reject(Reject::NoSuchProcedure),
     })
