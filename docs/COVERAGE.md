@@ -80,7 +80,7 @@ What each reading found, and what Drongo changed for it, is written under the se
 
 | Program | Version | Procedures | Drongo | SDS code | Status |
 |---|---|---|---|---|---|
-| Clearinghouse (2) | 2, 3 | 0 RetrieveAddresses … 23 IsMember (24) | all 24 | `Clearinghouse3_*` in scsx `Register` | done, not yet compared procedure by procedure |
+| Clearinghouse (2) | 2, 3 | 0 RetrieveAddresses … 23 IsMember (24) | all 24 | `Clearinghouse3_*` in scsx `Register`; PARC `CHOps3.cr`; SDS 14 `CHServerDispatcher.RealDispatch` | done; compared procedure by procedure 2026-12-20 (arguments, results and errors as CHOps3; dispatch as SDS, see Clearinghouse) |
 | CHAccessControl (127) | 1 | 30 … 41 (12) | all 12 | `CHAccessControl1_*` | done |
 | Authentication (14) | 1, 2, 3 | 0, 1 GetStrongCredentials … 8 DeleteSimpleKey | all 9 | `Authentication3_*` | done; version 3 differences to check |
 | Filing (10) | 4, 5 | 0 Logon … 23 ReplaceBytes (24); 21 SetService v4 only | all; SetService on v4 only, as SDS p10.v5 has none | `FS_*`, `Filing5_*_Server` | done; procedure-by-procedure comparison with `p10.v5` open |
@@ -103,7 +103,7 @@ Every `Courier.ExportRemoteProgram` call in the Services 11.2 configurations (`m
 | Program | Versions | Exporter (configuration) | Drongo |
 |---|---|---|---|
 | 2 Clearinghouse | 2-3 (from globals) | `CHAdminAImpl` (DistSvcConfig) | served |
-| 16 Clearinghouse internal | (from globals) | `CHAdminAImpl`, dispatched by `CHServerDispatcher` 19 | not served: interserver replication between clearinghouses, which Drongo does not do |
+| 16 Clearinghouse internal | (from globals) | `CHAdminAImpl`, dispatched by `CHServerDispatcher` 19 | not served: interserver replication between clearinghouses, which Drongo does not do. Read (SDS 14): procedures 24 DumpObject, 25 EnumerateObjects, 28 NewDumpObject, 42 GetDomainSize and 43 EnumerateChecksumAndGts are `CHReader`'s, used by `CHAntiEntropyImpl` (DoItWithServer compares checksums and global timestamps with another replica and fetches what differs); updates also travel by mail (`CHMailer`, `CHIntentionImpl`). Drongo keeps one replica per domain |
 | 127 CHAccessControl | (from globals) | `CHAdminAImpl` | served |
 | 142 Clearinghouse network management | 0 | `CHNetMgtServerImpl` | not served, not decoded |
 | 14 Authentication | (AuthInternal) | `AuthRemoteProgramImpl` | served |
@@ -519,7 +519,11 @@ Read from Services 11.2 (`CHServerDispatcher`, `CHADC`, `CHReader`; no symbols).
 - Self-registration (SDS 14 SE Core `SelfRegImpl.UpdateCH`): each self-registered object gets the address list (4), salientServer (10066) whose item is the string "SalientServer", authenticationLevel (8) simple and strong, and its own property (10024 for the server) with the description string. Noted to the thread that owns `xns::register`.
 - Read access lists are kept but not enforced: the Services 8.0 Programmer's Guide (3.10) says so, and Drongo does the same.
 
-Still to do: `CHReader` entries for RetrieveItem/RetrieveMembers/IsMember in detail, the internal cases 24-43 (CH 3 and interserver), and `CHPolicyImpl`.
+- Procedure by procedure (2026-12-20): every Clearinghouse 2/3 procedure's arguments, results and reported errors are as PARC `CHOps3.cr` (Drongo's `serve`, 0-23). SDS 14 `CHServerDispatcher.RealDispatch` sends them to `CHReader` (LookupObject `LookupDistinguishedName`, the List procedures `EnumerateGeneric`, ListAliasesOf as the members of property 2, ListProperties `EnumerateProperties`, RetrieveItem `LookupValueProperty`, RetrieveMembers `LookupGroupProperty`), `CHIsMemberClosureImpl` (IsMember) and `CHADC` (the updates), and maps any other procedure to CallError other.
+- RetrieveItem of a group, and RetrieveMembers of an item, are PropertyError wrongType (`LookupValueProperty`, `LookupGroupProperty` set 0x15 when the hit is of the other kind), as Drongo.
+- IsMember (`CHIsMemberClosure`): a member found anywhere answers TRUE whatever else failed; otherwise the group's own lookup reports noSuchObject or missing, a member group on a clearinghouse that is down or busy makes it CallError serverDown or tooBusy, and anything else, wrongType included, is FALSE. Members with a wildcard are matched but not looked into. Drongo answered wrongType for an item property; now FALSE (test `items_are_added_retrieved_changed_and_deleted`). Not done: other clearinghouses' groups (Drongo looks only in its own database, so serverDown and tooBusy never arise), and the result cache.
+- Reads check the caller's read access only when a `CHReader` switch (frame word 9) is on; it starts off and nothing in SDS 14 sets it, so reads are not checked, as Drongo (the read access list line above).
+- `CHPolicyImpl` is a table of named operations with an allowed flag and a limit on instances at once, used for the server's controls and statistics. `CHServerDispatcher.RegisterControls` registers "courier calls" (limit 3), "IsMemberClosure calls" (2, for IsMember and the access-list IsMember procedures) and "AntiEntropy calls" (2); `CourierMUXer` asks before each call and refuses one over the limit with CallError tooBusy (`LogRejectedTooBusy`). Drongo's choice: no such limits, every call is served (a refusal here buys an old client only a retry).
 
 - Compare Databases (Services 10 Clearinghouse booklet; texts from ClearinghouseService.messages 187-192): the warning, "Remote CHS name" or, on RETURN, "Enter Remote CHS address", "Comparing Databases.", then "Done. Databases are consistent." or "Database Compare Aborted.". Services reconciles replicas with the interserver protocol and update stamps, which Drongo does not have (no domain replication yet); Drongo compares every domain both serve over the public protocol (ListDomainsServed, ListObjects, ListProperties, RetrieveItem, RetrieveMembers), copies an object or property one side lacks to it (CreateObject, AddItemProperty, AddGroupProperty with the enabled user's credentials), and counts but leaves values that differ, saying how many. Passwords are not copied (the protocol does not give out keys).
 
