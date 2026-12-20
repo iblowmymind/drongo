@@ -230,7 +230,7 @@ fn queue(ui: &mut egui::Ui, here: &mut Here, st: &mut State, printer: &str) {
             }
             if ui.button("Copy as CSV").clicked() {
                 let r: Vec<Vec<String>> = rows.iter().map(|j| vec![j.id.to_string(), j.name.clone(), j.sender.clone(), j.status.text().into(), j.pages.to_string(), j.copies.to_string(), kit::stamp(j.submitted)]).collect();
-                ui.ctx().copy_text(kit::csv(&["Id", "Document", "Sender", "Status", "Pages", "Copies", "Submitted (UTC)"], &r));
+                ui.ctx().copy_text(kit::csv(&["Id", "Document", "Sender", "Status", "Pages", "Copies", "Submitted"], &r));
             }
         });
         if st.pdf.poll(here.conn) {

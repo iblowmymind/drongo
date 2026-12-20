@@ -42,7 +42,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     kit::header(ui, "Event Log", &format!("{} line{} held", lines.len(), kit::plural(lines.len())), |ui| {
         if ui.button("Copy as CSV").clicked() {
             let rows: Vec<Vec<String>> = shown.iter().map(|l| vec![kit::stamp(l.time), l.source.clone(), l.message.clone()]).collect();
-            ui.ctx().copy_text(kit::csv(&["Time (UTC)", "Source", "Message"], &rows));
+            ui.ctx().copy_text(kit::csv(&["Time", "Source", "Message"], &rows));
         }
         let first = lines.keys().next().copied();
         if ui.add_enabled(!st.older.loading() && first.is_some_and(|f| f > 1), egui::Button::new("Load Older")).clicked() {

@@ -384,45 +384,31 @@ pub fn ago(time: i64, now: i64) -> String {
     format!("{} ago", duration(now - time))
 }
 
-/// A Unix time as UTC "2026-12-19 21:04:11".
+/// A Unix time as "2026-12-19 21:04:11" in this computer's time zone.
 pub fn stamp(time: i64) -> String {
-    let days = time.div_euclid(86400);
-    let secs = time.rem_euclid(86400);
-    // Howard Hinnant's civil_from_days.
-    let z = days + 719_468;
-    let era = z.div_euclid(146_097);
-    let doe = z - era * 146_097;
-    let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146_096) / 365;
-    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
-    let mp = (5 * doy + 2) / 153;
-    let d = doy - (153 * mp + 2) / 5 + 1;
-    let m = if mp < 10 { mp + 3 } else { mp - 9 };
-    let y = yoe + era * 400 + i64::from(m <= 2);
-    format!("{y:04}-{m:02}-{d:02} {:02}:{:02}:{:02}", secs / 3600, secs / 60 % 60, secs % 60)
+    stamp_in(time, &jiff::tz::TimeZone::system())
 }
 
-/// A UTC "2026-12-19 21:04:11" (seconds optional) as Unix time, as
-/// `stamp` writes it; None when it is not one.
+/// A Unix time as "2026-12-19 21:04:11" in `zone`.
+fn stamp_in(time: i64, zone: &jiff::tz::TimeZone) -> String {
+    jiff::Timestamp::from_second(time).map(|t| t.to_zoned(zone.clone()).strftime("%Y-%m-%d %H:%M:%S").to_string()).unwrap_or_default()
+}
+
+/// A "2026-12-19 21:04:11" (seconds optional) in this computer's time
+/// zone as Unix time, as `stamp` writes it; None when it is not one.
 pub fn parse_stamp(text: &str) -> Option<i64> {
-    let (date, time) = text.trim().split_once(' ').unwrap_or((text.trim(), "00:00:00"));
-    let mut d = date.split('-').map(|x| x.parse::<i64>().ok());
-    let (y, m, day) = (d.next()??, d.next()??, d.next()??);
-    let mut t = time.trim().split(':').map(|x| x.parse::<i64>().ok());
-    let (h, min, sec) = (t.next()??, t.next()??, t.next().unwrap_or(Some(0))?);
-    if d.next().is_some() || t.next().is_some() || !(1..=12).contains(&m) || !(1..=31).contains(&day) || !(0..24).contains(&h) || !(0..60).contains(&min) || !(0..60).contains(&sec) {
-        return None;
-    }
-    // Howard Hinnant's days_from_civil.
-    let yy = if m <= 2 { y - 1 } else { y };
-    let era = yy.div_euclid(400);
-    let yoe = yy - era * 400;
-    let mp = if m > 2 { m - 3 } else { m + 9 };
-    let doy = (153 * mp + 2) / 5 + day - 1;
-    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
-    let days = era * 146_097 + doe - 719_468;
-    let unix = days * 86400 + h * 3600 + min * 60 + sec;
-    // A day past the month's end (February 30) comes back as another date.
-    stamp(unix).starts_with(&format!("{y:04}-{m:02}-{day:02}")).then_some(unix)
+    parse_stamp_in(text, &jiff::tz::TimeZone::system())
+}
+
+/// `parse_stamp` in `zone`.  A time the clocks skip or repeat reads as
+/// the one before the change.
+fn parse_stamp_in(text: &str, zone: &jiff::tz::TimeZone) -> Option<i64> {
+    let text = text.trim();
+    let civil = ["%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M", "%Y-%m-%d"].iter().find_map(|f| match *f {
+        "%Y-%m-%d" => jiff::civil::Date::strptime(f, text).ok().map(|d| d.to_datetime(jiff::civil::Time::midnight())),
+        _ => jiff::civil::DateTime::strptime(f, text).ok(),
+    })?;
+    zone.to_ambiguous_zoned(civil).compatible().ok().map(|z| z.timestamp().as_second())
 }
 
 /// A count of bytes: "1.4 MB".
@@ -807,6 +793,16 @@ mod tests {
     }
 
     #[test]
+    fn times_show_and_read_in_the_computers_time_zone_not_gmt() {
+        let new_york = jiff::tz::TimeZone::posix("EST5EDT,M3.2.0,M11.1.0").expect("a POSIX zone");
+        // 2026-12-20 02:04:11 GMT is the evening before in New York.
+        assert_eq!(super::stamp_in(1_797_732_251, &new_york), "2026-12-19 21:04:11");
+        assert_eq!(super::parse_stamp_in("2026-12-19 21:04:11", &new_york), Some(1_797_732_251));
+        // Summer time: four hours behind.
+        assert_eq!(super::stamp_in(1_781_910_000, &new_york), "2026-06-19 19:00:00");
+    }
+
+    #[test]
     fn a_time_typed_as_shown_reads_back_and_a_wrong_one_does_not() {
         for t in [0, 951_782_400, 1_797_721_451, -2_177_452_800] {
             assert_eq!(super::parse_stamp(&super::stamp(t)), Some(t), "{}", super::stamp(t));
@@ -829,8 +825,8 @@ mod tests {
         assert_eq!(bytes(1_400_000.), "1.4 MB");
         assert_eq!(count(2341.), "2,341");
         assert_eq!(count(-1_000_000.), "-1,000,000");
-        assert_eq!(stamp(0), "1970-01-01 00:00:00");
-        assert_eq!(stamp(1_797_714_174), "2026-12-19 21:02:54");
+        assert_eq!(stamp_in(0, &jiff::tz::TimeZone::UTC), "1970-01-01 00:00:00");
+        assert_eq!(stamp_in(1_797_714_174, &jiff::tz::TimeZone::UTC), "2026-12-19 21:02:54");
     }
 
     #[test]

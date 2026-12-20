@@ -143,5 +143,5 @@ pub fn csv(book: &Book) -> String {
         .iter()
         .map(|a| vec![a.condition.severity.text().into(), a.server.clone(), a.condition.source.clone(), a.condition.text.clone(), kit::stamp(a.since), a.acknowledged.to_string()])
         .collect();
-    kit::csv(&["Severity", "Server", "Source", "Condition", "Since (UTC)", "Acknowledged"], &rows)
+    kit::csv(&["Severity", "Server", "Source", "Condition", "Since", "Acknowledged"], &rows)
 }

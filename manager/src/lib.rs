@@ -34,6 +34,8 @@
 //!   selectable, and every field takes Cut, Copy and Paste from the keys
 //!   and the Edit menu.  Commands live once, in `ui::menu`'s table, which
 //!   makes both the in-window menu bar and the macOS menu bar.
+//! - Times are shown, copied and typed in this computer's time zone,
+//!   through `ui::kit::stamp` and `ui::kit::parse_stamp`.
 
 pub mod alarms;
 pub mod base64;

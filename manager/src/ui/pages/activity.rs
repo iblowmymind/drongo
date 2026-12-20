@@ -17,7 +17,7 @@ pub fn show(ui: &mut egui::Ui, servers: &[Managed], g: &mut super::Global) {
     kit::header(ui, "Activity", "Changes made from this manager since it started", |ui| {
         if ui.button("Copy as CSV").clicked() {
             let r: Vec<Vec<String>> = rows.iter().map(|a| vec![kit::stamp(a.time), a.server.clone(), a.method.clone(), a.params.clone(), a.outcome.clone().err().unwrap_or_else(|| "done".into())]).collect();
-            ui.ctx().copy_text(kit::csv(&["Time (UTC)", "Server", "Method", "Parameters", "Outcome"], &r));
+            ui.ctx().copy_text(kit::csv(&["Time", "Server", "Method", "Parameters", "Outcome"], &r));
         }
     });
     kit::filter(ui, &mut s.filter, "Filter", 320.);

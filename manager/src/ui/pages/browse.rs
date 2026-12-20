@@ -1741,7 +1741,7 @@ impl Attributes {
             if text.trim().is_empty() {
                 continue;
             }
-            let t = kit::parse_stamp(text).ok_or_else(|| format!("{text} is not a time like 2026-12-19 21:04:11 (UTC)."))?;
+            let t = kit::parse_stamp(text).ok_or_else(|| format!("{text} is not a time like 2026-12-19 21:04:11."))?;
             if Some(t) != was {
                 p.insert(key.into(), json!(t));
             }
