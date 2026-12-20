@@ -153,10 +153,33 @@ pub struct Programs {
     printing: Option<Arc<printing::Service>>,
     mail: Option<Arc<mail::Service>>,
     gateway: Option<Arc<dyn gap::Gateway>>,
+    traces: Option<Arc<crate::trace::Traces>>,
 }
 
 impl Dispatch for Programs {
     fn call(&self, call: &Call) -> Outcome {
+        let outcome = self.answer(call);
+        if let Some(t) = &self.traces {
+            t.write(crate::trace::COURIER, &format!("program {} version {} procedure {}: {}", call.program, call.version, call.procedure, ended(&outcome)));
+        }
+        outcome
+    }
+}
+
+/// How a call ended, for the Courier trace.
+fn ended(o: &Outcome) -> String {
+    match o {
+        Outcome::Return(r) => format!("return, {} bytes", r.len()),
+        Outcome::ReturnWithBulk { bulk, results } => format!("return, {} bytes, bulk data {} bytes", results.len(), bulk.len()),
+        Outcome::Abort { error, .. } => format!("abort {error}"),
+        Outcome::Reject(r) => format!("reject {r:?}"),
+        Outcome::ReceiveBulk(_) => "bulk data to come".into(),
+        Outcome::Stream { .. } => "return, stream follows".into(),
+    }
+}
+
+impl Programs {
+    fn answer(&self, call: &Call) -> Outcome {
         match (call.program, &self.filing) {
             (clearinghouse::PROGRAM, _) => clearinghouse::call(&self.dir, call.version, call.procedure, &call.args),
             (clearinghouse::ACL_PROGRAM, _) => clearinghouse::call_acl(&self.dir, call.version, call.procedure, &call.args),
@@ -278,7 +301,7 @@ impl Xns {
             })
         });
         let mail = s.mail.clone().map(|store| Arc::new(mail::Service::new(store, dir.clone())));
-        Some(Xns { programs: Arc::new(Programs { dir, filing, printing, mail, gateway: s.gateway.clone() }), conns: Mutex::new(HashMap::new()), next_id: Mutex::new((super::store::now_unix() as u16) | 1) })
+        Some(Xns { programs: Arc::new(Programs { dir, filing, printing, mail, gateway: s.gateway.clone(), traces: s.traces.clone() }), conns: Mutex::new(HashMap::new()), next_id: Mutex::new((super::store::now_unix() as u16) | 1) })
     }
 
     /// An XNS frame for these services: answer it and say so.

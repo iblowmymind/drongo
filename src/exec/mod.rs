@@ -40,6 +40,7 @@ pub mod remote;
 pub mod gws;
 pub mod its;
 pub mod rbs;
+pub mod sds;
 pub mod sms;
 pub mod format;
 pub mod term;
@@ -321,6 +322,7 @@ impl<'a> Session<'a> {
             .chain(ecs::hosts::COMMANDS.iter())
             .chain(irs::COMMANDS)
             .chain(sms::COMMANDS)
+            .chain(sds::COMMANDS)
             .chain(its::COMMANDS)
             .chain(rbs::COMMANDS)
             .chain(gws::COMMANDS)
@@ -394,6 +396,8 @@ impl<'a> Session<'a> {
         match resolve(&cmds, &typed) {
             Some(c) => {
                 self.term.put("\n")?;
+                let who = self.user().map_or("(not logged on)", |u| u.name.as_str()).to_string();
+                self.server.traces.write(crate::trace::EXEC, &format!("{who}: {}", c.words));
                 (c.run)(self)
             }
             // Only a terminal that shows what is typed itself gets here:

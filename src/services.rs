@@ -250,6 +250,8 @@ pub struct Services {
     pub drawer_policy: Vec<DrawerPolicy>,
     /// The File Service's connections and statistics, kept by the server.
     pub filing_activity: Option<std::sync::Arc<crate::xns::filing::activity::Activity>>,
+    /// Where started traces (the Courier trace) are written.
+    pub traces: Option<std::sync::Arc<crate::trace::Traces>>,
     /// Where the services' Ethernet frames are counted.
     pub ethernet: Option<std::sync::Arc<crate::net::EtherStats>>,
     /// The Clearinghouse and Authentication counters, kept by the server.
@@ -340,6 +342,7 @@ impl Services {
             server_object: DEFAULT_SERVER.into(),
             drawer_policy: Vec::new(),
             filing_activity: None,
+            traces: None,
             ethernet: None,
             directory_counters: None,
             spooler: None,

@@ -97,6 +97,7 @@ gws/config.db     850/860 Gateway Service: name, mail clerk and port
 cms/config.db     Communications Monitoring Service: name and monitoring profile
 boot/             the Boot Service's working directory, BootService.profile
 time/  log/       the Time Service's state, the server log files
+trace/            trace control files (EXEC, COURIER) and the started traces' output, as SDS 14 keeps them
 ```
 
 A file drawer is an ordinary folder: files put in it from the host show
@@ -154,7 +155,9 @@ typed next, SPACE completes a word, and every service has its context
 List Services, Change Profile, Add User, List Volumes, Backup File
 System and the rest work as their manuals describe. Commands Drongo adds
 for an emulated server, such as Insert Floppy and Add Management Token,
-are named and phrased in the same style.
+are named and phrased in the same style. The server commands SDS 14
+added (Start, Stop, List and Delete Trace, Show Server, Unregister
+Server) are there with SDS's words.
 
 ```
 drongo-executive host:port

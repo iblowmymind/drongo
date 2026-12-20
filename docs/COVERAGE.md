@@ -195,7 +195,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Delete Siemens 9750 Host |  | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
 | Delete Target Print Service |  |  |  | done (Drongo: the printer prints its own documents again) |
 | Delete Test Pattern | yes |  |  | done |
-| Delete Trace |  |  | yes | **missing** |
+| Delete Trace |  |  | yes | checked, done (SDS 14 scsx DeleteTrace: removes NAME_* and NAME.*, keeps the control file) |
 | Delete Univac 50 Host |  | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
 | Delete Volume |  |  |  | done |
 | Delete X.25 Network | yes |  |  | done (Internetwork Routing Service booklet's Form IRS1 screen, manual-sourced: no IRS code exists) |
@@ -266,7 +266,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | List Software Options |  | yes |  | out of scope (owner: no software options) |
 | List Stations |  |  |  | done |
 | List Test Patterns |  |  |  | done |
-| List Traces |  |  | yes | **missing** |
+| List Traces |  |  | yes | checked, done (SDS 14 scsx ListTraces) |
 | List Univac 50 Host |  | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
 | List Remote Server's Event Recipients |  | yes |  | **partial** (says "Not implemented.": Drongo has no ESR yet) |
 | List User Notifications |  | yes |  | done |
@@ -359,7 +359,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Show Profile | yes | yes |  | done |
 | Show RS232C Port Statistics | yes | yes |  | done |
 | Show Scavenger Log | yes | yes |  | done |
-| Show Server |  |  | yes | **missing** |
+| Show Server |  |  | yes | checked, done (SDS 14 scsx ShowServer and Register -s; the Network Number grouping follows Services, not read from Register) |
 | Show Server Log |  |  |  | done |
 | Show Server Monitor Configuration | yes | yes |  | done |
 | Show Software Options | yes |  |  | out of scope (owner: no software options) |
@@ -383,7 +383,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Start Queuing | yes |  |  | done |
 | Start Service | yes | yes | yes | done |
 | Start Siemens 9750 Emulation |  | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
-| Start Trace |  |  | yes | **missing** |
+| Start Trace |  |  | yes | checked, done (SDS 14 scsx StartTrace, GetChoiceSH layout; Drongo traces COURIER and EXEC) |
 | Start Univac 50 Emulation |  | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
 | Stop | yes |  |  | done |
 | Stop Backup | yes |  |  | done |
@@ -397,13 +397,13 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Stop Queuing |  |  |  | done |
 | Stop Service |  | yes | yes | done |
 | Stop Siemens 9750 Emulation |  | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
-| Stop Trace |  |  | yes | **missing** |
+| Stop Trace |  |  | yes | checked, done (SDS 14 scsx StopTrace, which offers names without comments) |
 | Stop Univac 50 Emulation |  | yes |  | done (Services 11.2 ECServiceConfig words; order from the 10.0 booklet's IBM 3270 screens; procedures not yet read) |
 | Store Files |  | yes |  | done (coresident or another server's) |
 | Terminal | yes | yes |  | done (Test: Drongo's screen pattern and key echo) |
 | Test |  | yes |  | done |
 | Unload Service |  |  |  | done |
-| Unregister Server |  |  | yes | **missing** |
+| Unregister Server |  |  | yes | checked, done (SDS 14 scsx UnregServer, scsxmessages set 10; Drongo keeps the profile name, SDS empties it) |
 | Verify Clearinghouse Entries |  | yes |  | done |
 | Verify Monitored Server |  | yes |  | done |
 | Wakeup Printer |  |  |  | done |
@@ -418,7 +418,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 - External Communication Service: none left (IBM 3270, Siemens 9750, Fujitsu 6650, Hitachi 560, NEC 6300 and Univac 50 hosts and emulation added).
 - Internetwork Routing Service: none left (Add, Change, Delete X.25 Network added).
 - Services not yet in Drongo: Librarian Service.
-- SDS 14 only: List/Start/Stop/Delete Trace, Show Server, Unregister Server.
+- SDS 14 only: none left (Start, Stop, List, Delete Trace, Show Server and Unregister Server added).
 
 ## Behaviour by service
 

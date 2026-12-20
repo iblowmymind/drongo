@@ -109,6 +109,19 @@ fn text_parsers_refuse_what_they_cannot_read() {
 /// A bisync line's characters, whatever they are, read as frames or
 /// refused (Hercules passes the guest's bytes through untouched).
 #[test]
+fn trace_control_files_of_any_content_or_name_are_listed_or_skipped() {
+    let mut random = Random(0x1319_8a2e_0370_7344);
+    let dir = temp("trace");
+    let traces = crate::trace::Traces::open(&dir).unwrap();
+    for i in 0..40 {
+        let name = if i % 3 == 0 { format!("_T{i}") } else if i % 3 == 1 { format!("T{i}") } else { format!("T_{i}") };
+        std::fs::write(dir.join(name), random.bytes(if i == 7 { 9000 } else { 200 })).unwrap();
+    }
+    let v = traces.list();
+    assert!(v.iter().all(|t| !t.name.contains('_') && t.comment.as_ref().is_none_or(|c| c.len() <= 4096)));
+}
+
+#[test]
 fn bisync_characters_from_a_line_are_framed_or_refused_never_a_panic() {
     use crate::rbs::bsc;
     struct Bytes(std::collections::VecDeque<u8>);

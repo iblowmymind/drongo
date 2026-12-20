@@ -60,6 +60,7 @@ pub mod floppy;
 pub mod genesis;
 pub mod fs;
 pub mod time;
+pub mod trace;
 pub mod volumes;
 pub mod ftp;
 pub mod gv;

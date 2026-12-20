@@ -144,6 +144,8 @@ pub struct Server {
     pub cms: Arc<crate::cms::Store>,
     /// The File Service's connections and statistics (Show Activity,
     /// Show Statistics).
+    /// The traces in the prefix's trace folder (Start Trace).
+    pub traces: Arc<crate::trace::Traces>,
     pub filing_activity: Arc<crate::xns::filing::activity::Activity>,
     /// Clearinghouse calls and credential checks.
     pub directory_counters: Arc<crate::xns::Counters>,
@@ -224,6 +226,7 @@ impl Server {
         let rbs = crate::rbs::Store::open(&prefix.path("rbs"))?;
         let gws = crate::gws::Store::open(&prefix.path("gws"))?;
         let cms = Arc::new(crate::cms::Store::open(&prefix.path("cms"))?);
+        let traces = Arc::new(crate::trace::Traces::open(&prefix.path("trace"))?);
         let s = Arc::new_cyclic(|me| Server {
             prefix,
             chs,
@@ -238,6 +241,7 @@ impl Server {
             rbs,
             gws,
             cms,
+            traces,
             filing_activity: Arc::default(),
             directory_counters: Arc::default(),
             ethernet: Arc::default(),
@@ -912,6 +916,7 @@ impl Server {
             server_object: server.clone(),
             drawer_policy: self.fs.policy(),
             filing_activity: Some(self.filing_activity.clone()),
+            traces: Some(self.traces.clone()),
             ethernet: Some(self.ethernet.clone()),
             client: Some(self.client.clone()),
             directory_counters: Some(self.directory_counters.clone()),
