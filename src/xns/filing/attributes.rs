@@ -50,6 +50,12 @@ pub fn interpreted(t: u32) -> bool {
 
 pub const T_UNSPECIFIED: u32 = 0;
 pub const T_DIRECTORY: u32 = 1;
+/// A file drawer: the type the SDS File Service gives each drawer it
+/// makes (fsadmin CreateFileDrawer), and the one GlobalView lists a
+/// volume's root for (List with type = 4098).
+pub const T_FILE_DRAWER: u32 = 0x1002;
+/// A volume's Desktops directory (fsadmin CreateDesktopsDirAttributes).
+pub const T_DESKTOPS: u32 = 0x1100;
 pub const T_TEXT: u32 = 2;
 pub const T_SERIALIZED: u32 = 3;
 

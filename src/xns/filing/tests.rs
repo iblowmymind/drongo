@@ -675,3 +675,38 @@ fn a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused() {
     // InsertionError [fileNotUnique].
     assert_eq!(aborted((f.0)(Ok(vec![3; 10]))), (10, vec![0, 1]));
 }
+
+/// GlobalView lists a volume's root with the filter type = 4098, and the
+/// SDS File Service gives each drawer that type and Desktops 4352
+/// (fsadmin CreateFileDrawer, CreateDesktopsDirAttributes): the drawers
+/// are listed and Desktops is not.  A folder inside a drawer stays a
+/// plain directory.
+#[test]
+fn a_volume_root_listed_for_file_drawers_shows_its_drawers_but_not_desktops() {
+    let base = std::env::temp_dir().join(format!("dunnock-filing-drawer-type-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&base);
+    let share = |drawer: &str| {
+        let dir = base.join(drawer);
+        std::fs::create_dir_all(&dir).unwrap();
+        Share { server: "Vol1:Dunnock:Xerox".into(), volume: drawer.into(), dir }
+    };
+    std::fs::create_dir_all(base.join("Fs1").join("Inner")).unwrap();
+    let ch = crate::xns::clearinghouse::tests::directory_with(&[("John Smith", "secret")], Offered { filing: true, ..Offered::default() });
+    let s = Arc::new(Service::new(Tree::new(vec![share("Desktops"), share("Fs1")]), ch));
+    let Outcome::Return(sess) = logon_to(&s, 5, "Vol1") else { panic!("logon") };
+    let mut w = Writer::default();
+    w.long(0).word(1).long(NAME);
+    // Scope: one filter, equal [type, 4098], no interpretation.
+    w.word(1).word(2).word(2).long(TYPE).word(2).long(T_FILE_DRAWER).word(0);
+    w.word(1).bytes(&sess);
+    let Outcome::ReturnWithBulk { bulk, .. } = s.call(5, 18, &w.done()) else { panic!("list") };
+    let mut r = Reader::new(&bulk);
+    assert_eq!(r.word().unwrap(), 1);
+    let names: Vec<Vec<u16>> = (0..r.word().unwrap()).map(|_| value(&read_sequence(&mut r).unwrap(), NAME)).collect();
+    assert_eq!(names, vec![string_value(b"Fs1")]);
+    let types: Vec<u32> = list(&s, 5, &sess, 0, &[TYPE]).iter().map(|a| read_long(&value(a, TYPE)).unwrap()).collect();
+    assert_eq!(types, vec![T_DESKTOPS, T_FILE_DRAWER]);
+    let fs1 = handle(open(&s, 5, &sess, 0, &[attr(NAME, string_value(b"Fs1"))]));
+    let inner: Vec<u32> = list(&s, 5, &sess, fs1, &[TYPE]).iter().map(|a| read_long(&value(a, TYPE)).unwrap()).collect();
+    assert_eq!(inner, vec![T_DIRECTORY]);
+}

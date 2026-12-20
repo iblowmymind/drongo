@@ -918,7 +918,12 @@ impl Service {
                 None => 0,
             }),
             SUBTREE_SIZE_LIMIT => m.and_then(|m| m.extra.get(&SUBTREE_SIZE_LIMIT).cloned()).unwrap_or_else(|| long_value(u32::MAX)),
-            TYPE => long_value(m.and_then(|m| m.file_type).unwrap_or(if is_dir { T_DIRECTORY } else { T_UNSPECIFIED })),
+            TYPE => long_value(m.and_then(|m| m.file_type).unwrap_or(match (n, c) {
+                (Node::In { rel, .. }, Some(c)) if rel.as_os_str().is_empty() && c.name().eq_ignore_ascii_case(crate::volumes::DESKTOPS.as_bytes()) => T_DESKTOPS,
+                (Node::In { rel, .. }, _) if rel.as_os_str().is_empty() => T_FILE_DRAWER,
+                _ if is_dir => T_DIRECTORY,
+                _ => T_UNSPECIFIED,
+            })),
             VERSION => vec![c.map_or(1, Child::version)],
             // A defaulted list is given expanded, still marked defaulted
             // (SDS ExpandDefaultedAccessListAttr).
