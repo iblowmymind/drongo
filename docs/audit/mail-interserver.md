@@ -61,3 +61,28 @@ The two stored objects' layout (`MSMessageMgt`, `ObjectStream`, `CopyTOC`, `Chec
 `MSQueue.DescribeSLName`, the error enumerations, `DoRemoteCreateMailbox`, version 2's layouts
 (`MSInterserverBC.DescribeArguments/Results`), and when a Mail Service forwards rather than
 delivers (`ForwardMsg`, `DoesRemoteWantOldVersion`).
+
+## The forwarded stream (read 2026-12-20, paused here)
+
+`ForwardMsg` (called from `MSQueueReaderImpl` with the queue entry's stream, just after
+`ReadSLHeader`, and an `ObjectStream` reader on the message object) sends, through `SendData`:
+the rest of the queue entry (its `SLName` records), one more `SLName` (the end marker), then
+the message object's bytes. The receiver (`ReceiveForwardedMsg`, `CopyStream`) makes two new
+objects (kind 20, the queue entry, and kind 1, the message), writes its own SL header into the
+first, deserializes `SLName` records from the stream into it until one whose first two words
+are zero, then copies the rest of the stream into the message object, and queues it (`Accept`).
+
+GVX Courier notes, by byte offset in the notes record (calibrated on RName, Recipient, Time,
+Boolean, MessageID): +8 site; +0x10 CARDINAL (site, n); +0x18 enumeration (site, n); +0x1c LONG
+CARDINAL (site, n); +0x24 BOOLEAN; +0x28 record (site, description); +0x2c choice tag; +0x38
+bytes (site, n); +0x3c sequence (site, element size, maximum, description); +0x44 disjoint data.
+
+- `SLHeaderDesc`: 12 bytes (0,0,0,0,0,2 as words; likely a version), the variant's tag (+0x2c),
+  MessageID, 4 bytes (+0xc), RName (+0x10), two LONG CARDINALs, a CARDINAL, an enumeration, a
+  BOOLEAN; when the tag is 0, an RName (+0x30) and a LONG CARDINAL (+0x38).
+- `DescribeSLName`: the tag (+0x10), a `MailTransportCourier` item 9 record, then by tag: 0 an
+  RName, 1 a LONG CARDINAL, 2 an enumeration.
+
+Resume at: what `MailTransportCourier` item 9 describes (its export in Common Software elf0,
+`XR_install_MailTransportCourierImpl`), then the message object's layout (`MSMessageMgt`,
+`ObjectStream`, `CopyTOC`, `CheckOutTOC`).
