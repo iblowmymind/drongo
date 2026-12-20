@@ -1677,3 +1677,20 @@ fn create_and_copy_refuse_a_null_directory_and_create_takes_its_controls_after_i
     w.word(0).bytes(&sess);
     assert_eq!(aborted(s.call(5, 10, &w.done())), (9, vec![0, 1]));
 }
+
+#[test]
+fn move_to_a_file_is_directory_required_before_the_file_is_in_use() {
+    let (s, _dir) = service("moveorder");
+    let sess = session(&s, 5);
+    let other = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let f = store(&s, 5, &sess, d, &[attr(NAME, string_value(b"Memo"))], b"m");
+    let g = store(&s, 5, &sess, d, &[attr(NAME, string_value(b"Note"))], b"n");
+    let od = drawer(&s, 5, &other);
+    handle(open(&s, 5, &other, od, &[attr(NAME, string_value(b"Memo"))]));
+    let mut w = Writer::default();
+    w.long(f).long(g);
+    write_sequence(&mut w, &[]);
+    w.bytes(&sess);
+    assert_eq!(aborted(s.call(5, 11, &w.done())), (9, vec![0, 2]), "HandleError [directoryRequired] first (SDS FS_Move)");
+}

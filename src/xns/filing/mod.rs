@@ -1846,10 +1846,12 @@ impl Service {
                 let s = session!();
                 try_!(forbidden::check(forbidden::COPY, &attrs));
                 let n = try_!(self.handle(h, s, false));
+                // SDS FS_Move: the destination must be a directory before
+                // the file's use by others is looked at.
+                let d = try_!(self.directory(dest, s));
                 if self.in_use(&n, s) {
                     return Ok(Err(Fail::Access(AccessProblem::FileInUse)));
                 }
-                let d = try_!(self.directory(dest, s));
                 try_!(self.effective(dest, &d, s, crate::volumes::rights::ADD));
                 try_!(self.effective(h, &n, s, crate::volumes::rights::READ | crate::volumes::rights::WRITE));
                 if let Some(p) = self.tree.parent(&n) {
