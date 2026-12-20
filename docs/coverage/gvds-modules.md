@@ -4,12 +4,12 @@ Every module of the SDS 14 GVDS applications (the Services Mesa code ported to G
 
 Status: **open** (not yet read), **read** (read, behaviour noted in COVERAGE.md), **checked** (Drongo matches it, with a test), **n/a** (GlobalView, UNIX or storage internals Drongo has no need of).
 
-## Clearinghouse Service (7/44)
+## Clearinghouse Service (9/44)
 
 | Module | Procedures | Status |
 |---|---|---|
 | AuthRemoteProgramImpl | 18 | checked (internal to Courier CallProblem (GenerateCallError)) |
-| AuthServerOpsImpl | 34 | read (credentials lifetime from AuthInternal (86400 s)) |
+| AuthServerOpsImpl | 34 | checked (CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s) |
 | CHADC | 34 | checked (update order: arguments and lookups before rights; illegal properties (this commit)) |
 | CHAdminAImpl | 64 | **open** |
 | CHAdminBImpl | 19 | **open** |
@@ -20,7 +20,7 @@ Status: **open** (not yet read), **read** (read, behaviour noted in COVERAGE.md)
 | CHDomainAccessImpl | 26 | **open** |
 | CHEntryConvertImpl | 3 | checked (old property numbers for ListObjects and RetrieveItem; old value layouts rebuilt (27/28/54 passed as new)) |
 | CHIntentionImpl | 30 | **open** |
-| CHIsMemberClosureImpl | 30 | **open** |
+| CHIsMemberClosureImpl | 30 | checked (breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)) |
 | CHLogImpl | 6 | **open** |
 | CHMailer | 26 | **open** |
 | CHMiscPolicyControls | 6 | **open** |

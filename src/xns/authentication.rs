@@ -520,12 +520,23 @@ fn serve(dir: &Directory, procedure: u16, r: &mut Reader) -> Result<Outcome, Mal
             let nonce = r.long()?;
             strong_credentials(dir, &initiator, &recipient, nonce)
         }
+        // CheckSimpleCredentials (SDS 14 `AuthServerOpsImpl`): the key
+        // store's failure to find a simple key is CallError
+        // [simpleKeyDoesNotExist, initiator]; a wrong password is FALSE.
         2 => match Credentials::read(r)? {
             Credentials::Strong { .. } => auth_error(Problem::InappropriateCredentials),
-            c @ Credentials::Simple { .. } => match check(dir, &c) {
-                Ok(_) => Outcome::Return(Writer::default().bool(true).done()),
-                Err(p) => auth_error(p),
-            },
+            Credentials::Simple { name, verifier } => {
+                let n = dir.db.complete(&name);
+                let Some(key) = dir.db.simple_key(&n) else {
+                    dir.counters.credentials_refused.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                    dir.counters.refusals.tell(&format!("Simple credentials of {n} were checked: {n} has no simple key."));
+                    return Ok(call_error(CallProblem::SimpleKeyDoesNotExist, WhichArg::Initiator));
+                };
+                let ok = verifier == Some(key);
+                let counter = if ok { &dir.counters.credentials_accepted } else { &dir.counters.credentials_refused };
+                counter.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                Outcome::Return(Writer::default().bool(ok).done())
+            }
         },
         // CreateStrongKey, ChangeStrongKey, DeleteStrongKey; CreateSimpleKey,
         // ChangeSimpleKey, DeleteSimpleKey.

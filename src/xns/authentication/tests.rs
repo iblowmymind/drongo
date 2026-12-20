@@ -262,3 +262,25 @@ fn this_server_makes_its_own_strong_credentials_for_a_server_whose_key_it_keeps(
     assert_eq!(check(&dir, &c).unwrap().name, Some(me), "the recipient opens them as from the initiator");
     assert_eq!(own_credentials(&dir.db, &dir.server, &Name::new("Nowhere", "Dunnock", "Xerox"), dir.address.host, 0), None);
 }
+
+/// SDS 14 GVDS `AuthServerOpsImpl.CheckSimpleCredentials`: strong
+/// credentials are inappropriateCredentials; the user's simple key comes
+/// from `KeyStoreImpl.GetInitiatorsSimpleKey`, whose failure (no such
+/// user, no simple key) is CallError [simpleKeyDoesNotExist, initiator]
+/// (`RaiseCallError` with argument 1, mapped by `GenerateCallError`);
+/// otherwise the answer is whether the verifier is that key: a wrong
+/// password is FALSE, not an error.
+#[test]
+fn check_simple_credentials_answers_false_for_a_wrong_password_and_an_error_for_no_key() {
+    let dir = directory();
+    let check = |c: &Credentials| {
+        let mut w = Writer::default();
+        put(&mut w, c);
+        call(&dir, 2, 2, &w.done())
+    };
+    assert_eq!(check(&simple("John Smith", "secret")), Outcome::Return(Writer::default().bool(true).done()));
+    assert_eq!(check(&simple("John Smith", "wrong")), Outcome::Return(Writer::default().bool(false).done()));
+    assert_eq!(check(&simple("Nobody", "secret")), call_error(CallProblem::SimpleKeyDoesNotExist, WhichArg::Initiator));
+    assert_eq!(check(&Credentials::Simple { name: Name::default(), verifier: None }), call_error(CallProblem::SimpleKeyDoesNotExist, WhichArg::Initiator), "nobody's simple credentials name no key");
+    assert_eq!(check(&strong(&dir, "John Smith", "secret", 0)), auth_error(Problem::InappropriateCredentials));
+}

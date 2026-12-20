@@ -140,3 +140,23 @@ fn deleting_the_last_domain_takes_its_organization_and_objects() {
     assert!(!d.organization_exists("Drongo"));
     assert!(d.organizations("*").unwrap().is_empty());
 }
+
+/// SDS 14 GVDS `CHIsMemberClosureImpl.IsMemberClosure` looks into every
+/// member group once, breadth first through its name tree, with no limit
+/// on how many: a member 80 groups down is found.
+#[test]
+fn is_member_finds_a_member_however_deep_the_groups_nest() {
+    let d = db();
+    d.create_object(&n("Tom Sawyer")).unwrap();
+    for i in 0..80 {
+        d.create_object(&n(&format!("G{i}"))).unwrap();
+    }
+    for i in 0..80 {
+        let member = if i == 79 { n("Tom Sawyer") } else { n(&format!("G{}", i + 1)) };
+        d.add_group(&n(&format!("G{i}")), property::MEMBERS, &[member]).unwrap();
+    }
+    // A loop back to the top does not stop the search.
+    d.add_member(&n("G40"), property::MEMBERS, &n("G0")).unwrap();
+    assert!(d.is_member(&n("G0"), property::MEMBERS, property::MEMBERS, &n("Tom Sawyer")).unwrap().0);
+    assert!(!d.is_member(&n("G0"), property::MEMBERS, property::MEMBERS, &n("Huck Finn")).unwrap().0);
+}

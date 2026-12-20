@@ -842,21 +842,27 @@ impl Database {
         Ok((is, f.name))
     }
 
+    /// SDS 14 GVDS `CHIsMemberClosureImpl`: breadth first, each member
+    /// matched as a pattern (`ProcessChild`), then each member with no
+    /// wildcard in any part (`ThereAreWildcardsIn`) looked into once
+    /// (the name tree), however many there are; a member that is not a
+    /// group, or not there, is passed over.
     fn in_group(&self, members: &[Name], secondary: u32, who: &Name, seen: &mut Vec<Name>) -> bool {
-        if members.iter().any(|m| covers(m, who)) {
-            return true;
-        }
-        if secondary == property::ALL || secondary == u32::MAX {
-            return false;
-        }
-        for m in members {
-            if m.object.contains('*') || seen.iter().any(|s| s.same(m)) || seen.len() > 64 {
+        let mut queue: std::collections::VecDeque<Vec<Name>> = std::collections::VecDeque::from([members.to_vec()]);
+        while let Some(members) = queue.pop_front() {
+            if members.iter().any(|m| covers(m, who)) {
+                return true;
+            }
+            if secondary == property::ALL || secondary == u32::MAX {
                 continue;
             }
-            seen.push(m.clone());
-            if let Ok((_, inner)) = self.retrieve_members(m, secondary) {
-                if self.in_group(&inner, secondary, who, seen) {
-                    return true;
+            for m in members {
+                if [&m.organization, &m.domain, &m.object].iter().any(|p| p.contains('*')) || seen.iter().any(|s| s.same(&m)) {
+                    continue;
+                }
+                seen.push(m.clone());
+                if let Ok((_, inner)) = self.retrieve_members(&m, secondary) {
+                    queue.push_back(inner);
                 }
             }
         }

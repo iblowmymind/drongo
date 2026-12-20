@@ -4,12 +4,12 @@ Every module of the Services 11.2 configurations (697 modules), by service: the 
 
 Status: **open** (not yet read), **read** (disassembly read, behaviour noted in COVERAGE.md), **checked** (Drongo matches it, with a test), **n/a** (hardware or Pilot internals Drongo has no need of).
 
-## Authentication (2/4)
+## Authentication (3/4)
 
 | Module | Configuration | Entries | Drongo | Status |
 |---|---|---|---|---|
 | AuthRemoteProgramImpl | DistSvcConfig/AuthServer | 19 | src/xns/authentication.rs | checked (internal to Courier CallProblem (GenerateCallError)) |
-| AuthServerOpsImpl | DistSvcConfig/AuthServer | 35 | src/xns/authentication.rs | read (credentials lifetime from AuthInternal (86400 s)) |
+| AuthServerOpsImpl | DistSvcConfig/AuthServer | 35 | src/xns/authentication.rs | checked (CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s) |
 | KeyStoreImpl | DistSvcConfig/AuthServer | 28 | src/xns/authentication.rs | checked (key procedures' CallErrors (SDS 14 GVDS RaiseCallError)) |
 | SharedKeysKeysImpl | DistSvcConfig/AuthServer | 1 | src/xns/authentication.rs | **open** |
 
@@ -23,7 +23,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | FloppyImplPublicC | ServicesBaseConfig/FloppyImpl | 16 | src/floppy.rs | **open** |
 | FloppyImplPublicD | ServicesBaseConfig/FloppyImpl | 9 | src/floppy.rs | **open** |
 
-## Clearinghouse (5/71)
+## Clearinghouse (6/71)
 
 | Module | Configuration | Entries | Drongo | Status |
 |---|---|---|---|---|
@@ -39,7 +39,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | CHDomainAccessImpl | DistSvcConfig/CHServer | 26 | src/chs, src/xns/clearinghouse.rs | **open** |
 | CHEntryConvertImpl | DistSvcConfig/RestartAndOrConvertDB | 18 | src/chs (SQLite) | checked (old property numbers for ListObjects and RetrieveItem; old value layouts rebuilt (27/28/54 passed as new)) |
 | CHIntentionImpl | DistSvcConfig/CHServer | 31 | src/chs, src/xns/clearinghouse.rs | **open** |
-| CHIsMemberClosureImpl | DistSvcConfig/CHServer | 30 | src/chs, src/xns/clearinghouse.rs | **open** |
+| CHIsMemberClosureImpl | DistSvcConfig/CHServer | 30 | src/chs, src/xns/clearinghouse.rs | checked (breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)) |
 | CHLogImpl | DistSvcConfig/CHServer | 8 | src/chs, src/xns/clearinghouse.rs | **open** |
 | CHMailer | DistSvcConfig/CHServer | 25 | src/chs, src/xns/clearinghouse.rs | **open** |
 | CHMiscPolicyControls | DistSvcConfig/CHServer | 6 | src/chs, src/xns/clearinghouse.rs | **open** |

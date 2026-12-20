@@ -113,3 +113,5 @@ SiemensHostSvcUtilitiesImpl	checked	siemens9750HostData 20003 layout
 FujiHostSvcUserInterfaceImpl	checked	Fujitsu/Hitachi/NEC/Univac host commands
 FujiHostSvcUtilitiesImpl	checked	types 10029-10032, property 60
 ECSOperatorCommandImpl4	checked	Show RS232C Port Statistics
+CHIsMemberClosureImpl	checked	breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
+AuthServerOpsImpl	checked	CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
