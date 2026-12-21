@@ -24,6 +24,7 @@
 //! Boot Preset writes entries from the catalogue in `presets/`.
 
 pub mod presets;
+pub mod requests;
 
 use crate::BootFile;
 use std::collections::HashSet;
@@ -135,6 +136,8 @@ pub struct Stats {
     pub microcode_requested: AtomicU64,
     pub microcode_sent: AtomicU64,
     microcode: Mutex<HashSet<(bool, u64)>>,
+    /// Each request heard, with what became of it.
+    pub requests: requests::Requests,
 }
 
 impl Stats {

@@ -211,6 +211,7 @@ pub static METHODS: &[Method] = &[
     m("irs.circuit.stop", Scope::Operate, "Stop a circuit {id}.", irs_circuit_stop),
     m("boot.files", Scope::Read, "Boot mappings from the profile, resolved against the File Service.", boot_files),
     m("boot.statistics", Scope::Read, "Boot and microcode requests.", boot_statistics),
+    m("boot.requests", Scope::Read, "The boot requests heard, newest first {number?, xns?, limit? (500)}: who asked, for which number and file, and the result (sent, noMapping, fileMissing, serviceOff, failed).", boot_requests),
     m("boot.presets", Scope::Read, "The boot presets: the sets of boot files each kind of machine needs.", boot_presets),
     m("boot.preset.files", Scope::Read, "A preset's mappings {id, volume?} (its files on that volume, or on those it names): whether each file is on the File Service, what its number is mapped to now, and where the file can be had.", boot_preset_files),
     m("boot.preset.add", Scope::Admin, "Add a preset's mappings {id, volume?}, replacing those with the same numbers.", boot_preset_add),
@@ -1154,6 +1155,25 @@ fn boot_statistics(c: &Call) -> Result<Value, Fault> {
     use std::sync::atomic::Ordering::Relaxed;
     let s = &c.server.boot.stats;
     Ok(json!({"bootRequested": s.boot_requested.load(Relaxed), "bootSent": s.boot_sent.load(Relaxed), "microcodeRequested": s.microcode_requested.load(Relaxed), "microcodeSent": s.microcode_sent.load(Relaxed)}))
+}
+
+fn boot_requests(c: &Call) -> Result<Value, Fault> {
+    use crate::boot_service::requests::{Asker, KEPT};
+    let number = c.number("number")?;
+    let xns = c.flag("xns")?;
+    let limit = c.number("limit")?.map_or(500, |n| usize::try_from(n).unwrap_or(KEPT));
+    let registered = c.server.chs.items(property::ADDRESS_LIST).unwrap_or_default();
+    let name = |host: [u8; 6]| registered.iter().find(|(_, item)| crate::xns::client::clearinghouse::read_addresses(item).iter().any(|a| a.host == host)).map(|(n, _)| n.to_string());
+    let requests = c.server.boot.stats.requests.newest().into_iter().filter(|r| number.is_none_or(|n| r.number == n) && xns.is_none_or(|x| r.xns == x)).take(limit);
+    Ok(requests
+        .map(|r| {
+            let (from, name) = match r.from {
+                Asker::Xns(host) => (format::processor(host), name(host)),
+                Asker::Pup { net, host } => (format!("{net:o}#{host:o}#"), None),
+            };
+            json!({"first": r.first, "last": r.last, "count": r.count, "from": from, "name": name, "xns": r.xns, "number": r.number, "file": r.file, "result": r.outcome.code()})
+        })
+        .collect())
 }
 
 // --- Tokens ---

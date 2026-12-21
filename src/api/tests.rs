@@ -1058,3 +1058,24 @@ fn a_volume_is_backed_up_to_archives_on_the_server_and_restored_through_the_api(
     assert!(refusal(call(&s, &admin, "fs.backup.stop", json!({"volume": "Vol"}))).contains("not running"));
     let _ = std::fs::remove_dir_all(&to);
 }
+
+#[test]
+fn boot_requests_say_who_asked_for_which_file_and_what_became_of_it() {
+    use crate::boot_service::requests::{Asker, Outcome};
+    let s = server("bootrequests");
+    let reader = token(&s, "Reader", Scope::Read);
+    let dove = [2, 0x60, 0x8c, 1, 2, 3];
+    let w = crate::chs::Name::new("Marten", "Drongo", "Xerox");
+    crate::xns::add_workstation(&s.chs, &w, "").unwrap();
+    s.chs.set_item(&w, crate::chs::property::ADDRESS_LIST, &crate::xns::address_item(crate::xns::idp::Addr { net: [0, 0, 0, 1], host: dove, socket: 0 })).unwrap();
+    let r = &s.boot.stats.requests;
+    r.note(Asker::Xns(dove), true, 0xAA00_0800, Some("[Slate]<Boot>EtherInitialDove.db"), Outcome::Sent);
+    r.note(Asker::Pup { net: 5, host: 0o146 }, false, 0o3425, None, Outcome::NoMapping);
+    r.note(Asker::Pup { net: 5, host: 0o146 }, false, 0o3425, None, Outcome::NoMapping);
+    let v = call(&s, &reader, "boot.requests", json!({}));
+    let v = v["result"].as_array().unwrap();
+    assert_eq!((v.len(), &v[0]["from"], &v[0]["count"], &v[0]["result"]), (2, &json!("5#146#"), &json!(2), &json!("noMapping")));
+    assert_eq!((&v[1]["name"], &v[1]["result"]), (&json!("Marten:Drongo:Xerox"), &json!("sent")));
+    let one = call(&s, &reader, "boot.requests", json!({"number": 0o3425, "xns": false}));
+    assert_eq!(one["result"].as_array().unwrap().len(), 1, "{one}");
+}
