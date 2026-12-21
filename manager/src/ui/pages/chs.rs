@@ -5,7 +5,7 @@
 use super::super::grid::{Col, Grid, ROW};
 use super::super::kit::{self, Fetch, Here, Sort};
 use super::super::{frame, style, widgets};
-use crate::model::{ChObject, Domain, Found, Property, Reach, Rights, SearchPage};
+use crate::model::{ChObject, Domain, Found, Property, Reach, Rights, SearchPage, Workstation};
 use crate::saved::Search;
 use eframe::egui::{self, RichText};
 use serde_json::{json, Value};
@@ -42,6 +42,7 @@ pub const PROPERTIES: &[(u32, &str)] = &[
     (20001, t_id!("chs-property-rs232c-data")),
     (20101, t_id!("chs-property-user-password")),
     (30005, t_id!("chs-property-associated-workstation")),
+    (0x4452_0001, t_id!("chs-property-workarounds")),
 ];
 
 pub fn property_name(n: u32) -> String {
@@ -57,6 +58,7 @@ const TABS: usize = 6;
 const FILE_SERVICE: &str = "File Service";
 const GROUP: &str = "Group";
 const USER: &str = "User";
+const WORKSTATION: &str = "Workstation";
 
 /// The objects of a kind, as a tab names them.
 fn kind_title(kind: &str) -> String {
@@ -311,11 +313,33 @@ struct Finder {
 struct Edit {
     description: String,
     home: String,
+    /// A workstation's: which machine it is, and its workarounds.
+    processor: String,
+    workarounds: BTreeSet<String>,
 }
 
 impl Edit {
-    fn of(o: &ChObject) -> Edit {
-        Edit { description: o.description.clone().unwrap_or_default(), home: o.home.clone().unwrap_or_default() }
+    fn of(o: &ChObject, machine: Option<&Workstation>) -> Edit {
+        Edit {
+            description: o.description.clone().unwrap_or_default(),
+            home: o.home.clone().unwrap_or_default(),
+            processor: machine.and_then(|m| m.processor.clone()).unwrap_or_default(),
+            workarounds: machine.iter().flat_map(|m| m.workarounds.iter().cloned()).collect(),
+        }
+    }
+
+    /// Workarounds are for the machine with the processor number given.
+    fn complete(&self) -> bool {
+        self.workarounds.is_empty() || !self.processor.trim().is_empty()
+    }
+
+    /// What `chs.workstation.set` is sent, if anything of it changed.
+    fn machine(&self, was: &Edit, name: &str) -> Option<Value> {
+        let processor = self.processor.trim();
+        (processor != was.processor || self.workarounds != was.workarounds).then(|| {
+            let processor = if processor.is_empty() { Value::Null } else { json!(processor) };
+            json!({"name": name, "processor": processor, "workarounds": self.workarounds})
+        })
     }
 }
 
@@ -340,7 +364,11 @@ pub struct State {
     selected: Option<String>,
     object: Fetch<ChObject>,
     reach: Fetch<Reach>,
-    /// The object `object` and `reach` are of.
+    /// The object's machine, when it is a workstation.
+    machine: Fetch<Workstation>,
+    /// The workarounds there are.
+    workarounds: Fetch<Vec<String>>,
+    /// The object `object`, `reach` and `machine` are of.
     of: Option<String>,
     /// The form as the server had it, and as edited.
     was: Option<Edit>,
@@ -379,6 +407,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         st.found.expire();
         st.object.expire();
         st.reach.expire();
+        st.machine.expire();
     }
     let line = style::line(ui.visuals());
     let top = ui.cursor().top();
@@ -732,6 +761,7 @@ fn object_pane(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     if st.of.as_ref() != Some(&name) {
         st.object = Fetch::default();
         st.reach = Fetch::default();
+        st.machine = Fetch::default();
         st.was = None;
         st.member = None;
         st.of = Some(name.clone());
@@ -739,15 +769,19 @@ fn object_pane(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     st.object.keep_fresh(here.conn, "chs.object", json!({"name": name}), Duration::from_secs(15));
     st.reach.keep_fresh(here.conn, "chs.reach", json!({"name": name}), Duration::from_secs(60));
     let object = st.object.ok().cloned();
+    if object.as_ref().is_some_and(|o| o.kind.as_deref() == Some(WORKSTATION)) && here.may("chs.workstation") {
+        st.machine.keep_fresh(here.conn, "chs.workstation", json!({"name": name}), Duration::from_secs(15));
+        st.workarounds.keep_fresh(here.conn, "chs.workarounds", json!({}), Duration::from_secs(300));
+    }
     if let Some(o) = &object {
-        let now = Edit::of(o);
+        let now = Edit::of(o, st.machine.ok());
         if st.was.as_ref() != Some(&now) {
             st.edit = now.clone();
             st.was = Some(now);
         }
     }
     let changed = st.was.as_ref().is_some_and(|w| *w != st.edit);
-    match frame::band(ui, &name, |ui| frame::revert_save(ui, changed, true)) {
+    match frame::band(ui, &name, |ui| frame::revert_save(ui, changed, st.edit.complete())) {
         Some(frame::Edited::Revert) => st.edit = st.was.clone().unwrap_or_default(),
         Some(frame::Edited::Save) => save(here, st, &name),
         None => {}
@@ -774,6 +808,9 @@ fn save(here: &mut Here, st: &mut State, name: &str) {
     if home != was.home {
         here.change(t!("chs-changed-home", name = name), "chs.home.set", json!({"name": name, "fileService": home}));
     }
+    if let Some(params) = st.edit.machine(&was, name) {
+        here.change(t!("chs-changed-workstation", name = name), "chs.workstation.set", params);
+    }
     st.was = None;
     st.reread = true;
 }
@@ -797,6 +834,30 @@ fn object_form(ui: &mut egui::Ui, here: &mut Here, st: &mut State, o: &ChObject)
                 ui.add_enabled_ui(here.may("chs.home.set"), |ui| find_field(ui, here, &mut st.finder, &mut st.edit.home, width, FILE_SERVICE));
             });
         }
+        if st.machine.ok().is_some() {
+            let may = here.may("chs.workstation.set");
+            widgets::row(ui, &t!("chs-processor-label"), |ui| ui.add_enabled(may, widgets::text_edit(&mut st.edit.processor).desired_width(width.min(200.))));
+            widgets::row(ui, &t!("chs-workarounds-label"), |ui| {
+                ui.vertical(|ui| {
+                    for w in st.workarounds.ok().into_iter().flatten() {
+                        let mut on = st.edit.workarounds.contains(w);
+                        // One on can always be turned off.
+                        let can = may && (on || !st.edit.processor.trim().is_empty());
+                        let mut r = ui.add_enabled(can, egui::Checkbox::new(&mut on, w));
+                        if let Some(what) = workaround_text(w) {
+                            r = r.on_hover_text(&what).on_disabled_hover_text(what);
+                        }
+                        if r.changed() {
+                            if on {
+                                st.edit.workarounds.insert(w.clone());
+                            } else {
+                                st.edit.workarounds.remove(w);
+                            }
+                        }
+                    }
+                });
+            });
+        }
         if user || o.password {
             widgets::row(ui, &t!("chs-password-label"), |ui| {
                 if here.button(ui, "chs.password.set", &if o.password { t!("chs-change-button") } else { t!("chs-set-button") }) {
@@ -814,6 +875,11 @@ fn object_form(ui: &mut egui::Ui, here: &mut Here, st: &mut State, o: &ChObject)
             }
         });
     });
+}
+
+/// What a workaround does, for those the manager knows.
+fn workaround_text(name: &str) -> Option<String> {
+    (name == "Hide Clearinghouse").then(|| t!("chs-workaround-hide-clearinghouse"))
 }
 
 /// The members of a group, if the object is one.
@@ -1270,5 +1336,19 @@ mod tests {
             assert_eq!(f(kind, name, target).request(&qualify).map(|(_, p)| p), Ok(want), "{kind:?}");
         }
         assert!(f(Kind::Member, "Alice", "").request(&qualify).is_err());
+    }
+
+    #[test]
+    fn a_workstations_machine_is_sent_only_when_changed_and_workarounds_only_with_a_processor_number() {
+        let was = Edit { processor: "00-00-00-00-50-7D".into(), ..Edit::default() };
+        let mut e = Edit { description: "Lab 1100".into(), ..was.clone() };
+        assert_eq!(e.machine(&was, "Dolphin"), None);
+        e.workarounds.insert("Hide Clearinghouse".into());
+        assert_eq!(e.machine(&was, "Dolphin"), Some(json!({"name": "Dolphin", "processor": "00-00-00-00-50-7D", "workarounds": ["Hide Clearinghouse"]})));
+        assert!(e.complete());
+        e.processor.clear();
+        assert!(!e.complete(), "nothing says which machine");
+        e.workarounds.clear();
+        assert_eq!(e.machine(&was, "Dolphin"), Some(json!({"name": "Dolphin", "processor": null, "workarounds": []})));
     }
 }

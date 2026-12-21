@@ -173,6 +173,14 @@ pub struct ChObject {
     pub password: bool,
 }
 
+/// `chs.workstation`: which machine a workstation is, and what the
+/// services do differently for it.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
+pub struct Workstation {
+    pub processor: Option<String>,
+    pub workarounds: Vec<String>,
+}
+
 /// A volume's state (`fs.volumes`).
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
 pub enum VolumeState {

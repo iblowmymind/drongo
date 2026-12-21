@@ -31,6 +31,7 @@ chs-property-user-data = User Data
 chs-property-rs232c-data = RS-232-C Data
 chs-property-user-password = User Password
 chs-property-associated-workstation = Associated Workstation
+chs-property-workarounds = Workarounds
 # A property with no well-known name; $number is its number.
 chs-property-unknown = Property { $number }
 # In the property menu: $name is the property's name, $number its number.
@@ -96,6 +97,7 @@ chs-deleted-object = Deleted { $name }
 chs-deleted-property = Deleted { $property } from { $name }
 chs-set-password-done = Set the password of { $name }
 chs-changed-description = Changed the description of { $name }
+chs-changed-workstation = Changed workstation { $name }
 chs-changed-home = Changed the home File Service of { $name }
 # $property is the property's name.
 chs-set-property-done = Set { $property } of { $name }
@@ -151,6 +153,9 @@ chs-description-label = Description
 chs-change-button = Change…
 chs-set-button = Set…
 chs-home-label = Home File Service
+chs-processor-label = Processor Number
+chs-workarounds-label = Workarounds
+chs-workaround-hide-clearinghouse = This machine's searches for a Clearinghouse are not answered. For Tajo 11 on a Dolphin.
 chs-password-label = Password
 chs-aliases-title = Aliases
 chs-members-title = Members
