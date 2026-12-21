@@ -12,6 +12,8 @@
 //! type unspecified, dated by its modification time, and its file ID comes
 //! from its place, so nothing is written until a client changes it.
 
+use super::attributes::POSITION;
+use super::position;
 use crate::store::Share;
 use std::collections::BTreeMap;
 use std::io;
@@ -67,10 +69,19 @@ pub struct Meta {
     pub modified_by: Option<User>,
     pub read_by: Option<User>,
     pub temporary: bool,
-    /// Insertion order, for directories ordered by position.
-    pub seq: Option<u32>,
     /// Attributes kept as the client gave them, by type.
     pub extra: BTreeMap<u32, Vec<u16>>,
+}
+
+impl Meta {
+    /// Take a position (a Position attribute's value), or have none until
+    /// the directory gives it one.
+    pub fn stand(&mut self, position: Option<Vec<u16>>) {
+        match position {
+            Some(p) => self.extra.insert(POSITION, p),
+            None => self.extra.remove(&POSITION),
+        };
+    }
 }
 
 /// A directory's sidecar: its children's metadata by host name.
@@ -152,7 +163,6 @@ pub fn parse_sidecar(text: &str) -> Sidecar {
                 "modifiedBy" => m.modified_by = parse_user(v),
                 "readBy" => m.read_by = parse_user(v),
                 "temporary" => m.temporary = v == "1",
-                "seq" => m.seq = num(),
                 _ => {
                     if let (Some(t), Some(w)) = (k.strip_prefix("attr.").and_then(|t| t.parse().ok()), parse_words(v)) {
                         m.extra.insert(t, w);
@@ -184,7 +194,7 @@ pub fn format_sidecar(s: &Sidecar) -> String {
         if let Some(v) = m.version {
             f("version", v.to_string());
         }
-        for (k, v) in [("type", m.file_type), ("createdOn", m.created_on), ("modifiedOn", m.modified_on), ("readOn", m.read_on), ("seq", m.seq)] {
+        for (k, v) in [("type", m.file_type), ("createdOn", m.created_on), ("modifiedOn", m.modified_on), ("readOn", m.read_on)] {
             if let Some(v) = v {
                 f(k, v.to_string());
             }
@@ -266,6 +276,10 @@ impl Child {
     }
     pub fn version(&self) -> u16 {
         self.meta.version.unwrap_or(1)
+    }
+    /// Its position's words, once it has one.
+    pub fn position(&self) -> Option<&[u16]> {
+        self.meta.extra.get(&POSITION).and_then(|v| position::words(v))
     }
 }
 
@@ -538,7 +552,6 @@ mod tests {
         m.created_by = Some(["Xerox".into(), "Dunnock".into(), "John Smith".into()]);
         m.created_on = Some(2_700_000_000);
         m.temporary = true;
-        m.seq = Some(7);
         m.extra.insert(4938, vec![1, 0xffff]);
         s.insert("Letters%3A 1986".into(), m);
         assert_eq!(parse_sidecar(&format_sidecar(&s)), s);

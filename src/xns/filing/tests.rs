@@ -154,7 +154,7 @@ fn logon_takes_each_versions_credentials_and_refuses_a_wrong_password() {
         assert!(matches!(logon(&s, v, "secret"), Outcome::Return(_)), "version {v}");
         let refused = logon(&s, v, "wrong");
         let Outcome::Abort { error, args } = refused else { panic!("{refused:?}") };
-        assert_eq!((error, args[..2].to_vec()), (7, vec![0, 1]), "AuthenticationError verifierInvalid, version {v}");
+        assert_eq!((error, args[..2].to_vec()), (7, vec![0, 0]), "AuthenticationError credentialsInvalid, version {v}");
         assert_eq!(args.len(), if v >= 6 { 4 } else { 2 }, "version 6 adds the secondary type");
     }
     assert_eq!(s.call(3, 0, &[]), Outcome::Reject(Reject::NoSuchVersion { low: 4, high: 6 }));
@@ -1294,6 +1294,151 @@ fn a_serialized_file_carries_the_sds_attributes_in_their_order_and_is_read_by_se
 }
 
 #[test]
+fn a_folder_nobody_ordered_is_by_name_and_serializes_an_interpreted_ordering_without_its_interpretation() {
+    let (s, dir) = service("ordering");
+    std::fs::create_dir(dir.join("Plain")).unwrap();
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let plain = handle(open(&s, 5, &sess, d, &[attr(NAME, string_value(b"Plain"))]));
+    assert_eq!(value(&get_attributes(&s, 5, &sess, plain, &[ORDERING]), ORDERING), [0, 9, 1, 0], "SDS FS_defaultOrdering");
+    let by = |key, interpretation| Order { key, ascending: false, interpretation }.value();
+    for (key, given, carried) in [(CREATED_ON, Interpretation::Time, Interpretation::None), (4938, Interpretation::Cardinal, Interpretation::Cardinal)] {
+        returned(change_attributes(&s, 5, &sess, plain, &[attr(ORDERING, by(key, given))]));
+        let mut w = Writer::default();
+        w.long(plain).word(1).bytes(&sess);
+        let Some(bulk) = sent(s.call(5, 15, &w.done())) else { panic!("serialize") };
+        let mut r = Reader::new(&bulk);
+        assert_eq!(r.long().unwrap(), 3);
+        assert_eq!(value(&read_sequence(&mut r).unwrap(), ORDERING), by(key, carried), "ordered by {key}");
+    }
+}
+
+/// A directory's names in the order it lists them, and their positions.
+fn standing(s: &Arc<Service>, sess: &[u8], dir: u32) -> Vec<(String, Vec<u16>)> {
+    list(s, 5, sess, dir, &[NAME, POSITION]).iter().map(|a| (String::from_utf8(read_string(&value(a, NAME)).unwrap()).unwrap(), value(a, POSITION))).collect()
+}
+
+fn names(standing: &[(String, Vec<u16>)]) -> Vec<&str> {
+    standing.iter().map(|(n, _)| n.as_str()).collect()
+}
+
+fn folder(s: &Arc<Service>, sess: &[u8], dir: u32, name: &str, order: Order) -> u32 {
+    store(s, 5, sess, dir, &[attr(NAME, string_value(name.as_bytes())), attr(IS_DIRECTORY, bool_value(true)), attr(ORDERING, order.value())], b"")
+}
+
+const BY_POSITION: Order = Order { key: POSITION, ascending: true, interpretation: Interpretation::None };
+
+/// NSFile's DefaultPosition; SDS DuplicatePosition and GetMidPosition.
+#[test]
+fn a_folder_ordered_by_position_lists_files_as_they_came_and_where_they_are_put() {
+    let (s, _dir) = service("byposition");
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let f = folder(&s, &sess, d, "Mixed", BY_POSITION);
+    let put = |name: &str, more: &[Attribute]| {
+        let mut a = vec![attr(NAME, string_value(name.as_bytes()))];
+        a.extend_from_slice(more);
+        store(&s, 5, &sess, f, &a, b"x")
+    };
+    for name in ["cherry", "apple", "banana"] {
+        put(name, &[]);
+    }
+    let now = standing(&s, &sess, f);
+    assert_eq!(names(&now), ["cherry", "apple", "banana"]);
+    assert!(now.windows(2).all(|w| w[0].1[1..] < w[1].1[1..]), "{now:?}");
+    let fig = put("fig", &[attr(POSITION, now[0].1.clone())]);
+    assert_eq!(names(&standing(&s, &sess, f)), ["cherry", "fig", "apple", "banana"], "right after the file it names");
+    returned(change_attributes(&s, 5, &sess, fig, &[attr(POSITION, position::value(&position::LAST))]));
+    assert_eq!(names(&standing(&s, &sess, f)), ["cherry", "apple", "banana", "fig"]);
+    returned(change_attributes(&s, 5, &sess, fig, &[attr(POSITION, position::value(&position::FIRST))]));
+    assert_eq!(names(&standing(&s, &sess, f)), ["fig", "cherry", "apple", "banana"]);
+    returned(change_attributes(&s, 5, &sess, fig, &[attr(NAME, string_value(b"zucchini"))]));
+    assert_eq!(names(&standing(&s, &sess, f)), ["zucchini", "cherry", "apple", "banana"], "a rename stays where it was");
+
+    let newest = folder(&s, &sess, d, "Newest", Order { ascending: false, ..BY_POSITION });
+    for name in ["one", "two", "three"] {
+        store(&s, 5, &sess, newest, &[attr(NAME, string_value(name.as_bytes()))], b"x");
+    }
+    assert_eq!(names(&standing(&s, &sess, newest)), ["three", "two", "one"], "descending puts new files first");
+}
+
+/// SDS NewPositionForEntry and CheckPositionsInDir.
+#[test]
+fn positions_follow_the_folders_order_and_stay_put_when_a_file_comes_between() {
+    let (s, dir) = service("byname");
+    for name in ["b", "d", "f"] {
+        std::fs::write(dir.join(name), b"x").unwrap();
+    }
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let before = standing(&s, &sess, d);
+    assert_eq!(names(&before), ["b", "d", "f"]);
+    assert!(before.windows(2).all(|w| w[0].1[1..] < w[1].1[1..]), "{before:?}");
+    store(&s, 5, &sess, d, &[attr(NAME, string_value(b"c"))], b"x");
+    std::fs::write(dir.join("e"), b"x").unwrap();
+    let after = standing(&s, &sess, d);
+    assert_eq!(names(&after), ["b", "c", "d", "e", "f"]);
+    assert!(before.iter().all(|f| after.contains(f)), "a client part way through a listing goes on from where it was");
+    assert!(after.windows(2).all(|w| w[0].1[1..] < w[1].1[1..]), "{after:?}");
+    // From now on the order is by position, and it is the order it had.
+    let g = store(&s, 5, &sess, d, &[attr(NAME, string_value(b"a folder")), attr(IS_DIRECTORY, bool_value(true))], b"");
+    for name in ["z", "y", "x"] {
+        store(&s, 5, &sess, g, &[attr(NAME, string_value(name.as_bytes()))], b"x");
+    }
+    returned(change_attributes(&s, 5, &sess, g, &[attr(ORDERING, BY_POSITION.value())]));
+    store(&s, 5, &sess, g, &[attr(NAME, string_value(b"a"))], b"x");
+    assert_eq!(names(&standing(&s, &sess, g)), ["x", "y", "z", "a"]);
+}
+
+#[test]
+fn a_file_that_finds_no_room_at_the_end_of_a_folder_has_the_positions_spread_anew() {
+    let (s, dir) = service("manypositions");
+    std::fs::create_dir(dir.join("Many")).unwrap();
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let f = handle(open(&s, 5, &sess, d, &[attr(NAME, string_value(b"Many"))]));
+    returned(change_attributes(&s, 5, &sess, f, &[attr(ORDERING, BY_POSITION.value())]));
+    let node = s.handle(f, Reader::new(&sess).long().unwrap(), false).unwrap();
+    // As tight as it gets: the last file's position has no room after it.
+    let mut last = vec![0xffff; position::MAX_WORDS];
+    last[0] = 0xfffe;
+    std::fs::write(dir.join("Many/last"), b"x").unwrap();
+    let n = s.tree.child_node(&node, "last").unwrap();
+    let mut meta = s.tree.meta(&n);
+    meta.stand(Some(position::value(&last)));
+    s.tree.set_meta(&n, meta).unwrap();
+    store(&s, 5, &sess, f, &[attr(NAME, string_value(b"a new one"))], b"x");
+    let now = standing(&s, &sess, f);
+    assert_eq!(names(&now), ["last", "a new one"]);
+    assert!(now.iter().all(|(_, p)| p[0] == 1), "spread anew: {now:?}");
+}
+
+#[test]
+fn logon_of_a_user_with_no_simple_key_cannot_be_authenticated() {
+    let (s, _dir) = service("nokey");
+    let mut w = Writer::default();
+    Name::new("Dunnock", "Dunnock", "Xerox").write(&mut w);
+    w.word(0).words(&name_value("Nobody Here")).words(&[hash("secret")]);
+    assert_eq!(aborted(s.call(5, 0, &w.done())), (11, vec![0, 0]), "ServiceError [cannotAuthenticate]");
+}
+
+#[test]
+fn opening_past_the_last_handle_is_an_undefined_error_and_leaves_the_others_open() {
+    let (s, _dir) = service("handles");
+    let sess = session(&s, 5);
+    let first = drawer(&s, 5, &sess);
+    let refused = loop {
+        match open(&s, 5, &sess, 0, &[attr(NAME, string_value(b"Drawer"))]) {
+            Outcome::Return(_) => {}
+            o => break aborted(o),
+        }
+    };
+    assert_eq!(refused, (15, vec![3, 0]), "UndefinedError [1400B]");
+    assert_eq!(s.state.lock().unwrap().handles.len(), MAX_HANDLES);
+    get_attributes(&s, 5, &sess, first, &[NAME]);
+}
+
+#[test]
 fn unifying_access_lists_marks_each_file_that_had_its_own_as_modified() {
     let (s, dir) = service("unify");
     std::fs::create_dir(dir.join("Box")).unwrap();
@@ -1819,7 +1964,8 @@ fn filing_4_controls_scope_and_null_file_id_work_for_installer() {
     w.long(ro).word(1).long(NAME);
     // 3 scope items: ordering (tag 3), depth (tag 4), filter (tag 2: storedSize >= 2 pages)
     w.word(3);
-    w.word(3).long(NAME).word(0).word(7); // tag 3 = ordering in Filing 4
+    // Tag 3 = ordering in Filing 4, followed by the Mesa record's five words.
+    w.word(3).long(NAME).word(0).word(7).word(0).long(NAME).word(0).word(7);
     w.word(4).word(1); // tag 4 = depth = 1 in Filing 4
     w.word(2).word(4).long(STORED_SIZE).words(&long_value(2)).word(3); // >= 2 pages (LongCardinal)
     w.word(1).bytes(&sess); // immediate sink

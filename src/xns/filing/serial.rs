@@ -5,6 +5,7 @@
 //! again in a directory.
 
 use super::attributes::*;
+use super::position;
 use super::tree::Node;
 use super::{AccessProblem, Fail, Result, Service, SpaceProblem, TransferProblem};
 use crate::xns::courier::{FileSource, Malformed, Reader, Writer};
@@ -132,11 +133,8 @@ fn tree(me: &Service, n: &Node, out: &mut dyn Write, depth: usize, session: Opti
     if is_dir {
         kinds.extend(KEPT_DIR);
     }
-    // Merged, so that an attribute in both is written once (SDS
-    // MergeAttributeSequences): 23 is kept and stored as given.
-    let kept = version.kept();
-    kinds.extend(me.tree.meta(n).extra.keys().copied().filter(|k| !interpreted(*k) && !DROPPED.contains(k) && !kept.contains(k)));
-    let attrs = me.present(n, &kinds);
+    kinds.extend(me.tree.meta(n).extra.keys().copied().filter(|k| !interpreted(*k) && !DROPPED.contains(k)));
+    let attrs: Vec<Attribute> = me.present(n, &kinds).into_iter().map(|a| carried(a, version)).collect();
     let attrs: Vec<Attribute> = match version {
         Version::Two => attrs.into_iter().map(to_v4).collect(),
         Version::Three => attrs,
@@ -165,6 +163,24 @@ fn tree(me: &Service, n: &Node, out: &mut dyn Write, depth: usize, session: Opti
         tree(me, k, out, depth + 1, session, version)?;
     }
     Ok(())
+}
+
+/// An attribute as a serialized file carries it (SDS CheckOrderingAttr,
+/// CheckUserNameAttr): an ordering by one of the service's own attributes
+/// has no interpretation, and in version 3 a user's name with a part
+/// missing is no name.
+fn carried(a: Attribute, version: Version) -> Attribute {
+    match a.kind {
+        ORDERING => match Order::from_value(&a.value) {
+            Ok(o) if interpreted(o.key) => Attribute { value: Order { interpretation: Interpretation::None, ..o }.value(), ..a },
+            _ => a,
+        },
+        CREATED_BY if version == Version::Three => match read_user(&a.value) {
+            Ok(u) if u.iter().any(String::is_empty) => Attribute { value: user_value(&Default::default()), ..a },
+            _ => a,
+        },
+        _ => a,
+    }
 }
 
 fn write_empty_stream(out: &mut dyn Write) -> Result<()> {
@@ -317,7 +333,7 @@ fn skip(i: &mut In, depth: usize) -> Result<()> {
 /// Make one serialized file in `dir`; `place` is its index among its
 /// siblings inside the tree (None for the top file).
 #[allow(clippy::too_many_arguments, reason = "the tree walk carries its whole context")]
-fn make(me: &Service, dir: &Node, i: &mut In, over: &[Attribute], session: u32, depth: usize, form: Version, place: Option<u32>) -> Result<Node> {
+fn make(me: &Service, dir: &Node, i: &mut In, over: &[Attribute], session: u32, depth: usize, form: Version, place: Option<u16>) -> Result<Node> {
     let bad = |_| Fail::Transfer(TransferProblem::FormatIncorrect);
     if depth > MAX_DEPTH {
         return Err(bad(Malformed));
@@ -334,7 +350,7 @@ fn make(me: &Service, dir: &Node, i: &mut In, over: &[Attribute], session: u32, 
     // merged beneath the rest).
     if let Some(k) = place {
         if !attrs.iter().any(|a| a.kind == POSITION) {
-            attrs.push(Attribute { kind: POSITION, value: position_value(k + 1) });
+            attrs.push(Attribute { kind: POSITION, value: position::value(&[k + 1]) });
         }
     }
     // The content goes to a spool in the directory it lands in.
@@ -355,7 +371,7 @@ fn make(me: &Service, dir: &Node, i: &mut In, over: &[Attribute], session: u32, 
     let is_dir = me.tree.is_dir(&node);
     for k in 0..n {
         if is_dir {
-            make(me, &node, i, &[], session, depth + 1, form, Some(u32::from(k)))?;
+            make(me, &node, i, &[], session, depth + 1, form, Some(k))?;
         } else {
             skip(i, depth + 1)?;
         }

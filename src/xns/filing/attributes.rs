@@ -3,6 +3,7 @@
 //! ones known here by number, every other kept as the client gave it.
 //! Also the filters and orderings of Find and List.
 
+use super::position;
 use super::tree::{FileId, User};
 use crate::xns::courier::{Malformed, Reader, Writer};
 use std::cmp::Ordering;
@@ -138,23 +139,6 @@ pub fn read_file_id(value: &[u16]) -> Result<FileId, Malformed> {
     value.get(..5).and_then(|w| w.try_into().ok()).ok_or(Malformed)
 }
 
-/// A Position (SEQUENCE OF UNSPECIFIED) for a place number: one word
-/// when it fits, else two.
-pub fn position_value(n: u32) -> Vec<u16> {
-    match u16::try_from(n) {
-        Ok(w) => vec![1, w],
-        Err(_) => vec![2, (n >> 16) as u16, n as u16],
-    }
-}
-
-/// A position's number (the words of its sequence, high first), as
-/// `position_value` writes it.
-pub fn read_position(value: &[u16]) -> Option<u32> {
-    let (&n, rest) = value.split_first()?;
-    let words = rest.get(..usize::from(n))?;
-    (words.len() <= 2).then(|| words.iter().fold(0u32, |a, &w| a << 16 | u32::from(w)))
-}
-
 pub fn user_value(u: &User) -> Vec<u16> {
     let mut w = Writer::default();
     w.string(&u[0]).string(&u[1]).string(&u[2]);
@@ -244,11 +228,10 @@ pub fn open_access_list() -> Vec<u16> {
     access_list_value(&vec![(["*".into(), "*".into(), "*".into()], crate::volumes::rights::ALL)], false)
 }
 
-/// A Filing 4 access entry is [key, type, access], where Filing 5 left
-/// the type out (NSFileCourierUtilityAImpl). SDS gives every entry the
-/// type other (convert_access_entry_5to4) and does not look at the one
-/// it is given.
-const ENTRY_TYPE_OTHER: u16 = 3;
+/// The AccessEntryType (individual 0, alias 1, group 2, other 3) Filing 4
+/// has after an entry's name: the service takes any and gives `other`
+/// (SDS convert_access_entry_5to4).
+const V4_ENTRY_OTHER: u16 = 3;
 
 /// Filing 4 gives an entry's rights as one word, a set with read in
 /// 0x10, write 0x08, owner 0x04, add 0x02 and remove 0x01, or 0xffff
@@ -292,7 +275,7 @@ fn access_list_4to5(value: &[u16]) -> Result<Vec<u16>, Malformed> {
     let mut out = Vec::new();
     for _ in 0..n {
         let name = read_key(&mut r)?;
-        let _type = r.word()?;
+        r.word()?; // its AccessEntryType
         let set = r.word()?;
         let have = if set == FULL_ACCESS { crate::volumes::rights::ALL } else { V4_BITS.iter().filter(|(bit, _)| set & bit != 0).fold(0, |h, (_, r)| h | r) };
         out.push((name, have));
@@ -306,7 +289,7 @@ fn access_list_5to4(value: &[u16]) -> Result<Vec<u16>, Malformed> {
     w.word(entries.len() as u16);
     for (name, have) in &entries {
         write_key(&mut w, name);
-        w.word(ENTRY_TYPE_OTHER).word(rights_to_v4_access(*have));
+        w.word(V4_ENTRY_OTHER).word(rights_to_v4_access(*have));
     }
     w.bool(defaulted);
     Ok(words(&w.done()))
@@ -438,7 +421,7 @@ enum Leaf {
     Card,
     /// version: highestVersion and lowestVersion stand for the file's name's.
     Version,
-    /// position: a sequence of words, compared as the number they make.
+    /// position: a sequence of words, compared word by word.
     Position,
     /// An attribute the service does not interpret: compared by the
     /// filter's own interpretation (a Drongo extension; SDS refuses these
@@ -492,6 +475,16 @@ fn user_string(value: &[u16]) -> Option<Vec<u8>> {
 }
 
 impl Filter {
+    /// Whether it asks about an attribute anywhere.
+    pub fn names(&self, kind: u32) -> bool {
+        match self {
+            Filter::Relation { attr, .. } | Filter::Matches(attr) => attr.kind == kind,
+            Filter::And(all) | Filter::Or(all) => all.iter().any(|f| f.names(kind)),
+            Filter::Not(f) => f.names(kind),
+            Filter::None | Filter::All => false,
+        }
+    }
+
     pub fn read(r: &mut Reader) -> Result<Filter, Malformed> {
         Self::read_for(5, r)
     }
@@ -604,7 +597,13 @@ fn leaf(op: u16, attr: &Attribute, interpretation: Interpretation, get: &dyn Fn(
         Leaf::User => strings(user_string),
         Leaf::Text => strings(|v| read_string(v).ok()),
         Leaf::Long => numbers(read_long(&have).ok(), read_long(&attr.value).ok()),
-        Leaf::Position => numbers(read_position(&have), read_position(&attr.value)),
+        Leaf::Position => {
+            if op == MATCHES {
+                return Err(UNREASONABLE_FILTER);
+            }
+            // A null position is before every other (SDS ComparePosition).
+            relation(op, position::words(&have).cmp(&position::words(&attr.value)))
+        }
         Leaf::Card => numbers(read_word(&have).ok().map(u32::from), read_word(&attr.value).ok().map(u32::from)),
         Leaf::Version => {
             let wanted = read_word(&attr.value).ok().map(|v| match v {
@@ -722,11 +721,17 @@ pub struct ScopeProblem {
 /// more than once, the last one counting, and a filter on an attribute
 /// the service does not filter on is refused.
 ///
-/// In Filing 4 (Services 8.0 / Mesa 14.0 NSFileCourier), ScopeType tags 3
-/// and 4 are swapped relative to Filing 5/6: 3 is `ordering` and 4 is `depth`.
+/// In Filing 4 ScopeType tags 3 and 4 are swapped relative to Filing 5
+/// and 6: 3 is `ordering` and 4 is `depth`. Its ordering has five more
+/// words after Filing 5's four, the Mesa record's own, which Services
+/// 11.2 (NSFileCourierUtilityBImpl8) sends and SDS p10.v4 takes and
+/// ignores.
 pub fn read_scope(r: &mut Reader) -> Result<Result<Scope, ScopeProblem>, Malformed> {
     read_scope_for(5, r)
 }
+
+/// The words of the Mesa ordering record after a Filing 4 scope ordering.
+const V4_ORDERING_RECORD: usize = 5;
 
 pub fn read_scope_for(version: u16, r: &mut Reader) -> Result<Result<Scope, ScopeProblem>, Malformed> {
     let n = r.word()?;
@@ -749,7 +754,13 @@ pub fn read_scope_for(version: u16, r: &mut Reader) -> Result<Result<Scope, Scop
             }
             (_, 2) => s.filter = Filter::read_for(version, r)?,
             (false, 3) | (true, 4) => s.depth = r.word()?,
-            (false, 4) | (true, 3) => s.ordering = Some(read_order(r)?),
+            (false, 4) => s.ordering = Some(read_order(r)?),
+            (true, 3) => {
+                s.ordering = Some(read_order(r)?);
+                for _ in 0..V4_ORDERING_RECORD {
+                    r.word()?;
+                }
+            }
             _ => return Err(Malformed),
         }
     }
@@ -765,8 +776,10 @@ pub struct Order {
 }
 
 impl Default for Order {
+    /// By name (SDS FS_defaultOrdering); the service's own attributes have
+    /// no interpretation in an ordering.
     fn default() -> Order {
-        Order { key: NAME, ascending: true, interpretation: Interpretation::String }
+        Order { key: NAME, ascending: true, interpretation: Interpretation::None }
     }
 }
 
@@ -886,11 +899,12 @@ mod tests {
     }
 
     #[test]
-    fn a_position_filter_compares_the_number_its_sequence_makes() {
-        let get = |_: u32| Some(position_value(70_000));
-        let rel = |op, value| Filter::Relation { op, attr: Attribute { kind: POSITION, value }, interpretation: Interpretation::None };
-        assert_eq!(rel(5, position_value(3)).passes(&get, &|| (0, 0)), Ok(true));
-        assert_eq!(rel(2, position_value(70_000)).passes(&get, &|| (0, 0)), Ok(true));
+    fn a_position_filter_compares_word_by_word() {
+        let get = |_: u32| Some(position::value(&[3, 0x8000]));
+        let rel = |op, words: &[u16]| Filter::Relation { op, attr: Attribute { kind: POSITION, value: position::value(words) }, interpretation: Interpretation::None };
+        assert_eq!(rel(5, &[3]).passes(&get, &|| (0, 0)), Ok(true), "past [3]");
+        assert_eq!(rel(5, &[4]).passes(&get, &|| (0, 0)), Ok(false), "though it has more words than [4]");
+        assert_eq!(rel(2, &[3, 0x8000]).passes(&get, &|| (0, 0)), Ok(true));
     }
 
     #[test]

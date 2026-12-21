@@ -37,6 +37,7 @@ Rows that are not done or checked:
 | Courier programs found only in records | not read |
 | Executive help for each command (`MSHelpImpl` and the other services' help files) | not served |
 | Executive broadcasts ("MS: Backup started") | not served |
+| Authentication 3 CheckSimpleCredentials | SDS answers the name beside the yes or no (`Authentication3_CheckSimpleCredentials` results); Drongo answers version 3 as version 2 |
 | A drawer's access list changed over Filing | kept apart from the one the Executive shows and changes |
 | SDS 14 Executive differences | not followed, deliberately |
 | Copy Container, Deactivate, Display Bad Page Table, Retrieve Remote Files, Scavenge Volume | n/a |

@@ -4,14 +4,12 @@
 //! the procedures they have: SetService only in 4, RetrieveBytes and
 //! ReplaceBytes from 5), over the shared folders (see `tree`).
 //!
-//! Everyone who logs on may do anything: access lists are given as
-//! granting full access to all and kept as clients store them; locks and
-//! timeouts are taken and given back but hold nothing.  Bulk data goes
-//! only to and from immediate sinks and sources (the call's own
-//! connection), as workstations use them.
+//! Bulk data goes only to and from immediate sinks and sources (the
+//! call's own connection), as workstations use them.
 
 pub mod activity;
 pub mod attributes;
+pub mod position;
 pub mod serial;
 pub mod tree;
 
@@ -34,6 +32,8 @@ const CONTINUANCE: u16 = 600;
 /// The most sessions and open handles kept; the oldest go first.
 const MAX_SESSIONS: usize = 256;
 const MAX_HANDLES: usize = 4096;
+/// UndefinedError's problem when no handle is left (SDS alloc_file_handle0).
+const OUT_OF_HANDLES: u16 = 0x300;
 /// How many files a search by file ID looks through.
 const MAX_SEARCH: usize = 100_000;
 /// How long a session may be idle before a Logon that finds the table full
@@ -134,6 +134,8 @@ pub enum InsertionProblem {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ServiceProblem {
+    /// Simple credentials nobody could check.
+    CannotAuthenticate = 0,
     ServiceFull = 1,
     ServiceUnavailable = 2,
     /// Filing 5 and 6 only.
@@ -486,6 +488,15 @@ fn subtree_bytes(dir: &Path) -> u64 {
         n
     }
     walk(dir, 0, &mut 0)
+}
+
+/// What `enumerate` carries down a tree.
+struct Walk<'a> {
+    scope: &'a Scope,
+    session: u32,
+    /// Whether anything asks for the files' positions.
+    positions: bool,
+    limit: usize,
 }
 
 /// How `relocate` takes a file to its new place.
@@ -862,7 +873,7 @@ impl Service {
         }
         let mut st = self.state.lock().unwrap();
         if st.handles.len() >= MAX_HANDLES {
-            return Err(Fail::Service(ServiceProblem::ServiceFull));
+            return Err(Fail::Undefined(OUT_OF_HANDLES));
         }
         let h = st.fresh();
         let id = self.tree.file_id(&node);
@@ -1085,12 +1096,13 @@ impl Service {
             NUMBER_OF_CHILDREN => vec![if is_dir { self.tree.children(n).len().min(0xffff) as u16 } else { 0 }],
             ORDERING if is_dir => m.and_then(|m| m.extra.get(&ORDERING).cloned()).unwrap_or_else(|| Order::default().value()),
             PARENT_ID => self.tree.parent(n).map_or(NULL_ID, |p| self.tree.file_id(&p)).to_vec(),
-            // Position is a SEQUENCE OF UNSPECIFIED (SDS PositionToAttr
-            // writes it as one): the one a client gave, else the file's
-            // place among its siblings in as few words as hold it.
-            POSITION => match m.and_then(|m| m.extra.get(&POSITION)) {
-                Some(v) => v.clone(),
-                None => position_value(m.and_then(|m| m.seq).unwrap_or(0)),
+            POSITION => match (m.and_then(|m| m.extra.get(&POSITION)), self.tree.parent(n)) {
+                (Some(v), _) => v.clone(),
+                (None, Some(dir)) => {
+                    let (_, c) = self.family(&dir).into_iter().find(|(k, _)| k == n)?;
+                    c.meta.extra.get(&POSITION)?.clone()
+                }
+                (None, None) => return None,
             },
             DATA_SIZE => long_value(if is_dir { self.dir_content_len(n).min(u64::from(u32::MAX)) as u32 } else { c.map_or(0, |c| c.size.min(u32::MAX as u64) as u32) }),
             STORED_SIZE => long_value(if is_dir { (self.dir_content_len(n).div_ceil(512) * 512).min(u64::from(u32::MAX)) as u32 } else { c.map_or(0, |c| (c.size.div_ceil(512) * 512).min(u32::MAX as u64) as u32) }),
@@ -1190,6 +1202,9 @@ impl Service {
                     if a.kind == ORDERING {
                         Order::from_value(&a.value).map_err(|_| bad())?;
                     }
+                    if a.kind == POSITION && position::words(&a.value).is_none_or(|w| w.len() > position::MAX_WORDS) {
+                        return Err(bad());
+                    }
                     if matches!(a.kind, ACCESS_LIST | DEFAULT_ACCESS_LIST) {
                         read_access_list(&a.value).map_err(|_| bad())?;
                     }
@@ -1256,7 +1271,8 @@ impl Service {
             Some(v) => v,
         };
         meta.version = Some(version);
-        meta.seq = Some(siblings.iter().filter_map(|c| c.meta.seq).max().map_or(siblings.len() as u32, |s| s + 1));
+        let place = self.place(dir, meta.extra.get(&POSITION).map(Vec::as_slice), None);
+        meta.stand(place);
         let host = self.tree.new_host_name(dir, &name, version).ok_or(Fail::Insertion(InsertionProblem::FileNotUnique))?;
         let node = self.tree.child_node(dir, &host).ok_or(Fail::Access(AccessProblem::FileNotFound))?;
         let path = self.tree.path(&node).ok_or(Fail::Access(AccessProblem::FileNotFound))?;
@@ -1366,9 +1382,17 @@ impl Service {
             }
             self.relocate(n, &parent, &attrs, Relocation::Rename, s)?;
         } else {
+            // The children stay in the order they had when the order
+            // becomes the one by position.
+            if attrs.iter().any(|a| a.kind == ORDERING) && self.tree.is_dir(n) {
+                self.family(n);
+            }
             let mut meta = self.tree.meta(n);
             self.apply(&mut meta, &attrs, Applied::Change)?;
-            meta.modified_on = Some(self.tree.now());
+            if let (Some(a), Some(p)) = (attrs.iter().find(|a| a.kind == POSITION), &parent) {
+                meta.stand(self.place(p, Some(&a.value), Some(n)));
+            }
+            meta.modified_on = Some(tree::now());
             meta.modified_by = Some(self.user(s));
             self.tree.set_meta(n, meta)?;
         }
@@ -1465,15 +1489,20 @@ impl Service {
             // A copy is modified now by the caller, unread, not temporary,
             // and takes neither the version nor the position (SDS FS_Copy).
             meta.version = None;
-            meta.seq = None;
-            meta.extra.remove(&POSITION);
-            meta.modified_on = Some(self.tree.now());
+            meta.modified_on = Some(tree::now());
             meta.modified_by = Some(self.user(session));
             meta.read_on = None;
             meta.read_by = None;
             meta.temporary = false;
         }
         self.apply(&mut meta, attrs, Applied::Change)?;
+        // A rename in a directory ordered by position stays where it was;
+        // anything else goes where the client says, else where a new file
+        // of the directory goes (NSFile's DefaultPosition).
+        let given = attrs.iter().find(|a| a.kind == POSITION).map(|a| a.value.as_slice());
+        if how != Relocation::Rename || given.is_some() || self.order_of(dir).key != POSITION {
+            meta.stand(self.place(dir, given, (!copy).then_some(n)));
+        }
         let name = meta.name.clone().unwrap_or_default();
         // The other files of the name where it goes; a directory whose
         // children are uniquely named takes none beside it (Copy, Move:
@@ -1521,6 +1550,126 @@ impl Service {
         Ok(to)
     }
 
+    /// The order a directory lists its children in.
+    fn order_of(&self, dir: &Node) -> Order {
+        self.attribute(dir, ORDERING, None).and_then(|v| Order::from_value(&v).ok()).unwrap_or_default()
+    }
+
+    /// Put a directory's children in an order. SDS keeps a directory's
+    /// table in ascending order of the key (names without case, then
+    /// versions; dates as signed numbers), and walks it backward when the
+    /// ordering is descending or the scope's direction is backward, but not
+    /// both; by position, forward is always ascending.
+    fn sort(&self, kids: &mut [(Node, Child)], order: Order, backward: bool) {
+        if order.key == POSITION {
+            // A file with none yet is the newest: last, or first where the
+            // order is descending (NSFile's DefaultPosition).
+            kids.sort_by(|(_, a), (_, b)| {
+                let (x, y) = (a.position(), b.position());
+                match (x, y) {
+                    (Some(x), Some(y)) => x.cmp(y),
+                    (x, y) if order.ascending => x.is_none().cmp(&y.is_none()),
+                    (x, y) => x.is_some().cmp(&y.is_some()),
+                }
+            });
+        } else {
+            kids.sort_by(|(na, a), (nb, b)| {
+                let (x, y) = (self.attribute(na, order.key, Some(a)), self.attribute(nb, order.key, Some(b)));
+                let o = match (x, y) {
+                    (Some(x), Some(y)) => match order.key {
+                        CREATED_ON | MODIFIED_ON | READ_ON => read_long(&x).ok().map(|v| v as i32).cmp(&read_long(&y).ok().map(|v| v as i32)),
+                        k => {
+                            let how = if interpreted(k) { Interpretation::of(k) } else { order.interpretation };
+                            how.compare(&x, &y).unwrap_or(std::cmp::Ordering::Equal)
+                        }
+                    },
+                    (x, y) => x.is_some().cmp(&y.is_some()),
+                };
+                o.then_with(|| a.version().cmp(&b.version()))
+            });
+        }
+        if backward != (order.key != POSITION && !order.ascending) {
+            kids.reverse();
+        }
+    }
+
+    /// A directory's children, unordered.
+    fn kids(&self, dir: &Node) -> Vec<(Node, Child)> {
+        self.tree.children(dir).into_iter().filter_map(|c| Some((self.tree.child_node(dir, &c.host)?, c))).collect()
+    }
+
+    /// A directory's children in its own order, every one with a position
+    /// that fits it. New positions are kept; on a host that takes none they
+    /// come out the same the next time.
+    fn family(&self, dir: &Node) -> Vec<(Node, Child)> {
+        let mut kids = self.kids(dir);
+        self.sort(&mut kids, self.order_of(dir), false);
+        let have: Vec<Option<&[u16]>> = kids.iter().map(|(_, c)| c.position()).collect();
+        if let Some(all) = position::settle(&have) {
+            self.stand(dir, &mut kids, all);
+        }
+        kids
+    }
+
+    /// Give a directory's children these positions.
+    fn stand(&self, dir: &Node, kids: &mut [(Node, Child)], positions: Vec<Vec<u16>>) {
+        let mut changed = Vec::new();
+        for ((n, c), p) in kids.iter_mut().zip(positions) {
+            if c.position() != Some(p.as_slice()) {
+                c.meta.stand(Some(position::value(&p)));
+                changed.push((n.clone(), c.host.clone(), c.meta.clone()));
+            }
+        }
+        // A drawer keeps its own attributes; other files' are together in
+        // their directory's.
+        if matches!(dir, Node::Root(_)) {
+            for (n, _, meta) in changed {
+                let _ = self.tree.set_meta(&n, meta);
+            }
+        } else {
+            let mut side = self.tree.sidecar(dir);
+            side.extend(changed.into_iter().map(|(_, host, meta)| (host, meta)));
+            let _ = self.tree.write_sidecar(dir, &side);
+        }
+    }
+
+    /// The position a file put in `dir` gets, for the one its client gives
+    /// (SDS AddFileInAccelTable, DuplicatePosition). In a directory ordered
+    /// by position: with none given, at the end, or at the start where the
+    /// order is descending; with another file's, right after it, or right
+    /// before it where descending. In any other directory the order decides,
+    /// so one is only kept if it turns out to fit.
+    fn place(&self, dir: &Node, given: Option<&[u16]>, moved: Option<&Node>) -> Option<Vec<u16>> {
+        let given = given.and_then(position::words);
+        let order = self.order_of(dir);
+        if order.key != POSITION {
+            return given.filter(|p| *p != position::FIRST && *p != position::LAST).map(position::value);
+        }
+        let mut kids = self.family(dir);
+        kids.retain(|(n, _)| Some(n) != moved);
+        let have: Vec<&[u16]> = kids.iter().filter_map(|(_, c)| c.position()).collect();
+        let at = match given {
+            None if order.ascending => have.len(),
+            None => 0,
+            Some(p) if p == position::FIRST => 0,
+            Some(p) if p == position::LAST => have.len(),
+            Some(p) => match have.binary_search(&p) {
+                Ok(i) => i + usize::from(order.ascending),
+                Err(_) => return Some(position::value(p)),
+            },
+        };
+        let after = at.checked_sub(1).and_then(|i| have.get(i)).copied().unwrap_or_default();
+        let before = have.get(at).copied().unwrap_or(&position::LAST);
+        if let Some(p) = position::between(after, before) {
+            return Some(position::value(&p));
+        }
+        // No room there: all of them are spread anew.
+        let mut all = position::settle(&vec![None; have.len() + 1])?;
+        let own = all.remove(at);
+        self.stand(dir, &mut kids, all);
+        Some(position::value(&own))
+    }
+
     /// The files under `dir` a scope passes, at most `limit` of them, as
     /// the SDS File Service's recursive_enumeration walks them: each
     /// directory's children in order (the scope's ordering, else the
@@ -1528,44 +1677,27 @@ impl Service {
     /// passes beneath it, down to the scope's depth. A subdirectory the
     /// caller may not read is passed over ("no read access to
     /// subdirectory %s, Continuing"). A filter that cannot compare a file
-    /// fails the whole call.
-    fn select(&self, dir: &Node, scope: &Scope, session: u32, limit: usize) -> Result<Vec<(Node, Child)>> {
+    /// fails the whole call. `types` are the attributes wanted of them.
+    fn select(&self, dir: &Node, scope: &Scope, session: u32, types: &[u32], limit: usize) -> Result<Vec<(Node, Child)>> {
         let mut out = Vec::new();
-        self.enumerate(dir, scope, session, (scope.depth, 0), limit.min(MAX_SEARCH), &mut out)?;
+        let positions = types.iter().any(|t| matches!(*t, POSITION | ALL)) || scope.filter.names(POSITION) || scope.ordering.is_some_and(|o| o.key == POSITION);
+        let walk = Walk { scope, session, positions, limit: limit.min(MAX_SEARCH) };
+        self.enumerate(dir, &walk, (scope.depth, 0), &mut out)?;
         Ok(out)
     }
 
     /// One directory of `select`, with the levels left to go and the
     /// levels gone.
-    fn enumerate(&self, dir: &Node, scope: &Scope, session: u32, (left, gone): (u16, u16), limit: usize, out: &mut Vec<(Node, Child)>) -> Result<()> {
+    fn enumerate(&self, dir: &Node, walk: &Walk, (left, gone): (u16, u16), out: &mut Vec<(Node, Child)>) -> Result<()> {
         // No real tree goes deeper (SDS gives up past a 1023-byte path).
         const DEEPEST: u16 = 256;
         if left == 0 || gone >= DEEPEST {
             return Ok(());
         }
-        let order = scope.ordering.unwrap_or_else(|| Order::from_value(&self.attribute(dir, ORDERING, None).unwrap_or_default()).unwrap_or_default());
-        let mut kids: Vec<(Node, Child)> = self.tree.children(dir).into_iter().filter_map(|c| Some((self.tree.child_node(dir, &c.host)?, c))).collect();
-        // SDS keeps a directory's table in ascending order of the key
-        // (names without case, then versions; dates as signed numbers),
-        // and walks it backward when the ordering is descending or the
-        // scope's direction is backward, but not both.
-        kids.sort_by(|(na, a), (nb, b)| {
-            let (x, y) = (self.attribute(na, order.key, Some(a)), self.attribute(nb, order.key, Some(b)));
-            let o = match (x, y) {
-                (Some(x), Some(y)) => match order.key {
-                    CREATED_ON | MODIFIED_ON | READ_ON => read_long(&x).ok().map(|v| v as i32).cmp(&read_long(&y).ok().map(|v| v as i32)),
-                    k => {
-                        let how = if interpreted(k) { Interpretation::of(k) } else { order.interpretation };
-                        how.compare(&x, &y).unwrap_or(std::cmp::Ordering::Equal)
-                    }
-                },
-                (x, y) => x.is_some().cmp(&y.is_some()),
-            };
-            o.then_with(|| a.version().cmp(&b.version()))
-        });
-        if order.ascending == scope.backward && !(order.key == POSITION && !scope.backward) {
-            kids.reverse();
-        }
+        let Walk { scope, session, positions, limit } = *walk;
+        let own = self.order_of(dir);
+        let mut kids = if positions || own.key == POSITION { self.family(dir) } else { self.kids(dir) };
+        self.sort(&mut kids, scope.ordering.unwrap_or(own), scope.backward);
         let mut versions: std::collections::HashMap<Vec<u8>, (u16, u16)> = std::collections::HashMap::new();
         for (_, c) in &kids {
             let v = versions.entry(c.name().to_ascii_lowercase()).or_insert((c.version(), c.version()));
@@ -1581,7 +1713,7 @@ impl Service {
                 }
             }
             if c.is_dir && self.require(&n, session, crate::volumes::rights::READ).is_ok() {
-                self.enumerate(&n, scope, session, (left - 1, gone + 1), limit, out)?;
+                self.enumerate(&n, walk, (left - 1, gone + 1), out)?;
                 if out.len() >= limit {
                     return Ok(());
                 }
@@ -1651,7 +1783,15 @@ impl Service {
                 if matches!(&creds, Credentials::Simple { name, .. } if name.object.is_empty() && name.domain.is_empty() && name.organization.is_empty()) {
                     return Ok(Err(Fail::Authentication(authentication::Problem::CredentialsInvalid)));
                 }
-                let agent = try_!(authentication::check_for(&self.dir, &creds, &recipient, fresh).map_err(Fail::Authentication));
+                // Of simple credentials SDS ProcessSimpleAuth says only that a
+                // password is wrong, credentialsInvalid; a user the
+                // Authentication Service has no simple key for is
+                // ServiceError [cannotAuthenticate].
+                let agent = try_!(authentication::check_for(&self.dir, &creds, &recipient, fresh).map_err(|p| match &creds {
+                    Credentials::Simple { name, .. } if self.dir.db.simple_key(&self.dir.db.complete(name)).is_none() => Fail::Service(ServiceProblem::CannotAuthenticate),
+                    Credentials::Simple { .. } => Fail::Authentication(authentication::Problem::CredentialsInvalid),
+                    Credentials::Strong { .. } => Fail::Authentication(p),
+                }));
                 if agent.conversation.is_some_and(|k| k[..4].iter().any(|b| b.count_ones() % 2 == 0)) {
                     return Ok(Err(Fail::Authentication(authentication::Problem::CredentialsInvalid)));
                 }
@@ -2024,7 +2164,7 @@ impl Service {
                     return Ok(Err(Fail::Handle(HandleProblem::DirectoryRequired)));
                 }
                 let scope = try_!(scope.map_err(scope_fail));
-                let found = try_!(self.select(&d, &scope, s, 1));
+                let found = try_!(self.select(&d, &scope, s, &[], 1));
                 let (n, _) = try_!(found.into_iter().next().ok_or(Fail::Access(AccessProblem::FileNotFound)));
                 Done::Return(try_!(self.open_handle(n, s, controls)))
             }
@@ -2048,7 +2188,7 @@ impl Service {
                 }
                 let scope = try_!(scope.map_err(scope_fail));
                 let mut w = Writer::default();
-                let hits = try_!(self.select(&d, &scope, s, scope.limit()));
+                let hits = try_!(self.select(&d, &scope, s, &types, scope.limit()));
                 {
                     let mut st = self.state.lock().unwrap();
                     for (n, c) in &hits {
