@@ -130,9 +130,9 @@ fn problem(report: &report::Report) -> Option<Vec<u8>> {
     }
     let mut w = Writer::default();
     w.word(failed.len() as u16);
-    for (who, reason) in &failed {
-        w.word(old_report_reason(*reason));
-        who.clone().unwrap_or_default().write(&mut w);
+    for f in &failed {
+        w.word(report::old_reason(f.reason));
+        f.who.to_name().write(&mut w);
     }
     let original = crate::mail::routing::items(report.original);
     let contents_type = optional_item(report.original, 2).and_then(|v| Reader::new(&v).long().ok()).unwrap_or(crate::mail::heading::STANDARD_MESSAGE);
@@ -140,27 +140,23 @@ fn problem(report: &report::Report) -> Option<Vec<u8>> {
     Some(w.done())
 }
 
-/// A report's Reason as an old client knows it (`MapNewToOldReason`).
-fn old_report_reason(new: u16) -> u16 {
-    match new {
-        0 | 1 | 6 => 0,
-        2 => 2,
-        3 | 10 => 5,
-        5 | 12 => 7,
-        _ => 8,
+/// A message's body parts as an old client or Mail Service takes them: the
+/// serialized file and its attributes; a message that is not a standard one
+/// goes as it is.
+pub(super) fn content(db: &crate::chs::Database, m: &crate::mail::Message, parts: Vec<Vec<u8>>) -> (Vec<u8>, Vec<old::Attribute>) {
+    if contents_type(m) != crate::mail::heading::STANDARD_MESSAGE {
+        return (parts.concat(), Vec::new());
     }
+    let parts: Vec<(u32, Vec<u8>)> = m.parts.iter().map(|p| p.0).zip(parts).collect();
+    let report = (m.contents_type == crate::mail::heading::REPORT).then(|| optional_item(&m.optional, report::ITEM)).flatten();
+    old::to_old(&old::NewMessage { parts: &parts, originator: &m.originator, report: report.as_deref(), owners: &|list| routing::owners(db, list) })
 }
 
 impl Service {
-    /// The message as an old client sees it: the serialized file and its
-    /// attributes; a message that is not a standard one goes as it is.
+    /// The message as an old client sees it.
     fn old_content(&self, d: &Delivery) -> (Vec<u8>, Vec<old::Attribute>) {
-        let m = &d.message;
-        if contents_type(m) != crate::mail::heading::STANDARD_MESSAGE {
-            return (self.store.content(m, &[]).unwrap_or_default(), Vec::new());
-        }
-        let parts: Vec<(u32, Vec<u8>)> = m.parts.iter().enumerate().map(|(n, (t, _))| (*t, self.store.part(m, n).unwrap_or_default())).collect();
-        old::to_old(&parts, &m.originator)
+        let parts = (0..d.message.parts.len()).map(|n| self.store.part(&d.message, n).unwrap_or_default()).collect();
+        content(&self.dir.db, &d.message, parts)
     }
 
     /// The Inbasket 1 envelope: the message's status (item 1000).

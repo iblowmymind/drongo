@@ -19,6 +19,7 @@ pub mod forward;
 pub mod gateway;
 pub mod old;
 pub mod policy;
+pub mod rname;
 pub mod registration;
 pub mod routing;
 pub mod sessions;

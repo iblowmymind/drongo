@@ -11,7 +11,6 @@ use super::super::courier::{Reader, Writer};
 use super::interserver::{ACCEPTED, PROGRAM};
 use crate::chs::Name;
 use crate::mail::forward::{Contact, Waiting};
-use crate::mail::old;
 use crate::mail::policy::Op;
 use crate::mail::routing::{Destination, Recipient, Report};
 use super::routing::Router;
@@ -134,7 +133,7 @@ fn send_one(server: &Server, w: &Waiting) -> Result<(), Failure> {
     let args = arguments(&me, &them, m, content.len(), &credentials);
     let mut reply = line.call(PROGRAM, 3, FORWARD_MESSAGE, &args, Some(&stream(&me, m, &w.recipients, &content)));
     if matches!(&reply, Ok(Reply::Reject { reason: NO_SUCH_VERSION, args }) if wants_old_version(args)) {
-        let content = old_content(m, parts);
+        let content = super::old::content(&server.chs, m, parts).0;
         let args = old_arguments(&me, &them, m, content.len(), &credentials);
         reply = line.call(PROGRAM, 2, FORWARD_MESSAGE, &args, Some(&old_stream(&me, m, &w.recipients, &content)));
     }
@@ -216,16 +215,6 @@ fn old_arguments(me: &Name, them: &Name, m: &crate::mail::Message, size: usize, 
     w.bytes(&id);
     w.word(1).long(OLD_STATUS).word(1).word(0).word(1);
     w.done()
-}
-
-/// The content an older Mail Service takes: a standard message as the old
-/// serialized file, any other as it is.
-pub(super) fn old_content(m: &crate::mail::Message, parts: Vec<Vec<u8>>) -> Vec<u8> {
-    if super::old::contents_type(m) != crate::mail::heading::STANDARD_MESSAGE {
-        return parts.concat();
-    }
-    let parts: Vec<(u32, Vec<u8>)> = m.parts.iter().map(|p| p.0).zip(parts).collect();
-    old::to_old(&parts, &m.originator).0
 }
 
 /// Version 2's stream: the recipients' names in segments, each after its

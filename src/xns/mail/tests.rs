@@ -571,7 +571,7 @@ fn the_version_2_stream_sent_is_the_one_read() {
     let s = service("old-sent");
     let id = s.store.post("Huck Finn:Dunnock:Xerox", 4, &[], &[(5, vec![0, 2, b'H', b'i'])], &["Tom Sawyer:Dunnock:Xerox".into()]).unwrap();
     let m = s.store.message(id).unwrap().unwrap();
-    let stream = super::forward::old_stream(&s.dir.server, &m, &[wants(&Name::new("John Smith", "Dunnock", "Xerox"), 0, Report::Never)], &super::forward::old_content(&m, vec![vec![0, 2, b'H', b'i']]));
+    let stream = super::forward::old_stream(&s.dir.server, &m, &[wants(&Name::new("John Smith", "Dunnock", "Xerox"), 0, Report::Never)], &super::old::content(&s.dir.db, &m, vec![vec![0, 2, b'H', b'i']]).0);
     let Outcome::ReceiveBulk(f) = s.call_interserver(2, 2, &forward2_args(&s.dir.server.clone(), 100, true)) else { panic!("ForwardMessage takes the stream") };
     assert_eq!(returned((f.0)(Ok(stream))), [0, 0]);
     let got = s.store.deliveries("John Smith:Dunnock:Xerox").unwrap();

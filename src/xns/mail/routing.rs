@@ -378,7 +378,7 @@ impl Router<'_> {
         let part = |n: usize| self.store.part(m, n);
         for list in &routes.lists {
             let owners_can_mend = list.members.iter().all(|b| matches!(b.reason, Reason::NoSuchRecipient | Reason::NoMailbox | Reason::IllegalName));
-            let to = if owners_can_mend { self.owners(&list.name) } else { sender.iter().cloned().collect() };
+            let to = if owners_can_mend { owners(self.db, &list.name) } else { sender.iter().cloned().collect() };
             if !to.is_empty() {
                 self.send_report(&to, report::of_list(self.here, m, list, !owners_can_mend, part)?)?;
             }
@@ -412,14 +412,14 @@ impl Router<'_> {
         let to: Vec<Recipient> = (0..).zip(to).map(|(id, name)| Recipient { name: name.clone(), id, report }).collect();
         self.send(Mail { originator: Some(self.here), return_to, contents_type: heading::REPORT, optional: &r.optional, parts: &r.parts }, &to).map(|_| ())
     }
+}
 
-    /// The owners of a list: the administrators of its members property,
-    /// nine at most (`EachOwner`).
-    fn owners(&self, list: &Name) -> Vec<Name> {
-        let mut v = self.db.acl(&chs::Scope::Property(list.clone(), property::MEMBERS), chs::AccessList::Administrators).unwrap_or_default();
-        v.truncate(9);
-        v
-    }
+/// The owners of a list: the administrators of its members property, nine
+/// at most (`EachOwner`).
+pub(super) fn owners(db: &chs::Database, list: &Name) -> Vec<Name> {
+    let mut v = db.acl(&chs::Scope::Property(list.clone(), property::MEMBERS), chs::AccessList::Administrators).unwrap_or_default();
+    v.truncate(9);
+    v
 }
 
 /// A message's optional items with the name it returns to as given.

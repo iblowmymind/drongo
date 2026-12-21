@@ -10,6 +10,7 @@ use super::courier::{Aborted, Bulk, Finish, Malformed, Outcome, Reader, Reject, 
 use super::Directory;
 use crate::chs::{property, Name};
 use crate::mail::policy::{Op, Refusal, Running};
+use crate::mail::rname::RName;
 use crate::mail::routing::{Recipient, Report};
 use crate::mail::sessions::{Ended, Posting, Session, Sessions};
 use crate::mail::{Delivery, Store};
@@ -93,38 +94,9 @@ fn refused(error: u16, why: Refusal) -> Outcome {
     }])
 }
 
-/// An RName: an XNS name, or a gateway (X.400) record, read past.
+/// An RName that is an XNS name; a gateway's is read past.
 fn read_rname(r: &mut Reader) -> Result<Option<Name>, Malformed> {
-    match r.word()? {
-        0 => Ok(Some(Name::read(r)?)),
-        1 => {
-            for _ in 0..4 {
-                r.string()?;
-            }
-            let units = r.word()?;
-            for _ in 0..units.min(20) {
-                r.string()?;
-            }
-            match r.word()? {
-                0 => {
-                    r.string()?;
-                }
-                1 => {
-                    for _ in 0..4 {
-                        r.string()?;
-                    }
-                }
-                _ => return Err(Malformed),
-            }
-            let n = r.word()?;
-            for _ in 0..n.min(10) {
-                r.string()?;
-                r.string()?;
-            }
-            Ok(None)
-        }
-        _ => Err(Malformed),
-    }
+    Ok(RName::read(r)?.xns())
 }
 
 fn write_rname(w: &mut Writer, n: &Name) {
@@ -804,7 +776,7 @@ pub mod forward;
 pub mod interserver;
 pub mod netmgt;
 mod old;
-mod report;
+pub(crate) mod report;
 pub mod routing;
 
 #[cfg(test)]

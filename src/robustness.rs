@@ -175,7 +175,11 @@ fn files_from_a_prefix_are_refused_or_read_never_a_panic() {
         let _ = crate::mail::format::Heading::decode(&b);
         let _ = crate::mail::format::note_text(&b);
         let _ = crate::mail::old::to_new(&b, "a:b:c", "1", "");
-        let _ = crate::mail::old::to_old(&[(0, b.clone()), (5, b.clone()), (2, b.clone()), (4, b.clone())], "a:b:c");
+        let _ = crate::mail::rname::RName::read(&mut crate::xns::courier::Reader::new(&b));
+        let parts = [(0, b.clone()), (5, b.clone()), (2, b.clone()), (4, b.clone())];
+        for parts in [&parts[..], &[]] {
+            let _ = crate::mail::old::to_old(&crate::mail::old::NewMessage { parts, originator: "a:b:c", report: Some(&b), owners: &|_| Vec::new() });
+        }
     }
 }
 

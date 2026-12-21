@@ -6,6 +6,7 @@
 use super::routing::BadList;
 use super::{quoted_envelope, sequence, write_rname};
 use crate::chs::Name;
+use crate::mail::rname::RName;
 use crate::mail::routing::{optional_item, Recipient};
 use crate::mail::{heading, Message};
 use crate::prefix::Error;
@@ -284,27 +285,72 @@ impl<'a> Report<'a> {
         Some(Report { original, fate, kind: &report[report.len() - r.rest().len()..] })
     }
 
-    /// The message's recipients who did not get it, and the reasons, unless
-    /// the report is about a list's members.
-    pub fn failed(&self) -> Vec<(Option<Name>, u16)> {
+    pub fn undelivered(&self) -> bool {
+        self.fate == ReadFate::NotDelivered
+    }
+
+    pub fn about(&self) -> Result<About, Malformed> {
         let mut r = Reader::new(self.kind);
-        let mut read = || {
-            if r.word()? != 1 {
-                return Ok(Vec::new());
-            }
-            for _ in 0..r.word()? {
-                super::read_rname(&mut r)?;
-                r.long()?;
-                r.long()?;
-            }
-            (0..r.word()?)
-                .map(|_| {
-                    let who = super::read_rname(&mut r)?;
-                    r.long()?;
-                    Ok((who, r.word()?))
-                })
-                .collect::<Result<Vec<_>, Malformed>>()
+        let list = match r.word()? {
+            0 => Some(RName::read(&mut r)?),
+            1 => None,
+            _ => return Err(Malformed),
         };
-        read().unwrap_or_default()
+        let mut delivered = 0;
+        if list.is_none() {
+            delivered = r.word()?;
+            for _ in 0..delivered {
+                RName::read(&mut r)?;
+                r.long()?;
+                r.long()?;
+            }
+        }
+        let failed = (0..r.word()?)
+            .map(|_| {
+                let who = RName::read(&mut r)?;
+                r.long()?;
+                Ok(Failed { who, reason: r.word()? })
+            })
+            .collect::<Result<_, Malformed>>()?;
+        Ok(match list {
+            Some(name) => About::List { name, members: failed },
+            None => About::Recipients { delivered, failed },
+        })
+    }
+
+    /// The message's recipients who did not get it, unless the report is
+    /// about a list's members.
+    pub fn failed(&self) -> Vec<Failed> {
+        match self.about() {
+            Ok(About::Recipients { failed, .. }) => failed,
+            Ok(About::List { .. }) | Err(Malformed) => Vec::new(),
+        }
+    }
+}
+
+/// Whom a report is about.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum About {
+    /// A distribution list, and its members that are no mailboxes.
+    List { name: RName, members: Vec<Failed> },
+    /// The message's own recipients.
+    Recipients { delivered: u16, failed: Vec<Failed> },
+}
+
+/// A name the message did not reach, and the report's Reason.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Failed {
+    pub who: RName,
+    pub reason: u16,
+}
+
+/// A report's Reason as an old client knows it (`MapNewToOldReason`).
+pub fn old_reason(new: u16) -> u16 {
+    match new {
+        0 | 1 | 6 => 0,
+        2 => 2,
+        3 | 10 => 5,
+        5 | 12 => 7,
+        _ => 8,
     }
 }

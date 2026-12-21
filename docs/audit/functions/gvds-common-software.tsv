@@ -1,51 +1,51 @@
 # function	copies	status	note
-RNameImpl.RNameImpl	sds14,sds12~	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.AppendGatewayRName	sds14,sds12~	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.AppendString	sds14,sds12~	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.AppendMajor	sds14,sds12~	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.AppendMinor	sds14,sds12~	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.AppendRName	sds14,sds12~	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.ClearRName	sds14,sds12~	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.ClearRNameRecord	sds14,sds12~	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
+RNameImpl.RNameImpl	sds14,sds12~	glue	allocation, copying and clean-up of records
+RNameImpl.AppendGatewayRName	sds14,sds12~	fixed	src/mail/rname.rs
+RNameImpl.AppendString	sds14,sds12~	fixed	src/mail/rname.rs
+RNameImpl.AppendMajor	sds14,sds12~	fixed	src/mail/rname.rs
+RNameImpl.AppendMinor	sds14,sds12~	fixed	src/mail/rname.rs
+RNameImpl.AppendRName	sds14,sds12~	fixed	src/mail/rname.rs
+RNameImpl.ClearRName	sds14,sds12~	glue	allocation, copying and clean-up of records
+RNameImpl.ClearRNameRecord	sds14,sds12~	glue	allocation, copying and clean-up of records
 RNameImpl.CompareRNames	sds14,sds12~	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
 RNameImpl.Match	sds14,sds12~	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.CopyXName	sds14,sds12~	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.CopyRName	sds14,sds12~	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.CopyRNameRecord	sds14,sds12~	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.FreeGWSpecificInfo	sds14,sds12~	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.FreeOrgUnits	sds14,sds12~	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.FreePersonalRecord	sds14,sds12~	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.FreeRName	sds14,sds12~	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.FreeRNameList	sds14,sds12~	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.FreeRNameListDesc	sds14,sds12~	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.FreeRNameRecord	sds14,sds12~	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.GatewayRNameToXString	sds14,sds12~	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.GetRNameType	sds14,sds12~	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.MakeGWSpecificInfo	sds14,sds12~	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.MakeOrgUnits	sds14,sds12~	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.MakePersonalRecord	sds14,sds12~	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.MakeRName	sds14,sds12~	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.MakeRNameList	sds14,sds12~	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.MakeRNameListDesc	sds14,sds12~	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.MakeRNameRecord	sds14,sds12~	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.XNameFromRName	sds14,sds12~	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.RNameFromXName	sds14,sds12~	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.RNameToXString	sds14,sds12~	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.DescribeRName	sds14,sds12~	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.DescribeRNameList	sds14,sds12~	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.DescribeRNameArray	sds14,sds12~	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
+RNameImpl.CopyXName	sds14,sds12~	glue	allocation, copying and clean-up of records
+RNameImpl.CopyRName	sds14,sds12~	glue	allocation, copying and clean-up of records
+RNameImpl.CopyRNameRecord	sds14,sds12~	glue	allocation, copying and clean-up of records
+RNameImpl.FreeGWSpecificInfo	sds14,sds12~	glue	allocation, copying and clean-up of records
+RNameImpl.FreeOrgUnits	sds14,sds12~	glue	allocation, copying and clean-up of records
+RNameImpl.FreePersonalRecord	sds14,sds12~	glue	allocation, copying and clean-up of records
+RNameImpl.FreeRName	sds14,sds12~	glue	allocation, copying and clean-up of records
+RNameImpl.FreeRNameList	sds14,sds12~	glue	allocation, copying and clean-up of records
+RNameImpl.FreeRNameListDesc	sds14,sds12~	glue	allocation, copying and clean-up of records
+RNameImpl.FreeRNameRecord	sds14,sds12~	glue	allocation, copying and clean-up of records
+RNameImpl.GatewayRNameToXString	sds14,sds12~	fixed	src/mail/rname.rs
+RNameImpl.GetRNameType	sds14,sds12~	match	src/mail/rname.rs
+RNameImpl.MakeGWSpecificInfo	sds14,sds12~	glue	allocation, copying and clean-up of records
+RNameImpl.MakeOrgUnits	sds14,sds12~	glue	allocation, copying and clean-up of records
+RNameImpl.MakePersonalRecord	sds14,sds12~	glue	allocation, copying and clean-up of records
+RNameImpl.MakeRName	sds14,sds12~	glue	allocation, copying and clean-up of records
+RNameImpl.MakeRNameList	sds14,sds12~	glue	allocation, copying and clean-up of records
+RNameImpl.MakeRNameListDesc	sds14,sds12~	glue	allocation, copying and clean-up of records
+RNameImpl.MakeRNameRecord	sds14,sds12~	glue	allocation, copying and clean-up of records
+RNameImpl.XNameFromRName	sds14,sds12~	fixed	src/mail/rname.rs
+RNameImpl.RNameFromXName	sds14,sds12~	match	src/mail/rname.rs
+RNameImpl.RNameToXString	sds14,sds12~	fixed	src/mail/rname.rs
+RNameImpl.DescribeRName	sds14,sds12~	match	src/mail/rname.rs
+RNameImpl.DescribeRNameList	sds14,sds12~	match	src/mail/rname.rs
+RNameImpl.DescribeRNameArray	sds14,sds12~	match	src/mail/rname.rs
 RNameImpl.CompareGWSpecificInfo	sds14,sds12~	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
 RNameImpl.ComparePersonal	sds14,sds12~	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.CopyGWSpecificInfo	sds14,sds12~	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.CopyOrgUnits	sds14,sds12~	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.CopyPersonalRecord	sds14,sds12~	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.DescribeGatewayRecord	sds14,sds12~	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.DescribeGWSpecificInfo	sds14,sds12~	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.DescribeReaderBodyArray	sds14,sds12~	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.DescribePersonalRecord	sds14	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.DescribeOrgUnits	sds14,sds12~	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.DescribeOrgUnitsArray	sds14,sds12~	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.NullDesc	sds14,sds12~	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
+RNameImpl.CopyGWSpecificInfo	sds14,sds12~	glue	allocation, copying and clean-up of records
+RNameImpl.CopyOrgUnits	sds14,sds12~	glue	allocation, copying and clean-up of records
+RNameImpl.CopyPersonalRecord	sds14,sds12~	glue	allocation, copying and clean-up of records
+RNameImpl.DescribeGatewayRecord	sds14,sds12~	match	src/mail/rname.rs
+RNameImpl.DescribeGWSpecificInfo	sds14,sds12~	match	src/mail/rname.rs
+RNameImpl.DescribeReaderBodyArray	sds14,sds12~	match	src/mail/rname.rs
+RNameImpl.DescribePersonalRecord	sds14	match	src/mail/rname.rs
+RNameImpl.DescribeOrgUnits	sds14,sds12~	match	src/mail/rname.rs
+RNameImpl.DescribeOrgUnitsArray	sds14,sds12~	match	src/mail/rname.rs
+RNameImpl.NullDesc	sds14,sds12~	glue	allocation, copying and clean-up of records
 MailTransportImpl.MailTransportImpl	sds14	todo	module read: client stub: Post, retrieval, ServerPoll broadcast and direct poll, GetLocations (see Mail Service)
 MailTransportImpl.Post	sds14	todo	module read: client stub: Post, retrieval, ServerPoll broadcast and direct poll, GetLocations (see Mail Service)
 MailTransportImpl.CleanUp	sds14,sds12~	todo	module read: client stub: Post, retrieval, ServerPoll broadcast and direct poll, GetLocations (see Mail Service)
@@ -1332,169 +1332,169 @@ MailTransportServerInternalImpl.MapList	sds14	todo	module read: internal plumbin
 MailTransportServerInternalImpl.MapNewToOldReason	sds14	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
 MailTransportServerInternalImpl.IncStats	sds14	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
 MailTransportServerInternalImpl.StartTrap	sds14	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MSFormatConversionImplA.MSFormatConversionImplA	sds14,sds12~	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.AddGWPostmark	sds14	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.ClearAttributes	sds14,sds12~	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.ClearEnvelope	sds14,sds12~	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.CopyContents	sds14	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.DecodeAttribute	sds14,sds12~	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.DecodeAttributeList	sds14	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.DecodeAttributeType	sds14,sds12~	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.DecodeReturnedEnvelope	sds14,sds12~	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.DecodeVariantEnvelope	sds14	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.DescribeCardinal	sds14,sds12~	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.DescribeName	sds14,sds12~	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.DescribeNameList	sds14,sds12~	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.DescribeNameArray	sds14	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.DescribePostmark	sds14,sds12~	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.DescribeProblem	sds14,sds12~	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.DescribeProblemRecord	sds14,sds12~	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.DescribeOldSLHeader	sds14,sds12~	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.DescribeUndeliverables	sds14,sds12~	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.DescribeUndeliveredName	sds14	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.FillInNewEnvelopeFields	sds14	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.FillInCommonFields	sds14	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.FreeMergedAttributes	sds14,sds12~	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.FreeNameList	sds14	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.FreeNewEnvelopeFields	sds14	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.FreeOldSLHeader	sds14,sds12~	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.FreeUndeliverables	sds14	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.FreeVariantEnvelope	sds14,sds12~	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.LookupEnvelopeAttribute	sds14	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.MapOldToNewReason	sds14,sds12~	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.MergeMailingAndFilingAttributes	sds14	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.Cleanup	sds14,sds12~	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.NewLength	sds14	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.NilAttribute	sds14,sds12~	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.OldBodyTypeToNew	sds14,sds12~	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.OldEnvelopeAndContentsToNew	sds14,sds12~	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.FreeAllocatedStorage	sds14,sds12~	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.OldSLToNew	sds14	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.OldToNewEnvelope	sds14,sds12~	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.DescribeEncodedList	sds14,sds12~	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.DescribeEnvelopeItem	sds14	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.DescribeEnvelopeItemValue	sds14,sds12~	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.FreeAllocatedStorage#2	sds14,sds12~	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.ReadOldSLHeader	sds14,sds12~	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.ReceiveAttributes	sds14,sds12~	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.SerializeAttributesAndNote	sds14,sds12~	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.SerializeLongCardinal	sds14,sds12~	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.SerializeOldAttributes	sds14,sds12~	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.FreeAllocatedStorage#3	sds14,sds12~	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.FreeAttrList	sds14	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.AttributesToAttributeList	sds14	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.CopyData	sds14	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplA.CopyNameList	sds14	todo	module read: old message to new (crate::mail::old::to_new)
-MSFormatConversionImplB.MSFormatConversionImplB	sds14,sds12~	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.AppendBodyPartToString	sds14	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.AppendForwardedMessagesToNote	sds14,sds12~	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.AppendCR	sds14,sds12~	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.AppendDashes	sds14,sds12~	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.AppendForwardedMessages	sds14	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.ProcessForwardedHeadings	sds14	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.AppendOneForwardedMessage	sds14	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.IndentDashes	sds14	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.AR11683	sds14	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.ConvertBodyParts	sds14	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.Cleanup	sds14,sds12~	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.ConvertMailFormat	sds14	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.MyDelete	sds14,sds12~	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.MyGetPosition	sds14,sds12~	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.MyPutBlock	sds14,sds12~	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.MyPutByte	sds14,sds12~	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.MyPut16	sds14,sds12~	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.MyPut32	sds14,sds12~	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.MySendAttention	sds14	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.MySendNow	sds14	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.MySetSST	sds14,sds12~	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.ConvertMailFormatUsingMySink	sds14,sds12~	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.Cleanup#2	sds14,sds12~	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.CleanupLocals	sds14,sds12~	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.ConvertReportToProblem	sds14	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.Cleanup#3	sds14,sds12~	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.CleanupLocals#2	sds14,sds12~	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.ConvertToXName	sds14	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.ConvertRecipientToXNameList	sds14	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.ConvertRNameToXNameList	sds14	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.EncodeVariantEnvelope	sds14	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.EncodeReturnedEnvelope	sds14,sds12~	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.FillInCommonEnvelopeFields	sds14,sds12~	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.FreeOldEnvelope	sds14,sds12~	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.FreeOldEnvelopeFields	sds14	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.FreeOldTransportEnvelopeFields	sds14	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.GetOldBodyType	sds14,sds12~	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.HasForwardedHeadings	sds14	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.IsCompatibleWithOldBody	sds14,sds12	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.IsCompatibleWithOldNote	sds14,sds12	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.IsISO6937Note	sds14,sds12	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.IsJP1TextNote	sds14,sds12~	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.IsForwardedBodyPart	sds14	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.IsFullyCompatibleWithOldEnvelope	sds14	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.IsOldBodyType	sds14,sds12	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.MapNewToOldReason	sds14,sds12~	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.MaybeGetOldBodyInfo	sds14	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.MsgToString	sds14,sds12~	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.NewListToOldEnvelope	sds14	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.FreeAllocatedStorage	sds14,sds12~	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.NewSLHeaderToOld	sds14,sds12~	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.CopyPostmark	sds14,sds12~	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.NewSLNamesToOld	sds14,sds12~	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.NewStreamToOldEnvelope	sds14,sds12~	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.NewToOldAttributes	sds14	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.NewToOldTransportEnvelope	sds14	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.PrependTooComplexMessage	sds14	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.SerializeOldMailingAndFilingAttributes	sds14,sds12~	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.Cleanup#4	sds14,sds12~	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplB.UpdateContentsSize	sds14	todo	module read: new message to old; forwarded headings and report texts not done
-MSFormatConversionImplC.MSFormatConversionImplC	sds14,sds12~	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.FormatForwardedHeader	sds14	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.AppendCR	sds14,sds12~	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.AppendKey	sds14,sds12~	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.AppendXNameField	sds14,sds12~	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.AppendNameListField	sds14	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.AppendNameListFieldWithCR	sds14	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.AppendSTRING	sds14,sds12~	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.AppendReader	sds14,sds12~	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.AppendReaderField	sds14,sds12~	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.AppendReaderFieldWithCR	sds14,sds12~	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.AppendTime	sds14,sds12~	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.Cleanup	sds14,sds12~	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.CleanupLocals	sds14,sds12~	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.FreeNote	sds14,sds12~	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.FreeOldAttributes	sds14	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.FreeNameList	sds14	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.AppendProblemDescription	sds14,sds12~	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.AppendToProblemInfoList	sds14	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.ClearProblemInfo	sds14,sds12~	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.FreeProblemDescription	sds14,sds12~	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.FreeProblemInfoList	sds14	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.FreeTransportEnvelope	sds14,sds12~	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.GetProblemInfo	sds14	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.Cleanup#2	sds14,sds12~	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.CleanupLocals#2	sds14,sds12~	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.GetProblemInfoList	sds14	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.Cleanup#3	sds14,sds12~	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.CleanupLocals#3	sds14,sds12~	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.MsgToString	sds14,sds12~	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.UnqualifyAttributeNames	sds14,sds12~	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplC.UnqualifyNameList	sds14	todo	module checked: FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)
-MSFormatConversionImplD.MSFormatConversionImplD	sds14,sds12	todo	module read: format conversion helpers (within the C/D frames)
-MSFormatConversionImplD.MsgToString	sds14,sds12~	todo	module read: format conversion helpers (within the C/D frames)
-MSFormatConversionImplD.ExpandNewHeaderParts	sds14	todo	module read: format conversion helpers (within the C/D frames)
-MSFormatConversionImplD.PrependDate	sds14,sds12~	todo	module read: format conversion helpers (within the C/D frames)
-MSFormatConversionImplD.PrependMessageIDs	sds14	todo	module read: format conversion helpers (within the C/D frames)
-MSFormatConversionImplD.PrependMessageID	sds14,sds12~	todo	module read: format conversion helpers (within the C/D frames)
-MSFormatConversionImplD.PrependKeyValue	sds14,sds12~	todo	module read: format conversion helpers (within the C/D frames)
-MSFormatConversionImplD.PrependRNameList	sds14	todo	module read: format conversion helpers (within the C/D frames)
-MSFormatConversionImplD.PrependGatewayRNameList	sds14	todo	module read: format conversion helpers (within the C/D frames)
-MSFormatConversionImplD.PrependGatewayRName	sds14,sds12~	todo	module read: format conversion helpers (within the C/D frames)
-MSFormatConversionImplD.AppendMessageID	sds14,sds12~	todo	module read: format conversion helpers (within the C/D frames)
-MSFormatConversionImplD.AppendLabel	sds14,sds12~	todo	module read: format conversion helpers (within the C/D frames)
-MSFormatConversionImplD.MakeGroupOwnersList	sds14	todo	module read: format conversion helpers (within the C/D frames)
-MSFormatConversionImplD.EachOwner	sds14	todo	module read: format conversion helpers (within the C/D frames)
-MSFormatConversionImplD.MakeOldReportAttributes	sds14	todo	module read: format conversion helpers (within the C/D frames)
-MSFormatConversionImplD.GetBadGroupText	sds14	todo	module read: format conversion helpers (within the C/D frames)
-MSFormatConversionImplD.MakeRecipientInfoNote	sds14,sds12	todo	module read: format conversion helpers (within the C/D frames)
+MSFormatConversionImplA.MSFormatConversionImplA	sds14,sds12~	glue	allocation, clean-up and copying of Mesa records
+MSFormatConversionImplA.AddGWPostmark	sds14	differs	the X.400 gateway's second postmark; Drongo has no X.400 gateway
+MSFormatConversionImplA.ClearAttributes	sds14,sds12~	glue	allocation, clean-up and copying of Mesa records
+MSFormatConversionImplA.ClearEnvelope	sds14,sds12~	glue	allocation, clean-up and copying of Mesa records
+MSFormatConversionImplA.CopyContents	sds14	glue	allocation, clean-up and copying of Mesa records
+MSFormatConversionImplA.DecodeAttribute	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
+MSFormatConversionImplA.DecodeAttributeList	sds14	fixed	the body file keeps every attribute the old message came with (name, type, size), and no BodyType means a body of type 0
+MSFormatConversionImplA.DecodeAttributeType	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
+MSFormatConversionImplA.DecodeReturnedEnvelope	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
+MSFormatConversionImplA.DecodeVariantEnvelope	sds14	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
+MSFormatConversionImplA.DescribeCardinal	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
+MSFormatConversionImplA.DescribeName	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
+MSFormatConversionImplA.DescribeNameList	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
+MSFormatConversionImplA.DescribeNameArray	sds14	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
+MSFormatConversionImplA.DescribePostmark	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
+MSFormatConversionImplA.DescribeProblem	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
+MSFormatConversionImplA.DescribeProblemRecord	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
+MSFormatConversionImplA.DescribeOldSLHeader	sds14,sds12~	differs	converts mail queue files older Mail Service software left on disk; Drongo's queue is its own
+MSFormatConversionImplA.DescribeUndeliverables	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
+MSFormatConversionImplA.DescribeUndeliveredName	sds14	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
+MSFormatConversionImplA.FillInNewEnvelopeFields	sds14	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
+MSFormatConversionImplA.FillInCommonFields	sds14	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
+MSFormatConversionImplA.FreeMergedAttributes	sds14,sds12~	glue	allocation, clean-up and copying of Mesa records
+MSFormatConversionImplA.FreeNameList	sds14	glue	allocation, clean-up and copying of Mesa records
+MSFormatConversionImplA.FreeNewEnvelopeFields	sds14	glue	allocation, clean-up and copying of Mesa records
+MSFormatConversionImplA.FreeOldSLHeader	sds14,sds12~	glue	allocation, clean-up and copying of Mesa records
+MSFormatConversionImplA.FreeUndeliverables	sds14	glue	allocation, clean-up and copying of Mesa records
+MSFormatConversionImplA.FreeVariantEnvelope	sds14,sds12~	glue	allocation, clean-up and copying of Mesa records
+MSFormatConversionImplA.LookupEnvelopeAttribute	sds14	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
+MSFormatConversionImplA.MapOldToNewReason	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
+MSFormatConversionImplA.MergeMailingAndFilingAttributes	sds14	fixed	the body file's own size and type win over the heading's; attributes that are absent are not written; SDS's order
+MSFormatConversionImplA.Cleanup	sds14,sds12~	glue	allocation, clean-up and copying of Mesa records
+MSFormatConversionImplA.NewLength	sds14	fixed	the body file's own size and type win over the heading's; attributes that are absent are not written; SDS's order
+MSFormatConversionImplA.NilAttribute	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
+MSFormatConversionImplA.OldBodyTypeToNew	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
+MSFormatConversionImplA.OldEnvelopeAndContentsToNew	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
+MSFormatConversionImplA.FreeAllocatedStorage	sds14,sds12~	glue	allocation, clean-up and copying of Mesa records
+MSFormatConversionImplA.OldSLToNew	sds14	differs	converts mail queue files older Mail Service software left on disk; Drongo's queue is its own
+MSFormatConversionImplA.OldToNewEnvelope	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
+MSFormatConversionImplA.DescribeEncodedList	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
+MSFormatConversionImplA.DescribeEnvelopeItem	sds14	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
+MSFormatConversionImplA.DescribeEnvelopeItemValue	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
+MSFormatConversionImplA.FreeAllocatedStorage#2	sds14,sds12~	glue	allocation, clean-up and copying of Mesa records
+MSFormatConversionImplA.ReadOldSLHeader	sds14,sds12~	differs	converts mail queue files older Mail Service software left on disk; Drongo's queue is its own
+MSFormatConversionImplA.ReceiveAttributes	sds14,sds12~	fixed	the body file keeps every attribute the old message came with (name, type, size), and no BodyType means a body of type 0
+MSFormatConversionImplA.SerializeAttributesAndNote	sds14,sds12~	fixed	the body file keeps every attribute the old message came with (name, type, size), and no BodyType means a body of type 0
+MSFormatConversionImplA.SerializeLongCardinal	sds14,sds12~	match	src/mail/old.rs decode/to_new/body_part_type, src/xns/mail/report.rs from_problem, src/xns/mail/interserver.rs
+MSFormatConversionImplA.SerializeOldAttributes	sds14,sds12~	fixed	the body file's own size and type win over the heading's; attributes that are absent are not written; SDS's order
+MSFormatConversionImplA.FreeAllocatedStorage#3	sds14,sds12~	glue	allocation, clean-up and copying of Mesa records
+MSFormatConversionImplA.FreeAttrList	sds14	glue	allocation, clean-up and copying of Mesa records
+MSFormatConversionImplA.AttributesToAttributeList	sds14	fixed	the body file's own size and type win over the heading's; attributes that are absent are not written; SDS's order
+MSFormatConversionImplA.CopyData	sds14	glue	allocation, clean-up and copying of Mesa records
+MSFormatConversionImplA.CopyNameList	sds14	glue	allocation, clean-up and copying of Mesa records
+MSFormatConversionImplB.MSFormatConversionImplB	sds14,sds12~	glue	clean-up, and a stream that counts what is written
+MSFormatConversionImplB.AppendBodyPartToString	sds14	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
+MSFormatConversionImplB.AppendForwardedMessagesToNote	sds14,sds12~	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
+MSFormatConversionImplB.AppendCR	sds14,sds12~	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
+MSFormatConversionImplB.AppendDashes	sds14,sds12~	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
+MSFormatConversionImplB.AppendForwardedMessages	sds14	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
+MSFormatConversionImplB.ProcessForwardedHeadings	sds14	differs	a list whose parent indexes skip a level makes SDS signal and lose the entry; Drongo goes on past it
+MSFormatConversionImplB.AppendOneForwardedMessage	sds14	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
+MSFormatConversionImplB.IndentDashes	sds14	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
+MSFormatConversionImplB.AR11683	sds14	fixed	src/mail/old/from_new.rs: SDS's texts, too-complex line after the note, size limit counted with the separator, body size and type, gateway names, serialized version kept, a report without contents
+MSFormatConversionImplB.ConvertBodyParts	sds14	fixed	src/mail/old/from_new.rs: SDS's texts, too-complex line after the note, size limit counted with the separator, body size and type, gateway names, serialized version kept, a report without contents
+MSFormatConversionImplB.Cleanup	sds14,sds12~	glue	clean-up, and a stream that counts what is written
+MSFormatConversionImplB.ConvertMailFormat	sds14	fixed	src/mail/old/from_new.rs: SDS's texts, too-complex line after the note, size limit counted with the separator, body size and type, gateway names, serialized version kept, a report without contents
+MSFormatConversionImplB.MyDelete	sds14,sds12~	glue	clean-up, and a stream that counts what is written
+MSFormatConversionImplB.MyGetPosition	sds14,sds12~	glue	clean-up, and a stream that counts what is written
+MSFormatConversionImplB.MyPutBlock	sds14,sds12~	glue	clean-up, and a stream that counts what is written
+MSFormatConversionImplB.MyPutByte	sds14,sds12~	glue	clean-up, and a stream that counts what is written
+MSFormatConversionImplB.MyPut16	sds14,sds12~	glue	clean-up, and a stream that counts what is written
+MSFormatConversionImplB.MyPut32	sds14,sds12~	glue	clean-up, and a stream that counts what is written
+MSFormatConversionImplB.MySendAttention	sds14	glue	clean-up, and a stream that counts what is written
+MSFormatConversionImplB.MySendNow	sds14	glue	clean-up, and a stream that counts what is written
+MSFormatConversionImplB.MySetSST	sds14,sds12~	glue	clean-up, and a stream that counts what is written
+MSFormatConversionImplB.ConvertMailFormatUsingMySink	sds14,sds12~	fixed	src/mail/old/from_new.rs: SDS's texts, too-complex line after the note, size limit counted with the separator, body size and type, gateway names, serialized version kept, a report without contents
+MSFormatConversionImplB.Cleanup#2	sds14,sds12~	glue	clean-up, and a stream that counts what is written
+MSFormatConversionImplB.CleanupLocals	sds14,sds12~	glue	clean-up, and a stream that counts what is written
+MSFormatConversionImplB.ConvertReportToProblem	sds14	fixed	src/mail/old/from_new.rs: SDS's texts, too-complex line after the note, size limit counted with the separator, body size and type, gateway names, serialized version kept, a report without contents
+MSFormatConversionImplB.Cleanup#3	sds14,sds12~	glue	clean-up, and a stream that counts what is written
+MSFormatConversionImplB.CleanupLocals#2	sds14,sds12~	glue	clean-up, and a stream that counts what is written
+MSFormatConversionImplB.ConvertToXName	sds14	fixed	src/mail/old/from_new.rs: SDS's texts, too-complex line after the note, size limit counted with the separator, body size and type, gateway names, serialized version kept, a report without contents
+MSFormatConversionImplB.ConvertRecipientToXNameList	sds14	fixed	src/mail/old/from_new.rs: SDS's texts, too-complex line after the note, size limit counted with the separator, body size and type, gateway names, serialized version kept, a report without contents
+MSFormatConversionImplB.ConvertRNameToXNameList	sds14	fixed	src/mail/old/from_new.rs: SDS's texts, too-complex line after the note, size limit counted with the separator, body size and type, gateway names, serialized version kept, a report without contents
+MSFormatConversionImplB.EncodeVariantEnvelope	sds14	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
+MSFormatConversionImplB.EncodeReturnedEnvelope	sds14,sds12~	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
+MSFormatConversionImplB.FillInCommonEnvelopeFields	sds14,sds12~	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
+MSFormatConversionImplB.FreeOldEnvelope	sds14,sds12~	glue	clean-up, and a stream that counts what is written
+MSFormatConversionImplB.FreeOldEnvelopeFields	sds14	glue	clean-up, and a stream that counts what is written
+MSFormatConversionImplB.FreeOldTransportEnvelopeFields	sds14	glue	clean-up, and a stream that counts what is written
+MSFormatConversionImplB.GetOldBodyType	sds14,sds12~	fixed	src/mail/old/from_new.rs: SDS's texts, too-complex line after the note, size limit counted with the separator, body size and type, gateway names, serialized version kept, a report without contents
+MSFormatConversionImplB.HasForwardedHeadings	sds14	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
+MSFormatConversionImplB.IsCompatibleWithOldBody	sds14,sds12	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
+MSFormatConversionImplB.IsCompatibleWithOldNote	sds14,sds12	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
+MSFormatConversionImplB.IsISO6937Note	sds14,sds12	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
+MSFormatConversionImplB.IsJP1TextNote	sds14,sds12~	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
+MSFormatConversionImplB.IsForwardedBodyPart	sds14	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
+MSFormatConversionImplB.IsFullyCompatibleWithOldEnvelope	sds14	fixed	src/mail/old/from_new.rs: SDS's texts, too-complex line after the note, size limit counted with the separator, body size and type, gateway names, serialized version kept, a report without contents
+MSFormatConversionImplB.IsOldBodyType	sds14,sds12	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
+MSFormatConversionImplB.MapNewToOldReason	sds14,sds12~	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
+MSFormatConversionImplB.MaybeGetOldBodyInfo	sds14	fixed	src/mail/old/from_new.rs: SDS's texts, too-complex line after the note, size limit counted with the separator, body size and type, gateway names, serialized version kept, a report without contents
+MSFormatConversionImplB.MsgToString	sds14,sds12~	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
+MSFormatConversionImplB.NewListToOldEnvelope	sds14	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
+MSFormatConversionImplB.FreeAllocatedStorage	sds14,sds12~	glue	clean-up, and a stream that counts what is written
+MSFormatConversionImplB.NewSLHeaderToOld	sds14,sds12~	differs	writes queue files for older Mail Service software on the same disk; what version 2 sends is src/xns/mail/forward.rs old_stream
+MSFormatConversionImplB.CopyPostmark	sds14,sds12~	differs	writes queue files for older Mail Service software on the same disk; what version 2 sends is src/xns/mail/forward.rs old_stream
+MSFormatConversionImplB.NewSLNamesToOld	sds14,sds12~	differs	writes queue files for older Mail Service software on the same disk; what version 2 sends is src/xns/mail/forward.rs old_stream
+MSFormatConversionImplB.NewStreamToOldEnvelope	sds14,sds12~	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
+MSFormatConversionImplB.NewToOldAttributes	sds14	fixed	src/mail/old/from_new.rs: SDS's texts, too-complex line after the note, size limit counted with the separator, body size and type, gateway names, serialized version kept, a report without contents
+MSFormatConversionImplB.NewToOldTransportEnvelope	sds14	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
+MSFormatConversionImplB.PrependTooComplexMessage	sds14	fixed	src/mail/old/from_new.rs: SDS's texts, too-complex line after the note, size limit counted with the separator, body size and type, gateway names, serialized version kept, a report without contents
+MSFormatConversionImplB.SerializeOldMailingAndFilingAttributes	sds14,sds12~	fixed	src/mail/old/from_new.rs: SDS's texts, too-complex line after the note, size limit counted with the separator, body size and type, gateway names, serialized version kept, a report without contents
+MSFormatConversionImplB.Cleanup#4	sds14,sds12~	glue	clean-up, and a stream that counts what is written
+MSFormatConversionImplB.UpdateContentsSize	sds14	match	src/mail/old/from_new.rs, src/xns/mail/old.rs envelope/old_items
+MSFormatConversionImplC.MSFormatConversionImplC	sds14,sds12~	glue	allocation and clean-up
+MSFormatConversionImplC.FormatForwardedHeader	sds14	differs	fixed to SDS's text and lines, but not copied: the Mail Service labelled Subject instead of From, new header lines run on after the date, and an in-reply-to that swallows the note so far
+MSFormatConversionImplC.AppendCR	sds14,sds12~	match	src/mail/old/from_new.rs shown_name, forwarded_header
+MSFormatConversionImplC.AppendKey	sds14,sds12~	match	src/mail/old/from_new.rs shown_name, forwarded_header
+MSFormatConversionImplC.AppendXNameField	sds14,sds12~	match	src/mail/old/from_new.rs shown_name, forwarded_header
+MSFormatConversionImplC.AppendNameListField	sds14	match	src/mail/old/from_new.rs shown_name, forwarded_header
+MSFormatConversionImplC.AppendNameListFieldWithCR	sds14	match	src/mail/old/from_new.rs shown_name, forwarded_header
+MSFormatConversionImplC.AppendSTRING	sds14,sds12~	match	src/mail/old/from_new.rs shown_name, forwarded_header
+MSFormatConversionImplC.AppendReader	sds14,sds12~	match	src/mail/old/from_new.rs shown_name, forwarded_header
+MSFormatConversionImplC.AppendReaderField	sds14,sds12~	match	src/mail/old/from_new.rs shown_name, forwarded_header
+MSFormatConversionImplC.AppendReaderFieldWithCR	sds14,sds12~	match	src/mail/old/from_new.rs shown_name, forwarded_header
+MSFormatConversionImplC.AppendTime	sds14,sds12~	match	src/mail/old/from_new.rs shown_name, forwarded_header
+MSFormatConversionImplC.Cleanup	sds14,sds12~	glue	allocation and clean-up
+MSFormatConversionImplC.CleanupLocals	sds14,sds12~	glue	allocation and clean-up
+MSFormatConversionImplC.FreeNote	sds14,sds12~	glue	allocation and clean-up
+MSFormatConversionImplC.FreeOldAttributes	sds14	glue	allocation and clean-up
+MSFormatConversionImplC.FreeNameList	sds14	glue	allocation and clean-up
+MSFormatConversionImplC.AppendProblemDescription	sds14,sds12~	fixed	src/mail/old/from_new.rs problem_text: a forwarded report says whom its message did not reach
+MSFormatConversionImplC.AppendToProblemInfoList	sds14	glue	allocation and clean-up
+MSFormatConversionImplC.ClearProblemInfo	sds14,sds12~	glue	allocation and clean-up
+MSFormatConversionImplC.FreeProblemDescription	sds14,sds12~	glue	allocation and clean-up
+MSFormatConversionImplC.FreeProblemInfoList	sds14	glue	allocation and clean-up
+MSFormatConversionImplC.FreeTransportEnvelope	sds14,sds12~	glue	allocation and clean-up
+MSFormatConversionImplC.GetProblemInfo	sds14	fixed	src/mail/old/from_new.rs problem_text: a forwarded report says whom its message did not reach
+MSFormatConversionImplC.Cleanup#2	sds14,sds12~	glue	allocation and clean-up
+MSFormatConversionImplC.CleanupLocals#2	sds14,sds12~	glue	allocation and clean-up
+MSFormatConversionImplC.GetProblemInfoList	sds14	fixed	src/mail/old/from_new.rs problem_text: a forwarded report says whom its message did not reach
+MSFormatConversionImplC.Cleanup#3	sds14,sds12~	glue	allocation and clean-up
+MSFormatConversionImplC.CleanupLocals#3	sds14,sds12~	glue	allocation and clean-up
+MSFormatConversionImplC.MsgToString	sds14,sds12~	match	src/mail/old/from_new.rs shown_name, forwarded_header
+MSFormatConversionImplC.UnqualifyAttributeNames	sds14,sds12~	match	src/mail/old/from_new.rs shown_name, forwarded_header
+MSFormatConversionImplC.UnqualifyNameList	sds14	match	src/mail/old/from_new.rs shown_name, forwarded_header
+MSFormatConversionImplD.MSFormatConversionImplD	sds14,sds12	glue	module start
+MSFormatConversionImplD.MsgToString	sds14,sds12~	fixed	src/mail/old/from_new.rs new_header_lines, report_heading
+MSFormatConversionImplD.ExpandNewHeaderParts	sds14	fixed	src/mail/old/from_new.rs new_header_lines, report_heading
+MSFormatConversionImplD.PrependDate	sds14,sds12~	fixed	src/mail/old/from_new.rs new_header_lines, report_heading
+MSFormatConversionImplD.PrependMessageIDs	sds14	fixed	src/mail/old/from_new.rs new_header_lines, report_heading
+MSFormatConversionImplD.PrependMessageID	sds14,sds12~	fixed	src/mail/old/from_new.rs new_header_lines, report_heading
+MSFormatConversionImplD.PrependKeyValue	sds14,sds12~	fixed	src/mail/old/from_new.rs new_header_lines, report_heading
+MSFormatConversionImplD.PrependRNameList	sds14	fixed	src/mail/old/from_new.rs new_header_lines, report_heading
+MSFormatConversionImplD.PrependGatewayRNameList	sds14	fixed	src/mail/old/from_new.rs new_header_lines, report_heading
+MSFormatConversionImplD.PrependGatewayRName	sds14,sds12~	differs	a sender named by an X.400 gateway; Drongo keeps XNS senders only
+MSFormatConversionImplD.AppendMessageID	sds14,sds12~	fixed	src/mail/old/from_new.rs new_header_lines, report_heading
+MSFormatConversionImplD.AppendLabel	sds14,sds12~	fixed	src/mail/old/from_new.rs new_header_lines, report_heading
+MSFormatConversionImplD.MakeGroupOwnersList	sds14	fixed	src/mail/old/from_new.rs new_header_lines, report_heading
+MSFormatConversionImplD.EachOwner	sds14	fixed	src/mail/old/from_new.rs new_header_lines, report_heading
+MSFormatConversionImplD.MakeOldReportAttributes	sds14	differs	built, but the body type of a report on a message is empty (4) where SDS leaves 0 with no body, and its subject (key 0x160, newer than the message file at hand) is Undeliverable Mail
+MSFormatConversionImplD.GetBadGroupText	sds14	fixed	src/mail/old/from_new.rs new_header_lines, report_heading
+MSFormatConversionImplD.MakeRecipientInfoNote	sds14,sds12	fixed	src/mail/old/from_new.rs new_header_lines, report_heading
 MSInterserverBCImpl.MSInterserverBCImpl	sds14	todo	module checked: program 126 v2 served, ForwardMessage's stream too (interserver_version_2_forward_message_delivers_the_counted_names_and_the_old_message); its sending side read
 MSInterserverBCImpl.DoForwardMessage	sds14	todo	module checked: program 126 v2 served, ForwardMessage's stream too (interserver_version_2_forward_message_delivers_the_counted_names_and_the_old_message); its sending side read
 MSInterserverBCImpl.DoSendCacheFlush	sds14,sds12~	todo	module checked: program 126 v2 served, ForwardMessage's stream too (interserver_version_2_forward_message_delivers_the_counted_names_and_the_old_message); its sending side read
