@@ -505,6 +505,47 @@ fn interserver_version_2_forward_message_delivers_the_counted_names_and_the_old_
     assert_eq!(send(vec![0, 200, 1, 2]), [0, 2], "a segment that stops short is refused");
 }
 
+/// A user whose mailboxes property names another Mail Service gets their
+/// mail put on the forward queue with that server; a message forwarded
+/// here for them is not passed on again but left with its sender (2).
+#[test]
+fn mail_for_a_mailbox_elsewhere_waits_on_the_forward_queue_and_is_not_passed_back() {
+    let s = service("elsewhere");
+    let bob = Name::new("Bob", "Dunnock", "Xerox");
+    let other = Name::new("Other Mail", "Dunnock", "Xerox");
+    s.dir.db.create_object(&bob).unwrap();
+    let mut w = Writer::default();
+    w.long(0).word(1);
+    other.write(&mut w);
+    let item: Vec<u16> = w.done().chunks(2).map(|c| u16::from_be_bytes([c[0], c[1]])).collect();
+    s.dir.db.set_item(&bob, crate::chs::property::MAILBOXES, &item).unwrap();
+    let sess = session_of(&returned(begin_post(&s, &["Bob"], false)));
+    let mut w = Writer::default();
+    w.bytes(&sess).bool(false);
+    returned(s.call_transport(5, 9, &w.done()));
+    let due = s.store.due_to_forward(0).unwrap();
+    assert_eq!(due.len(), 1);
+    assert_eq!((due[0].server.as_str(), due[0].recipients.as_slice()), ("Other Mail:Dunnock:Xerox", &["Bob:Dunnock:Xerox".to_string()][..]));
+
+    let Outcome::ReceiveBulk(f) = s.call_interserver(3, 2, &forward_args(&s.dir.server.clone(), 100)) else { panic!("ForwardMessage takes the stream") };
+    let stream = super::forward::stream(&other, &due[0].message, &[bob], &[]);
+    assert_eq!(returned((f.0)(Ok(stream))), [0, 2]);
+    assert_eq!(s.store.forward_queue_length(), 1, "nothing was added");
+}
+
+/// What Drongo sends an older Mail Service, Drongo's own version 2 reads.
+#[test]
+fn the_version_2_stream_sent_is_the_one_read() {
+    let s = service("old-sent");
+    let id = s.store.post("Huck Finn:Dunnock:Xerox", 4, &[], &[(5, vec![0, 2, b'H', b'i'])], &["Tom Sawyer:Dunnock:Xerox".into()]).unwrap();
+    let m = s.store.message(id).unwrap().unwrap();
+    let stream = super::forward::old_stream(&s.dir.server, &m, &[Name::new("John Smith", "Dunnock", "Xerox")], &super::forward::old_content(&m, vec![vec![0, 2, b'H', b'i']]));
+    let Outcome::ReceiveBulk(f) = s.call_interserver(2, 2, &forward2_args(&s.dir.server.clone(), 100, true)) else { panic!("ForwardMessage takes the stream") };
+    assert_eq!(returned((f.0)(Ok(stream))), [0, 0]);
+    let got = s.store.deliveries("John Smith:Dunnock:Xerox").unwrap();
+    assert_eq!((got.len(), got[0].message.originator.as_str(), got[0].message.contents_type), (1, "Huck Finn:Dunnock:Xerox", 4));
+}
+
 /// Any prefix or damage of a forwarded stream is an answer, not a panic.
 #[test]
 fn a_damaged_forwarded_stream_is_refused_without_a_panic() {

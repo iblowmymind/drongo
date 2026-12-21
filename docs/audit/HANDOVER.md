@@ -80,9 +80,9 @@ In the order I would do them (mail first, since GlobalView uses it now):
    and would have refused a real server's ForwardMessage); RemoteCreateMailbox answers as
    `Mailbox.RemoteCreateMailbox` (item 14, not `ValidateMailbox`); version 2 ForwardMessage's
    arguments decoded and answered 10/22, its stream taken since 2026-12-21; `MSQueueReader` routing,
-   `ForwardMsg` and the version 2 fallback recorded. Open: Drongo sending to another Mail Service is not
-   built (routing, a forward queue, a sender, the server's own credentials, and a shared
-   Clearinghouse to test two servers); the result enumerations' names. See
+   `ForwardMsg` and the version 2 fallback recorded. Sending built 2026-12-21
+   (`src/xns/mail/forward.rs`). Open: recipients only another Clearinghouse knows, reports to the originator,
+   the result enumerations' names. See
    `docs/audit/mail-interserver.md`.
 3. **Print**: password release key, medium check, printing instructions (GVDS Print,
    `PSExecutive*.messages`, `PSCommandEImpl`). Optional: use an encrypted font's clear

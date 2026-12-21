@@ -349,6 +349,7 @@ impl Server {
             }
             if s.state(Service::Mail) == Some(Run::Started) {
                 crate::mail::gateway::call_due(&s, now_unix());
+                crate::xns::mail::forward::send_due(&s, now_unix());
             }
             if s.state(Service::Adobe) == Some(Run::Started) {
                 crate::exec::adobe::update(&s, now_unix());

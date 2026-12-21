@@ -11,6 +11,7 @@ use std::path::{Path, PathBuf};
 
 pub mod backup;
 pub mod format;
+pub mod forward;
 pub mod gateway;
 pub mod old;
 pub mod stats;
@@ -97,6 +98,8 @@ pub struct Store {
     pub stats: stats::Stats,
     /// The External Mail Gateway's line and counts.
     pub gateway: gateway::Runtime,
+    /// The forward queue's sender.
+    pub forward: forward::Runtime,
 }
 
 fn parts_text(p: &[(u32, u32)]) -> String {
@@ -111,7 +114,7 @@ impl Store {
     /// Open `mail/config.db` under the prefix folder `root` (`mail/`).
     pub fn open(root: &Path) -> Result<Store> {
         std::fs::create_dir_all(root.join("msg"))?;
-        Ok(Store { db: Db::open(&root.join("config.db"), &format!("{SCHEMA}{}{}", backup::SCHEMA, gateway::SCHEMA))?, root: root.to_path_buf(), stats: stats::Stats::default(), gateway: gateway::Runtime::default() })
+        Ok(Store { db: Db::open(&root.join("config.db"), &format!("{SCHEMA}{}{}{}", backup::SCHEMA, gateway::SCHEMA, forward::SCHEMA))?, root: root.to_path_buf(), stats: stats::Stats::default(), gateway: gateway::Runtime::default(), forward: forward::Runtime::default() })
     }
 
     pub fn mailboxes(&self) -> Result<Vec<String>> {
@@ -186,9 +189,12 @@ impl Store {
                 queued += 1;
             }
         }
+        for (server, recipient) in to.iter().filter_map(|m| forward::read_target(m)) {
+            self.queue_to_forward(id, server, recipient)?;
+        }
         let c = self.db.lock();
         let mut delivered = 0;
-        for m in to.iter().filter(|m| !m.starts_with(gateway::QUEUED)) {
+        for m in to.iter().filter(|m| !m.starts_with(gateway::QUEUED) && forward::read_target(m).is_none()) {
             let full: i64 = c.query_row("SELECT COUNT(*) FROM deliveries WHERE mailbox = ?1", [m], |r| r.get(0))?;
             if full as usize >= MAX_MESSAGES {
                 continue;
@@ -318,7 +324,7 @@ impl Store {
     /// Remove a message no mailbox holds.
     fn collect(&self, id: i64) -> Result<()> {
         let c = self.db.lock();
-        let held: i64 = c.query_row("SELECT (SELECT COUNT(*) FROM deliveries WHERE message = ?1) + (SELECT COUNT(*) FROM gateway_queue WHERE message = ?1)", [id], |r| r.get(0))?;
+        let held: i64 = c.query_row("SELECT (SELECT COUNT(*) FROM deliveries WHERE message = ?1) + (SELECT COUNT(*) FROM gateway_queue WHERE message = ?1) + (SELECT COUNT(*) FROM forward_queue WHERE message = ?1)", [id], |r| r.get(0))?;
         if held == 0 {
             c.execute("DELETE FROM messages WHERE id = ?1", [id])?;
             let _ = std::fs::remove_dir_all(self.root.join("msg").join(id.to_string()));

@@ -76,6 +76,29 @@ fn old_item(w: &mut Writer, kind: u32, value: &[u8]) {
     item(w, kind, value);
 }
 
+/// The old transport envelope (`NewListToOldEnvelope`): postmark,
+/// message ID, contents type, contents size, originator as a plain
+/// name.
+pub(super) fn envelope(server: &Name, m: &crate::mail::Message, size: usize) -> Vec<u8> {
+    let mut w = Writer::default();
+    w.word(5);
+    let mut v = Writer::default();
+    server.write(&mut v);
+    v.long((m.posted + crate::xns::filing::tree::XEROX_EPOCH) as u32);
+    old_item(&mut w, 0, &v.done());
+    let mut v = Writer::default();
+    for x in message_id(m.id) {
+        v.word(x);
+    }
+    old_item(&mut w, 1, &v.done());
+    old_item(&mut w, 2, &Writer::default().long(old::old_contents_type(m.contents_type)).done());
+    old_item(&mut w, 3, &Writer::default().long(size as u32).done());
+    let mut v = Writer::default();
+    Name::parse(&m.originator, server).write(&mut v);
+    old_item(&mut w, 4, &v.done());
+    w.done()
+}
+
 impl Service {
     /// The message as an old client sees it: the serialized file and its
     /// attributes; a message that is not a standard one goes as it is.
@@ -86,31 +109,6 @@ impl Service {
         }
         let parts: Vec<(u32, Vec<u8>)> = m.parts.iter().enumerate().map(|(n, (t, _))| (*t, self.store.part(m, n).unwrap_or_default())).collect();
         old::to_old(&parts, &m.originator)
-    }
-
-    /// The old transport envelope (`NewListToOldEnvelope`): postmark,
-    /// message ID, contents type, contents size, originator as a plain
-    /// name.
-    fn old_envelope(&self, d: &Delivery, size: usize) -> Vec<u8> {
-        let m = &d.message;
-        let server = self.dir.server.clone();
-        let mut w = Writer::default();
-        w.word(5);
-        let mut v = Writer::default();
-        server.write(&mut v);
-        v.long(self.postmark(m));
-        old_item(&mut w, 0, &v.done());
-        let mut v = Writer::default();
-        for x in message_id(m.id) {
-            v.word(x);
-        }
-        old_item(&mut w, 1, &v.done());
-        old_item(&mut w, 2, &Writer::default().long(old::old_contents_type(m.contents_type)).done());
-        old_item(&mut w, 3, &Writer::default().long(size as u32).done());
-        let mut v = Writer::default();
-        Name::parse(&m.originator, &server).write(&mut v);
-        old_item(&mut w, 4, &v.done());
-        w.done()
     }
 
     /// The Inbasket 1 envelope: the message's status (item 1000).
@@ -260,7 +258,7 @@ impl Service {
                         taken.push(d.index);
                         drop(g);
                         let size = self.old_content(&d).0.len();
-                        w.bool(false).bytes(&self.old_envelope(&d, size));
+                        w.bool(false).bytes(&envelope(&self.dir.server, &d.message, size));
                     }
                 }
                 Outcome::Return(w.done())
@@ -424,7 +422,7 @@ impl Service {
                     let (content, attributes) = self.old_content(&d);
                     w.word(0).word(1).word(d.index as u16);
                     if transport {
-                        w.bytes(&self.old_envelope(&d, content.len()));
+                        w.bytes(&envelope(&self.dir.server, &d.message, content.len()));
                     } else {
                         w.word(0);
                     }
@@ -463,7 +461,7 @@ impl Service {
                 let (content, _) = self.old_content(&d);
                 self.store.stats.count(Op::Retrieve);
                 let mut w = Writer::default();
-                w.bytes(&self.old_envelope(&d, content.len())).bytes(&Self::inbasket_envelope(&d));
+                w.bytes(&envelope(&self.dir.server, &d.message, content.len())).bytes(&Self::inbasket_envelope(&d));
                 match sink {
                     Bulk::Immediate => Outcome::ReturnWithBulk { bulk: content, results: w.done() },
                     Bulk::Null => Outcome::Return(w.done()),

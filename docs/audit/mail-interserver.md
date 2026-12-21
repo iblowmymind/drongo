@@ -4,8 +4,8 @@ Services 11.2 exports program 126 versions 2-3 (`MSInterserverImpl`, DistSvcConf
 GVDS Distributed Services Common Software (elf2) has it with names: `MSInterserverImpl`
 (server and client), `MSInterserverCourierImpl` (version 3 descriptions) and
 `MSInterserverBCImpl` (version 2, "BC" for older servers: `ForwardMsgToOldServer`,
-`QueryUpOldServer`, `ReceiveForwardedMsg`). Drongo serves it (see "Served" below); it does not send
-to another Mail Service.
+`QueryUpOldServer`, `ReceiveForwardedMsg`). Drongo serves it (see "Served" below) and sends
+with it ("Sending from Drongo").
 
 ## Version 3 (`MSInterserverCourierImpl`)
 
@@ -280,28 +280,23 @@ forwarded mail) asks the server cache again and requeues with 2; 22 and 23 (too 
 too complex (signal 0x10) reports and deletes. What requeue 1 and 2 mean in `MSQueue` (back to the
 input queue to be routed again, or the same server's queue later) was not read.
 
-## What Drongo needs to send to another Mail Service
+## Sending from Drongo (2026-12-21)
 
-Drongo does not forward: a recipient whose mailbox is not here is "no mailbox" when posting, and
-a forwarded `SLName` for one is dropped. Sending needs, beyond what is above:
+`src/mail/forward.rs` (the queue) and `src/xns/mail/forward.rs` (the sender):
 
-1. Routing: `resolve` (src/xns/mail.rs) to look at the recipient's mailboxes property and, when the
-   first server is another Mail Service, give a forward target instead of `NoMailbox`.
-2. A forward queue in the store (`crate::mail::Store`), kept across restarts like the gateway
-   queue (`queue_for_gateway`): message, destination server, recipients, tries.
-3. A sender: open a Courier session to the server's address (the Clearinghouse's address
-   property; `crate::xns::client::Courier` has calls with an immediate source), call 126 version 3
-   procedure 2 with [server, SLInfo, AuthPair, source] and send `SLName`s (tag 0, Recipient), an
-   empty `SLName`, the encoded envelope (`EncodeVariantEnvelope`'s item list) and the content;
-   then act on the answer as `MSQueueReader.ForwardMessage` does.
-4. Credentials: SDS calls with the forwarding server's own AuthPair. Drongo would need a key for its
-   server's own name in the Clearinghouse that the other server checks (with Authentication's
-   strong credentials for an SDS server); Drongo's Mail Service has no credentials of its own now,
-   only users' (Executive sessions carry the logged-on user's key).
-5. Reports for recipients that cannot be delivered, which Drongo does not make for local
-   delivery either.
+1. Routing (`Service::resolve`): a recipient with no mailbox here whose mailboxes property names
+   another server first goes on the forward queue with that server. Lists are expanded first.
+2. The queue is a table in the Mail Service's database: message, server, recipient, when it is due.
+   A message for several mailboxes on one server is sent once with all of them.
+3. The sender finds the server's address (`clearinghouse::locate`), makes strong credentials for it
+   with `authentication::own_credentials` as this server, and calls version 3 ForwardMessage;
+   noSuchVersion naming only 2 brings version 2 on the same connection. Answer 0 takes the message
+   off the queue; anything else leaves it to be tried again, and a server that cannot be reached
+   holds its other messages too.
+4. SLInfo's last three fields are sent as 0xFFFF, 1, FALSE, what version 2's receiver writes in
+   its queue header; what they mean was not read.
 
-A test with two Drongo servers (as `src/xns/netmgt/tests.rs` runs them) would need both to share a
-Clearinghouse database, or Clearinghouse replication, which Drongo does not have (COVERAGE program
-16), since each server must find the other's users and their mailboxes properties. That and items
-1-5 make it larger than one contained change, so it is recorded here and not built.
+Left: recipients known only to another Clearinghouse are still "no such recipient" at the post
+(looking them up would hold the packet thread); no reports to the originator; SDS's different
+handling of answers 3, 21, 22 and 23 (requeue 1 and 2 in `MSQueue` were not read); a try against
+Services 11.2's own Mail Service.

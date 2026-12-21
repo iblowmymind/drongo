@@ -149,6 +149,44 @@ fn item(w: &mut Writer, kind: u32, value: &[u8]) {
     }
 }
 
+/// The envelope the service `server` gives a message.
+fn envelope(server: &Name, m: &crate::mail::Message) -> Vec<u8> {
+    let mut items: Vec<(u32, Vec<u8>)> = Vec::new();
+    let mut w = Writer::default();
+    write_rname(&mut w, server);
+    w.long((m.posted + super::filing::tree::XEROX_EPOCH) as u32);
+    items.push((0, w.done()));
+    let mut w = Writer::default();
+    for x in message_id(m.id) {
+        w.word(x);
+    }
+    items.push((1, w.done()));
+    items.push((2, Writer::default().long(m.contents_type).done()));
+    let mut w = Writer::default();
+    w.word(m.parts.len() as u16);
+    for (t, n) in &m.parts {
+        w.long(*t).long(*n);
+    }
+    items.push((3, w.done()));
+    items.push((4, Writer::default().long(m.parts.iter().map(|p| p.1).sum()).done()));
+    let mut w = Writer::default();
+    write_rname(&mut w, &Name::parse(&m.originator, server));
+    items.push((5, w.done()));
+    // The poster's optional items, as they were given.
+    let mut r = Reader::new(&m.optional);
+    let n = r.word().unwrap_or(0);
+    for _ in 0..n.min(100) {
+        let (Ok(t), Ok(v)) = (r.long(), r.words()) else { break };
+        items.push((t, v.iter().flat_map(|x| x.to_be_bytes()).collect()));
+    }
+    let mut w = Writer::default();
+    w.word(items.len() as u16);
+    for (t, v) in &items {
+        item(&mut w, *t, v);
+    }
+    w.done()
+}
+
 impl Service {
     pub fn new(store: Arc<Store>, dir: Arc<Directory>) -> Service {
         Service { store, dir, sessions: Mutex::new((1, HashMap::new())) }
@@ -323,6 +361,15 @@ impl Service {
             }
             return Ok(());
         }
+        // A mailbox on another Mail Service: the first server the user's
+        // mailboxes property names (SDS 14 MSQueueReaderImpl.Deliver).
+        if let Some(server) = self.mailbox_server(&found).filter(|s| !self.is_this_server(s)) {
+            let t = crate::mail::forward::target(&db.complete(&server).to_string(), &full);
+            if !out.contains(&t) {
+                out.push(t);
+            }
+            return Ok(());
+        }
         match db.retrieve_members(&found, property::MEMBERS) {
             Ok(_) if !lists => Err(Invalid::NoDLsAllowed),
             Ok((_, members)) if depth < 8 => {
@@ -339,50 +386,17 @@ impl Service {
         }
     }
 
-    /// When a message was posted, by the clock workstations take from
-    /// this server.
-    fn postmark(&self, m: &crate::mail::Message) -> u32 {
-        (m.posted + self.dir.clock_offset + super::filing::tree::XEROX_EPOCH) as u32
-    }
-
-    /// The envelope the service gives a delivered message.
-    fn envelope(&self, d: &Delivery) -> Vec<u8> {
-        let m = &d.message;
-        let mut items: Vec<(u32, Vec<u8>)> = Vec::new();
-        let server = self.dir.server.clone();
-        let mut w = Writer::default();
-        write_rname(&mut w, &server);
-        w.long(self.postmark(m));
-        items.push((0, w.done()));
-        let mut w = Writer::default();
-        for x in message_id(m.id) {
-            w.word(x);
+    /// The Mail Service a user's mailboxes property names first
+    /// (MailboxesValue: a time and the servers).
+    fn mailbox_server(&self, user: &Name) -> Option<Name> {
+        let (_, item) = self.dir.db.retrieve_item(user, property::MAILBOXES).ok()?;
+        let bytes: Vec<u8> = item.iter().flat_map(|w| w.to_be_bytes()).collect();
+        let mut r = Reader::new(&bytes);
+        r.long().ok()?;
+        if r.word().ok()? == 0 {
+            return None;
         }
-        items.push((1, w.done()));
-        items.push((2, Writer::default().long(m.contents_type).done()));
-        let mut w = Writer::default();
-        w.word(m.parts.len() as u16);
-        for (t, n) in &m.parts {
-            w.long(*t).long(*n);
-        }
-        items.push((3, w.done()));
-        items.push((4, Writer::default().long(m.parts.iter().map(|p| p.1).sum()).done()));
-        let mut w = Writer::default();
-        write_rname(&mut w, &Name::parse(&m.originator, &server));
-        items.push((5, w.done()));
-        // The poster's optional items, as they were given.
-        let mut r = Reader::new(&m.optional);
-        let n = r.word().unwrap_or(0);
-        for _ in 0..n.min(100) {
-            let (Ok(t), Ok(v)) = (r.long(), r.words()) else { break };
-            items.push((t, v.iter().flat_map(|x| x.to_be_bytes()).collect()));
-        }
-        let mut w = Writer::default();
-        w.word(items.len() as u16);
-        for (t, v) in &items {
-            item(&mut w, *t, v);
-        }
-        w.done()
+        Name::read(&mut r).ok()
     }
 
     fn state(&self, mailbox: &str) -> (u16, u16) {
@@ -572,7 +586,7 @@ impl Service {
                     }
                     Some(d) => {
                         taken.push(d.index);
-                        w.bool(false).bytes(&self.envelope(&d));
+                        w.bool(false).bytes(&envelope(&self.dir.server, &d.message));
                     }
                 }
                 Outcome::Return(w.done())
@@ -726,7 +740,7 @@ impl Service {
                     return Ok(Outcome::Return(Writer::default().word(0).word(0).word(0).word(0).long(0).done()));
                 };
                 let mut w = Writer::default();
-                w.bytes(&self.envelope(&d));
+                w.bytes(&envelope(&self.dir.server, &d.message));
                 w.word(d.user_status).word(u16::from(d.known)).word(d.message.parts.len() as u16);
                 for _ in &d.message.parts {
                     w.bool(false);
@@ -807,6 +821,7 @@ impl Service {
     }
 }
 
+pub mod forward;
 pub mod interserver;
 mod old;
 

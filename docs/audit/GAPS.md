@@ -30,7 +30,6 @@ Rows that are not done or checked:
 | 35 TomP | not served (decoded) |
 | 30 Network Management 10-17, 31, 32 | not served |
 | 34 Asynchronous Messages | received, never sent |
-| 126 Mail interserver | Drongo never sends to another server |
 | Courier programs found only in records | not read |
 | SDS 14 Executive differences | not followed, deliberately |
 | Copy Container, Deactivate, Display Bad Page Table, Retrieve Remote Files, Scavenge Volume | n/a |
@@ -67,7 +66,7 @@ and the rest of the SDS programs (fsadm5's own functions, scsx-58adm, xnshelper,
 ## 3. Read but not built or tested
 
 Program 16 (CH replication), 142, 135, 49, 50/51, 35, 30 procedures 10-17/31/32, sending program 34,
-sending mail to another server, IRS (140) reports, LogWatch as SDS serves it
+IRS (140) reports, LogWatch as SDS serves it
 natively (p32.v1, in no archive here), ECS port types for the later host families, the Mail Service's
 message file words.
 

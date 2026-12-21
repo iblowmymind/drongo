@@ -230,9 +230,13 @@ fn show_message_lengths(s: &mut Session) -> Outcome {
 }
 
 /// The other Mail Services this one has been in contact with since boot:
-/// it forwards to none yet, so none.
+/// those that took mail it forwarded.
 fn show_other_servers(s: &mut Session) -> Outcome {
-    s.say("None found.").map_err(Stop::from)
+    let found = s.server.mail.contacted();
+    if found.is_empty() {
+        return s.say("None found.").map_err(Stop::from);
+    }
+    s.term.put(&found.iter().map(|n| format!("{n}\n")).collect::<String>()).map_err(Stop::from)
 }
 
 fn show_backup_parameters(s: &mut Session) -> Outcome {

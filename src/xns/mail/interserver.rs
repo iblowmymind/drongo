@@ -67,7 +67,7 @@ pub fn expedited(version: u16, procedure: u16) -> bool {
 impl Service {
     /// Whether `n` names this Mail Service (`XName.Equivalent` with the
     /// server's name, or its alias).
-    fn is_this_server(&self, n: &Name) -> bool {
+    pub(super) fn is_this_server(&self, n: &Name) -> bool {
         let db = &self.dir.db;
         let full = db.complete(n);
         full.same(&self.dir.server) || db.distinguished(&full).is_some_and(|d| d.same(&self.dir.server))
@@ -213,12 +213,20 @@ impl Service {
         self.deliver_forwarded(&names, &originator, contents_type, &w.done(), &parts)
     }
 
-    /// Deliver a forwarded message to the recipients that resolve here.
+    /// Deliver a forwarded message to the recipients that resolve here; a
+    /// message none of them is here for is not taken, so the other server
+    /// keeps it.  A recipient this server would forward too is not sent on:
+    /// two servers that each name the other would pass it back and forth.
     fn deliver_forwarded(&self, names: &[Name], originator: &str, contents_type: u32, optional: &[u8], parts: &[(u32, Vec<u8>)]) -> Result<i64, Malformed> {
         let mut to = Vec::new();
         for n in names {
             let _ = self.resolve(n, true, &mut to, 0);
         }
+        to.retain(|t| crate::mail::forward::read_target(t).is_none());
+        if to.is_empty() {
+            return Err(Malformed);
+        }
+        self.store.stats.count(crate::mail::stats::Op::InterserverForward);
         self.store.post(originator, contents_type, optional, parts, &to).map_err(|_| Malformed)
     }
 

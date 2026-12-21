@@ -125,6 +125,7 @@ impl Store {
             c.execute("ATTACH DATABASE ?1 AS b", [db.to_string_lossy()])?;
             let r = c.execute_batch(
                 "BEGIN;
+                 DELETE FROM forward_queue; DELETE FROM gateway_queue;
                  DELETE FROM deliveries; DELETE FROM messages; DELETE FROM mailboxes;
                  INSERT INTO mailboxes SELECT * FROM b.mailboxes;
                  INSERT INTO messages SELECT * FROM b.messages;
