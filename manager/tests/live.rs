@@ -238,10 +238,12 @@ fn the_api_2_reads_parse_and_its_changes_take_the_managers_parameters() {
     let files = model::parse::<model::BootFiles>("boot.files", call(&mut c, "boot.files", json!({}))).unwrap();
     let e = files.profile.iter().find(|e| e.name == path).expect("the number given");
     assert_eq!((e.number, e.hardware.as_str(), e.kind.as_str(), e.here, e.size), (0xAA00_0820, "Dove", "Boot", true, Some(4)));
+    call(&mut c, "boot.numbers.add", json!({"mappings": [{"hardware": "Alto", "type": "Boot", "number": 8, "file": path}]}));
     let plain = c.call("boot.number.set", json!({"hardware": "Dove", "type": "Boot", "number": number, "file": "Test.boot"}));
     assert!(plain.is_err(), "a name that is no File Service path is refused: {plain:?}");
     // Remove from Mapping takes the number out, as the page sends it.
     call(&mut c, "boot.number.delete", json!({"number": e.number, "xns": e.xns}));
+    call(&mut c, "boot.number.delete", json!({"number": 8, "xns": false}));
     let files = model::parse::<model::BootFiles>("boot.files", call(&mut c, "boot.files", json!({}))).unwrap();
     assert!(!files.profile.iter().any(|e| e.name == path));
 

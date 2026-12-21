@@ -7,6 +7,7 @@ pub mod adobe;
 pub mod alarms;
 pub mod backup;
 pub mod boot;
+pub mod boot_add;
 pub mod boot_presets;
 pub mod browse;
 pub mod chs;

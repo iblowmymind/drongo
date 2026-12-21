@@ -375,23 +375,44 @@ pub fn mail_messages(c: &Call) -> Result<Value, Fault> {
 
 // --- Boot Service ---
 
-/// Give one boot file a number: a profile entry, replacing any with that
-/// number.  The file must be a File Service path such as `[Volume]<Drawer>File`.
-/// `replaces` {number, xns} names the entry it takes the place of when its
-/// number changes, taken out only once the new one is in.
-pub fn boot_number_set(c: &Call) -> Result<Value, Fault> {
-    let file = c.text("file")?.trim();
+/// The mapping `v` describes ({hardware, type, number, file}): a File
+/// Service path such as `[Volume]<Drawer>File` and its boot file number.
+fn boot_mapping(v: &Value) -> Result<crate::boot_service::Entry, Fault> {
+    let text = |k: &str| v[k].as_str().map(str::trim).ok_or_else(|| bad(format!("\"{k}\" (a string) is required")));
+    let file = text("file")?;
     if !file.starts_with('[') {
         return Err(bad("The boot file must be a file of the File Service, such as [Volume]<Drawer>File."));
     }
-    let number = c.number("number")?.ok_or_else(|| bad("\"number\" (a number) is required"))?;
-    let line = format!("Key: {} {} {number:o} {file}", c.text("hardware")?.trim(), c.text("type")?.trim());
-    let (entries, problems) = crate::boot_service::parse_profile(&line);
+    let number = v["number"].as_u64().ok_or_else(|| bad("\"number\" (a number) is required"))?;
+    let (entries, problems) = crate::boot_service::parse_profile(&format!("Key: {} {} {number:o} {file}", text("hardware")?, text("type")?));
     if let Some(p) = problems.into_iter().next() {
         return Err(refused(p));
     }
     // "--" starts a comment in a profile, so no file name can have it.
-    let Some(e) = entries.first().filter(|e| e.name == file) else { return Err(refused("A boot file's name cannot have -- or a line break in it.")) };
+    entries.into_iter().next().filter(|e| e.name == file).ok_or_else(|| refused("A boot file's name cannot have -- or a line break in it."))
+}
+
+/// Map several files at once: all of them, or none if one is wrong.
+pub fn boot_numbers_add(c: &Call) -> Result<Value, Fault> {
+    let list = c.params["mappings"].as_array().filter(|l| !l.is_empty()).ok_or_else(|| bad("\"mappings\" (a list) is required"))?;
+    let entries = list.iter().map(boot_mapping).collect::<Result<Vec<_>, _>>()?;
+    for (n, e) in entries.iter().enumerate() {
+        if entries.iter().skip(n + 1).any(|x| (x.xns, x.number) == (e.xns, e.number)) {
+            return Err(refused(format!("Boot file number {:o}B is given to two files.", e.number)));
+        }
+    }
+    let lines: Vec<String> = entries.iter().map(crate::boot_service::Entry::line).collect();
+    c.server.boot.merge_entries(crate::boot_service::PROFILE_FILE, &lines, None).map_err(refused)?;
+    c.server.reload_boot_profile();
+    Ok(Value::Null)
+}
+
+/// Give one boot file a number: a profile entry, replacing any with that
+/// number.
+/// `replaces` {number, xns} names the entry it takes the place of when its
+/// number changes, taken out only once the new one is in.
+pub fn boot_number_set(c: &Call) -> Result<Value, Fault> {
+    let e = boot_mapping(c.params)?;
     let profile = crate::boot_service::PROFILE_FILE;
     c.server.boot.merge_entries(profile, &[e.line()], None).map_err(refused)?;
     if let Some(old) = c.params.get("replaces").filter(|r| !r.is_null()) {

@@ -577,6 +577,15 @@ fn boot_mappings_require_file_service_paths_and_report_presence() {
     assert_eq!(find("[Cyan]<Boot>Dove.germ")["here"], true);
     assert_eq!(find("[Cyan]<Boot>Dove.germ")["size"], 4);
 
+    // Several at once go in together or not at all.
+    let two = |number: u64, file: &str| json!({"mappings": [{"hardware": "Alto", "type": "Boot", "number": 8, "file": "[Cyan]<Boot>A.boot"}, {"hardware": "Alto", "type": "Boot", "number": number, "file": file}]});
+    assert!(call(&s, &admin, "boot.numbers.add", two(8, "[Cyan]<Boot>B.boot"))["error"].is_object());
+    assert!(call(&s, &admin, "boot.numbers.add", two(9, "B.boot"))["error"].is_object());
+    assert!(!call(&s, &admin, "boot.files", Value::Null).to_string().contains("A.boot"));
+    assert_eq!(call(&s, &admin, "boot.numbers.add", two(9, "[Cyan]<Boot>B.boot"))["result"], Value::Null);
+    let both = call(&s, &admin, "boot.files", Value::Null).to_string();
+    assert!(both.contains("A.boot") && both.contains("B.boot"), "{both}");
+
     let bad = call(&s, &admin, "boot.number.set", json!({"hardware": "Toaster", "type": "Boot", "number": 1, "file": "[Cyan]<Boot>X.boot"}));
     assert!(bad["error"]["message"].as_str().unwrap().contains("hardware"), "{bad}");
     // Its number changed, an entry moves; a refused change leaves it.

@@ -2,12 +2,17 @@
 
 boot-title = Boot Service
 boot-add-mapping = + Add Mapping
-boot-add-mapping-title = Add Boot Mapping
 boot-add-button = Add
 boot-save-button = Save
 boot-browse-fs = Browse…
 boot-choose = Choose…
 boot-picker-title = Choose File from File Service
+boot-picker-title-files = Choose Files from File Service
+boot-picker-choose = { $count ->
+    [0] Choose Files
+    [one] Choose { $count } File
+   *[other] Choose { $count } Files
+}
 boot-picker-col-name = Name
 boot-picker-col-size = Size
 boot-picker-up = Up one level
@@ -48,15 +53,28 @@ boot-file-found-size = Found ({ $size })
 boot-number-range-pup = Pup boot file numbers are 16 bits (0B to 177777B).
 boot-path-format-hint = Path must be a File Service path such as [Cyan]<Top>AltoMesaDorado.eb
 boot-mapped-file = Mapped { $file }
+boot-mapped-files = { $count ->
+    [one] Mapped { $count } file
+   *[other] Mapped { $count } files
+}
 boot-remove-entry-title = Remove Boot Mapping
 boot-remove-entry-text = Remove { $entry }? Workstations asking for that number will not boot.
 boot-remove-button = Remove
 boot-removed-entry = Removed { $entry }
 boot-entry-name = { $machine } { $kind } { $number }
 
+## Adding mappings of files that belong to no preset.
+boot-add-files = Add Files…
+boot-add-files-title = Add Boot Files
+boot-add-more = More Files…
+boot-add-machine-for-all = Same Machine for All
+boot-add-remove-line = Leave this file out
+boot-add-number-twice = { $number } is given to two files
+boot-add-replaces = { $number } is mapped to { $file } now and will change
+
 ## Adding a preset, the set of mappings a machine needs.
-boot-add-file = One File
-boot-add-preset = Preset
+boot-add-preset = Add from Preset…
+boot-add-preset-title = Add from Preset
 boot-preset = Preset
 boot-preset-volume = Files are on
 boot-preset-volume-named = The volumes in the paths

@@ -214,6 +214,7 @@ pub static METHODS: &[Method] = &[
     m("boot.presets", Scope::Read, "The boot presets: the sets of boot files each kind of machine needs.", boot_presets),
     m("boot.preset.files", Scope::Read, "A preset's mappings {id, volume?} (its files on that volume, or on those it names): whether each file is on the File Service, what its number is mapped to now, and where the file can be had.", boot_preset_files),
     m("boot.preset.add", Scope::Admin, "Add a preset's mappings {id, volume?}, replacing those with the same numbers.", boot_preset_add),
+    m("boot.numbers.add", Scope::Admin, "Map several File Service files at once {mappings: [{hardware, type, number, file}]}, replacing mappings with the same numbers: all of them, or none if one is wrong.", more::boot_numbers_add),
     m("boot.number.set", Scope::Admin, "Map a File Service path ([Volume]<Drawer>File) to a boot file number {hardware, type, number, file, replaces?: {number, xns}}.", more::boot_number_set),
     m("boot.number.delete", Scope::Admin, "Take a boot file number out of the profile {number, xns? (true; false for a Pup number)}.", more::boot_number_delete),
     m("sms.servers", Scope::Read, "The servers the Server Monitor watches: address, sampling rate, health, up and down times, and the users told of each.", sms::sms_servers),
