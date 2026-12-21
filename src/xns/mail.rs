@@ -77,7 +77,7 @@ enum Session {
     Retrieve { mailbox: String, taken: Vec<u32>, user: Name, used: std::time::Instant },
     /// An Inbasket session: the mailbox, and the messages deleted in it
     /// and not yet made permanent (Delete and ChangeBodyPartsStatus take
-    /// effect at Logoff; a session that is dropped keeps none of them);
+    /// effect at MakePermanent or Logoff; a session that is dropped keeps none of them);
     /// who logged on, and when the session was last used.  It holds the
     /// mailbox (InbasketInUse) until Logoff or until it has been idle
     /// for `INBASKET_IDLE`.
@@ -187,7 +187,34 @@ impl Service {
         s
     }
 
-    /// Mark messages deleted in an Inbasket session, until Logoff.
+    /// MakePermanent: carry out the session's deletions now.  False if
+    /// there is no such Inbasket session.
+    fn make_permanent(&self, t: u32) -> crate::mail::Result<bool> {
+        let (mailbox, gone) = match self.sessions.lock().unwrap_or_else(|p| p.into_inner()).1.get_mut(&t) {
+            Some(Session::Inbasket { mailbox, deleted, used, .. }) => {
+                *used = std::time::Instant::now();
+                (mailbox.clone(), std::mem::take(deleted))
+            }
+            _ => return Ok(false),
+        };
+        for i in gone {
+            self.store.delete(&mailbox, i, i)?;
+        }
+        Ok(true)
+    }
+
+    /// Whether procedure 9's arguments are a MakePermanent's: a Session and
+    /// nothing more.  SDS 14 and GlobalView use 9 for GetSize, whose name,
+    /// credentials and verifier are tried first.
+    fn is_make_permanent(args: &[u8]) -> bool {
+        let r = &mut Reader::new(args);
+        let get_size = Name::read(r).is_ok() && r.word().is_ok() && r.words().is_ok() && r.words().is_ok() && r.rest().is_empty();
+        let r = &mut Reader::new(args);
+        !get_size && Self::read_session(r).is_ok() && r.rest().is_empty()
+    }
+
+    /// Mark messages deleted in an Inbasket session, until MakePermanent or
+    /// Logoff.
     fn mark_deleted(&self, t: u32, indices: impl IntoIterator<Item = u32>) {
         if let Some(Session::Inbasket { deleted, used, .. }) = self.sessions.lock().unwrap_or_else(|p| p.into_inner()).1.get_mut(&t) {
             deleted.extend(indices);
@@ -608,12 +635,23 @@ impl Service {
             w.word(s.0).word(s.1);
         };
         Ok(match procedure {
+            // MakePermanent [session], as Inbasket2.cr numbers it: the
+            // session's deletions are carried out and the session goes on
+            // (status changes are kept as they are made).
+            9 if Self::is_make_permanent(r.rest()) => {
+                let t = Self::read_session(r)?;
+                match self.make_permanent(t) {
+                    Ok(true) => Outcome::Return(Vec::new()),
+                    Ok(false) => abort(SESSION, &[0]),
+                    Err(_) => abort(SERVICE, &[2]),
+                }
+            }
             // Logon / MailPoll / GetSize [inbasket, credentials, verifier].
             // GetSize is procedure 9 in SDS 14 (InbasketServerImpl.Dispatch,
             // InbasketCourierImpl.DescribeArguments) and in GlobalView's
             // client (InbasketImpl.GetSize calls 9); Inbasket2.cr numbers it
-            // 10 beside a MakePermanent = 9 it leaves commented out.  Both
-            // are answered.
+            // 10, after MakePermanent = 9.  All three are answered: the
+            // arguments tell the two uses of 9 apart.
             5 | 7 | 9 | 10 => {
                 let slot = Name::read(r)?;
                 let who = match self.credentials(r)? {

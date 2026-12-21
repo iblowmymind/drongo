@@ -195,6 +195,31 @@ fn deleted_messages_leave_the_mailbox_at_logoff() {
     assert_eq!(left, vec![2]);
 }
 
+/// Inbasket2.cr's MakePermanent is procedure 9 with a Session, the number
+/// GlobalView calls GetSize by: it carries out the deletions and the
+/// session goes on.
+#[test]
+fn make_permanent_is_procedure_9_with_a_session_and_keeps_the_session_open() {
+    let s = service("make-permanent");
+    let sess = session_of(&returned(begin_post(&s, &["John Smith"], false)));
+    let mut w = Writer::default();
+    w.bytes(&sess).bool(false);
+    returned(s.call_transport(5, 9, &w.done()));
+    let mut w = Writer::default();
+    Name::new("John Smith", "Dunnock", "Xerox").write(&mut w);
+    agent(&mut w, "John Smith", "secret");
+    let ib = session_of(&returned(s.call_inbasket(2, 5, &w.done())));
+    let mut w = Writer::default();
+    w.long(1).long(1).bytes(&ib);
+    returned(s.call_inbasket(2, 1, &w.done()));
+    assert_eq!(s.store.deliveries("John Smith:Dunnock:Xerox").unwrap().len(), 1, "not yet permanent");
+    assert_eq!(returned(s.call_inbasket(2, 9, &ib)), Vec::<u8>::new());
+    assert!(s.store.deliveries("John Smith:Dunnock:Xerox").unwrap().is_empty(), "permanent before Logoff");
+    assert_eq!(returned(s.call_inbasket(2, 6, &ib)), vec![0, 0, 0, 0], "the session goes on");
+    returned(s.call_inbasket(2, 4, &ib));
+    assert!(matches!(s.call_inbasket(2, 9, &ib), Outcome::Abort { error: inbasket::SESSION, .. }), "no session: SessionError");
+}
+
 #[test]
 fn an_unknown_recipient_is_refused_unless_the_poster_posts_anyway() {
     let s = service("invalid");
