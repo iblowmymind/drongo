@@ -50,6 +50,16 @@ Remember to create the File Service (Volume!) you named in the Administrator use
 By default, NetHub will be used at `localhost:3333`, and a Services Executive over Telnet will be available at `localhost:3334`. An executive will also be started on the console running the server.
 After genesis the server starts. By default it
 
+### Installing workstation software over the network
+
+The network Installers (InstallerNSDove, Duke, DLion, TriDLion) look for their scripts in one fixed place. Set it up as the Services manuals say:
+
+1. In the Clearinghouse Service, Add Alias `Installation Server` for your File Service, in the domain users log on to.
+2. Add the file drawers `Installation Drawer` and `VP Applications`, readable by everyone who installs.
+3. Copy the files in byte for byte. Scripts and `.list` files end their lines with CR; an Installer refuses one converted to LF with "Illegal script file".
+
+An Installer shows `*.script` and the scripts of its own machine (`.Dovescript` on a 6085, `.Dukescript` on a 6085-2, `.Dlionscript` on an 8010). Without the alias it stops at a bare `>` prompt.
+
 ## Supported services
 
 | Service | Purpose |
