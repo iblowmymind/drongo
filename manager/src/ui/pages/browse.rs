@@ -444,7 +444,6 @@ impl Clipboard {
 /// Result sent back from a background parallel import worker.
 struct ImportDone {
     index: usize,
-    params: Value,
     outcome: Result<Stored, String>,
     dest: Place,
 }
@@ -537,7 +536,7 @@ fn send_import_batch(
                 ready.push((*index, params, dest));
             }
             Err(e) => {
-                let _ = tx.send(ImportDone { index: *index, params: Value::Null, outcome: Err(e), dest });
+                let _ = tx.send(ImportDone { index: *index, outcome: Err(e), dest });
                 (wake)();
             }
         }
@@ -547,12 +546,11 @@ fn send_import_batch(
     }
     if ready.len() == 1 {
         if let Some((index, params, dest)) = ready.pop() {
-            let log_params = crate::fleet::redact(&params);
             let outcome = client
                 .call("fs.file.put", params)
                 .map_err(|e| e.to_string())
                 .and_then(|v| crate::model::parse::<Stored>("fs.file.put", v));
-            let _ = tx.send(ImportDone { index, params: log_params, outcome, dest });
+            let _ = tx.send(ImportDone { index, outcome, dest });
             (wake)();
         }
         return;
@@ -560,18 +558,17 @@ fn send_import_batch(
     let calls: Vec<(&str, Value)> = ready.iter().map(|(_, p, _)| ("fs.file.put", p.clone())).collect();
     match client.batch(&calls) {
         Ok(answers) => {
-            for ((index, params, dest), ans) in ready.into_iter().zip(answers) {
-                let log_params = crate::fleet::redact(&params);
-                let outcome = ans
+            for ((index, _, dest), ans) in ready.into_iter().zip(answers) {
+                    let outcome = ans
                     .map_err(|e| e.to_string())
                     .and_then(|v| crate::model::parse::<Stored>("fs.file.put", v));
-                let _ = tx.send(ImportDone { index, params: log_params, outcome, dest });
+                let _ = tx.send(ImportDone { index, outcome, dest });
             }
         }
         Err(e) => {
             let msg = e.to_string();
-            for (index, params, dest) in ready {
-                let _ = tx.send(ImportDone { index, params: crate::fleet::redact(&params), outcome: Err(msg.clone()), dest });
+            for (index, _, dest) in ready {
+                let _ = tx.send(ImportDone { index, outcome: Err(msg.clone()), dest });
             }
         }
     }
@@ -700,6 +697,11 @@ impl State {
         let source = self.pane(from).place.clone();
         let to = self.pane(from.other()).place.clone();
         self.transfer_to(from, source, to, items, false);
+    }
+
+    /// What a transfer is called, here and in the manager's Activity.
+    fn job_label(&self, n: usize) -> String {
+        self.jobs.get(n).map(|j| j.label.clone()).unwrap_or_default()
     }
 
     /// Queue copies or moves of `items` from `source` into `to`.
@@ -867,7 +869,7 @@ fn pump_imports(here: &mut Here, st: &mut State) {
     for done in completed {
         finished_any = true;
         let act_outcome = done.outcome.as_ref().map(|_| ()).map_err(Clone::clone);
-        here.conn.record_activity("fs.file.put", &done.params, act_outcome);
+        here.conn.record_activity(&st.job_label(done.index), act_outcome);
         let state = match done.outcome {
             Ok(s) => JobState::Done(stored_text(&s)),
             Err(e) => JobState::Failed(e),
@@ -952,7 +954,7 @@ fn pump(here: &mut Here, st: &mut State) {
                 }
                 (Some(Ok(data)), Some(Task::Copy { to_volume, folder, .. })) => {
                     let mut put = Fetch::default();
-                    put.change(here.conn, "fs.file.put", json!({"volume": to_volume, "path": folder, "format": FileFormat::Pcfa.api(), "data": data.data}));
+                    put.change(here.conn, st.job_label(n), "fs.file.put", json!({"volume": to_volume, "path": folder, "format": FileFormat::Pcfa.api(), "data": data.data}));
                     st.running = Running::Putting(n, put);
                 }
                 (Some(Err(e)), _) => st.finish(n, JobState::Failed(e)),
@@ -1071,7 +1073,7 @@ fn start_next(here: &mut Here, st: &mut State) {
         }
         Task::Move { volume, path, to_volume, to_path } => {
             let mut mv = Fetch::default();
-            mv.change(here.conn, "fs.file.move", json!({"volume": volume, "path": path, "toVolume": to_volume, "toPath": to_path}));
+            mv.change(here.conn, st.job_label(n), "fs.file.move", json!({"volume": volume, "path": path, "toVolume": to_volume, "toPath": to_path}));
             st.running = Running::Moving(n, mv);
         }
         Task::Local { file, into } => {
@@ -1099,7 +1101,7 @@ fn start_next(here: &mut Here, st: &mut State) {
         Task::Folder { dir, volume, folder } => {
             let name = dir.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
             let mut make = Fetch::default();
-            make.change(here.conn, "fs.folder.add", json!({"volume": volume, "path": folder, "name": name}));
+            make.change(here.conn, st.job_label(n), "fs.folder.add", json!({"volume": volume, "path": folder, "name": name}));
             st.running = Running::Making(n, make);
         }
     }

@@ -1,11 +1,15 @@
 //! Every open alarm on every server, with acknowledgement, and the ones
-//! that cleared.  Alarm thresholds live in Preferences.
+//! that cleared; below, what the server logged about the one chosen.
+//! Alarm thresholds live in Preferences.
 
+use super::super::grid::{Col, Grid};
 use super::super::kit::{self, Sort};
-use super::super::{style, widgets};
-use crate::alarms::{Book, Severity};
+use super::super::{frame, style, widgets, Managed, View};
+use super::dashboard::{domain_choice, domain_of, page_of, severity};
+use super::log;
+use crate::alarms::{Alarm, Book, Severity};
 use crate::fleet::now_unix;
-use eframe::egui::{self, RichText};
+use eframe::egui;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 enum Tab {
@@ -18,127 +22,164 @@ enum Tab {
 pub struct State {
     tab: Tab,
     filter: String,
-    sort: Sort,
+    severity: Option<Severity>,
+    domain: String,
+    /// Worst first until a heading is clicked.
+    sort: Option<Sort>,
+    /// The alarm chosen: its server's label and its key.
     selected: Option<(String, String)>,
 }
 
-pub fn show(ui: &mut egui::Ui, book: &mut Book, g: &mut super::Global) {
+/// An alarm as a row: its server's name, and when it cleared.
+struct Row {
+    server: String,
+    alarm: Alarm,
+    cleared: Option<i64>,
+}
+
+/// The page; what it says in the status bar.
+pub fn show(ui: &mut egui::Ui, servers: &[Managed], book: &mut Book, g: &mut super::Global, view: &mut View) -> Vec<String> {
     let s = &mut g.alarms;
-    let open_count = book.open().len();
-    let cleared_count = book.cleared.len();
-    let note = if open_count > 0 { t!("alarms-page-open-count", count = open_count) } else { String::new() };
-    kit::header(ui, &t!("alarms-page-title"), &note, |ui| {
-        if ui.add_enabled(open_count > 0, egui::Button::new(t!("alarms-page-acknowledge-all"))).clicked() {
-            let keys: Vec<(String, String)> = book.open().iter().map(|a| (a.server.clone(), a.condition.key.clone())).collect();
-            for (srv, k) in keys {
-                book.acknowledge(&srv, &k);
+    let of = |a: &Alarm| servers.iter().find(|m| m.conn.label == a.server);
+    let row = |a: &Alarm, cleared| Row { server: of(a).map_or_else(|| a.server.clone(), Managed::name), alarm: a.clone(), cleared };
+    let mut rows: Vec<Row> = match s.tab {
+        Tab::Open => book.open().into_iter().map(|a| row(a, None)).collect(),
+        Tab::Cleared => book.cleared.iter().rev().map(|(a, at)| row(a, Some(*at))).collect(),
+    };
+    let open = book.open();
+    let (all, acknowledged) = (open.len(), open.iter().filter(|a| a.acknowledged.is_some()).count());
+    rows.retain(|r| {
+        let c = &r.alarm.condition;
+        s.severity.is_none_or(|x| x == c.severity) && (s.domain.is_empty() || of(&r.alarm).is_some_and(|m| domain_of(m) == s.domain)) && kit::matches(&s.filter, &format!("{} {} {}", r.server, c.source, c.text))
+    });
+    if let Some(sort) = s.sort {
+        sort.apply(&mut rows, |r, c| match c {
+            0 => kit::SortKey::Number(f64::from(r.alarm.condition.severity as u8)),
+            1 => kit::text_key(&r.server),
+            2 => kit::text_key(&r.alarm.condition.source),
+            3 => kit::text_key(&r.alarm.condition.text),
+            4 => kit::SortKey::Number(r.alarm.since as f64),
+            _ => kit::SortKey::Number(r.cleared.or(r.alarm.acknowledged).unwrap_or(0) as f64),
+        });
+    }
+    frame::title(ui, &t!("alarms-page-title"), |ui| {
+        frame::right(ui, |ui| {
+            if ui.add_enabled(!rows.is_empty(), egui::Button::new(t!("alarms-page-copy-csv"))).clicked() {
+                ui.ctx().copy_text(csv(&rows, s.tab));
+            }
+        });
+    });
+    if frame::tabs(ui, &[frame::Tab::new(Tab::Open, t!("alarms-page-tab-open")).count(all), frame::Tab::new(Tab::Cleared, t!("alarms-page-tab-cleared")).count(book.cleared.len())], &mut s.tab) {
+        s.selected = None;
+        s.sort = None;
+        return Vec::new();
+    }
+    let is = |r: &Row, k: &(String, String)| r.alarm.server == k.0 && r.alarm.condition.key == k.1;
+    let mut chosen = s.selected.as_ref().and_then(|k| rows.iter().position(|r| is(r, k)));
+    let mut acknowledge = Vec::new();
+    frame::bar(ui, |ui| {
+        if s.tab == Tab::Open {
+            let one = chosen.and_then(|i| rows.get(i)).filter(|r| r.alarm.acknowledged.is_none());
+            if ui.add_enabled(one.is_some(), egui::Button::new(t!("alarms-page-acknowledge"))).clicked() {
+                acknowledge.extend(one);
+            }
+            if ui.add_enabled(rows.iter().any(|r| r.alarm.acknowledged.is_none()), egui::Button::new(t!("alarms-page-acknowledge-all"))).clicked() {
+                acknowledge.extend(rows.iter());
             }
         }
-        if ui.button(t!("alarms-page-copy-csv")).clicked() {
-            ui.ctx().copy_text(csv(book));
-        }
+        frame::right(ui, |ui| {
+            domain_choice(ui, servers, &mut s.domain);
+            let mut severities = vec![(None, t!("alarms-page-all-severities"))];
+            severities.extend([Severity::Critical, Severity::Major, Severity::Minor, Severity::Warning].map(|x| (Some(x), x.text())));
+            frame::choice(ui, "severity", 110., &mut s.severity, &severities);
+            kit::filter(ui, &mut s.filter, &t!("alarms-page-filter"), 220.);
+        });
     });
-    let open_lbl = format!("{} ({open_count})", t!("alarms-page-tab-open"));
-    let cleared_lbl = format!("{} ({cleared_count})", t!("alarms-page-tab-cleared"));
-    kit::tabs(ui, &[(Tab::Open, open_lbl.as_str()), (Tab::Cleared, cleared_lbl.as_str())], &mut s.tab);
-    match s.tab {
-        Tab::Open => open_tab(ui, book, s),
-        Tab::Cleared => cleared(ui, book, s),
+    for r in acknowledge {
+        book.acknowledge(&r.alarm.server, &r.alarm.condition.key, now_unix());
     }
-}
-
-fn severity_cell(ui: &mut egui::Ui, sev: Severity, acknowledged: bool) {
-    let c = style::severity(ui.visuals(), sev);
-    let (rect, _) = ui.allocate_exact_size(egui::vec2(10., 16.), egui::Sense::hover());
-    widgets::lamp(ui.painter(), rect.center(), (!acknowledged).then_some(c), c);
-    ui.label(RichText::new(sev.text()).color(c));
-}
-
-fn open_tab(ui: &mut egui::Ui, book: &mut Book, s: &mut State) {
-    widgets::card(ui, "", |ui| {
-        ui.horizontal(|ui| {
-            kit::filter(ui, &mut s.filter, &t!("alarms-page-filter"), 280.);
-            let sel = s.selected.clone();
-            if ui.add_enabled(sel.is_some(), egui::Button::new(t!("alarms-page-acknowledge"))).clicked() {
-                if let Some((srv, k)) = sel {
-                    book.acknowledge(&srv, &k);
+    if let Some(r) = chosen.and_then(|i| rows.get(i)) {
+        frame::pane(ui, frame::At::Bottom, "alarm", 190., |ui| about(ui, servers, r, view));
+    }
+    if all == 0 && s.tab == Tab::Open {
+        frame::padded(ui, |ui| kit::state(ui, Some(style::ok(ui.visuals())), &t!("alarms-page-none-open")));
+        return Vec::new();
+    }
+    let last = if s.tab == Tab::Open { t!("alarms-page-column-acknowledged") } else { t!("alarms-page-column-cleared") };
+    let columns = [
+        Col::new(t!("alarms-page-column-severity"), 96.),
+        Col::new(t!("alarms-page-column-server"), 190.),
+        Col::new(t!("alarms-page-column-source"), 260.),
+        Col::rest(t!("alarms-page-column-condition")),
+        Col::new(t!("alarms-page-column-since"), 76.).right(),
+        Col::new(last, 104.).right(),
+    ];
+    let mut marked = s.sort.unwrap_or(Sort { column: usize::MAX, descending: false });
+    let clicked = Grid::new("alarms", &columns).sort(&mut marked).selected(chosen).show(ui, rows.len(), |r, c, ui| {
+        let Some(row) = rows.get(r) else { return };
+        let a = &row.alarm;
+        match c {
+            0 => severity(ui, a),
+            1 => drop(ui.label(&row.server)),
+            2 => drop(ui.label(&a.condition.source).on_hover_text(&a.condition.source)),
+            3 => drop(ui.label(widgets::strong(ui, &a.condition.text)).on_hover_text(&a.condition.text)),
+            4 => drop(ui.label(kit::when(a.since)).on_hover_text(kit::stamp(a.since))),
+            _ => {
+                if let Some(at) = row.cleared.or(a.acknowledged) {
+                    widgets::quiet(ui, kit::when(at)).on_hover_text(kit::stamp(at));
                 }
             }
-        });
-        ui.add_space(4.);
-        let now = now_unix();
-        let mut rows: Vec<_> = book.open().into_iter().filter(|a| kit::matches(&s.filter, &format!("{} {} {} {}", a.server, a.condition.source, a.condition.text, a.condition.severity.text()))).cloned().collect();
-        s.sort.apply(&mut rows, |a, c| match c {
-            0 => kit::SortKey::Number(f64::from(a.condition.severity as u8)),
-            1 => kit::text_key(&a.server),
-            2 => kit::text_key(&a.condition.source),
-            3 => kit::text_key(&a.condition.text),
-            _ => kit::SortKey::Number(a.since as f64),
-        });
-        if rows.is_empty() {
-            kit::state(ui, Some(style::ok(ui.visuals())), &t!("alarms-page-none-open"));
-            return;
-        }
-        let selected = rows.iter().position(|a| s.selected.as_ref().is_some_and(|(srv, k)| *srv == a.server && *k == a.condition.key));
-        let headers = [t!("alarms-page-column-severity"), t!("alarms-page-column-server"), t!("alarms-page-column-source"), t!("alarms-page-column-condition"), t!("alarms-page-column-since")];
-        let headers: Vec<&str> = headers.iter().map(String::as_str).collect();
-        let height = (ui.available_height() - 16.).max(160.);
-        let clicked = kit::table(ui, "open-alarms", &headers, Some(&mut s.sort), rows.len(), selected, height, |r, c, ui| {
-            let Some(a) = rows.get(r) else { return };
-            match c {
-                0 => severity_cell(ui, a.condition.severity, a.acknowledged),
-                1 => drop(ui.label(widgets::strong(ui, &a.server))),
-                2 => drop(ui.label(&a.condition.source)),
-                3 => drop(ui.label(&a.condition.text)),
-                _ => drop(ui.label(kit::ago(a.since, now)).on_hover_text(kit::stamp(a.since))),
-            }
-        });
-        if let Some(a) = clicked.and_then(|r| rows.get(r)) {
-            s.selected = Some((a.server.clone(), a.condition.key.clone()));
         }
     });
+    if clicked.heading.is_some() {
+        s.sort = Some(marked);
+    }
+    if clicked.row.is_some() {
+        chosen = clicked.row;
+    }
+    s.selected = chosen.and_then(|i| rows.get(i)).map(|r| (r.alarm.server.clone(), r.alarm.condition.key.clone()));
+    if clicked.double {
+        if let Some((i, r)) = chosen.and_then(|i| rows.get(i)).and_then(|r| Some((servers.iter().position(|m| m.conn.label == r.alarm.server)?, r))) {
+            *view = View::Server(i, page_of(&r.alarm));
+        }
+    }
+    vec![t!("alarms-page-status", open = all, acknowledged = acknowledged)]
 }
 
-fn cleared(ui: &mut egui::Ui, book: &Book, s: &mut State) {
-    widgets::card(ui, "", |ui| {
-        kit::filter(ui, &mut s.filter, &t!("alarms-page-filter"), 280.);
-        ui.add_space(4.);
-        let rows: Vec<_> = book.cleared.iter().rev().filter(|(a, _)| kit::matches(&s.filter, &format!("{} {} {}", a.server, a.condition.source, a.condition.text))).collect();
-        if rows.is_empty() {
-            widgets::hint(ui, &t!("alarms-page-none-cleared"));
-            return;
-        }
-        let headers = [t!("alarms-page-column-severity"), t!("alarms-page-column-server"), t!("alarms-page-column-condition"), t!("alarms-page-column-raised"), t!("alarms-page-column-cleared")];
-        let headers: Vec<&str> = headers.iter().map(String::as_str).collect();
-        let height = (ui.available_height() - 16.).max(160.);
-        kit::table(ui, "cleared-alarms", &headers, None, rows.len(), None, height, |r, c, ui| {
-            let Some((a, at)) = rows.get(r) else { return };
-            match c {
-                0 => severity_cell(ui, a.condition.severity, true),
-                1 => drop(ui.label(widgets::strong(ui, &a.server))),
-                2 => drop(ui.label(&a.condition.text)),
-                3 => drop(ui.label(kit::stamp(a.since))),
-                _ => drop(ui.label(kit::stamp(*at))),
+/// The chosen alarm: what its server logged about it, and the way to the
+/// page it is about.
+fn about(ui: &mut egui::Ui, servers: &[Managed], r: &Row, view: &mut View) {
+    let c = &r.alarm.condition;
+    let Some((i, m)) = servers.iter().enumerate().find(|(_, m)| m.conn.label == r.alarm.server) else { return frame::band(ui, &c.text, |_| {}) };
+    let page = page_of(&r.alarm);
+    frame::band(ui, &c.text, |ui| {
+        frame::right(ui, |ui| {
+            if ui.button(t!("alarms-page-open-page", page = page.label())).clicked() {
+                *view = View::Server(i, page);
             }
         });
     });
+    let service = c.service().and_then(|a| m.conn.snapshot()?.service(a).map(|s| s.name.clone())).unwrap_or_default();
+    log::table(ui, "alarm-events", &events_about(&m.conn.log(), &c.source, &service), None);
 }
 
-/// The open alarms as CSV.
-pub fn csv(book: &Book) -> String {
-    let rows: Vec<Vec<String>> = book
-        .open()
+/// The events naming what an alarm is about; when there are none, what
+/// its service logged.
+fn events_about(log: &[crate::model::LogLine], source: &str, service: &str) -> Vec<log::Event> {
+    let names = |l: &&crate::model::LogLine| !source.is_empty() && l.message.contains(source);
+    let named = log::events(log.iter().rev().filter(names));
+    if named.is_empty() { log::events(log.iter().rev().filter(|l| l.source == service)) } else { named }
+}
+
+fn csv(rows: &[Row], tab: Tab) -> String {
+    let last = if tab == Tab::Open { t!("alarms-page-column-acknowledged") } else { t!("alarms-page-column-cleared") };
+    let headers = [t!("alarms-page-column-severity"), t!("alarms-page-column-server"), t!("alarms-page-column-source"), t!("alarms-page-column-condition"), t!("alarms-page-column-since"), last];
+    let rows: Vec<Vec<String>> = rows
         .iter()
-        .map(|a| vec![a.condition.severity.text(), a.server.clone(), a.condition.source.clone(), a.condition.text.clone(), kit::stamp(a.since), a.acknowledged.to_string()])
+        .map(|r| {
+            let c = &r.alarm.condition;
+            vec![c.severity.text(), r.server.clone(), c.source.clone(), c.text.clone(), kit::stamp(r.alarm.since), r.cleared.or(r.alarm.acknowledged).map(kit::stamp).unwrap_or_default()]
+        })
         .collect();
-    let headers = [
-        t!("alarms-page-column-severity"),
-        t!("alarms-page-column-server"),
-        t!("alarms-page-column-source"),
-        t!("alarms-page-column-condition"),
-        t!("alarms-page-column-since"),
-        t!("alarms-page-column-acknowledged"),
-    ];
-    let headers: Vec<&str> = headers.iter().map(String::as_str).collect();
-    kit::csv(&headers, &rows)
+    kit::csv(&headers.each_ref().map(String::as_str), &rows)
 }

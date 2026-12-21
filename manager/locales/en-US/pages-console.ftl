@@ -23,3 +23,4 @@ console-copy = Copy
 console-recent = Recent calls
 # A call made earlier. $server is the server's name, $method the method, $params its parameters as typed.
 console-recent-call = { $server } · { $method } { $params }
+console-called = Called { $method }

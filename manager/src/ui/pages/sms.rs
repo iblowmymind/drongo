@@ -119,7 +119,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         }
         let r = ui.add_enabled(started && !working && !servers.is_empty() && here.may("sms.server.verify"), egui::Button::new(t!("sms-verify-all")));
         if r.on_disabled_hover_text(if started { kit::why_not(here.allowed("sms.server.verify")).unwrap_or_default() } else { t!("sms-start-first") }).clicked() {
-            st.verified.change(here.conn, "sms.server.verify", json!({}));
+            st.verified.change(here.conn, t!("sms-verified-all"), "sms.server.verify", json!({}));
         }
         if working {
             ui.spinner();
@@ -229,7 +229,7 @@ fn server_detail(ui: &mut egui::Ui, here: &mut Here, st: &mut State, w: &Monitor
     ui.horizontal(|ui| {
         let r = ui.add_enabled(started && !working && here.may("sms.server.verify"), egui::Button::new(t!("sms-verify")));
         if r.on_disabled_hover_text(if started { kit::why_not(here.allowed("sms.server.verify")).unwrap_or_default() } else { t!("sms-start-first") }).clicked() {
-            st.verified.change(here.conn, "sms.server.verify", json!({"name": w.name}));
+            st.verified.change(here.conn, t!("sms-verified", name = &w.name), "sms.server.verify", json!({"name": w.name}));
         }
         if here.button(ui, "sms.server.rate", &t!("sms-change-rate")) {
             st.dialog = Some(Dialog::Rate { server: w.name.clone(), rate: w.rate });
@@ -359,7 +359,7 @@ fn dialog(ctx: &egui::Context, here: &mut Here, st: &mut State) {
                 match d {
                     Dialog::Add { name, rate } => {
                         st.asked = name.trim().to_string();
-                        st.added.change(here.conn, "sms.server.add", json!({"name": name.trim(), "rate": *rate}));
+                        st.added.change(here.conn, t!("sms-added-server", name = name.trim()), "sms.server.add", json!({"name": name.trim(), "rate": *rate}));
                     }
                     Dialog::Rate { server, rate } => {
                         here.change(t!("sms-changed-rate", name = server.as_str(), minutes = *rate), "sms.server.rate", json!({"name": server, "rate": *rate}));
@@ -372,7 +372,7 @@ fn dialog(ctx: &egui::Context, here: &mut Here, st: &mut State) {
                     }
                     Dialog::Remove { server } => {
                         st.asked = server.clone();
-                        st.removed.change(here.conn, "sms.server.remove", json!({"name": server}));
+                        st.removed.change(here.conn, t!("sms-removed-server", name = server.as_str()), "sms.server.remove", json!({"name": server}));
                         st.selected = None;
                     }
                 }

@@ -153,16 +153,13 @@ impl Users {
 }
 
 /// What a call from a page is for.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Purpose {
+#[derive(Clone, Debug, PartialEq, Eq)]
+enum Purpose {
     /// Reads something to show.
     Query,
-    /// Changes something: logged in Activity, and the server is polled
-    /// again when it is done.
-    Change,
-    /// A change made as part of a batch: logged in Activity without
-    /// triggering a full server poll after every item.
-    Bulk,
+    /// Changes something, and what Activity says of it ("Started Mail
+    /// Service"); the server is polled again when it is done.
+    Change(String),
 }
 
 /// One call a page asked for.
@@ -178,8 +175,8 @@ struct Task {
 pub struct Activity {
     pub time: i64,
     pub server: String,
-    pub method: String,
-    pub params: String,
+    /// What it did, in words ("Added printer Raven").
+    pub change: String,
     pub outcome: Result<(), String>,
 }
 
@@ -196,6 +193,14 @@ struct Shared {
     /// Log lines seen, oldest first, by id.
     log: BTreeMap<i64, LogLine>,
     busy: usize,
+}
+
+impl Shared {
+    fn record(&mut self, a: Activity) {
+        self.activity.push(a);
+        let over = self.activity.len().saturating_sub(ACTIVITY_KEPT);
+        self.activity.drain(..over);
+    }
 }
 
 /// Lock a mutex even if a thread panicked while holding it: what it
@@ -244,18 +249,9 @@ impl Connection {
         self.wake.clone()
     }
 
-    pub fn record_activity(&self, method: &str, params: &Value, outcome: Result<(), String>) {
-        let a = Activity {
-            time: now_unix(),
-            server: self.label.clone(),
-            method: method.to_string(),
-            params: redact(params).to_string(),
-            outcome,
-        };
-        let mut g = lock(&self.shared);
-        g.activity.push(a);
-        let over = g.activity.len().saturating_sub(ACTIVITY_KEPT);
-        g.activity.drain(..over);
+    /// Note a change made outside this connection's own calls.
+    pub fn record_activity(&self, change: &str, outcome: Result<(), String>) {
+        lock(&self.shared).record(Activity { time: now_unix(), server: self.label.clone(), change: change.to_string(), outcome });
     }
 
     pub fn set_interval(&self, d: Duration) {
@@ -313,8 +309,18 @@ impl Connection {
         lock(&self.shared).log.values().cloned().collect()
     }
 
-    /// Ask for a call; its answer comes later from `answer`.
-    pub fn ask(&mut self, method: &str, params: Value, purpose: Purpose) -> u64 {
+    /// Ask for something to show; its answer comes later from `answer`.
+    pub fn ask(&mut self, method: &str, params: Value) -> u64 {
+        self.send(method, params, Purpose::Query)
+    }
+
+    /// Ask for a change, listed in Activity as `what`; its answer comes
+    /// later from `answer`.
+    pub fn change(&mut self, what: impl Into<String>, method: &str, params: Value) -> u64 {
+        self.send(method, params, Purpose::Change(what.into()))
+    }
+
+    fn send(&mut self, method: &str, params: Value, purpose: Purpose) -> u64 {
         let id = self.next;
         self.next += 1;
         lock(&self.shared).busy += 1;
@@ -333,7 +339,7 @@ impl Connection {
 
     /// Poll now rather than at the next interval.
     pub fn refresh(&mut self) {
-        let _ = self.ask("", Value::Null, Purpose::Query);
+        let _ = self.ask("", Value::Null);
     }
 }
 
@@ -391,25 +397,16 @@ impl Worker {
                         next_poll = Instant::now() + *lock(&self.interval);
                         continue;
                     }
-                    let r = self.client.call(&task.method, task.params.clone());
-                    if matches!(task.purpose, Purpose::Change | Purpose::Bulk) {
-                        let a = Activity {
-                            time: now_unix(),
-                            server: self.label.clone(),
-                            method: task.method.clone(),
-                            params: redact(&task.params).to_string(),
-                            outcome: r.as_ref().map(|_| ()).map_err(ToString::to_string),
-                        };
-                        let mut g = lock(&self.shared);
-                        g.activity.push(a);
-                        let over = g.activity.len().saturating_sub(ACTIVITY_KEPT);
-                        g.activity.drain(..over);
-                    }
-                    let changed = task.purpose == Purpose::Change;
-                    self.finish(task.id, r);
-                    if changed {
-                        self.poll();
-                        next_poll = Instant::now() + *lock(&self.interval);
+                    let r = self.client.call(&task.method, task.params);
+                    let outcome = r.as_ref().map(|_| ()).map_err(ToString::to_string);
+                    match task.purpose {
+                        Purpose::Query => self.finish(task.id, r),
+                        Purpose::Change(change) => {
+                            lock(&self.shared).record(Activity { time: now_unix(), server: self.label.clone(), change, outcome });
+                            self.finish(task.id, r);
+                            self.poll();
+                            next_poll = Instant::now() + *lock(&self.interval);
+                        }
                     }
                 }
                 Err(RecvTimeoutError::Timeout) => {
@@ -555,27 +552,6 @@ pub fn flatten_metrics(v: &Value) -> BTreeMap<String, f64> {
     let mut out = BTreeMap::new();
     walk("", v, &mut out);
     out
-}
-
-/// The longest text Activity keeps of a parameter.
-const LONGEST_SHOWN: usize = 200;
-
-/// Parameters as Activity shows them: secrets and file contents left out.
-pub fn redact(v: &Value) -> Value {
-    match v {
-        Value::Object(o) => Value::Object(
-            o.iter()
-                .map(|(k, v)| {
-                    let secret = ["password", "secret", "token"].iter().any(|s| k.to_ascii_lowercase().contains(s));
-                    (k.clone(), if secret { Value::String("•••".into()) } else { redact(v) })
-                })
-                .collect(),
-        ),
-        Value::Array(a) => Value::Array(a.iter().map(redact).collect()),
-        // A file's contents (base64) is not worth keeping in Activity.
-        Value::String(s) if s.len() > LONGEST_SHOWN => Value::String(t!("fleet-characters", count = s.len())),
-        Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) => v.clone(),
-    }
 }
 
 #[cfg(test)]

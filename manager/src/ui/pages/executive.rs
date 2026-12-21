@@ -6,7 +6,6 @@
 
 use super::super::kit::Here;
 use super::super::style;
-use crate::fleet::Purpose;
 use eframe::egui::{self, RichText};
 use serde_json::{json, Value};
 use std::time::{Duration, Instant};
@@ -134,7 +133,7 @@ impl State {
     /// out.
     fn talk(&mut self, here: &mut Here) {
         match self.link {
-            Link::Closed => self.link = Link::Opening(here.conn.ask("executive.open", json!({}), Purpose::Query)),
+            Link::Closed => self.link = Link::Opening(here.conn.ask("executive.open", json!({}))),
             Link::Opening(call) => match here.conn.answer(call) {
                 None => {}
                 Some(Ok(v)) => {
@@ -168,14 +167,14 @@ impl State {
                 if !self.keys.is_empty() {
                     let keys = std::mem::take(&mut self.keys);
                     let ends_line = keys.contains('\r');
-                    let c = here.conn.ask("executive.send", json!({"id": id, "keys": keys, "wait": 100}), Purpose::Query);
+                    let c = here.conn.ask("executive.send", json!({"id": id, "keys": keys, "wait": 100}));
                     self.link = Link::Open { id, call: Some(c), last: None };
                     // A command may have changed what the other pages show.
                     if ends_line {
                         here.conn.refresh();
                     }
                 } else if call.is_none() && last.is_none_or(|t| t.elapsed() >= POLL) {
-                    let c = here.conn.ask("executive.read", json!({"id": id, "wait": 0}), Purpose::Query);
+                    let c = here.conn.ask("executive.read", json!({"id": id, "wait": 0}));
                     self.link = Link::Open { id, call: Some(c), last: None };
                 }
             }

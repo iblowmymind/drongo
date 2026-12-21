@@ -225,15 +225,25 @@ pub fn panels<R>(ui: &mut egui::Ui, content: impl FnOnce(&mut egui::Ui) -> R) ->
 }
 
 /// Panels side by side, of equal width.
-pub fn row_of(ui: &mut egui::Ui, count: usize, mut each: impl FnMut(&mut egui::Ui, usize)) {
-    let gap = std::mem::replace(&mut ui.spacing_mut().item_spacing.x, 10.);
-    ui.columns(count.max(1), |cols| {
-        for (n, ui) in cols.iter_mut().enumerate() {
-            ui.spacing_mut().item_spacing.x = gap;
-            each(ui, n);
-        }
-    });
-    ui.spacing_mut().item_spacing.x = gap;
+pub fn row_of(ui: &mut egui::Ui, count: usize, each: impl FnMut(&mut egui::Ui, usize)) {
+    row_shares(ui, &vec![1.; count], each);
+}
+
+/// Panels side by side, each as wide as its share of the row.
+pub fn row_shares(ui: &mut egui::Ui, shares: &[f32], mut each: impl FnMut(&mut egui::Ui, usize)) {
+    const GAP: f32 = 10.;
+    let all: f32 = shares.iter().sum::<f32>().max(1.);
+    let room = ui.available_width() - GAP * shares.len().saturating_sub(1) as f32;
+    let mut at = ui.available_rect_before_wrap();
+    let mut bottom = at.top();
+    for (n, share) in shares.iter().enumerate() {
+        let rect = at.with_max_x(at.left() + room * share / all);
+        let mut child = ui.new_child(egui::UiBuilder::new().id_salt(("row", n)).max_rect(rect).layout(Layout::top_down(Align::Min)));
+        each(&mut child, n);
+        bottom = bottom.max(child.min_rect().bottom());
+        at.min.x = rect.right() + GAP;
+    }
+    ui.allocate_exact_size(egui::vec2(ui.available_width(), bottom - at.top()), Sense::hover());
 }
 
 /// Which edge of the room a pane stands at.

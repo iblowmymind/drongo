@@ -2,15 +2,18 @@
 
 activity-title = Activity
 activity-copy-csv = Copy as CSV
-activity-filter = Filter
-activity-empty = Nothing changed yet.
 # Table columns, also the headers of the CSV copy.
 activity-column-time = Time
 activity-column-server = Server
-activity-column-method = Method
-activity-column-parameters = Parameters
-activity-column-outcome = Outcome
 # The outcome of a change that worked, in the table.
 activity-done = Done
 # The outcome of a change that worked, in the CSV copy.
-activity-outcome-done = done
+activity-filter = Server or change
+activity-column-change = Change
+activity-column-result = Result
+activity-all-results = All results
+activity-failed = Failed
+activity-status = { $count ->
+    [one] { $count } change
+   *[other] { $count } changes
+}, { $failed } failed

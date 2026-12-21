@@ -12,7 +12,7 @@ use drongo::prefix::Prefix;
 use drongo::server::Server;
 use drongo_manager::alarms::{self, Rules};
 use drongo_manager::client::{Client, Endpoint, Error, FaultKind};
-use drongo_manager::fleet::{Allowed, Connection, Link, Purpose};
+use drongo_manager::fleet::{Allowed, Connection, Link};
 use drongo_manager::model::{self, RunState};
 use serde_json::{json, Value};
 use std::sync::Arc;
@@ -145,13 +145,13 @@ fn a_service_turned_off_is_not_run_raises_no_alarm_and_turns_back_on() {
     let (_s, ep) = server("toggle", Scope::Admin);
     let mut c = open(ep);
     assert_eq!(c.can("services.disable"), Allowed::Yes);
-    let id = c.ask("services.disable", json!({"service": "IRS"}), Purpose::Change);
+    let id = c.change("A change", "services.disable", json!({"service": "IRS"}));
     answer(&c, id).unwrap();
     wait_for("IRS off", || c.snapshot().and_then(|s| s.service("IRS").cloned()).is_some_and(|s| !s.active && s.state == RunState::NotRun));
     let snap = c.snapshot().unwrap();
     assert!(alarms::conditions(&c.link(), Some(&snap), &Rules::default()).is_empty(), "a service turned off on purpose is not an alarm");
     assert_eq!(c.activity().len(), 1, "the change is in Activity");
-    let id = c.ask("services.enable", json!({"service": "IRS"}), Purpose::Change);
+    let id = c.change("A change", "services.enable", json!({"service": "IRS"}));
     answer(&c, id).unwrap();
     wait_for("IRS started again", || c.snapshot().and_then(|s| s.service("IRS").cloned()).is_some_and(|s| s.active && s.state == RunState::Started));
 }
@@ -160,7 +160,7 @@ fn a_service_turned_off_is_not_run_raises_no_alarm_and_turns_back_on() {
 fn a_stopped_active_service_raises_a_major_alarm() {
     let (_s, ep) = server("alarm", Scope::Operate);
     let mut c = open(ep);
-    let id = c.ask("services.stop", json!({"service": "MS"}), Purpose::Change);
+    let id = c.change("A change", "services.stop", json!({"service": "MS"}));
     answer(&c, id).unwrap();
     wait_for("Mail stopped", || c.snapshot().and_then(|s| s.service("MS").cloned()).is_some_and(|s| s.state == RunState::Stopped));
     let snap = c.snapshot().unwrap();
@@ -175,7 +175,7 @@ fn a_narrow_token_knows_what_it_may_not_do_before_trying() {
     assert_eq!(c.can("services.stop"), Allowed::Scope(model::Scope::Operate));
     assert_eq!(c.can("profile.set"), Allowed::Scope(model::Scope::Admin));
     assert_eq!(c.can("no.such.method"), Allowed::Missing);
-    let id = c.ask("services.stop", json!({"service": "MS"}), Purpose::Change);
+    let id = c.change("A change", "services.stop", json!({"service": "MS"}));
     assert!(matches!(answer(&c, id), Err(Error::Fault(f)) if f.kind == FaultKind::Forbidden));
     assert!(c.activity().first().is_some_and(|a| a.outcome.is_err()), "a refused change is logged as refused");
 }
@@ -427,17 +427,17 @@ fn an_executive_question_is_answered_in_the_executive_the_manager_keeps_open() {
     let mut c = open(ep);
     assert_eq!(c.can("executive.open"), Allowed::Yes);
     let mut screen = Screen::default();
-    let v = { let q = c.ask("executive.open", json!({}), Purpose::Query); answer(&c, q).unwrap() };
+    let v = { let q = c.ask("executive.open", json!({})); answer(&c, q).unwrap() };
     let id = v["id"].as_u64().unwrap();
     screen.put(v["output"].as_str().unwrap());
     // The page's own calls: keys as typed, then what came back.
     for keys in ["start trace\r", "2\r"] {
-        let v = { let q = c.ask("executive.send", json!({"id": id, "keys": keys, "wait": 100}), Purpose::Query); answer(&c, q).unwrap() };
+        let v = { let q = c.ask("executive.send", json!({"id": id, "keys": keys, "wait": 100})); answer(&c, q).unwrap() };
         screen.put(v["output"].as_str().unwrap());
     }
     let mut text = screen.text();
     wait_for("the prompt again", || {
-        let v = { let q = c.ask("executive.read", json!({"id": id, "wait": 0}), Purpose::Query); answer(&c, q).unwrap() };
+        let v = { let q = c.ask("executive.read", json!({"id": id, "wait": 0})); answer(&c, q).unwrap() };
         screen.put(v["output"].as_str().unwrap());
         text = screen.text();
         text.ends_with('!')
@@ -486,7 +486,7 @@ fn a_folder_of_fonts_installs_one_file_after_another_with_one_summary() {
         std::thread::sleep(Duration::from_millis(5));
     }
     assert_eq!(b.succeeded(), files.len() - wrong);
-    let q = c.ask("print.fonts", json!({"printer": "Drongo:Drongo:Xerox"}), Purpose::Query);
+    let q = c.ask("print.fonts", json!({"printer": "Drongo:Drongo:Xerox"}));
     let fonts = model::parse::<Vec<model::Font>>("print.fonts", answer(&c, q).unwrap()).unwrap();
     assert_eq!(fonts.len(), files.len() - wrong);
 }

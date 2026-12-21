@@ -165,6 +165,11 @@ impl Page {
         }
     }
 
+    /// The page about a service, by the server's own acronym.
+    pub fn of_service(acronym: &str) -> Option<Page> {
+        Page::ALL.into_iter().find(|p| p.service() == Some(acronym))
+    }
+
     /// Whether to leave a page out of the inventory: the server isn't
     /// online (only Overview shows then), or the page's service is
     /// disabled (not run and not on the active list).
@@ -214,7 +219,7 @@ pub struct Global {
 }
 
 pub fn show(ui: &mut egui::Ui, page: Page, here: &mut Here, s: &mut ServerPages) {
-    let full = matches!(page, Page::Clearinghouse | Page::Files | Page::Boot);
+    let full = matches!(page, Page::Overview | Page::Services | Page::Clearinghouse | Page::Files | Page::Boot | Page::Log);
     if full {
         draw(ui, page, here, s);
     } else {

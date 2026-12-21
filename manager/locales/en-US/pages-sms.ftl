@@ -104,3 +104,5 @@ sms-changed-rate = { $minutes ->
     [one] { $name } is now polled every minute
    *[other] { $name } is now polled every { $minutes } minutes
 }
+sms-verified-all = Verified all servers
+sms-verified = Verified { $name }

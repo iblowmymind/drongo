@@ -4,8 +4,8 @@
 
 use super::icons::{self, Icon};
 use super::{style, widgets};
-use crate::alarms::Severity;
-use crate::fleet::{Allowed, Connection, Link, Purpose, Snapshot};
+use crate::alarms::{Alarm, Severity};
+use crate::fleet::{Allowed, Connection, Link, Snapshot};
 use crate::model::Scope;
 use eframe::egui::{self, Color32, RichText};
 use serde::de::DeserializeOwned;
@@ -52,14 +52,27 @@ impl Confirm {
     }
 }
 
+/// Where a server's page sends the person.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Go {
+    /// Another page of this server.
+    Page(super::pages::Page),
+    /// This server's event log, showing one source.
+    Log(String),
+    /// Every server's alarms.
+    Alarms,
+}
+
 /// What a page works with: its server's connection and latest poll.
 pub struct Here<'a> {
     pub conn: &'a mut Connection,
     pub snap: Arc<Snapshot>,
     pending: &'a mut Vec<Pending>,
     confirm: &'a mut Option<Confirm>,
-    /// Another page of this server to show next.
-    pub go: Option<super::pages::Page>,
+    /// Where to go next.
+    pub go: Option<Go>,
+    /// This server's open alarms, worst first.
+    pub alarms: Vec<Alarm>,
     /// What the page says in the status bar.
     pub status: Vec<String>,
     /// This server's printers' default actions, kept in the settings.
@@ -69,14 +82,15 @@ pub struct Here<'a> {
 }
 
 impl<'a> Here<'a> {
-    pub fn new(conn: &'a mut Connection, snap: Arc<Snapshot>, pending: &'a mut Vec<Pending>, confirm: &'a mut Option<Confirm>, printer_actions: &'a mut BTreeMap<String, crate::saved::PrinterAction>, searches: &'a mut Vec<crate::saved::Search>) -> Here<'a> {
-        Here { conn, snap, pending, confirm, go: None, status: Vec::new(), printer_actions, searches }
+    pub fn new(conn: &'a mut Connection, snap: Arc<Snapshot>, pending: &'a mut Vec<Pending>, confirm: &'a mut Option<Confirm>, printer_actions: &'a mut BTreeMap<String, crate::saved::PrinterAction>, searches: &'a mut Vec<crate::saved::Search>, alarms: Vec<Alarm>) -> Here<'a> {
+        Here { conn, snap, pending, confirm, go: None, alarms, status: Vec::new(), printer_actions, searches }
     }
 
     /// Make a change now; a note says how it went.
     pub fn change(&mut self, done: impl Into<String>, method: &str, params: Value) {
-        let id = self.conn.ask(method, params, Purpose::Change);
-        self.pending.push(Pending { server: self.conn.label.clone(), id, label: done.into() });
+        let label = done.into();
+        let id = self.conn.change(label.clone(), method, params);
+        self.pending.push(Pending { server: self.conn.label.clone(), id, label });
     }
 
     /// Whether this server's changes are all answered and no question
@@ -171,14 +185,14 @@ impl<T: DeserializeOwned> Fetch<T> {
     /// Ask (again).
     pub fn request(&mut self, conn: &mut Connection, method: &str, params: Value) {
         self.method = method.to_string();
-        self.id = Some(conn.ask(method, params, Purpose::Query));
+        self.id = Some(conn.ask(method, params));
     }
 
-    /// Ask for a change whose answer the page shows itself (it is in
-    /// Activity like any change).
-    pub fn change(&mut self, conn: &mut Connection, method: &str, params: Value) {
+    /// Ask for a change whose answer the page shows itself; Activity
+    /// lists it as `what`.
+    pub fn change(&mut self, conn: &mut Connection, what: impl Into<String>, method: &str, params: Value) {
         self.method = method.to_string();
-        self.id = Some(conn.ask(method, params, Purpose::Change));
+        self.id = Some(conn.change(what, method, params));
     }
 
     /// Take the answer if it has come; true when it just did.
@@ -417,6 +431,12 @@ pub fn stamp(time: i64) -> String {
 /// A Unix time as "21:04:11" in this computer's time zone.
 pub fn clock(time: i64) -> String {
     jiff::Timestamp::from_second(time).map(|t| t.to_zoned(jiff::tz::TimeZone::system()).strftime("%H:%M:%S").to_string()).unwrap_or_default()
+}
+
+/// When something was logged: the time today, the day and the time before.
+pub fn moment(time: i64) -> String {
+    let day = |t: i64| stamp(t).split(' ').next().map(str::to_string);
+    if day(time) == day(crate::fleet::now_unix()) { clock(time) } else { t!("kit-day-and-time", day = when(time), time = clock(time)) }
 }
 
 /// When something happened: the time today, the day (and year, if it is
@@ -1267,7 +1287,7 @@ impl Batch {
                     }
                 }
             }
-            let id = conn.ask(job.method, job.params.clone(), Purpose::Change);
+            let id = conn.change(t!("kit-batch-change", batch = &self.title, item = &job.label), job.method, job.params.clone());
             // The file's bytes need not stay in memory while it goes.
             if let Some(o) = job.params.as_object_mut() {
                 o.remove("data");

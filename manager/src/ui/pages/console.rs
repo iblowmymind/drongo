@@ -4,7 +4,6 @@
 
 use super::super::kit::{self, Side};
 use super::super::{style, widgets, Managed};
-use crate::fleet::Purpose;
 use crate::model::Scope;
 use eframe::egui::{self, RichText};
 use serde_json::Value;
@@ -90,7 +89,7 @@ pub fn show(ui: &mut egui::Ui, servers: &mut [Managed], g: &mut super::Global) {
                     if ui.add_enabled(can, widgets::primary_button(ui, &t!("console-call-button"), false)).clicked() {
                         if let (Ok(p), Some(m)) = (parsed.clone(), servers.get_mut(s.server)) {
                             let changes = info.as_ref().is_none_or(|i| i.scope > Scope::Read);
-                            let id = m.conn.ask(s.method.trim(), p, if changes { Purpose::Change } else { Purpose::Query });
+                            let id = if changes { m.conn.change(t!("console-called", method = s.method.trim()), s.method.trim(), p) } else { m.conn.ask(s.method.trim(), p) };
                             s.waiting = Some((m.conn.label.clone(), id));
                             s.history.push((m.conn.label.clone(), s.method.trim().to_string(), s.params.clone()));
                         }

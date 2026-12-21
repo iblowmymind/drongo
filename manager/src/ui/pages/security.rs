@@ -114,7 +114,7 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
                 match widgets::dialog_buttons(ui, &t!("security-make-token-button"), !name.trim().is_empty() && scope.is_some(), false) {
                     Some(true) => {
                         if let Some(s) = scope {
-                            st.created = Some(here.conn.ask("tokens.create", json!({"name": name.trim(), "scope": s.api()}), crate::fleet::Purpose::Change));
+                            st.created = Some(here.conn.change(t!("security-made-token", name = name.trim()), "tokens.create", json!({"name": name.trim(), "scope": s.api()})));
                         }
                         close = true;
                     }

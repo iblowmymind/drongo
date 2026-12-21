@@ -90,7 +90,7 @@ impl Call<'_> {
 
     fn service(&self) -> Result<Service, Fault> {
         let v = self.text("service")?;
-        Service::ALL.into_iter().find(|s| s.name().eq_ignore_ascii_case(v.trim()) || s.acronym().eq_ignore_ascii_case(v.trim())).ok_or_else(|| bad(format!("no service \"{v}\"")))
+        named_service(v).ok_or_else(|| bad(format!("no service \"{v}\"")))
     }
 
     /// A Clearinghouse name from a parameter, completed with the server's
@@ -290,12 +290,35 @@ pub fn dispatch(server: &Arc<Server>, token: &Token, method: &str, params: &Valu
     // An open Executive's keys and screens are not logged one by one:
     // its opening and closing are, and its commands as at any Executive.
     if m.scope > Scope::Read && !matches!(m.name, "executive.send" | "executive.read") {
+        let what = in_words(m, params, &token.name);
         match &r {
-            Ok(_) => server.log("Management", &format!("{} called {} (done)", token.name, m.name)),
-            Err(f) => server.log_failure("Management", &format!("{} called {} (refused: {})", token.name, m.name, f.message)),
+            Ok(_) => server.log("Management", &what),
+            Err(f) => server.log_failure("Management", &format!("{what} refused: {}", f.message)),
         }
     }
     r
+}
+
+/// A service by its name or its acronym.
+fn named_service(text: &str) -> Option<Service> {
+    let text = text.trim();
+    Service::ALL.into_iter().find(|s| s.name().eq_ignore_ascii_case(text) || s.acronym().eq_ignore_ascii_case(text))
+}
+
+/// A call as the log tells it: what the method does, to what, and whose
+/// token asked: "Stop a run service: Mail Service (manager)".
+fn in_words(m: &Method, params: &Value, token: &str) -> String {
+    let does = m.summary.split(['{', ';', ':', '(', '.']).next().unwrap_or(m.name);
+    let does = does.split(", as ").next().unwrap_or(does).trim();
+    let text = |k: &str| params.get(k).and_then(Value::as_str);
+    let object = match text("service") {
+        Some(a) => Some(named_service(a).map_or(a, |s| s.name())),
+        None => ["drawer", "name", "printer", "server", "system", "domain", "entry", "volume"].iter().find_map(|k| text(k)),
+    };
+    match object {
+        Some(o) => format!("{does}: {o} ({token})"),
+        None => format!("{does} ({token})"),
+    }
 }
 
 // --- System and server ---

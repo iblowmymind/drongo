@@ -92,7 +92,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
             None => r.on_disabled_hover_text(t!("lib-no-backup-paths")),
         };
         if r.clicked() {
-            st.backup.change(here.conn, "librarian.backup", json!({}));
+            st.backup.change(here.conn, t!("lib-back-up-now"), "librarian.backup", json!({}));
         }
         if backing_up {
             ui.spinner();

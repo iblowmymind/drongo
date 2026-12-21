@@ -121,3 +121,5 @@ kit-too-many-copies = Too many copies of { $file } in { $folder }.
 
 # In a graph's legend, the most a line reached: $value with its unit.
 kit-peak = peak { $value }
+kit-batch-change = { $batch }: { $item }
+kit-day-and-time = { $day } { $time }

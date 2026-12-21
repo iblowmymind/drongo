@@ -13,12 +13,6 @@ fn metrics_are_flattened_to_service_dot_counter_at_any_depth() {
 }
 
 #[test]
-fn activity_never_shows_a_secret() {
-    let r = redact(&json!({"name": "alice", "password": "hunter2", "port": {"newToken": "x"}}));
-    assert_eq!(r, json!({"name": "alice", "password": "•••", "port": {"newToken": "•••"}}));
-}
-
-#[test]
 fn gauges_sum_what_the_dashboard_graphs() {
     let s = Snapshot {
         printers: Some(vec![
@@ -30,11 +24,4 @@ fn gauges_sum_what_the_dashboard_graphs() {
     let g = s.gauges();
     assert_eq!(g.get("print.pending"), Some(&5.));
     assert_eq!(g.get("mail.messages"), None, "what was not polled is not zero");
-}
-
-#[test]
-fn activity_keeps_the_size_of_a_file_sent_not_its_contents() {
-    let r = redact(&json!({"name": "Rubicon.boot", "data": "A".repeat(5000)}));
-    assert_eq!(r["data"], "(5000 characters)");
-    assert_eq!(r["name"], "Rubicon.boot");
 }

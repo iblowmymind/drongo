@@ -7,7 +7,7 @@
 //! agree, and marks the field the server names when it refuses one.
 
 use crate::client::{Error, FaultKind};
-use crate::fleet::{Connection, Purpose};
+use crate::fleet::Connection;
 use crate::model::{self, Genesis, NetworkNumber};
 use crate::ui::{kit, style, widgets};
 use eframe::egui;
@@ -172,7 +172,7 @@ pub fn show(ui: &mut egui::Ui, conn: &mut Connection, st: &mut State) -> Option<
                 let missing = st.missing();
                 let go = ui.add_enabled(missing.is_none() && !running, widgets::primary_button(ui, &t!("genesis-set-up"), false));
                 if go.clicked() {
-                    let id = conn.ask("genesis.run", st.params(), Purpose::Change);
+                    let id = conn.change(t!("genesis-intro-title"), "genesis.run", st.params());
                     st.run = Run::Running(id);
                 }
                 if running {
@@ -242,7 +242,7 @@ fn preview(conn: &mut Connection, st: &mut State) {
     if text.is_empty() {
         st.preview = Preview::Idle;
     } else if asked.as_deref() != Some(text.as_str()) {
-        let id = conn.ask("genesis.parseNetwork", json!({"text": text}), Purpose::Query);
+        let id = conn.ask("genesis.parseNetwork", json!({"text": text}));
         st.preview = Preview::Asked { text, id };
     }
 }

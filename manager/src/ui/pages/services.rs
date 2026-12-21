@@ -1,26 +1,23 @@
-//! Every service on the server: started or stopped (the switch at the
-//! left), enabled or disabled (whether the server runs it at all, the
-//! button at the right), and how each one is.
+//! Every service on the server: how each one is, the buttons that start,
+//! stop, enable and disable the one chosen (enabled: whether the server
+//! runs it at all), and what was logged about it.
 
-use super::super::kit::{self, Here};
+use super::super::grid::{Col, Grid};
+use super::super::kit::{self, Go, Here};
 use super::super::{frame, style, widgets};
+use super::{log, Page};
 use crate::fleet::Allowed;
 use crate::model::{RunState, Service};
 use eframe::egui::{self, RichText};
 use serde_json::json;
-use std::collections::BTreeSet;
 
+#[derive(Default)]
 pub struct State {
-    /// Services ticked for a bulk action, by acronym.
-    chosen: BTreeSet<String>,
-    sort: kit::Sort,
-}
-
-impl Default for State {
-    /// In the server's own order: sorted by no column there is.
-    fn default() -> State {
-        State { chosen: BTreeSet::new(), sort: kit::Sort { column: usize::MAX, descending: false } }
-    }
+    /// The service chosen, by acronym.
+    chosen: Option<String>,
+    /// The server's own order, the enabled ones first, until a heading is
+    /// clicked.
+    sort: Option<kit::Sort>,
 }
 
 /// Whether a service is on: run, or on the active list to run at start.
@@ -66,6 +63,17 @@ impl Health {
         }
     }
 
+    /// Its mark and its name, in a cell.
+    pub fn show(self, ui: &mut egui::Ui) {
+        let (rect, _) = ui.allocate_exact_size(egui::vec2(9., 16.), egui::Sense::hover());
+        self.paint(ui, rect.center());
+        match self {
+            Health::Stopped => drop(ui.label(widgets::strong(ui, self.text()))),
+            Health::Disabled => drop(widgets::quiet(ui, self.text())),
+            Health::Alarm | Health::Started => drop(ui.label(self.text())),
+        }
+    }
+
     /// The lamp's colour; None is a hollow lamp.
     pub fn lamp(self, v: &egui::Visuals) -> Option<egui::Color32> {
         match self {
@@ -77,62 +85,127 @@ impl Health {
     }
 }
 
+/// What is wrong with a service that runs, or why it does not.
+pub fn condition(here: &Here, s: &Service) -> String {
+    let of = here.alarms.iter().map(|a| &a.condition).filter(|c| c.service() == Some(s.acronym.as_str()));
+    // That it is stopped is its state.
+    let said = of.filter(|c| !c.key.starts_with("service:") || s.state == RunState::NotRun);
+    said.map(|c| if c.source == s.name { c.text.clone() } else { t!("services-condition-of", source = &c.source, condition = &c.text) }).collect::<Vec<_>>().join("; ")
+}
+
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
+    frame::title(ui, &t!("services-title"), |_| {});
     let snap = here.snap.clone();
-    let started = snap.services.iter().filter(|s| s.state == RunState::Started).count();
-    kit::header(ui, &t!("services-title"), &t!("services-started-of", started = started, all = snap.services.len()), |ui| {
-        let chosen: Vec<Service> = snap.services.iter().filter(|s| st.chosen.contains(&s.acronym)).cloned().collect();
-        if !chosen.is_empty() {
-            if here.button(ui, "services.stop", &t!("services-stop-chosen", count = chosen.len())) {
-                for s in chosen.iter().filter(|s| s.state == RunState::Started) {
-                    here.change(t!("services-stopped-done", name = &s.name), "services.stop", json!({"service": s.acronym}));
-                }
-            }
-            if here.button(ui, "services.start", &t!("services-start-chosen", count = chosen.len())) {
-                for s in &chosen {
-                    start(here, s);
-                }
+    let alarm = |a: &str| here.alarms.iter().any(|x| x.condition.service() == Some(a));
+    let mut rows: Vec<(Health, Service)> = snap.services.iter().map(|s| (Health::of(s, alarm(&s.acronym)), s.clone())).collect();
+    rows.sort_by_key(|(h, _)| *h == Health::Disabled);
+    if let Some(sort) = st.sort {
+        sort.apply(&mut rows, |(h, s), c| match c {
+            0 => kit::SortKey::Number(f64::from(*h as u8)),
+            1 => kit::text_key(&s.name),
+            2 => kit::text_key(&s.acronym),
+            _ => kit::text_key(&condition(here, s)),
+        });
+    }
+    let selected = rows.iter().position(|(_, s)| st.chosen.as_ref() == Some(&s.acronym));
+    let chosen = selected.and_then(|i| rows.get(i)).map(|(_, s)| s.clone());
+    frame::bar(ui, |ui| toolbar(ui, here, chosen.as_ref()));
+    if let Some(s) = &chosen {
+        frame::pane(ui, frame::At::Bottom, "service", 170., |ui| {
+            frame::band(ui, &s.name, |ui| {
+                frame::right(ui, |ui| {
+                    if ui.link(t!("services-event-log")).clicked() {
+                        here.go = Some(Go::Log(s.name.clone()));
+                    }
+                });
+            });
+            // What it logged itself, and what others did to it.
+            let log = here.conn.log();
+            let about = log::events(log.iter().rev().filter(|l| l.source == s.name || l.message.contains(&s.name)));
+            log::table(ui, "service-events", &about, None);
+        });
+    }
+    let columns = [Col::new(t!("services-column-state"), 100.), Col::new(t!("services-column-service"), 270.), Col::new("", 70.), Col::rest(t!("services-column-condition"))];
+    let mut marked = st.sort.unwrap_or(kit::Sort { column: usize::MAX, descending: false });
+    let clicked = Grid::new("services", &columns).sort(&mut marked).selected(selected).show(ui, rows.len(), |r, c, ui| {
+        let Some((h, s)) = rows.get(r) else { return };
+        let off = *h == Health::Disabled;
+        match c {
+            0 => h.show(ui),
+            1 if off => drop(widgets::quiet(ui, &s.name)),
+            1 => drop(ui.label(widgets::strong(ui, &s.name))),
+            2 => drop(widgets::quiet(ui, &s.acronym)),
+            _ => {
+                let text = condition(here, s);
+                ui.label(RichText::new(&text).color(style::warn(ui.visuals()))).on_hover_text(text);
             }
         }
     });
-    widgets::page(ui, |ui| {
-        widgets::card(ui, "", |ui| {
-            let mut rows = snap.services.clone();
-            st.sort.apply(&mut rows, |s, c| match c {
-                1 => kit::SortKey::Number(f64::from(u8::from(s.state != RunState::Started))),
-                2 => kit::text_key(&s.name),
-                3 => kit::SortKey::Number(f64::from(Health::of(s, false) as u8)),
-                // The server's own order.
-                _ => kit::SortKey::Number(0.),
-            });
-            let headers = ["", &t!("services-column-run"), &t!("services-column-service"), &t!("services-column-state"), ""];
-            kit::table(ui, "services", &headers, Some(&mut st.sort), rows.len(), None, f32::INFINITY, |r, c, ui| {
-                let Some(s) = rows.get(r) else { return };
-                match c {
-                    0 => {
-                        let mut ticked = st.chosen.contains(&s.acronym);
-                        if ui.checkbox(&mut ticked, "").changed() {
-                            if ticked {
-                                st.chosen.insert(s.acronym.clone());
-                            } else {
-                                st.chosen.remove(&s.acronym);
-                            }
-                        }
-                    }
-                    1 => start_stop(ui, here, s),
-                    2 => {
-                        ui.label(widgets::strong(ui, &s.name));
-                        widgets::quiet(ui, RichText::new(&s.acronym).small());
-                    }
-                    3 => {
-                        let health = Health::of(s, false);
-                        kit::state(ui, health.lamp(ui.visuals()), &health.text());
-                    }
-                    _ => drop(ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| enable_disable(ui, here, s))),
-                }
-            });
+    if clicked.heading.is_some() {
+        st.sort = Some(marked);
+    }
+    if let Some((_, s)) = clicked.row.and_then(|r| rows.get(r)) {
+        st.chosen = Some(s.acronym.clone());
+        if clicked.double {
+            here.go = Page::of_service(&s.acronym).filter(|p| !p.hidden(here.conn)).map(Go::Page);
+        }
+    }
+    let count = |f: fn(Health) -> bool| rows.iter().filter(|(h, _)| f(*h)).count();
+    let started = count(|h| matches!(h, Health::Started | Health::Alarm));
+    here.status.push(t!("services-status", started = started, stopped = count(|h| h == Health::Stopped), disabled = count(|h| h == Health::Disabled)));
+}
+
+/// What can be done with the service chosen.
+fn toolbar(ui: &mut egui::Ui, here: &mut Here, chosen: Option<&Service>) {
+    let started = chosen.is_some_and(|s| s.state == RunState::Started);
+    let enabled = chosen.is_some_and(on);
+    // Pressed on something it can be done to.
+    let button = |ui: &mut egui::Ui, here: &Here, can: bool, method: &str, text: &str| ui.add_enabled_ui(can, |ui| here.button(ui, method, text)).inner;
+    let can_start = chosen.is_some() && enabled && !started;
+    let starts = button(ui, here, can_start, chosen.map_or("services.start", start_method), &t!("services-start"));
+    let stops = button(ui, here, started, "services.stop", &t!("services-stop"));
+    frame::separator(ui);
+    let enables = button(ui, here, chosen.is_some() && !enabled, "services.enable", &t!("services-enable"));
+    let disables = button(ui, here, enabled, "services.disable", &t!("services-disable-ask"));
+    let Some(s) = chosen else { return };
+    if starts {
+        start(here, s);
+    }
+    if stops {
+        stop(here, s);
+    }
+    if enables {
+        here.change(t!("services-enabled-done", name = &s.name), "services.enable", json!({"service": s.acronym}));
+    }
+    if disables {
+        here.confirm(
+            &t!("services-disable-title"),
+            t!("services-disable-text", name = &s.name),
+            &t!("services-disable"),
+            true,
+            t!("services-disabled-done", name = &s.name),
+            vec![("services.disable", json!({"service": s.acronym}))],
+        );
+    }
+    if let Some(p) = Page::of_service(&s.acronym).filter(|p| !p.hidden(here.conn)) {
+        frame::right(ui, |ui| {
+            if ui.button(t!("services-open-page", page = p.label())).clicked() {
+                here.go = Some(Go::Page(p));
+            }
         });
-    });
+    }
+}
+
+/// The method that starts a service.
+fn start_method(s: &Service) -> &'static str {
+    match s.state {
+        RunState::NotRun => "services.run",
+        RunState::Started | RunState::Stopped => "services.start",
+    }
+}
+
+fn stop(here: &mut Here, s: &Service) {
+    here.change(t!("services-stopped-done", name = &s.name), "services.stop", json!({"service": s.acronym}));
 }
 
 fn start(here: &mut Here, s: &Service) {
@@ -143,64 +216,10 @@ fn start(here: &mut Here, s: &Service) {
     }
 }
 
-/// The button that enables and disables a service: whether the server
-/// runs it at all.
-fn enable_disable(ui: &mut egui::Ui, here: &mut Here, s: &Service) {
-    let is_on = on(s);
-    let (enable, disable) = (here.allowed("services.enable"), here.allowed("services.disable"));
-    // Older servers: on is activate + run/start, off is stop + deactivate.
-    let fallback = enable == Allowed::Missing;
-    let can = if fallback { here.may("services.activate") && here.may("services.deactivate") } else { enable == Allowed::Yes && disable == Allowed::Yes };
-    let text = if is_on { t!("services-disable") } else { t!("services-enable") };
-    let button = egui::Button::new(text).min_size(egui::vec2(72., 0.));
-    if ui.add_enabled(can, button).on_disabled_hover_text(t!("services-cant-enable")).clicked() {
-        toggle(here, s, is_on, fallback);
-    }
-}
-
-fn toggle(here: &mut Here, s: &Service, is_on: bool, fallback: bool) {
-    let name = s.name.clone();
-    let p = json!({"service": s.acronym});
-    match (is_on, fallback) {
-        (true, false) => here.confirm(
-            &t!("services-disable-title"),
-            t!("services-disable-text", name = &name),
-            &t!("services-disable"),
-            true,
-            t!("services-disabled-done", name = &name),
-            vec![("services.disable", p)],
-        ),
-        (true, true) => {
-            let mut calls = Vec::new();
-            if s.state == RunState::Started {
-                calls.push(("services.stop", p.clone()));
-            }
-            calls.push(("services.deactivate", p));
-            here.confirm(
-                &t!("services-disable-title"),
-                t!("services-disable-text", name = &name),
-                &t!("services-disable"),
-                true,
-                t!("services-disabled-done", name = &name),
-                calls,
-            );
-        }
-        (false, false) => here.change(t!("services-enabled-done", name = &name), "services.enable", p),
-        (false, true) => {
-            here.change(t!("services-enabled-done", name = &name), "services.activate", p);
-            start(here, s);
-        }
-    }
-}
-
 /// The switch that starts and stops a service: on while it runs.
 pub fn start_stop(ui: &mut egui::Ui, here: &mut Here, s: &Service) {
     let started = s.state == RunState::Started;
-    let method = match s.state {
-        RunState::Started => "services.stop",
-        RunState::Stopped => "services.start",
-        RunState::NotRun => "services.run",
-    };
+    let method = if started { "services.stop" } else { start_method(s) };
     let allowed = here.allowed(method);
     let r = kit::switch(ui, started, allowed == Allowed::Yes);
     let r = match allowed {
@@ -211,7 +230,7 @@ pub fn start_stop(ui: &mut egui::Ui, here: &mut Here, s: &Service) {
     };
     if r.clicked() {
         if started {
-            here.change(t!("services-stopped-done", name = &s.name), "services.stop", json!({"service": s.acronym}));
+            stop(here, s);
         } else {
             start(here, s);
         }

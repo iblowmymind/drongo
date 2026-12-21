@@ -60,7 +60,7 @@ fn a_token_calls_only_what_its_scope_allows_and_changes_are_logged_under_its_nam
     let r = call(&s, &admin, "services.stop", json!({"service": "chs"}));
     assert_eq!(r["error"]["message"], "Clearinghouse Service is already stopped.");
     let log = call(&s, &read, "server.log", json!({"limit": 5}));
-    assert!(log["result"].as_array().unwrap().iter().any(|l| l["source"] == "Management" && l["message"] == "Operator called services.stop (done)"), "{log}");
+    assert!(log["result"].as_array().unwrap().iter().any(|l| l["source"] == "Management" && l["message"] == "Stop a run service: Clearinghouse Service (Operator)"), "{log}");
 }
 
 #[test]

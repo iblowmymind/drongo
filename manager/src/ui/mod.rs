@@ -464,7 +464,7 @@ impl App {
         use frame::{at_right, name_row, twist};
         ui.spacing_mut().item_spacing.y = 0.;
         ui.add_space(6.);
-        let open = self.alarms.open().iter().filter(|a| !a.acknowledged).count();
+        let open = self.alarms.open().iter().filter(|a| a.acknowledged.is_none()).count();
         for (v, name) in [(View::Dashboard, t!("app-dashboard")), (View::Alarms, t!("app-alarms")), (View::Activity, t!("app-activity"))] {
             let r = name_row(ui, 12., RichText::new(name), self.view == v);
             if v == View::Alarms && open > 0 {
@@ -591,7 +591,7 @@ impl App {
             let r = frame::name_row(ui, 55., RichText::new(p.label()), self.view == View::Server(i, p));
             let at = egui::pos2(r.rect.right() - 14., r.rect.center().y);
             if let Some(s) = p.service().and_then(|a| snap.as_ref()?.service(a)) {
-                let alarm = alarms.iter().any(|a| a.server == m.conn.label && !a.acknowledged && a.condition.service() == Some(&s.acronym));
+                let alarm = alarms.iter().any(|a| a.server == m.conn.label && a.acknowledged.is_none() && a.condition.service() == Some(&s.acronym));
                 match pages::services::Health::of(s, alarm) {
                     h @ (pages::services::Health::Alarm | pages::services::Health::Stopped) => h.paint(ui, at),
                     pages::services::Health::Started | pages::services::Health::Disabled => {}
@@ -634,9 +634,9 @@ impl App {
         match self.view {
             View::Dashboard => pages::dashboard::show(ui, &mut self.servers, &self.alarms, &mut self.global, &mut self.view),
             View::Alarms => {
-                pages::alarms::show(ui, &mut self.alarms, &mut self.global);
+                self.status = pages::alarms::show(ui, &self.servers, &mut self.alarms, &mut self.global, &mut self.view);
             }
-            View::Activity => pages::activity::show(ui, &self.servers, &mut self.global),
+            View::Activity => self.status = pages::activity::show(ui, &self.servers, &mut self.global),
             View::Console => pages::console::show(ui, &mut self.servers, &mut self.global),
             View::Preferences => {
                 let own_look = self.bar != menu::Bar::Embedded;
@@ -672,13 +672,20 @@ impl App {
                 let actions = self.settings.printer_actions.entry(m.conn.label.clone()).or_default();
                 let before = actions.clone();
                 let mut searches = self.settings.searches.clone();
-                let mut here = Here::new(&mut m.conn, snap, &mut self.pending, &mut self.confirm, actions, &mut searches);
+                let alarms = self.alarms.open().into_iter().filter(|a| a.server == m.conn.label).cloned().collect();
+                let mut here = Here::new(&mut m.conn, snap, &mut self.pending, &mut self.confirm, actions, &mut searches, alarms);
                 pages::show(ui, page, &mut here, &mut m.pages);
                 let go = here.go.take();
                 self.status = std::mem::take(&mut here.status);
                 let changed = *here.printer_actions != before;
-                if let Some(v) = go {
-                    self.view = View::Server(i, v);
+                match go {
+                    Some(kit::Go::Page(p)) => self.view = View::Server(i, p),
+                    Some(kit::Go::Log(source)) => {
+                        m.pages.log = pages::log::State::only(source);
+                        self.view = View::Server(i, Page::Log);
+                    }
+                    Some(kit::Go::Alarms) => self.view = View::Alarms,
+                    None => {}
                 }
                 if changed || searches != self.settings.searches {
                     self.settings.searches = searches;
@@ -714,7 +721,7 @@ impl App {
         }
         let Some(m) = self.servers.iter_mut().find(|m| m.conn.label == c.server) else { return };
         for (method, params) in c.calls {
-            let id = m.conn.ask(&method, params, fleet::Purpose::Change);
+            let id = m.conn.change(c.done.clone(), &method, params);
             self.pending.push(Pending { server: c.server.clone(), id, label: c.done.clone() });
         }
     }

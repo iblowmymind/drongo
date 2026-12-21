@@ -2,13 +2,9 @@
 
 services-title = Services
 # Beside the title: how many of the server's services are started.
-services-started-of = { $started } of { $all } started
-services-column-run = Run
 services-column-service = Service
 services-column-state = State
 # Buttons for the services ticked in the list.
-services-stop-chosen = Stop { $count }
-services-start-chosen = Start { $count }
 
 # Shown in Activity once done. $name is the service's name.
 services-stopped-done = Stopped { $name }
@@ -19,7 +15,6 @@ services-disabled-done = Disabled { $name }
 
 services-enable = Enable
 services-disable = Disable
-services-cant-enable = Your token can't enable or disable services. It needs admin access.
 # A service's state.
 services-state-disabled = Disabled
 services-state-started = Started
@@ -37,3 +32,11 @@ services-start-this = Start this service
 services-cant-start-stop = Your token can't start or stop services. It needs { $scope } access.
 services-too-old = This server's Drongo is too old for this.
 services-waiting = Waiting for the server.
+services-column-condition = Condition
+services-condition-of = { $source }: { $condition }
+services-start = Start
+services-stop = Stop
+services-disable-ask = Disable…
+services-open-page = Open { $page }
+services-event-log = Event Log
+services-status = { $started } started, { $stopped } stopped, { $disabled } disabled

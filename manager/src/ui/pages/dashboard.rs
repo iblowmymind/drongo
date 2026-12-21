@@ -45,25 +45,31 @@ pub struct State {
 /// The services the table shows, in order, by the servers' own acronyms.
 const COLUMNS: [&str; 9] = ["CHS", "FS", "PS", "MS", "ECS", "BS", "IRS", "TS", "PUP"];
 
-fn domain_of(m: &Managed) -> String {
+/// A server's domain and organization ("PARC:Xerox"), empty until known.
+pub fn domain_of(m: &Managed) -> String {
     let (_, domain, organization) = m.place();
     if domain.is_empty() { String::new() } else { format!("{domain}:{organization}") }
 }
 
-pub fn show(ui: &mut egui::Ui, servers: &mut [Managed], alarms: &Book, g: &mut super::Global, view: &mut View) {
-    let s = &mut g.dashboard;
+/// A choice among the servers' domains; empty is every one.
+pub fn domain_choice(ui: &mut egui::Ui, servers: &[Managed], domain: &mut String) {
     let mut domains: Vec<String> = servers.iter().map(domain_of).filter(|d| !d.is_empty()).collect();
     domains.sort();
     domains.dedup();
-    if !domains.contains(&s.domain) {
-        s.domain.clear();
+    if !domains.contains(domain) {
+        domain.clear();
     }
+    let mut all = vec![(String::new(), t!("dashboard-all-domains"))];
+    all.extend(domains.into_iter().map(|d| (d.clone(), d)));
+    frame::choice(ui, "domain", 150., domain, &all);
+}
+
+pub fn show(ui: &mut egui::Ui, servers: &mut [Managed], alarms: &Book, g: &mut super::Global, view: &mut View) {
+    let s = &mut g.dashboard;
     frame::title(ui, &t!("dashboard-title"), |ui| {
         frame::right(ui, |ui| {
             frame::choice(ui, "span", 110., &mut s.span, &[Span::Minutes15, Span::Hour].map(|sp| (sp, sp.text())));
-            let mut all = vec![(String::new(), t!("dashboard-all-domains"))];
-            all.extend(domains.iter().map(|d| (d.clone(), d.clone())));
-            frame::choice(ui, "domain", 150., &mut s.domain, &all);
+            domain_choice(ui, servers, &mut s.domain);
         });
     });
     let shown: Vec<usize> = (0..servers.len()).filter(|i| s.domain.is_empty() || servers.get(*i).is_some_and(|m| domain_of(m) == s.domain)).collect();
@@ -81,7 +87,7 @@ pub fn show(ui: &mut egui::Ui, servers: &mut [Managed], alarms: &Book, g: &mut s
 
 /// The page an alarm is about: its service's, or the server's Overview.
 pub fn page_of(a: &Alarm) -> Page {
-    Page::ALL.into_iter().find(|p| p.service().is_some() && p.service() == a.condition.service()).unwrap_or(Page::Overview)
+    a.condition.service().and_then(Page::of_service).unwrap_or(Page::Overview)
 }
 
 fn open_alarms(ui: &mut egui::Ui, alarms: &Book, servers: &[Managed], shown: &[usize], go: &mut Option<View>) {
@@ -123,7 +129,7 @@ fn open_alarms(ui: &mut egui::Ui, alarms: &Book, servers: &[Managed], shown: &[u
 pub fn severity(ui: &mut egui::Ui, a: &Alarm) {
     let c = style::severity(ui.visuals(), a.condition.severity);
     let (rect, _) = ui.allocate_exact_size(egui::vec2(9., 16.), egui::Sense::hover());
-    widgets::lamp(ui.painter(), rect.center(), (!a.acknowledged).then_some(c), c);
+    widgets::lamp(ui.painter(), rect.center(), a.acknowledged.is_none().then_some(c), c);
     ui.label(widgets::strong(ui, a.condition.severity.text()).color(c));
 }
 
@@ -221,7 +227,7 @@ fn table(ui: &mut egui::Ui, servers: &[Managed], shown: &[usize], alarms: &Book,
     }
     if let Some(i) = clicked.row.and_then(|r| order.get(r)) {
         // On a service's mark: that service.
-        let page = clicked.column.checked_sub(2).and_then(|c| COLUMNS.get(c)).and_then(|a| Page::ALL.into_iter().find(|p| p.service() == Some(a)));
+        let page = clicked.column.checked_sub(2).and_then(|c| COLUMNS.get(c)).and_then(|a| Page::of_service(a));
         let shown = page.filter(|p| servers.get(*i).is_some_and(|m| !p.hidden(&m.conn)));
         *go = Some(View::Server(*i, shown.unwrap_or(Page::Overview)));
     }

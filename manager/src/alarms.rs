@@ -157,7 +157,8 @@ pub struct Alarm {
     pub condition: Condition,
     /// Unix seconds when first seen.
     pub since: i64,
-    pub acknowledged: bool,
+    /// Unix seconds when it was acknowledged.
+    pub acknowledged: Option<i64>,
 }
 
 /// Every server's alarms, raised when a condition appears and cleared
@@ -188,7 +189,7 @@ impl Book {
             match self.open.get_mut(&k) {
                 Some(a) => a.condition = c,
                 None => {
-                    self.open.insert(k, Alarm { server: server.to_string(), condition: c, since: now, acknowledged: false });
+                    self.open.insert(k, Alarm { server: server.to_string(), condition: c, since: now, acknowledged: None });
                 }
             }
         }
@@ -206,16 +207,16 @@ impl Book {
         v
     }
 
-    pub fn acknowledge(&mut self, server: &str, key: &str) {
+    pub fn acknowledge(&mut self, server: &str, key: &str, now: i64) {
         if let Some(a) = self.open.get_mut(&(server.to_string(), key.to_string())) {
-            a.acknowledged = true;
+            a.acknowledged.get_or_insert(now);
         }
     }
 
     /// Unacknowledged open alarms at each severity.
     pub fn counts(&self) -> BTreeMap<Severity, usize> {
         let mut m = BTreeMap::new();
-        for a in self.open.values().filter(|a| !a.acknowledged) {
+        for a in self.open.values().filter(|a| a.acknowledged.is_none()) {
             *m.entry(a.condition.severity).or_insert(0) += 1;
         }
         m
@@ -223,7 +224,7 @@ impl Book {
 
     /// The worst unacknowledged severity on a server.
     pub fn worst(&self, server: &str) -> Option<Severity> {
-        self.open.values().filter(|a| a.server == server && !a.acknowledged).map(|a| a.condition.severity).max()
+        self.open.values().filter(|a| a.server == server && a.acknowledged.is_none()).map(|a| a.condition.severity).max()
     }
 }
 

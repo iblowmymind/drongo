@@ -41,10 +41,11 @@ fn an_alarm_keeps_its_start_and_acknowledgement_until_it_clears() {
     let mut b = Book::default();
     let cond = |text: &str| Condition { key: "k".into(), severity: Severity::Major, source: "s".into(), text: text.into() };
     b.update("A", 10, vec![cond("one")]);
-    b.acknowledge("A", "k");
+    b.acknowledge("A", "k", 15);
+    b.acknowledge("A", "k", 17);
     b.update("A", 20, vec![cond("two")]);
     let open = b.open();
-    assert_eq!((open[0].since, open[0].acknowledged, open[0].condition.text.as_str()), (10, true, "two"));
+    assert_eq!((open[0].since, open[0].acknowledged, open[0].condition.text.as_str()), (10, Some(15), "two"));
     assert!(b.counts().is_empty(), "acknowledged alarms are not counted");
     b.update("B", 25, vec![cond("other server")]);
     b.update("A", 30, vec![]);

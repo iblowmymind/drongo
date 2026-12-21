@@ -33,3 +33,4 @@ security-make-token-button = Make Token
 security-token-made-title = Token Made
 security-token-made-text = This is the only time the token for { $name } is shown. Copy it now.
 security-done-button = Done
+security-made-token = Made token { $name }
