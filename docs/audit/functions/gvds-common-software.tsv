@@ -1594,147 +1594,147 @@ MailStreamImpl.SendFilingAttributes	sds14,sds12~	differs	a client of the older m
 MailStreamImpl.SerializeBoolean	sds14	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
 MailStreamImpl.SerializeLongCardinal	sds14,sds12~	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
 MailStreamImpl.Init	sds14,sds12~	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
-MGWControlImplA.MGWControlImplA	sds14,sds12~	todo	module read: well-known gateway names
-MGWControlImplA.GetWellKnownName	sds14,sds12~	todo	module read: well-known gateway names
-MGWControlImplA.IsGatewayObject	sds14,sds12~	todo	module read: well-known gateway names
-MGWControlImplA.RecipientIsWellKnown	sds14,sds12~	todo	module read: well-known gateway names
-MGWControlImplA.WellKnownNameDestination	sds14,sds12	todo	module read: well-known gateway names
-MGWControlImplA.ConstructWellKnownName	sds14,sds12~	todo	module read: well-known gateway names
-MGWControlImplA.Init	sds14,sds12~	todo	module read: well-known gateway names
-MGWControlImplA.S	sds14,sds12~	todo	module read: well-known gateway names
-MailGatewayImpl.MailGatewayImpl	sds14,sds12~	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
-MailGatewayImpl.CHChecker	sds14	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
-MailGatewayImpl.CodeNameInUse	sds14	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
-MailGatewayImpl.CompareIntervals	sds14,sds12~	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
-MailGatewayImpl.CopyAddress	sds14	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
-MailGatewayImpl.CopyConnectionInfo	sds14,sds12~	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
-MailGatewayImpl.CopyIndirectPartner	sds14,sds12~	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
-MailGatewayImpl.EquivalentIndirectPartners	sds14,sds12~	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
-MailGatewayImpl.FindDirectPartner	sds14	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
-MailGatewayImpl.FindThisIndirectPartner	sds14	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
-MailGatewayImpl.IsValidDirectPartner	sds14,sds12~	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
-MailGatewayImpl.NullLocalGatewayInfo	sds14,sds12~	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
-MailGatewayImpl.SuitableIndirectPartner	sds14,sds12~	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
-MailGatewayImpl.InitGatewayDatabase	sds14,sds12~	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
-MailGatewayImpl.AddDirectPartner	sds14	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
-MailGatewayImpl.AddIndirectPartner	sds14	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
-MailGatewayImpl.AddInterval	sds14,sds12~	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
-MailGatewayImpl.AddIntervalLocked	sds14	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
-MailGatewayImpl.AddOneInterval	sds14	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
-MailGatewayImpl.ChangeCodeName	sds14	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
-MailGatewayImpl.ChangeConnectionInfo	sds14,sds12~	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
-MailGatewayImpl.ChangeLocked	sds14	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
-MailGatewayImpl.CheckIn	sds14,sds12~	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
-MailGatewayImpl.DeletePartner	sds14	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
-MailGatewayImpl.DeleteIndirectPartnerInternal	sds14,sds12~	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
-MailGatewayImpl.DescribeIndirectPartnerNode	sds14,sds12~	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
-MailGatewayImpl.DeleteDirectPartnerInternal	sds14,sds12~	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
-MailGatewayImpl.DeleteDirectPartnerLocked	sds14	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
-MailGatewayImpl.DeleteInterval	sds14,sds12~	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
-MailGatewayImpl.DeleteIntervalLocked	sds14	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
-MailGatewayImpl.DirectPartnerFromRName	sds14	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
-MailGatewayImpl.EnumerateDirectPartners	sds14	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
-MailGatewayImpl.EnumerateIndirectPartners	sds14,sds12~	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
-MailGatewayImpl.GetPartnerInfo	sds14	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
-MailGatewayImpl.HandleFromDestination	sds14	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
-MailGatewayImpl.LookupDirectPartner	sds14,sds12~	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
-MailGatewayImpl.LookupIndirectPartner	sds14	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
-MailGatewayImpl.LookupLocalGatewayInfo	sds14,sds12~	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
-MailGatewayImpl.SetLocalGatewayInfo	sds14,sds12~	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
-MailGatewayImpl.AddPort	sds14	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
-MailGatewayImpl.ChangePort	sds14	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
-MailGatewayImpl.DeletePort	sds14	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
-MailGatewayImpl.GetCombinedPortUsage	sds14	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
-MailGatewayImpl.GetPortUsage	sds14	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
-MailGatewayImpl.GetX400Port	sds14	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
-MailGatewayImpl.LookupParameters	sds14,sds12~	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
-MailGatewayImpl.SetParameters	sds14,sds12~	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
-MailGatewayImpl.SaveGatewayInfo	sds14,sds12~	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
-MGWDescriptionsImpl.MGWDescriptionsImpl	sds14,sds12	todo	module read: X.400 gateway descriptions
-MGWDescriptionsImpl.DescribeConnectionInfo	sds14	todo	module read: X.400 gateway descriptions
-MGWDescriptionsImpl.DescribeRoute	sds14,sds12~	todo	module read: X.400 gateway descriptions
-MGWDescriptionsImpl.DescribeDirectPartnerRecord	sds14	todo	module read: X.400 gateway descriptions
-MGWDescriptionsImpl.DescribeIndirectPartnerNode	sds14,sds12~	todo	module read: X.400 gateway descriptions
-MGWDescriptionsImpl.DescribeScheduleNode	sds14,sds12~	todo	module read: X.400 gateway descriptions
-MGWDescriptionsImpl.DescribeGatewayInfo	sds14,sds12~	todo	module read: X.400 gateway descriptions
-MGWDescriptionsImpl.DescribeIndirectPartnerRecord	sds14,sds12~	todo	module read: X.400 gateway descriptions
-MGWDescriptionsImpl.DescribeLocalGatewayInfo	sds14,sds12~	todo	module read: X.400 gateway descriptions
-MGWDescriptionsImpl.DescribeX400DomainName	sds14,sds12~	todo	module read: X.400 gateway descriptions
-MGWDescriptionsImpl.DescribeAddress	sds14,sds12~	todo	module read: X.400 gateway descriptions
-MGWDescriptionsImpl.DescribeArray	sds14,sds12~	todo	module read: X.400 gateway descriptions
-MGWDescriptionsImpl.DescribeDirectPartnerList	sds14,sds12~	todo	module read: X.400 gateway descriptions
-MGWDescriptionsImpl.DescribeArray#2	sds14	todo	module read: X.400 gateway descriptions
-MGWDescriptionsImpl.DescribeDirectPartnerStatistics	sds14,sds12~	todo	module read: X.400 gateway descriptions
-MGWDescriptionsImpl.DescribeDirectPartnerStatus	sds14,sds12~	todo	module read: X.400 gateway descriptions
-MGWDescriptionsImpl.DescribeIndirectPartner	sds14	todo	module read: X.400 gateway descriptions
-MGWDescriptionsImpl.DescribeNetworkAddress	sds14,sds12~	todo	module read: X.400 gateway descriptions
-MGWDescriptionsImpl.DescribeParameters	sds14,sds12~	todo	module read: X.400 gateway descriptions
-MGWDescriptionsImpl.DescribeRTSAddress	sds14,sds12~	todo	module read: X.400 gateway descriptions
-MGWCHImplA.MGWCHImplA	sds14	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
-MGWCHImplA.Init	sds14,sds12~	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
-MGWCHImplA.ReallyAnXNSName	sds14	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
-MGWCHImplA.SiteFromRName	sds14,sds12~	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
-MGWCHImplA.SiteFromRNameInternal	sds14,sds12~	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
-MGWCHImplA.ValidateRName	sds14,sds12~	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
-MGWCHImplA.ValidateRNameInternal	sds14,sds12~	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
-MGWCHImplA.ValidateIndirectPartner	sds14,sds12~	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
-MGWCHImplA.ValidXNSName	sds14,sds12~	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
-MGWCHImplA.CheckLocalGDI	sds14,sds12~	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
-MGWCHImplA.EachName	sds14	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
-MGWCHImplA.ClearSquashedName	sds14,sds12~	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
-MGWCHImplA.DoubleCheckX400RoutingInfo	sds14,sds12~	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
-MGWCHImplA.DoubleCheckXNSRoutingInfo	sds14,sds12~	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
-MGWCHImplA.GetDefaultGateway	sds14	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
-MGWCHImplA.CleanUpAndRestore	sds14,sds12~	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
-MGWCHImplA.EachName#2	sds14,sds12~	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
-MGWCHImplA.GetX400DomainIdentifier	sds14	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
-MGWCHImplA.LookupRoutingInfo	sds14	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
-MGWCHImplA.MakeSquashedName	sds14	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
-MGWCHImplA.MatchingForeignOrg	sds14	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
-MGWCHImplA.Ok	sds14,sds12~	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
-MGWCHImplA.OrgIDFromName	sds14,sds12~	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
-MGWCHImplA.OrgInX400OrgList	sds14	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
-MGWCHImplA.SearchForOrg	sds14,sds12~	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
-MGWCHImplA.Pad	sds14	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
-MGWCHImplA.SearchX400OrgList	sds14	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
-MGWCHImplA.SearchForOrg#2	sds14,sds12~	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
-MGWCHImplA.SearchX400OrgListForAnything	sds14	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
-MGWCHImplA.SearchForOrg#3	sds14,sds12~	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
-MGWCHImplB.MGWCHImplB	sds14,sds12~	todo	module read: X.400 gateway Clearinghouse routing (continued)
-MGWCHImplB.AddMapping	sds14,sds12~	todo	module read: X.400 gateway Clearinghouse routing (continued)
-MGWCHImplB.DeleteMapping	sds14	todo	module read: X.400 gateway Clearinghouse routing (continued)
-MGWCHImplB.SearchForOurName	sds14,sds12~	todo	module read: X.400 gateway Clearinghouse routing (continued)
-MGWCHImplB.UpdateMta	sds14	todo	module read: X.400 gateway Clearinghouse routing (continued)
-MGWCHImplB.ValidateMapping	sds14	todo	module read: X.400 gateway Clearinghouse routing (continued)
-MGWCHImplB.X400GatewayFromOriginator	sds14	todo	module read: X.400 gateway Clearinghouse routing (continued)
-MGWCHImplB.Cleanup	sds14,sds12~	todo	module read: X.400 gateway Clearinghouse routing (continued)
-MGWCHImplB.EachMS	sds14,sds12~	todo	module read: X.400 gateway Clearinghouse routing (continued)
-MGWCHImplB.EvalRC	sds14,sds12~	todo	module read: X.400 gateway Clearinghouse routing (continued)
-MGWCHImplB.EvalChRC	sds14,sds12~	todo	module read: X.400 gateway Clearinghouse routing (continued)
-MGWCHImplB.AddMember	sds14,sds12~	todo	module read: X.400 gateway Clearinghouse routing (continued)
-MGWCHImplB.Enum	sds14,sds12~	todo	module read: X.400 gateway Clearinghouse routing (continued)
-MGWCHImplB.ClearSquashedName	sds14,sds12~	todo	module read: X.400 gateway Clearinghouse routing (continued)
-MGWCHImplB.ExpandMsg	sds14,sds12~	todo	module read: X.400 gateway Clearinghouse routing (continued)
-MGWCHImplB.FreeSquashedName	sds14,sds12~	todo	module read: X.400 gateway Clearinghouse routing (continued)
-MGWCHImplB.HasProtectedProperty	sds14	todo	module read: X.400 gateway Clearinghouse routing (continued)
-MGWCHImplB.MakeSquashedNameFromIndirectPartner	sds14	todo	module read: X.400 gateway Clearinghouse routing (continued)
-MGWCHImplB.MatchingForeignOrg	sds14,sds12~	todo	module read: X.400 gateway Clearinghouse routing (continued)
-MGWCHImplB.MSLookupsCode	sds14,sds12~	todo	module read: X.400 gateway Clearinghouse routing (continued)
-MGWCHImplB.Pad	sds14	todo	module read: X.400 gateway Clearinghouse routing (continued)
-MGWCHImplB.PurgeNameFromGroup	sds14,sds12~	todo	module read: X.400 gateway Clearinghouse routing (continued)
-MGWCHImplB.CheckName	sds14,sds12~	todo	module read: X.400 gateway Clearinghouse routing (continued)
-MGWCHImplB.PurgeAllOrPartOfObject	sds14	todo	module read: X.400 gateway Clearinghouse routing (continued)
-MGWCHImplB.SetX400DomainIdentifier	sds14	todo	module read: X.400 gateway Clearinghouse routing (continued)
-MGWCHImplB.FindOrAddOrgListEntry	sds14,sds12~	todo	module read: X.400 gateway Clearinghouse routing (continued)
-MGWCHImplB.SearchForLocalServer	sds14,sds12~	todo	module read: X.400 gateway Clearinghouse routing (continued)
-MGWCHImplB.MakeOrgListElementName	sds14	todo	module read: X.400 gateway Clearinghouse routing (continued)
-MGWCHImplB.OrgNameFromName	sds14,sds12~	todo	module read: X.400 gateway Clearinghouse routing (continued)
-MGWCHImplB.OrgIDFromName	sds14,sds12~	todo	module read: X.400 gateway Clearinghouse routing (continued)
-MGWCHImplB.AppendUniqueID	sds14	todo	module read: X.400 gateway Clearinghouse routing (continued)
-MGWUtilitiesImpl.MGWUtilitiesImpl	sds14,sds12~	todo	module read: X.400 gateway utilities
-MGWUtilitiesImpl.LEN	sds14,sds12~	todo	module read: X.400 gateway utilities
-MGWUtilitiesImpl.LocalNameFromRName	sds14,sds12~	todo	module read: X.400 gateway utilities
-MGWUtilitiesImpl.Msg	sds14,sds12~	todo	module read: X.400 gateway utilities
+MGWControlImplA.MGWControlImplA	sds14,sds12~	differs	the X.400 gateway's well-known name: no X.400 transfer agent exists to reach
+MGWControlImplA.GetWellKnownName	sds14,sds12~	differs	the X.400 gateway's well-known name: no X.400 transfer agent exists to reach
+MGWControlImplA.IsGatewayObject	sds14,sds12~	differs	the X.400 gateway's well-known name: no X.400 transfer agent exists to reach
+MGWControlImplA.RecipientIsWellKnown	sds14,sds12~	differs	the X.400 gateway's well-known name: no X.400 transfer agent exists to reach
+MGWControlImplA.WellKnownNameDestination	sds14,sds12	differs	the X.400 gateway's well-known name: no X.400 transfer agent exists to reach
+MGWControlImplA.ConstructWellKnownName	sds14,sds12~	differs	the X.400 gateway's well-known name: no X.400 transfer agent exists to reach
+MGWControlImplA.Init	sds14,sds12~	differs	the X.400 gateway's well-known name: no X.400 transfer agent exists to reach
+MGWControlImplA.S	sds14,sds12~	differs	the X.400 gateway's well-known name: no X.400 transfer agent exists to reach
+MailGatewayImpl.MailGatewayImpl	sds14,sds12~	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
+MailGatewayImpl.CHChecker	sds14	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
+MailGatewayImpl.CodeNameInUse	sds14	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
+MailGatewayImpl.CompareIntervals	sds14,sds12~	match	foreign gateways and their calling intervals, a retry every 900 s (src/mail/gateway.rs)
+MailGatewayImpl.CopyAddress	sds14	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
+MailGatewayImpl.CopyConnectionInfo	sds14,sds12~	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
+MailGatewayImpl.CopyIndirectPartner	sds14,sds12~	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
+MailGatewayImpl.EquivalentIndirectPartners	sds14,sds12~	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
+MailGatewayImpl.FindDirectPartner	sds14	match	foreign gateways and their calling intervals, a retry every 900 s (src/mail/gateway.rs)
+MailGatewayImpl.FindThisIndirectPartner	sds14	fixed	a domain another Mail Service serves is refused, and each is kept in the Clearinghouse
+MailGatewayImpl.IsValidDirectPartner	sds14,sds12~	match	foreign gateways and their calling intervals, a retry every 900 s (src/mail/gateway.rs)
+MailGatewayImpl.NullLocalGatewayInfo	sds14,sds12~	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
+MailGatewayImpl.SuitableIndirectPartner	sds14,sds12~	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
+MailGatewayImpl.InitGatewayDatabase	sds14,sds12~	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
+MailGatewayImpl.AddDirectPartner	sds14	match	foreign gateways and their calling intervals, a retry every 900 s (src/mail/gateway.rs)
+MailGatewayImpl.AddIndirectPartner	sds14	fixed	a domain another Mail Service serves is refused, and each is kept in the Clearinghouse
+MailGatewayImpl.AddInterval	sds14,sds12~	match	foreign gateways and their calling intervals, a retry every 900 s (src/mail/gateway.rs)
+MailGatewayImpl.AddIntervalLocked	sds14	match	foreign gateways and their calling intervals, a retry every 900 s (src/mail/gateway.rs)
+MailGatewayImpl.AddOneInterval	sds14	match	foreign gateways and their calling intervals, a retry every 900 s (src/mail/gateway.rs)
+MailGatewayImpl.ChangeCodeName	sds14	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
+MailGatewayImpl.ChangeConnectionInfo	sds14,sds12~	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
+MailGatewayImpl.ChangeLocked	sds14	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
+MailGatewayImpl.CheckIn	sds14,sds12~	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
+MailGatewayImpl.DeletePartner	sds14	match	foreign gateways and their calling intervals, a retry every 900 s (src/mail/gateway.rs)
+MailGatewayImpl.DeleteIndirectPartnerInternal	sds14,sds12~	fixed	a domain another Mail Service serves is refused, and each is kept in the Clearinghouse
+MailGatewayImpl.DescribeIndirectPartnerNode	sds14,sds12~	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
+MailGatewayImpl.DeleteDirectPartnerInternal	sds14,sds12~	match	foreign gateways and their calling intervals, a retry every 900 s (src/mail/gateway.rs)
+MailGatewayImpl.DeleteDirectPartnerLocked	sds14	match	foreign gateways and their calling intervals, a retry every 900 s (src/mail/gateway.rs)
+MailGatewayImpl.DeleteInterval	sds14,sds12~	match	foreign gateways and their calling intervals, a retry every 900 s (src/mail/gateway.rs)
+MailGatewayImpl.DeleteIntervalLocked	sds14	match	foreign gateways and their calling intervals, a retry every 900 s (src/mail/gateway.rs)
+MailGatewayImpl.DirectPartnerFromRName	sds14	match	foreign gateways and their calling intervals, a retry every 900 s (src/mail/gateway.rs)
+MailGatewayImpl.EnumerateDirectPartners	sds14	match	foreign gateways and their calling intervals, a retry every 900 s (src/mail/gateway.rs)
+MailGatewayImpl.EnumerateIndirectPartners	sds14,sds12~	match	foreign gateways and their calling intervals, a retry every 900 s (src/mail/gateway.rs)
+MailGatewayImpl.GetPartnerInfo	sds14	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
+MailGatewayImpl.HandleFromDestination	sds14	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
+MailGatewayImpl.LookupDirectPartner	sds14,sds12~	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
+MailGatewayImpl.LookupIndirectPartner	sds14	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
+MailGatewayImpl.LookupLocalGatewayInfo	sds14,sds12~	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
+MailGatewayImpl.SetLocalGatewayInfo	sds14,sds12~	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
+MailGatewayImpl.AddPort	sds14	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
+MailGatewayImpl.ChangePort	sds14	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
+MailGatewayImpl.DeletePort	sds14	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
+MailGatewayImpl.GetCombinedPortUsage	sds14	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
+MailGatewayImpl.GetPortUsage	sds14	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
+MailGatewayImpl.GetX400Port	sds14	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
+MailGatewayImpl.LookupParameters	sds14,sds12~	match	foreign gateways and their calling intervals, a retry every 900 s (src/mail/gateway.rs)
+MailGatewayImpl.SetParameters	sds14,sds12~	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
+MailGatewayImpl.SaveGatewayInfo	sds14,sds12~	differs	code names, ports and X.400 partners: Drongo's lines are TCP addresses and it has no X.400; SDS 14 never saves this database
+MGWDescriptionsImpl.MGWDescriptionsImpl	sds14,sds12	differs	how SDS serialises its gateway database: Drongo keeps it in SQLite
+MGWDescriptionsImpl.DescribeConnectionInfo	sds14	differs	how SDS serialises its gateway database: Drongo keeps it in SQLite
+MGWDescriptionsImpl.DescribeRoute	sds14,sds12~	differs	how SDS serialises its gateway database: Drongo keeps it in SQLite
+MGWDescriptionsImpl.DescribeDirectPartnerRecord	sds14	differs	how SDS serialises its gateway database: Drongo keeps it in SQLite
+MGWDescriptionsImpl.DescribeIndirectPartnerNode	sds14,sds12~	differs	how SDS serialises its gateway database: Drongo keeps it in SQLite
+MGWDescriptionsImpl.DescribeScheduleNode	sds14,sds12~	differs	how SDS serialises its gateway database: Drongo keeps it in SQLite
+MGWDescriptionsImpl.DescribeGatewayInfo	sds14,sds12~	differs	how SDS serialises its gateway database: Drongo keeps it in SQLite
+MGWDescriptionsImpl.DescribeIndirectPartnerRecord	sds14,sds12~	differs	how SDS serialises its gateway database: Drongo keeps it in SQLite
+MGWDescriptionsImpl.DescribeLocalGatewayInfo	sds14,sds12~	differs	how SDS serialises its gateway database: Drongo keeps it in SQLite
+MGWDescriptionsImpl.DescribeX400DomainName	sds14,sds12~	differs	how SDS serialises its gateway database: Drongo keeps it in SQLite
+MGWDescriptionsImpl.DescribeAddress	sds14,sds12~	differs	how SDS serialises its gateway database: Drongo keeps it in SQLite
+MGWDescriptionsImpl.DescribeArray	sds14,sds12~	differs	how SDS serialises its gateway database: Drongo keeps it in SQLite
+MGWDescriptionsImpl.DescribeDirectPartnerList	sds14,sds12~	differs	how SDS serialises its gateway database: Drongo keeps it in SQLite
+MGWDescriptionsImpl.DescribeArray#2	sds14	differs	how SDS serialises its gateway database: Drongo keeps it in SQLite
+MGWDescriptionsImpl.DescribeDirectPartnerStatistics	sds14,sds12~	differs	how SDS serialises its gateway database: Drongo keeps it in SQLite
+MGWDescriptionsImpl.DescribeDirectPartnerStatus	sds14,sds12~	differs	how SDS serialises its gateway database: Drongo keeps it in SQLite
+MGWDescriptionsImpl.DescribeIndirectPartner	sds14	differs	how SDS serialises its gateway database: Drongo keeps it in SQLite
+MGWDescriptionsImpl.DescribeNetworkAddress	sds14,sds12~	differs	how SDS serialises its gateway database: Drongo keeps it in SQLite
+MGWDescriptionsImpl.DescribeParameters	sds14,sds12~	differs	how SDS serialises its gateway database: Drongo keeps it in SQLite
+MGWDescriptionsImpl.DescribeRTSAddress	sds14,sds12~	differs	how SDS serialises its gateway database: Drongo keeps it in SQLite
+MGWCHImplA.MGWCHImplA	sds14	differs	X.400 routing: no X.400 transfer agent exists to reach, gateway names come back undelivered
+MGWCHImplA.Init	sds14,sds12~	differs	X.400 routing: no X.400 transfer agent exists to reach, gateway names come back undelivered
+MGWCHImplA.ReallyAnXNSName	sds14	differs	X.400 routing: no X.400 transfer agent exists to reach, gateway names come back undelivered
+MGWCHImplA.SiteFromRName	sds14,sds12~	fixed	foreign domains are looked up in the Clearinghouse and mail goes to their gateway
+MGWCHImplA.SiteFromRNameInternal	sds14,sds12~	fixed	foreign domains are looked up in the Clearinghouse and mail goes to their gateway
+MGWCHImplA.ValidateRName	sds14,sds12~	fixed	foreign domains are looked up in the Clearinghouse and mail goes to their gateway
+MGWCHImplA.ValidateRNameInternal	sds14,sds12~	fixed	foreign domains are looked up in the Clearinghouse and mail goes to their gateway
+MGWCHImplA.ValidateIndirectPartner	sds14,sds12~	differs	X.400 routing: no X.400 transfer agent exists to reach, gateway names come back undelivered
+MGWCHImplA.ValidXNSName	sds14,sds12~	differs	X.400 routing: no X.400 transfer agent exists to reach, gateway names come back undelivered
+MGWCHImplA.CheckLocalGDI	sds14,sds12~	differs	X.400 routing: no X.400 transfer agent exists to reach, gateway names come back undelivered
+MGWCHImplA.EachName	sds14	differs	X.400 routing: no X.400 transfer agent exists to reach, gateway names come back undelivered
+MGWCHImplA.ClearSquashedName	sds14,sds12~	differs	X.400 routing: no X.400 transfer agent exists to reach, gateway names come back undelivered
+MGWCHImplA.DoubleCheckX400RoutingInfo	sds14,sds12~	differs	X.400 routing: no X.400 transfer agent exists to reach, gateway names come back undelivered
+MGWCHImplA.DoubleCheckXNSRoutingInfo	sds14,sds12~	fixed	foreign domains are looked up in the Clearinghouse and mail goes to their gateway
+MGWCHImplA.GetDefaultGateway	sds14	differs	X.400 routing: no X.400 transfer agent exists to reach, gateway names come back undelivered
+MGWCHImplA.CleanUpAndRestore	sds14,sds12~	differs	X.400 routing: no X.400 transfer agent exists to reach, gateway names come back undelivered
+MGWCHImplA.EachName#2	sds14,sds12~	differs	X.400 routing: no X.400 transfer agent exists to reach, gateway names come back undelivered
+MGWCHImplA.GetX400DomainIdentifier	sds14	differs	X.400 routing: no X.400 transfer agent exists to reach, gateway names come back undelivered
+MGWCHImplA.LookupRoutingInfo	sds14	fixed	foreign domains are looked up in the Clearinghouse and mail goes to their gateway
+MGWCHImplA.MakeSquashedName	sds14	fixed	foreign domains are looked up in the Clearinghouse and mail goes to their gateway
+MGWCHImplA.MatchingForeignOrg	sds14	differs	X.400 routing: no X.400 transfer agent exists to reach, gateway names come back undelivered
+MGWCHImplA.Ok	sds14,sds12~	fixed	foreign domains are looked up in the Clearinghouse and mail goes to their gateway
+MGWCHImplA.OrgIDFromName	sds14,sds12~	differs	X.400 routing: no X.400 transfer agent exists to reach, gateway names come back undelivered
+MGWCHImplA.OrgInX400OrgList	sds14	differs	X.400 routing: no X.400 transfer agent exists to reach, gateway names come back undelivered
+MGWCHImplA.SearchForOrg	sds14,sds12~	differs	X.400 routing: no X.400 transfer agent exists to reach, gateway names come back undelivered
+MGWCHImplA.Pad	sds14	differs	X.400 routing: no X.400 transfer agent exists to reach, gateway names come back undelivered
+MGWCHImplA.SearchX400OrgList	sds14	differs	X.400 routing: no X.400 transfer agent exists to reach, gateway names come back undelivered
+MGWCHImplA.SearchForOrg#2	sds14,sds12~	differs	X.400 routing: no X.400 transfer agent exists to reach, gateway names come back undelivered
+MGWCHImplA.SearchX400OrgListForAnything	sds14	differs	X.400 routing: no X.400 transfer agent exists to reach, gateway names come back undelivered
+MGWCHImplA.SearchForOrg#3	sds14,sds12~	differs	X.400 routing: no X.400 transfer agent exists to reach, gateway names come back undelivered
+MGWCHImplB.MGWCHImplB	sds14,sds12~	differs	X.400 registration: no X.400 transfer agent exists to reach
+MGWCHImplB.AddMapping	sds14,sds12~	fixed	foreign domains registered as SDS lays them out (src/mail/gateway/registration.rs)
+MGWCHImplB.DeleteMapping	sds14	fixed	foreign domains registered as SDS lays them out (src/mail/gateway/registration.rs)
+MGWCHImplB.SearchForOurName	sds14,sds12~	differs	X.400 registration: no X.400 transfer agent exists to reach
+MGWCHImplB.UpdateMta	sds14	differs	X.400 registration: no X.400 transfer agent exists to reach
+MGWCHImplB.ValidateMapping	sds14	fixed	foreign domains registered as SDS lays them out (src/mail/gateway/registration.rs)
+MGWCHImplB.X400GatewayFromOriginator	sds14	differs	X.400 registration: no X.400 transfer agent exists to reach
+MGWCHImplB.Cleanup	sds14,sds12~	differs	X.400 registration: no X.400 transfer agent exists to reach
+MGWCHImplB.EachMS	sds14,sds12~	differs	X.400 registration: no X.400 transfer agent exists to reach
+MGWCHImplB.EvalRC	sds14,sds12~	fixed	foreign domains registered as SDS lays them out (src/mail/gateway/registration.rs)
+MGWCHImplB.EvalChRC	sds14,sds12~	fixed	foreign domains registered as SDS lays them out (src/mail/gateway/registration.rs)
+MGWCHImplB.AddMember	sds14,sds12~	fixed	foreign domains registered as SDS lays them out (src/mail/gateway/registration.rs)
+MGWCHImplB.Enum	sds14,sds12~	fixed	foreign domains registered as SDS lays them out (src/mail/gateway/registration.rs)
+MGWCHImplB.ClearSquashedName	sds14,sds12~	differs	X.400 registration: no X.400 transfer agent exists to reach
+MGWCHImplB.ExpandMsg	sds14,sds12~	fixed	foreign domains registered as SDS lays them out (src/mail/gateway/registration.rs)
+MGWCHImplB.FreeSquashedName	sds14,sds12~	differs	X.400 registration: no X.400 transfer agent exists to reach
+MGWCHImplB.HasProtectedProperty	sds14	fixed	foreign domains registered as SDS lays them out (src/mail/gateway/registration.rs)
+MGWCHImplB.MakeSquashedNameFromIndirectPartner	sds14	fixed	foreign domains registered as SDS lays them out (src/mail/gateway/registration.rs)
+MGWCHImplB.MatchingForeignOrg	sds14,sds12~	differs	X.400 registration: no X.400 transfer agent exists to reach
+MGWCHImplB.MSLookupsCode	sds14,sds12~	fixed	foreign domains registered as SDS lays them out (src/mail/gateway/registration.rs)
+MGWCHImplB.Pad	sds14	differs	X.400 registration: no X.400 transfer agent exists to reach
+MGWCHImplB.PurgeNameFromGroup	sds14,sds12~	fixed	foreign domains registered as SDS lays them out (src/mail/gateway/registration.rs)
+MGWCHImplB.CheckName	sds14,sds12~	fixed	foreign domains registered as SDS lays them out (src/mail/gateway/registration.rs)
+MGWCHImplB.PurgeAllOrPartOfObject	sds14	fixed	foreign domains registered as SDS lays them out (src/mail/gateway/registration.rs)
+MGWCHImplB.SetX400DomainIdentifier	sds14	differs	X.400 registration: no X.400 transfer agent exists to reach
+MGWCHImplB.FindOrAddOrgListEntry	sds14,sds12~	differs	X.400 registration: no X.400 transfer agent exists to reach
+MGWCHImplB.SearchForLocalServer	sds14,sds12~	differs	X.400 registration: no X.400 transfer agent exists to reach
+MGWCHImplB.MakeOrgListElementName	sds14	differs	X.400 registration: no X.400 transfer agent exists to reach
+MGWCHImplB.OrgNameFromName	sds14,sds12~	differs	X.400 registration: no X.400 transfer agent exists to reach
+MGWCHImplB.OrgIDFromName	sds14,sds12~	differs	X.400 registration: no X.400 transfer agent exists to reach
+MGWCHImplB.AppendUniqueID	sds14	differs	X.400 registration: no X.400 transfer agent exists to reach
+MGWUtilitiesImpl.MGWUtilitiesImpl	sds14,sds12~	glue	string helpers
+MGWUtilitiesImpl.LEN	sds14,sds12~	glue	string helpers
+MGWUtilitiesImpl.LocalNameFromRName	sds14,sds12~	match	gateway names as objects (src/mail/rname.rs)
+MGWUtilitiesImpl.Msg	sds14,sds12~	glue	string helpers
 NSFileSystem.NSFileSystem	sds14,sds12~	todo	module n/a: Mail Service file system on UNIX files
 NSFileSystem.NSLogin	sds14,sds12~	todo	module n/a: Mail Service file system on UNIX files
 NSFileSystem.NSLogout	sds14,sds12~	todo	module n/a: Mail Service file system on UNIX files

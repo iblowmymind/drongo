@@ -8,7 +8,7 @@
 
 use super::super::{Access, Command, Outcome, Session, Stop};
 use crate::catalog::Service;
-use crate::mail::gateway::{intervals, parse_time, time_text, Foreign, Interval};
+use crate::mail::gateway::{intervals, registration, parse_time, time_text, Foreign, Interval, Refused};
 use crate::server::Run;
 use std::sync::atomic::Ordering;
 
@@ -189,6 +189,7 @@ fn delete_foreign_gateway(s: &mut Session) -> Outcome {
             return say(s, "No Change Was Made");
         }
     }
+    unregister(s, &f.domains);
     match s.server.mail.delete_foreign_gateway(&f.phone) {
         Ok(()) => say(s, "Done."),
         Err(e) => failed(s, &e),
@@ -209,18 +210,35 @@ fn ask_domain(s: &mut Session) -> Result<Option<String>, Stop> {
     }
 }
 
+/// Take this Mail Service off the Clearinghouse entries of foreign domains
+/// it no longer is a gateway to.
+fn unregister(s: &Session, domains: &[String]) {
+    for (d, o) in domains.iter().filter_map(|d| d.split_once(':')) {
+        let _ = registration::delete(&s.server.chs, d, o, &super::here(&s.server));
+    }
+}
+
 fn add_foreign_domain(s: &mut Session) -> Outcome {
     let Some(domain) = ask_domain(s)? else { return Ok(()) };
     let (d, o) = domain.split_once(':').unwrap_or_default();
     if s.server.chs.all_domains().unwrap_or_default().iter().any(|(org, dom)| dom.eq_ignore_ascii_case(d) && org.eq_ignore_ascii_case(o)) {
         return say(s, "Message domain is served locally.");
     }
+    if registration::gateways(&s.server.chs, d, o).is_some() {
+        return say(s, Refused::DomainServed.text());
+    }
     let Some(f) = known(s, "Foreign Gateway (phone number)")? else { return Ok(()) };
     if !s.confirm("Confirm")? {
         return say(s, "No Change Was Made");
     }
     match s.server.mail.add_foreign_domain(&domain, &f.phone) {
-        Ok(Ok(())) => say(s, "Done."),
+        Ok(Ok(())) => match registration::add(&s.server.chs, d, o, &super::here(&s.server)) {
+            Ok(()) => say(s, "Done."),
+            Err(_) => {
+                let _ = s.server.mail.delete_foreign_domain(&domain);
+                say(s, "Could not add gateway info to the Clearinghouse.")
+            }
+        },
         Ok(Err(r)) => say(s, r.text()),
         Err(e) => failed(s, &e),
     }
@@ -234,6 +252,7 @@ fn delete_foreign_domain(s: &mut Session) -> Outcome {
     if !s.confirm("Confirm")? {
         return say(s, "No Change Was Made");
     }
+    unregister(s, std::slice::from_ref(&domain));
     match s.server.mail.delete_foreign_domain(&domain) {
         Ok(_) => say(s, "Done."),
         Err(e) => failed(s, &e),
@@ -355,6 +374,8 @@ fn expunge(s: &mut Session) -> Outcome {
     if !s.confirm("Expunge Mail Gateway.  Confirm")? {
         return say(s, "No Change Was Made");
     }
+    let domains: Vec<String> = s.server.mail.foreign_domains().unwrap_or_default().into_iter().map(|(d, _)| d).collect();
+    unregister(s, &domains);
     match s.server.mail.expunge_gateway() {
         Ok(()) => say(s, "The local gateway has been expunged."),
         Err(e) => failed(s, &e),

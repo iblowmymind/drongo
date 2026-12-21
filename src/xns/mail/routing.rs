@@ -9,6 +9,7 @@ use super::report::{self, Delivered, NonDelivered, Reason};
 use super::log::{self, Tally};
 use super::{write_rname, Invalid, Service};
 use crate::chs::{self, property, Database, Name};
+use crate::mail::gateway::registration;
 use crate::mail::registration::{read_servers, MAILBOX_UPDATE};
 use crate::mail::routing::{items, optional_item, Destination, Pending, Recipient, Report};
 use crate::mail::{heading, Store};
@@ -158,6 +159,31 @@ impl Router<'_> {
         }
     }
 
+    /// `look`, and for a name no Clearinghouse knows whether its domain is
+    /// registered as foreign: its entry's servers are then the gateways to
+    /// that domain (`SiteFromRName`).
+    fn look_anywhere(&self, full: &Name) -> Look {
+        if self.db.domain_exists(&full.organization, &full.domain) {
+            return self.look(full);
+        }
+        let abroad = |gateways| Look::Found(Entry { name: full.clone(), servers: Some(gateways), members: None, moderators: None });
+        if let Some(gateways) = registration::gateways(self.db, &full.domain, &full.organization) {
+            return abroad(gateways);
+        }
+        match self.look(full) {
+            Look::NoSuchName => {}
+            told => return told,
+        }
+        let entry = registration::entry(&full.domain, &full.organization);
+        self.look_elsewhere(|c| {
+            let Some(item) = c.item(&entry, property::FOREIGN_DOMAIN_NAME)? else { return Ok(Look::NoSuchName) };
+            if !registration::is_of(&item, &full.domain, &full.organization) {
+                return Ok(Look::NoSuchName);
+            }
+            Ok(c.members(&entry, property::FOREIGN_DOMAIN_GATEWAYS)?.map_or(Look::NoSuchName, abroad))
+        })
+    }
+
     /// Ask the other Clearinghouses on the network.  Without any, this
     /// server's is the only one, and what it does not know is not there.
     fn look_elsewhere(&self, mut ask: impl FnMut(&mut Remote) -> Result<Look, crate::xns::client::Error>) -> Look {
@@ -188,7 +214,7 @@ impl Router<'_> {
         if self.store.foreign_domain(&format!("{}:{}", full.domain, full.organization)).is_some() {
             return None;
         }
-        let e = match self.look(&full) {
+        let e = match self.look_anywhere(&full) {
             Look::Found(e) => e,
             Look::NoSuchName => return Some(Invalid::NoSuchRecipient),
             Look::Unknown => return None,
@@ -300,7 +326,7 @@ impl Router<'_> {
             }
             return;
         }
-        let e = match self.look(&full) {
+        let e = match self.look_anywhere(&full) {
             Look::Found(e) => e,
             Look::NoSuchName => return bad.note(routes, r, Reason::NoSuchRecipient),
             Look::Unknown => return routes.add(Destination::Pending(r)),

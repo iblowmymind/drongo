@@ -12,6 +12,8 @@
 //! a phone number is a `host:port`, and two Drongo gateways exchange
 //! messages in Drongo's own framing (below), not the Services one.
 
+pub mod registration;
+
 use super::routing::{Destination, Recipient, Report};
 use super::{Message, Result, Store};
 use crate::chs::Name;

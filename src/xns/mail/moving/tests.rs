@@ -1,6 +1,7 @@
 use super::super::forward::{send_due, tests::server};
 use super::*;
 use crate::chs::property;
+use crate::mail::routing::{Destination, Recipient, Report};
 use std::time::Duration;
 
 const JOHN: &str = "John Smith:Drongo:Xerox";
@@ -58,6 +59,25 @@ fn a_mailbox_moved_to_another_mail_service_is_made_there_and_its_mail_follows() 
     let got = b.mail.deliveries(JOHN).unwrap();
     assert_eq!(got.len(), 1);
     assert_eq!(b.mail.part(&got[0].message, 0).unwrap(), b"\0\x02Hi");
+}
+
+/// SDS 14 `MSSiteCacheImpl` asks `MGWCH.SiteFromRName` for a name no
+/// Clearinghouse knows.
+#[test]
+fn mail_for_a_foreign_domain_goes_to_the_mail_service_registered_as_its_gateway() {
+    use crate::mail::gateway::{registration, Interval};
+    let (a, b, an, bn) = two("gateway", '8');
+    a.mail.add_foreign_gateway("far:1", &[Interval { start: 0, stop: 1 }]).unwrap().unwrap();
+    a.mail.add_foreign_domain("Far:Away", "far:1").unwrap().unwrap();
+    registration::add(&a.chs, "Far", "Away", &an).unwrap();
+    let router = Router { store: &b.mail, db: &b.chs, here: &bn, network: Some(&b.client) };
+    let to = |s: &str| Recipient { name: Name::parse(s, &Name::default()), id: 0, report: Report::NonDelivery };
+    let routes = router.routes(None, &[to("Jim:Far:Away"), to("Jim:Nowhere:Away")]);
+    assert_eq!(routes.to, [Destination::Elsewhere { server: an.to_string(), to: to("Jim:Far:Away") }]);
+    assert_eq!(routes.bad.len(), 1, "a domain nobody is the gateway to");
+    b.mail.post("Tom:Drongo:Xerox", 4, &[], &[(5, b"\0\x02Hi".to_vec())], &routes.to).unwrap();
+    send_all(&b);
+    assert_eq!(a.mail.gateway_queue_length(), 1);
 }
 
 #[test]

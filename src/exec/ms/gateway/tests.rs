@@ -44,6 +44,12 @@ fn mail_for_a_foreign_domain_is_carried_to_the_foreign_gateway_in_its_calling_in
     assert!(out.contains("Start time of calling interval:  22:00\nStop time of calling interval:  2:00\nInterval had to be split in two at midnight.\nConfirm (Y/N):  y\nDone.\n"), "{out}");
     assert!(out.contains("Foreign Domain name:  Far:Xerox\nForeign Gateway (phone number): "), "{out}");
     assert!(out.contains("Message domain is served locally.\n"), "{out}");
+    let entry = Name::new("FarXerox", "...", "...");
+    assert_eq!(a.chs.retrieve_members(&entry, 20006).unwrap().1, [Name::parse(&a.name(), &Name::default())], "other Mail Services are told");
+    let other = Name::new("West Mail", "Drongo", "Xerox");
+    crate::mail::gateway::registration::add(&a.chs, "Farther", "Xerox", &other).unwrap();
+    let out = run(&a, "mail service\radd foreign domain\rFarther:Xerox\r");
+    assert!(out.contains("Message domain already served by some mail service.\n"), "{out}");
     let out = run(&a, &format!("mail service\rchange foreign gateway\r{phone}\r1\r2:00\r22:00\ry\rlist foreign domains\rshow foreign gateway\r{phone}\r"));
     assert!(out.contains("        Select one of the following\n        1    Add calling interval\n        2    Change calling interval\n        3    Delete calling interval\n        4    Change foreign gateway phone number\n"), "{out}");
     assert!(out.contains(&format!("Foreign Domains:\n        Far:Xerox  Phone number: {phone}\n")), "{out}");

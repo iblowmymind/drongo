@@ -68,6 +68,10 @@ pub mod property {
     pub const AUTHENTICATION_SERVICE: u32 = 10016;
     pub const USER_DATA: u32 = 20000;
     pub const RS232C_DATA: u32 = 20001;
+    /// Of a foreign mail domain's entry (`mail::gateway::registration`):
+    /// the Mail Services that are gateways to it, and its own name.
+    pub const FOREIGN_DOMAIN_GATEWAYS: u32 = 20006;
+    pub const FOREIGN_DOMAIN_NAME: u32 = 20007;
     pub const IBM3270_HOST_DATA: u32 = 20002;
     pub const SIEMENS_9750_HOST_DATA: u32 = 20003;
     /// The later host families' types (FujiHostSvcUserInterfaceImpl
