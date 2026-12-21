@@ -111,7 +111,7 @@ Drongo serves program 126 versions 2 and 3 (`src/xns/mail/interserver.rs`, tests
 `interserver_remote_create_mailbox_makes_the_mailbox_the_clearinghouse_names`,
 `interserver_forward_message_reads_slinfo_with_a_message_id`,
 `interserver_forward_message_delivers_the_forwarded_stream_here`,
-`interserver_version_2_forward_message_is_read_and_refused`,
+`interserver_version_2_forward_message_answers_a_wrong_server_and_a_long_message`,
 `a_mail_service_answers_interserver_query_up_on_the_mail_socket`):
 
 - Results (`DescribeResults`): QueryUp a BOOLEAN; SendCacheFlush in version 3 one word (case 1
@@ -147,8 +147,7 @@ Drongo serves program 126 versions 2 and 3 (`src/xns/mail/interserver.rs`, tests
   recipient that resolves here (groups expanded), keeping the originator (5) and contents type
   (2), and the items other than 0-5 as the poster's. Recipients that don't resolve here are
   dropped; what SDS does with them is in "When a Mail Service forwards" below.
-- ForwardMessage, version 2: read to its end and answered 10 or 22 as version 3; anything else is
-  refused (2) before the stream. See the next section for why.
+- ForwardMessage, version 2: answered 10, 22 and 2 as version 3, and its stream taken; see the next section.
 
 ## Version 2 ForwardMessage (`MSInterserverBCImpl`, read 2026-12-20)
 
@@ -194,14 +193,18 @@ size 3, originator 4, return-to name 6 through `LookupEnvelopeAttribute`) and, f
 it to MailFormat body parts (the same conversion `crate::mail::old::to_new` does for MailTransport
 4's Post); other contents are copied as they are.
 
-What stops Drongo taking it: step 1's lengths are XStream's own (`XStreamImpl`, MailStubConfig
-in Services 11.2, not in SDS 14's decompiled objects): how the object procedures at +0x28 and +0x2c
-put a segment's length on the wire (a word, a LONG, or the SPP end-of-message mark) was not read.
-Everything after the names (the old envelope, then the content as MailTransport 4 posts it) is
-known. So Drongo reads the whole argument list, answers 10 and 22 as SDS does, and refuses the
-rest with 2 (test `interserver_version_2_forward_message_is_read_and_refused`). Reading
-`XStreamImpl` (Services 11.2 MailStubConfig `all.dis`, or ServicesPilotConfig's `XStreamImpl.bcd`)
-would settle it; only a Mail Service older than version 3 of program 126 would send this.
+The lengths are 16-bit words, high byte first (read 2026-12-21). The object procedures at +0x28 and
++0x2c are a `Stream.Handle`'s getWord and putWord: `Stream.Object` (GlobalView 2.3 `Stream.mesa`) is
+eight option BOOLEANs, getByte, putByte, getWord, putWord, then in GVX a 32-bit pair, get and put; and
+GVX's `StreamImpl.DefaultPut16` (GVXPackage 0xa2284) puts the high byte then the low byte through
++0x24, or two bytes at once through +0x3c, which is the put `CopyData` itself calls.
+
+Drongo takes version 2's stream (`accept_forwarded_old`): it joins the segments, reads the plain names
+from them, takes the originator and contents type from the old envelope, converts an old standard
+message as MailTransport 4's Post does, and delivers to the recipients that resolve here (tests
+`interserver_version_2_forward_message_delivers_the_counted_names_and_the_old_message`,
+`a_damaged_forwarded_stream_is_refused_without_a_panic`). No older Mail Service has been tried
+against it.
 
 ## RemoteCreateMailbox (read 2026-12-20)
 

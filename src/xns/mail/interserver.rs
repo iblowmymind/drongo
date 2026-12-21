@@ -5,15 +5,15 @@
 //! `MSInterserverCourierImpl`) and `MSInterserverBCImpl` (version 2) serve
 //! it; see docs/audit/mail-interserver.md.
 //!
-//! Drongo serves QueryUp, SendCacheFlush, RemoteCreateMailbox and version 3
+//! Drongo serves QueryUp, SendCacheFlush, RemoteCreateMailbox and
 //! ForwardMessage, delivering what another Mail Service forwards to
-//! mailboxes here; version 2 ForwardMessage is decoded and answered as
-//! version 3 is up to taking its stream, which it refuses.
+//! mailboxes here.
 
 use super::super::courier::{Bulk, Finish, Malformed, Outcome, Reader, Reject, Writer};
 use std::sync::Arc;
 use super::Service;
 use crate::chs::{property, Name};
+use crate::mail::old;
 
 pub const PROGRAM: u32 = 126;
 
@@ -43,6 +43,19 @@ const MAILBOX_SITES: u16 = 2;
 const MESSAGE_ID_WORDS: usize = 5;
 /// The most items of version 2's old encoded list (`DescribeOldEncodedList`).
 const OLD_ENVELOPE_ITEMS: usize = 500;
+/// The old envelope's items used here (`DecodeVariantEnvelope` variant 0).
+const OLD_CONTENTS_TYPE: u32 = 2;
+const OLD_ORIGINATOR: u32 = 4;
+
+/// An old encoded list (`DescribeOldEncodedList`): items of a LONG type and
+/// a value.
+fn read_old_envelope(r: &mut Reader) -> Result<Vec<(u32, Vec<u8>)>, Malformed> {
+    let n = usize::from(r.word()?);
+    if n > OLD_ENVELOPE_ITEMS {
+        return Err(Malformed);
+    }
+    (0..n).map(|_| Ok((r.long()?, r.words()?.iter().flat_map(|w| w.to_be_bytes()).collect()))).collect()
+}
 
 /// Whether a procedure goes over the Packet Exchange on the mail socket
 /// (`MSInterserverImpl.ExpeditedCheck`: QueryUp and SendCacheFlush in both
@@ -137,7 +150,7 @@ impl Service {
     /// name is empty, then the encoded envelope (MailTransport's
     /// [type, value] items, `EncodeVariantEnvelope`), then the content,
     /// which the envelope's table of contents cuts into body parts.
-    fn accept_forwarded(&self, data: &[u8]) -> Result<i64, Malformed> {
+    pub(super) fn accept_forwarded(&self, data: &[u8]) -> Result<i64, Malformed> {
         let r = &mut Reader::new(data);
         let mut names = Vec::new();
         loop {
@@ -191,17 +204,22 @@ impl Service {
             parts.push((t, content[at..end].to_vec()));
             at = end;
         }
-        let mut to = Vec::new();
-        for n in &names {
-            let _ = self.resolve(n, true, &mut to, 0);
-        }
         let mut w = Writer::default();
         w.word(optional.len() as u16);
         for (t, v) in &optional {
             super::item(&mut w, *t, v);
         }
         let originator = originator.map(|o| o.to_string()).unwrap_or_default();
-        self.store.post(&originator, contents_type, &w.done(), &parts, &to).map_err(|_| Malformed)
+        self.deliver_forwarded(&names, &originator, contents_type, &w.done(), &parts)
+    }
+
+    /// Deliver a forwarded message to the recipients that resolve here.
+    fn deliver_forwarded(&self, names: &[Name], originator: &str, contents_type: u32, optional: &[u8], parts: &[(u32, Vec<u8>)]) -> Result<i64, Malformed> {
+        let mut to = Vec::new();
+        for n in names {
+            let _ = self.resolve(n, true, &mut to, 0);
+        }
+        self.store.post(originator, contents_type, optional, parts, &to).map_err(|_| Malformed)
     }
 
     /// ForwardMessage, version 2 (`MSInterserverBC.DescribeArguments`
@@ -210,15 +228,10 @@ impl Service {
     /// old encoded list (SEQUENCE of [LONG type, SEQUENCE OF UNSPECIFIED],
     /// at most 500, `DescribeOldEncodedList`), source].  `DoForwardMessage`
     /// answers 10 when the second name is not this server and 22 for a
-    /// length hint past the limit, as version 3 does.  The stream (the
-    /// recipients' names in `XStream`'s counted segments, then the old
-    /// envelope and the old content, `OldEnvelopeAndContentsToNew`) is not
-    /// taken: the segment framing is `XStreamImpl`'s, not in the sources
-    /// read, so the rest is refused (2).
-    fn forward2(&self, r: &mut Reader) -> Result<Outcome, Malformed> {
-        r.word()?;
-        r.words()?;
-        r.words()?;
+    /// length hint past the limit, as version 3 does, and otherwise takes
+    /// the stream (`accept_forwarded_old`).
+    fn forward2(self: &Arc<Self>, r: &mut Reader) -> Result<Outcome, Malformed> {
+        let caller = self.credentials(r)?;
         Name::read(r)?;
         let server = Name::read(r)?;
         let hint = r.long()?;
@@ -227,23 +240,70 @@ impl Service {
         for _ in 0..MESSAGE_ID_WORDS {
             r.word()?;
         }
-        let items = r.word()?;
-        if usize::from(items) > OLD_ENVELOPE_ITEMS {
-            return Err(Malformed);
+        read_old_envelope(r)?;
+        let source = r.bulk()?;
+        let answer = |c: u16| Outcome::Return(Writer::default().word(c).done());
+        if !self.is_this_server(&server) {
+            return Ok(answer(NOT_THIS_SERVER));
         }
-        for _ in 0..items {
-            r.long()?;
-            r.words()?;
+        if hint as usize > crate::mail::MAX_MESSAGE {
+            return Ok(answer(TOO_LONG));
         }
-        r.bulk()?;
-        let answer = if !self.is_this_server(&server) {
-            NOT_THIS_SERVER
-        } else if hint as usize > crate::mail::MAX_MESSAGE {
-            TOO_LONG
+        if caller.is_err() || source != Bulk::Immediate {
+            return Ok(answer(REFUSED));
+        }
+        let me = self.clone();
+        Ok(Finish::outcome(move |got| match got {
+            Ok(data) => answer(if me.accept_forwarded_old(&data).is_ok() { ACCEPTED } else { REFUSED }),
+            Err(_) => answer(REFUSED),
+        }))
+    }
+
+    /// Deliver version 2's forwarded stream (`MSInterserverBC`'s `SendData`
+    /// and `CopyData`): the recipients' plain names in segments, each after
+    /// its length in bytes (`Stream`'s putWord, 16 bits) and a length of 0
+    /// after the last; the old envelope; the content as MailTransport 4
+    /// posts it (`OldEnvelopeAndContentsToNew`).
+    pub(super) fn accept_forwarded_old(&self, data: &[u8]) -> Result<i64, Malformed> {
+        let mut rest = data;
+        let mut serialized = Vec::new();
+        loop {
+            let (n, after) = rest.split_first_chunk::<2>().ok_or(Malformed)?;
+            let n = usize::from(u16::from_be_bytes(*n));
+            if n == 0 {
+                rest = after;
+                break;
+            }
+            let (segment, after) = after.split_at_checked(n).ok_or(Malformed)?;
+            serialized.extend_from_slice(segment);
+            rest = after;
+        }
+        let r = &mut Reader::new(rest);
+        let mut names = Vec::new();
+        let nr = &mut Reader::new(&serialized);
+        while !nr.rest().is_empty() {
+            if names.len() >= crate::mail::MAX_MAILBOXES {
+                return Err(Malformed);
+            }
+            names.push(Name::read(nr)?);
+        }
+        let (mut originator, mut contents_type) = (String::new(), old::OLD_STANDARD_MESSAGE);
+        for (kind, v) in read_old_envelope(r)? {
+            let mut vr = Reader::new(&v);
+            match kind {
+                OLD_CONTENTS_TYPE => contents_type = vr.long()?,
+                OLD_ORIGINATOR => originator = Name::read(&mut vr)?.to_string(),
+                _ => {}
+            }
+        }
+        let content = r.rest();
+        let contents_type = old::new_contents_type(contents_type);
+        let parts = if contents_type == crate::mail::heading::STANDARD_MESSAGE {
+            old::to_new(content, &originator, &format!("{:x}", crate::store::now_unix()))?
         } else {
-            REFUSED
+            vec![(0, content.to_vec())]
         };
-        Ok(Outcome::Return(Writer::default().word(answer).done()))
+        self.deliver_forwarded(&names, &originator, contents_type, &[], &parts)
     }
 
     /// RemoteCreateMailbox [name, NetworkAddress, AuthPair]

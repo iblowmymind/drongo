@@ -1420,7 +1420,7 @@ MSServerCacheImpl	read	other Mail Services' up/down cache (Show Other Servers)
 MSSiteCacheImpl	read	recipient site cache (local, forward, gateway, pending, bad) and cache flush
 MSSiteCacheInternalImpl	n/a	site cache storage (within MSSiteCacheImpl)
 MSInterserverImpl	read	program 126 v3 (see Courier programs, 126)
-MSInterserverBCImpl	read	program 126 v2 (see Courier programs, 126)
+MSInterserverBCImpl	checked	program 126 v2 served, ForwardMessage's stream too (interserver_version_2_forward_message_delivers_the_counted_names_and_the_old_message); its sending side read
 MSInterserverCourierImpl	read	program 126 descriptions (see Courier programs, 126)
 MailErrorsForBCImpl	read	new-to-old error and reason mapping for MailTransport 4 and Inbasket 1 (old.rs keeps version 5's numbers, as GetErrorInfo)
 MailStreamImpl	read	message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)

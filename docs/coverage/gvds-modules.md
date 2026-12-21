@@ -84,7 +84,7 @@ Status: **open** (not yet read), **read** (read, behaviour noted in COVERAGE.md)
 | MSFormatConversionImplD | 0 | read (format conversion helpers (within the C/D frames)) |
 | MSHeapScavenger | 16 | n/a (Mail Service heap file repair) |
 | MSHelpImpl | 22 | read (help for the 21 SDS Mail Service commands (texts external)) |
-| MSInterserverBCImpl | 34 | read (program 126 v2 (see Courier programs, 126)) |
+| MSInterserverBCImpl | 34 | checked (program 126 v2 served, ForwardMessage's stream too (interserver_version_2_forward_message_delivers_the_counted_names_and_the_old_message); its sending side read) |
 | MSInterserverCourierImpl | 0 | read (program 126 descriptions (see Courier programs, 126)) |
 | MSInterserverImpl | 45 | read (program 126 v3 (see Courier programs, 126)) |
 | MSLookupsImpl | 51 | read (Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)) |

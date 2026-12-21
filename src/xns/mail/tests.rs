@@ -447,20 +447,79 @@ fn forward2_args(server: &Name, hint: u32, source: bool) -> Vec<u8> {
     w.done()
 }
 
-/// Version 2 ForwardMessage is read to its end: another server's name is
-/// 10, a length hint past the limit 22 (`MSInterserverBCImpl`'s
-/// `DoForwardMessage` checks both as version 3 does), and otherwise the
-/// stream, whose segment framing is not known, is refused (2); arguments
-/// that stop short are invalid.
+/// Version 2 ForwardMessage: another server's name is 10, a length hint
+/// past the limit 22 (`MSInterserverBCImpl`'s `DoForwardMessage` checks
+/// both as version 3 does); arguments that stop short are invalid.
 #[test]
-fn interserver_version_2_forward_message_is_read_and_refused() {
+fn interserver_version_2_forward_message_answers_a_wrong_server_and_a_long_message() {
     let s = service("isf2");
     let me = s.dir.server.clone();
     let other = Name::new("Elsewhere", "Dunnock", "Xerox");
     assert_eq!(returned(s.call_interserver(2, 2, &forward2_args(&other, 100, true))), [0, 10]);
     assert_eq!(returned(s.call_interserver(2, 2, &forward2_args(&me, 64 << 20, true))), [0, 22]);
-    assert_eq!(returned(s.call_interserver(2, 2, &forward2_args(&me, 100, true))), [0, 2]);
     assert_eq!(s.call_interserver(2, 2, &forward2_args(&me, 100, false)), Outcome::Reject(Reject::InvalidArguments));
+}
+
+/// Version 2's stream (`MSInterserverBC.SendData`, `CopyData`): the
+/// recipients' names cut into segments, each after its length (a segment
+/// may end inside a name), a length of 0, the old envelope and the old
+/// standard message, which arrives as MailFormat body parts.
+#[test]
+fn interserver_version_2_forward_message_delivers_the_counted_names_and_the_old_message() {
+    let s = service("isf2d");
+    let me = s.dir.server.clone();
+    let stream = |cut: usize| {
+        let mut names = Writer::default();
+        Name::new("John Smith", "Dunnock", "Xerox").write(&mut names);
+        Name::new("Tom Sawyer", "Dunnock", "Xerox").write(&mut names);
+        let names = names.done();
+        let mut w = Writer::default();
+        for segment in [&names[..cut], &names[cut..]] {
+            w.word(segment.len() as u16).bytes(segment);
+        }
+        w.word(0);
+        let mut from = Writer::default();
+        Name::new("Huck Finn", "Dunnock", "Xerox").write(&mut from);
+        let from = from.done();
+        w.word(2);
+        w.long(2).word(2).long(0);
+        w.long(4).word((from.len() / 2) as u16).bytes(&from);
+        let subject = Writer::default().string("Raft").done();
+        let old = crate::mail::old::Tree { attributes: vec![(crate::mail::old::attr::SUBJECT, subject)], ..Default::default() };
+        w.bytes(&crate::mail::old::write_file(&old));
+        w.done()
+    };
+    let send = |data: Vec<u8>| {
+        let Outcome::ReceiveBulk(f) = s.call_interserver(2, 2, &forward2_args(&me, 100, true)) else { panic!("ForwardMessage takes the stream") };
+        returned((f.0)(Ok(data)))
+    };
+    assert_eq!(send(stream(9)), [0, 0]);
+    for who in ["John Smith", "Tom Sawyer"] {
+        let got = s.store.deliveries(&format!("{who}:Dunnock:Xerox")).unwrap();
+        assert_eq!(got.len(), 1, "{who}");
+        let m = &got[0].message;
+        assert_eq!((m.originator.as_str(), m.contents_type), ("Huck Finn:Dunnock:Xerox", 4));
+        let heading = s.store.part(m, 0).unwrap();
+        assert!(heading.windows(4).any(|w| w == b"Raft"), "the subject is in the new heading");
+    }
+    assert_eq!(send(vec![0, 200, 1, 2]), [0, 2], "a segment that stops short is refused");
+}
+
+/// Any prefix or damage of a forwarded stream is an answer, not a panic.
+#[test]
+fn a_damaged_forwarded_stream_is_refused_without_a_panic() {
+    let s = service("isfuzz");
+    let mut n: u32 = 0x1234_5678;
+    for len in 0..400usize {
+        let data: Vec<u8> = (0..len)
+            .map(|_| {
+                n = n.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+                if n & 0x300 == 0 { (n >> 24) as u8 } else { (n >> 29) as u8 }
+            })
+            .collect();
+        let _ = s.accept_forwarded(&data);
+        let _ = s.accept_forwarded_old(&data);
+    }
 }
 
 /// `ReceiveForwardedMsg`, `CopyStream`: the forwarded stream is the

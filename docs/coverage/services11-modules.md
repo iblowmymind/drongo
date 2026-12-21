@@ -404,7 +404,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | LibrarianSDF | LibrarianSDF | 2 | none yet | read (AnnounceLib: announces the Librarian Service to NSService with its message file name; Drongo lists the service in its catalog) |
 | XStringHashTableImpl | LibrarianService | 31 | none yet | n/a (in-memory XString hash table of libject names (full table raises 6); Drongo indexes libjects in SQLite) |
 
-## Mail (22/51)
+## Mail (23/51)
 
 | Module | Configuration | Entries | Drongo | Status |
 |---|---|---|---|---|
@@ -422,7 +422,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | MSFormatConversionImplC | DistSvcConfig/ProtocolConfig | 34 | src/xns/mail.rs | checked (FormatForwardedHeader, AppendForwardedMessagesToNote (tests every_note_goes_into_the_old_note_a_blank_line_apart and others in mail::old)) |
 | MSFormatConversionImplD | DistSvcConfig/ProtocolConfig | 18 | src/xns/mail.rs | read (format conversion helpers (within the C/D frames)) |
 | MSHeapScavenger | DistSvcConfig/MSCommandConfig | 17 | src/exec/ms.rs, src/mail | n/a (Mail Service heap file repair) |
-| MSInterserverBCImpl | DistSvcConfig/ProtocolConfig | 33 | src/xns/mail.rs | read (program 126 v2 (see Courier programs, 126)) |
+| MSInterserverBCImpl | DistSvcConfig/ProtocolConfig | 33 | src/xns/mail.rs | checked (program 126 v2 served, ForwardMessage's stream too (interserver_version_2_forward_message_delivers_the_counted_names_and_the_old_message); its sending side read) |
 | MSInterserverCourierImpl | DistSvcConfig/ProtocolConfig | 8 | src/xns/mail.rs | read (program 126 descriptions (see Courier programs, 126)) |
 | MSInterserverImpl | DistSvcConfig/ProtocolConfig | 33 | src/xns/mail.rs | read (program 126 v3 (see Courier programs, 126)) |
 | MSLookupsImpl | DistSvcConfig/MSCommandConfig | 57 | src/exec/ms.rs, src/mail | read (Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)) |
