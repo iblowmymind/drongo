@@ -307,3 +307,119 @@ fn a_cut_off_old_host_record_answers_no_controllers() {
     assert!(old_controllers(&[500, 1, 2]).is_err());
     assert_eq!(old_controllers(&[]).unwrap(), [0]);
 }
+
+fn update_problem(o: &Outcome) -> Option<(u16, bool, u16)> {
+    let Outcome::Abort { error: UPDATE_ERROR, args } = o else { return None };
+    let mut r = Reader::new(args);
+    Some((r.word().unwrap(), r.bool().unwrap(), r.word().unwrap()))
+}
+
+#[test]
+fn a_property_update_reports_a_missing_or_existing_property_before_access_rights() {
+    let dir = directory();
+    let add = |p: u32, who: &str, key: &str| call_as(&dir, 13, |w| { name("Tom Sawyer").write(w); w.long(p).words(&[7]); }, who, key);
+    assert!(matches!(add(21000, "Tom Sawyer", "fence"), Outcome::Return(_)));
+    assert_eq!(update_problem(&add(21000, "John Smith", "secret")), Some((chs::UpdateProblem::NoChange as u16, true, Which::First as u16)));
+    assert_eq!(add(21001, "John Smith", "secret"), error(Error::Access));
+    let missing = error(Error::Property(chs::PropertyProblem::Missing, name("Tom Sawyer")));
+    assert_eq!(call_as(&dir, 14, |w| { name("Tom Sawyer").write(w); w.long(21001); }, "John Smith", "secret"), missing);
+    assert_eq!(call_as(&dir, 17, |w| { name("Tom Sawyer").write(w); w.long(21001).words(&[1]); }, "John Smith", "secret"), missing);
+}
+
+#[test]
+fn changing_an_item_to_what_it_already_holds_succeeds() {
+    let dir = directory();
+    dir.db.add_item(&name("Tom Sawyer"), 21000, &[7]).unwrap();
+    let out = call_as(&dir, 17, |w| { name("Tom Sawyer").write(w); w.long(21000).words(&[7]); }, "Tom Sawyer", "fence");
+    assert!(matches!(out, Outcome::Return(_)), "{out:?}");
+}
+
+#[test]
+fn a_group_with_administrators_of_its_own_is_theirs_alone() {
+    let dir = directory();
+    crate::xns::add_group(&dir.db, &name("Readers"), "").unwrap();
+    let add = |member: &str, who: &str, key: &str| call_as(&dir, 19, |w| { name("Readers").write(w); w.long(property::MEMBERS); name(member).write(w); }, who, key);
+    assert!(matches!(add("Huck Finn", "Tom Sawyer", "fence"), Outcome::Return(_)), "the domain's administrator, while the group names none");
+    dir.db.set_acl(&Scope::Property(name("Readers"), property::MEMBERS), AccessList::Administrators, &name("John Smith"), true).unwrap();
+    assert!(matches!(add("Becky", "John Smith", "secret"), Outcome::Return(_)));
+    assert_eq!(add("Jim", "Tom Sawyer", "fence"), error(Error::Access));
+}
+
+#[test]
+fn an_alias_that_exists_is_the_second_name_and_its_missing_object_the_first() {
+    let dir = directory();
+    let alias = |a: &str, of: &str| call_as(&dir, 10, |w| { name(a).write(w); name(of).write(w); }, "Tom Sawyer", "fence");
+    assert_eq!(update_problem(&alias("John Smith", "Tom Sawyer")), Some((chs::UpdateProblem::NoChange as u16, true, Which::Second as u16)));
+    assert_eq!(alias("Tommy", "Nobody"), error(Error::Argument(ArgumentProblem::NoSuchObject, Which::First)));
+}
+
+#[test]
+fn a_pattern_reads_the_first_object_that_has_the_property() {
+    let dir = directory();
+    dir.db.add_item(&name("Tom Sawyer"), 21000, &[7]).unwrap();
+    // "John Smith" comes first but has no such property.
+    assert_eq!(dir.db.retrieve_item(&name("*"), 21000).unwrap(), (name("Tom Sawyer"), vec![7]));
+    assert!(matches!(dir.db.retrieve_item(&name("*"), 21009), Err(Error::Property(chs::PropertyProblem::Missing, _))));
+}
+
+#[test]
+fn a_pattern_in_a_domain_or_organization_is_an_illegal_name() {
+    let dir = directory();
+    let look = |d: &str, o: &str| call_as(&dir, 4, |w| Name::new("Tom Sawyer", d, o).write(w), "", "");
+    assert_eq!(look("Dun*", "Xerox"), error(Error::Argument(ArgumentProblem::IllegalDomainName, Which::First)));
+    assert_eq!(look("Dunnock", "X*"), error(Error::Argument(ArgumentProblem::IllegalOrganizationName, Which::First)));
+}
+
+#[test]
+fn deleting_an_object_keeps_the_access_lists_of_names_that_look_like_a_pattern_of_it() {
+    let dir = directory();
+    for o in ["a_b", "axb"] {
+        crate::xns::add_group(&dir.db, &name(o), "").unwrap();
+        dir.db.set_acl(&Scope::Property(name(o), property::MEMBERS), AccessList::Administrators, &name("John Smith"), true).unwrap();
+    }
+    dir.db.delete_object(&name("a_b")).unwrap();
+    assert_eq!(dir.db.acl(&Scope::Property(name("axb"), property::MEMBERS), AccessList::Administrators).unwrap().len(), 1);
+}
+
+/// A property access-list call by Tom Sawyer.
+fn property_acl(dir: &Arc<Directory>, procedure: u16, object: &str, prop: u32, list: AccessList, rest: impl FnOnce(&mut Writer)) -> Outcome {
+    let mut w = Writer::default();
+    name(object).write(&mut w);
+    w.long(prop).word(list as u16);
+    rest(&mut w);
+    agent(&mut w, "Tom Sawyer", "fence");
+    call_acl(dir, 1, procedure, &w.done())
+}
+
+#[test]
+fn an_empty_access_list_is_read_as_the_one_it_takes_after() {
+    let dir = directory();
+    crate::xns::add_group(&dir.db, &name("Readers"), "").unwrap();
+    let names = |list| {
+        let Outcome::ReturnWithBulk { bulk, .. } = property_acl(&dir, 30, "Readers", property::MEMBERS, list, |w| { w.word(1); }) else { panic!("RetrievePropertyACL streams the list") };
+        read_names(&bulk).unwrap()
+    };
+    assert_eq!(names(AccessList::Read), [Name::new("*", "*", "*")]);
+    assert_eq!(names(AccessList::Administrators), [name("Tom Sawyer")]);
+    assert_eq!(names(AccessList::SelfControl), [name("Tom Sawyer")]);
+    let is = property_acl(&dir, 33, "Readers", property::MEMBERS, AccessList::SelfControl, |w| { w.long(u32::MAX); name("Tom Sawyer").write(w); });
+    let Outcome::Return(r) = is else { panic!("IsInPropertyACL returns") };
+    assert!(Reader::new(&r).bool().unwrap());
+}
+
+#[test]
+fn an_access_list_update_that_changes_nothing_or_cannot_be_says_so() {
+    let dir = directory();
+    crate::xns::add_group(&dir.db, &name("Readers"), "").unwrap();
+    dir.db.add_item(&name("Tom Sawyer"), 21000, &[7]).unwrap();
+    let john = |w: &mut Writer| name("John Smith").write(w);
+    let change = |procedure, object, prop, list| property_acl(&dir, procedure, object, prop, list, john);
+    let no_change = |found| Some((chs::UpdateProblem::NoChange as u16, found, Which::Second as u16));
+    assert!(matches!(change(31, "Readers", property::MEMBERS, AccessList::SelfControl), Outcome::Return(_)));
+    assert_eq!(update_problem(&change(31, "Readers", property::MEMBERS, AccessList::SelfControl)), no_change(true));
+    assert_eq!(update_problem(&change(32, "Readers", property::MEMBERS, AccessList::Administrators)), no_change(false));
+    let other = error(Error::Other(String::new()));
+    assert_eq!(change(31, "Readers", property::MEMBERS, AccessList::Read), other);
+    assert_eq!(change(31, "Tom Sawyer", 21000, AccessList::SelfControl), other);
+    assert_eq!(change(31, "Tom Sawyer", 21001, AccessList::Administrators), error(Error::Property(chs::PropertyProblem::Missing, name("Tom Sawyer"))));
+}

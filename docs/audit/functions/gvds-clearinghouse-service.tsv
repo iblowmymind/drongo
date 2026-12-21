@@ -85,52 +85,52 @@ CHEntryConvertImpl.CHEntryConvertImpl	sds14,sds12~	match	chs property::renumbere
 CHEntryConvertImpl.OldToNewPropertyID	sds14	match	chs property::renumbered and xns/clearinghouse.rs old_value; tests an_old_*
 CHEntryConvertImpl.LookupOldValueProperty	sds14	match	chs property::renumbered and xns/clearinghouse.rs old_value; tests an_old_*
 CHEntryConvertImpl.FreeRightHandSides	sds14,sds12~	match	chs property::renumbered and xns/clearinghouse.rs old_value; tests an_old_*
-CHDBRestart.CHDBRestart	sds14,sds12~	todo	module n/a: database restart: version check (no downgrade), scavenging dead, duplicate and invalid objects
-CHDBRestart.RestartCHDB	sds14,sds12~	todo	module n/a: database restart: version check (no downgrade), scavenging dead, duplicate and invalid objects
-CHDBRestart.EachDomainThatIsServedHere	sds14,sds12~	todo	module n/a: database restart: version check (no downgrade), scavenging dead, duplicate and invalid objects
-CHDBRestart.EachObject	sds14,sds12~	todo	module n/a: database restart: version check (no downgrade), scavenging dead, duplicate and invalid objects
-CHDBRestart.Cleanup	sds14,sds12~	todo	module n/a: database restart: version check (no downgrade), scavenging dead, duplicate and invalid objects
-CHDBRestart.CheckDbVersion	sds14	todo	module n/a: database restart: version check (no downgrade), scavenging dead, duplicate and invalid objects
-CHDBRestart.FirstMoreRecent	sds14,sds12~	todo	module n/a: database restart: version check (no downgrade), scavenging dead, duplicate and invalid objects
-CHDBRestart.FirstTIDMoreRecent	sds14,sds12~	todo	module n/a: database restart: version check (no downgrade), scavenging dead, duplicate and invalid objects
-CHDBRestart.LogDeletion	sds14,sds12~	todo	module n/a: database restart: version check (no downgrade), scavenging dead, duplicate and invalid objects
-CHDBRestart.RegisterControls	sds14,sds12~	todo	module n/a: database restart: version check (no downgrade), scavenging dead, duplicate and invalid objects
+CHDBRestart.CHDBRestart	sds14,sds12~	differs	checks SDS's object store at start and drops duplicates and dead objects; SQLite keeps one row to a name (its keys) and recovers itself
+CHDBRestart.RestartCHDB	sds14,sds12~	differs	checks SDS's object store at start and drops duplicates and dead objects; SQLite keeps one row to a name (its keys) and recovers itself
+CHDBRestart.EachDomainThatIsServedHere	sds14,sds12~	differs	checks SDS's object store at start and drops duplicates and dead objects; SQLite keeps one row to a name (its keys) and recovers itself
+CHDBRestart.EachObject	sds14,sds12~	differs	checks SDS's object store at start and drops duplicates and dead objects; SQLite keeps one row to a name (its keys) and recovers itself
+CHDBRestart.Cleanup	sds14,sds12~	differs	checks SDS's object store at start and drops duplicates and dead objects; SQLite keeps one row to a name (its keys) and recovers itself
+CHDBRestart.CheckDbVersion	sds14	differs	checks SDS's object store at start and drops duplicates and dead objects; SQLite keeps one row to a name (its keys) and recovers itself
+CHDBRestart.FirstMoreRecent	sds14,sds12~	differs	checks SDS's object store at start and drops duplicates and dead objects; SQLite keeps one row to a name (its keys) and recovers itself
+CHDBRestart.FirstTIDMoreRecent	sds14,sds12~	differs	checks SDS's object store at start and drops duplicates and dead objects; SQLite keeps one row to a name (its keys) and recovers itself
+CHDBRestart.LogDeletion	sds14,sds12~	differs	checks SDS's object store at start and drops duplicates and dead objects; SQLite keeps one row to a name (its keys) and recovers itself
+CHDBRestart.RegisterControls	sds14,sds12~	differs	checks SDS's object store at start and drops duplicates and dead objects; SQLite keeps one row to a name (its keys) and recovers itself
 StubStarter.StubStarter	sds14,sds12~	differs	starts the client stub inside the server's program; Drongo calls its own database
-CHADC.CHADC	sds14,sds12~	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.IsPropertyAlreadyThere	sds14,sds12~	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.AddName	sds14,sds12~	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.AddTheName	sds14,sds12~	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.DeleteName	sds14,sds12~	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.Cleanup	sds14,sds12~	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.EachAlias	sds14,sds12~	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.DeleteEachAlias	sds14,sds12~	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.DeleteTheName	sds14,sds12~	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.AddAlias	sds14	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.Cleanup#2	sds14,sds12~	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.AddTheAlias	sds14	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.DeleteAlias	sds14,sds12~	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.Cleanup#3	sds14,sds12~	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.DeleteTheAlias	sds14,sds12~	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.AddValueProperty	sds14	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.AddTheProperty	sds14	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.ChangeValueProperty	sds14	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.ChangeTheProperty	sds14,sds12~	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.GetAGroup	sds14,sds12~	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.EachName	sds14,sds12~	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.AddGroupProperty	sds14,sds12~	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.ConsumeBulkData	sds14,sds12~	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.NullCallBack	sds14,sds12~	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.AddTheGroup	sds14	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.DeleteProperty	sds14	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.DeleteTheProperty	sds14,sds12~	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.AddOrDeleteMember	sds14	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.AddOrDeleteTheMember	sds14	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.AddNewAccessList	sds14	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.NullHitProc	sds14,sds12~	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.AddMember	sds14,sds12~	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.DeleteMember	sds14,sds12~	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.AddSelf	sds14,sds12~	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
-CHADC.DeleteSelf	sds14,sds12~	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
+CHADC.CHADC	sds14,sds12~	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
+CHADC.IsPropertyAlreadyThere	sds14,sds12~	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
+CHADC.AddName	sds14,sds12~	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
+CHADC.AddTheName	sds14,sds12~	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
+CHADC.DeleteName	sds14,sds12~	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
+CHADC.Cleanup	sds14,sds12~	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
+CHADC.EachAlias	sds14,sds12~	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
+CHADC.DeleteEachAlias	sds14,sds12~	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
+CHADC.DeleteTheName	sds14,sds12~	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
+CHADC.AddAlias	sds14	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
+CHADC.Cleanup#2	sds14,sds12~	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
+CHADC.AddTheAlias	sds14	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
+CHADC.DeleteAlias	sds14,sds12~	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
+CHADC.Cleanup#3	sds14,sds12~	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
+CHADC.DeleteTheAlias	sds14,sds12~	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
+CHADC.AddValueProperty	sds14	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
+CHADC.AddTheProperty	sds14	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
+CHADC.ChangeValueProperty	sds14	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
+CHADC.ChangeTheProperty	sds14,sds12~	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
+CHADC.GetAGroup	sds14,sds12~	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
+CHADC.EachName	sds14,sds12~	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
+CHADC.AddGroupProperty	sds14,sds12~	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
+CHADC.ConsumeBulkData	sds14,sds12~	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
+CHADC.NullCallBack	sds14,sds12~	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
+CHADC.AddTheGroup	sds14	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
+CHADC.DeleteProperty	sds14	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
+CHADC.DeleteTheProperty	sds14,sds12~	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
+CHADC.AddOrDeleteMember	sds14	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
+CHADC.AddOrDeleteTheMember	sds14	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
+CHADC.AddNewAccessList	sds14	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
+CHADC.NullHitProc	sds14,sds12~	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
+CHADC.AddMember	sds14,sds12~	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
+CHADC.DeleteMember	sds14,sds12~	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
+CHADC.AddSelf	sds14,sds12~	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
+CHADC.DeleteSelf	sds14,sds12~	fixed	chs/mod.rs and xns/clearinghouse.rs serve 2, 3, 10-14, 17, 19-22; tests in xns/clearinghouse/tests.rs (a_property_update_reports..., changing_an_item..., an_alias_that_exists...); differences in COVERAGE Clearinghouse
 CHAdminAImpl.CHAdminAImpl	sds14	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
 CHAdminAImpl.SetTrouble	sds14,sds12~	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
 CHAdminAImpl.CheckForAllTrouble	sds14	todo	module read: cold start, expunge, add/remove domain and organization to service, start/stop/suspend; glue and replicas not kept by Drongo
@@ -372,37 +372,37 @@ CHIntentionImpl.ShutdownSentry	sds14,sds12~	todo	module n/a: intention log for c
 CHIntentionImpl.Stop	sds14,sds12~	todo	module n/a: intention log for crash recovery of updates and server state; Drongo relies on SQLite transactions
 CHIntentionImpl.CondemnDatabase	sds14,sds12~	todo	module n/a: intention log for crash recovery of updates and server state; Drongo relies on SQLite transactions
 CHIntentionImpl.DatabaseCondemned	sds14,sds12~	todo	module n/a: intention log for crash recovery of updates and server state; Drongo relies on SQLite transactions
-CHIsMemberClosureImpl.CHIsMemberClosureImpl	sds14,sds12~	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.StrMult	sds14	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.MoveResultToFrontOfCache	sds14,sds12~	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.FindInResultCache	sds14	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.ClearXName	sds14,sds12~	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.UpdateResultCache	sds14	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.NoteAllDownDomain	sds14,sds12~	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.IsAllDown	sds14	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.UnNoteAllDownDomain	sds14,sds12~	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.FindInGroupTree	sds14	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.MarkChildrenPresentInGroupTree	sds14,sds12~	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.ValidateGroupTree	sds14,sds12~	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.InGroupTree	sds14,sds12~	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.ChildrenInGroupTree	sds14,sds12~	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.InsertInGroupTree	sds14,sds12~	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.InsertNamePart	sds14	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.ThereAreWildcardsIn	sds14	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.IsMemberClosure	sds14,sds12~	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.UpdateGroupTree	sds14	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.TypeOfName	sds14,sds12~	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.InsertInNameTree	sds14,sds12~	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.InsertNamePart#2	sds14	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.NextFromNameTree	sds14	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.GetNonLocalRC	sds14,sds12~	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.NullHitProc	sds14,sds12~	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.ProcessName	sds14,sds12~	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.InsertChildInTreelet	sds14,sds12~	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.ProcessChild	sds14,sds12~	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.Cleanup	sds14,sds12~	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.ProcessChild#2	sds14,sds12~	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
-CHIsMemberClosureImpl.Init	sds14	todo	module checked: breadth first, no depth limit, wildcard members not looked into; result cache not copied (stale answers)
+CHIsMemberClosureImpl.CHIsMemberClosureImpl	sds14,sds12~	match	chs/mod.rs is_member, in_group; tests is_member_finds_a_member_however_deep_the_groups_nest
+CHIsMemberClosureImpl.StrMult	sds14	differs	SDS's result cache and group tree, kept because its groups live on other servers; Drongo answers from the database each time
+CHIsMemberClosureImpl.MoveResultToFrontOfCache	sds14,sds12~	differs	SDS's result cache and group tree, kept because its groups live on other servers; Drongo answers from the database each time
+CHIsMemberClosureImpl.FindInResultCache	sds14	differs	SDS's result cache and group tree, kept because its groups live on other servers; Drongo answers from the database each time
+CHIsMemberClosureImpl.ClearXName	sds14,sds12~	differs	SDS's result cache and group tree, kept because its groups live on other servers; Drongo answers from the database each time
+CHIsMemberClosureImpl.UpdateResultCache	sds14	differs	SDS's result cache and group tree, kept because its groups live on other servers; Drongo answers from the database each time
+CHIsMemberClosureImpl.NoteAllDownDomain	sds14,sds12~	differs	SDS's result cache and group tree, kept because its groups live on other servers; Drongo answers from the database each time
+CHIsMemberClosureImpl.IsAllDown	sds14	differs	SDS's result cache and group tree, kept because its groups live on other servers; Drongo answers from the database each time
+CHIsMemberClosureImpl.UnNoteAllDownDomain	sds14,sds12~	differs	SDS's result cache and group tree, kept because its groups live on other servers; Drongo answers from the database each time
+CHIsMemberClosureImpl.FindInGroupTree	sds14	differs	SDS's result cache and group tree, kept because its groups live on other servers; Drongo answers from the database each time
+CHIsMemberClosureImpl.MarkChildrenPresentInGroupTree	sds14,sds12~	differs	SDS's result cache and group tree, kept because its groups live on other servers; Drongo answers from the database each time
+CHIsMemberClosureImpl.ValidateGroupTree	sds14,sds12~	differs	SDS's result cache and group tree, kept because its groups live on other servers; Drongo answers from the database each time
+CHIsMemberClosureImpl.InGroupTree	sds14,sds12~	differs	SDS's result cache and group tree, kept because its groups live on other servers; Drongo answers from the database each time
+CHIsMemberClosureImpl.ChildrenInGroupTree	sds14,sds12~	differs	SDS's result cache and group tree, kept because its groups live on other servers; Drongo answers from the database each time
+CHIsMemberClosureImpl.InsertInGroupTree	sds14,sds12~	differs	SDS's result cache and group tree, kept because its groups live on other servers; Drongo answers from the database each time
+CHIsMemberClosureImpl.InsertNamePart	sds14	match	chs/mod.rs is_member, in_group; tests is_member_finds_a_member_however_deep_the_groups_nest
+CHIsMemberClosureImpl.ThereAreWildcardsIn	sds14	match	chs/mod.rs is_member, in_group; tests is_member_finds_a_member_however_deep_the_groups_nest
+CHIsMemberClosureImpl.IsMemberClosure	sds14,sds12~	match	chs/mod.rs is_member, in_group; tests is_member_finds_a_member_however_deep_the_groups_nest
+CHIsMemberClosureImpl.UpdateGroupTree	sds14	differs	SDS's result cache and group tree, kept because its groups live on other servers; Drongo answers from the database each time
+CHIsMemberClosureImpl.TypeOfName	sds14,sds12~	differs	SDS's result cache and group tree, kept because its groups live on other servers; Drongo answers from the database each time
+CHIsMemberClosureImpl.InsertInNameTree	sds14,sds12~	match	chs/mod.rs is_member, in_group; tests is_member_finds_a_member_however_deep_the_groups_nest
+CHIsMemberClosureImpl.InsertNamePart#2	sds14	match	chs/mod.rs is_member, in_group; tests is_member_finds_a_member_however_deep_the_groups_nest
+CHIsMemberClosureImpl.NextFromNameTree	sds14	match	chs/mod.rs is_member, in_group; tests is_member_finds_a_member_however_deep_the_groups_nest
+CHIsMemberClosureImpl.GetNonLocalRC	sds14,sds12~	differs	SDS's result cache and group tree, kept because its groups live on other servers; Drongo answers from the database each time
+CHIsMemberClosureImpl.NullHitProc	sds14,sds12~	match	chs/mod.rs is_member, in_group; tests is_member_finds_a_member_however_deep_the_groups_nest
+CHIsMemberClosureImpl.ProcessName	sds14,sds12~	match	chs/mod.rs is_member, in_group; tests is_member_finds_a_member_however_deep_the_groups_nest
+CHIsMemberClosureImpl.InsertChildInTreelet	sds14,sds12~	differs	SDS's result cache and group tree, kept because its groups live on other servers; Drongo answers from the database each time
+CHIsMemberClosureImpl.ProcessChild	sds14,sds12~	match	chs/mod.rs is_member, in_group; tests is_member_finds_a_member_however_deep_the_groups_nest
+CHIsMemberClosureImpl.Cleanup	sds14,sds12~	match	chs/mod.rs is_member, in_group; tests is_member_finds_a_member_however_deep_the_groups_nest
+CHIsMemberClosureImpl.ProcessChild#2	sds14,sds12~	match	chs/mod.rs is_member, in_group; tests is_member_finds_a_member_however_deep_the_groups_nest
+CHIsMemberClosureImpl.Init	sds14	differs	SDS's result cache and group tree, kept because its groups live on other servers; Drongo answers from the database each time
 CHLogImpl.CHLogImpl	sds14,sds12~	todo	module n/a: formats Clearinghouse log lines into ServerLog
 CHLogImpl.LogLotsOfStuff	sds14	todo	module n/a: formats Clearinghouse log lines into ServerLog
 CHLogImpl.AppendToLogStr	sds14,sds12~	todo	module n/a: formats Clearinghouse log lines into ServerLog
@@ -571,81 +571,81 @@ CHProfileImpl.SetCHSName	sds14,sds12~	todo	module read: service profile in the o
 CHProfileImpl.SetExpunging	sds14,sds12~	todo	module read: service profile in the option file (name, description, database size, CHS name, expunging, health)
 CHProfileImpl.SetDatabaseHealthy	sds14,sds12~	todo	module read: service profile in the option file (name, description, database size, CHS name, expunging, health)
 CHProfileImpl.SetDbSizeChanged	sds14,sds12~	todo	module read: service profile in the option file (name, description, database size, CHS name, expunging, health)
-CHReader.CHReader	sds14,sds12~	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.AuthenticateAndCheckAccessRights	sds14	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.ReadNameFromObject	sds14,sds12~	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.ExtractAliasNoChecking	sds14,sds12~	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.ExtractAlias	sds14,sds12~	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.DumpObject	sds14	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.NewDumpObject	sds14,sds12~	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.GetDomainSize	sds14	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.SizeDescribe	sds14,sds12~	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.LookupDistinguishedName	sds14	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.Cleanup	sds14,sds12~	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.Lookup	sds14,sds12~	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.GotATypeHit	sds14,sds12~	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.GotAnAliasHit	sds14,sds12~	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.LookupValueProperty	sds14,sds12~	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.TheRHS	sds14,sds12~	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.LookupGroupProperty	sds14	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.TheRHS#2	sds14,sds12~	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.EachElement	sds14,sds12~	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.NullHitProc	sds14,sds12~	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.LookupDefaultAccessGroup	sds14,sds12~	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.EnumerateProperties	sds14	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.AllocateProperties	sds14,sds12~	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.GetPropertiesCount	sds14,sds12~	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.CopyPartOfPropertiesArray	sds14,sds12~	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.ShiftEnough	sds14,sds12~	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.AdjustReturnCodeForGlueLevel	sds14,sds12~	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.EnumerateGeneric	sds14	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.GotATypeHit#2	sds14,sds12~	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.EnumerateObjects	sds14	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.EachEntry	sds14,sds12~	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.EnumerateChecksumAndGts	sds14	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.EachEntry#2	sds14,sds12~	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.GetChecksum	sds14	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHReader.GotAHit	sds14	todo	module checked: access rights (groups, aliases), ListProperties hidden 0-2, 20101 withheld; IsMember closure open
-CHServerDispatcher.CHServerDispatcher	sds14,sds12~	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.RegisterControls	sds14	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.CHServerAddrProbe	sds14,sds12~	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.CopyCHProtocolResults	sds14,sds12~	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.Dispatch	sds14,sds12~	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.RealDispatch	sds14,sds12~	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.VerifyGlue	sds14,sds12~	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.SignalRemoteError	sds14,sds12~	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.CourierStubToServerMUXer	sds14,sds12~	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.CourierServerToServerMUXer	sds14,sds12~	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.CourierAccessControl	sds14,sds12~	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.CourierMUXer	sds14	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.CloseStream	sds14,sds12~	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.ReadNames	sds14,sds12~	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.WriteAName	sds14,sds12~	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.WriteABlock	sds14,sds12~	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.NoteRejectionsAndCheckOperation	sds14,sds12~	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.EndOperationAndReportIfBusy	sds14,sds12~	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.DispatchIt	sds14,sds12~	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.DispatchWithBDT	sds14,sds12~	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.LogObjectsEnumerated	sds14,sds12~	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.LogFinishedEnumerating	sds14,sds12~	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.LogOddRC	sds14,sds12~	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.LogRejectedTooBusy	sds14,sds12~	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.LogClientStreamAborted	sds14,sds12~	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.LogHistogram	sds14	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.LogWasBusyWith	sds14,sds12~	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.RegisterHistogram	sds14,sds12~	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.HistogramProc	sds14,sds12~	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerDispatcher.LogDescriptionOfCall	sds14	todo	module checked: procedure dispatch; internal codes = Courier problem numbers (SDS 14 GVDS)
-CHServerPacketExchanger.CHServerPacketExchanger	sds14,sds12~	todo	module read: expedited calls: procedure 0 always, others only if CHProtocol marks them (table in the GVX base, not read), else CallError useCourier; open
-CHServerPacketExchanger.RegisterControl	sds14,sds12~	todo	module read: expedited calls: procedure 0 always, others only if CHProtocol marks them (table in the GVX base, not read), else CallError useCourier; open
-CHServerPacketExchanger.MakeARHS	sds14,sds12~	todo	module read: expedited calls: procedure 0 always, others only if CHProtocol marks them (table in the GVX base, not read), else CallError useCourier; open
-CHServerPacketExchanger.ReleaseARHS	sds14,sds12~	todo	module read: expedited calls: procedure 0 always, others only if CHProtocol marks them (table in the GVX base, not read), else CallError useCourier; open
-CHServerPacketExchanger.SignalRemoteError	sds14,sds12~	todo	module read: expedited calls: procedure 0 always, others only if CHProtocol marks them (table in the GVX base, not read), else CallError useCourier; open
+CHReader.CHReader	sds14,sds12~	match	chs/mod.rs find, value_of, retrieve_item, retrieve_members, properties; aliases are rows that go with their object, so none is left dangling
+CHReader.AuthenticateAndCheckAccessRights	sds14	fixed	chs/mod.rs acl_or_default, may_change_property, is_in_acl; tests an_empty_access_list_..., a_group_with_administrators_...
+CHReader.ReadNameFromObject	sds14,sds12~	match	chs/mod.rs find, value_of, retrieve_item, retrieve_members, properties; aliases are rows that go with their object, so none is left dangling
+CHReader.ExtractAliasNoChecking	sds14,sds12~	match	chs/mod.rs find, value_of, retrieve_item, retrieve_members, properties; aliases are rows that go with their object, so none is left dangling
+CHReader.ExtractAlias	sds14,sds12~	match	chs/mod.rs find, value_of, retrieve_item, retrieve_members, properties; aliases are rows that go with their object, so none is left dangling
+CHReader.DumpObject	sds14	differs	replication between clearinghouses (program 16), which Drongo does not do (COVERAGE program table)
+CHReader.NewDumpObject	sds14,sds12~	differs	replication between clearinghouses (program 16), which Drongo does not do (COVERAGE program table)
+CHReader.GetDomainSize	sds14	differs	replication between clearinghouses (program 16), which Drongo does not do (COVERAGE program table)
+CHReader.SizeDescribe	sds14,sds12~	differs	replication between clearinghouses (program 16), which Drongo does not do (COVERAGE program table)
+CHReader.LookupDistinguishedName	sds14	match	chs/mod.rs find, value_of, retrieve_item, retrieve_members, properties; aliases are rows that go with their object, so none is left dangling
+CHReader.Cleanup	sds14,sds12~	match	chs/mod.rs find, value_of, retrieve_item, retrieve_members, properties; aliases are rows that go with their object, so none is left dangling
+CHReader.Lookup	sds14,sds12~	fixed	chs/mod.rs find_with; test a_pattern_reads_the_first_object_that_has_the_property
+CHReader.GotATypeHit	sds14,sds12~	fixed	chs/mod.rs find_with; test a_pattern_reads_the_first_object_that_has_the_property
+CHReader.GotAnAliasHit	sds14,sds12~	fixed	chs/mod.rs find_with; test a_pattern_reads_the_first_object_that_has_the_property
+CHReader.LookupValueProperty	sds14,sds12~	match	chs/mod.rs find, value_of, retrieve_item, retrieve_members, properties; aliases are rows that go with their object, so none is left dangling
+CHReader.TheRHS	sds14,sds12~	match	chs/mod.rs find, value_of, retrieve_item, retrieve_members, properties; aliases are rows that go with their object, so none is left dangling
+CHReader.LookupGroupProperty	sds14	match	chs/mod.rs find, value_of, retrieve_item, retrieve_members, properties; aliases are rows that go with their object, so none is left dangling
+CHReader.TheRHS#2	sds14,sds12~	match	chs/mod.rs find, value_of, retrieve_item, retrieve_members, properties; aliases are rows that go with their object, so none is left dangling
+CHReader.EachElement	sds14,sds12~	match	chs/mod.rs find, value_of, retrieve_item, retrieve_members, properties; aliases are rows that go with their object, so none is left dangling
+CHReader.NullHitProc	sds14,sds12~	match	chs/mod.rs find, value_of, retrieve_item, retrieve_members, properties; aliases are rows that go with their object, so none is left dangling
+CHReader.LookupDefaultAccessGroup	sds14,sds12~	fixed	chs/mod.rs acl_or_default, may_change_property, is_in_acl; tests an_empty_access_list_..., a_group_with_administrators_...
+CHReader.EnumerateProperties	sds14	match	chs/mod.rs find, value_of, retrieve_item, retrieve_members, properties; aliases are rows that go with their object, so none is left dangling
+CHReader.AllocateProperties	sds14,sds12~	match	chs/mod.rs find, value_of, retrieve_item, retrieve_members, properties; aliases are rows that go with their object, so none is left dangling
+CHReader.GetPropertiesCount	sds14,sds12~	match	chs/mod.rs find, value_of, retrieve_item, retrieve_members, properties; aliases are rows that go with their object, so none is left dangling
+CHReader.CopyPartOfPropertiesArray	sds14,sds12~	match	chs/mod.rs find, value_of, retrieve_item, retrieve_members, properties; aliases are rows that go with their object, so none is left dangling
+CHReader.ShiftEnough	sds14,sds12~	fixed	chs/mod.rs check_domain: a level's own problem; test a_pattern_in_a_domain_or_organization_is_an_illegal_name
+CHReader.AdjustReturnCodeForGlueLevel	sds14,sds12~	fixed	chs/mod.rs check_domain: a level's own problem; test a_pattern_in_a_domain_or_organization_is_an_illegal_name
+CHReader.EnumerateGeneric	sds14	fixed	chs/mod.rs check_domain: a level's own problem; test a_pattern_in_a_domain_or_organization_is_an_illegal_name
+CHReader.GotATypeHit#2	sds14,sds12~	fixed	chs/mod.rs find_with; test a_pattern_reads_the_first_object_that_has_the_property
+CHReader.EnumerateObjects	sds14	differs	replication between clearinghouses (program 16), which Drongo does not do (COVERAGE program table)
+CHReader.EachEntry	sds14,sds12~	differs	replication between clearinghouses (program 16), which Drongo does not do (COVERAGE program table)
+CHReader.EnumerateChecksumAndGts	sds14	differs	replication between clearinghouses (program 16), which Drongo does not do (COVERAGE program table)
+CHReader.EachEntry#2	sds14,sds12~	differs	replication between clearinghouses (program 16), which Drongo does not do (COVERAGE program table)
+CHReader.GetChecksum	sds14	differs	replication between clearinghouses (program 16), which Drongo does not do (COVERAGE program table)
+CHReader.GotAHit	sds14	differs	replication between clearinghouses (program 16), which Drongo does not do (COVERAGE program table)
+CHServerDispatcher.CHServerDispatcher	sds14,sds12~	match	xns/clearinghouse.rs call, serve, serve_acl and error: same procedures and error classes; test arbitrary_arguments_never_panic_any_procedure
+CHServerDispatcher.RegisterControls	sds14	differs	CHPolicy's limits on calls at once, not copied (COVERAGE CHPolicyImpl)
+CHServerDispatcher.CHServerAddrProbe	sds14,sds12~	differs	replication between clearinghouses (program 16), which Drongo does not do (COVERAGE program table)
+CHServerDispatcher.CopyCHProtocolResults	sds14,sds12~	match	xns/clearinghouse.rs call, serve, serve_acl and error: same procedures and error classes; test arbitrary_arguments_never_panic_any_procedure
+CHServerDispatcher.Dispatch	sds14,sds12~	match	xns/clearinghouse.rs call, serve, serve_acl and error: same procedures and error classes; test arbitrary_arguments_never_panic_any_procedure
+CHServerDispatcher.RealDispatch	sds14,sds12~	match	xns/clearinghouse.rs call, serve, serve_acl and error: same procedures and error classes; test arbitrary_arguments_never_panic_any_procedure
+CHServerDispatcher.VerifyGlue	sds14,sds12~	differs	replication between clearinghouses (program 16), which Drongo does not do (COVERAGE program table)
+CHServerDispatcher.SignalRemoteError	sds14,sds12~	match	xns/clearinghouse.rs call, serve, serve_acl and error: same procedures and error classes; test arbitrary_arguments_never_panic_any_procedure
+CHServerDispatcher.CourierStubToServerMUXer	sds14,sds12~	match	xns/clearinghouse.rs call, serve, serve_acl and error: same procedures and error classes; test arbitrary_arguments_never_panic_any_procedure
+CHServerDispatcher.CourierServerToServerMUXer	sds14,sds12~	differs	replication between clearinghouses (program 16), which Drongo does not do (COVERAGE program table)
+CHServerDispatcher.CourierAccessControl	sds14,sds12~	match	xns/clearinghouse.rs call, serve, serve_acl and error: same procedures and error classes; test arbitrary_arguments_never_panic_any_procedure
+CHServerDispatcher.CourierMUXer	sds14	match	xns/clearinghouse.rs call, serve, serve_acl and error: same procedures and error classes; test arbitrary_arguments_never_panic_any_procedure
+CHServerDispatcher.CloseStream	sds14,sds12~	match	xns/clearinghouse.rs call, serve, serve_acl and error: same procedures and error classes; test arbitrary_arguments_never_panic_any_procedure
+CHServerDispatcher.ReadNames	sds14,sds12~	match	xns/clearinghouse.rs call, serve, serve_acl and error: same procedures and error classes; test arbitrary_arguments_never_panic_any_procedure
+CHServerDispatcher.WriteAName	sds14,sds12~	match	xns/clearinghouse.rs call, serve, serve_acl and error: same procedures and error classes; test arbitrary_arguments_never_panic_any_procedure
+CHServerDispatcher.WriteABlock	sds14,sds12~	match	xns/clearinghouse.rs call, serve, serve_acl and error: same procedures and error classes; test arbitrary_arguments_never_panic_any_procedure
+CHServerDispatcher.NoteRejectionsAndCheckOperation	sds14,sds12~	differs	CHPolicy's limits on calls at once, not copied (COVERAGE CHPolicyImpl)
+CHServerDispatcher.EndOperationAndReportIfBusy	sds14,sds12~	differs	CHPolicy's limits on calls at once, not copied (COVERAGE CHPolicyImpl)
+CHServerDispatcher.DispatchIt	sds14,sds12~	match	xns/clearinghouse.rs call, serve, serve_acl and error: same procedures and error classes; test arbitrary_arguments_never_panic_any_procedure
+CHServerDispatcher.DispatchWithBDT	sds14,sds12~	match	xns/clearinghouse.rs call, serve, serve_acl and error: same procedures and error classes; test arbitrary_arguments_never_panic_any_procedure
+CHServerDispatcher.LogObjectsEnumerated	sds14,sds12~	differs	the Clearinghouse's debugging log and histogram; Drongo's event log and Courier trace take their place
+CHServerDispatcher.LogFinishedEnumerating	sds14,sds12~	differs	the Clearinghouse's debugging log and histogram; Drongo's event log and Courier trace take their place
+CHServerDispatcher.LogOddRC	sds14,sds12~	differs	the Clearinghouse's debugging log and histogram; Drongo's event log and Courier trace take their place
+CHServerDispatcher.LogRejectedTooBusy	sds14,sds12~	differs	the Clearinghouse's debugging log and histogram; Drongo's event log and Courier trace take their place
+CHServerDispatcher.LogClientStreamAborted	sds14,sds12~	differs	the Clearinghouse's debugging log and histogram; Drongo's event log and Courier trace take their place
+CHServerDispatcher.LogHistogram	sds14	differs	the Clearinghouse's debugging log and histogram; Drongo's event log and Courier trace take their place
+CHServerDispatcher.LogWasBusyWith	sds14,sds12~	differs	the Clearinghouse's debugging log and histogram; Drongo's event log and Courier trace take their place
+CHServerDispatcher.RegisterHistogram	sds14,sds12~	differs	the Clearinghouse's debugging log and histogram; Drongo's event log and Courier trace take their place
+CHServerDispatcher.HistogramProc	sds14,sds12~	differs	the Clearinghouse's debugging log and histogram; Drongo's event log and Courier trace take their place
+CHServerDispatcher.LogDescriptionOfCall	sds14	differs	the Clearinghouse's debugging log and histogram; Drongo's event log and Courier trace take their place
+CHServerPacketExchanger.CHServerPacketExchanger	sds14,sds12~	match	a page buffer and marshalling
+CHServerPacketExchanger.RegisterControl	sds14,sds12~	differs	CHPolicy's limits on calls at once, not copied (COVERAGE CHPolicyImpl)
+CHServerPacketExchanger.MakeARHS	sds14,sds12~	match	a page buffer and marshalling
+CHServerPacketExchanger.ReleaseARHS	sds14,sds12~	match	a page buffer and marshalling
+CHServerPacketExchanger.SignalRemoteError	sds14,sds12~	match	a page buffer and marshalling
 CHServerPacketExchanger.ExpeditedCourierStubToServerMUXer	sds14,sds12~	todo	module read: expedited calls: procedure 0 always, others only if CHProtocol marks them (table in the GVX base, not read), else CallError useCourier; open
-CHServerPacketExchanger.ExpeditedCourierServerToServerMUXer	sds14,sds12~	todo	module read: expedited calls: procedure 0 always, others only if CHProtocol marks them (table in the GVX base, not read), else CallError useCourier; open
+CHServerPacketExchanger.ExpeditedCourierServerToServerMUXer	sds14,sds12~	differs	replication between clearinghouses (program 16), which Drongo does not do (COVERAGE program table)
 CHServerPacketExchanger.ExpeditedAccessControl	sds14,sds12~	todo	module read: expedited calls: procedure 0 always, others only if CHProtocol marks them (table in the GVX base, not read), else CallError useCourier; open
 CHServerPacketExchanger.DispatchIt	sds14	todo	module read: expedited calls: procedure 0 always, others only if CHProtocol marks them (table in the GVX base, not read), else CallError useCourier; open
-CHServerPacketExchanger.CopyCHProtocolResults	sds14,sds12~	todo	module read: expedited calls: procedure 0 always, others only if CHProtocol marks them (table in the GVX base, not read), else CallError useCourier; open
+CHServerPacketExchanger.CopyCHProtocolResults	sds14,sds12~	match	a page buffer and marshalling
 CHTimeImpl.CHTimeImpl	sds14	todo	module n/a: update timestamps [GMT, host, sequence] for replication, zombie discard; Drongo keeps no timestamps
 CHTimeImpl.GetCurrentTime	sds14	todo	module n/a: update timestamps [GMT, host, sequence] for replication, zombie discard; Drongo keeps no timestamps
 CHTimeImpl.GetTimeAfter	sds14,sds12~	todo	module n/a: update timestamps [GMT, host, sequence] for replication, zombie discard; Drongo keeps no timestamps

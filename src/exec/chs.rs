@@ -639,12 +639,7 @@ fn add_group(s: &mut Session) -> Outcome {
 
 /// Whether the user may change a group's members (for themself alone, `myself`).
 fn may_change_group(s: &Session, group: &Name, myself: bool) -> bool {
-    if may(s, &group.organization, &group.domain) {
-        return true;
-    }
-    let Some(m) = me(s) else { return false };
-    let scope = Scope::Property(group.clone(), property::MEMBERS);
-    s.server.chs.in_acl(&scope, AccessList::Administrators, &m) || (myself && s.server.chs.in_acl(&scope, AccessList::SelfControl, &m))
+    s.genesis() || me(s).is_some_and(|m| s.server.chs.may_change_property(&m, group, property::MEMBERS, myself))
 }
 
 fn add_member(s: &mut Session) -> Outcome {

@@ -36,6 +36,10 @@ pub const MAX_ITEM_WORDS: usize = 500;
 /// Properties (CHEntries0.cr) the database itself uses.
 pub mod property {
     pub const ALL: u32 = 0;
+    /// An alias's object and an object's aliases, kept by Services as
+    /// properties and by Drongo as rows of their own.
+    pub const ALIASES: u32 = 1;
+    pub const ALIAS_OF: u32 = 2;
     pub const MEMBERS: u32 = 3;
     pub const ADDRESS_LIST: u32 = 4;
     pub const AUTH_KEYS: u32 = 6;
@@ -399,6 +403,20 @@ pub fn check_name(n: &Name, which: Which) -> Result<()> {
     check_part(&n.object, MAX_OBJECT, ArgumentProblem::IllegalObjectName, which)
 }
 
+/// A name with a legal organization and domain; its object part may hold
+/// `*` (`CheckName` as the reads and the member arguments call it).
+fn check_pattern(n: &Name, which: Which) -> Result<()> {
+    check_part(&n.organization, MAX_ORGANIZATION, ArgumentProblem::IllegalOrganizationName, which)?;
+    check_part(&n.domain, MAX_DOMAIN, ArgumentProblem::IllegalDomainName, which)?;
+    check_part(&n.object.replace('*', "?"), MAX_OBJECT, ArgumentProblem::IllegalObjectName, which)
+}
+
+/// A member of a group or access list: `*` may stand in any part.
+pub fn check_member(n: &Name) -> Result<()> {
+    let open = |s: &str| s.replace('*', "?");
+    check_pattern(&Name::new(&open(&n.object), &open(&n.domain), &open(&n.organization)), Which::Second)
+}
+
 /// A property an update may name: not "all" (0) nor all-ones, which
 /// Services 11.2 refuses as illegalProperty of the first property
 /// argument before it looks the object up (CHADC).
@@ -407,6 +425,15 @@ pub fn check_update_property(prop: u32) -> Result<()> {
         return Err(Error::Argument(ArgumentProblem::IllegalProperty, Which::First));
     }
     Ok(())
+}
+
+/// ChangeItem and DeleteProperty refuse the alias properties as CallError
+/// other (SDS 14 `CHADCImpl`).
+pub fn check_changeable(prop: u32) -> Result<()> {
+    match prop {
+        property::ALIASES | property::ALIAS_OF => Err(Error::Other("aliases are changed as objects".into())),
+        _ => check_update_property(prop),
+    }
 }
 
 /// The Clearinghouse database.
@@ -541,6 +568,7 @@ impl Database {
     /// (empty: the default's).
     pub fn domains(&self, org: &str, pattern: &str) -> Result<Vec<(String, String)>> {
         let org = if org.is_empty() { self.default.organization.clone() } else { org.to_string() };
+        check_part(&org, MAX_ORGANIZATION, ArgumentProblem::IllegalOrganizationName, Which::First)?;
         if !self.organization_exists(&org) {
             return Err(Error::Argument(ArgumentProblem::NoSuchOrganization, Which::First));
         }
@@ -560,10 +588,11 @@ impl Database {
 
     /// The domain of a name must exist (wildcards are not allowed there).
     fn check_domain(&self, n: &Name, which: Which) -> Result<()> {
-        if n.organization.contains('*') || !self.organization_exists(&n.organization) {
+        check_pattern(n, which)?;
+        if !self.organization_exists(&n.organization) {
             return Err(Error::Argument(ArgumentProblem::NoSuchOrganization, which));
         }
-        if n.domain.contains('*') || !self.domain_exists(&n.organization, &n.domain) {
+        if !self.domain_exists(&n.organization, &n.domain) {
             return Err(Error::Argument(ArgumentProblem::NoSuchDomain, which));
         }
         Ok(())
@@ -622,12 +651,15 @@ impl Database {
 
     /// CreateAlias's checks before access rights.
     pub fn alias_creatable(&self, alias: &Name, same_as: &Name) -> Result<()> {
+        // SDS 14 `CHADCImpl.AddAlias` calls the object the first name and
+        // the alias the second, whatever their order in the call.
         let a = self.complete(alias);
-        check_name(&a, Which::First)?;
-        self.check_domain(&a, Which::First)?;
-        self.exact(same_as, Which::Second)?;
-        match self.find(&a, Which::First) {
-            Ok(f) => Err(Error::Update { problem: UpdateProblem::NoChange, found: true, which: Which::First, name: f.name }),
+        check_name(&self.complete(same_as), Which::First)?;
+        check_name(&a, Which::Second)?;
+        self.exact(same_as, Which::First)?;
+        self.check_domain(&a, Which::Second)?;
+        match self.find(&a, Which::Second) {
+            Ok(f) => Err(Error::Update { problem: UpdateProblem::NoChange, found: true, which: Which::Second, name: f.name }),
             Err(_) => Ok(()),
         }
     }
@@ -647,7 +679,7 @@ impl Database {
         let f = self.exact(name, Which::First)?;
         let c = self.db.lock();
         c.execute("DELETE FROM objects WHERE id = ?1 OR alias_of = ?1", params![f.id])?;
-        c.execute("DELETE FROM acl WHERE scope LIKE ?1", params![format!("P:{}:{}:{}:%", f.name.organization.to_lowercase(), f.name.domain.to_lowercase(), f.name.object.to_lowercase())])?;
+        c.execute("DELETE FROM acl WHERE substr(scope, 1, length(?1)) = ?1", params![format!("P:{}:{}:{}:", f.name.organization.to_lowercase(), f.name.domain.to_lowercase(), f.name.object.to_lowercase())])?;
         Ok(f.name)
     }
 
@@ -670,7 +702,7 @@ impl Database {
     pub fn create_alias(&self, alias: &Name, same_as: &Name) -> Result<Name> {
         let a = self.complete(alias);
         self.alias_creatable(&a, same_as)?;
-        let target = self.exact(same_as, Which::Second)?;
+        let target = self.exact(same_as, Which::First)?;
         self.db.lock().execute("INSERT INTO objects (organization, domain, name, alias_of) VALUES (?1, ?2, ?3, ?4)", params![a.organization, a.domain, a.object, target.id])?;
         Ok(target.name)
     }
@@ -738,8 +770,22 @@ impl Database {
         }
     }
 
+    /// The object a pattern names for reading `prop`: the first match that
+    /// has the property, or the first match of all when none has (SDS 14
+    /// `CHReaderImpl.Lookup`, `GotATypeHit`).
+    fn find_with(&self, pattern: &Name, prop: u32) -> Result<Found> {
+        let first = self.find(pattern, Which::First)?;
+        if pattern.object.contains('*') {
+            let p = self.complete(pattern);
+            if let Some(object) = self.list_objects(pattern, prop)?.into_iter().next() {
+                return self.find(&Name { object, ..p }, Which::First);
+            }
+        }
+        Ok(first)
+    }
+
     pub fn retrieve_item(&self, pattern: &Name, prop: u32) -> Result<(Name, Vec<u16>)> {
-        let f = self.find(pattern, Which::First)?;
+        let f = self.find_with(pattern, prop)?;
         match self.value_of(&f, prop)? {
             Value::Item(w) => Ok((f.name, w)),
             Value::Group(_) => Err(Error::Property(PropertyProblem::WrongType, f.name)),
@@ -747,26 +793,42 @@ impl Database {
     }
 
     pub fn retrieve_members(&self, pattern: &Name, prop: u32) -> Result<(Name, Vec<Name>)> {
-        let f = self.find(pattern, Which::First)?;
+        let f = self.find_with(pattern, prop)?;
         match self.value_of(&f, prop)? {
             Value::Group(m) => Ok((f.name, m)),
             Value::Item(_) => Err(Error::Property(PropertyProblem::WrongType, f.name)),
         }
     }
 
+    /// The checks before access rights of an update that adds `prop`: the
+    /// object is there and has no such property yet.
+    pub fn property_creatable(&self, name: &Name, prop: u32) -> Result<()> {
+        check_update_property(prop)?;
+        let f = self.exact(name, Which::First)?;
+        self.check_new_property(&f, prop)
+    }
+
+    /// The checks before access rights of an update to `prop`: the object
+    /// is there and has it.
+    pub fn property_target(&self, name: &Name, prop: u32) -> Result<()> {
+        check_update_property(prop)?;
+        let f = self.exact(name, Which::First)?;
+        self.value_of(&f, prop).map(drop)
+    }
+
     fn check_new_property(&self, f: &Found, prop: u32) -> Result<()> {
         check_update_property(prop)?;
-        if prop == property::AUTH_KEYS {
+        if matches!(prop, property::ALIASES | property::ALIAS_OF | property::AUTH_KEYS) {
             return Err(Error::Argument(ArgumentProblem::IllegalProperty, Which::First));
         }
         let c = self.db.lock();
         let exists = c.query_row("SELECT 1 FROM properties WHERE object = ?1 AND property = ?2", params![f.id, prop], |_| Ok(())).optional()?.is_some();
         if exists {
-            return Err(Error::Update { problem: UpdateProblem::NoChange, found: true, which: Which::Second, name: f.name.clone() });
+            return Err(Error::Update { problem: UpdateProblem::NoChange, found: true, which: Which::First, name: f.name.clone() });
         }
         let n: i64 = c.query_row("SELECT COUNT(*) FROM properties WHERE object = ?1", params![f.id], |r| r.get(0))?;
         if n as usize >= MAX_PROPERTIES {
-            return Err(Error::Update { problem: UpdateProblem::ObjectOverflow, found: false, which: Which::Second, name: f.name.clone() });
+            return Err(Error::Update { problem: UpdateProblem::ObjectOverflow, found: false, which: Which::First, name: f.name.clone() });
         }
         Ok(())
     }
@@ -785,7 +847,6 @@ impl Database {
         let f = self.exact(name, Which::First)?;
         match self.value_of(&f, prop)? {
             Value::Group(_) => Err(Error::Property(PropertyProblem::WrongType, f.name)),
-            Value::Item(old) if old == item => Err(Error::Update { problem: UpdateProblem::NoChange, found: true, which: Which::Second, name: f.name }),
             Value::Item(_) => {
                 self.db.lock().execute("UPDATE properties SET item = ?3 WHERE object = ?1 AND property = ?2", params![f.id, prop, item_blob(item)])?;
                 Ok(f.name)
@@ -838,6 +899,7 @@ impl Database {
     pub fn add_member(&self, name: &Name, prop: u32, member: &Name) -> Result<Name> {
         let f = self.group_of(name, prop)?;
         let m = self.complete(member);
+        check_member(&m)?;
         let n = self.db.lock().execute("INSERT OR IGNORE INTO members (object, property, organization, domain, name) VALUES (?1, ?2, ?3, ?4, ?5)", params![f.id, prop, m.organization, m.domain, m.object])?;
         if n == 0 {
             return Err(Error::Update { problem: UpdateProblem::NoChange, found: true, which: Which::Second, name: f.name });
@@ -848,6 +910,7 @@ impl Database {
     pub fn delete_member(&self, name: &Name, prop: u32, member: &Name) -> Result<Name> {
         let f = self.group_of(name, prop)?;
         let m = self.complete(member);
+        check_member(&m)?;
         let n = self.db.lock().execute("DELETE FROM members WHERE object = ?1 AND property = ?2 AND organization = ?3 AND domain = ?4 AND name = ?5", params![f.id, prop, m.organization, m.domain, m.object])?;
         if n == 0 {
             return Err(Error::Update { problem: UpdateProblem::NoChange, found: false, which: Which::Second, name: f.name });
@@ -916,6 +979,60 @@ impl Database {
             c.execute("DELETE FROM acl WHERE scope = ?1 AND list = ?2 AND organization = ?3 AND domain = ?4 AND name = ?5", params![scope.key(), list as i64, m.organization, m.domain, m.object])?
         };
         Ok(n > 0)
+    }
+
+    /// The names an access list admits: its own, or, while it has none,
+    /// those of the list it takes after: the self-control list its
+    /// property's administrators, a property its domain, a domain its
+    /// organization, and reading an organization is open to `*:*:*` (SDS
+    /// 14 `CHReaderImpl.LookupDefaultAccessGroup`).
+    pub fn acl_or_default(&self, scope: &Scope, list: AccessList) -> Result<Vec<Name>> {
+        let own = self.acl(scope, list)?;
+        if !own.is_empty() {
+            return Ok(own);
+        }
+        match (scope, list) {
+            (_, AccessList::SelfControl) => self.acl_or_default(scope, AccessList::Administrators),
+            (Scope::Property(n, _), _) => self.acl_or_default(&Scope::Domain(n.organization.clone(), n.domain.clone()), list),
+            (Scope::Domain(o, _), _) => self.acl_or_default(&Scope::Organization(o.clone()), list),
+            (Scope::Organization(_), AccessList::Read) => Ok(vec![Name::new("*", "*", "*")]),
+            (Scope::Organization(_), AccessList::Administrators) => Ok(Vec::new()),
+        }
+    }
+
+    /// The access-list IsMember procedures: whether `who` is on the list,
+    /// its members looked into for `secondary` (all-ones: not at all).
+    pub fn is_in_acl(&self, scope: &Scope, list: AccessList, secondary: u32, who: &Name) -> Result<bool> {
+        Ok(self.in_group(&self.acl_or_default(scope, list)?, secondary, &self.complete(who), &mut Vec::new()))
+    }
+
+    /// Whether `who` may change property `prop` of `name`: on the
+    /// property's administrators list, or while that is empty an
+    /// administrator of the domain ("After the Domain Administrator sets
+    /// explicit administrative access to a group, all implicit rights are
+    /// canceled": Guide to System Administration Activities, and SDS 14
+    /// `AuthenticateAndCheckAccessRights`). `myself`: changing only their
+    /// own membership, which the self-control list allows too.
+    pub fn may_change_property(&self, who: &Name, name: &Name, prop: u32, myself: bool) -> bool {
+        let n = self.distinguished(name).unwrap_or_else(|| self.complete(name));
+        let scope = Scope::Property(n.clone(), prop);
+        let set = self.acl(&scope, AccessList::Administrators).is_ok_and(|l| !l.is_empty());
+        self.genesis()
+            || if set { self.in_acl(&scope, AccessList::Administrators, who) } else { self.administers(who, &n.organization, &n.domain) }
+            || (myself && self.in_acl(&scope, AccessList::SelfControl, who))
+    }
+
+    /// Whether a property can carry the list: it must be there, and, as
+    /// SDS 14 `CHADCImpl.AddOrDeleteTheMember` has it, reading is
+    /// controlled for domains and organizations only and self control for
+    /// groups only (CallError other).
+    pub fn check_property_list(&self, name: &Name, prop: u32, list: AccessList) -> Result<()> {
+        let value = self.value_of(&self.exact(name, Which::First)?, prop)?;
+        match (list, value) {
+            (AccessList::Administrators, _) | (AccessList::SelfControl, Value::Group(_)) => Ok(()),
+            (AccessList::Read, _) => Err(Error::Other("a property has no read access list".into())),
+            (AccessList::SelfControl, Value::Item(_)) => Err(Error::Other("only a group has a self-control list".into())),
+        }
     }
 
     /// Whether `who` is on an access list: named, matched by a pattern,

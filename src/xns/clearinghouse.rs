@@ -136,16 +136,10 @@ fn admin(dir: &Directory, a: &Agent, n: &Name) -> bool {
     a.name.as_ref().is_some_and(|who| dir.db.administers(who, &n.organization, &n.domain))
 }
 
-/// Whether the agent may change the members of `name`'s group `prop`:
-/// an administrator, one named on the group's administrators list, or
-/// (for themself alone, `myself`) one on its self-control list.
-fn may_change_group(dir: &Directory, a: &Agent, name: &Name, prop: u32, myself: bool) -> bool {
-    if admin(dir, a, name) {
-        return true;
-    }
-    let (Some(who), Some(d)) = (&a.name, dir.db.distinguished(&dir.db.complete(name))) else { return false };
-    let scope = Scope::Property(d, prop);
-    dir.db.in_acl(&scope, AccessList::Administrators, who) || (myself && dir.db.in_acl(&scope, AccessList::SelfControl, who))
+/// Whether the agent may change `name`'s property `prop` (`myself`: only
+/// their own membership of it).
+fn may_change(dir: &Directory, a: &Agent, name: &Name, prop: u32, myself: bool) -> bool {
+    a.name.as_ref().is_some_and(|who| dir.db.may_change_property(who, name, prop, myself))
 }
 
 /// RetrieveItem with a property number from before Services 10 gives the
@@ -412,7 +406,7 @@ fn serve(dir: &Arc<Directory>, procedure: u16, r: &mut Reader) -> Result<Outcome
             let prop = r.long()?;
             let source = r.bulk()?;
             let a = agent!(r);
-            gate!(chs::check_update_property(prop).and_then(|()| db.target(&name)), admin(dir, &a, &name));
+            gate!(db.property_creatable(&name, prop), may_change(dir, &a, &name, prop, false));
             match source {
                 Bulk::Null => result_name(db.add_group(&name, prop, &[])),
                 Bulk::Immediate => {
@@ -431,7 +425,7 @@ fn serve(dir: &Arc<Directory>, procedure: u16, r: &mut Reader) -> Result<Outcome
             let prop = r.long()?;
             let item = r.words()?;
             let a = agent!(r);
-            gate!(chs::check_update_property(prop).and_then(|()| db.target(&name)), admin(dir, &a, &name));
+            gate!(db.property_creatable(&name, prop), may_change(dir, &a, &name, prop, false));
             result_name(db.add_item(&name, prop, &item))
         }
         // DeleteProperty [name, property, agent].
@@ -439,7 +433,7 @@ fn serve(dir: &Arc<Directory>, procedure: u16, r: &mut Reader) -> Result<Outcome
             let name = Name::read(r)?;
             let prop = r.long()?;
             let a = agent!(r);
-            gate!(chs::check_update_property(prop).and_then(|()| db.target(&name)), admin(dir, &a, &name));
+            gate!(chs::check_changeable(prop).and_then(|()| db.property_target(&name, prop)), may_change(dir, &a, &name, prop, false));
             result_name(db.delete_property(&name, prop))
         }
         // ListProperties [pattern, agent] -> distinguishedObject, properties.
@@ -481,7 +475,7 @@ fn serve(dir: &Arc<Directory>, procedure: u16, r: &mut Reader) -> Result<Outcome
             let prop = r.long()?;
             let item = r.words()?;
             let a = agent!(r);
-            gate!(chs::check_update_property(prop).and_then(|()| db.target(&name)), admin(dir, &a, &name));
+            gate!(chs::check_changeable(prop).and_then(|()| db.property_target(&name, prop)), may_change(dir, &a, &name, prop, false));
             result_name(db.change_item(&name, prop, &item))
         }
         // RetrieveMembers [pattern, property, membership, agent] -> distinguishedObject.
@@ -502,8 +496,8 @@ fn serve(dir: &Arc<Directory>, procedure: u16, r: &mut Reader) -> Result<Outcome
             let member = Name::read(r)?;
             let a = agent!(r);
             let myself = a.name.as_ref().is_some_and(|w| w.same(&db.complete(&member)));
-            let pre = chs::check_update_property(prop).and_then(|()| db.target(&name));
-            gate!(pre, may_change_group(dir, &a, &name, prop, myself));
+            let pre = chs::check_member(&member).and_then(|()| db.property_target(&name, prop));
+            gate!(pre, may_change(dir, &a, &name, prop, myself));
             result_name(if procedure == 19 { db.add_member(&name, prop, &member) } else { db.delete_member(&name, prop, &member) })
         }
         // AddSelf, DeleteSelf [name, property, agent].
@@ -511,8 +505,7 @@ fn serve(dir: &Arc<Directory>, procedure: u16, r: &mut Reader) -> Result<Outcome
             let name = Name::read(r)?;
             let prop = r.long()?;
             let a = agent!(r);
-            let pre = chs::check_update_property(prop).and_then(|()| db.target(&name));
-            gate!(pre, a.name.is_some() && may_change_group(dir, &a, &name, prop, true));
+            gate!(db.property_target(&name, prop), may_change(dir, &a, &name, prop, true));
             let Some(me) = a.name.clone() else { return Ok(denied()) };
             result_name(if procedure == 20 { db.add_member(&name, prop, &me) } else { db.delete_member(&name, prop, &me) })
         }
@@ -553,6 +546,9 @@ fn serve_acl(dir: &Directory, procedure: u16, r: &mut Reader) -> Result<Outcome,
         30..=33 => {
             let name = Name::read(r)?;
             let prop = r.long()?;
+            if let Err(e) = chs::check_update_property(prop) {
+                return Ok(error(e));
+            }
             let Some(d) = db.distinguished(&db.complete(&name)) else { return Ok(error(Error::Argument(chs::ArgumentProblem::NoSuchObject, chs::Which::First))) };
             (Scope::Property(d.clone(), prop), d)
         }
@@ -589,7 +585,7 @@ fn serve_acl(dir: &Directory, procedure: u16, r: &mut Reader) -> Result<Outcome,
         }
     };
     Ok(match (kind, member) {
-        (0, _) => match db.acl(&scope, list) {
+        (0, _) => match db.acl_or_default(&scope, list) {
             Ok(v) => {
                 let mut w = Writer::default();
                 if procedure < 38 {
@@ -600,22 +596,35 @@ fn serve_acl(dir: &Directory, procedure: u16, r: &mut Reader) -> Result<Outcome,
             Err(e) => error(e),
         },
         (3, Some(m)) => {
-            let who = db.complete(&m);
+            let is = match db.is_in_acl(&scope, list, secondary.unwrap_or(u32::MAX), &m) {
+                Ok(is) => is,
+                Err(e) => return Ok(error(e)),
+            };
             let mut w = Writer::default();
-            w.bool(db.in_acl(&scope, list, &who) || secondary.is_some_and(|s| s != property::ALL && db.acl(&scope, list).unwrap_or_default().iter().any(|g| db.is_member(g, s, s, &who).is_ok_and(|(b, _)| b))));
+            w.bool(is);
             property_result(&mut w);
             Outcome::Return(w.done())
         }
         (k, Some(m)) => {
+            if let Err(e) = chs::check_member(&m) {
+                return Ok(error(e));
+            }
             let allowed = match &scope {
                 Scope::Organization(o) => a.name.as_ref().is_some_and(|w| db.administers_organization(w, o)),
-                _ => admin(dir, &a, &admin_of) || matches!(&scope, Scope::Property(..)) && a.name.as_ref().is_some_and(|w| db.in_acl(&scope, AccessList::Administrators, w)),
+                Scope::Domain(..) => admin(dir, &a, &admin_of),
+                Scope::Property(n, p) => may_change(dir, &a, n, *p, false),
             };
             if !allowed {
                 return Ok(denied());
             }
+            if let Scope::Property(n, p) = &scope {
+                if let Err(e) = db.check_property_list(n, *p, list) {
+                    return Ok(error(e));
+                }
+            }
             match db.set_acl(&scope, list, &m, k == 1) {
-                Ok(_) => {
+                Ok(false) => error(Error::Update { problem: chs::UpdateProblem::NoChange, found: k == 1, which: chs::Which::Second, name: admin_of }),
+                Ok(true) => {
                     let mut w = Writer::default();
                     property_result(&mut w);
                     Outcome::Return(w.done())
