@@ -12,6 +12,7 @@
 //! [`Ether3::receive`] gives them its packets as 10 Mb frames, and
 //! `PupNet::frame` sends what they answer back here.
 
+use crate::boot_service::requests::{Asker, Outcome};
 use crate::{services, words, Pup3, PupNet, ET_XNS};
 use std::collections::{BTreeSet, HashMap, VecDeque};
 use std::time::{Duration, Instant};
@@ -180,7 +181,10 @@ impl Ether3 {
         let xns = match *packet.get(1)? {
             PUP if packet.len() >= 13 => {
                 let now = self.now();
-                self.pup.as_mut()?.receive(&packet, now);
+                match &mut self.pup {
+                    Some(pup) => drop(pup.receive(&packet, now)),
+                    None => self.unanswered(net, from, &packet),
+                }
                 self.poll(net);
                 None
             }
@@ -195,6 +199,15 @@ impl Ether3 {
             net.count_in(frame.len());
         }
         xns
+    }
+
+    /// A Pup while no Pup service is on: a boot request is recorded.
+    fn unanswered(&self, net: &PupNet, from: u8, packet: &[u16]) {
+        let Some(number) = crate::boot3::requested(packet) else { return };
+        let who = Asker::Pup { net: net.pup_net, host: from };
+        if let Some(line) = self.services.boot_stats.requests.refuse(who, false, number.into(), None, Outcome::ServiceOff) {
+            net.log(line);
+        }
     }
 
     /// A workstation has one of the servers' host numbers: they take others.

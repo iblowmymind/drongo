@@ -15,10 +15,10 @@ fn network(name: &str, on: &[Service]) -> (Arc<Server>, Workstation) {
     let p = crate::prefix::Prefix::open(&d).unwrap();
     crate::genesis::for_tests(&p);
     p.set("Network", "NetHub Address", "127.0.0.1:0").unwrap();
-    let srv = Server::start(p).unwrap();
-    for &s in on {
-        srv.enable_service(s).unwrap();
+    for s in Service::ALL {
+        p.set_active(s, on.contains(&s)).unwrap();
     }
+    let srv = Server::start(p).unwrap();
     let station = srv.attach(name, [0; 6]).unwrap();
     (srv, Workstation { host: 0o105, station })
 }
@@ -107,9 +107,59 @@ fn services_started_after_a_workstation_joined_answer_it() {
     srv.enable_service(Service::Pup).unwrap();
     srv.enable_service(Service::Time).unwrap();
     assert!(w.pup(TIME_REQUEST, TIME_ANSWER, MISC, &[]).is_some());
-    let c = srv.prefix.config.lock();
-    let logged: i64 = c.query_row("SELECT count(*) FROM log WHERE source = 'Time Service' AND message LIKE 'time to 0#105#%'", [], |r| r.get(0)).unwrap();
+    let logged: i64 = srv.prefix.config.lock().query_row("SELECT count(*) FROM log WHERE source = 'Time Service' AND message LIKE 'time to 0#105#%'", [], |r| r.get(0)).unwrap();
     assert_eq!(logged, 1);
+}
+
+/// A machine that gets no boot file stays dark: the server log and the
+/// Manager say why.
+#[test]
+fn a_boot_request_without_a_file_is_kept_with_the_reason() {
+    use crate::boot_service::requests::{Asker, Outcome};
+    const BOOT_FILE_REQUEST: u8 = 0o244;
+    let (srv, mut w) = network("noboot", &[Service::Clearinghouse]);
+    let mut ask = |expected: Outcome, file: Option<&str>| {
+        for _ in 0..2 {
+            let p = Pup { ptype: BOOT_FILE_REQUEST, id: 0o200, dst: PupAddr { net: 0, host: 0, socket: MISC }, src: PupAddr { net: 0, host: w.host, socket: 0o777 }, data: Vec::new() };
+            let mut packet = vec![u16::from(w.host), PUP];
+            packet.extend(words(&make_pup(&p)));
+            w.send(&packet);
+        }
+        let end = Instant::now() + Duration::from_secs(2);
+        loop {
+            let last = srv.boot.stats.requests.newest().into_iter().next();
+            if let Some(r) = last.filter(|r| r.outcome == expected && r.count >= 2) {
+                assert_eq!((r.from, r.xns, r.number, r.file.as_deref()), (Asker::Pup { net: srv.pup_network(), host: 0o105 }, false, 0o200, file));
+                break;
+            }
+            assert!(Instant::now() < end, "{expected:?} was not recorded: {:?}", srv.boot.stats.requests.newest());
+            std::thread::sleep(Duration::from_millis(5));
+        }
+    };
+    ask(Outcome::ServiceOff, None);
+    srv.enable_service(Service::Pup).unwrap();
+    ask(Outcome::ServiceOff, None);
+    srv.enable_service(Service::Boot).unwrap();
+    ask(Outcome::NoMapping, None);
+    srv.boot.merge_entries(crate::boot_service::PROFILE_FILE, &["Key: Alto Boot 200 [Slate]<Boot>NetExec.boot".into()], None).unwrap();
+    srv.reload_boot_profile();
+    ask(Outcome::FileMissing, Some("[Slate]<Boot>NetExec.boot"));
+    let lines: Vec<String> = {
+        let c = srv.prefix.config.lock();
+        let mut q = c.prepare("SELECT message FROM log WHERE source = 'Boot Service' AND message LIKE 'boot file 200 %' ORDER BY id").unwrap();
+        let rows = q.query_map([], |r| r.get(0)).unwrap();
+        rows.map(Result::unwrap).collect()
+    };
+    let who = format!("{:o}#105#", srv.pup_network());
+    assert_eq!(
+        lines,
+        [
+            format!("boot file 200 asked for by {who}: the Boot and Pup Services are not both started"),
+            format!("boot file 200 asked for by {who}: no mapping has that number"),
+            format!("boot file 200 asked for by {who}: [Slate]<Boot>NetExec.boot is not on the File Service"),
+        ],
+        "once each, however often it was asked"
+    );
 }
 
 /// What Pilot 11 does before it can log on: find a Clearinghouse by

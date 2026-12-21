@@ -712,6 +712,8 @@ fn start_pup_services(
         files,
         store,
         stats: s.boot_stats.clone(),
+        xns_on: s.xns_boot,
+        pup_on: s.pup_boot,
         busy: Mutex::new(Vec::new()),
         spp: Mutex::new(HashMap::new()),
         next_id: std::sync::atomic::AtomicU16::new(1),
@@ -882,8 +884,8 @@ pub struct Pup3 {
     next_poll: u64,
     gw_next: u64,
     gw_id: u32,
-    /// The boot server, when Pup boot is on.
-    pub boot: Option<boot3::Boot3>,
+    /// The boot server, which without Pup boot only records requests.
+    pub boot: boot3::Boot3,
 }
 
 impl Pup3 {
@@ -902,23 +904,21 @@ impl Pup3 {
     }
 
     fn start(pup_net: u8, s: services::Services, clock_offset: i64, time_clock_offset: i64, log_store: bool, workstations: &BTreeSet<u8>) -> Self {
-        let boot_cfg = s.pup_boot.then(|| (s.boot_dir.clone(), s.boot_files.clone(), s.shares.clone(), s.boot_stats.clone()));
+        let started = s.pup_boot;
+        let (dir, files, shares, stats) = (s.boot_dir.clone(), s.boot_files.clone(), s.shares.clone(), s.boot_stats.clone());
         let (tx, replies) = channel();
         let (net, _) = start_pup_services(Output::Ethernet3(tx), pup_net, s, clock_offset, time_clock_offset, log_store, workstations);
-        let boot = boot_cfg.map(|(dir, files, shares, stats)| {
-            boot3::Boot3::new(net.ours[0], dir, &files, store::FileStore::new(shares), time_clock_offset)
-                .with_hosts(net.ours.clone())
-                .with_net(pup_net)
-                .with_stats(stats)
-        });
+        let boot = boot3::Boot3::new(net.ours[0], dir, &files, store::FileStore::new(shares), time_clock_offset)
+            .with_hosts(net.ours.clone())
+            .with_net(pup_net)
+            .with_stats(stats)
+            .started(started);
         Self { net, replies, next_poll: 0, gw_next: GATEWAY_INFO_PERIOD_NS, gw_id: 1, boot }
     }
 
     fn drain_boot_log(&mut self) {
-        if let Some(boot) = &mut self.boot {
-            for line in boot.log.drain(..) {
-                self.net.log(line);
-            }
+        for line in self.boot.log.drain(..) {
+            self.net.log(line);
         }
     }
 
@@ -929,7 +929,7 @@ impl Pup3 {
 
     pub fn receive(&mut self, frame: &[u16], now: u64) -> bool {
         self.net.clock.tick();
-        if self.boot.as_mut().is_some_and(|b| b.receive(frame, now)) {
+        if self.boot.receive(frame, now) {
             self.drain_boot_log();
             return true;
         }
@@ -971,7 +971,7 @@ impl Pup3 {
 
     pub fn poll(&mut self, now: u64) -> Option<Vec<u16>> {
         self.net.clock.tick();
-        if let Some(f) = self.boot.as_mut().and_then(|b| b.poll(now)) {
+        if let Some(f) = self.boot.poll(now) {
             self.drain_boot_log();
             return Some(f);
         }
@@ -1000,7 +1000,7 @@ impl Pup3 {
     }
 
     pub fn next_event(&self) -> u64 {
-        self.next_poll.min(self.gw_next).min(self.boot.as_ref().map_or(u64::MAX, boot3::Boot3::next_event))
+        self.next_poll.min(self.gw_next).min(self.boot.next_event())
     }
 }
 

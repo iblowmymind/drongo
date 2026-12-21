@@ -21,6 +21,15 @@ pub enum Asker {
     Pup { net: u8, host: u8 },
 }
 
+impl std::fmt::Display for Asker {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        match self {
+            Asker::Xns(host) => f.write_str(&crate::exec::format::processor(*host)),
+            Asker::Pup { net, host } => write!(f, "{net:o}#{host:o}#"),
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Outcome {
     /// The file went out whole.
@@ -67,11 +76,26 @@ pub struct Requests(Mutex<VecDeque<Request>>);
 
 impl Requests {
     /// Record what became of a request just answered or refused.
-    pub fn note(&self, from: Asker, xns: bool, number: u64, file: Option<&str>, outcome: Outcome) {
-        self.note_at(crate::store::now_unix(), from, xns, number, file, outcome);
+    /// Whether it is a new one, not a repeat.
+    pub fn note(&self, from: Asker, xns: bool, number: u64, file: Option<&str>, outcome: Outcome) -> bool {
+        self.note_at(crate::store::now_unix(), from, xns, number, file, outcome)
     }
 
-    fn note_at(&self, now: i64, from: Asker, xns: bool, number: u64, file: Option<&str>, outcome: Outcome) {
+    /// A request that gets no file: the line for the log, once for all its
+    /// repeats.
+    pub(crate) fn refuse(&self, from: Asker, xns: bool, number: u64, file: Option<&str>, outcome: Outcome) -> Option<String> {
+        let shown = file.unwrap_or("its file");
+        let why = match outcome {
+            Outcome::NoMapping => "no mapping has that number".into(),
+            Outcome::FileMissing => format!("{shown} is not on the File Service"),
+            Outcome::ServiceOff if xns => "the Boot Service is not started".into(),
+            Outcome::ServiceOff => "the Boot and Pup Services are not both started".into(),
+            Outcome::Failed | Outcome::Sent => format!("the machine stopped answering while {shown} was sent"),
+        };
+        self.note(from, xns, number, file, outcome).then(|| format!("boot file {number:o} asked for by {from}: {why}"))
+    }
+
+    fn note_at(&self, now: i64, from: Asker, xns: bool, number: u64, file: Option<&str>, outcome: Outcome) -> bool {
         let mut v = self.0.lock().unwrap_or_else(|p| p.into_inner());
         // Another machine's requests may lie between a repeat and the last.
         let same = v.iter_mut().rev().take_while(|r| now - r.last <= REPEAT).find(|r| (r.from, r.xns, r.number, r.outcome) == (from, xns, number, outcome));
@@ -79,12 +103,13 @@ impl Requests {
             r.last = now;
             r.count += 1;
             v.make_contiguous().sort_by_key(|r| r.last);
-            return;
+            return false;
         }
         if v.len() >= KEPT {
             v.pop_front();
         }
         v.push_back(Request { first: now, last: now, count: 1, from, xns, number, file: file.map(str::to_string), outcome });
+        true
     }
 
     /// The requests kept, newest first.

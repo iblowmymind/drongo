@@ -148,7 +148,7 @@ fn xns_qualified_volumes_resolve_for_pup_boot_and_name_lookup() {
         ..Default::default()
     };
     let mut p = crate::Pup3::new(5, s, 0);
-    assert_eq!(p.boot.as_ref().unwrap().file(0o3113), Some(vec![0xabcd]));
+    assert_eq!(p.boot.file(0o3113), Some(vec![0xabcd]));
     // Pup name lookup for "Cyan" resolves to the short server name.
     let lookup = crate::Pup {
         ptype: 0o220,

@@ -302,8 +302,8 @@ pub struct Services {
     pub pup: bool,
     /// Where network service events are logged: `(source, message)`.
     pub logger: Option<std::sync::Arc<dyn Fn(&str, &str) + Send + Sync>>,
-    /// Where boot requests are counted (List Boot Statistics).
-    pub boot_stats: Option<std::sync::Arc<crate::boot_service::Stats>>,
+    /// Where boot requests are counted (List Boot Statistics) and kept.
+    pub boot_stats: std::sync::Arc<crate::boot_service::Stats>,
     /// When the server started (Unix seconds): the boot time Network
     /// Management reports.
     pub started: i64,
@@ -384,7 +384,7 @@ impl Services {
             mail: None,
             librarian: None,
             adobe: None,
-            boot_stats: None,
+            boot_stats: Default::default(),
             started: 0,
             here: Default::default(),
             pup_net: crate::PUP_NET,

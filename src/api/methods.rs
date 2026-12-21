@@ -1229,11 +1229,11 @@ fn boot_requests(c: &Call) -> Result<Value, Fault> {
     let requests = c.server.boot.stats.requests.newest().into_iter().filter(|r| number.is_none_or(|n| r.number == n) && xns.is_none_or(|x| r.xns == x)).take(limit);
     Ok(requests
         .map(|r| {
-            let (from, name) = match r.from {
-                Asker::Xns(host) => (format::processor(host), registered.name(host)),
-                Asker::Pup { net, host } => (format!("{net:o}#{host:o}#"), None),
+            let name = match r.from {
+                Asker::Xns(host) => registered.name(host),
+                Asker::Pup { .. } => None,
             };
-            json!({"first": r.first, "last": r.last, "count": r.count, "from": from, "name": name, "xns": r.xns, "number": r.number, "file": r.file, "result": r.outcome.code()})
+            json!({"first": r.first, "last": r.last, "count": r.count, "from": r.from.to_string(), "name": name, "xns": r.xns, "number": r.number, "file": r.file, "result": r.outcome.code()})
         })
         .collect())
 }

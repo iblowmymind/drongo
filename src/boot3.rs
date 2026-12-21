@@ -19,6 +19,7 @@
 //! The loader is the folder's `BreathOfLife` file, or the words of
 //! [Indigo]<PupGateway>Calaveras>Private>EtherBoot.mesa.
 
+use crate::boot_service::requests::{Asker, Outcome};
 use crate::store::FileStore;
 use crate::BootFile;
 use std::collections::{BTreeMap, VecDeque};
@@ -62,6 +63,7 @@ const DIRECTORY_BYTES: usize = 532;
 
 /// An EFTP transfer under way.
 struct Eftp {
+    bfn: u16,
     dst: u8,
     dst_net: u8,
     src_host: u8,
@@ -80,7 +82,9 @@ pub struct Boot3 {
     dir: Option<PathBuf>,
     files: BTreeMap<u16, BootFile>,
     store: FileStore,
-    stats: Option<std::sync::Arc<crate::boot_service::Stats>>,
+    stats: std::sync::Arc<crate::boot_service::Stats>,
+    /// Whether requests are answered; they are recorded in any case.
+    on: bool,
     /// Seconds the network's clock runs from the host's: boot file dates
     /// in the host's era are moved by it.
     clock_offset: i64,
@@ -132,6 +136,16 @@ const DEFAULT_BREATH_OF_LIFE: [u16; 254] = [
     0o014623, 0o004644, 0o020634, 0o061004, 0o002000, 0o176764,
 ];
 
+/// The boot file number a Pup asks for.
+pub(crate) fn requested(frame: &[u16]) -> Option<u16> {
+    let number = *frame.get(5)?;
+    match frame[3] & 0xff {
+        MICROCODE_REQUEST => Some(number.wrapping_add(BFI_OFFSET)),
+        BOOT_FILE_REQUEST => Some(number),
+        _ => None,
+    }
+}
+
 impl Boot3 {
     /// The boot server for host `host`: the Pup boot files (`xns` false)
     /// of `files`, found through `store`, and those in `dir`.
@@ -159,7 +173,8 @@ impl Boot3 {
             dir,
             files: by_number,
             store,
-            stats: None,
+            stats: Default::default(),
+            on: true,
             clock_offset,
             pending: VecDeque::new(),
             eftp: None,
@@ -181,8 +196,14 @@ impl Boot3 {
         self
     }
 
-    pub fn with_stats(mut self, stats: Option<std::sync::Arc<crate::boot_service::Stats>>) -> Self {
+    pub fn with_stats(mut self, stats: std::sync::Arc<crate::boot_service::Stats>) -> Self {
         self.stats = stats;
+        self
+    }
+
+    /// Whether the boot server is on.
+    pub fn started(mut self, on: bool) -> Self {
+        self.on = on;
         self
     }
 
@@ -209,6 +230,38 @@ impl Boot3 {
         }
         let b = std::fs::read(p).ok()?;
         Some(b.chunks(2).map(|c| u16::from_be_bytes([c[0], *c.get(1).unwrap_or(&0)])).collect())
+    }
+
+    /// The workstation `host`, on this network unless it says another.
+    fn asker(&self, net: u8, host: u8) -> Asker {
+        Asker::Pup { net: if net == 0 { self.pup_net } else { net }, host }
+    }
+
+    /// The words of the file `who` asks for; if there is none, that is
+    /// recorded.
+    fn find(&mut self, who: Asker, bfn: u16) -> Option<Vec<u16>> {
+        if !self.on {
+            self.settle(who, bfn, Outcome::ServiceOff);
+            return None;
+        }
+        let words = self.file(bfn);
+        self.stats.count(false, u64::from(bfn), words.is_some());
+        if words.is_none() {
+            let mapped = self.files.contains_key(&bfn);
+            self.settle(who, bfn, if mapped { Outcome::FileMissing } else { Outcome::NoMapping });
+        }
+        words
+    }
+
+    /// Record what became of a request.
+    fn settle(&mut self, who: Asker, bfn: u16, outcome: Outcome) {
+        let file = self.files.get(&bfn).map(|f| f.file.as_str());
+        let requests = &self.stats.requests;
+        if outcome == Outcome::Sent {
+            requests.note(who, false, u64::from(bfn), file, outcome);
+        } else if let Some(line) = requests.refuse(who, false, u64::from(bfn), file, outcome) {
+            self.log.push(line);
+        }
     }
 
     /// The boot directory, as the replies' data: for each boot file, its
@@ -291,10 +344,11 @@ impl Boot3 {
         let ptype = frame[3] & 0xff;
         let from = frame[0] as u8;
         let dst_net = (frame[9] >> 8) as u8;
+        let who = self.asker(dst_net, from);
         let socket = [frame[10], frame[11]];
         let to_misc = frame[7] == 0 && frame[8] == MISC_SOCKET;
         match ptype {
-            BOOT_DIRECTORY_REQUEST if to_misc => {
+            BOOT_DIRECTORY_REQUEST if to_misc && self.on => {
                 // A directory longer than one Pup goes out as several
                 // replies, 5 ms apart; the NetExec takes every reply that
                 // comes while it listens.
@@ -307,16 +361,11 @@ impl Boot3 {
                 true
             }
             MICROCODE_REQUEST => {
-                let (id, bfi) = (frame[4], frame[5]);
-                let bfn = bfi.wrapping_add(BFI_OFFSET);
-                let found = self.file(bfn);
-                if let Some(s) = &self.stats {
-                    s.count(false, u64::from(bfn), found.is_some());
-                }
-                let Some(words) = found else {
-                    self.log.push(format!("microcode request for {bfn:o} from {from:o}: no such file"));
-                    return true;
-                };
+                let id = frame[4];
+                let bfn = requested(frame).unwrap_or_default();
+                let Some(words) = self.find(who, bfn) else { return true };
+                // Nothing acknowledges it, so sent is all that is known.
+                self.settle(who, bfn, Outcome::Sent);
                 self.log.push(format!("microcode request for {bfn:o} from {from:o}: {} words", words.len()));
                 self.pending.clear();
                 let body = &words[words.len().min(256)..];
@@ -331,17 +380,10 @@ impl Boot3 {
             }
             BOOT_FILE_REQUEST => {
                 let bfn = frame[5];
-                let found = self.file(bfn);
-                if let Some(s) = &self.stats {
-                    s.count(false, u64::from(bfn), found.is_some());
-                }
-                let Some(words) = found else {
-                    self.log.push(format!("boot file request for {bfn:o} from {from:o}: no such file"));
-                    return true;
-                };
+                let Some(words) = self.find(who, bfn) else { return true };
                 // A repeated request restarts a transfer to the same requester.
                 self.log.push(format!("boot file request for {bfn:o} from {from:o}: {} words", words.len()));
-                self.eftp = Some(Eftp { dst: from, dst_net, src_host, socket, data: words, seq: 0, ending: false, tries: 0 });
+                self.eftp = Some(Eftp { bfn, dst: from, dst_net, src_host, socket, data: words, seq: 0, ending: false, tries: 0 });
                 self.eftp_send(now);
                 true
             }
@@ -352,6 +394,8 @@ impl Boot3 {
                 }
                 if e.ending {
                     self.log.push(format!("boot file sent to {from:o}"));
+                    let bfn = e.bfn;
+                    self.settle(who, bfn, Outcome::Sent);
                     self.eftp = None;
                     self.pending.retain(|p| !p.2);
                 } else {
@@ -385,6 +429,9 @@ impl Boot3 {
 
     /// The next frame due by `now`.
     pub fn poll(&mut self, now: u64) -> Option<Frame> {
+        if !self.on {
+            return None;
+        }
         if now >= self.bol_next {
             if let Some(loader) = &self.bol {
                 self.bol_next = now + BOL_PERIOD_NS;
@@ -400,14 +447,15 @@ impl Boot3 {
             return None;
         }
         let (_, f, eftp) = self.pending.pop_front()?;
-        if let (true, Some(e)) = (eftp, &mut self.eftp) {
+        if let Some(mut e) = eftp.then(|| self.eftp.take()).flatten() {
             // Keep a copy to resend if no acknowledgement comes.
             e.tries += 1;
             if e.tries <= EFTP_TRIES {
                 self.pending.push_back((now + EFTP_RETRY_NS, f.clone(), true));
+                self.eftp = Some(e);
             } else {
-                self.log.push("boot file transfer abandoned".into());
-                self.eftp = None;
+                let (who, bfn) = (self.asker(e.dst_net, e.dst), e.bfn);
+                self.settle(who, bfn, Outcome::Failed);
             }
         }
         Some(f)
@@ -415,6 +463,9 @@ impl Boot3 {
 
     /// When the next frame is due.
     pub fn next_event(&self) -> u64 {
+        if !self.on {
+            return u64::MAX;
+        }
         let bol = if self.bol.is_some() { self.bol_next } else { u64::MAX };
         self.pending.front().map_or(u64::MAX, |p| p.0).min(bol)
     }

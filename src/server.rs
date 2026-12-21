@@ -981,7 +981,7 @@ impl Server {
             mail: on(Service::Mail).then(|| self.mail.clone()),
             librarian: on(Service::Librarian).then(|| self.librarian.clone()),
             adobe: on(Service::Adobe).then(|| self.adobe.clone()),
-            boot_stats: Some(self.boot.stats.clone()),
+            boot_stats: self.boot.stats.clone(),
             started: self.started,
             gateway: Some(Arc::new(Gateway(self.me.clone()))),
             events: Some(Arc::new(Events(self.me.clone()))),
