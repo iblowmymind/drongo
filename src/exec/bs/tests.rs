@@ -81,4 +81,11 @@ fn add_boot_preset_writes_the_presets_keys_into_the_profile_and_replaces_same_nu
     assert!(!text.contains("Old.boot"), "{text}");
     assert!(text.contains("Key: Dorado Boot 10 [IO]<Murray>NetExec.boot"), "{text}");
     assert!(srv.boot.files().iter().any(|f| !f.xns && f.number == 0o10 && f.file == "[IO]<Murray>NetExec.boot"), "{:?}", srv.boot.files());
+    // Files to be supplied are taken from the drawer Boot of a volume asked for.
+    let mut t = Script::typing("boot service\radd boot preset\r8010-netexec\rCyan\ry\r");
+    {
+        let mut s = Session::new(srv.clone(), &mut t, "test".into(), true);
+        s.run();
+    }
+    assert!(srv.boot.files().iter().any(|f| f.xns && f.number == 0xAA00_0018 && f.file == "[Cyan]<Boot>DLion.germ"), "{} {:?}", t.out, srv.boot.files());
 }

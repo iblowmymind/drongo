@@ -14,6 +14,7 @@ use crate::store::Share;
 use crate::xns::courier::Writer;
 use crate::xns::filing::attributes::{self as fa, Attribute};
 use crate::xns::filing::serial;
+use crate::xns::filing::{Fail, InsertionProblem, Relocation};
 use crate::xns::filing::tree::{self, Child, Node, Tree, User, XEROX_EPOCH};
 use serde_json::{json, Value};
 use std::path::PathBuf;
@@ -26,10 +27,14 @@ struct Drawer {
 }
 
 fn open(c: &Call) -> Result<(Drawer, Vec<String>), Fault> {
-    let volume = c.name("volume")?.to_string();
-    let path = c.text("path")?;
+    open_at(c, &c.name("volume")?.to_string(), c.text("path")?, "path")
+}
+
+/// The drawer `path` (the parameter `key`) starts with, and the rest of it.
+fn open_at(c: &Call, volume: &str, path: &str, key: &str) -> Result<(Drawer, Vec<String>), Fault> {
+    let volume = volume.to_string();
     let mut parts = path.split('/').filter(|p| !p.is_empty()).map(str::to_string);
-    let drawer = parts.next().ok_or_else(|| bad("\"path\" must start with a file drawer"))?;
+    let drawer = parts.next().ok_or_else(|| bad(format!("\"{key}\" must start with a file drawer")))?;
     let d = c.server.fs.drawer(&volume, &drawer).map_err(|e| refused(e.to_string()))?.ok_or_else(|| refused(format!("There is no file drawer {drawer}.")))?;
     let tree = Tree::new(vec![Share { server: volume.clone(), volume: d.name.clone(), dir: c.server.fs.drawer_dir(&volume, &d.name) }]);
     Ok((Drawer { tree, volume, drawer: d.name }, parts.collect()))
@@ -55,14 +60,19 @@ fn find(t: &Tree, dir: &Node, part: &str) -> Option<Child> {
 /// The node at `parts` below the drawer, and its entry in its folder
 /// (None for the drawer itself).
 fn walk(d: &Drawer, parts: &[String]) -> Result<(Node, Option<Child>), Fault> {
-    let mut node = Node::In { share: 0, rel: PathBuf::new() };
+    walk_from(&d.tree, 0, parts)
+}
+
+/// `walk` below the drawer `share` of a tree.
+fn walk_from(tree: &Tree, share: usize, parts: &[String]) -> Result<(Node, Option<Child>), Fault> {
+    let mut node = Node::In { share, rel: PathBuf::new() };
     let mut last = None;
     for p in parts {
-        if !d.tree.is_dir(&node) {
+        if !tree.is_dir(&node) {
             return Err(refused(format!("{} is not a folder.", last.as_ref().map_or_else(String::new, |c: &Child| String::from_utf8_lossy(&c.name()).into_owned()))));
         }
-        let c = find(&d.tree, &node, p).ok_or_else(|| refused(format!("There is no file {p}.")))?;
-        node = d.tree.child_node(&node, &c.host).ok_or_else(|| refused(format!("There is no file {p}.")))?;
+        let c = find(tree, &node, p).ok_or_else(|| refused(format!("There is no file {p}.")))?;
+        node = tree.child_node(&node, &c.host).ok_or_else(|| refused(format!("There is no file {p}.")))?;
         last = Some(c);
     }
     Ok((node, last))
@@ -194,8 +204,7 @@ fn store(c: &Call, d: &Drawer, parts: &[String], it: &Item, version: Option<u16>
     Ok((String::from_utf8_lossy(&it.name).into_owned(), made.version.unwrap_or(1)))
 }
 
-fn store_failure(e: &crate::xns::filing::Fail) -> String {
-    use crate::xns::filing::Fail;
+fn store_failure(e: &Fail) -> String {
     match e {
         Fail::Insertion(_) => "A file of that name and version is already there.".into(),
         Fail::Space(_) => "There is no room for it in that drawer.".into(),
@@ -300,83 +309,48 @@ pub fn fs_file_delete(c: &Call) -> Result<Value, Fault> {
     Ok(Value::Null)
 }
 
-fn copy_tree(from: &std::path::Path, to: &std::path::Path) -> std::io::Result<()> {
-    if from.is_dir() {
-        std::fs::create_dir_all(to)?;
-        for e in std::fs::read_dir(from)? {
-            let e = e?;
-            copy_tree(&e.path(), &to.join(e.file_name()))?;
-        }
-        Ok(())
-    } else {
-        std::fs::copy(from, to).map(|_| ())
-    }
-}
-
-/// Open a drawer from an explicit volume name and folder path.
-fn open_at(c: &Call, volume: &str, path: &str) -> Result<(Drawer, Vec<String>), Fault> {
-    let mut parts = path.split('/').filter(|p| !p.is_empty()).map(str::to_string);
-    let drawer = parts.next().ok_or_else(|| bad("\"toPath\" must start with a file drawer"))?;
-    let d = c.server.fs.drawer(volume, &drawer).map_err(|e| refused(e.to_string()))?.ok_or_else(|| refused(format!("There is no file drawer {drawer}.")))?;
-    let tree = Tree::new(vec![Share { server: volume.to_string(), volume: d.name.clone(), dir: c.server.fs.drawer_dir(volume, &d.name) }]);
-    Ok((Drawer { tree, volume: volume.to_string(), drawer: d.name }, parts.collect()))
-}
-
 /// fs.file.move {volume, path, toVolume?, toPath}: move a file or folder
-/// into another folder or drawer without re-uploading its contents.
+/// into another folder or drawer, as Filing's Move does: it keeps its file
+/// ID and everything in it.  Its version stays if that is free there, else
+/// it takes the next, and its dates stay as they were.
 pub fn fs_file_move(c: &Call) -> Result<Value, Fault> {
-    let (src, src_parts) = open(c)?;
-    let (src_node, src_entry) = walk(&src, &src_parts)?;
-    let src_entry = src_entry.ok_or_else(|| refused("A drawer cannot be moved."))?;
-    let to_volume = match c.params.get("toVolume") {
-        None | Some(Value::Null) => src.volume.clone(),
-        Some(_) => c.name("toVolume")?.to_string(),
-    };
-    let to_path = c.text("toPath")?;
-    let (dst, dst_parts) = open_at(c, &to_volume, to_path)?;
-    let (dst_dir, _) = walk(&dst, &dst_parts)?;
-    if !dst.tree.is_dir(&dst_dir) {
+    let (src, parts) = open(c)?;
+    let entry = walk(&src, &parts)?.1.ok_or_else(|| refused("A file drawer cannot be moved."))?;
+    let to_volume = if c.params.get("toVolume").is_none_or(Value::is_null) { src.volume.clone() } else { c.name("toVolume")?.to_string() };
+    let (dst, to_parts) = open_at(c, &to_volume, c.text("toPath")?, "toPath")?;
+    // Both drawers in one tree (one drawer once, so that a folder is
+    // recognised inside itself).
+    let mut shares = src.tree.shares.clone();
+    let same_drawer = src.volume == dst.volume && src.drawer == dst.drawer;
+    if !same_drawer {
+        shares.extend(dst.tree.shares.iter().cloned());
+    }
+    let tree = Tree::new(shares);
+    let (node, _) = walk_from(&tree, 0, &parts)?;
+    let (into, _) = walk_from(&tree, usize::from(!same_drawer), &to_parts)?;
+    let name = entry.name();
+    let shown = String::from_utf8_lossy(&name).into_owned();
+    if !tree.is_dir(&into) {
         return Err(refused("Files can only be moved into a drawer or a folder."));
     }
-    let src_path = &src_entry.path;
-    let dst_dir_path = dst.tree.path(&dst_dir).ok_or_else(|| refused("Destination folder is missing."))?;
-    if src_entry.is_dir && dst_dir_path.starts_with(src_path) {
-        return Err(refused("A folder cannot be moved into itself."));
+    if tree.parent(&node).as_ref() == Some(&into) {
+        return Ok(json!({"name": shown, "version": entry.version()}));
     }
-    let raw_name = src_entry.name();
-    let name = String::from_utf8_lossy(&raw_name).into_owned();
-    if src_path.parent() == Some(dst_dir_path.as_path()) {
-        return Ok(json!({"name": name, "version": src_entry.version()}));
+    let mut keep = Vec::new();
+    if let Some(t) = entry.meta.modified_on.or(Some(entry.mtime)) {
+        keep.push(Attribute { kind: fa::MODIFIED_ON, value: fa::long_value(t) });
     }
-    let siblings = dst.tree.children(&dst_dir);
-    let same: Vec<u16> = siblings.iter().filter(|k| k.name().eq_ignore_ascii_case(&raw_name)).map(Child::version).collect();
-    let old_ver = src_entry.version();
-    let new_ver = if !same.contains(&old_ver) { old_ver } else { same.iter().max().map_or(1, |v| v.saturating_add(1)) };
-    let new_host = dst.tree.new_host_name(&dst_dir, &raw_name, new_ver).ok_or_else(|| refused("Could not pick a destination file name."))?;
-    let dst_node = dst.tree.child_node(&dst_dir, &new_host).ok_or_else(|| refused("Could not locate destination."))?;
-    let dst_path = dst.tree.path(&dst_node).ok_or_else(|| refused("Could not locate destination."))?;
-    if let Err(err) = std::fs::rename(src_path, &dst_path) {
-        // Cross-device rename fallback: copy tree then remove source.
-        if err.kind() == std::io::ErrorKind::CrossesDevices || err.raw_os_error() == Some(18) {
-            copy_tree(src_path, &dst_path).map_err(|e| refused(format!("Cannot move {name}: {e}")))?;
-            let gone = if src_entry.is_dir { std::fs::remove_dir_all(src_path) } else { std::fs::remove_file(src_path) };
-            gone.map_err(|e| refused(format!("Moved {name}, but could not remove the original: {e}")))?;
-        } else {
-            return Err(refused(format!("Cannot move {name}: {err}")));
-        }
+    if let Some(u) = &entry.meta.modified_by {
+        keep.push(Attribute { kind: fa::MODIFIED_BY, value: fa::user_value(u) });
     }
-    if let Some(src_parent) = src.tree.parent(&src_node) {
-        let mut side = src.tree.sidecar(&src_parent);
-        side.remove(&src_entry.host);
-        src.tree.write_sidecar(&src_parent, &side).map_err(|e| refused(e.to_string()))?;
+    if !tree.children(&into).iter().any(|k| k.name().eq_ignore_ascii_case(&name) && k.version() == entry.version()) {
+        keep.push(Attribute { kind: fa::VERSION, value: vec![entry.version()] });
     }
-    let mut meta = src_entry.meta.clone();
-    meta.name = (raw_name != new_host.as_bytes()).then_some(raw_name);
-    meta.version = (new_ver != 1).then_some(new_ver);
-    let rel = dst.tree.rel(&dst_node).map(std::path::Path::to_path_buf).unwrap_or_default();
-    meta.id = Some(tree::hashed_id(&dst.drawer, &rel));
-    meta.seq = Some(siblings.iter().filter_map(|k| k.meta.seq).max().map_or(siblings.len() as u32, |s| s + 1));
-    dst.tree.set_meta(&dst_node, meta).map_err(|e| refused(e.to_string()))?;
-    c.server.log("File Service", &format!("{name} moved from {} on {} to {} on {} from the manager", src.drawer, src.volume, dst.drawer, dst.volume));
-    Ok(json!({"name": name, "version": new_ver}))
+    let moved = crate::exec::remote::filing_over(c.server, Tree::new(tree.shares.clone())).relocate(&node, &into, &keep, Relocation::Move, 0).map_err(|e| match e {
+        Fail::Insertion(InsertionProblem::LoopInHierarchy) => refused("A folder cannot be moved into itself."),
+        other => refused(store_failure(&other)),
+    })?;
+    let version = tree.meta(&moved).version.unwrap_or(1);
+    c.server.log("File Service", &format!("{shown} moved from {} on {} to {} on {} from the manager", src.drawer, src.volume, dst.drawer, dst.volume));
+    Ok(json!({"name": shown, "version": version}))
 }

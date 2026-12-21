@@ -22,6 +22,14 @@ fn the_profiles_section_name_is_not_an_entry_or_a_problem() {
 }
 
 #[test]
+fn a_file_service_path_may_have_spaces_but_a_plain_name_may_not() {
+    let (e, problems) = parse_profile("Key: Dove Boot 25200004040  [Cyan]<Boot Files>Net Exec.boot \rKey: Dove Boot 1 Net Exec.boot\r");
+    assert_eq!(e.iter().map(|e| e.name.as_str()).collect::<Vec<_>>(), ["[Cyan]<Boot Files>Net Exec.boot"]);
+    assert_eq!(problems.len(), 1, "{problems:?}");
+    assert_eq!(parse_profile(&e[0].line()).0, e);
+}
+
+#[test]
 fn starting_reads_the_profile_and_requires_file_service_paths() {
     let d = std::env::temp_dir().join(format!("drongo-bs-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);

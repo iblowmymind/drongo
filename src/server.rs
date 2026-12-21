@@ -1059,7 +1059,7 @@ impl Server {
             pup_boot: on(Service::Boot) && pup,
             xns_boot: on(Service::Boot),
             boot_files: if on(Service::Boot) { self.boot.files() } else { Vec::new() },
-            boot_dir: on(Service::Boot).then(|| self.boot.dir().to_path_buf()),
+            boot_dir: None,
             file_server: on(Service::File) && pup,
             xns_filing: on(Service::File),
             shares: self.volumes(),

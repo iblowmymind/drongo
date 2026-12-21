@@ -5,9 +5,10 @@
 //! into the Boot Service profile as `Key:` entries.
 //!
 //! The catalogue is blocks separated by a blank line: `id label`, then a
-//! row per file, `pup <octal> FILE` or `xns <hex> FILE`.  FILE is in the
-//! working directory (`<Boot>Name`) or on a file volume
-//! (`[Server]<Drawer>Dir>Name`).
+//! row per file, `pup <octal> FILE` or `xns <hex> FILE`.  FILE is a
+//! file of the File Service, `[Volume]<Drawer>Dir>Name`, or `<Boot>Name`,
+//! one to be supplied, in the drawer Boot of a volume chosen when the
+//! preset is added.
 
 use crate::BootFile;
 
@@ -55,8 +56,14 @@ impl Preset {
         }
     }
 
-    /// The preset's files as `Key:` entries of a Boot Service profile.
-    pub fn profile_entries(&self) -> Vec<String> {
+    /// Whether some of its files are to be supplied, in a drawer Boot.
+    pub fn needs_volume(&self) -> bool {
+        self.files.iter().any(|f| f.file.starts_with('<'))
+    }
+
+    /// The preset's files as `Key:` entries of a Boot Service profile;
+    /// `volume` holds the drawer Boot of those to be supplied.
+    pub fn profile_entries(&self, volume: &str) -> Vec<String> {
         self.files
             .iter()
             .map(|f| {
@@ -70,7 +77,7 @@ impl Preset {
                 };
                 // A Pup file of a Pilot machine's preset is still a Pup entry.
                 let hardware = if f.xns == matches!(self.hardware(), "Alto" | "Dolphin" | "Dorado") { if f.xns { "DLion" } else { "Dolphin" } } else { self.hardware() };
-                let name = f.file.strip_prefix("<Boot>").unwrap_or(&f.file);
+                let name = if f.file.starts_with('<') { format!("[{volume}]{}", f.file) } else { f.file.clone() };
                 format!("Key: {hardware} {kind} {:o} {name}", f.number)
             })
             .collect()
@@ -88,10 +95,11 @@ mod tests {
         assert!(presets.len() > 20, "{}", presets.len());
         for p in &presets {
             assert!(!p.files.is_empty(), "{} has no files", p.id);
-            let text = p.profile_entries().join("\n");
+            let text = p.profile_entries("Cyan").join("\n");
             let (entries, problems) = parse_profile(&text);
             assert!(problems.is_empty(), "{}: {problems:?}", p.id);
             assert_eq!(entries.len(), p.files.len(), "{}", p.id);
+            assert!(entries.iter().all(|e| e.name.starts_with('[')), "{}: every file is a File Service path", p.id);
         }
     }
 
@@ -99,9 +107,9 @@ mod tests {
     fn a_dorado_cedar_preset_numbers_its_files_in_octal_on_their_volumes() {
         let p = find("1132-cedar61").unwrap();
         assert_eq!(p.hardware(), "Dorado");
-        let e = p.profile_entries();
+        let e = p.profile_entries("Cyan");
         assert!(e.iter().any(|l| l == "Key: Dorado Boot 10 [IO]<Murray>NetExec.boot"), "{e:?}");
-        let n = find("8010-netexec").unwrap().profile_entries();
-        assert!(n.iter().any(|l| l == "Key: DLion Microcode 25200000000 EtherInitial.db"), "{n:?}");
+        let n = find("8010-netexec").unwrap().profile_entries("Cyan");
+        assert!(n.iter().any(|l| l == "Key: DLion Microcode 25200000000 [Cyan]<Boot>EtherInitial.db"), "{n:?}");
     }
 }

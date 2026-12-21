@@ -483,7 +483,7 @@ fn subtree_bytes(dir: &Path) -> u64 {
 
 /// How `relocate` takes a file to its new place.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Relocation {
+pub(crate) enum Relocation {
     Copy,
     Move,
     /// ChangeAttributes of name or version: the same directory.
@@ -1437,7 +1437,7 @@ impl Service {
     }
 
     /// Move or copy `n` into `dir`, with attributes changed; the new node.
-    fn relocate(&self, n: &Node, dir: &Node, attrs: &[Attribute], how: Relocation, session: u32) -> Result<Node> {
+    pub(crate) fn relocate(&self, n: &Node, dir: &Node, attrs: &[Attribute], how: Relocation, session: u32) -> Result<Node> {
         let copy = how == Relocation::Copy;
         if matches!(dir, Node::Root(_)) || matches!(self.tree.parent(n), Some(Node::Root(_)) | None) {
             return Err(Fail::Access(AccessProblem::AccessRightsInsufficient));

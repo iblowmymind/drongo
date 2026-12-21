@@ -1,27 +1,27 @@
-//! The Boot Service: the files in its database (the server's working
-//! directory, the prefix's `boot/`), the configuration profile that
-//! numbers them, and the statistics List Boot Statistics shows.
+//! The Boot Service: the configuration profile that gives files of the
+//! File Service their boot file numbers, and the statistics List Boot
+//! Statistics shows.
 //!
-//! The profile (`BootService.profile`, as on the Standard Etherboot Files
-//! floppies; one imported from there is merged into the server's own)
-//! has an entry for each file, as the Boot Service booklet gives it:
+//! The profile (`BootService.profile` in the server's working directory,
+//! the prefix's `boot/`) has an entry for each file, in the Boot Service
+//! booklet's form:
 //!
 //! ```text
 //! -- comment
-//! Key: DLion Germ 25200000030 DLion.germ
+//! Key: DLion Germ 25200000030 [Cyan]<Boot>DLion.germ
 //! ```
 //!
 //! type of hardware, type of file (Microcode, Germ or Boot), the boot file
-//! number in octal, and the file's name.  It is read each time the service
-//! starts; an entry with a bad field, or whose file is not in the working
-//! directory, is left out with a message in the server log.
+//! number in octal, and the file: `[Volume]<Drawer>Folder>Name`, found when
+//! a machine asks for it.  It is read each time the service starts; an
+//! entry with a bad field, or whose file is a plain name (a Services boot
+//! server keeps its files in its working directory; Drongo does not), is
+//! left out with a message in the server log.
 //!
 //! Drongo adds hardware types for the Pup boot server: `Alto`, `Dolphin`
 //! and `Dorado` entries are EFTP boot files, numbered in octal as Alto
-//! boot files are (`Key: Alto Boot 10 NetExec.boot`).  A file name may
-//! also name a file on a file volume, `[Server]<Drawer>Dir>Name`, found
-//! when a machine asks for it; Add Boot Preset writes such entries from
-//! the catalogue in `presets/`.
+//! boot files are (`Key: Alto Boot 10 [IO]<Murray>NetExec.boot`).  Add
+//! Boot Preset writes entries from the catalogue in `presets/`.
 
 pub mod presets;
 
@@ -33,8 +33,8 @@ use std::sync::Mutex;
 
 /// The name of the server's own profile, in its working directory.
 pub const PROFILE_FILE: &str = "BootService.profile";
-/// The largest boot file the management API puts in the working directory.
-pub const MAX_BOOT_FILE: usize = 16 << 20;
+/// The largest file put in the working directory.
+const MAX_BOOT_FILE: usize = 16 << 20;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum FileType {
@@ -84,11 +84,21 @@ pub fn parse_profile(text: &str) -> (Vec<Entry>, Vec<String>) {
             problems.push(format!("Invalid profile entry: {line}"));
             continue;
         };
-        let f: Vec<&str> = rest.split_whitespace().collect();
-        let [hardware, file_type, number, name] = f[..] else {
+        let mut rest = rest.trim();
+        let mut field = || {
+            let (f, after) = rest.split_once(char::is_whitespace)?;
+            rest = after.trim_start();
+            Some(f)
+        };
+        // A path of the File Service may have spaces in it.
+        let (Some(hardware), Some(file_type), Some(number), name) = (field(), field(), field(), rest) else {
             problems.push(format!("Invalid profile entry: {line}"));
             continue;
         };
+        if name.is_empty() || (name.contains(char::is_whitespace) && !name.starts_with(['[', '<'])) {
+            problems.push(format!("Invalid profile entry: {line}"));
+            continue;
+        }
         let hardware = hardware.trim_end_matches(':');
         let xns = if let Some(h) = XNS_HARDWARE.iter().find(|h| h.eq_ignore_ascii_case(hardware)) {
             Some((true, *h))

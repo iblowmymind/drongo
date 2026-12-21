@@ -388,6 +388,25 @@ fn files_are_fetched_stored_renamed_and_deleted_as_they_are_or_as_pc_file_access
     ok(call(&s, &admin, "fs.file.put", json!({"volume": "Vol", "path": "Ada/Dest", "name": "VerTest.txt", "data": base64(b"other3"), "version": 3})));
     let mv2 = ok(call(&s, &admin, "fs.file.move", json!({"volume": "Vol", "path": "Ada/VerTest.txt!3", "toPath": "Ada/Dest"})));
     assert_eq!(mv2["version"], 6, "{mv2}");
+    // A moved folder keeps its contents, its file ID and its dates, in
+    // another drawer too, as Filing's Move does.
+    let drawer = json!({"volume": "Vol", "name": "Bea", "owner": "Babbage"});
+    assert!(call(&s, &admin, "fs.drawer.add", drawer).get("error").is_none());
+    let find = |list: Value, name: &str| list.as_array().unwrap().iter().find(|f| f["name"] == name).cloned().unwrap_or_default();
+    let id = |drawer: &str| {
+        use crate::xns::filing::tree::{Node, Tree};
+        let t = Tree::new(vec![crate::store::Share { server: String::new(), volume: drawer.into(), dir: s.fs.drawer_dir("Vol:Drongo:Xerox", drawer) }]);
+        t.file_id(&Node::In { share: 0, rel: "Dest".into() })
+    };
+    let (before, its_id) = (find(browse("Ada"), "Dest"), id("Ada"));
+    ok(call(&s, &admin, "fs.file.move", json!({"volume": "Vol", "path": "Ada/Dest", "toPath": "Bea"})));
+    let after = find(browse("Bea"), "Dest");
+    assert_eq!((id("Bea"), &after["modifiedOn"]), (its_id, &before["modifiedOn"]), "{after}");
+    assert_eq!(browse("Bea/Dest").as_array().unwrap().len(), 3);
+    assert!(browse("Ada").as_array().unwrap().iter().all(|f| f["name"] != "Dest"));
+    ok(call(&s, &admin, "fs.folder.add", json!({"volume": "Vol", "path": "Bea/Dest", "name": "Inner"})));
+    let r = call(&s, &admin, "fs.file.move", json!({"volume": "Vol", "path": "Bea/Dest", "toPath": "Bea/Dest/Inner"}));
+    assert_eq!(r["error"]["message"], "A folder cannot be moved into itself.");
 
     // Read tokens only read; what is not a PC File Access file is refused.
     assert_eq!(call(&s, &reader, "fs.file.delete", json!({"volume": "Vol", "path": "Ada/Plans"}))["error"]["code"], methods::FORBIDDEN);
@@ -421,7 +440,6 @@ fn printers_fonts_boot_files_and_mail_are_managed_with_base64_payloads() {
     let r = call(&s, &admin, "boot.number.set", json!({"hardware": "Dorado", "type": "Boot", "number": 0o10010, "file": "[Cyan]<Top>AltoMesaDorado.eb"}));
     assert!(r.get("error").is_none(), "{r}");
     let files = call(&s, &admin, "boot.files", Value::Null);
-    assert_eq!(files["result"]["files"], json!([]));
     let entry = files["result"]["profile"].as_array().unwrap().iter().find(|e| e["name"] == "[Cyan]<Top>AltoMesaDorado.eb").unwrap();
     assert_eq!((&entry["here"], &entry["size"]), (&json!(true), &json!(4)), "{entry}");
     assert_eq!(call(&s, &admin, "boot.file.put", json!({"name": "Old.boot", "data": ""}))["error"]["code"], methods::NO_METHOD);

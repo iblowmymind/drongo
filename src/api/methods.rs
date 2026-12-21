@@ -1095,7 +1095,7 @@ fn boot_files(c: &Call) -> Result<Value, Fault> {
             json!({"number": e.number, "xns": e.xns, "name": e.name, "hardware": e.hardware, "type": e.line().split_whitespace().nth(2), "here": resolved.is_some(), "size": size})
         })
         .collect();
-    Ok(json!({"files": [], "profile": profile}))
+    Ok(json!({"profile": profile}))
 }
 
 fn boot_statistics(c: &Call) -> Result<Value, Fault> {
