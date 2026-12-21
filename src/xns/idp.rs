@@ -20,8 +20,12 @@ impl Default for Here {
 pub const HEADER: usize = 30;
 /// Packet types (XSIS 028112 3.2).
 pub const ROUTING: u8 = 1;
+pub const ERROR: u8 = 3;
 pub const PEX: u8 = 4;
 pub const SPP: u8 = 5;
+/// The Error Protocol's number for a packet to a socket nobody has
+/// (XSIS 028112, section 6).
+pub const NO_SOCKET: u16 = 2;
 /// The IDP bound on a whole packet, header included.
 pub const MAX_PACKET: usize = 576;
 
@@ -91,6 +95,12 @@ pub fn reply(req: &Packet, here: Here, ptype: u8, fill_net: bool, body: &[u8]) -
     let net = if fill_net && req.dst.net == [0; 4] { here.net } else { req.dst.net };
     let src = Addr { net, host: here.host, socket: req.dst.socket };
     build(ptype, req.src, src, body)
+}
+
+/// An Error packet's error number, and the start of the packet it is about.
+pub fn error<'a>(p: &Packet<'a>) -> Option<(u16, Packet<'a>)> {
+    let number = u16::from_be_bytes([*p.data.first()?, *p.data.get(1)?]);
+    Some((number, Packet::parse(p.data.get(4..)?)?))
 }
 
 #[cfg(test)]

@@ -17,6 +17,27 @@ fn xns() -> Xns {
     Xns::for_services(&s).unwrap()
 }
 
+/// A network the services send on, and what they sent.
+fn network() -> (crate::PupNet, std::sync::mpsc::Receiver<Vec<u8>>) {
+    let (tx, rx) = std::sync::mpsc::channel();
+    let here = idp::Here { net: [0, 0, 0, 1], host: crate::SERVER_MAC };
+    let net = crate::PupNet {
+        clock: crate::clock::RunClock::default(),
+        gone: std::sync::atomic::AtomicBool::new(false),
+        out: crate::Output::Ethernet10(tx),
+        pup_net: crate::PUP_NET,
+        here,
+        ours: vec![1],
+        st: std::sync::Mutex::new(crate::NetState::default()),
+        logger: None,
+        router: None,
+        zone: None,
+        stats: None,
+        wire3: Mutex::default(),
+    };
+    (net, rx)
+}
+
 #[test]
 fn the_expanding_ring_broadcast_finds_this_server() {
     let x = xns();
@@ -236,22 +257,7 @@ fn a_color_printers_clearinghouse_entry_says_it_has_color_and_a_black_only_ones_
 #[test]
 fn nsinstaller_pre_1986_spp_establish_and_auth_v2_succeeds() {
     let x = xns();
-    let (tx, _rx) = std::sync::mpsc::channel();
-    let here = idp::Here { net: [0, 0, 0, 1], host: crate::SERVER_MAC };
-    let net = crate::PupNet {
-        clock: crate::clock::RunClock::default(),
-        gone: std::sync::atomic::AtomicBool::new(false),
-        out: crate::Output::Ethernet10(tx),
-        pup_net: crate::PUP_NET,
-        here,
-        ours: vec![1],
-        st: std::sync::Mutex::new(crate::NetState::default()),
-        logger: None,
-        router: None,
-        zone: None,
-        stats: None,
-        wire3: Default::default(),
-    };
+    let (net, _sent) = network();
     // 1. Expedited Courier call on socket 20 (CHS v3 proc 0) and 21 (Auth v2 proc 0).
     let exp_ch = x.expedited(CLEARINGHOUSE_SOCKET, ws(), &Writer::default().long(1).word(courier::PEX_EXPEDITED_COURIER).word(3).word(3).word(0).word(1).long(2).word(3).word(0).done()).unwrap();
     assert_eq!(exp_ch.len(), 28, "10-byte PEX header + 4-byte return + 14-byte address list");
@@ -280,4 +286,51 @@ fn nsinstaller_pre_1986_spp_establish_and_auth_v2_succeeds() {
     let out = x.spp(&net, &Packet::parse(&call_pkt).unwrap());
     let data: Vec<u8> = out.iter().flat_map(|r| header(r).6).collect();
     assert_eq!(data, vec![0, 3, 0, 3, 0, 2, 0, 1, 0, 1], "Auth v2 CheckSimpleCredentials returns ok TRUE");
+}
+
+/// Open a connection with the workstation's ID `theirs`; the answer's
+/// connection ID.
+fn open(x: &Xns, net: &crate::PupNet, theirs: u16) -> Option<u16> {
+    let opening = from_ws(0xc0, 0, (theirs, 0), 0, 0, 4, &[]);
+    let out = x.spp(net, &Packet::parse(&opening).unwrap());
+    out.first().and_then(|a| spp::ids(&Packet::parse(a)?)).map(|(mine, _)| mine)
+}
+
+/// An emulated workstation that starts again counts its connection IDs
+/// from the same place.
+#[test]
+fn a_restarted_workstation_opens_a_connection_it_had_before() {
+    let x = xns();
+    let (net, _sent) = network();
+    let first = open(&x, &net, 0x2222).unwrap();
+    assert_eq!(open(&x, &net, 0x2222), Some(first), "an open sent twice is one connection");
+    let versions = [0, 3, 0, 3];
+    x.spp(&net, &Packet::parse(&from_ws(0, 0, (0x2222, first), 0, 0, 4, &versions)).unwrap());
+    let second = open(&x, &net, 0x2222).unwrap();
+    assert_ne!(second, first);
+    let out = x.spp(&net, &Packet::parse(&from_ws(0, 0, (0x2222, second), 0, 0, 4, &versions)).unwrap());
+    assert_eq!(header(&out[0]).6, versions, "the new connection starts from the beginning");
+}
+
+#[test]
+fn a_connection_ends_when_the_workstation_says_it_has_no_such_socket() {
+    let x = xns();
+    let (net, _sent) = network();
+    let mine = open(&x, &net, 0x2222).unwrap();
+    let us = Addr { net: [0, 0, 0, 1], host: crate::SERVER_MAC, socket: 5 };
+    let report = |number: u8, mine: u16| {
+        let mut ours = vec![0, 0];
+        for w in [mine, 0x2222, 0, 0, 7] {
+            ours.extend_from_slice(&w.to_be_bytes());
+        }
+        let mut body = vec![0, number, 0, 0];
+        body.extend(idp::build(idp::SPP, ws(), us, &ours));
+        let mut frame = vec![0; 14];
+        frame.extend(idp::build(idp::ERROR, us, ws(), &body));
+        assert!(x.receive(&net, &frame));
+        x.conns.lock().unwrap().len()
+    };
+    assert_eq!(report(1, mine), 1, "a bad checksum there is not the end of it");
+    assert_eq!(report(2, mine ^ 2), 1, "nor is an older connection's packet");
+    assert_eq!(report(2, mine), 0);
 }

@@ -671,7 +671,25 @@ impl Xns {
                 }
                 true
             }
+            (idp::ERROR, COURIER_SOCKET) => {
+                self.refused(net, &p);
+                true
+            }
             _ => false,
+        }
+    }
+
+    /// An Error packet: a workstation without the socket a connection of
+    /// ours goes to has no such connection any more.
+    fn refused(&self, net: &PupNet, p: &Packet) {
+        let Some((idp::NO_SOCKET, about)) = idp::error(p) else { return };
+        let Some((mine, theirs)) = (about.ptype == idp::SPP).then(|| spp::ids(&about)).flatten() else { return };
+        let mut conns = self.conns.lock().unwrap();
+        let key = (about.dst, theirs);
+        if conns.get(&key).is_some_and(|c| c.mine() == mine) {
+            if let Some(c) = conns.remove(&key) {
+                net.log(ended_connection(&c, "gone at the workstation", net.clock.now()));
+            }
         }
     }
 
@@ -693,6 +711,13 @@ impl Xns {
         let mut conns = self.conns.lock().unwrap();
         let src_addr = Addr { net: if p.src.net == [0; 4] { net.here.net } else { p.src.net }, ..p.src };
         let key = (src_addr, theirs);
+        // A workstation started again may choose the same socket and
+        // connection ID: its old connection would swallow the open.
+        if spp::opens(p) && conns.get(&key).is_some_and(spp::Connection::established) {
+            if let Some(c) = conns.remove(&key) {
+                net.log(ended_connection(&c, "opened again by the workstation", now));
+            }
+        }
         let c = match conns.entry(key) {
             Entry::Occupied(e) => e.into_mut(),
             Entry::Vacant(_) if mine != 0 => return Vec::new(),

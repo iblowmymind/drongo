@@ -116,6 +116,8 @@ pub struct Connection<C: Client> {
     alloc: u16,
     queue: VecDeque<Pending>,
     state: State,
+    /// The workstation has used our connection ID.
+    established: bool,
     last_heard: Duration,
     last_sent: Duration,
     opened: Duration,
@@ -154,12 +156,24 @@ impl<C: Client> Connection<C> {
             alloc: 0,
             queue: VecDeque::new(),
             state: State::Open,
+            established: false,
             last_heard: now,
             last_sent: now,
             opened: now,
             counts: Counts::default(),
             client,
         })
+    }
+
+    /// Whether the workstation has used our connection ID, which it does
+    /// from then on.
+    pub fn established(&self) -> bool {
+        self.established
+    }
+
+    /// Our connection ID.
+    pub fn mine(&self) -> u16 {
+        self.mine
     }
 
     pub fn closed(&self) -> bool {
@@ -257,6 +271,7 @@ impl<C: Client> Connection<C> {
             return Vec::new();
         }
         self.last_heard = now;
+        self.established |= dst_id == self.mine;
         if !before(ack, self.acked) {
             self.acked = ack;
             self.alloc = alloc;
@@ -324,6 +339,12 @@ impl<C: Client> Connection<C> {
 pub fn ids(pkt: &Packet) -> Option<(u16, u16)> {
     let h = pkt.data.get(..HEADER)?;
     Some((u16::from_be_bytes([h[2], h[3]]), u16::from_be_bytes([h[4], h[5]])))
+}
+
+/// Whether a packet opens a connection: it is the first, and carries no
+/// connection ID of ours.
+pub fn opens(pkt: &Packet) -> bool {
+    ids(pkt).is_some_and(|(_, ours)| ours == 0) && pkt.data.get(6..8) == Some(&[0, 0])
 }
 
 #[cfg(test)]
