@@ -855,50 +855,50 @@ NSFileCourierClientImpl8.22	ServicesBaseConfig	todo	module read: Filing 4 client
 NSFileCourierClientImpl8.4	ServicesBaseConfig	todo	module read: Filing 4 client side for an older server (fallback order not traced); Drongo's client tries Filing 5, then 4
 NSFileCourierClientImpl8.23	ServicesBaseConfig	todo	module read: Filing 4 client side for an older server (fallback order not traced); Drongo's client tries Filing 5, then 4
 NSFileCourierClientImpl8.24	ServicesBaseConfig	todo	module read: Filing 4 client side for an older server (fallback order not traced); Drongo's client tries Filing 5, then 4
-SerializedFile4Impl.0	ServicesBaseConfig	todo	module read: serialized-file reading/writing for an older format; Drongo reads and writes serialized-file versions 2 and 3 (xns/filing serial tests)
-SerializedFile4Impl.7	ServicesBaseConfig	todo	module read: serialized-file reading/writing for an older format; Drongo reads and writes serialized-file versions 2 and 3 (xns/filing serial tests)
-SerializedFile4Impl.8	ServicesBaseConfig	todo	module read: serialized-file reading/writing for an older format; Drongo reads and writes serialized-file versions 2 and 3 (xns/filing serial tests)
-SerializedFile4Impl.1	ServicesBaseConfig	todo	module read: serialized-file reading/writing for an older format; Drongo reads and writes serialized-file versions 2 and 3 (xns/filing serial tests)
-SerializedFile4Impl.2	ServicesBaseConfig	todo	module read: serialized-file reading/writing for an older format; Drongo reads and writes serialized-file versions 2 and 3 (xns/filing serial tests)
-SerializedFile4Impl.11	ServicesBaseConfig	todo	module read: serialized-file reading/writing for an older format; Drongo reads and writes serialized-file versions 2 and 3 (xns/filing serial tests)
-SerializedFile4Impl.9	ServicesBaseConfig	todo	module read: serialized-file reading/writing for an older format; Drongo reads and writes serialized-file versions 2 and 3 (xns/filing serial tests)
-SerializedFile4Impl.10	ServicesBaseConfig	todo	module read: serialized-file reading/writing for an older format; Drongo reads and writes serialized-file versions 2 and 3 (xns/filing serial tests)
-SerializedFile4Impl.3	ServicesBaseConfig	todo	module read: serialized-file reading/writing for an older format; Drongo reads and writes serialized-file versions 2 and 3 (xns/filing serial tests)
-SerializedFile4Impl.4	ServicesBaseConfig	todo	module read: serialized-file reading/writing for an older format; Drongo reads and writes serialized-file versions 2 and 3 (xns/filing serial tests)
-SerializedFile4Impl.5	ServicesBaseConfig	todo	module read: serialized-file reading/writing for an older format; Drongo reads and writes serialized-file versions 2 and 3 (xns/filing serial tests)
-SerializedFile4Impl.6	ServicesBaseConfig	todo	module read: serialized-file reading/writing for an older format; Drongo reads and writes serialized-file versions 2 and 3 (xns/filing serial tests)
-SerializedFile5Impl.0	ServicesBaseConfig	todo	module read: serialized-file format, as above
-SerializedFile5Impl.5	ServicesBaseConfig	todo	module read: serialized-file format, as above
-SerializedFile5Impl.3	ServicesBaseConfig	todo	module read: serialized-file format, as above
-SerializedFile5Impl.6	ServicesBaseConfig	todo	module read: serialized-file format, as above
-SerializedFile5Impl.11	ServicesBaseConfig	todo	module read: serialized-file format, as above
-SerializedFile5Impl.12	ServicesBaseConfig	todo	module read: serialized-file format, as above
-SerializedFile5Impl.1	ServicesBaseConfig	todo	module read: serialized-file format, as above
-SerializedFile5Impl.7	ServicesBaseConfig	todo	module read: serialized-file format, as above
-SerializedFile5Impl.8	ServicesBaseConfig	todo	module read: serialized-file format, as above
-SerializedFile5Impl.9	ServicesBaseConfig	todo	module read: serialized-file format, as above
-SerializedFile5Impl.10	ServicesBaseConfig	todo	module read: serialized-file format, as above
-SerializedFile5Impl.2	ServicesBaseConfig	todo	module read: serialized-file format, as above
-SerializedFile5Impl.4	ServicesBaseConfig	todo	module read: serialized-file format, as above
-SerializedFile5Impl.13	ServicesBaseConfig	todo	module read: serialized-file format, as above
-SerializedFile8Impl.0	ServicesBaseConfig	todo	module read: serialized-file format, as above
-SerializedFile8Impl.4	ServicesBaseConfig	todo	module read: serialized-file format, as above
-SerializedFile8Impl.6	ServicesBaseConfig	todo	module read: serialized-file format, as above
-SerializedFile8Impl.7	ServicesBaseConfig	todo	module read: serialized-file format, as above
-SerializedFile8Impl.3	ServicesBaseConfig	todo	module read: serialized-file format, as above
-SerializedFile8Impl.13	ServicesBaseConfig	todo	module read: serialized-file format, as above
-SerializedFile8Impl.10	ServicesBaseConfig	todo	module read: serialized-file format, as above
-SerializedFile8Impl.11	ServicesBaseConfig	todo	module read: serialized-file format, as above
-SerializedFile8Impl.12	ServicesBaseConfig	todo	module read: serialized-file format, as above
-SerializedFile8Impl.5	ServicesBaseConfig	todo	module read: serialized-file format, as above
-SerializedFile8Impl.9	ServicesBaseConfig	todo	module read: serialized-file format, as above
-SerializedFile8Impl.2	ServicesBaseConfig	todo	module read: serialized-file format, as above
-SerializedFile8Impl.8	ServicesBaseConfig	todo	module read: serialized-file format, as above
-SerializedFile8Impl.1	ServicesBaseConfig	todo	module read: serialized-file format, as above
-SerializedFile8Impl.14	ServicesBaseConfig	todo	module read: serialized-file format, as above
-SerializedFile8Impl.15	ServicesBaseConfig	todo	module read: serialized-file format, as above
-SerializedFile8Impl.16	ServicesBaseConfig	todo	module read: serialized-file format, as above
-SerializedFile8Impl.17	ServicesBaseConfig	todo	module read: serialized-file format, as above
+SerializedFile4Impl.0	ServicesBaseConfig	glue	sets the choice of 4
+SerializedFile4Impl.7	ServicesBaseConfig	differs	writes a leader page, name, type and sizes for Pilot's file scavenger, before a file's content; Drongo keeps files in the host's file system
+SerializedFile4Impl.8	ServicesBaseConfig	differs	reads version 100000's attributes, a fixed record of 82 words, to a list; not read in Drongo
+SerializedFile4Impl.1	ServicesBaseConfig	differs	the description of that record, 82 words with strings after it; not read in Drongo
+SerializedFile4Impl.2	ServicesBaseConfig	differs	that record's fields as attributes: volume, name, creation, isDirectory, file name, type, version, and the extended 4346 to 4351; not read in Drongo
+SerializedFile4Impl.11	ServicesBaseConfig	glue	adds one attribute to 2's list
+SerializedFile4Impl.9	ServicesBaseConfig	differs	reads version 100000's content, one or more parts, a file of type 4366 told by its number; not read in Drongo
+SerializedFile4Impl.10	ServicesBaseConfig	glue	the count of parts, a step of 9
+SerializedFile4Impl.3	ServicesBaseConfig	differs	a list of user names of five words in version 100000's record; not read in Drongo
+SerializedFile4Impl.4	ServicesBaseConfig	differs	an ordering of three words in version 100000's record; not read in Drongo
+SerializedFile4Impl.5	ServicesBaseConfig	match	a file type from before the assigned ones as it is, 4096, 4099, 4100 and 4103 becoming 0 to 3: only needed for version 100000, whose types never reach Drongo
+SerializedFile4Impl.6	ServicesBaseConfig	differs	an old ordering's key to an attribute, unknown ones to the default ordering; not read in Drongo
+SerializedFile5Impl.0	ServicesBaseConfig	differs	registers version 100000, written before Filing 4; Drongo reads 2 and 3 only, as SDS check_serialize_version names no other
+SerializedFile5Impl.5	ServicesBaseConfig	differs	the old Deserialize for a program on the server, for versions 2 and 100000; Drongo's Service procedure 16 reads version 2 only of these
+SerializedFile5Impl.3	ServicesBaseConfig	differs	checks add access, that isTemporary fits, and the version, another being formatIncorrect; serial::make_from reads any number but 2 as version 3, as SDS does after logging it
+SerializedFile5Impl.6	ServicesBaseConfig	glue	gives back 5's buffer
+SerializedFile5Impl.11	ServicesBaseConfig	glue	marks the old stream wrong when it breaks off
+SerializedFile5Impl.12	ServicesBaseConfig	match	the version's two words at the start: In::long in make_from
+SerializedFile5Impl.1	ServicesBaseConfig	differs	makes one file of a version 2 or 100000 tree; of version 100000 nothing is read in Drongo
+SerializedFile5Impl.7	ServicesBaseConfig	glue	frees the attributes 1 read
+SerializedFile5Impl.8	ServicesBaseConfig	match	makes the file of 1 in the directory or loose: Service::create
+SerializedFile5Impl.9	ServicesBaseConfig	differs	reads its attributes in the form of its version; the fixed record of version 100000 is not read in Drongo
+SerializedFile5Impl.10	ServicesBaseConfig	match	the number of children after a file's content: the last word serial::make reads
+SerializedFile5Impl.2	ServicesBaseConfig	differs	before the top file: its name and version not there yet, its position, its size within the volume and the directory; Drongo looks once the stream has landed, room and subtree_room for its size and Service::create for the name
+SerializedFile5Impl.4	ServicesBaseConfig	glue	puts the made tree in its directory, running 13
+SerializedFile5Impl.13	ServicesBaseConfig	differs	puts it in, once more if the directory changed under it; serial::make makes the tree in place
+SerializedFile8Impl.0	ServicesBaseConfig	match	registers version 2 for reading: serial::Version::Two, read by make_from
+SerializedFile8Impl.4	ServicesBaseConfig	differs	reads a version 2 file's content into the new file, several segments for a file of segments; serial::make takes the whole as one content, which goes out again word for word
+SerializedFile8Impl.6	ServicesBaseConfig	differs	reads a table of a file of segments: count, sizes, filled to a page; kept as part of the content by serial::make
+SerializedFile8Impl.7	ServicesBaseConfig	glue	the table's count, a step of 6
+SerializedFile8Impl.3	ServicesBaseConfig	match	reads a content stream 16 pages at a time and cuts it at the last byte that counts: In::content into the Spool, then the significant word
+SerializedFile8Impl.13	ServicesBaseConfig	glue	gives the buffer back after 3
+SerializedFile8Impl.10	ServicesBaseConfig	match	the next words of a content stream within its segment: In::content's read_exact
+SerializedFile8Impl.11	ServicesBaseConfig	glue	marks a version 2 content stream wrong when reading breaks off
+SerializedFile8Impl.12	ServicesBaseConfig	match	the end of a version 2 content: no more segments and a word 0 or 1 for the last byte; serial::make takes any word but 0 as 1
+SerializedFile8Impl.5	ServicesBaseConfig	differs	one segment's place and size in a file of segments; Drongo's files have one content
+SerializedFile8Impl.9	ServicesBaseConfig	differs	a segment's size with its last byte, not whole pages being formatIncorrect; serial::make does not look inside the content
+SerializedFile8Impl.2	ServicesBaseConfig	differs	passes over the fill after a table of segments; serial::make keeps it with the content
+SerializedFile8Impl.8	ServicesBaseConfig	glue	the words of fill, a step of 2
+SerializedFile8Impl.1	ServicesBaseConfig	differs	makes one file of a version 2 tree and its children, a directory if any attribute only directories have is there, and formatIncorrect for a file with children; serial::make goes by isDirectory alone and passes such children over, as SDS deserialize_data_file
+SerializedFile8Impl.14	ServicesBaseConfig	glue	frees a version 2 file's attributes
+SerializedFile8Impl.15	ServicesBaseConfig	match	makes the file, inside the directory at the top or loose further down, and gives its handle: Service::create from serial::make
+SerializedFile8Impl.16	ServicesBaseConfig	match	reads a version 2 file's attributes in Filing 4's form: In::attributes and from_v4
+SerializedFile8Impl.17	ServicesBaseConfig	match	the count of a version 2 file's children, with the catch phrases that delete a half-made child: serial::make reads n; deserialize_file has read the whole through first, so nothing is half made
 AttributeConvertImpl8.0	ServicesBaseConfig	glue	makes the table of converters
 AttributeConvertImpl8.13	ServicesBaseConfig	differs	registers a program's own converter for an attribute, refusing a second; Drongo has one fixed conversion, from_v4
 AttributeConvertImpl8.5	ServicesBaseConfig	differs	finds an attribute's own converter in the table; Drongo has none beyond from_v4

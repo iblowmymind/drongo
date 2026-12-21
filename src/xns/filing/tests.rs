@@ -617,6 +617,21 @@ fn closing_the_handle_that_made_a_temporary_file_deletes_it_and_closing_another_
     assert!(!dir.join("Scratch").exists(), "the session's own other handle does not keep it");
 }
 
+#[test]
+fn a_session_that_ends_takes_its_temporary_files_with_it_unless_another_has_them_open() {
+    let (s, dir) = service("temporary-end");
+    let (sess, other) = (session(&s, 5), session(&s, 5));
+    let d = drawer(&s, 5, &sess);
+    let temporary = |sess: &[u8], d: u32, name: &[u8]| store(&s, 5, sess, d, &[attr(NAME, string_value(name)), attr(IS_TEMPORARY, bool_value(true))], b"x");
+    temporary(&sess, d, b"Scratch");
+    temporary(&sess, d, b"Read");
+    store(&s, 5, &sess, d, &[attr(NAME, string_value(b"Kept"))], b"x");
+    let od = drawer(&s, 5, &other);
+    handle(open(&s, 5, &other, od, &[attr(NAME, string_value(b"Read"))]));
+    returned(s.call(5, 1, &sess));
+    assert_eq!(["Scratch", "Read", "Kept"].map(|n| dir.join(n).exists()), [false, true, true]);
+}
+
 /// SDS FS_Delete and FS_Move refuse a file another handle has open, and
 /// an exclusive lock keeps others from locking it.
 #[test]
@@ -839,6 +854,45 @@ fn a_store_past_the_drawers_subtree_size_limit_or_a_unique_name_is_refused() {
     let f = s.call(5, 12, &w.done());
     // InsertionError [fileNotUnique].
     assert_eq!(aborted(give_bulk(f, &[3; 10])), (10, vec![0, 1]));
+}
+
+/// Every directory above has its limit looked at, for a store, a copy and
+/// a move (SDS PropagateSubtreeChanges: SpaceError [allocationExceeded]);
+/// a move inside the directory that has the limit adds nothing to it.
+#[test]
+fn a_folders_own_size_limit_stops_a_store_a_copy_and_a_move_into_it() {
+    let (s, _) = service("folder-limit");
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let folder = |at: u32, name: &[u8], more: &[Attribute]| {
+        let mut w = Writer::default();
+        w.long(at);
+        let mut attrs = vec![attr(NAME, string_value(name)), attr(IS_DIRECTORY, bool_value(true)), attr(TYPE, long_value(T_DIRECTORY))];
+        attrs.extend(more.iter().cloned());
+        write_sequence(&mut w, &attrs);
+        handle(s.call(5, 4, &w.word(0).bytes(&sess).done()))
+    };
+    let small = folder(d, b"Small", &[attr(SUBTREE_SIZE_LIMIT, long_value(1024))]);
+    let inner = folder(small, b"Inner", &[]);
+    let big = store(&s, 5, &sess, d, &[attr(NAME, string_value(b"Big"))], &[1; 1100]);
+    let page = store(&s, 5, &sess, small, &[attr(NAME, string_value(b"Page"))], &[1; 1000]);
+    let full = (13, vec![0, 0]);
+    let mut w = Writer::default();
+    w.long(inner);
+    write_sequence(&mut w, &[attr(NAME, string_value(b"More"))]);
+    let f = s.call(5, 12, &w.word(0).word(1).bytes(&sess).done());
+    assert_eq!(aborted(give_bulk(f, &[2; 10])), full);
+    let into = |procedure: u16, file: u32| {
+        let mut w = Writer::default();
+        w.long(file).long(inner).word(0);
+        if procedure == 10 {
+            w.word(0);
+        }
+        s.call(5, procedure, &w.bytes(&sess).done())
+    };
+    assert_eq!(aborted(into(10, big)), full);
+    assert_eq!(aborted(into(11, big)), full);
+    returned(into(11, page));
 }
 
 /// GlobalView lists a volume's root with the filter type = 4098, and the

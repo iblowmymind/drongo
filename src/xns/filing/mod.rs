@@ -755,10 +755,10 @@ impl Service {
         let mut st = self.activity.state.lock().unwrap();
         let now = std::time::Instant::now();
         let gone: Vec<u32> = st.sessions.iter().filter(|(_, s)| now.duration_since(s.last) > SESSION_IDLE).map(|(k, _)| *k).collect();
-        for k in gone {
-            st.sessions.remove(&k);
-            st.handles.retain(|_, h| h.session != k);
-            self.activity.closed(k);
+        if !gone.is_empty() {
+            drop(st);
+            self.activity.end(&gone, Some(&self.tree()));
+            st = self.activity.state.lock().unwrap();
         }
         Ok(match st.sessions.get_mut(&token) {
             None => Err(Fail::Session),
@@ -922,47 +922,35 @@ impl Service {
     /// handles: AccessError [fileInUse] for Delete, Move and renames).
     fn in_use(&self, n: &Node, session: u32) -> bool {
         let st = self.activity.state.lock().unwrap();
-        st.handles.values().any(|h| {
-            h.session != session
-                && match (&h.node, n) {
-                    (Node::In { share: a, rel: r }, Node::In { share: b, rel: f }) => a == b && r.starts_with(f),
-                    _ => false,
-                }
-        })
+        st.handles.values().any(|h| h.session != session && h.node.is_in(n))
     }
 
-    /// Fail if `more` bytes would take a drawer past its page limit.
-    fn room(&self, n: &Node, more: usize) -> Result<()> {
-        let Node::In { share, .. } = n else { return Ok(()) };
+    /// Fail if `more` bytes in `n` would take a directory it is in, or
+    /// itself, past its limit: a drawer's page limit, any other's
+    /// subtreeSizeLimit (SDS CheckLimit for the drawer and
+    /// PropagateSubtreeChanges for every directory above, Services 11.2
+    /// ContainedFileBImpl 48: SpaceError [allocationExceeded]).  Those that
+    /// hold `moved` already count it.
+    fn room(&self, n: &Node, more: u64, moved: Option<&Node>) -> Result<()> {
         let tree = self.tree();
-        let Some(Some(p)) = tree.policy.get(*share) else { return Ok(()) };
-        if p.page_limit == 0 {
-            return Ok(());
-        }
-        let used = crate::volumes::pages_under(&p.dir);
-        if used + (more as u64).div_ceil(512) > u64::from(p.page_limit) {
-            return Err(Fail::Space(SpaceProblem::AllocationExceeded));
-        }
-        Ok(())
-    }
-
-    /// Fail if `more` bytes in `n` would take its drawer past the
-    /// drawer's subtreeSizeLimit (SDS CheckLimit, which looks at the
-    /// drawer alone: SpaceError [allocationExceeded]).
-    fn subtree_room(&self, n: &Node, more: usize) -> Result<()> {
-        let Node::In { share, .. } = n else { return Ok(()) };
-        let drawer = Node::In { share: *share, rel: PathBuf::new() };
-        if self.tree().drawer(&drawer).is_some() {
-            // Its page limit is looked at (`room`).
-            return Ok(());
-        }
-        let limit = self.tree().meta(&drawer).extra.get(&SUBTREE_SIZE_LIMIT).and_then(|v| read_long(v).ok()).unwrap_or(u32::MAX);
-        if limit == u32::MAX {
-            return Ok(());
-        }
-        let used = self.tree().path(&drawer).map_or(0, |p| subtree_bytes(&p));
-        if used + (more as u64).div_ceil(512) * 512 > u64::from(limit) {
-            return Err(Fail::Space(SpaceProblem::AllocationExceeded));
+        let mut at = if tree.is_dir(n) { Some(n.clone()) } else { tree.parent(n) };
+        while let Some(dir) = at {
+            let Node::In { share, rel } = &dir else { break };
+            if moved.is_some_and(|m| m.is_in(&dir)) {
+                break;
+            }
+            let policy = if rel.as_os_str().is_empty() { tree.policy.get(*share).and_then(Option::as_ref) } else { None };
+            let over = match policy {
+                Some(p) => p.page_limit != 0 && crate::volumes::pages_under(&p.dir) + more.div_ceil(512) > u64::from(p.page_limit),
+                None => match tree.meta(&dir).extra.get(&SUBTREE_SIZE_LIMIT).and_then(|v| read_long(v).ok()) {
+                    None | Some(u32::MAX) => false,
+                    Some(limit) => tree.path(&dir).map_or(0, |p| subtree_bytes(&p)) + more.div_ceil(512) * 512 > u64::from(limit),
+                },
+            };
+            if over {
+                return Err(Fail::Space(SpaceProblem::AllocationExceeded));
+            }
+            at = tree.parent(&dir);
         }
         Ok(())
     }
@@ -1026,10 +1014,6 @@ impl Service {
     /// and forget handles on what was deleted.
     fn moved(&self, from: &Node, to: Option<&Node>) {
         let mut st = self.activity.state.lock().unwrap();
-        let under = |n: &Node| match (n, from) {
-            (Node::In { share: a, rel: r }, Node::In { share: b, rel: f }) => a == b && r.starts_with(f),
-            _ => false,
-        };
         let remap = |n: &Node| -> Option<Node> {
             match (n, from, to) {
                 (Node::In { rel, .. }, Node::In { rel: f, .. }, Some(Node::In { share, rel: t })) => {
@@ -1041,7 +1025,7 @@ impl Service {
         };
         let mut drop = Vec::new();
         for (k, h) in st.handles.iter_mut() {
-            if under(&h.node) {
+            if h.node.is_in(from) {
                 match remap(&h.node) {
                     Some(n) => h.node = n,
                     None => drop.push(*k),
@@ -1051,7 +1035,7 @@ impl Service {
         for k in drop {
             st.handles.remove(&k);
         }
-        st.ids.retain(|_, n| !under(n));
+        st.ids.retain(|_, n| !n.is_in(from));
     }
 
     /// Find a file by its ID: those seen first, then a search.
@@ -1780,10 +1764,8 @@ impl Service {
         if matches!(dir, Node::Root(_)) || matches!(self.tree().parent(n), Some(Node::Root(_)) | None) {
             return Err(Fail::Access(AccessProblem::AccessRightsInsufficient));
         }
-        if let (Node::In { share: a, rel: r }, Node::In { share: b, rel: d }) = (n, dir) {
-            if a == b && d.starts_with(r) {
-                return Err(Fail::Insertion(InsertionProblem::LoopInHierarchy));
-            }
+        if dir.is_in(n) {
+            return Err(Fail::Insertion(InsertionProblem::LoopInHierarchy));
         }
         let mut meta = self.tree().meta(n);
         let host_now = self.tree().rel(n).and_then(Path::file_name).map(|h| h.to_string_lossy().into_owned()).unwrap_or_default();
@@ -1835,6 +1817,10 @@ impl Service {
         let host = self.tree().new_host_name(dir, &name, version).ok_or(Fail::Insertion(InsertionProblem::FileNotUnique))?;
         let to = self.tree().child_node(dir, &host).ok_or(Fail::Access(AccessProblem::FileNotFound))?;
         let (from_path, to_path) = (self.tree().path(n).unwrap_or_default(), self.tree().path(&to).unwrap_or_default());
+        if how != Relocation::Rename {
+            let size = if from_path.is_dir() { subtree_bytes(&from_path) } else { from_path.metadata()?.len() };
+            self.room(dir, size, (!copy).then_some(n))?;
+        }
         if copy {
             crate::fs::copy_tree(&from_path, &to_path)?;
             meta.id = Some(self.tree().first_id(&to));
@@ -2120,11 +2106,9 @@ impl Service {
                     // SDS GarbageCollectSessions: sessions idle past 600 s
                     // go; if none did, ServiceError [serviceFull].
                     let stale: Vec<u32> = st.sessions.iter().filter(|(_, x)| x.last.elapsed() > SESSION_COLLECTED).map(|(k, _)| *k).collect();
-                    for old in stale {
-                        st.sessions.remove(&old);
-                        st.handles.retain(|_, h| h.session != old);
-                        self.activity.closed(old);
-                    }
+                    drop(st);
+                    self.activity.end(&stale, Some(&self.tree()));
+                    st = self.activity.state.lock().unwrap();
                     if st.sessions.len() >= MAX_SESSIONS {
                         return Ok(Err(Fail::Service(ServiceProblem::ServiceFull)));
                     }
@@ -2141,10 +2125,7 @@ impl Service {
             // Logoff [session].
             1 => {
                 let s = session!();
-                let mut st = self.activity.state.lock().unwrap();
-                st.sessions.remove(&s);
-                st.handles.retain(|_, h| h.session != s);
-                self.activity.closed(s);
+                self.activity.end(&[s], Some(&self.tree()));
                 Done::Return(empty())
             }
             // Open [attributes, directory, controls, session] -> file.
@@ -2382,10 +2363,8 @@ impl Service {
                 // no limit; space is looked at once it has all landed.
                 let spool = try_!(self.tree().path(&d).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient)).and_then(|p| Ok(Spool::create(&p)?)));
                 Done::Spool(spool, Box::new(move |me: &Service, mut spool: Spool| -> Result<Vec<u8>> {
-                    let len = usize::try_from(spool.len()).unwrap_or(usize::MAX);
                     let (d, attrs) = me.at_pathname(&d, attrs, s)?;
-                    me.room(&d, len)?;
-                    me.subtree_room(&d, len)?;
+                    me.room(&d, spool.len(), None)?;
                     if serialized {
                         // Read from the spool, of any size (SDS
                         // deserialize_main_file takes the stream as it comes).
@@ -2462,10 +2441,8 @@ impl Service {
                     // A directory's content is its content file (SDS
                     // FS_Replace: get_data_filename).
                     let path = me.tree().data_path(&n).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient))?;
-                    let len = usize::try_from(spool.len()).unwrap_or(usize::MAX);
-                    let growth = len.saturating_sub(path.metadata().map_or(0, |m| m.len() as usize));
-                    me.room(&n, growth)?;
-                    me.subtree_room(&n, growth)?;
+                    let growth = spool.len().saturating_sub(path.metadata().map_or(0, |m| m.len()));
+                    me.room(&n, growth, None)?;
                     // Created and modified are now and the caller unless
                     // the client gives them (SDS merges its defaults under
                     // the client's attributes).
@@ -2631,9 +2608,7 @@ impl Service {
                     // SDS FS_ReplaceBytes writes every byte the source
                     // sends, whatever the range's count says.
                     let end = start.saturating_add(spool.len());
-                    let growth = usize::try_from(end.saturating_sub(had)).unwrap_or(usize::MAX);
-                    me.room(&n, growth)?;
-                    me.subtree_room(&n, growth)?;
+                    me.room(&n, end.saturating_sub(had), None)?;
                     let mut from = spool.reopen()?;
                     let mut to = std::fs::OpenOptions::new().write(true).open(&path)?;
                     to.seek(SeekFrom::Start(start))?;

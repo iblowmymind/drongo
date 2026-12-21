@@ -54,6 +54,16 @@ pub enum Node {
     In { share: usize, rel: PathBuf },
 }
 
+impl Node {
+    /// Whether this is `dir` or a file somewhere under it, in one drawer.
+    pub fn is_in(&self, dir: &Node) -> bool {
+        match (self, dir) {
+            (Node::In { share: a, rel }, Node::In { share: b, rel: under }) => a == b && rel.starts_with(under),
+            _ => false,
+        }
+    }
+}
+
 /// What the sidecar holds for one child.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Meta {

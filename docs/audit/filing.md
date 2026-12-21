@@ -20,7 +20,7 @@ Read from the translated `p10.v5` and `p10.v4` of SDS 14 (Solaris) and SDS 12 (S
 
 ## Close
 
-- Closing a handle on a file whose isTemporary is TRUE deletes the file. Locks the handle held are released.
+- Closing a handle on a file whose isTemporary is TRUE deletes the file. SDS leaves it when the session ends without a Close (`free_context`); Drongo deletes it, as Services 11.2 does. Locks the handle held are released.
 
 ## Open
 
@@ -34,7 +34,7 @@ Read from the translated `p10.v5` and `p10.v4` of SDS 14 (Solaris) and SDS 12 (S
 - Defaults merged under what the client gives: access list defaulted, checksum, childrenUniquelyNamed FALSE, createdOn/By now/caller, filed by and on (24, 25) caller/now, isTemporary FALSE, modifiedOn/By now/caller, ordering, readOn/By null, type, subtreeSizeLimit null. Checksum, storedSize and fileID are then dropped from what is stored, so checksum always reads 177777B.
 - Needs add (`a`) on the directory. A non-directory: HandleError(directoryRequired).
 - Store with a source other than immediate (null included): TransferError(aborted = 0), checked before the directory handle ("bulk data transfert not immediate").
-- The drawer's subtreeSizeLimit against its subtreeSize (`CheckLimit`, the drawer alone, not each directory): SpaceError(allocationExceeded = 0); the disk full (`CheckPartition`): SpaceError(mediumFull = 2).
+- The drawer's subtreeSizeLimit against its subtreeSize (`CheckLimit`) before the data, then every directory above against its own (`PropagateSubtreeChanges`; also Create, Copy, Move, Replace, ReplaceBytes, Deserialize): SpaceError(allocationExceeded = 0); the disk full (`CheckPartition`): SpaceError(mediumFull = 2).
 - A parent whose childrenUniquelyNamed is TRUE and already has the name: InsertionError(fileNotUnique = 1). No name (and, for Deserialize, no pathname): AttributeTypeError(missing, name).
 
 ## Delete

@@ -7,7 +7,7 @@
 //! last reset or start (Show Statistics, Reset Statistics) are cumulative
 //! for every volume, as the File Service 10.0 booklet describes them.
 
-use super::tree::{Node, Tree};
+use super::tree::{Meta, Node, Tree};
 use super::State;
 use crate::volumes::Volumes;
 use std::collections::BTreeMap;
@@ -143,14 +143,38 @@ impl Activity {
     /// users?"), or every session (the File Service stops).
     pub fn disconnect(&self, volume: Option<&str>) {
         let ended: Vec<u32> = self.open.lock().unwrap().iter().filter(|(_, c)| volume.is_none_or(|v| c.volume.eq_ignore_ascii_case(v))).map(|(k, _)| *k).collect();
+        let tree = self.drawers();
+        self.end(&ended, tree.as_deref());
+    }
+
+    /// End sessions: their handles go, and with them the temporary files
+    /// they made that no other session has open (Services 11.2 releases a
+    /// session's handles as it ends, and a temporary file goes with its
+    /// last; SDS leaves the file there).
+    pub(super) fn end(&self, ended: &[u32], tree: Option<&Tree>) {
         let mut st = self.state.lock().unwrap_or_else(PoisonError::into_inner);
-        for k in &ended {
-            st.sessions.remove(k);
-        }
-        st.handles.retain(|_, h| !ended.contains(&h.session));
+        let mut temporary = Vec::new();
+        st.sessions.retain(|k, _| !ended.contains(k));
+        st.handles.retain(|_, h| {
+            let gone = ended.contains(&h.session);
+            if gone && h.temporary {
+                temporary.push(h.node.clone());
+            }
+            !gone
+        });
+        temporary.retain(|n| !st.handles.values().any(|h| h.node.is_in(n)));
         drop(st);
         for k in ended {
-            self.closed(k);
+            self.closed(*k);
+        }
+        let Some(tree) = tree else { return };
+        for n in &temporary {
+            let Some(path) = tree.path(n) else { continue };
+            // One that cannot be removed stays, as any file would.
+            let gone = if path.is_dir() { std::fs::remove_dir_all(&path) } else { std::fs::remove_file(&path) };
+            if gone.is_ok() {
+                let _ = tree.set_meta(n, Meta::default());
+            }
         }
     }
 

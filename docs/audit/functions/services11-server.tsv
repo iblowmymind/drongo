@@ -654,155 +654,155 @@ FileOpsCImpl.12	ServicesBaseConfig	todo	module read: Filing session and credenti
 FileOpsCImpl.14	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
 FileOpsCImpl.13	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
 FileOpsCImpl.0	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
-SegmentOpsImpl.14	ServicesBaseConfig	todo	module n/a: Pilot file store segments
-SegmentOpsImpl.30	ServicesBaseConfig	todo	module n/a: Pilot file store segments
-SegmentOpsImpl.16	ServicesBaseConfig	todo	module n/a: Pilot file store segments
-SegmentOpsImpl.29	ServicesBaseConfig	todo	module n/a: Pilot file store segments
-SegmentOpsImpl.24	ServicesBaseConfig	todo	module n/a: Pilot file store segments
-SegmentOpsImpl.13	ServicesBaseConfig	todo	module n/a: Pilot file store segments
-SegmentOpsImpl.1	ServicesBaseConfig	todo	module n/a: Pilot file store segments
-SegmentOpsImpl.2	ServicesBaseConfig	todo	module n/a: Pilot file store segments
-SegmentOpsImpl.6	ServicesBaseConfig	todo	module n/a: Pilot file store segments
-SegmentOpsImpl.38	ServicesBaseConfig	todo	module n/a: Pilot file store segments
-SegmentOpsImpl.18	ServicesBaseConfig	todo	module n/a: Pilot file store segments
-SegmentOpsImpl.34	ServicesBaseConfig	todo	module n/a: Pilot file store segments
-SegmentOpsImpl.15	ServicesBaseConfig	todo	module n/a: Pilot file store segments
-SegmentOpsImpl.36	ServicesBaseConfig	todo	module n/a: Pilot file store segments
-SegmentOpsImpl.19	ServicesBaseConfig	todo	module n/a: Pilot file store segments
-SegmentOpsImpl.40	ServicesBaseConfig	todo	module n/a: Pilot file store segments
-SegmentOpsImpl.21	ServicesBaseConfig	todo	module n/a: Pilot file store segments
-SegmentOpsImpl.42	ServicesBaseConfig	todo	module n/a: Pilot file store segments
-SegmentOpsImpl.8	ServicesBaseConfig	todo	module n/a: Pilot file store segments
-SegmentOpsImpl.5	ServicesBaseConfig	todo	module n/a: Pilot file store segments
-SegmentOpsImpl.3	ServicesBaseConfig	todo	module n/a: Pilot file store segments
-SegmentOpsImpl.4	ServicesBaseConfig	todo	module n/a: Pilot file store segments
-SegmentOpsImpl.7	ServicesBaseConfig	todo	module n/a: Pilot file store segments
-SegmentOpsImpl.17	ServicesBaseConfig	todo	module n/a: Pilot file store segments
-SegmentOpsImpl.28	ServicesBaseConfig	todo	module n/a: Pilot file store segments
-SegmentOpsImpl.11	ServicesBaseConfig	todo	module n/a: Pilot file store segments
-SegmentOpsImpl.33	ServicesBaseConfig	todo	module n/a: Pilot file store segments
-SegmentOpsImpl.10	ServicesBaseConfig	todo	module n/a: Pilot file store segments
-SegmentOpsImpl.20	ServicesBaseConfig	todo	module n/a: Pilot file store segments
-SegmentOpsImpl.31	ServicesBaseConfig	todo	module n/a: Pilot file store segments
-SegmentOpsImpl.26	ServicesBaseConfig	todo	module n/a: Pilot file store segments
-SegmentOpsImpl.37	ServicesBaseConfig	todo	module n/a: Pilot file store segments
-SegmentOpsImpl.12	ServicesBaseConfig	todo	module n/a: Pilot file store segments
-SegmentOpsImpl.39	ServicesBaseConfig	todo	module n/a: Pilot file store segments
-SegmentOpsImpl.25	ServicesBaseConfig	todo	module n/a: Pilot file store segments
-SegmentOpsImpl.41	ServicesBaseConfig	todo	module n/a: Pilot file store segments
-SegmentOpsImpl.22	ServicesBaseConfig	todo	module n/a: Pilot file store segments
-SegmentOpsImpl.32	ServicesBaseConfig	todo	module n/a: Pilot file store segments
-SegmentOpsImpl.9	ServicesBaseConfig	todo	module n/a: Pilot file store segments
-SegmentOpsImpl.23	ServicesBaseConfig	todo	module n/a: Pilot file store segments
-SegmentOpsImpl.27	ServicesBaseConfig	todo	module n/a: Pilot file store segments
-SegmentOpsImpl.35	ServicesBaseConfig	todo	module n/a: Pilot file store segments
-SegmentOpsImpl.0	ServicesBaseConfig	todo	module n/a: Pilot file store segments
-StreamOpsAImpl.47	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.3	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.24	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.17	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.2	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.56	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.5	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.57	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.28	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.53	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.37	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.32	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.44	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.36	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.43	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.29	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.21	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.40	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.10	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.6	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.1	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.33	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.35	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.15	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.16	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.27	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.30	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.51	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.34	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.7	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.25	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.54	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.9	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.26	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.38	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.31	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.45	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.20	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.42	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.12	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.18	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.19	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.52	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.50	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.49	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.55	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.8	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.14	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.46	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.39	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.58	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.13	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.22	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.41	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.11	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.4	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.48	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.23	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsAImpl.0	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsBImpl.16	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsBImpl.7	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsBImpl.36	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsBImpl.4	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsBImpl.43	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsBImpl.44	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsBImpl.12	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsBImpl.3	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsBImpl.5	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsBImpl.17	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsBImpl.22	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsBImpl.46	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsBImpl.35	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsBImpl.14	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsBImpl.25	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsBImpl.37	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsBImpl.27	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsBImpl.28	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsBImpl.29	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsBImpl.30	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsBImpl.31	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsBImpl.32	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsBImpl.33	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsBImpl.34	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsBImpl.1	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsBImpl.11	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsBImpl.19	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsBImpl.9	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsBImpl.21	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsBImpl.6	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsBImpl.24	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsBImpl.10	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsBImpl.38	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsBImpl.39	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsBImpl.2	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsBImpl.41	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsBImpl.8	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsBImpl.42	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsBImpl.20	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsBImpl.23	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsBImpl.45	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsBImpl.13	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsBImpl.26	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsBImpl.18	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsBImpl.40	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsBImpl.15	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
-StreamOpsBImpl.0	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+SegmentOpsImpl.14	ServicesBaseConfig	glue	copies part of a file to memory for a program on the server, read access needed
+SegmentOpsImpl.30	ServicesBaseConfig	glue	14's step
+SegmentOpsImpl.16	ServicesBaseConfig	glue	copies memory to a file for a program on the server, write access needed
+SegmentOpsImpl.29	ServicesBaseConfig	glue	16's step
+SegmentOpsImpl.24	ServicesBaseConfig	glue	maps a file at an address a program gives
+SegmentOpsImpl.13	ServicesBaseConfig	glue	maps a file anywhere
+SegmentOpsImpl.1	ServicesBaseConfig	glue	runs a step as a job
+SegmentOpsImpl.2	ServicesBaseConfig	glue	marks a segment changed after a write
+SegmentOpsImpl.6	ServicesBaseConfig	glue	maps a file for 24 and 13
+SegmentOpsImpl.38	ServicesBaseConfig	glue	6's step, asking for read or read and write
+SegmentOpsImpl.18	ServicesBaseConfig	glue	removes a segment for a program on the server
+SegmentOpsImpl.34	ServicesBaseConfig	glue	18's step
+SegmentOpsImpl.15	ServicesBaseConfig	glue	gives a segment another number
+SegmentOpsImpl.36	ServicesBaseConfig	glue	15's step
+SegmentOpsImpl.19	ServicesBaseConfig	glue	sets a file's size in bytes for a program on the server, too large being mediumFull
+SegmentOpsImpl.40	ServicesBaseConfig	glue	19's step
+SegmentOpsImpl.21	ServicesBaseConfig	glue	sets a file's size in pages for a program on the server
+SegmentOpsImpl.42	ServicesBaseConfig	glue	21's step
+SegmentOpsImpl.8	ServicesBaseConfig	match	a file's size in bytes and pages: metadata().len() in Service::attribute
+SegmentOpsImpl.5	ServicesBaseConfig	match	takes pages from every directory above, the limit of any stopping it with SpaceError [allocationExceeded]: Service::room
+SegmentOpsImpl.3	ServicesBaseConfig	match	gives the pages back when a file shrinks: Service::room counts what is there each time
+SegmentOpsImpl.4	ServicesBaseConfig	match	the directory whose count a file is in: Service::room's tree.parent
+SegmentOpsImpl.7	ServicesBaseConfig	fixed	sets a file's size: write access, the volume's space, then the limits of the directories above, copying the file elsewhere if it cannot grow in place; Replace now looks at every folder's limit and not the drawer's alone (test a_folders_own_size_limit_stops_a_store_a_copy_and_a_move_into_it)
+SegmentOpsImpl.17	ServicesBaseConfig	glue	the number of a file's segments for a program on the server
+SegmentOpsImpl.28	ServicesBaseConfig	glue	17's step
+SegmentOpsImpl.11	ServicesBaseConfig	glue	adds a segment for a program on the server
+SegmentOpsImpl.33	ServicesBaseConfig	glue	11's step
+SegmentOpsImpl.10	ServicesBaseConfig	differs	adds a segment to a file being made from a stream; Drongo's files have one content
+SegmentOpsImpl.20	ServicesBaseConfig	glue	the segment after one, for a program on the server
+SegmentOpsImpl.31	ServicesBaseConfig	glue	20's step
+SegmentOpsImpl.26	ServicesBaseConfig	glue	the next segment's number, for a program on the server
+SegmentOpsImpl.37	ServicesBaseConfig	glue	26's step
+SegmentOpsImpl.12	ServicesBaseConfig	glue	a segment's size in bytes for a program on the server
+SegmentOpsImpl.39	ServicesBaseConfig	glue	12's step
+SegmentOpsImpl.25	ServicesBaseConfig	glue	a segment's size in pages for a program on the server
+SegmentOpsImpl.41	ServicesBaseConfig	glue	25's step
+SegmentOpsImpl.22	ServicesBaseConfig	glue	maps a segment again in the place of another
+SegmentOpsImpl.32	ServicesBaseConfig	glue	22's step
+SegmentOpsImpl.9	ServicesBaseConfig	match	gives back pages taken beyond need: Service::room keeps no count to correct
+SegmentOpsImpl.23	ServicesBaseConfig	glue	a mapped segment's pages
+SegmentOpsImpl.27	ServicesBaseConfig	glue	where a mapped segment lies in its file
+SegmentOpsImpl.35	ServicesBaseConfig	glue	27's step
+SegmentOpsImpl.0	ServicesBaseConfig	glue	keeps a constant
+StreamOpsAImpl.47	ServicesBaseConfig	differs	adds a piece of content to the file's checksum, an odd last byte by itself; Drongo keeps no checksum and always answers 177777B, as SDS get_default_checksum_attributes
+StreamOpsAImpl.3	ServicesBaseConfig	match	runs a Filing call with its bulk data, taking a break in the stream for TransferError [aborted] and space errors for SpaceError: Service::call's Done::Spool and Done::File with Fail::from
+StreamOpsAImpl.24	ServicesBaseConfig	match	Replace, checking the attributes a client may give: procedure 14 with forbidden::REPLACE
+StreamOpsAImpl.17	ServicesBaseConfig	match	Store, checking the attributes: procedure 12 with forbidden::CREATE
+StreamOpsAImpl.2	ServicesBaseConfig	glue	runs 3's work with the stream and closes it whatever happens
+StreamOpsAImpl.56	ServicesBaseConfig	glue	closes 2's stream and the file half made
+StreamOpsAImpl.5	ServicesBaseConfig	glue	gives a call the attributes a mask picks from two lists, freeing the list after
+StreamOpsAImpl.57	ServicesBaseConfig	glue	frees 5's list
+StreamOpsAImpl.28	ServicesBaseConfig	match	changes the attributes that came with the content once it is in: Service::apply after spool.keep
+StreamOpsAImpl.53	ServicesBaseConfig	glue	28's step that makes the change
+StreamOpsAImpl.37	ServicesBaseConfig	differs	a checksum given with content that is not the content's is TransferError [checksumIncorrect]; Drongo passes a given checksum by, as SDS drops it
+StreamOpsAImpl.32	ServicesBaseConfig	match	whether isDirectory was given and true: Service::create's is_dir
+StreamOpsAImpl.44	ServicesBaseConfig	glue	whether the file's type is one kept in several segments
+StreamOpsAImpl.36	ServicesBaseConfig	glue	runs a step with the file locked, so a job can be stopped
+StreamOpsAImpl.43	ServicesBaseConfig	glue	the number of a file's segments
+StreamOpsAImpl.29	ServicesBaseConfig	glue	tells the stream how much was sent
+StreamOpsAImpl.21	ServicesBaseConfig	match	Retrieve: procedure 13
+StreamOpsAImpl.40	ServicesBaseConfig	differs	the checksum kept with a file; always 177777B in Drongo
+StreamOpsAImpl.10	ServicesBaseConfig	match	reads so many bytes of a word stream across its segments: courier's bulk reader into Spool, serial::In
+StreamOpsAImpl.6	ServicesBaseConfig	match	refuses an attribute the call does not take, AttributeTypeError [disallowed], and one given twice, [duplicated]: forbidden::check, which takes one twice as SDS
+StreamOpsAImpl.1	ServicesBaseConfig	match	finds one attribute in a list with a default: attrs.iter().find
+StreamOpsAImpl.33	ServicesBaseConfig	match	drops a file's other segments before new content: spool.keep puts the whole new content in place
+StreamOpsAImpl.35	ServicesBaseConfig	differs	the dataSize given as a hint, more than a file can hold being SpaceError [mediumFull]; Service::apply passes dataSize by, as SDS
+StreamOpsAImpl.15	ServicesBaseConfig	glue	gets a block from the stream
+StreamOpsAImpl.16	ServicesBaseConfig	differs	before the content: name and version free, the position, the size within the volume and the directory; Drongo looks at them once the content is in (room, Service::create), as SDS FS_Store does for the space
+StreamOpsAImpl.27	ServicesBaseConfig	differs	an isTemporary that does not fit the directory, true with one or false with none, is AttributeValueError [unreasonable]; Service::apply keeps what is given, as SDS
+StreamOpsAImpl.30	ServicesBaseConfig	match	makes a new file loose, with its default name and attributes, for Store: Spool::create, named only when whole
+StreamOpsAImpl.51	ServicesBaseConfig	glue	30's step
+StreamOpsAImpl.34	ServicesBaseConfig	glue	marks a file as being written
+StreamOpsAImpl.7	ServicesBaseConfig	differs	a version given as 0 or 177777B is AttributeValueError [disallowed]; Service::create takes 177777B as the next version, as SDS, and 0 as it is
+StreamOpsAImpl.25	ServicesBaseConfig	match	puts the file made in its directory: Service::create then spool.keep
+StreamOpsAImpl.54	ServicesBaseConfig	glue	25's step
+StreamOpsAImpl.9	ServicesBaseConfig	match	sends a word: Writer::word
+StreamOpsAImpl.26	ServicesBaseConfig	match	Serialize: procedure 15
+StreamOpsAImpl.38	ServicesBaseConfig	match	sends two words, the high one first: Writer::long
+StreamOpsAImpl.31	ServicesBaseConfig	glue	reads a byte of a stream, its end being formatIncorrect
+StreamOpsAImpl.45	ServicesBaseConfig	glue	sends a byte
+StreamOpsAImpl.20	ServicesBaseConfig	glue	the next segment of a file
+StreamOpsAImpl.42	ServicesBaseConfig	glue	the bytes that fill a page
+StreamOpsAImpl.12	ServicesBaseConfig	match	reads a word, a stream that ends being TransferError [formatIncorrect]: serial::In::word
+StreamOpsAImpl.18	ServicesBaseConfig	match	Deserialize, checking the attributes: procedure 16 with forbidden::DESERIALIZE
+StreamOpsAImpl.19	ServicesBaseConfig	match	one list of attributes from three, the first that has one winning, extended ones too: serial::make's over before the file's own
+StreamOpsAImpl.52	ServicesBaseConfig	glue	adds one to 19's list
+StreamOpsAImpl.50	ServicesBaseConfig	glue	frees 19's lists
+StreamOpsAImpl.49	ServicesBaseConfig	glue	counts 19's list
+StreamOpsAImpl.55	ServicesBaseConfig	match	takes from a list what is wanted and not there yet: the filters in serial::make
+StreamOpsAImpl.8	ServicesBaseConfig	match	goes to the next segment of a stream of unspecified when one is used up: serial::In::content's loop
+StreamOpsAImpl.14	ServicesBaseConfig	match	a segment's head, 0 or 1 and then its words, any other being formatIncorrect: serial::In::content
+StreamOpsAImpl.46	ServicesBaseConfig	glue	marks a stream wrong and raises formatIncorrect
+StreamOpsAImpl.39	ServicesBaseConfig	match	makes a new directory loose, with its default attributes, for Store and Deserialize: Service::create with is_dir
+StreamOpsAImpl.58	ServicesBaseConfig	glue	39's step
+StreamOpsAImpl.13	ServicesBaseConfig	differs	drops a name given with no characters, so that the file gets a default one; Service::apply answers AttributeValueError, as SDS
+StreamOpsAImpl.22	ServicesBaseConfig	glue	which attributes a list has
+StreamOpsAImpl.41	ServicesBaseConfig	match	reads two words, the high one first: serial::In::long
+StreamOpsAImpl.11	ServicesBaseConfig	glue	reads a word of the stream or raises its end
+StreamOpsAImpl.4	ServicesBaseConfig	glue	tells the stream that it was cut off
+StreamOpsAImpl.48	ServicesBaseConfig	glue	closes the stream for 4
+StreamOpsAImpl.23	ServicesBaseConfig	differs	children in a file that is no directory are formatIncorrect; serial::make reads past them and makes none, as SDS deserialize_data_file
+StreamOpsAImpl.0	ServicesBaseConfig	glue	does nothing
+StreamOpsBImpl.16	ServicesBaseConfig	match	sends a file's content for Retrieve with read on it: content_source and Done::File
+StreamOpsBImpl.7	ServicesBaseConfig	differs	sends the content, one stream, or for a file of segments their table and each of them; Drongo's files have one content, which went in with its table
+StreamOpsBImpl.36	ServicesBaseConfig	match	ends a content stream, an empty last segment and whether the last byte counts, 1 for an even size: serial::tree
+StreamOpsBImpl.4	ServicesBaseConfig	match	sends one segment 16 pages at a time, filled to a page only when more follow: serial::write_content
+StreamOpsBImpl.43	ServicesBaseConfig	glue	frees 4's buffer
+StreamOpsBImpl.44	ServicesBaseConfig	match	the head of a segment with its words: serial::write_content
+StreamOpsBImpl.12	ServicesBaseConfig	match	Store and Replace with their data: a new file in a directory, or new content for one, then the attributes: procedures 12 and 14
+StreamOpsBImpl.3	ServicesBaseConfig	match	takes the content in, after dropping what was there: Spool then spool.keep
+StreamOpsBImpl.5	ServicesBaseConfig	match	reads a content stream 16 pages at a time, one that ends early being formatIncorrect: serial::In::content
+StreamOpsBImpl.17	ServicesBaseConfig	glue	frees 5's buffer
+StreamOpsBImpl.22	ServicesBaseConfig	match	the next bytes of 5's stream: read_exact in serial::In::content
+StreamOpsBImpl.46	ServicesBaseConfig	glue	marks 5's stream wrong
+StreamOpsBImpl.35	ServicesBaseConfig	match	after a content, that the stream has ended, and the word for its last byte: serial::make's significant
+StreamOpsBImpl.14	ServicesBaseConfig	match	sends a serialized file, version 3 before the first one: serial::serialize_to
+StreamOpsBImpl.25	ServicesBaseConfig	glue	frees what 14 holds
+StreamOpsBImpl.37	ServicesBaseConfig	glue	frees the attributes 14 holds
+StreamOpsBImpl.27	ServicesBaseConfig	match	one file of a tree with read on it, its attributes, content and children: serial::tree
+StreamOpsBImpl.28	ServicesBaseConfig	differs	the attributes a serialized file carries, 14 for a directory and 10 for a file, subtreeSize among them; serial::KEPT leaves subtreeSize out, as SDS GetSerInterpretedAttributes
+StreamOpsBImpl.29	ServicesBaseConfig	match	the list of those types with the extended ones: the kinds in serial::tree
+StreamOpsBImpl.30	ServicesBaseConfig	match	sends the attributes as a sequence: write_sequence in serial::tree
+StreamOpsBImpl.31	ServicesBaseConfig	glue	frees an extended attribute already sent
+StreamOpsBImpl.32	ServicesBaseConfig	match	goes through a directory's children with 27: serial::tree's kids
+StreamOpsBImpl.33	ServicesBaseConfig	match	the number of children, 0 for a file: serial::tree's last word
+StreamOpsBImpl.34	ServicesBaseConfig	match	sends the serialized file's version, 3: Version::number
+StreamOpsBImpl.1	ServicesBaseConfig	match	a segment's head, 0 for a next one and 1 for the last, then its words: write_stream
+StreamOpsBImpl.11	ServicesBaseConfig	differs	reads the table of a file of segments sent to Store; kept as content in Drongo
+StreamOpsBImpl.19	ServicesBaseConfig	glue	the count of 11's table
+StreamOpsBImpl.9	ServicesBaseConfig	differs	makes one segment of the size 11's table gives; no segments in Drongo
+StreamOpsBImpl.21	ServicesBaseConfig	differs	a segment's size in 11's table, not whole pages being formatIncorrect; not looked at in Drongo
+StreamOpsBImpl.6	ServicesBaseConfig	glue	reads past the fill after 11's table
+StreamOpsBImpl.24	ServicesBaseConfig	glue	6's step
+StreamOpsBImpl.10	ServicesBaseConfig	differs	sends the table of a file of segments, filled to a page; no segments in Drongo
+StreamOpsBImpl.38	ServicesBaseConfig	glue	one entry of 10's table
+StreamOpsBImpl.39	ServicesBaseConfig	glue	the count of 10's table
+StreamOpsBImpl.2	ServicesBaseConfig	glue	sends fill of zeros
+StreamOpsBImpl.41	ServicesBaseConfig	glue	2's step
+StreamOpsBImpl.8	ServicesBaseConfig	differs	makes one file of a version 3 tree and its children, a directory if it has any attribute only directories have; the limit of the directory is set after its children are in; serial::make goes by isDirectory alone, as SDS, and looks at the size of the whole before it makes anything
+StreamOpsBImpl.42	ServicesBaseConfig	glue	frees the attributes 8 read
+StreamOpsBImpl.20	ServicesBaseConfig	match	makes that file in the directory or loose: Service::create from serial::make
+StreamOpsBImpl.23	ServicesBaseConfig	match	reads its attributes: serial::In::attributes
+StreamOpsBImpl.45	ServicesBaseConfig	match	reads the number of its children: serial::make's n
+StreamOpsBImpl.13	ServicesBaseConfig	differs	Deserialize: add access, isTemporary, a pathname's directory found, then the reader for the file's version, another being formatIncorrect; make_from takes any version but 2 as 3, as SDS
+StreamOpsBImpl.26	ServicesBaseConfig	glue	frees 13's buffer
+StreamOpsBImpl.18	ServicesBaseConfig	glue	marks 13's stream wrong
+StreamOpsBImpl.40	ServicesBaseConfig	match	reads the version: make_from's first In::long
+StreamOpsBImpl.15	ServicesBaseConfig	glue	adds a version's reader to the table of four
+StreamOpsBImpl.0	ServicesBaseConfig	glue	starts the table with version 3's reader
 VolumeOpsImpl.2	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
 VolumeOpsImpl.1	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
 VolumeOpsImpl.20	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
