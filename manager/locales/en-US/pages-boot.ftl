@@ -8,7 +8,9 @@ boot-save-button = Save
 boot-browse-fs = Browse…
 boot-choose = Choose…
 boot-picker-title = Choose File from File Service
+boot-picker-col-name = Name
 boot-picker-col-size = Size
+boot-picker-up = Up one level
 boot-header-note = { $count ->
     [one] { $count } mapping
    *[other] { $count } mappings
@@ -51,3 +53,14 @@ boot-remove-entry-text = Remove { $entry }? Workstations asking for that number 
 boot-remove-button = Remove
 boot-removed-entry = Removed { $entry }
 boot-entry-name = { $machine } { $kind } { $number }
+
+## Mappings from before boot files were on the File Service.
+boot-old-files = { $count ->
+    [one] { $count } mapping names a file that is not on the File Service, so it cannot be booted
+   *[other] { $count } mappings name files that are not on the File Service, so they cannot be booted
+}
+boot-old-copy = Copy to File Service…
+boot-old-copy-title = Copy Boot Files to File Service
+boot-old-drawer = File drawer
+boot-old-copy-button = Copy
+boot-old-copied = Boot files copied to { $drawer }

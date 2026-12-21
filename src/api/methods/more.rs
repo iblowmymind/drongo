@@ -391,7 +391,7 @@ pub fn boot_number_set(c: &Call) -> Result<Value, Fault> {
     // "--" starts a comment in a profile, so no file name can have it.
     let Some(e) = entries.first().filter(|e| e.name == file) else { return Err(refused("A boot file's name cannot have -- or a line break in it.")) };
     let profile = crate::boot_service::PROFILE_FILE;
-    c.server.boot.merge_entries(profile, &[e.line()], "Set from the manager").map_err(refused)?;
+    c.server.boot.merge_entries(profile, &[e.line()], None).map_err(refused)?;
     if let Some(old) = c.params.get("replaces").filter(|r| !r.is_null()) {
         let (Some(n), Some(xns)) = (old["number"].as_u64(), old["xns"].as_bool()) else { return Err(bad("\"replaces\" is {number, xns}")) };
         if (n, xns) != (e.number, e.xns) {

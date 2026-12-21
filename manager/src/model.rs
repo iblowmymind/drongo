@@ -437,6 +437,10 @@ pub struct BootEntry {
     /// File size in bytes when found on the File Service.
     #[serde(default)]
     pub size: Option<u64>,
+    /// It names a file from before boot files were on the File Service,
+    /// and the server still has that file.
+    #[serde(default, rename = "oldFile")]
+    pub old_file: bool,
 }
 
 fn yes() -> bool {

@@ -14,16 +14,20 @@
 //! type of hardware, type of file (Microcode, Germ or Boot), the boot file
 //! number in octal, and the file: `[Volume]<Drawer>Folder>Name`, found when
 //! a machine asks for it.  It is read each time the service starts; an
-//! entry with a bad field, or whose file is a plain name (a Services boot
-//! server keeps its files in its working directory; Drongo does not), is
-//! left out with a message in the server log.
+//! entry with a bad field is left out with a message in the server log.  So
+//! is one whose file is a plain name (a Services boot server keeps its
+//! files in its working directory; Drongo does not) and is not on the File
+//! Service; one that is there is given its path ([`old_names`]).
 //!
 //! Drongo adds hardware types for the Pup boot server: `Alto`, `Dolphin`
 //! and `Dorado` entries are EFTP boot files, numbered in octal as Alto
 //! boot files are (`Key: Alto Boot 10 [IO]<Murray>NetExec.boot`).  Add
 //! Boot Preset writes entries from the catalogue in `presets/`.
 
+mod old_names;
 pub mod presets;
+
+pub use old_names::unversioned;
 
 use crate::BootFile;
 use std::collections::HashSet;
@@ -242,9 +246,9 @@ impl BootService {
     }
 
     /// Add `lines` (profile `Key:` entries) to the profile `profile` in the
-    /// working directory under a `-- heading` comment, replacing entries
+    /// working directory, under a `-- heading` comment if given, replacing entries
     /// with the same boot file numbers and keeping everything else.
-    pub fn merge_entries(&self, profile: &str, lines: &[String], heading: &str) -> Result<(), String> {
+    pub fn merge_entries(&self, profile: &str, lines: &[String], heading: Option<&str>) -> Result<(), String> {
         let (new, problems) = parse_profile(&lines.join("\n"));
         if let Some(p) = problems.into_iter().next() {
             return Err(p);
@@ -261,7 +265,9 @@ impl BootService {
         if !text.is_empty() && !text.ends_with(['\r', '\n']) {
             text.push('\n');
         }
-        text.push_str(&format!("-- {heading}\n"));
+        if let Some(heading) = heading {
+            text.push_str(&format!("-- {heading}\n"));
+        }
         for e in lines {
             text.push_str(e.trim());
             text.push('\n');

@@ -201,6 +201,7 @@ pub static METHODS: &[Method] = &[
     m("irs.circuit.stop", Scope::Operate, "Stop a circuit {id}.", irs_circuit_stop),
     m("boot.files", Scope::Read, "Boot mappings from the profile, resolved against the File Service.", boot_files),
     m("boot.statistics", Scope::Read, "Boot and microcode requests.", boot_statistics),
+    m("boot.files.copy", Scope::Admin, "Copy the files of mappings from before boot files were on the File Service to a folder of it, and map them there {volume, path}.", files::boot_files_copy),
     m("boot.number.set", Scope::Admin, "Map a File Service path ([Volume]<Drawer>File) to a boot file number {hardware, type, number, file, replaces?: {number, xns}}.", more::boot_number_set),
     m("boot.number.delete", Scope::Admin, "Take a boot file number out of the profile {number, xns? (true; false for a Pup number)}.", more::boot_number_delete),
     m("sms.servers", Scope::Read, "The servers the Server Monitor watches: address, sampling rate, health, up and down times, and the users told of each.", sms::sms_servers),
@@ -1092,7 +1093,7 @@ fn boot_files(c: &Call) -> Result<Value, Fault> {
         .map(|e| {
             let resolved = e.name.starts_with(['[', '<']).then(|| crate::BootFile::resolve(&e.name, &store)).flatten();
             let size = resolved.as_ref().and_then(|p| std::fs::metadata(p).ok()).map(|m| m.len());
-            json!({"number": e.number, "xns": e.xns, "name": e.name, "hardware": e.hardware, "type": e.line().split_whitespace().nth(2), "here": resolved.is_some(), "size": size})
+            json!({"number": e.number, "xns": e.xns, "name": e.name, "hardware": e.hardware, "type": e.line().split_whitespace().nth(2), "here": resolved.is_some(), "size": size, "oldFile": !e.name.starts_with(['[', '<']) && b.find(&e.name).is_some()})
         })
         .collect();
     Ok(json!({"profile": profile}))

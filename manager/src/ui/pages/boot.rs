@@ -3,8 +3,8 @@
 //! number (48-bit XNS or 16-bit Pup octal).
 
 use super::super::kit::{self, Fetch, Here, Sort};
-use super::super::{style, widgets};
-use crate::model::{BootEntry, BootFiles, FileEntry};
+use super::super::{icons, style, widgets};
+use crate::model::{BootEntry, BootFiles, FileEntry, VolumeState};
 use eframe::egui::{self, RichText};
 use serde_json::{json, Value};
 use std::time::Duration;
@@ -157,6 +157,8 @@ pub struct State {
     edit: MappingForm,
     /// Add Mapping dialog state.
     adding: Option<MappingForm>,
+    /// Copy to File Service dialog: the drawer chosen, a volume and a name.
+    copying: Option<Option<(String, String)>>,
     /// File Service picker modal state.
     picker: Option<FsPicker>,
     /// Re-read `boot.files` once pending changes settle.
@@ -194,6 +196,19 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
             widgets::card(ui, "", |ui| widgets::quiet(ui, t!("boot-empty-title")));
         });
     } else {
+        let old = files.profile.iter().filter(|e| e.old_file).count();
+        if old > 0 {
+            widgets::card(ui, "", |ui| {
+                ui.horizontal(|ui| {
+                    kit::state(ui, Some(style::amber(ui.visuals())), &t!("boot-old-files", count = old));
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        if here.button(ui, "boot.files.copy", &t!("boot-old-copy")) {
+                            st.copying = Some(None);
+                        }
+                    });
+                });
+            });
+        }
         let mut rows: Vec<&BootEntry> = files
             .profile
             .iter()
@@ -237,7 +252,44 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         });
     }
     add_dialog(ui.ctx(), here, st);
+    copy_dialog(ui.ctx(), here, st);
     fs_picker_dialog(ui.ctx(), here, st);
+}
+
+/// Asks for the drawer that files from before boot files were on the File
+/// Service are copied to.
+fn copy_dialog(ctx: &egui::Context, here: &mut Here, st: &mut State) {
+    let Some(chosen) = &mut st.copying else { return };
+    let name = |volume: &str, drawer: &str| format!("[{}]<{drawer}>", volume.split(':').next().unwrap_or(volume));
+    let volumes = here.snap.volumes.clone().unwrap_or_default();
+    let mut open = true;
+    let mut decision = None;
+    widgets::dialog(&t!("boot-old-copy-title"), &mut open).default_width(420.).show(ctx, |ui| {
+        widgets::form(ui, "boot-copy-form", |ui| {
+            widgets::row(ui, &t!("boot-old-drawer"), |ui| {
+                let shown = chosen.as_ref().map_or_else(|| t!("boot-choose"), |(v, d)| name(v, d));
+                egui::ComboBox::from_id_salt("boot-copy-drawer").width(280.).selected_text(shown).show_ui(ui, |ui| {
+                    for v in volumes.iter().filter(|v| v.state == VolumeState::Online) {
+                        for d in &v.drawers {
+                            ui.selectable_value(chosen, Some((v.name.clone(), d.name.clone())), name(&v.name, &d.name));
+                        }
+                    }
+                });
+            });
+        });
+        ui.add_space(style::GAP);
+        decision = widgets::dialog_buttons(ui, &t!("boot-old-copy-button"), chosen.is_some(), false);
+    });
+    match (decision, chosen.take()) {
+        (Some(true), Some((volume, drawer))) => {
+            here.change(t!("boot-old-copied", drawer = name(&volume, &drawer)), "boot.files.copy", json!({"volume": volume, "path": drawer}));
+            st.edit_key = None;
+            st.reread = true;
+            st.copying = None;
+        }
+        (Some(_), _) => st.copying = None,
+        (None, kept) => st.copying = open.then_some(kept),
+    }
 }
 
 fn mappings_table(ui: &mut egui::Ui, st: &mut State, rows: &[&BootEntry]) {
@@ -488,22 +540,26 @@ fn fs_picker_dialog(ctx: &egui::Context, here: &mut Here, st: &mut State) {
                     }
                 }
             });
-            if ui.add_enabled(!picker.path.is_empty(), egui::Button::new("↑")).clicked() {
-                picker.path.pop();
-            }
+            ui.add_enabled_ui(!picker.path.is_empty(), |ui| {
+                if widgets::icon_button(ui, icons::Icon::Up, false, &t!("boot-picker-up")).clicked() {
+                    picker.path.pop();
+                }
+            });
             let crumb = if picker.path.is_empty() { "/".to_string() } else { format!("/{}", picker.path.join("/")) };
             widgets::quiet(ui, RichText::new(crumb).monospace());
         });
         ui.add_space(4.);
         let Some(entries) = picker.list.show(ui).cloned() else { return };
-        let headers = [t!("boot-col-file"), t!("boot-picker-col-size")];
+        let headers = [t!("boot-picker-col-name"), t!("boot-picker-col-size")];
         let headers: Vec<&str> = headers.iter().map(String::as_str).collect();
         let clicked = kit::table(ui, "boot-fs-picker", &headers, None, entries.len(), None, 260., |r, c, ui| {
             let Some(e) = entries.get(r) else { return };
             match c {
                 0 => {
-                    let prefix = if e.is_directory { "▸ " } else { "" };
-                    ui.label(format!("{prefix}{}", e.name));
+                    let (rect, _) = ui.allocate_exact_size(egui::vec2(14., 14.), egui::Sense::hover());
+                    let icon = if e.is_directory { icons::Icon::Folder } else { icons::Icon::File };
+                    icons::paint(ui.painter(), icon, rect.center(), 14., ui.visuals().text_color());
+                    ui.label(&e.name);
                 }
                 _ => {
                     let sz = if e.is_directory { "—".into() } else { e.size.map_or_else(|| "—".into(), |s| kit::bytes(s as f64)) };
@@ -519,7 +575,7 @@ fn fs_picker_dialog(ctx: &egui::Context, here: &mut Here, st: &mut State) {
             }
         }
         ui.add_space(8.);
-        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+        ui.allocate_ui_with_layout(egui::vec2(ui.available_width(), style::CONTROL), egui::Layout::right_to_left(egui::Align::Center), |ui| {
             if ui.button(t!("widgets-cancel")).clicked() {
                 cancelled = true;
             }

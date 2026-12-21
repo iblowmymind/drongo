@@ -804,15 +804,17 @@ pub fn split(ui: &mut egui::Ui, fraction: f32, mut area: impl FnMut(&mut egui::U
     let gap = style::PAD;
     let lw = ((w - gap) * fraction).max(0.);
     let rw = (w - gap - lw).max(0.);
+    // The room below, for a table that fills it; a scrolled page has no end.
+    let h = Some(ui.available_height()).filter(|h| h.is_finite()).unwrap_or(0.);
     ui.horizontal_top(|ui| {
         ui.spacing_mut().item_spacing.x = 0.;
-        ui.allocate_ui_with_layout(egui::vec2(lw, 0.), egui::Layout::top_down(egui::Align::Min), |ui| {
+        ui.allocate_ui_with_layout(egui::vec2(lw, h), egui::Layout::top_down(egui::Align::Min), |ui| {
             ui.spacing_mut().item_spacing.x = style::GAP;
             ui.set_width(lw);
             area(ui, Side::Left);
         });
         ui.add_space(gap);
-        ui.allocate_ui_with_layout(egui::vec2(rw, 0.), egui::Layout::top_down(egui::Align::Min), |ui| {
+        ui.allocate_ui_with_layout(egui::vec2(rw, h), egui::Layout::top_down(egui::Align::Min), |ui| {
             ui.spacing_mut().item_spacing.x = style::GAP;
             ui.set_width(rw);
             area(ui, Side::Right);

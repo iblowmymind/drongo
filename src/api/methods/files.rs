@@ -250,6 +250,38 @@ pub fn fs_file_put(c: &Call) -> Result<Value, Fault> {
     Ok(r)
 }
 
+/// boot.files.copy {volume, path}: store the working-directory files that
+/// boot mappings still name in the folder at path, and map them there.
+/// The old files stay.
+pub fn boot_files_copy(c: &Call) -> Result<Value, Fault> {
+    let (d, parts) = open(c)?;
+    let boot = &c.server.boot;
+    let profile = crate::boot_service::PROFILE_FILE;
+    // Each old name, and the file stored for it.
+    let mut stored: Vec<(String, String, u16)> = Vec::new();
+    for e in boot.old_names(profile) {
+        let Some(file) = boot.find(&e.name).filter(|_| !stored.iter().any(|(old, ..)| *old == e.name)) else { continue };
+        let data = std::fs::read(&file).map_err(|x| refused(format!("Cannot read {}: {x}", e.name)))?;
+        let changed = std::fs::metadata(&file).and_then(|m| m.modified()).map_or_else(|_| tree::now(), tree::xerox_time);
+        let name = crate::boot_service::unversioned(&e.name).as_bytes().to_vec();
+        let it = Item { name, created: changed, modified: changed, data, ..Item::default() };
+        let (name, version) = store(c, &d, &parts, &it, None)?;
+        stored.push((e.name, name, version));
+    }
+    let folder: Vec<&str> = std::iter::once(d.drawer.as_str()).chain(parts.iter().map(String::as_str)).collect();
+    let folder = format!("[{}]<{}>", d.volume.split(':').next().unwrap_or(&d.volume), folder.join(">"));
+    // Two old files can come to one name (X and X!1): the older names its version.
+    let place = |old: &str| {
+        let (_, name, version) = stored.iter().find(|(o, ..)| o == old)?;
+        let newest = !stored.iter().any(|(_, n, v)| n.eq_ignore_ascii_case(name) && v > version);
+        Some(if newest { format!("{folder}{name}") } else { format!("{folder}{name}!{version}") })
+    };
+    let placed = boot.place_old_names(profile, &place).map_err(refused)?;
+    c.server.log("Boot Service", &format!("{} boot files copied to {} on {}", placed.len(), d.drawer, d.volume));
+    c.server.reload_boot_profile();
+    Ok(json!({"files": placed.len()}))
+}
+
 /// fs.folder.add {volume, path, name}: a new folder in the folder at path.
 pub fn fs_folder_add(c: &Call) -> Result<Value, Fault> {
     let (d, parts) = open(c)?;

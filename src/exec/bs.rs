@@ -89,7 +89,7 @@ fn add_boot_preset(s: &mut Session) -> Outcome {
         return Ok(());
     }
     let profile = crate::boot_service::PROFILE_FILE;
-    if let Err(e) = s.server.boot.merge_entries(profile, &entries, &format!("{} ({})", p.id, p.label)) {
+    if let Err(e) = s.server.boot.merge_entries(profile, &entries, Some(&format!("{} ({})", p.id, p.label))) {
         return s.say(&e).map_err(super::Stop::from);
     }
     s.server.reload_boot_profile();

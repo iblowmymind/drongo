@@ -597,6 +597,35 @@ fn boot_mappings_require_file_service_paths_and_report_presence() {
 }
 
 #[test]
+fn old_boot_files_are_copied_to_the_drawer_chosen_and_their_mappings_follow() {
+    let s = server("boot-old");
+    let admin = token(&s, "Admin", Scope::Admin);
+    call(&s, &admin, "fs.volume.create", json!({"name": "Cyan"}));
+    call(&s, &admin, "fs.volume.state", json!({"name": "Cyan", "state": "Online"}));
+    call(&s, &admin, "fs.drawer.add", json!({"volume": "Cyan", "name": "Boot Files", "owner": "Drongo"}));
+    for (name, data) in [("Dove.germ", "germ"), ("NetExec.boot", "new"), ("NetExec.boot!1", "old")] {
+        s.boot.put(name, data.as_bytes()).unwrap();
+    }
+    s.boot
+        .put(crate::boot_service::PROFILE_FILE, b"-- 6085\nKey: Dove Germ 1 Dove.germ\nKey: Dove Germ 2 Dove.germ\nKey: Alto Boot 10 NetExec.boot\nKey: Alto Boot 11 NetExec.boot!1\nKey: Alto Boot 12 Gone.boot\n")
+        .unwrap();
+    let files = call(&s, &admin, "boot.files", Value::Null);
+    let old: Vec<_> = files["result"]["profile"].as_array().unwrap().iter().map(|e| e["oldFile"].clone()).collect();
+    assert_eq!(old, [true, true, true, true, false], "{files}");
+
+    let r = call(&s, &admin, "boot.files.copy", json!({"volume": "Cyan", "path": "Boot Files"}));
+    assert_eq!(r["result"]["files"], 3, "{r}");
+    let files = call(&s, &admin, "boot.files", Value::Null);
+    let now: Vec<_> = files["result"]["profile"].as_array().unwrap().iter().map(|e| (e["name"].as_str().unwrap(), e["here"].as_bool().unwrap(), e["size"].as_u64())).collect();
+    let germ = "[Cyan]<Boot Files>Dove.germ";
+    let first = "[Cyan]<Boot Files>NetExec.boot!1";
+    assert_eq!(now, [(germ, true, Some(4)), (germ, true, Some(4)), (first, true, Some(3)), ("[Cyan]<Boot Files>NetExec.boot", true, Some(3)), ("Gone.boot", false, None)]);
+    let store = crate::store::FileStore::new(s.fs.shares());
+    assert_eq!(std::fs::read(crate::BootFile::resolve(first, &store).unwrap()).unwrap(), b"new");
+    assert!(s.boot.find("Dove.germ").is_some() && s.boot.find("NetExec.boot!1").is_some(), "the old files stay");
+}
+
+#[test]
 fn fonts_install_wrapped_in_nsinterop_or_raw_under_the_name_their_file_gives() {
     let s = server("fonts");
     let admin = token(&s, "Admin", Scope::Admin);
