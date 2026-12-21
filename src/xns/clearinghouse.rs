@@ -151,8 +151,7 @@ fn may_change_group(dir: &Directory, a: &Agent, name: &Name, prop: u32, myself: 
 /// RetrieveItem with a property number from before Services 10 gives the
 /// value in its old layout, built from the new properties as SDS 14 GVDS
 /// `CHEntryConvertImpl.LookupOldValueProperty` builds it (layouts:
-/// `OldCHEntriesImpl`).  `None`: the number is not an old one, or its old
-/// layout is not built here and the value goes as it is.
+/// `OldCHEntriesImpl`).  `None`: the number is not an old one.
 fn old_value(db: &chs::Database, pattern: &Name, prop: u32) -> Option<chs::Result<(Name, Vec<u16>)>> {
     let new = property::renumbered(prop)?;
     let words = |s: Option<String>| chs::string_item(&s.unwrap_or_default());
@@ -190,11 +189,89 @@ fn old_value(db: &chs::Database, pattern: &Name, prop: u32) -> Option<chs::Resul
             let first = (item.get(2) > Some(&0)).then(|| Name::read(&mut Reader::new(&bytes)).ok()).flatten().unwrap_or_default();
             (n, chs::name_item(&first))
         }),
-        // The clearinghouse service property is as it was; RS232C ports,
-        // communications interface units and IBM 3270 hosts have old
-        // layouts not built here.
+        27 => db.retrieve_item(pattern, new).map(|(n, item)| {
+            let data = db.retrieve_item(&n, property::RS232C_DATA).ok().map(|d| d.1);
+            (n, old_port(chs::item_string(&item), data.as_deref()))
+        }),
+        28 => db.retrieve_item(pattern, new).map(|(n, item)| {
+            let address = db.retrieve_item(&n, property::ADDRESS_LIST).ok().filter(|a| a.1.first() > Some(&0) && a.1.len() >= 7).map(|a| a.1[1..7].to_vec());
+            let [net_high, net_low, host @ .., socket] = address.as_deref().unwrap_or(&[0; 6]) else { return (n, item) };
+            // [description, a string and an enumeration of its old data
+            // (20104, which nothing writes), when it was made (now),
+            // host, socket, the networks it is on].
+            let mut v = words(chs::item_string(&item));
+            v.extend(words(None));
+            v.push(0);
+            v.extend(now_words());
+            v.extend_from_slice(host);
+            v.extend([*socket, 1, *net_high, *net_low]);
+            (n, v)
+        }),
+        54 => db.retrieve_item(pattern, new).map(|(n, item)| {
+            let data = db.retrieve_item(&n, property::IBM3270_HOST_DATA).map(|d| d.1).unwrap_or_default();
+            let mut v = words(chs::item_string(&item));
+            v.extend(old_controllers(&data).unwrap_or_else(|_| vec![0]));
+            (n, v)
+        }),
+        // The clearinghouse service property is as it was.
         _ => db.retrieve_item(pattern, new),
     })
+}
+
+/// The time now, as two words of a Courier Time.
+fn now_words() -> [u16; 2] {
+    let t = (crate::store::now_unix() + crate::xns::filing::tree::XEROX_EPOCH) as u32;
+    [(t >> 16) as u16, t as u16]
+}
+
+/// An RS232C port as property 27 had it: [description, three strings of
+/// its old data (20102, which nothing writes, so empty), owning client,
+/// preemption allowed, line, dialer, a CARDINAL of the old data, line
+/// type, duplexity, dialing hardware, character length, echoing, flow
+/// control type, line speed, parity, stop bits, port is DCE, now].
+fn old_port(description: Option<String>, data: Option<&[u16]>) -> Vec<u16> {
+    let mut v = chs::string_item(&description.unwrap_or_default());
+    v.extend([0; 3]);
+    match data {
+        Some(&[_, owner, preempt, line, dialer, duplex, hardware, length, echo, flow, _, _, speed, parity, stop, dce, ..]) => {
+            let line_type = match owner {
+                2 | 6 => 0,
+                5 => 3,
+                _ => 4,
+            };
+            v.extend([owner, preempt, line, dialer, 0, line_type, duplex, hardware, length, echo, flow, speed, parity, stop, dce]);
+        }
+        _ => v.extend([0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0]),
+    }
+    v.extend(now_words());
+    v
+}
+
+/// ibm3270HostData's controllers as property 54 had them, each [address,
+/// ports, link type, an access name (20103, which nothing writes, so
+/// empty), language, eight terminal types (2 where there is no port)].
+fn old_controllers(data: &[u16]) -> Result<Vec<u16>, Malformed> {
+    const PORTS: usize = 8;
+    const NO_TERMINAL: u16 = 2;
+    let bytes: Vec<u8> = data.iter().flat_map(|w| w.to_be_bytes()).collect();
+    let mut r = Reader::new(&bytes);
+    let n = if data.is_empty() { 0 } else { r.word()? };
+    let mut v = vec![n];
+    for _ in 0..n {
+        v.extend([r.word()?, r.word()?, r.word()?]);
+        v.extend(chs::name_item(&Name::default()));
+        v.push(r.word()?);
+        let mut types = [NO_TERMINAL; PORTS];
+        for i in 0..usize::from(r.word()?) {
+            let kind = r.word()?;
+            Name::read(&mut r)?;
+            if let Some(t) = types.get_mut(i) {
+                *t = kind;
+            }
+        }
+        v.extend(types);
+    }
+    Ok(v)
 }
 
 fn result_name(r: chs::Result<Name>) -> Outcome {

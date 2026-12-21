@@ -148,7 +148,12 @@ pub fn data_item(p: &Port) -> Vec<u16> {
     };
     w.bool(ciu_slot(p.line).is_some()).word(owner).bool(false).word(p.line).word(0);
     w.word(u16::from(!p.full_duplex)).word(if p.autodialer { 4 } else { 0 }).word(u16::from(p.data_bits));
-    w.word(u16::from(p.full_duplex)).long(0).word(u16::from(p.flow.is_some()));
+    w.word(u16::from(p.full_duplex));
+    // FlowControl: its type (none, xOnXOff), then the two characters
+    // (GVX CHEntries `DescribeFlowControl`; PARC's CHEntries0.cr has the
+    // three words as padding and a CARDINAL "for now").
+    let (on, off) = p.flow.unwrap_or((0, 0));
+    w.word(u16::from(p.flow.is_some())).word(u16::from(on)).word(u16::from(off));
     w.word(u16::from(p.speed)).word(u16::from(p.parity)).word(u16::from(p.stop_bits)).bool(p.dce);
     crate::chs::Name::parse(&p.access, &crate::chs::Name::default()).write(&mut w);
     w.word(1).word(u16::from(p.speed));

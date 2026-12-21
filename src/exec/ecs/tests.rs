@@ -44,6 +44,7 @@ fn a_port_added_while_stopped_is_registered_and_its_line_reaches_its_host() {
     let vax = Name::new("Vax", "Drongo", "Xerox");
     let data = srv.chs.retrieve_item(&vax, property::RS232C_DATA).unwrap();
     assert_eq!(data.1[3], 2, "the line number in rs232CData");
+    assert_eq!(data.1[9..12], [1, 0o21, 0o23], "flow control: its type first, then XOn and XOff");
 
     // The line is had only while the service runs, and once at a time.
     let gw = srv.services_now().gateway.unwrap();

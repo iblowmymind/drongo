@@ -244,3 +244,66 @@ fn an_old_mailboxes_property_number_answers_the_first_mail_service() {
     dir.db.set_item(&name("John Smith"), property::MAILBOXES, &item).unwrap();
     assert_eq!(Name::read(&mut Reader::new(&retrieve(&dir, "John Smith", 30))).unwrap(), ms);
 }
+
+#[test]
+fn an_old_port_property_number_answers_the_old_port_record() {
+    let dir = directory();
+    let vax = name("Vax");
+    dir.db.create_object(&vax).unwrap();
+    dir.db.set_item(&vax, property::RS232C_PORT, &chs::string_item("The VAX")).unwrap();
+    let port = crate::ecs::Port { name: "Vax:Dunnock:Xerox".into(), line: 2, flow: Some((0o21, 0o23)), ..Default::default() };
+    dir.db.set_item(&vax, property::RS232C_DATA, &crate::ecs::data_item(&port)).unwrap();
+    let v = retrieve(&dir, "Vax", 27);
+    let mut r = Reader::new(&v);
+    assert_eq!(r.string().unwrap(), "The VAX");
+    assert_eq!([r.string().unwrap(), r.string().unwrap(), r.string().unwrap()], ["", "", ""]);
+    let words: Vec<u16> = (0..15).map(|_| r.word().unwrap()).collect();
+    // Terminal emulation (6) on line 2, asynchronous, eight bits, XOn and
+    // XOff, 9600 bps.
+    assert_eq!(words, [6, 0, 2, 0, 0, 0, 0, 0, 3, 1, 1, 12, 0, 0, 0]);
+    assert!(r.long().unwrap() > 0);
+    assert!(r.rest().is_empty());
+}
+
+#[test]
+fn an_old_host_property_number_answers_eight_terminals_for_each_controller() {
+    let dir = directory();
+    let host = name("IBM");
+    dir.db.create_object(&host).unwrap();
+    dir.db.set_item(&host, property::IBM3270_HOST, &chs::string_item("The mainframe")).unwrap();
+    // One controller at address 3 with one port of terminal type 0.
+    let mut item = vec![1, 3, 1, 1, 0, 1, 0];
+    item.extend(chs::name_item(&name("Everyone")));
+    dir.db.set_item(&host, property::IBM3270_HOST_DATA, &item).unwrap();
+    let v = retrieve(&dir, "IBM", 54);
+    let mut r = Reader::new(&v);
+    assert_eq!(r.string().unwrap(), "The mainframe");
+    assert_eq!([r.word().unwrap(), r.word().unwrap(), r.word().unwrap(), r.word().unwrap()], [1, 3, 1, 1]);
+    assert_eq!(Name::read(&mut r).unwrap(), Name::default());
+    let words: Vec<u16> = (0..9).map(|_| r.word().unwrap()).collect();
+    assert_eq!(words, [0, 0, 2, 2, 2, 2, 2, 2, 2]);
+    assert!(r.rest().is_empty());
+}
+
+#[test]
+fn an_old_interface_unit_property_number_answers_its_host_and_networks() {
+    let dir = directory();
+    let ciu = name("Lab873");
+    dir.db.create_object(&ciu).unwrap();
+    dir.db.set_item(&ciu, property::COMMUNICATIONS_INTERFACE_UNIT, &chs::string_item("Lab")).unwrap();
+    let address = Addr { net: [0, 0, 0, 7], host: [2, 0, 0, 0, 0, 9], socket: 0 };
+    dir.db.set_item(&ciu, property::ADDRESS_LIST, &crate::xns::address_item(address)).unwrap();
+    let v = retrieve(&dir, "Lab873", 28);
+    let mut r = Reader::new(&v);
+    assert_eq!((r.string().unwrap(), r.string().unwrap(), r.word().unwrap()), ("Lab".to_string(), String::new(), 0));
+    assert!(r.long().unwrap() > 0);
+    let words: Vec<u16> = (0..7).map(|_| r.word().unwrap()).collect();
+    assert_eq!(words, [0x200, 0, 9, 0, 1, 0, 7]);
+    assert!(r.rest().is_empty());
+}
+
+#[test]
+fn a_cut_off_old_host_record_answers_no_controllers() {
+    assert!(old_controllers(&[500, 1, 2]).is_err());
+    assert_eq!(old_controllers(&[]).unwrap(), [0]);
+}

@@ -1,90 +1,90 @@
 # function	copies	status	note
-AuthRemoteProgramImpl.AuthRemoteProgramImpl	sds14,sds12~	todo	module checked: internal to Courier CallProblem (GenerateCallError)
-AuthRemoteProgramImpl.RegisterControl	sds14,sds12~	todo	module checked: internal to Courier CallProblem (GenerateCallError)
-AuthRemoteProgramImpl.Dispatcher	sds14	todo	module checked: internal to Courier CallProblem (GenerateCallError)
-AuthRemoteProgramImpl.GetStrongCredentials	sds14,sds12~	todo	module checked: internal to Courier CallProblem (GenerateCallError)
-AuthRemoteProgramImpl.CheckSimpleCredentials	sds14,sds12~	todo	module checked: internal to Courier CallProblem (GenerateCallError)
-AuthRemoteProgramImpl.CreateStrongKey	sds14,sds12~	todo	module checked: internal to Courier CallProblem (GenerateCallError)
-AuthRemoteProgramImpl.ChangeStrongKey	sds14,sds12~	todo	module checked: internal to Courier CallProblem (GenerateCallError)
-AuthRemoteProgramImpl.DeleteStrongKey	sds14,sds12~	todo	module checked: internal to Courier CallProblem (GenerateCallError)
-AuthRemoteProgramImpl.CreateSimpleKey	sds14,sds12~	todo	module checked: internal to Courier CallProblem (GenerateCallError)
-AuthRemoteProgramImpl.ChangeSimpleKey	sds14,sds12~	todo	module checked: internal to Courier CallProblem (GenerateCallError)
-AuthRemoteProgramImpl.DeleteSimpleKey	sds14,sds12~	todo	module checked: internal to Courier CallProblem (GenerateCallError)
-AuthRemoteProgramImpl.TradeProxyForCredentials	sds14,sds12~	todo	module checked: internal to Courier CallProblem (GenerateCallError)
-AuthRemoteProgramImpl.GenerateCallError	sds14,sds12~	todo	module checked: internal to Courier CallProblem (GenerateCallError)
-AuthRemoteProgramImpl.GenerateAuthenticationError	sds14,sds12~	todo	module checked: internal to Courier CallProblem (GenerateCallError)
-AuthRemoteProgramImpl.LogRejectedTooBusy	sds14,sds12~	todo	module checked: internal to Courier CallProblem (GenerateCallError)
-AuthRemoteProgramImpl.AppendNetworkNumber	sds14	todo	module checked: internal to Courier CallProblem (GenerateCallError)
-AuthRemoteProgramImpl.ProbeReceiver	sds14,sds12~	todo	module checked: internal to Courier CallProblem (GenerateCallError)
-AuthRemoteProgramImpl.ExportRemotePrograms	sds14,sds12~	todo	module checked: internal to Courier CallProblem (GenerateCallError)
-AuthRemoteProgramImpl.UnexportRemotePrograms	sds14	todo	module checked: internal to Courier CallProblem (GenerateCallError)
-AuthServerOpsImpl.AuthServerOpsImpl	sds14,sds12~	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.GetStrongCredentials	sds14,sds12~	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.TradeProxyForCredentials	sds14	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.CheckSimpleCredentials	sds14,sds12~	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.CreateStrongKey	sds14,sds12~	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.ChangeStrongKey	sds14,sds12~	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.DeleteStrongKey	sds14,sds12~	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.CreateSimpleKey	sds14,sds12~	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.ChangeSimpleKey	sds14,sds12~	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.DeleteSimpleKey	sds14,sds12~	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.InitializeAuthServer	sds14,sds12~	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.RegisterServerWithStub	sds14,sds12~	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.UnregisterServerWithStub	sds14,sds12~	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.AppendString	sds14,sds12~	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.AppendNumber	sds14,sds12~	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.AppendXString	sds14,sds12~	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.AppendName	sds14,sds12~	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.AppendCredentials	sds14	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.AppendVerifier	sds14,sds12~	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.LogGetStrongCredentials	sds14,sds12~	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.LogTradeProxyForCredentials	sds14,sds12~	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.LogCheckSimpleCredentials	sds14,sds12~	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.LogCreateStrongKey	sds14,sds12~	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.LogChangeStrongKey	sds14,sds12~	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.LogDeleteStrongKey	sds14,sds12~	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.LogCreateSimpleKey	sds14,sds12~	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.LogChangeSimpleKey	sds14,sds12~	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.LogDeleteSimpleKey	sds14,sds12~	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.InitializeAuthLogging	sds14,sds12~	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.StopLogging	sds14,sds12~	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.InternalGetStrongCredentials	sds14,sds12~	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.AuthenticateCallerForCreate	sds14,sds12~	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.MakeIdentityForCaller	sds14,sds12~	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.AuthenticateCallerForChange	sds14,sds12~	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-AuthServerOpsImpl.AuthenticateCallerForDelete	sds14	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
-KeyStoreImpl.KeyStoreImpl	sds14,sds12~	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.GetInitiatorsStrongKey	sds14,sds12~	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.GetRecipientsStrongKey	sds14,sds12~	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.GetInitiatorsSimpleKey	sds14,sds12~	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.CreateStrongKey	sds14,sds12~	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.CreateSimpleKey	sds14,sds12~	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.ChangeStrongKey	sds14,sds12~	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.ChangeSimpleKey	sds14,sds12~	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.DeleteStrongKey	sds14	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.DeleteSimpleKey	sds14	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.MakeStrongKeyRhs	sds14,sds12~	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.MakeSimpleKeyRhs	sds14,sds12~	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.RaiseCallError	sds14	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.LookupHashedPassword	sds14,sds12~	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.CHLookupAndDecapsulate	sds14,sds12~	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.CHCreate	sds14,sds12~	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.CHChange	sds14,sds12~	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.CHDelete	sds14,sds12~	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.ConverseWithCH	sds14,sds12~	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.GetStrongKey	sds14,sds12~	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.EncapsulateStrongKey	sds14,sds12~	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.EncapsulateSimpleKey	sds14,sds12~	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.StrongKeyDescribe	sds14,sds12~	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.SimpleKeyDescribe	sds14,sds12~	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.StrongKeyOk	sds14,sds12~	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.SimpleKeyOk	sds14,sds12~	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.GetWellKnownKey	sds14,sds12~	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-KeyStoreImpl.NameSeemsOk	sds14,sds12~	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
-CHEntryConvertImpl.CHEntryConvertImpl	sds14,sds12~	todo	module checked: old property numbers for ListObjects and RetrieveItem; old value layouts rebuilt (27/28/54 passed as new)
-CHEntryConvertImpl.OldToNewPropertyID	sds14	todo	module checked: old property numbers for ListObjects and RetrieveItem; old value layouts rebuilt (27/28/54 passed as new)
-CHEntryConvertImpl.LookupOldValueProperty	sds14	todo	module checked: old property numbers for ListObjects and RetrieveItem; old value layouts rebuilt (27/28/54 passed as new)
-CHEntryConvertImpl.FreeRightHandSides	sds14,sds12~	todo	module checked: old property numbers for ListObjects and RetrieveItem; old value layouts rebuilt (27/28/54 passed as new)
+AuthRemoteProgramImpl.AuthRemoteProgramImpl	sds14,sds12~	match	xns/authentication.rs serve, call_error and auth_error: same procedures (9 refused as NoSuchProcedure), numbers and problems; tests in xns/authentication/tests.rs
+AuthRemoteProgramImpl.RegisterControl	sds14,sds12~	differs	at most 3 authentication calls at once, more are tooBusy with a line in the Authentication log; Drongo serves every call (its choice, COVERAGE Clearinghouse CHPolicyImpl)
+AuthRemoteProgramImpl.Dispatcher	sds14	match	xns/authentication.rs serve, call_error and auth_error: same procedures (9 refused as NoSuchProcedure), numbers and problems; tests in xns/authentication/tests.rs
+AuthRemoteProgramImpl.GetStrongCredentials	sds14,sds12~	match	xns/authentication.rs serve, call_error and auth_error: same procedures (9 refused as NoSuchProcedure), numbers and problems; tests in xns/authentication/tests.rs
+AuthRemoteProgramImpl.CheckSimpleCredentials	sds14,sds12~	match	xns/authentication.rs serve, call_error and auth_error: same procedures (9 refused as NoSuchProcedure), numbers and problems; tests in xns/authentication/tests.rs
+AuthRemoteProgramImpl.CreateStrongKey	sds14,sds12~	match	xns/authentication.rs serve, call_error and auth_error: same procedures (9 refused as NoSuchProcedure), numbers and problems; tests in xns/authentication/tests.rs
+AuthRemoteProgramImpl.ChangeStrongKey	sds14,sds12~	match	xns/authentication.rs serve, call_error and auth_error: same procedures (9 refused as NoSuchProcedure), numbers and problems; tests in xns/authentication/tests.rs
+AuthRemoteProgramImpl.DeleteStrongKey	sds14,sds12~	match	xns/authentication.rs serve, call_error and auth_error: same procedures (9 refused as NoSuchProcedure), numbers and problems; tests in xns/authentication/tests.rs
+AuthRemoteProgramImpl.CreateSimpleKey	sds14,sds12~	match	xns/authentication.rs serve, call_error and auth_error: same procedures (9 refused as NoSuchProcedure), numbers and problems; tests in xns/authentication/tests.rs
+AuthRemoteProgramImpl.ChangeSimpleKey	sds14,sds12~	match	xns/authentication.rs serve, call_error and auth_error: same procedures (9 refused as NoSuchProcedure), numbers and problems; tests in xns/authentication/tests.rs
+AuthRemoteProgramImpl.DeleteSimpleKey	sds14,sds12~	match	xns/authentication.rs serve, call_error and auth_error: same procedures (9 refused as NoSuchProcedure), numbers and problems; tests in xns/authentication/tests.rs
+AuthRemoteProgramImpl.TradeProxyForCredentials	sds14,sds12~	match	xns/authentication.rs serve, call_error and auth_error: same procedures (9 refused as NoSuchProcedure), numbers and problems; tests in xns/authentication/tests.rs
+AuthRemoteProgramImpl.GenerateCallError	sds14,sds12~	match	xns/authentication.rs serve, call_error and auth_error: same procedures (9 refused as NoSuchProcedure), numbers and problems; tests in xns/authentication/tests.rs
+AuthRemoteProgramImpl.GenerateAuthenticationError	sds14,sds12~	match	xns/authentication.rs serve, call_error and auth_error: same procedures (9 refused as NoSuchProcedure), numbers and problems; tests in xns/authentication/tests.rs
+AuthRemoteProgramImpl.LogRejectedTooBusy	sds14,sds12~	differs	at most 3 authentication calls at once, more are tooBusy with a line in the Authentication log; Drongo serves every call (its choice, COVERAGE Clearinghouse CHPolicyImpl)
+AuthRemoteProgramImpl.AppendNetworkNumber	sds14	differs	at most 3 authentication calls at once, more are tooBusy with a line in the Authentication log; Drongo serves every call (its choice, COVERAGE Clearinghouse CHPolicyImpl)
+AuthRemoteProgramImpl.ProbeReceiver	sds14,sds12~	match	xns/authentication.rs serve, call_error and auth_error: same procedures (9 refused as NoSuchProcedure), numbers and problems; tests in xns/authentication/tests.rs
+AuthRemoteProgramImpl.ExportRemotePrograms	sds14,sds12~	match	xns/authentication.rs serve, call_error and auth_error: same procedures (9 refused as NoSuchProcedure), numbers and problems; tests in xns/authentication/tests.rs
+AuthRemoteProgramImpl.UnexportRemotePrograms	sds14	match	xns/authentication.rs serve, call_error and auth_error: same procedures (9 refused as NoSuchProcedure), numbers and problems; tests in xns/authentication/tests.rs
+AuthServerOpsImpl.AuthServerOpsImpl	sds14,sds12~	match	xns/authentication.rs serve, strong_credentials and change_key: same checks in the same order, same errors; tests in xns/authentication/tests.rs
+AuthServerOpsImpl.GetStrongCredentials	sds14,sds12~	match	xns/authentication.rs serve, strong_credentials and change_key: same checks in the same order, same errors; tests in xns/authentication/tests.rs
+AuthServerOpsImpl.TradeProxyForCredentials	sds14	differs	never reached: the dispatcher serves procedure 9 only with a switch nothing sets
+AuthServerOpsImpl.CheckSimpleCredentials	sds14,sds12~	match	xns/authentication.rs serve, strong_credentials and change_key: same checks in the same order, same errors; tests in xns/authentication/tests.rs
+AuthServerOpsImpl.CreateStrongKey	sds14,sds12~	match	xns/authentication.rs serve, strong_credentials and change_key: same checks in the same order, same errors; tests in xns/authentication/tests.rs
+AuthServerOpsImpl.ChangeStrongKey	sds14,sds12~	match	xns/authentication.rs serve, strong_credentials and change_key: same checks in the same order, same errors; tests in xns/authentication/tests.rs
+AuthServerOpsImpl.DeleteStrongKey	sds14,sds12~	match	xns/authentication.rs serve, strong_credentials and change_key: same checks in the same order, same errors; tests in xns/authentication/tests.rs
+AuthServerOpsImpl.CreateSimpleKey	sds14,sds12~	match	xns/authentication.rs serve, strong_credentials and change_key: same checks in the same order, same errors; tests in xns/authentication/tests.rs
+AuthServerOpsImpl.ChangeSimpleKey	sds14,sds12~	match	xns/authentication.rs serve, strong_credentials and change_key: same checks in the same order, same errors; tests in xns/authentication/tests.rs
+AuthServerOpsImpl.DeleteSimpleKey	sds14,sds12~	match	xns/authentication.rs serve, strong_credentials and change_key: same checks in the same order, same errors; tests in xns/authentication/tests.rs
+AuthServerOpsImpl.InitializeAuthServer	sds14,sds12~	match	xns/authentication.rs serve, strong_credentials and change_key: same checks in the same order, same errors; tests in xns/authentication/tests.rs
+AuthServerOpsImpl.RegisterServerWithStub	sds14,sds12~	match	xns/authentication.rs serve, strong_credentials and change_key: same checks in the same order, same errors; tests in xns/authentication/tests.rs
+AuthServerOpsImpl.UnregisterServerWithStub	sds14,sds12~	match	xns/authentication.rs serve, strong_credentials and change_key: same checks in the same order, same errors; tests in xns/authentication/tests.rs
+AuthServerOpsImpl.AppendString	sds14,sds12~	differs	a line per call with the names and milliseconds taken in the Authentication log, off unless msLogging is set; Drongo logs what it refuses and why (Counters.refusals)
+AuthServerOpsImpl.AppendNumber	sds14,sds12~	differs	a line per call with the names and milliseconds taken in the Authentication log, off unless msLogging is set; Drongo logs what it refuses and why (Counters.refusals)
+AuthServerOpsImpl.AppendXString	sds14,sds12~	differs	a line per call with the names and milliseconds taken in the Authentication log, off unless msLogging is set; Drongo logs what it refuses and why (Counters.refusals)
+AuthServerOpsImpl.AppendName	sds14,sds12~	differs	a line per call with the names and milliseconds taken in the Authentication log, off unless msLogging is set; Drongo logs what it refuses and why (Counters.refusals)
+AuthServerOpsImpl.AppendCredentials	sds14	differs	a line per call with the names and milliseconds taken in the Authentication log, off unless msLogging is set; Drongo logs what it refuses and why (Counters.refusals)
+AuthServerOpsImpl.AppendVerifier	sds14,sds12~	differs	a line per call with the names and milliseconds taken in the Authentication log, off unless msLogging is set; Drongo logs what it refuses and why (Counters.refusals)
+AuthServerOpsImpl.LogGetStrongCredentials	sds14,sds12~	differs	a line per call with the names and milliseconds taken in the Authentication log, off unless msLogging is set; Drongo logs what it refuses and why (Counters.refusals)
+AuthServerOpsImpl.LogTradeProxyForCredentials	sds14,sds12~	differs	a line per call with the names and milliseconds taken in the Authentication log, off unless msLogging is set; Drongo logs what it refuses and why (Counters.refusals)
+AuthServerOpsImpl.LogCheckSimpleCredentials	sds14,sds12~	differs	a line per call with the names and milliseconds taken in the Authentication log, off unless msLogging is set; Drongo logs what it refuses and why (Counters.refusals)
+AuthServerOpsImpl.LogCreateStrongKey	sds14,sds12~	differs	a line per call with the names and milliseconds taken in the Authentication log, off unless msLogging is set; Drongo logs what it refuses and why (Counters.refusals)
+AuthServerOpsImpl.LogChangeStrongKey	sds14,sds12~	differs	a line per call with the names and milliseconds taken in the Authentication log, off unless msLogging is set; Drongo logs what it refuses and why (Counters.refusals)
+AuthServerOpsImpl.LogDeleteStrongKey	sds14,sds12~	differs	a line per call with the names and milliseconds taken in the Authentication log, off unless msLogging is set; Drongo logs what it refuses and why (Counters.refusals)
+AuthServerOpsImpl.LogCreateSimpleKey	sds14,sds12~	differs	a line per call with the names and milliseconds taken in the Authentication log, off unless msLogging is set; Drongo logs what it refuses and why (Counters.refusals)
+AuthServerOpsImpl.LogChangeSimpleKey	sds14,sds12~	differs	a line per call with the names and milliseconds taken in the Authentication log, off unless msLogging is set; Drongo logs what it refuses and why (Counters.refusals)
+AuthServerOpsImpl.LogDeleteSimpleKey	sds14,sds12~	differs	a line per call with the names and milliseconds taken in the Authentication log, off unless msLogging is set; Drongo logs what it refuses and why (Counters.refusals)
+AuthServerOpsImpl.InitializeAuthLogging	sds14,sds12~	differs	a line per call with the names and milliseconds taken in the Authentication log, off unless msLogging is set; Drongo logs what it refuses and why (Counters.refusals)
+AuthServerOpsImpl.StopLogging	sds14,sds12~	differs	a line per call with the names and milliseconds taken in the Authentication log, off unless msLogging is set; Drongo logs what it refuses and why (Counters.refusals)
+AuthServerOpsImpl.InternalGetStrongCredentials	sds14,sds12~	match	xns/authentication.rs serve, strong_credentials and change_key: same checks in the same order, same errors; tests in xns/authentication/tests.rs
+AuthServerOpsImpl.AuthenticateCallerForCreate	sds14,sds12~	match	xns/authentication.rs serve, strong_credentials and change_key: same checks in the same order, same errors; tests in xns/authentication/tests.rs
+AuthServerOpsImpl.MakeIdentityForCaller	sds14,sds12~	match	xns/authentication.rs serve, strong_credentials and change_key: same checks in the same order, same errors; tests in xns/authentication/tests.rs
+AuthServerOpsImpl.AuthenticateCallerForChange	sds14,sds12~	match	xns/authentication.rs serve, strong_credentials and change_key: same checks in the same order, same errors; tests in xns/authentication/tests.rs
+AuthServerOpsImpl.AuthenticateCallerForDelete	sds14	match	xns/authentication.rs serve, strong_credentials and change_key: same checks in the same order, same errors; tests in xns/authentication/tests.rs
+KeyStoreImpl.KeyStoreImpl	sds14,sds12~	match	xns/authentication.rs change_key and strong_credentials (RaiseCallError's table row by row; well-known names answered with the server's own key); names are completed with the server's domain where SDS refuses a partial one
+KeyStoreImpl.GetInitiatorsStrongKey	sds14,sds12~	match	xns/authentication.rs change_key and strong_credentials (RaiseCallError's table row by row; well-known names answered with the server's own key); names are completed with the server's domain where SDS refuses a partial one
+KeyStoreImpl.GetRecipientsStrongKey	sds14,sds12~	match	xns/authentication.rs change_key and strong_credentials (RaiseCallError's table row by row; well-known names answered with the server's own key); names are completed with the server's domain where SDS refuses a partial one
+KeyStoreImpl.GetInitiatorsSimpleKey	sds14,sds12~	match	xns/authentication.rs change_key and strong_credentials (RaiseCallError's table row by row; well-known names answered with the server's own key); names are completed with the server's domain where SDS refuses a partial one
+KeyStoreImpl.CreateStrongKey	sds14,sds12~	match	xns/authentication.rs change_key and strong_credentials (RaiseCallError's table row by row; well-known names answered with the server's own key); names are completed with the server's domain where SDS refuses a partial one
+KeyStoreImpl.CreateSimpleKey	sds14,sds12~	match	xns/authentication.rs change_key and strong_credentials (RaiseCallError's table row by row; well-known names answered with the server's own key); names are completed with the server's domain where SDS refuses a partial one
+KeyStoreImpl.ChangeStrongKey	sds14,sds12~	match	xns/authentication.rs change_key and strong_credentials (RaiseCallError's table row by row; well-known names answered with the server's own key); names are completed with the server's domain where SDS refuses a partial one
+KeyStoreImpl.ChangeSimpleKey	sds14,sds12~	match	xns/authentication.rs change_key and strong_credentials (RaiseCallError's table row by row; well-known names answered with the server's own key); names are completed with the server's domain where SDS refuses a partial one
+KeyStoreImpl.DeleteStrongKey	sds14	match	xns/authentication.rs change_key and strong_credentials (RaiseCallError's table row by row; well-known names answered with the server's own key); names are completed with the server's domain where SDS refuses a partial one
+KeyStoreImpl.DeleteSimpleKey	sds14	match	xns/authentication.rs change_key and strong_credentials (RaiseCallError's table row by row; well-known names answered with the server's own key); names are completed with the server's domain where SDS refuses a partial one
+KeyStoreImpl.MakeStrongKeyRhs	sds14,sds12~	differs	keys are kept sealed in the object's properties 6 and 7 with a time and a mark; Drongo keeps them sealed in chs/config.db's own table
+KeyStoreImpl.MakeSimpleKeyRhs	sds14,sds12~	differs	keys are kept sealed in the object's properties 6 and 7 with a time and a mark; Drongo keeps them sealed in chs/config.db's own table
+KeyStoreImpl.RaiseCallError	sds14	match	xns/authentication.rs change_key and strong_credentials (RaiseCallError's table row by row; well-known names answered with the server's own key); names are completed with the server's domain where SDS refuses a partial one
+KeyStoreImpl.LookupHashedPassword	sds14,sds12~	match	xns/authentication.rs change_key and strong_credentials (RaiseCallError's table row by row; well-known names answered with the server's own key); names are completed with the server's domain where SDS refuses a partial one
+KeyStoreImpl.CHLookupAndDecapsulate	sds14,sds12~	differs	keys are kept sealed in the object's properties 6 and 7 with a time and a mark; Drongo keeps them sealed in chs/config.db's own table
+KeyStoreImpl.CHCreate	sds14,sds12~	match	xns/authentication.rs change_key and strong_credentials (RaiseCallError's table row by row; well-known names answered with the server's own key); names are completed with the server's domain where SDS refuses a partial one
+KeyStoreImpl.CHChange	sds14,sds12~	match	xns/authentication.rs change_key and strong_credentials (RaiseCallError's table row by row; well-known names answered with the server's own key); names are completed with the server's domain where SDS refuses a partial one
+KeyStoreImpl.CHDelete	sds14,sds12~	match	xns/authentication.rs change_key and strong_credentials (RaiseCallError's table row by row; well-known names answered with the server's own key); names are completed with the server's domain where SDS refuses a partial one
+KeyStoreImpl.ConverseWithCH	sds14,sds12~	differs	keys are kept sealed in the object's properties 6 and 7 with a time and a mark; Drongo keeps them sealed in chs/config.db's own table
+KeyStoreImpl.GetStrongKey	sds14,sds12~	match	xns/authentication.rs change_key and strong_credentials (RaiseCallError's table row by row; well-known names answered with the server's own key); names are completed with the server's domain where SDS refuses a partial one
+KeyStoreImpl.EncapsulateStrongKey	sds14,sds12~	differs	keys are kept sealed in the object's properties 6 and 7 with a time and a mark; Drongo keeps them sealed in chs/config.db's own table
+KeyStoreImpl.EncapsulateSimpleKey	sds14,sds12~	differs	keys are kept sealed in the object's properties 6 and 7 with a time and a mark; Drongo keeps them sealed in chs/config.db's own table
+KeyStoreImpl.StrongKeyDescribe	sds14,sds12~	differs	keys are kept sealed in the object's properties 6 and 7 with a time and a mark; Drongo keeps them sealed in chs/config.db's own table
+KeyStoreImpl.SimpleKeyDescribe	sds14,sds12~	differs	keys are kept sealed in the object's properties 6 and 7 with a time and a mark; Drongo keeps them sealed in chs/config.db's own table
+KeyStoreImpl.StrongKeyOk	sds14,sds12~	differs	keys are kept sealed in the object's properties 6 and 7 with a time and a mark; Drongo keeps them sealed in chs/config.db's own table
+KeyStoreImpl.SimpleKeyOk	sds14,sds12~	differs	keys are kept sealed in the object's properties 6 and 7 with a time and a mark; Drongo keeps them sealed in chs/config.db's own table
+KeyStoreImpl.GetWellKnownKey	sds14,sds12~	match	xns/authentication.rs change_key and strong_credentials (RaiseCallError's table row by row; well-known names answered with the server's own key); names are completed with the server's domain where SDS refuses a partial one
+KeyStoreImpl.NameSeemsOk	sds14,sds12~	match	xns/authentication.rs change_key and strong_credentials (RaiseCallError's table row by row; well-known names answered with the server's own key); names are completed with the server's domain where SDS refuses a partial one
+CHEntryConvertImpl.CHEntryConvertImpl	sds14,sds12~	match	chs property::renumbered and xns/clearinghouse.rs old_value; tests an_old_*
+CHEntryConvertImpl.OldToNewPropertyID	sds14	match	chs property::renumbered and xns/clearinghouse.rs old_value; tests an_old_*
+CHEntryConvertImpl.LookupOldValueProperty	sds14	match	chs property::renumbered and xns/clearinghouse.rs old_value; tests an_old_*
+CHEntryConvertImpl.FreeRightHandSides	sds14,sds12~	match	chs property::renumbered and xns/clearinghouse.rs old_value; tests an_old_*
 CHDBRestart.CHDBRestart	sds14,sds12~	todo	module n/a: database restart: version check (no downgrade), scavenging dead, duplicate and invalid objects
 CHDBRestart.RestartCHDB	sds14,sds12~	todo	module n/a: database restart: version check (no downgrade), scavenging dead, duplicate and invalid objects
 CHDBRestart.EachDomainThatIsServedHere	sds14,sds12~	todo	module n/a: database restart: version check (no downgrade), scavenging dead, duplicate and invalid objects
@@ -95,7 +95,7 @@ CHDBRestart.FirstMoreRecent	sds14,sds12~	todo	module n/a: database restart: vers
 CHDBRestart.FirstTIDMoreRecent	sds14,sds12~	todo	module n/a: database restart: version check (no downgrade), scavenging dead, duplicate and invalid objects
 CHDBRestart.LogDeletion	sds14,sds12~	todo	module n/a: database restart: version check (no downgrade), scavenging dead, duplicate and invalid objects
 CHDBRestart.RegisterControls	sds14,sds12~	todo	module n/a: database restart: version check (no downgrade), scavenging dead, duplicate and invalid objects
-StubStarter.StubStarter	sds14,sds12~	todo	module n/a: starts the Clearinghouse stub (no procedures)
+StubStarter.StubStarter	sds14,sds12~	differs	starts the client stub inside the server's program; Drongo calls its own database
 CHADC.CHADC	sds14,sds12~	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
 CHADC.IsPropertyAlreadyThere	sds14,sds12~	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
 CHADC.AddName	sds14,sds12~	todo	module checked: update order: arguments and lookups before rights; illegal properties (this commit)
@@ -663,31 +663,31 @@ CHTimeImpl.StopInternal	sds14	todo	module n/a: update timestamps [GMT, host, seq
 CHTimeImpl.Insert	sds14,sds12~	todo	module n/a: update timestamps [GMT, host, sequence] for replication, zombie discard; Drongo keeps no timestamps
 CHTimeImpl.LogTimes	sds14	todo	module n/a: update timestamps [GMT, host, sequence] for replication, zombie discard; Drongo keeps no timestamps
 CHTimeImpl.UpdateGlobalTimes	sds14	todo	module n/a: update timestamps [GMT, host, sequence] for replication, zombie discard; Drongo keeps no timestamps
-OldCHEntriesImpl.OldCHEntriesImpl	sds14,sds12	todo	module checked: UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open
-OldCHEntriesImpl.CIUDescribe	sds14,sds12~	todo	module checked: UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open
-OldCHEntriesImpl.DescribeCIUBack	sds14,sds12~	todo	module checked: UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open
-OldCHEntriesImpl.DescribeNSAddr	sds14,sds12~	todo	module checked: UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open
-OldCHEntriesImpl.DescribeNetArray	sds14	todo	module checked: UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open
-OldCHEntriesImpl.ECSDescribe	sds14,sds12~	todo	module checked: UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open
-OldCHEntriesImpl.FileserverDescribe	sds14,sds12~	todo	module checked: UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open
-OldCHEntriesImpl.GWSDescribe	sds14,sds12~	todo	module checked: UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open
-OldCHEntriesImpl.DescribeIBM3270HostBack	sds14,sds12~	todo	module checked: UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open
-OldCHEntriesImpl.OldIBM3270HostDescribe	sds14,sds12~	todo	module checked: UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open
-OldCHEntriesImpl.DescribeOldControllerRecordArray	sds14,sds12~	todo	module checked: UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open
-OldCHEntriesImpl.OldIBMControllerDescribe	sds14,sds12~	todo	module checked: UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open
-OldCHEntriesImpl.IBMHostDescribe	sds14,sds12~	todo	module checked: UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open
-OldCHEntriesImpl.DescribeIBMHostControllerArray	sds14,sds12~	todo	module checked: UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open
-OldCHEntriesImpl.IBMHostControllerRecordDescribe	sds14,sds12~	todo	module checked: UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open
-OldCHEntriesImpl.IRSDescribe	sds14,sds12~	todo	module checked: UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open
-OldCHEntriesImpl.ITSDescribe	sds14,sds12~	todo	module checked: UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open
-OldCHEntriesImpl.MailserverDescribe	sds14,sds12~	todo	module checked: UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open
-OldCHEntriesImpl.PrintserverDescribe	sds14,sds12~	todo	module checked: UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open
-OldCHEntriesImpl.RemoteDirectoryDescribe	sds14,sds12~	todo	module checked: UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open
-OldCHEntriesImpl.DescribeRS232CBack	sds14,sds12~	todo	module checked: UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open
-OldCHEntriesImpl.RS232CPortDescribe	sds14,sds12~	todo	module checked: UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open
-OldCHEntriesImpl.UserDescribe	sds14,sds12~	todo	module checked: UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open
-OldCHEntriesImpl.WorkstationDescribe	sds14,sds12~	todo	module checked: UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open
-OldCHEntriesImpl.Describe	sds14	todo	module checked: UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open
+OldCHEntriesImpl.OldCHEntriesImpl	sds14,sds12	match	xns/clearinghouse.rs old_value, old_port, old_controllers; tests an_old_*; the plain [address, description] records share one arm
+OldCHEntriesImpl.CIUDescribe	sds14,sds12~	match	xns/clearinghouse.rs old_value, old_port, old_controllers; tests an_old_*; the plain [address, description] records share one arm
+OldCHEntriesImpl.DescribeCIUBack	sds14,sds12~	match	xns/clearinghouse.rs old_value, old_port, old_controllers; tests an_old_*; the plain [address, description] records share one arm
+OldCHEntriesImpl.DescribeNSAddr	sds14,sds12~	match	xns/clearinghouse.rs old_value, old_port, old_controllers; tests an_old_*; the plain [address, description] records share one arm
+OldCHEntriesImpl.DescribeNetArray	sds14	match	xns/clearinghouse.rs old_value, old_port, old_controllers; tests an_old_*; the plain [address, description] records share one arm
+OldCHEntriesImpl.ECSDescribe	sds14,sds12~	match	xns/clearinghouse.rs old_value, old_port, old_controllers; tests an_old_*; the plain [address, description] records share one arm
+OldCHEntriesImpl.FileserverDescribe	sds14,sds12~	match	xns/clearinghouse.rs old_value, old_port, old_controllers; tests an_old_*; the plain [address, description] records share one arm
+OldCHEntriesImpl.GWSDescribe	sds14,sds12~	match	xns/clearinghouse.rs old_value, old_port, old_controllers; tests an_old_*; the plain [address, description] records share one arm
+OldCHEntriesImpl.DescribeIBM3270HostBack	sds14,sds12~	match	xns/clearinghouse.rs old_value, old_port, old_controllers; tests an_old_*; the plain [address, description] records share one arm
+OldCHEntriesImpl.OldIBM3270HostDescribe	sds14,sds12~	match	xns/clearinghouse.rs old_value, old_port, old_controllers; tests an_old_*; the plain [address, description] records share one arm
+OldCHEntriesImpl.DescribeOldControllerRecordArray	sds14,sds12~	match	xns/clearinghouse.rs old_value, old_port, old_controllers; tests an_old_*; the plain [address, description] records share one arm
+OldCHEntriesImpl.OldIBMControllerDescribe	sds14,sds12~	match	xns/clearinghouse.rs old_value, old_port, old_controllers; tests an_old_*; the plain [address, description] records share one arm
+OldCHEntriesImpl.IBMHostDescribe	sds14,sds12~	match	xns/clearinghouse.rs old_value, old_port, old_controllers; tests an_old_*; the plain [address, description] records share one arm
+OldCHEntriesImpl.DescribeIBMHostControllerArray	sds14,sds12~	match	xns/clearinghouse.rs old_value, old_port, old_controllers; tests an_old_*; the plain [address, description] records share one arm
+OldCHEntriesImpl.IBMHostControllerRecordDescribe	sds14,sds12~	match	xns/clearinghouse.rs old_value, old_port, old_controllers; tests an_old_*; the plain [address, description] records share one arm
+OldCHEntriesImpl.IRSDescribe	sds14,sds12~	match	xns/clearinghouse.rs old_value, old_port, old_controllers; tests an_old_*; the plain [address, description] records share one arm
+OldCHEntriesImpl.ITSDescribe	sds14,sds12~	match	xns/clearinghouse.rs old_value, old_port, old_controllers; tests an_old_*; the plain [address, description] records share one arm
+OldCHEntriesImpl.MailserverDescribe	sds14,sds12~	match	xns/clearinghouse.rs old_value, old_port, old_controllers; tests an_old_*; the plain [address, description] records share one arm
+OldCHEntriesImpl.PrintserverDescribe	sds14,sds12~	match	xns/clearinghouse.rs old_value, old_port, old_controllers; tests an_old_*; the plain [address, description] records share one arm
+OldCHEntriesImpl.RemoteDirectoryDescribe	sds14,sds12~	match	xns/clearinghouse.rs old_value, old_port, old_controllers; tests an_old_*; the plain [address, description] records share one arm
+OldCHEntriesImpl.DescribeRS232CBack	sds14,sds12~	match	xns/clearinghouse.rs old_value, old_port, old_controllers; tests an_old_*; the plain [address, description] records share one arm
+OldCHEntriesImpl.RS232CPortDescribe	sds14,sds12~	match	xns/clearinghouse.rs old_value, old_port, old_controllers; tests an_old_*; the plain [address, description] records share one arm
+OldCHEntriesImpl.UserDescribe	sds14,sds12~	match	xns/clearinghouse.rs old_value, old_port, old_controllers; tests an_old_*; the plain [address, description] records share one arm
+OldCHEntriesImpl.WorkstationDescribe	sds14,sds12~	match	xns/clearinghouse.rs old_value, old_port, old_controllers; tests an_old_*; the plain [address, description] records share one arm
+OldCHEntriesImpl.Describe	sds14	match	xns/clearinghouse.rs old_value, old_port, old_controllers; tests an_old_*; the plain [address, description] records share one arm
 CHPolicyImpl.CHPolicyImpl	sds14,sds12~	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
 CHPolicyImpl.Obtain	sds14,sds12~	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
 CHPolicyImpl.ObtainMore	sds14,sds12~	todo	module read: named operations with allowed flags and instance limits; Drongo sets no such limits (COVERAGE)
