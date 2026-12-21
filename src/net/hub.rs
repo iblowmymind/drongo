@@ -44,7 +44,7 @@ pub enum Talks {
 
 impl Talks {
     fn of(f: &[u8]) -> Option<Talks> {
-        if let Some(host) = crate::ether3_host(f) {
+        if let Some(host) = crate::ether3::host_of(f) {
             return Some(Talks::Pup(host));
         }
         let source = f.get(6..12)?.try_into().ok()?;

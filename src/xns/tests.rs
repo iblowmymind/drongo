@@ -250,6 +250,7 @@ fn nsinstaller_pre_1986_spp_establish_and_auth_v2_succeeds() {
         router: None,
         zone: None,
         stats: None,
+        wire3: Default::default(),
     };
     // 1. Expedited Courier call on socket 20 (CHS v3 proc 0) and 21 (Auth v2 proc 0).
     let exp_ch = x.expedited(CLEARINGHOUSE_SOCKET, ws(), &Writer::default().long(1).word(courier::PEX_EXPEDITED_COURIER).word(3).word(3).word(0).word(1).long(2).word(3).word(0).done()).unwrap();

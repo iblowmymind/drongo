@@ -43,13 +43,6 @@ fn workstations_attached_to_a_hosted_nethub_hear_each_other_and_not_frames_for_o
 }
 
 #[test]
-fn an_alto_gets_the_pup_services_on_a_3_mb_ethernet_of_its_own() {
-    let srv = server("attach3");
-    // The servers take Pup hosts 1 up, one per service.
-    assert!(srv.attach3().has_host(1));
-}
-
-#[test]
 fn the_profiles_network_and_processor_numbers_are_where_the_services_answer_from() {
     let d = std::env::temp_dir().join(format!("drongo-server-here-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);

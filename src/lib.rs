@@ -55,6 +55,7 @@ pub mod clock;
 pub mod cms;
 pub mod ecs;
 pub mod esr;
+mod ether3;
 pub mod exec;
 pub mod genesis;
 pub mod fs;
@@ -84,9 +85,10 @@ pub mod store;
 pub mod xns;
 
 use boot::Boot;
+pub use ether3::{decapsulate_ether3, encapsulate_ether3};
 use clock::RunClock;
 use time::{ClockOffset, DateTime};
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 use std::path::PathBuf;
 use std::sync::mpsc::{channel, Receiver, Sender};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -102,45 +104,6 @@ const CLIENT_BASE: u8 = 0o100;
 const ET_PUP: [u8; 2] = [0x02, 0x00];
 const ET_PUP_TRANS: [u8; 2] = [0x02, 0x01];
 const ET_XNS: [u8; 2] = [0x06, 0x00];
-/// 3 Mb Experimental Ethernet encapsulated in 10 Mb Ethernet (ContrAlto / Dunnock / IFS).
-const ET_ETHER3: [u8; 2] = [0xbe, 0xef];
-const ETHER3_MAC_PREFIX: [u8; 5] = [0x00, 0x00, 0xaa, 0x01, 0x02];
-
-/// Wrap a 3 Mb packet in a 10 Mb `0xBEEF` broadcast frame from `00:00:aa:01:02:<src_host>`.
-pub fn encapsulate_ether3(src_host: u8, packet: &[u16]) -> Vec<u8> {
-    let mut f = Vec::with_capacity((16 + packet.len() * 2).max(60));
-    f.extend_from_slice(&[0xff; 6]);
-    f.extend_from_slice(&ETHER3_MAC_PREFIX);
-    f.push(src_host);
-    f.extend_from_slice(&ET_ETHER3);
-    f.extend_from_slice(&(packet.len() as u16).to_be_bytes());
-    for w in packet {
-        f.extend_from_slice(&w.to_be_bytes());
-    }
-    if f.len() < 60 {
-        f.resize(60, 0);
-    }
-    f
-}
-
-/// The 3 Mb host that sent a 10 Mb `0xBEEF` frame.
-fn ether3_host(frame: &[u8]) -> Option<u8> {
-    let sent = frame.get(6..14)?.split_at_checked(6)?;
-    (sent.1 == ET_ETHER3 && sent.0.starts_with(&ETHER3_MAC_PREFIX)).then(|| frame.get(11).copied())?
-}
-
-/// Extract a 3 Mb packet from a 10 Mb `0xBEEF` frame.
-pub fn decapsulate_ether3(frame: &[u8]) -> Option<Vec<u16>> {
-    if frame.len() < 16 || frame[12..14] != ET_ETHER3 {
-        return None;
-    }
-    let n = u16::from_be_bytes([frame[14], frame[15]]) as usize;
-    if n == 0 {
-        return None;
-    }
-    let data = frame.get(16..16 + 2 * n)?;
-    Some(data.chunks(2).map(|c| u16::from_be_bytes([c[0], c[1]])).collect())
-}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct PupAddr {
@@ -287,6 +250,8 @@ pub struct PupNet {
     zone: Option<time::Zone>,
     /// Where frames in and out are counted.
     stats: Option<Arc<net::EtherStats>>,
+    /// The 3 Mb Ethernet beside this one.
+    wire3: Mutex<ether3::Wire>,
 }
 
 impl PupNet {
@@ -347,6 +312,15 @@ impl PupNet {
         if ether_type == ET_XNS && self.routed(body) {
             return;
         }
+        if ether_type == ET_XNS {
+            let packet = self.wire3.lock().unwrap().xns(dst, body);
+            if let Some(p) = packet {
+                self.send_ether3(p);
+                if dst != [0xff; 6] {
+                    return;
+                }
+            }
+        }
         let mut f = Vec::with_capacity(14 + body.len());
         f.extend_from_slice(&dst);
         f.extend_from_slice(&self.here.host);
@@ -355,12 +329,28 @@ impl PupNet {
         if f.len() < 60 {
             f.resize(60, 0);
         }
+        self.put(f);
+    }
+
+    fn put(&self, f: Vec<u8>) {
         if let Some(st) = &self.stats {
             st.frame_out(f.len());
         }
         if let Output::Ethernet10(tx) = &self.out {
             let _ = tx.send(f);
         }
+    }
+
+    fn count_in(&self, len: usize) {
+        if let Some(st) = &self.stats {
+            st.frame_in(len);
+        }
+    }
+
+    /// Send a packet on the 3 Mb Ethernet beside this one.
+    fn send_ether3(&self, packet: Vec<u16>) {
+        let f = self.wire3.lock().unwrap().frame(packet);
+        self.put(f);
     }
 
     /// An XNS packet for another network that the router took.
@@ -391,7 +381,8 @@ impl PupNet {
         if let Some(&h) = st.hosts.get(&mac) {
             return h;
         }
-        let h = CLIENT_BASE.wrapping_add(st.hosts.len() as u8);
+        // Past the last number, workstations share the first.
+        let h = (CLIENT_BASE..=u8::MAX).find(|h| !self.ours.contains(h) && !st.macs.contains_key(h)).unwrap_or(CLIENT_BASE);
         st.hosts.insert(mac, h);
         st.macs.insert(h, mac);
         drop(st);
@@ -403,9 +394,7 @@ impl PupNet {
         if f.len() < 14 {
             return;
         }
-        if let Some(st) = &self.stats {
-            st.frame_in(f.len());
-        }
+        self.count_in(f.len());
         let src_mac: [u8; 6] = f[6..12].try_into().unwrap();
         match [f[12], f[13]] {
             ET_XNS => {
@@ -619,15 +608,21 @@ pub fn server_clock_offset(offset: ClockOffset) -> i64 {
     offset.apply(DateTime::now().unix_seconds()) - store::now_unix()
 }
 
+fn pup_net(s: &services::Services) -> u8 {
+    if s.pup_net == 0 { PUP_NET } else { s.pup_net }
+}
+
 fn start_pup_services(
     out: Output,
     pup_net: u8,
     s: services::Services,
     clock_offset: i64,
     time_clock_offset: i64,
-    handle_boot: bool,
     log_store: bool,
+    workstations: &BTreeSet<u8>,
 ) -> (Arc<PupNet>, Arc<Boot>) {
+    // Boot3 serves the 3 Mb Ethernet's.
+    let handle_boot = matches!(out, Output::Ethernet10(_));
     let logger = s.logger.clone();
     let files: Vec<_> = if handle_boot {
         s.boot_files.into_iter().filter(|b| if b.xns { s.xns_boot } else { s.pup_boot }).collect()
@@ -643,7 +638,7 @@ fn start_pup_services(
             }
         }
     }
-    // One Pup host per server name; host 1 is the first (or "Dunnock").
+    // One Pup host per server name; the first (or "Dunnock") answers broadcasts.
     // Also expose "Dunnock" when file_server is on so callers addressing
     // {DUNNOCK} continue to work alongside named servers (eris, phylum, ...).
     let mut servers = if s.file_server { store.servers() } else { Vec::new() };
@@ -653,7 +648,7 @@ fn start_pup_services(
     if servers.is_empty() {
         servers.push("Dunnock".into());
     }
-    let ours: Vec<u8> = (1..=servers.len() as u8).collect();
+    let ours = ether3::server_hosts(servers.len(), workstations);
     let net = Arc::new(PupNet {
         clock: RunClock::default(),
         gone: AtomicBool::new(false),
@@ -666,6 +661,7 @@ fn start_pup_services(
         router: s.router.clone(),
         zone: s.zone,
         stats: s.ethernet.clone(),
+        wire3: Mutex::default(),
     });
     let primary = ours[0];
     let mut names: Vec<(String, u8, u32)> = servers.iter().zip(&ours).map(|(n, &h)| (n.clone(), h, 0)).collect();
@@ -877,7 +873,7 @@ pub(crate) fn xns_rip_or_time(idp: &[u8], here: xns::idp::Here, routes: &[([u8; 
 /// Information Protocol / jdersch IFS).
 const GATEWAY_INFO_PERIOD_NS: u64 = 30_000_000_000;
 
-/// Local Pup and XNS Time/RIP services (multi-host FTP, LookupFile, Grapevine,
+/// Local Pup services (multi-host FTP, LookupFile, Grapevine,
 /// name/time/gateway) bridged onto the 3 Mb/s Ethernet used by Alto, Dolphin
 /// and Dorado.
 pub struct Pup3 {
@@ -886,14 +882,8 @@ pub struct Pup3 {
     next_poll: u64,
     gw_next: u64,
     gw_id: u32,
-    xns_time: bool,
-    time_clock_offset: i64,
     /// The boot server, when Pup boot is on.
     pub boot: Option<boot3::Boot3>,
-    /// When attached to a running `Server`, its weak handle and the last
-    /// `services_gen` built from it, so service/volume/boot changes apply
-    /// live without restarting the workstation.
-    live: Option<(std::sync::Weak<server::Server>, u64)>,
 }
 
 impl Pup3 {
@@ -902,22 +892,26 @@ impl Pup3 {
     }
 
     pub fn with_time_clock(pup_net: u8, s: services::Services, clock_offset: i64, time_clock_offset: i64) -> Self {
-        Self::with_time_clock_logged(pup_net, s, clock_offset, time_clock_offset, true)
+        Self::start(if pup_net == 0 { PUP_NET } else { pup_net }, s, clock_offset, time_clock_offset, true, &BTreeSet::new())
     }
 
-    fn with_time_clock_logged(pup_net: u8, s: services::Services, clock_offset: i64, time_clock_offset: i64, log_store: bool) -> Self {
-        let pup_net = if pup_net == 0 { PUP_NET } else { pup_net };
-        let xns_time = s.xns_time;
+    /// The Pup services on a network with these `workstations`.  Its 10 Mb
+    /// side has logged the volumes.
+    fn beside(workstations: &BTreeSet<u8>, s: services::Services, clock_offset: i64, time_clock_offset: i64) -> Self {
+        Self::start(pup_net(&s), s, clock_offset, time_clock_offset, false, workstations)
+    }
+
+    fn start(pup_net: u8, s: services::Services, clock_offset: i64, time_clock_offset: i64, log_store: bool, workstations: &BTreeSet<u8>) -> Self {
         let boot_cfg = s.pup_boot.then(|| (s.boot_dir.clone(), s.boot_files.clone(), s.shares.clone(), s.boot_stats.clone()));
         let (tx, replies) = channel();
-        let (net, _) = start_pup_services(Output::Ethernet3(tx), pup_net, s, clock_offset, time_clock_offset, false, log_store);
+        let (net, _) = start_pup_services(Output::Ethernet3(tx), pup_net, s, clock_offset, time_clock_offset, log_store, workstations);
         let boot = boot_cfg.map(|(dir, files, shares, stats)| {
             boot3::Boot3::new(net.ours[0], dir, &files, store::FileStore::new(shares), time_clock_offset)
                 .with_hosts(net.ours.clone())
                 .with_net(pup_net)
                 .with_stats(stats)
         });
-        Self { net, replies, next_poll: 0, gw_next: GATEWAY_INFO_PERIOD_NS, gw_id: 1, xns_time, time_clock_offset, boot, live: None }
+        Self { net, replies, next_poll: 0, gw_next: GATEWAY_INFO_PERIOD_NS, gw_id: 1, boot }
     }
 
     fn drain_boot_log(&mut self) {
@@ -928,62 +922,12 @@ impl Pup3 {
         }
     }
 
-    /// A 3 Mb Ethernet attachment that tracks a live `Server`, rebuilding its
-    /// Pup/Boot services whenever the server's services, volumes or boot
-    /// configuration change.
-    pub(crate) fn live(server: std::sync::Weak<server::Server>) -> Self {
-        if let Some(s) = server.upgrade() {
-            let gen = s.services_gen();
-            let (net, services, offset) = s.pup3_config();
-            let mut p = Self::new(net, services, offset);
-            p.live = Some((server, gen));
-            p
-        } else {
-            Self::new(PUP_NET, services::Services::default(), 0)
-        }
-    }
-
-    fn sync_live(&mut self) {
-        let Some((weak, last_gen)) = &mut self.live else { return };
-        let Some(server) = weak.upgrade() else { return };
-        let cur = server.services_gen();
-        if cur == *last_gen {
-            return;
-        }
-        let weak = weak.clone();
-        let (pup_net, services, offset) = server.pup3_config();
-        let mut fresh = Self::new(pup_net, services, offset);
-        fresh.live = Some((weak, cur));
-        *self = fresh;
-    }
-
-    pub fn has_host(&self, host: u8) -> bool {
-        self.net.ours.contains(&host)
-    }
-
-    pub fn receive_ns(&mut self, frame: &[u16], now: u64) -> bool {
-        self.sync_live();
-        self.net.clock.tick();
-        let dst = (frame[0] >> 8) as u8;
-        if dst != 0 && !self.has_host(dst) {
-            return false;
-        }
-        let idp: Vec<u8> = frame[2..].iter().flat_map(|w| w.to_be_bytes()).collect();
-        let Some(reply) = xns_rip_or_time(&idp, self.net.here, &[], self.xns_time, self.time_clock_offset, self.net.zone, &|l| self.net.log(l)) else {
-            return false;
-        };
-        let from = frame[0] as u8;
-        let mut out = vec![u16::from_be_bytes([from, self.net.ours[0]]), u16::from_be_bytes(ET_XNS)];
-        out.extend(words(&reply));
-        self.next_poll = self.next_poll.max(now + 2_000_000);
-        if let Output::Ethernet3(tx) = &self.net.out {
-            let _ = tx.send(out);
-        }
-        true
+    /// The servers' host numbers.
+    pub fn hosts(&self) -> &[u8] {
+        &self.net.ours
     }
 
     pub fn receive(&mut self, frame: &[u16], now: u64) -> bool {
-        self.sync_live();
         self.net.clock.tick();
         if self.boot.as_mut().is_some_and(|b| b.receive(frame, now)) {
             self.drain_boot_log();
@@ -1026,7 +970,6 @@ impl Pup3 {
     }
 
     pub fn poll(&mut self, now: u64) -> Option<Vec<u16>> {
-        self.sync_live();
         self.net.clock.tick();
         if let Some(f) = self.boot.as_mut().and_then(|b| b.poll(now)) {
             self.drain_boot_log();
@@ -1082,7 +1025,6 @@ impl LocalLink {
     }
 
     pub fn start_with_time_clock(s: services::Services, clock_offset: i64, time_clock_offset: i64, local: [u8; 6]) -> LocalLink {
-        let pup_net = if s.pup_net == 0 { PUP_NET } else { s.pup_net };
         let xns_time = s.xns_time;
         let xns = xns::Xns::for_services(&s).map(Arc::new);
         let (tx_in, rx_in) = channel::<Vec<u8>>();
@@ -1090,12 +1032,9 @@ impl LocalLink {
         let router = s.router.clone();
         let client = s.client.clone();
         let wire = tx_out.clone();
-        // Bridge 3 Mb encapsulated (`0xBEEF`) frames to Pup3 only when a Pup service is enabled.
-        let pup3 = s.has_pup().then(|| {
-            let p3 = Pup3::with_time_clock_logged(pup_net, s.clone(), clock_offset, time_clock_offset, false);
-            (Arc::new(Mutex::new(p3)), std::time::Instant::now())
-        });
-        let (net, boot) = start_pup_services(Output::Ethernet10(tx_out.clone()), pup_net, s, clock_offset, time_clock_offset, true, true);
+        let ether3 = Arc::new(Mutex::new(ether3::Ether3::new(s.clone(), clock_offset, time_clock_offset)));
+        let (net, boot) = start_pup_services(Output::Ethernet10(tx_out), pup_net(&s), s, clock_offset, time_clock_offset, true, &BTreeSet::new());
+        ether3.lock().unwrap().place(&net);
         if let Some(r) = &router {
             // Packets from other networks: onto the Ethernet, and to these
             // services when they are for this host.
@@ -1125,64 +1064,22 @@ impl LocalLink {
         if let Some(x) = &xns {
             x.start_timer(&net);
         }
-        if let Some((pup3, epoch)) = &pup3 {
-            let (pup3, epoch, net, tx_out) = (pup3.clone(), *epoch, net.clone(), tx_out.clone());
+        if ether3.lock().unwrap().has_pup() {
+            let (ether3, net) = (ether3.clone(), net.clone());
             std::thread::Builder::new().name("drongo pup3 tick".into()).spawn(move || {
                 while !net.gone() {
-                    let sleep = {
-                        let mut p3 = pup3.lock().unwrap();
-                        let now_ns = epoch.elapsed().as_nanos() as u64;
-                        while let Some(frame) = p3.poll(now_ns) {
-                            let src_host = (frame[0] & 0xff) as u8;
-                            let enc = encapsulate_ether3(src_host, &frame);
-                            if let Some(st) = &net.stats {
-                                st.frame_out(enc.len());
-                            }
-                            if tx_out.send(enc).is_err() {
-                                return;
-                            }
-                        }
-                        let wait_ns = p3.next_event().saturating_sub(now_ns);
-                        std::time::Duration::from_nanos(wait_ns).clamp(std::time::Duration::from_millis(1), std::time::Duration::from_millis(20))
-                    };
-                    std::thread::sleep(sleep);
+                    let wait = ether3.lock().unwrap().poll(&net);
+                    std::thread::sleep(wait.clamp(std::time::Duration::from_millis(1), std::time::Duration::from_millis(20)));
                 }
             }).ok();
         }
 
         std::thread::spawn(move || {
-            while let Ok(f) = rx_in.recv() {
-                if f.len() >= 14 && [f[12], f[13]] == ET_ETHER3 {
-                    if let Some((pup3, epoch)) = &pup3 {
-                        if let Some(st) = &net.stats {
-                            st.frame_in(f.len());
-                        }
-                        let mut p3 = pup3.lock().unwrap();
-                        if f[6..11] == ETHER3_MAC_PREFIX && p3.has_host(f[11]) {
-                            continue;
-                        }
-                        if let Some(words) = decapsulate_ether3(&f) {
-                            let now_ns = epoch.elapsed().as_nanos() as u64;
-                            match words.get(1) {
-                                Some(&0o3000) if words.len() >= 17 => {
-                                    p3.receive_ns(&words, now_ns);
-                                }
-                                Some(&0o1000) if words.len() >= 13 => {
-                                    p3.receive(&words, now_ns);
-                                }
-                                _ => {}
-                            }
-                            while let Some(reply) = p3.poll(now_ns) {
-                                let src_host = (reply[0] & 0xff) as u8;
-                                let enc = encapsulate_ether3(src_host, &reply);
-                                if let Some(st) = &net.stats {
-                                    st.frame_out(enc.len());
-                                }
-                                let _ = tx_out.send(enc);
-                            }
-                        }
-                    }
-                    continue;
+            while let Ok(mut f) = rx_in.recv() {
+                if f.len() >= 14 && [f[12], f[13]] == ether3::ET_ETHER3 {
+                    let xns = ether3.lock().unwrap().receive(&net, &f);
+                    let Some(xns) = xns else { continue };
+                    f = xns;
                 }
                 net.receive(&f, &|f| {
                     if client.as_ref().is_some_and(|c| c.receive(net.here, f)) {
@@ -1327,10 +1224,8 @@ fn misc(
                 None => (name.clone(), None),
             };
             let hit = names.iter().find(|(n, _, _)| n.eq_ignore_ascii_case(&base)).map(|&(_, hh, s)| (hh, s));
-            let hit = hit.or_else(|| {
-                let st = net.st.lock().unwrap();
-                client_name.eq_ignore_ascii_case(&base).then(|| st.macs.keys().copied().find(|&k| k >= CLIENT_BASE)).flatten().map(|hh| (hh, 0))
-            });
+            // A workstation asking after its own name.
+            let hit = hit.or_else(|| client_name.eq_ignore_ascii_case(&base).then_some((p.src.host, 0)));
             match hit {
                 Some((hh, s)) => {
                     let s = sock.unwrap_or(s);
@@ -1347,11 +1242,8 @@ fn misc(
         }
         0o223 if p.data.len() >= 2 => {
             let host = p.data[1];
-            let name = if host >= CLIENT_BASE {
-                Some(client_name.to_string())
-            } else {
-                names.iter().find(|(_, hh, s)| *hh == host && *s == 0).map(|(n, _, _)| n.clone())
-            };
+            let server = names.iter().find(|(_, hh, s)| *hh == host && *s == 0).map(|(n, _, _)| n.as_str());
+            let name = server.or((!client_name.is_empty()).then_some(client_name));
             match name {
                 Some(n) => net.send(0o224, p.id, dst, h, 4, n.as_bytes()),
                 None => net.send(0o222, p.id, dst, h, 4, b"Address not found"),

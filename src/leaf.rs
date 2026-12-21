@@ -720,7 +720,7 @@ mod tests {
         let share = super::super::store::Share { server: "phylum".into(), volume: "LISP".into(), dir: base.clone() };
         let leaf = Leaf::new(Arc::new(FileStore::new(vec![share])), Some("phylum".into()));
         let (tx, sent) = std::sync::mpsc::channel();
-        let (net, _) = super::super::start_pup_services(super::super::Output::Ethernet3(tx), 0, Default::default(), 0, 0, false, true);
+        let (net, _) = super::super::start_pup_services(super::super::Output::Ethernet3(tx), 0, Default::default(), 0, 0, true, &std::collections::BTreeSet::new());
         let me = PupAddr { net: 0, host: 0o100, socket: 0o4321 };
         let packet = |control: u8, seq: u8, data: Vec<u8>| {
             let id = (control as u32) << 8 | seq as u32;
