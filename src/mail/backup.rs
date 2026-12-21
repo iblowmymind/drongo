@@ -205,8 +205,8 @@ impl Store {
     }
 
     /// Put back everything the backup `from` holds: mailboxes, messages,
-    /// the queues and the gateway.  Where backups go and how they went
-    /// stays as it is.
+    /// the queues and the gateway, and where backups go if that is not set
+    /// here.  How the last ones went stays as it is.
     pub fn restore_from(&self, from: &Path) -> Result<()> {
         let damaged = |_| Error::Io(std::io::Error::other("Backup database is damaged or in wrong format."));
         let b = Connection::open_with_flags(from, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY).map_err(damaged)?;
@@ -252,5 +252,8 @@ fn copy_tables(c: &Connection) -> rusqlite::Result<()> {
     for t in &tables {
         c.execute(&format!("INSERT INTO main.\"{t}\" SELECT * FROM b.\"{t}\""), [])?;
     }
-    c.execute_batch("COMMIT;")
+    c.execute_batch(
+        "INSERT INTO main.backup SELECT * FROM b.backup WHERE k IN ('file_service', 'drawer', 'automatic') AND NOT EXISTS (SELECT 1 FROM main.backup WHERE k = 'drawer');
+         COMMIT;",
+    )
 }

@@ -483,19 +483,29 @@ fn force_backup(s: &mut Session) -> Outcome {
 }
 
 /// The Mail Service's restore option (in the Services, a choice when the
-/// service starts): put back the last backup.
+/// service starts): put back the last backup, of this Mail Service or of
+/// one it takes the place of, from any File Service.  The parameters may
+/// be lost with the database, so it asks where.
 fn restore(s: &mut Session) -> Outcome {
     if s.server.state(Service::Mail) == Some(Run::Started) {
         return s.say("Stop the Mail Service first.").map_err(Stop::from);
     }
-    let Some(p) = s.server.mail.backup_parameters() else { return s.say("Backup parameters are not set.").map_err(Stop::from) };
-    s.say(&format!("Restore old database from {} <{}>", p.file_service, p.drawer))?;
-    s.say("Warning: the mail now held is replaced.")?;
-    if !s.confirm("Confirm")? {
+    let here = Name::parse(&s.server.name(), &Name::default());
+    let was = s.server.mail.backup_parameters().unwrap_or_default();
+    let typed = s.ask_default("Name of this Mail Service", &here.to_string())?;
+    let service = Name::parse(&typed, &here);
+    let file_service = s.ask_default("File Service", &was.file_service)?;
+    let drawer = s.ask_default("File Drawer", &was.drawer)?;
+    if typed.is_empty() || file_service.is_empty() || drawer.is_empty() {
+        return Ok(());
+    }
+    let p = crate::mail::backup::Parameters { file_service: s.server.qualify(&file_service), drawer, automatic: None };
+    s.say("Local database will be erased immediately.")?;
+    if !s.confirm("Confirm to continue")? {
         return s.say("Command Cancelled").map_err(Stop::from);
     }
     s.say("Restoring Mail Service database.")?;
-    match backup::restore(&s.server, s.user(), &p) {
+    match backup::restore(&s.server, s.user(), &service, &p) {
         Ok(()) => s.say("Done.").map_err(Stop::from),
         Err(e) => s.say(&format!("Restore failed. {}", e.text())).map_err(Stop::from),
     }

@@ -63,7 +63,7 @@ fn a_backup_on_another_server_brings_back_the_mail_and_the_queues() {
 
     a.mail.db().lock().execute("DELETE FROM pending_queue", []).unwrap();
     a.mail.delete_mailbox("Smith:Drongo:Xerox").unwrap();
-    restore(&a, Some(&user), &p).unwrap();
+    restore(&a, Some(&user), &me(&a), &p).unwrap();
     let d = a.mail.deliveries("Smith:Drongo:Xerox").unwrap();
     assert_eq!(a.mail.content(&d[0].message, &[]).unwrap(), b"hello");
     let queued: i64 = a.mail.db().lock().query_row("SELECT COUNT(*) FROM pending_queue", [], |r| r.get(0)).unwrap();

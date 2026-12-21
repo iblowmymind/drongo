@@ -284,16 +284,16 @@ MailStubDispatcherImpl.GetLocalDispatcher	sds14	match	client side: MailPoll and 
 MailStubDispatcherImpl.MapAuthError	sds14,sds12~	match	client side: MailPoll and MailCheck go expedited to socket 26, everything else over Courier (src/xns/mod.rs MailPolls)
 MailStubDispatcherImpl.AcquireSession	sds14,sds12~	match	client side: MailPoll and MailCheck go expedited to socket 26, everything else over Courier (src/xns/mod.rs MailPolls)
 MailStubDispatcherImpl.ReleaseSession	sds14,sds12~	match	client side: MailPoll and MailCheck go expedited to socket 26, everything else over Courier (src/xns/mod.rs MailPolls)
-MSMsgsImpl.MSMsgsImpl	sds14,sds12~	todo	module n/a: loads the external Mail Service message files 1-4
-MSMsgsImpl.DeleteMessages	sds14,sds12	todo	module n/a: loads the external Mail Service message files 1-4
-MSMsgsImpl.InitMSMessages	sds14,sds12~	todo	module n/a: loads the external Mail Service message files 1-4
-MSMsgsImpl.InitHelpMessages	sds14,sds12~	todo	module n/a: loads the external Mail Service message files 1-4
-MSMsgsImpl.InitMCHMessages	sds14,sds12~	todo	module n/a: loads the external Mail Service message files 1-4
-MSMsgsImpl.InitMGWMessages	sds14,sds12~	todo	module n/a: loads the external Mail Service message files 1-4
-MSMsgsImpl.MsgHandle	sds14,sds12	todo	module n/a: loads the external Mail Service message files 1-4
-MSMsgsImpl.HelpMsgHandle	sds14,sds12	todo	module n/a: loads the external Mail Service message files 1-4
-MSMsgsImpl.MCHMsgHandle	sds14,sds12	todo	module n/a: loads the external Mail Service message files 1-4
-MSMsgsImpl.MGWMsgHandle	sds14,sds12	todo	module n/a: loads the external Mail Service message files 1-4
+MSMsgsImpl.MSMsgsImpl	sds14,sds12~	glue	loads the message file
+MSMsgsImpl.DeleteMessages	sds14,sds12	glue	loads the message file
+MSMsgsImpl.InitMSMessages	sds14,sds12~	glue	loads the message file
+MSMsgsImpl.InitHelpMessages	sds14,sds12~	glue	loads the message file
+MSMsgsImpl.InitMCHMessages	sds14,sds12~	glue	loads the message file
+MSMsgsImpl.InitMGWMessages	sds14,sds12~	glue	loads the message file
+MSMsgsImpl.MsgHandle	sds14,sds12	glue	loads the message file
+MSMsgsImpl.HelpMsgHandle	sds14,sds12	glue	loads the message file
+MSMsgsImpl.MCHMsgHandle	sds14,sds12	glue	loads the message file
+MSMsgsImpl.MGWMsgHandle	sds14,sds12	glue	loads the message file
 MSBackupImpl.MSBackupImpl	sds14,sds12~	glue	initial values, heap descriptors and clean-up of the TextIO dialogue and the object store; Drongo keeps the parameters in mail/config.db
 MSBackupImpl.DescribeBackupData	sds14	glue	initial values, heap descriptors and clean-up of the TextIO dialogue and the object store; Drongo keeps the parameters in mail/config.db
 MSBackupImpl.GetCurrentData	sds14,sds12	glue	initial values, heap descriptors and clean-up of the TextIO dialogue and the object store; Drongo keeps the parameters in mail/config.db
@@ -509,160 +509,160 @@ MSLookupsImpl.OperateWithIdentity	sds14,sds12~	todo	module read: Clearinghouse l
 MSLookupsImpl.MyCode	sds14,sds12~	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
 MSLookupsImpl.SetRHs	sds14,sds12~	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
 MSLookupsImpl.Add#2	sds14	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSNetMgtCourierImpl.MSNetMgtCourierImpl	sds14,sds12~	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.CreateMailbox	sds14	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.DeleteMailbox	sds14,sds12~	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.NetMgtFlushCHUpdates	sds14,sds12~	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.ForceActivation	sds14,sds12~	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.FreeDelays	sds14,sds12~	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.FreeMessageLengths	sds14,sds12~	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.FreePolicyControls	sds14,sds12~	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.FreeServers	sds14,sds12~	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.FreeStatistics	sds14,sds12~	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.GetDelays	sds14,sds12~	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.GetMailboxes	sds14	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.ClearWriter	sds14,sds12~	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.GetMailboxesNew	sds14	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.GetMailboxesOld	sds14	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.GetMessageLengths	sds14,sds12~	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.GetPolicyControls	sds14,sds12~	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.GetServers	sds14,sds12~	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.GetStatistics	sds14	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.GetStatisticsNew	sds14,sds12~	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.GetStatisticsOld	sds14,sds12~	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.SetPolicy	sds14,sds12~	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.SetLogging	sds14,sds12~	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.GetLogging	sds14,sds12~	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.ExportMSNetMgtProgram	sds14,sds12~	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.UnexportMSNetMgtProgram	sds14,sds12~	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.Call	sds14	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.CourierDispatcher	sds14	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.Cleanup	sds14,sds12~	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.DelaysProc	sds14	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.MailboxProc	sds14	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.MessageLengthsProc	sds14	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.CountServers	sds14,sds12	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.GetServerStatus	sds14	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.FillMostOfArray	sds14	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.GetDelayCaption	sds14	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.GetDistSvcConfigVersion	sds14,sds12~	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.GetProcInfo	sds14,sds12~	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.NullDescription	sds14,sds12~	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.GetMessageLengthsCaption	sds14	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.GetNumberOfMailboxes	sds14,sds12~	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.proc	sds14,sds12	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.GetServicesDate	sds14,sds12~	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.GetServicesRelease	sds14,sds12~	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.RunningUnderTajo	sds14,sds12	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.SetPseudoconstants	sds14,sds12~	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.CountStatistics	sds14,sds12~	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.DescribeAuthPair	sds14,sds12~	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.DescribeCreateMailboxArgs	sds14,sds12~	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.DescribeCreateMailboxRslt	sds14,sds12~	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.DescribeDelays	sds14,sds12~	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.DescribeArray	sds14	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.DescribeDeleteMailboxArgs	sds14,sds12~	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.DescribeDeleteMailboxRslt	sds14,sds12~	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.DescribeForceActivationArgs	sds14,sds12~	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.DescribeForceActivationResults	sds14,sds12~	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.DescribeFlushCHUpdatesArgs	sds14,sds12~	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.DescribeGetMailboxesArgs	sds14,sds12~	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.DescribeGetMailboxesResults	sds14,sds12~	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.DescribeArray#2	sds14	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.DescribeMessageLengths	sds14,sds12~	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.DescribeArray#3	sds14	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.DescribeNewGetMailboxesArgs	sds14,sds12~	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.DescribeNewGetMailboxesResults	sds14,sds12~	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.DescribeArray#4	sds14	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.DescribePolicyControls	sds14,sds12~	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.DescribeArray#5	sds14	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.DescribeServers	sds14,sds12~	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.DescribeArray#6	sds14	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.DescribeSetLoggingArgs	sds14,sds12~	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.DescribeGetStatisticsResults	sds14,sds12~	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.DescribeArray#7	sds14	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.DescribeNewGetStatisticsResults	sds14,sds12~	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.DescribeArray#8	sds14	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.DescribeGetLoggingResults	sds14,sds12~	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSNetMgtCourierImpl.DescribeSetPolicyArgs	sds14	todo	module checked: program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
-MSRestartImpl.MSRestartImpl	sds14	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.InUse	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.ResetInUse	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.AnnounceMailService	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.Destroy	sds14,sds12	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.Connect	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.Disconnect	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.InitMS	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.Cleanup	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.ValidateCHEntry	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.Cleanup#2	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.ShowServiceProfile	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.Cleanup#3	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.LexicalAnalyzer	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.ErrorScan	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.ChangeServiceProfile	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.Cleanup#4	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.processor	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.verify	sds14	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.confirm	sds14,sds12	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.ChangeDesc	sds14	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.ChangeMSName	sds14	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.SetMSName	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.GetProfileValue	sds14	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.GetNameEntry	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.GetDescEntry	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.GetKeyEntry	sds14	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.SetProfileValue	sds14	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.ServiceReInitProc	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.ServiceInitProc	sds14	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.MSInstalled	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.CHSInstalled	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.RegisterSpecialCmds	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.SetPrivateServer	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.GetStatus	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.SetDegenerateMS	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.ResetDegenerateMS	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.StartDegenerateMS	sds14	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.IsDegenerateMSStarted	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.ExpungeDegenerateMS	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.SelfRegister	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.Cleanup#5	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.GetAttrs	sds14	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.NoteInit	sds14	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.PrintExpandedMsg	sds14	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.GetChoiceItem	sds14	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.GetSize	sds14	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.GetExpandSize	sds14	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.processor#2	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.verifyMS	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.verifyFS	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.verifyFD	sds14	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.CheckAccessList	sds14	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.Cleanup#6	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.RestoreCleanup	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.DeleteProfileName	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.Expunge	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.Cleanup#7	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.InitVitals	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.PrintMyName	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.QueryHeapParams	sds14	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.RoundDown	sds14,sds12	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.StartHeap	sds14	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.Cleanup#8	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.IsEmpty	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.proc	sds14,sds12	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.WriteStartedEntry	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.ConvertMSData	sds14,sds12	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.WriteMSObject	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.Keep	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.ReadMSObject	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.FreeMSObject	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.DescribeNewMSObject	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.GetValue	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.EnableLogging	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.DisableLogging	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.LoggingEnabled	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSRestartImpl.StartTrap	sds14	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
+MSNetMgtCourierImpl.MSNetMgtCourierImpl	sds14,sds12~	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.CreateMailbox	sds14	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.DeleteMailbox	sds14,sds12~	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.NetMgtFlushCHUpdates	sds14,sds12~	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.ForceActivation	sds14,sds12~	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.FreeDelays	sds14,sds12~	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.FreeMessageLengths	sds14,sds12~	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.FreePolicyControls	sds14,sds12~	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.FreeServers	sds14,sds12~	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.FreeStatistics	sds14,sds12~	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.GetDelays	sds14,sds12~	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.GetMailboxes	sds14	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.ClearWriter	sds14,sds12~	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.GetMailboxesNew	sds14	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.GetMailboxesOld	sds14	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.GetMessageLengths	sds14,sds12~	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.GetPolicyControls	sds14,sds12~	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.GetServers	sds14,sds12~	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.GetStatistics	sds14	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.GetStatisticsNew	sds14,sds12~	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.GetStatisticsOld	sds14,sds12~	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.SetPolicy	sds14,sds12~	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.SetLogging	sds14,sds12~	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.GetLogging	sds14,sds12~	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.ExportMSNetMgtProgram	sds14,sds12~	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.UnexportMSNetMgtProgram	sds14,sds12~	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.Call	sds14	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.CourierDispatcher	sds14	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.Cleanup	sds14,sds12~	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.DelaysProc	sds14	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.MailboxProc	sds14	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.MessageLengthsProc	sds14	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.CountServers	sds14,sds12	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.GetServerStatus	sds14	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.FillMostOfArray	sds14	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.GetDelayCaption	sds14	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.GetDistSvcConfigVersion	sds14,sds12~	differs	GetStatistics leaves out the version and date of SDS's own program files
+MSNetMgtCourierImpl.GetProcInfo	sds14,sds12~	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.NullDescription	sds14,sds12~	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.GetMessageLengthsCaption	sds14	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.GetNumberOfMailboxes	sds14,sds12~	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.proc	sds14,sds12	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.GetServicesDate	sds14,sds12~	differs	GetStatistics leaves out the version and date of SDS's own program files
+MSNetMgtCourierImpl.GetServicesRelease	sds14,sds12~	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.RunningUnderTajo	sds14,sds12	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.SetPseudoconstants	sds14,sds12~	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.CountStatistics	sds14,sds12~	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.DescribeAuthPair	sds14,sds12~	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.DescribeCreateMailboxArgs	sds14,sds12~	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.DescribeCreateMailboxRslt	sds14,sds12~	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.DescribeDelays	sds14,sds12~	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.DescribeArray	sds14	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.DescribeDeleteMailboxArgs	sds14,sds12~	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.DescribeDeleteMailboxRslt	sds14,sds12~	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.DescribeForceActivationArgs	sds14,sds12~	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.DescribeForceActivationResults	sds14,sds12~	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.DescribeFlushCHUpdatesArgs	sds14,sds12~	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.DescribeGetMailboxesArgs	sds14,sds12~	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.DescribeGetMailboxesResults	sds14,sds12~	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.DescribeArray#2	sds14	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.DescribeMessageLengths	sds14,sds12~	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.DescribeArray#3	sds14	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.DescribeNewGetMailboxesArgs	sds14,sds12~	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.DescribeNewGetMailboxesResults	sds14,sds12~	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.DescribeArray#4	sds14	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.DescribePolicyControls	sds14,sds12~	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.DescribeArray#5	sds14	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.DescribeServers	sds14,sds12~	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.DescribeArray#6	sds14	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.DescribeSetLoggingArgs	sds14,sds12~	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.DescribeGetStatisticsResults	sds14,sds12~	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.DescribeArray#7	sds14	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.DescribeNewGetStatisticsResults	sds14,sds12~	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.DescribeArray#8	sds14	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.DescribeGetLoggingResults	sds14,sds12~	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.DescribeSetPolicyArgs	sds14	match	src/xns/mail/netmgt.rs
+MSRestartImpl.MSRestartImpl	sds14	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
+MSRestartImpl.InUse	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
+MSRestartImpl.ResetInUse	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
+MSRestartImpl.AnnounceMailService	sds14,sds12~	match	registration of the Mail Service with its address and description when it starts, and Expunge Service: src/xns/mod.rs register, src/server.rs expunge_service
+MSRestartImpl.Destroy	sds14,sds12	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
+MSRestartImpl.Connect	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
+MSRestartImpl.Disconnect	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
+MSRestartImpl.InitMS	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
+MSRestartImpl.Cleanup	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
+MSRestartImpl.ValidateCHEntry	sds14,sds12~	match	registration of the Mail Service with its address and description when it starts, and Expunge Service: src/xns/mod.rs register, src/server.rs expunge_service
+MSRestartImpl.Cleanup#2	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
+MSRestartImpl.ShowServiceProfile	sds14,sds12~	differs	SDS 14's profile commands; Drongo follows the Services 11.2 Executive, where Change Service names and describes a service
+MSRestartImpl.Cleanup#3	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
+MSRestartImpl.LexicalAnalyzer	sds14,sds12~	differs	SDS 14's profile commands; Drongo follows the Services 11.2 Executive, where Change Service names and describes a service
+MSRestartImpl.ErrorScan	sds14,sds12~	differs	SDS 14's profile commands; Drongo follows the Services 11.2 Executive, where Change Service names and describes a service
+MSRestartImpl.ChangeServiceProfile	sds14,sds12~	differs	SDS 14's profile commands; Drongo follows the Services 11.2 Executive, where Change Service names and describes a service
+MSRestartImpl.Cleanup#4	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
+MSRestartImpl.processor	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
+MSRestartImpl.verify	sds14	differs	SDS 14's profile commands; Drongo follows the Services 11.2 Executive, where Change Service names and describes a service
+MSRestartImpl.confirm	sds14,sds12	differs	SDS 14's profile commands; Drongo follows the Services 11.2 Executive, where Change Service names and describes a service
+MSRestartImpl.ChangeDesc	sds14	differs	SDS 14's profile commands; Drongo follows the Services 11.2 Executive, where Change Service names and describes a service
+MSRestartImpl.ChangeMSName	sds14	match	registration of the Mail Service with its address and description when it starts, and Expunge Service: src/xns/mod.rs register, src/server.rs expunge_service
+MSRestartImpl.SetMSName	sds14,sds12~	match	registration of the Mail Service with its address and description when it starts, and Expunge Service: src/xns/mod.rs register, src/server.rs expunge_service
+MSRestartImpl.GetProfileValue	sds14	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
+MSRestartImpl.GetNameEntry	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
+MSRestartImpl.GetDescEntry	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
+MSRestartImpl.GetKeyEntry	sds14	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
+MSRestartImpl.SetProfileValue	sds14	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
+MSRestartImpl.ServiceReInitProc	sds14,sds12~	match	registration of the Mail Service with its address and description when it starts, and Expunge Service: src/xns/mod.rs register, src/server.rs expunge_service
+MSRestartImpl.ServiceInitProc	sds14	match	registration of the Mail Service with its address and description when it starts, and Expunge Service: src/xns/mod.rs register, src/server.rs expunge_service
+MSRestartImpl.MSInstalled	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
+MSRestartImpl.CHSInstalled	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
+MSRestartImpl.RegisterSpecialCmds	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
+MSRestartImpl.SetPrivateServer	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
+MSRestartImpl.GetStatus	sds14,sds12~	match	registration of the Mail Service with its address and description when it starts, and Expunge Service: src/xns/mod.rs register, src/server.rs expunge_service
+MSRestartImpl.SetDegenerateMS	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
+MSRestartImpl.ResetDegenerateMS	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
+MSRestartImpl.StartDegenerateMS	sds14	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
+MSRestartImpl.IsDegenerateMSStarted	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
+MSRestartImpl.ExpungeDegenerateMS	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
+MSRestartImpl.SelfRegister	sds14,sds12~	match	registration of the Mail Service with its address and description when it starts, and Expunge Service: src/xns/mod.rs register, src/server.rs expunge_service
+MSRestartImpl.Cleanup#5	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
+MSRestartImpl.GetAttrs	sds14	differs	the startup choice of a new, repaired or enlarged database file: Drongo's SQLite database grows by itself and is made when missing
+MSRestartImpl.NoteInit	sds14	differs	the startup choice of a new, repaired or enlarged database file: Drongo's SQLite database grows by itself and is made when missing
+MSRestartImpl.PrintExpandedMsg	sds14	differs	the startup choice of a new, repaired or enlarged database file: Drongo's SQLite database grows by itself and is made when missing
+MSRestartImpl.GetChoiceItem	sds14	differs	the startup choice of a new, repaired or enlarged database file: Drongo's SQLite database grows by itself and is made when missing
+MSRestartImpl.GetSize	sds14	differs	the startup choice of a new, repaired or enlarged database file: Drongo's SQLite database grows by itself and is made when missing
+MSRestartImpl.GetExpandSize	sds14	differs	the startup choice of a new, repaired or enlarged database file: Drongo's SQLite database grows by itself and is made when missing
+MSRestartImpl.processor#2	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
+MSRestartImpl.verifyMS	sds14,sds12~	fixed	restoring asks the Mail Service, File Service and drawer, since the parameters may be lost with the database (Drongo wanted them set): src/exec/ms.rs restore. The name only finds the backup: a Drongo Mail Service is named as its server
+MSRestartImpl.verifyFS	sds14,sds12~	fixed	restoring asks the Mail Service, File Service and drawer, since the parameters may be lost with the database (Drongo wanted them set): src/exec/ms.rs restore. The name only finds the backup: a Drongo Mail Service is named as its server
+MSRestartImpl.verifyFD	sds14	fixed	restoring asks the Mail Service, File Service and drawer, since the parameters may be lost with the database (Drongo wanted them set): src/exec/ms.rs restore. The name only finds the backup: a Drongo Mail Service is named as its server
+MSRestartImpl.CheckAccessList	sds14	fixed	restoring asks the Mail Service, File Service and drawer, since the parameters may be lost with the database (Drongo wanted them set): src/exec/ms.rs restore. The name only finds the backup: a Drongo Mail Service is named as its server
+MSRestartImpl.Cleanup#6	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
+MSRestartImpl.RestoreCleanup	sds14,sds12~	fixed	restoring asks the Mail Service, File Service and drawer, since the parameters may be lost with the database (Drongo wanted them set): src/exec/ms.rs restore. The name only finds the backup: a Drongo Mail Service is named as its server
+MSRestartImpl.DeleteProfileName	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
+MSRestartImpl.Expunge	sds14,sds12~	match	registration of the Mail Service with its address and description when it starts, and Expunge Service: src/xns/mod.rs register, src/server.rs expunge_service
+MSRestartImpl.Cleanup#7	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
+MSRestartImpl.InitVitals	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
+MSRestartImpl.PrintMyName	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
+MSRestartImpl.QueryHeapParams	sds14	differs	the startup choice of a new, repaired or enlarged database file: Drongo's SQLite database grows by itself and is made when missing
+MSRestartImpl.RoundDown	sds14,sds12	differs	the startup choice of a new, repaired or enlarged database file: Drongo's SQLite database grows by itself and is made when missing
+MSRestartImpl.StartHeap	sds14	fixed	restoring asks the Mail Service, File Service and drawer, since the parameters may be lost with the database (Drongo wanted them set): src/exec/ms.rs restore. The name only finds the backup: a Drongo Mail Service is named as its server
+MSRestartImpl.Cleanup#8	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
+MSRestartImpl.IsEmpty	sds14,sds12~	differs	the startup choice of a new, repaired or enlarged database file: Drongo's SQLite database grows by itself and is made when missing
+MSRestartImpl.proc	sds14,sds12	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
+MSRestartImpl.WriteStartedEntry	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
+MSRestartImpl.ConvertMSData	sds14,sds12	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
+MSRestartImpl.WriteMSObject	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
+MSRestartImpl.Keep	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
+MSRestartImpl.ReadMSObject	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
+MSRestartImpl.FreeMSObject	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
+MSRestartImpl.DescribeNewMSObject	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
+MSRestartImpl.GetValue	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
+MSRestartImpl.EnableLogging	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
+MSRestartImpl.DisableLogging	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
+MSRestartImpl.LoggingEnabled	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
+MSRestartImpl.StartTrap	sds14	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
 MSScavengeImpl.MSScavengeImpl	sds14	differs	sizes and rebuilds the storage files; SQLite has no counterpart to scavenge
 MSScavengeImpl.Init	sds14,sds12~	differs	sizes and rebuilds the storage files; SQLite has no counterpart to scavenge
 MSScavengeImpl.CheckMSFiles	sds14	differs	sizes and rebuilds the storage files; SQLite has no counterpart to scavenge

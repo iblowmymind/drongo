@@ -239,13 +239,14 @@ fn store(server: &Server, p: &Parameters) -> Result<(), Problem> {
     r
 }
 
-/// Put back the newest backup in the drawer, read as `user`.
-pub fn restore(server: &Server, user: Option<&User>, p: &Parameters) -> Result<(), Problem> {
+/// Put back the newest backup of the Mail Service `service` in the drawer,
+/// read as `user`.
+pub fn restore(server: &Server, user: Option<&User>, service: &Name, p: &Parameters) -> Result<(), Problem> {
     let Some(_turn) = server.mail.backup.begin() else { return Err(Problem::Database) };
     let mut place = drawer(server, Caller::User(user), p)?;
     let tmp = server.prefix.path("mail/restore.tmp");
     let r = (|| {
-        let file = place.highest(&file_name(&me(server))).ok_or(Problem::NoBackup)?;
+        let file = place.highest(&file_name(service)).ok_or(Problem::NoBackup)?;
         let data = place.read(&file).map_err(|_| Problem::Transfer)?;
         crate::fs::write_atomic(&tmp, &data).map_err(|e| from_host(&e))?;
         server.mail.restore_from(&tmp).map_err(|_| Problem::Damaged)

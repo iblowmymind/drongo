@@ -61,7 +61,12 @@ fn a_forced_backup_to_a_drawer_on_this_server_restores_the_mailboxes_it_held() {
     srv.mail.delete_mailbox("Smith:Drongo:Xerox").unwrap();
     assert!(!srv.mail.has_mailbox("Smith:Drongo:Xerox"));
     let _ = srv.stop_service(crate::catalog::Service::Mail);
-    let out = run(&srv, "mail\rrestore mail service\ry\r");
+    // The parameters went with the database: it asks for them, and the
+    // backup brings them back.
+    srv.mail.db().lock().execute("DELETE FROM backup WHERE k IN ('file_service', 'drawer')", []).unwrap();
+    let out = run(&srv, "mail\rrestore mail service\r\rDrongo\rMail Backup\ry\r");
+    assert_eq!(srv.mail.backup_parameters().map(|p| p.drawer).as_deref(), Some("Mail Backup"), "{out}");
+    let out = run(&srv, "mail\rrestore mail service\r\r\r\ry\r");
     assert!(out.contains("Restoring Mail Service database.\nDone."), "{out}");
     let d = srv.mail.deliveries("Smith:Drongo:Xerox").unwrap();
     assert_eq!(d.len(), 1);
