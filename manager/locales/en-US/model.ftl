@@ -74,3 +74,5 @@ model-boot-service-off = Service not started
 model-boot-failed = Not finished
 # A machine that is not registered in the Clearinghouse.
 model-boot-unnamed = Unregistered machine
+# A station that has sent nothing yet.
+model-station-silent = Unknown

@@ -1,17 +1,28 @@
-//! The Mail Service: mailboxes, how much each holds, and the messages in
-//! one when the server can list them.
+//! The Mail Service: the mailboxes, how much each holds, and the messages
+//! in the one chosen.
 
+use super::super::grid::{Col, Grid};
 use super::super::kit::{self, Fetch, Here, Sort};
-use super::super::widgets;
+use super::super::{frame, style, widgets};
 use crate::fleet::Allowed;
 use crate::model::{Envelope, Mailbox};
 use eframe::egui;
 use serde_json::json;
 use std::time::Duration;
 
+/// Which mailboxes are shown.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+enum Which {
+    #[default]
+    All,
+    New,
+    Empty,
+}
+
 #[derive(Default)]
 pub struct State {
     filter: String,
+    which: Which,
     sort: Sort,
     selected: Option<String>,
     adding: Option<String>,
@@ -19,100 +30,128 @@ pub struct State {
     asked: Option<String>,
 }
 
+/// A name's object, domain and organization.
+fn parts(name: &str) -> [&str; 3] {
+    let mut p = name.splitn(3, ':');
+    [p.next().unwrap_or(name), p.next().unwrap_or(""), p.next().unwrap_or("")]
+}
+
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
-    let Some(boxes) = here.snap.mailboxes.clone() else {
-        super::services::header(ui, here, "MS", &t!("mail-title"), "", |_, _| {});
-        kit::unavailable(ui, kit::Subject::Mailboxes, here.allowed("mail.mailboxes"));
-        return;
-    };
-    let new: u64 = boxes.iter().map(|b| b.new).sum();
-    super::services::header(ui, here, "MS", &t!("mail-title"), &if new > 0 { t!("mail-unread", count = new, shown = kit::count(new as f64)) } else { String::new() }, |ui, here| {
+    super::services::title(ui, here, "MS", &t!("mail-title"), |ui, here| {
         if here.button(ui, "mail.mailbox.add", &t!("mail-add-mailbox-button")) {
             st.adding = Some(String::new());
         }
     });
-    kit::split(ui, 0.5, |ui, side| match side {
-        kit::Side::Left => widgets::card(ui, &t!("mail-mailboxes-title"), |ui| {
-            kit::filter(ui, &mut st.filter, &t!("mail-filter-mailboxes"), 240.);
-            ui.add_space(4.);
-            let mut rows: Vec<&Mailbox> = boxes.iter().filter(|b| kit::matches(&st.filter, &b.name)).collect();
-            st.sort.apply(&mut rows, |b, c| match c {
-                0 => kit::text_key(&b.name),
-                1 => kit::SortKey::Number(b.messages as f64),
-                _ => kit::SortKey::Number(b.new as f64),
-            });
-            if rows.is_empty() {
-                widgets::hint(ui, &t!("mail-no-mailboxes"));
-                return;
-            }
-            let selected = rows.iter().position(|b| Some(&b.name) == st.selected.as_ref());
-            let clicked = kit::table(ui, "mailboxes", &[&t!("mail-mailbox-header"), &t!("mail-messages-header"), &t!("mail-unread-header")], Some(&mut st.sort), rows.len(), selected, ui.available_height() - 40., |r, c, ui| {
-                let Some(b) = rows.get(r) else { return };
-                match c {
-                    0 => drop(ui.label(&b.name)),
-                    1 => drop(ui.label(kit::count(b.messages as f64))),
-                    _ => drop(ui.label(kit::count(b.new as f64))),
-                }
-            });
-            if let Some(b) = clicked.and_then(|r| rows.get(r)) {
-                st.selected = Some(b.name.clone());
-            }
-        }),
-        kit::Side::Right => widgets::card(ui, "", |ui| {
-            let Some(name) = st.selected.clone() else {
-                widgets::hint(ui, &t!("mail-choose-mailbox"));
-                return;
-            };
-            ui.horizontal(|ui| {
-                widgets::title_label(ui, &name);
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if here.primary(ui, "mail.mailbox.delete", &t!("mail-delete-mailbox-button"), true) {
-                        here.confirm(&t!("mail-delete-mailbox-title"), t!("mail-delete-mailbox-text", name = name), &t!("mail-delete-button"), true, t!("mail-deleted-mailbox", name = name), vec![("mail.mailbox.delete", json!({"name": name}))]);
-                        st.selected = None;
-                    }
-                });
-            });
-            match here.allowed("mail.messages") {
-                Allowed::Yes => {
-                    if st.asked.as_ref() != Some(&name) {
-                        st.messages = Fetch::default();
-                        st.asked = Some(name.clone());
-                    }
-                    st.messages.keep_fresh(here.conn, "mail.messages", json!({"mailbox": name}), Duration::from_secs(10));
-                    let Some(list) = st.messages.show(ui) else { return };
-                    let now = here.snap.info.now;
-                    kit::table(ui, "messages", &[&t!("mail-number-header"), &t!("mail-from-header"), &t!("mail-posted-header"), &t!("mail-size-header"), &t!("mail-status-header")], None, list.len(), None, 300., |r, c, ui| {
-                        let Some(m) = list.get(r) else { return };
-                        let text = match c {
-                            0 => m.index.to_string(),
-                            1 => m.originator.clone(),
-                            2 => kit::ago(m.posted, now),
-                            3 => kit::bytes(m.bytes as f64),
-                            _ => if m.known { t!("mail-status-read") } else { t!("mail-status-new") },
-                        };
-                        ui.label(text);
-                    });
-                }
-                other @ (Allowed::Scope(_) | Allowed::Missing | Allowed::Unknown) => kit::unavailable(ui, kit::Subject::Messages, other),
-            }
-        }),
+    let Some(boxes) = here.snap.mailboxes.clone() else {
+        frame::padded(ui, |ui| kit::unavailable(ui, kit::Subject::Mailboxes, here.allowed("mail.mailboxes")));
+        return;
+    };
+    let new: u64 = boxes.iter().map(|b| b.new).sum();
+    here.status.push(t!("mail-status-mailboxes", count = boxes.len(), shown = kit::count(boxes.len() as f64)));
+    here.status.push(t!("mail-status-new", count = new, shown = kit::count(new as f64)));
+    let mut rows: Vec<&Mailbox> = boxes
+        .iter()
+        .filter(|b| match st.which {
+            Which::All => true,
+            Which::New => b.new > 0,
+            Which::Empty => b.messages == 0,
+        })
+        .filter(|b| kit::matches(&st.filter, &b.name))
+        .collect();
+    st.sort.apply(&mut rows, |b, c| match c {
+        3 => kit::SortKey::Number(b.messages as f64),
+        4 => kit::SortKey::Number(b.new as f64),
+        c => kit::text_key(parts(&b.name).get(c).unwrap_or(&"")),
     });
-    if let Some(name) = &mut st.adding {
-        let mut open = true;
-        let mut close = false;
-        widgets::dialog(&t!("mail-add-mailbox-title"), &mut open).show(ui.ctx(), |ui| {
-            widgets::form(ui, "mbox", |ui| widgets::row(ui, &t!("mail-user-label"), |ui| ui.add(widgets::text_edit(name).desired_width(260.))));
-            match widgets::dialog_buttons(ui, &t!("mail-add-button"), !name.trim().is_empty(), false) {
-                Some(true) => {
-                    here.change(t!("mail-added-mailbox", name = name.trim()), "mail.mailbox.add", json!({"name": name.trim()}));
-                    close = true;
-                }
-                Some(false) => close = true,
-                None => {}
+    let selected = rows.iter().position(|b| Some(&b.name) == st.selected.as_ref());
+    let chosen = selected.and_then(|i| rows.get(i)).map(|b| b.name.clone());
+    frame::bar(ui, |ui| {
+        kit::filter(ui, &mut st.filter, &t!("mail-filter-mailboxes"), 280.);
+        frame::choice(ui, "which", 130., &mut st.which, &[(Which::All, t!("mail-all-mailboxes")), (Which::New, t!("mail-with-new")), (Which::Empty, t!("mail-empty"))]);
+        frame::right(ui, |ui| {
+            if ui.add_enabled(!rows.is_empty(), egui::Button::new(t!("mail-copy-csv"))).clicked() {
+                let headers = [t!("mail-mailbox-header"), t!("mail-messages-header"), t!("mail-new-header")];
+                let lines: Vec<Vec<String>> = rows.iter().map(|b| vec![b.name.clone(), b.messages.to_string(), b.new.to_string()]).collect();
+                ui.ctx().copy_text(kit::csv(&headers.each_ref().map(String::as_str), &lines));
             }
+            ui.add_enabled_ui(chosen.is_some(), |ui| {
+                let pressed = here.button(ui, "mail.mailbox.delete", &t!("mail-delete-mailbox-button"));
+                if let Some(name) = chosen.as_ref().filter(|_| pressed) {
+                    here.confirm(&t!("mail-delete-mailbox-title"), t!("mail-delete-mailbox-text", name = name), &t!("mail-delete-button"), true, t!("mail-deleted-mailbox", name = name), vec![("mail.mailbox.delete", json!({"name": name}))]);
+                }
+            });
         });
-        if close || !open {
-            st.adding = None;
+    });
+    if let Some(name) = &chosen {
+        frame::pane(ui, frame::At::Bottom, "mailbox", 230., |ui| messages(ui, here, st, name));
+    }
+    let columns = [Col::rest(t!("mail-mailbox-header")), Col::new(t!("mail-domain-header"), 170.), Col::new(t!("mail-organization-header"), 170.), Col::new(t!("mail-messages-header"), 90.).right(), Col::new(t!("mail-new-header"), 80.).right()];
+    let clicked = Grid::new("mailboxes", &columns).sort(&mut st.sort).selected(selected).show(ui, rows.len(), |r, c, ui| {
+        let Some(b) = rows.get(r) else { return };
+        match c {
+            0 => drop(ui.label(widgets::strong(ui, parts(&b.name)[0])).on_hover_text(&b.name)),
+            3 => drop(ui.label(kit::count(b.messages as f64))),
+            4 if b.new > 0 => drop(ui.label(widgets::strong(ui, kit::count(b.new as f64)))),
+            4 => {}
+            c => drop(ui.label(parts(&b.name).get(c).copied().unwrap_or(""))),
         }
+    });
+    if let Some(b) = clicked.row.and_then(|r| rows.get(r)) {
+        st.selected = Some(b.name.clone());
+    }
+    add_dialog(ui.ctx(), here, st);
+}
+
+/// The messages in a mailbox, the newest first.
+fn messages(ui: &mut egui::Ui, here: &mut Here, st: &mut State, name: &str) {
+    frame::band(ui, name, |_| {});
+    match here.allowed("mail.messages") {
+        Allowed::Yes => {}
+        other @ (Allowed::Scope(_) | Allowed::Missing | Allowed::Unknown) => return frame::padded(ui, |ui| kit::unavailable(ui, kit::Subject::Messages, other)),
+    }
+    if st.asked.as_deref() != Some(name) {
+        st.messages = Fetch::default();
+        st.asked = Some(name.to_string());
+    }
+    st.messages.keep_fresh(here.conn, "mail.messages", json!({"mailbox": name}), Duration::from_secs(10));
+    let Some(list) = st.messages.show(ui) else { return };
+    let columns = [
+        Col::new(t!("mail-number-header"), 56.).right(),
+        Col::rest(t!("mail-from-header")),
+        Col::new(t!("mail-posted-header"), 90.).right(),
+        Col::new(t!("mail-size-header"), 90.).right(),
+        Col::new(t!("mail-status-header"), 80.),
+    ];
+    Grid::new("messages", &columns).show(ui, list.len(), |r, c, ui| {
+        let Some(m) = list.iter().rev().nth(r) else { return };
+        let text = |ui: &egui::Ui, s: String| if m.known { egui::RichText::new(s) } else { widgets::strong(ui, s) };
+        match c {
+            0 => drop(ui.label(m.index.to_string())),
+            1 => drop(ui.label(text(ui, m.originator.clone())).on_hover_text(&m.originator)),
+            2 => drop(ui.label(kit::when(m.posted)).on_hover_text(kit::stamp(m.posted))),
+            3 => drop(ui.label(kit::bytes(m.bytes as f64))),
+            _ if m.known => drop(ui.label(egui::RichText::new(t!("mail-status-read")).color(style::secondary(ui.visuals())))),
+            _ => drop(ui.label(widgets::strong(ui, t!("mail-is-new")))),
+        }
+    });
+}
+
+fn add_dialog(ctx: &egui::Context, here: &mut Here, st: &mut State) {
+    let Some(name) = &mut st.adding else { return };
+    let mut open = true;
+    let mut close = false;
+    widgets::dialog(&t!("mail-add-mailbox-title"), &mut open).show(ctx, |ui| {
+        widgets::form(ui, "mbox", |ui| widgets::row(ui, &t!("mail-user-label"), |ui| ui.add(widgets::text_edit(name).desired_width(260.))));
+        match widgets::dialog_buttons(ui, &t!("mail-add-button"), !name.trim().is_empty(), false) {
+            Some(true) => {
+                here.change(t!("mail-added-mailbox", name = name.trim()), "mail.mailbox.add", json!({"name": name.trim()}));
+                close = true;
+            }
+            Some(false) => close = true,
+            None => {}
+        }
+    });
+    if close || !open {
+        st.adding = None;
     }
 }

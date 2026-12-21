@@ -75,6 +75,8 @@ pub struct Here<'a> {
     pub alarms: Vec<Alarm>,
     /// What the page says in the status bar.
     pub status: Vec<String>,
+    /// Notes to show: what was done, or what went wrong.
+    pub notes: Vec<Result<String, String>>,
     /// This server's printers' default actions, kept in the settings.
     pub printer_actions: &'a mut BTreeMap<String, crate::saved::PrinterAction>,
     /// The Clearinghouse searches kept, for every server.
@@ -83,7 +85,7 @@ pub struct Here<'a> {
 
 impl<'a> Here<'a> {
     pub fn new(conn: &'a mut Connection, snap: Arc<Snapshot>, pending: &'a mut Vec<Pending>, confirm: &'a mut Option<Confirm>, printer_actions: &'a mut BTreeMap<String, crate::saved::PrinterAction>, searches: &'a mut Vec<crate::saved::Search>, alarms: Vec<Alarm>) -> Here<'a> {
-        Here { conn, snap, pending, confirm, go: None, alarms, status: Vec::new(), printer_actions, searches }
+        Here { conn, snap, pending, confirm, go: None, alarms, status: Vec::new(), notes: Vec::new(), printer_actions, searches }
     }
 
     /// Make a change now; a note says how it went.
@@ -138,6 +140,11 @@ impl<'a> Here<'a> {
         r.clicked()
     }
 
+    /// The same, off unless `when`.
+    pub fn button_when(&self, ui: &mut egui::Ui, when: bool, method: &str, text: &str) -> bool {
+        ui.add_enabled_ui(when, |ui| self.button(ui, method, text)).inner
+    }
+
     /// The same, in the accent colour (or destructive).
     pub fn primary(&self, ui: &mut egui::Ui, method: &str, text: &str, destructive: bool) -> bool {
         let allowed = self.allowed(method);
@@ -152,6 +159,53 @@ impl<'a> Here<'a> {
 
     pub fn scope(&self) -> Option<Scope> {
         self.snap.whoami.as_ref().map(|w| w.scope)
+    }
+}
+
+/// Settings being edited in a pane, beside the server's.
+#[derive(Default)]
+pub struct Draft<T> {
+    /// What the settings are of (a port's name, a circuit's number).
+    key: String,
+    server: T,
+    pub now: T,
+    /// The server's when these were sent to it, and what was sent.
+    sent: Option<(T, T)>,
+}
+
+impl<T: Clone + PartialEq> Draft<T> {
+    /// Show the settings of `key`, now `server`: what is being edited
+    /// stays, unless they are of something else.
+    pub fn follow(&mut self, key: &str, server: T) {
+        // The server may write what it was sent another way.
+        let taken = self.sent.as_ref().is_some_and(|(was, sent)| *was != server && *sent == self.now);
+        if self.key != key || !self.changed() || taken {
+            self.now = server.clone();
+        }
+        if taken || self.key != key {
+            self.sent = None;
+        }
+        self.server = server;
+        key.clone_into(&mut self.key);
+    }
+
+    pub fn changed(&self) -> bool {
+        self.now != self.server
+    }
+
+    /// Revert and Save, for the right of a band; true to save.
+    pub fn buttons(&mut self, ui: &mut egui::Ui, can_save: bool) -> bool {
+        match super::frame::revert_save(ui, self.changed(), can_save) {
+            Some(super::frame::Edited::Save) => {
+                self.sent = Some((self.server.clone(), self.now.clone()));
+                true
+            }
+            Some(super::frame::Edited::Revert) => {
+                self.now = self.server.clone();
+                false
+            }
+            None => false,
+        }
     }
 }
 
@@ -327,72 +381,6 @@ pub fn confirm_dialog(ctx: &egui::Context, c: &Confirm) -> Option<bool> {
         return Some(false);
     }
     decision
-}
-
-/// One row of the inventory: an icon, a title, maybe a count.
-pub fn nav_row(ui: &mut egui::Ui, icon: Icon, title: &str, indent: f32, selected: bool, badge: usize) -> egui::Response {
-    let (rect, response) = ui.allocate_exact_size(egui::vec2(ui.available_width(), 26.), egui::Sense::click());
-    response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Tab, true, selected, title));
-    if ui.is_rect_visible(rect) {
-        let v = ui.visuals();
-        let (fill, color) = if selected {
-            (v.selection.bg_fill, v.selection.stroke.color)
-        } else if response.hovered() {
-            (v.widgets.hovered.bg_fill, v.text_color())
-        } else {
-            (Color32::TRANSPARENT, v.text_color())
-        };
-        ui.painter().rect_filled(rect, style::RADIUS, fill);
-        let x = rect.left() + 8. + indent;
-        icons::paint(ui.painter(), icon, egui::pos2(x + 7., rect.center().y), 14., color);
-        ui.painter().text(egui::pos2(x + 22., rect.center().y), egui::Align2::LEFT_CENTER, title, egui::TextStyle::Body.resolve(ui.style()), color);
-        if badge > 0 {
-            badge_at(ui, egui::pos2(rect.right() - 8., rect.center().y), badge, style::error(ui.visuals()));
-        }
-    }
-    response
-}
-
-/// A count in a filled pill, right-aligned at `at`.
-pub fn badge_at(ui: &egui::Ui, at: egui::Pos2, n: usize, fill: Color32) {
-    let text = n.to_string();
-    let font = egui::TextStyle::Small.resolve(ui.style());
-    let galley = ui.painter().layout_no_wrap(text, font, Color32::WHITE);
-    let w = (galley.size().x + 10.).max(18.);
-    let r = egui::Rect::from_center_size(egui::pos2(at.x - w / 2., at.y), egui::vec2(w, 16.));
-    ui.painter().rect_filled(r, 8., fill);
-    ui.painter().galley(r.center() - galley.size() / 2., galley, Color32::WHITE);
-}
-
-/// A server's row in the inventory: a disclosure triangle, its lamp and
-/// its name.
-pub struct TreeRow {
-    pub response: egui::Response,
-    pub toggled: bool,
-    pub clicked: bool,
-}
-
-pub fn tree_row(ui: &mut egui::Ui, expanded: bool, lamp: Option<Color32>, title: &str, selected: bool) -> TreeRow {
-    let (rect, response) = ui.allocate_exact_size(egui::vec2(ui.available_width(), 26.), egui::Sense::click());
-    let arrow = egui::Rect::from_min_size(rect.min, egui::vec2(22., rect.height()));
-    let on_arrow = response.interact_pointer_pos().is_some_and(|p| arrow.contains(p));
-    if ui.is_rect_visible(rect) {
-        let v = ui.visuals();
-        let (fill, color) = if selected {
-            (v.selection.bg_fill, v.selection.stroke.color)
-        } else if response.hovered() {
-            (v.widgets.hovered.bg_fill, v.strong_text_color())
-        } else {
-            (Color32::TRANSPARENT, v.strong_text_color())
-        };
-        ui.painter().rect_filled(rect, style::RADIUS, fill);
-        let c = egui::pos2(rect.left() + 11., rect.center().y);
-        let pts = if expanded { vec![c + egui::vec2(-4., -2.), c + egui::vec2(4., -2.), c + egui::vec2(0., 3.)] } else { vec![c + egui::vec2(-2., -4.), c + egui::vec2(3., 0.), c + egui::vec2(-2., 4.)] };
-        ui.painter().add(egui::Shape::convex_polygon(pts, style::secondary(v), egui::Stroke::NONE));
-        widgets::lamp(ui.painter(), egui::pos2(rect.left() + 28., rect.center().y), lamp, style::secondary(v));
-        ui.painter().text(egui::pos2(rect.left() + 38., rect.center().y), egui::Align2::LEFT_CENTER, title, egui::TextStyle::Body.resolve(ui.style()), color);
-    }
-    TreeRow { toggled: response.clicked() && on_arrow, clicked: response.clicked() && !on_arrow, response }
 }
 
 /// A server's lamp: green when online and well, amber with minor
@@ -710,7 +698,7 @@ pub fn graph_legend(ui: &mut egui::Ui, series: &[(&str, Vec<(i64, f64)>)], fmt: 
             let peak = if s.is_empty() { String::new() } else { t!("kit-peak", value = fmt(s.iter().map(|x| x.1).fold(0., f64::max))) };
             let laid = |ui: &egui::Ui, text: RichText| egui::WidgetText::from(text).into_galley(ui, Some(egui::TextWrapMode::Extend), f32::INFINITY, egui::TextStyle::Body);
             let quiet = style::secondary(ui.visuals());
-            (laid(ui, RichText::new(*name).color(quiet)), laid(ui, widgets::strong(ui, now).size(15.)), laid(ui, RichText::new(peak).small().color(quiet)))
+            (laid(ui, RichText::new(*name).color(quiet)), laid(ui, widgets::strong(ui, now).size(16.)), laid(ui, RichText::new(peak).small().color(quiet)))
         })
         .collect();
     let (rect, _) = ui.allocate_exact_size(egui::vec2(ui.available_width(), 22.), egui::Sense::hover());
@@ -738,34 +726,12 @@ pub fn graph_legend(ui: &mut egui::Ui, series: &[(&str, Vec<(i64, f64)>)], fmt: 
     }
 }
 
-/// A bar from 0 to 1, as a drawer's fill.
-pub fn meter(ui: &mut egui::Ui, width: f32, fill: f32) {
-    let (rect, _) = ui.allocate_exact_size(egui::vec2(width, 6.), egui::Sense::hover());
-    let v = ui.visuals();
-    ui.painter().rect_filled(rect, 3., style::hairline(v).color);
-    let f = fill.clamp(0., 1.);
-    let color = if f >= 0.9 { style::error(v) } else if f >= 0.75 { style::amber(v) } else { style::accent(v) };
-    let done = egui::Rect::from_min_size(rect.min, egui::vec2(rect.width() * f, rect.height()));
-    ui.painter().rect_filled(done, 3., color);
-}
-
 /// A lamp and a word: a service's or a switch's state.
 pub fn state(ui: &mut egui::Ui, lit: Option<Color32>, text: &str) {
     ui.horizontal(|ui| {
         lamp(ui, lit);
         ui.label(text);
     });
-}
-
-/// A row of a list with a lamp, a name and a quiet line under it.
-pub fn two_line_row(ui: &mut egui::Ui, selected: bool, lit: Option<Color32>, name: &str, line: &str) -> egui::Response {
-    let r = ui.add(egui::Button::selectable(selected, "").min_size(egui::vec2(ui.available_width(), 40.)));
-    let v = ui.visuals();
-    let (p, middle) = (ui.painter().with_clip_rect(r.rect.intersect(ui.clip_rect())), r.rect.left_center());
-    widgets::lamp(&p, middle + egui::vec2(12., -8.), lit, style::secondary(v));
-    p.text(middle + egui::vec2(24., -8.), egui::Align2::LEFT_CENTER, name, egui::TextStyle::Body.resolve(ui.style()), v.strong_text_color());
-    p.text(middle + egui::vec2(24., 8.), egui::Align2::LEFT_CENTER, line, egui::TextStyle::Small.resolve(ui.style()), style::secondary(v));
-    r
 }
 
 /// Whether a click landed anywhere in `area` (a card already drawn),
@@ -775,168 +741,11 @@ pub fn clicked_in(ui: &egui::Ui, area: &egui::Response) -> bool {
     area.contains_pointer() && ui.input(|i| i.pointer.primary_clicked())
 }
 
-/// A figure on a tile: a label, a big value, a note when there is
-/// something to say, and a colour when it needs attention.
-#[derive(Clone, Debug, Default)]
-pub struct Figure {
-    label: String,
-    value: String,
-    note: String,
-    color: Option<Color32>,
-    opens: bool,
-}
-
-impl Figure {
-    pub fn new(label: impl Into<String>, value: impl Into<String>) -> Figure {
-        Figure { label: label.into(), value: value.into(), ..Figure::default() }
-    }
-    pub fn note(mut self, note: impl Into<String>) -> Figure {
-        self.note = note.into();
-        self
-    }
-    pub fn color(mut self, color: Option<Color32>) -> Figure {
-        self.color = color;
-        self
-    }
-    /// A click on it opens something (`figures` says which was clicked).
-    pub fn opens(mut self) -> Figure {
-        self.opens = true;
-        self
-    }
-}
-
-/// A row of figures, level with each other: they have room for a note
-/// only if one of them has a note.  Returns the one clicked.
-pub fn figures(ui: &mut egui::Ui, items: &[Figure]) -> Option<usize> {
-    let noted = items.iter().any(|f| !f.note.is_empty());
-    let mut clicked = None;
-    let gap = std::mem::replace(&mut ui.spacing_mut().item_spacing.x, style::PAD);
-    ui.columns(items.len().max(1), |cols| {
-        for (n, (ui, f)) in cols.iter_mut().zip(items).enumerate() {
-            ui.spacing_mut().item_spacing.x = gap;
-            let r = egui::Frame::new()
-                .stroke(style::line(ui.visuals()))
-                .inner_margin(egui::Margin::symmetric(12, 8))
-                .show(ui, |ui| {
-                    ui.set_min_width(ui.available_width());
-                    ui.spacing_mut().item_spacing.y = 4.;
-                    widgets::quiet(ui, RichText::new(&f.label).small());
-                    let color = f.color.unwrap_or(ui.visuals().strong_text_color());
-                    ui.add(egui::Label::new(RichText::new(&f.value).size(22.).color(color)).truncate());
-                    if noted {
-                        let note = if f.note.is_empty() { " " } else { &f.note };
-                        ui.add(egui::Label::new(RichText::new(note).small().color(style::secondary(ui.visuals()))).truncate());
-                    }
-                })
-                .response;
-            if f.opens && r.interact(egui::Sense::click()).on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
-                clicked = Some(n);
-            }
-        }
-    });
-    ui.spacing_mut().item_spacing.x = gap;
-    ui.add_space(style::PAD - ui.spacing().item_spacing.y);
-    clicked
-}
-
-/// What lamps or lines of these colours mean, for the right of a card's
-/// title (a right-to-left row).  None is a hollow lamp.
-pub fn legend(ui: &mut egui::Ui, items: &[(Option<Color32>, String)]) {
-    ui.spacing_mut().item_spacing.x = 4.;
-    for (color, text) in items.iter().rev() {
-        widgets::quiet(ui, RichText::new(text).small());
-        lamp(ui, *color);
-        ui.add_space(4.);
-    }
-}
-
 /// A lamp in a row of text.
 pub fn lamp(ui: &mut egui::Ui, lit: Option<Color32>) -> egui::Response {
     let (rect, r) = ui.allocate_exact_size(egui::vec2(10., 16.), egui::Sense::hover());
     widgets::lamp(ui.painter(), rect.center(), lit, style::secondary(ui.visuals()));
     r
-}
-
-/// A card's title, with what belongs at its right.
-pub fn card_title(ui: &mut egui::Ui, title: &str, right: impl FnOnce(&mut egui::Ui)) {
-    ui.horizontal(|ui| {
-        widgets::title_label(ui, title);
-        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), right);
-    });
-    ui.add_space(4.);
-}
-
-/// A page's title, with a note beside it and buttons at the right.
-pub fn header(ui: &mut egui::Ui, title: &str, note: &str, right: impl FnOnce(&mut egui::Ui)) {
-    ui.horizontal(|ui| {
-        ui.label(RichText::new(title).heading().color(ui.visuals().strong_text_color()));
-        ui.add_space(8.);
-        widgets::quiet(ui, note);
-        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), right);
-    });
-    ui.add_space(8.);
-}
-
-/// Tabs across a page.
-pub fn tabs<T: Copy + PartialEq>(ui: &mut egui::Ui, tabs: &[(T, &str)], current: &mut T) {
-    ui.horizontal(|ui| {
-        ui.spacing_mut().item_spacing.x = 2.;
-        for &(t, title) in tabs {
-            let sel = *current == t;
-            if ui.add(egui::Button::selectable(sel, title).min_size(egui::vec2(0., style::CONTROL))).clicked() {
-                *current = t;
-            }
-        }
-    });
-    ui.add_space(8.);
-}
-
-/// Which side of a `split` is being drawn.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Side {
-    Left,
-    Right,
-}
-
-/// Two areas side by side, the left `fraction` of the width; `area` is
-/// called for each side in turn.
-pub fn split(ui: &mut egui::Ui, fraction: f32, mut area: impl FnMut(&mut egui::Ui, Side)) {
-    let w = ui.available_width();
-    let gap = style::PAD;
-    let lw = ((w - gap) * fraction).max(0.);
-    let rw = (w - gap - lw).max(0.);
-    // The room below, for a table that fills it; a scrolled page has no end.
-    let h = Some(ui.available_height()).filter(|h| h.is_finite()).unwrap_or(0.);
-    ui.horizontal_top(|ui| {
-        ui.spacing_mut().item_spacing.x = 0.;
-        ui.allocate_ui_with_layout(egui::vec2(lw, h), egui::Layout::top_down(egui::Align::Min), |ui| {
-            ui.spacing_mut().item_spacing.x = style::GAP;
-            ui.set_width(lw);
-            area(ui, Side::Left);
-        });
-        ui.add_space(gap);
-        ui.allocate_ui_with_layout(egui::vec2(rw, h), egui::Layout::top_down(egui::Align::Min), |ui| {
-            ui.spacing_mut().item_spacing.x = style::GAP;
-            ui.set_width(rw);
-            area(ui, Side::Right);
-        });
-    });
-    // The cards end with the space that follows them already.
-    ui.add_space(-ui.spacing().item_spacing.y);
-}
-
-/// A `split` whose two sides end level: `side` is given the height to
-/// fill (the taller side's need, last frame) and returns its own need, as
-/// `widgets::card_at_least` does.
-pub fn level_split(ui: &mut egui::Ui, id: &str, fraction: f32, mut side: impl FnMut(&mut egui::Ui, Side, f32) -> f32) {
-    let row = ui.make_persistent_id(id);
-    let height = ui.ctx().data(|d| d.get_temp::<f32>(row)).unwrap_or(0.);
-    let mut needed = 0_f32;
-    split(ui, fraction, |ui, which| needed = needed.max(side(ui, which, height)));
-    if (needed - height).abs() > 0.5 {
-        ui.ctx().data_mut(|d| d.insert_temp(row, needed));
-        ui.ctx().request_repaint();
-    }
 }
 
 /// An on/off switch; returns true when clicked (the caller flips it,
@@ -1036,6 +845,10 @@ pub enum Subject {
     MonitoredServers,
     Terminal,
     Databases,
+    RemoteBatch,
+    Gateway,
+    Monitoring,
+    ArSystems,
 }
 
 impl Subject {
@@ -1060,6 +873,10 @@ impl Subject {
             Subject::MonitoredServers => "monitored",
             Subject::Terminal => "terminal",
             Subject::Databases => "databases",
+            Subject::RemoteBatch => "remote-batch",
+            Subject::Gateway => "gateway",
+            Subject::Monitoring => "monitoring",
+            Subject::ArSystems => "ar-systems",
         }
     }
 }
@@ -1089,6 +906,31 @@ mod tests {
         });
         out.textures_delta.clear();
         got
+    }
+
+    #[test]
+    fn an_edit_stays_while_the_server_is_read_again_and_goes_with_another_object() {
+        let mut d = Draft::default();
+        d.follow("a", 1);
+        d.follow("a", 2);
+        assert_eq!((d.now, d.changed()), (2, false), "nothing was edited, so it follows the server");
+        d.now = 9;
+        d.follow("a", 3);
+        assert_eq!((d.now, d.changed()), (9, true));
+        d.follow("b", 4);
+        assert_eq!((d.now, d.changed()), (4, false));
+    }
+
+    #[test]
+    fn what_was_saved_gives_way_to_how_the_server_wrote_it() {
+        let mut d = Draft::default();
+        d.follow("a", "Staff");
+        d.now = "Clerks";
+        d.sent = Some(("Staff", "Clerks"));
+        d.follow("a", "Staff");
+        assert!(d.changed(), "the server has not taken it yet");
+        d.follow("a", "Clerks:PARC:Xerox");
+        assert_eq!((d.now, d.changed()), ("Clerks:PARC:Xerox", false));
     }
 
     #[test]
@@ -1256,6 +1098,10 @@ impl Batch {
 
     pub fn running(&self) -> bool {
         !self.finished && self.total > 0
+    }
+
+    pub fn finished(&self) -> bool {
+        self.finished
     }
 
     /// Take an answer in and send the next call; true when the last one

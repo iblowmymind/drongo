@@ -1,11 +1,13 @@
-//! The Server Monitor Service: the servers it polls, how each has been
-//! this monitoring session, the users told when one goes up or down, and
-//! the event recipients this server's own Event Site Registration keeps.
+//! The Server Monitor Service: the servers it polls and how each has been
+//! this monitoring session, the users told when the chosen one goes up or
+//! down, and the event recipients this server's own Event Site
+//! Registration keeps.
 
+use super::super::grid::{Col, Grid};
 use super::super::kit::{self, Fetch, Here, Sort};
-use super::super::{style, widgets};
+use super::super::{frame, style, widgets};
 use crate::fleet::Allowed;
-use crate::model::{EsrEntity, Health, Monitored, Monitoring, RunState, Verified};
+use crate::model::{EsrEntity, EsrRecipient, Health, Monitored, Monitoring, RunState, Verified};
 use eframe::egui;
 use serde_json::json;
 use std::time::Duration;
@@ -13,9 +15,16 @@ use std::time::Duration;
 /// The longest sampling rate the Server Monitor takes, in minutes.
 const MAX_RATE: u32 = 1440;
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+enum Tab {
+    #[default]
+    Servers,
+    Recipients,
+}
+
 enum Dialog {
-    Add { name: String, rate: u32 },
-    Rate { server: String, rate: u32 },
+    Add { name: String, rate: String },
+    Rate { server: String, rate: String },
     User { server: String, user: String, immediate: bool, workstation: String },
     /// Asked here and sent by the page, so that what the Executive says
     /// when unregistering fails is shown.
@@ -24,279 +33,264 @@ enum Dialog {
 
 #[derive(Default)]
 pub struct State {
+    tab: Tab,
     servers: Fetch<Vec<Monitored>>,
     recipients: Fetch<Vec<EsrEntity>>,
     sort: Sort,
+    filter: String,
     selected: Option<String>,
     user: Option<String>,
     dialog: Option<Dialog>,
-    /// Changes whose answer the page shows (what the Executive would have
-    /// said), and those lines once they come.
+    /// Changes answered with what the Executive would have said.
     added: Fetch<Monitoring>,
     removed: Fetch<Monitoring>,
     verified: Fetch<Vec<Verified>>,
-    said: Vec<(bool, String)>,
     /// The server the last add or remove was for.
     asked: String,
-    /// The selected server's two cards, as tall as the taller.
-    heights: (f32, f32),
     /// A change was made: read again once it is answered.
     stale: bool,
 }
 
-/// A health's lamp.
-fn lamp(v: &egui::Visuals, h: Health) -> Option<egui::Color32> {
-    match h {
-        Health::Responding => Some(style::ok(v)),
-        Health::NotSure => Some(style::amber(v)),
-        Health::NotResponding => Some(style::error(v)),
-        Health::Unknown => None,
-    }
-}
-
-fn when(t: Option<i64>, now: i64) -> String {
-    t.map_or_else(|| t!("sms-never"), |t| kit::ago(t, now))
-}
-
-/// Take the answers of the changes the page shows itself.
-fn take_answers(here: &Here, st: &mut State) {
+/// Take the answers of the changes that say something.
+fn take_answers(here: &mut Here, st: &mut State) {
     if st.added.poll(here.conn) {
-        match st.added.value.take() {
-            Some(Ok(m)) => {
-                st.said.push((true, t!("sms-added-server", name = st.asked.as_str())));
-                st.said.extend(m.warning.map(|w| (false, w)));
-            }
-            Some(Err(e)) => st.said.push((false, e)),
-            None => {}
-        }
+        said(here, st.added.value.take(), t!("sms-added-server", name = st.asked.as_str()));
         st.stale = true;
     }
     if st.removed.poll(here.conn) {
-        match st.removed.value.take() {
-            Some(Ok(m)) => {
-                st.said.push((true, t!("sms-removed-server", name = st.asked.as_str())));
-                st.said.extend(m.warning.map(|w| (false, w)));
-            }
-            Some(Err(e)) => st.said.push((false, e)),
-            None => {}
-        }
+        said(here, st.removed.value.take(), t!("sms-removed-server", name = st.asked.as_str()));
         st.stale = true;
     }
     if st.verified.poll(here.conn) {
         match st.verified.value.take() {
-            Some(Ok(v)) => st.said.extend(v.into_iter().map(|v| (v.result.starts_with("Verified") || v.result == "Server is already verified.", v.result))),
-            Some(Err(e)) => st.said.push((false, e)),
+            Some(Ok(all)) => here.notes.extend(all.into_iter().map(|v| if v.result.starts_with("Verified") || v.result == "Server is already verified." { Ok(v.result) } else { Err(v.result) })),
+            Some(Err(e)) => here.notes.push(Err(e)),
             None => {}
         }
         st.stale = true;
+    }
+}
+
+/// A server was added or removed, perhaps with a warning.
+fn said(here: &mut Here, answer: Option<Result<Monitoring, String>>, done: String) {
+    match answer {
+        Some(Ok(m)) => {
+            here.notes.push(Ok(done));
+            here.notes.extend(m.warning.map(Err));
+        }
+        Some(Err(e)) => here.notes.push(Err(e)),
+        None => {}
     }
 }
 
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     let allowed = here.allowed("sms.servers");
-    if allowed != Allowed::Yes {
-        super::services::header(ui, here, "SMS", &t!("sms-title"), "", |_, _| {});
-        kit::unavailable(ui, kit::Subject::MonitoredServers, allowed);
-        return;
-    }
     take_answers(here, st);
-    if st.stale && !here.busy() && !st.added.loading() && !st.removed.loading() && !st.verified.loading() {
-        st.servers.request(here.conn, "sms.servers", json!({}));
-        st.recipients.request(here.conn, "esr.recipients", json!({}));
-        st.stale = false;
-    }
-    st.servers.keep_fresh(here.conn, "sms.servers", json!({}), Duration::from_secs(5));
-    if here.may("esr.recipients") {
-        st.recipients.keep_fresh(here.conn, "esr.recipients", json!({}), Duration::from_secs(15));
+    let working = st.added.loading() || st.removed.loading() || st.verified.loading();
+    if allowed == Allowed::Yes {
+        if st.stale && here.settled() && !working {
+            st.servers.request(here.conn, "sms.servers", json!({}));
+            st.recipients.request(here.conn, "esr.recipients", json!({}));
+            st.stale = false;
+        }
+        st.servers.keep_fresh(here.conn, "sms.servers", json!({}), Duration::from_secs(5));
+        if here.may("esr.recipients") {
+            st.recipients.keep_fresh(here.conn, "esr.recipients", json!({}), Duration::from_secs(15));
+        }
     }
     let started = here.snap.service("SMS").is_some_and(|s| s.state == RunState::Started);
     let servers = st.servers.ok().cloned().unwrap_or_default();
-    let down = servers.iter().filter(|w| w.health == Health::NotResponding).count();
-    let working = st.added.loading() || st.removed.loading() || st.verified.loading();
-    super::services::header(ui, here, "SMS", &t!("sms-title"), &if down > 0 { t!("sms-header-down", count = down) } else { String::new() }, |ui, here| {
+    super::services::title(ui, here, "SMS", &t!("sms-title"), |ui, here| {
         if here.button(ui, "sms.server.add", &t!("sms-add-server")) {
-            st.dialog = Some(Dialog::Add { name: String::new(), rate: 5 });
+            st.dialog = Some(Dialog::Add { name: String::new(), rate: String::new() });
         }
-        let r = ui.add_enabled(started && !working && !servers.is_empty() && here.may("sms.server.verify"), egui::Button::new(t!("sms-verify-all")));
-        if r.on_disabled_hover_text(if started { kit::why_not(here.allowed("sms.server.verify")).unwrap_or_default() } else { t!("sms-start-first") }).clicked() {
+        let verify = here.button_when(ui, started && !working && !servers.is_empty(), "sms.server.verify", &t!("sms-verify-all"));
+        if verify {
             st.verified.change(here.conn, t!("sms-verified-all"), "sms.server.verify", json!({}));
         }
         if working {
             ui.spinner();
         }
     });
-    widgets::page(ui, |ui| {
-        if !st.said.is_empty() {
-            let mut clear = false;
-            widgets::card(ui, &t!("sms-results"), |ui| {
-                for (ok, line) in &st.said {
-                    if *ok {
-                        ui.label(line);
-                    } else {
-                        widgets::warning(ui, line);
-                    }
-                }
-                clear = ui.button(t!("sms-clear-results")).clicked();
-            });
-            if clear {
-                st.said.clear();
-            }
-        }
-        let responding = servers.iter().filter(|w| w.health == Health::Responding).count();
-        let changes: u64 = servers.iter().map(|w| u64::from(w.up_down_count)).sum();
-        let tiles = [
-            kit::Figure::new(t!("sms-tile-servers"), kit::count(servers.len() as f64)),
-            kit::Figure::new(t!("sms-tile-responding"), kit::count(responding as f64)).color((responding > 0).then_some(style::ok(ui.visuals()))),
-            kit::Figure::new(t!("sms-tile-not-responding"), kit::count(down as f64)).color((down > 0).then_some(style::error(ui.visuals()))),
-            kit::Figure::new(t!("sms-tile-changes"), kit::count(changes as f64)),
-        ];
-        kit::figures(ui, &tiles);
-        let now = here.snap.info.now;
-        widgets::card(ui, &t!("sms-servers"), |ui| {
-            if st.servers.ok().is_none() {
+    if allowed != Allowed::Yes {
+        frame::padded(ui, |ui| kit::unavailable(ui, kit::Subject::MonitoredServers, allowed));
+        return;
+    }
+    let down = servers.iter().filter(|w| w.health == Health::NotResponding).count();
+    here.status.push(t!("sms-status", count = servers.len(), down = down));
+    let recipients: Vec<(u16, EsrRecipient)> = st.recipients.ok().into_iter().flatten().flat_map(|e| e.recipients.iter().map(|r| (e.entity, r.clone()))).collect();
+    let mut tabs = vec![frame::Tab::new(Tab::Servers, t!("sms-servers")).count(servers.len())];
+    if here.may("esr.recipients") {
+        tabs.push(frame::Tab::new(Tab::Recipients, t!("sms-recipients")).count(recipients.len()));
+    } else {
+        st.tab = Tab::Servers;
+    }
+    frame::tabs(ui, &tabs, &mut st.tab);
+    match st.tab {
+        Tab::Servers if st.servers.ok().is_none() => {
+            frame::padded(ui, |ui| {
                 st.servers.show(ui);
-                return;
-            }
-            let mut rows: Vec<&Monitored> = servers.iter().collect();
-            st.sort.apply(&mut rows, |w, col| match col {
-                0 => kit::text_key(&w.name),
-                1 => kit::text_key(&w.health.text()),
-                2 => kit::SortKey::Number(f64::from(w.rate)),
-                3 => kit::SortKey::Number(w.last_checked.unwrap_or(0) as f64),
-                4 => kit::SortKey::Number(w.last_response.unwrap_or(0) as f64),
-                _ => kit::SortKey::Number(f64::from(w.up_down_count)),
             });
-            if rows.is_empty() {
-                widgets::hint(ui, &t!("sms-no-servers"));
-                return;
-            }
-            let selected = rows.iter().position(|w| Some(&w.name) == st.selected.as_ref());
-            let headers = [t!("sms-col-server"), t!("sms-col-state"), t!("sms-col-rate"), t!("sms-col-checked"), t!("sms-col-response"), t!("sms-col-changes")];
-            let headers: Vec<&str> = headers.iter().map(String::as_str).collect();
-            let clicked = kit::table(ui, "sms-servers", &headers, Some(&mut st.sort), rows.len(), selected, 220., |r, col, ui| {
-                let Some(w) = rows.get(r) else { return };
-                match col {
-                    0 => drop(ui.label(&w.name)),
-                    1 => kit::state(ui, lamp(ui.visuals(), w.health), &w.health.text()),
-                    2 => drop(ui.label(t!("sms-every", minutes = w.rate))),
-                    3 => drop(ui.label(when(w.last_checked, now))),
-                    4 => drop(ui.label(when(w.last_response, now))),
-                    _ => drop(ui.label(w.up_down_count.to_string())),
-                }
-            });
-            if let Some(w) = clicked.and_then(|r| rows.get(r)) {
-                if st.selected.as_ref() != Some(&w.name) {
-                    st.user = None;
-                }
-                st.selected = Some(w.name.clone());
-            }
-        });
-        if let Some(w) = servers.iter().find(|w| Some(&w.name) == st.selected.as_ref()) {
-            let tallest = st.heights.0.max(st.heights.1);
-            let mut needed = (0., 0.);
-            kit::split(ui, 0.5, |ui, side| match side {
-                kit::Side::Left => needed.0 = widgets::card_at_least(ui, &w.name, tallest, |ui| server_detail(ui, here, st, w, started, working)).1,
-                kit::Side::Right => needed.1 = widgets::card_at_least(ui, &t!("sms-users"), tallest, |ui| users(ui, here, st, w)).1,
-            });
-            if needed != st.heights {
-                st.heights = needed;
-                ui.ctx().request_repaint();
-            }
         }
-        if here.may("esr.recipients") {
-            widgets::card(ui, &t!("sms-recipients"), |ui| recipients(ui, &st.recipients));
-        }
-    });
+        Tab::Servers => server_list(ui, here, st, &servers, started && !working),
+        Tab::Recipients => recipient_list(ui, &recipients),
+    }
     dialog(ui.ctx(), here, st);
 }
 
-fn server_detail(ui: &mut egui::Ui, here: &mut Here, st: &mut State, w: &Monitored, started: bool, working: bool) {
-    let never = t!("sms-never");
-    let at = |t: Option<i64>| t.map_or_else(|| never.clone(), kit::stamp);
-    widgets::form(ui, "sms-server", |ui| {
-        widgets::row(ui, &t!("sms-row-network"), |ui| ui.label(t!("sms-network-number", number = kit::xerox_number(u64::from(w.network)))));
-        widgets::row(ui, &t!("sms-row-processor"), |ui| ui.label(&w.processor));
-        widgets::row(ui, &t!("sms-row-rate"), |ui| ui.label(t!("sms-every", minutes = w.rate)));
-        widgets::row(ui, &t!("sms-row-state"), |ui| kit::state(ui, lamp(ui.visuals(), w.health), &w.health.text()));
-        widgets::row(ui, &t!("sms-row-session"), |ui| ui.label(kit::stamp(w.session_start)));
-        widgets::row(ui, &t!("sms-row-up"), |ui| ui.label(kit::duration(w.up_time)));
-        widgets::row(ui, &t!("sms-row-down"), |ui| ui.label(kit::duration(w.down_time)));
-        widgets::row(ui, &t!("sms-row-checked"), |ui| ui.label(at(w.last_checked)));
-        widgets::row(ui, &t!("sms-row-response"), |ui| ui.label(at(w.last_response)));
-        widgets::row(ui, &t!("sms-row-restart"), |ui| ui.label(at(w.last_restart)));
-    });
-    ui.add_space(8.);
-    ui.horizontal(|ui| {
-        let r = ui.add_enabled(started && !working && here.may("sms.server.verify"), egui::Button::new(t!("sms-verify")));
-        if r.on_disabled_hover_text(if started { kit::why_not(here.allowed("sms.server.verify")).unwrap_or_default() } else { t!("sms-start-first") }).clicked() {
-            st.verified.change(here.conn, t!("sms-verified", name = &w.name), "sms.server.verify", json!({"name": w.name}));
+/// How a server answers: its mark, and its name when it doesn't.
+fn health_cell(ui: &mut egui::Ui, h: Health) {
+    let v = ui.visuals();
+    let lit = match h {
+        Health::Responding => Some(style::ok(v)),
+        Health::NotSure => Some(style::amber(v)),
+        Health::NotResponding => {
+            let red = style::error(v);
+            kit::lamp(ui, Some(red));
+            ui.label(widgets::strong(ui, h.text()).color(red));
+            return;
         }
-        if here.button(ui, "sms.server.rate", &t!("sms-change-rate")) {
-            st.dialog = Some(Dialog::Rate { server: w.name.clone(), rate: w.rate });
-        }
-        if here.primary(ui, "sms.server.remove", &t!("sms-remove-server"), true) {
-            st.dialog = Some(Dialog::Remove { server: w.name.clone() });
-        }
-    });
+        Health::Unknown => None,
+    };
+    kit::state(ui, lit, &h.text());
 }
 
-fn users(ui: &mut egui::Ui, here: &mut Here, st: &mut State, w: &Monitored) {
-    let list = &w.notifications;
-    if list.is_empty() {
-        widgets::hint(ui, &t!("sms-no-users"));
-    } else {
-        let selected = list.iter().position(|n| Some(&n.user) == st.user.as_ref());
-        let headers = [t!("sms-col-user"), t!("sms-col-workstation")];
-        let headers: Vec<&str> = headers.iter().map(String::as_str).collect();
-        let clicked = kit::table(ui, "sms-users", &headers, None, list.len(), selected, 180., |r, col, ui| {
-            let Some(n) = list.get(r) else { return };
-            match col {
-                0 => drop(ui.label(&n.user)),
-                _ => drop(ui.label(if n.workstation.is_empty() { t!("sms-mail-only") } else { n.workstation.clone() })),
+fn server_list(ui: &mut egui::Ui, here: &mut Here, st: &mut State, servers: &[Monitored], can_verify: bool) {
+    let mut rows: Vec<&Monitored> = servers.iter().filter(|w| kit::matches(&st.filter, &w.name)).collect();
+    st.sort.apply(&mut rows, |w, col| match col {
+        // What needs a look first.
+        0 => kit::SortKey::Number(match w.health {
+            Health::NotResponding => 0.,
+            Health::NotSure => 1.,
+            Health::Unknown => 2.,
+            Health::Responding => 3.,
+        }),
+        1 => kit::text_key(&w.name),
+        2 => kit::SortKey::Number(f64::from(w.network)),
+        3 => kit::SortKey::Number(f64::from(w.rate)),
+        4 => kit::SortKey::Number(w.last_checked.unwrap_or(0) as f64),
+        5 => kit::SortKey::Number(w.last_response.unwrap_or(0) as f64),
+        6 => kit::SortKey::Number(w.up_time as f64),
+        7 => kit::SortKey::Number(w.down_time as f64),
+        _ => kit::SortKey::Number(f64::from(w.up_down_count)),
+    });
+    if st.selected.as_ref().is_none_or(|n| !servers.iter().any(|w| w.name == *n)) {
+        st.selected = rows.first().map(|w| w.name.clone());
+    }
+    let selected = rows.iter().position(|w| Some(&w.name) == st.selected.as_ref());
+    let chosen = selected.and_then(|i| rows.get(i)).copied();
+    frame::bar(ui, |ui| {
+        let verify = here.button_when(ui, chosen.is_some() && can_verify, "sms.server.verify", &t!("sms-verify"));
+        ui.add_enabled_ui(chosen.is_some(), |ui| {
+            let rate = here.button(ui, "sms.server.rate", &t!("sms-change-rate"));
+            let remove = here.button(ui, "sms.server.remove", &t!("sms-remove-server"));
+            let Some(w) = chosen else { return };
+            if verify {
+                st.verified.change(here.conn, t!("sms-verified", name = &w.name), "sms.server.verify", json!({"name": w.name}));
+            }
+            if rate {
+                st.dialog = Some(Dialog::Rate { server: w.name.clone(), rate: w.rate.to_string() });
+            }
+            if remove {
+                st.dialog = Some(Dialog::Remove { server: w.name.clone() });
             }
         });
-        if let Some(n) = clicked.and_then(|r| list.get(r)) {
-            st.user = Some(n.user.clone());
-        }
+        frame::right(ui, |ui| kit::filter(ui, &mut st.filter, &t!("sms-col-server"), 200.));
+    });
+    if let Some(w) = chosen {
+        frame::pane(ui, frame::At::Bottom, "monitored", 220., |ui| user_list(ui, here, st, w));
     }
-    ui.add_space(4.);
-    ui.horizontal(|ui| {
+    let columns = [
+        Col::new(t!("sms-col-state"), 124.),
+        Col::rest(t!("sms-col-server")),
+        Col::new(t!("sms-col-network"), 76.).right(),
+        Col::new(t!("sms-col-rate"), 70.).right(),
+        Col::new(t!("sms-col-checked"), 74.).right(),
+        Col::new(t!("sms-col-answered"), 80.).right(),
+        Col::new(t!("sms-col-up"), 86.).right(),
+        Col::new(t!("sms-col-down"), 86.).right(),
+        Col::new(t!("sms-col-changes"), 108.).right(),
+    ];
+    let clicked = Grid::new("sms-servers", &columns).sort(&mut st.sort).selected(selected).show(ui, rows.len(), |r, col, ui| {
+        let Some(w) = rows.get(r) else { return };
+        let missed = w.health == Health::NotResponding;
+        match col {
+            0 => health_cell(ui, w.health),
+            1 => drop(ui.label(widgets::strong(ui, &w.name)).on_hover_text(&w.name)),
+            2 => drop(ui.label(kit::xerox_number(u64::from(w.network)))),
+            3 => drop(ui.label(t!("sms-minutes-short", minutes = w.rate))),
+            4 => moment(ui, w.last_checked, false),
+            5 => moment(ui, w.last_response, missed),
+            6 => drop(ui.label(kit::duration(w.up_time)).on_hover_text(t!("sms-since", time = kit::stamp(w.session_start)))),
+            7 => drop(ui.label(kit::duration(w.down_time))),
+            _ if w.up_down_count > 0 => drop(ui.label(widgets::strong(ui, w.up_down_count.to_string()))),
+            _ => drop(ui.label("0")),
+        }
+    });
+    if let Some(w) = clicked.row.and_then(|r| rows.get(r)) {
+        st.selected = Some(w.name.clone());
+    }
+}
+
+/// When something last was, red when it should have been since.
+fn moment(ui: &mut egui::Ui, t: Option<i64>, late: bool) {
+    let Some(t) = t else { return };
+    let text = if late { widgets::strong(ui, kit::when(t)).color(style::error(ui.visuals())) } else { egui::RichText::new(kit::when(t)) };
+    ui.label(text).on_hover_text(kit::stamp(t));
+}
+
+/// The users told when the chosen server goes up or down.
+fn user_list(ui: &mut egui::Ui, here: &mut Here, st: &mut State, w: &Monitored) {
+    let list = &w.notifications;
+    let selected = list.iter().position(|n| Some(&n.user) == st.user.as_ref());
+    frame::band(ui, &w.name, |_| {});
+    frame::tabs_over(ui, &[frame::Tab::new((), t!("sms-users")).count(list.len())], &mut (), |ui| {
+        let remove = here.button_when(ui, selected.is_some(), "sms.notification.remove", &t!("sms-remove-user"));
+        if let Some(n) = selected.and_then(|i| list.get(i)).filter(|_| remove) {
+            here.change(t!("sms-removed-user", user = &n.user, server = &w.name), "sms.notification.remove", json!({"server": w.name, "user": n.user}));
+            st.stale = true;
+        }
         if here.button(ui, "sms.notification.add", &t!("sms-add-user")) {
             st.dialog = Some(Dialog::User { server: w.name.clone(), user: String::new(), immediate: false, workstation: String::new() });
         }
-        let chosen = st.user.clone().filter(|u| list.iter().any(|n| &n.user == u));
-        let r = ui.add_enabled(chosen.is_some() && here.may("sms.notification.remove"), egui::Button::new(t!("sms-remove-user")));
-        let r = match kit::why_not(here.allowed("sms.notification.remove")) {
-            Some(why) => r.on_disabled_hover_text(why),
-            None => r,
-        };
-        if let (true, Some(user)) = (r.clicked(), chosen) {
-            here.change(t!("sms-removed-user", user = user, server = w.name), "sms.notification.remove", json!({"server": w.name, "user": user}));
-            st.user = None;
-            st.stale = true;
+    });
+    let columns = [Col::new(t!("sms-col-user"), 330.), Col::rest(t!("sms-col-told-by"))];
+    let clicked = Grid::new("sms-users", &columns).selected(selected).show(ui, list.len(), |r, col, ui| {
+        let Some(n) = list.get(r) else { return };
+        match col {
+            0 => drop(ui.label(widgets::strong(ui, &n.user)).on_hover_text(&n.user)),
+            _ if n.workstation.is_empty() => drop(ui.label(t!("sms-by-mail"))),
+            _ => drop(ui.label(t!("sms-by-workstation", name = &n.workstation))),
+        }
+    });
+    if let Some(n) = clicked.row.and_then(|r| list.get(r)) {
+        st.user = Some(n.user.clone());
+    }
+}
+
+fn recipient_list(ui: &mut egui::Ui, rows: &[(u16, EsrRecipient)]) {
+    let columns = [
+        Col::rest(t!("sms-col-recipient")),
+        Col::new(t!("sms-col-registered-by"), 300.),
+        Col::new(t!("sms-col-network"), 90.).right(),
+        Col::new(t!("sms-col-entity"), 80.).right(),
+        Col::new(t!("sms-col-privileged"), 90.),
+    ];
+    Grid::new("sms-recipients", &columns).show(ui, rows.len(), |r, col, ui| {
+        let Some((entity, x)) = rows.get(r) else { return };
+        match col {
+            0 => drop(ui.label(widgets::strong(ui, &x.name)).on_hover_text(&x.name)),
+            1 => drop(ui.label(&x.server).on_hover_text(&x.server)),
+            2 => drop(ui.label(kit::xerox_number(u64::from(x.network)))),
+            3 => drop(ui.label(entity.to_string())),
+            _ => drop(ui.label(if x.privileged { t!("sms-yes") } else { t!("sms-no") })),
         }
     });
 }
 
-fn recipients(ui: &mut egui::Ui, f: &Fetch<Vec<EsrEntity>>) {
-    let Some(all) = f.show(ui) else { return };
-    let rows: Vec<(u16, &crate::model::EsrRecipient)> = all.iter().flat_map(|e| e.recipients.iter().map(move |r| (e.entity, r))).collect();
-    if rows.is_empty() {
-        widgets::hint(ui, &t!("sms-no-recipients"));
-        return;
-    }
-    let headers = [t!("sms-col-entity"), t!("sms-col-recipient"), t!("sms-col-registered-by"), t!("sms-col-address"), t!("sms-col-privileged")];
-    let headers: Vec<&str> = headers.iter().map(String::as_str).collect();
-    kit::table(ui, "sms-recipients", &headers, None, rows.len(), None, 160., |r, col, ui| {
-        let Some((entity, x)) = rows.get(r) else { return };
-        match col {
-            0 => drop(ui.label(entity.to_string())),
-            1 => drop(ui.label(&x.name)),
-            2 => drop(ui.label(&x.server)),
-            3 => drop(ui.label(t!("sms-address", network = kit::xerox_number(u64::from(x.network)), processor = x.processor.as_str()))),
-            _ => drop(ui.label(if x.privileged { t!("sms-yes") } else { t!("sms-no") })),
-        }
-    });
+/// A sampling rate as typed, in minutes.
+fn rate(text: &str) -> Option<u32> {
+    text.trim().parse().ok().filter(|n| (1..=MAX_RATE).contains(n))
 }
 
 fn dialog(ctx: &egui::Context, here: &mut Here, st: &mut State) {
@@ -315,21 +309,21 @@ fn dialog(ctx: &egui::Context, here: &mut Here, st: &mut State) {
                 widgets::form(ui, "sms-add", |ui| {
                     widgets::row(ui, &t!("sms-row-server-name"), |ui| ui.add(widgets::text_edit(name).desired_width(240.)));
                     widgets::row(ui, &t!("sms-row-rate"), |ui| {
-                        ui.add(egui::DragValue::new(rate).range(1..=MAX_RATE));
+                        ui.add(widgets::text_edit(rate).desired_width(60.));
                         ui.label(t!("sms-minutes"))
                     });
                 });
-                !name.trim().is_empty()
+                !name.trim().is_empty() && self::rate(rate).is_some()
             }
             Dialog::Rate { server, rate } => {
                 widgets::form(ui, "sms-rate", |ui| {
                     widgets::row(ui, &t!("sms-row-server"), |ui| ui.label(server.as_str()));
                     widgets::row(ui, &t!("sms-row-rate"), |ui| {
-                        ui.add(egui::DragValue::new(rate).range(1..=MAX_RATE));
+                        ui.add(widgets::text_edit(rate).desired_width(60.));
                         ui.label(t!("sms-minutes"))
                     });
                 });
-                true
+                self::rate(rate).is_some()
             }
             Dialog::User { server, user, immediate, workstation } => {
                 widgets::form(ui, "sms-user", |ui| {
@@ -359,10 +353,10 @@ fn dialog(ctx: &egui::Context, here: &mut Here, st: &mut State) {
                 match d {
                     Dialog::Add { name, rate } => {
                         st.asked = name.trim().to_string();
-                        st.added.change(here.conn, t!("sms-added-server", name = name.trim()), "sms.server.add", json!({"name": name.trim(), "rate": *rate}));
+                        st.added.change(here.conn, t!("sms-added-server", name = name.trim()), "sms.server.add", json!({"name": name.trim(), "rate": self::rate(rate)}));
                     }
                     Dialog::Rate { server, rate } => {
-                        here.change(t!("sms-changed-rate", name = server.as_str(), minutes = *rate), "sms.server.rate", json!({"name": server, "rate": *rate}));
+                        here.change(t!("sms-changed-rate", name = server.as_str(), minutes = self::rate(rate).unwrap_or(0)), "sms.server.rate", json!({"name": server, "rate": self::rate(rate)}));
                         st.stale = true;
                     }
                     Dialog::User { server, user, immediate, workstation } => {

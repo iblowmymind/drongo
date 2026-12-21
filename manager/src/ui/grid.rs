@@ -25,7 +25,7 @@ pub enum Side {
 /// A column: its heading and its width, until it is dragged.
 #[derive(Clone, Debug)]
 pub struct Col {
-    title: String,
+    pub title: String,
     /// None shares what the others leave.
     width: Option<f32>,
     side: Side,

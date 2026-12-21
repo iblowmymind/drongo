@@ -36,17 +36,39 @@ fn charts() -> [Chart; 3] {
 pub fn show(ui: &mut egui::Ui, servers: &[&Connection], since: i64) {
     let charts = charts();
     frame::row_of(ui, charts.len(), |ui, n| {
-        let Some(chart) = charts.get(n) else { return };
-        frame::panel(ui, &chart.title, |_| {}, |ui| {
-            egui::Frame::new().inner_margin(egui::Margin::symmetric(8, 5)).show(ui, |ui| {
-                let series = chart.series.each_ref().map(|(name, counter)| {
-                    let each: Vec<_> = servers.iter().map(|c| c.history(|h| h.rate(counter, since))).collect();
-                    let points = crate::history::total(&each).into_iter().map(|(t, v)| (t, v * chart.per)).collect();
-                    (name.as_str(), points)
-                });
-                kit::graph_legend(ui, &series, &chart.text);
-                kit::graph(ui, 128., &series, &chart.text);
+        if let Some(chart) = charts.get(n) {
+            draw(ui, chart, servers, since);
+        }
+    });
+}
+
+/// What goes over one server's serial lines.
+pub fn serial(ui: &mut egui::Ui, server: &Connection, since: i64) {
+    let [_, chart, _] = charts();
+    draw(ui, &chart, &[server], since);
+}
+
+/// The packets one server routes over its circuits.
+pub fn routed(ui: &mut egui::Ui, server: &Connection, since: i64) {
+    let chart = Chart {
+        title: t!("trends-routed"),
+        per: 1.,
+        series: [(t!("trends-sent"), "irs.sent"), (t!("trends-received"), "irs.received")],
+        text: |v| t!("trends-packets-per-second", rate = if v < 10. && v.fract() > 0.05 { format!("{v:.1}") } else { kit::count(v) }),
+    };
+    draw(ui, &chart, &[server], since);
+}
+
+fn draw(ui: &mut egui::Ui, chart: &Chart, servers: &[&Connection], since: i64) {
+    frame::panel(ui, &chart.title, |_| {}, |ui| {
+        egui::Frame::new().inner_margin(egui::Margin::symmetric(8, 5)).show(ui, |ui| {
+            let series = chart.series.each_ref().map(|(name, counter)| {
+                let each: Vec<_> = servers.iter().map(|c| c.history(|h| h.rate(counter, since))).collect();
+                let points = crate::history::total(&each).into_iter().map(|(t, v)| (t, v * chart.per)).collect();
+                (name.as_str(), points)
             });
+            kit::graph_legend(ui, &series, &chart.text);
+            kit::graph(ui, 128., &series, &chart.text);
         });
     });
 }

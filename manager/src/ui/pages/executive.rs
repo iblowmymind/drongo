@@ -5,7 +5,7 @@
 //! as stars) work as over Telnet.
 
 use super::super::kit::Here;
-use super::super::style;
+use super::super::{frame, style};
 use eframe::egui::{self, RichText};
 use serde_json::{json, Value};
 use std::time::{Duration, Instant};
@@ -185,17 +185,19 @@ impl State {
 
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     let mut reopen = false;
-    super::super::kit::header(ui, &t!("executive-title"), "", |ui| {
-        if ui.button(t!("executive-copy-transcript")).clicked() {
-            ui.ctx().copy_text(st.screen.text());
-        }
-        if ui.button(t!("executive-clear")).clicked() {
-            st.screen = Screen::default();
-        }
-        reopen = matches!(st.link, Link::Ended) && ui.button(t!("executive-open-again")).clicked();
+    frame::title(ui, &t!("executive-title"), |ui| {
+        frame::right(ui, |ui| {
+            if ui.button(t!("executive-clear")).clicked() {
+                st.screen = Screen::default();
+            }
+            if ui.button(t!("executive-copy-transcript")).clicked() {
+                ui.ctx().copy_text(st.screen.text());
+            }
+            reopen = matches!(st.link, Link::Ended) && ui.button(t!("executive-open-again")).clicked();
+        });
     });
     if !here.may("executive.open") {
-        super::super::kit::unavailable(ui, super::super::kit::Subject::Executive, here.allowed("executive.open"));
+        frame::padded(ui, |ui| super::super::kit::unavailable(ui, super::super::kit::Subject::Executive, here.allowed("executive.open")));
         return;
     }
     if reopen {
@@ -203,15 +205,14 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     }
     st.talk(here);
     let open = matches!(st.link, Link::Open { .. });
-    ui.horizontal_wrapped(|ui| {
+    frame::bar(ui, |ui| {
         for c in COMMON {
-            if ui.add_enabled(open, egui::Button::new(*c).small()).on_hover_text(t!("executive-type-command", command = *c)).clicked() {
+            if ui.add_enabled(open, egui::Button::new(*c)).on_hover_text(t!("executive-type-command", command = *c)).clicked() {
                 st.keys.push_str(c);
                 st.keys.push('\r');
             }
         }
     });
-    ui.add_space(6.);
     terminal(ui, st, open);
     ui.ctx().request_repaint_after(POLL);
 }
@@ -220,9 +221,8 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
 fn terminal(ui: &mut egui::Ui, st: &mut State, open: bool) {
     let id = ui.make_persistent_id("executive terminal");
     let focused = ui.memory(|m| m.has_focus(id));
-    let stroke = if focused { ui.visuals().selection.stroke } else { style::field_stroke(ui.visuals()) };
     let font = egui::TextStyle::Monospace.resolve(ui.style());
-    let frame = egui::Frame::new().fill(style::field_fill(ui.visuals())).stroke(stroke).corner_radius(style::RADIUS).inner_margin(egui::Margin::same(8)).show(ui, |ui| {
+    let shown = egui::Frame::new().fill(style::page_fill(ui.visuals())).inner_margin(egui::Margin::symmetric(frame::EDGE as i8, 8)).show(ui, |ui| {
         ui.set_width(ui.available_width());
         let h = ui.available_height() - 16.;
         egui::ScrollArea::both().stick_to_bottom(true).max_height(h).auto_shrink([false, false]).show(ui, |ui| {
@@ -242,8 +242,8 @@ fn terminal(ui: &mut egui::Ui, st: &mut State, open: bool) {
     });
     // The terminal takes focus as a widget does, so it must be one each
     // frame; sensing no clicks, it leaves the screen's text selectable.
-    let _ = ui.interact(frame.response.rect, id, egui::Sense::focusable_noninteractive());
-    if super::super::kit::clicked_in(ui, &frame.response) {
+    let _ = ui.interact(shown.response.rect, id, egui::Sense::focusable_noninteractive());
+    if super::super::kit::clicked_in(ui, &shown.response) {
         ui.memory_mut(|m| m.request_focus(id));
     }
     if !focused {

@@ -205,7 +205,7 @@ impl App {
             }
         }
         if app.servers.is_empty() {
-            app.add = Some(AddServer { address: "localhost:3335".into(), ..AddServer::default() });
+            app.add = Some(AddServer::default());
         }
         app
     }
@@ -677,7 +677,14 @@ impl App {
                 pages::show(ui, page, &mut here, &mut m.pages);
                 let go = here.go.take();
                 self.status = std::mem::take(&mut here.status);
+                let notes = std::mem::take(&mut here.notes);
                 let changed = *here.printer_actions != before;
+                for note in notes {
+                    match note {
+                        Ok(text) => self.toasts.push(Toast::new(ToastKind::Done, text)),
+                        Err(text) => self.toasts.push(Toast::new(ToastKind::Error, text)),
+                    }
+                }
                 match go {
                     Some(kit::Go::Page(p)) => self.view = View::Server(i, p),
                     Some(kit::Go::Log(source)) => {

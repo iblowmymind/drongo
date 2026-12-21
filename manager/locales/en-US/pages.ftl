@@ -26,8 +26,6 @@ pages-security = Security
 # A server page before the first poll has answered.
 pages-connecting = Connecting…
 pages-not-set-up = This server has not been set up yet.
-pages-not-connected = Not connected
-pages-not-connected-hint = The manager keeps trying. Check that the server is running and that its address and token are right (File › Edit Server…).
 
 # The fleet-wide pages, as the Go To palette lists them.
 pages-dashboard = Dashboard

@@ -143,7 +143,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         Tab::Volumes => volumes_tab(ui, here, st, &volumes),
         Tab::Access => access_tab(ui, here, st, &volumes),
         Tab::Browse => browse::show(ui, here, &mut st.browse, &volumes),
-        Tab::Backup => frame::padded(ui, |ui| backup::show(ui, here, &mut st.backup, &volumes)),
+        Tab::Backup => backup::show(ui, here, &mut st.backup, &volumes),
     }
     dialogs(ui.ctx(), here, st);
 }

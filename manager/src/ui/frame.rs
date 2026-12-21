@@ -141,6 +141,19 @@ pub fn bar<R>(ui: &mut egui::Ui, row: impl FnOnce(&mut egui::Ui) -> R) -> R {
     r
 }
 
+/// A band of facts, each its name and its value; `row` adds what is right
+/// of them.
+pub fn facts(ui: &mut egui::Ui, facts: &[(String, String)], row: impl FnOnce(&mut egui::Ui)) {
+    bar(ui, |ui| {
+        for (name, value) in facts {
+            widgets::quiet(ui, name);
+            ui.add(egui::Label::new(widgets::strong(ui, value)).selectable(true));
+            ui.add_space(12.);
+        }
+        right(ui, row);
+    });
+}
+
 /// A line between groups of buttons in a bar.
 pub fn separator(ui: &mut egui::Ui) {
     let (rect, _) = ui.allocate_exact_size(egui::vec2(9., 18.), Sense::hover());
@@ -315,6 +328,13 @@ pub fn choice<T: Clone + PartialEq>(ui: &mut egui::Ui, id: &str, width: f32, cur
         }
     });
     *current != was
+}
+
+/// A setting picked from `all`, sent to the server as it is and shown by
+/// its label.
+pub fn setting(ui: &mut egui::Ui, id: &str, width: f32, value: &mut String, all: &[&str], label: fn(&str) -> String) -> bool {
+    let all: Vec<(String, String)> = all.iter().map(|x| ((*x).to_string(), label(x))).collect();
+    choice(ui, id, width, value, &all)
 }
 
 /// A row of a sidebar or a list of names: full width, chosen or not,

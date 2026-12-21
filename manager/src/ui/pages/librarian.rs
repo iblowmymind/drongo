@@ -1,37 +1,61 @@
 //! The Librarian Service: its databases of libjects (the files XDE's
-//! Librarian checks out and in), who may read and write each, how each
-//! is backed up and whether it is in the Clearinghouse, and the libjects
-//! in one.
+//! Librarian checks out and in), and below them the chosen one's
+//! libjects, who may read and write them, and how they are backed up.
 
+use super::super::grid::{Col, Grid};
 use super::super::kit::{self, Fetch, Here, Sort};
-use super::super::widgets;
+use super::super::{frame, style, widgets};
 use crate::fleet::Allowed;
-use crate::model::{LibBackup, LibDatabase, Libjects, RunState};
+use crate::model::{LibBackup, LibDatabase, Libject, Libjects, RunState};
 use eframe::egui;
-use serde_json::json;
+use serde_json::{json, Value};
 use std::time::Duration;
 
 /// The most backup versions a database keeps.
 const MAX_VERSIONS: u32 = 99;
-/// Libjects listed at first, and how many more each Show More adds (the
-/// server lists at most a thousand).
-const PAGE: u32 = 200;
-const MOST: u32 = 1000;
+/// Libjects on a page of the list.
+const PAGE: usize = 200;
 
 /// A database's settings as being edited.
-#[derive(Clone, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 struct Edit {
     readers: String,
     writers: String,
     strong: bool,
     backup_path: String,
-    versions: u32,
+    versions: String,
 }
 
 impl Edit {
     fn of(d: &LibDatabase) -> Edit {
-        Edit { readers: d.readers.clone(), writers: d.writers.clone(), strong: d.authentication == "strong", backup_path: d.backup_path.clone(), versions: d.versions }
+        Edit { readers: d.readers.clone(), writers: d.writers.clone(), strong: d.authentication == "strong", backup_path: d.backup_path.clone(), versions: d.versions.to_string() }
     }
+
+    fn versions(&self) -> Option<u32> {
+        self.versions.trim().parse().ok().filter(|n| (1..=MAX_VERSIONS).contains(n))
+    }
+
+    fn json(&self, name: &str) -> Value {
+        // No group is anyone.
+        let group = |g: &str| if g.trim().is_empty() { "*".to_string() } else { g.trim().to_string() };
+        json!({"name": name, "readers": group(&self.readers), "writers": group(&self.writers), "authentication": if self.strong { "strong" } else { "simple" }, "backupPath": self.backup_path.trim(), "versions": self.versions()})
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+enum Tab {
+    #[default]
+    Libjects,
+    Settings,
+}
+
+/// Which libjects are listed.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+struct Wanted {
+    database: String,
+    matching: String,
+    checked_out: bool,
+    offset: usize,
 }
 
 #[derive(Default)]
@@ -39,17 +63,14 @@ pub struct State {
     databases: Fetch<Vec<LibDatabase>>,
     sort: Sort,
     selected: Option<String>,
-    edit: Option<Edit>,
+    tab: Tab,
+    edit: kit::Draft<Edit>,
     creating: Option<String>,
+    wanted: Wanted,
+    asked: Option<Wanted>,
     libjects: Fetch<Libjects>,
-    /// The database and how many libjects were asked for.
-    asked: Option<(String, u32)>,
-    shown: u32,
     libject: Option<String>,
-    filter: String,
     backup: Fetch<Vec<LibBackup>>,
-    said: Vec<(bool, String)>,
-    heights: (f32, f32),
     stale: bool,
 }
 
@@ -58,256 +79,227 @@ fn authentication_label(strong: bool) -> String {
 }
 
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
+    super::services::title(ui, here, "LS", &t!("lib-title"), |ui, here| {
+        if here.button(ui, "librarian.database.create", &t!("lib-create")) {
+            st.creating = Some(String::new());
+        }
+    });
     let allowed = here.allowed("librarian.databases");
     if allowed != Allowed::Yes {
-        super::services::header(ui, here, "LS", &t!("lib-title"), "", |_, _| {});
-        kit::unavailable(ui, kit::Subject::Databases, allowed);
+        frame::padded(ui, |ui| kit::unavailable(ui, kit::Subject::Databases, allowed));
         return;
     }
     if st.backup.poll(here.conn) {
         match st.backup.value.take() {
-            Some(Ok(v)) if v.is_empty() => st.said.push((false, t!("lib-nothing-to-back-up"))),
-            Some(Ok(v)) => st.said.extend(v.into_iter().map(|b| if b.ok { (true, t!("lib-backed-up", name = b.database)) } else { (false, b.error.unwrap_or_default()) })),
-            Some(Err(e)) => st.said.push((false, e)),
+            Some(Ok(all)) => here.notes.extend(all.into_iter().map(|b| if b.ok { Ok(t!("lib-backed-up", name = b.database)) } else { Err(b.error.unwrap_or_default()) })),
+            Some(Err(e)) => here.notes.push(Err(e)),
             None => {}
         }
     }
-    if st.stale && !here.busy() {
+    if st.stale && here.settled() {
         st.databases.request(here.conn, "librarian.databases", json!({}));
-        st.libjects = Fetch::default();
+        st.libjects.expire();
         st.stale = false;
     }
     st.databases.keep_fresh(here.conn, "librarian.databases", json!({}), Duration::from_secs(10));
-    let started = here.snap.service("LS").is_some_and(|s| s.state == RunState::Started);
-    let databases = st.databases.ok().cloned().unwrap_or_default();
-    let backing_up = st.backup.loading();
-    super::services::header(ui, here, "LS", &t!("lib-title"), &if databases.is_empty() { String::new() } else { t!("lib-header-count", count = databases.len()) }, |ui, here| {
-        if here.button(ui, "librarian.database.create", &t!("lib-create")) {
-            st.creating = Some(String::new());
-        }
-        let any = databases.iter().any(|d| !d.backup_path.is_empty());
-        let r = ui.add_enabled(any && !backing_up && here.may("librarian.backup"), egui::Button::new(t!("lib-back-up-now")));
-        let r = match kit::why_not(here.allowed("librarian.backup")) {
-            Some(why) => r.on_disabled_hover_text(why),
-            None => r.on_disabled_hover_text(t!("lib-no-backup-paths")),
-        };
-        if r.clicked() {
-            st.backup.change(here.conn, t!("lib-back-up-now"), "librarian.backup", json!({}));
-        }
-        if backing_up {
-            ui.spinner();
-        }
-    });
-    widgets::page(ui, |ui| {
-        if !st.said.is_empty() {
-            let mut clear = false;
-            widgets::card(ui, &t!("lib-results"), |ui| {
-                for (ok, line) in &st.said {
-                    if *ok {
-                        ui.label(line);
-                    } else {
-                        widgets::warning(ui, line);
-                    }
-                }
-                clear = ui.button(t!("lib-clear-results")).clicked();
-            });
-            if clear {
-                st.said.clear();
-            }
-        }
-        if st.databases.ok().is_none() {
+    let Some(databases) = st.databases.ok().cloned() else {
+        frame::padded(ui, |ui| {
             st.databases.show(ui);
-            return;
-        }
-        let tallest = st.heights.0.max(st.heights.1);
-        let mut needed = (0., 0.);
-        kit::split(ui, 0.5, |ui, side| match side {
-            kit::Side::Left => {
-                let ((), h) = widgets::card_at_least(ui, &t!("lib-databases"), tallest, |ui| list(ui, st, &databases));
-                needed.0 = h;
-            }
-            kit::Side::Right => {
-                let ((), h) = widgets::card_at_least(ui, "", tallest, |ui| settings(ui, here, st, &databases, started));
-                needed.1 = h;
-            }
         });
-        if needed != st.heights {
-            st.heights = needed;
-            ui.ctx().request_repaint();
-        }
-        if let Some(d) = databases.iter().find(|d| Some(&d.name) == st.selected.as_ref()) {
-            widgets::card(ui, &t!("lib-libjects", name = d.name.as_str()), |ui| libjects(ui, here, st, &d.name));
-        }
-    });
-    create(ui.ctx(), here, st);
-}
-
-fn list(ui: &mut egui::Ui, st: &mut State, databases: &[LibDatabase]) {
+        return;
+    };
+    here.status.push(t!("lib-status", count = databases.len()));
+    here.status.push(t!("lib-status-out", count = databases.iter().map(|d| d.checked_out).sum::<u64>()));
     let mut rows: Vec<&LibDatabase> = databases.iter().collect();
     st.sort.apply(&mut rows, |d, col| match col {
         0 => kit::text_key(&d.name),
-        1 => kit::text_key(&d.authentication),
-        2 => kit::text_key(&d.backup_path),
-        3 => kit::SortKey::Number(if d.registered { 1. } else { 0. }),
-        _ => kit::SortKey::Number(d.bytes.unwrap_or(0) as f64),
+        1 => kit::SortKey::Number(d.checked_out as f64),
+        2 => kit::SortKey::Number(d.bytes.unwrap_or(0) as f64),
+        3 => kit::text_key(&d.authentication),
+        4 => kit::text_key(&d.backup_path),
+        5 => kit::SortKey::Number(f64::from(d.versions)),
+        6 => kit::SortKey::Number(f64::from(u8::from(d.registered))),
+        _ => kit::SortKey::Number(d.modified.unwrap_or(0) as f64),
     });
-    if rows.is_empty() {
-        widgets::hint(ui, &t!("lib-no-databases"));
-        return;
+    if st.selected.as_ref().is_none_or(|n| !databases.iter().any(|d| d.name.eq_ignore_ascii_case(n))) && !st.stale {
+        st.selected = rows.first().map(|d| d.name.clone());
     }
-    let selected = rows.iter().position(|d| Some(&d.name) == st.selected.as_ref());
-    let headers = [t!("lib-col-database"), t!("lib-col-authentication"), t!("lib-col-backup"), t!("lib-col-registered"), t!("lib-col-size")];
-    let headers: Vec<&str> = headers.iter().map(String::as_str).collect();
-    let clicked = kit::table(ui, "lib-databases", &headers, Some(&mut st.sort), rows.len(), selected, 240., |r, col, ui| {
+    let selected = rows.iter().position(|d| st.selected.as_ref().is_some_and(|n| d.name.eq_ignore_ascii_case(n)));
+    let chosen = selected.and_then(|i| rows.get(i)).copied();
+    let any_path = databases.iter().any(|d| !d.backup_path.is_empty());
+    frame::bar(ui, |ui| toolbar(ui, here, st, chosen, any_path));
+    if let Some(d) = chosen {
+        let size = (ui.available_height() * 0.6).max(200.);
+        frame::pane(ui, frame::At::Bottom, "database", size, |ui| database_pane(ui, here, st, d));
+    }
+    let columns = [
+        Col::new(t!("lib-col-database"), 160.),
+        Col::new(t!("lib-col-checked-out"), 88.).right(),
+        Col::new(t!("lib-col-size"), 76.).right(),
+        Col::new(t!("lib-col-authentication"), 104.),
+        Col::rest(t!("lib-col-backup")),
+        Col::new(t!("lib-col-versions"), 70.).right(),
+        Col::new(t!("lib-col-registered"), 84.),
+        Col::new(t!("lib-col-changed"), 80.).right(),
+    ];
+    let clicked = Grid::new("lib-databases", &columns).sort(&mut st.sort).selected(selected).show(ui, rows.len(), |r, col, ui| {
         let Some(d) = rows.get(r) else { return };
+        let backed_up = !d.backup_path.is_empty();
         match col {
-            0 => drop(ui.label(&d.name)),
-            1 => drop(ui.label(authentication_label(d.authentication == "strong"))),
-            2 => drop(ui.label(if d.backup_path.is_empty() { t!("lib-no-backup") } else { t!("lib-backup-versions", path = d.backup_path.as_str(), versions = d.versions) })),
-            3 => drop(ui.label(if d.registered { t!("lib-yes") } else { t!("lib-no") })),
-            _ => drop(ui.label(d.bytes.map(|b| kit::bytes(b as f64)).unwrap_or_default())),
+            0 => drop(ui.label(widgets::strong(ui, &d.name)).on_hover_text(&d.name)),
+            1 => drop(ui.label(kit::count(d.checked_out as f64))),
+            2 => drop(ui.label(d.bytes.map(|b| kit::bytes(b as f64)).unwrap_or_default())),
+            3 => drop(ui.label(authentication_label(d.authentication == "strong"))),
+            4 if backed_up => drop(ui.label(&d.backup_path).on_hover_text(&d.backup_path)),
+            4 => drop(ui.label(egui::RichText::new(t!("lib-no-backup")).color(style::warn(ui.visuals())))),
+            5 if backed_up => drop(ui.label(d.versions.to_string())),
+            5 => {}
+            6 => drop(ui.label(if d.registered { t!("lib-yes") } else { t!("lib-no") })),
+            _ => {
+                if let Some(t) = d.modified {
+                    ui.label(kit::when(t)).on_hover_text(kit::stamp(t));
+                }
+            }
         }
     });
-    if let Some(d) = clicked.and_then(|r| rows.get(r)) {
-        if st.selected.as_ref() != Some(&d.name) {
-            st.edit = None;
-            st.libject = None;
-            st.filter.clear();
-        }
+    if let Some(d) = clicked.row.and_then(|r| rows.get(r)) {
         st.selected = Some(d.name.clone());
     }
+    create(ui.ctx(), here, st);
 }
 
-fn settings(ui: &mut egui::Ui, here: &mut Here, st: &mut State, databases: &[LibDatabase], started: bool) {
-    let Some(d) = databases.iter().find(|d| Some(&d.name) == st.selected.as_ref()) else {
-        widgets::hint(ui, &t!("lib-choose-database"));
+/// Back up every database that has a path; register, unregister or
+/// destroy the one chosen.
+fn toolbar(ui: &mut egui::Ui, here: &mut Here, st: &mut State, chosen: Option<&LibDatabase>, any_path: bool) {
+    if here.button_when(ui, any_path && !st.backup.loading(), "librarian.backup", &t!("lib-back-up-now")) {
+        st.backup.change(here.conn, t!("lib-back-up-now"), "librarian.backup", json!({}));
+    }
+    frame::separator(ui);
+    let registered = chosen.map(|d| d.registered);
+    let register = here.button_when(ui, registered == Some(false), "librarian.database.register", &t!("lib-register"));
+    let unregister = here.button_when(ui, registered == Some(true), "librarian.database.unregister", &t!("lib-unregister"));
+    let started = here.snap.service("LS").is_some_and(|s| s.state == RunState::Started);
+    let destroy = ui.add_enabled_ui(chosen.is_some() && !started, |ui| here.button(ui, "librarian.database.destroy", &t!("lib-destroy-ask")));
+    if started {
+        destroy.response.on_hover_text(t!("lib-stop-first"));
+    }
+    if st.backup.loading() {
+        ui.spinner();
+    }
+    let Some(name) = chosen.map(|d| d.name.as_str()) else { return };
+    if register {
+        here.change(t!("lib-registered", name = name), "librarian.database.register", json!({"name": name}));
+        st.stale = true;
+    }
+    if unregister {
+        here.change(t!("lib-unregistered", name = name), "librarian.database.unregister", json!({"name": name}));
+        st.stale = true;
+    }
+    if destroy.inner {
+        here.confirm(&t!("lib-destroy-title"), t!("lib-destroy-text", name = name), &t!("lib-destroy"), true, t!("lib-destroyed", name = name), vec![("librarian.database.destroy", json!({"name": name}))]);
+        st.stale = true;
+    }
+}
+
+/// The chosen database: its libjects and its settings.
+fn database_pane(ui: &mut egui::Ui, here: &mut Here, st: &mut State, d: &LibDatabase) {
+    if st.wanted.database != d.name {
+        st.wanted = Wanted { database: d.name.clone(), ..Wanted::default() };
+        st.libjects = Fetch::default();
+        st.libject = None;
+    }
+    let listed = here.allowed("librarian.libjects");
+    if listed == Allowed::Yes {
+        if st.asked.as_ref() != Some(&st.wanted) {
+            st.asked = Some(st.wanted.clone());
+            st.libjects.expire();
+        }
+        let w = &st.wanted;
+        let params = json!({"database": w.database, "match": w.matching.trim(), "checkedOut": w.checked_out, "offset": w.offset, "limit": PAGE});
+        st.libjects.keep_fresh(here.conn, "librarian.libjects", params, Duration::from_secs(10));
+    }
+    let page = st.libjects.ok().cloned().unwrap_or_default();
+    st.edit.follow(&d.name, Edit::of(d));
+    frame::band(ui, &d.name, |_| {});
+    let mut to = st.tab;
+    let mut save = false;
+    let tabs = [frame::Tab::new(Tab::Libjects, t!("lib-tab-libjects")).count(page.total), frame::Tab::new(Tab::Settings, t!("lib-tab-settings"))];
+    frame::tabs_over(ui, &tabs, &mut to, |ui| match st.tab {
+        Tab::Libjects => libject_tools(ui, here, st, &page),
+        Tab::Settings => {
+            let can = here.may("librarian.database.set") && st.edit.now.versions().is_some();
+            save = st.edit.buttons(ui, can);
+        }
+    });
+    if save {
+        here.change(t!("lib-saved", name = d.name.as_str()), "librarian.database.set", st.edit.now.json(&d.name));
+        st.stale = true;
+    }
+    match st.tab {
+        Tab::Libjects if listed != Allowed::Yes => frame::padded(ui, |ui| kit::unavailable(ui, kit::Subject::Databases, listed)),
+        Tab::Libjects => libjects(ui, st, &page.libjects),
+        Tab::Settings => frame::padded(ui, |ui| settings(ui, here, &mut st.edit.now)),
+    }
+    st.tab = to;
+}
+
+fn settings(ui: &mut egui::Ui, here: &Here, e: &mut Edit) {
+    const WIDE: f32 = 280.;
+    ui.add_enabled_ui(here.may("librarian.database.set"), |ui| {
+        widgets::form(ui, "lib-settings", |ui| {
+            widgets::row(ui, &t!("lib-row-readers"), |ui| ui.add(widgets::text_edit(&mut e.readers).desired_width(WIDE)));
+            widgets::row(ui, &t!("lib-row-writers"), |ui| ui.add(widgets::text_edit(&mut e.writers).desired_width(WIDE)));
+            widgets::row(ui, &t!("lib-row-authentication"), |ui| frame::choice(ui, "lib-auth", WIDE, &mut e.strong, &[true, false].map(|s| (s, authentication_label(s)))));
+            widgets::row(ui, &t!("lib-row-backup-path"), |ui| ui.add(widgets::text_edit(&mut e.backup_path).desired_width(WIDE)));
+            widgets::row(ui, &t!("lib-row-versions"), |ui| ui.add(widgets::text_edit(&mut e.versions).desired_width(60.)));
+        });
+    });
+}
+
+/// The filters over the libjects, their pages and Check In, right to left.
+fn libject_tools(ui: &mut egui::Ui, here: &mut Here, st: &mut State, page: &Libjects) {
+    let out = page.libjects.iter().find(|l| Some(&l.name) == st.libject.as_ref() && l.checked_out_by.is_some());
+    let check_in = here.button_when(ui, out.is_some(), "librarian.libject.checkin", &t!("lib-check-in"));
+    if let Some(l) = out.filter(|_| check_in) {
+        let by = l.checked_out_by.as_deref().unwrap_or_default();
+        here.confirm(&t!("lib-check-in-title"), t!("lib-check-in-text", name = &l.name, user = by), &t!("lib-check-in-button"), true, t!("lib-checked-in", name = &l.name), vec![("librarian.libject.checkin", json!({"database": st.wanted.database, "name": l.name}))]);
+        st.stale = true;
+    }
+    let before = (st.wanted.matching.clone(), st.wanted.checked_out);
+    frame::choice(ui, "lib-which", 120., &mut st.wanted.checked_out, &[(false, t!("lib-all-libjects")), (true, t!("lib-only-checked-out"))]);
+    kit::filter(ui, &mut st.wanted.matching, &t!("lib-filter"), 170.);
+    if before != (st.wanted.matching.clone(), st.wanted.checked_out) {
+        st.wanted.offset = 0;
+    }
+    if page.total > PAGE {
+        frame::pager(ui, &mut st.wanted.offset, page.libjects.len(), page.total, PAGE);
+    }
+}
+
+fn libjects(ui: &mut egui::Ui, st: &mut State, rows: &[Libject]) {
+    if st.libjects.ok().is_none() {
+        frame::padded(ui, |ui| {
+            st.libjects.show(ui);
+        });
         return;
-    };
-    widgets::title_label(ui, &d.name);
-    ui.add_space(4.);
-    let server = Edit::of(d);
-    let mut e = st.edit.clone().unwrap_or_else(|| server.clone());
-    let may = here.may("librarian.database.set");
-    widgets::form(ui, "lib-settings", |ui| {
-        widgets::row(ui, &t!("lib-row-readers"), |ui| ui.add_enabled(may, widgets::text_edit(&mut e.readers).desired_width(220.)));
-        widgets::row(ui, &t!("lib-row-writers"), |ui| ui.add_enabled(may, widgets::text_edit(&mut e.writers).desired_width(220.)));
-        widgets::row(ui, &t!("lib-row-authentication"), |ui| {
-            ui.add_enabled_ui(may, |ui| {
-                egui::ComboBox::from_id_salt("lib-auth").selected_text(authentication_label(e.strong)).width(220.).show_ui(ui, |ui| {
-                    ui.selectable_value(&mut e.strong, true, authentication_label(true));
-                    ui.selectable_value(&mut e.strong, false, authentication_label(false));
-                });
-            })
-        });
-        widgets::row(ui, &t!("lib-row-backup-path"), |ui| ui.add_enabled(may, widgets::text_edit(&mut e.backup_path).desired_width(220.)));
-        widgets::row(ui, &t!("lib-row-versions"), |ui| ui.add_enabled(may && !e.backup_path.trim().is_empty(), egui::DragValue::new(&mut e.versions).range(1..=MAX_VERSIONS)));
-        widgets::row(ui, &t!("lib-row-registered"), |ui| ui.label(if d.registered { t!("lib-yes") } else { t!("lib-no") }));
-        widgets::row(ui, &t!("lib-row-modified"), |ui| ui.label(d.modified.map(kit::stamp).unwrap_or_default()));
-    });
-    let changed = e != server;
-    st.edit = changed.then(|| e.clone());
-    ui.add_space(8.);
-    ui.horizontal(|ui| {
-        let r = ui.add_enabled(changed && may, widgets::primary_button(ui, &t!("lib-save"), false));
-        let r = match kit::why_not(here.allowed("librarian.database.set")) {
-            Some(why) => r.on_disabled_hover_text(why),
-            None => r,
-        };
-        if r.clicked() {
-            let readers = if e.readers.trim().is_empty() { "*" } else { e.readers.trim() };
-            let writers = if e.writers.trim().is_empty() { "*" } else { e.writers.trim() };
-            let params = json!({"name": d.name, "readers": readers, "writers": writers, "authentication": if e.strong { "strong" } else { "simple" }, "backupPath": e.backup_path.trim(), "versions": e.versions});
-            here.change(t!("lib-saved", name = d.name.as_str()), "librarian.database.set", params);
-            st.edit = None;
-            st.stale = true;
-        }
-        if changed && ui.button(t!("lib-revert")).clicked() {
-            st.edit = None;
-        }
-        if d.registered {
-            if here.button(ui, "librarian.database.unregister", &t!("lib-unregister")) {
-                here.change(t!("lib-unregistered", name = d.name.as_str()), "librarian.database.unregister", json!({"name": d.name}));
-                st.stale = true;
-            }
-        } else if here.button(ui, "librarian.database.register", &t!("lib-register")) {
-            here.change(t!("lib-registered", name = d.name.as_str()), "librarian.database.register", json!({"name": d.name}));
-            st.stale = true;
-        }
-        let r = ui.add_enabled(!started && here.may("librarian.database.destroy"), widgets::primary_button(ui, &t!("lib-destroy"), true));
-        let r = r.on_disabled_hover_text(if started { t!("lib-stop-first") } else { kit::why_not(here.allowed("librarian.database.destroy")).unwrap_or_default() });
-        if r.clicked() {
-            here.confirm(&t!("lib-destroy-title"), t!("lib-destroy-text", name = d.name.as_str()), &t!("lib-destroy"), true, t!("lib-destroyed", name = d.name.as_str()), vec![("librarian.database.destroy", json!({"name": d.name}))]);
-            st.selected = None;
-            st.edit = None;
-            st.stale = true;
-        }
-    });
-}
-
-fn libjects(ui: &mut egui::Ui, here: &mut Here, st: &mut State, database: &str) {
-    match here.allowed("librarian.libjects") {
-        Allowed::Yes => {}
-        other @ (Allowed::Scope(_) | Allowed::Missing | Allowed::Unknown) => {
-            widgets::warning(ui, &kit::why_not(other).unwrap_or_default());
-            return;
-        }
     }
-    let shown = st.shown.clamp(PAGE, MOST);
-    if st.asked.as_ref() != Some(&(database.to_string(), shown)) {
-        if st.asked.as_ref().is_none_or(|(d, _)| d != database) {
-            st.libjects = Fetch::default();
-        }
-        st.asked = Some((database.to_string(), shown));
-        st.libjects.request(here.conn, "librarian.libjects", json!({"database": database, "limit": shown}));
-    }
-    st.libjects.keep_fresh(here.conn, "librarian.libjects", json!({"database": database, "limit": shown}), Duration::from_secs(10));
-    let Some(page) = st.libjects.show(ui).cloned() else { return };
-    ui.horizontal(|ui| {
-        kit::filter(ui, &mut st.filter, &t!("lib-filter"), 220.);
-        let out = page.libjects.iter().filter(|l| l.checked_out_by.is_some()).count();
-        widgets::quiet(ui, t!("lib-checked-out-count", count = out));
-    });
-    ui.add_space(4.);
-    let rows: Vec<&crate::model::Libject> = page.libjects.iter().filter(|l| kit::matches(&st.filter, &l.name) || l.checked_out_by.as_deref().is_some_and(|u| kit::matches(&st.filter, u))).collect();
-    if rows.is_empty() {
-        widgets::hint(ui, &t!("lib-no-libjects"));
-    } else {
-        let selected = rows.iter().position(|l| Some(&l.name) == st.libject.as_ref());
-        let headers = [t!("lib-col-libject"), t!("lib-col-checked-out-by")];
-        let headers: Vec<&str> = headers.iter().map(String::as_str).collect();
-        let clicked = kit::table(ui, "lib-libjects", &headers, None, rows.len(), selected, 260., |r, col, ui| {
-            let Some(l) = rows.get(r) else { return };
-            match col {
-                0 => drop(ui.label(&l.name)),
-                _ => drop(ui.label(l.checked_out_by.clone().unwrap_or_default())),
-            }
-        });
-        if let Some(l) = clicked.and_then(|r| rows.get(r)) {
-            st.libject = Some(l.name.clone());
-        }
-    }
-    ui.add_space(4.);
-    ui.horizontal(|ui| {
-        let chosen = page.libjects.iter().find(|l| Some(&l.name) == st.libject.as_ref() && l.checked_out_by.is_some());
-        let r = ui.add_enabled(chosen.is_some() && here.may("librarian.libject.checkin"), egui::Button::new(t!("lib-check-in")));
-        let r = match kit::why_not(here.allowed("librarian.libject.checkin")) {
-            Some(why) => r.on_disabled_hover_text(why),
-            None => r,
-        };
-        if let (true, Some(l)) = (r.clicked(), chosen) {
-            here.change(t!("lib-checked-in", name = l.name.as_str()), "librarian.libject.checkin", json!({"database": database, "name": l.name}));
-            st.stale = true;
-        }
-        if page.more {
-            if shown < MOST {
-                if ui.button(t!("lib-show-more")).clicked() {
-                    st.shown = shown + PAGE;
+    let selected = rows.iter().position(|l| Some(&l.name) == st.libject.as_ref());
+    let columns = [Col::rest(t!("lib-col-libject")), Col::new(t!("lib-col-checked-out-by"), 300.), Col::new(t!("lib-col-changed"), 100.).right()];
+    let clicked = Grid::new("lib-libjects", &columns).selected(selected).show(ui, rows.len(), |r, col, ui| {
+        let Some(l) = rows.get(r) else { return };
+        match col {
+            0 => drop(ui.label(widgets::strong(ui, &l.name)).on_hover_text(&l.name)),
+            1 => drop(ui.label(widgets::strong(ui, l.checked_out_by.as_deref().unwrap_or_default()))),
+            _ => {
+                if let Some(t) = l.changed {
+                    ui.label(kit::when(t)).on_hover_text(kit::stamp(t));
                 }
-            } else {
-                widgets::quiet(ui, t!("lib-first-only", count = MOST));
             }
         }
     });
+    if let Some(l) = clicked.row.and_then(|r| rows.get(r)) {
+        st.libject = Some(l.name.clone());
+    }
 }
 
 fn create(ctx: &egui::Context, here: &mut Here, st: &mut State) {

@@ -1,126 +1,131 @@
-//! The Interactive Terminal Service: the name it is registered by, where
-//! terminals call it, how many users it takes and the file pages each
-//! has, and the sessions on it.
+//! The Interactive Terminal Service: the sessions on it, and below them
+//! the name it is registered by, how many users it takes and the file
+//! pages each has.
 
+use super::super::grid::{Col, Grid};
 use super::super::kit::{self, Fetch, Here};
-use super::super::widgets;
+use super::super::{frame, style, widgets};
 use crate::fleet::Allowed;
-use crate::model::{RunState, Terminal};
+use crate::model::{RunState, Terminal, TerminalSession};
 use eframe::egui;
 use serde_json::json;
 use std::time::Duration;
 
+/// What each user may have, as edited; no file pages leaves it to the
+/// service.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+struct Resources {
+    users: String,
+    pages: String,
+}
+
+impl Resources {
+    fn of(s: &Terminal) -> Resources {
+        Resources { users: s.max_users.to_string(), pages: if s.pages_per_user == 0 { String::new() } else { s.pages_per_user.to_string() } }
+    }
+
+    /// The users and pages to set, when the service takes them.
+    fn read(&self, s: &Terminal) -> Option<(u32, u32)> {
+        let users = self.users.trim().parse().ok().filter(|n| (1..=s.users_limit).contains(n))?;
+        let pages = match self.pages.trim() {
+            "" => 0,
+            text => text.parse().ok().filter(|n| *n <= s.pages_limit)?,
+        };
+        Some((users, pages))
+    }
+}
+
 #[derive(Default)]
 pub struct State {
     status: Fetch<Terminal>,
-    /// Users allowed and file pages per user as being edited; None shows
-    /// the server's.
-    resources: Option<(u32, u32)>,
+    resources: kit::Draft<Resources>,
     rename: Option<(String, String)>,
     stale: bool,
 }
 
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
+    super::services::title(ui, here, "ITS", &t!("its-title"), |_, _| {});
     let allowed = here.allowed("its.status");
     if allowed != Allowed::Yes {
-        super::services::header(ui, here, "ITS", &t!("its-title"), "", |_, _| {});
-        kit::unavailable(ui, kit::Subject::Terminal, allowed);
+        frame::padded(ui, |ui| kit::unavailable(ui, kit::Subject::Terminal, allowed));
         return;
     }
-    if st.stale && !here.busy() {
+    if st.stale && here.settled() {
         st.status.request(here.conn, "its.status", json!({}));
         st.stale = false;
     }
     st.status.keep_fresh(here.conn, "its.status", json!({}), Duration::from_secs(5));
-    let started = here.snap.service("ITS").is_some_and(|s| s.state == RunState::Started);
-    let status = st.status.ok().cloned();
-    let on = status.as_ref().map_or(0, |s| s.sessions.iter().filter(|x| x.user.is_some()).count());
-    super::services::header(ui, here, "ITS", &t!("its-title"), &if on > 0 { t!("its-header-on", count = on) } else { String::new() }, |ui, here| {
-        let r = ui.add_enabled(started && status.is_some() && here.may("its.rename"), egui::Button::new(t!("its-rename")));
-        if r.on_disabled_hover_text(if started { kit::why_not(here.allowed("its.rename")).unwrap_or_default() } else { t!("its-start-first") }).clicked() {
-            if let Some(s) = &status {
-                let object = s.name.split(':').next().unwrap_or_default().to_string();
-                st.rename = Some((object, s.description.clone()));
-            }
-        }
-    });
-    let Some(s) = status else {
-        st.status.show(ui);
+    let Some(s) = st.status.ok().cloned() else {
+        frame::padded(ui, |ui| {
+            st.status.show(ui);
+        });
         return;
     };
-    widgets::page(ui, |ui| {
-        kit::figures(
-            ui,
-            &[
-                kit::Figure::new(t!("its-tile-users-on"), t!("its-users-of", on = on, max = s.max_users)),
-                kit::Figure::new(t!("its-tile-sessions"), kit::count(s.sessions.len() as f64)),
-                kit::Figure::new(t!("its-tile-pages"), if s.pages_per_user == 0 { t!("its-pages-most") } else { kit::count(f64::from(s.pages_per_user)) }),
-            ],
-        );
-        kit::level_split(ui, "its-top", 0.5, |ui, side, height| match side {
-            kit::Side::Left => {
-                widgets::card_at_least(ui, &t!("its-service"), height, |ui| {
-                    widgets::form(ui, "its-service", |ui| {
-                        widgets::row(ui, &t!("its-row-name"), |ui| ui.label(&s.name));
-                        widgets::row(ui, &t!("its-row-description"), |ui| ui.label(&s.description));
-                        widgets::row(ui, &t!("its-row-address"), |ui| ui.label(&s.address));
-                    });
-                })
-                .1
-            }
-            kit::Side::Right => widgets::card_at_least(ui, &t!("its-resources"), height, |ui| resources(ui, here, st, &s)).1,
-        });
-        widgets::card(ui, &t!("its-sessions"), |ui| {
-            if s.sessions.is_empty() {
-                widgets::hint(ui, &t!("its-no-sessions"));
-                return;
-            }
-            let headers = [t!("its-col-session"), t!("its-col-user"), t!("its-col-since"), t!("its-col-state")];
-            let headers: Vec<&str> = headers.iter().map(String::as_str).collect();
-            kit::table(ui, "its-sessions", &headers, None, s.sessions.len(), None, 220., |r, col, ui| {
-                let Some(x) = s.sessions.get(r) else { return };
-                match col {
-                    0 => drop(ui.label(x.session.to_string())),
-                    1 => drop(ui.label(x.user.clone().unwrap_or_default())),
-                    2 => drop(ui.label(kit::stamp(x.since))),
-                    _ => drop(ui.label(if x.ending {
-                        t!("its-state-ending")
-                    } else if x.user.is_some() {
-                        t!("its-state-on")
-                    } else {
-                        t!("its-state-logging-on")
-                    })),
-                }
-            });
-        });
+    let on = s.sessions.iter().filter(|x| x.user.is_some()).count();
+    here.status.push(t!("its-status", count = s.sessions.len()));
+    let mut facts = vec![(t!("its-logged-on"), t!("its-users-of", on = on, max = s.max_users))];
+    if !s.address.is_empty() {
+        facts.push((t!("its-row-address"), s.address.clone()));
+    }
+    frame::facts(ui, &facts, |_| {});
+    frame::pane(ui, frame::At::Bottom, "its-settings", 130., |ui| settings(ui, here, st, &s));
+    let now = here.snap.info.now;
+    let columns = [Col::new(t!("its-col-session"), 74.).right(), Col::rest(t!("its-col-user")), Col::new(t!("its-col-since"), 90.).right(), Col::new(t!("its-col-time-on"), 110.).right(), Col::new(t!("its-col-state"), 140.)];
+    Grid::new("its-sessions", &columns).show(ui, s.sessions.len(), |r, col, ui| {
+        let Some(x) = s.sessions.get(r) else { return };
+        match col {
+            0 => drop(ui.label(x.session.to_string())),
+            1 => drop(ui.label(widgets::strong(ui, x.user.as_deref().unwrap_or_default()))),
+            2 => drop(ui.label(kit::when(x.since)).on_hover_text(kit::stamp(x.since))),
+            3 => drop(ui.label(kit::duration((now - x.since).max(0)))),
+            _ => state_cell(ui, x),
+        }
     });
     rename(ui.ctx(), here, st);
 }
 
-fn resources(ui: &mut egui::Ui, here: &mut Here, st: &mut State, s: &Terminal) {
-    let (mut users, mut pages) = st.resources.unwrap_or((s.max_users, s.pages_per_user));
+fn state_cell(ui: &mut egui::Ui, x: &TerminalSession) {
+    let (on, waiting) = (style::ok(ui.visuals()), style::amber(ui.visuals()));
+    if x.ending {
+        kit::state(ui, Some(waiting), &t!("its-state-ending"));
+    } else if x.user.is_some() {
+        kit::state(ui, Some(on), &t!("its-state-on"));
+    } else {
+        kit::state(ui, Some(waiting), &t!("its-state-logging-on"));
+    }
+}
+
+fn settings(ui: &mut egui::Ui, here: &mut Here, st: &mut State, s: &Terminal) {
+    st.resources.follow("its", Resources::of(s));
+    let started = here.snap.service("ITS").is_some_and(|s| s.state == RunState::Started);
     let may = here.may("its.resources.set");
-    widgets::form(ui, "its-resources", |ui| {
-        widgets::row(ui, &t!("its-row-users"), |ui| ui.add_enabled(may, egui::DragValue::new(&mut users).range(1..=s.users_limit.max(1))));
-        widgets::row(ui, &t!("its-row-pages"), |ui| ui.add_enabled(may, egui::DragValue::new(&mut pages).range(0..=s.pages_limit)));
+    let wanted = st.resources.now.read(s);
+    let (save, rename) = frame::band(ui, &t!("its-settings"), |ui| {
+        frame::right(ui, |ui| {
+            let save = st.resources.buttons(ui, may && wanted.is_some());
+            let rename = here.button_when(ui, started, "its.rename", &t!("its-rename"));
+            (save, rename)
+        })
     });
-    let changed = (users, pages) != (s.max_users, s.pages_per_user);
-    st.resources = changed.then_some((users, pages));
-    ui.add_space(4.);
-    ui.horizontal(|ui| {
-        let r = ui.add_enabled(changed && may, widgets::primary_button(ui, &t!("its-save"), false));
-        let r = match kit::why_not(here.allowed("its.resources.set")) {
-            Some(why) => r.on_disabled_hover_text(why),
-            None => r,
-        };
-        if r.clicked() {
-            here.change(t!("its-saved-resources", users = users, pages = pages), "its.resources.set", json!({"users": users, "pages": pages}));
-            st.resources = None;
-            st.stale = true;
-        }
-        if changed && ui.button(t!("its-revert")).clicked() {
-            st.resources = None;
-        }
+    if rename {
+        st.rename = Some((s.name.split(':').next().unwrap_or_default().to_string(), s.description.clone()));
+    }
+    if let Some((users, pages)) = wanted.filter(|_| save) {
+        here.change(t!("its-saved-resources", users = users), "its.resources.set", json!({"users": users, "pages": pages}));
+        st.stale = true;
+    }
+    frame::padded(ui, |ui| {
+        frame::row_of(ui, 2, |ui, n| match n {
+            0 => widgets::form(ui, "its-service", |ui| {
+                widgets::row(ui, &t!("its-row-name"), |ui| ui.label(&s.name));
+                widgets::row(ui, &t!("its-row-description"), |ui| ui.label(&s.description));
+            }),
+            _ => widgets::form(ui, "its-resources", |ui| {
+                let r = &mut st.resources.now;
+                widgets::row(ui, &t!("its-row-users"), |ui| ui.add_enabled(may, widgets::text_edit(&mut r.users).desired_width(90.)));
+                widgets::row(ui, &t!("its-row-pages"), |ui| ui.add_enabled(may, widgets::text_edit(&mut r.pages).hint_text(t!("its-pages-most")).desired_width(90.)));
+            }),
+        });
     });
 }
 
@@ -146,5 +151,23 @@ fn rename(ctx: &egui::Context, here: &mut Here, st: &mut State) {
     });
     if close || !open {
         st.rename = None;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn resources_are_taken_only_within_what_the_service_allows() {
+        let s: Terminal = serde_json::from_value(json!({"name": "T:D:O", "maxUsers": 4, "pagesPerUser": 0, "usersLimit": 8, "pagesLimit": 1250, "sessions": []})).unwrap();
+        let mut r = Resources::of(&s);
+        assert_eq!(r.read(&s), Some((4, 0)));
+        r.users = "9".into();
+        assert_eq!(r.read(&s), None);
+        r = Resources { users: "8".into(), pages: "1250".into() };
+        assert_eq!(r.read(&s), Some((8, 1250)));
+        r.pages = "1251".into();
+        assert_eq!(r.read(&s), None);
     }
 }

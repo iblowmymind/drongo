@@ -1,52 +1,74 @@
-//! The Print Service: the printers, with the chosen one's switches and
-//! settings beside its queue and history, and the fonts installed on it.
+//! The Print Service: the printers with what starts and stops each, and
+//! below them the chosen one's queue, history, fonts and settings.
 
-use super::super::kit::{self, Fetch, Here, Sort};
-use super::super::{style, widgets};
-use crate::fleet::Allowed;
 use super::super::autoprint;
-use crate::model::{Font, Job, Pdf, Printer, Switch};
+use super::super::grid::{Col, Grid};
+use super::super::kit::{self, Fetch, Here, Sort};
+use super::super::{frame, style, widgets};
+use crate::fleet::Allowed;
+use crate::model::{Font, Job, JobStatus, Pdf, Printer, Switch};
 use crate::saved::PrinterAction;
 use eframe::egui::{self, RichText};
 use serde_json::json;
 use std::time::Duration;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-enum Shown {
-    #[default]
-    Queue,
-    History,
-}
-
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 enum Tab {
     #[default]
     Queue,
+    History,
     Fonts,
+    Settings,
 }
 
 #[derive(Default)]
 enum Dialog {
     #[default]
     None,
-    Stop { printer: String, what: &'static str, reason: String },
+    Stop { printer: String, what: Work, reason: String },
     AddPrinter { name: String },
+}
+
+/// What a printer does that can be stopped on its own.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Work {
+    Printing,
+    Queuing,
+}
+
+impl Work {
+    /// Its name in `print.printer.set`.
+    fn api(self) -> &'static str {
+        match self {
+            Work::Printing => "printing",
+            Work::Queuing => "queuing",
+        }
+    }
+
+    fn of(self, p: &Printer) -> &Switch {
+        match self {
+            Work::Printing => &p.printing,
+            Work::Queuing => &p.queuing,
+        }
+    }
 }
 
 #[derive(Default)]
 pub struct State {
     printer: Option<String>,
+    printer_sort: Sort,
     tab: Tab,
     font_filter: String,
-    shown: Shown,
-    jobs: Fetch<Vec<Job>>,
-    asked: Option<(String, Shown)>,
+    /// The documents waiting and those done, of `jobs_of`.
+    queue: Fetch<Vec<Job>>,
+    history: Fetch<Vec<Job>>,
+    jobs_of: Option<String>,
     selected: Option<i64>,
-    sort: Sort,
-    filter: String,
+    /// The order documents came in, the newest first in the History,
+    /// until a heading is clicked.
+    sort: Option<Sort>,
     dialog: Dialog,
     fonts: Fetch<Vec<Font>>,
-    fonts_of: Option<String>,
     installing: kit::Batch,
     pdf: Fetch<Pdf>,
     /// What the PDF being fetched is for.
@@ -66,76 +88,176 @@ enum PdfUse {
 }
 
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
-    let Some(printers) = here.snap.printers.clone() else {
-        super::services::header(ui, here, "PS", &t!("print-title"), "", |_, _| {});
-        kit::unavailable(ui, kit::Subject::Printers, here.allowed("print.printers"));
-        return;
-    };
-    if st.printer.as_ref().is_none_or(|p| !printers.iter().any(|x| &x.name == p)) {
-        st.printer = printers.first().map(|p| p.name.clone());
-    }
-    super::services::header(ui, here, "PS", &t!("print-title"), "", |ui, here| {
+    super::services::title(ui, here, "PS", &t!("print-title"), |ui, here| {
         if here.button(ui, "print.printer.add", &t!("print-add-printer")) {
             st.dialog = Dialog::AddPrinter { name: String::new() };
         }
     });
-    let chosen = printers.iter().find(|p| Some(&p.name) == st.printer.as_ref()).cloned();
-    let Some(p) = chosen else {
-        widgets::card(ui, &t!("print-no-printers"), |ui| widgets::hint(ui, &t!("print-no-printers-hint")));
-        dialogs(ui.ctx(), here, st);
+    let Some(printers) = here.snap.printers.clone() else {
+        frame::padded(ui, |ui| kit::unavailable(ui, kit::Subject::Printers, here.allowed("print.printers")));
         return;
     };
-    if st.fonts_of.as_ref() != Some(&p.name) {
-        st.fonts = Fetch::default();
-        st.fonts_of = Some(p.name.clone());
+    let stopped = printers.iter().filter(|p| !p.printing.started() || !p.queuing.started()).count();
+    here.status.push(t!("print-status-printers", count = printers.len(), stopped = stopped));
+    here.status.push(t!("print-status-waiting", count = printers.iter().map(|p| p.pending).sum::<u64>()));
+    let mut rows: Vec<&Printer> = printers.iter().collect();
+    st.printer_sort.apply(&mut rows, |p, c| match c {
+        1 => kit::SortKey::Number(f64::from(u8::from(p.printing.started()))),
+        2 => kit::SortKey::Number(f64::from(u8::from(p.queuing.started()))),
+        3 => kit::SortKey::Number(p.pending as f64),
+        4 => kit::SortKey::Number(p.oldest.map_or(f64::MAX, |t| t as f64)),
+        5 => kit::text_key(&model_label(&p.model)),
+        6 => kit::text_key(&paper_label(&p.paper)),
+        7 => kit::text_key(&condition(p)),
+        _ => kit::text_key(&p.name),
+    });
+    if st.printer.as_ref().is_none_or(|p| !printers.iter().any(|x| &x.name == p)) {
+        st.printer = rows.first().map(|p| p.name.clone());
     }
-    if here.allowed("print.fonts") == Allowed::Yes {
-        st.fonts.keep_fresh(here.conn, "print.fonts", json!({"printer": p.name}), Duration::from_secs(15));
+    let selected = rows.iter().position(|p| Some(&p.name) == st.printer.as_ref());
+    let chosen = selected.and_then(|i| rows.get(i)).copied();
+    frame::bar(ui, |ui| toolbar(ui, here, st, chosen));
+    if let Some(p) = chosen {
+        let size = (ui.available_height() * 0.6).max(200.);
+        frame::pane(ui, frame::At::Bottom, "printer", size, |ui| printer_pane(ui, here, st, p));
     }
-    let fonts = st.fonts.ok().map(Vec::len);
-    figures(ui, here, st, &printers, fonts);
-    let (queue_tab, fonts_tab) = (t!("print-tab-printers"), fonts.map_or_else(|| t!("print-fonts"), |n| t!("print-tab-fonts", count = n)));
-    kit::tabs(ui, &[(Tab::Queue, queue_tab.as_str()), (Tab::Fonts, fonts_tab.as_str())], &mut st.tab);
-    match st.tab {
-        Tab::Queue => kit::split(ui, 0.3, |ui, side| match side {
-            kit::Side::Left => {
-                egui::ScrollArea::vertical().auto_shrink([false, true]).show(ui, |ui| {
-                    printer_list(ui, st, &printers);
-                    settings(ui, here, st, &p);
-                });
-            }
-            kit::Side::Right => queue(ui, here, st, &p.name),
-        }),
-        Tab::Fonts => fonts_card(ui, here, st, &printers, &p.name),
+    let columns = [
+        Col::new(t!("print-col-printer"), 190.),
+        Col::new(t!("print-col-printing"), 90.),
+        Col::new(t!("print-col-queuing"), 90.),
+        Col::new(t!("print-col-waiting"), 68.).right(),
+        Col::new(t!("print-col-oldest"), 72.).right(),
+        Col::new(t!("print-col-type"), 200.),
+        Col::new(t!("print-col-paper"), 70.),
+        Col::rest(t!("print-col-condition")),
+    ];
+    let clicked = Grid::new("printers", &columns).sort(&mut st.printer_sort).selected(selected).show(ui, rows.len(), |r, c, ui| {
+        let Some(p) = rows.get(r) else { return };
+        match c {
+            0 => drop(ui.label(widgets::strong(ui, short(&p.name))).on_hover_text(&p.name)),
+            1 => switch_cell(ui, &p.printing),
+            2 => switch_cell(ui, &p.queuing),
+            3 if p.pending > 0 => drop(ui.label(widgets::strong(ui, kit::count(p.pending as f64)))),
+            3 => drop(ui.label("0")),
+            4 => drop(ui.label(p.oldest.map(kit::when).unwrap_or_default())),
+            5 => drop(ui.label(model_label(&p.model))),
+            6 => drop(ui.label(paper_label(&p.paper))),
+            _ => drop(ui.label(widgets::strong(ui, condition(p)).color(style::warn(ui.visuals()))).on_hover_text(condition(p))),
+        }
+    });
+    if let Some(p) = clicked.row.and_then(|r| rows.get(r)) {
+        st.printer = Some(p.name.clone());
     }
     dialogs(ui.ctx(), here, st);
 }
 
-fn figures(ui: &mut egui::Ui, here: &Here, st: &mut State, printers: &[Printer], fonts: Option<usize>) {
-    let stopped = printers.iter().filter(|p| !p.printing.started() || !p.queuing.started()).count();
-    let pending: u64 = printers.iter().map(|p| p.pending).sum();
-    let printed: Vec<f64> = here.snap.metrics.iter().filter(|(k, _)| k.starts_with("print.") && k.ends_with(".Documents Printed.sinceStart")).map(|(_, v)| *v).collect();
-    let items = [
-        kit::Figure::new(t!("print-printers"), printers.len().to_string())
-            .note(if stopped > 0 { t!("print-printers-stopped", count = stopped) } else { String::new() })
-            .color((stopped > 0).then(|| style::amber(ui.visuals()))),
-        kit::Figure::new(t!("print-queued"), kit::count(pending as f64)),
-        kit::Figure::new(t!("print-printed"), if printed.is_empty() { "—".into() } else { kit::count(printed.iter().sum()) }),
-        kit::Figure::new(t!("print-fonts"), fonts.map_or_else(|| "—".into(), |n| kit::count(n as f64))).opens(),
+fn short(name: &str) -> &str {
+    name.split(':').next().unwrap_or(name)
+}
+
+fn switch_cell(ui: &mut egui::Ui, s: &Switch) {
+    if s.started() { super::services::Health::Started.show(ui) } else { super::services::Health::Stopped.show(ui) }
+}
+
+/// Who stopped a printer's printing or queuing, and why.
+fn condition(p: &Printer) -> String {
+    let said = |s: &Switch, plain: &dyn Fn(&str) -> String, because: &dyn Fn(&str, &str) -> String| match s {
+        Switch::Started => None,
+        Switch::Stopped { by, reason } if reason.is_empty() => Some(plain(by)),
+        Switch::Stopped { by, reason } => Some(because(by, reason)),
+    };
+    let printing = said(&p.printing, &|by| t!("print-printing-stopped", by = by), &|by, reason| t!("print-printing-stopped-because", by = by, reason = reason));
+    let queuing = said(&p.queuing, &|by| t!("print-queuing-stopped", by = by), &|by, reason| t!("print-queuing-stopped-because", by = by, reason = reason));
+    printing.into_iter().chain(queuing).collect::<Vec<_>>().join("; ")
+}
+
+/// What can be done with the printer chosen; stopping asks why.
+fn toolbar(ui: &mut egui::Ui, here: &mut Here, st: &mut State, chosen: Option<&Printer>) {
+    ui.add_enabled_ui(chosen.is_some(), |ui| {
+        for work in [Work::Printing, Work::Queuing] {
+            let started = chosen.is_none_or(|p| work.of(p).started());
+            let text = match (work, started) {
+                (Work::Printing, true) => t!("print-stop-printing-ask"),
+                (Work::Printing, false) => t!("print-start-printing"),
+                (Work::Queuing, true) => t!("print-stop-queuing-ask"),
+                (Work::Queuing, false) => t!("print-start-queuing"),
+            };
+            let pressed = here.button(ui, "print.printer.set", &text);
+            let Some(p) = chosen.filter(|_| pressed) else { continue };
+            if started {
+                st.dialog = Dialog::Stop { printer: p.name.clone(), what: work, reason: String::new() };
+            } else {
+                let done = match work {
+                    Work::Printing => t!("print-started-printing", name = p.name),
+                    Work::Queuing => t!("print-started-queuing", name = p.name),
+                };
+                here.change(done, "print.printer.set", json!({"name": p.name, work.api(): "start"}));
+            }
+        }
+        frame::separator(ui);
+        let pressed = here.button(ui, "print.printer.delete", &t!("print-delete-printer"));
+        if let Some(p) = chosen.filter(|_| pressed) {
+            let name = &p.name;
+            here.confirm(&t!("print-delete-printer-title"), t!("print-delete-printer-text", name = name), &t!("print-delete-printer-button"), true, t!("print-deleted-printer", name = name), vec![("print.printer.delete", json!({"name": name}))]);
+        }
+    });
+}
+
+/// The chosen printer: its documents, fonts and settings.
+fn printer_pane(ui: &mut egui::Ui, here: &mut Here, st: &mut State, p: &Printer) {
+    if st.jobs_of.as_ref() != Some(&p.name) {
+        st.queue = Fetch::default();
+        st.history = Fetch::default();
+        st.fonts = Fetch::default();
+        st.jobs_of = Some(p.name.clone());
+        st.selected = None;
+    }
+    let every = Duration::from_secs(5);
+    if here.allowed("print.jobs") == Allowed::Yes {
+        st.queue.keep_fresh(here.conn, "print.jobs", json!({"printer": p.name, "done": false}), every);
+        st.history.keep_fresh(here.conn, "print.jobs", json!({"printer": p.name, "done": true}), every);
+    }
+    if here.allowed("print.fonts") == Allowed::Yes {
+        st.fonts.keep_fresh(here.conn, "print.fonts", json!({"printer": p.name}), Duration::from_secs(15));
+    }
+    frame::band(ui, &p.name, |ui| {
+        frame::right(ui, |ui| ui.label(widgets::strong(ui, condition(p)).color(style::warn(ui.visuals()))));
+    });
+    let tab = |is: Tab, name: String, n: Option<usize>| match n {
+        Some(n) => frame::Tab::new(is, name).count(n),
+        None => frame::Tab::new(is, name),
+    };
+    let tabs = [
+        tab(Tab::Queue, t!("print-tab-queue"), st.queue.ok().map(Vec::len)),
+        tab(Tab::History, t!("print-tab-history"), st.history.ok().map(Vec::len)),
+        tab(Tab::Fonts, t!("print-fonts"), st.fonts.ok().map(Vec::len)),
+        tab(Tab::Settings, t!("print-tab-settings"), None),
     ];
-    if kit::figures(ui, &items).is_some() {
-        st.tab = Tab::Fonts;
+    let mut to = st.tab;
+    let changed = frame::tabs_over(ui, &tabs, &mut to, |ui| match st.tab {
+        Tab::Queue | Tab::History => job_buttons(ui, here, st),
+        Tab::Fonts => font_buttons(ui, here, st, &p.name),
+        Tab::Settings => {}
+    });
+    if changed {
+        st.tab = to;
+        st.selected = None;
+        st.sort = None;
+        st.saved = None;
+    }
+    pdf_result(ui, here, st);
+    match st.tab {
+        Tab::Queue | Tab::History => jobs(ui, st),
+        Tab::Fonts => fonts(ui, here, st, &p.name),
+        Tab::Settings => {
+            egui::ScrollArea::vertical().id_salt("printer-settings").auto_shrink([false, false]).show(ui, |ui| frame::padded(ui, |ui| settings(ui, here, p)));
+        }
     }
 }
 
-/// A printer's lamp: green when it queues and prints, amber when one of
-/// them is stopped, hollow when both are.
-fn printer_lamp(v: &egui::Visuals, p: &Printer) -> Option<egui::Color32> {
-    match (&p.queuing, &p.printing) {
-        (Switch::Started, Switch::Started) => Some(style::ok(v)),
-        (Switch::Stopped { .. }, Switch::Stopped { .. }) => None,
-        (Switch::Started, Switch::Stopped { .. }) | (Switch::Stopped { .. }, Switch::Started) => Some(style::amber(v)),
-    }
+/// A printer model's name.
+fn model_label(code: &str) -> String {
+    crate::model::PRINTER_MODELS.iter().find(|(c, _)| *c == code).map_or_else(|| code.to_string(), |(_, t)| crate::i18n::text(t, None))
 }
 
 /// A paper size's label; the name sent to the server stays English.
@@ -175,38 +297,6 @@ fn banner_label(code: &str) -> String {
     }
 }
 
-fn printer_list(ui: &mut egui::Ui, st: &mut State, printers: &[Printer]) {
-    widgets::card(ui, &t!("print-printers"), |ui| {
-        for p in printers {
-            let sel = Some(&p.name) == st.printer.as_ref();
-            let lamp = printer_lamp(ui.visuals(), p);
-            let name = p.name.split(':').next().unwrap_or(&p.name);
-            if kit::two_line_row(ui, sel, lamp, name, &t!("print-documents-waiting", count = p.pending)).clicked() {
-                st.printer = Some(p.name.clone());
-            }
-        }
-    });
-}
-
-/// One of a printer's two switches; stopping asks why.
-fn switch_row(ui: &mut egui::Ui, here: &mut Here, st: &mut State, p: &Printer, printing: bool) {
-    let (key, label, s) = if printing { ("printing", t!("print-row-printing"), &p.printing) } else { ("queuing", t!("print-row-queuing"), &p.queuing) };
-    widgets::row(ui, &label, |ui| {
-        if kit::switch(ui, s.started(), here.may("print.printer.set")).clicked() {
-            if s.started() {
-                st.dialog = Dialog::Stop { printer: p.name.clone(), what: key, reason: String::new() };
-            } else {
-                let done = if printing { t!("print-started-printing", name = p.name) } else { t!("print-started-queuing", name = p.name) };
-                here.change(done, "print.printer.set", json!({"name": p.name, key: "start"}));
-            }
-        }
-        if let Switch::Stopped { by, reason } = s {
-            let why = if reason.is_empty() { t!("print-switch-stopped-by", by = by) } else { t!("print-switch-stopped-by-because", by = by, reason = reason) };
-            ui.add(egui::Label::new(RichText::new(&why).color(style::warn(ui.visuals()))).truncate()).on_hover_text(why);
-        }
-    });
-}
-
 /// A choice of one of `items`, each a code with its label; the one picked,
 /// if it is another.
 fn choice<T: Clone + PartialEq>(ui: &mut egui::Ui, id: &str, current: &T, items: Vec<T>, label: impl Fn(&T) -> String) -> Option<T> {
@@ -223,227 +313,196 @@ fn choice<T: Clone + PartialEq>(ui: &mut egui::Ui, id: &str, current: &T, items:
 
 /// The chosen printer's settings; the codes and names sent to the server
 /// stay as they are, only their labels are translated.
-fn settings(ui: &mut egui::Ui, here: &mut Here, st: &mut State, p: &Printer) {
+fn settings(ui: &mut egui::Ui, here: &mut Here, p: &Printer) {
     let codes = |list: &[&str]| list.iter().map(|x| (*x).to_string()).collect::<Vec<_>>();
-    widgets::card(ui, p.name.split(':').next().unwrap_or(&p.name), |ui| {
-        widgets::form(ui, "printer", |ui| {
-            switch_row(ui, here, st, p, false);
-            switch_row(ui, here, st, p, true);
-            let can = here.may("print.printer.set");
-            widgets::row(ui, &t!("print-row-paper"), |ui| {
+    let can = here.may("print.printer.set");
+    widgets::form(ui, "printer", |ui| {
+        // One setting: what it is, its choices and what to say it became.
+        let mut set = |ui: &mut egui::Ui, label: String, key: &str, current: &String, all: Vec<String>, name: &dyn Fn(&str) -> String, done: &dyn Fn(String) -> String| {
+            widgets::row(ui, &label, |ui| {
                 ui.add_enabled_ui(can, |ui| {
-                    if let Some(x) = choice(ui, "paper", &p.paper, codes(&["Letter", "Legal", "A4"]), |x| paper_label(x)) {
-                        here.change(t!("print-set-paper", name = p.name, paper = paper_label(&x)), "print.printer.set", json!({"name": p.name, "paper": x}));
+                    if let Some(x) = choice(ui, key, current, all, |x| name(x)) {
+                        here.change(done(name(&x)), "print.printer.set", json!({"name": p.name, key: x}));
                     }
                 });
             });
-            widgets::row(ui, &t!("print-row-printer"), |ui| {
-                let label = |code: &String| crate::model::PRINTER_MODELS.iter().find(|(c, _)| c == code).map_or(code.clone(), |(_, t)| crate::i18n::text(t, None));
-                ui.add_enabled_ui(can, |ui| {
-                    if let Some(x) = choice(ui, "model", &p.model, crate::model::PRINTER_MODELS.iter().map(|(c, _)| (*c).to_string()).collect(), label) {
-                        here.change(t!("print-set-model", name = p.name, model = label(&x)), "print.printer.set", json!({"name": p.name, "model": x}));
-                    }
-                });
-            });
-            widgets::row(ui, &t!("print-row-substitution"), |ui| {
-                ui.add_enabled_ui(can, |ui| {
-                    if let Some(x) = choice(ui, "substitution", &p.substitution, codes(&["Modern", "Classic"]), |x| substitution_label(x)) {
-                        here.change(t!("print-set-substitution", name = p.name, fonts = substitution_label(&x)), "print.printer.set", json!({"name": p.name, "substitution": x}));
-                    }
-                });
-            });
-            // The PS Executive's Set Banner: before every copy, before every
-            // set of copies, or none.  A server too old to say shows none.
-            if let Some(banner) = &p.banner {
-                widgets::row(ui, &t!("print-row-banner"), |ui| {
-                    ui.add_enabled_ui(can, |ui| {
-                        if let Some(x) = choice(ui, "banner", banner, codes(&["copy", "set", "none"]), |x| banner_label(x)) {
-                            here.change(t!("print-set-banner", name = p.name, banner = banner_label(&x)), "print.printer.set", json!({"name": p.name, "banner": x}));
-                        }
-                    });
-                });
-            }
-            // Kept by the manager, not the server: what this computer does
-            // with each document the printer finishes.
-            widgets::row(ui, &t!("print-row-default-action"), |ui| {
-                let a = here.printer_actions.get(&p.name).copied().unwrap_or_default();
-                let picked = ui.scope(|ui| choice(ui, "action", &a, PrinterAction::ALL.to_vec(), |a| action_label(*a)));
-                picked.response.on_hover_text(t!("print-default-action-hint"));
-                match picked.inner {
-                    Some(PrinterAction::None) => drop(here.printer_actions.remove(&p.name)),
-                    Some(a) => drop(here.printer_actions.insert(p.name.clone(), a)),
-                    None => {}
-                }
-            });
-        });
-        ui.add_space(4.);
-        if here.button(ui, "print.printer.delete", &t!("print-delete-printer")) {
-            let name = &p.name;
-            here.confirm(&t!("print-delete-printer-title"), t!("print-delete-printer-text", name = name), &t!("print-delete-printer-button"), true, t!("print-deleted-printer", name = name), vec![("print.printer.delete", json!({"name": name}))]);
+        };
+        let models = crate::model::PRINTER_MODELS.iter().map(|(c, _)| (*c).to_string()).collect();
+        set(ui, t!("print-col-type"), "model", &p.model, models, &model_label, &|x| t!("print-set-model", name = p.name, model = x));
+        set(ui, t!("print-col-paper"), "paper", &p.paper, codes(&["Letter", "Legal", "A4"]), &paper_label, &|x| t!("print-set-paper", name = p.name, paper = x));
+        set(ui, t!("print-row-substitution"), "substitution", &p.substitution, codes(&["Modern", "Classic"]), &substitution_label, &|x| t!("print-set-substitution", name = p.name, fonts = x));
+        // The PS Executive's Set Banner: before every copy, before every
+        // set of copies, or none.
+        if let Some(banner) = &p.banner {
+            set(ui, t!("print-row-banner"), "banner", banner, codes(&["copy", "set", "none"]), &banner_label, &|x| t!("print-set-banner", name = p.name, banner = x));
         }
+        // Kept by the manager, not the server: what this computer does
+        // with each document the printer finishes.
+        widgets::row(ui, &t!("print-row-default-action"), |ui| {
+            let a = here.printer_actions.get(&p.name).copied().unwrap_or_default();
+            let picked = ui.scope(|ui| choice(ui, "action", &a, PrinterAction::ALL.to_vec(), |a| action_label(*a)));
+            picked.response.on_hover_text(t!("print-default-action-hint"));
+            match picked.inner {
+                Some(PrinterAction::None) => drop(here.printer_actions.remove(&p.name)),
+                Some(a) => drop(here.printer_actions.insert(p.name.clone(), a)),
+                None => {}
+            }
+        });
     });
 }
 
-fn queue(ui: &mut egui::Ui, here: &mut Here, st: &mut State, printer: &str) {
-    let key = (printer.to_string(), st.shown);
-    if st.asked.as_ref() != Some(&key) {
-        st.jobs = Fetch::default();
-        st.asked = Some(key);
-        st.selected = None;
+/// What can be done with the document chosen, right to left.
+fn job_buttons(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
+    let list = if st.tab == Tab::Queue { &st.queue } else { &st.history };
+    let job = list.ok().and_then(|l| l.iter().find(|j| Some(j.id) == st.selected)).cloned();
+    if st.pdf.loading() {
+        ui.spinner();
     }
-    st.jobs.keep_fresh(here.conn, "print.jobs", json!({"printer": printer, "done": st.shown == Shown::History}), Duration::from_secs(4));
-    widgets::card(ui, &t!("print-documents-on", printer = printer.split(':').next().unwrap_or(printer)), |ui| {
-        ui.horizontal(|ui| {
-            let (queue, history) = (t!("print-tab-queue"), t!("print-tab-history"));
-            kit::tabs(ui, &[(Shown::Queue, queue.as_str()), (Shown::History, history.as_str())], &mut st.shown);
-            kit::filter(ui, &mut st.filter, &t!("print-filter-hint"), 220.);
-            if st.jobs.loading() {
-                ui.spinner();
+    ui.add_enabled_ui(job.is_some(), |ui| {
+        if st.tab == Tab::Queue {
+            let pressed = here.button(ui, "print.cancel", &t!("print-cancel-ask"));
+            if let Some(j) = job.as_ref().filter(|_| pressed) {
+                here.confirm(&t!("print-cancel-document"), t!("print-cancel-document-text", id = j.id, name = j.name, sender = j.sender), &t!("print-cancel-document"), true, t!("print-canceled-document", id = j.id), vec![("print.cancel", json!({"id": j.id}))]);
+                st.queue.expire();
             }
-        });
-        let Some(jobs) = st.jobs.show(ui).cloned() else { return };
-        let mut rows: Vec<&Job> = jobs.iter().filter(|j| kit::matches(&st.filter, &format!("{} {} {}", j.name, j.sender, j.id))).collect();
-        st.sort.apply(&mut rows, |j, c| match c {
-            0 => kit::SortKey::Number(j.id as f64),
-            1 => kit::text_key(&j.name),
-            2 => kit::text_key(&j.sender),
-            3 => kit::text_key(&j.status.text()),
-            4 => kit::SortKey::Number(f64::from(j.pages)),
-            _ => kit::SortKey::Number(j.submitted as f64),
-        });
-        if rows.is_empty() {
-            widgets::hint(ui, &if st.shown == Shown::Queue { t!("print-queue-empty") } else { t!("print-history-empty") });
             return;
         }
-        let now = here.snap.info.now;
-        let selected = rows.iter().position(|j| Some(j.id) == st.selected);
-        let headers = [t!("print-col-number"), t!("print-col-document"), t!("print-col-sender"), t!("print-col-status"), t!("print-col-pages"), t!("print-col-copies"), t!("print-col-submitted")];
-        let headers: Vec<&str> = headers.iter().map(String::as_str).collect();
-        let clicked = kit::table(ui, "jobs", &headers, Some(&mut st.sort), rows.len(), selected, (ui.available_height() - 60.).max(160.), |r, c, ui| {
-            let Some(j) = rows.get(r) else { return };
-            match c {
-                0 => drop(ui.label(j.id.to_string())),
-                1 => drop(ui.label(&j.name)),
-                2 => drop(ui.label(j.sender.split(':').next().unwrap_or(&j.sender)).on_hover_text(&j.sender)),
-                3 => {
-                    let color = if j.status.pending() { style::ok(ui.visuals()) } else { style::secondary(ui.visuals()) };
-                    let r = ui.label(RichText::new(j.status.text()).color(color));
-                    if !j.message.is_empty() {
-                        r.on_hover_text(&j.message);
-                    }
-                }
-                4 => drop(ui.label(j.pages.to_string())),
-                5 => drop(ui.label(j.copies.to_string())),
-                _ => drop(ui.label(kit::ago(j.submitted, now)).on_hover_text(kit::stamp(j.submitted))),
-            }
-        });
-        if let Some(j) = clicked.and_then(|r| rows.get(r)) {
-            st.selected = Some(j.id);
-        }
-        ui.horizontal(|ui| {
-            let job = rows.iter().find(|j| Some(j.id) == st.selected).copied();
-            if let Some(j) = job {
-                if j.status.pending() && here.primary(ui, "print.cancel", &t!("print-cancel-document"), true) {
-                    here.confirm(&t!("print-cancel-document"), t!("print-cancel-document-text", id = j.id, name = j.name, sender = j.sender), &t!("print-cancel-document"), true, t!("print-canceled-document", id = j.id), vec![("print.cancel", json!({"id": j.id}))]);
-                }
-                if !j.status.pending() {
-                    for (with, text) in [(PdfUse::Save, t!("print-save-pdf")), (PdfUse::Print, t!("print-print")), (PdfUse::Dialog, t!("print-print-dialog"))] {
-                        if here.button(ui, "print.document.pdf", &text) {
-                            st.pdf.request(here.conn, "print.document.pdf", json!({"id": j.id}));
-                            st.pdf_use = with;
-                            st.saved = None;
-                        }
-                    }
-                }
-                if !j.message.is_empty() {
-                    widgets::quiet(ui, &j.message);
-                }
-            }
-        });
-        if st.pdf.poll(here.conn) {
-            st.saved = st.pdf.value.take().map(|r| {
-                r.and_then(|p| match st.pdf_use {
-                    PdfUse::Save => kit::save_pdf(&p.name, &p.pdf).map(|path| path.map(|path| t!("print-saved-pdf", path = path.display().to_string())).unwrap_or_default()),
-                    PdfUse::Print => autoprint::print_pdf(&p, false),
-                    PdfUse::Dialog => autoprint::print_pdf(&p, true),
-                })
-            });
-            // A cancelled Save As dialog leaves nothing to say.
-            if matches!(&st.saved, Some(Ok(done)) if done.is_empty()) {
+        for (with, text) in [(PdfUse::Save, t!("print-save-pdf")), (PdfUse::Dialog, t!("print-print-dialog")), (PdfUse::Print, t!("print-print"))] {
+            let pressed = here.button(ui, "print.document.pdf", &text);
+            if let Some(j) = job.as_ref().filter(|_| pressed) {
+                st.pdf.request(here.conn, "print.document.pdf", json!({"id": j.id}));
+                st.pdf_use = with;
                 st.saved = None;
             }
         }
-        if st.pdf.loading() {
-            ui.horizontal(|ui| {
-                ui.spinner();
-                widgets::quiet(ui, t!("print-fetching-pdf"));
-            });
-        }
-        match &st.saved {
-            Some(Ok(done)) => drop(widgets::quiet(ui, done.as_str())),
-            Some(Err(e)) => widgets::warning(ui, e),
-            None => {}
-        }
     });
 }
 
-/// The Interpress fonts installed on a printer.
-fn fonts_card(ui: &mut egui::Ui, here: &mut Here, st: &mut State, printers: &[Printer], printer: &str) {
-    widgets::card(ui, "", |ui| {
-        match here.allowed("print.fonts") {
-            Allowed::Yes => {}
-            other @ (Allowed::Scope(_) | Allowed::Missing | Allowed::Unknown) => return kit::unavailable(ui, kit::Subject::Fonts, other),
-        }
-        ui.horizontal(|ui| {
-            if printers.len() > 1 {
-                let short = |n: &String| n.split(':').next().unwrap_or(n).to_string();
-                if let Some(other) = choice(ui, "fonts-of", &printer.to_string(), printers.iter().map(|p| p.name.clone()).collect(), short) {
-                    st.printer = Some(other);
-                }
-            }
-            kit::filter(ui, &mut st.font_filter, &t!("print-font-filter"), 220.);
-            let files = if here.button(ui, "print.font.install", &t!("print-install-fonts")) {
-                kit::pick_files(&t!("print-install-fonts-title"))
-            } else if here.button(ui, "print.font.install", &t!("print-install-font-folder")) {
-                kit::pick_folder_files(&t!("print-install-font-folder-title"))
-            } else {
-                Vec::new()
-            };
-            if !files.is_empty() {
-                // The server names each font from the name inside an
-                // NSInterop file, or else from the file's name.
-                let jobs = files
-                    .into_iter()
-                    .map(|f| {
-                        let name = kit::file_name(&f);
-                        kit::Job { label: name.clone(), method: "print.font.install", params: json!({"printer": printer, "name": name}), file: Some(f) }
-                    })
-                    .collect();
-                st.installing = kit::Batch::new(&t!("print-installing-fonts"), jobs);
-            }
+/// Take the PDF fetched to where it goes, and say what became of it.
+fn pdf_result(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
+    if st.pdf.poll(here.conn) {
+        st.saved = st.pdf.value.take().map(|r| {
+            r.and_then(|p| match st.pdf_use {
+                PdfUse::Save => kit::save_pdf(&p.name, &p.pdf).map(|path| path.map(|path| t!("print-saved-pdf", path = path.display().to_string())).unwrap_or_default()),
+                PdfUse::Print => autoprint::print_pdf(&p, false),
+                PdfUse::Dialog => autoprint::print_pdf(&p, true),
+            })
         });
-        if st.installing.pump(here.conn) {
-            st.fonts.request(here.conn, "print.fonts", json!({"printer": printer}));
+    }
+    match &st.saved {
+        // A cancelled Save As dialog leaves nothing to say.
+        Some(Ok(done)) if done.is_empty() => {}
+        Some(Ok(done)) => frame::padded(ui, |ui| drop(ui.label(done))),
+        Some(Err(e)) => frame::padded(ui, |ui| widgets::warning(ui, e)),
+        None => {}
+    }
+}
+
+fn jobs(ui: &mut egui::Ui, st: &mut State) {
+    let list = if st.tab == Tab::Queue { &st.queue } else { &st.history };
+    let Some(jobs) = list.show(ui) else { return };
+    let mut rows: Vec<&Job> = jobs.iter().collect();
+    let mut sort = st.sort.unwrap_or(Sort { column: 0, descending: st.tab == Tab::History });
+    sort.apply(&mut rows, |j, c| match c {
+        0 => kit::SortKey::Number(j.id as f64),
+        1 => kit::text_key(&j.name),
+        2 => kit::text_key(&j.sender),
+        3 => kit::text_key(&j.status.text()),
+        4 => kit::SortKey::Number(f64::from(j.pages)),
+        5 => kit::SortKey::Number(f64::from(j.copies)),
+        _ => kit::SortKey::Number(j.submitted as f64),
+    });
+    let selected = rows.iter().position(|j| Some(j.id) == st.selected);
+    let columns = [
+        Col::new(t!("print-col-number"), 56.).right(),
+        Col::rest(t!("print-col-document")),
+        Col::new(t!("print-col-sender"), 200.),
+        Col::new(t!("print-col-status"), 190.),
+        Col::new(t!("print-col-pages"), 60.).right(),
+        Col::new(t!("print-col-copies"), 64.).right(),
+        Col::new(t!("print-col-submitted"), 84.).right(),
+    ];
+    let clicked = Grid::new("print-jobs", &columns).sort(&mut sort).selected(selected).show(ui, rows.len(), |r, c, ui| {
+        let Some(j) = rows.get(r) else { return };
+        match c {
+            0 => drop(ui.label(j.id.to_string())),
+            1 => drop(ui.label(widgets::strong(ui, &j.name)).on_hover_text(&j.name)),
+            2 => drop(ui.label(&j.sender).on_hover_text(&j.sender)),
+            3 => {
+                let text = if j.message.is_empty() { j.status.text() } else { t!("print-status-because", status = j.status.text(), message = &j.message) };
+                let color = if failed(j.status) { style::error(ui.visuals()) } else { ui.visuals().text_color() };
+                ui.label(RichText::new(&text).color(color)).on_hover_text(&text);
+            }
+            4 => drop(ui.label(j.pages.to_string())),
+            5 => drop(ui.label(j.copies.to_string())),
+            _ => drop(ui.label(kit::when(j.submitted)).on_hover_text(kit::stamp(j.submitted))),
         }
-        let n = st.installing.succeeded();
-        if st.installing.show(ui, &t!("print-installed-fonts", count = n)) {
+    });
+    if clicked.heading.is_some() {
+        st.sort = Some(sort);
+    }
+    if let Some(j) = clicked.row.and_then(|r| rows.get(r)) {
+        st.selected = Some(j.id);
+    }
+}
+
+fn failed(s: JobStatus) -> bool {
+    match s {
+        JobStatus::Rejected | JobStatus::Aborted => true,
+        JobStatus::Queued | JobStatus::Formatting | JobStatus::Completed | JobStatus::CompletedWithWarnings | JobStatus::Unknown | JobStatus::Canceled | JobStatus::Held => false,
+    }
+}
+
+/// Install fonts from files or from a folder, right to left.
+fn font_buttons(ui: &mut egui::Ui, here: &mut Here, st: &mut State, printer: &str) {
+    let folder = here.button(ui, "print.font.install", &t!("print-install-font-folder"));
+    let files = here.button(ui, "print.font.install", &t!("print-install-fonts"));
+    kit::filter(ui, &mut st.font_filter, &t!("print-font-filter"), 180.);
+    let files = match (files, folder) {
+        (true, _) => kit::pick_files(&t!("print-install-fonts-title")),
+        (false, true) => kit::pick_folder_files(&t!("print-install-font-folder-title")),
+        (false, false) => return,
+    };
+    if files.is_empty() {
+        return;
+    }
+    // The server names each font from the name inside an NSInterop file,
+    // or else from the file's name.
+    let jobs = files
+        .into_iter()
+        .map(|f| {
+            let name = kit::file_name(&f);
+            kit::Job { label: name.clone(), method: "print.font.install", params: json!({"printer": printer, "name": name}), file: Some(f) }
+        })
+        .collect();
+    st.installing = kit::Batch::new(&t!("print-installing-fonts"), jobs);
+}
+
+/// The Interpress fonts installed on a printer.
+fn fonts(ui: &mut egui::Ui, here: &mut Here, st: &mut State, printer: &str) {
+    match here.allowed("print.fonts") {
+        Allowed::Yes => {}
+        other @ (Allowed::Scope(_) | Allowed::Missing | Allowed::Unknown) => return frame::padded(ui, |ui| kit::unavailable(ui, kit::Subject::Fonts, other)),
+    }
+    if st.installing.pump(here.conn) {
+        st.fonts.request(here.conn, "print.fonts", json!({"printer": printer}));
+    }
+    let n = st.installing.succeeded();
+    if n > 0 || st.installing.running() || st.installing.finished() {
+        let dismissed = frame::padded(ui, |ui| st.installing.show(ui, &t!("print-installed-fonts", count = n)));
+        if dismissed {
             st.installing = kit::Batch::default();
         }
-        ui.add_space(4.);
-        let Some(all) = st.fonts.show(ui) else { return };
-        let list: Vec<&Font> = all.iter().filter(|f| kit::matches(&st.font_filter, &f.name)).collect();
-        if list.is_empty() {
-            widgets::hint(ui, &if all.is_empty() { t!("print-no-fonts") } else { t!("print-no-font-matches") });
-            return;
+    }
+    let Some(all) = st.fonts.show(ui) else { return };
+    let list: Vec<&Font> = all.iter().filter(|f| kit::matches(&st.font_filter, &f.name)).collect();
+    let columns = [Col::rest(t!("print-col-font")), Col::new(t!("print-col-size"), 100.).right()];
+    Grid::new("fonts", &columns).show(ui, list.len(), |r, c, ui| {
+        let Some(f) = list.get(r) else { return };
+        match c {
+            0 => drop(ui.label(&f.name)),
+            _ => drop(ui.label(kit::bytes(f.bytes as f64))),
         }
-        let (font, size) = (t!("print-col-font"), t!("print-col-size"));
-        kit::table(ui, "fonts", &[font.as_str(), size.as_str()], None, list.len(), None, (ui.available_height() - 24.).max(160.), |r, c, ui| {
-            let Some(f) = list.get(r) else { return };
-            match c {
-                0 => drop(ui.label(&f.name)),
-                _ => drop(ui.label(kit::bytes(f.bytes as f64))),
-            }
-        });
     });
 }
 
@@ -453,7 +512,7 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
     if let Dialog::AddPrinter { name } = &mut st.dialog {
         let title = t!("print-add-printer-title");
         widgets::dialog(&title, &mut open).show(ctx, |ui| {
-            widgets::form(ui, "add-printer", |ui| widgets::row(ui, &t!("print-add-printer-name"), |ui| ui.add(widgets::text_edit(name).hint_text(t!("print-add-printer-name-hint")).desired_width(260.))));
+            widgets::form(ui, "add-printer", |ui| widgets::row(ui, &t!("print-add-printer-name"), |ui| ui.add(widgets::text_edit(name).desired_width(260.))));
             match widgets::dialog_buttons(ui, &t!("print-add-printer-button"), !name.trim().is_empty(), false) {
                 Some(true) => {
                     here.change(t!("print-added-printer", name = name.trim()), "print.printer.add", json!({"name": name.trim()}));
@@ -466,15 +525,14 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
     }
 
     if let Dialog::Stop { printer, what, reason } = &mut st.dialog {
-        let printing = *what == "printing";
+        let printing = *what == Work::Printing;
         let title = if printing { t!("print-stop-printing-title") } else { t!("print-stop-queuing-title") };
         widgets::dialog(&title, &mut open).show(ctx, |ui| {
-            widgets::hint(ui, &if printing { t!("print-stop-printing-hint") } else { t!("print-stop-queuing-hint") });
-            widgets::form(ui, "stop", |ui| widgets::row(ui, &t!("print-stop-reason"), |ui| ui.add(widgets::text_edit(reason).hint_text(t!("print-stop-reason-hint")).desired_width(260.))));
+            widgets::form(ui, "stop", |ui| widgets::row(ui, &t!("print-stop-reason"), |ui| ui.add(widgets::text_edit(reason).desired_width(260.))));
             match widgets::dialog_buttons(ui, &t!("print-stop-button"), true, true) {
                 Some(true) => {
                     let done = if printing { t!("print-stopped-printing", name = printer.as_str()) } else { t!("print-stopped-queuing", name = printer.as_str()) };
-                    here.change(done, "print.printer.set", json!({"name": printer, *what: "stop", "reason": reason.trim()}));
+                    here.change(done, "print.printer.set", json!({"name": printer, what.api(): "stop", "reason": reason.trim()}));
                     close = true;
                 }
                 Some(false) => close = true,

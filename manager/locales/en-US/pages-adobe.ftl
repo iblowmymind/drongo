@@ -1,38 +1,27 @@
 ## The Adobe Service page (src/ui/pages/adobe.rs).
 
-adobe-title = Adobe
-# The page's note: clients in a call now.
-adobe-header-clients = { $count ->
-    [one] { $count } client in a call
-   *[other] { $count } clients in a call
-}
+adobe-title = Adobe Service
 adobe-yes = Yes
 adobe-no = No
 
 ## The AR systems.
-adobe-systems-title = AR systems
-adobe-no-systems = No AR systems yet. Add one with Put System Description in the Executive.
 adobe-col-system = System
-adobe-col-location = ARs in
+adobe-col-location = ARs In
 adobe-col-version = Version
 adobe-col-next-submit = Next AR
 adobe-col-registered = Registered
-adobe-col-updates = To update
+adobe-col-updates = To Update
 # Where a system's ARs are: $host is a File Service, $directory a path on it.
 adobe-location = ({ $host }){ $directory }
 
 ## The system chosen.
-adobe-row-location = ARs in
-adobe-row-version = Version
-adobe-row-next-submit = Next submit number
+adobe-row-next-submit = Next AR
 adobe-row-last-ar = Last AR
-adobe-row-update-window = Daily update
 # $start and $stop are times of day, as "23:00:00".
 adobe-window = { $start } to { $stop }
 adobe-no-window = Not set
-adobe-row-update-list = Update list
+adobe-row-update-list = Update List
 adobe-update-list-empty = Empty
-adobe-row-registered = Registered
 adobe-row-accelerators = Accelerators
 # $status is what the accelerators are doing; $readers how many read them.
 adobe-accelerators = { $status }, { $readers ->
@@ -43,9 +32,7 @@ adobe-activity-open = Open
 adobe-activity-reading = Being read
 adobe-activity-writing = Being written
 adobe-activity-writer-waiting = Writer waiting
-adobe-edit = Edit…
 adobe-register = Register
-adobe-not-qualified = Its name needs a domain and organization to be registered.
 # $name is the system's name.
 adobe-registered = Registered { $name }
 adobe-unregister = Unregister
@@ -56,7 +43,6 @@ adobe-update-all = Update All ARs
 adobe-queued-all = Put every AR of { $name } on its update list
 adobe-update-some = Update ARs…
 adobe-destroy = Destroy
-adobe-stop-first = Stop the service first.
 adobe-destroy-title = Destroy AR System
 adobe-destroy-text = Destroy { $name }? Its description, default user file, update list and accelerators are deleted. Its ARs stay on their File Service.
 adobe-destroyed = Destroyed { $name }
@@ -68,22 +54,17 @@ adobe-col-type = Type
 adobe-type-ar-id = AR number
 adobe-type-date-time = Date and time
 adobe-type-numeric = Number
-# A bounded string; $length is its most characters.
-adobe-type-bounded = Text, at most { $length }
-# An enumerated field; $items is how many values it has.
-adobe-type-enumerated = Choice of { $items }
+adobe-type-bounded = Text
+adobe-type-enumerated = Choice
 adobe-type-unbounded = Long text
-adobe-description-title = Description file
+adobe-description-title = Description File
 
 ## Changing a system.
-# $name is the system's name.
-adobe-edit-title = Edit { $name }
 adobe-row-host = File Service
 adobe-row-directory = Directory
-adobe-row-start = Update from
-adobe-row-stop = Update until
+adobe-row-start = Update From
+adobe-row-stop = Update Until
 adobe-time-placeholder = hh:mm:ss
-adobe-save-button = Save
 adobe-saved = Changed { $name }
 adobe-update-title = Update ARs of { $name }
 adobe-row-first = First AR
@@ -91,3 +72,17 @@ adobe-row-last = Last AR
 adobe-update-button = Update
 # $first and $last are AR numbers.
 adobe-queued = Put ARs { $first } to { $last } of { $name } on its update list
+
+adobe-status = { $count ->
+    [one] { $count } system
+   *[other] { $count } systems
+}
+adobe-status-clients = { $count ->
+    [one] { $count } client connected
+   *[other] { $count } clients connected
+}
+adobe-col-window = Daily Update
+adobe-col-choices = Choices or Length
+adobe-tab-settings = Settings
+adobe-unregister-ask = Unregister…
+adobe-destroy-ask = Destroy…

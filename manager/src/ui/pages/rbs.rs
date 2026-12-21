@@ -1,10 +1,11 @@
-//! The Remote Batch Service: its RS-232-C port, the partner it runs with
-//! and how received data is taken, its communication partners and its
-//! statistics.  Partners are added and changed in the Executive (Add
-//! Partner asks some twenty-five questions).
+//! The Remote Batch Service: its communication partners, and below them
+//! the chosen one's terms, the RS-232-C port, how received data is taken
+//! and the statistics.  Partners are added and changed in the Executive
+//! (Add Partner asks some twenty-five questions).
 
+use super::super::grid::{Col, Grid};
 use super::super::kit::{self, Fetch, Here, Sort};
-use super::super::widgets;
+use super::super::{frame, widgets};
 use crate::fleet::Allowed;
 use crate::model::{Interpretation, RbsPartner, RbsPort, RbsStatistics, RbsStatus, RunState};
 use eframe::egui::{self, RichText};
@@ -17,57 +18,16 @@ const INTERPRETATIONS: &[&str] = &["dp", "wp", "xns", "uninterpreted"];
 /// How often the page asks again.
 const FRESH: Duration = Duration::from_secs(5);
 
-/// A button for a change the service makes only while started: off, and
-/// saying why on hover, when the token may not or the service is stopped.
-pub(super) fn gated(ui: &mut egui::Ui, here: &Here, method: &str, text: &str, started: bool) -> bool {
-    let allowed = here.allowed(method);
-    let r = ui.add_enabled(allowed == Allowed::Yes && started, egui::Button::new(text));
-    let why = kit::why_not(allowed).or_else(|| (!started).then(|| t!("rbs-start-first")));
-    match why {
-        Some(w) => r.on_disabled_hover_text(w).clicked(),
-        None => r.clicked(),
-    }
-}
-
-/// A part of the page the token may not read, or the server lacks.
-pub(super) fn missing(ui: &mut egui::Ui, here: &Here, method: &str) -> bool {
-    match kit::why_not(here.allowed(method)) {
-        Some(why) => {
-            widgets::hint(ui, &why);
-            true
-        }
-        None => false,
-    }
-}
-
-/// Text the server wrote (a report or a log), in a well, scrolled.
-pub(super) fn report(ui: &mut egui::Ui, id: &str, text: &str, height: f32) {
-    widgets::list_well(ui, |ui| {
-        egui::ScrollArea::vertical().id_salt(id).max_height(height).auto_shrink([false, true]).show(ui, |ui| {
-            ui.add(egui::Label::new(RichText::new(text).monospace()).selectable(true).wrap());
-        });
+/// Text the server wrote (a report or a log), filling its pane.
+pub(super) fn report(ui: &mut egui::Ui, id: &str, text: &str) {
+    egui::ScrollArea::both().id_salt(id).auto_shrink([false, false]).show(ui, |ui| {
+        frame::padded(ui, |ui| ui.add(egui::Label::new(RichText::new(text).monospace()).selectable(true).extend()));
     });
 }
 
-/// Two cards side by side that end level; `card(ui, side)` fills each.
-pub(super) fn level_cards(ui: &mut egui::Ui, id: &str, titles: [&str; 2], mut card: impl FnMut(&mut egui::Ui, kit::Side)) {
-    let [left, right] = titles;
-    kit::level_split(ui, id, 0.5, |ui, side, height| {
-        let title = match side {
-            kit::Side::Left => left,
-            kit::Side::Right => right,
-        };
-        widgets::card_at_least(ui, title, height, |ui| card(ui, side)).1
-    });
-}
-
-/// A choice from `list`, each shown by its label.
-pub(super) fn choice(ui: &mut egui::Ui, id: &str, value: &mut String, list: &[&str], label: fn(&str) -> String) {
-    egui::ComboBox::from_id_salt(id).selected_text(label(value)).width(220.).show_ui(ui, |ui| {
-        for x in list {
-            ui.selectable_value(value, (*x).to_string(), label(x));
-        }
-    });
+/// Whether an address is a `host:port`.
+pub(super) fn is_address(text: &str) -> bool {
+    text.trim().rsplit_once(':').is_some_and(|(h, p)| !h.is_empty() && p.parse::<u16>().is_ok())
 }
 
 /// A line speed's label ("9600 bps").
@@ -120,40 +80,18 @@ fn station_label(s: &str) -> String {
     }
 }
 
-fn yes_no(b: bool) -> String {
-    if b {
-        t!("rbs-yes")
-    } else {
-        t!("rbs-no")
+/// A file type: `text`, `unspecified` or a number given beside it.
+fn file_type_label(t: &str) -> String {
+    match t {
+        "text" => t!("rbs-file-type-text"),
+        "unspecified" => t!("rbs-file-type-unspecified"),
+        _ => t!("rbs-file-type-number"),
     }
 }
 
-/// A file type: `text`, `unspecified` or a number.
-fn file_type_label(v: &Value) -> String {
-    match v {
-        Value::String(t) if t == "text" => t!("rbs-file-type-text"),
-        Value::String(t) if t == "unspecified" => t!("rbs-file-type-unspecified"),
-        Value::Number(n) => n.to_string(),
-        other @ (Value::Null | Value::Bool(_) | Value::String(_) | Value::Array(_) | Value::Object(_)) => other.to_string(),
-    }
-}
-
-/// An interpretation's rows in a form.
-fn interpretation_rows(ui: &mut egui::Ui, i: &Interpretation) {
-    widgets::row(ui, &t!("rbs-row-received"), |ui| ui.label(interp_label(&i.default)));
-    if i.default == "uninterpreted" {
-        widgets::row(ui, &t!("rbs-row-file-type"), |ui| ui.label(file_type_label(&i.file_type)));
-    }
-    if let Some(d) = &i.dcn {
-        widgets::row(ui, &t!("rbs-row-print"), |ui| ui.label(interp_label(&d.print)));
-        widgets::row(ui, &t!("rbs-row-punch"), |ui| ui.label(interp_label(&d.punch)));
-    }
-    widgets::row(ui, &t!("rbs-row-etx"), |ui| ui.label(yes_no(i.etx)));
-}
-
-#[derive(Clone)]
+/// The port's settings as edited; empty until there is one.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 struct PortEdit {
-    adding: bool,
     name: String,
     description: String,
     duplex: String,
@@ -165,19 +103,25 @@ struct PortEdit {
 
 impl PortEdit {
     fn of(p: Option<&RbsPort>) -> PortEdit {
-        match p {
-            Some(p) => PortEdit { adding: false, name: p.name.clone(), description: p.description.clone(), duplex: p.duplex.clone(), speed: p.speed.clone(), autodialer: p.autodialer, autostart: p.autostart, address: p.address.clone() },
-            None => PortEdit { adding: true, name: String::new(), description: String::new(), duplex: "full".into(), speed: "9600 bps".into(), autodialer: false, autostart: true, address: String::new() },
-        }
+        p.map(|p| PortEdit { name: p.name.clone(), description: p.description.clone(), duplex: p.duplex.clone(), speed: p.speed.clone(), autodialer: p.autodialer, autostart: p.autostart, address: p.address.clone() }).unwrap_or_default()
+    }
+
+    fn complete(&self) -> bool {
+        !self.name.trim().is_empty() && !self.duplex.is_empty() && !self.speed.is_empty() && is_address(&self.address)
+    }
+
+    fn json(&self) -> Value {
+        json!({"name": self.name.trim(), "description": self.description.trim(), "duplex": self.duplex, "speed": self.speed, "autodialer": self.autodialer, "autostart": self.autostart, "address": self.address.trim()})
     }
 }
 
-#[derive(Clone)]
+/// How received data is taken, as edited.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 struct InterpEdit {
     default: String,
     /// `text`, `unspecified` or `number`.
     file_type: String,
-    number: u32,
+    number: String,
     dcn: bool,
     print: String,
     punch: String,
@@ -185,24 +129,41 @@ struct InterpEdit {
 }
 
 impl InterpEdit {
-    fn of(i: Option<&Interpretation>) -> InterpEdit {
-        let i = i.cloned().unwrap_or_else(|| Interpretation { default: "dp".into(), ..Interpretation::default() });
+    fn of(i: &Interpretation) -> InterpEdit {
         let (file_type, number) = match &i.file_type {
-            Value::Number(n) => ("number".to_string(), n.as_u64().and_then(|n| u32::try_from(n).ok()).unwrap_or(0)),
-            Value::String(t) if t == "text" => ("text".to_string(), 0),
-            Value::Null | Value::Bool(_) | Value::String(_) | Value::Array(_) | Value::Object(_) => ("unspecified".to_string(), 0),
+            Value::Number(n) => ("number", n.to_string()),
+            Value::String(t) if t == "text" => ("text", String::new()),
+            Value::Null | Value::Bool(_) | Value::String(_) | Value::Array(_) | Value::Object(_) => ("unspecified", String::new()),
         };
-        let (print, punch) = i.dcn.as_ref().map_or_else(|| ("dp".to_string(), "dp".to_string()), |d| (d.print.clone(), d.punch.clone()));
-        InterpEdit { default: i.default, file_type, number, dcn: i.dcn.is_some(), print, punch, etx: i.etx }
+        let (print, punch) = i.dcn.as_ref().map(|d| (d.print.clone(), d.punch.clone())).unwrap_or_default();
+        InterpEdit { default: i.default.clone(), file_type: file_type.into(), number, dcn: i.dcn.is_some(), print, punch, etx: i.etx }
+    }
+
+    /// The file type to send; None when its number is none.
+    fn file_type(&self) -> Option<Value> {
+        match self.file_type.as_str() {
+            "number" => self.number.trim().parse::<u32>().ok().filter(|n| *n <= 0x7FFF_FFFF).map(|n| json!(n)),
+            other => Some(json!(other)),
+        }
+    }
+
+    fn complete(&self) -> bool {
+        self.file_type().is_some() && (!self.dcn || !self.print.is_empty() && !self.punch.is_empty())
+    }
+
+    fn json(&self) -> Value {
+        let dcn = if self.dcn { json!({"print": self.print, "punch": self.punch}) } else { Value::Null };
+        json!({"default": self.default, "fileType": self.file_type(), "dcn": dcn, "etx": self.etx})
     }
 }
 
-#[derive(Default)]
-enum Dialog {
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+enum Tab {
     #[default]
-    None,
-    Port(PortEdit),
-    Interpretation(InterpEdit),
+    Partner,
+    Port,
+    Interpretation,
+    Statistics,
 }
 
 #[derive(Default)]
@@ -213,296 +174,326 @@ pub struct State {
     since_reset: bool,
     sort: Sort,
     selected: Option<String>,
-    dialog: Dialog,
-}
-
-impl State {
-    /// Ask for everything again (after a change, which the server answers
-    /// first).
-    fn reload(&mut self, here: &mut Here) {
-        self.status.request(here.conn, "rbs.status", json!({}));
-        self.partners.request(here.conn, "rbs.partners", json!({}));
-        self.stats.request(here.conn, "rbs.statistics", json!({"sinceReset": self.since_reset}));
-    }
+    tab: Tab,
+    port: kit::Draft<PortEdit>,
+    interpretation: kit::Draft<InterpEdit>,
+    stale: bool,
 }
 
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
-    let started = here.snap.service("RBS").is_some_and(|s| s.state == RunState::Started);
-    if !here.may("rbs.status") {
-        super::services::header(ui, here, "RBS", &t!("rbs-title"), "", |_, _| {});
-        missing(ui, here, "rbs.status");
+    super::services::title(ui, here, "RBS", &t!("rbs-title"), |_, _| {});
+    let allowed = here.allowed("rbs.status");
+    if allowed != Allowed::Yes {
+        frame::padded(ui, |ui| kit::unavailable(ui, kit::Subject::RemoteBatch, allowed));
         return;
+    }
+    if st.stale && here.settled() {
+        st.status.expire();
+        st.partners.expire();
+        st.stats.expire();
+        st.stale = false;
     }
     st.status.keep_fresh(here.conn, "rbs.status", json!({}), FRESH);
     st.partners.keep_fresh(here.conn, "rbs.partners", json!({}), FRESH);
     st.stats.keep_fresh(here.conn, "rbs.statistics", json!({"sinceReset": st.since_reset}), FRESH);
-    let status = st.status.ok().cloned();
-    let note = match status.as_ref().and_then(|s| s.current.clone()) {
-        Some(p) => t!("rbs-header-partner", name = p),
-        None if started => t!("rbs-header-idle"),
-        None => String::new(),
+    let Some(status) = st.status.ok().cloned() else {
+        frame::padded(ui, |ui| {
+            st.status.show(ui);
+        });
+        return;
     };
-    super::services::header(ui, here, "RBS", &t!("rbs-title"), &note, |_, _| {});
-    widgets::page(ui, |ui| {
-        let Some(status) = status.clone().or_else(|| st.status.show(ui).cloned()) else { return };
-        if let Some(s) = st.stats.ok() {
-            let tile = |label: String, n: &str| kit::Figure::new(label, kit::count(s.count(n) as f64));
-            kit::figures(
-                ui,
-                &[
-                    tile(t!("rbs-tile-sent"), "jobsSent"),
-                    tile(t!("rbs-tile-received"), "jobsReceived"),
-                    tile(t!("rbs-tile-aborted"), "aborted"),
-                    tile(t!("rbs-tile-connections"), "connections"),
-                ],
-            );
-        }
-        level_cards(ui, "rbs-top", [&t!("rbs-port-title"), &t!("rbs-running-title")], |ui, side| match side {
-            kit::Side::Left => port_card(ui, here, st, &status, started),
-            kit::Side::Right => {
-                widgets::form(ui, "rbs-running", |ui| {
-                    widgets::row(ui, &t!("rbs-row-partner"), |ui| ui.label(status.current.clone().unwrap_or_else(|| t!("rbs-no-partner"))));
-                    if let Some(i) = &status.interpretation {
-                        interpretation_rows(ui, i);
-                    }
-                });
-                ui.add_space(4.);
-                if gated(ui, here, "rbs.interpretation.set", &t!("rbs-set-interpretation"), started && status.partners > 0) {
-                    st.dialog = Dialog::Interpretation(InterpEdit::of(status.interpretation.as_ref()));
-                }
-            }
-        });
-        partners_card(ui, here, st, started);
-        statistics_card(ui, here, st, started);
-    });
-    dialogs(ui.ctx(), here, st);
-}
-
-fn port_card(ui: &mut egui::Ui, here: &mut Here, st: &mut State, status: &RbsStatus, started: bool) {
-    match &status.port {
-        None => widgets::hint(ui, &t!("rbs-no-port")),
-        Some(p) => {
-            widgets::form(ui, "rbs-port", |ui| {
-                widgets::row(ui, &t!("rbs-row-name"), |ui| ui.label(&p.name));
-                if !p.description.is_empty() {
-                    widgets::row(ui, &t!("rbs-row-description"), |ui| ui.label(&p.description));
-                }
-                widgets::row(ui, &t!("rbs-row-duplex"), |ui| ui.label(duplex_label(&p.duplex)));
-                widgets::row(ui, &t!("rbs-row-speed"), |ui| ui.label(speed_label(&p.speed)));
-                widgets::row(ui, &t!("rbs-row-autodialer"), |ui| ui.label(if p.autodialer { t!("rbs-autodialer-rs366") } else { t!("rbs-autodialer-none") }));
-                widgets::row(ui, &t!("rbs-row-autostart"), |ui| ui.label(yes_no(p.autostart)));
-                widgets::row(ui, &t!("rbs-row-address"), |ui| ui.label(&p.address));
-            });
+    let partners = st.partners.ok().cloned().unwrap_or_default();
+    here.status.push(t!("rbs-status-partners", count = partners.len()));
+    if let Some(s) = st.stats.ok() {
+        here.status.push(t!("rbs-status-jobs", sent = s.count("jobsSent"), received = s.count("jobsReceived")));
+        if s.count("aborted") > 0 {
+            here.status.push(t!("rbs-status-aborted", count = s.count("aborted")));
         }
     }
-    ui.add_space(4.);
-    ui.horizontal(|ui| {
-        let text = if status.port.is_some() { t!("rbs-edit-port") } else { t!("rbs-add-port") };
-        if gated(ui, here, "rbs.port.put", &text, started) {
-            st.dialog = Dialog::Port(PortEdit::of(status.port.as_ref()));
-        }
-        if let Some(p) = &status.port {
-            if gated(ui, here, "rbs.port.delete", &t!("rbs-delete-port"), started) {
-                here.confirm(&t!("rbs-delete-port-title"), t!("rbs-delete-port-text", name = p.name), &t!("rbs-delete-button"), true, t!("rbs-deleted-port", name = p.name), vec![("rbs.port.delete", json!({}))]);
-            }
+    let mut facts = vec![(t!("rbs-running-with"), status.current.clone().unwrap_or_else(|| t!("rbs-no-partner")))];
+    if let Some(p) = &status.port {
+        facts.push((t!("rbs-port"), p.name.clone()));
+        facts.push((t!("rbs-line"), t!("rbs-line-settings", address = &p.address, speed = speed_label(&p.speed), duplex = duplex_label(&p.duplex).to_lowercase())));
+    }
+    frame::facts(ui, &facts, |_| {});
+    let mut rows: Vec<&RbsPartner> = partners.iter().collect();
+    st.sort.apply(&mut rows, |p, c| match c {
+        0 => kit::text_key(&p.name),
+        1 => kit::SortKey::Number(f64::from(u8::from(!p.default))),
+        2 => kit::text_key(&p.file_service),
+        3 => kit::text_key(&p.submission),
+        4 => kit::text_key(&p.device),
+        5 => kit::text_key(&usage_label(&p.usage)),
+        6 => kit::text_key(&p.phone),
+        _ => kit::text_key(&hours(p)),
+    });
+    if st.selected.as_ref().is_none_or(|n| !partners.iter().any(|p| p.name == *n)) {
+        let first = partners.iter().find(|p| Some(&p.name) == status.current.as_ref()).or(rows.first().copied());
+        st.selected = first.map(|p| p.name.clone());
+    }
+    let selected = rows.iter().position(|p| Some(&p.name) == st.selected.as_ref());
+    let chosen = selected.and_then(|i| rows.get(i)).copied();
+    let started = here.snap.service("RBS").is_some_and(|s| s.state == RunState::Started);
+    let size = (ui.available_height() * 0.6).max(200.);
+    frame::pane(ui, frame::At::Bottom, "rbs", size, |ui| lower_pane(ui, here, st, &status, chosen, started));
+    let columns = [
+        Col::new(t!("rbs-col-partner"), 140.),
+        Col::new("", 64.),
+        Col::new(t!("rbs-col-file-service"), 170.),
+        Col::new(t!("rbs-col-drawer"), 110.),
+        Col::rest(t!("rbs-col-device")),
+        Col::new(t!("rbs-col-usage"), 120.),
+        Col::new(t!("rbs-col-phone"), 120.),
+        Col::new(t!("rbs-col-hours"), 110.),
+    ];
+    let clicked = Grid::new("rbs-partners", &columns).sort(&mut st.sort).selected(selected).show(ui, rows.len(), |r, c, ui| {
+        let Some(p) = rows.get(r) else { return };
+        match c {
+            0 => drop(ui.label(widgets::strong(ui, &p.name)).on_hover_text(&p.name)),
+            1 if p.default => drop(widgets::quiet(ui, t!("rbs-default-mark"))),
+            1 => {}
+            2 => drop(ui.label(&p.file_service).on_hover_text(&p.file_service)),
+            3 => drop(ui.label(&p.submission).on_hover_text(&p.submission)),
+            4 => drop(ui.label(device(p))),
+            5 => drop(ui.label(usage_label(&p.usage))),
+            6 => drop(ui.label(&p.phone).on_hover_text(&p.phone)),
+            _ => drop(ui.label(hours(p))),
         }
     });
+    if let Some(p) = clicked.row.and_then(|r| rows.get(r)) {
+        st.selected = Some(p.name.clone());
+    }
 }
 
-fn partners_card(ui: &mut egui::Ui, here: &mut Here, st: &mut State, started: bool) {
-    widgets::card(ui, &t!("rbs-partners-title"), |ui| {
-        let Some(list) = st.partners.show(ui).cloned() else { return };
-        if list.is_empty() {
-            widgets::hint(ui, &t!("rbs-no-partners"));
-            return;
+fn device(p: &RbsPartner) -> String {
+    t!("rbs-device-with", device = p.device, peer = peer_label(&p.peer))
+}
+
+fn hours(p: &RbsPartner) -> String {
+    p.hours.as_ref().map_or_else(|| t!("rbs-all-hours"), |h| t!("rbs-hours", start = h.start, end = h.end))
+}
+
+/// The chosen partner, the port, the interpretation and the statistics.
+fn lower_pane(ui: &mut egui::Ui, here: &mut Here, st: &mut State, status: &RbsStatus, chosen: Option<&RbsPartner>, started: bool) {
+    st.port.follow("port", PortEdit::of(status.port.as_ref()));
+    // The partner the service runs with has the service's, which can be
+    // changed until it stops; another's comes with that partner.
+    let running = chosen.is_some_and(|p| Some(&p.name) == status.current.as_ref());
+    let taken = if running { status.interpretation.as_ref() } else { None }.or(chosen.map(|p| &p.interpretation));
+    if let (Some(p), Some(i)) = (chosen, taken) {
+        st.interpretation.follow(&p.name, InterpEdit::of(i));
+    }
+    frame::band(ui, chosen.map_or(&t!("rbs-title"), |p| &p.name), |_| {});
+    let mut tabs = Vec::new();
+    if chosen.is_some() {
+        tabs.extend([frame::Tab::new(Tab::Partner, t!("rbs-tab-partner"))]);
+    }
+    tabs.push(frame::Tab::new(Tab::Port, t!("rbs-port")));
+    if chosen.is_some() {
+        tabs.push(frame::Tab::new(Tab::Interpretation, t!("rbs-tab-interpretation")));
+    }
+    tabs.push(frame::Tab::new(Tab::Statistics, t!("rbs-tab-statistics")));
+    // Without partners there is the port to add first.
+    let tab = if chosen.is_none() && matches!(st.tab, Tab::Partner | Tab::Interpretation) { Tab::Port } else { st.tab };
+    let mut to = tab;
+    frame::tabs_over(ui, &tabs, &mut to, |ui| pane_buttons(ui, here, st, tab, status, chosen, started, running));
+    let form = |ui: &mut egui::Ui, id: &str, content: &mut dyn FnMut(&mut egui::Ui)| {
+        egui::ScrollArea::vertical().id_salt(id).auto_shrink([false, false]).show(ui, |ui| frame::padded(ui, content));
+    };
+    match (tab, chosen) {
+        (Tab::Partner, Some(p)) => form(ui, "rbs-partner", &mut |ui| partner_terms(ui, p)),
+        (Tab::Port, _) => {
+            let may = started && here.may("rbs.port.put");
+            form(ui, "rbs-port", &mut |ui| {
+                ui.add_enabled_ui(may, |ui| port_form(ui, &mut st.port.now));
+            });
         }
-        let mut rows: Vec<&RbsPartner> = list.iter().collect();
-        st.sort.apply(&mut rows, |p, c| match c {
-            0 => kit::text_key(&p.name),
-            1 => kit::text_key(&p.file_service),
-            2 => kit::text_key(&p.device),
-            3 => kit::text_key(&p.usage),
-            _ => kit::SortKey::Number(f64::from(u8::from(p.default))),
-        });
-        let selected = rows.iter().position(|p| Some(&p.name) == st.selected.as_ref());
-        let headers = [t!("rbs-col-partner"), t!("rbs-col-file-service"), t!("rbs-col-device"), t!("rbs-col-usage"), t!("rbs-col-default")];
-        let headers: Vec<&str> = headers.iter().map(String::as_str).collect();
-        let clicked = kit::table(ui, "rbs-partners", &headers, Some(&mut st.sort), rows.len(), selected, 200., |r, c, ui| {
-            let Some(p) = rows.get(r) else { return };
-            match c {
-                0 => drop(ui.label(&p.name)),
-                1 => drop(ui.label(&p.file_service)),
-                2 => drop(ui.label(t!("rbs-device-with", device = p.device, peer = peer_label(&p.peer)))),
-                3 => drop(ui.label(usage_label(&p.usage))),
-                _ => drop(ui.label(if p.default { t!("rbs-default-mark") } else { String::new() })),
+        (Tab::Interpretation, Some(_)) => {
+            let may = running && started && here.may("rbs.interpretation.set");
+            form(ui, "rbs-interpretation", &mut |ui| {
+                ui.add_enabled_ui(may, |ui| interpretation_form(ui, &mut st.interpretation.now));
+            });
+        }
+        (Tab::Statistics, _) => {
+            if let Some(s) = st.stats.show(ui) {
+                report(ui, "rbs-report", &s.text);
             }
-        });
-        if let Some(p) = clicked.and_then(|r| rows.get(r)) {
-            st.selected = Some(p.name.clone());
         }
-        let Some(p) = list.iter().find(|p| Some(&p.name) == st.selected.as_ref()) else { return };
-        widgets::divider(ui, 8.);
-        ui.horizontal(|ui| {
-            widgets::title_label(ui, &p.name);
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if gated(ui, here, "rbs.partner.delete", &t!("rbs-delete-partner"), started) {
-                    here.confirm(&t!("rbs-delete-partner-title"), t!("rbs-delete-partner-text", name = p.name), &t!("rbs-delete-button"), true, t!("rbs-deleted-partner", name = p.name), vec![("rbs.partner.delete", json!({"name": p.name}))]);
-                }
-            });
-        });
-        kit::split(ui, 0.5, |ui, side| match side {
-            kit::Side::Left => widgets::form(ui, "rbs-partner-a", |ui| {
-                if !p.description.is_empty() {
-                    widgets::row(ui, &t!("rbs-row-description"), |ui| ui.label(&p.description));
-                }
-                widgets::row(ui, &t!("rbs-row-file-service"), |ui| ui.label(&p.file_service));
-                widgets::row(ui, &t!("rbs-row-submission"), |ui| ui.label(t!("rbs-submission-every", drawer = p.submission, minutes = p.check)));
-                widgets::row(ui, &t!("rbs-row-output"), |ui| ui.label(&p.output));
-                widgets::row(ui, &t!("rbs-row-usage"), |ui| ui.label(usage_label(&p.usage)));
-                if !p.phone.is_empty() {
-                    widgets::row(ui, &t!("rbs-row-phone"), |ui| ui.label(&p.phone));
-                }
-                widgets::row(ui, &t!("rbs-row-hours"), |ui| ui.label(p.hours.as_ref().map_or_else(|| t!("rbs-all-hours"), |h| t!("rbs-hours", start = h.start, end = h.end))));
-                if p.usage != "dedicated" {
-                    widgets::row(ui, &t!("rbs-row-recreate"), |ui| ui.label(t!("rbs-recreate", jobs = p.recreate.jobs, minutes = p.recreate.minutes)));
-                }
-                if let Some(n) = p.inactivity {
-                    widgets::row(ui, &t!("rbs-row-inactivity"), |ui| ui.label(t!("rbs-seconds", seconds = n)));
-                }
-                if let (Some(t), Some(u)) = (&p.terminal, &p.security) {
-                    widgets::row(ui, &t!("rbs-row-terminal"), |ui| ui.label(t));
-                    widgets::row(ui, &t!("rbs-row-security"), |ui| ui.label(u));
-                }
-                if p.modified > 0 {
-                    widgets::row(ui, &t!("rbs-row-modified"), |ui| ui.label(kit::stamp(p.modified)));
-                }
-            }),
-            kit::Side::Right => widgets::form(ui, "rbs-partner-b", |ui| {
-                widgets::row(ui, &t!("rbs-row-device"), |ui| ui.label(t!("rbs-device-with", device = p.device, peer = peer_label(&p.peer))));
-                widgets::row(ui, &t!("rbs-row-station"), |ui| ui.label(station_label(&p.station)));
-                if let Some(s) = &p.spooler {
-                    widgets::row(ui, &t!("rbs-row-spooler"), |ui| ui.label(s));
-                }
-                if let Some(b) = &p.bid {
-                    widgets::row(ui, &t!("rbs-row-bid"), |ui| ui.label(b));
-                }
-                widgets::row(ui, &t!("rbs-row-block"), |ui| ui.label(t!("rbs-bytes", bytes = p.block)));
-                match &p.signon {
-                    Some(Value::String(on)) => drop(widgets::row(ui, &t!("rbs-row-signon"), |ui| ui.label(RichText::new(on).monospace()))),
-                    Some(_) => drop(widgets::row(ui, &t!("rbs-row-signon"), |ui| widgets::quiet(ui, t!("rbs-signon-hidden")))),
-                    None => {}
-                }
-                if let Some(off) = &p.signoff {
-                    widgets::row(ui, &t!("rbs-row-signoff"), |ui| ui.label(RichText::new(off).monospace()));
-                }
-                interpretation_rows(ui, &p.interpretation);
-                widgets::row(ui, &t!("rbs-row-default"), |ui| ui.label(yes_no(p.default)));
-            }),
-        });
-    });
+        (Tab::Partner | Tab::Interpretation, None) => {}
+    }
+    if to != tab {
+        st.tab = to;
+    }
 }
 
-fn statistics_card(ui: &mut egui::Ui, here: &mut Here, st: &mut State, started: bool) {
-    widgets::card(ui, &t!("rbs-statistics-title"), |ui| {
-        ui.horizontal(|ui| {
-            let was = st.since_reset;
-            ui.selectable_value(&mut st.since_reset, false, t!("rbs-since-start"));
-            ui.selectable_value(&mut st.since_reset, true, t!("rbs-since-reset"));
-            if was != st.since_reset {
-                st.stats.request(here.conn, "rbs.statistics", json!({"sinceReset": st.since_reset}));
+/// What can be done on the tab shown, right to left.
+#[expect(clippy::too_many_arguments, reason = "all of them are what the pane already worked out")]
+fn pane_buttons(ui: &mut egui::Ui, here: &mut Here, st: &mut State, tab: Tab, status: &RbsStatus, chosen: Option<&RbsPartner>, started: bool, running: bool) {
+    match tab {
+        Tab::Partner => {
+            let pressed = here.button_when(ui, started, "rbs.partner.delete", &t!("rbs-delete-partner-ask"));
+            if let Some(p) = chosen.filter(|_| pressed) {
+                here.confirm(&t!("rbs-delete-partner-title"), t!("rbs-delete-partner-text", name = p.name), &t!("rbs-delete-button"), true, t!("rbs-deleted-partner", name = p.name), vec![("rbs.partner.delete", json!({"name": p.name}))]);
+                st.stale = true;
             }
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if gated(ui, here, "rbs.statistics.reset", &t!("rbs-reset-statistics"), started) {
-                    here.change(t!("rbs-statistics-reset"), "rbs.statistics.reset", json!({}));
-                    st.stats.request(here.conn, "rbs.statistics", json!({"sinceReset": st.since_reset}));
-                }
-            });
-        });
-        let Some(s) = st.stats.show(ui).cloned() else { return };
-        widgets::quiet(ui, t!("rbs-statistics-span", since = kit::stamp(s.since), span = kit::duration(s.now - s.since)));
-        report(ui, "rbs-report", &s.text, 320.);
-    });
-}
-
-fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
-    let mut open = true;
-    let mut close = false;
-    let mut changed = false;
-    match &mut st.dialog {
-        Dialog::None => return,
-        Dialog::Port(e) => {
-            let title = if e.adding { t!("rbs-add-port-title") } else { t!("rbs-edit-port-title") };
-            widgets::dialog(&title, &mut open).default_width(440.).show(ctx, |ui| {
-                widgets::form(ui, "rbs-port-edit", |ui| {
-                    widgets::row(ui, &t!("rbs-row-name"), |ui| ui.add(widgets::text_edit(&mut e.name).desired_width(240.)));
-                    widgets::row(ui, &t!("rbs-row-description"), |ui| ui.add(widgets::text_edit(&mut e.description).desired_width(240.)));
-                    widgets::row(ui, &t!("rbs-row-duplex"), |ui| choice(ui, "rbs-duplex", &mut e.duplex, &["full", "half"], duplex_label));
-                    widgets::row(ui, &t!("rbs-row-speed"), |ui| choice(ui, "rbs-speed", &mut e.speed, SPEEDS, speed_label));
-                    widgets::row(ui, &t!("rbs-row-address"), |ui| ui.add(widgets::text_edit(&mut e.address).hint_text(t!("rbs-address-placeholder")).desired_width(240.)));
-                    widgets::row(ui, "", |ui| {
-                        ui.checkbox(&mut e.autodialer, t!("rbs-autodialer"));
-                        ui.checkbox(&mut e.autostart, t!("rbs-autostart"))
-                    });
-                });
-                ui.add_space(8.);
-                let ok = !e.name.trim().is_empty() && e.address.trim().rsplit_once(':').is_some_and(|(h, p)| !h.is_empty() && p.parse::<u16>().is_ok());
-                match widgets::dialog_buttons(ui, &t!("rbs-save-button"), ok, false) {
-                    Some(true) => {
-                        let port = json!({"name": e.name.trim(), "description": e.description.trim(), "duplex": e.duplex, "speed": e.speed, "autodialer": e.autodialer, "autostart": e.autostart, "address": e.address.trim()});
-                        here.change(t!("rbs-saved-port", name = e.name.trim()), "rbs.port.put", json!({"port": port}));
-                        changed = true;
-                        close = true;
-                    }
-                    Some(false) => close = true,
-                    None => {}
-                }
-            });
         }
-        Dialog::Interpretation(e) => {
-            widgets::dialog(&t!("rbs-interpretation-title"), &mut open).default_width(440.).show(ctx, |ui| {
-                widgets::form(ui, "rbs-interp-edit", |ui| {
-                    widgets::row(ui, &t!("rbs-row-received"), |ui| choice(ui, "rbs-default", &mut e.default, INTERPRETATIONS, interp_label));
-                    if e.default == "uninterpreted" {
-                        widgets::row(ui, &t!("rbs-row-file-type"), |ui| {
-                            choice(ui, "rbs-file-type", &mut e.file_type, &["text", "unspecified", "number"], |f| match f {
-                                "text" => t!("rbs-file-type-text"),
-                                "unspecified" => t!("rbs-file-type-unspecified"),
-                                _ => t!("rbs-file-type-number"),
-                            });
-                            if e.file_type == "number" {
-                                ui.add(egui::DragValue::new(&mut e.number).range(0..=2_147_483_647));
-                            }
-                        });
-                    }
-                    widgets::row(ui, "", |ui| ui.checkbox(&mut e.dcn, t!("rbs-dcn")));
-                    if e.dcn {
-                        widgets::row(ui, &t!("rbs-row-print"), |ui| choice(ui, "rbs-print", &mut e.print, INTERPRETATIONS, interp_label));
-                        widgets::row(ui, &t!("rbs-row-punch"), |ui| choice(ui, "rbs-punch", &mut e.punch, INTERPRETATIONS, interp_label));
-                    }
-                    widgets::row(ui, "", |ui| ui.checkbox(&mut e.etx, t!("rbs-etx")));
-                });
-                ui.add_space(8.);
-                match widgets::dialog_buttons(ui, &t!("rbs-save-button"), true, false) {
-                    Some(true) => {
-                        let file_type = match e.file_type.as_str() {
-                            "number" => json!(e.number),
-                            other => json!(other),
-                        };
-                        let dcn = if e.dcn { json!({"print": e.print, "punch": e.punch}) } else { Value::Null };
-                        here.change(t!("rbs-interpretation-set"), "rbs.interpretation.set", json!({"interpretation": {"default": e.default, "fileType": file_type, "dcn": dcn, "etx": e.etx}}));
-                        changed = true;
-                        close = true;
-                    }
-                    Some(false) => close = true,
-                    None => {}
+        Tab::Port => {
+            let can = started && here.may("rbs.port.put") && st.port.now.complete();
+            if st.port.buttons(ui, can) {
+                here.change(t!("rbs-saved-port", name = st.port.now.name.trim()), "rbs.port.put", json!({"port": st.port.now.json()}));
+                st.stale = true;
+            }
+            if let Some(p) = &status.port {
+                if here.button_when(ui, started, "rbs.port.delete", &t!("rbs-delete-port-ask")) {
+                    here.confirm(&t!("rbs-delete-port-title"), t!("rbs-delete-port-text", name = p.name), &t!("rbs-delete-button"), true, t!("rbs-deleted-port", name = p.name), vec![("rbs.port.delete", json!({}))]);
+                    st.stale = true;
                 }
-            });
+            }
+        }
+        Tab::Interpretation => {
+            let can = running && started && here.may("rbs.interpretation.set") && st.interpretation.now.complete();
+            if st.interpretation.buttons(ui, can) {
+                here.change(t!("rbs-interpretation-set"), "rbs.interpretation.set", json!({"interpretation": st.interpretation.now.json()}));
+                st.stale = true;
+            }
+        }
+        Tab::Statistics => {
+            if here.button_when(ui, started, "rbs.statistics.reset", &t!("rbs-reset-statistics")) {
+                here.change(t!("rbs-statistics-reset"), "rbs.statistics.reset", json!({}));
+                st.stale = true;
+            }
+            if frame::choice(ui, "rbs-since", 130., &mut st.since_reset, &[(false, t!("rbs-since-start")), (true, t!("rbs-since-reset"))]) {
+                st.stats.expire();
+            }
+            if let Some(s) = st.stats.ok() {
+                widgets::quiet(ui, t!("rbs-statistics-span", since = kit::stamp(s.since), span = kit::duration(s.now - s.since)));
+            }
         }
     }
-    if changed {
-        st.reload(here);
+}
+
+/// A partner's terms, in two columns.
+fn partner_terms(ui: &mut egui::Ui, p: &RbsPartner) {
+    let row = |ui: &mut egui::Ui, name: String, value: String| {
+        ui.label(name);
+        ui.add(egui::Label::new(value).selectable(true));
+        ui.end_row();
+    };
+    frame::row_of(ui, 2, |ui, n| match n {
+        0 => widgets::form(ui, "rbs-partner-a", |ui| {
+            if !p.description.is_empty() {
+                row(ui, t!("rbs-row-description"), p.description.clone());
+            }
+            row(ui, t!("rbs-row-file-service"), p.file_service.clone());
+            row(ui, t!("rbs-row-submission"), p.submission.clone());
+            row(ui, t!("rbs-row-check"), t!("rbs-minutes", minutes = p.check));
+            row(ui, t!("rbs-row-output"), p.output.clone());
+            row(ui, t!("rbs-row-device"), device(p));
+            if let Some(s) = &p.spooler {
+                row(ui, t!("rbs-row-spooler"), s.clone());
+            }
+            row(ui, t!("rbs-row-block"), t!("rbs-bytes", bytes = p.block));
+            row(ui, t!("rbs-row-station"), station_label(&p.station));
+            if let Some(b) = &p.bid {
+                row(ui, t!("rbs-row-bid"), b.clone());
+            }
+        }),
+        _ => widgets::form(ui, "rbs-partner-b", |ui| {
+            row(ui, t!("rbs-row-usage"), usage_label(&p.usage));
+            if !p.phone.is_empty() {
+                row(ui, t!("rbs-row-phone"), p.phone.clone());
+            }
+            row(ui, t!("rbs-row-hours"), hours(p));
+            if p.usage != "dedicated" {
+                row(ui, t!("rbs-row-recreate"), t!("rbs-recreate", jobs = p.recreate.jobs, minutes = p.recreate.minutes));
+            }
+            if let Some(n) = p.inactivity {
+                row(ui, t!("rbs-row-inactivity"), t!("rbs-seconds", seconds = n));
+            }
+            if let (Some(t), Some(u)) = (&p.terminal, &p.security) {
+                row(ui, t!("rbs-row-terminal"), t.clone());
+                row(ui, t!("rbs-row-security"), u.clone());
+            }
+            match &p.signon {
+                Some(Value::String(on)) => row(ui, t!("rbs-row-signon"), on.clone()),
+                Some(_) => row(ui, t!("rbs-row-signon"), t!("rbs-signon-hidden")),
+                None => {}
+            }
+            if let Some(off) = &p.signoff {
+                row(ui, t!("rbs-row-signoff"), off.clone());
+            }
+            if p.modified > 0 {
+                row(ui, t!("rbs-row-modified"), kit::stamp(p.modified));
+            }
+        }),
+    });
+}
+
+fn port_form(ui: &mut egui::Ui, e: &mut PortEdit) {
+    frame::row_of(ui, 2, |ui, n| match n {
+        0 => widgets::form(ui, "rbs-port-a", |ui| {
+            widgets::row(ui, &t!("rbs-row-name"), |ui| ui.add(widgets::text_edit(&mut e.name).desired_width(240.)));
+            widgets::row(ui, &t!("rbs-row-description"), |ui| ui.add(widgets::text_edit(&mut e.description).desired_width(240.)));
+            widgets::row(ui, &t!("rbs-row-address"), |ui| ui.add(widgets::text_edit(&mut e.address).hint_text(t!("rbs-address-placeholder")).desired_width(240.)));
+        }),
+        _ => widgets::form(ui, "rbs-port-b", |ui| {
+            widgets::row(ui, &t!("rbs-row-speed"), |ui| frame::setting(ui, "rbs-speed", 140., &mut e.speed, SPEEDS, speed_label));
+            widgets::row(ui, &t!("rbs-row-duplex"), |ui| frame::setting(ui, "rbs-duplex", 140., &mut e.duplex, &["full", "half"], duplex_label));
+            widgets::row(ui, &t!("rbs-row-options"), |ui| {
+                ui.checkbox(&mut e.autodialer, t!("rbs-autodialer"));
+                ui.checkbox(&mut e.autostart, t!("rbs-autostart"))
+            });
+        }),
+    });
+}
+
+fn interpretation_form(ui: &mut egui::Ui, e: &mut InterpEdit) {
+    widgets::form(ui, "rbs-interp", |ui| {
+        widgets::row(ui, &t!("rbs-row-received"), |ui| frame::setting(ui, "rbs-default", 160., &mut e.default, INTERPRETATIONS, interp_label));
+        if e.default == "uninterpreted" {
+            widgets::row(ui, &t!("rbs-row-file-type"), |ui| {
+                frame::setting(ui, "rbs-file-type", 160., &mut e.file_type, &["text", "unspecified", "number"], file_type_label);
+                if e.file_type == "number" {
+                    ui.add(widgets::text_edit(&mut e.number).desired_width(90.));
+                }
+            });
+        }
+        widgets::row(ui, &t!("rbs-row-options"), |ui| {
+            ui.checkbox(&mut e.dcn, t!("rbs-dcn"));
+            ui.checkbox(&mut e.etx, t!("rbs-etx"))
+        });
+        if e.dcn {
+            widgets::row(ui, &t!("rbs-row-print"), |ui| frame::setting(ui, "rbs-print", 160., &mut e.print, INTERPRETATIONS, interp_label));
+            widgets::row(ui, &t!("rbs-row-punch"), |ui| frame::setting(ui, "rbs-punch", 160., &mut e.punch, INTERPRETATIONS, interp_label));
+        }
+    });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_interpretation_is_sent_back_as_it_was_read() {
+        let read = |v: Value| InterpEdit::of(&serde_json::from_value::<Interpretation>(v).unwrap());
+        for v in [
+            json!({"default": "wp", "fileType": "unspecified", "dcn": null, "etx": true}),
+            json!({"default": "uninterpreted", "fileType": 4098, "dcn": {"print": "dp", "punch": "xns"}, "etx": false}),
+        ] {
+            assert_eq!(read(v.clone()).json(), v);
+        }
+        let mut e = read(json!({"default": "dp"}));
+        e.file_type = "number".into();
+        assert!(!e.complete(), "the number is not given yet");
     }
-    if close || !open {
-        st.dialog = Dialog::None;
+
+    #[test]
+    fn a_port_needs_a_name_a_line_and_its_settings() {
+        let mut e = PortEdit::default();
+        assert!(!e.complete());
+        e = PortEdit { name: "Batch".into(), duplex: "half".into(), speed: "4800 bps".into(), address: "payroll:4300".into(), ..e };
+        assert!(e.complete());
+        e.address = "payroll".into();
+        assert!(!e.complete());
     }
 }

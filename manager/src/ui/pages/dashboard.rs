@@ -185,6 +185,7 @@ fn table(ui: &mut egui::Ui, servers: &[Managed], shown: &[usize], alarms: &Book,
     let clicked = Grid::new("dashboard-servers", &columns).sort(&mut marked).fit(room).show(ui, order.len(), |r, c, ui| {
         let Some(m) = order.get(r).and_then(|i| servers.get(*i)) else { return };
         let link = m.conn.link();
+        let failed = |ui: &mut egui::Ui, text: String| drop(ui.label(widgets::strong(ui, text).color(style::error(ui.visuals()))).on_hover_text(link.text()));
         let online = link == Link::Online;
         let snap = m.conn.snapshot().filter(|_| online);
         match c {
@@ -195,14 +196,7 @@ fn table(ui: &mut egui::Ui, servers: &[Managed], shown: &[usize], alarms: &Book,
             1 => drop(ui.label(domain_of(m))),
             c if c <= last => {
                 let acronym = COLUMNS.get(c - 2).copied().unwrap_or("");
-                let Some(snap) = &snap else {
-                    if c == 2 && !matches!(link, Link::Online | Link::Connecting) {
-                        // Over the marks there are none of.
-                        let text = widgets::strong(ui, link.text()).color(style::error(ui.visuals()));
-                        ui.add(egui::Label::new(text).truncate()).on_hover_text(link.text());
-                    }
-                    return;
-                };
+                let Some(snap) = &snap else { return };
                 let Some(s) = snap.service(acronym) else { return };
                 let alarm = open.iter().find(|a| a.server == m.conn.label && a.condition.service() == Some(acronym));
                 let health = Health::of(s, alarm.is_some());
@@ -219,7 +213,14 @@ fn table(ui: &mut egui::Ui, servers: &[Managed], shown: &[usize], alarms: &Book,
             }
             c if c == last + 2 => drop(ui.label(number(snap.and_then(|s| s.workstations().map(|w| w.len()))))),
             c if c == last + 3 => drop(ui.label(number(snap.and_then(|s| s.users()).map(|u| u.total())))),
-            _ => drop(ui.label(snap.map_or_else(|| t!("dashboard-unknown"), |s| kit::duration(s.info.uptime())))),
+            // Why there is no uptime, when the server does not answer.
+            _ => match (snap, &link) {
+                (Some(s), _) => drop(ui.label(kit::duration(s.info.uptime()))),
+                (None, Link::Online | Link::Connecting) => drop(ui.label(t!("dashboard-unknown"))),
+                (None, Link::Unreachable(_)) => failed(ui, t!("dashboard-unreachable")),
+                (None, Link::Unauthorized) => failed(ui, t!("dashboard-no-access")),
+                (None, Link::NotSetUp) => failed(ui, t!("dashboard-not-set-up")),
+            },
         }
     });
     if clicked.heading.is_some() {

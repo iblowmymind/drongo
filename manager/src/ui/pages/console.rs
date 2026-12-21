@@ -2,131 +2,158 @@
 //! as JSON, and the answer shown as the server sent it.  For what no page
 //! covers yet, and for scripting by hand.
 
-use super::super::kit::{self, Side};
-use super::super::{style, widgets, Managed};
-use crate::model::Scope;
+use super::super::grid::{Col, Grid};
+use super::super::{frame, kit, style, widgets, Managed};
+use crate::model::{MethodInfo, Scope};
 use eframe::egui::{self, RichText};
 use serde_json::Value;
+use std::time::Instant;
+
+/// The calls kept to make again.
+const RECENT: usize = 50;
+
+struct Call {
+    time: i64,
+    server: String,
+    method: String,
+    params: String,
+}
+
+struct Waiting {
+    server: String,
+    id: u64,
+    since: Instant,
+}
 
 #[derive(Default)]
 pub struct State {
-    server: usize,
+    /// The server's label.
+    server: String,
     method: String,
     params: String,
     filter: String,
-    waiting: Option<(String, u64)>,
+    waiting: Option<Waiting>,
     answer: Option<Result<String, String>>,
-    history: Vec<(String, String, String)>,
+    /// How long the answer took, in milliseconds.
+    took: u128,
+    recent: Vec<Call>,
 }
 
 pub fn show(ui: &mut egui::Ui, servers: &mut [Managed], g: &mut super::Global) {
     let s = &mut g.console;
-    kit::header(ui, &t!("console-title"), "", |_| {});
-    if servers.is_empty() {
-        widgets::hint(ui, &t!("console-no-servers"));
-        return;
+    frame::title(ui, &t!("console-title"), |_| {});
+    let line = style::line(ui.visuals());
+    ui.painter().hline(ui.max_rect().x_range(), ui.cursor().top(), line);
+    if !servers.iter().any(|m| m.conn.label == s.server) {
+        let Some(m) = servers.first() else { return };
+        s.server.clone_from(&m.conn.label);
     }
-    s.server = s.server.min(servers.len() - 1);
-    if let Some((label, id)) = &s.waiting {
-        if let Some(m) = servers.iter().find(|m| &m.conn.label == label) {
-            if let Some(r) = m.conn.answer(*id) {
-                s.answer = Some(r.map(|v| serde_json::to_string_pretty(&v).unwrap_or_default()).map_err(|e| e.to_string()));
-                s.waiting = None;
-            }
+    if let Some(w) = &s.waiting {
+        if let Some(r) = servers.iter().find(|m| m.conn.label == w.server).and_then(|m| m.conn.answer(w.id)) {
+            s.answer = Some(r.map(|v| serde_json::to_string_pretty(&v).unwrap_or_default()).map_err(|e| e.to_string()));
+            s.took = w.since.elapsed().as_millis();
+            s.waiting = None;
         }
     }
-    // The method list fills the page's height: the split gives its sides
-    // no height of their own, so the list measures down to the page's foot.
-    let foot = ui.max_rect().bottom();
-    kit::split(ui, 0.34, |ui, side| match side {
-        Side::Left => {
-            widgets::card(ui, &t!("console-methods"), |ui| {
-                ui.horizontal(|ui| {
-                    egui::ComboBox::from_id_salt("console-server").selected_text(servers.get(s.server).map_or("", |m| m.conn.label.as_str())).show_ui(ui, |ui| {
-                        for (i, m) in servers.iter().enumerate() {
-                            ui.selectable_value(&mut s.server, i, &m.conn.label);
-                        }
-                    });
-                    kit::filter(ui, &mut s.filter, &t!("console-filter"), 140.);
-                });
-                ui.add_space(4.);
-                let methods = servers.get(s.server).and_then(|m| m.conn.methods()).unwrap_or_default();
-                egui::ScrollArea::vertical().max_height((foot - ui.cursor().top() - 2. * style::PAD).max(120.)).auto_shrink([false, false]).show(ui, |ui| {
-                    for m in methods.iter().filter(|m| kit::matches(&s.filter, &format!("{} {}", m.name, m.summary))) {
-                        let sel = s.method == m.name;
-                        let r = ui.add(egui::Button::selectable(sel, RichText::new(&m.name).monospace()).min_size(egui::vec2(ui.available_width(), 22.)));
-                        let r = r.on_hover_text(t!("console-method-hover", summary = &m.summary, scope = m.scope.name()));
-                        if r.clicked() {
-                            s.method = m.name.clone();
-                            s.params = template(&m.summary);
-                        }
-                    }
-                });
-            });
+    let methods = servers.iter().find(|m| m.conn.label == s.server).and_then(|m| m.conn.methods()).unwrap_or_default();
+    frame::pane(ui, frame::At::Left, "console-methods", 330., |ui| method_list(ui, s, &methods));
+    let names: Vec<_> = servers.iter().map(|m| (m.conn.label.clone(), m.conn.name().unwrap_or_else(|| m.conn.label.clone()))).collect();
+    let info = methods.iter().find(|m| m.name == s.method);
+    let params: Result<Value, String> = if s.params.trim().is_empty() { Ok(Value::Object(Default::default())) } else { serde_json::from_str(&s.params).map_err(|e| e.to_string()) };
+    let mut call = false;
+    frame::bar(ui, |ui| {
+        frame::choice(ui, "console-server", 220., &mut s.server, &names);
+        ui.label(RichText::new(&s.method).monospace());
+        if let Some(m) = info.filter(|m| m.scope > Scope::Read) {
+            ui.label(RichText::new(m.scope.name()).color(style::warn(ui.visuals())));
         }
-        Side::Right => {
-            let methods = servers.get(s.server).and_then(|m| m.conn.methods()).unwrap_or_default();
-            let info = methods.iter().find(|m| m.name == s.method).cloned();
-            widgets::card(ui, &t!("console-call"), |ui| {
-                widgets::form(ui, "console-call", |ui| {
-                    widgets::row(ui, &t!("console-method"), |ui| ui.add(widgets::text_edit(&mut s.method).font(egui::TextStyle::Monospace).desired_width(320.)));
-                });
-                if let Some(m) = &info {
-                    widgets::hint(ui, &t!("console-method-summary", summary = &m.summary, scope = m.scope.name()));
-                    if m.scope > Scope::Read {
-                        ui.label(RichText::new(t!("console-changes-server")).color(style::warn(ui.visuals())));
-                    }
-                }
-                ui.add_space(4.);
-                widgets::quiet(ui, t!("console-parameters"));
-                ui.add(egui::TextEdit::multiline(&mut s.params).font(egui::TextStyle::Monospace).desired_rows(6).desired_width(f32::INFINITY));
-                let parsed: Result<Value, String> = if s.params.trim().is_empty() { Ok(Value::Object(Default::default())) } else { serde_json::from_str(&s.params).map_err(|e| e.to_string()) };
-                if let Err(e) = &parsed {
-                    widgets::warning(ui, &t!("console-not-json", error = e));
-                }
-                ui.horizontal(|ui| {
-                    let can = parsed.is_ok() && !s.method.trim().is_empty() && s.waiting.is_none();
-                    if ui.add_enabled(can, widgets::primary_button(ui, &t!("console-call-button"), false)).clicked() {
-                        if let (Ok(p), Some(m)) = (parsed.clone(), servers.get_mut(s.server)) {
-                            let changes = info.as_ref().is_none_or(|i| i.scope > Scope::Read);
-                            let id = if changes { m.conn.change(t!("console-called", method = s.method.trim()), s.method.trim(), p) } else { m.conn.ask(s.method.trim(), p) };
-                            s.waiting = Some((m.conn.label.clone(), id));
-                            s.history.push((m.conn.label.clone(), s.method.trim().to_string(), s.params.clone()));
-                        }
-                    }
-                    if s.waiting.is_some() {
-                        ui.spinner();
-                    }
-                });
-            });
-            widgets::card(ui, &t!("console-answer"), |ui| match &s.answer {
-                None => {}
-                Some(Ok(text)) => {
-                    if ui.small_button(t!("console-copy")).clicked() {
-                        ui.ctx().copy_text(text.clone());
-                    }
-                    egui::ScrollArea::vertical().max_height(320.).show(ui, |ui| {
-                        ui.add(egui::Label::new(RichText::new(text).monospace()).selectable(true));
-                    });
-                }
-                Some(Err(e)) => widgets::warning(ui, e),
-            });
-            if !s.history.is_empty() {
-                widgets::card(ui, &t!("console-recent"), |ui| {
-                    let mut again = None;
-                    for (i, (srv, m, p)) in s.history.iter().enumerate().rev().take(8) {
-                        if ui.link(t!("console-recent-call", server = srv, method = m, params = p.replace('\n', " "))).clicked() {
-                            again = Some(i);
-                        }
-                    }
-                    if let Some((_, m, p)) = again.and_then(|i| s.history.get(i)).cloned() {
-                        s.method = m;
-                        s.params = p;
-                    }
-                });
+        frame::right(ui, |ui| {
+            let can = params.is_ok() && !s.method.is_empty() && s.waiting.is_none();
+            call = ui.add_enabled(can, egui::Button::new(t!("console-call-button"))).clicked();
+            if s.waiting.is_some() {
+                ui.spinner();
             }
+        });
+    });
+    if let (true, Ok(p), Some(m)) = (call, params.clone(), servers.iter_mut().find(|m| m.conn.label == s.server)) {
+        let reads = info.is_some_and(|i| i.scope == Scope::Read);
+        let id = if reads { m.conn.ask(&s.method, p) } else { m.conn.change(t!("console-called", method = &s.method), &s.method, p) };
+        s.waiting = Some(Waiting { server: s.server.clone(), id, since: Instant::now() });
+        s.recent.insert(0, Call { time: crate::fleet::now_unix(), server: s.server.clone(), method: s.method.clone(), params: s.params.clone() });
+        s.recent.truncate(RECENT);
+    }
+    if !s.recent.is_empty() {
+        frame::pane(ui, frame::At::Bottom, "console-recent", 150., |ui| recent(ui, s, &names));
+    }
+    frame::band(ui, &t!("console-parameters"), |ui| {
+        if let Some(m) = info {
+            ui.add(egui::Label::new(RichText::new(&m.summary).color(style::secondary(ui.visuals()))).truncate()).on_hover_text(&m.summary);
         }
     });
+    frame::padded(ui, |ui| {
+        ui.add(egui::TextEdit::multiline(&mut s.params).font(egui::TextStyle::Monospace).desired_rows(5).desired_width(f32::INFINITY));
+        if let Err(e) = &params {
+            widgets::warning(ui, &t!("console-not-json", error = e));
+        }
+    });
+    frame::band(ui, &t!("console-answer"), |ui| {
+        if s.answer.is_some() {
+            widgets::quiet(ui, t!("console-took", ms = s.took.to_string()));
+        }
+        frame::right(ui, |ui| {
+            let text = s.answer.as_ref().and_then(|a| a.as_ref().ok());
+            if ui.add_enabled(text.is_some(), egui::Button::new(t!("console-copy"))).clicked() {
+                ui.ctx().copy_text(text.cloned().unwrap_or_default());
+            }
+        });
+    });
+    match &s.answer {
+        None => {}
+        Some(Ok(text)) => super::rbs::report(ui, "console-answer", text),
+        Some(Err(e)) => frame::padded(ui, |ui| widgets::warning(ui, e)),
+    }
+}
+
+fn method_list(ui: &mut egui::Ui, s: &mut State, methods: &[MethodInfo]) {
+    frame::bar(ui, |ui| {
+        let width = ui.available_width();
+        kit::filter(ui, &mut s.filter, &t!("console-col-method"), width);
+    });
+    let rows: Vec<&MethodInfo> = methods.iter().filter(|m| kit::matches(&s.filter, &m.name) || kit::matches(&s.filter, &m.summary)).collect();
+    let selected = rows.iter().position(|m| m.name == s.method);
+    let columns = [Col::rest(t!("console-col-method")), Col::new(t!("console-col-scope"), 74.)];
+    let clicked = Grid::new("console-methods", &columns).selected(selected).show(ui, rows.len(), |r, c, ui| {
+        let Some(m) = rows.get(r) else { return };
+        match c {
+            0 => drop(ui.label(RichText::new(&m.name).monospace()).on_hover_text(&m.summary)),
+            _ if m.scope == Scope::Read => drop(widgets::quiet(ui, m.scope.name())),
+            _ => drop(ui.label(m.scope.name())),
+        }
+    });
+    if let Some(m) = clicked.row.and_then(|r| rows.get(r)) {
+        s.method.clone_from(&m.name);
+        s.params = template(&m.summary);
+    }
+}
+
+/// The calls made, the last first; one clicked is filled in again.
+fn recent(ui: &mut egui::Ui, s: &mut State, names: &[(String, String)]) {
+    frame::band(ui, &t!("console-recent"), |_| {});
+    let columns = [Col::new(t!("console-col-time"), 80.), Col::new(t!("console-col-server"), 210.), Col::new(t!("console-col-method"), 200.), Col::rest(t!("console-parameters"))];
+    let clicked = Grid::new("console-recent", &columns).show(ui, s.recent.len(), |r, c, ui| {
+        let Some(x) = s.recent.get(r) else { return };
+        match c {
+            0 => drop(ui.label(kit::clock(x.time))),
+            1 => drop(ui.label(names.iter().find(|(l, _)| *l == x.server).map_or(&x.server, |(_, n)| n))),
+            2 => drop(ui.label(RichText::new(&x.method).monospace())),
+            _ => drop(ui.label(RichText::new(x.params.split_whitespace().collect::<Vec<_>>().join(" ")).monospace())),
+        }
+    });
+    if let Some(x) = clicked.row.and_then(|r| s.recent.get(r)) {
+        s.server.clone_from(&x.server);
+        s.method.clone_from(&x.method);
+        s.params.clone_from(&x.params);
+    }
 }
 
 /// A starting point for a method's parameters, from the `{a, b?}` its

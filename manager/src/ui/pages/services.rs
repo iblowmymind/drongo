@@ -253,20 +253,3 @@ pub fn title(ui: &mut egui::Ui, here: &mut Here, acronym: &str, title: &str, rig
         |ui| frame::right(ui, |ui| right(ui, &mut here.borrow_mut())),
     );
 }
-
-/// A service page's title, with the switch that starts and stops the
-/// service to its left.
-pub fn header(ui: &mut egui::Ui, here: &mut Here, acronym: &str, title: &str, note: &str, right: impl FnOnce(&mut egui::Ui, &mut Here)) {
-    let service = here.snap.service(acronym).cloned();
-    ui.horizontal(|ui| {
-        if let Some(s) = &service {
-            start_stop(ui, here, s);
-            ui.add_space(4.);
-        }
-        ui.label(RichText::new(title).heading().color(ui.visuals().strong_text_color()));
-        ui.add_space(8.);
-        widgets::quiet(ui, note);
-        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| right(ui, here));
-    });
-    ui.add_space(8.);
-}

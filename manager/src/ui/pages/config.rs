@@ -1,20 +1,20 @@
-//! The server's profile: a list of its sections, and the entries of the
-//! one chosen, each with an editor fitting its kind, checked before it is sent; changes are applied together.
+//! The server's profile: a panel for each of its sections, each entry with
+//! an editor fitting its kind, checked before it is sent; changes are
+//! applied together.
 
-use super::super::kit::{self, Fetch, Here};
-use super::super::{style, widgets};
+use super::super::kit::{Fetch, Here};
+use super::super::{frame, style, widgets};
 use crate::model::{Kind, ProfileEntry};
 use eframe::egui::{self, RichText};
 use serde_json::json;
 use std::collections::BTreeMap;
+use std::time::Duration;
 
 #[derive(Default)]
 pub struct State {
     profile: Fetch<Vec<ProfileEntry>>,
     /// Edited values, by (section, entry).
     edits: BTreeMap<(String, String), String>,
-    filter: String,
-    section: String,
 }
 
 /// Why a value does not fit its kind, if it does not.
@@ -35,98 +35,103 @@ pub fn check(kind: &Kind, v: &str) -> Option<String> {
     }
 }
 
-/// Whether an entry is on the page: it matches the filter, and it is not
-/// the processor number, which the server makes and nobody running it
-/// needs to see or change.
-pub fn shown(e: &ProfileEntry, filter: &str) -> bool {
-    e.kind != Kind::Processor && kit::matches(filter, &format!("{} {} {}", e.section, e.entry, e.value))
+/// Whether an entry is on the page: the processor number is not, which the
+/// server makes and nobody running it needs to see or change.
+pub fn shown(e: &ProfileEntry) -> bool {
+    e.kind != Kind::Processor
+}
+
+type Section<'a> = (&'a str, Vec<&'a ProfileEntry>);
+
+/// The sections in the profile's own order, down two columns about as long
+/// as each other.
+fn columns(entries: &[ProfileEntry]) -> [Vec<Section<'_>>; 2] {
+    let mut sections: Vec<Section> = Vec::new();
+    for e in entries.iter().filter(|e| shown(e)) {
+        match sections.iter_mut().find(|(name, _)| *name == e.section) {
+            Some((_, list)) => list.push(e),
+            None => sections.push((&e.section, vec![e])),
+        }
+    }
+    let mut out = [Vec::new(), Vec::new()];
+    let mut long = [0, 0];
+    for s in sections {
+        let n = usize::from(long[1] < long[0]);
+        // A title takes about as much as two entries.
+        if let (Some(l), Some(c)) = (long.get_mut(n), out.get_mut(n)) {
+            *l += s.1.len() + 2;
+            c.push(s);
+        }
+    }
+    out
 }
 
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
-    if st.profile.poll(here.conn) {
-        st.edits.clear();
+    // What is being edited stays put under it.
+    if st.edits.is_empty() && here.settled() {
+        st.profile.keep_fresh(here.conn, "profile.get", json!({}), Duration::from_secs(15));
+    } else {
+        st.profile.poll(here.conn);
     }
-    if st.profile.value.is_none() && !st.profile.loading() {
-        st.profile.request(here.conn, "profile.get", json!({}));
-    }
+    let entries = st.profile.ok().cloned().unwrap_or_default();
     let changed = st.edits.len();
-    let problems: Vec<String> = st
-        .profile
-        .ok()
-        .map(|entries| entries.iter().filter_map(|e| st.edits.get(&(e.section.clone(), e.entry.clone())).and_then(|v| check(&e.kind, v)).map(|p| t!("config-problem", entry = &e.entry, problem = p))).collect())
-        .unwrap_or_default();
-    let note = if changed > 0 { t!("config-unsaved", count = changed) } else { String::new() };
-    kit::header(ui, &t!("config-title"), &note, |ui| {
-        let can = changed > 0 && problems.is_empty();
-        let apply = ui.add_enabled_ui(can, |ui| here.primary(ui, "profile.set", &t!("config-apply"), false)).inner;
-        if apply && can {
-            for ((section, entry), value) in std::mem::take(&mut st.edits) {
-                here.change(t!("config-set-done", entry = &entry, value = &value), "profile.set", json!({"section": section, "entry": entry, "value": value}));
-            }
-            st.profile = Fetch::default();
-        }
-        if ui.add_enabled(changed > 0, egui::Button::new(t!("config-revert"))).clicked() {
-            st.edits.clear();
-        }
-        if ui.button(t!("config-reload")).clicked() {
-            st.profile.request(here.conn, "profile.get", json!({}));
-        }
-    });
-    for p in &problems {
-        widgets::warning(ui, p);
-    }
+    let fits = entries.iter().all(|e| st.edits.get(&(e.section.clone(), e.entry.clone())).is_none_or(|v| check(&e.kind, v).is_none()));
     let may = here.may("profile.set");
-    let Some(entries) = st.profile.show(ui).cloned() else { return };
-    let entries: Vec<&ProfileEntry> = entries.iter().filter(|e| shown(e, &st.filter)).collect();
-    // The sections in the profile's own order.
-    let mut sections: Vec<&str> = Vec::new();
-    for e in &entries {
-        if !sections.contains(&e.section.as_str()) {
-            sections.push(&e.section);
-        }
-    }
-    let mut current = sections.iter().position(|s| *s == st.section).unwrap_or(0);
-    kit::split(ui, 0.24, |ui, side| match side {
-        kit::Side::Left => widgets::card(ui, "", |ui| {
-            let width = ui.available_width();
-            kit::filter(ui, &mut st.filter, &t!("config-filter"), width);
-            ui.add_space(4.);
-            let titles: Vec<String> = sections.iter().map(|s| if st.edits.keys().any(|(section, _)| section == s) { t!("config-edited-entry", entry = *s) } else { (*s).to_string() }).collect();
-            let rows: Vec<(usize, &str)> = titles.iter().map(String::as_str).enumerate().collect();
-            egui::ScrollArea::vertical().max_height((ui.available_height() - 16.).max(120.)).auto_shrink([false, true]).show(ui, |ui| {
-                if widgets::nav(ui, &rows, &mut current, true) {
-                    st.section = sections.get(current).map(|s| (*s).to_string()).unwrap_or_default();
+    frame::title(ui, &t!("config-title"), |ui| {
+        frame::right(ui, |ui| {
+            let apply = ui.add_enabled_ui(changed > 0 && fits, |ui| here.primary(ui, "profile.set", &t!("config-apply", count = changed), false)).inner;
+            if ui.add_enabled(changed > 0, egui::Button::new(t!("config-revert"))).clicked() {
+                st.edits.clear();
+            } else if apply {
+                for ((section, entry), value) in std::mem::take(&mut st.edits) {
+                    here.change(t!("config-set-done", entry = &entry, value = &value), "profile.set", json!({"section": section, "entry": entry, "value": value}));
                 }
-            });
-        }),
-        kit::Side::Right => {
-            widgets::page(ui, |ui| {
-                let Some(section) = sections.get(current) else {
-                    widgets::card(ui, "", |ui| widgets::hint(ui, &t!("config-none-match")));
-                    return;
-                };
-                widgets::card(ui, section, |ui| {
-                    widgets::form(ui, &format!("profile-{section}"), |ui| {
-                        for e in entries.iter().filter(|e| e.section == *section) {
-                            let edited = st.edits.contains_key(&(e.section.clone(), e.entry.clone()));
-                            let label = if edited { RichText::new(t!("config-edited-entry", entry = &e.entry)).color(style::accent(ui.visuals())) } else { RichText::new(&e.entry) };
-                            ui.label(label).on_hover_text(e.kind.hint());
-                            ui.horizontal(|ui| {
-                                ui.add_enabled_ui(may, |ui| entry(ui, e, &mut st.edits));
-                                if !e.default.is_empty() && e.value != e.default {
-                                    widgets::quiet(ui, RichText::new(t!("config-default", value = &e.default)).small());
-                                }
-                            });
-                            ui.end_row();
-                        }
+                st.profile.expire();
+            }
+        });
+    });
+    if changed > 0 {
+        here.status.push(t!("config-unsaved", count = changed));
+    }
+    if st.profile.ok().is_none() {
+        frame::padded(ui, |ui| {
+            st.profile.show(ui);
+        });
+        return;
+    }
+    let columns = columns(&entries);
+    frame::panels(ui, |ui| {
+        frame::row_of(ui, columns.len(), |ui, n| {
+            ui.spacing_mut().item_spacing.y = 10.;
+            for (section, list) in columns.get(n).into_iter().flatten() {
+                frame::panel(ui, section, |ui| drop(widgets::quiet(ui, t!("config-default"))), |ui| {
+                    frame::padded(ui, |ui| {
+                        widgets::form(ui, &format!("profile-{section}"), |ui| {
+                            for e in list {
+                                row(ui, e, may, &mut st.edits);
+                            }
+                        });
                     });
-                    if !may {
-                        widgets::hint(ui, &t!("config-cant-change"));
-                    }
                 });
-            });
+            }
+        });
+    });
+}
+
+/// An entry: its name, its editor, and at the right what it was or, when
+/// it is another, its default.
+fn row(ui: &mut egui::Ui, e: &ProfileEntry, may: bool, edits: &mut BTreeMap<(String, String), String>) {
+    let edited = edits.contains_key(&(e.section.clone(), e.entry.clone()));
+    let name = if edited { widgets::strong(ui, &e.entry).color(style::accent(ui.visuals())) } else { RichText::new(&e.entry) };
+    ui.label(name).on_hover_text(e.kind.hint());
+    ui.horizontal(|ui| {
+        ui.add_enabled_ui(may, |ui| entry(ui, e, edits));
+        let beside = if edited { Some(t!("config-was", value = &e.value)) } else { Some(e.default.clone()).filter(|d| !d.is_empty() && *d != e.value) };
+        if let Some(text) = beside {
+            frame::right(ui, |ui| ui.add(egui::Label::new(RichText::new(text).color(style::secondary(ui.visuals()))).truncate()));
         }
     });
+    ui.end_row();
 }
 
 fn entry(ui: &mut egui::Ui, e: &ProfileEntry, edits: &mut BTreeMap<(String, String), String>) {
@@ -134,14 +139,14 @@ fn entry(ui: &mut egui::Ui, e: &ProfileEntry, edits: &mut BTreeMap<(String, Stri
     let mut v = edits.get(&key).cloned().unwrap_or_else(|| e.value.clone());
     match &e.kind {
         Kind::Choice { choices } => {
-            egui::ComboBox::from_id_salt(("choice", &e.section, &e.entry)).selected_text(v.clone()).width(240.).show_ui(ui, |ui| {
+            egui::ComboBox::from_id_salt(("choice", &e.section, &e.entry)).selected_text(v.clone()).width(200.).show_ui(ui, |ui| {
                 for c in choices {
                     ui.selectable_value(&mut v, c.clone(), c);
                 }
             });
         }
         Kind::Number { .. } | Kind::Text | Kind::Name | Kind::Address | Kind::Processor | Kind::Offset | Kind::Zone => {
-            let width = if matches!(e.kind, Kind::Number { .. }) { 100. } else { 260. };
+            let width = if matches!(e.kind, Kind::Number { .. }) { 100. } else { 200. };
             ui.add(widgets::text_edit(&mut v).desired_width(width)).on_hover_text(e.kind.hint());
             if let Some(p) = Some(&v).filter(|v| **v != e.value).and_then(|v| check(&e.kind, v)) {
                 ui.label(RichText::new(p).small().color(style::error(ui.visuals())));
@@ -159,12 +164,25 @@ fn entry(ui: &mut egui::Ui, e: &ProfileEntry, edits: &mut BTreeMap<(String, Stri
 mod tests {
     use super::*;
 
+    fn an(section: &str, entry: &str, kind: Kind) -> ProfileEntry {
+        ProfileEntry { section: section.into(), entry: entry.into(), value: "1".into(), default: String::new(), kind }
+    }
+
     #[test]
     fn the_processor_number_is_never_on_the_page() {
-        let entry = |name: &str, kind: Kind| ProfileEntry { section: "Server".into(), entry: name.into(), value: "1".into(), default: String::new(), kind };
-        assert!(!shown(&entry("Processor Number", Kind::Processor), ""));
-        assert!(shown(&entry("Network Number", Kind::Number { min: 1, max: 9 }), ""));
-        assert!(!shown(&entry("Network Number", Kind::Number { min: 1, max: 9 }), "printer"), "the filter still applies");
+        let entries = [an("Server", "Processor Number", Kind::Processor), an("Server", "Network Number", Kind::Number { min: 1, max: 9 })];
+        let [left, right] = columns(&entries);
+        let names: Vec<&str> = left.iter().chain(&right).flat_map(|(_, l)| l.iter().map(|e| e.entry.as_str())).collect();
+        assert_eq!(names, ["Network Number"]);
+    }
+
+    #[test]
+    fn sections_keep_their_order_and_fill_the_shorter_column() {
+        let mut entries = vec![an("Server", "a", Kind::Text), an("Server", "b", Kind::Text), an("Server", "c", Kind::Text)];
+        entries.extend([an("Network", "d", Kind::Text), an("Time", "e", Kind::Text), an("Pup", "f", Kind::Text)]);
+        let names = |c: &Vec<Section>| c.iter().map(|(s, _)| s.to_string()).collect::<Vec<_>>();
+        let [left, right] = columns(&entries);
+        assert_eq!((names(&left), names(&right)), (vec!["Server".to_string(), "Pup".into()], vec!["Network".to_string(), "Time".into()]));
     }
 
     #[test]

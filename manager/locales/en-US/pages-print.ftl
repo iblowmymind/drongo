@@ -1,24 +1,10 @@
 ## The Print Service page (src/ui/pages/print.rs).
 
 print-title = Print Service
-# The figures at the top.
-print-printers = Printers
-print-printers-stopped = { $count } stopped
-print-queued = Queued
-# Documents printed since the server started.
-print-printed = Printed since start
 print-fonts = Fonts
-print-tab-printers = Printers & Queue
-print-tab-fonts = Fonts ({ $count })
 print-add-printer = Add Printer…
-print-no-printers = No printers yet
-print-no-printers-hint = Workstations print to a printer of this server, and each printer saves what it prints as PDF. Add one with Add Printer, named as workstations should see it.
 
 ## A printer's queuing and printing switches.
-# $by is who stopped it.
-print-switch-stopped-by = Stopped by { $by }
-# $by is who stopped it, $reason the reason they gave.
-print-switch-stopped-by-because = Stopped by { $by }: { $reason }
 
 ## A printer's card.
 print-delete-printer = Delete Printer…
@@ -26,17 +12,11 @@ print-delete-printer-title = Delete Printer
 print-delete-printer-text = Delete the printer { $name }, its queue, history and fonts? This cannot be undone.
 print-delete-printer-button = Delete
 print-deleted-printer = Deleted printer { $name }
-print-row-queuing = Queuing
-print-row-printing = Printing
-# Under a printer's name in the list.
-print-documents-waiting = { $count } waiting
-print-row-paper = Paper
 print-paper-letter = Letter
 print-paper-legal = Legal
 print-paper-a4 = A4
 # $paper is the paper's label (Letter, Legal, A4).
 print-set-paper = Set { $name } to { $paper } paper
-print-row-printer = Printer
 # $model is the printer model's description, as "4045 Laser CP".
 print-set-model = Set { $name } to print on the { $model }
 print-row-substitution = Font substitution
@@ -48,13 +28,8 @@ print-started-printing = Started printing on { $name }
 print-started-queuing = Started queuing on { $name }
 
 ## A printer's documents.
-# $printer is the printer's name.
-print-documents-on = Documents on { $printer }
 print-tab-queue = Queue
 print-tab-history = History
-print-filter-hint = Filter by document or sender
-print-queue-empty = Nothing is waiting.
-print-history-empty = No documents printed yet.
 # The column of document numbers.
 print-col-number = #
 print-col-document = Document
@@ -68,13 +43,11 @@ print-cancel-document = Cancel Document
 print-cancel-document-text = Cancel document { $id } ({ $name }) from { $sender }?
 print-canceled-document = Canceled document { $id }
 print-save-pdf = Save PDF
-print-fetching-pdf = Fetching the PDF…
 # $path is where the PDF was saved.
 print-saved-pdf = Saved { $path }
 
 ## A printer's Interpress fonts.
 print-font-filter = Filter fonts
-print-no-font-matches = No font matches.
 print-install-fonts = Install Fonts…
 # The file picker's title.
 print-install-fonts-title = Install Fonts
@@ -86,25 +59,19 @@ print-installed-fonts = { $count ->
     [one] Installed { $count } font.
    *[other] Installed { $count } fonts.
 }
-print-no-fonts = No fonts installed yet.
 print-col-font = Font
 print-col-size = Size
 
 ## Add Printer.
 print-add-printer-title = Add Printer
 print-add-printer-name = Name
-# An example printer name.
-print-add-printer-name-hint = Raven
 print-add-printer-button = Add
 print-added-printer = Added printer { $name }
 
 ## Stopping a printer's printing or queuing.
 print-stop-printing-title = Stop Printing
 print-stop-queuing-title = Stop Queuing
-print-stop-printing-hint = Documents keep queuing but none print until printing starts again.
-print-stop-queuing-hint = New documents are refused until queuing starts again; those queued still print.
 print-stop-reason = Reason
-print-stop-reason-hint = shown to users and operators
 print-stop-button = Stop
 print-stopped-printing = Stopped printing on { $name }
 print-stopped-queuing = Stopped queuing on { $name }
@@ -126,3 +93,34 @@ print-action-none = None
 # Buttons under the History, for the chosen document.
 print-print = Print
 print-print-dialog = Print Dialog
+
+## The table of printers, and the status bar.
+print-col-printer = Printer
+print-col-printing = Printing
+print-col-queuing = Queuing
+print-col-waiting = Waiting
+# When the first document waiting was submitted.
+print-col-oldest = Oldest
+print-col-type = Type
+print-col-paper = Paper
+print-col-condition = Condition
+print-tab-settings = Settings
+print-printing-stopped = Printing stopped by { $by }
+print-printing-stopped-because = Printing stopped by { $by }: { $reason }
+print-queuing-stopped = Queuing stopped by { $by }
+print-queuing-stopped-because = Queuing stopped by { $by }: { $reason }
+print-start-printing = Start Printing
+print-start-queuing = Start Queuing
+print-stop-printing-ask = Stop Printing…
+print-stop-queuing-ask = Stop Queuing…
+print-cancel-ask = Cancel Document…
+# A document's status and what the server says of it.
+print-status-because = { $status }: { $message }
+print-status-printers = { $count ->
+    [one] { $count } printer
+   *[other] { $count } printers
+}, { $stopped } stopped
+print-status-waiting = { $count ->
+    [one] { $count } document waiting
+   *[other] { $count } documents waiting
+}

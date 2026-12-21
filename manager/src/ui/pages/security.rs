@@ -2,7 +2,8 @@
 //! scope), the token in use, and what each scope allows.
 
 use super::super::kit::{self, Fetch, Here, Sort};
-use super::super::{style, widgets};
+use super::super::grid::{Col, Grid};
+use super::super::{frame, style, widgets};
 use crate::model::{Scope, Token};
 use eframe::egui::{self, RichText};
 use serde_json::{json, Value};
@@ -23,6 +24,10 @@ pub struct State {
     sort: Sort,
     dialog: Dialog,
     filter: String,
+    scope: Option<Scope>,
+    selected: Option<String>,
+    /// Read the tokens again once the change asked for is made.
+    reread: bool,
 }
 
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
@@ -37,61 +42,87 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         }
     }
     let who = here.snap.whoami.clone();
-    kit::header(ui, &t!("security-title"), "", |ui| {
-        if here.primary(ui, "tokens.create", &t!("security-new-token-button"), false) {
-            st.dialog = Dialog::Create { name: String::new(), scope: Some(Scope::Read) };
+    frame::title(ui, &t!("security-title"), |ui| {
+        frame::right(ui, |ui| {
+            if here.button(ui, "tokens.create", &t!("security-new-token-button")) {
+                st.dialog = Dialog::Create { name: String::new(), scope: None };
+            }
+        });
+    });
+    let mut facts: Vec<(String, String)> = who.iter().map(|w| (t!("security-signed-in-as"), t!("security-signed-in-as-value", name = &w.name, scope = w.scope.name()))).collect();
+    facts.push((t!("security-address-label"), here.conn.endpoint.address.clone()));
+    frame::facts(ui, &facts, |ui| {
+        if !here.conn.endpoint.is_here() {
+            let amber = style::warn(ui.visuals());
+            ui.label(widgets::strong(ui, t!("security-unencrypted")).color(amber)).on_hover_text(t!("security-unencrypted-hint"));
+            kit::lamp(ui, Some(style::amber(ui.visuals())));
         }
     });
-    widgets::page(ui, |ui| {
-        widgets::card(ui, &t!("security-connection-title"), |ui| {
-            widgets::form(ui, "whoami", |ui| {
-                widgets::row(ui, &t!("security-token-label"), |ui| ui.label(who.as_ref().map_or("—", |w| w.name.as_str())));
-                widgets::row(ui, &t!("security-scope-label"), |ui| ui.label(who.as_ref().map_or_else(|| "—".to_string(), |w| w.scope.name().to_string())));
-                widgets::row(ui, &t!("security-address-label"), |ui| ui.label(&here.conn.endpoint.address));
-            });
-            if !here.conn.endpoint.is_here() {
-                ui.label(RichText::new(t!("security-unencrypted")).color(style::warn(ui.visuals())));
+    tokens(ui, here, st, &who.map(|w| w.name).unwrap_or_default());
+    dialogs(ui.ctx(), here, st);
+}
+
+/// The tokens there are; `me` is the one this connection uses.
+fn tokens(ui: &mut egui::Ui, here: &mut Here, st: &mut State, me: &str) {
+    if !here.may("tokens.list") {
+        return frame::padded(ui, |ui| kit::unavailable(ui, kit::Subject::Tokens, here.allowed("tokens.list")));
+    }
+    if st.reread && here.settled() {
+        st.reread = false;
+        st.tokens.expire();
+    }
+    st.tokens.keep_fresh(here.conn, "tokens.list", json!({}), Duration::from_secs(15));
+    let chosen = st.selected.clone().filter(|n| n != me && st.tokens.ok().is_some_and(|l| l.iter().any(|t| t.name == *n)));
+    frame::bar(ui, |ui| {
+        ui.add_enabled_ui(chosen.is_some(), |ui| {
+            let pressed = here.button(ui, "tokens.delete", &t!("security-revoke-button"));
+            if let Some(name) = chosen.as_ref().filter(|_| pressed) {
+                here.confirm(&t!("security-revoke-title"), t!("security-revoke-text", name = name), &t!("security-revoke-confirm"), true, t!("security-revoked", name = name), vec![("tokens.delete", json!({"name": name}))]);
+                st.reread = true;
             }
         });
-        widgets::card(ui, &t!("security-tokens-title"), |ui| {
-            if !here.may("tokens.list") {
-                kit::unavailable(ui, kit::Subject::Tokens, here.allowed("tokens.list"));
-                return;
-            }
-            st.tokens.keep_fresh(here.conn, "tokens.list", json!({}), Duration::from_secs(15));
-            kit::filter(ui, &mut st.filter, &t!("security-filter-tokens"), 220.);
-            let Some(list) = st.tokens.show(ui).cloned() else { return };
-            let mut rows: Vec<&Token> = list.iter().filter(|t| kit::matches(&st.filter, &t.name)).collect();
-            st.sort.apply(&mut rows, |t, c| match c {
-                0 => kit::text_key(&t.name),
-                1 => kit::SortKey::Number(t.scope as u8 as f64),
-                2 => kit::SortKey::Number(t.created as f64),
-                _ => kit::SortKey::Number(t.last_used.unwrap_or(0) as f64),
-            });
-            let now = here.snap.info.now;
-            let me = who.as_ref().map(|w| w.name.clone()).unwrap_or_default();
-            let mut delete = None;
-            kit::table(ui, "tokens", &[&t!("security-name-header"), &t!("security-scope-header"), &t!("security-made-header"), &t!("security-last-used-header"), ""], Some(&mut st.sort), rows.len(), None, 300., |r, c, ui| {
-                let Some(t) = rows.get(r) else { return };
-                match c {
-                    0 => drop(ui.label(if t.name == me { t!("security-token-this-one", name = t.name) } else { t.name.clone() })),
-                    1 => drop(ui.label(t.scope.name())),
-                    2 => drop(ui.label(kit::stamp(t.created))),
-                    3 => drop(ui.label(t.last_used.map_or_else(|| t!("security-never-used"), |u| kit::ago(u, now)))),
-                    _ => {
-                        if t.name != me && ui.small_button(t!("security-revoke-button")).clicked() {
-                            delete = Some(t.name.clone());
-                        }
-                    }
-                }
-            });
-            if let Some(name) = delete {
-                here.confirm(&t!("security-revoke-title"), t!("security-revoke-text", name = name), &t!("security-revoke-confirm"), true, t!("security-revoked", name = name), vec![("tokens.delete", json!({"name": name}))]);
-                st.tokens = Fetch::default();
-            }
+        frame::right(ui, |ui| {
+            let mut scopes = vec![(None, t!("security-all-scopes"))];
+            scopes.extend(Scope::ALL.map(|s| (Some(s), s.name().to_string())));
+            frame::choice(ui, "scope", 100., &mut st.scope, &scopes);
+            kit::filter(ui, &mut st.filter, &t!("security-token-label"), 200.);
         });
     });
-    dialogs(ui.ctx(), here, st);
+    let Some(list) = st.tokens.show(ui) else { return };
+    here.status.push(t!("security-status", count = list.len()));
+    let mut rows: Vec<&Token> = list.iter().filter(|t| st.scope.is_none_or(|s| s == t.scope) && kit::matches(&st.filter, &t.name)).collect();
+    st.sort.apply(&mut rows, |t, c| match c {
+        0 => kit::text_key(&t.name),
+        1 => kit::SortKey::Number(f64::from(t.scope as u8)),
+        2 => kit::SortKey::Number(t.created as f64),
+        _ => kit::SortKey::Number(t.last_used.unwrap_or(0) as f64),
+    });
+    let columns = [
+        Col::rest(t!("security-token-label")),
+        Col::new(t!("security-scope-label"), 120.),
+        Col::new(t!("security-created-header"), 140.).right(),
+        Col::new(t!("security-last-used-header"), 140.).right(),
+        Col::new("", 150.),
+    ];
+    let selected = rows.iter().position(|t| Some(&t.name) == st.selected.as_ref());
+    let clicked = Grid::new("tokens", &columns).sort(&mut st.sort).selected(selected).show(ui, rows.len(), |r, c, ui| {
+        let Some(t) = rows.get(r) else { return };
+        match c {
+            0 => drop(ui.label(widgets::strong(ui, &t.name))),
+            1 if t.scope == Scope::Admin => drop(ui.label(widgets::strong(ui, t.scope.name()))),
+            1 => drop(ui.label(t.scope.name())),
+            2 => drop(ui.label(kit::moment(t.created))),
+            3 => match t.last_used {
+                Some(at) => drop(ui.label(kit::moment(at))),
+                None => drop(ui.label(RichText::new(t!("security-never-used")).color(style::warn(ui.visuals())))),
+            },
+            _ if t.name == me => drop(widgets::quiet(ui, t!("security-this-connection"))),
+            _ => {}
+        }
+    });
+    if let Some(t) = clicked.row.and_then(|r| rows.get(r)) {
+        st.selected = Some(t.name.clone());
+    }
 }
 
 fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
@@ -102,7 +133,7 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
         Dialog::Create { name, scope } => {
             widgets::dialog(&t!("security-new-token-title"), &mut open).show(ctx, |ui| {
                 widgets::form(ui, "tok", |ui| {
-                    widgets::row(ui, &t!("security-name-label"), |ui| ui.add(widgets::text_edit(name).hint_text(t!("security-name-hint")).desired_width(240.)));
+                    widgets::row(ui, &t!("security-name-label"), |ui| ui.add(widgets::text_edit(name).desired_width(240.)));
                     widgets::row(ui, &t!("security-scope-label"), |ui| {
                         ui.vertical(|ui| {
                             for s in Scope::ALL {

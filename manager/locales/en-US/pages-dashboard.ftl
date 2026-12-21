@@ -26,3 +26,8 @@ dashboard-column-sessions = Sessions
 dashboard-column-uptime = Uptime
 # The tooltip of a service's mark: its name, and its state or its alarm.
 dashboard-service-state = { $service }: { $state }
+
+# A server that does not answer, where its uptime would be.
+dashboard-unreachable = Unreachable
+dashboard-no-access = No access
+dashboard-not-set-up = Not set up

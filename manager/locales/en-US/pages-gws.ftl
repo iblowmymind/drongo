@@ -1,36 +1,25 @@
 ## The 850/860 Gateway Service page (src/ui/pages/gws.rs).
 
-gws-title = 850/860 Gateway
-gws-header-active = A word processor is connected
-gws-header-awaiting = Awaiting calls
-gws-tile-problems = Problems
+gws-title = 850/860 Gateway Service
 
 ## The configuration and the line.
 gws-config-title = Configuration
-gws-no-config = No configuration yet.
 gws-row-line = Line
 gws-line-idle = Idle
 gws-line-awaiting = Awaiting calls
-gws-line-active = Active
-gws-row-clerk = Mail clerk
+gws-line-active = A word processor is connected
+gws-row-clerk = Mail Clerk
 gws-row-duplex = Duplex
 gws-row-speed = Speed
-gws-row-address = Line address
-gws-add-config = Add Configuration…
-gws-edit-config = Edit Configuration…
-gws-delete-config = Delete Configuration
+gws-row-address = Line Address
 gws-delete-config-title = Delete Configuration
 gws-delete-config-text = Delete the gateway's configuration? It stops answering calls when it next starts.
 gws-delete-button = Delete
 gws-deleted-config = Deleted the gateway's configuration
-gws-add-config-title = Add Configuration
-gws-edit-config-title = Edit Configuration
 gws-address-placeholder = host:port
-gws-save-button = Save
 gws-saved-config = Saved the gateway's configuration
 
 ## Statistics, as List Configuration names them.
-gws-statistics-title = Statistics
 gws-col-statistic = Statistic
 gws-col-count = Count
 gws-stat-sessions = Sessions
@@ -65,3 +54,12 @@ gws-stat-create-failures = Create failures
 gws-stat-create-timeouts = Create timeouts
 gws-stat-unexpected-controls = Unexpected controls
 gws-stat-unexpected-behavior = Unexpected remote behavior
+
+gws-status = { $count ->
+    [one] { $count } session
+   *[other] { $count } sessions
+}
+gws-traffic = Traffic
+gws-line-errors = Line Errors
+gws-mail-failures = Mail Failures
+gws-delete-ask = Delete…

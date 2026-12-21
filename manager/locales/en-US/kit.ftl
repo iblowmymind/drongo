@@ -53,6 +53,10 @@ kit-unavailable-scope = { $subject ->
     [monitored] Your token can't see monitored servers. It needs { $scope } access.
     [terminal] Your token can't see the Interactive Terminal Service. It needs { $scope } access.
     [databases] Your token can't see Librarian databases. It needs { $scope } access.
+    [remote-batch] Your token can't see the Remote Batch Service. It needs { $scope } access.
+    [gateway] Your token can't see the 850/860 Gateway Service. It needs { $scope } access.
+    [monitoring] Your token can't see the Communications Monitoring Service. It needs { $scope } access.
+    [ar-systems] Your token can't see AR systems. It needs { $scope } access.
    *[other] Your token can't see this. It needs { $scope } access.
 }
 kit-unavailable-old = { $subject ->
@@ -73,6 +77,10 @@ kit-unavailable-old = { $subject ->
     [monitored] This server's Drongo is too old to show monitored servers.
     [terminal] This server's Drongo is too old to show the Interactive Terminal Service.
     [databases] This server's Drongo is too old to show Librarian databases.
+    [remote-batch] This server's Drongo is too old to show the Remote Batch Service.
+    [gateway] This server's Drongo is too old to show the 850/860 Gateway Service.
+    [monitoring] This server's Drongo is too old to show the Communications Monitoring Service.
+    [ar-systems] This server's Drongo is too old to show AR systems.
    *[other] This server's Drongo is too old to show this.
 }
 kit-unavailable-none = { $subject ->
@@ -93,6 +101,10 @@ kit-unavailable-none = { $subject ->
     [monitored] No monitored servers reported yet.
     [terminal] Nothing reported yet about the Interactive Terminal Service.
     [databases] No Librarian databases reported yet.
+    [remote-batch] Nothing reported yet about the Remote Batch Service.
+    [gateway] Nothing reported yet about the 850/860 Gateway Service.
+    [monitoring] Nothing reported yet about the Communications Monitoring Service.
+    [ar-systems] No AR systems reported yet.
    *[other] Nothing reported yet.
 }
 

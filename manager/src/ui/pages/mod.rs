@@ -219,12 +219,7 @@ pub struct Global {
 }
 
 pub fn show(ui: &mut egui::Ui, page: Page, here: &mut Here, s: &mut ServerPages) {
-    let full = matches!(page, Page::Overview | Page::Services | Page::Clearinghouse | Page::Files | Page::Boot | Page::Log);
-    if full {
-        draw(ui, page, here, s);
-    } else {
-        super::frame::padded(ui, |ui| draw(ui, page, here, s));
-    }
+    draw(ui, page, here, s);
 }
 
 fn draw(ui: &mut egui::Ui, page: Page, here: &mut Here, s: &mut ServerPages) {
@@ -255,24 +250,17 @@ fn draw(ui: &mut egui::Ui, page: Page, here: &mut Here, s: &mut ServerPages) {
 
 /// A server page before the first poll has answered.
 pub fn waiting(ui: &mut egui::Ui, conn: &Connection) {
-    super::kit::header(ui, &conn.label, &conn.endpoint.address, |_| {});
-    match conn.link() {
+    super::frame::title(ui, &conn.name().unwrap_or_else(|| conn.label.clone()), |_| {});
+    super::frame::padded(ui, |ui| match conn.link() {
         Link::Connecting => {
             ui.horizontal(|ui| {
                 ui.spinner();
                 widgets::quiet(ui, t!("pages-connecting"));
             });
         }
-        Link::NotSetUp => {
-            widgets::quiet(ui, t!("pages-not-set-up"));
-        }
-        l @ (Link::Online | Link::Unauthorized | Link::Unreachable(_)) => {
-            widgets::card(ui, &t!("pages-not-connected"), |ui| {
-                widgets::warning(ui, &l.text());
-                widgets::hint(ui, &t!("pages-not-connected-hint"));
-            });
-        }
-    }
+        Link::NotSetUp => drop(widgets::quiet(ui, t!("pages-not-set-up"))),
+        l @ (Link::Online | Link::Unauthorized | Link::Unreachable(_)) => widgets::warning(ui, &l.text()),
+    });
 }
 
 /// One place the Go To palette can take you.

@@ -108,8 +108,8 @@ impl Snapshot {
         }
         if let Some(c) = &self.circuits {
             put("irs.up", c.iter().filter(|c| matches!(c.status, CircuitState::Up { .. })).count() as f64);
-            put("irs.packets", c.iter().map(|c| (c.statistics.packets_sent + c.statistics.packets_received) as f64).sum());
-            put("irs.bytes", c.iter().map(|c| (c.statistics.bytes_sent + c.statistics.bytes_received) as f64).sum());
+            put("irs.sent", c.iter().map(|c| c.statistics.packets_sent as f64).sum());
+            put("irs.received", c.iter().map(|c| c.statistics.packets_received as f64).sum());
         }
         if let Some(r) = &self.routes {
             put("irs.routes", r.len() as f64);

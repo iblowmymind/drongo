@@ -1,8 +1,11 @@
-//! The External Communication Service: RS-232-C ports, how each is set
-//! up and where its line goes, and its traffic.
+//! The External Communication Service: its RS-232-C ports, how much went
+//! over each, and the chosen one's settings beside the traffic.  A port
+//! changes only while the service is stopped.
 
+use super::super::grid::{Col, Grid};
 use super::super::kit::{self, Here, Sort};
-use super::super::{style, widgets};
+use super::super::{frame, style, widgets};
+use super::services::Health;
 use crate::model::{Port, RunState};
 use eframe::egui;
 use serde_json::{json, Value};
@@ -60,13 +63,14 @@ fn speed_label(speed: &str) -> String {
     speed.strip_suffix(" bps").map_or_else(|| speed.to_string(), |rate| t!("ecs-speed-bps", rate = rate))
 }
 
-/// A port being edited.
-#[derive(Clone)]
+/// A port's settings as edited; a new one's start empty.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 struct Edit {
+    /// Its name on the server; None for a new one.
     was: Option<String>,
     name: String,
     description: String,
-    line: u16,
+    line: String,
     usage: String,
     data_bits: String,
     parity: String,
@@ -82,33 +86,12 @@ struct Edit {
 }
 
 impl Edit {
-    fn new(line: u16) -> Edit {
-        Edit {
-            was: None,
-            name: String::new(),
-            description: String::new(),
-            line,
-            usage: USES.first().copied().unwrap_or("").into(),
-            data_bits: "eight".into(),
-            parity: "none".into(),
-            stop_bits: "one".into(),
-            speed: "9600 bps".into(),
-            full_duplex: true,
-            flow: false,
-            dce: false,
-            autodialer: false,
-            access: String::new(),
-            auto_its: false,
-            host: String::new(),
-        }
-    }
-
     fn of(p: &Port) -> Edit {
         Edit {
             was: Some(p.name.clone()),
             name: p.name.split(':').next().unwrap_or(&p.name).into(),
             description: p.description.clone(),
-            line: p.line,
+            line: p.line.to_string(),
             usage: p.usage.clone(),
             data_bits: p.data_bits.clone(),
             parity: p.parity.clone(),
@@ -124,9 +107,18 @@ impl Edit {
         }
     }
 
+    fn line(&self) -> Option<u16> {
+        self.line.trim().parse().ok().filter(|n| *n > 0)
+    }
+
+    /// Everything the server needs is given.
+    fn complete(&self) -> bool {
+        self.line().is_some() && [&self.name, &self.usage, &self.data_bits, &self.parity, &self.stop_bits, &self.speed].iter().all(|x| !x.trim().is_empty())
+    }
+
     fn json(&self) -> Value {
         json!({
-            "name": self.name.trim(), "description": self.description, "line": self.line, "use": self.usage,
+            "name": self.name.trim(), "description": self.description, "line": self.line(), "use": self.usage,
             "dataBits": self.data_bits, "parity": self.parity, "stopBits": self.stop_bits, "speed": self.speed,
             "fullDuplex": self.full_duplex, "flow": if self.flow { json!({"xon": 17, "xoff": 19}) } else { Value::Null },
             "dce": self.dce, "autodialer": self.autodialer, "access": self.access, "autoIts": self.auto_its, "host": self.host.trim(),
@@ -138,132 +130,179 @@ impl Edit {
 pub struct State {
     sort: Sort,
     selected: Option<String>,
-    edit: Option<Edit>,
+    /// The chosen port's settings.
+    edit: kit::Draft<Edit>,
+    adding: Option<Edit>,
 }
 
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
+    let service = here.snap.service("ECS").cloned();
+    let running = service.as_ref().is_some_and(|s| s.state == RunState::Started);
+    super::services::title(ui, here, "ECS", &t!("ecs-title"), |ui, here| {
+        ui.add_enabled_ui(!running, |ui| {
+            if here.button(ui, "ecs.port.put", &t!("ecs-add-port")) {
+                st.adding = Some(Edit::default());
+            }
+        })
+        .response
+        .on_disabled_hover_text(t!("ecs-stop-to-change"));
+    });
     let Some(ports) = here.snap.ports.clone() else {
-        super::services::header(ui, here, "ECS", &t!("ecs-title"), "", |_, _| {});
-        kit::unavailable(ui, kit::Subject::Ports, here.allowed("ecs.ports"));
+        frame::padded(ui, |ui| kit::unavailable(ui, kit::Subject::Ports, here.allowed("ecs.ports")));
         return;
     };
-    let running = here.snap.service("ECS").is_some_and(|s| s.state == RunState::Started);
-    let in_use: u64 = ports.iter().map(|p| p.statistics.in_use).sum();
-    super::services::header(ui, here, "ECS", &t!("ecs-title"), &if in_use > 0 { t!("ecs-header-in-use", count = in_use) } else { String::new() }, |ui, here| {
-        if ui.add_enabled(!running && here.may("ecs.port.put"), egui::Button::new(t!("ecs-add-port"))).on_disabled_hover_text(t!("ecs-stop-to-change")).clicked() {
-            let next = ports.iter().map(|p| p.line).max().unwrap_or(0).saturating_add(1);
-            st.edit = Some(Edit::new(next));
+    let in_use = ports.iter().filter(|p| p.statistics.in_use > 0).count();
+    here.status.push(t!("ecs-status", count = ports.len(), used = in_use));
+    if let Some(s) = service.filter(|_| !running) {
+        frame::bar(ui, |ui| Health::of(&s, false).show(ui));
+    }
+    let mut rows: Vec<&Port> = ports.iter().collect();
+    st.sort.apply(&mut rows, |p, c| match c {
+        0 => kit::SortKey::Number(f64::from(p.line)),
+        1 => kit::text_key(&p.name),
+        2 => kit::text_key(&p.usage),
+        3 => kit::text_key(&p.speed),
+        4 => kit::text_key(&p.host),
+        5 => kit::SortKey::Number(p.statistics.in_use as f64),
+        6 => kit::SortKey::Number(p.statistics.connections as f64),
+        7 => kit::SortKey::Number(p.statistics.denied as f64),
+        8 => kit::SortKey::Number(p.statistics.sent as f64),
+        _ => kit::SortKey::Number(p.statistics.received as f64),
+    });
+    if st.selected.as_ref().is_none_or(|n| !ports.iter().any(|p| p.name == *n)) {
+        st.selected = rows.first().map(|p| p.name.clone());
+    }
+    let selected = rows.iter().position(|p| Some(&p.name) == st.selected.as_ref());
+    if let Some(p) = selected.and_then(|i| rows.get(i)) {
+        frame::pane(ui, frame::At::Bottom, "port", 300., |ui| port_pane(ui, here, st, p, running));
+    }
+    let columns = [
+        Col::new(t!("ecs-col-line"), 58.).right(),
+        Col::new(t!("ecs-col-port"), 120.),
+        Col::rest(t!("ecs-col-use")),
+        Col::new(t!("ecs-col-settings"), 190.),
+        Col::new(t!("ecs-col-host"), 130.),
+        Col::new(t!("ecs-col-in-use"), 60.).right(),
+        Col::new(t!("ecs-col-connections"), 90.).right(),
+        Col::new(t!("ecs-col-denied"), 62.).right(),
+        Col::new(t!("ecs-col-sent"), 76.).right(),
+        Col::new(t!("ecs-col-received"), 76.).right(),
+    ];
+    let clicked = Grid::new("ports", &columns).sort(&mut st.sort).selected(selected).show(ui, rows.len(), |r, c, ui| {
+        let Some(p) = rows.get(r) else { return };
+        let s = &p.statistics;
+        match c {
+            0 => drop(ui.label(p.line.to_string())),
+            1 => drop(ui.label(widgets::strong(ui, short(&p.name))).on_hover_text(&p.name)),
+            2 => drop(ui.label(use_label(&p.usage)).on_hover_text(use_label(&p.usage))),
+            3 => drop(ui.label(t!("ecs-line-settings", speed = speed_label(&p.speed), bits = data_bits_label(&p.data_bits), parity = &p.parity))),
+            4 => drop(ui.label(&p.host)),
+            5 if s.in_use > 0 => drop(ui.label(widgets::strong(ui, kit::count(s.in_use as f64)))),
+            5 => {}
+            6 => drop(ui.label(kit::count(s.connections as f64))),
+            7 if s.denied > 0 => drop(ui.label(widgets::strong(ui, kit::count(s.denied as f64)).color(style::error(ui.visuals())))),
+            7 => {}
+            8 => drop(ui.label(kit::bytes(s.sent as f64))),
+            _ => drop(ui.label(kit::bytes(s.received as f64))),
         }
     });
-    widgets::page(ui, |ui| {
-        if running {
-            widgets::card(ui, "", |ui| {
-                widgets::hint(ui, &t!("ecs-running-hint"));
-            });
-        }
-        widgets::card(ui, &t!("ecs-ports"), |ui| {
-            let mut rows: Vec<&Port> = ports.iter().collect();
-            st.sort.apply(&mut rows, |p, c| match c {
-                0 => kit::SortKey::Number(f64::from(p.line)),
-                1 => kit::text_key(&p.name),
-                2 => kit::text_key(&p.usage),
-                3 => kit::text_key(&p.speed),
-                4 => kit::text_key(&p.host),
-                5 => kit::SortKey::Number(p.statistics.in_use as f64),
-                6 => kit::SortKey::Number(p.statistics.connections as f64),
-                _ => kit::SortKey::Number((p.statistics.sent + p.statistics.received) as f64),
-            });
-            if rows.is_empty() {
-                widgets::hint(ui, &t!("ecs-no-ports"));
-                return;
-            }
-            let selected = rows.iter().position(|p| Some(&p.name) == st.selected.as_ref());
-            let headers = [t!("ecs-col-line"), t!("ecs-col-port"), t!("ecs-col-use"), t!("ecs-col-speed"), t!("ecs-col-host"), t!("ecs-col-in-use"), t!("ecs-col-connections"), t!("ecs-col-traffic")];
-            let headers: Vec<&str> = headers.iter().map(String::as_str).collect();
-            let clicked = kit::table(ui, "ports", &headers, Some(&mut st.sort), rows.len(), selected, 280., |r, c, ui| {
-                let Some(p) = rows.get(r) else { return };
-                match c {
-                    0 => drop(ui.label(p.line.to_string())),
-                    1 => drop(ui.label(p.name.split(':').next().unwrap_or(&p.name)).on_hover_text(&p.description)),
-                    2 => drop(ui.label(use_label(&p.usage))),
-                    3 => {
-                        let parity = parity_label(&p.parity).chars().next().map_or_else(|| "n".to_string(), String::from);
-                        drop(ui.label(t!("ecs-line-settings", speed = speed_label(&p.speed), bits = data_bits_label(&p.data_bits), parity = parity, stop = stop_bits_label(&p.stop_bits))));
-                    }
-                    4 => drop(ui.label(if p.host.is_empty() { "—" } else { &p.host })),
-                    5 => kit::state(ui, (p.statistics.in_use > 0).then(|| style::ok(ui.visuals())), &if p.statistics.in_use > 0 { t!("ecs-in-use") } else { t!("ecs-idle") }),
-                    6 => drop(ui.label(t!("ecs-connections", connections = p.statistics.connections, denied = p.statistics.denied))),
-                    _ => drop(ui.label(t!("ecs-traffic", sent = kit::bytes(p.statistics.sent as f64), received = kit::bytes(p.statistics.received as f64)))),
-                }
-            });
-            if let Some(p) = clicked.and_then(|r| rows.get(r)) {
-                st.selected = Some(p.name.clone());
-            }
-            if let Some(p) = rows.iter().find(|p| Some(&p.name) == st.selected.as_ref()) {
-                ui.horizontal(|ui| {
-                    if ui.add_enabled(!running && here.may("ecs.port.put"), egui::Button::new(t!("ecs-edit-port"))).on_disabled_hover_text(t!("ecs-stop-to-change")).clicked() {
-                        st.edit = Some(Edit::of(p));
-                    }
-                    if ui.add_enabled(!running && here.may("ecs.port.delete"), widgets::primary_button(ui, &t!("ecs-delete-port"), true)).clicked() {
-                        here.confirm(&t!("ecs-delete-port"), t!("ecs-delete-port-text", name = p.name), &t!("ecs-delete-button"), true, t!("ecs-deleted-port", name = p.name), vec![("ecs.port.delete", json!({"name": p.name}))]);
-                    }
-                });
-            }
-        });
-        let since = crate::fleet::now_unix() - 3600;
-        widgets::card(ui, &t!("ecs-serial-traffic"), |ui| {
-            let series = here.conn.history(|h| h.rate("ecs.bytes", since));
-            let name = t!("ecs-graph-bytes");
-            kit::graph(ui, 80., &[(name.as_str(), series)], &|v| t!("ecs-bytes-per-second", bytes = kit::bytes(v)));
-        });
-    });
-    editor(ui.ctx(), here, st);
+    if let Some(p) = clicked.row.and_then(|r| rows.get(r)) {
+        st.selected = Some(p.name.clone());
+    }
+    add_dialog(ui.ctx(), here, st);
 }
 
-/// A setting picked from `list`, each shown by its label.
-fn choice(ui: &mut egui::Ui, id: &str, value: &mut String, list: &[&str], label: fn(&str) -> String) {
-    egui::ComboBox::from_id_salt(id).selected_text(label(value)).width(260.).show_ui(ui, |ui| {
-        for x in list {
-            ui.selectable_value(value, (*x).to_string(), label(x));
-        }
-    });
+fn short(name: &str) -> &str {
+    name.split(':').next().unwrap_or(name)
 }
 
-fn editor(ctx: &egui::Context, here: &mut Here, st: &mut State) {
-    let Some(e) = &mut st.edit else { return };
-    let mut open = true;
-    let mut close = false;
-    let title = if e.was.is_some() { t!("ecs-edit-port-title") } else { t!("ecs-add-port-title") };
-    widgets::dialog(&title, &mut open).default_width(480.).show(ctx, |ui| {
-        widgets::form(ui, "port", |ui| {
-            widgets::row(ui, &t!("ecs-row-name"), |ui| ui.add(widgets::text_edit(&mut e.name).desired_width(260.)));
-            widgets::row(ui, &t!("ecs-row-description"), |ui| ui.add(widgets::text_edit(&mut e.description).desired_width(260.)));
-            widgets::row(ui, &t!("ecs-row-line-number"), |ui| ui.add(egui::DragValue::new(&mut e.line).range(1..=u16::MAX)));
-            widgets::row(ui, &t!("ecs-row-use"), |ui| choice(ui, "use", &mut e.usage, USES, use_label));
-            widgets::row(ui, &t!("ecs-row-speed"), |ui| choice(ui, "speed", &mut e.speed, SPEEDS, speed_label));
-            widgets::row(ui, &t!("ecs-row-data-bits"), |ui| choice(ui, "bits", &mut e.data_bits, DATA_BITS, data_bits_label));
-            widgets::row(ui, &t!("ecs-row-parity"), |ui| choice(ui, "parity", &mut e.parity, PARITIES, parity_label));
-            widgets::row(ui, &t!("ecs-row-stop-bits"), |ui| choice(ui, "stop", &mut e.stop_bits, STOP_BITS, stop_bits_label));
+/// Send a port's settings.
+fn put(here: &mut Here, e: &Edit) {
+    let mut p = json!({"port": e.json()});
+    if let (Some(w), Some(o)) = (&e.was, p.as_object_mut()) {
+        o.insert("was".into(), json!(w));
+    }
+    here.change(t!("ecs-saved-port", name = e.name.trim()), "ecs.port.put", p);
+}
+
+/// The chosen port's settings, beside what goes over the lines.
+fn port_pane(ui: &mut egui::Ui, here: &mut Here, st: &mut State, p: &Port, running: bool) {
+    st.edit.follow(&p.name, Edit::of(p));
+    let may = !running && here.may("ecs.port.put");
+    let mut delete = false;
+    let save = frame::band(ui, &p.name, |ui| {
+        frame::right(ui, |ui| {
+            let complete = st.edit.now.complete();
+            let save = st.edit.buttons(ui, may && complete);
+            delete = here.button_when(ui, !running, "ecs.port.delete", &t!("ecs-delete-port-ask"));
+            if running {
+                widgets::quiet(ui, t!("ecs-stop-to-change"));
+            }
+            save
+        })
+    });
+    if delete {
+        here.confirm(&t!("ecs-delete-port"), t!("ecs-delete-port-text", name = p.name), &t!("ecs-delete-button"), true, t!("ecs-deleted-port", name = p.name), vec![("ecs.port.delete", json!({"name": p.name}))]);
+    }
+    if save {
+        put(here, &st.edit.now);
+    }
+    let room = (ui.available_width() * 0.64).max(420.);
+    frame::pane(ui, frame::At::Left, "port-form", room, |ui| {
+        egui::ScrollArea::vertical().id_salt("port-form").auto_shrink([false, false]).show(ui, |ui| {
+            frame::padded(ui, |ui| {
+                ui.add_enabled_ui(may, |ui| form(ui, "port", &mut st.edit.now));
+            });
+        });
+    });
+    let since = crate::fleet::now_unix() - 3600;
+    frame::padded(ui, |ui| super::trends::serial(ui, here.conn, since));
+}
+
+/// A port's settings, in two columns.
+fn form(ui: &mut egui::Ui, id: &str, e: &mut Edit) {
+    const WIDE: f32 = 200.;
+    frame::row_shares(ui, &[1.1, 1.], |ui, n| match n {
+        0 => widgets::form(ui, &format!("{id}-0"), |ui| {
+            let text = |ui: &mut egui::Ui, label: String, value: &mut String, hint: String| {
+                widgets::row(ui, &label, |ui| ui.add(widgets::text_edit(value).hint_text(hint).desired_width(WIDE)));
+            };
+            text(ui, t!("ecs-row-name"), &mut e.name, String::new());
+            text(ui, t!("ecs-row-description"), &mut e.description, String::new());
+            text(ui, t!("ecs-row-line-number"), &mut e.line, String::new());
+            widgets::row(ui, &t!("ecs-row-use"), |ui| frame::setting(ui, &format!("{id}-use"), WIDE, &mut e.usage, USES, use_label));
+            text(ui, t!("ecs-row-host"), &mut e.host, t!("ecs-host-hint"));
+            text(ui, t!("ecs-row-access"), &mut e.access, t!("ecs-access-hint"));
+        }),
+        _ => widgets::form(ui, &format!("{id}-1"), |ui| {
+            const WIDE: f32 = 130.;
+            widgets::row(ui, &t!("ecs-row-speed"), |ui| frame::setting(ui, &format!("{id}-speed"), WIDE, &mut e.speed, SPEEDS, speed_label));
+            widgets::row(ui, &t!("ecs-row-data-bits"), |ui| frame::setting(ui, &format!("{id}-bits"), WIDE, &mut e.data_bits, DATA_BITS, data_bits_label));
+            widgets::row(ui, &t!("ecs-row-parity"), |ui| frame::setting(ui, &format!("{id}-parity"), WIDE, &mut e.parity, PARITIES, parity_label));
+            widgets::row(ui, &t!("ecs-row-stop-bits"), |ui| frame::setting(ui, &format!("{id}-stop"), WIDE, &mut e.stop_bits, STOP_BITS, stop_bits_label));
             widgets::row(ui, &t!("ecs-row-line"), |ui| {
                 ui.checkbox(&mut e.full_duplex, t!("ecs-full-duplex"));
-                ui.checkbox(&mut e.flow, t!("ecs-xon-xoff"));
-                ui.checkbox(&mut e.dce, t!("ecs-dce"))
+                ui.checkbox(&mut e.flow, t!("ecs-xon-xoff"))
             });
-            widgets::row(ui, &t!("ecs-row-dialing"), |ui| {
+            widgets::row(ui, "", |ui| {
+                ui.checkbox(&mut e.dce, t!("ecs-dce"));
                 ui.checkbox(&mut e.autodialer, t!("ecs-autodialer"));
                 ui.checkbox(&mut e.auto_its, t!("ecs-auto-its"))
             });
-            widgets::row(ui, &t!("ecs-row-access"), |ui| ui.add(widgets::text_edit(&mut e.access).hint_text(t!("ecs-access-hint")).desired_width(260.)));
-            widgets::row(ui, &t!("ecs-row-host"), |ui| ui.add(widgets::text_edit(&mut e.host).hint_text(t!("ecs-host-hint")).desired_width(260.)));
-        });
+        }),
+    });
+}
+
+fn add_dialog(ctx: &egui::Context, here: &mut Here, st: &mut State) {
+    let Some(e) = &mut st.adding else { return };
+    let mut open = true;
+    let mut close = false;
+    widgets::dialog(&t!("ecs-add-port-title"), &mut open).default_width(660.).show(ctx, |ui| {
+        form(ui, "new-port", e);
         ui.add_space(8.);
-        match widgets::dialog_buttons(ui, &t!("ecs-save-button"), !e.name.trim().is_empty() && e.line > 0, false) {
+        match widgets::dialog_buttons(ui, &t!("ecs-add-button"), e.complete(), false) {
             Some(true) => {
-                let mut p = json!({"port": e.json()});
-                if let (Some(w), Some(o)) = (&e.was, p.as_object_mut()) {
-                    o.insert("was".into(), json!(w));
-                }
-                here.change(t!("ecs-saved-port", name = e.name.trim()), "ecs.port.put", p);
+                put(here, e);
                 close = true;
             }
             Some(false) => close = true,
@@ -271,6 +310,26 @@ fn editor(ctx: &egui::Context, here: &mut Here, st: &mut State) {
         }
     });
     if close || !open {
-        st.edit = None;
+        st.adding = None;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_new_port_starts_with_nothing_chosen_and_is_added_once_all_is() {
+        let mut e = Edit::default();
+        assert!(!e.complete());
+        for (field, value) in [(&mut e.name, "Modem"), (&mut e.line, "2"), (&mut e.usage, "Asynchronous Dial-in"), (&mut e.speed, "2400 bps"), (&mut e.data_bits, "seven"), (&mut e.parity, "even")] {
+            *field = value.into();
+        }
+        assert!(!e.complete(), "no stop bits yet");
+        e.stop_bits = "one".into();
+        assert!(e.complete());
+        assert_eq!(e.json()["line"], 2);
+        e.line = "0".into();
+        assert!(!e.complete(), "lines count from 1");
     }
 }

@@ -16,8 +16,8 @@ fn metrics_are_flattened_to_service_dot_counter_at_any_depth() {
 fn gauges_sum_what_the_dashboard_graphs() {
     let s = Snapshot {
         printers: Some(vec![
-            Printer { name: "A".into(), queuing: Switch::Started, printing: Switch::Started, paper: "Letter".into(), substitution: "Modern".into(), model: "4045".into(), banner: Some("set".into()), pending: 2 },
-            Printer { name: "B".into(), queuing: Switch::Started, printing: Switch::Started, paper: "A4".into(), substitution: "Modern".into(), model: "4045".into(), banner: Some("set".into()), pending: 3 },
+            Printer { name: "A".into(), queuing: Switch::Started, printing: Switch::Started, paper: "Letter".into(), substitution: "Modern".into(), model: "4045".into(), banner: Some("set".into()), pending: 2, oldest: None },
+            Printer { name: "B".into(), queuing: Switch::Started, printing: Switch::Started, paper: "A4".into(), substitution: "Modern".into(), model: "4045".into(), banner: Some("set".into()), pending: 3, oldest: None },
         ]),
         ..Snapshot::default()
     };

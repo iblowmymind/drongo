@@ -2,20 +2,11 @@
 ## messages in one.
 
 mail-title = Mail Service
-# Beside the title: how many messages are unread; $shown is $count formatted.
-mail-unread = { $count ->
-    [one] { $shown } unread
-   *[other] { $shown } unread
-}
 mail-add-mailbox-button = Add Mailbox…
-mail-mailboxes-title = Mailboxes
-mail-filter-mailboxes = Filter mailboxes
-mail-no-mailboxes = No mailboxes yet. Use Add Mailbox, or give a user one when you add them.
+mail-filter-mailboxes = Name
 mail-mailbox-header = Mailbox
 mail-messages-header = Messages
-mail-unread-header = Unread
-mail-choose-mailbox = Choose a mailbox.
-mail-delete-mailbox-button = Delete Mailbox
+mail-delete-mailbox-button = Delete Mailbox…
 mail-delete-mailbox-title = Delete Mailbox
 # $name is the mailbox's (its user's) name.
 mail-delete-mailbox-text = Delete the mailbox of { $name } and every message in it? This cannot be undone.
@@ -28,8 +19,23 @@ mail-posted-header = Posted
 mail-size-header = Size
 mail-status-header = Status
 mail-status-read = Read
-mail-status-new = New
+mail-is-new = New
 mail-add-mailbox-title = Add Mailbox
 mail-user-label = User
 mail-add-button = Add
 mail-added-mailbox = Added a mailbox for { $name }
+mail-domain-header = Domain
+mail-organization-header = Organization
+mail-new-header = New
+mail-copy-csv = Copy as CSV
+mail-all-mailboxes = All mailboxes
+mail-with-new = With new mail
+mail-empty = Empty
+mail-status-mailboxes = { $count ->
+    [one] { $shown } mailbox
+   *[other] { $shown } mailboxes
+}
+mail-status-new = { $count ->
+    [one] { $shown } new message
+   *[other] { $shown } new messages
+}

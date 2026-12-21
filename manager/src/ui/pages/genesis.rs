@@ -9,7 +9,7 @@
 use crate::client::{Error, FaultKind};
 use crate::fleet::Connection;
 use crate::model::{self, Genesis, NetworkNumber};
-use crate::ui::{kit, style, widgets};
+use crate::ui::{frame, style, widgets};
 use eframe::egui;
 use serde_json::json;
 
@@ -126,70 +126,71 @@ impl State {
 pub fn show(ui: &mut egui::Ui, conn: &mut Connection, st: &mut State) -> Option<Genesis> {
     let done = collect(conn, st);
     preview(conn, st);
-    kit::header(ui, &t!("genesis-title", server = &conn.label), &conn.endpoint.address, |_| {});
-    widgets::page(ui, |ui| {
-        widgets::card(ui, &t!("genesis-intro-title"), |ui| {
-            widgets::hint(ui, &t!("genesis-intro"));
-        });
-        ui.add_space(style::GAP);
-        let marked = match &st.run {
-            Run::Refused { field, .. } => *field,
-            Run::Editing | Run::Running(_) => None,
-        };
-        let running = matches!(st.run, Run::Running(_));
-        widgets::card(ui, &t!("genesis-card"), |ui| {
-            ui.add_enabled_ui(!running, |ui| {
-                widgets::form(ui, "genesis", |ui| {
-                    field(ui, &t!("genesis-network"), &mut st.network, &t!("genesis-network-hint"), marked == Some(Field::Network), false);
-                    // Nothing is filled in for the person: the hints are examples only.
-                    field(ui, &t!("genesis-server"), &mut st.server, &t!("genesis-server-hint"), marked == Some(Field::Server), false);
-                    field(ui, &t!("genesis-description"), &mut st.description, &t!("genesis-description-hint"), marked == Some(Field::Description), false);
-                    field(ui, &t!("genesis-domain"), &mut st.domain, &t!("genesis-domain-hint"), marked == Some(Field::Domain), false);
-                    field(ui, &t!("genesis-organization"), &mut st.organization, &t!("genesis-organization-hint"), marked == Some(Field::Organization), false);
-                    field(ui, &t!("genesis-admin"), &mut st.admin, &t!("genesis-admin-hint"), marked == Some(Field::Admin), false);
-                    field(ui, &t!("genesis-password"), &mut st.password, "", marked == Some(Field::Password), true);
-                    field(ui, &t!("genesis-password-again"), &mut st.again, "", false, true);
-                    field(ui, &t!("genesis-file-service"), &mut st.file_service, &t!("genesis-file-service-hint"), marked == Some(Field::FileService), false);
+    frame::title(ui, &t!("genesis-title", server = &conn.label), |_| {});
+    let marked = match &st.run {
+        Run::Refused { field, .. } => *field,
+        Run::Editing | Run::Running(_) => None,
+    };
+    let running = matches!(st.run, Run::Running(_));
+    frame::panels(ui, |ui| {
+        ui.set_max_width(560.);
+        ui.add_enabled_ui(!running, |ui| {
+            let bad = |f: Field| marked == Some(f);
+            // Nothing is filled in for the person: the hint is an example only.
+            section(ui, &t!("genesis-server-panel"), "genesis-server", |ui| {
+                field(ui, &t!("genesis-network"), &mut st.network, &t!("genesis-network-hint"), bad(Field::Network), false);
+                match &st.preview {
+                    Preview::Shown { read: Ok(n), .. } => drop(widgets::row(ui, "", |ui| widgets::quiet(ui, t!("genesis-network-read", number = &n.text)))),
+                    Preview::Shown { read: Err(why), .. } => widgets::row(ui, "", |ui| widgets::warning(ui, why)),
+                    Preview::Idle | Preview::Asked { .. } | Preview::Unoffered => {}
+                }
+                field(ui, &t!("genesis-server"), &mut st.server, "", bad(Field::Server), false);
+                field(ui, &t!("genesis-description"), &mut st.description, "", bad(Field::Description), false);
+                field(ui, &t!("genesis-domain"), &mut st.domain, "", bad(Field::Domain), false);
+                field(ui, &t!("genesis-organization"), &mut st.organization, "", bad(Field::Organization), false);
+                let full = [st.server.trim(), st.domain.trim(), st.organization.trim()];
+                widgets::row(ui, &t!("genesis-full-name"), |ui| {
+                    if full.iter().all(|p| !p.is_empty()) {
+                        ui.label(widgets::strong(ui, full.join(":")));
+                    }
                 });
             });
-            ui.add_space(style::GAP);
-            match &st.preview {
-                Preview::Shown { read: Ok(n), .. } => {
-                    widgets::quiet(ui, t!("genesis-network-read", number = &n.text));
-                }
-                Preview::Shown { read: Err(why), .. } => widgets::warning(ui, why),
-                Preview::Idle | Preview::Asked { .. } | Preview::Unoffered => {}
-            }
-            let full = [st.server.trim(), st.domain.trim(), st.organization.trim()];
-            if full.iter().all(|p| !p.is_empty()) {
-                widgets::quiet(ui, t!("genesis-will-be", name = full.join(":")));
-            }
-            if let Run::Refused { why, .. } = &st.run {
-                widgets::warning(ui, why);
-            }
-            ui.add_space(style::GAP);
-            ui.horizontal(|ui| {
-                let missing = st.missing();
-                let go = ui.add_enabled(missing.is_none() && !running, widgets::primary_button(ui, &t!("genesis-set-up"), false));
-                if go.clicked() {
-                    let id = conn.change(t!("genesis-intro-title"), "genesis.run", st.params());
-                    st.run = Run::Running(id);
-                }
-                if running {
-                    ui.spinner();
-                    widgets::quiet(ui, t!("genesis-setting-up"));
-                } else if let Some(what) = missing {
-                    widgets::quiet(ui, what);
-                }
+            ui.add_space(10.);
+            section(ui, &t!("genesis-admin-panel"), "genesis-admin", |ui| {
+                field(ui, &t!("genesis-admin"), &mut st.admin, "", bad(Field::Admin), false);
+                field(ui, &t!("genesis-password"), &mut st.password, "", bad(Field::Password), true);
+                field(ui, &t!("genesis-password-again"), &mut st.again, "", false, true);
+                field(ui, &t!("genesis-file-service"), &mut st.file_service, "", bad(Field::FileService), false);
             });
+        });
+        if let Run::Refused { why, .. } = &st.run {
+            widgets::warning(ui, why);
+        }
+        ui.horizontal(|ui| {
+            let missing = st.missing();
+            let go = ui.add_enabled(missing.is_none() && !running, widgets::primary_button(ui, &t!("genesis-set-up"), false));
+            if go.clicked() {
+                let id = conn.change(t!("genesis-done"), "genesis.run", st.params());
+                st.run = Run::Running(id);
+            }
+            if running {
+                ui.spinner();
+                widgets::quiet(ui, t!("genesis-setting-up"));
+            } else if let Some(what) = missing {
+                widgets::quiet(ui, what);
+            }
         });
     });
     done
 }
 
+fn section(ui: &mut egui::Ui, title: &str, id: &str, content: impl FnOnce(&mut egui::Ui)) {
+    frame::panel(ui, title, |_| {}, |ui| frame::padded(ui, |ui| widgets::form(ui, id, content)));
+}
+
 fn field(ui: &mut egui::Ui, label: &str, value: &mut String, hint: &str, marked: bool, password: bool) {
     widgets::row(ui, label, |ui| {
-        let mut edit = widgets::text_edit(value).hint_text(hint).desired_width(280.).password(password);
+        let mut edit = widgets::text_edit(value).hint_text(hint).desired_width(380.).password(password);
         if marked {
             edit = edit.background_color(style::error(ui.visuals()).gamma_multiply(0.25));
         }

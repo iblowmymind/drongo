@@ -68,56 +68,6 @@ pub fn title_label(ui: &mut egui::Ui, title: &str) {
     let color = ui.visuals().strong_text_color();
     ui.label(RichText::new(title).size(style::TITLE).color(color));
 }
-/// A sidebar of pages: one full-width row each, the current one filled.
-/// Returns true when another page was chosen.
-pub fn nav<T: Copy + PartialEq>(
-    ui: &mut egui::Ui,
-    pages: &[(T, &str)],
-    current: &mut T,
-    enabled: bool,
-) -> bool {
-    let mut changed = false;
-    ui.spacing_mut().item_spacing.y = 2.;
-    for &(page, title) in pages {
-        let selected = *current == page;
-        let (rect, response) = ui.allocate_exact_size(
-            egui::vec2(ui.available_width(), 28.),
-            if enabled {
-                egui::Sense::click()
-            } else {
-                egui::Sense::hover()
-            },
-        );
-        response.widget_info(|| {
-            egui::WidgetInfo::selected(egui::Role::Tab, enabled, selected, title)
-        });
-        if ui.is_rect_visible(rect) {
-            let visuals = ui.visuals();
-            let (fill, color) = if selected {
-                (visuals.selection.bg_fill, visuals.selection.stroke.color)
-            } else if response.hovered() {
-                (visuals.widgets.hovered.bg_fill, visuals.text_color())
-            } else if enabled {
-                (Color32::TRANSPARENT, visuals.text_color())
-            } else {
-                (Color32::TRANSPARENT, visuals.weak_text_color())
-            };
-            ui.painter().rect_filled(rect, style::RADIUS, fill);
-            ui.painter().text(
-                rect.left_center() + egui::vec2(10., 0.),
-                egui::Align2::LEFT_CENTER,
-                title,
-                egui::TextStyle::Body.resolve(ui.style()),
-                color,
-            );
-        }
-        if response.clicked() && !selected {
-            *current = page;
-            changed = true;
-        }
-    }
-    changed
-}
 
 /// A panel of things that belong together, under its title if it has one.
 pub fn card<R>(ui: &mut egui::Ui, title: &str, content: impl FnOnce(&mut egui::Ui) -> R) -> R {
@@ -136,19 +86,6 @@ pub fn card<R>(ui: &mut egui::Ui, title: &str, content: impl FnOnce(&mut egui::U
     ui.add_space(style::PAD - ui.spacing().item_spacing.y);
     inner
 }
-/// A card at least `height` tall inside its frame, for cards side by
-/// side that should match: returns the content's result and the height
-/// it needed, to pass as `height` to each card in the row next frame.
-pub fn card_at_least<R>(ui: &mut egui::Ui, title: &str, height: f32, content: impl FnOnce(&mut egui::Ui) -> R) -> (R, f32) {
-    card(ui, title, |ui| {
-        let top = ui.min_rect().top();
-        let r = content(ui);
-        let needed = ui.min_rect().bottom() - top;
-        // Not set_min_height, which counts from below the content.
-        ui.expand_to_include_y(top + height);
-        (r, needed)
-    })
-}
 /// A hairline across a group, between two parts of it, with `space`
 /// above and below.
 pub fn divider(ui: &mut egui::Ui, space: f32) {
@@ -162,15 +99,6 @@ pub fn divider(ui: &mut egui::Ui, space: f32) {
         style::hairline(ui.visuals()),
     );
     ui.add_space((space - gap).max(0.));
-}
-/// A page of groups: scrolled, the bar floating over the page's margin.
-pub fn page<R>(ui: &mut egui::Ui, content: impl FnOnce(&mut egui::Ui) -> R) -> R {
-    egui::ScrollArea::vertical()
-        .auto_shrink([false, false])
-        .show(ui, |ui| {
-            content(ui)
-        })
-        .inner
 }
 
 /// A form: labels in one column, their controls in the next, every row on
@@ -463,7 +391,7 @@ pub fn lamp(painter: &egui::Painter, center: egui::Pos2, lit: Option<Color32>, u
 /// The title of a window inside a window: the heading face at a size
 /// that suits a title bar.
 pub fn window_title(title: &str) -> RichText {
-    RichText::new(title).heading().size(14.)
+    RichText::new(title).heading().size(15.)
 }
 
 /// The top bar's search field: a field-shaped button that opens the Go To

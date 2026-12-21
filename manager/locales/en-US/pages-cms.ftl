@@ -1,14 +1,10 @@
 ## The Communications Monitoring Service page (src/ui/pages/cms.rs).
 
-cms-title = Comms Monitoring
-# The page's note: $log is the working log being written, 1 or 2.
-cms-header-logging = Logging into log { $log }
+cms-title = Communications Monitoring Service
 cms-start-logging = Start Logging
 cms-stop-logging = Stop Logging
 cms-logging-started = Started logging
 cms-logging-stopped = Stopped logging
-cms-yes = Yes
-cms-no = No
 
 ## Protocols, levels and display formats.
 cms-protocol-rs232c = RS-232-C
@@ -26,52 +22,34 @@ cms-format-ebcdic = EBCDIC
 cms-line-number = Line { $line }
 
 ## The monitoring profile.
-cms-profile-title = Monitoring profile
+cms-profile-title = Monitoring Profile
 cms-row-protocol = Protocol
 cms-row-level = Level
-cms-row-statistics = Statistics in log
 cms-row-port = Port
-cms-row-entry-size = Bytes per entry
-cms-bytes = { $bytes } bytes
-cms-row-log-size = Entries per log
-cms-entry-count = { $count } entries
-cms-row-format = Display format
-cms-row-log-name = Log name
+cms-row-entry-size = Bytes per Entry
+cms-row-log-size = Entries per Log
+cms-row-format = Display Format
+cms-row-log-name = Log Name
 cms-row-comment = Comment
-cms-row-remote = Auto-logging to
-cms-no-auto-logging = Off
-cms-row-every = Stored
-# Every $every-th log is stored, at most $max.
-cms-every-nth = Every { $every ->
-    [one] log
-   *[other] { $every } logs
-}, at most { $max }
-cms-row-set-by = Set by
-cms-edit-profile = Edit Profile…
-cms-edit-profile-title = Monitoring Profile
+cms-row-remote = Store In
+cms-row-set-by = Set By
 cms-include-statistics = Include statistics in the log
-cms-auto-logging = Back logs up automatically
+cms-auto-logging = Store logs remotely
 cms-remote-placeholder = (Service:Domain:Organization)Drawer/Folder
-cms-row-max-logs = Most logs stored
-cms-row-store-every = Store every Nth log
-cms-save-button = Save
+cms-row-max-logs = Most Logs Stored
+cms-row-store-every = Store Every Nth Log
 cms-saved-profile = Set the monitoring profile
 
 ## Logging and the working logs.
-cms-logging-title = Logging
-cms-row-logging = Logging
 # $log is a working log's number, 1 or 2.
-cms-logging-into = Into log { $log }
-cms-log-not-active = Stopped (log { $log } last)
-cms-no-log-used = No log used since the server started
-cms-row-working-log = Log { $log }
-# $count entries of at most $max.
-cms-entries = { $count } of { $max } entries
-cms-row-filing = Filing
+cms-logging-into = Logging into log { $log }
 cms-filing = Storing a log remotely
-cms-row-stored = Logs stored
+cms-row-stored = Logs Stored
 # $filed logs stored remotely of at most $max.
 cms-stored = { $filed } of { $max }
-cms-stored-threshold = { $filed } of { $max }, auto-logging stopped
-cms-logs-title = Working logs
+cms-stored-threshold = Full
 cms-log-tab = Log { $log }
+
+cms-row-auto = Auto-Logging
+cms-not-logging = Not logging
+cms-status = { $port }, { $protocol }

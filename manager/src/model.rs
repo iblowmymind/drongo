@@ -349,6 +349,9 @@ pub struct Printer {
     #[serde(default)]
     pub banner: Option<String>,
     pub pending: u64,
+    /// When the first of those waiting was submitted.
+    #[serde(default)]
+    pub oldest: Option<i64>,
 }
 
 fn laser_4045() -> String {
@@ -827,6 +830,32 @@ pub struct Executive {
 pub struct Station {
     pub id: u64,
     pub peer: String,
+    /// "XNS" or "Pup"; none of these until it has sent something.
+    pub protocol: Option<String>,
+    /// A Pup host's address.
+    pub address: Option<String>,
+    /// The name an XNS station is registered under.
+    pub name: Option<String>,
+    /// Its last boot request.
+    pub boot: Option<StationBoot>,
+}
+
+impl Station {
+    /// Its name or its Pup address.  An XNS station without a name is only
+    /// that: its processor number is not shown.
+    pub fn who(&self) -> String {
+        self.name.clone().or_else(|| self.address.clone()).unwrap_or_else(|| if self.protocol.is_some() { t!("model-boot-unnamed") } else { t!("model-station-silent") })
+    }
+}
+
+/// What a station last asked to boot.
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+pub struct StationBoot {
+    pub last: i64,
+    pub xns: bool,
+    pub number: u64,
+    pub file: Option<String>,
+    pub result: BootResult,
 }
 
 /// What a profile entry holds (`profile.get`).
@@ -1200,6 +1229,9 @@ pub struct LibDatabase {
     pub bytes: Option<u64>,
     #[serde(default)]
     pub modified: Option<i64>,
+    /// How many of its libjects are checked out.
+    #[serde(default)]
+    pub checked_out: u64,
 }
 
 /// A libject and who has it checked out.
@@ -1209,13 +1241,17 @@ pub struct Libject {
     pub name: String,
     #[serde(default)]
     pub checked_out_by: Option<String>,
+    /// Unix seconds.
+    #[serde(default)]
+    pub changed: Option<i64>,
 }
 
 /// `librarian.libjects`: a page of libjects, and whether more follow.
-#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq, Default)]
 pub struct Libjects {
     pub libjects: Vec<Libject>,
-    pub more: bool,
+    /// How many there are in all.
+    pub total: usize,
 }
 
 /// One database's `librarian.backup` answer.
@@ -1488,9 +1524,9 @@ pub struct ArField {
     pub kind: String,
     #[serde(default)]
     pub max_length: Option<u32>,
-    /// An enumerated field's items.
+    /// An enumerated field's choices.
     #[serde(default)]
-    pub items: u32,
+    pub choices: Vec<String>,
 }
 
 /// Who is using a system's accelerators.
