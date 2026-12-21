@@ -104,7 +104,7 @@ fn a_courier_call_over_spp_checks_a_password_and_retrieves_user_data() {
         let p = Packet::parse(&pkt).unwrap();
         let (theirs, _) = spp::ids(&p).unwrap();
         let c = conns.entry((p.src, theirs)).or_insert_with(|| {
-            spp::Connection::open(&p, crate::SERVER_MAC, 0x77, Courier { session: Session::default(), programs: x.programs.clone(), remote: ws() }, now).unwrap()
+            spp::Connection::open(&p, idp::Here { net: [0, 0, 0, 1], host: crate::SERVER_MAC }, 0x77, Courier { session: Session::default(), programs: x.programs.clone(), remote: ws() }, now).unwrap()
         });
         c.receive(&p, now)
     };
@@ -144,7 +144,7 @@ fn a_file_stored_over_spp_arrives_whole_from_its_bulk_data_packets() {
     };
     let x = Xns::for_services(&s).unwrap();
     let now = Duration::ZERO;
-    let mut c = spp::Connection::open(&Packet::parse(&from_ws(0, 0, (0x4321, 0), 0, 0, 4, &[])).unwrap(), crate::SERVER_MAC, 0x77, Courier { session: Session::default(), programs: x.programs.clone(), remote: ws() }, now).unwrap();
+    let mut c = spp::Connection::open(&Packet::parse(&from_ws(0, 0, (0x4321, 0), 0, 0, 4, &[])).unwrap(), idp::Here { net: [0, 0, 0, 1], host: crate::SERVER_MAC }, 0x77, Courier { session: Session::default(), programs: x.programs.clone(), remote: ws() }, now).unwrap();
     let mut seq = 0;
     let mut send = |cc: u8, sst: u8, data: &[u8]| -> Vec<u8> {
         let pkt = from_ws(cc, sst, (0x4321, 0x77), seq, 0, 4, data);
@@ -231,4 +231,52 @@ fn a_color_printers_clearinghouse_entry_says_it_has_color_and_a_black_only_ones_
     add_user(&db, &user, "fence", None, "Tom").unwrap();
     set_print_color(&db, &user, true).unwrap();
     assert!(db.retrieve_item(&user, PRINT_SERVICE_EXTENDED_SUPPORT).is_err());
+}
+
+#[test]
+fn nsinstaller_pre_1986_spp_establish_and_auth_v2_succeeds() {
+    let x = xns();
+    let (tx, _rx) = std::sync::mpsc::channel();
+    let here = idp::Here { net: [0, 0, 0, 1], host: crate::SERVER_MAC };
+    let net = crate::PupNet {
+        clock: crate::clock::RunClock::default(),
+        gone: std::sync::atomic::AtomicBool::new(false),
+        out: crate::Output::Ethernet10(tx),
+        pup_net: crate::PUP_NET,
+        here,
+        ours: vec![1],
+        st: std::sync::Mutex::new(crate::NetState::default()),
+        logger: None,
+        router: None,
+        zone: None,
+        stats: None,
+    };
+    // 1. Expedited Courier call on socket 20 (CHS v3 proc 0) and 21 (Auth v2 proc 0).
+    let exp_ch = x.expedited(CLEARINGHOUSE_SOCKET, ws(), &Writer::default().long(1).word(courier::PEX_EXPEDITED_COURIER).word(3).word(3).word(0).word(1).long(2).word(3).word(0).done()).unwrap();
+    assert_eq!(exp_ch.len(), 28, "10-byte PEX header + 4-byte return + 14-byte address list");
+    let exp_auth = x.expedited(AUTHENTICATION_SOCKET, ws(), &Writer::default().long(2).word(courier::PEX_EXPEDITED_COURIER).word(3).word(3).word(0).word(1).long(14).word(2).word(0).done()).unwrap();
+    assert_eq!(exp_auth.len(), 28, "10-byte PEX header + 4-byte return + 14-byte address list");
+
+    // 2. Client opens SPP with SYSTEM (0x80), dst_id = 0, SEND_ACK = 0 (pre-Dec 1985 Pilot).
+    let open = from_ws(0x80, 0, (0x2222, 0), 0, 0, 0, &[]);
+    let p = Packet::parse(&open).unwrap();
+    let replies = x.spp(&net, &p);
+    assert_eq!(replies.len(), 1, "server must answer pre-Dec 1985 SYSTEM establish");
+    let (_, _, theirs, seq, ack, _, _) = header(&replies[0]);
+    assert_eq!((theirs, seq, ack), (0x2222, 0, 0));
+    let mine = {
+        let rp = Packet::parse(&replies[0]).unwrap();
+        u16::from_be_bytes([rp.data[2], rp.data[3]])
+    };
+    assert_ne!(mine, 0);
+
+    // 3. Client sends Courier version handshake + Authentication v2 CheckSimpleCredentials.
+    let mut args = Writer::default();
+    agent(&mut args, "John Smith", "secret");
+    let mut msg = Writer::default().word(3).word(3).done();
+    msg.extend(Writer::default().word(0).word(1).long(14).word(2).word(2).bytes(&args.done()).done());
+    let call_pkt = from_ws(0x10, 0, (0x2222, mine), 0, 0, 4, &msg);
+    let out = x.spp(&net, &Packet::parse(&call_pkt).unwrap());
+    let data: Vec<u8> = out.iter().flat_map(|r| header(r).6).collect();
+    assert_eq!(data, vec![0, 3, 0, 3, 0, 2, 0, 1, 0, 1], "Auth v2 CheckSimpleCredentials returns ok TRUE");
 }

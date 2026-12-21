@@ -101,7 +101,7 @@ fn create_for_the_administrator_turns_the_connection_into_a_terminal_session() {
     let programs = programs(gw.clone());
     let mut now = Duration::ZERO;
     let first = from_ws(0, 0, (0x4321, 0), 0, 0, 20, &[]);
-    let mut c = Connection::open(&Packet::parse(&first).unwrap(), crate::SERVER_MAC, 0x77, Client { session: Courier::default(), programs }, now).unwrap();
+    let mut c = Connection::open(&Packet::parse(&first).unwrap(), super::super::idp::Here { net: [0, 0, 0, 1], host: crate::SERVER_MAC }, 0x77, Client { session: Courier::default(), programs }, now).unwrap();
     let mut seq = 0;
     let mut send = |c: &mut Connection<Client>, cc: u8, sst: u8, data: &[u8]| {
         let p = from_ws(cc, sst, (0x4321, 0x77), seq, 0, 20, data);
@@ -236,7 +236,7 @@ fn opened() -> (Connection<Client>, Arc<Shouting>, Duration) {
     let programs = programs(gw.clone());
     let now = Duration::ZERO;
     let first = from_ws(0, 0, (0x4321, 0), 0, 0, 20, &[]);
-    let mut c = Connection::open(&Packet::parse(&first).unwrap(), crate::SERVER_MAC, 0x77, Client { session: Courier::default(), programs }, now).unwrap();
+    let mut c = Connection::open(&Packet::parse(&first).unwrap(), super::super::idp::Here { net: [0, 0, 0, 1], host: crate::SERVER_MAC }, 0x77, Client { session: Courier::default(), programs }, now).unwrap();
     let mut msg = Writer::default().word(3).word(3).done();
     msg.extend(Writer::default().word(0).word(5).long(PROGRAM).word(3).word(2).bytes(&create(3, &[&[7, 0, 1], &[2]])).done());
     let p = from_ws(0x10, 0, (0x4321, 0x77), 0, 0, 20, &msg);

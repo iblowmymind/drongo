@@ -392,7 +392,7 @@ impl Boot {
             let tx = Mutex::new(tx);
             let net3 = net.clone();
             net.listen(h, mysock, Arc::new(move |p: &Pup| {
-                if net3.logging && p.ptype != 0o31 {
+                if p.ptype != 0o31 {
                     net3.log(format!("eftp boot: type {:o} id {} from {:o}#{:o}#{:o}", p.ptype, p.id, p.src.net, p.src.host, p.src.socket));
                 }
                 if p.src.host == him.host && p.src.socket == him.socket {

@@ -89,7 +89,7 @@ fn eftp_sends_each_packet_after_the_last_is_acknowledged_and_resends_when_it_is_
     assert_eq!((end[3], end[5]), (EFTP_END, 2));
     assert!(b.receive(&ack(2), t + EFTP_RETRY_NS + 1));
     assert!(b.pending.is_empty() && b.eftp.is_none(), "done, no pending EFTP packet");
-    assert_eq!(b.next_event(), BOL_PERIOD_NS, "only the periodic Breath of Life remains");
+    assert_eq!(b.next_event(), EFTP_TURNAROUND_NS + EFTP_RETRY_NS + BOL_PERIOD_NS, "only the periodic Breath of Life remains");
     std::fs::remove_dir_all(dir).unwrap();
 }
 
@@ -106,7 +106,7 @@ fn a_dolphin_gets_the_boot_directory_and_breath_of_life_through_pup3() {
     assert!(p.receive(&request(BOOT_DIRECTORY_REQUEST, MISC_SOCKET, [0, 1]), 0));
     let mut now = 0;
     let mut got = Vec::new();
-    while now < BOL_PERIOD_NS + 1_000_000 {
+    while now < BOL_INITIAL_NS + 1_000_000 {
         now += 1_000_000;
         if let Some(f) = p.poll(now) {
             got.push(f);
@@ -116,7 +116,8 @@ fn a_dolphin_gets_the_boot_directory_and_breath_of_life_through_pup3() {
     assert_eq!(dir_reply[12], 0o10);
     let name: Vec<u8> = dir_reply[15..dir_reply.len() - 1].iter().flat_map(|w| w.to_be_bytes()).collect();
     assert_eq!(&name[..13], b"\x0cNetExec.boot");
-    let bol = got.iter().find(|f| f[1] == BREATH_OF_LIFE).expect("Breath of Life every five seconds");
+    let bol = got.iter().find(|f| f[1] == BREATH_OF_LIFE).expect("Breath of Life");
+    assert_eq!(bol[0] >> 8, 0o377, "BOL destination byte is 0o377 per IFS");
     assert_eq!((bol.len(), bol[2]), (256, 0x0F0F), "the loader after its two encapsulation words");
     std::fs::remove_dir_all(dir).unwrap();
 }
@@ -125,7 +126,8 @@ fn a_dolphin_gets_the_boot_directory_and_breath_of_life_through_pup3() {
 fn built_in_breath_of_life_works_without_a_folder_file() {
     let s = crate::services::Services { pup_boot: true, ..Default::default() };
     let mut p = crate::Pup3::new(5, s, 0);
-    let bol = p.poll(BOL_PERIOD_NS).expect("built-in Breath of Life at 5s");
+    let bol = p.poll(BOL_INITIAL_NS).expect("built-in Breath of Life at 1s");
+    assert_eq!(bol[0] >> 8, 0o377);
     assert_eq!(bol[1], BREATH_OF_LIFE);
     assert_eq!(bol.len(), 256);
     assert_eq!(bol[2], DEFAULT_BREATH_OF_LIFE[2]);
@@ -162,6 +164,7 @@ fn xns_qualified_volumes_resolve_for_pup_boot_and_name_lookup() {
     let bytes: Vec<u8> = reply[2..].iter().flat_map(|w| w.to_be_bytes()).collect();
     let rp = crate::parse_pup(&bytes).unwrap();
     assert_eq!(rp.ptype, 0o221);
+    assert_eq!(rp.dst.net, 5, "fills dst.net on name lookup reply when src.net is 0");
     assert_eq!(rp.data[..2], [5, 1]);
     // Old Alto time (204b) answers with 205b (4-byte timestamp).
     let old_time = crate::Pup {
@@ -178,6 +181,81 @@ fn xns_qualified_volumes_resolve_for_pup_boot_and_name_lookup() {
     let tbytes: Vec<u8> = treply[2..].iter().flat_map(|w| w.to_be_bytes()).collect();
     let tp = crate::parse_pup(&tbytes).unwrap();
     assert_eq!((tp.ptype, tp.data.len()), (0o205, 4));
+    assert_eq!(tp.dst.net, 5);
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn local_link_bridges_ether3_beef_frames_only_when_pup_is_enabled() {
+    let dir = folder("beef");
+    std::fs::write(dir.join("10.boot"), vec![0x12u8; 600]).unwrap();
+    let make_req = |ptype: u8, id: u32, socket: u32, data: &[u8]| {
+        let p = crate::Pup {
+            ptype,
+            id,
+            dst: crate::PupAddr { net: 0, host: 0, socket },
+            src: crate::PupAddr { net: 0, host: 0o105, socket: 0o777 },
+            data: data.to_vec(),
+        };
+        let mut words = vec![0o105u16, PUP];
+        words.extend(crate::make_pup(&p).chunks(2).map(|c| u16::from_be_bytes([c[0], *c.get(1).unwrap_or(&0)])));
+        crate::encapsulate_ether3(0o105, &words)
+    };
+    let wait_pup = |link: &mut crate::LocalLink, want: u8| {
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(2);
+        while std::time::Instant::now() < deadline {
+            if let Some(f) = link.wait(std::time::Duration::from_millis(50)) {
+                if let Some(w) = crate::decapsulate_ether3(&f) {
+                    if w.get(1) == Some(&PUP) {
+                        let b: Vec<u8> = w[2..].iter().flat_map(|x| x.to_be_bytes()).collect();
+                        if let Some(p) = crate::parse_pup(&b) {
+                            if p.ptype == want {
+                                return p;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        panic!("timed out waiting for Pup type {want:o} over 0xBEEF");
+    };
+
+    // With Pup enabled, Time / Name / Gateway Info / EFTP boot all answer over 0xBEEF.
+    let s = crate::services::Services {
+        pup: true,
+        pup_time: true,
+        pup_boot: true,
+        boot_dir: Some(dir.clone()),
+        pup_net: 5,
+        ..Default::default()
+    };
+    let mut link = crate::LocalLink::shared(s, 0);
+    link.send(&make_req(0o200, 1, 2, &[]));
+    let gw = wait_pup(&mut link, 0o201);
+    assert_eq!(gw.dst.net, 5);
+    assert_eq!(gw.data[..3], [5, 5, 1]);
+
+    link.send(&make_req(0o206, 2, 4, &[]));
+    let tm = wait_pup(&mut link, 0o207);
+    assert_eq!(tm.dst.net, 5);
+    assert_eq!(tm.data.len(), 10);
+
+    link.send(&make_req(0o220, 3, 4, b"Dunnock"));
+    let nm = wait_pup(&mut link, 0o221);
+    assert_eq!(nm.dst.net, 5);
+    assert_eq!(nm.data[..2], [5, 1]);
+
+    link.send(&make_req(0o244, 0o10, 4, &[]));
+    let d0 = wait_pup(&mut link, 0o30);
+    assert_eq!(d0.id, 0);
+    assert_eq!(d0.data.len(), 512);
+    drop(link);
+
+    // Without any Pup service, XNS-only LocalLink ignores 0xBEEF completely.
+    let xns_only = crate::services::Services { xns_time: true, ..Default::default() };
+    let mut quiet = crate::LocalLink::shared(xns_only, 0);
+    quiet.send(&make_req(0o206, 9, 4, &[]));
+    assert!(quiet.wait(std::time::Duration::from_millis(80)).is_none(), "XNS-only link must ignore 0xBEEF");
     std::fs::remove_dir_all(dir).unwrap();
 }
 
@@ -216,5 +294,12 @@ fn live_attach3_picks_up_services_and_boot_files_started_later() {
     let reply = pup.poll(13_000_000).expect("live Pup3 now answers time requests");
     let bytes: Vec<u8> = reply[2..].iter().flat_map(|w| w.to_be_bytes()).collect();
     assert_eq!(crate::parse_pup(&bytes).unwrap().ptype, 0o207);
+    // Network events are recorded in the server log without any environment variable.
+    let rows: Vec<(String, String)> = {
+        let c = srv.prefix.config.lock();
+        let mut q = c.prepare("SELECT source, message FROM log").unwrap();
+        q.query_map([], |r| Ok((r.get(0)?, r.get(1)?))).unwrap().flatten().collect()
+    };
+    assert!(rows.iter().any(|(src, msg)| src == "Time Service" && msg.contains("time to 0#105#")), "{rows:?}");
     let _ = std::fs::remove_dir_all(dir);
 }

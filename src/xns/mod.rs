@@ -691,7 +691,8 @@ impl Xns {
         let Some((theirs, mine)) = spp::ids(p) else { return Vec::new() };
         let now = net.clock.now();
         let mut conns = self.conns.lock().unwrap();
-        let key = (p.src, theirs);
+        let src_addr = Addr { net: if p.src.net == [0; 4] { net.here.net } else { p.src.net }, ..p.src };
+        let key = (src_addr, theirs);
         let c = match conns.entry(key) {
             Entry::Occupied(e) => e.into_mut(),
             Entry::Vacant(_) if mine != 0 => return Vec::new(),
@@ -701,8 +702,8 @@ impl Xns {
                     *n = n.wrapping_add(0x9e37) | 1;
                     *n
                 };
-                let courier = Courier { session: Session::default(), programs: self.programs.clone(), remote: p.src };
-                let Some(c) = spp::Connection::open(p, net.here.host, id, courier, now) else { return Vec::new() };
+                let courier = Courier { session: Session::default(), programs: self.programs.clone(), remote: src_addr };
+                let Some(c) = spp::Connection::open(p, net.here, id, courier, now) else { return Vec::new() };
                 net.log(format!("xns: Courier connection from {:02x?} socket {}", p.src.host, p.src.socket));
                 e.insert(c)
             }

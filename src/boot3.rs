@@ -49,6 +49,7 @@ const EFTP_RETRY_NS: u64 = 1_000_000_000;
 const EFTP_TRIES: u32 = 20;
 const MISC_SOCKET: u16 = 4;
 const BREATH_OF_LIFE: u16 = 0o602;
+const BOL_INITIAL_NS: u64 = 1_000_000_000;
 const BOL_PERIOD_NS: u64 = 5_000_000_000;
 const EPOCH_1901_TO_1970: i64 = 2_177_452_800;
 const BFI_OFFSET: u16 = 0o3000;
@@ -163,7 +164,7 @@ impl Boot3 {
             pending: VecDeque::new(),
             eftp: None,
             bol,
-            bol_next: BOL_PERIOD_NS,
+            bol_next: BOL_INITIAL_NS,
             log: Vec::new(),
         }
     }
@@ -388,7 +389,7 @@ impl Boot3 {
             if let Some(loader) = &self.bol {
                 self.bol_next = now + BOL_PERIOD_NS;
                 if self.eftp.is_none() {
-                    let mut f = vec![u16::from(self.host), BREATH_OF_LIFE];
+                    let mut f = vec![(0o377 << 8) | u16::from(self.host), BREATH_OF_LIFE];
                     f.extend_from_slice(&loader[2.min(loader.len())..]);
                     f.resize(256, 0);
                     return Some(f);

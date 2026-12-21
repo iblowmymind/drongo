@@ -298,6 +298,10 @@ pub struct Services {
     pub here: crate::xns::idp::Here,
     /// The Pup network number (0 means the default, `PUP_NET`).
     pub pup_net: u8,
+    /// Whether the Pup Service itself is started (gateway info, name lookup, echo).
+    pub pup: bool,
+    /// Where network service events are logged: `(source, message)`.
+    pub logger: Option<std::sync::Arc<dyn Fn(&str, &str) + Send + Sync>>,
     /// Where boot requests are counted (List Boot Statistics).
     pub boot_stats: Option<std::sync::Arc<crate::boot_service::Stats>>,
     /// When the server started (Unix seconds): the boot time Network
@@ -384,6 +388,8 @@ impl Services {
             started: 0,
             here: Default::default(),
             pup_net: crate::PUP_NET,
+            pup: false,
+            logger: None,
             gateway: None,
             events: None,
             esr: None,
@@ -396,8 +402,12 @@ impl Services {
         }
     }
 
+    pub fn has_pup(&self) -> bool {
+        self.pup || self.pup_boot || self.file_server || self.pup_time || self.grapevine
+    }
+
     pub fn any(&self) -> bool {
-        self.pup_boot || self.xns_boot || self.file_server || self.pup_time || self.xns_time || self.grapevine || self.clearinghouse || self.xns_filing || self.spooler.is_some() || self.mail.is_some() || self.gateway.is_some() || self.librarian.is_some() || self.adobe.is_some()
+        self.pup || self.pup_boot || self.xns_boot || self.file_server || self.pup_time || self.xns_time || self.grapevine || self.clearinghouse || self.xns_filing || self.spooler.is_some() || self.mail.is_some() || self.gateway.is_some() || self.librarian.is_some() || self.adobe.is_some()
     }
 }
 

@@ -104,6 +104,39 @@ const CLIENT_BASE: u8 = 0o100;
 const ET_PUP: [u8; 2] = [0x02, 0x00];
 const ET_PUP_TRANS: [u8; 2] = [0x02, 0x01];
 const ET_XNS: [u8; 2] = [0x06, 0x00];
+/// 3 Mb Experimental Ethernet encapsulated in 10 Mb Ethernet (ContrAlto / Dunnock / IFS).
+const ET_ETHER3: [u8; 2] = [0xbe, 0xef];
+const ETHER3_MAC_PREFIX: [u8; 5] = [0x00, 0x00, 0xaa, 0x01, 0x02];
+
+/// Wrap a 3 Mb packet in a 10 Mb `0xBEEF` broadcast frame from `00:00:aa:01:02:<src_host>`.
+pub fn encapsulate_ether3(src_host: u8, packet: &[u16]) -> Vec<u8> {
+    let mut f = Vec::with_capacity((16 + packet.len() * 2).max(60));
+    f.extend_from_slice(&[0xff; 6]);
+    f.extend_from_slice(&ETHER3_MAC_PREFIX);
+    f.push(src_host);
+    f.extend_from_slice(&ET_ETHER3);
+    f.extend_from_slice(&(packet.len() as u16).to_be_bytes());
+    for w in packet {
+        f.extend_from_slice(&w.to_be_bytes());
+    }
+    if f.len() < 60 {
+        f.resize(60, 0);
+    }
+    f
+}
+
+/// Extract a 3 Mb packet from a 10 Mb `0xBEEF` frame.
+pub fn decapsulate_ether3(frame: &[u8]) -> Option<Vec<u16>> {
+    if frame.len() < 16 || frame[12..14] != ET_ETHER3 {
+        return None;
+    }
+    let n = u16::from_be_bytes([frame[14], frame[15]]) as usize;
+    if n == 0 {
+        return None;
+    }
+    let data = frame.get(16..16 + 2 * n)?;
+    Some(data.chunks(2).map(|c| u16::from_be_bytes([c[0], c[1]])).collect())
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct PupAddr {
@@ -242,9 +275,8 @@ pub struct PupNet {
     /// Host numbers answered here; the first answers broadcasts.
     pub ours: Vec<u8>,
     st: Mutex<NetState>,
-    logging: bool,
-    /// DUNNOCK_NETLOG=2: every frame.
-    trace: bool,
+    /// Where network service events are logged: `(source, message)`.
+    logger: Option<Arc<dyn Fn(&str, &str) + Send + Sync>>,
     /// Where XNS packets for other networks go.
     router: Option<Arc<dyn services::Router>>,
     /// The zone time answers give.
@@ -265,9 +297,37 @@ impl PupNet {
         self.st.lock().unwrap().handlers.clear();
     }
 
+    fn log_source(msg: &str) -> &'static str {
+        if msg.starts_with("xns boot:")
+            || msg.starts_with("eftp boot:")
+            || msg.starts_with("boot ")
+            || msg.starts_with("microcode ")
+        {
+            "Boot Service"
+        } else if msg.starts_with("xns: time ")
+            || msg.starts_with("string time ")
+            || msg.starts_with("old alto time ")
+            || msg.starts_with("time to ")
+        {
+            "Time Service"
+        } else if msg.starts_with("xns: routing ") {
+            "Internetwork Routing Service"
+        } else if msg.starts_with("ftp:") || msg.starts_with("leaf:") {
+            "File Service"
+        } else if msg.starts_with("pup:")
+            || msg.starts_with("misc:")
+            || msg.starts_with("name lookup ")
+            || msg.starts_with("gv:")
+        {
+            "Pup Service"
+        } else {
+            "Network"
+        }
+    }
+
     pub fn log(&self, s: String) {
-        if self.logging {
-            eprintln!("localnet: {s}");
+        if let Some(logger) = &self.logger {
+            logger(Self::log_source(&s), &s);
         }
     }
 
@@ -290,9 +350,6 @@ impl PupNet {
         f.extend_from_slice(body);
         if f.len() < 60 {
             f.resize(60, 0);
-        }
-        if self.trace {
-            self.log(format!("out {} > {} {:02x}{:02x} {} bytes {}", hex(&f[6..12]), hex(&f[0..6]), f[12], f[13], f.len(), hex(&f[14..f.len().min(40)])));
         }
         if let Some(st) = &self.stats {
             st.frame_out(f.len());
@@ -345,9 +402,6 @@ impl PupNet {
         if let Some(st) = &self.stats {
             st.frame_in(f.len());
         }
-        if self.trace {
-            self.log(format!("in  {} > {} {:02x}{:02x} {} bytes {}", hex(&f[6..12]), hex(&f[0..6]), f[12], f[13], f.len(), hex(&f[14..f.len().min(40)])));
-        }
         let src_mac: [u8; 6] = f[6..12].try_into().unwrap();
         match [f[12], f[13]] {
             ET_XNS => {
@@ -374,7 +428,7 @@ impl PupNet {
                 };
                 if p.src.host != 0 {
                     let mut st = self.st.lock().unwrap();
-                    st.macs.entry(p.src.host).or_insert(src_mac);
+                    st.macs.insert(p.src.host, src_mac);
                 }
                 let host = if p.dst.host == 0 { self.ours[0] } else { p.dst.host };
                 if !self.ours.contains(&host) {
@@ -568,8 +622,9 @@ fn start_pup_services(
     clock_offset: i64,
     time_clock_offset: i64,
     handle_boot: bool,
+    log_store: bool,
 ) -> (Arc<PupNet>, Arc<Boot>) {
-    let logging = std::env::var_os("DUNNOCK_NETLOG").is_some();
+    let logger = s.logger.clone();
     let files: Vec<_> = if handle_boot {
         s.boot_files.into_iter().filter(|b| if b.xns { s.xns_boot } else { s.pup_boot }).collect()
     } else {
@@ -577,9 +632,11 @@ fn start_pup_services(
     };
     let named_dunnock = s.shares.iter().any(|sh| sh.server.split(':').next().unwrap_or(&sh.server).trim().eq_ignore_ascii_case("Dunnock"));
     let store = Arc::new(store::FileStore::new(if s.file_server || !files.is_empty() { s.shares } else { Vec::new() }));
-    if logging {
-        for l in &store.log {
-            eprintln!("localnet: {l}");
+    if log_store {
+        if let Some(log) = &logger {
+            for l in &store.log {
+                log("File Service", l);
+            }
         }
     }
     // One Pup host per server name; host 1 is the first (or "Dunnock").
@@ -601,8 +658,7 @@ fn start_pup_services(
         here: s.here,
         ours: ours.clone(),
         st: Mutex::new(NetState::default()),
-        logging,
-        trace: std::env::var("DUNNOCK_NETLOG").is_ok_and(|v| v.trim() == "2"),
+        logger,
         router: s.router.clone(),
         zone: s.zone,
         stats: s.ethernet.clone(),
@@ -691,7 +747,8 @@ fn start_pup_services(
         let net2 = net.clone();
         net.listen(h, 5, Arc::new(move |p: &Pup| {
             if p.ptype == 1 {
-                net2.send(2, p.id, p.src, h, 5, &p.data);
+                let dst = PupAddr { net: if p.src.net == 0 { net2.pup_net } else { p.src.net }, ..p.src };
+                net2.send(2, p.id, dst, h, 5, &p.data);
             }
         }));
     }
@@ -841,11 +898,15 @@ impl Pup3 {
     }
 
     pub fn with_time_clock(pup_net: u8, s: services::Services, clock_offset: i64, time_clock_offset: i64) -> Self {
+        Self::with_time_clock_logged(pup_net, s, clock_offset, time_clock_offset, true)
+    }
+
+    fn with_time_clock_logged(pup_net: u8, s: services::Services, clock_offset: i64, time_clock_offset: i64, log_store: bool) -> Self {
         let pup_net = if pup_net == 0 { PUP_NET } else { pup_net };
         let xns_time = s.xns_time;
         let boot_cfg = s.pup_boot.then(|| (s.boot_dir.clone(), s.boot_files.clone(), s.shares.clone(), s.boot_stats.clone()));
         let (tx, replies) = channel();
-        let (net, _) = start_pup_services(Output::Ethernet3(tx), pup_net, s, clock_offset, time_clock_offset, false);
+        let (net, _) = start_pup_services(Output::Ethernet3(tx), pup_net, s, clock_offset, time_clock_offset, false, log_store);
         let boot = boot_cfg.map(|(dir, files, shares, stats)| {
             boot3::Boot3::new(net.ours[0], dir, &files, store::FileStore::new(shares), time_clock_offset)
                 .with_hosts(net.ours.clone())
@@ -853,6 +914,14 @@ impl Pup3 {
                 .with_stats(stats)
         });
         Self { net, replies, next_poll: 0, gw_next: GATEWAY_INFO_PERIOD_NS, gw_id: 1, xns_time, time_clock_offset, boot, live: None }
+    }
+
+    fn drain_boot_log(&mut self) {
+        if let Some(boot) = &mut self.boot {
+            for line in boot.log.drain(..) {
+                self.net.log(line);
+            }
+        }
     }
 
     /// A 3 Mb Ethernet attachment that tracks a live `Server`, rebuilding its
@@ -913,8 +982,10 @@ impl Pup3 {
         self.sync_live();
         self.net.clock.tick();
         if self.boot.as_mut().is_some_and(|b| b.receive(frame, now)) {
+            self.drain_boot_log();
             return true;
         }
+        self.drain_boot_log();
         let bytes: Vec<u8> = frame[2..].iter().flat_map(|w| w.to_be_bytes()).collect();
         let Some(mut p) = parse_pup(&bytes) else {
             self.net.log("pup: bad checksum".into());
@@ -942,6 +1013,10 @@ impl Pup3 {
             h(&p);
             true
         } else {
+            self.net.log(format!(
+                "pup: type {:o} to {:o}#{:o}#{:o} from {:o}#{:o}#{:o}: no listener",
+                p.ptype, p.dst.net, p.dst.host, p.dst.socket, p.src.net, p.src.host, p.src.socket
+            ));
             false
         }
     }
@@ -950,8 +1025,10 @@ impl Pup3 {
         self.sync_live();
         self.net.clock.tick();
         if let Some(f) = self.boot.as_mut().and_then(|b| b.poll(now)) {
+            self.drain_boot_log();
             return Some(f);
         }
+        self.drain_boot_log();
         if now >= self.gw_next {
             self.gw_next = now + GATEWAY_INFO_PERIOD_NS;
             let primary = self.net.ours[0];
@@ -1009,7 +1086,12 @@ impl LocalLink {
         let router = s.router.clone();
         let client = s.client.clone();
         let wire = tx_out.clone();
-        let (net, boot) = start_pup_services(Output::Ethernet10(tx_out), pup_net, s, clock_offset, time_clock_offset, true);
+        // Bridge 3 Mb encapsulated (`0xBEEF`) frames to Pup3 only when a Pup service is enabled.
+        let pup3 = s.has_pup().then(|| {
+            let p3 = Pup3::with_time_clock_logged(pup_net, s.clone(), clock_offset, time_clock_offset, false);
+            (Arc::new(Mutex::new(p3)), std::time::Instant::now())
+        });
+        let (net, boot) = start_pup_services(Output::Ethernet10(tx_out.clone()), pup_net, s, clock_offset, time_clock_offset, true, true);
         if let Some(r) = &router {
             // Packets from other networks: onto the Ethernet, and to these
             // services when they are for this host.
@@ -1039,9 +1121,65 @@ impl LocalLink {
         if let Some(x) = &xns {
             x.start_timer(&net);
         }
+        if let Some((pup3, epoch)) = &pup3 {
+            let (pup3, epoch, net, tx_out) = (pup3.clone(), *epoch, net.clone(), tx_out.clone());
+            std::thread::Builder::new().name("drongo pup3 tick".into()).spawn(move || {
+                while !net.gone() {
+                    let sleep = {
+                        let mut p3 = pup3.lock().unwrap();
+                        let now_ns = epoch.elapsed().as_nanos() as u64;
+                        while let Some(frame) = p3.poll(now_ns) {
+                            let src_host = (frame[0] & 0xff) as u8;
+                            let enc = encapsulate_ether3(src_host, &frame);
+                            if let Some(st) = &net.stats {
+                                st.frame_out(enc.len());
+                            }
+                            if tx_out.send(enc).is_err() {
+                                return;
+                            }
+                        }
+                        let wait_ns = p3.next_event().saturating_sub(now_ns);
+                        std::time::Duration::from_nanos(wait_ns).clamp(std::time::Duration::from_millis(1), std::time::Duration::from_millis(20))
+                    };
+                    std::thread::sleep(sleep);
+                }
+            }).ok();
+        }
 
         std::thread::spawn(move || {
             while let Ok(f) = rx_in.recv() {
+                if f.len() >= 14 && [f[12], f[13]] == ET_ETHER3 {
+                    if let Some((pup3, epoch)) = &pup3 {
+                        if let Some(st) = &net.stats {
+                            st.frame_in(f.len());
+                        }
+                        let mut p3 = pup3.lock().unwrap();
+                        if f[6..11] == ETHER3_MAC_PREFIX && p3.has_host(f[11]) {
+                            continue;
+                        }
+                        if let Some(words) = decapsulate_ether3(&f) {
+                            let now_ns = epoch.elapsed().as_nanos() as u64;
+                            match words.get(1) {
+                                Some(&0o3000) if words.len() >= 17 => {
+                                    p3.receive_ns(&words, now_ns);
+                                }
+                                Some(&0o1000) if words.len() >= 13 => {
+                                    p3.receive(&words, now_ns);
+                                }
+                                _ => {}
+                            }
+                            while let Some(reply) = p3.poll(now_ns) {
+                                let src_host = (reply[0] & 0xff) as u8;
+                                let enc = encapsulate_ether3(src_host, &reply);
+                                if let Some(st) = &net.stats {
+                                    st.frame_out(enc.len());
+                                }
+                                let _ = tx_out.send(enc);
+                            }
+                        }
+                    }
+                    continue;
+                }
                 net.receive(&f, &|f| {
                     if client.as_ref().is_some_and(|c| c.receive(net.here, f)) {
                         return;
@@ -1126,19 +1264,19 @@ fn misc(
     // Fill in dst.net when the requester doesn't know its net yet (per Pup
     // MiscServices / jdersch IFS: clients learn their local network from
     // the reply's destination port).
-    let time_dst = PupAddr { net: if p.src.net == 0 { net.pup_net } else { p.src.net }, ..p.src };
+    let dst = PupAddr { net: if p.src.net == 0 { net.pup_net } else { p.src.net }, ..p.src };
     match p.ptype {
         0o200 if pup_time => {
             // String time: raw ASCII "DD-MMM-YY HH:MM:SS" (no timezone suffix).
             let full = store::ftp_date(store::now_unix() + clock);
             let s = full.rsplit_once(' ').map_or(full.as_str(), |(dt, _)| dt);
-            net.send(0o201, p.id, time_dst, h, 4, s.as_bytes());
+            net.send(0o201, p.id, dst, h, 4, s.as_bytes());
             net.log(format!("string time to {:o}#{:o}#", p.src.net, p.src.host));
         }
         0o204 if pup_time => {
             // Old Alto time: 32-bit seconds since 1901 GMT (Alto OS / NetExec).
             let t = (store::now_unix() + clock + SECONDS_1901_TO_1970) as u32;
-            net.send(0o205, p.id, time_dst, h, 4, &t.to_be_bytes());
+            net.send(0o205, p.id, dst, h, 4, &t.to_be_bytes());
             net.log(format!("old alto time to {:o}#{:o}#", p.src.net, p.src.host));
         }
         0o206 if pup_time => {
@@ -1153,7 +1291,7 @@ fn misc(
             d.extend_from_slice(&[if east { 0x80 | hours } else { hours }, minutes]);
             d.extend_from_slice(&dst_start.to_be_bytes());
             d.extend_from_slice(&dst_end.to_be_bytes());
-            net.send(0o207, p.id, time_dst, h, 4, &d);
+            net.send(0o207, p.id, dst, h, 4, &d);
             net.log(format!("time to {:o}#{:o}#", p.src.net, p.src.host));
         }
         0o210 | 0o214 => {
@@ -1168,13 +1306,13 @@ fn misc(
             });
             match mailbox {
                 Some((m, mb)) if m.deliveries(&mb).unwrap_or_default().iter().any(|d| !d.known) => {
-                    net.send(0o211, p.id, p.src, h, 4, b"You've got mail!");
+                    net.send(0o211, p.id, dst, h, 4, b"You've got mail!");
                 }
                 Some(_) => {
-                    net.send(0o212, p.id, p.src, h, 4, &[]);
+                    net.send(0o212, p.id, dst, h, 4, &[]);
                 }
                 None => {
-                    net.send(0o213, p.id, p.src, h, 4, b"No such mailbox.");
+                    net.send(0o213, p.id, dst, h, 4, b"No such mailbox.");
                 }
             }
         }
@@ -1194,11 +1332,11 @@ fn misc(
                     let s = sock.unwrap_or(s);
                     let mut d = vec![net.pup_net, hh];
                     d.extend_from_slice(&s.to_be_bytes());
-                    net.send(0o221, p.id, p.src, h, 4, &d);
+                    net.send(0o221, p.id, dst, h, 4, &d);
                     net.log(format!("name lookup {name} -> {:o}#{hh:o}#{s:o}", net.pup_net));
                 }
                 None => {
-                    net.send(0o222, p.id, p.src, h, 4, b"Name not found");
+                    net.send(0o222, p.id, dst, h, 4, b"Name not found");
                     net.log(format!("name lookup {name}: not found"));
                 }
             }
@@ -1211,8 +1349,8 @@ fn misc(
                 names.iter().find(|(_, hh, s)| *hh == host && *s == 0).map(|(n, _, _)| n.clone())
             };
             match name {
-                Some(n) => net.send(0o224, p.id, p.src, h, 4, n.as_bytes()),
-                None => net.send(0o222, p.id, p.src, h, 4, b"Address not found"),
+                Some(n) => net.send(0o224, p.id, dst, h, 4, n.as_bytes()),
+                None => net.send(0o222, p.id, dst, h, 4, b"Address not found"),
             }
         }
         0o244 => boot.eftp(net, h, p),
@@ -1222,9 +1360,9 @@ fn misc(
                 .and_then(|(user, next)| mesa_string(&p.data, next).map(|(pass, _)| (user, pass)))
                 .is_some_and(|(user, pass)| pup_authenticate(&user, &pass, accounts, directory));
             if ok {
-                net.send(0o251, p.id, p.src, h, 4, &[]);
+                net.send(0o251, p.id, dst, h, 4, &[]);
             } else {
-                net.send(0o252, p.id, p.src, h, 4, b"Invalid username or password.");
+                net.send(0o252, p.id, dst, h, 4, b"Invalid username or password.");
             }
         }
         t => net.log(format!("misc: type {t:o} not answered")),

@@ -125,7 +125,7 @@ fn xns_boot_over_spp() {
 #[test]
 fn servers_stop_with_the_machine() {
     let (tx, _rx) = channel();
-    let (net, _) = start_pup_services(Output::Ethernet3(tx), PUP_NET, services::Services::default(), 0, 0, false);
+    let (net, _) = start_pup_services(Output::Ethernet3(tx), PUP_NET, services::Services::default(), 0, 0, false, true);
     let (done_tx, done) = channel();
     let done_tx = Mutex::new(done_tx);
     bsp::listen(&net, 1, 0o777, Arc::new(move |c: &bsp::Conn| {
@@ -152,7 +152,7 @@ fn an_abandoned_spp_boot_is_forgotten_when_the_requester_starts_another() {
     let bf = BootFile::parse(&format!("xns AA000E20 {}", path.display())).unwrap();
     let s = services::Services { xns_boot: true, boot_files: vec![bf], ..Default::default() };
     let (tx, _rx) = channel();
-    let (net, boot) = start_pup_services(Output::Ethernet10(tx), PUP_NET, s, 0, 0, true);
+    let (net, boot) = start_pup_services(Output::Ethernet10(tx), PUP_NET, s, 0, 0, true, true);
     let request = |connection: u16| {
         let mut f = vec![0xff; 6];
         f.extend_from_slice(&[0, 0, 0xaa, 1, 2, 3]);
@@ -578,7 +578,7 @@ fn an_spp_boot_closes_right_after_its_last_page_without_being_asked() {
     let bf = BootFile::parse(&format!("xns AA000E20 {}", path.display())).unwrap();
     let s = services::Services { xns_boot: true, boot_files: vec![bf], ..Default::default() };
     let (tx, rx) = channel();
-    let (net, boot) = start_pup_services(Output::Ethernet10(tx), PUP_NET, s, 0, 0, true);
+    let (net, boot) = start_pup_services(Output::Ethernet10(tx), PUP_NET, s, 0, 0, true, true);
     let me = [0, 0, 0xaa, 1, 2, 3];
     let theirs = 0x4321u16;
     let frame = |idp: Vec<u8>| {
@@ -640,7 +640,7 @@ fn an_spp_boot_sends_no_page_until_the_requester_acknowledges_the_connection() {
     let bf = BootFile::parse(&format!("xns AA000E20 {}", path.display())).unwrap();
     let s = services::Services { xns_boot: true, boot_files: vec![bf], ..Default::default() };
     let (tx, rx) = channel();
-    let (net, boot) = start_pup_services(Output::Ethernet10(tx), PUP_NET, s, 0, 0, true);
+    let (net, boot) = start_pup_services(Output::Ethernet10(tx), PUP_NET, s, 0, 0, true, true);
     let mut f = vec![0xff; 6];
     f.extend_from_slice(&[0, 0, 0xaa, 1, 2, 3]);
     f.extend_from_slice(&ET_XNS);
@@ -670,7 +670,7 @@ fn an_spp_boot_sends_page_0_unasked_when_the_system_packet_goes_unacknowledged()
     let bf = BootFile::parse(&format!("xns AA000E21 {}", path.display())).unwrap();
     let s = services::Services { xns_boot: true, boot_files: vec![bf], ..Default::default() };
     let (tx, rx) = channel();
-    let (net, boot) = start_pup_services(Output::Ethernet10(tx), PUP_NET, s, 0, 0, true);
+    let (net, boot) = start_pup_services(Output::Ethernet10(tx), PUP_NET, s, 0, 0, true, true);
     let mut f = vec![0xff; 6];
     f.extend_from_slice(&[0, 0, 0xaa, 1, 2, 4]);
     f.extend_from_slice(&ET_XNS);
@@ -734,7 +734,7 @@ fn an_spp_boot_retransmits_an_unacknowledged_page_and_isolates_repeated_requests
     let bf = BootFile::parse(&format!("xns AA000E22 {}", path.display())).unwrap();
     let s = services::Services { xns_boot: true, boot_files: vec![bf], ..Default::default() };
     let (tx, rx) = channel();
-    let (net, boot) = start_pup_services(Output::Ethernet10(tx), PUP_NET, s, 0, 0, true);
+    let (net, boot) = start_pup_services(Output::Ethernet10(tx), PUP_NET, s, 0, 0, true, true);
     let me = [0, 0, 0xaa, 1, 2, 5];
     let theirs = 0x5555u16;
     let frame = |idp: Vec<u8>| {

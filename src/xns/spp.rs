@@ -131,13 +131,21 @@ fn before(a: u16, b: u16) -> bool {
 impl<C: Client> Connection<C> {
     /// A connection opened by `first`, the workstation's first packet to
     /// our socket; `mine` is our connection ID.
-    pub fn open(first: &Packet, host: [u8; 6], mine: u16, client: C, now: Duration) -> Option<Connection<C>> {
+    pub fn open(first: &Packet, here: idp::Here, mine: u16, client: C, now: Duration) -> Option<Connection<C>> {
         let h = first.data.get(..HEADER)?;
         let theirs = u16::from_be_bytes([h[2], h[3]]);
-        let local = Addr { net: first.dst.net, host, socket: first.dst.socket };
+        let local = Addr {
+            net: if first.dst.net == [0; 4] { here.net } else { first.dst.net },
+            host: here.host,
+            socket: first.dst.socket,
+        };
+        let remote = Addr {
+            net: if first.src.net == [0; 4] { here.net } else { first.src.net },
+            ..first.src
+        };
         Some(Connection {
             local,
-            remote: first.src,
+            remote,
             mine,
             theirs,
             next_in: 0,
@@ -256,11 +264,12 @@ impl<C: Client> Connection<C> {
         while self.queue.front().is_some_and(|p| before(p.seq, self.acked)) {
             self.queue.pop_front();
         }
-        let mut need_ack = cc & SEND_ACK != 0;
+        let send_ack = cc & SEND_ACK != 0;
+        let mut need_ack = send_ack || dst_id == 0;
         let mut again = false;
         if cc & SYSTEM != 0 {
             // A probe: anything it does not acknowledge was lost.
-            again = need_ack && self.queue.front().is_some_and(|p| p.sent);
+            again = send_ack && self.queue.front().is_some_and(|p| p.sent);
         } else if seq == self.next_in {
             self.next_in = self.next_in.wrapping_add(1);
             self.counts.taken += 1;
@@ -353,7 +362,8 @@ pub(crate) mod tests {
     fn data_is_answered_acknowledged_and_resent_until_acknowledged() {
         let now = Duration::ZERO;
         let first = from_ws(0, 0, (0x1234, 0), 0, 0, 3, b"hi");
-        let mut c = Connection::open(&Packet::parse(&first).unwrap(), SERVER_MAC, 0x55, Upper, now).unwrap();
+        let here = idp::Here { net: [0, 0, 0, 1], host: SERVER_MAC };
+        let mut c = Connection::open(&Packet::parse(&first).unwrap(), here, 0x55, Upper, now).unwrap();
         let out = c.receive(&Packet::parse(&first).unwrap(), now);
         assert_eq!(out.len(), 1);
         let (cc, sst, theirs, seq, ack, _, data) = header(&out[0]);
@@ -372,6 +382,36 @@ pub(crate) mod tests {
         assert_eq!((cc, seq, ack), (SYSTEM, 2, 2), "a probe with everything acknowledged gets a system packet");
     }
 
+    /// Pre-Dec 1985 Pilot (including 8037 NSInstaller) opens SPP with a SYSTEM
+    /// packet (cc = 0x80), dst_id = 0, and SEND_ACK clear.  It must receive an
+    /// immediate SYSTEM reply carrying our connection ID, with local/remote net
+    /// filled in if the client sent net 0.
+    #[test]
+    fn system_establish_without_send_ack_replies_and_fills_net() {
+        let now = Duration::ZERO;
+        let here = idp::Here { net: [0, 0, 0, 7], host: SERVER_MAC };
+        let mut body = vec![SYSTEM, 0];
+        for w in [0x1234u16, 0, 0, 0, 0] {
+            body.extend_from_slice(&w.to_be_bytes());
+        }
+        let first = idp::build(
+            idp::SPP,
+            Addr { net: [0; 4], host: SERVER_MAC, socket: 5 },
+            Addr { net: [0; 4], host: [2, 0, 0, 0, 0, 9], socket: 10069 },
+            &body,
+        );
+        let pkt = Packet::parse(&first).unwrap();
+        let mut c = Connection::open(&pkt, here, 0x55, Upper, now).unwrap();
+        let out = c.receive(&pkt, now);
+        assert_eq!(out.len(), 1, "must acknowledge SYSTEM establish even without SEND_ACK");
+        let reply = Packet::parse(&out[0]).unwrap();
+        assert_eq!(reply.src.net, here.net, "zero dst.net filled with here.net");
+        assert_eq!(reply.dst.net, here.net, "zero src.net filled with here.net");
+        let rd = |i: usize| u16::from_be_bytes([reply.data[i], reply.data[i + 1]]);
+        assert_eq!(reply.data[0], SYSTEM);
+        assert_eq!((rd(2), rd(4), rd(6), rd(8), rd(10)), (0x55, 0x1234, 0, 0, WINDOW));
+    }
+
     /// A client with more to send than the other end takes (a file sent
     /// as bulk data) is asked for it only as the queue empties: waiting
     /// packets stay few however long the other end is slow, and each
@@ -388,7 +428,8 @@ pub(crate) mod tests {
             }
         }
         let first = from_ws(0, 0, (7, 0), 0, 0, 0, &[]);
-        let mut c = Connection::open(&Packet::parse(&first).unwrap(), SERVER_MAC, 9, Endless, Duration::ZERO).unwrap();
+        let here = idp::Here { net: [0, 0, 0, 1], host: SERVER_MAC };
+        let mut c = Connection::open(&Packet::parse(&first).unwrap(), here, 9, Endless, Duration::ZERO).unwrap();
         for k in 0..2000 {
             c.tick(Duration::from_millis(k));
         }
@@ -404,7 +445,8 @@ pub(crate) mod tests {
     fn the_allocation_holds_back_data_and_a_close_is_answered() {
         let now = Duration::ZERO;
         let first = from_ws(0, 0, (7, 0), 0, 0, 0, &[b'a'; 1200]);
-        let mut c = Connection::open(&Packet::parse(&first).unwrap(), SERVER_MAC, 9, Upper, now).unwrap();
+        let here = idp::Here { net: [0, 0, 0, 1], host: SERVER_MAC };
+        let mut c = Connection::open(&Packet::parse(&first).unwrap(), here, 9, Upper, now).unwrap();
         // Allocation 0: one packet (sequence 0) may go; the rest wait.
         let out = c.receive(&Packet::parse(&first).unwrap(), now);
         assert_eq!(out.len(), 1);

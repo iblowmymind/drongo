@@ -49,7 +49,13 @@ pub enum Attachment {
 /// The services on the network, while they are.
 struct Attached {
     stop: Arc<AtomicBool>,
-    thread: JoinHandle<()>,
+    thread: Option<JoinHandle<()>>,
+}
+
+impl Drop for Attached {
+    fn drop(&mut self) {
+        self.stop.store(true, Ordering::Relaxed);
+    }
 }
 
 struct State {
@@ -940,9 +946,11 @@ impl Server {
         let mut st = self.lock();
         let unchanged = st.attached_with == self.network_settings() && !matches!(st.attachment, Attachment::Detached(_));
         if !unchanged {
-            if let Some(a) = st.attached.take() {
+            if let Some(mut a) = st.attached.take() {
                 a.stop.store(true, Ordering::Relaxed);
-                let _ = a.thread.join();
+                if let Some(t) = a.thread.take() {
+                    let _ = t.join();
+                }
             }
             st.attachment = self.attach_network();
             st.attached_with = self.network_settings();
@@ -1019,9 +1027,11 @@ impl Server {
     /// Replace the services on the network with those started now.
     fn put_on_network(&self, st: &mut State) {
         self.services_gen.fetch_add(1, Ordering::Release);
-        if let Some(a) = st.attached.take() {
+        if let Some(mut a) = st.attached.take() {
             a.stop.store(true, Ordering::Relaxed);
-            let _ = a.thread.join();
+            if let Some(t) = a.thread.take() {
+                let _ = t.join();
+            }
         }
         let services = self.services(&st.run);
         if !services.any() {
@@ -1033,7 +1043,7 @@ impl Server {
                 let link = crate::LocalLink::shared(services, offset);
                 let stop = Arc::new(AtomicBool::new(false));
                 let thread = net::run_services(link, port, stop.clone());
-                st.attached = Some(Attached { stop, thread });
+                st.attached = Some(Attached { stop, thread: Some(thread) });
             }
             Err(e) => self.log("Network", &format!("services not on the network: {e}")),
         }
@@ -1096,6 +1106,15 @@ impl Server {
             }),
             here: self.here(),
             pup_net: self.profile(PUP, "Pup Network Number").parse().unwrap_or(crate::PUP_NET),
+            pup,
+            logger: Some({
+                let me = self.me.clone();
+                Arc::new(move |source: &str, message: &str| {
+                    if let Some(s) = me.upgrade() {
+                        s.log(source, message);
+                    }
+                })
+            }),
         }
     }
 
