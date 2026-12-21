@@ -19,7 +19,7 @@ const OTHER: &str = "Other";
 const FILLING: f64 = 0.5;
 
 /// `offset` and `limit` of a call.
-fn page(c: &Call) -> Result<(usize, usize), Fault> {
+pub(super) fn page(c: &Call) -> Result<(usize, usize), Fault> {
     let whole = |n: u64| usize::try_from(n).unwrap_or(usize::MAX);
     Ok((whole(c.number("offset")?.unwrap_or(0)), whole(c.number("limit")?.unwrap_or(PAGE).clamp(1, LARGEST_PAGE))))
 }

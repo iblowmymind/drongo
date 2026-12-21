@@ -131,7 +131,7 @@ pub static METHODS: &[Method] = &[
     m("server.metrics", Scope::Read, "Counters for every service, grouped by service.", more::server_metrics),
     m("server.sessions", Scope::Read, "Open File Service, Mail Service and Executive sessions.", more::server_sessions),
     m("server.executives", Scope::Read, "The Executives open on the server.", executives),
-    m("server.stations", Scope::Read, "Stations on the server's hosted NetHub.", stations),
+    m("server.stations", Scope::Read, "Stations on the server's hosted NetHub: what each speaks, its Pup address or registered name, and its last boot request.", stations),
     m("server.stop", Scope::Admin, "Stop the server and end every session on it, as the Executive's Stop Server.", server_stop),
     m("services.list", Scope::Read, "Every service: active, run, started.", services_list),
     m("services.run", Scope::Operate, "Run a service {service}.", services_run),
@@ -241,7 +241,7 @@ pub static METHODS: &[Method] = &[
     m("librarian.database.set", Scope::Admin, "Change a database's settings {name, readers?, writers?, authentication? (strong, simple), backupPath?, versions? (1-99)}.", librarian::librarian_database_set),
     m("librarian.database.register", Scope::Admin, "Register a database in the Clearinghouse {name}.", librarian::librarian_database_register),
     m("librarian.database.unregister", Scope::Admin, "Take a database out of the Clearinghouse {name}.", librarian::librarian_database_unregister),
-    m("librarian.libjects", Scope::Read, "A database's libjects by name and who has each checked out {database, after?, limit? (1000)} -> {libjects, more}.", librarian::librarian_libjects),
+    m("librarian.libjects", Scope::Read, "A database's libjects by name, who has each checked out and when each last changed {database, match?, checkedOut?, offset?, limit? (100)} -> {libjects, total}.", librarian::librarian_libjects),
     m("librarian.libject.checkin", Scope::Operate, "Check a libject in without new contents {database, name}.", librarian::librarian_libject_checkin),
     m("librarian.backup", Scope::Operate, "Back up every database that has a backup path now -> [{database, ok, error?}].", librarian::librarian_backup),
     m("rbs.status", Scope::Read, "The Remote Batch Service's name, port, the partner it runs with and how received data is taken now.", rbs::rbs_status),
@@ -289,7 +289,8 @@ pub fn dispatch(server: &Arc<Server>, token: &Token, method: &str, params: &Valu
     let r = (m.run)(&Call { server, token, params });
     // An open Executive's keys and screens are not logged one by one:
     // its opening and closing are, and its commands as at any Executive.
-    if m.scope > Scope::Read && !matches!(m.name, "executive.send" | "executive.read") {
+    // Nor is looking at the tokens, which changes nothing.
+    if m.scope > Scope::Read && !matches!(m.name, "executive.send" | "executive.read" | "tokens.list") {
         let what = in_words(m, params, &token.name);
         match &r {
             Ok(_) => server.log("Management", &what),
@@ -307,9 +308,9 @@ fn named_service(text: &str) -> Option<Service> {
 
 /// A call as the log tells it: what the method does, to what, and whose
 /// token asked: "Stop a run service: Mail Service (manager)".
-fn in_words(m: &Method, params: &Value, token: &str) -> String {
+pub(super) fn in_words(m: &Method, params: &Value, token: &str) -> String {
     let does = m.summary.split(['{', ';', ':', '(', '.']).next().unwrap_or(m.name);
-    let does = does.split(", as ").next().unwrap_or(does).trim();
+    let does = does.split(", as ").next().unwrap_or(does).split(" -> ").next().unwrap_or(does).trim();
     let text = |k: &str| params.get(k).and_then(Value::as_str);
     let object = match text("service") {
         Some(a) => Some(named_service(a).map_or(a, |s| s.name())),
@@ -385,10 +386,42 @@ fn executives(c: &Call) -> Result<Value, Fault> {
 }
 
 fn stations(c: &Call) -> Result<Value, Fault> {
-    Ok(match c.server.stations() {
-        Some(v) => Value::Array(v.iter().map(|s| json!({"id": s.id, "peer": s.peer})).collect()),
-        None => Value::Null,
-    })
+    use crate::boot_service::requests::Asker;
+    use crate::net::hub::Talks;
+    let Some(all) = c.server.stations() else { return Ok(Value::Null) };
+    let registered = Registered::of(c);
+    let requests = c.server.boot.stats.requests.newest();
+    let net = c.server.pup_network();
+    Ok(all
+        .iter()
+        .map(|s| {
+            let (protocol, address, name) = match s.talks {
+                None => (None, None, None),
+                Some(Talks::Xns(host)) => (Some("XNS"), None, registered.name(host)),
+                Some(Talks::Pup(host)) => (Some("Pup"), Some(format!("{net:o}#{host:o}#")), None),
+            };
+            let asked = requests.iter().find(|r| match (r.from, s.talks) {
+                (Asker::Xns(a), Some(Talks::Xns(b))) => a == b,
+                (Asker::Pup { host: a, .. }, Some(Talks::Pup(b))) => a == b,
+                (Asker::Xns(_) | Asker::Pup { .. }, Some(Talks::Xns(_) | Talks::Pup(_)) | None) => false,
+            });
+            let boot = asked.map(|r| json!({"last": r.last, "xns": r.xns, "number": r.number, "file": r.file, "result": r.outcome.code()}));
+            json!({"id": s.id, "peer": s.peer, "protocol": protocol, "address": address, "name": name, "boot": boot})
+        })
+        .collect())
+}
+
+/// The names machines are registered under, by processor number.
+struct Registered(Vec<(Name, Vec<u16>)>);
+
+impl Registered {
+    fn of(c: &Call) -> Registered {
+        Registered(c.server.chs.items(property::ADDRESS_LIST).unwrap_or_default())
+    }
+
+    fn name(&self, host: [u8; 6]) -> Option<String> {
+        self.0.iter().find(|(_, item)| crate::xns::client::clearinghouse::read_addresses(item).iter().any(|a| a.host == host)).map(|(n, _)| n.to_string())
+    }
 }
 
 // --- Services ---
@@ -742,7 +775,10 @@ fn print_printers(c: &Call) -> Result<Value, Fault> {
     Ok(Value::Array(
         printers
             .iter()
-            .map(|p| json!({"name": p.name, "queuing": switch(&p.queuing), "printing": switch(&p.printing), "paper": p.paper, "substitution": p.substitution, "model": p.model.code(), "banner": p.banner.code(), "pending": sp.documents(&p.name, false).map(|d| d.len()).unwrap_or(0)}))
+            .map(|p| {
+                let waiting = sp.documents(&p.name, false).unwrap_or_default();
+                json!({"name": p.name, "queuing": switch(&p.queuing), "printing": switch(&p.printing), "paper": p.paper, "substitution": p.substitution, "model": p.model.code(), "banner": p.banner.code(), "pending": waiting.len(), "oldest": waiting.iter().map(|d| d.submitted).min()})
+            })
             .collect(),
     ))
 }
@@ -812,17 +848,8 @@ fn print_printer_set(c: &Call) -> Result<Value, Fault> {
 // --- Mail Service ---
 
 fn mail_mailboxes(c: &Call) -> Result<Value, Fault> {
-    let store = &c.server.mail;
-    let names = store.mailboxes().map_err(|e| refused(e.to_string()))?;
-    Ok(Value::Array(
-        names
-            .iter()
-            .map(|n| {
-                let d = store.deliveries(n).unwrap_or_default();
-                json!({"name": n, "messages": d.len(), "new": d.iter().filter(|m| !m.known).count()})
-            })
-            .collect(),
-    ))
+    let all = c.server.mail.mailbox_sizes().map_err(|e| refused(e.to_string()))?;
+    Ok(all.into_iter().map(|(name, messages, new)| json!({"name": name, "messages": messages, "new": new})).collect())
 }
 
 /// Add Mailbox as the Executive does: the user must be registered, and the
@@ -1163,13 +1190,12 @@ fn boot_requests(c: &Call) -> Result<Value, Fault> {
     let number = c.number("number")?;
     let xns = c.flag("xns")?;
     let limit = c.number("limit")?.map_or(500, |n| usize::try_from(n).unwrap_or(KEPT));
-    let registered = c.server.chs.items(property::ADDRESS_LIST).unwrap_or_default();
-    let name = |host: [u8; 6]| registered.iter().find(|(_, item)| crate::xns::client::clearinghouse::read_addresses(item).iter().any(|a| a.host == host)).map(|(n, _)| n.to_string());
+    let registered = Registered::of(c);
     let requests = c.server.boot.stats.requests.newest().into_iter().filter(|r| number.is_none_or(|n| r.number == n) && xns.is_none_or(|x| r.xns == x)).take(limit);
     Ok(requests
         .map(|r| {
             let (from, name) = match r.from {
-                Asker::Xns(host) => (format::processor(host), name(host)),
+                Asker::Xns(host) => (format::processor(host), registered.name(host)),
                 Asker::Pup { net, host } => (format!("{net:o}#{host:o}#"), None),
             };
             json!({"first": r.first, "last": r.last, "count": r.count, "from": from, "name": name, "xns": r.xns, "number": r.number, "file": r.file, "result": r.outcome.code()})

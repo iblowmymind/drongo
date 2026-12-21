@@ -6,12 +6,9 @@
 use super::{bad, ch, refused, Call, Fault};
 use crate::catalog::Service;
 use crate::exec::librarian as exec;
-use crate::librarian::{name_ok, Database, MAX_VERSIONS};
+use crate::librarian::{name_ok, Database, Shown, MAX_VERSIONS};
 use crate::server::Run;
 use serde_json::{json, Value};
-
-/// The most libjects one call lists.
-const MAX_LIST: u64 = 1000;
 
 fn database_json(c: &Call, d: &Database) -> Value {
     let file = std::fs::metadata(c.server.librarian.file(&d.name)).ok();
@@ -21,6 +18,7 @@ fn database_json(c: &Call, d: &Database) -> Value {
         "authentication": if d.strong { "strong" } else { "simple" },
         "backupPath": d.backup_path, "versions": d.versions, "registered": d.registered,
         "bytes": file.map(|m| m.len()), "modified": modified,
+        "checkedOut": c.server.librarian.checked_out(&d.name).unwrap_or(0),
     })
 }
 
@@ -139,17 +137,15 @@ pub fn librarian_database_unregister(c: &Call) -> Result<Value, Fault> {
 }
 
 /// librarian.libjects: a database's libjects by name, with who has each
-/// checked out {database, after?, limit?} -> {libjects, more}.
+/// checked out {database, match?, checkedOut?, offset?, limit?} ->
+/// {libjects, total}.
 pub fn librarian_libjects(c: &Call) -> Result<Value, Fault> {
     let d = database(c, "database")?;
-    let after = c.text_or("after", "")?;
-    let limit = c.number("limit")?.unwrap_or(MAX_LIST).clamp(1, MAX_LIST);
-    let limit = usize::try_from(limit).unwrap_or(1000);
-    let mut got = c.server.librarian.libjects(&d.name, after, limit + 1).map_err(|_| refused("Database is unavailable."))?;
-    let more = got.len() > limit;
-    got.truncate(limit);
-    let list: Vec<Value> = got.into_iter().map(|l| json!({"name": l.name, "checkedOutBy": l.checked_out_by})).collect();
-    Ok(json!({"libjects": list, "more": more}))
+    let (offset, limit) = super::lists::page(c)?;
+    let shown = Shown { matching: c.text_or("match", "")?.trim(), checked_out: c.flag("checkedOut")?.unwrap_or(false), offset, limit };
+    let (got, total) = c.server.librarian.listed(&d.name, &shown).map_err(|_| refused("Database is unavailable."))?;
+    let list: Vec<Value> = got.into_iter().map(|l| json!({"name": l.libject.name, "checkedOutBy": l.libject.checked_out_by, "changed": l.changed})).collect();
+    Ok(json!({"libjects": list, "total": total}))
 }
 
 /// librarian.libject.checkin: Checkin Libject {database, name}: let go of

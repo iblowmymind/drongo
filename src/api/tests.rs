@@ -790,10 +790,15 @@ fn librarian_databases_are_made_set_registered_and_destroyed_through_the_api() {
     s.librarian.put_libject("Sources", "Alpha.mesa", b"a").unwrap();
     s.librarian.put_libject("Sources", "Beta.mesa", b"b").unwrap();
     s.librarian.check_out("Sources", "Beta.mesa", "Ann Admin:Drongo:Xerox").unwrap();
-    let l = ok(call(&s, &operate, "librarian.libjects", json!({"database": "Sources", "limit": 1})));
-    assert_eq!(l, json!({"libjects": [{"name": "Alpha.mesa", "checkedOutBy": null}], "more": true}));
-    let l = ok(call(&s, &operate, "librarian.libjects", json!({"database": "Sources", "after": "Alpha.mesa"})));
-    assert_eq!(l, json!({"libjects": [{"name": "Beta.mesa", "checkedOutBy": "Ann Admin:Drongo:Xerox"}], "more": false}));
+    let alpha = json!({"name": "Alpha.mesa", "checkedOutBy": null, "changed": null});
+    let beta = json!({"name": "Beta.mesa", "checkedOutBy": "Ann Admin:Drongo:Xerox", "changed": null});
+    let list = |params: Value| ok(call(&s, &operate, "librarian.libjects", params));
+    assert_eq!(list(json!({"database": "Sources", "limit": 1})), json!({"libjects": [&alpha], "total": 2}));
+    assert_eq!(list(json!({"database": "Sources", "offset": 1})), json!({"libjects": [&beta], "total": 2}));
+    assert_eq!(list(json!({"database": "Sources", "match": "ALPHA"})), json!({"libjects": [&alpha], "total": 1}));
+    assert_eq!(list(json!({"database": "Sources", "match": "ann admin"})), json!({"libjects": [&beta], "total": 1}));
+    assert_eq!(list(json!({"database": "Sources", "checkedOut": true})), json!({"libjects": [&beta], "total": 1}));
+    assert_eq!(ok(call(&s, &operate, "librarian.databases", Value::Null))[0]["checkedOut"], 1);
     let r = call(&s, &operate, "librarian.libject.checkin", json!({"database": "Sources", "name": "Alpha.mesa"}));
     assert_eq!(r["error"]["message"], "Not checked out.", "{r}");
     ok(call(&s, &operate, "librarian.libject.checkin", json!({"database": "Sources", "name": "beta.mesa"})));
@@ -1060,6 +1065,42 @@ fn a_volume_is_backed_up_to_archives_on_the_server_and_restored_through_the_api(
 }
 
 #[test]
+fn a_station_is_told_by_its_registered_name_or_its_pup_address_and_what_it_last_booted() {
+    use crate::boot_service::requests::{Asker, Outcome};
+    let s = server("stationnames");
+    let reader = token(&s, "Reader", Scope::Read);
+    let dove = [2, 0x60, 0x8c, 1, 2, 3];
+    let w = crate::chs::Name::new("Marten", "Drongo", "Xerox");
+    crate::xns::add_workstation(&s.chs, &w, "").unwrap();
+    s.chs.set_item(&w, crate::chs::property::ADDRESS_LIST, &crate::xns::address_item(crate::xns::idp::Addr { net: [0, 0, 0, 1], host: dove, socket: 0 })).unwrap();
+    s.boot.stats.requests.note(Asker::Pup { net: 5, host: 0o146 }, false, 0o3425, None, Outcome::NoMapping);
+    let mut xns = s.attach("6085", dove).unwrap();
+    let mut alto = s.attach("Alto", [0, 0, 0xaa, 1, 2, 0o146]).unwrap();
+    let silent = s.attach("Silent", [2, 0, 0, 0, 0, 9]).unwrap();
+    let mut frame = vec![0xff; 6];
+    frame.extend(dove);
+    frame.extend([6, 0]);
+    frame.resize(60, 0);
+    xns.send(&frame);
+    alto.send(&crate::encapsulate_ether3(0o146, &[0o146, 0o1000]));
+    let station = |peer: &str| {
+        let v = call(&s, &reader, "server.stations", json!({}));
+        v["result"].as_array().unwrap().iter().find(|x| x["peer"] == peer).unwrap().clone()
+    };
+    let by = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    while station("6085")["protocol"].is_null() || station("Alto")["protocol"].is_null() {
+        assert!(std::time::Instant::now() < by, "the hub never heard them");
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    let (x, a) = (station("6085"), station("Alto"));
+    assert_eq!((&x["protocol"], &x["name"], &x["boot"]), (&json!("XNS"), &json!("Marten:Drongo:Xerox"), &Value::Null));
+    assert_eq!((&a["protocol"], &a["address"]), (&json!("Pup"), &json!(format!("{:o}#146#", s.pup_network()))));
+    assert_eq!(a["boot"]["result"], "noMapping");
+    assert_eq!(station("Silent")["protocol"], Value::Null);
+    drop(silent);
+}
+
+#[test]
 fn boot_requests_say_who_asked_for_which_file_and_what_became_of_it() {
     use crate::boot_service::requests::{Asker, Outcome};
     let s = server("bootrequests");
@@ -1141,4 +1182,12 @@ fn a_log_line_that_says_something_failed_is_marked() {
     let lines = call(&s, &admin, "server.log", json!({"after": from}));
     let marks: Vec<bool> = lines["result"].as_array().unwrap().iter().filter(|l| l["source"] == "Management").map(|l| l["failed"].as_bool().unwrap()).collect();
     assert_eq!(marks, [false, true], "the second is refused: {lines}");
+}
+
+#[test]
+fn what_the_log_tells_of_a_call_is_words_and_never_how_the_method_answers() {
+    for m in methods::METHODS {
+        let told = methods::in_words(m, &Value::Null, "Operator");
+        assert!(!told.contains("->") && !told.contains('{'), "{}: {told}", m.name);
+    }
 }

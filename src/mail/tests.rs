@@ -15,6 +15,8 @@ fn a_message_posted_to_two_mailboxes_stays_until_both_delete_it() {
     let id = s.post("Ann:D:O", 4, &[], &[(1, b"Subject: Hi".to_vec()), (2, b"Body".to_vec())], &to).unwrap();
     let tom = s.deliveries("Tom:D:O").unwrap();
     assert_eq!((tom.len(), tom[0].index, tom[0].known), (1, 1, false));
+    s.add_mailbox("Zoe:D:O").unwrap();
+    assert_eq!(s.mailbox_sizes().unwrap(), [("Ann:D:O".to_string(), 1, 1), ("Tom:D:O".to_string(), 1, 1), ("Zoe:D:O".to_string(), 0, 0)]);
     assert_eq!(tom[0].message.parts, vec![(1, 11), (2, 4)]);
     assert_eq!(s.content(&tom[0].message, &[1]).unwrap(), b"Body");
     assert_eq!(s.content(&tom[0].message, &[]).unwrap(), b"Subject: HiBody");

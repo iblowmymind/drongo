@@ -121,6 +121,16 @@ impl Store {
         Ok(v)
     }
 
+    /// Every mailbox with how many messages it holds and how many of them
+    /// are new.
+    pub fn mailbox_sizes(&self) -> Result<Vec<(String, u64, u64)>> {
+        let c = self.db.lock();
+        let mut q = c.prepare("SELECT name, COUNT(d.idx), COALESCE(SUM(NOT d.known), 0) FROM mailboxes LEFT JOIN deliveries d ON d.mailbox = name GROUP BY name ORDER BY name LIMIT ?1")?;
+        let count = |r: &rusqlite::Row, i| r.get::<_, i64>(i).map(i64::unsigned_abs);
+        let v = q.query_map([MAX_MAILBOXES as i64], |r| Ok((r.get(0)?, count(r, 1)?, count(r, 2)?)))?.collect::<std::result::Result<_, _>>()?;
+        Ok(v)
+    }
+
     pub fn has_mailbox(&self, name: &str) -> bool {
         self.db.lock().query_row("SELECT 1 FROM mailboxes WHERE name = ?1", [name], |_| Ok(())).optional().ok().flatten().is_some()
     }

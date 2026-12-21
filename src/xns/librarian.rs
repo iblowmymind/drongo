@@ -180,6 +180,15 @@ fn decode(b: &[u8]) -> Vec<Property> {
     out
 }
 
+/// When a libject last changed (Unix time), as its stored properties say.
+pub fn changed(properties: &[u8]) -> Option<i64> {
+    let p = decode(properties).into_iter().find(|p| p.atom == CHANGE_TIME)?;
+    let mut r = Reader::new(&p.choice);
+    let tag = r.word().ok()?;
+    let time = matches!(value(tag), Some(Value::Long)).then(|| r.long().ok()).flatten()?;
+    Some(super::netmgt::unix_time(time))
+}
+
 fn encode(ps: &[Property]) -> Vec<u8> {
     let mut w = Writer::default();
     for p in ps {

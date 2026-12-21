@@ -33,9 +33,30 @@ pub enum Event {
     Left(u64, String),
 }
 
+/// Who a station is and what it speaks, as the frame it last sent says.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Talks {
+    /// XNS, from this processor number.
+    Xns([u8; 6]),
+    /// Pup, on a 3 Mb Ethernet carried in the hub's frames, as this host.
+    Pup(u8),
+}
+
+impl Talks {
+    fn of(f: &[u8]) -> Option<Talks> {
+        if let Some(host) = crate::ether3_host(f) {
+            return Some(Talks::Pup(host));
+        }
+        let source = f.get(6..12)?.try_into().ok()?;
+        (f.get(12..14)? == crate::ET_XNS).then_some(Talks::Xns(source))
+    }
+}
+
 struct Station {
     id: u64,
     peer: String,
+    /// None until it has sent one.
+    talks: Option<Talks>,
     out: StationOut,
 }
 
@@ -78,6 +99,8 @@ pub struct Hub {
 pub struct StationInfo {
     pub id: u64,
     pub peer: String,
+    /// None until it has sent a frame.
+    pub talks: Option<Talks>,
 }
 
 impl Hub {
@@ -116,7 +139,7 @@ impl Hub {
         let mut st = self.stations.lock().unwrap_or_else(|p| p.into_inner());
         st.next += 1;
         let id = st.next;
-        st.list.push(Station { id, peer, out });
+        st.list.push(Station { id, peer, talks: None, out });
         id
     }
 
@@ -144,6 +167,11 @@ impl Hub {
     fn relay(&self, from: u64, f: &[u8]) {
         let mut st = self.stations.lock().unwrap_or_else(|p| p.into_inner());
         st.frames += 1;
+        if let Some(t) = Talks::of(f) {
+            if let Some(s) = st.list.iter_mut().find(|s| s.id == from) {
+                s.talks = Some(t);
+            }
+        }
         let mut dead = Vec::new();
         for s in st.list.iter_mut().filter(|s| s.id != from) {
             let ok = match &mut s.out {
@@ -167,7 +195,7 @@ impl Hub {
 
     pub fn stations(&self) -> Vec<StationInfo> {
         let st = self.stations.lock().unwrap_or_else(|p| p.into_inner());
-        st.list.iter().map(|s| StationInfo { id: s.id, peer: s.peer.clone() }).collect()
+        st.list.iter().map(|s| StationInfo { id: s.id, peer: s.peer.clone(), talks: s.talks }).collect()
     }
 
     /// Frames relayed since the hub started.

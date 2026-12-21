@@ -84,6 +84,25 @@ pub struct Libject {
     pub checked_out_by: Option<String>,
 }
 
+/// Which libjects a list shows.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Shown<'a> {
+    /// Part of the name, or of who has it checked out; empty for any.
+    pub matching: &'a str,
+    /// Only those checked out.
+    pub checked_out: bool,
+    pub offset: usize,
+    pub limit: usize,
+}
+
+/// A libject in a list.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Listed {
+    pub libject: Libject,
+    /// When it last changed (Unix time), if its properties say.
+    pub changed: Option<i64>,
+}
+
 pub struct Store {
     dir: PathBuf,
     db: Db,
@@ -268,14 +287,26 @@ impl Store {
         Ok(None)
     }
 
-    /// Up to `limit` libjects after `after` (by name, case ignored), with
-    /// who has each checked out.
-    pub fn libjects(&self, database: &str, after: &str, limit: usize) -> Result<Vec<Libject>, Error> {
+    /// The libjects a list shows, by name, and how many there are in all.
+    pub fn listed(&self, database: &str, shown: &Shown) -> Result<(Vec<Listed>, usize), Error> {
+        const FOUND: &str = "FROM libjects WHERE (?1 = '' OR instr(lower(name), lower(?1)) > 0 OR instr(lower(checked_out_by), lower(?1)) > 0) AND (NOT ?2 OR checked_out_by IS NOT NULL)";
         let db = self.libjects_db(database)?;
         let c = db.lock();
-        let mut q = c.prepare("SELECT name, checked_out_by FROM libjects WHERE name > ?1 COLLATE NOCASE ORDER BY name COLLATE NOCASE LIMIT ?2")?;
-        let v = q.query_map(params![after, i64::try_from(limit).unwrap_or(i64::MAX)], |r| Ok(Libject { name: r.get(0)?, checked_out_by: r.get(1)? }))?.collect::<rusqlite::Result<_>>()?;
-        Ok(v)
+        let total: i64 = c.query_row(&format!("SELECT COUNT(*) {FOUND}"), params![shown.matching, shown.checked_out], |r| r.get(0))?;
+        let mut q = c.prepare(&format!("SELECT name, checked_out_by, properties {FOUND} ORDER BY name COLLATE NOCASE LIMIT ?3 OFFSET ?4"))?;
+        let whole = |n: usize| i64::try_from(n).unwrap_or(i64::MAX);
+        let rows = q.query_map(params![shown.matching, shown.checked_out, whole(shown.limit), whole(shown.offset)], |r| {
+            let properties: Vec<u8> = r.get(2)?;
+            Ok(Listed { libject: Libject { name: r.get(0)?, checked_out_by: r.get(1)? }, changed: crate::xns::librarian::changed(&properties) })
+        })?;
+        Ok((rows.collect::<rusqlite::Result<_>>()?, usize::try_from(total).unwrap_or(0)))
+    }
+
+    /// How many libjects a database has checked out.
+    pub fn checked_out(&self, database: &str) -> Result<u64, Error> {
+        let db = self.libjects_db(database)?;
+        let n: i64 = db.lock().query_row("SELECT COUNT(*) FROM libjects WHERE checked_out_by IS NOT NULL", [], |r| r.get(0))?;
+        Ok(n.unsigned_abs())
     }
 
     /// A database's file as one block, for a backup.

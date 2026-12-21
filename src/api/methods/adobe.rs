@@ -45,7 +45,7 @@ fn system_json(c: &Call, x: &System) -> Value {
                 Kind::Bounded(n) => Some(n),
                 Kind::ArId | Kind::DateTime | Kind::Numeric | Kind::Enumerated { .. } | Kind::Unbounded => None,
             };
-            json!({"name": f.name, "type": kind_code(&f.kind), "maxLength": max, "items": f.kind.items().count()})
+            json!({"name": f.name, "type": kind_code(&f.kind), "maxLength": max, "choices": f.kind.items().map(|i| i.name.as_str()).collect::<Vec<_>>()})
         })
         .collect();
     json!({

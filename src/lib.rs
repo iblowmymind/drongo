@@ -123,6 +123,12 @@ pub fn encapsulate_ether3(src_host: u8, packet: &[u16]) -> Vec<u8> {
     f
 }
 
+/// The 3 Mb host that sent a 10 Mb `0xBEEF` frame.
+fn ether3_host(frame: &[u8]) -> Option<u8> {
+    let sent = frame.get(6..14)?.split_at_checked(6)?;
+    (sent.1 == ET_ETHER3 && sent.0.starts_with(&ETHER3_MAC_PREFIX)).then(|| frame.get(11).copied())?
+}
+
 /// Extract a 3 Mb packet from a 10 Mb `0xBEEF` frame.
 pub fn decapsulate_ether3(frame: &[u8]) -> Option<Vec<u16>> {
     if frame.len() < 16 || frame[12..14] != ET_ETHER3 {
