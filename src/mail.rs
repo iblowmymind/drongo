@@ -7,6 +7,7 @@
 
 use crate::prefix::{Db, Error};
 use rusqlite::{params, OptionalExtension};
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 pub mod backup;
@@ -66,6 +67,8 @@ pub struct Delivery {
     pub user_status: u16,
     /// Whether the owner has seen it (Inbasket's known, against new).
     pub known: bool,
+    /// The body parts deleted while others are kept.
+    pub deleted_parts: BTreeSet<u16>,
 }
 
 const SCHEMA: &str = "
@@ -88,6 +91,13 @@ CREATE TABLE IF NOT EXISTS deliveries (
     user_status INTEGER NOT NULL DEFAULT 0,
     known INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (mailbox, idx)
+);
+CREATE TABLE IF NOT EXISTS deleted_parts (
+    mailbox TEXT NOT NULL COLLATE NOCASE,
+    idx INTEGER NOT NULL,
+    part INTEGER NOT NULL,
+    PRIMARY KEY (mailbox, idx, part),
+    FOREIGN KEY (mailbox, idx) REFERENCES deliveries(mailbox, idx) ON DELETE CASCADE
 );
 ";
 
@@ -249,16 +259,22 @@ impl Store {
 
     /// A mailbox's messages, in index order.
     pub fn deliveries(&self, mailbox: &str) -> Result<Vec<Delivery>> {
-        let rows: Vec<(u32, i64, u16, bool)> = {
+        let (rows, parts): (Vec<(u32, i64, u16, bool)>, Vec<(u32, u16)>) = {
             let c = self.db.lock();
+            let mut q = c.prepare("SELECT idx, part FROM deleted_parts WHERE mailbox = ?1")?;
+            let parts = q.query_map([mailbox], |r| Ok((r.get(0)?, r.get(1)?)))?.collect::<std::result::Result<_, _>>()?;
             let mut q = c.prepare("SELECT idx, message, user_status, known FROM deliveries WHERE mailbox = ?1 ORDER BY idx LIMIT ?2")?;
             let v = q.query_map(params![mailbox, MAX_MESSAGES as i64], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)))?.collect::<std::result::Result<_, _>>()?;
-            v
+            (v, parts)
         };
+        let mut deleted: BTreeMap<u32, BTreeSet<u16>> = BTreeMap::new();
+        for (index, part) in parts {
+            deleted.entry(index).or_default().insert(part);
+        }
         let mut out = Vec::new();
         for (index, id, user_status, known) in rows {
             if let Some(message) = self.message(id)? {
-                out.push(Delivery { index, message, user_status, known });
+                out.push(Delivery { index, message, user_status, known, deleted_parts: deleted.remove(&index).unwrap_or_default() });
             }
         }
         Ok(out)
@@ -285,6 +301,19 @@ impl Store {
         if known {
             c.execute("UPDATE deliveries SET known = 1 WHERE mailbox = ?1 AND idx = ?2", params![mailbox, index])?;
         }
+        Ok(())
+    }
+
+    /// Mark body parts of a message deleted, which also makes it known.
+    /// There is no way back, and the parts can still be read.
+    pub fn delete_parts(&self, mailbox: &str, index: u32, parts: &BTreeSet<u16>) -> Result<()> {
+        let mut c = self.db.lock();
+        let t = c.transaction()?;
+        for p in parts {
+            t.execute("INSERT OR IGNORE INTO deleted_parts (mailbox, idx, part) VALUES (?1, ?2, ?3)", params![mailbox, index, p])?;
+        }
+        t.execute("UPDATE deliveries SET known = 1 WHERE mailbox = ?1 AND idx = ?2", params![mailbox, index])?;
+        t.commit()?;
         Ok(())
     }
 

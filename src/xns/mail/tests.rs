@@ -161,6 +161,48 @@ fn retrieved_mail_leaves_the_mailbox_when_its_body_parts_are_deleted_and_the_end
     assert!(s.store.deliveries("John Smith:Dunnock:Xerox").unwrap().is_empty(), "Logoff makes it permanent");
 }
 
+/// SDS's ChangeBodyPartsStatus counts the parts deleted by earlier
+/// changes, in this session or another, and RetrieveEnvelopes tells them.
+#[test]
+fn a_body_part_deleted_while_another_is_kept_is_remembered_and_counts_at_the_next_change() {
+    let s = service("parts-remembered");
+    let me = "John Smith:Dunnock:Xerox";
+    s.store.post(me, 4, &[], &[(0, b"Heading".to_vec()), (2, b"Body".to_vec())], &[me.to_string()]).unwrap();
+    let logon = || {
+        let mut w = Writer::default();
+        Name::new("John Smith", "Dunnock", "Xerox").write(&mut w);
+        agent(&mut w, "John Smith", "secret");
+        session_of(&returned(s.call_inbasket(2, 5, &w.done())))
+    };
+    let change = |ib: &[u8], part: u16, keep: bool| {
+        let mut w = Writer::default();
+        w.long(1).word(1).word(part).bool(keep).bytes(ib);
+        returned(s.call_inbasket(2, 3, &w.done()))
+    };
+    // [userDefinedStatus, known, bodyPartsStatus, next]
+    let status = |ib: &[u8]| {
+        let mut w = Writer::default();
+        w.long(0).word(1).bytes(ib);
+        let env = returned(s.call_inbasket(2, 2, &w.done()));
+        env[env.len() - 14..].to_vec()
+    };
+    let ib = logon();
+    assert_eq!(status(&ib), vec![0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1]);
+    assert_eq!(change(&ib, 1, false), vec![0, 0], "the heading is kept");
+    let mut w = Writer::default();
+    w.bytes(&ib);
+    returned(s.call_inbasket(2, 4, &w.done()));
+
+    let ib = logon();
+    assert_eq!(change(&ib, 1, true), vec![0, 0], "keep does not bring the part back");
+    assert_eq!(status(&ib), vec![0, 0, 0, 1, 0, 2, 0, 0, 0, 1, 0, 0, 0, 1], "known, and the second part deleted");
+    assert_eq!(change(&ib, 0, false), vec![0, 1], "the last part left: the message is deleted");
+    let mut w = Writer::default();
+    w.bytes(&ib);
+    returned(s.call_inbasket(2, 4, &w.done()));
+    assert!(s.store.deliveries(me).unwrap().is_empty());
+}
+
 /// Delete takes effect at Logoff; until then the session no longer sees
 /// the messages.
 #[test]

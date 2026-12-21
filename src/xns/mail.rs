@@ -742,8 +742,8 @@ impl Service {
                 let mut w = Writer::default();
                 w.bytes(&envelope(&self.dir.server, &d.message));
                 w.word(d.user_status).word(u16::from(d.known)).word(d.message.parts.len() as u16);
-                for _ in &d.message.parts {
-                    w.bool(false);
+                for p in (0u16..).take(d.message.parts.len()) {
+                    w.bool(d.deleted_parts.contains(&p));
                 }
                 w.long(d.index);
                 Outcome::Return(w.done())
@@ -784,8 +784,10 @@ impl Service {
             // -> messageDeleted.  As SDS's ChangeBodyPartsStatus: a change
             // with keep FALSE deletes that body part, a body part past the
             // message's last is IndexError invalidBodyPartIndex, and when
-            // every body part is deleted the message leaves the mailbox and
-            // the answer is TRUE.  This is how a workstation takes mail it
+            // every body part is deleted, now or by an earlier change, the
+            // message leaves the mailbox and the answer is TRUE.  Otherwise
+            // the deleted parts are remembered with the message, which
+            // becomes known; keep TRUE does not bring a part back.  This is how a workstation takes mail it
             // has retrieved off the server; the deletion is made permanent
             // at Logoff, as Delete's is.
             3 => {
@@ -793,7 +795,7 @@ impl Service {
                 let n = r.word()?;
                 let changes: Vec<(u16, bool)> = (0..n.min(500)).map(|_| Ok((r.word()?, r.bool()?))).collect::<Result<_, Malformed>>()?;
                 let t = Self::read_session(r)?;
-                let Some((_, all)) = self.session_messages(t) else { return Ok(abort(SESSION, &[0])) };
+                let Some((m, all)) = self.session_messages(t) else { return Ok(abort(SESSION, &[0])) };
                 let Some(d) = all.into_iter().find(|d| d.index == index) else {
                     return Ok(abort(INDEX, &[0]));
                 };
@@ -801,9 +803,13 @@ impl Service {
                 if changes.iter().any(|&(p, _)| usize::from(p) >= parts) {
                     return Ok(abort(INDEX, &[1]));
                 }
-                let all_deleted = (0..parts).all(|p| changes.iter().any(|&(c, keep)| usize::from(c) == p && !keep));
+                let mut deleted = d.deleted_parts;
+                deleted.extend(changes.iter().filter(|&&(_, keep)| !keep).map(|&(p, _)| p));
+                let all_deleted = deleted.len() >= parts;
                 if all_deleted {
                     self.mark_deleted(t, [index]);
+                } else if self.store.delete_parts(&m, index, &deleted).is_err() {
+                    return Ok(abort(SERVICE, &[2]));
                 }
                 Outcome::Return(Writer::default().bool(all_deleted).done())
             }

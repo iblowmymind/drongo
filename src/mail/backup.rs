@@ -123,15 +123,20 @@ impl Store {
         {
             let c = self.db().lock();
             c.execute("ATTACH DATABASE ?1 AS b", [db.to_string_lossy()])?;
-            let r = c.execute_batch(
+            // A backup made before body parts had their own deletions has
+            // no table of them.
+            let parts = c.query_row("SELECT 1 FROM b.sqlite_master WHERE name = 'deleted_parts'", [], |_| Ok(())).is_ok();
+            let parts = if parts { "INSERT INTO deleted_parts SELECT * FROM b.deleted_parts;" } else { "" };
+            let r = c.execute_batch(&format!(
                 "BEGIN;
                  DELETE FROM forward_queue; DELETE FROM gateway_queue;
                  DELETE FROM deliveries; DELETE FROM messages; DELETE FROM mailboxes;
                  INSERT INTO mailboxes SELECT * FROM b.mailboxes;
                  INSERT INTO messages SELECT * FROM b.messages;
                  INSERT INTO deliveries SELECT * FROM b.deliveries;
+                 {parts}
                  COMMIT;",
-            );
+            ));
             if r.is_err() {
                 let _ = c.execute_batch("ROLLBACK;");
             }
