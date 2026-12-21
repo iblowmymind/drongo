@@ -48,6 +48,8 @@ pub(super) struct SppBoot {
     pub(super) last_page: Option<usize>,
     /// True once SST_CLOSE_REQUEST has been sent after the final page.
     pub(super) closing: bool,
+    /// Pages the requester has acknowledged.
+    pub(super) acked: usize,
     /// Consecutive unacknowledged retransmissions sent by the watchdog.
     pub(super) retries: u8,
 }
@@ -60,6 +62,10 @@ const UNASKED_FIRST_PAGE: Duration = Duration::from_millis(150);
 const SPP_RETRANSMIT: Duration = Duration::from_millis(500);
 /// Maximum watchdog retransmissions before abandoning a stalled SPP boot.
 const SPP_MAX_RETRIES: u8 = 20;
+/// An acknowledgement that asks for a page sent less than this ago answers a
+/// page the requester had twice. Sending the page again would double every
+/// page after it.
+const SPP_REPEATED_ACK: Duration = Duration::from_millis(100);
 /// Pacing gap before transmitting a data page so 8010/6085 RX buffers re-arm.
 const SPP_PAGE_GAP: Duration = Duration::from_millis(3);
 /// Gap between the final data page and SST_CLOSE_REQUEST so 8010/6085 do not drop close.
@@ -222,6 +228,7 @@ impl Boot {
                     last_tx: now,
                     last_page: None,
                     closing: false,
+                    acked: 0,
                     retries: 0,
                 },
             );
@@ -240,7 +247,8 @@ impl Boot {
         //    UNASKED_FIRST_PAGE, send page 0 unasked.
         // 2) If any data page or SST_CLOSE_REQUEST is dropped while the
         //    8010/6085 RX buffer is turning around, retransmit after
-        //    SPP_RETRANSMIT instead of stalling into MP 922.
+        //    SPP_RETRANSMIT: the germ (BootChannelSPP) never asks again, and
+        //    stops with MP 922 after 30 s.
         let (me, net) = (Arc::clone(self), Arc::clone(net));
         std::thread::spawn(move || {
             let first_deadline = now + UNASKED_FIRST_PAGE;
@@ -273,7 +281,7 @@ impl Boot {
                     return;
                 }
                 std::thread::sleep(Duration::from_millis(50));
-                let packet = {
+                let packets = {
                     let mut spp = me.spp.lock().unwrap();
                     let Some(s) = spp.get_mut(&(src_mac, theirs)).filter(|s| s.attempt == attempt) else {
                         return;
@@ -290,16 +298,23 @@ impl Boot {
                     s.retries += 1;
                     s.last_tx = now;
                     let pages = s.data.len().div_ceil(512);
-                    if s.closing {
-                        spp_reply(net.here, &s.last_req, 0, SST_CLOSE_REQUEST, ids, pages as u16, 0, &[])
-                    } else if let Some(p) = s.last_page {
-                        let page = &s.data[p * 512..((p + 1) * 512).min(s.data.len())];
-                        spp_reply(net.here, &s.last_req, SPP_SEND_ACK, 0, ids, p as u16, 0, page)
-                    } else {
-                        spp_reply(net.here, &s.last_req, SPP_SYSTEM | SPP_SEND_ACK, 0, ids, 0, 0, &[])
+                    let page = |p: usize| spp_reply(net.here, &s.last_req, SPP_SEND_ACK, 0, ids, p as u16, 0, &s.data[p * 512..((p + 1) * 512).min(s.data.len())]);
+                    let close = || spp_reply(net.here, &s.last_req, 0, SST_CLOSE_REQUEST, ids, pages as u16, 0, &[]);
+                    match s.last_page {
+                        None => vec![spp_reply(net.here, &s.last_req, SPP_SYSTEM | SPP_SEND_ACK, 0, ids, 0, 0, &[])],
+                        // The germ passes over a close request while it
+                        // still wants the last page.
+                        Some(p) if s.closing && s.acked < pages => vec![page(p), close()],
+                        Some(_) if s.closing => vec![close()],
+                        Some(p) => vec![page(p)],
                     }
                 };
-                net.frame(src_mac, ET_XNS, &packet);
+                for (k, packet) in packets.iter().enumerate() {
+                    if k > 0 {
+                        std::thread::sleep(SPP_CLOSE_GAP);
+                    }
+                    net.frame(src_mac, ET_XNS, packet);
+                }
             }
         });
     }
@@ -326,8 +341,12 @@ impl Boot {
                     // Honour the exact sequence number requested (clamped to
                     // what has been reached so far, never skipping unsent pages).
                     let want = (ack as usize).min(s.sent);
+                    if want < s.sent && s.last_tx.elapsed() < SPP_REPEATED_ACK {
+                        return;
+                    }
                     s.last_req = idp.to_vec();
                     s.retries = 0;
+                    s.acked = s.acked.max(want);
                     let page = if want < pages {
                         s.sent = s.sent.max(want + 1);
                         s.last_page = Some(want);

@@ -626,6 +626,85 @@ fn an_spp_boot_closes_right_after_its_last_page_without_being_asked() {
     std::fs::remove_dir_all(&dir).ok();
 }
 
+/// Xerox's germ (BootChannelSPP) takes one packet at a time, acknowledges what
+/// asks for it, passes over a packet beyond the one it wants, and never asks
+/// again by itself. This one boots five pages, the first try of page `lose`
+/// lost and page 1 acknowledged twice if `repeat`: how often each page came,
+/// and whether the boot was closed.
+fn germ_boot(lose: Option<u16>, repeat: bool) -> (Vec<u32>, bool) {
+    let dir = std::env::temp_dir().join(format!("dunnock-sppgerm-{lose:?}-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("Test.boot");
+    std::fs::write(&path, [7u8; 5 * 512]).unwrap();
+    let bf = BootFile::parse(&format!("xns AA000E20 {}", path.display())).unwrap();
+    let s = services::Services { xns_boot: true, boot_files: vec![bf], ..Default::default() };
+    let (tx, rx) = channel();
+    let (net, boot) = start_pup_services(Output::Ethernet10(tx), PUP_NET, s, 0, 0, true, &std::collections::BTreeSet::new());
+    let theirs = 0x4321u16;
+    let frame = |idp: Vec<u8>| [&[0xff; 6][..], &[0, 0, 0xaa, 1, 2, 3], &ET_XNS, &idp].concat();
+    let mut request = vec![0u8; 30];
+    request[2..4].copy_from_slice(&42u16.to_be_bytes());
+    request[5] = 9;
+    request.extend([3u16, 0, 0xAA00, 0x0E20, theirs, 0].iter().flat_map(|w| w.to_be_bytes()));
+    boot.xns(&net, &frame(request));
+    let (mut wanted, mut lose, mut repeat) = (0u16, lose, repeat);
+    let mut pages = vec![0; 5];
+    let closed = loop {
+        let Ok(f) = rx.recv_timeout(Duration::from_secs(3)) else { break false };
+        let idp = &f[14..];
+        let rd = |i: usize| u16::from_be_bytes([idp[i], idp[i + 1]]);
+        let (cc, sst, mine, seq) = (idp[30], idp[31], rd(32), rd(36));
+        let answer = |cc: u8, sst: u8, wanted: u16| {
+            let mut p = vec![0u8; 42];
+            p[2..4].copy_from_slice(&42u16.to_be_bytes());
+            p[5] = 5;
+            (p[30], p[31]) = (cc, sst);
+            for (at, w) in [(32, theirs), (34, mine), (38, wanted), (40, wanted)] {
+                p[at..at + 2].copy_from_slice(&w.to_be_bytes());
+            }
+            boot.xns(&net, &frame(p));
+        };
+        if cc & 0x80 == 0 {
+            if sst == 0 {
+                pages[usize::from(seq)] += 1;
+            }
+            if lose == Some(seq) {
+                lose = None;
+                continue;
+            }
+            if seq > wanted {
+                continue;
+            }
+            if seq == wanted {
+                wanted += 1;
+                if sst == 254 {
+                    answer(0, 255, wanted);
+                    break true;
+                }
+            }
+        }
+        if cc & 0x40 != 0 {
+            answer(0x80, 0, wanted);
+            if seq == 1 && std::mem::take(&mut repeat) {
+                answer(0x80, 0, wanted);
+            }
+        }
+    };
+    net.hang_up();
+    std::fs::remove_dir_all(&dir).ok();
+    (pages, closed)
+}
+
+#[test]
+fn an_spp_boot_whose_last_page_is_lost_sends_it_again() {
+    assert_eq!(germ_boot(Some(4), false), (vec![1, 1, 1, 1, 2], true));
+}
+
+#[test]
+fn an_spp_boot_does_not_double_the_pages_after_a_repeated_acknowledgement() {
+    assert_eq!(germ_boot(None, true), (vec![1, 1, 1, 1, 1], true));
+}
+
 /// The 8010 germ is still turning its receive buffer round when the
 /// connection's system packet arrives, so a page sent right behind it was
 /// lost and the germ asked again for ever: the netboot stalled at
