@@ -60,13 +60,17 @@ pub struct Here<'a> {
     confirm: &'a mut Option<Confirm>,
     /// Another page of this server to show next.
     pub go: Option<super::pages::Page>,
+    /// What the page says in the status bar.
+    pub status: Vec<String>,
     /// This server's printers' default actions, kept in the settings.
-    pub printer_actions: &'a mut std::collections::BTreeMap<String, crate::saved::PrinterAction>,
+    pub printer_actions: &'a mut BTreeMap<String, crate::saved::PrinterAction>,
+    /// The Clearinghouse searches kept, for every server.
+    pub searches: &'a mut Vec<crate::saved::Search>,
 }
 
 impl<'a> Here<'a> {
-    pub fn new(conn: &'a mut Connection, snap: Arc<Snapshot>, pending: &'a mut Vec<Pending>, confirm: &'a mut Option<Confirm>, printer_actions: &'a mut std::collections::BTreeMap<String, crate::saved::PrinterAction>) -> Here<'a> {
-        Here { conn, snap, pending, confirm, go: None, printer_actions }
+    pub fn new(conn: &'a mut Connection, snap: Arc<Snapshot>, pending: &'a mut Vec<Pending>, confirm: &'a mut Option<Confirm>, printer_actions: &'a mut BTreeMap<String, crate::saved::PrinterAction>, searches: &'a mut Vec<crate::saved::Search>) -> Here<'a> {
+        Here { conn, snap, pending, confirm, go: None, status: Vec::new(), printer_actions, searches }
     }
 
     /// Make a change now; a note says how it went.
@@ -338,7 +342,7 @@ pub fn nav_row(ui: &mut egui::Ui, icon: Icon, title: &str, indent: f32, selected
 /// A count in a filled pill, right-aligned at `at`.
 pub fn badge_at(ui: &egui::Ui, at: egui::Pos2, n: usize, fill: Color32) {
     let text = n.to_string();
-    let font = egui::FontId::proportional(11.);
+    let font = egui::TextStyle::Small.resolve(ui.style());
     let galley = ui.painter().layout_no_wrap(text, font, Color32::WHITE);
     let w = (galley.size().x + 10.).max(18.);
     let r = egui::Rect::from_center_size(egui::pos2(at.x - w / 2., at.y), egui::vec2(w, 16.));
@@ -408,6 +412,27 @@ pub fn ago(time: i64, now: i64) -> String {
 /// A Unix time as "2026-12-19 21:04:11" in this computer's time zone.
 pub fn stamp(time: i64) -> String {
     stamp_in(time, &jiff::tz::TimeZone::system())
+}
+
+/// A Unix time as "21:04:11" in this computer's time zone.
+pub fn clock(time: i64) -> String {
+    jiff::Timestamp::from_second(time).map(|t| t.to_zoned(jiff::tz::TimeZone::system()).strftime("%H:%M:%S").to_string()).unwrap_or_default()
+}
+
+/// When something happened: the time today, the day (and year, if it is
+/// another) before that.
+pub fn when(time: i64) -> String {
+    let zone = jiff::tz::TimeZone::system();
+    let day = |t: i64| jiff::Timestamp::from_second(t).map(|t| t.to_zoned(zone.clone()));
+    let (Ok(then), Ok(now)) = (day(time), day(crate::fleet::now_unix())) else { return String::new() };
+    let format = if then.date() == now.date() {
+        "%H:%M"
+    } else if then.year() == now.year() {
+        "%-d %b"
+    } else {
+        "%-d %b %Y"
+    };
+    then.strftime(format).to_string()
 }
 
 /// A Unix time as "2026-12-19 21:04:11" in `zone`.
@@ -547,28 +572,8 @@ fn widths_id() -> egui::Id {
     egui::Id::unique("drongo-manager-column-widths")
 }
 
-/// How a table's columns start, every one but the last (which takes the
-/// rest): at the widths dragged to before; else fitted once to the rows
-/// first shown; else, with no rows, an even share of `width`.  After
-/// that they keep their widths whatever rows the table shows.
-#[derive(Clone, Debug, PartialEq)]
-enum Start {
-    Widths(Vec<f32>),
-    Fit,
-}
-
-fn start_widths(saved: Option<&Vec<f32>>, columns: usize, rows: usize, width: f32) -> Start {
-    match saved {
-        Some(w) if w.len() + 1 == columns => Start::Widths(w.clone()),
-        Some(_) | None if rows > 0 => Start::Fit,
-        Some(_) | None => Start::Widths(vec![(width / columns as f32).max(40.); columns.saturating_sub(1)]),
-    }
-}
-
-/// A table in a well: columns that keep their widths and are resized by
-/// dragging the header dividers (remembered by `id`), headers that sort,
-/// striped rows, one row selectable.  `cell(row, column, ui)` draws a
-/// cell.  Returns the row clicked, if any.
+/// A table whose columns share the width evenly until they are dragged;
+/// returns the row clicked.  `Grid` gives columns their own widths.
 #[expect(clippy::too_many_arguments, reason = "a table's parts are each needed at every call, and a builder would only rename them")]
 pub fn table(
     ui: &mut egui::Ui,
@@ -578,149 +583,138 @@ pub fn table(
     rows: usize,
     selected: Option<usize>,
     height: f32,
-    mut cell: impl FnMut(usize, usize, &mut egui::Ui),
+    cell: impl FnMut(usize, usize, &mut egui::Ui),
 ) -> Option<usize> {
-    use egui_extras::{Column, TableBuilder};
-    let mut clicked = None;
-    let mut sort = sort;
-    widgets::list_well(ui, |ui| {
-        ui.push_id(id, |ui| {
-            let n = headers.len();
-            let ctx = ui.ctx().clone();
-            let hover_id = ui.scope_id().with("hover");
-            let mut all = column_widths(&ctx);
-            let width = ui.available_width();
-            let start = start_widths(all.get(id), n, rows, width);
-            let shown_id = ui.scope_id().with("shown-widths");
-            // Room between columns, so ones fitted to their text don't touch.
-            const GAP: f32 = 14.;
-            ui.spacing_mut().item_spacing.x = GAP;
-            let mut b = TableBuilder::new(ui).striped(true).resizable(true).cell_layout(egui::Layout::left_to_right(egui::Align::Center)).max_scroll_height(height).auto_shrink([false, true]);
-            for i in 0..n {
-                b = b.column(match &start {
-                    _ if i + 1 == n => Column::remainder().at_least(40.).clip(true).resizable(false),
-                    Start::Widths(w) => Column::initial(w.get(i).copied().unwrap_or(80.)).at_least(32.).clip(true),
-                    // However long its text, a column leaves room for others.
-                    Start::Fit => Column::auto().at_least(32.).at_most((width * 0.7).max(32.)).clip(true),
-                });
-            }
-            b.header(22., |mut h| {
-                for (i, title) in headers.iter().enumerate() {
-                    h.col(|ui| {
-                        let mark = match &sort {
-                            Some(s) if s.column == i => Some(s.descending),
-                            Some(_) | None => None,
-                        };
-                        let color = style::secondary(ui.visuals());
-                        let r = ui.add(egui::Label::new(RichText::new(*title).small().color(color)).sense(egui::Sense::click()));
-                        if let Some(down) = mark {
-                            let (rect, _) = ui.allocate_exact_size(egui::vec2(8., 8.), egui::Sense::hover());
-                            let c = rect.center();
-                            let pts = if down { vec![c + egui::vec2(-3.5, -2.), c + egui::vec2(3.5, -2.), c + egui::vec2(0., 2.5)] } else { vec![c + egui::vec2(-3.5, 2.), c + egui::vec2(3.5, 2.), c + egui::vec2(0., -2.5)] };
-                            ui.painter().add(egui::Shape::convex_polygon(pts, color, egui::Stroke::NONE));
-                        }
-                        if r.clicked() {
-                            if let Some(s) = sort.as_deref_mut() {
-                                if s.column == i {
-                                    s.descending = !s.descending;
-                                } else {
-                                    *s = Sort { column: i, descending: false };
-                                }
-                            }
-                        }
-                    });
-                }
-            })
-            .body(|body| {
-                // The cells sense nothing themselves, so their text can be
-                // dragged over and copied; the row is chosen by a click (a
-                // press and release without a drag) anywhere in it, and the
-                // row under the pointer last frame is shaded here.
-                // Note the widths when a drag changes them, every column
-                // but the last; widths fitted to the rows are not kept.
-                let now_widths: Vec<f32> = body.widths().iter().take(n.saturating_sub(1)).map(|w| w.round()).collect();
-                let before = ctx.data(|d| d.get_temp::<Vec<f32>>(shown_id));
-                if before.as_ref().is_some_and(|b| b != &now_widths) && ctx.input(|i| i.pointer.primary_down()) && !now_widths.is_empty() {
-                    all.insert(id.to_string(), now_widths.clone());
-                    set_column_widths(&ctx, all);
-                }
-                ctx.data_mut(|d| d.insert_temp(shown_id, now_widths));
-                let was = ctx.data(|d| d.get_temp::<usize>(hover_id));
-                let mut now = None;
-                body.rows(24., rows, |mut row| {
-                    let r = row.index();
-                    row.set_selected(selected == Some(r));
-                    let shade = was == Some(r) && selected != Some(r);
-                    let mut over = false;
-                    for c in 0..n {
-                        let (_, cell_response) = row.col(|ui| {
-                            if shade {
-                                let rect = ui.max_rect().expand2(0.5 * egui::vec2(GAP, ui.spacing().item_spacing.y));
-                                ui.painter().rect_filled(rect, 0., ui.visuals().widgets.hovered.bg_fill);
-                            }
-                            cell(r, c, ui);
-                        });
-                        over |= cell_response.contains_pointer();
-                    }
-                    if over {
-                        now = Some(r);
-                        if ctx.input(|i| i.pointer.primary_clicked()) {
-                            clicked = Some(r);
-                        }
-                    }
-                });
-                ctx.data_mut(|d| match now {
-                    Some(r) => { d.insert_temp(hover_id, r); }
-                    None => d.remove::<usize>(hover_id),
-                });
-            });
-        });
-    });
-    clicked
+    let columns: Vec<super::grid::Col> = headers.iter().map(|h| super::grid::Col::rest(*h)).collect();
+    let grid = super::grid::Grid::new(id, &columns).selected(selected).fit(height);
+    let grid = match sort {
+        Some(s) => grid.sort(s),
+        None => grid,
+    };
+    grid.show(ui, rows, cell).row
 }
 
-/// A line graph of one or more series over the same time span.
+/// The top of a graph's scale: the least 1, 2 or 5 of a power of ten
+/// that `max` is under.
+fn scale(max: f64) -> f64 {
+    if max <= 0. {
+        return 4.;
+    }
+    let power = 10_f64.powf(max.log10().floor());
+    [1., 2., 5.].into_iter().map(|n| n * power).find(|top| *top >= max).unwrap_or(10. * power)
+}
+
+/// A line graph of one or more series over the same time span, its scale
+/// at the left and the time under it.
 pub fn graph(ui: &mut egui::Ui, height: f32, series: &[(&str, Vec<(i64, f64)>)], fmt: &dyn Fn(f64) -> String) {
     let (rect, response) = ui.allocate_exact_size(egui::vec2(ui.available_width(), height), egui::Sense::hover());
     let p = ui.painter_at(rect);
     let v = ui.visuals();
+    let small = egui::TextStyle::Small.resolve(ui.style());
+    let quiet = style::secondary(v);
     let t0 = series.iter().flat_map(|(_, s)| s.first().map(|x| x.0)).min();
     let t1 = series.iter().flat_map(|(_, s)| s.last().map(|x| x.0)).max();
-    let max = series.iter().flat_map(|(_, s)| s.iter().map(|x| x.1)).fold(0., f64::max);
-    let hl = style::hairline(v);
-    p.hline(rect.x_range(), rect.bottom() - 0.5, hl);
-    p.hline(rect.x_range(), rect.center().y, egui::Stroke::new(hl.width, hl.color.gamma_multiply(0.6)));
     let (Some(t0), Some(t1)) = (t0, t1) else {
-        p.text(rect.center(), egui::Align2::CENTER_CENTER, t!("kit-collecting"), egui::FontId::proportional(11.), style::secondary(v));
+        p.text(rect.center(), egui::Align2::CENTER_CENTER, t!("kit-collecting"), small, quiet);
         return;
     };
+    let top = scale(series.iter().flat_map(|(_, s)| s.iter().map(|x| x.1)).fold(0., f64::max));
+    const LINES: usize = 4;
+    let labels: Vec<_> = (0..=LINES).map(|n| p.layout_no_wrap(fmt(top * n as f64 / LINES as f64), small.clone(), quiet)).collect();
+    let left = labels.iter().map(|g| g.size().x).fold(0., f32::max) + 8.;
+    let plot = egui::Rect::from_min_max(rect.min + egui::vec2(left, 7.), rect.max - egui::vec2(2., 18.));
+    for (n, g) in labels.into_iter().enumerate() {
+        let y = plot.bottom() - plot.height() * n as f32 / LINES as f32;
+        p.hline(plot.x_range(), y, if n == 0 { style::line(v) } else { style::hairline(v) });
+        // Every other line has its value where they are close together.
+        if n % 2 == 0 || plot.height() > 90. {
+            p.galley(egui::pos2(plot.left() - 6. - g.size().x, y - g.size().y / 2.), g, quiet);
+        }
+    }
     let span = (t1 - t0).max(1) as f32;
-    let top = if max <= 0. { 1. } else { max };
-    // The top line is for the highest value, above the lines.
-    let room = rect.height() - 16.;
-    let at = |t: i64, y: f64| egui::pos2(rect.left() + (t - t0) as f32 / span * rect.width(), rect.bottom() - 2. - (y / top) as f32 * room);
+    let times = ((plot.width() / 90.) as i64).clamp(1, 6);
+    for n in 0..=times {
+        let x = plot.left() + plot.width() * n as f32 / times as f32;
+        let align = match n {
+            0 => egui::Align2::LEFT_TOP,
+            n if n == times => egui::Align2::RIGHT_TOP,
+            _ => egui::Align2::CENTER_TOP,
+        };
+        let text = clock(t0 + (t1 - t0) * n / times);
+        // Seconds matter only while the graph spans a few minutes.
+        let text = if t1 - t0 > 600 { text.rsplit_once(':').map(|(t, _)| t.to_string()).unwrap_or(text) } else { text };
+        p.text(egui::pos2(x, plot.bottom() + 3.), align, text, small.clone(), quiet);
+    }
+    let at = |t: i64, y: f64| egui::pos2(plot.left() + (t - t0) as f32 / span * plot.width(), plot.bottom() - (y / top) as f32 * plot.height());
     for (n, (_, s)) in series.iter().enumerate() {
         let color = style::series(v, n);
         let pts: Vec<egui::Pos2> = s.iter().map(|(t, y)| at(*t, *y)).collect();
-        if pts.len() == 1 {
-            if let Some(p0) = pts.first() {
-                p.circle_filled(*p0, 2., color);
+        if n == 0 {
+            let mut fill = egui::Mesh::default();
+            for (i, pt) in pts.iter().enumerate() {
+                let i = u32::try_from(i * 2).unwrap_or(0);
+                fill.colored_vertex(*pt, color.gamma_multiply(0.13));
+                fill.colored_vertex(egui::pos2(pt.x, plot.bottom()), color.gamma_multiply(0.13));
+                if i > 0 {
+                    fill.add_triangle(i - 2, i - 1, i);
+                    fill.add_triangle(i - 1, i, i + 1);
+                }
             }
-        } else {
-            p.add(egui::Shape::line(pts, egui::Stroke::new(1.5, color)));
+            p.add(egui::Shape::mesh(fill));
+        }
+        match pts.as_slice() {
+            [one] => drop(p.circle_filled(*one, 2., color)),
+            _ => drop(p.add(egui::Shape::line(pts, egui::Stroke::new(1.5, color)))),
         }
     }
-    p.text(rect.left_top() + egui::vec2(2., 0.), egui::Align2::LEFT_TOP, fmt(max), egui::FontId::proportional(10.), style::secondary(v));
-    if let Some(pos) = response.hover_pos() {
-        let t = t0 + ((pos.x - rect.left()) / rect.width() * span) as i64;
-        p.vline(pos.x, rect.y_range(), style::hairline(v));
+    if let Some(pos) = response.hover_pos().filter(|pos| plot.x_range().contains(pos.x)) {
+        let t = t0 + ((pos.x - plot.left()) / plot.width() * span) as i64;
+        p.vline(pos.x, plot.y_range(), style::line(v));
         let mut lines = vec![stamp(t)];
         for (name, s) in series {
             if let Some((_, y)) = s.iter().min_by_key(|(x, _)| (x - t).abs()) {
-                lines.push(format!("{name}: {}", fmt(*y)));
+                lines.push(format!("{name}  {}", fmt(*y)));
             }
         }
         response.on_hover_text_at_pointer(lines.join("\n"));
+    }
+}
+
+/// What each line of a graph is, how much it is now and, where there is
+/// room, at its most.
+pub fn graph_legend(ui: &mut egui::Ui, series: &[(&str, Vec<(i64, f64)>)], fmt: &dyn Fn(f64) -> String) {
+    let parts: Vec<_> = series
+        .iter()
+        .map(|(name, s)| {
+            let now = s.last().map(|(_, now)| fmt(*now)).unwrap_or_default();
+            let peak = if s.is_empty() { String::new() } else { t!("kit-peak", value = fmt(s.iter().map(|x| x.1).fold(0., f64::max))) };
+            let laid = |ui: &egui::Ui, text: RichText| egui::WidgetText::from(text).into_galley(ui, Some(egui::TextWrapMode::Extend), f32::INFINITY, egui::TextStyle::Body);
+            let quiet = style::secondary(ui.visuals());
+            (laid(ui, RichText::new(*name).color(quiet)), laid(ui, widgets::strong(ui, now).size(15.)), laid(ui, RichText::new(peak).small().color(quiet)))
+        })
+        .collect();
+    let (rect, _) = ui.allocate_exact_size(egui::vec2(ui.available_width(), 22.), egui::Sense::hover());
+    const SPACE: f32 = 6.;
+    let least: f32 = parts.iter().map(|(name, now, _)| 10. + name.size().x + now.size().x + 4. * SPACE).sum();
+    let peaks: f32 = parts.iter().map(|(_, _, peak)| peak.size().x + SPACE).sum();
+    let with_peaks = least + peaks <= rect.width();
+    let mut x = rect.left();
+    for (n, (name, now, peak)) in parts.into_iter().enumerate() {
+        ui.painter().rect_filled(egui::Rect::from_center_size(egui::pos2(x + 5., rect.center().y), egui::vec2(10., 3.)), 0., style::series(ui.visuals(), n));
+        x += 10. + SPACE;
+        // On one baseline.
+        let base = rect.center().y + 5.;
+        let mut put = |g: std::sync::Arc<egui::Galley>| {
+            let (w, up) = (g.size().x, g.rows.first().and_then(|r| r.glyphs.first().map(|g| r.pos.y + g.pos.y)).unwrap_or(0.));
+            ui.painter().galley(egui::pos2(x, base - up), g, Color32::PLACEHOLDER);
+            x += w + SPACE;
+        };
+        put(name);
+        put(now);
+        if with_peaks {
+            put(peak);
+        }
+        x += SPACE;
     }
 }
 
@@ -750,7 +744,7 @@ pub fn two_line_row(ui: &mut egui::Ui, selected: bool, lit: Option<Color32>, nam
     let (p, middle) = (ui.painter().with_clip_rect(r.rect.intersect(ui.clip_rect())), r.rect.left_center());
     widgets::lamp(&p, middle + egui::vec2(12., -8.), lit, style::secondary(v));
     p.text(middle + egui::vec2(24., -8.), egui::Align2::LEFT_CENTER, name, egui::TextStyle::Body.resolve(ui.style()), v.strong_text_color());
-    p.text(middle + egui::vec2(24., 8.), egui::Align2::LEFT_CENTER, line, egui::FontId::proportional(11.), style::secondary(v));
+    p.text(middle + egui::vec2(24., 8.), egui::Align2::LEFT_CENTER, line, egui::TextStyle::Small.resolve(ui.style()), style::secondary(v));
     r
 }
 
@@ -800,7 +794,9 @@ pub fn figures(ui: &mut egui::Ui, items: &[Figure]) -> Option<usize> {
     ui.columns(items.len().max(1), |cols| {
         for (n, (ui, f)) in cols.iter_mut().zip(items).enumerate() {
             ui.spacing_mut().item_spacing.x = gap;
-            let r = style::group_frame(ui.visuals())
+            let r = egui::Frame::new()
+                .stroke(style::line(ui.visuals()))
+                .inner_margin(egui::Margin::symmetric(12, 8))
                 .show(ui, |ui| {
                     ui.set_min_width(ui.available_width());
                     ui.spacing_mut().item_spacing.y = 4.;
@@ -1004,6 +1000,7 @@ pub fn csv(headers: &[&str], rows: &[Vec<String>]) -> String {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Subject {
     Backups,
+    BootRequests,
     Circuits,
     Executive,
     Executives,
@@ -1027,6 +1024,7 @@ impl Subject {
     fn key(self) -> &'static str {
         match self {
             Subject::Backups => "backups",
+            Subject::BootRequests => "boot-requests",
             Subject::Circuits => "circuits",
             Subject::Executive => "executive",
             Subject::Executives => "executives",
@@ -1126,16 +1124,6 @@ mod tests {
     }
 
     use super::*;
-
-    /// Rule: a table's columns start at the widths dragged to before,
-    /// else fitted once to its rows, else an even share.
-    #[test]
-    fn a_tables_columns_start_at_their_saved_widths_or_an_even_share() {
-        assert_eq!(start_widths(None, 4, 0, 400.), Start::Widths(vec![100., 100., 100.]));
-        assert_eq!(start_widths(None, 4, 5, 400.), Start::Fit, "fitted once to the rows first shown");
-        assert_eq!(start_widths(Some(&vec![150., 90.]), 3, 5, 400.), Start::Widths(vec![150., 90.]));
-        assert_eq!(start_widths(Some(&vec![150.]), 3, 5, 400.), Start::Fit, "widths saved for other columns are not used");
-    }
 
     #[test]
     fn times_and_sizes_read_as_people_say_them() {
@@ -1350,6 +1338,12 @@ pub fn parse_boot_number(text: &str) -> Result<u64, String> {
         return Err(t!("kit-number-too-big", text = text));
     }
     Ok(n)
+}
+
+/// A boot file number in the form its machines' manuals use: XNS in
+/// hexadecimal (`AA000200H`), Pup in octal (`3425B`).
+pub fn boot_number_short(xns: bool, n: u64) -> String {
+    if xns { format!("{n:06X}H") } else { format!("{n:o}B") }
 }
 
 /// A boot file number in both forms: `AA000200H (25200001000B)`.

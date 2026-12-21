@@ -11,7 +11,7 @@ fn main() {
     match args.as_slice() {
         [] => {}
         [c, address, t, token] if c == "--connect" && t == "--token" => {
-            launch.connect = Some(SavedServer { label: address.clone(), address: address.clone(), token: token.clone() });
+            launch.connect = Some(SavedServer { label: address.clone(), address: address.clone(), token: token.clone(), name: String::new() });
         }
         _ => {
             eprintln!("usage: drongo-manager [--connect <host:port> --token <token>]");

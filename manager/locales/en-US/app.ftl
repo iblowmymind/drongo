@@ -15,39 +15,19 @@ app-removed-server = Removed { $server }. Nothing on the server changed.
 app-about-title = About Drongo Manager
 app-about-version = Drongo Manager { $version }
 
-## Toolbar
-app-add-server = Add Server
-app-refresh = Refresh
-app-refresh-hint = Refresh every server now (F5)
+## Top bar
 app-search = Search
-# The alarm count at the toolbar's right.
-app-alarm-count = { $alarms ->
-    [0] { $warnings ->
-        [0] No alarms
-        [one] { $warnings } warning
-       *[other] { $warnings } warnings
-    }
-    [one] { $warnings ->
-        [0] { $alarms } alarm
-        [one] { $alarms } alarm, { $warnings } warning
-       *[other] { $alarms } alarm, { $warnings } warnings
-    }
-   *[other] { $warnings ->
-        [0] { $alarms } alarms
-        [one] { $alarms } alarms, { $warnings } warning
-       *[other] { $alarms } alarms, { $warnings } warnings
-    }
+app-alarm-count = { $count ->
+    [one] { $count } alarm
+   *[other] { $count } alarms
 }
 
 ## Sidebar
-app-sidebar-overview = Overview
+app-filter = Filter
 app-sidebar-servers = Servers
-app-sidebar-tools = Tools
 app-dashboard = Dashboard
 app-alarms = Alarms
 app-activity = Activity
-app-api-console = API Console
-app-preferences = Preferences
 app-edit-server = Edit Server…
 app-remove-server = Remove Server…
 app-no-servers = No servers yet.
@@ -57,12 +37,8 @@ app-servers-online = { $total ->
     [one] { $online } of { $total } server online
    *[other] { $online } of { $total } servers online
 }
-app-calls-running = { $count ->
-    [one] { $count } call running
-   *[other] { $count } calls running
-}
-# $span is a span of time, such as "4 s".
-app-updated-ago = Updated { $span } ago
+# When the servers last answered, "21:11:59".
+app-updated-at = Updated { $time }
 
 ## Add Server and Edit Server
 app-add-server-title = Add Server

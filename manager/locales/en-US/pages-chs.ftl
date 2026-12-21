@@ -36,17 +36,22 @@ chs-property-unknown = Property { $number }
 # In the property menu: $name is the property's name, $number its number.
 chs-property-choice = { $name } ({ $number })
 
-## The menu that narrows the object list to one kind.
+## The tabs of the list: every object, or those of one kind.
 
-chs-filter-all-objects = All objects
-chs-filter-users = Users
-chs-filter-user-groups = User groups
-chs-filter-workstations = Workstations
-chs-filter-file-services = File services
-chs-filter-print-services = Print services
-chs-filter-mail-services = Mail services
-chs-filter-rs232c-ports = RS-232-C ports
-chs-filter-clearinghouse-services = Clearinghouse services
+chs-kinds-all = All
+chs-kinds-users = Users
+chs-kinds-groups = Groups
+chs-kinds-workstations = Workstations
+chs-kinds-servers = Servers
+chs-kinds-clearinghouse-services = Clearinghouse Services
+chs-kinds-file-services = File Services
+chs-kinds-print-services = Print Services
+chs-kinds-mail-services = Mail Services
+chs-kinds-ports = RS-232-C Ports
+chs-kinds-other = Other
+# The menu of kinds without a tab, and a line in it.
+chs-kinds-more = More
+chs-kinds-more-item = { $kind }  { $count }
 
 ## The kinds of object Add Object can add.
 
@@ -66,6 +71,7 @@ chs-error-name-too-long = First, middle and last names together must be 40 chara
 chs-error-password = Type a password.
 chs-error-passwords-differ = The passwords differ.
 chs-error-name = Type a name.
+chs-error-no-domain = Choose a domain.
 chs-error-alias = Type the name and its new alias.
 chs-error-member = Type the group and its new member.
 chs-error-domain = Type a domain and its organization.
@@ -98,46 +104,70 @@ chs-set-property-done = Set { $property } of { $name }
 
 chs-title = Clearinghouse
 chs-add-object-button = Add Object…
-chs-domains-title = Domains
-chs-add-domain-button = Add…
-chs-delete-domain-button = Delete…
+chs-add-domain-button = Add Domain…
+chs-delete-domain-button = Delete Domain…
 chs-delete-domain-title = Delete Domain
 chs-delete-domain-text = Delete the domain { $domain } and every object in it, users included? This cannot be undone.
 chs-delete-button = Delete
-chs-filter-names = Filter names
-chs-name-header = Name
-# Under the object list: how many names are shown of how many there are.
-chs-list-count = { $shown } of { $total }
+# In the status bar: how many objects the server holds.
+chs-status = { $count } objects
 
-## The inspector.
+## The organizations and domains at the left.
 
-chs-choose-object = Choose an object to see it.
-chs-full-name-label = Full name
-chs-kind-label = Kind
+chs-filter-domains = Filter domains
+chs-all-organizations = All organizations
+chs-saved-searches = Saved Searches
+
+## The search and what it found.
+
+chs-search-hint = Name or description
+# Between the search field and where it looks: a domain, an organization
+# or all domains.
+chs-search-in = in
+chs-all-domains = All domains
+chs-save-search = Save Search…
+chs-save-search-title = Save Search
+chs-column-name = Name
+chs-column-domain = Domain
+chs-column-organization = Organization
+# How many drawers' access lists name the object itself.
+chs-column-access = Direct Access
+# How many drawers the object owns.
+chs-column-owner = Owner Of
+chs-selected = { $count } selected
+chs-add-to-group-button = Add to Group…
+chs-set-home-button = Set Home File Service…
+chs-set-home-title = Set Home File Service
+chs-copy-csv = Copy as CSV
+chs-delete-object-title = Delete Object
+chs-delete-object-text = Delete { $name } and everything it holds? Its aliases are deleted too. This cannot be undone.
+chs-delete-objects-text = Delete { $count } objects and everything they hold? Their aliases are deleted too. This cannot be undone.
+chs-deleted-objects = Deleted { $count } objects
+
+## The chosen object.
+
+chs-type-label = Type
 chs-description-label = Description
-chs-description-none = None
 chs-change-button = Change…
 chs-set-button = Set…
 chs-home-label = Home File Service
-chs-home-none = None
 chs-password-label = Password
-# The object has a password.
-chs-password-is-set = Set
-chs-password-none = None
 chs-aliases-title = Aliases
-chs-no-aliases = No aliases
-chs-add-alias-button = Add Alias…
 chs-members-title = Members
 chs-no-members = No members
 chs-add-member-button = Add Member…
-chs-member-of-title = Member of
-chs-no-groups = No groups
-chs-add-to-group-button = Add to Group…
+chs-member-of-title = Member Of
 chs-remove-button = Remove
-chs-all-properties = All properties
-chs-delete-object-button = Delete Object
-chs-delete-object-title = Delete Object
-chs-delete-object-text = Delete { $name } and everything it holds? Its aliases are deleted too. This cannot be undone.
+chs-filter = Filter
+# The tab of the file drawers it can use: the drawer, its volume, what
+# it may do there, and the names on the access list that let it.
+chs-access-title = Drawer Access
+chs-column-drawer = Drawer
+chs-column-volume = Volume
+chs-column-rights = Rights
+chs-column-through = Through
+chs-access-administrator = Domain administrator: every drawer
+chs-properties-title = Properties
 # Beside a property's name: its number and that it holds one item.
 chs-property-item = { $number } · item
 # Beside a property's name: its number and that it holds a group of names.
@@ -155,22 +185,17 @@ chs-add-property-button = Add Property…
 ## Add Object and the other dialogs.
 
 chs-add-object-title = Add Object
+chs-kind-label = Kind
 chs-first-names-label = First and middle names
 chs-last-name-label = Last name
 chs-again-label = Again
-# Placeholder for a home File Service left blank.
-chs-home-hint = none
 chs-aliases-label = Aliases
 chs-aliases-hint = separated by commas
 chs-name-label = Name
 chs-alias-for-label = Alias for
-chs-object-name-hint = an object's name
 chs-new-alias-label = New alias
 chs-group-label = Group
-chs-group-name-hint = a group's name
 chs-member-label = Member
-# "*:domain:organization" stands for everyone in a domain.
-chs-member-hint = a name, or *:domain:organization
 chs-domain-label = Domain
 chs-organization-label = Organization
 # Under Add Object: the full name the object will have.
@@ -178,8 +203,6 @@ chs-full-name-preview = Full name: { $name }
 chs-add-button = Add
 chs-set-password-title = Set Password
 chs-set-confirm = Set
-chs-add-alias-title = Add Alias
-chs-alias-label = Alias
 chs-add-to-group-title = Add to Group
 chs-set-property-title = Set Property
 chs-property-label = Property

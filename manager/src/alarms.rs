@@ -38,12 +38,16 @@ pub struct Condition {
 
 impl Condition {
     /// The acronym of the service it is about.
-    pub fn service(&self) -> Option<&'static str> {
+    pub fn service(&self) -> Option<&str> {
+        if let Some(acronym) = self.key.strip_prefix("service:") {
+            return Some(acronym);
+        }
         match self.key.split('.').next().unwrap_or_default() {
             "print" => Some("PS"),
             "fs" => Some("FS"),
             "irs" => Some("IRS"),
             "mail" => Some("MS"),
+            "boot" => Some("BS"),
             _ => None,
         }
     }
@@ -75,8 +79,8 @@ pub fn conditions(link: &Link, snap: Option<&Snapshot>, rules: &Rules) -> Vec<Co
     match link {
         Link::Online | Link::Connecting => {}
         Link::NotSetUp => add("link".into(), Severity::Warning, &server, t!("alarm-not-set-up")),
-        Link::Unauthorized => add("link".into(), Severity::Critical, &server, t!("alarm-token-refused")),
-        Link::Unreachable(why) => add("link".into(), Severity::Critical, &server, t!("alarm-unreachable", why = why)),
+        Link::Unauthorized => add("link".into(), Severity::Major, &server, t!("alarm-token-refused")),
+        Link::Unreachable(why) => add("link".into(), Severity::Major, &server, t!("alarm-unreachable", why = why)),
     }
     let Some(s) = snap else { return out };
     if let Some(v) = s.version.as_ref().filter(|v| v.api != crate::model::API_VERSION) {
@@ -85,8 +89,8 @@ pub fn conditions(link: &Link, snap: Option<&Snapshot>, rules: &Rules) -> Vec<Co
     for svc in &s.services {
         if svc.active && svc.state != RunState::Started {
             add(format!("service:{}", svc.acronym), Severity::Major, &svc.name, match svc.state {
-                RunState::Stopped => t!("alarm-service-stopped", service = svc.name),
-                RunState::NotRun | RunState::Started => t!("alarm-service-not-run", service = svc.name),
+                RunState::Stopped => t!("alarm-service-stopped"),
+                RunState::NotRun | RunState::Started => t!("alarm-service-not-run"),
             });
         }
     }
@@ -102,21 +106,38 @@ pub fn conditions(link: &Link, snap: Option<&Snapshot>, rules: &Rules) -> Vec<Co
             add(format!("print.queue:{}", p.name), Severity::Warning, &p.name, t!("alarm-queue-long", count = p.pending));
         }
     }
-    for v in s.volumes.iter().flatten() {
-        if v.state != VolumeState::Online {
-            add(format!("fs.volume:{}", v.name), Severity::Minor, &v.name, if v.state == VolumeState::Open { t!("alarm-volume-open") } else { t!("alarm-volume-closed") });
+    if let Some(volumes) = &s.volumes {
+        let offline = volumes.iter().filter(|v| v.state != VolumeState::Online).count();
+        if offline > 0 {
+            let service = s.service("FS").map_or("", |f| f.name.as_str());
+            add("fs.volumes".into(), Severity::Major, service, t!("alarm-volumes-offline", count = offline, all = volumes.len()));
         }
-        for d in &v.drawers {
-            if let Some(f) = d.fill() {
-                if f >= rules.drawer_full {
-                    add(format!("fs.drawer:{}:{}", v.name, d.name), Severity::Warning, &d.name, t!("alarm-drawer-full", percent = format!("{:.0}", f * 100.), pages = d.pages, limit = d.page_limit));
-                }
+        for v in volumes {
+            for d in v.filling.iter().filter(|d| d.fill() >= rules.drawer_full) {
+                let source = t!("alarm-source-drawer", drawer = d.name, volume = v.name);
+                add(format!("fs.drawer:{}:{}", v.name, d.name), Severity::Warning, &source, t!("alarm-drawer-full", percent = format!("{:.0}", d.fill() * 100.), pages = crate::ui::kit::count(d.pages as f64), limit = crate::ui::kit::count(d.page_limit as f64)));
             }
         }
     }
-    for c in s.circuits.iter().flatten() {
-        if c.autostart && !matches!(c.status, CircuitState::Up { .. }) {
-            add(format!("irs.circuit:{}", c.id), Severity::Major, &c.description, if matches!(c.status, CircuitState::Acquired) { t!("alarm-circuit-waiting") } else { t!("alarm-circuit-stopped") });
+    for c in s.circuits.iter().flatten().filter(|c| c.autostart) {
+        let (severity, text) = match c.status {
+            CircuitState::Up { .. } => continue,
+            CircuitState::Acquired => (Severity::Warning, t!("alarm-circuit-waiting")),
+            CircuitState::Stopped => (Severity::Major, t!("alarm-circuit-stopped")),
+        };
+        add(format!("irs.circuit:{}", c.id), severity, &c.description, text);
+    }
+    // Only the last request for a number counts: one answered clears it.
+    let mut seen = Vec::new();
+    for r in s.boot_requests.iter().flatten() {
+        if seen.contains(&(r.xns, r.number)) {
+            continue;
+        }
+        seen.push((r.xns, r.number));
+        if r.result == crate::model::BootResult::FileMissing {
+            let file = r.file.clone().unwrap_or_default();
+            let number = crate::ui::kit::boot_number_short(r.xns, r.number);
+            add(format!("boot.request:{}:{}", r.xns, r.number), Severity::Warning, &t!("alarm-source-boot-file", file = file, number = number), t!("alarm-boot-file-missing", count = r.count));
         }
     }
     if rules.mail_unread > 0 {

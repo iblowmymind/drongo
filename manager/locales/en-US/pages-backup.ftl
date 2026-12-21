@@ -7,7 +7,7 @@ backup-row-archive = Archive file
 # When the server is another computer.
 backup-row-archive-server = Archive file on the server
 backup-row-files = Files
-backup-whole-volume = All of { $volume }
+backup-whole-volume = All drawers
 backup-full = All files
 backup-changed = Changed since the last
 backup-browse = Browse…

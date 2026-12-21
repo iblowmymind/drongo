@@ -13,6 +13,21 @@ pub struct SavedServer {
     /// `host:port` of its Management Address.
     pub address: String,
     pub token: String,
+    /// Its name in the Clearinghouse, once it has answered.
+    #[serde(default)]
+    pub name: String,
+}
+
+/// A Clearinghouse search kept under a name.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Search {
+    pub name: String,
+    pub text: String,
+    /// The kind of object, as the server calls it; empty is every kind.
+    pub kind: String,
+    /// Where it looks; both empty is everywhere.
+    pub organization: String,
+    pub domain: String,
 }
 
 /// What the manager does with each document a printer prints: nothing
@@ -54,13 +69,15 @@ pub struct Settings {
     /// printer not here does nothing.
     pub printer_actions: std::collections::BTreeMap<String, std::collections::BTreeMap<String, PrinterAction>>,
     /// Each table's column widths as last dragged, by the table's id,
-    /// every column but the last (which takes the rest).
+    /// every column's.
     pub column_widths: std::collections::BTreeMap<String, Vec<f32>>,
+    /// The Clearinghouse searches kept.
+    pub searches: Vec<Search>,
 }
 
 impl Default for Settings {
     fn default() -> Settings {
-        Settings { servers: Vec::new(), interval: 5, appearance: Appearance::System, rules: crate::alarms::Rules::default(), language: None, printer_actions: std::collections::BTreeMap::new(), column_widths: std::collections::BTreeMap::new() }
+        Settings { servers: Vec::new(), interval: 5, appearance: Appearance::System, rules: crate::alarms::Rules::default(), language: None, printer_actions: std::collections::BTreeMap::new(), column_widths: std::collections::BTreeMap::new(), searches: Vec::new() }
     }
 }
 
@@ -129,7 +146,7 @@ mod tests {
         let p = dir.join("settings.json");
         let _ = std::fs::remove_file(&p);
         assert_eq!(load(&p), Ok(Settings::default()));
-        let s = Settings { servers: vec![SavedServer { label: "A".into(), address: "localhost:3335".into(), token: "drongo-x".into() }], interval: 9, ..Settings::default() };
+        let s = Settings { servers: vec![SavedServer { label: "A".into(), address: "localhost:3335".into(), token: "drongo-x".into(), name: "A:D:O".into() }], interval: 9, ..Settings::default() };
         save(&p, &s).unwrap();
         assert_eq!(load(&p), Ok(s));
         #[cfg(unix)]

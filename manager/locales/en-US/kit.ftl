@@ -37,6 +37,7 @@ kit-thousands-separator = ,
 ## language can word the whole sentence; $scope is the access a token needs.
 kit-unavailable-scope = { $subject ->
     [backups] Your token can't see backups. It needs { $scope } access.
+    [boot-requests] Your token can't see boot requests. It needs { $scope } access.
     [circuits] Your token can't see circuits. It needs { $scope } access.
     [executive] Your token can't see the Executive. It needs { $scope } access.
     [executives] Your token can't see Executives. It needs { $scope } access.
@@ -56,6 +57,7 @@ kit-unavailable-scope = { $subject ->
 }
 kit-unavailable-old = { $subject ->
     [backups] This server's Drongo is too old to show backups.
+    [boot-requests] This server's Drongo is too old to show boot requests.
     [circuits] This server's Drongo is too old to show circuits.
     [executive] This server's Drongo is too old to show the Executive.
     [executives] This server's Drongo is too old to show Executives.
@@ -75,6 +77,7 @@ kit-unavailable-old = { $subject ->
 }
 kit-unavailable-none = { $subject ->
     [backups] No backups reported yet.
+    [boot-requests] No boot requests reported yet.
     [circuits] No circuits reported yet.
     [executive] No Executive reported yet.
     [executives] No Executives reported yet.
@@ -115,3 +118,6 @@ kit-damaged-file = The server sent a damaged file.
 kit-cannot-write = The file could not be written: { $error }
 kit-cannot-save-in = The file could not be saved in { $folder }: { $error }
 kit-too-many-copies = Too many copies of { $file } in { $folder }.
+
+# In a graph's legend, the most a line reached: $value with its unit.
+kit-peak = peak { $value }

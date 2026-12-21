@@ -11,4 +11,4 @@ trends-retrieved = Retrieved
 trends-stored = Stored
 # $amount is an amount of data, as "1.2 KB".
 trends-bytes-per-second = { $amount }/s
-trends-files-per-second = { $rate } / s
+trends-files-per-minute = { $rate }/min

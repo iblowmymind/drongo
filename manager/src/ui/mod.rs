@@ -3,6 +3,8 @@
 //! at the foot.  Pages live in `pages`; what they share in `kit`.
 
 pub mod autoprint;
+pub mod frame;
+pub mod grid;
 pub mod icons;
 pub mod kit;
 pub mod menu;
@@ -15,9 +17,9 @@ use crate::client::Endpoint;
 use crate::fleet::{self, Connection, Link, Waker};
 use crate::saved::{self, SavedServer, Settings};
 use eframe::egui::{self, RichText};
-use icons::Icon;
 use kit::{Confirm, Here, Pending, Toast, ToastKind};
 use pages::Page;
+use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -58,9 +60,37 @@ pub enum View {
 pub struct Managed {
     pub conn: Connection,
     pub pages: pages::ServerPages,
-    pub expanded: bool,
+    /// Its name in the Clearinghouse as last seen (`SavedServer::name`),
+    /// for while it does not answer.
+    known: String,
     /// Its printers' documents, printed here as their default action says.
     pub autoprint: autoprint::AutoPrint,
+}
+
+impl Managed {
+    /// Its name in the Clearinghouse ("Kestrel:PARC:Xerox"), or what the
+    /// manager calls it until that is known.
+    pub fn name(&self) -> String {
+        self.conn.name().or_else(|| Some(self.known.clone()).filter(|n| !n.is_empty())).unwrap_or_else(|| self.conn.label.clone())
+    }
+
+    /// Its name, domain and organization; the last two are empty until
+    /// its name is known.
+    pub fn place(&self) -> (String, String, String) {
+        let name = self.name();
+        let mut parts = name.splitn(3, ':').map(str::to_string);
+        match (parts.next(), parts.next(), parts.next()) {
+            (Some(n), Some(d), Some(o)) if self.conn.name().is_some() || !self.known.is_empty() => (n, d, o),
+            _ => (name, String::new(), String::new()),
+        }
+    }
+}
+
+/// What was asked for in the sidebar.
+enum Go {
+    View(View),
+    Edit(usize),
+    Remove(usize),
 }
 
 /// The Add Server dialog.
@@ -98,6 +128,11 @@ pub struct App {
     judged: Option<Instant>,
     /// The About window is open.
     about: bool,
+    /// The sidebar's filter, and what was opened or closed in it.
+    filter: String,
+    opened: BTreeMap<String, bool>,
+    /// What the page shown says in the status bar.
+    status: Vec<String>,
     /// Where the menus are, and so whether the manager owns the window's look.
     bar: menu::Bar,
     #[cfg(target_os = "macos")]
@@ -118,8 +153,8 @@ impl App {
     }
 
     /// The manager inside another program's window, drawn with `show`
-    /// each frame. It leaves the context's style, fonts, zoom and the
-    /// system menu bar to that program, and offers no appearance choice.
+    /// each frame. It has its own look only while it draws, leaves zoom and
+    /// the system menu bar to that program, and offers no appearance choice.
     pub fn embedded(ctx: &egui::Context, launch: Launch) -> App {
         App::build(ctx, launch, menu::Bar::Embedded)
     }
@@ -153,6 +188,9 @@ impl App {
             wake,
             judged: None,
             about: false,
+            filter: String::new(),
+            opened: BTreeMap::new(),
+            status: Vec::new(),
             bar,
             #[cfg(target_os = "macos")]
             native_menu: None,
@@ -178,7 +216,7 @@ impl App {
 
     fn open(&mut self, s: &SavedServer) {
         let conn = Connection::open(s.label.clone(), Endpoint { address: s.address.clone(), token: s.token.clone() }, self.interval(), self.wake.clone());
-        self.servers.push(Managed { conn, pages: pages::ServerPages::default(), expanded: self.servers.is_empty(), autoprint: autoprint::AutoPrint::default() });
+        self.servers.push(Managed { conn, pages: pages::ServerPages::default(), known: s.name.clone(), autoprint: autoprint::AutoPrint::default() });
     }
 
     fn save(&mut self) {
@@ -227,6 +265,7 @@ impl App {
                 self.toasts.push(Toast::new(kind, t!("app-change-done", server = label, change = text)));
             }
         }
+        self.learn_names();
         if self.judged.is_none_or(|t| t.elapsed() > Duration::from_millis(500)) {
             self.judged = Some(Instant::now());
             let now = fleet::now_unix();
@@ -235,6 +274,23 @@ impl App {
                 let c = alarms::conditions(&m.conn.link(), snap.as_deref(), &self.settings.rules);
                 self.alarms.update(&m.conn.label, now, c);
             }
+        }
+    }
+
+    /// Keep each server's name with its settings, so that it has its place
+    /// in the sidebar when it does not answer.
+    fn learn_names(&mut self) {
+        let mut learned = false;
+        for m in &mut self.servers {
+            let Some(name) = m.conn.name().filter(|n| *n != m.known) else { continue };
+            if let Some(s) = self.settings.servers.iter_mut().find(|s| s.label == m.conn.label) {
+                s.name.clone_from(&name);
+                learned = true;
+            }
+            m.known = name;
+        }
+        if learned && self.path.is_some() {
+            self.save();
         }
     }
 
@@ -320,9 +376,6 @@ impl App {
             m.refresh(&st);
             chosen.extend(m.take_actions());
         }
-        if self.bar != menu::Bar::Native {
-            egui::Panel::top("menu").show(root, |ui| chosen.extend(menu::menu_bar(ui, &st)));
-        }
         if ctx.input(|i| i.focused) && self.add.is_none() && self.confirm.is_none() {
             chosen.extend(menu::shortcut(&ctx, &st));
         }
@@ -355,126 +408,229 @@ impl App {
         }
     }
 
-    fn toolbar(&mut self, ui: &mut egui::Ui) {
-        ui.horizontal(|ui| {
-            ui.spacing_mut().item_spacing.x = 4.;
-            if widgets::icon_text_button(ui, Icon::Plus, &t!("app-add-server"), false, false).clicked() {
-                self.add = Some(AddServer::default());
+    /// The bar across the top: the menus (in the system's own bar on
+    /// macOS), the search field and the open alarms.
+    fn top_bar(&mut self, root: &mut egui::Ui) {
+        let ctx = root.ctx().clone();
+        let st = self.menu_state();
+        let frame = egui::Frame::new().fill(style::chrome_fill(root.visuals())).inner_margin(egui::Margin::symmetric(8, 0));
+        egui::Panel::top("top").exact_size(30.).frame(frame).show(root, |ui| {
+            let row = ui.max_rect();
+            let mut left = ui.new_child(egui::UiBuilder::new().max_rect(row).layout(egui::Layout::left_to_right(egui::Align::Center)));
+            if self.bar != menu::Bar::Native {
+                if let Some(a) = menu::menu_bar(&mut left, &st) {
+                    self.menu_action(&ctx, a);
+                }
             }
-            if widgets::icon_text_button(ui, Icon::Refresh, &t!("app-refresh"), false, false).on_hover_text(t!("app-refresh-hint")).clicked() {
-                self.refresh();
-            }
-            if widgets::search_field(ui, &t!("app-search"), 300.).clicked() {
-                self.palette = Some(Palette::default());
-            }
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                let counts = self.alarms.counts();
-                let bad = counts.get(&Severity::Critical).copied().unwrap_or(0) + counts.get(&Severity::Major).copied().unwrap_or(0);
-                let other = counts.get(&Severity::Minor).copied().unwrap_or(0) + counts.get(&Severity::Warning).copied().unwrap_or(0);
-                let text = t!("app-alarm-count", alarms = bad, warnings = other);
-                let color = if bad > 0 { style::error(ui.visuals()) } else if other > 0 { style::amber(ui.visuals()) } else { style::ok(ui.visuals()) };
-                let r = ui.add(egui::Button::new(RichText::new(text).color(color)).frame(false));
-                let (rect, _) = ui.allocate_exact_size(egui::vec2(10., 16.), egui::Sense::hover());
-                widgets::lamp(ui.painter(), rect.center(), Some(color), color);
-                if r.clicked() {
+            let mut right = ui.new_child(egui::UiBuilder::new().max_rect(row).layout(egui::Layout::right_to_left(egui::Align::Center)));
+            right.spacing_mut().item_spacing.x = 14.;
+            let counts = self.alarms.counts();
+            let all: usize = counts.values().sum();
+            if all > 0 {
+                let serious = counts.keys().any(|s| *s >= Severity::Major);
+                let color = if serious { style::error(right.visuals()) } else { style::warn(right.visuals()) };
+                let text = widgets::strong(&right, t!("app-alarm-count", count = all)).color(color);
+                if right.add(egui::Button::new(text).frame(false)).clicked() {
                     self.view = View::Alarms;
                 }
-            });
+            }
+            if widgets::search_field(&mut right, &t!("app-search"), 250.).clicked() {
+                self.palette = Some(Palette::default());
+            }
         });
     }
 
+    /// Every server by organization and domain; a server whose name is not
+    /// known yet has neither.
+    fn tree(&self) -> BTreeMap<String, BTreeMap<String, Vec<usize>>> {
+        let mut t: BTreeMap<String, BTreeMap<String, Vec<usize>>> = BTreeMap::new();
+        for (i, m) in self.servers.iter().enumerate() {
+            let (_, domain, organization) = m.place();
+            t.entry(organization).or_default().entry(domain).or_default().push(i);
+        }
+        for servers in t.values_mut().flat_map(BTreeMap::values_mut) {
+            servers.sort_by_key(|i| self.servers.get(*i).map(|m| m.place().0.to_lowercase()));
+        }
+        t
+    }
+
+    /// The mark of the worst trouble among some servers.
+    fn trouble(&self, v: &egui::Visuals, servers: &[usize]) -> Option<egui::Color32> {
+        let worst = servers.iter().filter_map(|i| self.alarms.worst(&self.servers.get(*i)?.conn.label)).max()?;
+        Some(if worst >= Severity::Major { style::error(v) } else { style::amber(v) })
+    }
+
     fn sidebar(&mut self, ui: &mut egui::Ui) {
-        egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
-            ui.spacing_mut().item_spacing.y = 2.;
-            widgets::caption(ui, &t!("app-sidebar-overview"));
-            let open = self.alarms.open().iter().filter(|a| !a.acknowledged).count();
-            for (v, icon, t, badge) in [(View::Dashboard, Icon::Grid, t!("app-dashboard"), 0), (View::Alarms, Icon::Info, t!("app-alarms"), open), (View::Activity, Icon::List, t!("app-activity"), 0)] {
-                if kit::nav_row(ui, icon, &t, 0., self.view == v, badge).clicked() {
-                    self.view = v;
-                }
+        use frame::{at_right, name_row, twist};
+        ui.spacing_mut().item_spacing.y = 0.;
+        ui.add_space(6.);
+        let open = self.alarms.open().iter().filter(|a| !a.acknowledged).count();
+        for (v, name) in [(View::Dashboard, t!("app-dashboard")), (View::Alarms, t!("app-alarms")), (View::Activity, t!("app-activity"))] {
+            let r = name_row(ui, 12., RichText::new(name), self.view == v);
+            if v == View::Alarms && open > 0 {
+                let color = style::error(ui.visuals());
+                ui.painter().text(egui::pos2(r.rect.right() - 10., r.rect.center().y), egui::Align2::RIGHT_CENTER, open, style::strong_font(ui), color);
             }
-            ui.add_space(8.);
+            if r.clicked() {
+                self.view = v;
+            }
+        }
+        ui.add_space(8.);
+        ui.horizontal(|ui| {
+            ui.add_space(12.);
             widgets::caption(ui, &t!("app-sidebar-servers"));
-            let mut toggle = None;
-            let mut go = None;
-            for (i, m) in self.servers.iter().enumerate() {
-                let worst = self.alarms.worst(&m.conn.label);
-                let lamp = kit::server_lamp(ui.visuals(), &m.conn.link(), worst);
-                let here = matches!(self.view, View::Server(j, _) if j == i);
-                let r = kit::tree_row(ui, m.expanded, lamp, &m.conn.label, here && !m.expanded);
-                if r.toggled {
-                    toggle = Some(i);
+        });
+        ui.add_space(4.);
+        egui::Frame::new().inner_margin(egui::Margin { left: 12, right: 10, top: 0, bottom: 5 }).show(ui, |ui| {
+            kit::filter(ui, &mut self.filter, &t!("app-filter"), f32::INFINITY);
+        });
+        let filter = self.filter.trim().to_string();
+        let tree = self.tree();
+        let mut go = None;
+        let mut flip: Vec<(String, bool)> = Vec::new();
+        let shown = |i: &usize| filter.is_empty() || self.servers.get(*i).is_some_and(|m| kit::matches(&filter, &m.name()));
+        let current = match self.view {
+            View::Server(i, _) => Some(i),
+            View::Dashboard | View::Alarms | View::Activity | View::Console | View::Preferences => None,
+        };
+        let few = self.servers.len() <= 20;
+        egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
+            let quiet = style::secondary(ui.visuals());
+            // A row that opens: its triangle, name, count and mark.
+            let branch = |ui: &mut egui::Ui, key: &str, name: &str, x: f32, servers: &[usize], flip: &mut Vec<(String, bool)>| -> bool {
+                let holds = current.is_some_and(|i| servers.contains(&i));
+                let is_open = !filter.is_empty() || self.opened.get(key).copied().unwrap_or(few || holds);
+                let r = name_row(ui, x + 12., RichText::new(name), false);
+                twist(ui, egui::pos2(r.rect.left() + x + 4., r.rect.center().y), is_open);
+                let left = at_right(ui, r.rect, 10., &servers.len().to_string(), quiet);
+                if let Some(c) = self.trouble(ui.visuals(), servers) {
+                    ui.painter().circle_filled(egui::pos2(left - 11., r.rect.center().y), 4., c);
                 }
-                if r.clicked {
-                    go = Some(View::Server(i, Page::Overview));
-                    if !m.expanded {
-                        toggle = Some(i);
-                    }
+                if r.clicked() {
+                    flip.push((key.to_string(), !is_open));
                 }
-                r.response.context_menu(|ui| {
-                    if ui.button(t!("app-edit-server")).clicked() {
-                        go = Some(View::Server(i, Page::Overview));
-                        toggle = None;
-                        self.add = Some(AddServer { label: m.conn.label.clone(), address: m.conn.endpoint.address.clone(), token: self.settings.servers.iter().find(|s| s.label == m.conn.label).map(|s| s.token.clone()).unwrap_or_default(), error: None, editing: Some(i) });
+                is_open
+            };
+            for (organization, domains) in &tree {
+                let of_org: Vec<usize> = domains.values().flatten().copied().filter(shown).collect();
+                if of_org.is_empty() {
+                    continue;
+                }
+                if !organization.is_empty() && !branch(ui, organization, organization, 12., &of_org, &mut flip) {
+                    continue;
+                }
+                for (domain, servers) in domains {
+                    let servers: Vec<usize> = servers.iter().copied().filter(shown).collect();
+                    if servers.is_empty() {
+                        continue;
                     }
-                    if ui.button(t!("app-remove-server")).clicked() {
-                        self.confirm = Some(Confirm::forget(&m.conn.label));
+                    if !domain.is_empty() && !branch(ui, &format!("{domain}:{organization}"), domain, 24., &servers, &mut flip) {
+                        continue;
                     }
-                });
-                if m.expanded {
-                    for p in Page::ALL {
-                        if p.hidden(&m.conn) {
-                            continue;
-                        }
-                        let sel = self.view == View::Server(i, p);
-                        if kit::nav_row(ui, p.icon(), &p.label(), 18., sel, 0).clicked() {
-                            go = Some(View::Server(i, p));
-                        }
+                    for i in servers {
+                        self.server_rows(ui, i, &mut go, &mut flip);
                     }
                 }
             }
             if self.servers.is_empty() {
-                widgets::hint(ui, &t!("app-no-servers"));
-            }
-            if let Some(i) = toggle {
-                if let Some(m) = self.servers.get_mut(i) {
-                    m.expanded = !m.expanded;
-                }
-            }
-            if let Some(v) = go {
-                self.view = v;
-            }
-            ui.add_space(8.);
-            widgets::caption(ui, &t!("app-sidebar-tools"));
-            for (v, icon, t) in [(View::Console, Icon::Wrench, t!("app-api-console")), (View::Preferences, Icon::Gear, t!("app-preferences"))] {
-                if kit::nav_row(ui, icon, &t, 0., self.view == v, 0).clicked() {
-                    self.view = v;
-                }
+                ui.horizontal(|ui| {
+                    ui.add_space(4.);
+                    widgets::quiet(ui, t!("app-no-servers"));
+                });
             }
         });
+        self.opened.extend(flip);
+        match go {
+            Some(Go::View(v)) => self.view = v,
+            Some(Go::Edit(i)) => self.edit_server(i),
+            Some(Go::Remove(i)) => self.confirm = self.servers.get(i).map(|m| Confirm::forget(&m.conn.label)),
+            None => {}
+        }
+    }
+
+    /// A server in the sidebar and, when it is open, its pages, each with
+    /// the state of its service.
+    fn server_rows(&self, ui: &mut egui::Ui, i: usize, go: &mut Option<Go>, flip: &mut Vec<(String, bool)>) {
+        let Some(m) = self.servers.get(i) else { return };
+        let here = matches!(self.view, View::Server(j, _) if j == i);
+        let key = format!("server {}", m.conn.label);
+        let is_open = self.opened.get(&key).copied().unwrap_or(here);
+        let name = m.place().0;
+        let name = if here { widgets::strong(ui, name) } else { RichText::new(name) };
+        let r = frame::name_row(ui, 53., name, here && !is_open);
+        frame::twist(ui, egui::pos2(r.rect.left() + 41., r.rect.center().y), is_open);
+        let mark = egui::pos2(r.rect.right() - 14., r.rect.center().y);
+        let link = m.conn.link();
+        match kit::server_lamp(ui.visuals(), &link, self.alarms.worst(&m.conn.label)) {
+            Some(c) if c != style::ok(ui.visuals()) => drop(ui.painter().circle_filled(mark, 4., c)),
+            Some(_) | None => {}
+        }
+        if r.clicked() {
+            let on_twist = r.interact_pointer_pos().is_some_and(|p| p.x < r.rect.left() + 49.);
+            if on_twist {
+                flip.push((key, !is_open));
+            } else {
+                flip.push((key, true));
+                *go = Some(Go::View(View::Server(i, Page::Overview)));
+            }
+        }
+        r.context_menu(|ui| {
+            if ui.button(t!("app-edit-server")).clicked() {
+                *go = Some(Go::Edit(i));
+            }
+            if ui.button(t!("app-remove-server")).clicked() {
+                *go = Some(Go::Remove(i));
+            }
+        });
+        if !is_open {
+            return;
+        }
+        let snap = m.conn.snapshot();
+        let alarms = self.alarms.open();
+        for p in Page::ALL.into_iter().filter(|p| !p.hidden(&m.conn)) {
+            let r = frame::name_row(ui, 55., RichText::new(p.label()), self.view == View::Server(i, p));
+            let at = egui::pos2(r.rect.right() - 14., r.rect.center().y);
+            if let Some(s) = p.service().and_then(|a| snap.as_ref()?.service(a)) {
+                let alarm = alarms.iter().any(|a| a.server == m.conn.label && !a.acknowledged && a.condition.service() == Some(&s.acronym));
+                match pages::services::Health::of(s, alarm) {
+                    h @ (pages::services::Health::Alarm | pages::services::Health::Stopped) => h.paint(ui, at),
+                    pages::services::Health::Started | pages::services::Health::Disabled => {}
+                }
+            }
+            if r.clicked() {
+                *go = Some(Go::View(View::Server(i, p)));
+            }
+        }
     }
 
     fn status_bar(&self, ui: &mut egui::Ui) {
-        ui.horizontal(|ui| {
-            let online = self.servers.iter().filter(|m| m.conn.link() == Link::Online).count();
-            let total = self.servers.len();
-            widgets::dot(ui, online == total && total > 0);
-            widgets::quiet(ui, RichText::new(t!("app-servers-online", online = online, total = total)).small());
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                let busy: usize = self.servers.iter().map(|m| m.conn.busy()).sum();
-                if busy > 0 {
-                    widgets::quiet(ui, RichText::new(t!("app-calls-running", count = busy)).small());
-                    ui.add_space(12.);
+        ui.horizontal_centered(|ui| {
+            ui.spacing_mut().item_spacing.x = 18.;
+            let mut said = self.status.clone();
+            match self.view {
+                View::Server(i, _) => said.insert(0, self.servers.get(i).map(Managed::name).unwrap_or_default()),
+                View::Dashboard | View::Alarms | View::Activity | View::Console | View::Preferences => {
+                    let online = self.servers.iter().filter(|m| m.conn.link() == Link::Online).count();
+                    said.insert(0, t!("app-servers-online", online = online, total = self.servers.len()));
                 }
-                let newest = self.servers.iter().filter_map(|m| m.conn.polled()).min();
+            }
+            for s in said.iter().filter(|s| !s.is_empty()) {
+                widgets::quiet(ui, s);
+            }
+            frame::right(ui, |ui| {
+                let newest = match self.view {
+                    View::Server(i, _) => self.servers.get(i).and_then(|m| m.conn.polled()),
+                    View::Dashboard | View::Alarms | View::Activity | View::Console | View::Preferences => self.servers.iter().filter_map(|m| m.conn.polled()).min(),
+                };
                 if let Some(d) = newest {
-                    widgets::quiet(ui, RichText::new(t!("app-updated-ago", span = kit::duration(i64::try_from(d.as_secs()).unwrap_or(0)))).small());
+                    widgets::quiet(ui, t!("app-updated-at", time = kit::clock(fleet::now_unix() - i64::try_from(d.as_secs()).unwrap_or(0))));
                 }
             });
         });
     }
 
     fn page(&mut self, ui: &mut egui::Ui) {
+        self.status.clear();
         match self.view {
             View::Dashboard => pages::dashboard::show(ui, &mut self.servers, &self.alarms, &mut self.global, &mut self.view),
             View::Alarms => {
@@ -515,14 +671,17 @@ impl App {
                 };
                 let actions = self.settings.printer_actions.entry(m.conn.label.clone()).or_default();
                 let before = actions.clone();
-                let mut here = Here::new(&mut m.conn, snap, &mut self.pending, &mut self.confirm, actions);
+                let mut searches = self.settings.searches.clone();
+                let mut here = Here::new(&mut m.conn, snap, &mut self.pending, &mut self.confirm, actions, &mut searches);
                 pages::show(ui, page, &mut here, &mut m.pages);
                 let go = here.go.take();
+                self.status = std::mem::take(&mut here.status);
                 let changed = *here.printer_actions != before;
                 if let Some(v) = go {
                     self.view = View::Server(i, v);
                 }
-                if changed {
+                if changed || searches != self.settings.searches {
+                    self.settings.searches = searches;
                     self.settings.printer_actions.retain(|_, a| !a.is_empty());
                     self.save();
                 }
@@ -597,7 +756,7 @@ impl App {
             a.error = Some(t!("app-server-name-taken", server = label));
             return;
         }
-        let s = SavedServer { label, address, token: a.token.trim().to_string() };
+        let s = SavedServer { label, address, token: a.token.trim().to_string(), name: String::new() };
         self.add = None;
         match editing {
             Some(i) if i < self.servers.len() => {
@@ -690,16 +849,29 @@ impl App {
     /// Draw the whole manager in `root` (a window's or a viewport's) and
     /// handle what happened since the last frame.
     pub fn show(&mut self, root: &mut egui::Ui) {
+        if self.bar != menu::Bar::Embedded {
+            return self.draw(root);
+        }
+        if let Some(host) = style::borrow(root) {
+            self.draw(root);
+            host.restore(root.ctx());
+        }
+    }
+
+    fn draw(&mut self, root: &mut egui::Ui) {
         let ctx = root.ctx().clone();
         menu::edit_events(&ctx);
         self.collect();
         self.menus(root);
-        egui::Panel::top("toolbar").frame(egui::Frame::side_top_panel(&ctx.global_style()).inner_margin(egui::Margin::symmetric(8, 6))).show(root, |ui| self.toolbar(ui));
-        egui::Panel::bottom("status").frame(egui::Frame::side_top_panel(&ctx.global_style()).inner_margin(egui::Margin::symmetric(10, 3))).show(root, |ui| self.status_bar(ui));
-        egui::Panel::left("inventory").resizable(true).default_size(230.).size_range(180.0..=360.).frame(egui::Frame::side_top_panel(&ctx.global_style()).inner_margin(egui::Margin::same(8))).show(root, |ui| self.sidebar(ui));
-        // The page's own scroll areas leave room for their bars (`widgets::page`).
-        let frame = style::page_frame(&ctx.global_style()).inner_margin(egui::Margin::same(style::SECTION as i8));
-        egui::CentralPanel::default().frame(frame).show(root, |ui| self.page(ui));
+        self.top_bar(root);
+        let chrome = egui::Frame::new().fill(style::chrome_fill(root.visuals()));
+        egui::Panel::bottom("status").exact_size(24.).frame(chrome.inner_margin(egui::Margin::symmetric(12, 0))).show(root, |ui| self.status_bar(ui));
+        egui::Panel::left("servers").resizable(true).default_size(234.).size_range(180.0..=420.).frame(chrome).show(root, |ui| self.sidebar(ui));
+        let page = egui::Frame::new().fill(style::page_fill(root.visuals()));
+        egui::CentralPanel::default().frame(page).show(root, |ui| {
+            ui.spacing_mut().item_spacing.y = 0.;
+            self.page(ui);
+        });
         self.dialogs(&ctx);
         self.about_window(&ctx);
         kit::toasts(&ctx, &mut self.toasts);

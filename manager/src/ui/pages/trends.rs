@@ -1,14 +1,15 @@
 //! The trend graphs of the Dashboard and of a server's Overview: what
 //! comes in and goes out of the servers, added up over all given.
 
-use super::super::kit;
-use super::super::{style, widgets};
+use super::super::{frame, kit};
 use crate::fleet::Connection;
 use eframe::egui;
 
 /// Two counters and their names in the legend, shown as rates.
 struct Chart {
     title: String,
+    /// The seconds a rate is over.
+    per: f64,
     series: [(String, &'static str); 2],
     text: fn(f64) -> String,
 }
@@ -20,31 +21,32 @@ fn per_second(v: f64) -> String {
 fn charts() -> [Chart; 3] {
     let (received, sent) = (t!("trends-received"), t!("trends-sent"));
     [
-        Chart { title: t!("trends-network"), series: [(received.clone(), "ethernet.bytesReceived"), (sent.clone(), "ethernet.bytesSent")], text: per_second },
-        Chart { title: t!("trends-serial"), series: [(received, "ecs.received"), (sent, "ecs.sent")], text: per_second },
-        Chart { title: t!("trends-files"), series: [(t!("trends-retrieved"), "file.retrieves"), (t!("trends-stored"), "file.stores")], text: |v| t!("trends-files-per-second", rate = format!("{v:.1}")) },
+        Chart { title: t!("trends-network"), per: 1., series: [(sent.clone(), "ethernet.bytesSent"), (received.clone(), "ethernet.bytesReceived")], text: per_second },
+        Chart { title: t!("trends-serial"), per: 1., series: [(received, "ecs.received"), (sent, "ecs.sent")], text: per_second },
+        Chart {
+            title: t!("trends-files"),
+            per: 60.,
+            series: [(t!("trends-retrieved"), "file.retrieves"), (t!("trends-stored"), "file.stores")],
+            text: |v| t!("trends-files-per-minute", rate = if v < 10. && v.fract() > 0.05 { format!("{v:.1}") } else { kit::count(v) }),
+        },
     ]
 }
 
 /// The graphs side by side, from `since` (Unix seconds) to now.
 pub fn show(ui: &mut egui::Ui, servers: &[&Connection], since: i64) {
     let charts = charts();
-    let gap = std::mem::replace(&mut ui.spacing_mut().item_spacing.x, style::PAD);
-    ui.columns(charts.len(), |cols| {
-        for (ui, chart) in cols.iter_mut().zip(&charts) {
-            ui.spacing_mut().item_spacing.x = gap;
-            widgets::card(ui, "", |ui| {
-                let legend = chart.series.each_ref().map(|(name, _)| name.clone());
-                let [a, b] = legend;
-                let legend = [(Some(style::series(ui.visuals(), 0)), a), (Some(style::series(ui.visuals(), 1)), b)];
-                kit::card_title(ui, &chart.title, |ui| kit::legend(ui, &legend));
+    frame::row_of(ui, charts.len(), |ui, n| {
+        let Some(chart) = charts.get(n) else { return };
+        frame::panel(ui, &chart.title, |_| {}, |ui| {
+            egui::Frame::new().inner_margin(egui::Margin::symmetric(8, 5)).show(ui, |ui| {
                 let series = chart.series.each_ref().map(|(name, counter)| {
                     let each: Vec<_> = servers.iter().map(|c| c.history(|h| h.rate(counter, since))).collect();
-                    (name.as_str(), crate::history::total(&each))
+                    let points = crate::history::total(&each).into_iter().map(|(t, v)| (t, v * chart.per)).collect();
+                    (name.as_str(), points)
                 });
-                kit::graph(ui, 72., &series, &chart.text);
+                kit::graph_legend(ui, &series, &chart.text);
+                kit::graph(ui, 128., &series, &chart.text);
             });
-        }
+        });
     });
-    ui.spacing_mut().item_spacing.x = gap;
 }

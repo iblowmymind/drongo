@@ -2,8 +2,19 @@
 
 boot-title = Boot Service
 boot-add-mapping = + Add Mapping
+boot-copy-csv = Copy as CSV
+boot-tab-mappings = Mappings
+boot-tab-requests = Requests
+# In the status bar: $count mappings, $missing of them of files not on
+# the File Service.
+boot-status = { $count ->
+    [one] { $count } mapping
+   *[other] { $count } mappings
+}{ $missing ->
+    [0] {""}
+   *[other] , { $missing } missing
+}
 boot-add-button = Add
-boot-save-button = Save
 boot-browse-fs = Browse…
 boot-choose = Choose…
 boot-picker-title = Choose File from File Service
@@ -16,18 +27,6 @@ boot-picker-choose = { $count ->
 boot-picker-col-name = Name
 boot-picker-col-size = Size
 boot-picker-up = Up one level
-boot-header-note = { $count ->
-    [one] { $count } mapping
-   *[other] { $count } mappings
-}
-boot-header-note-missing = { $count ->
-    [one] { $count } mapping · { $missing } missing
-   *[other] { $count } mappings · { $missing } missing
-}
-
-## Empty state and selection.
-boot-empty-title = No boot mappings
-boot-no-selection = No mapping selected
 
 ## Kinds of boot file (a profile entry's type).
 boot-kind-boot = Boot
@@ -35,19 +34,31 @@ boot-kind-germ = Germ
 boot-kind-microcode = Microcode
 
 ## Filters and table columns.
-boot-filter-hint = Filter path, machine, or number
-boot-filter-all-machines = All machines
-boot-filter-all-protocols = XNS + Pup
-boot-filter-all-status = Any status
 boot-col-number = Number
 boot-col-machine = Machine
-boot-col-kind = Kind
-boot-col-file = File Service Path
-boot-col-status = Status
-boot-status-ready = Ready
-boot-status-missing = Missing
-boot-status-missing-fs = Not found in File Service
-boot-file-found-size = Found ({ $size })
+# Over the column of files, by their File Service paths.
+boot-col-file = File
+boot-col-type = Type
+boot-col-state = State
+boot-col-size = Size
+# When a machine last asked for the number, and which one.
+boot-col-last = Last Request
+boot-col-by = Requested By
+# The requests: when, by which machine, what became of it, how many times.
+boot-col-time = Time
+boot-col-request = Request
+boot-col-from = From
+boot-col-result = Result
+boot-col-count = Count
+boot-filter-hint = Number or file
+boot-request-filter = Number, machine or file
+boot-all-machines = All machines
+boot-all-states = All states
+# Whether the file is on the File Service.
+boot-state-ready = Ready
+boot-state-missing = Missing
+# Over the chosen mapping.
+boot-pane-title = { $number }, { $machine }
 
 ## Validation and actions.
 boot-number-range-pup = Pup boot file numbers are 16 bits (0B to 177777B).

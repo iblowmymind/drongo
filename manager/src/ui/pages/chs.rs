@@ -1,12 +1,15 @@
-//! The Clearinghouse: domains, the objects in each, and an inspector for
-//! one object's aliases, items, groups and password, with the changes
-//! the Executive's Clearinghouse commands make.
+//! The Clearinghouse: its organizations and domains, a search over all
+//! or one of them, and what the chosen object is, reaches and belongs
+//! to, with the changes the Executive's Clearinghouse commands make.
 
-use super::super::kit::{self, Fetch, Here, Side, Sort};
-use super::super::{style, widgets};
-use crate::model::{ChObject, Domain, Property};
+use super::super::grid::{Col, Grid, ROW};
+use super::super::kit::{self, Fetch, Here, Sort};
+use super::super::{frame, style, widgets};
+use crate::model::{ChObject, Domain, Found, Property, Reach, Rights, SearchPage};
+use crate::saved::Search;
 use eframe::egui::{self, RichText};
 use serde_json::{json, Value};
+use std::collections::{BTreeMap, BTreeSet};
 use std::time::Duration;
 
 /// The well-known property numbers, by their names' message ids.
@@ -45,18 +48,33 @@ pub fn property_name(n: u32) -> String {
     PROPERTIES.iter().find(|(p, _)| *p == n).map_or_else(|| t!("chs-property-unknown", number = n), |(_, id)| crate::i18n::text(id, None))
 }
 
-/// The kinds of object the list can be narrowed to: a property each has.
-const KINDS: &[(u32, &str)] = &[
-    (0, t_id!("chs-filter-all-objects")),
-    (10003, t_id!("chs-filter-users")),
-    (10022, t_id!("chs-filter-user-groups")),
-    (10005, t_id!("chs-filter-workstations")),
-    (10000, t_id!("chs-filter-file-services")),
-    (10001, t_id!("chs-filter-print-services")),
-    (10004, t_id!("chs-filter-mail-services")),
-    (10007, t_id!("chs-filter-rs232c-ports")),
-    (10021, t_id!("chs-filter-clearinghouse-services")),
-];
+/// How many objects a page of the list has.
+const PAGE: usize = 200;
+/// The most tabs of kinds; the others are in a menu after them.
+const TABS: usize = 6;
+/// The kinds of the objects behind a user's home and a group's members,
+/// as the server names them.
+const FILE_SERVICE: &str = "File Service";
+const GROUP: &str = "Group";
+const USER: &str = "User";
+
+/// The objects of a kind, as a tab names them.
+fn kind_title(kind: &str) -> String {
+    match kind {
+        "" => t!("chs-kinds-all"),
+        USER => t!("chs-kinds-users"),
+        GROUP => t!("chs-kinds-groups"),
+        "Workstation" => t!("chs-kinds-workstations"),
+        "Server" => t!("chs-kinds-servers"),
+        "Clearinghouse Service" => t!("chs-kinds-clearinghouse-services"),
+        FILE_SERVICE => t!("chs-kinds-file-services"),
+        "Print Service" => t!("chs-kinds-print-services"),
+        "Mail Service" => t!("chs-kinds-mail-services"),
+        "RS-232-C Port" => t!("chs-kinds-ports"),
+        "Other" => t!("chs-kinds-other"),
+        other => other.to_string(),
+    }
+}
 
 /// What Add Object adds, in the order the menu offers them.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -114,6 +132,8 @@ struct AddForm {
     aliases: String,
     target: String,
     organization: String,
+    /// The domain names are in that are typed without one.
+    domain: String,
     /// The organization shown: a domain's when its own is left blank.
     current_organization: String,
 }
@@ -122,6 +142,12 @@ impl AddForm {
     /// The change to send, with what to say when it is done, or why it
     /// can't be sent yet. `qualify` completes a name in the domain shown.
     fn request(&self, qualify: &dyn Fn(&str) -> String) -> Result<(String, Value), String> {
+        let (done, params) = self.change(qualify)?;
+        let named = |k: &str| params.get(k).and_then(Value::as_str).is_none_or(|n| n.contains(':'));
+        if ["name", "alias", "member"].into_iter().all(named) { Ok((done, params)) } else { Err(t!("chs-error-no-domain")) }
+    }
+
+    fn change(&self, qualify: &dyn Fn(&str) -> String) -> Result<(String, Value), String> {
         let given = |s: &str| !s.trim().is_empty();
         let name = || qualify(&self.name);
         let description = self.description.trim();
@@ -194,237 +220,715 @@ impl AddForm {
     }
 }
 
+/// What to say when a change is made, and the change.
+type Change = (String, &'static str, Value);
+
 #[derive(Default)]
 enum Dialog {
     #[default]
     None,
     Add(Box<AddForm>),
     Password { password: String, again: String },
-    Alias { alias: String },
-    Join { group: String },
+    Aliases { alias: String },
+    /// Add these to a group.
+    Join { names: Vec<String>, group: String },
+    /// Give these users a home File Service.
+    Home { names: Vec<String>, home: String },
     Item { property: u32, text: String },
     Member { property: u32, member: String },
+    Save { name: String },
+}
+
+/// Where a search looks.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+enum Scope {
+    #[default]
+    Everywhere,
+    Organization(String),
+    /// A domain and its organization.
+    Domain(String, String),
+}
+
+impl Scope {
+    fn text(&self) -> String {
+        match self {
+            Scope::Everywhere => t!("chs-all-domains"),
+            Scope::Organization(o) => o.clone(),
+            Scope::Domain(d, o) => format!("{d}:{o}"),
+        }
+    }
+
+    /// The organization and the domain, empty for every one.
+    fn parts(&self) -> (&str, &str) {
+        match self {
+            Scope::Everywhere => ("", ""),
+            Scope::Organization(o) => (o, ""),
+            Scope::Domain(d, o) => (o, d),
+        }
+    }
+}
+
+/// What the list shows.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+struct Wanted {
+    text: String,
+    scope: Scope,
+    kind: String,
+    sort: Sort,
+    offset: usize,
+}
+
+impl Wanted {
+    fn params(&self) -> Value {
+        let (organization, domain) = self.scope.parts();
+        let order = match self.sort.column {
+            DOMAIN => "domain",
+            ORGANIZATION => "organization",
+            _ => "name",
+        };
+        json!({"text": self.text.trim(), "organization": organization, "domain": domain, "kind": self.kind, "order": order, "descending": self.sort.descending, "offset": self.offset, "limit": PAGE})
+    }
+}
+
+/// The columns of the list.
+const TICK: usize = 0;
+const NAME: usize = 1;
+const DOMAIN: usize = 2;
+const ORGANIZATION: usize = 3;
+const DIRECT: usize = 4;
+
+/// The names a field offers for what is typed in it.
+#[derive(Default)]
+struct Finder {
+    /// The field they are for, while they are shown.
+    field: Option<egui::Id>,
+    asked: (String, &'static str),
+    found: Fetch<SearchPage>,
+}
+
+/// What the form of an object holds until Save.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+struct Edit {
+    description: String,
+    home: String,
+}
+
+impl Edit {
+    fn of(o: &ChObject) -> Edit {
+        Edit { description: o.description.clone().unwrap_or_default(), home: o.home.clone().unwrap_or_default() }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+enum About {
+    #[default]
+    Access,
+    MemberOf,
+    Members,
+    Properties,
 }
 
 #[derive(Default)]
 pub struct State {
-    domain: Option<Domain>,
-    kind: u32,
-    filter: String,
-    objects: Fetch<Vec<String>>,
-    asked: Option<(Option<Domain>, u32)>,
+    wanted: Wanted,
+    asked: Option<Wanted>,
+    found: Fetch<SearchPage>,
+    domain_filter: String,
+    /// Organizations closed in the tree.
+    closed: BTreeSet<String>,
+    ticked: BTreeSet<String>,
     selected: Option<String>,
     object: Fetch<ChObject>,
-    /// The groups of the domain shown, offered by Add to Group.
-    groups: Fetch<Vec<String>>,
-    sort: Sort,
+    reach: Fetch<Reach>,
+    /// The object `object` and `reach` are of.
+    of: Option<String>,
+    /// The form as the server had it, and as edited.
+    was: Option<Edit>,
+    edit: Edit,
+    about: About,
+    about_filter: String,
+    member: Option<String>,
+    finder: Finder,
     dialog: Dialog,
-    /// The text being typed in the inspector's Description and Home File
-    /// Service fields, with the object it is for; None shows the server's.
-    description: Option<(String, String)>,
-    home: Option<(String, String)>,
+    /// Read again once the changes asked for are made.
+    reread: bool,
 }
 
-/// A field in the inspector edited in place: shows `current` until
-/// typed in, and returns the new text, trimmed, when the field is left
-/// (Return or a click elsewhere) changed; Escape puts it back.
-fn inline_field(ui: &mut egui::Ui, enabled: bool, object: &str, current: &str, hint: &str, draft: &mut Option<(String, String)>) -> Option<String> {
-    let mut text = match draft {
-        Some((o, t)) if o == object => t.clone(),
-        Some(_) | None => current.to_string(),
-    };
-    let r = ui.add_enabled(enabled, widgets::text_edit(&mut text).hint_text(hint).desired_width(ui.available_width().min(320.)));
-    if r.has_focus() {
-        *draft = Some((object.to_string(), text.clone()));
-    }
-    if r.lost_focus() {
-        *draft = None;
-        let typed = text.trim();
-        if !ui.input(|i| i.key_pressed(egui::Key::Escape)) && typed != current {
-            return Some(typed.to_string());
-        }
-    }
-    None
+/// The domain of a full name, as "PARC:Xerox".
+fn domain_part(name: &str) -> &str {
+    name.split_once(':').map_or("", |(_, d)| d)
 }
 
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
+    super::services::title(ui, here, "CHS", &t!("chs-title"), |ui, here| {
+        if here.button(ui, "chs.domain.add", &t!("chs-add-domain-button")) {
+            st.dialog = Dialog::Add(Box::new(AddForm { kind: Kind::Domain, ..AddForm::default() }));
+        }
+        if here.button(ui, "chs.create", &t!("chs-add-object-button")) {
+            let domain = match &st.wanted.scope {
+                Scope::Domain(d, o) => format!("{d}:{o}"),
+                Scope::Everywhere | Scope::Organization(_) => String::new(),
+            };
+            st.dialog = Dialog::Add(Box::new(AddForm { domain, ..AddForm::default() }));
+        }
+    });
     let domains = here.snap.domains.clone().unwrap_or_default();
-    if st.domain.is_none() {
-        st.domain = domains.iter().find(|d| d.organization != "CHServers").or(domains.first()).cloned();
+    here.status.push(t!("chs-status", count = kit::count(domains.iter().map(|d| d.objects as f64).sum())));
+    if st.reread && here.settled() {
+        st.reread = false;
+        st.found.expire();
+        st.object.expire();
+        st.reach.expire();
     }
-    let key = (st.domain.clone(), st.kind);
-    if st.asked.as_ref() != Some(&key) {
-        st.objects = Fetch::default();
-        st.asked = Some(key);
+    let line = style::line(ui.visuals());
+    let top = ui.cursor().top();
+    ui.painter().hline(ui.max_rect().x_range(), top - 0.5, line);
+    frame::pane(ui, frame::At::Left, "chs-domains", 206., |ui| tree(ui, here, st, &domains));
+    search_bar(ui, here, st);
+    if st.asked.as_ref() != Some(&st.wanted) {
+        st.asked = Some(st.wanted.clone());
+        st.found.expire();
     }
-    let pattern = st.domain.as_ref().map_or_else(|| "*".to_string(), |d| format!("*:{}:{}", d.domain, d.organization));
-    st.objects.keep_fresh(here.conn, "chs.objects", json!({"pattern": pattern, "property": st.kind}), Duration::from_secs(5));
-    if let Some(name) = st.selected.clone() {
-        st.object.keep_fresh(here.conn, "chs.object", json!({"name": name}), Duration::from_secs(10));
+    st.found.keep_fresh(here.conn, "chs.search", st.wanted.params(), Duration::from_secs(15));
+    kind_tabs(ui, st);
+    if st.selected.is_some() {
+        frame::pane(ui, frame::At::Bottom, "chs-object", 270., |ui| object_pane(ui, here, st));
     }
-    if let Some(d) = &st.domain {
-        let pattern = format!("*:{}:{}", d.domain, d.organization);
-        st.groups.keep_fresh(here.conn, "chs.objects", json!({"pattern": pattern, "property": 10022}), Duration::from_secs(10));
+    let rows = st.found.ok().map(|f| f.objects.clone()).unwrap_or_default();
+    egui::Panel::bottom("chs-selection").exact_size(34.).frame(egui::Frame::new()).show(ui, |ui| selection_bar(ui, here, st, &rows));
+    if st.found.ok().is_some() {
+        list(ui, st, &rows);
+    } else {
+        st.found.show(ui);
     }
-    super::services::header(ui, here, "CHS", &t!("chs-title"), "", |ui, here| {
-        if here.primary(ui, "chs.create", &t!("chs-add-object-button"), false) {
-            st.dialog = Dialog::Add(Box::default());
-        }
-    });
-    kit::split(ui, 0.2, |ui, side| match side {
-        Side::Left => {
-            widgets::card(ui, &t!("chs-domains-title"), |ui| {
-                let mut org = "";
-                for d in &domains {
-                    if d.organization != org {
-                        org = &d.organization;
-                        widgets::caption(ui, org);
-                    }
-                    let sel = st.domain.as_ref() == Some(d);
-                    if ui.add(egui::Button::selectable(sel, &d.domain).min_size(egui::vec2(ui.available_width(), 24.))).clicked() {
-                        st.domain = Some(d.clone());
-                        st.selected = None;
-                    }
-                }
-                widgets::divider(ui, 6.);
-                ui.horizontal_wrapped(|ui| {
-                    if here.button(ui, "chs.domain.add", &t!("chs-add-domain-button")) {
-                        st.dialog = Dialog::Add(Box::new(AddForm { kind: Kind::Domain, ..AddForm::default() }));
-                    }
-                    if let Some(d) = st.domain.clone() {
-                        if here.button(ui, "chs.domain.delete", &t!("chs-delete-domain-button")) {
-                            let full = format!("{}:{}", d.domain, d.organization);
-                            here.confirm(
-                                &t!("chs-delete-domain-title"),
-                                t!("chs-delete-domain-text", domain = full),
-                                &t!("chs-delete-button"),
-                                true,
-                                t!("chs-deleted-domain", domain = full),
-                                vec![("chs.domain.delete", json!({"domain": full}))],
-                            );
-                            st.domain = None;
-                            st.selected = None;
-                        }
-                    }
-                });
-            });
-        }
-        Side::Right => kit::split(ui, 0.5, |ui, side| match side {
-            Side::Left => list(ui, st),
-            Side::Right => inspector(ui, here, st),
-        }),
-    });
     dialogs(ui.ctx(), here, st);
 }
 
-fn list(ui: &mut egui::Ui, st: &mut State) {
-    widgets::card(ui, "", |ui| {
-        ui.horizontal(|ui| {
-            kit::filter(ui, &mut st.filter, &t!("chs-filter-names"), 180.);
-            egui::ComboBox::from_id_salt("ch-kind").selected_text(KINDS.iter().find(|(p, _)| *p == st.kind).map_or_else(|| t!("chs-filter-all-objects"), |(_, id)| crate::i18n::text(id, None))).show_ui(ui, |ui| {
-                for (p, id) in KINDS {
-                    ui.selectable_value(&mut st.kind, *p, crate::i18n::text(id, None));
+fn tree(ui: &mut egui::Ui, here: &mut Here, st: &mut State, domains: &[Domain]) {
+    frame::bar(ui, |ui| kit::filter(ui, &mut st.domain_filter, &t!("chs-filter-domains"), f32::INFINITY));
+    if !here.searches.is_empty() {
+        let height = 30. + ROW * here.searches.len().min(8) as f32;
+        egui::Panel::bottom("chs-saved").exact_size(height).frame(egui::Frame::new()).show(ui, |ui| saved_searches(ui, here, st));
+    }
+    let mut organizations: BTreeMap<&str, Vec<&Domain>> = BTreeMap::new();
+    for d in domains.iter().filter(|d| kit::matches(&st.domain_filter, &format!("{}:{}", d.domain, d.organization))) {
+        organizations.entry(&d.organization).or_default().push(d);
+    }
+    let quiet = style::secondary(ui.visuals());
+    let mut go = None;
+    egui::ScrollArea::vertical().id_salt("domains").auto_shrink([false, false]).show(ui, |ui| {
+        let size = |n: usize| kit::count(n as f64);
+        let mut row = |ui: &mut egui::Ui, indent: f32, name: String, n: usize, scope: Scope| {
+            let r = frame::name_row(ui, indent, RichText::new(name), st.wanted.scope == scope);
+            frame::at_right(ui, r.rect, 10., &size(n), quiet);
+            if r.clicked() {
+                go = Some(scope);
+            }
+            r
+        };
+        row(ui, frame::EDGE, t!("chs-all-organizations"), domains.iter().map(|d| d.objects).sum(), Scope::Everywhere);
+        for (organization, all) in &organizations {
+            let open = !st.closed.contains(*organization) || !st.domain_filter.trim().is_empty();
+            let r = row(ui, 24., (*organization).to_string(), all.iter().map(|d| d.objects).sum(), Scope::Organization((*organization).to_string()));
+            let at = egui::pos2(r.rect.left() + 14., r.rect.center().y);
+            frame::twist(ui, at, open);
+            if r.clicked() && r.interact_pointer_pos().is_some_and(|p| p.x < r.rect.left() + 22.) && !st.closed.remove(*organization) {
+                st.closed.insert((*organization).to_string());
+            }
+            if !open {
+                continue;
+            }
+            for d in all {
+                let r = row(ui, 38., d.domain.clone(), d.objects, Scope::Domain(d.domain.clone(), d.organization.clone()));
+                r.context_menu(|ui| {
+                    if here.button(ui, "chs.domain.delete", &t!("chs-delete-domain-button")) {
+                        delete_domain(here, &format!("{}:{}", d.domain, d.organization));
+                        st.reread = true;
+                    }
+                });
+            }
+        }
+    });
+    if let Some(scope) = go {
+        st.wanted.scope = scope;
+        st.wanted.offset = 0;
+    }
+}
+
+fn delete_domain(here: &mut Here, full: &str) {
+    here.confirm(
+        &t!("chs-delete-domain-title"),
+        t!("chs-delete-domain-text", domain = full),
+        &t!("chs-delete-button"),
+        true,
+        t!("chs-deleted-domain", domain = full),
+        vec![("chs.domain.delete", json!({"domain": full}))],
+    );
+}
+
+fn saved_searches(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
+    let top = ui.max_rect();
+    ui.painter().hline(top.x_range(), top.top() + 0.5, style::line(ui.visuals()));
+    ui.add_space(6.);
+    ui.horizontal(|ui| {
+        ui.add_space(4.);
+        widgets::caption(ui, &t!("chs-saved-searches"));
+    });
+    let mut remove = None;
+    egui::ScrollArea::vertical().id_salt("saved").show(ui, |ui| {
+        for (n, s) in here.searches.iter().enumerate() {
+            let scope = scope_of(s);
+            let on = (st.wanted.text.as_str(), &st.wanted.kind, &st.wanted.scope) == (s.text.as_str(), &s.kind, &scope);
+            let r = frame::name_row(ui, frame::EDGE, RichText::new(&s.name), on);
+            r.context_menu(|ui| {
+                if ui.button(t!("chs-remove-button")).clicked() {
+                    remove = Some(n);
                 }
             });
-        });
-        ui.add_space(4.);
-        let Some(all) = st.objects.show(ui) else { return };
-        let mut names: Vec<&String> = all.iter().filter(|n| kit::matches(&st.filter, n)).collect();
-        st.sort.apply(&mut names, |n, _| kit::text_key(n));
-        let selected = names.iter().position(|n| st.selected.as_deref() == Some(n.as_str()));
-        let h = (ui.available_height() - 30.).max(200.);
-        let clicked = kit::table(ui, "ch-objects", &[&t!("chs-name-header")], Some(&mut st.sort), names.len(), selected, h, |r, _, ui| {
-            if let Some(n) = names.get(r) {
-                ui.label(n.split(':').next().unwrap_or(n));
+            if r.clicked() {
+                st.wanted = Wanted { text: s.text.clone(), scope, kind: s.kind.clone(), sort: st.wanted.sort, offset: 0 };
+            }
+        }
+    });
+    if let Some(n) = remove {
+        here.searches.remove(n);
+    }
+}
+
+fn scope_of(s: &Search) -> Scope {
+    match (s.organization.is_empty(), s.domain.is_empty()) {
+        (true, _) => Scope::Everywhere,
+        (false, true) => Scope::Organization(s.organization.clone()),
+        (false, false) => Scope::Domain(s.domain.clone(), s.organization.clone()),
+    }
+}
+
+fn search_bar(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
+    frame::bar(ui, |ui| {
+        let was = st.wanted.text.clone();
+        kit::filter(ui, &mut st.wanted.text, &t!("chs-search-hint"), 300.);
+        if was != st.wanted.text {
+            st.wanted.offset = 0;
+        }
+        ui.label(t!("chs-search-in"));
+        ui.label(widgets::strong(ui, st.wanted.scope.text()));
+        frame::right(ui, |ui| {
+            let kept = !st.wanted.text.trim().is_empty() || !st.wanted.kind.is_empty() || st.wanted.scope != Scope::Everywhere;
+            if ui.add_enabled(kept, egui::Button::new(t!("chs-save-search"))).clicked() {
+                st.dialog = Dialog::Save { name: String::new() };
+            }
+            if let Scope::Domain(d, o) = &st.wanted.scope {
+                if here.button(ui, "chs.domain.delete", &t!("chs-delete-domain-button")) {
+                    delete_domain(here, &format!("{d}:{o}"));
+                    st.reread = true;
+                }
             }
         });
-        if let Some(n) = clicked.and_then(|r| names.get(r)) {
-            st.selected = Some((*n).clone());
-            st.object = Fetch::default();
-        }
-        widgets::quiet(ui, RichText::new(t!("chs-list-count", shown = names.len(), total = all.len())).small());
     });
 }
 
-fn inspector(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
-    widgets::card(ui, "", |ui| {
-        let Some(name) = st.selected.clone() else {
-            widgets::hint(ui, &t!("chs-choose-object"));
-            return;
-        };
-        widgets::title_label(ui, short(&name));
-        let Some(o) = st.object.show(ui).cloned() else { return };
-        let user = o.kind.as_deref() == Some("User");
-        let group = o.properties.iter().find_map(|p| match p {
-            Property::Group { property: 3, members } => Some(members.clone()),
-            Property::Item { .. } | Property::Group { .. } => None,
-        });
-        ui.add_space(4.);
-        widgets::form(ui, "ch-obj", |ui| {
-            widgets::row(ui, &t!("chs-full-name-label"), |ui| ui.label(&name));
-            widgets::row(ui, &t!("chs-kind-label"), |ui| ui.label(o.kind.clone().unwrap_or_else(|| t!("chs-kind-other"))));
-            let mut changed = false;
-            if o.kind.is_some() {
-                widgets::row(ui, &t!("chs-description-label"), |ui| {
-                    let current = o.description.clone().unwrap_or_default();
-                    if let Some(text) = inline_field(ui, here.may("chs.description.set"), &name, &current, &t!("chs-description-none"), &mut st.description) {
-                        here.change(t!("chs-changed-description", name = name), "chs.description.set", json!({"name": name, "description": text}));
-                        changed = true;
-                    }
-                });
-            }
-            if user {
-                widgets::row(ui, &t!("chs-home-label"), |ui| {
-                    let current = o.home.clone().unwrap_or_default();
-                    if let Some(text) = inline_field(ui, here.may("chs.home.set"), &name, &current, &t!("chs-home-none"), &mut st.home) {
-                        // A File Service named without its domain is in the
-                        // domain shown, as the Add dialog takes it.
-                        let fs = match &st.domain {
-                            Some(d) if !text.is_empty() && !text.contains(':') => format!("{text}:{}:{}", d.domain, d.organization),
-                            Some(_) | None => text,
-                        };
-                        if fs != current {
-                            here.change(t!("chs-changed-home", name = name), "chs.home.set", json!({"name": name, "fileService": fs}));
-                            changed = true;
-                        }
-                    }
-                });
-            }
-            if changed {
-                st.object = Fetch::default();
-            }
-            if user || o.password {
-                widgets::row(ui, &t!("chs-password-label"), |ui| {
-                    let (c, t) = if o.password { (style::ok(ui.visuals()), t!("chs-password-is-set")) } else { (style::secondary(ui.visuals()), t!("chs-password-none")) };
-                    ui.label(RichText::new(t).color(c));
-                    if here.button(ui, "chs.password.set", &if o.password { t!("chs-change-button") } else { t!("chs-set-button") }) {
-                        st.dialog = Dialog::Password { password: String::new(), again: String::new() };
-                    }
-                });
-            }
-        });
-        ui.add_space(6.);
-        names_section(ui, here, &t!("chs-aliases-title"), &o.aliases, &t!("chs-no-aliases"), "chs.alias.delete", |a| (t!("chs-deleted-alias", alias = a), "chs.alias.delete", json!({"alias": a})));
-        if here.button(ui, "chs.alias.add", &t!("chs-add-alias-button")) {
-            st.dialog = Dialog::Alias { alias: String::new() };
+/// A tab for each kind there is, the commonest, with a menu of the rest.
+fn kind_tabs(ui: &mut egui::Ui, st: &mut State) {
+    let kinds = st.found.ok().map(|f| f.kinds.clone()).unwrap_or_default();
+    let all: usize = kinds.iter().map(|k| k.count).sum();
+    // The largest have tabs, in the server's order.
+    let mut largest: Vec<_> = kinds.iter().collect();
+    largest.sort_by_key(|k| std::cmp::Reverse(k.count));
+    largest.truncate(TABS);
+    let mut tabs = vec![frame::Tab::new(None, kind_title("")).count(all)];
+    let named = |k: &str| kinds.iter().position(|x| x.kind == k);
+    let mut rest = Vec::new();
+    for k in &kinds {
+        if largest.iter().any(|l| l.kind == k.kind) {
+            tabs.push(frame::Tab::new(named(&k.kind), kind_title(&k.kind)).count(k.count));
+        } else {
+            rest.push(k);
         }
-        if let Some(members) = &group {
-            names_section(ui, here, &t!("chs-members-title"), members, &t!("chs-no-members"), "chs.member.delete", |m| (t!("chs-removed-member", member = m, group = name), "chs.member.delete", json!({"name": name, "property": 3, "member": m})));
+    }
+    let mut kind = st.wanted.kind.clone();
+    // A kind from the menu, or one there is none of, has its own tab.
+    if !kind.is_empty() && !largest.iter().any(|l| l.kind == kind) {
+        tabs.push(frame::Tab::new(named(&kind).or(Some(usize::MAX)), kind_title(&kind)).count(kinds.iter().find(|k| k.kind == kind).map_or(0, |k| k.count)));
+    }
+    let mut current = if kind.is_empty() { None } else { named(&kind).or(Some(usize::MAX)) };
+    let mut other = None;
+    let changed = frame::tabs_over(ui, &tabs, &mut current, |ui| {
+        if !rest.is_empty() {
+            ui.menu_button(t!("chs-kinds-more"), |ui| {
+                for k in &rest {
+                    if widgets::menu_item(ui, t!("chs-kinds-more-item", kind = kind_title(&k.kind), count = k.count), true).clicked() {
+                        other = Some(k.kind.clone());
+                    }
+                }
+            });
+        }
+    });
+    if changed {
+        kind = current.and_then(|n| kinds.get(n)).map(|k| k.kind.clone()).unwrap_or_default();
+    }
+    kind = other.unwrap_or(kind);
+    if kind != st.wanted.kind {
+        st.wanted.kind = kind;
+        st.wanted.offset = 0;
+    }
+}
+
+fn list(ui: &mut egui::Ui, st: &mut State, rows: &[Found]) {
+    let columns = [
+        Col::new("", 30.),
+        Col::rest(t!("chs-column-name")),
+        Col::new(t!("chs-column-domain"), 130.),
+        Col::new(t!("chs-column-organization"), 130.),
+        Col::new(t!("chs-column-access"), 100.).right(),
+        Col::new(t!("chs-column-owner"), 80.).right(),
+    ];
+    let selected = rows.iter().position(|f| Some(&f.name) == st.selected.as_ref());
+    let mut sort = Sort { column: st.wanted.sort.column.max(NAME), ..st.wanted.sort };
+    let number = |n: usize| if n == 0 { String::new() } else { kit::count(n as f64) };
+    let mut flip = None;
+    let clicked = Grid::new("chs-objects", &columns).sort(&mut sort).selected(selected).show(ui, rows.len(), |r, c, ui| {
+        let Some(f) = rows.get(r) else { return };
+        match c {
+            TICK => {
+                let mut on = st.ticked.contains(&f.name);
+                if ui.checkbox(&mut on, "").clicked() {
+                    flip = Some(f.name.clone());
+                }
+            }
+            NAME => {
+                ui.label(widgets::strong(ui, short(&f.name)));
+                if let Some(a) = &f.alias {
+                    widgets::quiet(ui, short(a));
+                }
+            }
+            DOMAIN | ORGANIZATION => drop(ui.label(f.name.split(':').nth(c - 1).unwrap_or(""))),
+            DIRECT => drop(ui.label(number(f.access_entries))),
+            _ => drop(ui.label(number(f.drawers_owned))),
+        }
+    });
+    match clicked.heading {
+        // The box over the boxes ticks every one shown, or none.
+        Some(TICK) => {
+            let all = rows.iter().all(|f| st.ticked.contains(&f.name));
+            for f in rows {
+                if all {
+                    st.ticked.remove(&f.name);
+                } else {
+                    st.ticked.insert(f.name.clone());
+                }
+            }
+        }
+        Some(NAME..=ORGANIZATION) => {
+            st.wanted.sort = sort;
+            st.wanted.offset = 0;
+        }
+        Some(_) | None => {}
+    }
+    if let Some(f) = clicked.row.and_then(|r| rows.get(r)) {
+        if clicked.column == TICK && clicked.clicked {
+            flip = Some(f.name.clone());
+        } else {
+            st.selected = Some(f.name.clone());
+        }
+    }
+    if let Some(name) = flip {
+        if !st.ticked.remove(&name) {
+            st.ticked.insert(name);
+        }
+    }
+}
+
+/// What can be done with the objects ticked, or else the one chosen.
+fn selection_bar(ui: &mut egui::Ui, here: &mut Here, st: &mut State, rows: &[Found]) {
+    let top = ui.max_rect();
+    ui.painter().rect_filled(top, 0., style::head_fill(ui.visuals()));
+    ui.painter().hline(top.x_range(), top.top() + 0.5, style::line(ui.visuals()));
+    let names: Vec<String> = if st.ticked.is_empty() { st.selected.iter().cloned().collect() } else { st.ticked.iter().cloned().collect() };
+    let (total, shown) = st.found.ok().map_or((0, 0), |f| (f.total, f.objects.len()));
+    ui.horizontal_centered(|ui| {
+        ui.spacing_mut().item_spacing.x = 6.;
+        ui.add_space(6.);
+        ui.label(widgets::strong(ui, t!("chs-selected", count = names.len())));
+        ui.add_space(4.);
+        ui.add_enabled_ui(!names.is_empty(), |ui| {
+            if here.button(ui, "chs.member.add", &t!("chs-add-to-group-button")) {
+                st.dialog = Dialog::Join { names: names.clone(), group: String::new() };
+            }
+            if here.button(ui, "chs.home.set", &t!("chs-set-home-button")) {
+                st.dialog = Dialog::Home { names: names.clone(), home: String::new() };
+            }
+            if here.button(ui, "chs.delete", &t!("chs-delete-button")) {
+                let calls = names.iter().map(|n| ("chs.delete", json!({"name": n}))).collect();
+                let (text, done) = match names.as_slice() {
+                    [one] => (t!("chs-delete-object-text", name = one.as_str()), t!("chs-deleted-object", name = one.as_str())),
+                    all => (t!("chs-delete-objects-text", count = all.len()), t!("chs-deleted-objects", count = all.len())),
+                };
+                here.confirm(&t!("chs-delete-object-title"), text, &t!("chs-delete-button"), true, done, calls);
+                st.reread = true;
+            }
+        });
+        if ui.add_enabled(!rows.is_empty(), egui::Button::new(t!("chs-copy-csv"))).clicked() {
+            let chosen = rows.iter().filter(|f| st.ticked.is_empty() || st.ticked.contains(&f.name));
+            let lines: Vec<Vec<String>> = chosen
+                .map(|f| {
+                    let mut line: Vec<String> = f.name.splitn(3, ':').map(str::to_string).collect();
+                    line.extend([f.kind.clone(), f.description.clone().unwrap_or_default(), f.access_entries.to_string(), f.drawers_owned.to_string()]);
+                    line
+                })
+                .collect();
+            let headers = [t!("chs-column-name"), t!("chs-column-domain"), t!("chs-column-organization"), t!("chs-type-label"), t!("chs-description-label"), t!("chs-column-access"), t!("chs-column-owner")];
+            let headers: Vec<&str> = headers.iter().map(String::as_str).collect();
+            ui.ctx().copy_text(kit::csv(&headers, &lines));
+        }
+        frame::right(ui, |ui| {
+            ui.add_space(6.);
+            frame::pager(ui, &mut st.wanted.offset, shown, total, PAGE);
+        });
+    });
+}
+
+/// A field for a full name that offers those that match what is typed.
+fn find_field(ui: &mut egui::Ui, here: &mut Here, finder: &mut Finder, text: &mut String, width: f32, kind: &'static str) {
+    let r = ui.add(widgets::text_edit(text).desired_width(width));
+    if r.changed() {
+        finder.field = Some(r.id);
+    }
+    if finder.field != Some(r.id) || text.trim().is_empty() {
+        return;
+    }
+    let asked = (text.trim().to_string(), kind);
+    if finder.asked != asked {
+        finder.asked = asked;
+        finder.found.expire();
+    }
+    finder.found.keep_fresh(here.conn, "chs.search", json!({"text": text.trim(), "kind": kind, "limit": 8}), Duration::from_secs(60));
+    let found: Vec<String> = finder.found.ok().map(|f| f.objects.iter().map(|o| o.name.clone()).collect()).unwrap_or_default();
+    let mut chosen = None;
+    let area = egui::Area::new(r.id.with("found")).order(egui::Order::Tooltip).fixed_pos(r.rect.left_bottom() + egui::vec2(0., 2.)).show(ui.ctx(), |ui| {
+        if found.is_empty() {
+            return;
+        }
+        egui::Frame::popup(ui.style()).inner_margin(egui::Margin::same(1)).show(ui, |ui| {
+            ui.set_width(width.max(260.));
+            ui.spacing_mut().item_spacing.y = 0.;
+            for n in &found {
+                if frame::name_row(ui, 8., RichText::new(n), n == text).clicked() {
+                    chosen = Some(n.clone());
+                }
+            }
+        });
+    });
+    let elsewhere = ui.input(|i| i.pointer.any_pressed()) && !area.response.contains_pointer() && !r.contains_pointer();
+    if let Some(n) = chosen {
+        *text = n;
+        finder.field = None;
+    } else if elsewhere || ui.input(|i| i.key_pressed(egui::Key::Escape) || i.key_pressed(egui::Key::Enter) || i.key_pressed(egui::Key::Tab)) {
+        finder.field = None;
+    }
+}
+
+fn object_pane(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
+    let Some(name) = st.selected.clone() else { return };
+    if st.of.as_ref() != Some(&name) {
+        st.object = Fetch::default();
+        st.reach = Fetch::default();
+        st.was = None;
+        st.member = None;
+        st.of = Some(name.clone());
+    }
+    st.object.keep_fresh(here.conn, "chs.object", json!({"name": name}), Duration::from_secs(15));
+    st.reach.keep_fresh(here.conn, "chs.reach", json!({"name": name}), Duration::from_secs(60));
+    let object = st.object.ok().cloned();
+    if let Some(o) = &object {
+        let now = Edit::of(o);
+        if st.was.as_ref() != Some(&now) {
+            st.edit = now.clone();
+            st.was = Some(now);
+        }
+    }
+    let changed = st.was.as_ref().is_some_and(|w| *w != st.edit);
+    match frame::band(ui, &name, |ui| frame::revert_save(ui, changed, true)) {
+        Some(frame::Edited::Revert) => st.edit = st.was.clone().unwrap_or_default(),
+        Some(frame::Edited::Save) => save(here, st, &name),
+        None => {}
+    }
+    let Some(o) = object else {
+        st.object.show(ui);
+        return;
+    };
+    let half = ui.available_width() * 0.45;
+    frame::pane(ui, frame::At::Left, "chs-object-form", half, |ui| {
+        egui::ScrollArea::vertical().id_salt("form").auto_shrink([false, false]).show(ui, |ui| frame::padded(ui, |ui| object_form(ui, here, st, &o)));
+    });
+    about(ui, here, st, &o);
+}
+
+fn save(here: &mut Here, st: &mut State, name: &str) {
+    let was = st.was.clone().unwrap_or_default();
+    let description = st.edit.description.trim();
+    if description != was.description {
+        here.change(t!("chs-changed-description", name = name), "chs.description.set", json!({"name": name, "description": description}));
+    }
+    // A File Service named without its domain is in the object's.
+    let home = qualified(&st.edit.home, domain_part(name));
+    if home != was.home {
+        here.change(t!("chs-changed-home", name = name), "chs.home.set", json!({"name": name, "fileService": home}));
+    }
+    st.was = None;
+    st.reread = true;
+}
+
+/// A name completed with `domain` ("PARC:Xerox") when it has none.
+fn qualified(name: &str, domain: &str) -> String {
+    let name = name.trim();
+    if name.is_empty() || name.contains(':') || domain.is_empty() { name.to_string() } else { format!("{name}:{domain}") }
+}
+
+fn object_form(ui: &mut egui::Ui, here: &mut Here, st: &mut State, o: &ChObject) {
+    let user = o.kind.as_deref() == Some(USER);
+    let width = (ui.available_width() - 150.).clamp(160., 420.);
+    widgets::form(ui, "ch-obj", |ui| {
+        widgets::row(ui, &t!("chs-type-label"), |ui| ui.label(o.kind.clone().unwrap_or_else(|| t!("chs-kind-other"))));
+        if o.kind.is_some() {
+            widgets::row(ui, &t!("chs-description-label"), |ui| ui.add_enabled(here.may("chs.description.set"), widgets::text_edit(&mut st.edit.description).desired_width(width)));
+        }
+        if user {
+            widgets::row(ui, &t!("chs-home-label"), |ui| {
+                ui.add_enabled_ui(here.may("chs.home.set"), |ui| find_field(ui, here, &mut st.finder, &mut st.edit.home, width, FILE_SERVICE));
+            });
+        }
+        if user || o.password {
+            widgets::row(ui, &t!("chs-password-label"), |ui| {
+                if here.button(ui, "chs.password.set", &if o.password { t!("chs-change-button") } else { t!("chs-set-button") }) {
+                    st.dialog = Dialog::Password { password: String::new(), again: String::new() };
+                }
+            });
+        }
+        widgets::row(ui, &t!("chs-aliases-label"), |ui| {
+            let names: Vec<&str> = o.aliases.iter().map(|a| if domain_part(a) == domain_part(&o.name) { short(a) } else { a }).collect();
+            if !names.is_empty() {
+                ui.add(egui::Label::new(names.join(&t!("model-list-separator"))).wrap());
+            }
+            if here.button(ui, "chs.alias.add", &t!("chs-edit-button")) {
+                st.dialog = Dialog::Aliases { alias: String::new() };
+            }
+        });
+    });
+}
+
+/// The members of a group, if the object is one.
+fn members(o: &ChObject) -> Option<&Vec<String>> {
+    o.properties.iter().find_map(|p| match p {
+        Property::Group { property: 3, members } => Some(members),
+        Property::Item { .. } | Property::Group { .. } => None,
+    })
+}
+
+/// What the object reaches, belongs to and holds.
+fn about(ui: &mut egui::Ui, here: &mut Here, st: &mut State, o: &ChObject) {
+    let reach = st.reach.ok().cloned();
+    let group = members(o).cloned();
+    if group.is_none() && st.about == About::Members {
+        st.about = About::Access;
+    }
+    let mut tabs = Vec::new();
+    if let Some(m) = &group {
+        tabs.push(frame::Tab::new(About::Members, t!("chs-members-title")).count(m.len()));
+    }
+    let counted = |tab: frame::Tab<About>, n: Option<usize>| match n {
+        Some(n) => tab.count(n),
+        None => tab,
+    };
+    tabs.push(counted(frame::Tab::new(About::Access, t!("chs-access-title")), reach.as_ref().map(|r| r.drawers.len())));
+    tabs.push(counted(frame::Tab::new(About::MemberOf, t!("chs-member-of-title")), reach.as_ref().map(|r| r.groups.len())));
+    tabs.push(frame::Tab::new(About::Properties, t!("chs-properties-title")));
+    let shown = st.about;
+    let chosen = st.member.clone();
+    if frame::tabs_over(ui, &tabs, &mut st.about, |ui| {
+        if shown != About::Properties {
+            kit::filter(ui, &mut st.about_filter, &t!("chs-filter"), 130.);
+        }
+        if shown == About::Members {
+            ui.add_enabled_ui(chosen.is_some(), |ui| {
+                if here.button(ui, "chs.member.delete", &t!("chs-remove-button")) {
+                    if let Some(m) = &chosen {
+                        leave(here, m, &o.name);
+                        st.reread = true;
+                    }
+                }
+            });
             if here.button(ui, "chs.member.add", &t!("chs-add-member-button")) {
                 st.dialog = Dialog::Member { property: 3, member: String::new() };
             }
-        } else {
-            names_section(ui, here, &t!("chs-member-of-title"), &o.member_of, &t!("chs-no-groups"), "chs.member.delete", |g| (t!("chs-removed-member", member = name, group = g), "chs.member.delete", json!({"name": g, "property": 3, "member": name})));
-            if here.button(ui, "chs.member.add", &t!("chs-add-to-group-button")) {
-                st.dialog = Dialog::Join { group: String::new() };
-            }
         }
-        ui.add_space(8.);
-        egui::CollapsingHeader::new(t!("chs-all-properties")).id_salt(("ch-raw", &name)).show(ui, |ui| raw_properties(ui, here, st, &name, &o));
-        ui.add_space(8.);
-        if here.primary(ui, "chs.delete", &t!("chs-delete-object-button"), true) {
-            here.confirm(&t!("chs-delete-object-title"), t!("chs-delete-object-text", name = name), &t!("chs-delete-button"), true, t!("chs-deleted-object", name = name), vec![("chs.delete", json!({"name": name}))]);
-            st.selected = None;
+        if shown == About::MemberOf {
+            ui.add_enabled_ui(chosen.is_some(), |ui| {
+                if here.button(ui, "chs.member.delete", &t!("chs-remove-button")) {
+                    if let Some(g) = &chosen {
+                        leave(here, &o.name, g);
+                        st.reread = true;
+                    }
+                }
+            });
+        }
+    }) {
+        st.member = None;
+    }
+    let filter = st.about_filter.clone();
+    match st.about {
+        About::Members => {
+            let rows: Vec<&String> = group.iter().flatten().filter(|m| kit::matches(&filter, m)).collect();
+            names_grid(ui, "chs-members", t!("chs-column-name"), &rows, &mut st.member);
+        }
+        About::MemberOf => {
+            let Some(r) = st.reach.show(ui) else { return };
+            let rows: Vec<&String> = r.groups.iter().map(|m| &m.group).filter(|g| kit::matches(&filter, g)).collect();
+            names_grid(ui, "chs-member-of", t!("chs-group-label"), &rows, &mut st.member);
+        }
+        About::Access => {
+            let Some(r) = st.reach.show(ui) else { return };
+            access(ui, r, &filter);
+        }
+        About::Properties => {
+            egui::ScrollArea::vertical().id_salt("raw").auto_shrink([false, false]).show(ui, |ui| frame::padded(ui, |ui| raw_properties(ui, here, st, &o.name, o)));
+        }
+    }
+}
+
+fn leave(here: &mut Here, member: &str, group: &str) {
+    here.change(t!("chs-removed-member", member = member, group = group), "chs.member.delete", json!({"name": group, "property": 3, "member": member}));
+}
+
+/// Full names in their three parts, one of them chosen.
+fn names_grid(ui: &mut egui::Ui, id: &str, title: String, rows: &[&String], chosen: &mut Option<String>) {
+    let columns = [Col::rest(title), Col::new(t!("chs-column-domain"), 110.), Col::new(t!("chs-column-organization"), 110.)];
+    let selected = rows.iter().position(|m| Some(*m) == chosen.as_ref());
+    let clicked = Grid::new(id, &columns).selected(selected).show(ui, rows.len(), |r, c, ui| {
+        let Some(part) = rows.get(r).and_then(|m| m.split(':').nth(c)) else { return };
+        ui.label(if c == 0 { widgets::strong(ui, part) } else { RichText::new(part) });
+    });
+    if let Some(m) = clicked.row.and_then(|r| rows.get(r)) {
+        *chosen = Some((*m).clone());
+    }
+}
+
+/// The drawers a name can use, with what gives it each.
+fn access(ui: &mut egui::Ui, r: &Reach, filter: &str) {
+    if r.administrator {
+        frame::padded(ui, |ui| ui.label(widgets::strong(ui, t!("chs-access-administrator"))));
+    }
+    let rows: Vec<_> = r.drawers.iter().filter(|d| kit::matches(filter, &format!("{} {}", d.volume, d.drawer))).collect();
+    let columns = [Col::rest(t!("chs-column-drawer")), Col::new(t!("chs-column-volume"), 100.), Col::new(t!("chs-column-rights"), 130.), Col::rest(t!("chs-column-through"))];
+    Grid::new("chs-access", &columns).show(ui, rows.len(), |n, c, ui| {
+        let Some(d) = rows.get(n) else { return };
+        match c {
+            0 => drop(ui.label(widgets::strong(ui, &d.drawer))),
+            1 => drop(ui.label(short(&d.volume))),
+            2 => {
+                let rights = if d.owner { Rights(d.rights.0 | 4) } else { d.rights };
+                ui.label(rights.text());
+            }
+            _ => drop(ui.label(d.through.join(&t!("model-list-separator")))),
         }
     });
 }
@@ -432,24 +936,6 @@ fn inspector(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
 /// A name without its domain and organization.
 fn short(name: &str) -> &str {
     name.split(':').next().unwrap_or(name)
-}
-
-/// A titled list of names, each with a Remove button that makes `remove`'s change.
-fn names_section(ui: &mut egui::Ui, here: &mut Here, title: &str, names: &[String], none: &str, method: &str, remove: impl Fn(&str) -> (String, &'static str, Value)) {
-    widgets::divider(ui, 4.);
-    ui.label(widgets::strong(ui, title));
-    for n in names {
-        ui.horizontal(|ui| {
-            ui.label(n);
-            if here.may(method) && ui.small_button(t!("chs-remove-button")).clicked() {
-                let (done, m, p) = remove(n);
-                here.change(done, m, p);
-            }
-        });
-    }
-    if names.is_empty() {
-        widgets::quiet(ui, none);
-    }
 }
 
 /// Every property as stored, for what the fields above don't cover.
@@ -520,22 +1006,8 @@ fn property_picker(ui: &mut egui::Ui, property: &mut u32) {
     ui.add(egui::DragValue::new(property).range(0..=u32::MAX));
 }
 
-/// A text field, and a menu beside it that fills it from `choices`.
-fn name_field(ui: &mut egui::Ui, id: &str, text: &mut String, hint: &str, choices: &[String]) {
-    ui.add(widgets::text_edit(text).hint_text(hint).desired_width(220.));
-    if !choices.is_empty() {
-        egui::ComboBox::from_id_salt(id).selected_text("").width(24.).show_ui(ui, |ui| {
-            for c in choices {
-                if ui.selectable_label(text == c, short(c)).clicked() {
-                    text.clone_from(c);
-                }
-            }
-        });
-    }
-}
-
 /// Add Object: the kind first, then the fields the Executive asks for it.
-fn add_form(ui: &mut egui::Ui, f: &mut AddForm, groups: &[String], objects: &[String]) {
+fn add_form(ui: &mut egui::Ui, here: &mut Here, finder: &mut Finder, f: &mut AddForm, domains: &[(String, String)]) {
     widgets::form(ui, "add-obj", |ui| {
         widgets::row(ui, &t!("chs-kind-label"), |ui| {
             egui::ComboBox::from_id_salt("add-kind").selected_text(f.kind.text()).width(260.).height(400.).show_ui(ui, |ui| {
@@ -550,6 +1022,9 @@ fn add_form(ui: &mut egui::Ui, f: &mut AddForm, groups: &[String], objects: &[St
         let secret = |ui: &mut egui::Ui, label: &str, text: &mut String| {
             widgets::row(ui, label, |ui| ui.add(widgets::text_edit(text).password(true).desired_width(260.)));
         };
+        if !matches!(f.kind, Kind::Domain | Kind::Alias | Kind::Member) {
+            widgets::row(ui, &t!("chs-domain-label"), |ui| frame::choice(ui, "add-domain", 260., &mut f.domain, domains));
+        }
         match f.kind {
             Kind::User => {
                 field(ui, &t!("chs-first-names-label"), &mut f.first, "");
@@ -557,7 +1032,7 @@ fn add_form(ui: &mut egui::Ui, f: &mut AddForm, groups: &[String], objects: &[St
                 secret(ui, &t!("chs-password-label"), &mut f.password);
                 secret(ui, &t!("chs-again-label"), &mut f.again);
                 field(ui, &t!("chs-description-label"), &mut f.description, "");
-                field(ui, &t!("chs-home-label"), &mut f.home, &t!("chs-home-hint"));
+                widgets::row(ui, &t!("chs-home-label"), |ui| find_field(ui, here, finder, &mut f.home, 260., FILE_SERVICE));
                 field(ui, &t!("chs-aliases-label"), &mut f.aliases, &t!("chs-aliases-hint"));
             }
             Kind::Group | Kind::Workstation => {
@@ -565,12 +1040,12 @@ fn add_form(ui: &mut egui::Ui, f: &mut AddForm, groups: &[String], objects: &[St
                 field(ui, &t!("chs-description-label"), &mut f.description, "");
             }
             Kind::Alias => {
-                widgets::row(ui, &t!("chs-alias-for-label"), |ui| name_field(ui, "add-target", &mut f.target, &t!("chs-object-name-hint"), objects));
+                widgets::row(ui, &t!("chs-alias-for-label"), |ui| find_field(ui, here, finder, &mut f.target, 260., ""));
                 field(ui, &t!("chs-new-alias-label"), &mut f.name, "");
             }
             Kind::Member => {
-                widgets::row(ui, &t!("chs-group-label"), |ui| name_field(ui, "add-group", &mut f.target, &t!("chs-group-name-hint"), groups));
-                widgets::row(ui, &t!("chs-member-label"), |ui| name_field(ui, "add-member", &mut f.name, &t!("chs-member-hint"), objects));
+                widgets::row(ui, &t!("chs-group-label"), |ui| find_field(ui, here, finder, &mut f.target, 260., GROUP));
+                widgets::row(ui, &t!("chs-member-label"), |ui| find_field(ui, here, finder, &mut f.name, 260., ""));
             }
             Kind::Domain => {
                 field(ui, &t!("chs-domain-label"), &mut f.name, "");
@@ -586,20 +1061,21 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
     let name = st.selected.clone().unwrap_or_default();
     let mut open = true;
     let mut close = false;
-    let domain = st.domain.as_ref().map(|d| format!(":{}:{}", d.domain, d.organization)).unwrap_or_default();
-    let qualify = |n: &str| if n.contains(':') { n.trim().to_string() } else { format!("{}{domain}", n.trim()) };
-    let groups: Vec<String> = st.groups.value.as_ref().and_then(|v| v.as_ref().ok()).map(|g| g.iter().map(|n| qualify(n)).collect()).unwrap_or_default();
-    let objects: Vec<String> = st.objects.value.as_ref().and_then(|v| v.as_ref().ok()).cloned().unwrap_or_default();
+    let domain = domain_part(&name).to_string();
+    let qualify = |n: &str| qualified(n, &domain);
+    let object = st.object.ok().cloned();
+    let finder = &mut st.finder;
     // A simple dialog: one form (`form` is its id), one button; `send`
     // gives the change when confirmed.
-    let mut simple = |form: &str, title: &str, confirm: &str, ok: bool, fields: &mut dyn FnMut(&mut egui::Ui), send: &mut dyn FnMut() -> (String, &'static str, Value)| {
+    let mut simple = |here: &mut Here, form: &str, title: &str, confirm: &str, ok: bool, fields: &mut dyn FnMut(&mut egui::Ui, &mut Here), send: &mut dyn FnMut() -> Vec<Change>| {
         widgets::dialog(title, &mut open).default_width(420.).show(ctx, |ui| {
-            widgets::form(ui, form, |ui| fields(ui));
+            widgets::form(ui, form, |ui| fields(ui, here));
             ui.add_space(8.);
             match widgets::dialog_buttons(ui, confirm, ok, false) {
                 Some(true) => {
-                    let (done, method, params) = send();
-                    here.change(done, method, params);
+                    for (done, method, params) in send() {
+                        here.change(done, method, params);
+                    }
                     close = true;
                 }
                 Some(false) => close = true,
@@ -610,12 +1086,14 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
     match &mut st.dialog {
         Dialog::None => return,
         Dialog::Add(f) => {
-            f.current_organization = st.domain.as_ref().map(|d| d.organization.clone()).unwrap_or_default();
-            let request = f.request(&qualify);
+            f.current_organization = st.wanted.scope.parts().0.to_string();
+            let domains: Vec<(String, String)> = here.snap.domains.iter().flatten().map(|d| format!("{}:{}", d.domain, d.organization)).map(|d| (d.clone(), d)).collect();
+            let within = f.domain.clone();
+            let request = f.request(&|n| qualified(n, &within));
             let method = f.kind.method();
             let mut send = None;
             widgets::dialog(&t!("chs-add-object-title"), &mut open).default_width(480.).show(ctx, |ui| {
-                add_form(ui, f, &groups, &objects);
+                add_form(ui, here, finder, f, &domains);
                 ui.add_space(4.);
                 let typed = !(f.first.is_empty() && f.last.is_empty() && f.name.is_empty() && f.target.is_empty());
                 match &request {
@@ -647,62 +1125,111 @@ fn dialogs(ctx: &egui::Context, here: &mut Here, st: &mut State) {
             let ok = !password.is_empty() && password == again;
             let p = password.clone();
             simple(
-                "Set Password",
+                here,
+                "password",
                 &t!("chs-set-password-title"),
                 &t!("chs-set-confirm"),
                 ok,
-                &mut |ui| {
+                &mut |ui, _| {
                     widgets::row(ui, &t!("chs-password-label"), |ui| ui.add(widgets::text_edit(password).password(true).desired_width(240.)));
                     widgets::row(ui, &t!("chs-again-label"), |ui| ui.add(widgets::text_edit(again).password(true).desired_width(240.)));
                 },
-                &mut || (t!("chs-set-password-done", name = name), "chs.password.set", json!({"name": name, "password": p})),
+                &mut || vec![(t!("chs-set-password-done", name = name), "chs.password.set", json!({"name": name, "password": p}))],
             );
         }
-        Dialog::Alias { alias } => {
-            let full = qualify(alias);
-            let ok = !alias.trim().is_empty();
-            simple("Add Alias", &t!("chs-add-alias-title"), &t!("chs-add-button"), ok, &mut |ui| { widgets::row(ui, &t!("chs-alias-label"), |ui| ui.add(widgets::text_edit(alias).desired_width(240.))); }, &mut || (t!("chs-added-alias", alias = full), "chs.alias.add", json!({"alias": full, "name": name})));
+        Dialog::Aliases { alias } => {
+            let aliases = object.map(|o| o.aliases).unwrap_or_default();
+            widgets::dialog(&t!("chs-aliases-title"), &mut open).default_width(420.).show(ctx, |ui| {
+                for a in &aliases {
+                    ui.horizontal(|ui| {
+                        ui.label(widgets::strong(ui, a));
+                        frame::right(ui, |ui| {
+                            if here.button(ui, "chs.alias.delete", &t!("chs-remove-button")) {
+                                here.change(t!("chs-deleted-alias", alias = a), "chs.alias.delete", json!({"alias": a}));
+                                st.reread = true;
+                            }
+                        });
+                    });
+                }
+                ui.add_space(4.);
+                let full = qualify(alias);
+                ui.horizontal(|ui| {
+                    ui.add(widgets::text_edit(alias).desired_width(280.));
+                    ui.add_enabled_ui(!full.is_empty(), |ui| {
+                        if here.button(ui, "chs.alias.add", &t!("chs-add-button")) {
+                            here.change(t!("chs-added-alias", alias = full), "chs.alias.add", json!({"alias": full, "name": name}));
+                            alias.clear();
+                            st.reread = true;
+                        }
+                    });
+                });
+            });
         }
-        Dialog::Join { group } => {
+        Dialog::Join { names, group } => {
             let full = qualify(group);
-            let ok = !group.trim().is_empty();
-            simple("Add to Group", &t!("chs-add-to-group-title"), &t!("chs-add-button"), ok, &mut |ui| widgets::row(ui, &t!("chs-group-label"), |ui| name_field(ui, "join-group", group, &t!("chs-group-name-hint"), &groups)), &mut || {
-                (t!("chs-added-member", member = name, group = full), "chs.member.add", json!({"name": full, "property": 3, "member": name}))
+            let send = names.clone();
+            simple(here, "join", &t!("chs-add-to-group-title"), &t!("chs-add-button"), !full.is_empty(), &mut |ui, here| widgets::row(ui, &t!("chs-group-label"), |ui| find_field(ui, here, finder, group, 260., GROUP)), &mut || {
+                send.iter().map(|n| (t!("chs-added-member", member = n, group = full), "chs.member.add", json!({"name": full, "property": 3, "member": n}))).collect()
+            });
+        }
+        Dialog::Home { names, home } => {
+            let full = qualify(home);
+            let send = names.clone();
+            simple(here, "home", &t!("chs-set-home-title"), &t!("chs-set-confirm"), !full.is_empty(), &mut |ui, here| widgets::row(ui, &t!("chs-home-label"), |ui| find_field(ui, here, finder, home, 260., FILE_SERVICE)), &mut || {
+                send.iter().map(|n| (t!("chs-changed-home", name = n), "chs.home.set", json!({"name": n, "fileService": full}))).collect()
             });
         }
         Dialog::Item { property, text } => {
             let (p, t) = (*property, text.clone());
             simple(
-                "Set Property",
+                here,
+                "property",
                 &t!("chs-set-property-title"),
                 &t!("chs-set-confirm"),
                 true,
-                &mut |ui| {
+                &mut |ui, _| {
                     widgets::row(ui, &t!("chs-property-label"), |ui| property_picker(ui, property));
                     widgets::row(ui, &t!("chs-text-label"), |ui| ui.add(widgets::text_edit(text).desired_width(300.)));
                 },
-                &mut || (t!("chs-set-property-done", property = property_name(p), name = name), "chs.item.set", json!({"name": name, "property": p, "text": t})),
+                &mut || vec![(t!("chs-set-property-done", property = property_name(p), name = name), "chs.item.set", json!({"name": name, "property": p, "text": t}))],
             );
         }
         Dialog::Member { property, member } => {
             let (p, full) = (*property, qualify(member));
-            let ok = !member.trim().is_empty();
             simple(
-                "Add Member",
+                here,
+                "member",
                 &t!("chs-add-member-title"),
                 &t!("chs-add-button"),
-                ok,
-                &mut |ui| {
-                    widgets::row(ui, &t!("chs-group-label"), |ui| ui.label(property_name(p)));
-                    widgets::row(ui, &t!("chs-member-label"), |ui| name_field(ui, "member-pick", member, &t!("chs-member-hint"), &objects));
-                },
-                &mut || (t!("chs-added-member", member = full, group = name), "chs.member.add", json!({"name": name, "property": p, "member": full})),
+                !full.is_empty(),
+                &mut |ui, here| widgets::row(ui, &t!("chs-member-label"), |ui| find_field(ui, here, finder, member, 260., "")),
+                &mut || vec![(t!("chs-added-member", member = full, group = name), "chs.member.add", json!({"name": name, "property": p, "member": full}))],
             );
+        }
+        Dialog::Save { name } => {
+            let wanted = &st.wanted;
+            let mut keep = false;
+            widgets::dialog(&t!("chs-save-search-title"), &mut open).show(ctx, |ui| {
+                widgets::form(ui, "save-search", |ui| widgets::row(ui, &t!("chs-name-label"), |ui| ui.add(widgets::text_edit(name).desired_width(240.))));
+                match widgets::dialog_buttons(ui, &t!("frame-save"), !name.trim().is_empty(), false) {
+                    Some(true) => keep = true,
+                    Some(false) => close = true,
+                    None => {}
+                }
+            });
+            if keep {
+                let (organization, domain) = wanted.scope.parts();
+                let search = Search { name: name.trim().to_string(), text: wanted.text.trim().to_string(), kind: wanted.kind.clone(), organization: organization.into(), domain: domain.into() };
+                here.searches.retain(|s| s.name != search.name);
+                here.searches.push(search);
+                close = true;
+            }
         }
     }
     if close || !open {
         st.dialog = Dialog::None;
-        st.object = Fetch::default();
+        st.finder = Finder::default();
+        st.reread = true;
     }
 }
 

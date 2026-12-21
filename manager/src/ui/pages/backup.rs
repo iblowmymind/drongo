@@ -6,7 +6,7 @@ use super::super::kit::{self, Fetch, Here};
 use super::super::{style, widgets};
 use super::boot::chosen_or_prompt;
 use crate::fleet::now_unix;
-use crate::model::{BackupContents, BackupJob, BackupKind, BackupMade, Backups, Volume};
+use crate::model::{BackupContents, BackupJob, BackupKind, BackupMade, Backups, DrawerLine, Volume};
 use eframe::egui::{self, RichText};
 use serde_json::{json, Value};
 use std::time::Duration;
@@ -148,6 +148,7 @@ impl Schedule {
 
 #[derive(Default)]
 pub struct State {
+    drawers: DrawersOf,
     list: Fetch<Backups>,
     /// Re-read `list` once pending changes settle.
     reread: bool,
@@ -232,16 +233,34 @@ fn progress(ui: &mut egui::Ui, here: &mut Here, st: &mut State, list: &Backups) 
     });
 }
 
-/// A menu of the volumes, each with its drawers.
-fn target_menu(ui: &mut egui::Ui, id: &str, volumes: &[Volume], target: &mut Option<Target>) {
-    let shown = target.as_ref().map(Target::text).unwrap_or_default();
-    egui::ComboBox::from_id_salt(id).width(260.).selected_text(chosen_or_prompt(&shown, shown.clone())).show_ui(ui, |ui| {
+/// The drawers of the volume last chosen in a target.
+#[derive(Default)]
+struct DrawersOf {
+    volume: String,
+    list: Fetch<Vec<DrawerLine>>,
+}
+
+/// A volume, and all of it or one of its drawers.
+fn target_menu(ui: &mut egui::Ui, here: &mut Here, id: &str, volumes: &[Volume], drawers: &mut DrawersOf, target: &mut Option<Target>) {
+    let volume = target.as_ref().map(|t| t.volume.clone()).unwrap_or_default();
+    let short = |v: &str| v.split(':').next().unwrap_or(v).to_string();
+    egui::ComboBox::from_id_salt((id, "volume")).width(160.).selected_text(chosen_or_prompt(&volume, short(&volume))).show_ui(ui, |ui| {
         for v in volumes {
-            let short = v.name.split(':').next().unwrap_or(&v.name);
-            ui.selectable_value(target, Some(target_of(&v.name, "")), t!("backup-whole-volume", volume = short));
-            for d in &v.drawers {
-                ui.selectable_value(target, Some(target_of(&v.name, &d.name)), format!("      {}", d.name));
+            if ui.selectable_label(v.name == volume, short(&v.name)).clicked() {
+                *target = Some(target_of(&v.name, ""));
             }
+        }
+    });
+    let Some(t) = target else { return };
+    if drawers.volume != t.volume {
+        *drawers = DrawersOf { volume: t.volume.clone(), list: Fetch::default() };
+    }
+    drawers.list.keep_fresh(here.conn, "fs.drawers", json!({"volume": t.volume}), Duration::from_secs(30));
+    let shown = if t.drawer.is_empty() { t!("backup-whole-volume") } else { t.drawer.clone() };
+    egui::ComboBox::from_id_salt((id, "drawer")).width(180.).height(400.).selected_text(shown).show_ui(ui, |ui| {
+        ui.selectable_value(&mut t.drawer, String::new(), t!("backup-whole-volume"));
+        for d in drawers.list.ok().into_iter().flatten() {
+            ui.selectable_value(&mut t.drawer, d.name.clone(), &d.name);
         }
     });
 }
@@ -288,7 +307,7 @@ fn path_warning(ui: &mut egui::Ui, path: &str) {
 fn backup_card(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[Volume]) {
     let f = &mut st.backup;
     widgets::form(ui, "backup-now", |ui| {
-        widgets::row(ui, &t!("backup-row-target"), |ui| target_menu(ui, "backup-target", volumes, &mut f.target));
+        widgets::row(ui, &t!("backup-row-target"), |ui| target_menu(ui, here, "backup-target", volumes, &mut st.drawers, &mut f.target));
         widgets::row(ui, &path_label(here), |ui| path_field(ui, here, &mut f.path, Pick::Save));
         widgets::row(ui, &t!("backup-row-files"), |ui| kit::segmented(ui, &[(Some(true), t!("backup-full")), (Some(false), t!("backup-changed"))], &mut f.full, true));
     });
@@ -549,7 +568,7 @@ fn schedule_dialog(ctx: &egui::Context, here: &mut Here, st: &mut State, volumes
         widgets::form(ui, "backup-schedule", |ui| {
             widgets::row(ui, &t!("backup-row-target"), |ui| match &s.target {
                 Some(t) if s.old => drop(ui.label(t.text())),
-                Some(_) | None => target_menu(ui, "schedule-target", volumes, &mut s.target),
+                Some(_) | None => target_menu(ui, here, "schedule-target", volumes, &mut st.drawers, &mut s.target),
             });
             widgets::row(ui, &path_label(here), |ui| match &s.elsewhere {
                 Some(to) => drop(ui.label(to)),

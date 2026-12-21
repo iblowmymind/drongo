@@ -101,15 +101,15 @@ impl Form {
 }
 
 fn files_table(ui: &mut egui::Ui, files: &[PresetFile]) {
-    let headers = [t!("boot-col-kind"), t!("boot-col-number"), t!("boot-col-status"), t!("boot-col-file")];
+    let headers = [t!("boot-col-type"), t!("boot-col-number"), t!("boot-col-state"), t!("boot-col-file")];
     let headers: Vec<&str> = headers.iter().map(String::as_str).collect();
     kit::table(ui, "boot-preset-files", &headers, None, files.len(), None, 250., |r, c, ui| {
         let Some(f) = files.get(r) else { return };
         match c {
             0 => drop(ui.label(kind_label(&f.entry.kind))),
             1 => drop(ui.label(RichText::new(number_text(&f.entry)).monospace())),
-            2 if f.entry.here => kit::state(ui, Some(style::ok(ui.visuals())), &t!("boot-status-ready")),
-            2 => kit::state(ui, Some(style::error(ui.visuals())), &t!("boot-status-missing")),
+            2 if f.entry.here => kit::state(ui, Some(style::ok(ui.visuals())), &t!("boot-state-ready")),
+            2 => kit::state(ui, Some(style::error(ui.visuals())), &t!("boot-state-missing")),
             _ => {
                 let r = ui.add(egui::Label::new(RichText::new(&f.entry.name).monospace()).truncate());
                 if let Some(now) = f.replaced() {

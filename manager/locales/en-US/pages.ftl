@@ -40,8 +40,8 @@ pages-preferences = Preferences
 pages-goto-page = { $server } › { $page }
 # $name is the printer's name.
 pages-goto-printer = { $server } › Printer { $name }
-# $name is the file drawer's name, $volume its volume's.
-pages-goto-drawer = { $server } › Drawer { $name } on { $volume }
+# $name is the volume's name.
+pages-goto-volume = { $server } › Volume { $name }
 pages-goto-mailbox = { $server } › Mailbox { $name }
 pages-goto-port = { $server } › Port { $name }
 # $name is the service's name, as the server gives it.

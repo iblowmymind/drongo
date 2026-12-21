@@ -119,20 +119,20 @@ pub fn nav<T: Copy + PartialEq>(
     changed
 }
 
-/// A group: the things on a page that belong together, on a surface a
-/// tone step off the page, under their title if they have one. Groups are
-/// further apart than what is inside one, so each reads as one unit.
+/// A panel of things that belong together, under its title if it has one.
 pub fn card<R>(ui: &mut egui::Ui, title: &str, content: impl FnOnce(&mut egui::Ui) -> R) -> R {
-    let inner = style::group_frame(ui.visuals())
-        .show(ui, |ui| {
-            ui.set_width(ui.available_width());
-            if !title.is_empty() {
-                title_label(ui, title);
-                ui.add_space(4.);
-            }
-            content(ui)
-        })
-        .inner;
+    let inner = if title.is_empty() {
+        egui::Frame::new()
+            .stroke(style::line(ui.visuals()))
+            .fill(style::page_fill(ui.visuals()))
+            .show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                super::frame::padded(ui, content)
+            })
+            .inner
+    } else {
+        super::frame::panel(ui, title, |_| {}, |ui| super::frame::padded(ui, content))
+    };
     ui.add_space(style::PAD - ui.spacing().item_spacing.y);
     inner
 }
@@ -466,25 +466,16 @@ pub fn window_title(title: &str) -> RichText {
     RichText::new(title).heading().size(14.)
 }
 
-/// The toolbar's search field: a field-shaped button, centred in the
-/// row, that opens the Go To palette. Its placeholder is in the quiet
-/// text colour.
+/// The top bar's search field: a field-shaped button that opens the Go To
+/// palette.
 pub fn search_field(ui: &mut egui::Ui, placeholder: &str, width: f32) -> egui::Response {
-    let row = ui.max_rect();
-    let width = width.min(row.width() * 0.4);
-    let rect = egui::Rect::from_center_size(egui::pos2(row.center().x, ui.cursor().center().y), egui::vec2(width, style::CONTROL));
-    let response = ui.interact(rect, ui.scope_id().with("toolbar-search"), egui::Sense::click());
+    let (rect, response) = ui.allocate_exact_size(egui::vec2(width, style::CONTROL), egui::Sense::click());
     response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, placeholder));
     if ui.is_rect_visible(rect) {
         let v = ui.visuals();
         let stroke = if response.hovered() { v.widgets.hovered.bg_stroke } else { style::field_stroke(v) };
         ui.painter().rect(rect, style::RADIUS, style::field_fill(v), stroke, egui::StrokeKind::Inside);
-        let color = v.weak_text_color();
-        let icon_size = 13.;
-        let left = rect.left() + 8.;
-        icons::paint(ui.painter(), Icon::Search, egui::pos2(left + icon_size / 2., rect.center().y), icon_size, color);
-        let galley = ui.painter().layout_no_wrap(placeholder.to_string(), egui::TextStyle::Body.resolve(ui.style()), color);
-        ui.painter().galley(egui::pos2(left + icon_size + 6., rect.center().y - galley.size().y / 2.), galley, color);
+        ui.painter().text(rect.left_center() + egui::vec2(8., 0.), egui::Align2::LEFT_CENTER, placeholder, egui::TextStyle::Body.resolve(ui.style()), v.weak_text_color());
     }
     response.on_hover_cursor(egui::CursorIcon::Text)
 }

@@ -214,6 +214,15 @@ pub struct Global {
 }
 
 pub fn show(ui: &mut egui::Ui, page: Page, here: &mut Here, s: &mut ServerPages) {
+    let full = matches!(page, Page::Clearinghouse | Page::Files | Page::Boot);
+    if full {
+        draw(ui, page, here, s);
+    } else {
+        super::frame::padded(ui, |ui| draw(ui, page, here, s));
+    }
+}
+
+fn draw(ui: &mut egui::Ui, page: Page, here: &mut Here, s: &mut ServerPages) {
     match page {
         Page::Overview => overview::show(ui, here, &mut s.overview),
         Page::Services => services::show(ui, here, &mut s.services),
@@ -279,7 +288,7 @@ pub fn palette_entries(servers: &[Managed]) -> Vec<Entry> {
     .map(|(text, view)| Entry { text, view })
     .collect();
     for (i, m) in servers.iter().enumerate() {
-        let l = &m.conn.label;
+        let l = &m.name();
         for p in Page::ALL.into_iter().filter(|p| !p.hidden(&m.conn)) {
             out.push(Entry { text: t!("pages-goto-page", server = l, page = p.label()), view: View::Server(i, p) });
         }
@@ -288,9 +297,7 @@ pub fn palette_entries(servers: &[Managed]) -> Vec<Entry> {
             out.push(Entry { text: t!("pages-goto-printer", server = l, name = &p.name), view: View::Server(i, Page::Print) });
         }
         for v in s.volumes.iter().flatten() {
-            for d in &v.drawers {
-                out.push(Entry { text: t!("pages-goto-drawer", server = l, name = &d.name, volume = &v.name), view: View::Server(i, Page::Files) });
-            }
+            out.push(Entry { text: t!("pages-goto-volume", server = l, name = &v.name), view: View::Server(i, Page::Files) });
         }
         for mb in s.mailboxes.iter().flatten() {
             out.push(Entry { text: t!("pages-goto-mailbox", server = l, name = &mb.name), view: View::Server(i, Page::Mail) });

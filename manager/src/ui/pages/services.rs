@@ -3,7 +3,7 @@
 //! button at the right), and how each one is.
 
 use super::super::kit::{self, Here};
-use super::super::{style, widgets};
+use super::super::{frame, style, widgets};
 use crate::fleet::Allowed;
 use crate::model::{RunState, Service};
 use eframe::egui::{self, RichText};
@@ -56,12 +56,22 @@ impl Health {
         }
     }
 
+    /// Its mark: a lamp, a square when it is stopped, a ring when it is
+    /// disabled, so that they differ by more than colour.
+    pub fn paint(self, ui: &egui::Ui, at: egui::Pos2) {
+        let v = ui.visuals();
+        match self {
+            Health::Stopped => drop(ui.painter().rect_filled(egui::Rect::from_center_size(at, egui::vec2(8., 8.)), 1., style::secondary(v))),
+            Health::Alarm | Health::Started | Health::Disabled => widgets::lamp(ui.painter(), at, self.lamp(v), style::field_stroke(v).color),
+        }
+    }
+
     /// The lamp's colour; None is a hollow lamp.
     pub fn lamp(self, v: &egui::Visuals) -> Option<egui::Color32> {
         match self {
             Health::Alarm => Some(style::amber(v)),
             Health::Started => Some(style::ok(v)),
-            Health::Stopped => Some(style::accent(v)),
+            Health::Stopped => Some(style::secondary(v)),
             Health::Disabled => None,
         }
     }
@@ -206,6 +216,23 @@ pub fn start_stop(ui: &mut egui::Ui, here: &mut Here, s: &Service) {
             start(here, s);
         }
     }
+}
+
+/// A service page's title, after the switch that starts and stops the
+/// service; `right` gives its buttons, right to left.
+pub fn title(ui: &mut egui::Ui, here: &mut Here, acronym: &str, title: &str, right: impl FnOnce(&mut egui::Ui, &mut Here)) {
+    let service = here.snap.service(acronym).cloned();
+    let here = std::cell::RefCell::new(here);
+    frame::title_after(
+        ui,
+        |ui| {
+            if let Some(s) = &service {
+                start_stop(ui, &mut here.borrow_mut(), s);
+            }
+        },
+        title,
+        |ui| frame::right(ui, |ui| right(ui, &mut here.borrow_mut())),
+    );
 }
 
 /// A service page's title, with the switch that starts and stops the

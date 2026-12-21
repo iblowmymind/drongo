@@ -66,6 +66,62 @@ pub struct Service {
 pub struct Domain {
     pub organization: String,
     pub domain: String,
+    /// How many objects it holds, aliases not counted.
+    pub objects: usize,
+}
+
+/// How many objects of one kind a search found.
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+pub struct KindCount {
+    pub kind: String,
+    pub count: usize,
+}
+
+/// An object a search found.
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct Found {
+    pub name: String,
+    pub kind: String,
+    pub description: Option<String>,
+    /// The alias that matched, when the name did not.
+    pub alias: Option<String>,
+    pub access_entries: usize,
+    pub drawers_owned: usize,
+}
+
+/// A page of `chs.search`.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
+pub struct SearchPage {
+    pub total: usize,
+    pub kinds: Vec<KindCount>,
+    pub objects: Vec<Found>,
+}
+
+/// A group a name is in, and the member of it that lets the name in.
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+pub struct Membership {
+    pub group: String,
+    pub through: String,
+}
+
+/// A drawer a name's rights reach, and the members that give them.
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+pub struct Reached {
+    pub volume: String,
+    pub drawer: String,
+    pub rights: Rights,
+    pub through: Vec<String>,
+    pub owner: bool,
+}
+
+/// `chs.reach`.
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+pub struct Reach {
+    /// It administers the server's domain, so every drawer is open to it.
+    pub administrator: bool,
+    pub groups: Vec<Membership>,
+    pub drawers: Vec<Reached>,
 }
 
 /// A property of a Clearinghouse object (`chs.object`).
@@ -190,29 +246,74 @@ pub struct Access {
     pub rights: Rights,
 }
 
+/// A drawer of a volume, without its access list (`fs.drawers`).
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
-pub struct Drawer {
+pub struct DrawerLine {
     pub name: String,
     pub owner: String,
     /// 0: no limit.
     pub page_limit: u64,
     pub pages: u64,
+    /// How many members its access list has.
+    pub entries: usize,
+    /// What `*:*:*` may do.
+    pub everyone: Rights,
+}
+
+/// A drawer with its access list (`fs.drawer`).
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct Drawer {
+    pub name: String,
+    pub owner: String,
+    pub page_limit: u64,
+    pub pages: u64,
     pub access: Vec<Access>,
 }
 
-impl Drawer {
-    /// How full the drawer is, 0 to 1, when it has a limit.
-    pub fn fill(&self) -> Option<f32> {
-        (self.page_limit > 0).then(|| (self.pages as f32 / self.page_limit as f32).min(1.))
+/// A drawer near its page limit.
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct Filling {
+    pub name: String,
+    pub pages: u64,
+    pub page_limit: u64,
+}
+
+impl Filling {
+    /// How full the drawer is, 0 to 1.
+    pub fn fill(&self) -> f32 {
+        if self.page_limit == 0 { 0. } else { self.pages as f32 / self.page_limit as f32 }
     }
 }
 
+/// `fs.volumes`.
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
 pub struct Volume {
     pub name: String,
     pub state: VolumeState,
-    pub drawers: Vec<Drawer>,
+    pub description: Option<String>,
+    /// How many drawers it has.
+    pub drawers: usize,
+    /// The drawers at least half way to their limits.
+    pub filling: Vec<Filling>,
+}
+
+/// One access list entry (`fs.access`).
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+pub struct Entry {
+    pub volume: String,
+    pub drawer: String,
+    pub member: String,
+    pub rights: Rights,
+}
+
+/// A page of `fs.access`.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
+pub struct Entries {
+    pub total: usize,
+    pub entries: Vec<Entry>,
 }
 
 /// A printer's queuing or printing switch.
@@ -588,6 +689,56 @@ pub struct BootStatistics {
     pub microcode_sent: u64,
 }
 
+/// What became of a boot request.
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub enum BootResult {
+    Sent,
+    NoMapping,
+    FileMissing,
+    ServiceOff,
+    Failed,
+}
+
+impl BootResult {
+    pub fn text(self) -> String {
+        match self {
+            BootResult::Sent => t!("model-boot-sent"),
+            BootResult::NoMapping => t!("model-boot-no-mapping"),
+            BootResult::FileMissing => t!("model-boot-file-missing"),
+            BootResult::ServiceOff => t!("model-boot-service-off"),
+            BootResult::Failed => t!("model-boot-failed"),
+        }
+    }
+}
+
+/// `boot.requests`: a machine asked for a boot file, `count` times over.
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+pub struct BootRequest {
+    pub first: i64,
+    pub last: i64,
+    pub count: u64,
+    /// The machine's address, and its Clearinghouse name when it has one.
+    pub from: String,
+    pub name: Option<String>,
+    pub xns: bool,
+    pub number: u64,
+    pub file: Option<String>,
+    pub result: BootResult,
+}
+
+impl BootRequest {
+    /// Who asked: a Pup host by its address, an XNS machine by its name.
+    /// One without a name is only that: its processor number is not shown.
+    pub fn who(&self) -> String {
+        match &self.name {
+            Some(n) => n.clone(),
+            None if self.xns => t!("model-boot-unnamed"),
+            None => self.from.clone(),
+        }
+    }
+}
+
 /// A token's scope, least to most.
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[serde(rename_all = "lowercase")]
@@ -656,6 +807,8 @@ pub struct LogLine {
     pub time: i64,
     pub source: String,
     pub message: String,
+    /// It says that something failed.
+    pub failed: bool,
 }
 
 /// `server.executives`.

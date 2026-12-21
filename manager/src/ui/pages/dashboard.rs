@@ -1,12 +1,13 @@
-//! The fleet at a glance: who and what is on, every server's services,
-//! the open alarms and the traffic.
+//! The fleet at a glance: the open alarms, the traffic and every
+//! server's services.
 
+use super::super::grid::{Col, Grid};
 use super::super::kit::{self, Sort};
-use super::super::{style, widgets, Managed, View};
+use super::super::{frame, style, widgets, Managed, View};
 use super::services::Health;
 use super::Page;
-use crate::alarms::{Book, Severity};
-use crate::fleet::{now_unix, Link, Users};
+use crate::alarms::{Alarm, Book};
+use crate::fleet::{now_unix, Link};
 use eframe::egui::{self, RichText};
 
 /// How far back the trends reach.
@@ -35,155 +36,193 @@ impl Span {
 #[derive(Default)]
 pub struct State {
     span: Span,
-    sort: Sort,
+    /// The domain shown, as "PARC:Xerox"; empty is every one.
+    domain: String,
+    /// By trouble first until a heading is clicked.
+    sort: Option<Sort>,
 }
 
-/// The services the matrix shows, in order, by the servers' own acronyms.
+/// The services the table shows, in order, by the servers' own acronyms.
 const COLUMNS: [&str; 9] = ["CHS", "FS", "PS", "MS", "ECS", "BS", "IRS", "TS", "PUP"];
+
+fn domain_of(m: &Managed) -> String {
+    let (_, domain, organization) = m.place();
+    if domain.is_empty() { String::new() } else { format!("{domain}:{organization}") }
+}
 
 pub fn show(ui: &mut egui::Ui, servers: &mut [Managed], alarms: &Book, g: &mut super::Global, view: &mut View) {
     let s = &mut g.dashboard;
-    kit::header(ui, &t!("dashboard-title"), "", |ui| {
-        egui::ComboBox::from_id_salt("span").selected_text(s.span.text()).show_ui(ui, |ui| {
-            for sp in [Span::Minutes15, Span::Hour] {
-                ui.selectable_value(&mut s.span, sp, sp.text());
-            }
+    let mut domains: Vec<String> = servers.iter().map(domain_of).filter(|d| !d.is_empty()).collect();
+    domains.sort();
+    domains.dedup();
+    if !domains.contains(&s.domain) {
+        s.domain.clear();
+    }
+    frame::title(ui, &t!("dashboard-title"), |ui| {
+        frame::right(ui, |ui| {
+            frame::choice(ui, "span", 110., &mut s.span, &[Span::Minutes15, Span::Hour].map(|sp| (sp, sp.text())));
+            let mut all = vec![(String::new(), t!("dashboard-all-domains"))];
+            all.extend(domains.iter().map(|d| (d.clone(), d.clone())));
+            frame::choice(ui, "domain", 150., &mut s.domain, &all);
         });
     });
-    widgets::page(ui, |ui| {
-        let mut go = None;
-        figures(ui, servers, alarms, &mut go);
-        kit::level_split(ui, "dashboard-row", 0.68, |ui, side, height| match side {
-            kit::Side::Left => widgets::card_at_least(ui, "", height, |ui| matrix(ui, servers, alarms, &mut s.sort, &mut go)).1,
-            kit::Side::Right => widgets::card_at_least(ui, "", height, |ui| open_alarms(ui, alarms, &mut go, servers)).1,
-        });
-        if let Some(v) = go {
-            *view = v;
-        }
-        let conns: Vec<_> = servers.iter().map(|m| &m.conn).collect();
+    let shown: Vec<usize> = (0..servers.len()).filter(|i| s.domain.is_empty() || servers.get(*i).is_some_and(|m| domain_of(m) == s.domain)).collect();
+    let mut go = None;
+    frame::panels(ui, |ui| {
+        open_alarms(ui, alarms, servers, &shown, &mut go);
+        let conns: Vec<_> = shown.iter().filter_map(|i| servers.get(*i)).map(|m| &m.conn).collect();
         super::trends::show(ui, &conns, now_unix() - s.span.secs());
+        frame::panel(ui, &t!("dashboard-servers"), legend, |ui| table(ui, servers, &shown, alarms, &mut s.sort, &mut go));
     });
+    if let Some(v) = go {
+        *view = v;
+    }
 }
 
-fn figures(ui: &mut egui::Ui, servers: &[Managed], alarms: &Book, go: &mut Option<View>) {
-    let snaps: Vec<_> = servers.iter().filter_map(|m| m.conn.snapshot()).collect();
-    let online = servers.iter().filter(|m| m.conn.link() == Link::Online).count();
-    let users = snaps.iter().filter_map(|s| s.users()).reduce(|a, b| Users { filing: a.filing + b.filing, executive: a.executive + b.executive });
-    // Only a server that hosts its Ethernet knows who is on it.
-    let stations = snaps.iter().filter_map(|s| s.workstations().map(|w| w.len())).reduce(|a, b| a + b);
-    let counts = alarms.counts();
-    let count = |s: Severity| counts.get(&s).copied().unwrap_or(0);
-    let bad = count(Severity::Critical) + count(Severity::Major);
-    let other = count(Severity::Minor) + count(Severity::Warning);
-    let v = ui.visuals().clone();
-    let none = || t!("dashboard-unknown");
-    let items = [
-        kit::Figure::new(t!("dashboard-servers-online"), t!("dashboard-servers-online-value", online = online, all = servers.len())).color((online < servers.len()).then(|| style::error(&v))),
-        kit::Figure::new(t!("dashboard-users"), users.map_or_else(none, |u| u.total().to_string())).note(users.map_or_else(String::new, Users::note)),
-        kit::Figure::new(t!("dashboard-workstations"), stations.map_or_else(none, |n| n.to_string())),
-        kit::Figure::new(t!("dashboard-alarms"), (bad + other).to_string())
-            .note(if bad > 0 && other > 0 { t!("dashboard-alarms-serious", count = bad) } else { String::new() })
-            .color(if bad > 0 { Some(style::error(&v)) } else { (other > 0).then(|| style::amber(&v)) })
-            .opens(),
-    ];
-    if kit::figures(ui, &items).is_some() {
+/// The page an alarm is about: its service's, or the server's Overview.
+pub fn page_of(a: &Alarm) -> Page {
+    Page::ALL.into_iter().find(|p| p.service().is_some() && p.service() == a.condition.service()).unwrap_or(Page::Overview)
+}
+
+fn open_alarms(ui: &mut egui::Ui, alarms: &Book, servers: &[Managed], shown: &[usize], go: &mut Option<View>) {
+    let place = |a: &Alarm| shown.iter().copied().find(|i| servers.get(*i).is_some_and(|m| m.conn.label == a.server));
+    let open: Vec<(usize, &Alarm)> = alarms.open().into_iter().filter_map(|a| Some((place(a)?, a))).collect();
+    let mut history = false;
+    frame::panel(ui, &t!("dashboard-alarms"), |ui| history = ui.link(t!("dashboard-history")).clicked(), |ui| {
+        if open.is_empty() {
+            frame::padded(ui, |ui| kit::state(ui, Some(style::ok(ui.visuals())), &t!("dashboard-no-alarms")));
+            return;
+        }
+        let columns = [
+            Col::new(t!("dashboard-column-severity"), 100.),
+            Col::new(t!("dashboard-column-server"), 190.),
+            Col::new(t!("dashboard-column-source"), 190.),
+            Col::rest(t!("dashboard-column-condition")),
+            Col::new(t!("dashboard-column-since"), 80.).right(),
+        ];
+        let clicked = Grid::new("dashboard-alarms", &columns).fit(6. * super::super::grid::ROW).show(ui, open.len(), |r, c, ui| {
+            let Some((i, a)) = open.get(r) else { return };
+            match c {
+                0 => severity(ui, a),
+                1 => drop(ui.label(servers.get(*i).map(Managed::name).unwrap_or_default())),
+                2 => drop(ui.label(&a.condition.source)),
+                3 => drop(ui.label(widgets::strong(ui, &a.condition.text))),
+                _ => drop(ui.label(kit::when(a.since))),
+            }
+        });
+        if let Some((i, a)) = clicked.row.and_then(|r| open.get(r)) {
+            *go = Some(View::Server(*i, page_of(a)));
+        }
+    });
+    if history {
         *go = Some(View::Alarms);
     }
 }
 
-fn matrix(ui: &mut egui::Ui, servers: &[Managed], alarms: &Book, sort: &mut Sort, view: &mut Option<View>) {
-    kit::card_title(ui, &t!("dashboard-services-by-server"), |ui| {
-        let legend = [Health::Started, Health::Stopped, Health::Alarm, Health::Disabled].map(|h| (h.lamp(ui.visuals()), h.text()));
-        kit::legend(ui, &legend);
-    });
-    if servers.is_empty() {
-        widgets::hint(ui, &t!("dashboard-no-servers"));
-        return;
-    }
-    let (server, uptime) = (t!("dashboard-column-server"), t!("dashboard-column-uptime"));
-    let mut headers = vec![server.as_str()];
-    headers.extend(COLUMNS);
-    headers.push(uptime.as_str());
-    let mut order: Vec<usize> = (0..servers.len()).collect();
-    sort.apply(&mut order, |i, c| {
-        let Some(m) = servers.get(*i) else { return kit::SortKey::Number(0.) };
-        let snap = m.conn.snapshot();
-        match c {
-            0 => kit::text_key(&m.conn.label),
-            c if c <= COLUMNS.len() => {
-                let service = COLUMNS.get(c - 1).and_then(|a| snap.as_ref()?.service(a));
-                kit::SortKey::Number(service.map_or(9., |s| f64::from(Health::of(s, false) as u8)))
-            }
-            _ => kit::SortKey::Number(snap.map_or(0., |s| s.info.uptime() as f64)),
-        }
-    });
-    let open = alarms.open();
-    let clicked = kit::table(ui, "matrix", &headers, Some(sort), order.len(), None, 400., |r, c, ui| {
-        let Some(m) = order.get(r).and_then(|i| servers.get(*i)) else { return };
-        let snap = m.conn.snapshot();
-        match c {
-            0 => {
-                let lamp = kit::server_lamp(ui.visuals(), &m.conn.link(), None);
-                kit::state(ui, lamp, &m.conn.label);
-            }
-            c if c <= COLUMNS.len() => {
-                let acronym = COLUMNS.get(c - 1).copied().unwrap_or("");
-                // Under the middle of the heading.
-                let heading = egui::WidgetText::from(RichText::new(acronym).small()).into_galley(ui, None, f32::INFINITY, egui::TextStyle::Small);
-                let (rect, response) = ui.allocate_exact_size(egui::vec2(heading.size().x, 16.), egui::Sense::hover());
-                match snap.as_ref().and_then(|s| s.service(acronym)) {
-                    Some(s) => {
-                        let alarm = open.iter().find(|a| a.server == m.conn.label && a.condition.service() == Some(acronym));
-                        let health = Health::of(s, alarm.is_some());
-                        widgets::lamp(ui.painter(), rect.center(), health.lamp(ui.visuals()), style::secondary(ui.visuals()));
-                        let why = alarm.map_or_else(|| health.text(), |a| a.condition.text.clone());
-                        response.on_hover_text(t!("dashboard-service-state", service = &s.name, state = why));
-                    }
-                    None => drop(ui.painter().text(rect.center(), egui::Align2::CENTER_CENTER, "—", egui::TextStyle::Body.resolve(ui.style()), style::secondary(ui.visuals()))),
-                }
-            }
-            _ => drop(ui.label(snap.map_or_else(|| "—".into(), |s| kit::duration(s.info.uptime())))),
-        }
-    });
-    if let Some(i) = clicked.and_then(|r| order.get(r)) {
-        *view = Some(View::Server(*i, Page::Services));
+/// An alarm's severity: a lamp, hollow once it is acknowledged, and its name.
+pub fn severity(ui: &mut egui::Ui, a: &Alarm) {
+    let c = style::severity(ui.visuals(), a.condition.severity);
+    let (rect, _) = ui.allocate_exact_size(egui::vec2(9., 16.), egui::Sense::hover());
+    widgets::lamp(ui.painter(), rect.center(), (!a.acknowledged).then_some(c), c);
+    ui.label(widgets::strong(ui, a.condition.severity.text()).color(c));
+}
+
+fn legend(ui: &mut egui::Ui) {
+    ui.spacing_mut().item_spacing.x = 5.;
+    for h in [Health::Disabled, Health::Stopped, Health::Alarm, Health::Started] {
+        widgets::quiet(ui, RichText::new(h.text()).small());
+        let (rect, _) = ui.allocate_exact_size(egui::vec2(10., 16.), egui::Sense::hover());
+        h.paint(ui, rect.center());
+        ui.add_space(8.);
     }
 }
 
-fn open_alarms(ui: &mut egui::Ui, alarms: &Book, view: &mut Option<View>, servers: &[Managed]) {
+/// How many are what a server has: "–" when it cannot say.
+fn number(n: Option<usize>) -> String {
+    n.map_or_else(|| t!("dashboard-unknown"), |n| kit::count(n as f64))
+}
+
+fn table(ui: &mut egui::Ui, servers: &[Managed], shown: &[usize], alarms: &Book, sort: &mut Option<Sort>, go: &mut Option<View>) {
     let open = alarms.open();
-    kit::card_title(ui, &t!("dashboard-open-alarms"), |ui| {
-        if ui.link(t!("dashboard-all-alarms")).clicked() {
-            *view = Some(View::Alarms);
-        }
-    });
-    if open.is_empty() {
-        kit::state(ui, Some(style::ok(ui.visuals())), &t!("dashboard-no-alarms"));
-        return;
-    }
-    let now = now_unix();
-    const SHOWN: usize = 6;
-    for a in open.iter().take(SHOWN) {
-        ui.horizontal(|ui| {
-            let c = style::severity(ui.visuals(), a.condition.severity);
-            let (rect, _) = ui.allocate_exact_size(egui::vec2(10., 16.), egui::Sense::hover());
-            widgets::lamp(ui.painter(), rect.center(), (!a.acknowledged).then_some(c), c);
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                widgets::quiet(ui, RichText::new(kit::ago(a.since, now)).small());
-                ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
-                    let r = ui.add(egui::Label::new(t!("dashboard-alarm-line", server = &a.server, text = &a.condition.text)).truncate().sense(egui::Sense::click()));
-                    if r.clicked() {
-                        if let Some(i) = servers.iter().position(|m| m.conn.label == a.server) {
-                            let page = Page::ALL.into_iter().find(|p| p.service().is_some() && p.service() == a.condition.service()).unwrap_or(Page::Overview);
-                            *view = Some(View::Server(i, page));
-                        }
-                    }
-                    r.on_hover_text(t!("dashboard-alarm-detail", severity = a.condition.severity.text(), source = &a.condition.source, since = kit::ago(a.since, now)));
-                });
-            });
+    let count = |m: &Managed| open.iter().filter(|a| a.server == m.conn.label).count();
+    let mut order = shown.to_vec();
+    // In trouble first, then by name.
+    order.sort_by_key(|i| servers.get(*i).map(|m| (std::cmp::Reverse(alarms.worst(&m.conn.label)), m.conn.link() == Link::Online, m.name().to_lowercase())));
+    let last = COLUMNS.len() + 1;
+    if let Some(sort) = sort {
+        sort.apply(&mut order, |i, c| {
+            let Some(m) = servers.get(*i) else { return kit::SortKey::Number(0.) };
+            let snap = m.conn.snapshot();
+            match c {
+                0 => kit::text_key(&m.place().0),
+                1 => kit::text_key(&domain_of(m)),
+                c if c <= last => {
+                    let service = COLUMNS.get(c - 2).and_then(|a| snap.as_ref()?.service(a));
+                    kit::SortKey::Number(service.map_or(9., |s| f64::from(Health::of(s, false) as u8)))
+                }
+                c if c == last + 1 => kit::SortKey::Number(count(m) as f64),
+                c if c == last + 2 => kit::SortKey::Number(snap.and_then(|s| s.workstations().map(|w| w.len())).map_or(-1., |n| n as f64)),
+                c if c == last + 3 => kit::SortKey::Number(snap.and_then(|s| s.users()).map_or(-1., |u| u.total() as f64)),
+                _ => kit::SortKey::Number(snap.map_or(0., |s| s.info.uptime() as f64)),
+            }
         });
     }
-    if open.len() > SHOWN && ui.link(t!("dashboard-more-alarms", count = open.len() - SHOWN)).clicked() {
-        *view = Some(View::Alarms);
+    let mut columns = vec![Col::rest(t!("dashboard-column-server")), Col::rest(t!("dashboard-column-domain"))];
+    columns.extend(COLUMNS.map(|c| Col::new(c, 44.).middle()));
+    columns.push(Col::new(t!("dashboard-alarms"), 60.).right());
+    columns.push(Col::new(t!("dashboard-column-machines"), 76.).right());
+    columns.push(Col::new(t!("dashboard-column-sessions"), 72.).right());
+    columns.push(Col::new(t!("dashboard-column-uptime"), 96.).right());
+    // Unsorted, no heading is marked.
+    let mut marked = sort.unwrap_or(Sort { column: usize::MAX, descending: false });
+    let room = (ui.available_height() - super::super::grid::HEAD).max(12. * super::super::grid::ROW);
+    let clicked = Grid::new("dashboard-servers", &columns).sort(&mut marked).fit(room).show(ui, order.len(), |r, c, ui| {
+        let Some(m) = order.get(r).and_then(|i| servers.get(*i)) else { return };
+        let link = m.conn.link();
+        let online = link == Link::Online;
+        let snap = m.conn.snapshot().filter(|_| online);
+        match c {
+            0 => {
+                kit::lamp(ui, kit::server_lamp(ui.visuals(), &link, alarms.worst(&m.conn.label)));
+                ui.label(widgets::strong(ui, m.place().0));
+            }
+            1 => drop(ui.label(domain_of(m))),
+            c if c <= last => {
+                let acronym = COLUMNS.get(c - 2).copied().unwrap_or("");
+                let Some(snap) = &snap else {
+                    if c == 2 && !matches!(link, Link::Online | Link::Connecting) {
+                        // Over the marks there are none of.
+                        let text = widgets::strong(ui, link.text()).color(style::error(ui.visuals()));
+                        ui.add(egui::Label::new(text).truncate()).on_hover_text(link.text());
+                    }
+                    return;
+                };
+                let Some(s) = snap.service(acronym) else { return };
+                let alarm = open.iter().find(|a| a.server == m.conn.label && a.condition.service() == Some(acronym));
+                let health = Health::of(s, alarm.is_some());
+                let (rect, response) = ui.allocate_exact_size(egui::vec2(12., 16.), egui::Sense::hover());
+                health.paint(ui, rect.center());
+                let why = alarm.map_or_else(|| health.text(), |a| a.condition.text.clone());
+                response.on_hover_text(t!("dashboard-service-state", service = &s.name, state = why));
+            }
+            c if c == last + 1 => {
+                let n = count(m);
+                if n > 0 {
+                    ui.label(widgets::strong(ui, n.to_string()).color(style::error(ui.visuals())));
+                }
+            }
+            c if c == last + 2 => drop(ui.label(number(snap.and_then(|s| s.workstations().map(|w| w.len()))))),
+            c if c == last + 3 => drop(ui.label(number(snap.and_then(|s| s.users()).map(|u| u.total())))),
+            _ => drop(ui.label(snap.map_or_else(|| t!("dashboard-unknown"), |s| kit::duration(s.info.uptime())))),
+        }
+    });
+    if clicked.heading.is_some() {
+        *sort = Some(marked);
+    }
+    if let Some(i) = clicked.row.and_then(|r| order.get(r)) {
+        // On a service's mark: that service.
+        let page = clicked.column.checked_sub(2).and_then(|c| COLUMNS.get(c)).and_then(|a| Page::ALL.into_iter().find(|p| p.service() == Some(a)));
+        let shown = page.filter(|p| servers.get(*i).is_some_and(|m| !p.hidden(&m.conn)));
+        *go = Some(View::Server(*i, shown.unwrap_or(Page::Overview)));
     }
 }

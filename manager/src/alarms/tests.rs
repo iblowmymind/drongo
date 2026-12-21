@@ -13,7 +13,7 @@ fn a_stopped_printer_and_a_long_queue_raise_alarms_and_a_healthy_server_none() {
     let sick = Snapshot { printers: Some(vec![printer(Switch::Stopped { by: "blue".into(), reason: "toner".into() }, 25)]), ..Snapshot::default() };
     let c = conditions(&Link::Online, Some(&sick), &rules);
     assert_eq!(c.iter().map(|c| (c.key.as_str(), c.severity)).collect::<Vec<_>>(), vec![("print.printing:Raven", Severity::Major), ("print.queue:Raven", Severity::Warning)]);
-    assert_eq!(c[0].text, "Printing stopped by blue: toner.");
+    assert_eq!(c[0].text, "Printing stopped by blue: toner");
 }
 
 #[test]
@@ -31,9 +31,9 @@ fn an_active_service_that_is_not_started_is_major_and_an_inactive_one_is_fine() 
 }
 
 #[test]
-fn an_unreachable_server_is_critical() {
+fn an_unreachable_server_is_major() {
     let c = conditions(&Link::Unreachable("refused".into()), None, &Rules::default());
-    assert_eq!(c[0].severity, Severity::Critical);
+    assert_eq!(c[0].severity, Severity::Major);
 }
 
 #[test]
@@ -61,5 +61,14 @@ fn a_server_on_another_api_version_warns_and_a_new_one_asks_to_be_set_up() {
     let same = Snapshot { version: Some(crate::model::Version { drongo: "0.1".into(), api: crate::model::API_VERSION }), ..Snapshot::default() };
     assert!(conditions(&Link::Online, Some(&same), &Rules::default()).is_empty());
     let c = conditions(&Link::NotSetUp, None, &Rules::default());
-    assert!(c.iter().any(|c| c.text.contains("needs setting up")));
+    assert!(c.iter().any(|c| c.key == "setup" || c.text == "Not set up"));
+}
+
+#[test]
+fn offline_volumes_are_counted_in_one_alarm_of_the_file_service() {
+    let volume = |name: &str, state| Volume { name: format!("{name}:PARC:Xerox"), state, description: None, drawers: 0, filling: vec![] };
+    let s = Snapshot { volumes: Some(vec![volume("One", VolumeState::Online), volume("Two", VolumeState::Closed), volume("Three", VolumeState::Open)]), ..Snapshot::default() };
+    let c = conditions(&Link::Online, Some(&s), &Rules::default());
+    assert_eq!(c.iter().map(|c| (c.key.as_str(), c.text.as_str())).collect::<Vec<_>>(), [("fs.volumes", "2 of 3 volumes offline")]);
+    assert_eq!(c[0].service(), Some("FS"));
 }

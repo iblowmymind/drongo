@@ -1244,7 +1244,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[Volum
     let whole = ui.available_rect_before_wrap();
     ui.allocate_rect(whole, egui::Sense::hover());
     let v = ui.visuals().clone();
-    ui.painter().rect(whole, style::GROUP_RADIUS, v.panel_fill, style::line(&v), egui::StrokeKind::Inside);
+    ui.painter().rect(whole, 0., style::page_fill(&v), egui::Stroke::NONE, egui::StrokeKind::Inside);
     let toolbar_h = style::CONTROL + 16.;
     let status_h = style::CONTROL + 4.;
     let toolbar = egui::Rect::from_min_max(whole.min, egui::pos2(whole.right(), whole.top() + toolbar_h));
@@ -1874,8 +1874,6 @@ fn list_view(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side) {
                 egui::Shape::rect_filled(whole, style::RADIUS, ui.visuals().selection.bg_fill)
             } else if response.hovered() {
                 egui::Shape::rect_filled(whole, style::RADIUS, ui.visuals().widgets.hovered.weak_bg_fill)
-            } else if row % 2 == 1 {
-                egui::Shape::rect_filled(whole, 0, style::stripe(ui.visuals()))
             } else {
                 egui::Shape::Noop
             };

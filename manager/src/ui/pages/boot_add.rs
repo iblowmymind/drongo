@@ -50,7 +50,7 @@ impl Form {
         let several = self.rows.len() > 1;
         egui::ScrollArea::vertical().max_height(360.).auto_shrink([false, true]).show(ui, |ui| {
             egui::Grid::new("boot-add-files").num_columns(5).spacing([style::GAP, 6.]).show(ui, |ui| {
-                for title in [t!("boot-col-file"), t!("boot-col-machine"), t!("boot-col-kind"), t!("boot-col-number")] {
+                for title in [t!("boot-col-file"), t!("boot-col-machine"), t!("boot-col-type"), t!("boot-col-number")] {
                     widgets::quiet(ui, RichText::new(title).small());
                 }
                 ui.end_row();

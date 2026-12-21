@@ -65,3 +65,12 @@ model-health-unknown = Unknown
 model-health-responding = Responding
 model-health-not-sure = Not sure yet
 model-health-not-responding = Not responding
+
+# What became of a machine's request for a boot file.
+model-boot-sent = Sent
+model-boot-no-mapping = No mapping
+model-boot-file-missing = File not found
+model-boot-service-off = Service not started
+model-boot-failed = Not finished
+# A machine that is not registered in the Clearinghouse.
+model-boot-unnamed = Unregistered machine

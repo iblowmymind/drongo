@@ -54,6 +54,8 @@ pub struct Snapshot {
     pub circuits: Option<Vec<Circuit>>,
     pub routes: Option<Vec<Route>>,
     pub boot: Option<BootStatistics>,
+    /// The newest boot requests, newest first.
+    pub boot_requests: Option<Vec<BootRequest>>,
     pub executives: Option<Vec<Executive>>,
     /// None when the server joins a hub or uses pcap rather than hosting.
     pub stations: Option<Vec<Station>>,
@@ -123,8 +125,7 @@ impl Snapshot {
             put("nethub.stations", s.len() as f64);
         }
         if let Some(v) = &self.volumes {
-            put("fs.pages", v.iter().flat_map(|v| &v.drawers).map(|d| d.pages as f64).sum());
-            put("fs.drawers", v.iter().map(|v| v.drawers.len() as f64).sum());
+            put("fs.drawers", v.iter().map(|v| v.drawers as f64).sum());
         }
         g
     }
@@ -274,6 +275,11 @@ impl Connection {
         lock(&self.shared).polled.map(|t| t.elapsed())
     }
 
+    /// The server's own name, as the Clearinghouse has it.
+    pub fn name(&self) -> Option<String> {
+        self.snapshot().map(|s| s.info.name.clone()).filter(|n| !n.is_empty())
+    }
+
     pub fn busy(&self) -> usize {
         lock(&self.shared).busy
     }
@@ -364,6 +370,7 @@ const POLL: &[&str] = &[
     "irs.circuits",
     "irs.routes",
     "boot.statistics",
+    "boot.requests",
     "server.executives",
     "server.stations",
     "chs.domains",
@@ -475,6 +482,7 @@ impl Worker {
                 "irs.circuits" => model::parse(method, v).map(|x| s.circuits = Some(x)),
                 "irs.routes" => model::parse(method, v).map(|x| s.routes = Some(x)),
                 "boot.statistics" => model::parse(method, v).map(|x| s.boot = Some(x)),
+                "boot.requests" => model::parse(method, v).map(|x| s.boot_requests = Some(x)),
                 "server.executives" => model::parse(method, v).map(|x| s.executives = Some(x)),
                 "server.stations" => model::parse(method, v).map(|x| s.stations = x),
                 "chs.domains" => model::parse(method, v).map(|x| s.domains = Some(x)),

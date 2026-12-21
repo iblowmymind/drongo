@@ -5,11 +5,12 @@
 //! Spacing is on a 4-point grid: 4 within a control, 8 between controls,
 //! 12 inside a panel or a group and between groups, 16 around a page.
 //!
-//! Type is egui's own face in one weight, so rank is carried by size and
-//! tone: 11 small, 12.5 body, 15 section titles, 20 page titles; titles
-//! and names in the strong colour, values in the text colour, labels and
-//! notes in the secondary colour, disabled controls fainter still.
+//! Type is IBM Plex Sans: 11 small and 12.5 body in Regular, names and what
+//! a row is read for in Medium and the strong colour, 17 page titles in
+//! SemiBold; values in the text colour, labels in the secondary colour,
+//! disabled controls fainter still. Figures and terminals are in Hack.
 use eframe::egui::{
+    epaint::text::{FontInsert, FontPriority, InsertFontFamily},
     self, Color32, CornerRadius, FontFamily, FontId, Margin, Shadow, Stroke, TextStyle,
     style::{WidgetVisuals, Widgets},
 };
@@ -20,108 +21,157 @@ pub const GAP: f32 = 8.;
 pub const PAD: f32 = 12.;
 /// The margin of a page, and the space between its sections.
 pub const SECTION: f32 = 16.;
-/// Corner radius of buttons, fields and rows.
-pub const RADIUS: u8 = 4;
-/// Corner radius of a group's surface.
-pub const GROUP_RADIUS: u8 = 6;
+/// Corner radius of buttons and fields.
+pub const RADIUS: u8 = 3;
 /// Corner radius of menus and dialogs.
-pub const CARD_RADIUS: u8 = 8;
-/// The size of a section's title, between body text and a page's title.
-pub const TITLE: f32 = 15.;
+pub const CARD_RADIUS: u8 = 5;
+/// The size of a page's title.
+pub const TITLE: f32 = 17.;
 /// The least height of anything that can be clicked.
 pub const CONTROL: f32 = 24.;
 
-/// The strong family: headings, names, the default button. The same
-/// face as body text (`install`).
-const STRONG: &str = "strong";
+/// The faces of the text, of names and of titles: IBM Plex Sans in three
+/// weights (`fonts/IBMPlexSans-LICENSE.txt`). Each is a family of its own
+/// name, so that inside another application they can stand beside that
+/// one's faces and change nothing of its.
+const TEXT_FACE: &str = "manager text";
+const STRONG: &str = "manager strong";
+const TITLE_FACE: &str = "manager title";
+const FACES: [(&str, &[u8]); 3] = [
+    (TEXT_FACE, include_bytes!("fonts/IBMPlexSans-Regular.ttf")),
+    (STRONG, include_bytes!("fonts/IBMPlexSans-Medium.ttf")),
+    (TITLE_FACE, include_bytes!("fonts/IBMPlexSans-SemiBold.ttf")),
+];
 /// The face of the keyboard symbols (`fonts/LICENSE.txt`).
-const SYMBOLS: &str = "symbols";
+const SYMBOLS: &str = "manager symbols";
 
-fn strong_family() -> FontFamily {
-    FontFamily::Name(STRONG.into())
+fn family(name: &str) -> FontFamily {
+    FontFamily::Name(name.into())
 }
 /// The text style of strong body text (`widgets::strong`).
 pub fn strong_style() -> TextStyle {
     TextStyle::Name(STRONG.into())
 }
 
+/// The font of strong body text, for text painted by hand.
+pub fn strong_font(ui: &egui::Ui) -> FontId {
+    let styles = &ui.style().text_styles;
+    styles.get(&strong_style()).or_else(|| styles.get(&TextStyle::Body)).cloned().unwrap_or_default()
+}
+
 /// Install the fonts and both themes. Call once, when the application starts.
 pub fn install(ctx: &egui::Context) {
-    // egui's own faces. The strong family is the same face; strong text
-    // stands out by its colour.
-    let mut fonts = egui::FontDefinitions::default();
-    // The keyboard's symbols the faces lack (⇧ ⌥ ⌃ and the like, for
-    // shortcuts), found in this face after them.
-    fonts.font_data.insert(
-        SYMBOLS.into(),
-        std::sync::Arc::new(egui::FontData::from_static(include_bytes!(
-            "fonts/symbols.ttf"
-        ))),
-    );
-    for family in [FontFamily::Proportional, FontFamily::Monospace] {
-        fonts
-            .families
-            .entry(family)
-            .or_default()
-            .push(SYMBOLS.into());
+    for font in fonts(true) {
+        ctx.add_font(font);
     }
-    let proportional = fonts
-        .families
-        .get(&FontFamily::Proportional)
-        .cloned()
-        .unwrap_or_default();
-    fonts.families.insert(strong_family(), proportional);
-    ctx.set_fonts(fonts);
     ctx.set_style_of(egui::Theme::Light, style(false));
     ctx.set_style_of(egui::Theme::Dark, style(true));
 }
 
-/// One theme's colours. The surfaces are steps of one grey, each with
-/// one job, so that a thing's tone says what it is:
-/// keys (what is pressed), chrome (toolbars, sidebars, status bars), the
-/// page (what a window is about) and wells (what is typed in or listed).
-/// In the light theme they run from darkest to lightest in that order; in
-/// the dark theme the order is the same and the direction is reversed.
-/// A group (the things on a page that belong together) is the page's tone
-/// moved one step towards the chrome, so fields stand out on it as they
-/// do on the page.
+/// The manager's faces and what stands in for the characters they lack:
+/// egui's own faces, then the keyboard's symbols (⇧ ⌥ ⌃ and the like, for
+/// shortcuts). `own` is whether the application is the manager itself, so
+/// that text of no particular style and monospaced text have them too.
+fn fonts(own: bool) -> Vec<FontInsert> {
+    let at = |family, priority| InsertFontFamily { family, priority };
+    let mut all: Vec<FontInsert> = FACES
+        .iter()
+        .map(|(name, bytes)| {
+            let mut families = vec![at(family(name), FontPriority::Highest)];
+            if own && *name == TEXT_FACE {
+                families.push(at(FontFamily::Proportional, FontPriority::Highest));
+            }
+            FontInsert::new(name, egui::FontData::from_static(bytes), families)
+        })
+        .collect();
+    let mut spare = egui::FontDefinitions::default();
+    let ours = || FACES.iter().map(|(name, _)| at(family(name), FontPriority::Lowest));
+    for name in spare.families.remove(&FontFamily::Proportional).unwrap_or_default() {
+        if let Some(data) = spare.font_data.remove(&name) {
+            all.push(FontInsert::new(&format!("manager {name}"), (*data).clone(), ours().collect()));
+        }
+    }
+    let mut families: Vec<InsertFontFamily> = ours().collect();
+    if own {
+        families.extend([FontFamily::Proportional, FontFamily::Monospace].map(|f| at(f, FontPriority::Lowest)));
+    }
+    all.push(FontInsert::new(SYMBOLS, egui::FontData::from_static(include_bytes!("fonts/symbols.ttf")), families));
+    all
+}
+
+/// The look of the application the manager is drawn inside, put aside
+/// while the manager draws with its own.
+pub struct HostLook {
+    light: std::sync::Arc<egui::Style>,
+    dark: std::sync::Arc<egui::Style>,
+}
+
+/// Put the manager's look on `root` and on the popups and dialogs opened
+/// until `restore`. None while its fonts are not there yet, which is at
+/// most until the next frame.
+pub fn borrow(root: &mut egui::Ui) -> Option<HostLook> {
+    let ctx = root.ctx().clone();
+    let ready = ctx.fonts(|f| FACES.iter().all(|(name, _)| f.definitions().families.contains_key(&family(name))));
+    if !ready {
+        for font in fonts(false) {
+            ctx.add_font(font);
+        }
+        ctx.request_repaint();
+        return None;
+    }
+    let host = HostLook { light: ctx.style_of(egui::Theme::Light), dark: ctx.style_of(egui::Theme::Dark) };
+    ctx.set_style_of(egui::Theme::Light, style(false));
+    ctx.set_style_of(egui::Theme::Dark, style(true));
+    root.set_style(ctx.global_style());
+    Some(host)
+}
+
+impl HostLook {
+    pub fn restore(self, ctx: &egui::Context) {
+        ctx.set_style_of(egui::Theme::Light, self.light);
+        ctx.set_style_of(egui::Theme::Dark, self.dark);
+    }
+}
+
+/// One theme's colours.  The page is where things are read and typed;
+/// what heads or commands it (table headings, toolbars, panel titles) is
+/// a tone off it, and what surrounds it (sidebar, menu and status bars)
+/// another.  Lines, not space, part one area from the next.
 struct Palette {
-    /// Toolbars, sidebars, status bars, the menu bar.
+    /// The sidebar, the menu bar and the status bar.
     chrome: Color32,
-    /// The content of a window, dialogs and menus.
+    /// Table headings, toolbars and the titles of panels.
+    head: Color32,
     page: Color32,
     /// Dialogs and menus, which float over either.
     raised: Color32,
-    /// Text fields and lists.
+    /// Text fields.
     well: Color32,
-    /// What belongs together on a page (`widgets::card`), and the
-    /// hairline between the rows of one.
-    group: Color32,
+    /// Between the rows of a table; between areas.
     hairline: Color32,
-    /// Alternate rows of a list in a well.
-    stripe: Color32,
-    /// Separators between panels.
     line: Color32,
-    /// Titles and names; values; labels and notes.
+    /// Titles and names; values; labels.
     strong: Color32,
     text: Color32,
     secondary: Color32,
-    /// Buttons, checkbox and radio wells, slider rails: resting, under the
-    /// pointer, pressed; then the outline of those and of fields.
+    /// Buttons, checkbox and radio wells: resting, under the pointer,
+    /// pressed; then the outline of those and of fields.
     key: [Color32; 3],
     edge: [Color32; 3],
     /// Selected rows and selected text, and the text on them.
     selection: Color32,
     on_selection: Color32,
-    /// Links and the focus ring; the fill of the default button.
+    /// Links, the focus ring and a graph's first line; the fill of the
+    /// default button; a graph's second line.
     accent: Color32,
     accent_fill: Color32,
-    /// Online, done.
+    second: Color32,
+    /// Started, done; words that warn; failed, down.
     ok: Color32,
     warn: Color32,
     error: Color32,
-    /// A lamp: up, up but in trouble.
-    tally: [Color32; 2],
+    /// The lamp of something in trouble that still works.
+    amber: Color32,
     shadow: u8,
 }
 
@@ -133,51 +183,51 @@ const fn rgb(hex: u32) -> Color32 {
 pub const DESTRUCTIVE: Color32 = rgb(0xD1323A);
 
 const LIGHT: Palette = Palette {
-    chrome: rgb(0xEAEAEE),
-    page: rgb(0xF6F6F8),
-    raised: rgb(0xF6F6F8),
+    chrome: rgb(0xE9EBEE),
+    head: rgb(0xF2F3F5),
+    page: rgb(0xFFFFFF),
+    raised: rgb(0xFFFFFF),
     well: rgb(0xFFFFFF),
-    group: rgb(0xECECF0),
-    hairline: rgb(0xDCDCE2),
-    stripe: rgb(0xF4F4F7),
-    line: rgb(0xD4D4DA),
-    strong: rgb(0x111114),
-    text: rgb(0x2B2B30),
-    secondary: rgb(0x60616A),
-    key: [rgb(0xE0E0E6), rgb(0xD6D6DD), rgb(0xC9C9D1)],
-    edge: [rgb(0xBDBEC6), rgb(0xA9AAB3), rgb(0x9697A1)],
-    selection: rgb(0xCADCFB),
-    on_selection: rgb(0x0B3F9C),
-    accent: rgb(0x1F63D6),
-    accent_fill: rgb(0x1F63D6),
-    ok: rgb(0x2DA44E),
-    warn: rgb(0x8F4E00),
-    error: rgb(0xB3261E),
-    tally: [rgb(0x2DA44E), rgb(0xC98600)],
+    hairline: rgb(0xECEEF1),
+    line: rgb(0xC9CDD3),
+    strong: rgb(0x1F2328),
+    text: rgb(0x1F2328),
+    secondary: rgb(0x59616B),
+    key: [rgb(0xFBFBFC), rgb(0xF2F3F5), rgb(0xE1E4E9)],
+    edge: [rgb(0xAEB4BD), rgb(0x1A56A8), rgb(0x1A56A8)],
+    selection: rgb(0xCFE0F6),
+    on_selection: rgb(0x1F2328),
+    accent: rgb(0x1A56A8),
+    accent_fill: rgb(0x1A56A8),
+    second: rgb(0xC06A00),
+    ok: rgb(0x1F8A4C),
+    warn: rgb(0x8F4F00),
+    error: rgb(0xB42318),
+    amber: rgb(0xD98A00),
     shadow: 36,
 };
 const DARK: Palette = Palette {
-    chrome: rgb(0x2B2C31),
-    page: rgb(0x222327),
-    raised: rgb(0x2B2C31),
-    well: rgb(0x16171A),
-    group: rgb(0x2A2B30),
-    hairline: rgb(0x383940),
-    stripe: rgb(0x1D1E22),
-    line: rgb(0x3D3E45),
-    strong: rgb(0xFFFFFF),
-    text: rgb(0xDCDCE1),
-    secondary: rgb(0xA2A3AC),
-    key: [rgb(0x3B3C43), rgb(0x474850), rgb(0x53545D)],
-    edge: [rgb(0x55565F), rgb(0x686973), rgb(0x7B7C87)],
-    selection: rgb(0x2A4F8F),
-    on_selection: rgb(0xE6EEFF),
-    accent: rgb(0x6FA2FF),
-    accent_fill: rgb(0x3067D6),
-    ok: rgb(0x3FB950),
+    chrome: rgb(0x26292E),
+    head: rgb(0x2B2E34),
+    page: rgb(0x1B1D21),
+    raised: rgb(0x26292E),
+    well: rgb(0x1B1D21),
+    hairline: rgb(0x292C31),
+    line: rgb(0x42464E),
+    strong: rgb(0xDDE0E4),
+    text: rgb(0xDDE0E4),
+    secondary: rgb(0xA2A9B3),
+    key: [rgb(0x32363D), rgb(0x3A3F47), rgb(0x464C56)],
+    edge: [rgb(0x5D636D), rgb(0x7FB0F5), rgb(0x7FB0F5)],
+    selection: rgb(0x27466F),
+    on_selection: rgb(0xDDE0E4),
+    accent: rgb(0x7FB0F5),
+    accent_fill: rgb(0x2F67B5),
+    second: rgb(0xE59A3C),
+    ok: rgb(0x4CC27F),
     warn: rgb(0xF0B45A),
-    error: rgb(0xFF7B72),
-    tally: [rgb(0x3FB950), rgb(0xFFB627)],
+    error: rgb(0xFF8F84),
+    amber: rgb(0xF0A92E),
     shadow: 110,
 };
 
@@ -198,25 +248,17 @@ pub fn accent(visuals: &egui::Visuals) -> Color32 {
 pub fn page_fill(visuals: &egui::Visuals) -> Color32 {
     palette(visuals.dark_mode).page
 }
-/// A central panel's frame, filled as a page.
-pub fn page_frame(style: &egui::Style) -> egui::Frame {
-    egui::Frame::central_panel(style).fill(page_fill(&style.visuals))
+/// The band of a table's headings, a toolbar or a panel's title.
+pub fn head_fill(visuals: &egui::Visuals) -> Color32 {
+    palette(visuals.dark_mode).head
 }
-/// The surface of a group: what belongs together on a page, a tone step
-/// off it, padded as a panel is.
-pub fn group_frame(visuals: &egui::Visuals) -> egui::Frame {
-    egui::Frame::new()
-        .fill(palette(visuals.dark_mode).group)
-        .corner_radius(GROUP_RADIUS)
-        .inner_margin(Margin::same(PAD as i8))
+/// The sidebar and the bars around the page.
+pub fn chrome_fill(visuals: &egui::Visuals) -> Color32 {
+    palette(visuals.dark_mode).chrome
 }
-/// The line between the rows of a group.
+/// The line between the rows of a table.
 pub fn hairline(visuals: &egui::Visuals) -> Stroke {
     Stroke::new(1.0_f32, palette(visuals.dark_mode).hairline)
-}
-/// The fill of every other row of a list in a well.
-pub fn stripe(visuals: &egui::Visuals) -> Color32 {
-    palette(visuals.dark_mode).stripe
 }
 /// A separator between areas.
 pub fn line(visuals: &egui::Visuals) -> Stroke {
@@ -249,7 +291,7 @@ pub fn error(visuals: &egui::Visuals) -> Color32 {
 }
 /// The lamp of something that is up but not quite well: amber.
 pub fn amber(visuals: &egui::Visuals) -> Color32 {
-    palette(visuals.dark_mode).tally[1]
+    palette(visuals.dark_mode).amber
 }
 /// An alarm's colour, by severity.
 pub fn severity(visuals: &egui::Visuals, s: crate::alarms::Severity) -> Color32 {
@@ -263,7 +305,7 @@ pub fn severity(visuals: &egui::Visuals, s: crate::alarms::Severity) -> Color32 
 /// The colour of a graph's line, by series number.
 pub fn series(visuals: &egui::Visuals, n: usize) -> Color32 {
     let p = palette(visuals.dark_mode);
-    let all = [p.accent, p.ok, p.tally[1], p.error, p.on_selection];
+    let all = [p.accent, p.second, p.ok, p.error, p.amber];
     all.get(n % all.len()).copied().unwrap_or(p.accent)
 }
 
@@ -284,14 +326,14 @@ fn style(dark: bool) -> egui::Style {
     let p = palette(dark);
     let mut style = egui::Style {
         text_styles: [
-        (TextStyle::Small, FontId::new(11., FontFamily::Proportional)),
-        (TextStyle::Body, FontId::new(12.5, FontFamily::Proportional)),
+        (TextStyle::Small, FontId::new(11., family(TEXT_FACE))),
+        (TextStyle::Body, FontId::new(12.5, family(TEXT_FACE))),
         (
             TextStyle::Button,
-            FontId::new(12.5, FontFamily::Proportional),
+            FontId::new(12.5, family(TEXT_FACE)),
         ),
-        (TextStyle::Heading, FontId::new(20., strong_family())),
-        (strong_style(), FontId::new(12.5, strong_family())),
+        (TextStyle::Heading, FontId::new(TITLE, family(TITLE_FACE))),
+        (strong_style(), FontId::new(12.5, family(STRONG))),
         (
             TextStyle::Monospace,
             FontId::new(12., FontFamily::Monospace),
@@ -302,7 +344,7 @@ fn style(dark: bool) -> egui::Style {
     };
     let spacing = &mut style.spacing;
     spacing.item_spacing = egui::vec2(GAP, 6.);
-    spacing.button_padding = egui::vec2(10., 4.);
+    spacing.button_padding = egui::vec2(9., 3.);
     spacing.interact_size = egui::vec2(40., CONTROL);
     spacing.window_margin = Margin::same(14);
     spacing.menu_margin = Margin::same(6);
@@ -353,7 +395,7 @@ fn style(dark: bool) -> egui::Style {
     visuals.selection.bg_fill = p.selection;
     visuals.selection.stroke = Stroke::new(1.0_f32, p.on_selection);
     visuals.hyperlink_color = p.accent;
-    visuals.faint_bg_color = p.stripe;
+    visuals.faint_bg_color = p.head;
     visuals.extreme_bg_color = p.well;
     visuals.code_bg_color = p.key[0];
     visuals.warn_fg_color = p.warn;
@@ -398,7 +440,9 @@ mod tests {
         for family in [
             egui::FontFamily::Proportional,
             egui::FontFamily::Monospace,
-            super::strong_family(),
+            super::family(super::TEXT_FACE),
+            super::family(super::STRONG),
+            super::family(super::TITLE_FACE),
         ] {
             let font = egui::FontId::new(12.5, family);
             for c in "⇧⌥⌃⏎⌫".chars() {
@@ -409,5 +453,40 @@ mod tests {
                 assert!(ctx.fonts_mut(|f| f.has_glyphs(&font, &c.to_string())), "{font:?} {c}");
             }
         }
+    }
+
+    #[test]
+    fn numbers_under_each_other_line_up_as_every_digit_is_as_wide() {
+        let ctx = egui::Context::default();
+        super::install(&ctx);
+        ctx.run_ui(Default::default(), |_| {}).textures_delta.clear();
+        for face in [super::TEXT_FACE, super::STRONG, super::TITLE_FACE] {
+            let font = egui::FontId::new(12.5, super::family(face));
+            let widths: Vec<f32> = ('0'..='9').map(|c| ctx.fonts_mut(|f| f.glyph_width(&font, c))).collect();
+            assert!(widths.iter().all(|w| (w - widths[0]).abs() < 0.01), "{face}: {widths:?}");
+        }
+    }
+
+    #[test]
+    fn a_program_the_manager_is_inside_keeps_its_own_fonts_and_look() {
+        let ctx = egui::Context::default();
+        let proportional = |ctx: &egui::Context| ctx.fonts(|f| f.definitions().families.get(&egui::FontFamily::Proportional).cloned());
+        ctx.run_ui(Default::default(), |_| {}).textures_delta.clear();
+        let (faces, look) = (proportional(&ctx), ctx.style_of(egui::Theme::Dark));
+        let mut drew = 0;
+        for _ in 0..3 {
+            let mut out = ctx.run_ui(Default::default(), |ui| {
+                if let Some(host) = super::borrow(ui) {
+                    drew += 1;
+                    assert_eq!(ui.style().text_styles[&egui::TextStyle::Body].family, super::family(super::TEXT_FACE));
+                    ui.label("Clearinghouse");
+                    host.restore(ui.ctx());
+                }
+            });
+            out.textures_delta.clear();
+        }
+        assert!(drew >= 2, "the manager waits at most a frame for its fonts");
+        assert_eq!(proportional(&ctx), faces);
+        assert_eq!(ctx.style_of(egui::Theme::Dark), look);
     }
 }
