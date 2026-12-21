@@ -513,6 +513,25 @@ fn a_drawer_access_list_lets_a_reader_open_but_not_add_files() {
     assert_eq!(aborted(s.call(5, 12, &w.done())), (6, vec![0, 0]));
 }
 
+/// SDS CheckAccessList: a right that hangs on a group the Clearinghouse
+/// has no answer for is indeterminate, one no entry could give insufficient.
+#[test]
+fn a_right_only_a_group_of_an_unknown_organization_could_give_is_indeterminate() {
+    use crate::volumes::rights;
+    let s = service_with_policy("doubt", &[("John Smith:Dunnock:Xerox", rights::READ), ("Writers:Sales:Elsewhere", rights::ADD)], 0);
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let mut w = Writer::default();
+    w.long(d);
+    write_sequence(&mut w, &[attr(NAME, string_value(b"New"))]);
+    w.word(0).word(1).bytes(&sess);
+    // AccessError [accessRightsIndeterminate].
+    assert_eq!(aborted(s.call(5, 12, &w.done())), (6, vec![0, 1]));
+    // Nobody could give the right to change the drawer.
+    assert_eq!(aborted(change_attributes(&s, 5, &sess, d, &[attr(READ_ON, long_value(1))])).0, 0);
+    assert_eq!(aborted(change_attributes(&s, 5, &sess, d, &[attr(CREATED_ON, long_value(1))])), (6, vec![0, 0]));
+}
+
 #[test]
 fn a_store_past_the_drawer_page_limit_is_refused_with_allocation_exceeded() {
     use crate::volumes::rights;
@@ -1544,6 +1563,69 @@ fn unifying_access_lists_marks_each_file_that_had_its_own_as_modified() {
     w.long(b).bytes(&sess);
     returned(s.call(5, 20, &w.done()));
     assert!(read_long(&value(&get_attributes(&s, 5, &sess, f, &[MODIFIED_ON]), MODIFIED_ON)).unwrap() > 5);
+}
+
+/// SDS get_default_access_list_attributes gives both lists; a folder that
+/// kept its default list went on giving it to what is made in it.
+#[test]
+fn unifying_access_lists_takes_a_folders_default_access_list_away_too() {
+    let (s, dir) = service("unify-default");
+    std::fs::create_dir_all(dir.join("Box/Inner")).unwrap();
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let b = handle(open(&s, 5, &sess, d, &[attr(NAME, string_value(b"Box"))]));
+    let f = handle(open(&s, 5, &sess, b, &[attr(NAME, string_value(b"Inner"))]));
+    returned(change_attributes(&s, 5, &sess, f, &[attr(DEFAULT_ACCESS_LIST, access_list(&[("John Smith", crate::volumes::rights::ALL)], false))]));
+    let mut w = Writer::default();
+    w.long(b).bytes(&sess);
+    returned(s.call(5, 20, &w.done()));
+    let left = value(&get_attributes(&s, 5, &sess, f, &[DEFAULT_ACCESS_LIST]), DEFAULT_ACCESS_LIST);
+    let (entries, defaulted) = read_access_list(&left).unwrap();
+    assert!(defaulted, "still its own: {entries:?}");
+}
+
+/// A file's ID is its own: SDS takes it from the host file, so no two files
+/// have one. Those of a copied folder kept the IDs of the files they were
+/// copied from, and an Open by ID could open the wrong one.
+#[test]
+fn the_files_of_a_copied_folder_and_one_made_in_a_moved_files_place_have_ids_of_their_own() {
+    let (s, dir) = service("own-ids");
+    std::fs::create_dir_all(dir.join("Box")).unwrap();
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let id_of = |h: u32| value(&get_attributes(&s, 5, &sess, h, &[FILE_ID]), FILE_ID);
+    let named = |n: &[u8]| [attr(NAME, string_value(n))];
+    let b = handle(open(&s, 5, &sess, d, &named(b"Box")));
+    let inner = store(&s, 5, &sess, b, &named(b"Doc"), b"one");
+    let mut w = Writer::default();
+    w.long(b).long(d);
+    write_sequence(&mut w, &named(b"Box 2"));
+    w.word(0).bytes(&sess);
+    let copy = handle(s.call(5, 10, &w.done()));
+    let copied = handle(open(&s, 5, &sess, copy, &named(b"Doc")));
+    assert_ne!(id_of(copied), id_of(inner));
+    // Doc moves out, and another Doc is made where it was.
+    let mut w = Writer::default();
+    w.long(inner).long(d).word(0).bytes(&sess);
+    returned(s.call(5, 11, &w.done()));
+    let second = store(&s, 5, &sess, b, &named(b"Doc"), b"two");
+    assert_ne!(id_of(second), id_of(inner));
+}
+
+/// A file put there on the host has an ID by its place, which moves with
+/// the folder it is in.
+#[test]
+fn a_host_file_keeps_its_id_when_the_folder_it_is_in_is_renamed() {
+    let (s, dir) = service("host-ids");
+    std::fs::create_dir_all(dir.join("Box")).unwrap();
+    std::fs::write(dir.join("Box/plain"), b"p").unwrap();
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let b = handle(open(&s, 5, &sess, d, &[attr(NAME, string_value(b"Box"))]));
+    let f = handle(open(&s, 5, &sess, b, &[attr(NAME, string_value(b"plain"))]));
+    let id = value(&get_attributes(&s, 5, &sess, f, &[FILE_ID]), FILE_ID);
+    returned(change_attributes(&s, 5, &sess, b, &[attr(NAME, string_value(b"Crate"))]));
+    assert_eq!(value(&get_attributes(&s, 5, &sess, f, &[FILE_ID]), FILE_ID), id);
 }
 
 /// GlobalView clients turn a sizeInPages they are given into dataSize on

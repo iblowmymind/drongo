@@ -16,7 +16,7 @@ pub mod tree;
 
 use super::authentication::{self, Credentials};
 use super::Directory;
-use crate::chs::Name;
+use crate::chs::{Granted, Name};
 use crate::volumes::{Added, Drawer};
 use super::courier::{Aborted, Bulk, FileSource, Malformed, Outcome, Reader, Reject, SpoolFinish, Writer};
 use super::spool::Spool;
@@ -26,7 +26,7 @@ use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use pathname::Step;
-use tree::{Child, FileId, Meta, Node, Tree, User, NULL_ID};
+use tree::{Child, FileId, Ids, Meta, Node, Tree, User, NULL_ID};
 
 pub const PROGRAM: u32 = 10;
 /// Versions 2 and 3 are the ones before Services 8, which SDS dropped and
@@ -135,6 +135,9 @@ pub enum Problem {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum AccessProblem {
     AccessRightsInsufficient = 0,
+    /// Whether the caller is in a group that would grant the right could
+    /// not be found out.
+    AccessRightsIndeterminate = 1,
     FileDamaged = 3,
     /// Another handle has the file (or something under it) open.
     FileInUse = 4,
@@ -845,8 +848,9 @@ impl Service {
     /// for an administrator of the server's domain (SDS CheckAccessRights),
     /// else those of the entries naming them, then of the groups they are
     /// in (CheckAccessListNames, CheckAccessListGroups).
-    fn rights(&self, n: &Node, who: &Name) -> u8 {
-        let all = crate::volumes::rights::ALL;
+    fn rights(&self, n: &Node, who: &Name) -> Granted {
+        let certain = |rights| Granted { rights, doubtful: 0 };
+        let all = certain(crate::volumes::rights::ALL);
         let (org, domain) = (&self.dir.server.organization, &self.dir.server.domain);
         let db = &self.dir.db;
         let admin = crate::chs::Scope::Domain(org.clone(), domain.clone());
@@ -855,7 +859,7 @@ impl Service {
         }
         let Node::In { .. } = n else {
             // The root lists the drawers.
-            return crate::volumes::rights::READ;
+            return certain(crate::volumes::rights::READ);
         };
         let (entries, _) = self.access_entries(n);
         let names: Vec<(Name, u8)> = entries.into_iter().map(|([o, d, g], r)| (Name::new(&o, &d, &g), r)).collect();
@@ -868,9 +872,16 @@ impl Service {
     }
 
     /// Fail unless the session's user has every right in `need` (as
-    /// `volumes::rights` bits) to `n`.
+    /// `volumes::rights` bits) to `n`; one that hangs on a group nothing
+    /// is known of is AccessError [accessRightsIndeterminate] (SDS
+    /// CheckAccessList).
     fn require(&self, n: &Node, session: u32, need: u8) -> Result<()> {
-        if self.rights(n, &self.who(session)) & need == need { Ok(()) } else { Err(Fail::Access(AccessProblem::AccessRightsInsufficient)) }
+        let has = self.rights(n, &self.who(session));
+        match need & !has.rights {
+            0 => Ok(()),
+            lacking if lacking & !has.doubtful == 0 => Err(Fail::Access(AccessProblem::AccessRightsIndeterminate)),
+            _ => Err(Fail::Access(AccessProblem::AccessRightsInsufficient)),
+        }
     }
 
     /// `require` through a handle: the rights its access control lets it
@@ -1519,7 +1530,7 @@ impl Service {
         if is_dir && meta.file_type == Some(T_DIRECTORY) {
             meta.file_type = None;
         }
-        let id = self.tree().first_id(&node);
+        let id = tree::new_id();
         meta.id = Some(id);
         self.tree().set_meta(&node, meta)?;
         self.activity.state.lock().unwrap().ids.insert(id, node.clone());
@@ -1680,9 +1691,10 @@ impl Service {
         Ok(())
     }
 
-    /// Every file under `dir` takes its access list from above, and one
-    /// that had its own is modified now by the caller (SDS
-    /// set_access_to_defaulted).
+    /// Every file under `dir` takes its access list and its default access
+    /// list from above, and one that had its own is modified now by the
+    /// caller (SDS set_access_to_defaulted, whose attributes default both;
+    /// Services 11.2 FileOpsBImpl 46).
     fn unify(&self, dir: &Node, session: u32) -> Result<()> {
         let mut stack = vec![dir.clone()];
         let mut seen = 0;
@@ -1694,8 +1706,9 @@ impl Service {
                 }
                 let Some(k) = self.tree().child_node(&d, &c.host) else { continue };
                 let mut meta = c.meta.clone();
-                if meta.extra.remove(&ACCESS_LIST).is_some() {
-                    meta.modified_on = Some(self.tree.now());
+                let own = [ACCESS_LIST, DEFAULT_ACCESS_LIST].map(|k| meta.extra.remove(&k).is_some());
+                if own.contains(&true) {
+                    meta.modified_on = Some(tree::now());
                     meta.modified_by = Some(self.user(session));
                     self.tree().set_meta(&k, meta)?;
                 }
@@ -1823,8 +1836,14 @@ impl Service {
         }
         if copy {
             crate::fs::copy_tree(&from_path, &to_path)?;
-            meta.id = Some(self.tree().first_id(&to));
+            if to_path.is_dir() {
+                self.tree().keep_ids(&to, Ids::New)?;
+            }
+            meta.id = Some(tree::new_id());
         } else {
+            if from_path.is_dir() {
+                self.tree().keep_ids(n, Ids::Same)?;
+            }
             if std::fs::rename(&from_path, &to_path).is_err() {
                 // Across drawers on different host volumes.
                 crate::fs::copy_tree(&from_path, &to_path)?;

@@ -228,6 +228,14 @@ pub fn matches(pattern: &str, s: &str) -> bool {
     p[at..].iter().all(|c| *c == '*')
 }
 
+/// The rights an access list gives someone (`volumes::rights` bits).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Granted {
+    pub rights: u8,
+    /// Those it may give as well, by a group that could not be looked into.
+    pub doubtful: u8,
+}
+
 /// Whether a member pattern (which may have `*` in any part) covers a name.
 pub fn covers(pattern: &Name, n: &Name) -> bool {
     matches(&pattern.organization, &n.organization) && matches(&pattern.domain, &n.domain) && matches(&pattern.object, &n.object)
@@ -935,15 +943,28 @@ impl Database {
 
     /// The rights an access list's `entries` give `who`: those of the
     /// entries naming them, then of the groups they are in (SDS 14
-    /// p10.v5 CheckAccessListNames, CheckAccessListGroups).
-    pub fn granted(&self, entries: &[(Name, u8)], who: &Name) -> u8 {
+    /// p10.v5 CheckAccessListNames, CheckAccessListGroups).  What the
+    /// Clearinghouse has no answer for leaves the entry's rights in doubt:
+    /// a name in an organization not known here may be a group elsewhere,
+    /// while a name that names nothing, or no group, is none (SDS
+    /// IsMemberOfGroup's table of results).
+    pub fn granted(&self, entries: &[(Name, u8)], who: &Name) -> Granted {
         let all = entries.iter().fold(0, |h, (_, r)| h | r);
         let named = entries.iter().filter(|(m, _)| covers(m, who)).fold(0, |h, (_, r)| h | r);
+        let mut has = Granted { rights: named, doubtful: 0 };
         if named == all {
-            return named;
+            return has;
         }
-        let member = |m: &Name| !m.object.contains('*') && self.is_member(m, property::MEMBERS, property::MEMBERS, who).is_ok_and(|(y, _)| y);
-        entries.iter().filter(|(m, _)| member(m)).fold(named, |h, (_, r)| h | r)
+        for (m, r) in entries.iter().filter(|(m, _)| !m.object.contains('*') && !covers(m, who)) {
+            match self.is_member(m, property::MEMBERS, property::MEMBERS, who) {
+                Ok((true, _)) => has.rights |= r,
+                Ok((false, _)) | Err(Error::Property(..)) => {}
+                Err(Error::Argument(problem, _)) if problem != ArgumentProblem::NoSuchOrganization => {}
+                Err(_) => has.doubtful |= r,
+            }
+        }
+        has.doubtful &= !has.rights;
+        has
     }
 
     /// SDS 14 GVDS `CHIsMemberClosureImpl`: breadth first, each member

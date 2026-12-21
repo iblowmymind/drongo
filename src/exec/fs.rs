@@ -422,7 +422,7 @@ fn user_rights(s: &Session, d: &Drawer) -> u8 {
     }
     let chs = &s.server.chs;
     let entries: Vec<(Name, u8)> = d.access.iter().map(|(m, r)| (Name::parse(m, &chs.default), *r)).collect();
-    s.user().map_or(0, |u| chs.granted(&entries, &Name::parse(&u.name, &chs.default)))
+    s.user().map_or(0, |u| chs.granted(&entries, &Name::parse(&u.name, &chs.default)).rights)
 }
 
 /// Change File Drawer: an enabled user may change everything, a logged on

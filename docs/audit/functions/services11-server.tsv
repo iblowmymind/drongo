@@ -393,267 +393,267 @@ XStringCourierImpl.1	ServicesBaseConfig	todo	module n/a: string library
 XStringCourierImpl.3	ServicesBaseConfig	todo	module n/a: string library
 XStringCourierImpl.2	ServicesBaseConfig	todo	module n/a: string library
 XStringCourierImpl.0	ServicesBaseConfig	todo	module n/a: string library
-NSSessionImpl.1	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
-NSSessionImpl.3	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
-NSSessionImpl.5	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
-NSSessionImpl.9	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
-NSSessionImpl.36	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
-NSSessionImpl.16	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
-NSSessionImpl.29	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
-NSSessionImpl.20	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
-NSSessionImpl.18	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
-NSSessionImpl.32	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
-NSSessionImpl.24	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
-NSSessionImpl.8	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
-NSSessionImpl.37	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
-NSSessionImpl.38	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
-NSSessionImpl.39	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
-NSSessionImpl.40	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
-NSSessionImpl.41	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
-NSSessionImpl.17	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
-NSSessionImpl.15	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
-NSSessionImpl.14	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
-NSSessionImpl.13	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
-NSSessionImpl.25	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
-NSSessionImpl.2	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
-NSSessionImpl.21	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
-NSSessionImpl.6	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
-NSSessionImpl.7	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
-NSSessionImpl.10	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
-NSSessionImpl.11	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
-NSSessionImpl.0	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
-NSSessionImpl.19	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
-NSSessionImpl.4	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
-NSSessionImpl.30	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
-NSSessionImpl.34	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
-NSSessionImpl.12	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
-NSSessionImpl.33	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
-NSSessionImpl.22	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
-NSSessionImpl.23	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
-NSSessionImpl.35	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
-NSSessionImpl.31	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
-NSSessionImpl.27	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
-NSSessionImpl.26	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
-NSSessionImpl.28	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
-AccessCacheImpl.21	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
-AccessCacheImpl.13	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
-AccessCacheImpl.4	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
-AccessCacheImpl.2	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
-AccessCacheImpl.8	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
-AccessCacheImpl.14	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
-AccessCacheImpl.26	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
-AccessCacheImpl.11	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
-AccessCacheImpl.10	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
-AccessCacheImpl.3	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
-AccessCacheImpl.7	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
-AccessCacheImpl.5	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
-AccessCacheImpl.1	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
-AccessCacheImpl.22	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
-AccessCacheImpl.9	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
-AccessCacheImpl.20	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
-AccessCacheImpl.12	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
-AccessCacheImpl.24	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
-AccessCacheImpl.25	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
-AccessCacheImpl.23	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
-AccessCacheImpl.16	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
-AccessCacheImpl.6	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
-AccessCacheImpl.15	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
-AccessCacheImpl.17	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
-AccessCacheImpl.18	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
-AccessCacheImpl.19	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
-AccessCacheImpl.0	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
-AccessListImpl.12	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
-AccessListImpl.16	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
-AccessListImpl.4	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
-AccessListImpl.7	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
-AccessListImpl.26	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
-AccessListImpl.20	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
-AccessListImpl.28	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
-AccessListImpl.29	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
-AccessListImpl.23	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
-AccessListImpl.27	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
-AccessListImpl.25	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
-AccessListImpl.24	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
-AccessListImpl.14	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
-AccessListImpl.2	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
-AccessListImpl.21	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
-AccessListImpl.6	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
-AccessListImpl.17	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
-AccessListImpl.8	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
-AccessListImpl.3	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
-AccessListImpl.15	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
-AccessListImpl.11	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
-AccessListImpl.10	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
-AccessListImpl.9	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
-AccessListImpl.22	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
-AccessListImpl.13	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
-AccessListImpl.5	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
-AccessListImpl.19	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
-AccessListImpl.1	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
-AccessListImpl.18	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
-AccessListImpl.0	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
-FileOpsAImpl.37	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.54	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.1	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.35	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.44	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.12	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.7	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.17	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.50	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.11	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.40	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.63	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.42	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.55	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.6	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.36	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.65	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.2	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.25	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.32	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.48	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.39	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.58	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.18	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.27	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.4	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.30	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.26	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.66	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.45	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.46	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.53	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.8	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.51	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.20	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.61	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.5	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.29	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.23	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.21	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.28	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.19	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.15	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.38	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.43	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.3	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.59	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.60	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.49	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.62	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.47	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.64	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.9	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.16	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.22	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.41	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.33	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.52	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.13	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.14	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.56	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.10	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.34	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.57	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.24	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsAImpl.31	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+NSSessionImpl.1	ServicesBaseConfig	match	finds a session by its token, both halves of it right: sessions.get
+NSSessionImpl.3	ServicesBaseConfig	differs	empties a session's slot; the map forgets the key
+NSSessionImpl.5	ServicesBaseConfig	differs	a session goes: the client programs told in turn, its names and memory freed; Activity::end
+NSSessionImpl.9	ServicesBaseConfig	differs	goes through a client's sessions, for a program; Activity::connections gives them as a list
+NSSessionImpl.36	ServicesBaseConfig	differs	9's step, the next slot in use; a map's iterator
+NSSessionImpl.16	ServicesBaseConfig	differs	ends a session once no call on it runs; Drongo's calls run under their own locks, so Logoff ends it at once
+NSSessionImpl.29	ServicesBaseConfig	match	ends a session given by its token, an unknown one SessionError: Service::session, then Activity::end
+NSSessionImpl.20	ServicesBaseConfig	differs	a call on the session begins, waiting for one under way: calls of one session run one at a time. Drongo runs them side by side, each step under the state's lock, as SDS's processes do
+NSSessionImpl.18	ServicesBaseConfig	differs	a call on the session is over, its time noted; Drongo notes the time as the call starts
+NSSessionImpl.32	ServicesBaseConfig	differs	lets other calls of the session run while a listing gives a file to its caller; Drongo makes the whole list first and holds no lock while it is sent
+NSSessionImpl.24	ServicesBaseConfig	differs	takes the session back after 32 let it go; not needed, see 32
+NSSessionImpl.8	ServicesBaseConfig	differs	the process that looks for idle sessions every 10 seconds; Drongo looks at a call (Service::session) and at a Logon with a full table, as SDS does
+NSSessionImpl.37	ServicesBaseConfig	match	whether a session is idle past its limit and with no call running, then takes it out: Service::session refuses and ends one past SESSION_IDLE
+NSSessionImpl.38	ServicesBaseConfig	differs	8's wait of 10 seconds; Drongo has no such process
+NSSessionImpl.39	ServicesBaseConfig	differs	8 over the sessions of one client; no such process
+NSSessionImpl.40	ServicesBaseConfig	differs	8 over one session; no such process
+NSSessionImpl.41	ServicesBaseConfig	differs	frees the session 37 took out; Activity::end does both
+NSSessionImpl.17	ServicesBaseConfig	differs	makes a session with the user, the credentials' name and whether it is limited; serve procedure 0 makes Session
+NSSessionImpl.15	ServicesBaseConfig	match	one session more against the client's limit, too many an error (serviceFull to the caller): MAX_SESSIONS in serve procedure 0
+NSSessionImpl.14	ServicesBaseConfig	differs	the next number, the token's other half; State.fresh
+NSSessionImpl.13	ServicesBaseConfig	differs	puts a session in a free slot, whose number is half the token; State.fresh gives any number not in use
+NSSessionImpl.25	ServicesBaseConfig	differs	tells a program a client's limits; constants in Drongo
+NSSessionImpl.2	ServicesBaseConfig	differs	the limits of a kind of client, or none; Drongo's are constants, SDS's 3000 and 600 seconds
+NSSessionImpl.21	ServicesBaseConfig	differs	sets a client's limits, those named alone; constants in Drongo
+NSSessionImpl.6	ServicesBaseConfig	differs	makes a record of limits for a client with none; constants in Drongo
+NSSessionImpl.7	ServicesBaseConfig	differs	makes an array of session slots; a map in Drongo
+NSSessionImpl.10	ServicesBaseConfig	differs	gives a client 8 more slots; the map grows
+NSSessionImpl.11	ServicesBaseConfig	match	how long until a session has been idle too long, by the time of its last call: Session.last against SESSION_IDLE
+NSSessionImpl.0	ServicesBaseConfig	differs	starts the session tables: 20 kinds of client, a counter from the clock, a process that looks for idle sessions; Drongo's File Service has one table, activity State.sessions
+NSSessionImpl.19	ServicesBaseConfig	differs	a client program's data for a session, or an error; Session's fields
+NSSessionImpl.4	ServicesBaseConfig	differs	finds a client program's own data in a session; Session's fields are its data
+NSSessionImpl.30	ServicesBaseConfig	differs	puts a client program's data with a session; Session is made whole
+NSSessionImpl.34	ServicesBaseConfig	differs	takes a client program's data away and has it freed; Session's drop
+NSSessionImpl.12	ServicesBaseConfig	differs	makes the 20 tables of 8 slots and learns this machine's address, for sessions from itself; no counterpart
+NSSessionImpl.33	ServicesBaseConfig	differs	frees a name if there is one; Rust drops it
+NSSessionImpl.22	ServicesBaseConfig	match	a session's user, volume and address as they were at Logon: Service::user and Session.volume
+NSSessionImpl.23	ServicesBaseConfig	differs	registers one more kind of client; Drongo has one
+NSSessionImpl.35	ServicesBaseConfig	differs	23's step under the table's lock; one client in Drongo
+NSSessionImpl.31	ServicesBaseConfig	differs	a copy of a session's particulars for a program: Connection, which Activity::connections gives
+NSSessionImpl.27	ServicesBaseConfig	differs	frees the copy 31 gave; Rust drops it
+NSSessionImpl.26	ServicesBaseConfig	differs	counts a client's sessions; Activity::connections().len()
+NSSessionImpl.28	ServicesBaseConfig	differs	takes a session out of its table without telling anyone; no such call
+AccessCacheImpl.21	ServicesBaseConfig	differs	a user is in a group: remembered for the session; SDS keeps this 12 hours in its own cache (CheckMembershipCache), Drongo's answer is always today's
+AccessCacheImpl.13	ServicesBaseConfig	differs	the entry kept with a session, if it has one; no cache
+AccessCacheImpl.4	ServicesBaseConfig	differs	the bucket a user or group name hashes to by its lengths; no cache
+AccessCacheImpl.2	ServicesBaseConfig	differs	locks a bucket, shared or exclusive; no cache
+AccessCacheImpl.8	ServicesBaseConfig	differs	finds a user's entry in a bucket; no cache
+AccessCacheImpl.14	ServicesBaseConfig	differs	makes a user's entry, throwing one out when a bucket has 16; no cache
+AccessCacheImpl.26	ServicesBaseConfig	differs	22's step, a user name copied into a new entry; no cache
+AccessCacheImpl.11	ServicesBaseConfig	differs	keeps the user's entry with their session, so that the next call finds it at once; no cache
+AccessCacheImpl.10	ServicesBaseConfig	differs	forgets the oldest group of a list when it has 16; no cache
+AccessCacheImpl.3	ServicesBaseConfig	differs	looks a group up in a user's list of known groups, moving it to the front; no cache, chs::is_member asks
+AccessCacheImpl.7	ServicesBaseConfig	differs	remembers one more group at the front of a list; no cache
+AccessCacheImpl.5	ServicesBaseConfig	differs	memory running short: throws out the oldest user of each bucket; no cache
+AccessCacheImpl.1	ServicesBaseConfig	differs	unlocks a bucket of the membership cache; no cache
+AccessCacheImpl.22	ServicesBaseConfig	differs	forgets every name known to be no group; no cache
+AccessCacheImpl.9	ServicesBaseConfig	differs	forgets a whole list of groups; no cache
+AccessCacheImpl.20	ServicesBaseConfig	differs	forgets every user, as the server does when the caches are to be read anew; a change of a group counts at once in Drongo
+AccessCacheImpl.12	ServicesBaseConfig	differs	frees a user's entry; no cache
+AccessCacheImpl.24	ServicesBaseConfig	differs	is a name known to be no group; no cache
+AccessCacheImpl.25	ServicesBaseConfig	differs	is the user known to be in the group; no cache
+AccessCacheImpl.23	ServicesBaseConfig	differs	a name is no group: remembered; no cache
+AccessCacheImpl.16	ServicesBaseConfig	differs	moves a user to the front of their bucket; no cache
+AccessCacheImpl.6	ServicesBaseConfig	differs	throws out a bucket's oldest user nobody is using; no cache
+AccessCacheImpl.15	ServicesBaseConfig	differs	waits until a bucket can be locked; no cache
+AccessCacheImpl.17	ServicesBaseConfig	differs	moves a group to the front of its list; no cache
+AccessCacheImpl.18	ServicesBaseConfig	differs	locks a session's bucket and checks the entry is still there; no cache
+AccessCacheImpl.19	ServicesBaseConfig	differs	unlocks and wakes who waits; no cache
+AccessCacheImpl.0	ServicesBaseConfig	differs	makes the two caches of ten buckets; Drongo asks its own Clearinghouse database each time and caches no membership
+AccessListImpl.12	ServicesBaseConfig	differs	a procedure that answers an empty change whatever it is given; no counterpart needed
+AccessListImpl.16	ServicesBaseConfig	differs	looks a given name up among the entries of the list at hand (for 19 and 18); no such calls in Drongo
+AccessListImpl.4	ServicesBaseConfig	match	goes through a stored list entry by entry, stopping when told: the loop of read_access_list
+AccessListImpl.7	ServicesBaseConfig	differs	reads one entry's three packed lengths and rights byte; read_access_list reads the same as Courier strings and a sequence of rights
+AccessListImpl.26	ServicesBaseConfig	differs	24-odd bytes of an entry cut into a string descriptor; read_key reads a String
+AccessListImpl.20	ServicesBaseConfig	differs	the rights a list gives a user: names first, then groups known from the cache, then the Clearinghouse for the entries that could still help, and which rights stay unknown; chs::granted, whose doubtful rights are SDS CheckAccessList's (in doubt was insufficient until 2026-12-21)
+AccessListImpl.28	ServicesBaseConfig	match	collects every right the list has at all, so what no entry gives is refused without asking anybody: granted's `all`
+AccessListImpl.29	ServicesBaseConfig	differs	before 23 asks only for entries whose every right is wanted, to save calls; granted's groups are in its own database, so it takes them in order
+AccessListImpl.23	ServicesBaseConfig	match	second look, at entries that could give any right still wanted: granted looks into every group that is left
+AccessListImpl.27	ServicesBaseConfig	match	first look: an entry naming the user counts at once, an entry with a `*` that does not is dropped, a name may be a group (granted: covers, then no `*` in the object)
+AccessListImpl.25	ServicesBaseConfig	differs	asks the Clearinghouse whether the user is in the entry's group; property errors and names that are not there mean no, others leave it open. chs::granted, but an organization nobody knows leaves it open as in SDS IsMemberOfGroup's table
+AccessListImpl.24	ServicesBaseConfig	match	an entry that names the user, or a group they are in, adds its rights: granted
+AccessListImpl.14	ServicesBaseConfig	differs	the bit map of the entries still to look at; granted filters as it goes
+AccessListImpl.2	ServicesBaseConfig	match	one name part against an entry's: `*` or the same letters whatever their case (chs::covers)
+AccessListImpl.21	ServicesBaseConfig	differs	keeps the Clearinghouse handle groups are looked up with; Drongo's Directory is in the service
+AccessListImpl.6	ServicesBaseConfig	differs	says whether the entry at hand has a given name, to add to or take from a list in place; Filing clients and Drongo give whole lists
+AccessListImpl.17	ServicesBaseConfig	match	a stored list as a client gets it: read_access_list and access_list_value
+AccessListImpl.8	ServicesBaseConfig	differs	unpacks an entry for a client, copying its strings or pointing into the list; read_access_list owns them
+AccessListImpl.3	ServicesBaseConfig	differs	copies one name part out of the packed list into a heap string; read_key gives a String
+AccessListImpl.15	ServicesBaseConfig	differs	packs a client's list, entries without rights left out; access_list_value keeps them, granting nothing either way
+AccessListImpl.11	ServicesBaseConfig	differs	an entry whose name came earlier in the list being stored gives its rights to that one and goes; Drongo keeps both as SDS does, and granted adds up their rights
+AccessListImpl.10	ServicesBaseConfig	differs	the words one packed entry takes; a Vec needs no size first
+AccessListImpl.9	ServicesBaseConfig	differs	packs one entry; the wire form is access_list_value's
+AccessListImpl.22	ServicesBaseConfig	differs	every entry of a client's list legal by 13, else the attribute is refused; Drongo takes the list as SDS does
+AccessListImpl.13	ServicesBaseConfig	differs	a legal entry name: all three parts or none, 40, 20 and 20 bytes at most, `*` only as a whole part and no wider part under a narrower; SDS and Drongo take any name, which then matches nobody
+AccessListImpl.5	ServicesBaseConfig	differs	writes a name part, its odd last byte zero, into the packed list on disk; access_list_value writes Courier strings
+AccessListImpl.19	ServicesBaseConfig	differs	adds rights to named entries of a list, for the server's own programs; exec/fs.rs does it on the drawer's names
+AccessListImpl.1	ServicesBaseConfig	differs	checks a list read from disk, its counts and every name in it, so a damaged one is noticed; attributes::read_access_list reads what fits and a value that does not is no list of the file's own
+AccessListImpl.18	ServicesBaseConfig	differs	takes named entries out of a list, for the server's own programs; exec/fs.rs changes a drawer's access as names and stores the whole list
+AccessListImpl.0	ServicesBaseConfig	differs	starts the module with an empty list and a heap; Drongo's lists are values (attributes::Entries), nothing to start
+FileOpsAImpl.37	ServicesBaseConfig	match	ChangeControls' entry for a client: serve procedure 7
+FileOpsAImpl.54	ServicesBaseConfig	match	37's step: serve procedure 7
+FileOpsAImpl.1	ServicesBaseConfig	differs	runs a call: session, notes, locks, all given back whatever happens; serve
+FileOpsAImpl.35	ServicesBaseConfig	match	Close's entry for a client: serve procedure 3
+FileOpsAImpl.44	ServicesBaseConfig	match	35's step: State.handles.remove
+FileOpsAImpl.12	ServicesBaseConfig	differs	the service attribute must name the session's own service, else AttributeValueError; Drongo does not look at it
+FileOpsAImpl.7	ServicesBaseConfig	differs	AttributeTypeError for attributes a call may not have or must; forbidden::check has SDS's tables, and 11.2's unreasonable pairs (version without name, name with pathname) are looked at for a Create alone
+FileOpsAImpl.17	ServicesBaseConfig	match	Open: serve procedure 2
+FileOpsAImpl.50	ServicesBaseConfig	match	identifies the file of an Open: pathname, else name and version, else fileID, each in the parentID's directory: identify, in SDS FS_Open's order, and a wrong type is not looked at as SDS
+FileOpsAImpl.11	ServicesBaseConfig	differs	whether a file is in the directory given, for Open with a fileID in another directory; SDS opens it all the same and so does identify
+FileOpsAImpl.40	ServicesBaseConfig	differs	a file's volume, ID and service for a program on the server; attribute gives fileID and service
+FileOpsAImpl.63	ServicesBaseConfig	differs	40's step; attribute
+FileOpsAImpl.42	ServicesBaseConfig	match	Find: the first file the listing gives, or AccessError [fileNotFound]: serve procedure 17
+FileOpsAImpl.55	ServicesBaseConfig	match	42's step, the first file ends the walk: select with a limit of 1
+FileOpsAImpl.6	ServicesBaseConfig	match	what GetAttributes needs, read on the file or on its directory: serve procedure 8
+FileOpsAImpl.36	ServicesBaseConfig	differs	a file's type for a program on the server; attribute(TYPE)
+FileOpsAImpl.65	ServicesBaseConfig	differs	36's step; attribute(TYPE)
+FileOpsAImpl.2	ServicesBaseConfig	match	a name part within its lengths and of legal characters, 1 to 100 for a file: apply's check of NAME (the characters SDS does not look at, nor does Drongo)
+FileOpsAImpl.25	ServicesBaseConfig	differs	a user name in a filter has parts 1 long at least or is all empty; matches takes any
+FileOpsAImpl.32	ServicesBaseConfig	match	GetControls, access being what handle and list both allow: serve procedure 6
+FileOpsAImpl.48	ServicesBaseConfig	match	32's step: Controls and effective
+FileOpsAImpl.39	ServicesBaseConfig	match	GetAttributes' entry for a client: serve procedure 8
+FileOpsAImpl.58	ServicesBaseConfig	match	39's step: told
+FileOpsAImpl.18	ServicesBaseConfig	differs	an ordering by an attribute that cannot be ordered by, or an interpreted one given as another, is AttributeValueError; Order::from_value refuses what is no ordering, SDS CheckOrderingAttr looks at it in serialized files alone
+FileOpsAImpl.27	ServicesBaseConfig	match	gets attributes one by one, those of the directory (position, pathname) when asked for: attributes and attribute
+FileOpsAImpl.4	ServicesBaseConfig	match	a handle on the directory a file is in, none for one with no parent: Tree::parent
+FileOpsAImpl.30	ServicesBaseConfig	differs	whether a pathname's part has a wildcard, to walk only where needed; pathname::Pattern tries each step
+FileOpsAImpl.26	ServicesBaseConfig	match	List's and Find's walk begins: read access, the directory, the scope: serve procedures 17 and 18
+FileOpsAImpl.66	ServicesBaseConfig	match	the walk itself, a null directory being the root: select
+FileOpsAImpl.45	ServicesBaseConfig	match	the listing's directory gone into: enumerate
+FileOpsAImpl.46	ServicesBaseConfig	differs	lets go of it; no handle is made for a listing
+FileOpsAImpl.53	ServicesBaseConfig	match	one level of a listing: the order asked for, each file through the filter, given out, and its own files after it while the depth allows: enumerate and sort. That a depth beyond 1 or a pathname allows only the default order is 11.2's; SDS and Drongo take any
+FileOpsAImpl.8	ServicesBaseConfig	differs	frees what a listed file's attributes held; Rust drops them
+FileOpsAImpl.51	ServicesBaseConfig	differs	8's step for one string; dropped
+FileOpsAImpl.20	ServicesBaseConfig	match	looks a filter through before the listing, for a pathname in it: select, pathname::Pattern
+FileOpsAImpl.61	ServicesBaseConfig	differs	checks each part of a filter: attributes that cannot be filtered by, bad patterns and empty and/or are ScopeValueError; Drongo answers as SDS EvaluateFilter, where they match nothing or are errors of its own (scope_fail)
+FileOpsAImpl.5	ServicesBaseConfig	differs	a pattern's lengths and its quoted characters, a quote at the end refused; attributes::matches takes any pattern, as SDS does
+FileOpsAImpl.29	ServicesBaseConfig	differs	a user name's three parts as patterns, each looked at by 5; matches takes any
+FileOpsAImpl.23	ServicesBaseConfig	match	a position that is none of the directory's: AttributeValueError on position: position::words and place
+FileOpsAImpl.21	ServicesBaseConfig	differs	names 1 to 100 long, user names 40, 20, 20 and legal access lists, else AttributeValueError [illegal]; apply does the names, SDS and Drongo take any user and list that can be read
+FileOpsAImpl.28	ServicesBaseConfig	differs	a user name's three parts, 40, 20 and 20 at most; read_user takes any lengths, as SDS AttrToUser
+FileOpsAImpl.19	ServicesBaseConfig	differs	the size a file of its kind starts with and grows by; the host's files grow by themselves
+FileOpsAImpl.15	ServicesBaseConfig	differs	puts the version found free into the attributes; create sets Meta.version
+FileOpsAImpl.38	ServicesBaseConfig	match	Create's entry for a client: serve procedure 4
+FileOpsAImpl.43	ServicesBaseConfig	match	38's step: create
+FileOpsAImpl.3	ServicesBaseConfig	match	Create, with a type, content size and handle: Service::create
+FileOpsAImpl.59	ServicesBaseConfig	match	Create's attributes under the defaults: created, filed and modified now by the caller, name with pathname or isDirectory with none refused: create, at_pathname
+FileOpsAImpl.60	ServicesBaseConfig	differs	a pathname, isTemporary against a null directory, a directory-only attribute on a file, version 0 or 65535 are refused; Drongo takes them as SDS FS_Create does, the last as the next version
+FileOpsAImpl.49	ServicesBaseConfig	match	the directory's part of a Create: add on it, a free version or a unique name: create, place
+FileOpsAImpl.62	ServicesBaseConfig	match	Create with a pathname: the directories of it that are there are gone through, the rest made: at_pathname
+FileOpsAImpl.47	ServicesBaseConfig	differs	makes the file itself, its size legal, space found, not yet anywhere; create makes it in its directory at once
+FileOpsAImpl.64	ServicesBaseConfig	differs	puts the new file in its directory's index; the host directory is the index, place its position
+FileOpsAImpl.9	ServicesBaseConfig	match	makes the directories of a pathname that are missing, level by level: at_pathname
+FileOpsAImpl.16	ServicesBaseConfig	differs	gives the last part of a pathname as name and version: at_pathname, but a name too is AttributeTypeError as here only by 59
+FileOpsAImpl.22	ServicesBaseConfig	match	makes the rest of a pathname once 9 finds a part missing: at_pathname's None arm
+FileOpsAImpl.41	ServicesBaseConfig	differs	begins going through a directory's index; Tree::children
+FileOpsAImpl.33	ServicesBaseConfig	match	Delete's entry for a client: serve procedure 5
+FileOpsAImpl.52	ServicesBaseConfig	match	33's step: delete
+FileOpsAImpl.13	ServicesBaseConfig	match	Delete: remove on the file's directory, write on the file, nobody else having it, the volume's root never: serve procedure 5 and delete
+FileOpsAImpl.14	ServicesBaseConfig	match	deletes what a directory holds first, depth first: delete_contents
+FileOpsAImpl.56	ServicesBaseConfig	match	13's step for one file under it: delete_contents' require and remove
+FileOpsAImpl.10	ServicesBaseConfig	match	takes a deleted file out of its directory and frees its pages: delete
+FileOpsAImpl.34	ServicesBaseConfig	match	Create's entry for one without the access check, as Store calls it: create from the spool's end
+FileOpsAImpl.57	ServicesBaseConfig	match	34's step: create
+FileOpsAImpl.24	ServicesBaseConfig	differs	the first attribute of a set, for an error's argument; forbidden::check names the first the client gave, as SDS
+FileOpsAImpl.31	ServicesBaseConfig	differs	a Create that failed half way is deleted again; create writes whole or not at all, and serve deletes one whose controls are bad
 FileOpsAImpl.0	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.30	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.42	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.40	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.20	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.3	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.64	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.48	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.4	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.1	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.2	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.19	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.6	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.27	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.17	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.50	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.60	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.44	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.45	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.54	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.36	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.38	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.21	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.22	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.28	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.23	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.7	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.11	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.8	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.14	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.24	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.13	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.37	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.56	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.58	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.41	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.47	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.15	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.12	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.55	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.5	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.32	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.57	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.10	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.61	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.62	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.63	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.9	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.34	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.39	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.25	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.65	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.49	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.18	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.51	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.52	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.53	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.26	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.33	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.59	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.35	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.67	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.29	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.43	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.31	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.46	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.16	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.66	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsBImpl.0	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
-FileOpsCImpl.20	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
-FileOpsCImpl.26	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
-FileOpsCImpl.25	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
-FileOpsCImpl.4	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
-FileOpsCImpl.9	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
-FileOpsCImpl.6	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
-FileOpsCImpl.18	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
-FileOpsCImpl.15	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
-FileOpsCImpl.21	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
-FileOpsCImpl.22	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
-FileOpsCImpl.3	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
-FileOpsCImpl.7	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
-FileOpsCImpl.23	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
-FileOpsCImpl.16	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
-FileOpsCImpl.17	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
-FileOpsCImpl.24	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
-FileOpsCImpl.19	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
-FileOpsCImpl.10	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
-FileOpsCImpl.2	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
-FileOpsCImpl.5	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
-FileOpsCImpl.1	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
-FileOpsCImpl.8	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
-FileOpsCImpl.11	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
-FileOpsCImpl.12	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
-FileOpsCImpl.14	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
-FileOpsCImpl.13	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
-FileOpsCImpl.0	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
+FileOpsBImpl.30	ServicesBaseConfig	match	follows a pathname's parts, or as far as they go: walk
+FileOpsBImpl.42	ServicesBaseConfig	match	30's step, one part deeper: walk's child
+FileOpsBImpl.40	ServicesBaseConfig	differs	lets go of a directory 30 went through; Nodes
+FileOpsBImpl.20	ServicesBaseConfig	differs	3 with a version and controls for a program on the server; child
+FileOpsBImpl.3	ServicesBaseConfig	match	finds a file by name and version, the highest when none is given: child and pick
+FileOpsBImpl.64	ServicesBaseConfig	match	3's step, the file found gets a handle: child_node
+FileOpsBImpl.48	ServicesBaseConfig	differs	3's step, a handle let go; Nodes
+FileOpsBImpl.4	ServicesBaseConfig	differs	marks a directory modified (created, read) by the caller, once for all handles it is open with, when a file comes or goes; SDS FS_Create, FS_Store and FS_Delete change no attributes of the directory, nor does Drongo
+FileOpsBImpl.1	ServicesBaseConfig	match	whether a file is a directory and has files in it: Tree::is_dir and children
+FileOpsBImpl.2	ServicesBaseConfig	match	ChangeAttributes: size, no duplicate names under a new childrenUniquelyNamed, name and version free, position, modified now by the caller, the index kept: change_attributes
+FileOpsBImpl.19	ServicesBaseConfig	differs	whether a change touches the directory's order, so that the file moves in its index; sort orders at each listing
+FileOpsBImpl.6	ServicesBaseConfig	match	a version given must be free, or InsertionError [fileNotUnique]; with unique names the name must be: create and relocate
+FileOpsBImpl.27	ServicesBaseConfig	differs	marks a file read by a program on the server with the date it gives; mark_read is for a client's
+FileOpsBImpl.17	ServicesBaseConfig	differs	Replace's attributes for a program on the server that writes a file itself; serve procedure 14 sets them
+FileOpsBImpl.50	ServicesBaseConfig	match	ChangeAttributes' order of checks, access before change: serve procedure 9
+FileOpsBImpl.60	ServicesBaseConfig	match	ChangeAttributes' modified now by the caller, under what the client gives: change_attributes
+FileOpsBImpl.44	ServicesBaseConfig	differs	2's checks of names, users, versions 0 and 65535 and directory-only attributes; apply checks what SDS does
+FileOpsBImpl.45	ServicesBaseConfig	match	what a ChangeAttributes needs, write on the file, more for the lists and for name and position on its directory: change_attributes, with SDS FS_ChangeAttributes' rights
+FileOpsBImpl.54	ServicesBaseConfig	match	one right on the file or, when missing, on its directory: change_attributes' effective then on_parent
+FileOpsBImpl.36	ServicesBaseConfig	differs	a file by name and version for a program on the server, not there being none; child
+FileOpsBImpl.38	ServicesBaseConfig	differs	whether a version of a name is there; create compares with the versions there
+FileOpsBImpl.21	ServicesBaseConfig	differs	whether a directory's order is still the one it was made with; no index to rebuild
+FileOpsBImpl.22	ServicesBaseConfig	differs	lets both kept lists of a file go; none kept
+FileOpsBImpl.28	ServicesBaseConfig	differs	a directory when one is given, else the file's own; callers in Drongo have it at hand
+FileOpsBImpl.23	ServicesBaseConfig	match	a file whose list was its own gets the defaulted lists and is modified now: unify (default lists stayed until 2026-12-21)
+FileOpsBImpl.7	ServicesBaseConfig	differs	a new file's place in an order by position or name; place, after the last when none is given
+FileOpsBImpl.11	ServicesBaseConfig	match	the new directory's limit, SpaceError [allocationExceeded]: room (Move and Copy looked at none until 2026-12-21)
+FileOpsBImpl.8	ServicesBaseConfig	match	the next version of a name, or [fileNotUnique] where names are unique or versions have run out: create
+FileOpsBImpl.14	ServicesBaseConfig	match	a directory cannot go into itself or what is under it, InsertionError [loopInHierarchy]: relocate
+FileOpsBImpl.24	ServicesBaseConfig	match	the size a file and all under it take, for 11: subtree_bytes
+FileOpsBImpl.13	ServicesBaseConfig	differs	goes through a directory's files, calling a procedure for each; Tree::children
+FileOpsBImpl.37	ServicesBaseConfig	match	Copy's entry for a client: serve procedure 10
+FileOpsBImpl.56	ServicesBaseConfig	match	Copy, read on what is copied, modified now by the caller and not read: serve procedure 10 and relocate
+FileOpsBImpl.58	ServicesBaseConfig	differs	the attributes a copy starts from, filed now by the caller; SDS FS_Copy changes modified and read alone, and so relocate keeps filedBy and filedOn
+FileOpsBImpl.41	ServicesBaseConfig	match	Copy's attributes looked at, with name and version: forbidden::COPY and relocate. isTemporary other than the null directory's is refused by 11.2 alone
+FileOpsBImpl.47	ServicesBaseConfig	match	puts the copy in its directory: the name's version there, its position: relocate
+FileOpsBImpl.15	ServicesBaseConfig	match	copies one file, content and attributes, as a new file with an ID of its own: relocate's copy (the files of a copied folder had the originals' IDs until 2026-12-21)
+FileOpsBImpl.12	ServicesBaseConfig	match	copies what a directory holds under the new one: copy_tree
+FileOpsBImpl.55	ServicesBaseConfig	match	12 for one file: read on it, copied as filed now by the caller: require_subtree and copy_tree; the files under a copied folder keep their dates in Drongo
+FileOpsBImpl.5	ServicesBaseConfig	differs	forgets the lists kept with a changed file and those under it; access_entries reads them anew
+FileOpsBImpl.32	ServicesBaseConfig	match	Move's entry for a client: serve procedure 11
+FileOpsBImpl.57	ServicesBaseConfig	match	32's step: relocate(Move)
+FileOpsBImpl.10	ServicesBaseConfig	match	Move and Copy's common part: add on the new directory, no loop, out of the old, attributes, into the new: relocate
+FileOpsBImpl.61	ServicesBaseConfig	differs	a Move's filed now by the caller; SDS FS_Move sets modified alone, and so does relocate
+FileOpsBImpl.62	ServicesBaseConfig	match	a Move's checks of its attributes: forbidden::COPY, which has SDS's list
+FileOpsBImpl.63	ServicesBaseConfig	match	a Move's checks where it goes, loop, name, limit, position: relocate
+FileOpsBImpl.9	ServicesBaseConfig	differs	frees a file's kept lists; none kept
+FileOpsBImpl.34	ServicesBaseConfig	differs	takes a file out of its directory, making it temporary; a Move to the null handle is refused in Drongo, as SDS FS_Move does
+FileOpsBImpl.39	ServicesBaseConfig	differs	34's step, a directory with files refused; not in Drongo
+FileOpsBImpl.25	ServicesBaseConfig	differs	the limit of pages of a new subtree against each directory above, on a changed subtreeSizeLimit; SDS FS_ChangeAttributes only wants write on the directory above for it, as change_attributes does, and room holds the new limit from then on
+FileOpsBImpl.65	ServicesBaseConfig	differs	25's step up one directory; Tree::parent
+FileOpsBImpl.49	ServicesBaseConfig	differs	25's step; Tree::parent
+FileOpsBImpl.18	ServicesBaseConfig	match	no two files of a name when names are to be unique, looked for in name order: change_attributes' duplicates. 11.2 says AttributeValueError, SDS and Drongo AttributeTypeError, both [unreasonable] on childrenUniquelyNamed
+FileOpsBImpl.51	ServicesBaseConfig	differs	nothing to look for in a directory with fewer than two files, or whose names were unique already; duplicates looks anyway
+FileOpsBImpl.52	ServicesBaseConfig	differs	ends 18's walk; an iterator
+FileOpsBImpl.53	ServicesBaseConfig	differs	18's next name; the names are sorted in one list
+FileOpsBImpl.26	ServicesBaseConfig	differs	marks a file written by a program on the server; touch_content is for a client's
+FileOpsBImpl.33	ServicesBaseConfig	match	Move's entry without the access check; Drongo's rename through change_attributes calls relocate the same way
+FileOpsBImpl.59	ServicesBaseConfig	match	33's step: relocate(Rename)
+FileOpsBImpl.35	ServicesBaseConfig	differs	clears bits of a file's record for programs on the server; no such record
+FileOpsBImpl.67	ServicesBaseConfig	differs	35's step; no such record
+FileOpsBImpl.29	ServicesBaseConfig	differs	sets bits of a file's record for programs on the server; no such record
+FileOpsBImpl.43	ServicesBaseConfig	differs	29's step; no such record
+FileOpsBImpl.31	ServicesBaseConfig	match	UnifyAccessLists' entry for a client: serve procedure 20
+FileOpsBImpl.46	ServicesBaseConfig	match	UnifyAccessLists takes a directory alone, HandleError [directoryRequired], and defaults both lists: serve procedure 20 and unify
+FileOpsBImpl.16	ServicesBaseConfig	match	UnifyAccessLists' walk under a directory: unify
+FileOpsBImpl.66	ServicesBaseConfig	match	16's step, a directory's own files after it: unify's stack
+FileOpsBImpl.0	ServicesBaseConfig	differs	the set of attributes only a directory has; apply lists them
+FileOpsCImpl.20	ServicesBaseConfig	match	Logoff, by the session's end: Activity::end
+FileOpsCImpl.26	ServicesBaseConfig	match	Continue: the session is alive now, and 600 seconds until it must call again: serve procedure 19, CONTINUANCE
+FileOpsCImpl.25	ServicesBaseConfig	match	gives attributes as a client wants them, those not given left empty: attributes
+FileOpsCImpl.4	ServicesBaseConfig	differs	a stub that returns; nothing to compare
+FileOpsCImpl.9	ServicesBaseConfig	differs	a program on the server may be told of each refusal, with user and file; nobody asks for it in Drongo
+FileOpsCImpl.6	ServicesBaseConfig	match	AccessError [accessRightsInsufficient] when a right is known to be missing, [accessRightsIndeterminate] when it is not known: require (the second was never given until 2026-12-21)
+FileOpsCImpl.18	ServicesBaseConfig	differs	turns a session's access checks off, for the server's own programs; those use the volumes directly (exec/fs.rs)
+FileOpsCImpl.15	ServicesBaseConfig	differs	turns a session's access checks back on; Drongo has no session without checks
+FileOpsCImpl.21	ServicesBaseConfig	match	an unknown service on SetService, ServiceError 4 [serviceUnknown]: serve procedure 21
+FileOpsCImpl.22	ServicesBaseConfig	differs	Logon with a name and password's conversation, for a program on the server; Drongo's own programs need no session
+FileOpsCImpl.3	ServicesBaseConfig	differs	picks the volume of a Logon: no name is the default volume, none at all serviceUnavailable; Tree::volume_named, which SDS bears out
+FileOpsCImpl.7	ServicesBaseConfig	differs	Logon: the volume, the credentials checked, a wrong one AuthenticationError, then the session; serve procedure 0, whose checks are SDS FS_Logon's and refuse nobody and even-parity keys as well
+FileOpsCImpl.23	ServicesBaseConfig	differs	a session made from credentials with nobody checked, for a program on the server; none in Drongo
+FileOpsCImpl.16	ServicesBaseConfig	differs	keeps the name of the simple service for programs on the server; the prefix names the server
+FileOpsCImpl.17	ServicesBaseConfig	differs	frees attributes a program on the server was given; Rust drops them
+FileOpsCImpl.24	ServicesBaseConfig	differs	sets which refusals 9 tells of; no such watch
+FileOpsCImpl.19	ServicesBaseConfig	differs	an empty procedure; nothing to compare
+FileOpsCImpl.10	ServicesBaseConfig	differs	a session with access checks off passes everything, else 5's rights against those needed: rights (every right for an administrator of the server's domain, as SDS) and require
+FileOpsCImpl.2	ServicesBaseConfig	match	finds the access list and default list in force for a file, from the directory above when defaulted: access_entries and default_entries
+FileOpsCImpl.5	ServicesBaseConfig	match	works out the rights not yet known of a list for the session's user: rights with chs::granted
+FileOpsCImpl.1	ServicesBaseConfig	differs	counts one more user of a shared list in memory; Drongo copies lists
+FileOpsCImpl.8	ServicesBaseConfig	match	the directory above, for a list taken from there; the volume's root for a file with no parent: Tree::parent
+FileOpsCImpl.11	ServicesBaseConfig	match	the list in force when nothing above has one: drawer_entries' `*:*:*` with every right
+FileOpsCImpl.12	ServicesBaseConfig	match	what of the wanted rights the handle and the lists allow, all or an error: effective
+FileOpsCImpl.14	ServicesBaseConfig	match	the check every call makes, the rights known, missing or in doubt: effective and require
+FileOpsCImpl.13	ServicesBaseConfig	match	gives accessList and defaultAccessList as attributes with whether each is defaulted: attribute, from access_entries and default_entries
+FileOpsCImpl.0	ServicesBaseConfig	differs	sets the server up: the simple service name, the default list of a volume with none (`*:*:*`, everything), 600 seconds of continuance; the same values are drawer_entries' and CONTINUANCE
 SegmentOpsImpl.14	ServicesBaseConfig	glue	copies part of a file to memory for a program on the server, read access needed
 SegmentOpsImpl.30	ServicesBaseConfig	glue	14's step
 SegmentOpsImpl.16	ServicesBaseConfig	glue	copies memory to a file for a program on the server, write access needed
@@ -965,141 +965,141 @@ IndexMgrImpl.14	ServicesBaseConfig	todo	module n/a: Pilot file store directory i
 IndexMgrImpl.11	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
 IndexMgrImpl.4	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
 IndexMgrImpl.0	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
-JobImpl.22	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.12	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.21	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.11	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.53	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.50	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.3	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.1	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.52	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.37	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.13	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.28	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.6	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.5	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.4	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.16	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.17	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.25	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.8	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.23	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.14	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.18	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.39	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.2	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.9	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.49	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.35	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.24	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.42	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.46	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.26	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.33	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.30	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.40	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.44	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.48	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.32	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.19	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.15	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.20	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.34	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.38	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.43	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.7	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.55	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.10	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.47	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.45	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.27	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.31	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.41	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.36	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.54	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.29	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.51	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-JobImpl.0	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
-FilingSessionAImpl.5	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionAImpl.11	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionAImpl.7	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionAImpl.3	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionAImpl.2	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionAImpl.18	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionAImpl.12	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionAImpl.6	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionAImpl.1	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionAImpl.16	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionAImpl.19	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionAImpl.15	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionAImpl.14	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionAImpl.8	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionAImpl.9	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionAImpl.22	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionAImpl.13	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionAImpl.10	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionAImpl.17	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionAImpl.21	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionAImpl.20	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionAImpl.23	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionAImpl.0	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionAImpl.4	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionBImpl.3	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionBImpl.2	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionBImpl.33	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionBImpl.30	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionBImpl.31	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionBImpl.19	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionBImpl.1	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionBImpl.28	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionBImpl.4	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionBImpl.25	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionBImpl.24	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionBImpl.16	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionBImpl.6	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionBImpl.8	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionBImpl.13	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionBImpl.7	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionBImpl.26	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionBImpl.15	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionBImpl.11	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionBImpl.20	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionBImpl.32	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionBImpl.10	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionBImpl.5	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionBImpl.9	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionBImpl.21	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionBImpl.23	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionBImpl.17	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionBImpl.18	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionBImpl.29	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionBImpl.34	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionBImpl.27	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionBImpl.14	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionBImpl.22	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionBImpl.0	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-FilingSessionBImpl.12	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
-LockImpl.16	ServicesBaseConfig	todo	module n/a: Pilot file store locks
-LockImpl.14	ServicesBaseConfig	todo	module n/a: Pilot file store locks
-LockImpl.7	ServicesBaseConfig	todo	module n/a: Pilot file store locks
-LockImpl.5	ServicesBaseConfig	todo	module n/a: Pilot file store locks
-LockImpl.4	ServicesBaseConfig	todo	module n/a: Pilot file store locks
-LockImpl.6	ServicesBaseConfig	todo	module n/a: Pilot file store locks
-LockImpl.8	ServicesBaseConfig	todo	module n/a: Pilot file store locks
-LockImpl.3	ServicesBaseConfig	todo	module n/a: Pilot file store locks
-LockImpl.2	ServicesBaseConfig	todo	module n/a: Pilot file store locks
-LockImpl.11	ServicesBaseConfig	todo	module n/a: Pilot file store locks
-LockImpl.17	ServicesBaseConfig	todo	module n/a: Pilot file store locks
-LockImpl.9	ServicesBaseConfig	todo	module n/a: Pilot file store locks
-LockImpl.18	ServicesBaseConfig	todo	module n/a: Pilot file store locks
-LockImpl.19	ServicesBaseConfig	todo	module n/a: Pilot file store locks
-LockImpl.10	ServicesBaseConfig	todo	module n/a: Pilot file store locks
-LockImpl.13	ServicesBaseConfig	todo	module n/a: Pilot file store locks
-LockImpl.12	ServicesBaseConfig	todo	module n/a: Pilot file store locks
-LockImpl.1	ServicesBaseConfig	todo	module n/a: Pilot file store locks
-LockImpl.0	ServicesBaseConfig	todo	module n/a: Pilot file store locks
-LockImpl.15	ServicesBaseConfig	todo	module n/a: Pilot file store locks
+JobImpl.22	ServicesBaseConfig	differs	begins a call: the session found, a note of it made; serve's session! macro
+JobImpl.12	ServicesBaseConfig	differs	makes eight more notes; none kept
+JobImpl.21	ServicesBaseConfig	differs	ends a call, well or not: the locks and space given back, the session told; serve's return
+JobImpl.11	ServicesBaseConfig	differs	a call's end: every file and volume let go; a function's end in Rust
+JobImpl.53	ServicesBaseConfig	differs	11's step for files; none kept
+JobImpl.50	ServicesBaseConfig	differs	11's step for volumes; none kept
+JobImpl.3	ServicesBaseConfig	differs	a mode as the four counts; Controls.lock
+JobImpl.1	ServicesBaseConfig	differs	finds or makes a call's note of a file in use; Drongo's calls hold Nodes
+JobImpl.52	ServicesBaseConfig	differs	1's search among a call's files; none kept
+JobImpl.37	ServicesBaseConfig	match	Close of a handle: serve procedure 3
+JobImpl.13	ServicesBaseConfig	differs	a file is to be deleted when the call ends; delete does it at once
+JobImpl.28	ServicesBaseConfig	match	ChangeControls: the lock, timeout and access named are changed, a lock got before the old goes: serve procedure 7, except that access stays, as SDS FS_ChangeControls has it
+JobImpl.6	ServicesBaseConfig	differs	writes a changed file before its lock is given up; Drongo writes at once
+JobImpl.5	ServicesBaseConfig	differs	lets a file's pages go; the host system keeps them
+JobImpl.4	ServicesBaseConfig	differs	goes through a call's notes; none kept
+JobImpl.16	ServicesBaseConfig	differs	closes a file for the call, its locks taken back; Handle and lockable
+JobImpl.17	ServicesBaseConfig	differs	the lock a use of a file needs, reading or changing; implicit's `exclusive`
+JobImpl.25	ServicesBaseConfig	match	the ID of a handle's file: Tree::file_id
+JobImpl.8	ServicesBaseConfig	match	the volume and user of the call's session: Service::user and Session.volume
+JobImpl.23	ServicesBaseConfig	differs	makes a handle on a file by volume and ID; by_id and new_handle
+JobImpl.14	ServicesBaseConfig	match	makes a handle with a lock, the default timeout when none is given: new_handle and Controls::default
+JobImpl.18	ServicesBaseConfig	differs	notes the lock a call took, so that it is given back; implicit looks and takes nothing
+JobImpl.39	ServicesBaseConfig	differs	a handle outlives the call that made it; State.handles keeps it
+JobImpl.2	ServicesBaseConfig	differs	empties a note nobody uses any more; a Node is dropped
+JobImpl.9	ServicesBaseConfig	differs	the file of a note, opened when first wanted; Tree::path
+JobImpl.49	ServicesBaseConfig	differs	the file of a handle, for reading or changing; Service::handle and Tree::path
+JobImpl.35	ServicesBaseConfig	differs	a call has done with a file for now; no pages held
+JobImpl.24	ServicesBaseConfig	differs	lets go of everything before trying again; calls are not tried again
+JobImpl.42	ServicesBaseConfig	differs	Replace's new file under the old handle; Spool::keep puts the content in the old one's place
+JobImpl.46	ServicesBaseConfig	differs	writes a file's pages now; done at each write
+JobImpl.26	ServicesBaseConfig	differs	the session's number for a call; the number read from the call
+JobImpl.33	ServicesBaseConfig	differs	keeps an attribute with a file; none kept
+JobImpl.30	ServicesBaseConfig	match	what a client may know of a handle's file, its volume, ID and service: attribute
+JobImpl.40	ServicesBaseConfig	match	the lock, timeout and access a handle has: GetControls reads Handle.controls
+JobImpl.44	ServicesBaseConfig	match	the implicit lock a call that changes a file needs, or AccessError [fileInUse]: implicit
+JobImpl.48	ServicesBaseConfig	differs	gives an implicit lock back; implicit takes none
+JobImpl.32	ServicesBaseConfig	match	a handle's record for reading its lists: Handle
+JobImpl.19	ServicesBaseConfig	differs	gives back pages set aside and not used; nothing set aside
+JobImpl.15	ServicesBaseConfig	differs	gives back space set aside for the call; room looks before each write and sets nothing aside
+JobImpl.20	ServicesBaseConfig	differs	takes the session back in the middle of a listing; not let go in Drongo
+JobImpl.34	ServicesBaseConfig	differs	lets go of files and session while a listing gives one file out; the list is made first
+JobImpl.38	ServicesBaseConfig	differs	a second handle with the first's controls, for a listing; Nodes
+JobImpl.43	ServicesBaseConfig	differs	begins a change of a volume that a crash would undo; write_atomic and the spool do it file by file
+JobImpl.7	ServicesBaseConfig	differs	finds or makes a call's note of a volume; Tree has the volumes
+JobImpl.55	ServicesBaseConfig	differs	7's search among a call's volumes; none kept
+JobImpl.10	ServicesBaseConfig	differs	empties a volume's note; none kept
+JobImpl.47	ServicesBaseConfig	differs	gives back what 45 set aside; nothing set aside
+JobImpl.45	ServicesBaseConfig	match	sets space aside or SpaceError: room, looked at when all of it has come
+JobImpl.27	ServicesBaseConfig	differs	makes a handle on a file just made; created_handle, which marks a temporary file's as SDS does
+JobImpl.31	ServicesBaseConfig	differs	lets go of an attribute kept with a file; none kept
+JobImpl.41	ServicesBaseConfig	match	takes a deleted file from the call and the session: moved(n, None)
+JobImpl.36	ServicesBaseConfig	differs	writes a volume's changes; each write goes to the host at once
+JobImpl.54	ServicesBaseConfig	differs	36's step, files changed on the volume written; written at once
+JobImpl.29	ServicesBaseConfig	differs	goes through the session's handles to forget their lists; access_entries reads lists anew
+JobImpl.51	ServicesBaseConfig	differs	29's step; none kept
+JobImpl.0	ServicesBaseConfig	differs	an empty start; nothing to start
+FilingSessionAImpl.5	ServicesBaseConfig	differs	the heap of a session's handles; no heap in Drongo
+FilingSessionAImpl.11	ServicesBaseConfig	match	begins a call: the session must be known: Service::session
+FilingSessionAImpl.7	ServicesBaseConfig	differs	a call is over (NSSessionImpl 18); Drongo notes a call at its start
+FilingSessionAImpl.3	ServicesBaseConfig	match	Logoff of a session, an unknown one SessionError: serve procedure 1
+FilingSessionAImpl.2	ServicesBaseConfig	match	a session goes: every handle closed, which deletes temporary files, then its part freed: Activity::end (temporary files stayed until 2026-12-21; SDS leaves them)
+FilingSessionAImpl.18	ServicesBaseConfig	differs	the user's conversation, for calls to other servers; Drongo's client has its own (xns/client)
+FilingSessionAImpl.12	ServicesBaseConfig	match	the session's user and volume: Service::user and set_volume's Session.volume
+FilingSessionAImpl.6	ServicesBaseConfig	differs	Logon's session: an unknown volume serviceUnknown, a full table serviceFull; Drongo says serviceUnavailable for the volume as SDS FS_Logon does, serviceFull the same
+FilingSessionAImpl.1	ServicesBaseConfig	differs	makes the File Service's part of a session: the user's conversation, volume, handles; serve procedure 0 makes Session, the handles are in one map
+FilingSessionAImpl.16	ServicesBaseConfig	match	the session's user name, for createdBy and its like: Service::user
+FilingSessionAImpl.19	ServicesBaseConfig	differs	the session's number from its part; Handle.session
+FilingSessionAImpl.15	ServicesBaseConfig	differs	whether a session is without access checks; none in Drongo
+FilingSessionAImpl.14	ServicesBaseConfig	differs	takes the session back after 8; not needed
+FilingSessionAImpl.8	ServicesBaseConfig	differs	lets the session's other calls run (NSSessionImpl 32); Drongo holds nothing while it sends
+FilingSessionAImpl.9	ServicesBaseConfig	differs	goes through the sessions for a program on the server; Activity::connections and on_volume give them
+FilingSessionAImpl.22	ServicesBaseConfig	differs	9's step, the data of the session at hand; a Vec in Drongo
+FilingSessionAImpl.13	ServicesBaseConfig	differs	the address a session came from; Drongo shows user, volume and times (Connection), as Show Connections does
+FilingSessionAImpl.10	ServicesBaseConfig	differs	marks a session as one without access checks; none in Drongo
+FilingSessionAImpl.17	ServicesBaseConfig	match	ends every session on a volume and waits for calls under way, before it goes off-line: Activity::disconnect
+FilingSessionAImpl.21	ServicesBaseConfig	differs	17's second look whether any is left; Activity::end takes them all under one lock
+FilingSessionAImpl.20	ServicesBaseConfig	match	17's step, one session on the volume ends: disconnect's filter by Connection.volume
+FilingSessionAImpl.23	ServicesBaseConfig	differs	17's question for a volume: this service, any service or those with checks; disconnect takes a volume's name or none for all
+FilingSessionAImpl.0	ServicesBaseConfig	differs	starts the module; Drongo's Activity is made with the service
+FilingSessionAImpl.4	ServicesBaseConfig	differs	gets the File Service's number as a session client; one kind in Drongo
+FilingSessionBImpl.3	ServicesBaseConfig	differs	a lock and a direction as four counts to add; a Handle has one lock
+FilingSessionBImpl.2	ServicesBaseConfig	differs	adds to a handle's locks and gives the file up when the last goes; a lock wanted alone while the session has the file open twice is AccessError [fileOpen]. Drongo counts other sessions alone, as SDS GetNbOfUses does
+FilingSessionBImpl.33	ServicesBaseConfig	differs	makes a file's record as the lock table makes its own; no table
+FilingSessionBImpl.30	ServicesBaseConfig	differs	2's step, told of a lock that is had; lockable answers at once
+FilingSessionBImpl.31	ServicesBaseConfig	differs	2's end, the record freed when no lock is left; State.handles.remove
+FilingSessionBImpl.19	ServicesBaseConfig	match	closes a handle and gives its lock up, with a temporary file deleted as the last goes: serve procedure 3
+FilingSessionBImpl.1	ServicesBaseConfig	match	the file a handle names: a null one HandleError [nullDisallowed], an unknown one [invalid]: Service::handle
+FilingSessionBImpl.28	ServicesBaseConfig	match	adds a lock's counts, ChangeControls' new lock: serve procedure 7
+FilingSessionBImpl.4	ServicesBaseConfig	differs	adds or takes counts for a handle, keeping it; Controls.lock is set
+FilingSessionBImpl.25	ServicesBaseConfig	differs	takes a lock's counts away; ChangeControls sets the lock
+FilingSessionBImpl.24	ServicesBaseConfig	match	a handle's lock, timeout and access: Handle.controls
+FilingSessionBImpl.16	ServicesBaseConfig	differs	where a session keeps the calls under way; none kept
+FilingSessionBImpl.6	ServicesBaseConfig	differs	one user less of an attribute read before; Drongo reads the attribute file anew
+FilingSessionBImpl.8	ServicesBaseConfig	differs	adds counts up; a Handle has one
+FilingSessionBImpl.13	ServicesBaseConfig	differs	takes a file off that list; State.handles.retain
+FilingSessionBImpl.7	ServicesBaseConfig	differs	the strongest lock among the counts; a Handle has one
+FilingSessionBImpl.26	ServicesBaseConfig	differs	changes a handle's number of uses; a Handle is used by its one number
+FilingSessionBImpl.15	ServicesBaseConfig	match	makes a handle on a file, with its lock got first: new_handle
+FilingSessionBImpl.11	ServicesBaseConfig	differs	finds the session's record of an open file, so that two handles share it; each Handle is its own
+FilingSessionBImpl.20	ServicesBaseConfig	differs	the open file of a handle, waiting while it is being opened; Tree::path
+FilingSessionBImpl.32	ServicesBaseConfig	differs	20's look at the file under its lock; no wait in Drongo
+FilingSessionBImpl.10	ServicesBaseConfig	differs	puts a file at the head of the session's list of open files; State.handles
+FilingSessionBImpl.5	ServicesBaseConfig	differs	a file's name in the server, its volume and its ID; Node
+FilingSessionBImpl.9	ServicesBaseConfig	differs	opens the file in the volume once for all of a session's handles; Drongo opens the host file for each call
+FilingSessionBImpl.21	ServicesBaseConfig	match	the data kept with a file while it is open, its lists: access_entries reads them anew
+FilingSessionBImpl.23	ServicesBaseConfig	differs	keeps an attribute read once with the handle; attribute reads it each time
+FilingSessionBImpl.17	ServicesBaseConfig	differs	a second handle on the same file for a listing; select gives Nodes
+FilingSessionBImpl.18	ServicesBaseConfig	differs	goes through a session's open files; an iterator over State.handles
+FilingSessionBImpl.29	ServicesBaseConfig	differs	goes through a session's handles; an iterator over State.handles
+FilingSessionBImpl.34	ServicesBaseConfig	differs	29's step; an iterator
+FilingSessionBImpl.27	ServicesBaseConfig	differs	finds a handle by its place in the table; State.handles.get
+FilingSessionBImpl.14	ServicesBaseConfig	differs	two handles change places, for Replace's new file; Drongo writes the content in place of the old under the same Node
+FilingSessionBImpl.22	ServicesBaseConfig	differs	turns five results into five others for the lock table; new_handle's Result
+FilingSessionBImpl.0	ServicesBaseConfig	differs	starts the module; nothing to start
+FilingSessionBImpl.12	ServicesBaseConfig	differs	makes the lock table for 3 words a user; no table
+LockImpl.16	ServicesBaseConfig	match	ChangeControls' change of a lock, kept when it cannot be had: serve procedure 7, refused before anything changes
+LockImpl.14	ServicesBaseConfig	differs	changes a held lock's mode, a deadlock, a timeout or a break as errors; ChangeControls' lockable gives [fileInUse] for each
+LockImpl.7	ServicesBaseConfig	differs	tells the program on the server that a lock was got or changed; nobody asks
+LockImpl.5	ServicesBaseConfig	differs	counts a holder in and an older mode out, and when an upgrade is waited for refuses the others; ChangeControls sets the handle's lock
+LockImpl.4	ServicesBaseConfig	differs	gives up a lock and frees its record when nobody holds it; the lock goes with its handle
+LockImpl.6	ServicesBaseConfig	match	which modes go together: share with share, exclusive with none: lockable (11.2's four modes are the implicit ones, kept to open, read, change and delete; implicit)
+LockImpl.8	ServicesBaseConfig	differs	frees a lock's record; none in Drongo
+LockImpl.3	ServicesBaseConfig	differs	the bucket a file hashes to; handles are looked through in one map
+LockImpl.2	ServicesBaseConfig	differs	takes a lock or waits up to the control's timeout for it, then gives up; lockable answers at once. SDS sleeps 3 seconds and tries again, which holds a server process; not copied
+LockImpl.11	ServicesBaseConfig	differs	wakes those in the queue who can go on; no queue
+LockImpl.17	ServicesBaseConfig	match	a lock taken as a handle is made: new_handle
+LockImpl.9	ServicesBaseConfig	differs	takes a lock on a file found by its ID, making the record; new_handle checks lockable
+LockImpl.18	ServicesBaseConfig	differs	the caller's own data in a lock's record; the Handle has it
+LockImpl.19	ServicesBaseConfig	differs	the file a lock is on; Handle.node
+LockImpl.10	ServicesBaseConfig	differs	finds a file's lock record; lockable compares nodes
+LockImpl.13	ServicesBaseConfig	differs	makes a lock record; none in Drongo
+LockImpl.12	ServicesBaseConfig	differs	puts a waiter at the end of the queue; no queue
+LockImpl.1	ServicesBaseConfig	differs	takes a waiter off a lock's queue; Drongo has no waiters, a lock in the way is AccessError [fileInUse] at once
+LockImpl.0	ServicesBaseConfig	differs	an empty table of 13 hash buckets of locks; Drongo's locks are on its handles (activity State.handles)
+LockImpl.15	ServicesBaseConfig	differs	sets the heap and the size of a user's own data; nothing to set
 NetMgtServiceImplA.0	ServicesBaseConfig	todo	module checked: Courier program 30 v0 export and dispatcher table
 NetMgtServiceImplA.4	ServicesBaseConfig	todo	module checked: Courier program 30 v0 export and dispatcher table
 NetMgtServiceImplA.3	ServicesBaseConfig	todo	module checked: Courier program 30 v0 export and dispatcher table

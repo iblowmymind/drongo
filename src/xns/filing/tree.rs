@@ -18,6 +18,7 @@ use crate::store::Share;
 use std::collections::BTreeMap;
 use std::io;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::UNIX_EPOCH;
 
 /// The directory file each directory keeps its children's attributes in.
@@ -315,6 +316,17 @@ pub fn hashed_id(volume: &str, rel: &Path) -> FileId {
     [0, 0, w(2) | 0x8000, w(1), w(0)]
 }
 
+/// An ID no file has had: a file made where another was (moved away with
+/// its ID, or deleted) is another file, and so is each file of a copy.
+pub fn new_id() -> FileId {
+    static MADE: AtomicU64 = AtomicU64::new(0);
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_nanos());
+    let mut id = hashed_id(&now.to_string(), Path::new(&MADE.fetch_add(1, Ordering::Relaxed).to_string()));
+    // Apart from every ID taken from a place.
+    id[1] = 1;
+    id
+}
+
 /// What a drawer of a server's volumes is known by while the service runs.
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct Known {
@@ -322,6 +334,13 @@ struct Known {
     /// volume is off-line, when nothing finds it.
     id: Option<i64>,
     first_name: String,
+}
+
+/// Which IDs [`Tree::keep_ids`] gives.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Ids {
+    New,
+    Same,
 }
 
 /// The tree: the drawers' folders.
@@ -564,6 +583,30 @@ impl Tree {
                 hashed_id(drawer.unwrap_or(""), rel)
             }
         }
+    }
+
+    /// Give everything under `dir` IDs that stay its own: new ones to the
+    /// files of a copy, and to those about to move with it the ones they
+    /// have, where these came from their place.
+    pub fn keep_ids(&self, dir: &Node, ids: Ids) -> io::Result<()> {
+        let mut stack = vec![dir.clone()];
+        while let Some(d) = stack.pop() {
+            let mut side = self.sidecar(&d);
+            for c in self.children(&d) {
+                let Some(n) = self.child_node(&d, &c.host) else { continue };
+                let meta = side.entry(c.host).or_default();
+                meta.id = Some(match (ids, meta.id) {
+                    (Ids::New, _) => new_id(),
+                    (Ids::Same, Some(id)) => id,
+                    (Ids::Same, None) => self.first_id(&n),
+                });
+                if c.is_dir {
+                    stack.push(n);
+                }
+            }
+            self.write_sidecar(&d, &side)?;
+        }
+        Ok(())
     }
 
     /// The children of a directory, in host name order.
