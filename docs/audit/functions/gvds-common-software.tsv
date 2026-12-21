@@ -367,64 +367,64 @@ MSExtInterfaceImpl.Confirm#2	sds14,sds12~	todo	module read: SDS Mail Service com
 MSExtInterfaceImpl.Cleanup	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
 MSExtInterfaceImpl.MakeName	sds14	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
 MSExtInterfaceImpl.FreeName	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.AddCommands	sds14	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.AddMailboxes	sds14	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
+MSExtInterfaceImpl.AddCommands	sds14	fixed	src/exec/ms.rs, worded as Services 11.2
+MSExtInterfaceImpl.AddMailboxes	sds14	fixed	src/exec/ms.rs, worded as Services 11.2
 MSExtInterfaceImpl.Cleanup#2	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.Create	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.MailboxMoved	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.PutMessageMoving	sds14	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.IsAdmin	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.VerifyPrimary	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.VerifySecondary	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
+MSExtInterfaceImpl.Create	sds14,sds12~	fixed	src/exec/ms.rs, worded as Services 11.2
+MSExtInterfaceImpl.MailboxMoved	sds14,sds12~	fixed	src/exec/ms.rs, worded as Services 11.2
+MSExtInterfaceImpl.PutMessageMoving	sds14	fixed	src/exec/ms.rs, worded as Services 11.2
+MSExtInterfaceImpl.IsAdmin	sds14,sds12~	differs	Drongo does not ask whether the caller administers the other server's domain
+MSExtInterfaceImpl.VerifyPrimary	sds14,sds12~	fixed	src/exec/ms.rs, worded as Services 11.2
+MSExtInterfaceImpl.VerifySecondary	sds14,sds12~	fixed	src/exec/ms.rs, worded as Services 11.2
 MSExtInterfaceImpl.processor#2	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
 MSExtInterfaceImpl.verify#2	sds14	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.GetDefaultMailboxes	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.DeleteMailboxes	sds14	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.ConfirmProc	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
+MSExtInterfaceImpl.GetDefaultMailboxes	sds14,sds12~	fixed	src/exec/ms.rs, worded as Services 11.2
+MSExtInterfaceImpl.DeleteMailboxes	sds14	fixed	src/exec/ms.rs, worded as Services 11.2
+MSExtInterfaceImpl.ConfirmProc	sds14,sds12~	fixed	src/exec/ms.rs, worded as Services 11.2
 MSExtInterfaceImpl.Cleanup#3	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.CheckDeletable	sds14	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.DeletePri	sds14,sds12	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.DeleteSec	sds14,sds12	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
+MSExtInterfaceImpl.CheckDeletable	sds14	fixed	src/exec/ms.rs, worded as Services 11.2
+MSExtInterfaceImpl.DeletePri	sds14,sds12	fixed	src/exec/ms.rs, worded as Services 11.2
+MSExtInterfaceImpl.DeleteSec	sds14,sds12	fixed	src/exec/ms.rs, worded as Services 11.2
 MSExtInterfaceImpl.processor#3	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
 MSExtInterfaceImpl.verify#3	sds14	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.DeleteMailboxesInternal	sds14	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
+MSExtInterfaceImpl.DeleteMailboxesInternal	sds14	fixed	src/exec/ms.rs, worded as Services 11.2
 MSExtInterfaceImpl.Cleanup#4	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.ListMailboxes	sds14	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
+MSExtInterfaceImpl.ListMailboxes	sds14	fixed	src/exec/ms.rs, worded as Services 11.2
 MSExtInterfaceImpl.Cleanup#5	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.EachMbox	sds14	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
+MSExtInterfaceImpl.EachMbox	sds14	fixed	src/exec/ms.rs, worded as Services 11.2
 MSExtInterfaceImpl.processor#4	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
 MSExtInterfaceImpl.verify#4	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
 MSExtInterfaceImpl.Cleanup#6	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
 MSExtInterfaceImpl.confirm	sds14,sds12	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.ShowDelays	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.WriteDelays	sds14	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.ShowMessageLengths	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.WriteMessageLengths	sds14	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.ShowOtherServers	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.ServerStatus	sds14	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.ShowProtocolUsage	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.WritePolicyControl	sds14	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.ShowHistory	sds14	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.ShowStorageProc	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.WriteStatistic	sds14	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.ShowSessionActivity	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.CallBack	sds14	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.ShowStatus	sds14	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.Write	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.WriteCurrent	sds14	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.WriteMailboxes	sds14	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.EachMailbox#2	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
+MSExtInterfaceImpl.ShowDelays	sds14,sds12~	match	src/exec/ms.rs, src/mail/stats.rs
+MSExtInterfaceImpl.WriteDelays	sds14	match	src/exec/ms.rs, src/mail/stats.rs
+MSExtInterfaceImpl.ShowMessageLengths	sds14,sds12~	match	src/exec/ms.rs, src/mail/stats.rs
+MSExtInterfaceImpl.WriteMessageLengths	sds14	match	src/exec/ms.rs, src/mail/stats.rs
+MSExtInterfaceImpl.ShowOtherServers	sds14,sds12~	fixed	src/exec/ms.rs, worded as Services 11.2
+MSExtInterfaceImpl.ServerStatus	sds14	match	src/exec/ms.rs, src/mail/stats.rs
+MSExtInterfaceImpl.ShowProtocolUsage	sds14,sds12~	fixed	src/exec/ms.rs, worded as Services 11.2
+MSExtInterfaceImpl.WritePolicyControl	sds14	fixed	src/exec/ms.rs, worded as Services 11.2
+MSExtInterfaceImpl.ShowHistory	sds14	fixed	src/exec/ms.rs, worded as Services 11.2
+MSExtInterfaceImpl.ShowStorageProc	sds14,sds12~	fixed	src/exec/ms.rs, worded as Services 11.2
+MSExtInterfaceImpl.WriteStatistic	sds14	fixed	src/exec/ms.rs, worded as Services 11.2
+MSExtInterfaceImpl.ShowSessionActivity	sds14,sds12~	fixed	src/exec/ms.rs, worded as Services 11.2
+MSExtInterfaceImpl.CallBack	sds14	fixed	src/exec/ms.rs, worded as Services 11.2
+MSExtInterfaceImpl.ShowStatus	sds14	fixed	src/exec/ms.rs, worded as Services 11.2
+MSExtInterfaceImpl.Write	sds14,sds12~	match	src/exec/ms.rs, src/mail/stats.rs
+MSExtInterfaceImpl.WriteCurrent	sds14	match	src/exec/ms.rs, src/mail/stats.rs
+MSExtInterfaceImpl.WriteMailboxes	sds14	fixed	src/exec/ms.rs, worded as Services 11.2
+MSExtInterfaceImpl.EachMailbox#2	sds14,sds12~	fixed	src/exec/ms.rs, worded as Services 11.2
 MSExtInterfaceImpl.WhereToSendMessages	sds14	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
 MSExtInterfaceImpl.ExpandMsg	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.GetDistinguishedName	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.GetPattern	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.LookupCHProp	sds14	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.IsAUserMailbox	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
+MSExtInterfaceImpl.GetDistinguishedName	sds14,sds12~	match	src/exec/ms.rs, src/mail/stats.rs
+MSExtInterfaceImpl.GetPattern	sds14,sds12~	fixed	src/exec/ms.rs, worded as Services 11.2
+MSExtInterfaceImpl.LookupCHProp	sds14	match	src/exec/ms.rs, src/mail/stats.rs
+MSExtInterfaceImpl.IsAUserMailbox	sds14,sds12~	match	src/exec/ms.rs, src/mail/stats.rs
 MSExtInterfaceImpl.IsAFileService	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
 MSExtInterfaceImpl.IsADLMailbox	sds14	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.IsAMailService	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.HasWildcard	sds14	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.IsPattern	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
+MSExtInterfaceImpl.IsAMailService	sds14,sds12~	match	src/exec/ms.rs, src/mail/stats.rs
+MSExtInterfaceImpl.HasWildcard	sds14	fixed	src/exec/ms.rs, worded as Services 11.2
+MSExtInterfaceImpl.IsPattern	sds14,sds12~	fixed	src/exec/ms.rs, worded as Services 11.2
 MSExtInterfaceImpl.InSAMode	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
 MSExtInterfaceImpl.IsStartedAndUserLoggedOn	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
 MSExtInterfaceImpl.InSAModeAndStarted	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
@@ -432,14 +432,14 @@ MSExtInterfaceImpl.InSAModeAndStopped	sds14,sds12~	todo	module read: SDS Mail Se
 MSExtInterfaceImpl.InSAModeStoppedAndNonNormal	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
 MSExtInterfaceImpl.InSAModeAndNotShutdown	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
 MSExtInterfaceImpl.IsUserLoggedOn	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.LongPercent	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.ProtocolOpToString	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
+MSExtInterfaceImpl.LongPercent	sds14,sds12~	match	src/exec/ms.rs, src/mail/stats.rs
+MSExtInterfaceImpl.ProtocolOpToString	sds14,sds12~	fixed	src/exec/ms.rs, worded as Services 11.2
 MSExtInterfaceImpl.PutExpanded	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
 MSExtInterfaceImpl.PutExpandedInCmd	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.PutStorageStatus	sds14	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.PutUptime	sds14	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.ReadPolicyControl	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.ResolveAlias	sds14	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
+MSExtInterfaceImpl.PutStorageStatus	sds14	fixed	src/exec/ms.rs, worded as Services 11.2
+MSExtInterfaceImpl.PutUptime	sds14	match	src/exec/ms.rs, src/mail/stats.rs
+MSExtInterfaceImpl.ReadPolicyControl	sds14,sds12~	match	src/exec/ms.rs, src/mail/stats.rs
+MSExtInterfaceImpl.ResolveAlias	sds14	match	src/exec/ms.rs, src/mail/stats.rs
 MSHeapScavenger.MSHeapScavenger	sds14,sds12~	todo	module n/a: Mail Service heap file repair
 MSHeapScavenger.OpenAndCheckLocalFiles	sds14,sds12~	todo	module n/a: Mail Service heap file repair
 MSHeapScavenger.CreateDataStructure1	sds14	todo	module n/a: Mail Service heap file repair
@@ -678,21 +678,21 @@ MSStatsImpl.ReadDelays	sds14,sds12~	todo	module checked: delay and message-lengt
 MSStatsImpl.ReadMessageLengths	sds14	todo	module checked: delay and message-length statistics (src/mail/stats.rs)
 MSStatsImpl.LongPercent	sds14	todo	module checked: delay and message-length statistics (src/mail/stats.rs)
 MSStatsImpl.RegisterExtraStats	sds14	todo	module checked: delay and message-length statistics (src/mail/stats.rs)
-MSCommandExtrasImpl.MSCommandExtrasImpl	sds14,sds12~	todo	module read: Set/Show Parameters: read-mail wait, 300-3000, 1-500, 1-7, 1-4 (meanings in external texts); not in Drongo
-MSCommandExtrasImpl.SetParameterCommand	sds14	todo	module read: Set/Show Parameters: read-mail wait, 300-3000, 1-500, 1-7, 1-4 (meanings in external texts); not in Drongo
-MSCommandExtrasImpl.processor1	sds14	todo	module read: Set/Show Parameters: read-mail wait, 300-3000, 1-500, 1-7, 1-4 (meanings in external texts); not in Drongo
-MSCommandExtrasImpl.processor2	sds14	todo	module read: Set/Show Parameters: read-mail wait, 300-3000, 1-500, 1-7, 1-4 (meanings in external texts); not in Drongo
-MSCommandExtrasImpl.processor3	sds14	todo	module read: Set/Show Parameters: read-mail wait, 300-3000, 1-500, 1-7, 1-4 (meanings in external texts); not in Drongo
-MSCommandExtrasImpl.processor4	sds14	todo	module read: Set/Show Parameters: read-mail wait, 300-3000, 1-500, 1-7, 1-4 (meanings in external texts); not in Drongo
-MSCommandExtrasImpl.processor5	sds14	todo	module read: Set/Show Parameters: read-mail wait, 300-3000, 1-500, 1-7, 1-4 (meanings in external texts); not in Drongo
-MSCommandExtrasImpl.ShowParameterCommand	sds14	todo	module read: Set/Show Parameters: read-mail wait, 300-3000, 1-500, 1-7, 1-4 (meanings in external texts); not in Drongo
-MSCommandExtrasImpl.EmptyString	sds14,sds12~	todo	module read: Set/Show Parameters: read-mail wait, 300-3000, 1-500, 1-7, 1-4 (meanings in external texts); not in Drongo
-MSCommandExtrasImpl.EmptyXName	sds14,sds12	todo	module read: Set/Show Parameters: read-mail wait, 300-3000, 1-500, 1-7, 1-4 (meanings in external texts); not in Drongo
-MSCommandExtrasImpl.NullPerdicate	sds14,sds12	todo	module read: Set/Show Parameters: read-mail wait, 300-3000, 1-500, 1-7, 1-4 (meanings in external texts); not in Drongo
-MSCommandExtrasImpl.NotPerdicate	sds14,sds12	todo	module read: Set/Show Parameters: read-mail wait, 300-3000, 1-500, 1-7, 1-4 (meanings in external texts); not in Drongo
-MSCommandExtrasImpl.SetParameterCommandPredicate	sds14,sds12~	todo	module read: Set/Show Parameters: read-mail wait, 300-3000, 1-500, 1-7, 1-4 (meanings in external texts); not in Drongo
-MSCommandExtrasImpl.ShowParameterCommandPredicate	sds14,sds12~	todo	module read: Set/Show Parameters: read-mail wait, 300-3000, 1-500, 1-7, 1-4 (meanings in external texts); not in Drongo
-MSCommandExtrasImpl.StartTrap	sds14,sds12	todo	module read: Set/Show Parameters: read-mail wait, 300-3000, 1-500, 1-7, 1-4 (meanings in external texts); not in Drongo
+MSCommandExtrasImpl.MSCommandExtrasImpl	sds14,sds12~	differs	SDS 14's Set/Show Parameters, not in Services 11.2's Executive
+MSCommandExtrasImpl.SetParameterCommand	sds14	differs	SDS 14's Set/Show Parameters, not in Services 11.2's Executive
+MSCommandExtrasImpl.processor1	sds14	differs	SDS 14's Set/Show Parameters, not in Services 11.2's Executive
+MSCommandExtrasImpl.processor2	sds14	differs	SDS 14's Set/Show Parameters, not in Services 11.2's Executive
+MSCommandExtrasImpl.processor3	sds14	differs	SDS 14's Set/Show Parameters, not in Services 11.2's Executive
+MSCommandExtrasImpl.processor4	sds14	differs	SDS 14's Set/Show Parameters, not in Services 11.2's Executive
+MSCommandExtrasImpl.processor5	sds14	differs	SDS 14's Set/Show Parameters, not in Services 11.2's Executive
+MSCommandExtrasImpl.ShowParameterCommand	sds14	differs	SDS 14's Set/Show Parameters, not in Services 11.2's Executive
+MSCommandExtrasImpl.EmptyString	sds14,sds12~	differs	SDS 14's Set/Show Parameters, not in Services 11.2's Executive
+MSCommandExtrasImpl.EmptyXName	sds14,sds12	differs	SDS 14's Set/Show Parameters, not in Services 11.2's Executive
+MSCommandExtrasImpl.NullPerdicate	sds14,sds12	differs	SDS 14's Set/Show Parameters, not in Services 11.2's Executive
+MSCommandExtrasImpl.NotPerdicate	sds14,sds12	differs	SDS 14's Set/Show Parameters, not in Services 11.2's Executive
+MSCommandExtrasImpl.SetParameterCommandPredicate	sds14,sds12~	differs	SDS 14's Set/Show Parameters, not in Services 11.2's Executive
+MSCommandExtrasImpl.ShowParameterCommandPredicate	sds14,sds12~	differs	SDS 14's Set/Show Parameters, not in Services 11.2's Executive
+MSCommandExtrasImpl.StartTrap	sds14,sds12	differs	SDS 14's Set/Show Parameters, not in Services 11.2's Executive
 MSHelpImpl.MSHelpImpl	sds14,sds12	todo	module read: help for the 21 SDS Mail Service commands (texts external)
 MSHelpImpl.HelpMsgToString	sds14,sds12~	todo	module read: help for the 21 SDS Mail Service commands (texts external)
 MSHelpImpl.StartMS	sds14,sds12~	todo	module read: help for the 21 SDS Mail Service commands (texts external)
@@ -717,141 +717,141 @@ MSHelpImpl.Shutdown	sds14,sds12~	todo	module read: help for the 21 SDS Mail Serv
 MSHelpImpl.ChangeParametersCmd	sds14,sds12~	todo	module read: help for the 21 SDS Mail Service commands (texts external)
 MSHelpImpl.ShowParametersCmd	sds14,sds12~	todo	module read: help for the 21 SDS Mail Service commands (texts external)
 SharedKeysKeysImpl.SharedKeysKeysImpl	sds14,sds12	todo	module n/a: shared keys holder
-MailboxImpl.MailboxImpl	sds14,sds12~	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.RestartFile	sds14	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.RestartMailbox	sds14	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.FinishCompaction	sds14	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.RemoveDupEntry	sds14	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.RestoreFile	sds14	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.NewPage	sds14	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.NextEntry	sds14	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.FlushPage	sds14,sds12~	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.CreateHandle	sds14	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.MakeLeaderPage	sds14	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.DestroyHandle	sds14,sds12~	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.ReapMailbox	sds14,sds12~	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.EnumProc	sds14,sds12~	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.CheckOut	sds14,sds12~	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.CheckIn	sds14,sds12~	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.CheckInInternal	sds14,sds12~	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.Kill	sds14,sds12~	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.Purge	sds14,sds12~	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.GetStats	sds14	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.GetName	sds14,sds12	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.GetSize	sds14,sds12~	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.EachMsg	sds14	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.OldToNewIndex	sds14,sds12~	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.OldToNewIndexInternal	sds14	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.Delete	sds14,sds12~	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.DeleteInternal	sds14,sds12~	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.ZapOneNode	sds14,sds12~	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.EachMessage	sds14,sds12~	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.GetMessage	sds14,sds12~	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.QuickGetEntry	sds14	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.SetBodyPartsStatus	sds14	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.SetStatus	sds14,sds12~	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.SetStatusInternal	sds14	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.EachMessage#2	sds14,sds12~	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.SetBigStatus	sds14	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.Cleanup	sds14,sds12~	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.SetSmallStatus	sds14	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.GetOldStatus	sds14	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.SetOldStatus	sds14	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.Compactor	sds14	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.FlushToPage	sds14	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.EnumerateNodes	sds14	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.Enumerate	sds14,sds12~	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.MergeNodes	sds14	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.EnumerateOld	sds14,sds12~	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.MergeNodes#2	sds14,sds12~	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.EnumerateWithOldStatus	sds14,sds12~	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.MergeNodes#3	sds14	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.AddMessage	sds14	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.AddMessageInternal	sds14	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.WriteSmallRoot	sds14	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.WriteExtension	sds14,sds12~	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.WriteLargeRoot	sds14	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.MakeStatus	sds14	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.GetMailboxPage	sds14	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.MakeMap	sds14	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.RebuildMap	sds14	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.PruneMap	sds14	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.ExtendRestartMap	sds14	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.ExtendPageMap	sds14	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.AddToMap	sds14	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.EnumerateMap	sds14	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.FreeMap	sds14,sds12~	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.IndexToMapPage	sds14	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.OpenMailboxFile	sds14	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.CloseMailboxFile	sds14,sds12~	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.FreeMailboxPage	sds14,sds12~	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.PoisonPage	sds14,sds12~	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.AllocatePage	sds14,sds12~	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.AllocatePageInternal	sds14	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.ClaimPage	sds14,sds12~	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.ClaimPageInternal	sds14,sds12~	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.DeallocatePage	sds14,sds12~	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.DeallocatePageInternal	sds14,sds12~	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.GetPage	sds14,sds12~	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.CommitPage	sds14,sds12~	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxImpl.ReleasePage	sds14,sds12~	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
-MailboxMgrImpl.MailboxMgrImpl	sds14,sds12~	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.Restart	sds14	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.FindMailbox	sds14,sds12~	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.GetValue	sds14	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.BackupMailboxes	sds14,sds12~	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.BackupMailbox	sds14	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.NoteMsg	sds14	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.RestoreMailboxes	sds14	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.NextMbxProc	sds14,sds12~	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.CreateMailbox	sds14	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.RemoteCreateMailbox	sds14,sds12~	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.CheckMailboxName	sds14,sds12~	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.DestroyMailbox	sds14	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.ListMailboxes	sds14,sds12~	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.ShowUser	sds14,sds12~	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.HereIsHandle	sds14,sds12~	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.LookupMailbox	sds14,sds12~	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.TakeThisOne	sds14,sds12~	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.ValidateMailbox	sds14	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.IsAnOldCoresidentCH	sds14,sds12~	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.ActOnACL	sds14	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.EnumerateACL	sds14,sds12	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.IncDulicateSuppression	sds14	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.SizeDuplicateMapPerMbx	sds14	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.BuildHash	sds14,sds12~	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.HashIt	sds14,sds12~	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.DoHash	sds14	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.Instantiate	sds14	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.TakeThisOne#2	sds14,sds12~	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.CompareName	sds14,sds12~	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.AntiEntropyProcess	sds14	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.Check	sds14,sds12~	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.DeleteIt	sds14,sds12~	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.DaemonProcess	sds14,sds12~	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.EnumerateHandles	sds14,sds12~	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.TakeThemAll	sds14,sds12~	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.Reaper	sds14,sds12~	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.Confirm	sds14	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.LogMailboxChange	sds14,sds12~	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.SendMailboxUpdate	sds14,sds12~	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.WriteIt	sds14,sds12~	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.WatchForUpdates	sds14,sds12~	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.HandleUpdate	sds14	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.RQDequeue	sds14,sds12~	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.RQEnqueue	sds14	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.RQFetch	sds14,sds12~	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.DescribeHeader	sds14,sds12~	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.DescribeMbxRep	sds14,sds12~	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.DescribeArray	sds14	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.DescribeMsgRep	sds14,sds12~	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.DescribeArray#2	sds14	todo	module checked: ActOnACL: owner, alias, group members
-MailboxMgrImpl.DescribeMSMessage	sds14	todo	module checked: ActOnACL: owner, alias, group members
-MSBackDoorImpl.MSBackDoorImpl	sds14,sds12~	todo	module read: internal PostMail/ReadMail for the server's own mail (CH mailer)
-MSBackDoorImpl.PostMail	sds14	todo	module read: internal PostMail/ReadMail for the server's own mail (CH mailer)
-MSBackDoorImpl.NoteRecps	sds14	todo	module read: internal PostMail/ReadMail for the server's own mail (CH mailer)
-MSBackDoorImpl.ReadMail	sds14	todo	module read: internal PostMail/ReadMail for the server's own mail (CH mailer)
-MSBackDoorImpl.EnumProc	sds14	todo	module read: internal PostMail/ReadMail for the server's own mail (CH mailer)
+MailboxImpl.MailboxImpl	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.RestartFile	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.RestartMailbox	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.FinishCompaction	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.RemoveDupEntry	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.RestoreFile	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.NewPage	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.NextEntry	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.FlushPage	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.CreateHandle	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.MakeLeaderPage	sds14	fixed	src/mail.rs, src/xns/mail.rs
+MailboxImpl.DestroyHandle	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.ReapMailbox	sds14,sds12~	fixed	src/mail.rs, src/xns/mail.rs
+MailboxImpl.EnumProc	sds14,sds12~	fixed	src/mail.rs, src/xns/mail.rs
+MailboxImpl.CheckOut	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.CheckIn	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.CheckInInternal	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.Kill	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.Purge	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.GetStats	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.GetName	sds14,sds12	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.GetSize	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.EachMsg	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.OldToNewIndex	sds14,sds12~	fixed	src/mail.rs, src/xns/mail.rs
+MailboxImpl.OldToNewIndexInternal	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.Delete	sds14,sds12~	fixed	src/mail.rs, src/xns/mail.rs
+MailboxImpl.DeleteInternal	sds14,sds12~	fixed	src/mail.rs, src/xns/mail.rs
+MailboxImpl.ZapOneNode	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.EachMessage	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.GetMessage	sds14,sds12~	fixed	src/mail.rs, src/xns/mail.rs
+MailboxImpl.QuickGetEntry	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.SetBodyPartsStatus	sds14	fixed	src/mail.rs, src/xns/mail.rs
+MailboxImpl.SetStatus	sds14,sds12~	fixed	src/mail.rs, src/xns/mail.rs
+MailboxImpl.SetStatusInternal	sds14	fixed	src/mail.rs, src/xns/mail.rs
+MailboxImpl.EachMessage#2	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.SetBigStatus	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.Cleanup	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.SetSmallStatus	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.GetOldStatus	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.SetOldStatus	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.Compactor	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.FlushToPage	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.EnumerateNodes	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.Enumerate	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.MergeNodes	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.EnumerateOld	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.MergeNodes#2	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.EnumerateWithOldStatus	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.MergeNodes#3	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.AddMessage	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.AddMessageInternal	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.WriteSmallRoot	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.WriteExtension	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.WriteLargeRoot	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.MakeStatus	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.GetMailboxPage	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.MakeMap	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.RebuildMap	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.PruneMap	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.ExtendRestartMap	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.ExtendPageMap	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.AddToMap	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.EnumerateMap	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.FreeMap	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.IndexToMapPage	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.OpenMailboxFile	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.CloseMailboxFile	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.FreeMailboxPage	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.PoisonPage	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.AllocatePage	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.AllocatePageInternal	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.ClaimPage	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.ClaimPageInternal	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.DeallocatePage	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.DeallocatePageInternal	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.GetPage	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.CommitPage	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxImpl.ReleasePage	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
+MailboxMgrImpl.MailboxMgrImpl	sds14,sds12~	match	src/mail.rs, src/xns/mail.rs: finding, naming, backing up and access to a mailbox; its own table, queue and stable storage are SQLite here
+MailboxMgrImpl.Restart	sds14	match	src/mail.rs, src/xns/mail.rs: finding, naming, backing up and access to a mailbox; its own table, queue and stable storage are SQLite here
+MailboxMgrImpl.FindMailbox	sds14,sds12~	match	src/mail.rs, src/xns/mail.rs: finding, naming, backing up and access to a mailbox; its own table, queue and stable storage are SQLite here
+MailboxMgrImpl.GetValue	sds14	match	src/mail.rs, src/xns/mail.rs: finding, naming, backing up and access to a mailbox; its own table, queue and stable storage are SQLite here
+MailboxMgrImpl.BackupMailboxes	sds14,sds12~	match	src/mail.rs, src/xns/mail.rs: finding, naming, backing up and access to a mailbox; its own table, queue and stable storage are SQLite here
+MailboxMgrImpl.BackupMailbox	sds14	match	src/mail.rs, src/xns/mail.rs: finding, naming, backing up and access to a mailbox; its own table, queue and stable storage are SQLite here
+MailboxMgrImpl.NoteMsg	sds14	match	src/mail.rs, src/xns/mail.rs: finding, naming, backing up and access to a mailbox; its own table, queue and stable storage are SQLite here
+MailboxMgrImpl.RestoreMailboxes	sds14	match	src/mail.rs, src/xns/mail.rs: finding, naming, backing up and access to a mailbox; its own table, queue and stable storage are SQLite here
+MailboxMgrImpl.NextMbxProc	sds14,sds12~	match	src/mail.rs, src/xns/mail.rs: finding, naming, backing up and access to a mailbox; its own table, queue and stable storage are SQLite here
+MailboxMgrImpl.CreateMailbox	sds14	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
+MailboxMgrImpl.RemoteCreateMailbox	sds14,sds12~	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
+MailboxMgrImpl.CheckMailboxName	sds14,sds12~	match	src/mail.rs, src/xns/mail.rs: finding, naming, backing up and access to a mailbox; its own table, queue and stable storage are SQLite here
+MailboxMgrImpl.DestroyMailbox	sds14	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
+MailboxMgrImpl.ListMailboxes	sds14,sds12~	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
+MailboxMgrImpl.ShowUser	sds14,sds12~	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
+MailboxMgrImpl.HereIsHandle	sds14,sds12~	match	src/mail.rs, src/xns/mail.rs: finding, naming, backing up and access to a mailbox; its own table, queue and stable storage are SQLite here
+MailboxMgrImpl.LookupMailbox	sds14,sds12~	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
+MailboxMgrImpl.TakeThisOne	sds14,sds12~	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
+MailboxMgrImpl.ValidateMailbox	sds14	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
+MailboxMgrImpl.IsAnOldCoresidentCH	sds14,sds12~	match	src/mail.rs, src/xns/mail.rs: finding, naming, backing up and access to a mailbox; its own table, queue and stable storage are SQLite here
+MailboxMgrImpl.ActOnACL	sds14	match	src/mail.rs, src/xns/mail.rs: finding, naming, backing up and access to a mailbox; its own table, queue and stable storage are SQLite here
+MailboxMgrImpl.EnumerateACL	sds14,sds12	match	src/mail.rs, src/xns/mail.rs: finding, naming, backing up and access to a mailbox; its own table, queue and stable storage are SQLite here
+MailboxMgrImpl.IncDulicateSuppression	sds14	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
+MailboxMgrImpl.SizeDuplicateMapPerMbx	sds14	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
+MailboxMgrImpl.BuildHash	sds14,sds12~	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
+MailboxMgrImpl.HashIt	sds14,sds12~	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
+MailboxMgrImpl.DoHash	sds14	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
+MailboxMgrImpl.Instantiate	sds14	match	src/mail.rs, src/xns/mail.rs: finding, naming, backing up and access to a mailbox; its own table, queue and stable storage are SQLite here
+MailboxMgrImpl.TakeThisOne#2	sds14,sds12~	match	src/mail.rs, src/xns/mail.rs: finding, naming, backing up and access to a mailbox; its own table, queue and stable storage are SQLite here
+MailboxMgrImpl.CompareName	sds14,sds12~	match	src/mail.rs, src/xns/mail.rs: finding, naming, backing up and access to a mailbox; its own table, queue and stable storage are SQLite here
+MailboxMgrImpl.AntiEntropyProcess	sds14	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
+MailboxMgrImpl.Check	sds14,sds12~	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
+MailboxMgrImpl.DeleteIt	sds14,sds12~	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
+MailboxMgrImpl.DaemonProcess	sds14,sds12~	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
+MailboxMgrImpl.EnumerateHandles	sds14,sds12~	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
+MailboxMgrImpl.TakeThemAll	sds14,sds12~	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
+MailboxMgrImpl.Reaper	sds14,sds12~	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
+MailboxMgrImpl.Confirm	sds14	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
+MailboxMgrImpl.LogMailboxChange	sds14,sds12~	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
+MailboxMgrImpl.SendMailboxUpdate	sds14,sds12~	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
+MailboxMgrImpl.WriteIt	sds14,sds12~	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
+MailboxMgrImpl.WatchForUpdates	sds14,sds12~	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
+MailboxMgrImpl.HandleUpdate	sds14	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
+MailboxMgrImpl.RQDequeue	sds14,sds12~	match	src/mail.rs, src/xns/mail.rs: finding, naming, backing up and access to a mailbox; its own table, queue and stable storage are SQLite here
+MailboxMgrImpl.RQEnqueue	sds14	match	src/mail.rs, src/xns/mail.rs: finding, naming, backing up and access to a mailbox; its own table, queue and stable storage are SQLite here
+MailboxMgrImpl.RQFetch	sds14,sds12~	match	src/mail.rs, src/xns/mail.rs: finding, naming, backing up and access to a mailbox; its own table, queue and stable storage are SQLite here
+MailboxMgrImpl.DescribeHeader	sds14,sds12~	match	src/mail.rs, src/xns/mail.rs: finding, naming, backing up and access to a mailbox; its own table, queue and stable storage are SQLite here
+MailboxMgrImpl.DescribeMbxRep	sds14,sds12~	match	src/mail.rs, src/xns/mail.rs: finding, naming, backing up and access to a mailbox; its own table, queue and stable storage are SQLite here
+MailboxMgrImpl.DescribeArray	sds14	match	src/mail.rs, src/xns/mail.rs: finding, naming, backing up and access to a mailbox; its own table, queue and stable storage are SQLite here
+MailboxMgrImpl.DescribeMsgRep	sds14,sds12~	match	src/mail.rs, src/xns/mail.rs: finding, naming, backing up and access to a mailbox; its own table, queue and stable storage are SQLite here
+MailboxMgrImpl.DescribeArray#2	sds14	match	src/mail.rs, src/xns/mail.rs: finding, naming, backing up and access to a mailbox; its own table, queue and stable storage are SQLite here
+MailboxMgrImpl.DescribeMSMessage	sds14	fixed	src/xns/mail/moving.rs, src/mail/registration.rs
+MSBackDoorImpl.MSBackDoorImpl	sds14,sds12~	match	test posting and reading by command; no counterpart needed: src/mail.rs post
+MSBackDoorImpl.PostMail	sds14	match	test posting and reading by command; no counterpart needed: src/mail.rs post
+MSBackDoorImpl.NoteRecps	sds14	match	test posting and reading by command; no counterpart needed: src/mail.rs post
+MSBackDoorImpl.ReadMail	sds14	match	test posting and reading by command; no counterpart needed: src/mail.rs post
+MSBackDoorImpl.EnumProc	sds14	match	test posting and reading by command; no counterpart needed: src/mail.rs post
 MSMessageMgtImpl.MSMessageMgtImpl	sds14,sds12~	match	start-up, transfer buffers and storage freed; Drongo has no need of them
 MSMessageMgtImpl.Init	sds14,sds12~	match	start-up, transfer buffers and storage freed; Drongo has no need of them
 MSMessageMgtImpl.GetBuffer	sds14	match	start-up, transfer buffers and storage freed; Drongo has no need of them
@@ -1098,43 +1098,43 @@ MSSiteCacheInternalImpl.ConfirmRemoval#2	sds14,sds12~	todo	module n/a: site cach
 MSSiteCacheInternalImpl.ScanCache	sds14,sds12~	todo	module n/a: site cache storage (within MSSiteCacheImpl)
 MSSiteCacheInternalImpl.PotentialHitProc	sds14,sds12~	todo	module n/a: site cache storage (within MSSiteCacheImpl)
 MSSiteCacheInternalImpl.StartServerProdder	sds14,sds12~	todo	module n/a: site cache storage (within MSSiteCacheImpl)
-InbasketServerImpl.InbasketServerImpl	sds14,sds12~	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.Dispatcher	sds14,sds12~	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.ExpeditedCheck	sds14,sds12~	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.ExpeditedDispatcher	sds14,sds12~	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.Arguments	sds14,sds12~	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.Results	sds14,sds12~	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.BeginOperation	sds14,sds12~	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.DeserializeLongCardinal	sds14,sds12~	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.Error	sds14	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.Dispatch	sds14	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.GetInbasketCreds	sds14,sds12	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.ChangeMessageStatus	sds14	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.Cleanup	sds14	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.Delete	sds14,sds12~	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.Cleanup#2	sds14	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.RetrieveEnvelope	sds14	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.RetrieveBodyParts	sds14	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.GetBodyParts	sds14	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.ChangeBodyPartsStatus	sds14	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.Logoff	sds14,sds12~	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.Logon	sds14	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.CheckAccessToMailbox	sds14	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.MailCheck	sds14	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.MailPoll	sds14	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.GetSize	sds14	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.SetCurrentData	sds14,sds12~	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.EndSession	sds14,sds12~	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.ExtractVector	sds14	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.FreeVector	sds14,sds12~	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.VerifyTOC	sds14	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.GetPositionPair	sds14	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.ReadPostedTime	sds14,sds12~	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.LookForPostmark	sds14,sds12~	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.ScanEncodedList	sds14,sds12~	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.HereIsAttribute	sds14,sds12~	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.ExportInbasket	sds14,sds12~	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.StartTrap	sds14,sds12~	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
+InbasketServerImpl.InbasketServerImpl	sds14,sds12~	fixed	src/xns/mail.rs; range and index errors, anchor, new until changed; MailPoll/GetSize check credentials on purpose
+InbasketServerImpl.Dispatcher	sds14,sds12~	fixed	src/xns/mail.rs; range and index errors, anchor, new until changed; MailPoll/GetSize check credentials on purpose
+InbasketServerImpl.ExpeditedCheck	sds14,sds12~	fixed	src/xns/mail.rs; range and index errors, anchor, new until changed; MailPoll/GetSize check credentials on purpose
+InbasketServerImpl.ExpeditedDispatcher	sds14,sds12~	fixed	src/xns/mail.rs; range and index errors, anchor, new until changed; MailPoll/GetSize check credentials on purpose
+InbasketServerImpl.Arguments	sds14,sds12~	fixed	src/xns/mail.rs; range and index errors, anchor, new until changed; MailPoll/GetSize check credentials on purpose
+InbasketServerImpl.Results	sds14,sds12~	fixed	src/xns/mail.rs; range and index errors, anchor, new until changed; MailPoll/GetSize check credentials on purpose
+InbasketServerImpl.BeginOperation	sds14,sds12~	fixed	src/xns/mail.rs; range and index errors, anchor, new until changed; MailPoll/GetSize check credentials on purpose
+InbasketServerImpl.DeserializeLongCardinal	sds14,sds12~	fixed	src/xns/mail.rs; range and index errors, anchor, new until changed; MailPoll/GetSize check credentials on purpose
+InbasketServerImpl.Error	sds14	fixed	src/xns/mail.rs; range and index errors, anchor, new until changed; MailPoll/GetSize check credentials on purpose
+InbasketServerImpl.Dispatch	sds14	fixed	src/xns/mail.rs; range and index errors, anchor, new until changed; MailPoll/GetSize check credentials on purpose
+InbasketServerImpl.GetInbasketCreds	sds14,sds12	fixed	src/xns/mail.rs; range and index errors, anchor, new until changed; MailPoll/GetSize check credentials on purpose
+InbasketServerImpl.ChangeMessageStatus	sds14	fixed	src/xns/mail.rs; range and index errors, anchor, new until changed; MailPoll/GetSize check credentials on purpose
+InbasketServerImpl.Cleanup	sds14	fixed	src/xns/mail.rs; range and index errors, anchor, new until changed; MailPoll/GetSize check credentials on purpose
+InbasketServerImpl.Delete	sds14,sds12~	fixed	src/xns/mail.rs; range and index errors, anchor, new until changed; MailPoll/GetSize check credentials on purpose
+InbasketServerImpl.Cleanup#2	sds14	fixed	src/xns/mail.rs; range and index errors, anchor, new until changed; MailPoll/GetSize check credentials on purpose
+InbasketServerImpl.RetrieveEnvelope	sds14	fixed	src/xns/mail.rs; range and index errors, anchor, new until changed; MailPoll/GetSize check credentials on purpose
+InbasketServerImpl.RetrieveBodyParts	sds14	fixed	src/xns/mail.rs; range and index errors, anchor, new until changed; MailPoll/GetSize check credentials on purpose
+InbasketServerImpl.GetBodyParts	sds14	fixed	src/xns/mail.rs; range and index errors, anchor, new until changed; MailPoll/GetSize check credentials on purpose
+InbasketServerImpl.ChangeBodyPartsStatus	sds14	fixed	src/xns/mail.rs; range and index errors, anchor, new until changed; MailPoll/GetSize check credentials on purpose
+InbasketServerImpl.Logoff	sds14,sds12~	fixed	src/xns/mail.rs; range and index errors, anchor, new until changed; MailPoll/GetSize check credentials on purpose
+InbasketServerImpl.Logon	sds14	fixed	src/xns/mail.rs; range and index errors, anchor, new until changed; MailPoll/GetSize check credentials on purpose
+InbasketServerImpl.CheckAccessToMailbox	sds14	fixed	src/xns/mail.rs; range and index errors, anchor, new until changed; MailPoll/GetSize check credentials on purpose
+InbasketServerImpl.MailCheck	sds14	fixed	src/xns/mail.rs; range and index errors, anchor, new until changed; MailPoll/GetSize check credentials on purpose
+InbasketServerImpl.MailPoll	sds14	fixed	src/xns/mail.rs; range and index errors, anchor, new until changed; MailPoll/GetSize check credentials on purpose
+InbasketServerImpl.GetSize	sds14	fixed	src/xns/mail.rs; range and index errors, anchor, new until changed; MailPoll/GetSize check credentials on purpose
+InbasketServerImpl.SetCurrentData	sds14,sds12~	fixed	src/xns/mail.rs; range and index errors, anchor, new until changed; MailPoll/GetSize check credentials on purpose
+InbasketServerImpl.EndSession	sds14,sds12~	fixed	src/xns/mail.rs; range and index errors, anchor, new until changed; MailPoll/GetSize check credentials on purpose
+InbasketServerImpl.ExtractVector	sds14	fixed	src/xns/mail.rs; range and index errors, anchor, new until changed; MailPoll/GetSize check credentials on purpose
+InbasketServerImpl.FreeVector	sds14,sds12~	fixed	src/xns/mail.rs; range and index errors, anchor, new until changed; MailPoll/GetSize check credentials on purpose
+InbasketServerImpl.VerifyTOC	sds14	fixed	src/xns/mail.rs; range and index errors, anchor, new until changed; MailPoll/GetSize check credentials on purpose
+InbasketServerImpl.GetPositionPair	sds14	fixed	src/xns/mail.rs; range and index errors, anchor, new until changed; MailPoll/GetSize check credentials on purpose
+InbasketServerImpl.ReadPostedTime	sds14,sds12~	fixed	src/xns/mail.rs; range and index errors, anchor, new until changed; MailPoll/GetSize check credentials on purpose
+InbasketServerImpl.LookForPostmark	sds14,sds12~	fixed	src/xns/mail.rs; range and index errors, anchor, new until changed; MailPoll/GetSize check credentials on purpose
+InbasketServerImpl.ScanEncodedList	sds14,sds12~	fixed	src/xns/mail.rs; range and index errors, anchor, new until changed; MailPoll/GetSize check credentials on purpose
+InbasketServerImpl.HereIsAttribute	sds14,sds12~	fixed	src/xns/mail.rs; range and index errors, anchor, new until changed; MailPoll/GetSize check credentials on purpose
+InbasketServerImpl.ExportInbasket	sds14,sds12~	fixed	src/xns/mail.rs; range and index errors, anchor, new until changed; MailPoll/GetSize check credentials on purpose
+InbasketServerImpl.StartTrap	sds14,sds12~	fixed	src/xns/mail.rs; range and index errors, anchor, new until changed; MailPoll/GetSize check credentials on purpose
 MailServerDispatcherImpl.MailServerDispatcherImpl	sds14,sds12~	todo	module read: exports MailTransport 4-5 and Inbasket 1-2 (see Mail Service)
 MailServerDispatcherImpl.InitProtocols	sds14,sds12~	todo	module read: exports MailTransport 4-5 and Inbasket 1-2 (see Mail Service)
 MailServerDispatcherImpl.RegisterProtocolExporter	sds14,sds12~	todo	module read: exports MailTransport 4-5 and Inbasket 1-2 (see Mail Service)
@@ -1220,13 +1220,13 @@ MSInterserverImpl.ExportMSInterServer	sds14,sds12~	todo	module read: program 126
 MSInterserverImpl.GetValue	sds14	todo	module read: program 126 v3 (see Courier programs, 126)
 MSInterserverImpl.StartTrap	sds14	todo	module read: program 126 v3 (see Courier programs, 126)
 MSInterserverImpl.ValidProcedureNumber	sds14	todo	module read: program 126 v3 (see Courier programs, 126)
-MSInterserverCourierImpl.MSInterserverCourierImpl	sds14,sds12	todo	module read: program 126 descriptions (see Courier programs, 126)
-MSInterserverCourierImpl.DescribeArguments	sds14	todo	module read: program 126 descriptions (see Courier programs, 126)
-MSInterserverCourierImpl.DescribeResults	sds14,sds12	todo	module read: program 126 descriptions (see Courier programs, 126)
-MSInterserverCourierImpl.DescribeQueryUpArgs	sds14,sds12~	todo	module read: program 126 descriptions (see Courier programs, 126)
-MSInterserverCourierImpl.DescribeForwardArgs	sds14,sds12~	todo	module read: program 126 descriptions (see Courier programs, 126)
-MSInterserverCourierImpl.DescribeSLInfo	sds14,sds12~	todo	module read: program 126 descriptions (see Courier programs, 126)
-MSInterserverCourierImpl.DescribeRemoteCreateArgs	sds14,sds12~	todo	module read: program 126 descriptions (see Courier programs, 126)
+MSInterserverCourierImpl.MSInterserverCourierImpl	sds14,sds12	match	descriptions of program 126 arguments and results
+MSInterserverCourierImpl.DescribeArguments	sds14	match	descriptions of program 126 arguments and results
+MSInterserverCourierImpl.DescribeResults	sds14,sds12	match	descriptions of program 126 arguments and results
+MSInterserverCourierImpl.DescribeQueryUpArgs	sds14,sds12~	match	descriptions of program 126 arguments and results
+MSInterserverCourierImpl.DescribeForwardArgs	sds14,sds12~	match	descriptions of program 126 arguments and results
+MSInterserverCourierImpl.DescribeSLInfo	sds14,sds12~	match	descriptions of program 126 arguments and results
+MSInterserverCourierImpl.DescribeRemoteCreateArgs	sds14,sds12~	match	descriptions of program 126 arguments and results
 InbasketOldCourierImpl.InbasketOldCourierImpl	sds14,sds12	todo	module checked: Inbasket 1 layouts, List stream
 InbasketOldCourierImpl.GetError	sds14	todo	module checked: Inbasket 1 layouts, List stream
 InbasketOldCourierImpl.LookupProcedure	sds14	todo	module checked: Inbasket 1 layouts, List stream
@@ -2378,9 +2378,9 @@ MSStatsImpl.NoteDelay@sds12	sds12	todo	module checked: delay and message-length 
 MSStatsImpl.NoteMessageLength@sds12	sds12	todo	module checked: delay and message-length statistics (src/mail/stats.rs)
 MSStatsImpl.ReadMessageLengths@sds12	sds12	todo	module checked: delay and message-length statistics (src/mail/stats.rs)
 MSStatsImpl.LongPercent@sds12	sds12	todo	module checked: delay and message-length statistics (src/mail/stats.rs)
-MSCommandExtrasImpl.SetPendingQTimeout	sds12	todo	module read: Set/Show Parameters: read-mail wait, 300-3000, 1-500, 1-7, 1-4 (meanings in external texts); not in Drongo
-MSCommandExtrasImpl.processor	sds12	todo	module read: Set/Show Parameters: read-mail wait, 300-3000, 1-500, 1-7, 1-4 (meanings in external texts); not in Drongo
-MSCommandExtrasImpl.ShowPendingQTimeout	sds12	todo	module read: Set/Show Parameters: read-mail wait, 300-3000, 1-500, 1-7, 1-4 (meanings in external texts); not in Drongo
+MSCommandExtrasImpl.SetPendingQTimeout	sds12	differs	SDS 14's Set/Show Parameters, not in Services 11.2's Executive
+MSCommandExtrasImpl.processor	sds12	differs	SDS 14's Set/Show Parameters, not in Services 11.2's Executive
+MSCommandExtrasImpl.ShowPendingQTimeout	sds12	differs	SDS 14's Set/Show Parameters, not in Services 11.2's Executive
 MSCommandExtrasImpl.SetParameterCommand@sds12	sds12	todo	module read: Set/Show Parameters: read-mail wait, 300-3000, 1-500, 1-7, 1-4 (meanings in external texts); not in Drongo
 MSCommandExtrasImpl.ShowParameterCommand@sds12	sds12	todo	module read: Set/Show Parameters: read-mail wait, 300-3000, 1-500, 1-7, 1-4 (meanings in external texts); not in Drongo
 MailboxImpl.RestartFile@sds12	sds12	todo	module read: mailbox file: entries, statuses (big/small, old status), body-part status, compaction; Drongo keeps its own store
@@ -2563,7 +2563,7 @@ InbasketServerImpl.RetrieveBodyParts@sds12	sds12	todo	module checked: procedures
 InbasketServerImpl.GetBodyParts@sds12	sds12	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
 InbasketServerImpl.ChangeBodyPartsStatus@sds12	sds12	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
 InbasketServerImpl.Logon@sds12	sds12	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
-InbasketServerImpl.ResolveAlias	sds12	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
+InbasketServerImpl.ResolveAlias	sds12	fixed	src/xns/mail.rs; range and index errors, anchor, new until changed; MailPoll/GetSize check credentials on purpose
 InbasketServerImpl.MailCheck@sds12	sds12	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
 InbasketServerImpl.MailPoll@sds12	sds12	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped
 InbasketServerImpl.GetSize@sds12	sds12	todo	module checked: procedures 0-9 (GetSize is 9: get_size_answers_as_procedure_9_and_10); Logon InbasketInUse (a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder); RetrieveEnvelope, ChangeBodyPartsStatus as SDS; GetSize credentials not dropped

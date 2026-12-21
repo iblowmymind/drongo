@@ -379,7 +379,7 @@ fn an_old_client_sees_a_report_as_a_problem_with_the_messages_old_envelope() {
     assert_eq!((r.word().unwrap(), r.word().unwrap(), Name::read(&mut r).unwrap()), (1, 0, name("No Box")), "no mailbox is no such recipient");
     let about = items(r.rest());
     assert_eq!(about.iter().map(|(k, _)| *k).collect::<Vec<_>>(), [0, 1, 2, 3, 4]);
-    let words = super::super::message_id(id);
+    let words = super::super::message_id(&s.dir.server, id);
     assert_eq!(about[1].1, words.iter().flat_map(|w| w.to_be_bytes()).collect::<Vec<_>>());
     assert_eq!(Name::read(&mut Reader::new(&about[4].1)).unwrap(), name("Tom Sawyer"));
 }
@@ -417,13 +417,17 @@ fn forwarded_mail_keeps_its_postmark_and_message_id() {
     let content: Vec<u8> = PARTS.iter().flat_map(|(_, b)| b.to_vec()).collect();
     let sent = super::super::envelope_items(&there, &m);
     s.accept_forwarded(&super::super::forward::stream(&there, &m, &[to("John Smith", Report::NonDelivery)], &content)).unwrap();
+    // Sent again, as when its answer was lost, it is not put in twice.
+    s.accept_forwarded(&super::super::forward::stream(&there, &m, &[to("John Smith", Report::NonDelivery)], &content)).unwrap();
+    assert_eq!(mail_of(&s, "John Smith").len(), 2);
+    assert_eq!(super::super::envelope_items(&s.dir.server, &mail_of(&s, "John Smith")[1])[..2], sent[..2]);
+    m.id = 0x1235;
+    let sent = super::super::envelope_items(&there, &m);
     let old = super::super::old::content(&s.dir.db, &m, PARTS.iter().map(|(_, b)| b.to_vec()).collect()).0;
     s.accept_forwarded_old(&super::super::forward::old_stream(&there, &m, &[to("John Smith", Report::NonDelivery)], &old)).unwrap();
     let got = mail_of(&s, "John Smith");
     assert_eq!(got.len(), 3);
-    for m in &got[1..] {
-        assert_eq!(super::super::envelope_items(&s.dir.server, m)[..2], sent[..2]);
-    }
+    assert_eq!(super::super::envelope_items(&s.dir.server, &got[2])[..2], sent[..2]);
 }
 
 /// `FillInNewEnvelopeFields`: an old Mail Service's report is a message

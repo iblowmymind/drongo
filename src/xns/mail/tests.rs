@@ -98,10 +98,11 @@ fn a_posted_message_reaches_the_inbasket_with_its_envelope_and_body() {
     w.long(1).word(1).word(0).word(1).bytes(&ib);
     let Outcome::ReturnWithBulk { bulk, .. } = s.call_inbasket(2, 8, &w.done()) else { panic!("body parts") };
     assert_eq!(bulk, b"Hello");
-    // Now seen: no new messages.
-    let mut w = Writer::default();
-    w.bytes(&ib);
-    assert_eq!(returned(s.call_inbasket(2, 6, &w.done())), vec![0, 0, 0, 1]);
+    // Reading it leaves it new; ChangeMessageStatus makes it known.
+    let check = || returned(s.call_inbasket(2, 6, &Writer::default().bytes(&ib).done()));
+    assert_eq!(check(), vec![0, 1, 0, 1]);
+    returned(s.call_inbasket(2, 0, &Writer::default().long(1).long(1).bool(false).word(0).bytes(&ib).done()));
+    assert_eq!(check(), vec![0, 0, 0, 1]);
     // After Logoff the session is gone: MailCheck is a session error.
     let mut w = Writer::default();
     w.bytes(&ib);
@@ -804,4 +805,31 @@ fn a_retrieved_message_leaves_when_the_next_is_asked_for_and_stays_after_an_abor
     returned(s.call_transport(5, 6, &sess));
     assert_eq!(left(), [3]);
     aborts(s.call_transport(5, 5, &sess), transport::SESSION, 0);
+}
+
+/// `InbasketServerImpl`: a range with a message that is not there, or that
+/// runs backwards, is an IndexError and changes nothing; so is asking for
+/// the envelope of one message that is not there.
+#[test]
+fn a_range_with_a_missing_message_is_an_index_error_and_changes_nothing() {
+    let s = service("range");
+    post_hello(&s, &["John Smith"]);
+    post_hello(&s, &["John Smith"]);
+    let ib = session_of(&returned(logon(&s, "John Smith", "secret")));
+    for (low, high) in [(1, 3), (0, 1), (2, 1), (0, u32::MAX)] {
+        let delete = Writer::default().long(low).long(high).bytes(&ib).done();
+        aborts(s.call_inbasket(2, 1, &delete), inbasket::INDEX, 0);
+        let change = Writer::default().long(low).long(high).bool(false).word(0).bytes(&ib).done();
+        aborts(s.call_inbasket(2, 0, &change), inbasket::INDEX, 0);
+    }
+    assert_eq!(returned(s.call_inbasket(2, 6, &Writer::default().bytes(&ib).done())), [0, 2, 0, 2]);
+    aborts(s.call_inbasket(2, 2, &Writer::default().long(7).word(0).bytes(&ib).done()), inbasket::INDEX, 0);
+}
+
+/// Two servers' first messages do not have the same ID, or a mailbox that
+/// remembers what it took would drop the second.
+#[test]
+fn message_ids_of_two_mail_services_differ() {
+    let [a, b] = ["A", "B"].map(|n| message_id(&Name::new(n, "Dunnock", "Xerox"), 1));
+    assert_ne!(a, b);
 }

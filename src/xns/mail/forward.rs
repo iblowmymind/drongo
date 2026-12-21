@@ -8,6 +8,7 @@
 
 use super::super::client::{clearinghouse, Courier, Reply};
 use super::super::courier::{Reader, Writer};
+use super::super::idp::Addr;
 use super::interserver::{ACCEPTED, PROGRAM};
 use crate::chs::Name;
 use crate::mail::forward::{Contact, Waiting};
@@ -98,7 +99,7 @@ enum Next {
 fn keep(server: &Server, w: &Waiting, now: i64) -> Result<Next, crate::prefix::Error> {
     let here = Name::parse(&server.name(), &Name::default());
     let router = Router { store: &server.mail, db: &server.chs, here: &here, network: Some(&server.client) };
-    if server.mail.timed_out(&w.message, now) {
+    if server.mail.timed_out(&w.message, w.since, now) {
         router.give_up(&w.message, &w.recipients)?;
         server.mail.off_forward_queue(w)?;
         server.mail.collect(w.message.id)?;
@@ -117,15 +118,28 @@ fn keep(server: &Server, w: &Waiting, now: i64) -> Result<Next, crate::prefix::E
     Ok(Next::Again)
 }
 
+/// Where another Mail Service is, by its distinguished name, and this
+/// server's strong credentials for it.
+pub(super) struct Peer {
+    pub name: Name,
+    pub at: Addr,
+    pub credentials: Vec<u8>,
+}
+
+/// What it takes to call the Mail Service `them`, or why it can't be done.
+pub(super) fn peer(server: &Server, me: &Name, them: &Name) -> Result<Peer, String> {
+    let Some((name, at)) = clearinghouse::locate(&server.client, &server.chs, them, None) else {
+        return Err("no Clearinghouse gives its address".into());
+    };
+    let Some(credentials) = crate::xns::authentication::own_credentials(&server.chs, me, &name, at.host, server.clock_offset()) else {
+        return Err("this server's Clearinghouse has no strong key for it".into());
+    };
+    Ok(Peer { name, at, credentials })
+}
+
 fn send_one(server: &Server, w: &Waiting) -> Result<(), Failure> {
     let me = Name::parse(&server.name(), &Name::default());
-    let them = Name::parse(&w.server, &me);
-    let Some((them, at)) = clearinghouse::locate(&server.client, &server.chs, &them, None) else {
-        return Err(Failure::Unreachable("no Clearinghouse gives its address".into()));
-    };
-    let Some(credentials) = crate::xns::authentication::own_credentials(&server.chs, &me, &them, at.host, server.clock_offset()) else {
-        return Err(Failure::Unreachable("this server's Clearinghouse has no strong key for it".into()));
-    };
+    let Peer { name: them, at, credentials } = peer(server, &me, &Name::parse(&w.server, &me)).map_err(Failure::Unreachable)?;
     let m = &w.message;
     let parts: Vec<Vec<u8>> = (0..m.parts.len()).map(|n| server.mail.part(m, n)).collect::<Result<_, _>>().map_err(|e| Failure::Refused(e.to_string()))?;
     let mut line = Courier::open(&server.client, at).map_err(|e| Failure::Unreachable(e.to_string()))?;
@@ -233,4 +247,4 @@ pub(super) fn old_stream(me: &Name, m: &crate::mail::Message, to: &[Recipient], 
 }
 
 #[cfg(test)]
-mod tests;
+pub(super) mod tests;

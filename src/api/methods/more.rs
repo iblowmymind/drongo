@@ -151,7 +151,7 @@ pub fn server_sessions(c: &Call) -> Result<Value, Fault> {
         .map(|x| json!({"service": "File Service", "protocol": "Filing", "user": x.user, "peer": x.volume, "since": x.start, "lastActivity": x.last}))
         .collect();
     for a in s.mail.sessions.active() {
-        v.push(json!({"service": "Mail Service", "protocol": a.kind, "user": a.mailbox, "peer": Value::Null, "since": a.since, "lastActivity": Value::Null}));
+        v.push(json!({"service": "Mail Service", "protocol": a.kind, "user": a.user.to_string(), "peer": Value::Null, "since": a.since, "lastActivity": a.last_action}));
     }
     for e in s.executives() {
         let user = e.user().map(|(u, _)| u.name);

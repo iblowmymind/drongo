@@ -898,7 +898,7 @@ fn mail_mailbox_add(c: &Call) -> Result<Value, Fault> {
     let recorded = c.server.chs.retrieve_item(&u, crate::chs::property::MAILBOXES).is_ok();
     match (stored, recorded) {
         (true, true) => return Err(refused(format!("{u} already has a mailbox."))),
-        (false, true) => return Err(refused(format!("{u} has a mailbox registered on another server; Add Mailbox in the Executive moves it here."))),
+        (false, true) => return Err(refused(format!("{u} has a mailbox registered on another server; Add Mailboxes in the Executive moves it here."))),
         _ => {}
     }
     crate::exec::ms::give_mailbox(c.server, &u).map_err(refused)?;

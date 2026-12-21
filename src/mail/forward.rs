@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS forward_queue (
     wait INTEGER NOT NULL DEFAULT 0,
     id INTEGER NOT NULL DEFAULT 0,
     report INTEGER NOT NULL DEFAULT 1,
+    since INTEGER NOT NULL,
     PRIMARY KEY (message, server, recipient)
 );
 ";
@@ -55,11 +56,14 @@ pub struct Waiting {
     pub server: String,
     pub message: Message,
     pub recipients: Vec<Recipient>,
+    /// From when its time to be delivered runs: when it was posted, or
+    /// when it was sent on from a mailbox that moved.
+    pub since: i64,
 }
 
 impl Store {
-    pub(super) fn queue_to_forward(&self, id: i64, server: &str, to: &Recipient) -> Result<()> {
-        self.db.lock().execute("INSERT OR IGNORE INTO forward_queue (message, server, recipient, id, report) VALUES (?1, ?2, ?3, ?4, ?5)", params![id, server, to.name.to_string(), to.id, to.report as u16])?;
+    pub(super) fn queue_to_forward(&self, id: i64, since: i64, server: &str, to: &Recipient) -> Result<()> {
+        self.db.lock().execute("INSERT OR IGNORE INTO forward_queue (message, server, recipient, id, report, since) VALUES (?1, ?2, ?3, ?4, ?5, ?6)", params![id, server, to.name.to_string(), to.id, to.report as u16, since])?;
         self.count_queues();
         Ok(())
     }
@@ -71,18 +75,19 @@ impl Store {
 
     /// The messages whose time has come, by server.
     pub fn due_to_forward(&self, now: i64) -> Result<Vec<Waiting>> {
-        let rows: Vec<(String, i64, Recipient)> = {
+        let rows: Vec<(String, i64, Recipient, i64)> = {
             let c = self.db.lock();
-            let mut q = c.prepare("SELECT server, message, recipient, id, report FROM forward_queue WHERE due <= ?1 ORDER BY server, message, recipient")?;
-            let v = q.query_map([now], |r| Ok((r.get(0)?, r.get(1)?, Recipient { name: Name::parse(&r.get::<_, String>(2)?, &Name::default()), id: r.get(3)?, report: Report::from_word(r.get(4)?) })))?.collect::<std::result::Result<_, _>>()?;
+            let mut q = c.prepare("SELECT server, message, recipient, id, report, since FROM forward_queue WHERE due <= ?1 ORDER BY server, message, recipient")?;
+            let v = q.query_map([now], |r| Ok((r.get(0)?, r.get(1)?, Recipient { name: Name::parse(&r.get::<_, String>(2)?, &Name::default()), id: r.get(3)?, report: Report::from_word(r.get(4)?) }, r.get(5)?)))?.collect::<std::result::Result<_, _>>()?;
             v
         };
         let mut out: Vec<Waiting> = Vec::new();
-        for (server, id, recipient) in rows {
+        for (server, id, recipient, since) in rows {
             if let Some(w) = out.last_mut().filter(|w| w.message.id == id && w.server.eq_ignore_ascii_case(&server)) {
                 w.recipients.push(recipient);
+                w.since = w.since.max(since);
             } else if let Some(message) = self.message(id)? {
-                out.push(Waiting { server, message, recipients: vec![recipient] });
+                out.push(Waiting { server, message, recipients: vec![recipient], since });
             }
         }
         Ok(out)

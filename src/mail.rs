@@ -8,10 +8,10 @@
 use crate::chs::Name;
 use crate::prefix::{Db, Error};
 use rusqlite::{params, OptionalExtension};
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, VecDeque};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::AtomicBool;
-use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, AtomicI64};
+use std::sync::{Arc, Mutex};
 
 pub mod backup;
 pub mod format;
@@ -29,8 +29,6 @@ use routing::{Destination, Recipient, Report};
 
 pub type Result<T> = std::result::Result<T, Error>;
 
-/// The most mailboxes, messages in one, body parts of a message, and
-/// bytes of one message.
 /// MailFormat 3 and the Mail Transport envelope (PARC archive
 /// MailFormat3.cr, EnvelopeFormat1.cr).
 pub mod heading {
@@ -50,6 +48,11 @@ pub mod heading {
     pub const FORWARDED_HEADINGS: u32 = 20;
 }
 
+/// How many messages each mailbox remembers having taken, so that one that
+/// comes again is not put in twice (SDS 14's Duplicate Cache Size).
+const DUPLICATE_CACHE: usize = 20;
+/// The most mailboxes, messages in one, body parts of a message, and
+/// bytes of one message.
 pub const MAX_MAILBOXES: usize = 10_000;
 pub const MAX_MESSAGES: usize = 5_000;
 pub const MAX_PARTS: usize = 500;
@@ -87,6 +90,7 @@ pub struct Delivery {
 const SCHEMA: &str = "
 CREATE TABLE IF NOT EXISTS mailboxes (
     name TEXT PRIMARY KEY COLLATE NOCASE,
+    created INTEGER NOT NULL,
     next_index INTEGER NOT NULL DEFAULT 1
 );
 CREATE TABLE IF NOT EXISTS messages (
@@ -112,6 +116,10 @@ CREATE TABLE IF NOT EXISTS deleted_parts (
     PRIMARY KEY (mailbox, idx, part),
     FOREIGN KEY (mailbox, idx) REFERENCES deliveries(mailbox, idx) ON DELETE CASCADE
 );
+-- Message numbers start at the time the store was made, so that a new
+-- store does not give out the message IDs of the one it replaces.
+INSERT INTO sqlite_sequence (name, seq) SELECT 'messages', CAST(strftime('%s', 'now') AS INTEGER)
+    WHERE NOT EXISTS (SELECT 1 FROM sqlite_sequence WHERE name = 'messages');
 ";
 
 pub struct Store {
@@ -130,6 +138,11 @@ pub struct Store {
     pub gateway: gateway::Runtime,
     /// The forward queue's sender.
     pub forward: forward::Runtime,
+    /// The last messages each mailbox took since the server started, by
+    /// `Message::identity`.
+    taken: Mutex<HashMap<String, VecDeque<Vec<u8>>>>,
+    /// When every mailbox is next checked against the Clearinghouse.
+    pub check_due: AtomicI64,
     /// Whether the pending queue is being worked through: one at a time.
     pub retrying: AtomicBool,
 }
@@ -157,16 +170,7 @@ impl Store {
     pub fn open(root: &Path) -> Result<Store> {
         std::fs::create_dir_all(root.join("msg"))?;
         let db = Db::open(&root.join("config.db"), &format!("{SCHEMA}{}{}{}{}", backup::SCHEMA, gateway::SCHEMA, forward::SCHEMA, routing::SCHEMA))?;
-        {
-            // Prefixes made before these columns lack them.
-            let c = db.lock();
-            for (column, default) in [("id", 0), ("report", 1)] {
-                if !c.prepare("SELECT 1 FROM pragma_table_info('forward_queue') WHERE name = ?1")?.exists([column])? {
-                    c.execute(&format!("ALTER TABLE forward_queue ADD COLUMN {column} INTEGER NOT NULL DEFAULT {default}"), [])?;
-                }
-            }
-        }
-        Ok(Store { db, root: root.to_path_buf(), stats: stats::Stats::default(), opened: crate::store::now_unix(), policy: Arc::default(), sessions: Arc::default(), asked: Asked::default(), gateway: gateway::Runtime::default(), forward: forward::Runtime::default(), retrying: AtomicBool::new(false) })
+        Ok(Store { db, root: root.to_path_buf(), stats: stats::Stats::default(), opened: crate::store::now_unix(), policy: Arc::default(), sessions: Arc::default(), asked: Asked::default(), gateway: gateway::Runtime::default(), forward: forward::Runtime::default(), retrying: AtomicBool::new(false), taken: Mutex::default(), check_due: AtomicI64::new(0) })
     }
 
     pub fn mailboxes(&self) -> Result<Vec<String>> {
@@ -195,7 +199,7 @@ impl Store {
         if self.has_mailbox(name) || self.mailboxes()?.len() >= MAX_MAILBOXES {
             return Ok(false);
         }
-        self.db.lock().execute("INSERT INTO mailboxes (name) VALUES (?1)", [name])?;
+        self.db.lock().execute("INSERT INTO mailboxes (name, created) VALUES (?1, ?2)", params![name, crate::store::now_unix()])?;
         Ok(true)
     }
 
@@ -206,6 +210,7 @@ impl Store {
         c.execute("DELETE FROM deliveries WHERE mailbox = ?1", [name])?;
         c.execute("DELETE FROM mailboxes WHERE name = ?1", [name])?;
         drop(c);
+        self.taken.lock().unwrap_or_else(|p| p.into_inner()).remove(&name.to_lowercase());
         for id in ids {
             self.collect(id)?;
         }
@@ -255,10 +260,14 @@ impl Store {
                 Destination::Gateway(recipient) => {
                     self.queue_for_gateway(m.id, recipient)?;
                 }
-                Destination::Elsewhere { server, to } => self.queue_to_forward(m.id, server, to)?,
+                Destination::Elsewhere { server, to } => self.queue_to_forward(m.id, m.posted, server, to)?,
                 Destination::Pending(to) => self.queue_pending(m.id, to)?,
                 Destination::Mailbox(mailbox) => {
+                    if self.has_taken(mailbox, m) {
+                        continue;
+                    }
                     if self.add_delivery(mailbox, m.id)? {
+                        self.note_taken(mailbox, m);
                         self.stats.delivered();
                         self.stats.waited(stats::Fate::Delivered, crate::store::now_unix() - m.posted);
                     } else {
@@ -268,6 +277,27 @@ impl Store {
             }
         }
         Ok(())
+    }
+
+    /// Whether a mailbox lately took this message already: another Mail
+    /// Service that did not hear that it arrived sends it again.
+    fn has_taken(&self, mailbox: &str, m: &Message) -> bool {
+        let t = self.taken.lock().unwrap_or_else(|p| p.into_inner());
+        t.get(&mailbox.to_lowercase()).is_some_and(|v| v.contains(&m.identity()))
+    }
+
+    fn note_taken(&self, mailbox: &str, m: &Message) {
+        let mut t = self.taken.lock().unwrap_or_else(|p| p.into_inner());
+        let v = t.entry(mailbox.to_lowercase()).or_default();
+        if v.len() >= DUPLICATE_CACHE {
+            v.pop_front();
+        }
+        v.push_back(m.identity());
+    }
+
+    /// When a mailbox was made (Unix seconds).
+    pub fn created(&self, name: &str) -> Option<i64> {
+        self.db.lock().query_row("SELECT created FROM mailboxes WHERE name = ?1", [name], |r| r.get(0)).optional().ok().flatten()
     }
 
     /// Put message `id` in a mailbox; false if it is full or not here.

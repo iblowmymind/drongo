@@ -8,6 +8,7 @@
 use super::report::{self, Delivered, NonDelivered, Reason};
 use super::{write_rname, Invalid, Service};
 use crate::chs::{self, property, Database, Name};
+use crate::mail::registration::read_servers;
 use crate::mail::routing::{items, optional_item, Destination, Recipient, Report};
 use crate::mail::{heading, Store};
 use crate::prefix::Error;
@@ -26,8 +27,6 @@ const RECIPIENTS: u32 = 13;
 const MAX_EXPANSION: usize = 5000;
 /// The most lists one message is expanded through.
 const MAX_LISTS: usize = 500;
-/// How many of a user's mail servers are looked at.
-const MAX_SERVERS: u16 = 10;
 
 /// What delivering a message takes: the Mail Service's store, the
 /// Clearinghouse, and the server's name.
@@ -54,15 +53,15 @@ pub struct Mail<'a> {
 }
 
 /// What a name's properties say about its mail.
-struct Entry {
-    name: Name,
+pub(super) struct Entry {
+    pub(super) name: Name,
     /// The Mail Services the mailboxes property names, best first.
-    servers: Option<Vec<Name>>,
+    pub(super) servers: Option<Vec<Name>>,
     members: Option<Vec<Name>>,
     moderators: Option<Vec<Name>>,
 }
 
-enum Look {
+pub(super) enum Look {
     Found(Entry),
     NoSuchName,
     /// No Clearinghouse that would know could be asked.
@@ -115,14 +114,6 @@ fn wild(s: &str) -> bool {
     s.contains('*')
 }
 
-/// The servers a MailboxesValue names (a time and the servers).
-fn read_servers(item: &[u16]) -> Vec<Name> {
-    let bytes: Vec<u8> = item.iter().flat_map(|w| w.to_be_bytes()).collect();
-    let mut r = Reader::new(&bytes);
-    let n = r.long().and_then(|_| r.word()).unwrap_or(0);
-    (0..n.min(MAX_SERVERS)).map_while(|_| Name::read(&mut r).ok()).collect()
-}
-
 /// What another Clearinghouse says of a name.
 fn ask(c: &mut Remote, name: &Name) -> Result<Look, crate::xns::client::Error> {
     let has = match c.known(name)? {
@@ -153,7 +144,7 @@ impl Router<'_> {
         read_servers(&item).into_iter().next()
     }
 
-    fn look(&self, full: &Name) -> Look {
+    pub(super) fn look(&self, full: &Name) -> Look {
         use chs::ArgumentProblem::{NoSuchDomain, NoSuchObject, NoSuchOrganization};
         match self.db.lookup(full) {
             Ok(name) => Look::Found(Entry {
@@ -478,7 +469,7 @@ pub fn retry_pending(server: &Arc<Server>, now: i64) {
 
 impl Router<'_> {
     pub fn retry(&self, m: &crate::mail::Message, recipients: &[Recipient], now: i64) -> Result<(), Error> {
-        if self.store.timed_out(m, now) {
+        if self.store.timed_out(m, m.posted, now) {
             self.give_up(m, recipients)?;
             for r in recipients {
                 self.store.off_pending_queue(m.id, r)?;

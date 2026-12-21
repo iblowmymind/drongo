@@ -85,8 +85,9 @@ pub struct Ended {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Active {
     pub kind: &'static str,
-    pub mailbox: String,
+    pub user: Name,
     pub since: i64,
+    pub last_action: i64,
 }
 
 #[derive(Default)]
@@ -193,10 +194,11 @@ impl Sessions {
     }
 
     pub fn active(&self) -> Vec<Active> {
-        self.table()
-            .open
+        let mut t = self.table();
+        t.drop_idle();
+        t.open
             .values()
-            .map(|o| Active { kind: o.session.kind(), mailbox: o.session.holds().map_or_else(|| o.user.to_string(), str::to_string), since: o.since })
+            .map(|o| Active { kind: o.session.kind(), user: o.user.clone(), since: o.since, last_action: crate::store::now_unix() - o.used.elapsed().as_secs() as i64 })
             .collect()
     }
 

@@ -336,7 +336,7 @@ impl Server {
     }
 
     /// What runs by the clock: Server Monitor polls, External Mail Gateway
-    /// calls, the Mail Service's automatic backups, File Service backups
+    /// calls, the Mail Service's automatic backups and mailbox checks, File Service backups
     /// the Librarian's daily database backups and the Adobe Service's
     /// accelerator updates.
     fn keep_schedules(&self) {
@@ -365,6 +365,10 @@ impl Server {
             let hour = crate::time::DateTime::from_unix(now + crate::time::host_utc_offset()).hour as u8;
             if s.state(Service::Mail) == Some(Run::Started) && s.mail.backup_due(now, hour) {
                 let _ = crate::exec::ms::backup_now(&s);
+            }
+            if s.state(Service::Mail) == Some(Run::Started) {
+                crate::xns::mail::moving::check_due(&s, now);
+                s.mail.stats.database(s.mail.pages());
             }
             if s.state(Service::File) == Some(Run::Started) {
                 s.keep_file_backups(now);

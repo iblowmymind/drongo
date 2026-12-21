@@ -62,15 +62,16 @@ pub fn percent(n: u64, total: u64) -> u64 {
     (n * 100 + total / 2).checked_div(total).unwrap_or(0)
 }
 
-/// The current, smallest and largest value of a queue since boot.
+/// The current, smallest and largest value of a queue, or of the pages the
+/// database takes, since boot.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub struct Queue {
+pub struct Level {
     pub current: u64,
     pub min: u64,
     pub max: u64,
 }
 
-impl Queue {
+impl Level {
     fn set(&mut self, n: u64) {
         self.current = n;
         self.min = self.min.min(n);
@@ -86,9 +87,11 @@ pub struct Counts {
     pub lengths: [u64; LENGTH_ROWS],
     pub received: u64,
     pub local_deliveries: u64,
-    pub input: Queue,
-    pub forward: Queue,
-    pub pending: Queue,
+    pub input: Level,
+    pub forward: Level,
+    pub pending: Level,
+    /// None until it is first measured.
+    pub database: Option<Level>,
 }
 
 #[derive(Default)]
@@ -139,6 +142,12 @@ impl Stats {
         c.input.set(input);
         c.forward.set(forward);
         c.pending.set(pending);
+    }
+
+    /// The database was measured to take `pages`.
+    pub fn database(&self, pages: u64) {
+        let mut c = self.0.lock().unwrap_or_else(|p| p.into_inner());
+        c.database.get_or_insert(Level { current: pages, min: pages, max: pages }).set(pages);
     }
 
     pub fn snapshot(&self) -> Counts {

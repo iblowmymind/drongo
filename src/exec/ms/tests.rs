@@ -14,15 +14,15 @@ fn add_mailbox_gives_a_user_a_mailbox_and_records_it_in_the_clearinghouse() {
     p.set("Network", "NetHub Address", "127.0.0.1:0").unwrap();
     let srv = Server::start(p).unwrap();
     let mut t = Script::typing(
-        "clearinghouse\radd user\rJames Q.\rThomas\rpw\r\r\r\ry\rn\rmail\radd mailbox\rJames Q. Thomas\ry\rlist mailboxes\r\r",
+        "clearinghouse\radd user\rJames Q.\rThomas\rpw\r\r\r\ry\rn\rmail\radd mailbox\rJames Q. Thomas\rDrongo\rn\rlist mailboxes\r\ry\r",
     );
     {
         let mut s = Session::new(srv.clone(), &mut t, "test".into(), true);
         s.run();
     }
     let out = t.out.replace('\x07', "");
-    assert!(out.contains("Adding Mailbox James Q. Thomas:Drongo:Xerox\nConfirm? (Y/N):  y\nDone"), "{out}");
-    assert!(out.contains("James Q. Thomas:Drongo:Xerox  0 message(s), 0 new"), "{out}");
+    assert!(out.contains("Creating primary mailbox... Mailbox created.\nDone."), "{out}");
+    assert!(out.contains("James Q. Thomas:Drongo:Xerox;   Messages: 0  size: 0"), "{out}");
     let u = Name::new("James Q. Thomas", "Drongo", "Xerox");
     assert!(srv.chs.retrieve_item(&u, property::MAILBOXES).is_ok());
     let _: &Arc<Server> = &srv;
@@ -77,10 +77,12 @@ fn the_statistics_count_what_was_posted_and_how_long_it_was() {
     assert!(out.contains(&format!("{:<18}{:>8}", "1-2 pages: ", "100%")), "{out}");
     assert!(out.contains(&format!("{:<14}{:>11}{:>11}{:>11}", "0-2 min: ", "100%", "0%", "0%")), "{out}");
     assert!(out.contains("Messages Received: 1\nLocal Deliveries: 1"), "{out}");
-    assert!(out.contains("Outstanding Mail Service sessions:\n  None"), "{out}");
-    assert!(out.contains(&format!("{:<22}{:>10}{:>10}{:>10}{:>10}\n{:<22}{:>10}{:>10}{:>10}{:>10}\n", "", "CURR.", "MAX.", "REJECTED", "TOTAL", "Slot Poll", 0, 0, 0, 0)), "{out}");
+    assert!(out.contains("None found."), "{out}");
+    assert!(out.contains(&format!("{:<22}{:>10}{:>10}{:>10}{:>10}\n{:<22}{:>10}{:>10}{:>10}{:>10}\n", "", "CURR.", "HIGH", "REJECTED", "TOTAL", "Slot Poll: ", 0, 0, 0, 0)), "{out}");
     assert!(out.contains("Interserver Forward"), "{out}");
-    assert!(out.contains("Queue History:"), "{out}");
+    assert!(out.contains("Queue History:\n    Input: "), "{out}");
+    assert!(out.contains("% Database Used: "), "{out}");
+    assert!(out.contains("Backup Status:\n    Last Attempted Backup: None\n    Last Successful Backup: None"), "{out}");
 }
 
 #[test]
@@ -91,4 +93,38 @@ fn shutdown_says_the_service_stopped_and_shutdown_finished_on_two_lines() {
     let out = run(&srv, "mail\rshutdown mail service\ry\r");
     assert!(out.contains("Mail Service has stopped.\nMS Shutdown finished.  Reboot and Expunge."), "{out}");
     assert!(!out.contains("\\n"), "{out}");
+}
+
+#[test]
+fn deleting_the_mailbox_here_makes_the_secondary_one_primary_and_sends_the_mail_there() {
+    let srv = server("secondary");
+    let user = Name::new("Smith", "Drongo", "Xerox");
+    let here = Name::parse(&srv.name(), &Name::default());
+    let other = Name::new("Other Mail", "Drongo", "Xerox");
+    srv.chs.create_object(&user).unwrap();
+    srv.mail.add_mailbox(&user.to_string()).unwrap();
+    crate::mail::registration::record(&srv.chs, &user, &[here, other.clone()]).unwrap();
+    srv.mail.post("Jones:Drongo:Xerox", 0, &[0, 0], &[(1, b"hello".to_vec())], &[user.to_string().as_str().into()]).unwrap();
+    let out = run(&srv, "mail\rdelete mailbox\rSmith\ry\ry\rn\r");
+    assert!(out.contains("Warning: Mailbox not empty; forwarding mail to new mailbox."), "{out}");
+    assert!(out.contains("Primary mailbox has been deleted.\nSecondary has been reassigned to primary.\nDone."), "{out}");
+    assert!(!srv.mail.has_mailbox(&user.to_string()));
+    assert_eq!(srv.mail.forward_queue_length(), 1);
+    assert_eq!(crate::mail::registration::servers_of(&srv.chs, &user), [other]);
+}
+
+#[test]
+fn deleting_the_only_mailbox_with_mail_in_it_is_confirmed_again() {
+    let srv = server("only");
+    let user = Name::new("Smith", "Drongo", "Xerox");
+    let here = Name::parse(&srv.name(), &Name::default());
+    srv.chs.create_object(&user).unwrap();
+    crate::mail::registration::give(&srv.mail, &srv.chs, &here, &user).unwrap();
+    srv.mail.post("Jones:Drongo:Xerox", 0, &[0, 0], &[(1, b"hello".to_vec())], &[user.to_string().as_str().into()]).unwrap();
+    let out = run(&srv, "mail\rdelete mailbox\rSmith\ry\ry\rn\r");
+    assert!(out.contains("Warning: Mailbox not empty; mail will be lost."), "{out}");
+    assert!(srv.mail.has_mailbox(&user.to_string()));
+    let out = run(&srv, "mail\rdelete mailbox\rSmith\ry\ry\ry\r");
+    assert!(out.contains("Primary mailbox has been deleted."), "{out}");
+    assert!(!srv.mail.has_mailbox(&user.to_string()));
 }

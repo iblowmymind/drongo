@@ -14,7 +14,7 @@ use super::Service;
 use crate::chs::{property, Name};
 use crate::mail::policy::Op;
 use crate::mail::registration::{self, Trouble};
-use crate::mail::stats::{Queue, DELAYS, FATES, LENGTHS};
+use crate::mail::stats::{Level, DELAYS, FATES, LENGTHS};
 use crate::xns::authentication::{self, Credentials, Problem};
 use std::sync::atomic::Ordering;
 
@@ -117,7 +117,7 @@ const POLICY_ENTRIES: usize = 32;
 /// a count, which has neither.
 enum Figure {
     Count(u64),
-    Gauge(Queue),
+    Gauge(Level),
     Plain(u64),
 }
 
@@ -380,8 +380,8 @@ impl Service {
         if only_if_empty && self.state(&name).1 > 0 {
             return Deleted::NotEmpty;
         }
-        match registration::take(&self.store, db, &user) {
-            Ok(()) => Deleted::Done,
+        match registration::take(&self.store, db, &self.dir.server, &user) {
+            Ok(_) => Deleted::Done,
             Err(Trouble::Clearinghouse(_)) => Deleted::ClearinghouseTrouble,
             Err(Trouble::Store(_)) => Deleted::Other,
         }

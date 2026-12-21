@@ -15,6 +15,7 @@ use super::report::{self, NonDelivered, Reason};
 use super::{Mail, Service};
 use crate::chs::{property, Name};
 use crate::mail::old;
+use crate::mail::registration;
 use crate::mail::policy::{Op, Refusal, Running};
 use crate::mail::routing::{Destination, Recipient, Report};
 
@@ -167,7 +168,7 @@ impl Service {
     /// name is empty, then the encoded envelope (MailTransport's
     /// [type, value] items, `EncodeVariantEnvelope`), then the content,
     /// which the envelope's table of contents cuts into body parts.
-    pub(super) fn accept_forwarded(&self, data: &[u8]) -> Result<i64, Malformed> {
+    pub(super) fn accept_forwarded(&self, data: &[u8]) -> Result<(), Malformed> {
         let r = &mut Reader::new(data);
         let mut names = Vec::new();
         loop {
@@ -214,6 +215,9 @@ impl Service {
             }
         }
         let content = r.rest();
+        if contents_type == registration::MAILBOX_UPDATE && !names.is_empty() && names.iter().all(|n| self.is_this_server(&n.name)) {
+            return self.mailbox_moved(content);
+        }
         let mut parts = Vec::new();
         let mut at: usize = 0;
         for (t, n) in toc {
@@ -221,7 +225,7 @@ impl Service {
             parts.push((t, content[at..end].to_vec()));
             at = end;
         }
-        self.deliver_forwarded(&names, Mail { originator: originator.as_ref(), return_to: return_to.as_ref(), contents_type, optional: &super::sequence(&optional), parts: &parts })
+        self.deliver_forwarded(&names, Mail { originator: originator.as_ref(), return_to: return_to.as_ref(), contents_type, optional: &super::sequence(&optional), parts: &parts }).map(|_| ())
     }
 
     /// Deliver a forwarded message to the recipients here, its sender
@@ -356,6 +360,8 @@ impl Service {
     /// mailboxes (a group, an unknown name) is 2.
     fn remote_create_mailbox(&self, r: &mut Reader) -> Result<Outcome, Malformed> {
         let name = Name::read(r)?;
+        // The Clearinghouse the caller recorded the mailbox with, which SDS
+        // asks; this server asks its own.
         for _ in 0..6 {
             r.word()?;
         }

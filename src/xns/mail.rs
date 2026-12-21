@@ -11,7 +11,7 @@ use super::Directory;
 use crate::chs::{property, Name};
 use crate::mail::policy::{Op, Refusal, Running};
 use crate::mail::rname::RName;
-use crate::mail::routing::{Recipient, Report};
+use crate::mail::routing::{Recipient, Report, MESSAGE_ID};
 use crate::mail::sessions::{Ended, Posting, Session, Sessions};
 use crate::mail::{Delivery, Store};
 use routing::Mail;
@@ -45,7 +45,6 @@ const INCORRECT_SIZE: u16 = 2;
 
 /// Envelope items: where and when a message was posted, and its ID.
 const POSTMARK: u32 = 0;
-const MESSAGE_ID: u32 = 1;
 
 /// How much more than its declared size a message may hold (`EndPost`).
 const SIZE_ERROR: usize = 5000;
@@ -109,8 +108,19 @@ fn as_rname(value: &[u8]) -> Vec<u8> {
     [&[0, 0], value].concat()
 }
 
-fn message_id(id: i64) -> [u16; 5] {
-    [0x4D53, 0, 0, (id >> 16) as u16, id as u16]
+/// The messages `low..=high` of a mailbox, if every one of them is there
+/// (SDS 14 `InbasketServerImpl` checks the range before it changes any).
+fn whole_range(all: &[Delivery], low: u32, high: u32) -> Option<std::ops::RangeInclusive<u32>> {
+    let there = all.iter().filter(|d| (low..=high).contains(&d.index)).count();
+    let last = high.checked_sub(low)?;
+    (there == last as usize + 1).then_some(low..=high)
+}
+
+/// The ID this Mail Service gives a message, which no other Mail Service
+/// gives one of its own: they tell a message that comes twice by it.
+fn message_id(server: &Name, id: i64) -> [u16; 5] {
+    let named = server.to_string().to_lowercase().bytes().fold(0x811C_9DC5u32, |h, b| (h ^ u32::from(b)).wrapping_mul(0x0100_0193));
+    [0x4D53, (named >> 16) as u16, named as u16, (id >> 16) as u16, id as u16]
 }
 
 /// An envelope item: its type and its value as a sequence of words.
@@ -156,7 +166,7 @@ fn envelope_items(server: &Name, m: &crate::mail::Message) -> Vec<(u32, Vec<u8>)
         write_rname(&mut w, server);
         w.long((m.posted + super::filing::tree::XEROX_EPOCH) as u32).done()
     })));
-    items.push((MESSAGE_ID, given(MESSAGE_ID).unwrap_or_else(|| message_id(m.id).iter().flat_map(|w| w.to_be_bytes()).collect())));
+    items.push((MESSAGE_ID, given(MESSAGE_ID).unwrap_or_else(|| message_id(server, m.id).iter().flat_map(|w| w.to_be_bytes()).collect())));
     items.push((2, Writer::default().long(m.contents_type).done()));
     let mut w = Writer::default();
     w.word(m.parts.len() as u16);
@@ -322,6 +332,15 @@ impl Service {
         } else {
             Err(0)
         }
+    }
+
+    /// An Inbasket's anchor: five words made with the mailbox, which tell
+    /// a workstation that keeps message indices whether it is still the
+    /// same one (`Mailbox.GetAnchor`: the server's processor ID and a
+    /// time).
+    fn anchor(&self, mailbox: &str) -> Vec<u8> {
+        let made = self.store.created(mailbox).unwrap_or(0) + super::filing::tree::XEROX_EPOCH;
+        Writer::default().bytes(&self.dir.address.host).long(made as u32).done()
     }
 
     fn state(&self, mailbox: &str) -> (u16, u16) {
@@ -498,7 +517,7 @@ impl Service {
                     }
                 };
                 let mut w = Writer::default();
-                for x in message_id(id) {
+                for x in message_id(&self.dir.server, id) {
                     w.word(x);
                 }
                 Outcome::Return(w.done())
@@ -638,9 +657,7 @@ impl Service {
                         };
                         Self::write_session(&mut w, t);
                         state(&mut w, self.state(&mailbox));
-                        for x in [0x4942, 0, 0, 0, 1] {
-                            w.word(x);
-                        }
+                        w.bytes(&self.anchor(&mailbox));
                     }
                     7 => {
                         state(&mut w, self.state(&mailbox));
@@ -669,10 +686,11 @@ impl Service {
                 Outcome::Return(w.done())
             }
             // RetrieveEnvelopes [last, whichMsg, session] -> [envelope, status, next].
-            // No such message is not an error: SDS's RetrieveEnvelope
+            // No next message is not an error: SDS's RetrieveEnvelope
             // returns an empty envelope with index 0, which is how a
             // workstation knows it has taken every message (it then logs
             // off; an IndexError stops it with "Nonvalid message index").
+            // Asking for one message (whichMsg this) that is not there is.
             2 => {
                 let last = r.long()?;
                 let which = r.word()?;
@@ -683,6 +701,9 @@ impl Service {
                     _ => all.into_iter().find(|d| d.index > last),
                 };
                 let Some(d) = d else {
+                    if which == 0 {
+                        return Ok(abort(INDEX, &[0]));
+                    }
                     return Ok(Outcome::Return(Writer::default().word(0).word(0).word(0).word(0).long(0).done()));
                 };
                 let mut w = Writer::default();
@@ -695,19 +716,21 @@ impl Service {
                 Outcome::Return(w.done())
             }
             // RetrieveBodyParts [message, bodyParts, contents, session].
+            // The message stays new: only ChangeMessageStatus and
+            // ChangeBodyPartsStatus make it known, as on SDS, so that a
+            // workstation that stops half way finds it new again.
             8 => {
                 let index = r.long()?;
                 let n = r.word()?;
                 let parts: Vec<usize> = (0..n.min(500)).map(|_| r.word().map(usize::from)).collect::<Result<_, _>>()?;
                 let sink = r.bulk()?;
                 let t = Self::read_session(r)?;
-                let Some((m, all)) = self.session_messages(t) else { return Ok(abort(SESSION, &[0])) };
+                let Some((_, all)) = self.session_messages(t) else { return Ok(abort(SESSION, &[0])) };
                 let Some(d) = all.into_iter().find(|d| d.index == index) else { return Ok(abort(INDEX, &[0])) };
                 if parts.iter().any(|&p| p >= d.message.parts.len()) {
                     return Ok(abort(INDEX, &[1]));
                 }
                 let Ok(data) = self.store.content(&d.message, &parts) else { return Ok(abort(SERVICE, &[2])) };
-                let _ = self.store.set_status(&m, index, None, true);
                 match sink {
                     Bulk::Immediate => Outcome::ReturnWithBulk { bulk: data, results: Vec::new() },
                     Bulk::Null => Outcome::Return(Vec::new()),
@@ -715,13 +738,16 @@ impl Service {
                 }
             }
             // ChangeMessageStatus [range, changeUserDefinedStatus, newUserDefinedStatus, session].
+            // As Delete, it takes a range only when every message of it is
+            // there, and otherwise changes none.
             0 => {
                 let (low, high) = (r.long()?, r.long()?);
                 let (change, status) = (r.bool()?, r.word()?);
                 let t = Self::read_session(r)?;
                 let Some((m, all)) = self.session_messages(t) else { return Ok(abort(SESSION, &[0])) };
-                for d in all.into_iter().filter(|d| (low..=high).contains(&d.index)) {
-                    let _ = self.store.set_status(&m, d.index, change.then_some(status), true);
+                let Some(range) = whole_range(&all, low, high) else { return Ok(abort(INDEX, &[0])) };
+                for i in range {
+                    let _ = self.store.set_status(&m, i, change.then_some(status), true);
                 }
                 Outcome::Return(Vec::new())
             }
@@ -764,7 +790,8 @@ impl Service {
                 let (low, high) = (r.long()?, r.long()?);
                 let t = Self::read_session(r)?;
                 let Some((_, all)) = self.session_messages(t) else { return Ok(abort(SESSION, &[0])) };
-                self.mark_deleted(t, all.iter().map(|d| d.index).filter(|i| (low..=high).contains(i)));
+                let Some(range) = whole_range(&all, low, high) else { return Ok(abort(INDEX, &[0])) };
+                self.mark_deleted(t, range);
                 Outcome::Return(Vec::new())
             }
             _ => Outcome::Reject(Reject::NoSuchProcedure),
@@ -774,6 +801,7 @@ impl Service {
 
 pub mod forward;
 pub mod interserver;
+pub mod moving;
 pub mod netmgt;
 mod old;
 pub(crate) mod report;

@@ -8,7 +8,7 @@ use std::time::Duration;
 
 /// A server with its Mail Service started, on the NetHub `hub` or hosting
 /// its own.
-fn server(tag: &str, name: &str, processor: &str, hub: Option<&str>) -> Arc<Server> {
+pub(in crate::xns::mail) fn server(tag: &str, name: &str, processor: &str, hub: Option<&str>) -> Arc<Server> {
     let d = std::env::temp_dir().join(format!("drongo-forward-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
     let p = Prefix::open(&d).unwrap();

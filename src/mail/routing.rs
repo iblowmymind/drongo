@@ -95,7 +95,16 @@ pub fn optional_item(optional: &[u8], kind: u32) -> Option<Vec<u8>> {
     items(optional).into_iter().find(|(t, _)| *t == kind).map(|(_, v)| v)
 }
 
+/// Envelope item: the ID the first Mail Service gave a message.
+pub const MESSAGE_ID: u32 = 1;
+
 impl Message {
+    /// What tells this message from any other: the ID it came with from
+    /// another Mail Service, or its own here.
+    pub fn identity(&self) -> Vec<u8> {
+        optional_item(&self.optional, MESSAGE_ID).unwrap_or_else(|| self.id.to_be_bytes().to_vec())
+    }
+
     pub fn priority(&self) -> Priority {
         match optional_item(&self.optional, PRIORITY).and_then(|v| Reader::new(&v).word().ok()) {
             Some(0) => Priority::NonUrgent,
@@ -105,22 +114,23 @@ impl Message {
         }
     }
 
-    /// When the Mail Service gives up delivering the message: 36, 24 or 4
-    /// hours after it was posted for nonUrgent, normal and urgent; 48
+    /// When the Mail Service gives up delivering a message it has had to
+    /// deliver `since` then, as a rule when it was posted: 36, 24 or 4
+    /// hours after that for nonUrgent, normal and urgent; 48
     /// hours for no priority, and longer when that begins or ends in a
     /// weekend.
-    fn deadline(&self) -> i64 {
+    fn deadline(&self, since: i64) -> i64 {
         /// 0 is Monday, as Mesa's DayOfWeek.
         fn weekday(unix: i64) -> i64 {
             (unix.div_euclid(DAY) + 3).rem_euclid(7)
         }
         match self.priority() {
-            Priority::NonUrgent => self.posted + 36 * HOUR,
-            Priority::Normal => self.posted + DAY,
-            Priority::Urgent => self.posted + 4 * HOUR,
+            Priority::NonUrgent => since + 36 * HOUR,
+            Priority::Normal => since + DAY,
+            Priority::Urgent => since + 4 * HOUR,
             Priority::Unspecified => {
-                let end = self.posted + 2 * DAY;
-                let days = [weekday(self.posted), weekday(end)];
+                let end = since + 2 * DAY;
+                let days = [weekday(since), weekday(end)];
                 let (saturday, sunday) = (5, 6);
                 if days.contains(&saturday) {
                     end + 2 * DAY
@@ -143,8 +153,8 @@ pub struct Pending {
 
 impl Store {
     /// Whether to give a message up (`HasTimedOut`).
-    pub fn timed_out(&self, m: &Message, now: i64) -> bool {
-        now >= m.deadline() && (now - self.opened >= SETTLING || m.priority() == Priority::Urgent)
+    pub fn timed_out(&self, m: &Message, since: i64, now: i64) -> bool {
+        now >= m.deadline(since) && (now - self.opened >= SETTLING || m.priority() == Priority::Urgent)
     }
 
     pub(super) fn queue_pending(&self, id: i64, to: &Recipient) -> Result<()> {
@@ -212,7 +222,7 @@ mod tests {
     fn a_message_is_given_up_after_its_prioritys_time_and_later_over_a_weekend() {
         // Monday 1997-12-01, 12:00.
         let monday = 880_977_600;
-        let hours = |p: Option<Priority>, from: i64| (message(from, p).deadline() - from) / HOUR;
+        let hours = |p: Option<Priority>, from: i64| (message(from, p).deadline(from) - from) / HOUR;
         assert_eq!(hours(None, monday), 48, "none given is unspecified");
         assert_eq!(hours(Some(Priority::Normal), monday), 24);
         assert_eq!(hours(Some(Priority::NonUrgent), monday), 36);
@@ -229,8 +239,8 @@ mod tests {
         let _ = std::fs::remove_dir_all(&d);
         let s = Store::open(&d).unwrap();
         let now = s.opened + HOUR;
-        assert!(!s.timed_out(&message(now - 5 * DAY, None), now));
-        assert!(s.timed_out(&message(now - 3 * DAY, Some(Priority::Urgent)), now));
-        assert!(s.timed_out(&message(now - 5 * DAY, None), now + SETTLING));
+        assert!(!s.timed_out(&message(now - 5 * DAY, None), now - 5 * DAY, now));
+        assert!(s.timed_out(&message(now - 3 * DAY, Some(Priority::Urgent)), now - 3 * DAY, now));
+        assert!(s.timed_out(&message(now - 5 * DAY, None), now - 5 * DAY, now + SETTLING));
     }
 }

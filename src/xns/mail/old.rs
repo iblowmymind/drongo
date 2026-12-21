@@ -245,7 +245,7 @@ impl Service {
                         Ok(id) => {
                             let mut w = Writer::default();
                             w.bytes(&list);
-                            for x in message_id(id) {
+                            for x in message_id(&me.dir.server, id) {
                                 w.word(x);
                             }
                             Outcome::Return(w.done())
