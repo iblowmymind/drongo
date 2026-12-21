@@ -255,6 +255,30 @@ const V4_BITS: [(u16, u8); 5] = [
     (0x01, crate::volumes::rights::REMOVE),
 ];
 
+/// All five Filing 4 access bits combined.
+const V4_ALL_BITS: u16 = 0x1f;
+
+/// Decode a Filing 4 one-word access bitmask into `volumes::rights` bits.
+/// Returns `None` if bits outside `V4_BITS` (other than `FULL_ACCESS`) are set.
+pub fn v4_access_to_rights(set: u16) -> Option<u8> {
+    if set == FULL_ACCESS {
+        return Some(crate::volumes::rights::ALL);
+    }
+    if set & !V4_ALL_BITS != 0 {
+        return None;
+    }
+    Some(V4_BITS.iter().filter(|(bit, _)| set & bit != 0).fold(0, |h, (_, r)| h | r))
+}
+
+/// Encode `volumes::rights` bits as a Filing 4 one-word access bitmask.
+pub fn rights_to_v4_access(have: u8) -> u16 {
+    if have == crate::volumes::rights::ALL {
+        FULL_ACCESS
+    } else {
+        V4_BITS.iter().filter(|(_, r)| have & r != 0).fold(0, |s, (bit, _)| s | bit)
+    }
+}
+
 fn access_list_4to5(value: &[u16]) -> Result<Vec<u16>, Malformed> {
     let b = bytes(value);
     let mut r = Reader::new(&b);
@@ -275,8 +299,7 @@ fn access_list_5to4(value: &[u16]) -> Result<Vec<u16>, Malformed> {
     w.word(entries.len() as u16);
     for (name, have) in &entries {
         write_key(&mut w, name);
-        let set = if *have == crate::volumes::rights::ALL { FULL_ACCESS } else { V4_BITS.iter().filter(|(_, r)| have & r != 0).fold(0, |s, (bit, _)| s | bit) };
-        w.word(set);
+        w.word(rights_to_v4_access(*have));
     }
     w.bool(defaulted);
     Ok(words(&w.done()))
@@ -463,22 +486,29 @@ fn user_string(value: &[u16]) -> Option<Vec<u8>> {
 
 impl Filter {
     pub fn read(r: &mut Reader) -> Result<Filter, Malformed> {
-        Self::read_at(r, 0)
+        Self::read_for(5, r)
     }
 
-    fn read_at(r: &mut Reader, depth: usize) -> Result<Filter, Malformed> {
+    pub fn read_for(version: u16, r: &mut Reader) -> Result<Filter, Malformed> {
+        Self::read_at(version, r, 0)
+    }
+
+    fn read_at(version: u16, r: &mut Reader, depth: usize) -> Result<Filter, Malformed> {
         if depth > MAX_FILTER_DEPTH {
             return Err(Malformed);
         }
-        let attr = |r: &mut Reader| -> Result<Attribute, Malformed> { Ok(Attribute { kind: r.long()?, value: r.words()? }) };
+        let attr = |r: &mut Reader| -> Result<Attribute, Malformed> {
+            let a = Attribute { kind: r.long()?, value: r.words()? };
+            Ok(if version == 4 { from_v4(a) } else { a })
+        };
         Ok(match r.word()? {
             op @ 0..=5 => Filter::Relation { op, attr: attr(r)?, interpretation: Interpretation::from_word(r.word()?)? },
             k @ (6 | 7) => {
                 let n = r.word()?;
-                let v = (0..n).map(|_| Self::read_at(r, depth + 1)).collect::<Result<Vec<_>, _>>()?;
+                let v = (0..n).map(|_| Self::read_at(version, r, depth + 1)).collect::<Result<Vec<_>, _>>()?;
                 if k == 6 { Filter::And(v) } else { Filter::Or(v) }
             }
-            8 => Filter::Not(Box::new(Self::read_at(r, depth + 1)?)),
+            8 => Filter::Not(Box::new(Self::read_at(version, r, depth + 1)?)),
             9 => Filter::None,
             10 => Filter::All,
             11 => Filter::Matches(attr(r)?),
@@ -684,24 +714,35 @@ pub struct ScopeProblem {
 /// A scope sequence as SDS interprete_scope takes it: each type may come
 /// more than once, the last one counting, and a filter on an attribute
 /// the service does not filter on is refused.
+///
+/// In Filing 4 (Services 8.0 / Mesa 14.0 NSFileCourier), ScopeType tags 3
+/// and 4 are swapped relative to Filing 5/6: 3 is `ordering` and 4 is `depth`.
 pub fn read_scope(r: &mut Reader) -> Result<Result<Scope, ScopeProblem>, Malformed> {
+    read_scope_for(5, r)
+}
+
+pub fn read_scope_for(version: u16, r: &mut Reader) -> Result<Result<Scope, ScopeProblem>, Malformed> {
     let n = r.word()?;
     let mut s = Scope::default();
+    let read_order = |r: &mut Reader| -> Result<Order, Malformed> {
+        let key = r.long()?;
+        let ascending = r.word()? != 0;
+        Ok(Order { key, ascending, interpretation: Interpretation::from_word(r.word()?)? })
+    };
     for _ in 0..n {
-        match r.word()? {
-            0 => s.count = r.word()?,
-            1 => s.backward = match r.word()? {
-                0 => false,
-                1 => true,
-                _ => return Err(Malformed),
-            },
-            2 => s.filter = Filter::read(r)?,
-            3 => s.depth = r.word()?,
-            4 => {
-                let key = r.long()?;
-                let ascending = r.word()? != 0;
-                s.ordering = Some(Order { key, ascending, interpretation: Interpretation::from_word(r.word()?)? });
+        let tag = r.word()?;
+        match (version == 4, tag) {
+            (_, 0) => s.count = r.word()?,
+            (_, 1) => {
+                s.backward = match r.word()? {
+                    0 => false,
+                    1 => true,
+                    _ => return Err(Malformed),
+                }
             }
+            (_, 2) => s.filter = Filter::read_for(version, r)?,
+            (false, 3) | (true, 4) => s.depth = r.word()?,
+            (false, 4) | (true, 3) => s.ordering = Some(read_order(r)?),
             _ => return Err(Malformed),
         }
     }

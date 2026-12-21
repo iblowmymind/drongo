@@ -652,7 +652,15 @@ fn start_pup_services(
     }
 
     // Boot files.
-    let boot = Arc::new(Boot { files, store, stats: s.boot_stats.clone(), busy: Mutex::new(Vec::new()), spp: Mutex::new(HashMap::new()) });
+    let boot = Arc::new(Boot {
+        files,
+        store,
+        stats: s.boot_stats.clone(),
+        busy: Mutex::new(Vec::new()),
+        spp: Mutex::new(HashMap::new()),
+        next_id: std::sync::atomic::AtomicU16::new(1),
+        next_attempt: std::sync::atomic::AtomicU64::new(0),
+    });
 
     // Gateway information and misc services on every host.
     let time_clock = time_clock_offset;

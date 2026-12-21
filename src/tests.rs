@@ -724,3 +724,60 @@ fn the_services_answer_a_frame_without_waiting_for_the_next_one() {
     stop.store(true, std::sync::atomic::Ordering::Relaxed);
     thread.join().unwrap();
 }
+
+#[test]
+fn an_spp_boot_retransmits_an_unacknowledged_page_and_isolates_repeated_requests() {
+    let dir = std::env::temp_dir().join(format!("dunnock-sppretx-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("Test.boot");
+    std::fs::write(&path, [0x5Au8; 1024]).unwrap();
+    let bf = BootFile::parse(&format!("xns AA000E22 {}", path.display())).unwrap();
+    let s = services::Services { xns_boot: true, boot_files: vec![bf], ..Default::default() };
+    let (tx, rx) = channel();
+    let (net, boot) = start_pup_services(Output::Ethernet10(tx), PUP_NET, s, 0, 0, true);
+    let me = [0, 0, 0xaa, 1, 2, 5];
+    let theirs = 0x5555u16;
+    let frame = |idp: Vec<u8>| {
+        let mut f = vec![0xff; 6];
+        f.extend_from_slice(&me);
+        f.extend_from_slice(&ET_XNS);
+        f.extend(idp);
+        f
+    };
+    let make_req = || {
+        let mut request = vec![0u8; 30];
+        request[2..4].copy_from_slice(&42u16.to_be_bytes());
+        request[5] = 9;
+        request.extend([3u16, 0, 0xAA00, 0x0E22, theirs, 0].iter().flat_map(|w| w.to_be_bytes()));
+        frame(request)
+    };
+    // Repeated sppRequest must assign a fresh local connection ID so the first
+    // attempt's watchdog cannot collide with the second transfer.
+    boot.xns(&net, &make_req());
+    let open1 = rx.recv_timeout(Duration::from_secs(1)).unwrap();
+    let mine1 = u16::from_be_bytes([open1[14 + 32], open1[14 + 33]]);
+    boot.xns(&net, &make_req());
+    let open2 = rx.recv_timeout(Duration::from_secs(1)).unwrap();
+    let mine2 = u16::from_be_bytes([open2[14 + 32], open2[14 + 33]]);
+    assert_ne!(mine1, mine2, "repeated sppRequest gets a fresh connection ID");
+
+    // Pull page 0, then simulate page 0 being dropped by sending no ACK:
+    // the watchdog must retransmit page 0 after SPP_RETRANSMIT (~500 ms).
+    let mut ack0 = vec![0u8; 42];
+    ack0[2..4].copy_from_slice(&42u16.to_be_bytes());
+    ack0[5] = 5;
+    ack0[30] = 0x80;
+    ack0[32..34].copy_from_slice(&theirs.to_be_bytes());
+    ack0[34..36].copy_from_slice(&mine2.to_be_bytes());
+    ack0[38..40].copy_from_slice(&0u16.to_be_bytes());
+    ack0[40..42].copy_from_slice(&4u16.to_be_bytes());
+    boot.xns(&net, &frame(ack0));
+    let page0 = rx.recv_timeout(Duration::from_secs(1)).unwrap();
+    assert_eq!(u16::from_be_bytes([page0[14 + 36], page0[14 + 37]]), 0);
+    let retx = rx.recv_timeout(Duration::from_secs(2)).expect("watchdog retransmits unacknowledged page 0");
+    assert_eq!(u16::from_be_bytes([retx[14 + 32], retx[14 + 33]]), mine2);
+    assert_eq!(u16::from_be_bytes([retx[14 + 36], retx[14 + 37]]), 0);
+    net.hang_up();
+    std::fs::remove_dir_all(&dir).ok();
+}
+

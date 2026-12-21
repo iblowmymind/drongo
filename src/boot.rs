@@ -5,9 +5,10 @@
 use super::xns::idp;
 use super::{hex, smash_checksum, store, BootFile, Pup, PupNet, ET_XNS};
 use std::collections::HashMap;
+use std::sync::atomic::{AtomicU16, AtomicU64, Ordering};
 use std::sync::mpsc::{channel, RecvTimeoutError};
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 pub(super) struct Boot {
     pub(super) files: Vec<BootFile>,
@@ -16,6 +17,10 @@ pub(super) struct Boot {
     pub(super) busy: Mutex<Vec<([u8; 6], u64)>>,
     /// SPP boot transfers in progress, by requester and its connection ID.
     pub(super) spp: Mutex<HashMap<([u8; 6], u16), SppBoot>>,
+    /// Monotonic local connection ID generator for SPP boot transfers.
+    pub(super) next_id: AtomicU16,
+    /// Monotonic attempt counter so stale timers from a repeated request never collide.
+    pub(super) next_attempt: AtomicU64,
 }
 
 /// An SPP-variant boot transfer (BootServerPacket sppRequest, type 3): the
@@ -26,13 +31,34 @@ pub(super) struct SppBoot {
     pub(super) data: Vec<u8>,
     /// Our connection ID.
     pub(super) mine: u16,
-    /// Pages sent so far: the next one to send.
+    /// Unique attempt token for this transfer's watchdog thread.
+    pub(super) attempt: u64,
+    /// Highest pages count sent so far: the next new one to send.
     pub(super) sent: usize,
+    /// Last incoming IDP header (used to address retransmissions).
+    pub(super) last_req: Vec<u8>,
+    /// Timestamp of the last packet transmitted on this transfer.
+    pub(super) last_tx: Instant,
+    /// Most recently sent data page index, if any.
+    pub(super) last_page: Option<usize>,
+    /// True once SST_CLOSE_REQUEST has been sent after the final page.
+    pub(super) closing: bool,
+    /// Consecutive unacknowledged retransmissions sent by the watchdog.
+    pub(super) retries: u8,
 }
 
 /// How long an SPP boot waits for the system packet's acknowledgement
 /// before sending page 0 unasked.
 const UNASKED_FIRST_PAGE: Duration = Duration::from_millis(150);
+/// How long an SPP boot waits without an acknowledgement before retransmitting
+/// the last sent page or close request (uses network clock so paused VMs do not fire).
+const SPP_RETRANSMIT: Duration = Duration::from_millis(500);
+/// Maximum watchdog retransmissions before abandoning a stalled SPP boot.
+const SPP_MAX_RETRIES: u8 = 20;
+/// Pacing gap before transmitting a data page so 8010/6085 RX buffers re-arm.
+const SPP_PAGE_GAP: Duration = Duration::from_millis(3);
+/// Gap between the final data page and SST_CLOSE_REQUEST so 8010/6085 do not drop close.
+const SPP_CLOSE_GAP: Duration = Duration::from_millis(8);
 
 /// The boot protocol's IDP packet type.
 const BOOT_PACKET: u8 = 9;
@@ -147,86 +173,195 @@ impl Boot {
         let idp = &f[14..];
         let src_mac: [u8; 6] = f[6..12].try_into().unwrap();
         net.log(format!("xns boot: SPP request for {bfn:012X} from {} connection {theirs:04X}", hex(&src_mac)));
-        let mut spp = self.spp.lock().unwrap();
-        // A repeated request (its first reply lost) starts over.
-        if !spp.contains_key(&(src_mac, theirs)) {
-            // A requester boots one file at a time: a transfer it began on
-            // another connection was abandoned (a reset part-way).
+        let Some((name, mut data)) = self.read(true, bfn) else {
+            net.log("xns boot: no such boot file".into());
+            return;
+        };
+        net.log(format!("xns boot: sending {name} ({} bytes) over SPP", data.len()));
+        // The germ takes only whole pages (BootChannelSPP: a data
+        // packet of any other size is cGermFunnyPacket).
+        data.resize(data.len().div_ceil(512).max(1) * 512, 0);
+        // Generate a fresh non-zero local connection ID and attempt counter so
+        // repeated requests never collide with an earlier attempt's timer.
+        let mine = loop {
+            let id = self.next_id.fetch_add(1, Ordering::Relaxed).wrapping_mul(0x9e37) ^ theirs ^ 0x1001;
+            if id != 0 {
+                break id;
+            }
+        };
+        let attempt = self.next_attempt.fetch_add(1, Ordering::Relaxed) + 1;
+        let now = Instant::now();
+        {
+            let mut spp = self.spp.lock().unwrap();
+            // A requester boots one file at a time: any earlier transfer from
+            // this station (or earlier attempt on the same connection) is replaced.
             spp.retain(|(mac, _), _| *mac != src_mac);
-            let Some((name, mut data)) = self.read(true, bfn) else {
-                net.log("xns boot: no such boot file".into());
-                return;
-            };
-            net.log(format!("xns boot: sending {name} ({} bytes) over SPP", data.len()));
-            // The germ takes only whole pages (BootChannelSPP: a data
-            // packet of any other size is cGermFunnyPacket).
-            data.resize(data.len().div_ceil(512).max(1) * 512, 0);
-            let mine = (store::now_unix() as u16 ^ theirs).wrapping_mul(0x9e37) | 1;
-            spp.insert((src_mac, theirs), SppBoot { name, data, mine, sent: 0 });
+            spp.insert(
+                (src_mac, theirs),
+                SppBoot {
+                    name,
+                    data,
+                    mine,
+                    attempt,
+                    sent: 0,
+                    last_req: idp.to_vec(),
+                    last_tx: now,
+                    last_page: None,
+                    closing: false,
+                    retries: 0,
+                },
+            );
         }
-        let s = spp.get_mut(&(src_mac, theirs)).unwrap();
-        s.sent = 0;
         // Only the system packet, asking for an acknowledgement: that
         // acknowledgement pulls page 0. A page sent right behind the
         // system packet is lost on an 8010, whose germ is still turning
         // its receive buffer round, and the germ then repeats its request
         // for ever.
-        let ids = (s.mine, theirs);
+        let ids = (mine, theirs);
         net.frame(src_mac, ET_XNS, &spp_reply(net.here, idp, SPP_SYSTEM | SPP_SEND_ACK, 0, ids, 0, 0, &[]));
-        drop(spp);
-        // The 6085's boot microcode (EtherInitialDove fetching its Mesa
-        // microcode) never acknowledges the system packet: it waits for
-        // page 0.  When no acknowledgement has pulled page 0 a moment
-        // later, send it, asking for an acknowledgement; the 8010's germ
-        // has turned its buffer round by then.
-        let (me, net, req) = (Arc::clone(self), Arc::clone(net), idp.to_vec());
+        // Per-attempt watchdog:
+        // 1) The 6085's boot microcode (EtherInitialDove fetching its Mesa
+        //    microcode) never acknowledges the system packet: it waits for
+        //    page 0. When no acknowledgement has pulled page 0 after
+        //    UNASKED_FIRST_PAGE, send page 0 unasked.
+        // 2) If any data page or SST_CLOSE_REQUEST is dropped while the
+        //    8010/6085 RX buffer is turning around, retransmit after
+        //    SPP_RETRANSMIT instead of stalling into MP 922.
+        let (me, net) = (Arc::clone(self), Arc::clone(net));
         std::thread::spawn(move || {
-            std::thread::sleep(UNASKED_FIRST_PAGE);
-            let mut spp = me.spp.lock().unwrap();
-            let Some(s) = spp.get_mut(&(src_mac, theirs)).filter(|s| s.mine == ids.0 && s.sent == 0) else { return };
-            net.log(format!("xns boot: no acknowledgement of the system packet; sending page 0 of {}", s.name));
-            s.sent = 1;
-            let page = &s.data[..512.min(s.data.len())];
-            net.frame(src_mac, ET_XNS, &spp_reply(net.here, &req, SPP_SEND_ACK, 0, ids, 0, 0, page));
+            let first_deadline = now + UNASKED_FIRST_PAGE;
+            while Instant::now() < first_deadline {
+                if net.gone() {
+                    return;
+                }
+                std::thread::sleep(Duration::from_millis(15));
+            }
+            let unasked = {
+                let mut spp = me.spp.lock().unwrap();
+                match spp.get_mut(&(src_mac, theirs)).filter(|s| s.attempt == attempt) {
+                    Some(s) if s.sent == 0 => {
+                        net.log(format!("xns boot: no acknowledgement of the system packet; sending page 0 of {}", s.name));
+                        s.sent = 1;
+                        s.last_page = Some(0);
+                        s.last_tx = Instant::now();
+                        let page = s.data[..512.min(s.data.len())].to_vec();
+                        Some((s.last_req.clone(), page))
+                    }
+                    Some(_) => None,
+                    None => return,
+                }
+            };
+            if let Some((req, page)) = unasked {
+                net.frame(src_mac, ET_XNS, &spp_reply(net.here, &req, SPP_SEND_ACK, 0, ids, 0, 0, &page));
+            }
+            loop {
+                if net.gone() {
+                    return;
+                }
+                std::thread::sleep(Duration::from_millis(50));
+                let packet = {
+                    let mut spp = me.spp.lock().unwrap();
+                    let Some(s) = spp.get_mut(&(src_mac, theirs)).filter(|s| s.attempt == attempt) else {
+                        return;
+                    };
+                    let now = Instant::now();
+                    if now.saturating_duration_since(s.last_tx) < SPP_RETRANSMIT {
+                        continue;
+                    }
+                    if s.retries >= SPP_MAX_RETRIES {
+                        net.log(format!("xns boot: SPP transfer of {} timed out after {} retries", s.name, s.retries));
+                        spp.remove(&(src_mac, theirs));
+                        return;
+                    }
+                    s.retries += 1;
+                    s.last_tx = now;
+                    let pages = s.data.len().div_ceil(512);
+                    if s.closing {
+                        spp_reply(net.here, &s.last_req, 0, SST_CLOSE_REQUEST, ids, pages as u16, 0, &[])
+                    } else if let Some(p) = s.last_page {
+                        let page = &s.data[p * 512..((p + 1) * 512).min(s.data.len())];
+                        spp_reply(net.here, &s.last_req, SPP_SEND_ACK, 0, ids, p as u16, 0, page)
+                    } else {
+                        spp_reply(net.here, &s.last_req, SPP_SYSTEM | SPP_SEND_ACK, 0, ids, 0, 0, &[])
+                    }
+                };
+                net.frame(src_mac, ET_XNS, &packet);
+            }
         });
     }
 
     /// An SPP packet of a boot transfer: an acknowledgement asks for the
-    /// page it names (the next one, or the last one again); the last page
-    /// is followed by a close request, and a close request or
-    /// confirmation from the requester is confirmed and ends the transfer.
+    /// page it names (the next one, or an earlier one again); the last page
+    /// is followed after a brief RX turn-around gap by a close request, and
+    /// a close request or confirmation from the requester is confirmed and
+    /// ends the transfer.
     pub(super) fn spp_packet(self: &Arc<Self>, net: &Arc<PupNet>, f: &[u8]) {
         let idp = &f[14..];
         let src_mac: [u8; 6] = f[6..12].try_into().unwrap();
         let rd = |i: usize| u16::from_be_bytes([idp[i], idp[i + 1]]);
         let (sst, theirs, mine, ack) = (idp[31], rd(32), rd(34), rd(38));
-        let mut spp = self.spp.lock().unwrap();
-        let Some(s) = spp.get_mut(&(src_mac, theirs)).filter(|s| s.mine == mine) else {
-            return;
-        };
         let ids = (mine, theirs);
-        let pages = s.data.len().div_ceil(512);
         match sst {
             0 => {
-                // The page asked for: the next one, or the last one again.
-                let want = (ack as usize).min(s.sent);
-                let want = if want + 1 < s.sent { s.sent - 1 } else { want };
-                std::thread::sleep(Duration::from_millis(2));
-                if want < pages {
-                    let page = &s.data[want * 512..((want + 1) * 512).min(s.data.len())];
-                    s.sent = want + 1;
-                    net.frame(src_mac, ET_XNS, &spp_reply(net.here, idp, SPP_SEND_ACK, 0, ids, want as u16, 0, page));
+                let action = {
+                    let mut spp = self.spp.lock().unwrap();
+                    let Some(s) = spp.get_mut(&(src_mac, theirs)).filter(|s| s.mine == mine) else {
+                        return;
+                    };
+                    let pages = s.data.len().div_ceil(512);
+                    // Honour the exact sequence number requested (clamped to
+                    // what has been reached so far, never skipping unsent pages).
+                    let want = (ack as usize).min(s.sent);
+                    s.last_req = idp.to_vec();
+                    s.retries = 0;
+                    let page = if want < pages {
+                        s.sent = s.sent.max(want + 1);
+                        s.last_page = Some(want);
+                        Some((want as u16, s.data[want * 512..((want + 1) * 512).min(s.data.len())].to_vec()))
+                    } else {
+                        None
+                    };
+                    let send_close = want + 1 >= pages;
+                    if send_close {
+                        s.closing = true;
+                    }
+                    s.last_tx = Instant::now();
+                    (page, send_close, pages as u16)
+                };
+                // Pacing sleeps happen with `self.spp` unlocked so incoming
+                // packets are never blocked behind a sleep.
+                std::thread::sleep(SPP_PAGE_GAP);
+                if let Some((seq, data)) = &action.0 {
+                    net.frame(src_mac, ET_XNS, &spp_reply(net.here, idp, SPP_SEND_ACK, 0, ids, *seq, 0, data));
+                    if let Some(s) = self.spp.lock().unwrap().get_mut(&(src_mac, theirs)).filter(|s| s.mine == mine) {
+                        s.last_tx = Instant::now();
+                    }
                 }
                 // A requester that has every page asks for nothing more:
-                // the close request follows the last page unasked.
-                if want + 1 >= pages {
-                    net.frame(src_mac, ET_XNS, &spp_reply(net.here, idp, 0, SST_CLOSE_REQUEST, ids, pages as u16, 0, &[]));
+                // wait briefly after the final page so the 8010/6085 RX buffer
+                // can re-arm, then send SST_CLOSE_REQUEST.
+                if action.1 {
+                    if action.0.is_some() {
+                        std::thread::sleep(SPP_CLOSE_GAP);
+                    }
+                    net.frame(src_mac, ET_XNS, &spp_reply(net.here, idp, 0, SST_CLOSE_REQUEST, ids, action.2, 0, &[]));
+                    if let Some(s) = self.spp.lock().unwrap().get_mut(&(src_mac, theirs)).filter(|s| s.mine == mine) {
+                        s.last_tx = Instant::now();
+                    }
                 }
             }
             SST_CLOSE_REQUEST | SST_CLOSE_CONFIRM => {
-                net.frame(src_mac, ET_XNS, &spp_reply(net.here, idp, 0, SST_CLOSE_CONFIRM, ids, ack, 0, &[]));
-                net.log(format!("xns boot: sent {} over SPP", s.name));
-                spp.remove(&(src_mac, theirs));
+                let removed = {
+                    let mut spp = self.spp.lock().unwrap();
+                    match spp.get(&(src_mac, theirs)) {
+                        Some(s) if s.mine == mine => spp.remove(&(src_mac, theirs)),
+                        _ => return,
+                    }
+                };
+                if let Some(s) = removed {
+                    net.frame(src_mac, ET_XNS, &spp_reply(net.here, idp, 0, SST_CLOSE_CONFIRM, ids, ack, 0, &[]));
+                    net.log(format!("xns boot: sent {} over SPP", s.name));
+                }
             }
             _ => {}
         }

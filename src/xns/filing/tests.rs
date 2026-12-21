@@ -1723,3 +1723,79 @@ fn byte_and_whole_transfers_look_at_their_bulk_data_before_access() {
     w.long(f).word(1).bytes(&sess);
     assert_eq!(aborted(s.call(5, 13, &w.done())), (6, vec![0, 0]));
 }
+
+#[test]
+fn xde_directory_pathnames_omit_version_on_drawers_and_directories_and_root_is_uniquely_named() {
+    let (s, _dir) = service("xdepath");
+    let sess = session(&s, 5);
+    let root = handle(open(&s, 5, &sess, 0, &[]));
+    let root_attrs = get_attributes(&s, 5, &sess, root, &[CHILDREN_UNIQUELY_NAMED]);
+    assert_eq!(value(&root_attrs, CHILDREN_UNIQUELY_NAMED), bool_value(true), "volume root has uniquely named drawers");
+    let d = drawer(&s, 5, &sess);
+    let d_path = read_string(&value(&get_attributes(&s, 5, &sess, d, &[PATHNAME]), PATHNAME)).unwrap();
+    assert_eq!(d_path, b"Drawer", "drawer pathname omits !1");
+    let mut w = Writer::default();
+    w.long(d);
+    write_sequence(&mut w, &[attr(NAME, string_value(b"Sub")), attr(IS_DIRECTORY, bool_value(true))]);
+    w.word(0).bytes(&sess);
+    let sub = handle(s.call(5, 4, &w.done()));
+    let sub_path = read_string(&value(&get_attributes(&s, 5, &sess, sub, &[PATHNAME]), PATHNAME)).unwrap();
+    assert_eq!(sub_path, b"Drawer/Sub", "directory pathname omits !1");
+    let f = store(&s, 5, &sess, sub, &[attr(NAME, string_value(b"Doc.mesa"))], b"hello");
+    let f_path = read_string(&value(&get_attributes(&s, 5, &sess, f, &[PATHNAME]), PATHNAME)).unwrap();
+    assert_eq!(f_path, b"Drawer/Sub/Doc.mesa!1", "regular file still carries its version");
+    // Leading slash in pathname is accepted.
+    let opened = handle(open(&s, 5, &sess, 0, &[attr(PATHNAME, string_value(b"/Drawer/Sub"))]));
+    let opened_path = read_string(&value(&get_attributes(&s, 5, &sess, opened, &[PATHNAME]), PATHNAME)).unwrap();
+    assert_eq!(opened_path, b"Drawer/Sub");
+}
+
+#[test]
+fn filing_4_controls_scope_and_null_file_id_work_for_installer() {
+    let (s, _dir) = service("f4list");
+    let sess = session(&s, 4);
+    let d = drawer(&s, 4, &sess);
+    let mut w = Writer::default();
+    w.long(d);
+    write_sequence(&mut w, &[attr(NAME, string_value(b"Scripts")), attr(IS_DIRECTORY, bool_value(true))]);
+    w.word(0).bytes(&sess);
+    let sub = handle(s.call(4, 4, &w.done()));
+    let _ = store(&s, 4, &sess, sub, &[attr(NAME, string_value(b"DLion.script"))], &[1u8; 600]);
+    let _ = store(&s, 4, &sess, sub, &[attr(NAME, string_value(b"Small.txt"))], b"hi");
+
+    // Filing 4 Open with NULL_ID alongside NAME and a 1-word access control bitmask (0x10 = read).
+    let mut w = Writer::default();
+    write_sequence(&mut w, &[attr(FILE_ID, NULL_ID.to_vec()), attr(NAME, string_value(b"Scripts"))]);
+    w.long(d).word(1).word(2).word(0x0010).bytes(&sess);
+    let ro = handle(s.call(4, 2, &w.done()));
+
+    // Filing 4 GetControls returns 1-word access bitmask (0x0010 for read-only).
+    let mut w = Writer::default();
+    w.long(ro).word(1).word(2).bytes(&sess);
+    assert_eq!(returned(s.call(4, 6, &w.done())), Writer::default().word(1).word(2).word(0x0010).done());
+
+    // Filing 4 List with swapped ScopeType tags: 3 = ordering (descending by NAME), 4 = depth (1),
+    // plus a Filing 4 storedSize >= 2 pages filter (600 bytes -> 2 pages = 1024 bytes; "hi" -> 1 page = 512 bytes).
+    let mut w = Writer::default();
+    w.long(ro).word(1).long(NAME);
+    // 3 scope items: ordering (tag 3), depth (tag 4), filter (tag 2: storedSize >= 2 pages)
+    w.word(3);
+    w.word(3).long(NAME).word(0).word(7); // tag 3 = ordering in Filing 4
+    w.word(4).word(1); // tag 4 = depth = 1 in Filing 4
+    w.word(2).word(4).long(STORED_SIZE).words(&long_value(2)).word(3); // >= 2 pages (LongCardinal)
+    w.word(1).bytes(&sess); // immediate sink
+    let bulk = match s.call(4, 18, &w.done()) {
+        Outcome::ReturnWithBulk { bulk, .. } => bulk,
+        other => panic!("expected ReturnWithBulk, got {other:?}"),
+    };
+    let mut r = Reader::new(&bulk);
+    let mut names = Vec::new();
+    while r.word().unwrap() == 0 {
+        for _ in 0..r.word().unwrap() {
+            let seq = read_sequence(&mut r).unwrap();
+            names.push(String::from_utf8(read_string(&value(&seq, NAME)).unwrap()).unwrap());
+        }
+    }
+    assert_eq!(names, ["DLion.script"]);
+}
+

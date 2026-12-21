@@ -136,9 +136,9 @@ fn backup_keeps_the_database_in_the_clearinghouse_drawer_and_restore_brings_it_b
 }
 
 /// Rule: a server registers itself with the server property (10024) and
-/// its description, and salientServer (10066), as SelfRegImpl does; GlobalView's
-/// Network Management divider lists servers by it, and so does List
-/// Servers.
+/// its description, without salientServer (10066) so GVX opens Services 11.2
+/// executive icons over GAP rather than calling unimplemented Salient Courier
+/// program 1420; List Servers still finds it.
 #[test]
 fn a_server_registers_as_a_server_with_its_description_and_list_servers_finds_it() {
     let d = std::env::temp_dir().join(format!("drongo-chs-servers-{}", std::process::id()));
@@ -151,8 +151,11 @@ fn a_server_registers_as_a_server_with_its_description_and_list_servers_finds_it
     let me = crate::chs::Name::parse(&srv.name(), &crate::chs::Name::default());
     let (_, item) = srv.chs.retrieve_item(&me, crate::chs::property::SERVER).expect("registered as a server");
     assert_eq!(item, crate::chs::string_item("Building 35 server"));
-    let (_, salient) = srv.chs.retrieve_item(&me, crate::chs::property::SALIENT_SERVER).expect("a salient server");
-    assert_eq!(salient, crate::chs::string_item("SalientServer"));
+    assert!(srv.chs.retrieve_item(&me, crate::chs::property::SALIENT_SERVER).is_err(), "not registered as a Salient server");
+    // A stale SALIENT_SERVER entry left in an existing DB is removed on re-register.
+    srv.chs.set_item(&me, crate::chs::property::SALIENT_SERVER, &crate::chs::string_item("SalientServer")).unwrap();
+    crate::xns::register(&srv.chs, &me, crate::xns::idp::Addr { net: [0; 4], host: [0; 6], socket: 0 }, crate::xns::Offered::default(), "desc", "Building 35 server").unwrap();
+    assert!(srv.chs.retrieve_item(&me, crate::chs::property::SALIENT_SERVER).is_err(), "stale Salient property removed");
     let out = session(&srv, "clearinghouse\rlist servers\r\r");
     assert!(out.contains(&me.object), "{out}");
 }

@@ -337,13 +337,13 @@ fn read_handle(r: &mut Reader) -> Result<u32, Malformed> {
 
 /// Controls as a call gives them (SDS interprete_controls): a type may
 /// come again, the last counting; a lock past exclusive, or an access
-/// type past remove (fullAccess too), is ControlValueError [illegal].
-fn read_controls(r: &mut Reader) -> Result<Result<Controls, Fail>, Malformed> {
-    Ok(read_named_controls(r, Controls::default())?.map(|(c, _)| c))
+/// type past remove (fullAccess too in Filing 5+), is ControlValueError [illegal].
+fn read_controls(version: u16, r: &mut Reader) -> Result<Result<Controls, Fail>, Malformed> {
+    Ok(read_named_controls(version, r, Controls::default())?.map(|(c, _)| c))
 }
 
 /// Controls over `c`, and which types the call named (bit 1 << type).
-fn read_named_controls(r: &mut Reader, mut c: Controls) -> Result<Result<(Controls, u8), Fail>, Malformed> {
+fn read_named_controls(version: u16, r: &mut Reader, mut c: Controls) -> Result<Result<(Controls, u8), Fail>, Malformed> {
     let n = r.word()?;
     let mut named = 0u8;
     let mut fail = None;
@@ -360,6 +360,12 @@ fn read_named_controls(r: &mut Reader, mut c: Controls) -> Result<Result<(Contro
                 }
             }
             1 => c.timeout = r.word()?,
+            2 if version == 4 => match v4_access_to_rights(r.word()?) {
+                Some(bits) => c.access = bits,
+                None => {
+                    fail.get_or_insert(Fail::ControlValue(Problem::Illegal, 2));
+                }
+            },
             2 => {
                 c.access = 0;
                 for t in r.words()? {
@@ -383,6 +389,7 @@ const ACCESS_TYPES: [u8; 5] = [crate::volumes::rights::READ, crate::volumes::rig
 /// A pathname: components split at unquoted `/`, each with a version
 /// after an unquoted `!` (none: the highest); `'` quotes the next byte.
 pub fn parse_pathname(p: &[u8]) -> Option<Vec<(Vec<u8>, u16)>> {
+    let p = p.strip_prefix(b"/").unwrap_or(p);
     let mut out = Vec::new();
     let mut name = Vec::new();
     let mut version: Option<Vec<u8>> = None;
@@ -958,6 +965,11 @@ impl Service {
                 _ => {}
             }
         }
+        // Ignore a null fileID when name/pathname (or root open) is given,
+        // matching how older Pilot/NSFile clients populate nullFileID.
+        if id == Some(NULL_ID) && (name.is_some() || path.is_some() || dir == 0) {
+            id = None;
+        }
         if id.is_none() && name.is_none() && path.is_none() {
             // SDS FS_Open: with nothing to name a file, the null directory
             // opens the volume's root (a parentID notwithstanding).
@@ -999,7 +1011,12 @@ impl Service {
                 Node::Root(_) => break,
             };
             let meta = if matches!(p, Node::Root(_)) { Meta::default() } else { self.tree.meta(&at) };
-            parts.push((meta.name.clone().unwrap_or_else(|| host.into_bytes()), meta.version.unwrap_or(1)));
+            let version = meta.version.unwrap_or(1);
+            let parent_unique = matches!(p, Node::Root(_))
+                || self.tree.meta(&p).extra.get(&CHILDREN_UNIQUELY_NAMED).and_then(|v| v.first()).is_some_and(|&w| w != 0);
+            let is_dir = self.tree.is_dir(&at);
+            let show_version = !parent_unique && (!is_dir || version != 1);
+            parts.push((meta.name.clone().unwrap_or_else(|| host.into_bytes()), show_version.then_some(version)));
             at = p;
         }
         let mut out = Vec::new();
@@ -1008,7 +1025,9 @@ impl Service {
                 out.push(b'/');
             }
             quote_path_part(name, &mut out);
-            out.extend_from_slice(format!("!{version}").as_bytes());
+            if let Some(v) = version {
+                out.extend_from_slice(format!("!{v}").as_bytes());
+            }
         }
         out
     }
@@ -1044,7 +1063,10 @@ impl Service {
         let m = c.map(|c| &c.meta);
         Some(match kind {
             CHECKSUM => vec![0xffff],
-            CHILDREN_UNIQUELY_NAMED => m.and_then(|m| m.extra.get(&CHILDREN_UNIQUELY_NAMED).cloned()).unwrap_or_else(|| bool_value(false)),
+            CHILDREN_UNIQUELY_NAMED => match n {
+                Node::Root(_) => bool_value(true),
+                Node::In { .. } => m.and_then(|m| m.extra.get(&CHILDREN_UNIQUELY_NAMED).cloned()).unwrap_or_else(|| bool_value(false)),
+            },
             CREATED_BY => user_value(&m.and_then(|m| m.created_by.clone()).unwrap_or_else(host_user)),
             MODIFIED_BY => user_value(&m.and_then(|m| m.modified_by.clone()).unwrap_or_else(host_user)),
             READ_BY => user_value(&m.and_then(|m| m.read_by.clone()).unwrap_or_else(host_user)),
@@ -1667,7 +1689,7 @@ impl Service {
             2 => {
                 let attrs = attrs_in(version, read_sequence(r)?);
                 let dir = read_handle(r)?;
-                let controls = read_controls(r)?;
+                let controls = read_controls(version, r)?;
                 let s = session!();
                 let controls = try_!(controls);
                 let base = try_!(self.handle(dir, s, true));
@@ -1689,7 +1711,7 @@ impl Service {
             4 => {
                 let dir = read_handle(r)?;
                 let attrs = attrs_in(version, read_sequence(r)?);
-                let controls = read_controls(r)?;
+                let controls = read_controls(version, r)?;
                 let s = session!();
                 try_!(forbidden::check(forbidden::CREATE, &attrs));
                 // SDS FS_Create: the null handle is HandleError
@@ -1746,6 +1768,10 @@ impl Service {
                     match t {
                         0 => w.word(0).word(c.lock),
                         1 => w.word(1).word(c.timeout),
+                        2 if version == 4 => {
+                            let mask = ACCESS_TYPES.iter().copied().filter(|&b| self.effective(h, &node, s, b).is_ok()).fold(0u8, |a, b| a | b);
+                            w.word(2).word(rights_to_v4_access(mask))
+                        }
                         2 => {
                             // Each right the handle may use, one by one,
                             // never fullAccess (SDS CheckEffectiveAccess per type).
@@ -1764,7 +1790,7 @@ impl Service {
             // ChangeControls [file, controls, session].
             7 => {
                 let h = read_handle(r)?;
-                let given = read_named_controls(r, Controls::default())?;
+                let given = read_named_controls(version, r, Controls::default())?;
                 let s = session!();
                 let n = try_!(self.handle(h, s, false));
                 let (given, named) = try_!(given);
@@ -1820,7 +1846,7 @@ impl Service {
                 let h = read_handle(r)?;
                 let dest = read_handle(r)?;
                 let attrs = attrs_in(version, read_sequence(r)?);
-                let controls = read_controls(r)?;
+                let controls = read_controls(version, r)?;
                 let s = session!();
                 try_!(forbidden::check(forbidden::COPY, &attrs));
                 let controls = try_!(controls);
@@ -1866,7 +1892,7 @@ impl Service {
             12 | 16 => {
                 let dir = read_handle(r)?;
                 let attrs = attrs_in(version, read_sequence(r)?);
-                let controls = read_controls(r)?;
+                let controls = read_controls(version, r)?;
                 let source = r.bulk()?;
                 let s = session!();
                 let serialized = procedure == 16;
@@ -1982,8 +2008,8 @@ impl Service {
             // Find [directory, scope, controls, session] -> file.
             17 => {
                 let dir = read_handle(r)?;
-                let scope = read_scope(r)?;
-                let controls = read_controls(r)?;
+                let scope = read_scope_for(version, r)?;
+                let controls = read_controls(version, r)?;
                 let s = session!();
                 let controls = try_!(controls);
                 // SDS FS_Find: read access, then a directory, then the scope.
@@ -2001,7 +2027,7 @@ impl Service {
             18 => {
                 let dir = read_handle(r)?;
                 let types = read_types(r)?;
-                let scope = read_scope(r)?;
+                let scope = read_scope_for(version, r)?;
                 let sink = r.bulk()?;
                 let s = session!();
                 // SDS FS_List: read access, the sink, a directory, then the scope.
@@ -2054,8 +2080,16 @@ impl Service {
             }
             // SetService [service, session] (version 4).
             21 if version == 4 => {
-                Name::read(r)?;
-                session!();
+                let service = Name::read(r)?;
+                let s = session!();
+                let volume = match self.tree.volume_index(&service.object) {
+                    Some(v) => v,
+                    None if self.tree.volumes.len() <= 1 => 0,
+                    None => return Ok(Err(Fail::Service(ServiceProblem::ServiceUnavailable))),
+                };
+                if let Some(sess) = self.state.lock().unwrap().sessions.get_mut(&s) {
+                    sess.volume = volume;
+                }
                 Done::Return(empty())
             }
             // RetrieveBytes [file, range, sink, session]: in Filing 4 too
