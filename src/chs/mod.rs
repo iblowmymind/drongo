@@ -17,6 +17,7 @@
 
 pub mod compare;
 pub mod crypto;
+pub mod search;
 
 use crate::prefix::secret::Sealer;
 use crate::prefix::Db;
@@ -344,6 +345,7 @@ CREATE TABLE IF NOT EXISTS keys (
     simple BLOB,
     strong BLOB
 );
+CREATE INDEX IF NOT EXISTS objects_by_alias ON objects (alias_of);
 ";
 
 fn item_blob(words: &[u16]) -> Vec<u8> {
