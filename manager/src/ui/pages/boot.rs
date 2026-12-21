@@ -496,6 +496,7 @@ fn fs_picker_dialog(ctx: &egui::Context, here: &mut Here, st: &mut State) {
         picker.list.keep_fresh(here.conn, "fs.browse", json!({"volume": picker.volume, "path": picker.path.join("/")}), Duration::from_secs(30));
     }
     let mut open = true;
+    let mut cancelled = false;
     let mut picked_path: Option<String> = None;
     widgets::dialog(&t!("boot-picker-title"), &mut open).default_width(520.).show(ctx, |ui| {
         ui.horizontal(|ui| {
@@ -541,7 +542,7 @@ fn fs_picker_dialog(ctx: &egui::Context, here: &mut Here, st: &mut State) {
         ui.add_space(8.);
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             if ui.button(t!("widgets-cancel")).clicked() {
-                open = false;
+                cancelled = true;
             }
         });
     });
@@ -557,7 +558,7 @@ fn fs_picker_dialog(ctx: &egui::Context, here: &mut Here, st: &mut State) {
             None => {}
         }
         st.picker = None;
-    } else if !open {
+    } else if cancelled || !open {
         st.picker = None;
     }
 }

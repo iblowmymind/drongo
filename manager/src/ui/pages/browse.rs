@@ -427,12 +427,16 @@ struct ImportDone {
 
 /// Background parallel uploader for `Task::Import` jobs.
 struct ImportPool {
-    tx: std::sync::mpsc::Sender<(usize, PathBuf, String, String)>,
+    tx: std::sync::mpsc::Sender<ImportFile>,
     rx: std::sync::mpsc::Receiver<ImportDone>,
     in_flight: usize,
     last_relist: std::time::Instant,
     dirty_dests: Vec<Place>,
 }
+
+/// A file waiting to be imported: its task, where it is on this computer,
+/// and the volume and folder it goes to.
+type ImportFile = (usize, PathBuf, String, String);
 
 const IMPORT_WORKERS: usize = 6;
 const IMPORT_BATCH_MAX_ITEMS: usize = 16;
@@ -441,7 +445,7 @@ const IMPORT_SINGLE_THRESHOLD: u64 = 2 << 20;
 
 impl ImportPool {
     fn spawn(endpoint: crate::client::Endpoint, wake: crate::fleet::Waker) -> ImportPool {
-        let (job_tx, job_rx) = std::sync::mpsc::channel::<(usize, PathBuf, String, String)>();
+        let (job_tx, job_rx) = std::sync::mpsc::channel::<ImportFile>();
         let (done_tx, done_rx) = std::sync::mpsc::channel::<ImportDone>();
         let shared_rx = std::sync::Arc::new(std::sync::Mutex::new(job_rx));
         for n in 0..IMPORT_WORKERS {
@@ -451,35 +455,9 @@ impl ImportPool {
             let w = wake.clone();
             let _ = std::thread::Builder::new().name(format!("fs-import-{n}")).spawn(move || {
                 let mut client = crate::client::Client::new(ep);
-                loop {
-                    let first = {
-                        let Ok(guard) = rx.lock() else { break };
-                        match guard.recv() {
-                            Ok(job) => job,
-                            Err(_) => break,
-                        }
-                    };
-                    let mut batch = vec![first];
-                    let mut raw_total = std::fs::metadata(&batch.first().map(|j| j.1.clone()).unwrap_or_default()).map_or(0, |m| m.len());
-                    if raw_total <= IMPORT_SINGLE_THRESHOLD {
-                        while batch.len() < IMPORT_BATCH_MAX_ITEMS {
-                            let next = {
-                                let Ok(guard) = rx.lock() else { break };
-                                guard.try_recv().ok()
-                            };
-                            let Some(job) = next else { break };
-                            let sz = std::fs::metadata(&job.1).map_or(0, |m| m.len());
-                            if sz > IMPORT_SINGLE_THRESHOLD || raw_total + sz > IMPORT_BATCH_MAX_RAW {
-                                // Send this one right after the current batch.
-                                send_import_batch(&mut client, &batch, &tx, &w);
-                                batch.clear();
-                                raw_total = 0;
-                            }
-                            raw_total = raw_total.saturating_add(sz);
-                            batch.push(job);
-                        }
-                    }
+                while let Some((batch, large)) = take_batch(&rx) {
                     send_import_batch(&mut client, &batch, &tx, &w);
+                    send_import_batch(&mut client, &large, &tx, &w);
                 }
             });
         }
@@ -493,9 +471,32 @@ impl ImportPool {
     }
 }
 
+/// The next files to send in one request, and a file too large to join
+/// them, sent after; None when there will be no more.  Waits for a first
+/// file and takes only what is queued behind it, all under one lock: a
+/// worker that let go of the lock between files would wait for the queue
+/// behind an idle worker, which holds it until another file comes.
+fn take_batch(queue: &std::sync::Mutex<std::sync::mpsc::Receiver<ImportFile>>) -> Option<(Vec<ImportFile>, Vec<ImportFile>)> {
+    let size = |f: &ImportFile| std::fs::metadata(&f.1).map_or(0, |m| m.len());
+    let queue = queue.lock().ok()?;
+    let first = queue.recv().ok()?;
+    let mut total = size(&first);
+    let mut batch = vec![first];
+    while total <= IMPORT_SINGLE_THRESHOLD && batch.len() < IMPORT_BATCH_MAX_ITEMS {
+        let Ok(next) = queue.try_recv() else { break };
+        let bytes = size(&next);
+        if bytes > IMPORT_SINGLE_THRESHOLD || total + bytes > IMPORT_BATCH_MAX_RAW {
+            return Some((batch, vec![next]));
+        }
+        total += bytes;
+        batch.push(next);
+    }
+    Some((batch, Vec::new()))
+}
+
 fn send_import_batch(
     client: &mut crate::client::Client,
-    batch: &[(usize, PathBuf, String, String)],
+    batch: &[ImportFile],
     tx: &std::sync::mpsc::Sender<ImportDone>,
     wake: &crate::fleet::Waker,
 ) {
@@ -1255,22 +1256,17 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[Volum
 type Dragged = (Side, Vec<String>);
 
 fn handle_shortcuts(ctx: &egui::Context, st: &mut State) {
-    if ctx.wants_keyboard_input() || st.new_folder.is_some() || st.deleting.is_some() {
+    if ctx.egui_wants_keyboard_input() || st.new_folder.is_some() || st.deleting.is_some() {
         return;
     }
     let (mut sel_all, mut copy, mut cut, mut paste) = (false, false, false, false);
     ctx.input(|i| {
         for ev in &i.events {
-            match ev {
-                egui::Event::Copy => copy = true,
-                egui::Event::Cut => cut = true,
-                egui::Event::Paste(_) => paste = true,
-                egui::Event::Key { key: egui::Key::A, pressed: true, modifiers, .. } if modifiers.command => sel_all = true,
-                egui::Event::Key { key: egui::Key::C, pressed: true, modifiers, .. } if modifiers.command => copy = true,
-                egui::Event::Key { key: egui::Key::X, pressed: true, modifiers, .. } if modifiers.command => cut = true,
-                egui::Event::Key { key: egui::Key::V, pressed: true, modifiers, .. } if modifiers.command => paste = true,
-                _ => {}
-            }
+            let key = if let egui::Event::Key { key, pressed: true, modifiers, .. } = ev { modifiers.command.then_some(*key) } else { None };
+            sel_all |= key == Some(egui::Key::A);
+            copy |= key == Some(egui::Key::C) || matches!(ev, egui::Event::Copy);
+            cut |= key == Some(egui::Key::X) || matches!(ev, egui::Event::Cut);
+            paste |= key == Some(egui::Key::V) || matches!(ev, egui::Event::Paste(_));
         }
     });
     let side = st.focus;
@@ -2421,6 +2417,23 @@ mod tests {
 
     fn server(path: &[&str]) -> Place {
         Place::Server { volume: "Vol".into(), path: path.iter().map(|s| s.to_string()).collect() }
+    }
+
+    #[test]
+    fn one_file_is_sent_while_the_other_import_workers_wait_for_more() {
+        let (tx, rx) = std::sync::mpsc::channel::<ImportFile>();
+        let queue = std::sync::Arc::new(std::sync::Mutex::new(rx));
+        let (got_tx, got) = std::sync::mpsc::channel();
+        for _ in 0..3 {
+            let (queue, got_tx) = (queue.clone(), got_tx.clone());
+            std::thread::spawn(move || {
+                while let Some(b) = take_batch(&queue) {
+                    let _ = got_tx.send(b.0.len() + b.1.len());
+                }
+            });
+        }
+        tx.send((0, PathBuf::from("/nonexistent"), "Vol".into(), "Plans".into())).expect("the workers wait");
+        assert_eq!(got.recv_timeout(Duration::from_secs(10)), Ok(1), "sent without waiting for another file");
     }
 
     #[test]

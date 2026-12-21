@@ -230,23 +230,20 @@ fn the_api_2_reads_parse_and_its_changes_take_the_managers_parameters() {
     model::parse::<Vec<model::Font>>("print.fonts", call(&mut c, "print.fonts", json!({"printer": "Dover"}))).unwrap();
     call(&mut c, "print.printer.delete", json!({"name": "Dover"}));
 
-    // Boot files.
-    call(&mut c, "boot.file.put", json!({"name": "Test.boot", "data": drongo_manager::base64::encode(&[1, 2, 3, 4])}));
-    let files = model::parse::<model::BootFiles>("boot.files", call(&mut c, "boot.files", json!({}))).unwrap();
-    assert!(files.files.iter().any(|f| f.name == "Test.boot" && f.length == 4));
+    // Boot files are files of the File Service, mapped to numbers.
+    call(&mut c, "fs.file.put", json!({"volume": vol, "path": "Designs", "name": "Test.boot", "format": "raw", "data": drongo_manager::base64::encode(&[1, 2, 3, 4])}));
+    let path = format!("[{}]<Designs>Test.boot", vol.split(':').next().unwrap_or(&vol));
     let number = drongo_manager::ui::kit::parse_boot_number("25200004040B").unwrap();
-    call(&mut c, "boot.number.set", json!({"hardware": "Dove", "type": "Boot", "number": number, "file": "Test.boot"}));
-    let r = call(&mut c, "boot.profile.import", json!({"text": "Key: Dove Germ 25200004030 Dove.germ\n", "from": "BootService.profile"}));
-    assert_eq!(r["missing"], json!(["Dove.germ"]), "{r}");
+    call(&mut c, "boot.number.set", json!({"hardware": "Dove", "type": "Boot", "number": number, "file": path}));
     let files = model::parse::<model::BootFiles>("boot.files", call(&mut c, "boot.files", json!({}))).unwrap();
-    let e = files.profile.iter().find(|e| e.name == "Test.boot").expect("the number given");
-    assert_eq!((e.number, e.hardware.as_str(), e.kind.as_str(), e.here), (0xAA00_0820, "Dove", "Boot", true));
-    assert!(files.profile.iter().any(|e| e.name == "Dove.germ" && !e.here));
+    let e = files.profile.iter().find(|e| e.name == path).expect("the number given");
+    assert_eq!((e.number, e.hardware.as_str(), e.kind.as_str(), e.here, e.size), (0xAA00_0820, "Dove", "Boot", true, Some(4)));
+    let plain = c.call("boot.number.set", json!({"hardware": "Dove", "type": "Boot", "number": number, "file": "Test.boot"}));
+    assert!(plain.is_err(), "a name that is no File Service path is refused: {plain:?}");
     // Remove from Mapping takes the number out, as the page sends it.
     call(&mut c, "boot.number.delete", json!({"number": e.number, "xns": e.xns}));
     let files = model::parse::<model::BootFiles>("boot.files", call(&mut c, "boot.files", json!({}))).unwrap();
-    assert!(!files.profile.iter().any(|e| e.name == "Test.boot"));
-    call(&mut c, "boot.file.delete", json!({"name": "Test.boot"}));
+    assert!(!files.profile.iter().any(|e| e.name == path));
 
     // Mailboxes, for registered users only.
     call(&mut c, "chs.user.add", json!({"name": "Alice Ames", "password": "secret"}));
