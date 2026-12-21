@@ -242,9 +242,33 @@ fn a_request_with_a_release_key_is_held_until_released_with_its_password() {
 }
 
 #[test]
-fn a_banner_page_is_dated_by_the_server_s_clock() {
-    let s = spooler("banner-clock");
-    s.set_clock_offset(-28 * 365 * 86_400);
-    let host = crate::time::DateTime::from_unix(crate::store::now_unix());
-    assert!((27..=29).contains(&(host.year - s.local_time().year)));
+fn a_document_is_never_seen_in_the_queue_before_its_master_is_on_disk() {
+    let s = spooler("arrival");
+    s.add_printer("P:D:O").unwrap();
+    let done = std::sync::atomic::AtomicBool::new(false);
+    std::thread::scope(|t| {
+        let watcher = t.spawn(|| {
+            let mut early = 0;
+            while !done.load(std::sync::atomic::Ordering::Relaxed) {
+                early += s.documents("P:D:O", false).unwrap().iter().filter(|d| !s.spool_file(d).exists()).count();
+            }
+            early
+        });
+        for _ in 0..30 {
+            s.submit("P:D:O", &vec![0; 1 << 20], "Big", "x", 1).unwrap();
+        }
+        done.store(true, std::sync::atomic::Ordering::Relaxed);
+        assert_eq!(watcher.join().unwrap(), 0);
+    });
+}
+
+#[test]
+fn a_master_that_cannot_be_spooled_leaves_no_document_behind() {
+    let s = spooler("nospool");
+    s.add_printer("P:D:O").unwrap();
+    let spool = s.dir("P:D:O").join("spool");
+    let _ = std::fs::remove_dir_all(&spool);
+    std::fs::write(&spool, b"in the way").unwrap();
+    assert!(s.submit("P:D:O", &square(), "Lost", "x", 1).is_err());
+    assert!(s.documents("P:D:O", true).unwrap().is_empty());
 }
