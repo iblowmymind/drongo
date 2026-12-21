@@ -1,415 +1,415 @@
 # function	copies	status	note
-AutoCopyVolumeImpl.0	ServicesBaseConfig	todo	module read: copies one physical drive onto another ("Copy Volume started at", "Copying volume on drive <n> to drive <m>", "<n> files copied.   <m> total pages.", "Copy volume finished at", "Command aborted.", "Unexpected Error.  Command aborted."); Drongo's Copy Volume copies one volume folder onto another with the same texts, naming volumes for drives
-AutoCopyVolumeImpl.3	ServicesBaseConfig	todo	module read: copies one physical drive onto another ("Copy Volume started at", "Copying volume on drive <n> to drive <m>", "<n> files copied.   <m> total pages.", "Copy volume finished at", "Command aborted.", "Unexpected Error.  Command aborted."); Drongo's Copy Volume copies one volume folder onto another with the same texts, naming volumes for drives
-AutoCopyVolumeImpl.4	ServicesBaseConfig	todo	module read: copies one physical drive onto another ("Copy Volume started at", "Copying volume on drive <n> to drive <m>", "<n> files copied.   <m> total pages.", "Copy volume finished at", "Command aborted.", "Unexpected Error.  Command aborted."); Drongo's Copy Volume copies one volume folder onto another with the same texts, naming volumes for drives
-AutoCopyVolumeImpl.2	ServicesBaseConfig	todo	module read: copies one physical drive onto another ("Copy Volume started at", "Copying volume on drive <n> to drive <m>", "<n> files copied.   <m> total pages.", "Copy volume finished at", "Command aborted.", "Unexpected Error.  Command aborted."); Drongo's Copy Volume copies one volume folder onto another with the same texts, naming volumes for drives
-AutoCopyVolumeImpl.1	ServicesBaseConfig	todo	module read: copies one physical drive onto another ("Copy Volume started at", "Copying volume on drive <n> to drive <m>", "<n> files copied.   <m> total pages.", "Copy volume finished at", "Command aborted.", "Unexpected Error.  Command aborted."); Drongo's Copy Volume copies one volume folder onto another with the same texts, naming volumes for drives
-CommonVolumeOpsImpl.0	ServicesBaseConfig	todo	module n/a: Pilot volume open/close/size helpers for the NS file system; Drongo's volumes are host folders
-CommonVolumeOpsImpl.20	ServicesBaseConfig	todo	module n/a: Pilot volume open/close/size helpers for the NS file system; Drongo's volumes are host folders
-CommonVolumeOpsImpl.19	ServicesBaseConfig	todo	module n/a: Pilot volume open/close/size helpers for the NS file system; Drongo's volumes are host folders
-CommonVolumeOpsImpl.23	ServicesBaseConfig	todo	module n/a: Pilot volume open/close/size helpers for the NS file system; Drongo's volumes are host folders
-CommonVolumeOpsImpl.28	ServicesBaseConfig	todo	module n/a: Pilot volume open/close/size helpers for the NS file system; Drongo's volumes are host folders
-CommonVolumeOpsImpl.21	ServicesBaseConfig	todo	module n/a: Pilot volume open/close/size helpers for the NS file system; Drongo's volumes are host folders
-CommonVolumeOpsImpl.22	ServicesBaseConfig	todo	module n/a: Pilot volume open/close/size helpers for the NS file system; Drongo's volumes are host folders
-CommonVolumeOpsImpl.12	ServicesBaseConfig	todo	module n/a: Pilot volume open/close/size helpers for the NS file system; Drongo's volumes are host folders
-CommonVolumeOpsImpl.24	ServicesBaseConfig	todo	module n/a: Pilot volume open/close/size helpers for the NS file system; Drongo's volumes are host folders
-CommonVolumeOpsImpl.25	ServicesBaseConfig	todo	module n/a: Pilot volume open/close/size helpers for the NS file system; Drongo's volumes are host folders
-CommonVolumeOpsImpl.26	ServicesBaseConfig	todo	module n/a: Pilot volume open/close/size helpers for the NS file system; Drongo's volumes are host folders
-CommonVolumeOpsImpl.27	ServicesBaseConfig	todo	module n/a: Pilot volume open/close/size helpers for the NS file system; Drongo's volumes are host folders
-CommonVolumeOpsImpl.18	ServicesBaseConfig	todo	module n/a: Pilot volume open/close/size helpers for the NS file system; Drongo's volumes are host folders
-CommonVolumeOpsImpl.31	ServicesBaseConfig	todo	module n/a: Pilot volume open/close/size helpers for the NS file system; Drongo's volumes are host folders
-CommonVolumeOpsImpl.29	ServicesBaseConfig	todo	module n/a: Pilot volume open/close/size helpers for the NS file system; Drongo's volumes are host folders
-CommonVolumeOpsImpl.32	ServicesBaseConfig	todo	module n/a: Pilot volume open/close/size helpers for the NS file system; Drongo's volumes are host folders
-CommonVolumeOpsImpl.30	ServicesBaseConfig	todo	module n/a: Pilot volume open/close/size helpers for the NS file system; Drongo's volumes are host folders
-CommonVolumeOpsImpl.8	ServicesBaseConfig	todo	module n/a: Pilot volume open/close/size helpers for the NS file system; Drongo's volumes are host folders
-CommonVolumeOpsImpl.4	ServicesBaseConfig	todo	module n/a: Pilot volume open/close/size helpers for the NS file system; Drongo's volumes are host folders
-CommonVolumeOpsImpl.10	ServicesBaseConfig	todo	module n/a: Pilot volume open/close/size helpers for the NS file system; Drongo's volumes are host folders
-CommonVolumeOpsImpl.3	ServicesBaseConfig	todo	module n/a: Pilot volume open/close/size helpers for the NS file system; Drongo's volumes are host folders
-CommonVolumeOpsImpl.1	ServicesBaseConfig	todo	module n/a: Pilot volume open/close/size helpers for the NS file system; Drongo's volumes are host folders
-CommonVolumeOpsImpl.13	ServicesBaseConfig	todo	module n/a: Pilot volume open/close/size helpers for the NS file system; Drongo's volumes are host folders
-CommonVolumeOpsImpl.6	ServicesBaseConfig	todo	module n/a: Pilot volume open/close/size helpers for the NS file system; Drongo's volumes are host folders
-CommonVolumeOpsImpl.16	ServicesBaseConfig	todo	module n/a: Pilot volume open/close/size helpers for the NS file system; Drongo's volumes are host folders
-CommonVolumeOpsImpl.9	ServicesBaseConfig	todo	module n/a: Pilot volume open/close/size helpers for the NS file system; Drongo's volumes are host folders
-CommonVolumeOpsImpl.15	ServicesBaseConfig	todo	module n/a: Pilot volume open/close/size helpers for the NS file system; Drongo's volumes are host folders
-CommonVolumeOpsImpl.5	ServicesBaseConfig	todo	module n/a: Pilot volume open/close/size helpers for the NS file system; Drongo's volumes are host folders
-CommonVolumeOpsImpl.7	ServicesBaseConfig	todo	module n/a: Pilot volume open/close/size helpers for the NS file system; Drongo's volumes are host folders
-CommonVolumeOpsImpl.2	ServicesBaseConfig	todo	module n/a: Pilot volume open/close/size helpers for the NS file system; Drongo's volumes are host folders
-CommonVolumeOpsImpl.17	ServicesBaseConfig	todo	module n/a: Pilot volume open/close/size helpers for the NS file system; Drongo's volumes are host folders
-CommonVolumeOpsImpl.11	ServicesBaseConfig	todo	module n/a: Pilot volume open/close/size helpers for the NS file system; Drongo's volumes are host folders
-CommonVolumeOpsImpl.14	ServicesBaseConfig	todo	module n/a: Pilot volume open/close/size helpers for the NS file system; Drongo's volumes are host folders
-CopyVolumeImpl.0	ServicesBaseConfig	todo	module n/a: Pilot physical/logical volume copy (Volume, OthelloOps, SpecialVolume); Drongo copies a volume folder (Volumes::copy_volume)
-CopyVolumeImpl.1	ServicesBaseConfig	todo	module n/a: Pilot physical/logical volume copy (Volume, OthelloOps, SpecialVolume); Drongo copies a volume folder (Volumes::copy_volume)
-CopyVolumeImpl.2	ServicesBaseConfig	todo	module n/a: Pilot physical/logical volume copy (Volume, OthelloOps, SpecialVolume); Drongo copies a volume folder (Volumes::copy_volume)
-CopyVolumeImpl.3	ServicesBaseConfig	todo	module n/a: Pilot physical/logical volume copy (Volume, OthelloOps, SpecialVolume); Drongo copies a volume folder (Volumes::copy_volume)
-CopyVolumeImpl.4	ServicesBaseConfig	todo	module n/a: Pilot physical/logical volume copy (Volume, OthelloOps, SpecialVolume); Drongo copies a volume folder (Volumes::copy_volume)
-CopyFilesImpl.0	ServicesBaseConfig	todo	module n/a: page-level copy of Pilot files between volumes (File, Space, SpecialFile)
-CopyFilesImpl.2	ServicesBaseConfig	todo	module n/a: page-level copy of Pilot files between volumes (File, Space, SpecialFile)
-CopyFilesImpl.1	ServicesBaseConfig	todo	module n/a: page-level copy of Pilot files between volumes (File, Space, SpecialFile)
-CopyFilesImpl.4	ServicesBaseConfig	todo	module n/a: page-level copy of Pilot files between volumes (File, Space, SpecialFile)
-CopyFilesImpl.6	ServicesBaseConfig	todo	module n/a: page-level copy of Pilot files between volumes (File, Space, SpecialFile)
-CopyFilesImpl.3	ServicesBaseConfig	todo	module n/a: page-level copy of Pilot files between volumes (File, Space, SpecialFile)
-CopyFilesImpl.5	ServicesBaseConfig	todo	module n/a: page-level copy of Pilot files between volumes (File, Space, SpecialFile)
-CopyFilesImpl.7	ServicesBaseConfig	todo	module n/a: page-level copy of Pilot files between volumes (File, Space, SpecialFile)
-CopyFilesImpl.8	ServicesBaseConfig	todo	module n/a: page-level copy of Pilot files between volumes (File, Space, SpecialFile)
-CopyFilesImpl.9	ServicesBaseConfig	todo	module n/a: page-level copy of Pilot files between volumes (File, Space, SpecialFile)
-CopyFilesImpl.10	ServicesBaseConfig	todo	module n/a: page-level copy of Pilot files between volumes (File, Space, SpecialFile)
-BasicFileImpl.43	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.31	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.14	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.36	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.1	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.4	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.44	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.49	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.50	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.52	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.25	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.30	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.46	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.2	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.12	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.24	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.55	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.15	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.57	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.47	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.51	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.39	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.34	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.9	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.7	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.10	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.3	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.8	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.59	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.21	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.18	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.61	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.22	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.62	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.13	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.58	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.26	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.19	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.11	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.20	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.17	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.27	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.32	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.37	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.68	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.16	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.45	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.40	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.38	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.33	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.56	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.6	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.23	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.65	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.66	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.64	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.35	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.5	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.48	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.63	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.29	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.28	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.67	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.53	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.41	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.42	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.54	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.60	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-BasicFileImpl.0	ServicesBaseConfig	todo	module n/a: NS file system file records on a Pilot volume (attributes, pages, children); Drongo keeps files on the host with .xns-attributes
-ContainedFileAImpl.22	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileAImpl.14	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileAImpl.20	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileAImpl.17	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileAImpl.1	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileAImpl.10	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileAImpl.24	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileAImpl.19	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileAImpl.25	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileAImpl.26	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileAImpl.27	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileAImpl.30	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileAImpl.31	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileAImpl.7	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileAImpl.15	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileAImpl.16	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileAImpl.18	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileAImpl.4	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileAImpl.12	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileAImpl.11	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileAImpl.5	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileAImpl.29	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileAImpl.8	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileAImpl.28	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileAImpl.2	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileAImpl.3	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileAImpl.6	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileAImpl.9	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileAImpl.0	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileAImpl.21	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileAImpl.13	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileAImpl.23	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileBImpl.26	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileBImpl.2	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileBImpl.9	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileBImpl.29	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileBImpl.3	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileBImpl.18	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileBImpl.45	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileBImpl.4	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileBImpl.6	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileBImpl.14	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileBImpl.25	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileBImpl.11	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileBImpl.7	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileBImpl.17	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileBImpl.15	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileBImpl.8	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileBImpl.1	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileBImpl.13	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileBImpl.16	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileBImpl.12	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileBImpl.22	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileBImpl.40	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileBImpl.21	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileBImpl.39	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileBImpl.20	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileBImpl.5	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileBImpl.30	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileBImpl.19	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileBImpl.24	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileBImpl.34	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileBImpl.35	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileBImpl.23	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileBImpl.44	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileBImpl.47	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileBImpl.48	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileBImpl.31	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileBImpl.37	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileBImpl.10	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileBImpl.46	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileBImpl.36	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileBImpl.38	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileBImpl.27	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileBImpl.28	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileBImpl.32	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileBImpl.41	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileBImpl.43	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileBImpl.33	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileBImpl.42	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileBImpl.0	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileCImpl.1	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileCImpl.2	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileCImpl.3	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileCImpl.36	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileCImpl.31	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileCImpl.32	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileCImpl.9	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileCImpl.4	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileCImpl.18	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileCImpl.10	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileCImpl.15	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileCImpl.11	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileCImpl.7	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileCImpl.23	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileCImpl.26	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileCImpl.33	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileCImpl.20	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileCImpl.35	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileCImpl.28	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileCImpl.17	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileCImpl.34	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileCImpl.37	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileCImpl.5	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileCImpl.12	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileCImpl.16	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileCImpl.25	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileCImpl.27	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileCImpl.8	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileCImpl.21	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileCImpl.6	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileCImpl.22	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileCImpl.13	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileCImpl.30	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileCImpl.14	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileCImpl.39	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileCImpl.38	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileCImpl.19	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileCImpl.24	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileCImpl.29	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileCImpl.0	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileDImpl.24	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileDImpl.1	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileDImpl.23	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileDImpl.34	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileDImpl.39	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileDImpl.46	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileDImpl.16	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileDImpl.2	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileDImpl.37	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileDImpl.31	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileDImpl.41	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileDImpl.28	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileDImpl.49	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileDImpl.43	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileDImpl.3	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileDImpl.48	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileDImpl.11	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileDImpl.18	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileDImpl.44	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileDImpl.47	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileDImpl.21	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileDImpl.29	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileDImpl.20	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileDImpl.9	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileDImpl.25	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileDImpl.33	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileDImpl.17	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileDImpl.30	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileDImpl.32	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileDImpl.35	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileDImpl.36	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileDImpl.27	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileDImpl.26	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileDImpl.40	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileDImpl.10	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileDImpl.42	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileDImpl.5	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileDImpl.14	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileDImpl.22	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileDImpl.6	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileDImpl.4	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileDImpl.8	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileDImpl.38	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileDImpl.7	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileDImpl.13	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileDImpl.12	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileDImpl.19	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileDImpl.45	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileDImpl.0	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-ContainedFileDImpl.15	ServicesBaseConfig	todo	module n/a: NS file system contained-file storage (Pilot); Drongo keeps files on the host
-NSFileNameInternalImpl.2	ServicesBaseConfig	todo	module n/a: path names to NS file system file IDs inside a volume; Drongo resolves names in host directories
-NSFileNameInternalImpl.5	ServicesBaseConfig	todo	module n/a: path names to NS file system file IDs inside a volume; Drongo resolves names in host directories
-NSFileNameInternalImpl.7	ServicesBaseConfig	todo	module n/a: path names to NS file system file IDs inside a volume; Drongo resolves names in host directories
-NSFileNameInternalImpl.8	ServicesBaseConfig	todo	module n/a: path names to NS file system file IDs inside a volume; Drongo resolves names in host directories
-NSFileNameInternalImpl.9	ServicesBaseConfig	todo	module n/a: path names to NS file system file IDs inside a volume; Drongo resolves names in host directories
-NSFileNameInternalImpl.3	ServicesBaseConfig	todo	module n/a: path names to NS file system file IDs inside a volume; Drongo resolves names in host directories
-NSFileNameInternalImpl.4	ServicesBaseConfig	todo	module n/a: path names to NS file system file IDs inside a volume; Drongo resolves names in host directories
-NSFileNameInternalImpl.6	ServicesBaseConfig	todo	module n/a: path names to NS file system file IDs inside a volume; Drongo resolves names in host directories
-NSFileNameInternalImpl.1	ServicesBaseConfig	todo	module n/a: path names to NS file system file IDs inside a volume; Drongo resolves names in host directories
-NSFileNameInternalImpl.0	ServicesBaseConfig	todo	module n/a: path names to NS file system file IDs inside a volume; Drongo resolves names in host directories
-BasicFileScavImpl.0	ServicesBaseConfig	todo	module n/a: scavenger repair of NS file records on a Pilot volume; Drongo's scavenger checks its host folders and sidecars
-BasicFileScavImpl.10	ServicesBaseConfig	todo	module n/a: scavenger repair of NS file records on a Pilot volume; Drongo's scavenger checks its host folders and sidecars
-BasicFileScavImpl.16	ServicesBaseConfig	todo	module n/a: scavenger repair of NS file records on a Pilot volume; Drongo's scavenger checks its host folders and sidecars
-BasicFileScavImpl.14	ServicesBaseConfig	todo	module n/a: scavenger repair of NS file records on a Pilot volume; Drongo's scavenger checks its host folders and sidecars
-BasicFileScavImpl.4	ServicesBaseConfig	todo	module n/a: scavenger repair of NS file records on a Pilot volume; Drongo's scavenger checks its host folders and sidecars
-BasicFileScavImpl.18	ServicesBaseConfig	todo	module n/a: scavenger repair of NS file records on a Pilot volume; Drongo's scavenger checks its host folders and sidecars
-BasicFileScavImpl.19	ServicesBaseConfig	todo	module n/a: scavenger repair of NS file records on a Pilot volume; Drongo's scavenger checks its host folders and sidecars
-BasicFileScavImpl.21	ServicesBaseConfig	todo	module n/a: scavenger repair of NS file records on a Pilot volume; Drongo's scavenger checks its host folders and sidecars
-BasicFileScavImpl.20	ServicesBaseConfig	todo	module n/a: scavenger repair of NS file records on a Pilot volume; Drongo's scavenger checks its host folders and sidecars
-BasicFileScavImpl.17	ServicesBaseConfig	todo	module n/a: scavenger repair of NS file records on a Pilot volume; Drongo's scavenger checks its host folders and sidecars
-BasicFileScavImpl.22	ServicesBaseConfig	todo	module n/a: scavenger repair of NS file records on a Pilot volume; Drongo's scavenger checks its host folders and sidecars
-BasicFileScavImpl.12	ServicesBaseConfig	todo	module n/a: scavenger repair of NS file records on a Pilot volume; Drongo's scavenger checks its host folders and sidecars
-BasicFileScavImpl.7	ServicesBaseConfig	todo	module n/a: scavenger repair of NS file records on a Pilot volume; Drongo's scavenger checks its host folders and sidecars
-BasicFileScavImpl.26	ServicesBaseConfig	todo	module n/a: scavenger repair of NS file records on a Pilot volume; Drongo's scavenger checks its host folders and sidecars
-BasicFileScavImpl.3	ServicesBaseConfig	todo	module n/a: scavenger repair of NS file records on a Pilot volume; Drongo's scavenger checks its host folders and sidecars
-BasicFileScavImpl.25	ServicesBaseConfig	todo	module n/a: scavenger repair of NS file records on a Pilot volume; Drongo's scavenger checks its host folders and sidecars
-BasicFileScavImpl.23	ServicesBaseConfig	todo	module n/a: scavenger repair of NS file records on a Pilot volume; Drongo's scavenger checks its host folders and sidecars
-BasicFileScavImpl.24	ServicesBaseConfig	todo	module n/a: scavenger repair of NS file records on a Pilot volume; Drongo's scavenger checks its host folders and sidecars
-BasicFileScavImpl.11	ServicesBaseConfig	todo	module n/a: scavenger repair of NS file records on a Pilot volume; Drongo's scavenger checks its host folders and sidecars
-BasicFileScavImpl.2	ServicesBaseConfig	todo	module n/a: scavenger repair of NS file records on a Pilot volume; Drongo's scavenger checks its host folders and sidecars
-BasicFileScavImpl.1	ServicesBaseConfig	todo	module n/a: scavenger repair of NS file records on a Pilot volume; Drongo's scavenger checks its host folders and sidecars
-BasicFileScavImpl.9	ServicesBaseConfig	todo	module n/a: scavenger repair of NS file records on a Pilot volume; Drongo's scavenger checks its host folders and sidecars
-BasicFileScavImpl.5	ServicesBaseConfig	todo	module n/a: scavenger repair of NS file records on a Pilot volume; Drongo's scavenger checks its host folders and sidecars
-BasicFileScavImpl.13	ServicesBaseConfig	todo	module n/a: scavenger repair of NS file records on a Pilot volume; Drongo's scavenger checks its host folders and sidecars
-BasicFileScavImpl.15	ServicesBaseConfig	todo	module n/a: scavenger repair of NS file records on a Pilot volume; Drongo's scavenger checks its host folders and sidecars
-BasicFileScavImpl.6	ServicesBaseConfig	todo	module n/a: scavenger repair of NS file records on a Pilot volume; Drongo's scavenger checks its host folders and sidecars
-BasicFileScavImpl.8	ServicesBaseConfig	todo	module n/a: scavenger repair of NS file records on a Pilot volume; Drongo's scavenger checks its host folders and sidecars
-NSScavengerImpl.0	ServicesBaseConfig	todo	module read: Scavenge of a Services volume (index, table, enumeration passes over Pilot files, "Volume Root"); Drongo's Scavenge checks its own folder layout and logs with ScavengerLogMessagesImpl's error numbers (volumes/scavenge tests)
-NSScavengerImpl.4	ServicesBaseConfig	todo	module read: Scavenge of a Services volume (index, table, enumeration passes over Pilot files, "Volume Root"); Drongo's Scavenge checks its own folder layout and logs with ScavengerLogMessagesImpl's error numbers (volumes/scavenge tests)
-NSScavengerImpl.2	ServicesBaseConfig	todo	module read: Scavenge of a Services volume (index, table, enumeration passes over Pilot files, "Volume Root"); Drongo's Scavenge checks its own folder layout and logs with ScavengerLogMessagesImpl's error numbers (volumes/scavenge tests)
-NSScavengerImpl.3	ServicesBaseConfig	todo	module read: Scavenge of a Services volume (index, table, enumeration passes over Pilot files, "Volume Root"); Drongo's Scavenge checks its own folder layout and logs with ScavengerLogMessagesImpl's error numbers (volumes/scavenge tests)
-NSScavengerImpl.1	ServicesBaseConfig	todo	module read: Scavenge of a Services volume (index, table, enumeration passes over Pilot files, "Volume Root"); Drongo's Scavenge checks its own folder layout and logs with ScavengerLogMessagesImpl's error numbers (volumes/scavenge tests)
-NSScavEnumImpl.0	ServicesBaseConfig	todo	module n/a: scavenger file enumeration over the Pilot volume
-NSScavEnumImpl.7	ServicesBaseConfig	todo	module n/a: scavenger file enumeration over the Pilot volume
-NSScavEnumImpl.3	ServicesBaseConfig	todo	module n/a: scavenger file enumeration over the Pilot volume
-NSScavEnumImpl.9	ServicesBaseConfig	todo	module n/a: scavenger file enumeration over the Pilot volume
-NSScavEnumImpl.1	ServicesBaseConfig	todo	module n/a: scavenger file enumeration over the Pilot volume
-NSScavEnumImpl.2	ServicesBaseConfig	todo	module n/a: scavenger file enumeration over the Pilot volume
-NSScavEnumImpl.10	ServicesBaseConfig	todo	module n/a: scavenger file enumeration over the Pilot volume
-NSScavEnumImpl.4	ServicesBaseConfig	todo	module n/a: scavenger file enumeration over the Pilot volume
-NSScavEnumImpl.11	ServicesBaseConfig	todo	module n/a: scavenger file enumeration over the Pilot volume
-NSScavEnumImpl.12	ServicesBaseConfig	todo	module n/a: scavenger file enumeration over the Pilot volume
-NSScavEnumImpl.8	ServicesBaseConfig	todo	module n/a: scavenger file enumeration over the Pilot volume
-NSScavEnumImpl.6	ServicesBaseConfig	todo	module n/a: scavenger file enumeration over the Pilot volume
-NSScavEnumImpl.5	ServicesBaseConfig	todo	module n/a: scavenger file enumeration over the Pilot volume
-NSScavIndexImpl.0	ServicesBaseConfig	todo	module n/a: scavenger rebuild of the NS file index (B-tree)
-NSScavIndexImpl.10	ServicesBaseConfig	todo	module n/a: scavenger rebuild of the NS file index (B-tree)
-NSScavIndexImpl.15	ServicesBaseConfig	todo	module n/a: scavenger rebuild of the NS file index (B-tree)
-NSScavIndexImpl.12	ServicesBaseConfig	todo	module n/a: scavenger rebuild of the NS file index (B-tree)
-NSScavIndexImpl.2	ServicesBaseConfig	todo	module n/a: scavenger rebuild of the NS file index (B-tree)
-NSScavIndexImpl.1	ServicesBaseConfig	todo	module n/a: scavenger rebuild of the NS file index (B-tree)
-NSScavIndexImpl.5	ServicesBaseConfig	todo	module n/a: scavenger rebuild of the NS file index (B-tree)
-NSScavIndexImpl.8	ServicesBaseConfig	todo	module n/a: scavenger rebuild of the NS file index (B-tree)
-NSScavIndexImpl.7	ServicesBaseConfig	todo	module n/a: scavenger rebuild of the NS file index (B-tree)
-NSScavIndexImpl.11	ServicesBaseConfig	todo	module n/a: scavenger rebuild of the NS file index (B-tree)
-NSScavIndexImpl.6	ServicesBaseConfig	todo	module n/a: scavenger rebuild of the NS file index (B-tree)
-NSScavIndexImpl.4	ServicesBaseConfig	todo	module n/a: scavenger rebuild of the NS file index (B-tree)
-NSScavIndexImpl.13	ServicesBaseConfig	todo	module n/a: scavenger rebuild of the NS file index (B-tree)
-NSScavIndexImpl.14	ServicesBaseConfig	todo	module n/a: scavenger rebuild of the NS file index (B-tree)
-NSScavIndexImpl.9	ServicesBaseConfig	todo	module n/a: scavenger rebuild of the NS file index (B-tree)
-NSScavIndexImpl.3	ServicesBaseConfig	todo	module n/a: scavenger rebuild of the NS file index (B-tree)
-NSScavIndexImpl.16	ServicesBaseConfig	todo	module n/a: scavenger rebuild of the NS file index (B-tree)
-NSScavIndexImpl.17	ServicesBaseConfig	todo	module n/a: scavenger rebuild of the NS file index (B-tree)
-NSScavTableImpl.0	ServicesBaseConfig	todo	module n/a: scavenger file table
-NSScavTableImpl.1	ServicesBaseConfig	todo	module n/a: scavenger file table
-NSScavTableImpl.20	ServicesBaseConfig	todo	module n/a: scavenger file table
-NSScavTableImpl.24	ServicesBaseConfig	todo	module n/a: scavenger file table
-NSScavTableImpl.25	ServicesBaseConfig	todo	module n/a: scavenger file table
-NSScavTableImpl.18	ServicesBaseConfig	todo	module n/a: scavenger file table
-NSScavTableImpl.28	ServicesBaseConfig	todo	module n/a: scavenger file table
-NSScavTableImpl.12	ServicesBaseConfig	todo	module n/a: scavenger file table
-NSScavTableImpl.26	ServicesBaseConfig	todo	module n/a: scavenger file table
-NSScavTableImpl.6	ServicesBaseConfig	todo	module n/a: scavenger file table
-NSScavTableImpl.10	ServicesBaseConfig	todo	module n/a: scavenger file table
-NSScavTableImpl.9	ServicesBaseConfig	todo	module n/a: scavenger file table
-NSScavTableImpl.16	ServicesBaseConfig	todo	module n/a: scavenger file table
-NSScavTableImpl.5	ServicesBaseConfig	todo	module n/a: scavenger file table
-NSScavTableImpl.23	ServicesBaseConfig	todo	module n/a: scavenger file table
-NSScavTableImpl.4	ServicesBaseConfig	todo	module n/a: scavenger file table
-NSScavTableImpl.3	ServicesBaseConfig	todo	module n/a: scavenger file table
-NSScavTableImpl.21	ServicesBaseConfig	todo	module n/a: scavenger file table
-NSScavTableImpl.19	ServicesBaseConfig	todo	module n/a: scavenger file table
-NSScavTableImpl.22	ServicesBaseConfig	todo	module n/a: scavenger file table
-NSScavTableImpl.27	ServicesBaseConfig	todo	module n/a: scavenger file table
-NSScavTableImpl.2	ServicesBaseConfig	todo	module n/a: scavenger file table
-NSScavTableImpl.11	ServicesBaseConfig	todo	module n/a: scavenger file table
-NSScavTableImpl.7	ServicesBaseConfig	todo	module n/a: scavenger file table
-NSScavTableImpl.14	ServicesBaseConfig	todo	module n/a: scavenger file table
-NSScavTableImpl.13	ServicesBaseConfig	todo	module n/a: scavenger file table
-NSScavTableImpl.17	ServicesBaseConfig	todo	module n/a: scavenger file table
-NSScavTableImpl.8	ServicesBaseConfig	todo	module n/a: scavenger file table
-NSScavTableImpl.15	ServicesBaseConfig	todo	module n/a: scavenger file table
-NSScavengerLogImpl.0	ServicesBaseConfig	todo	module n/a: writes the scavenger log file through NSSegment; Drongo writes its log as text
-NSScavengerLogImpl.6	ServicesBaseConfig	todo	module n/a: writes the scavenger log file through NSSegment; Drongo writes its log as text
-NSScavengerLogImpl.2	ServicesBaseConfig	todo	module n/a: writes the scavenger log file through NSSegment; Drongo writes its log as text
-NSScavengerLogImpl.7	ServicesBaseConfig	todo	module n/a: writes the scavenger log file through NSSegment; Drongo writes its log as text
-NSScavengerLogImpl.8	ServicesBaseConfig	todo	module n/a: writes the scavenger log file through NSSegment; Drongo writes its log as text
-NSScavengerLogImpl.9	ServicesBaseConfig	todo	module n/a: writes the scavenger log file through NSSegment; Drongo writes its log as text
-NSScavengerLogImpl.1	ServicesBaseConfig	todo	module n/a: writes the scavenger log file through NSSegment; Drongo writes its log as text
-NSScavengerLogImpl.5	ServicesBaseConfig	todo	module n/a: writes the scavenger log file through NSSegment; Drongo writes its log as text
-NSScavengerLogImpl.10	ServicesBaseConfig	todo	module n/a: writes the scavenger log file through NSSegment; Drongo writes its log as text
-NSScavengerLogImpl.4	ServicesBaseConfig	todo	module n/a: writes the scavenger log file through NSSegment; Drongo writes its log as text
-NSScavengerLogImpl.3	ServicesBaseConfig	todo	module n/a: writes the scavenger log file through NSSegment; Drongo writes its log as text
-AccessListImpl8.0	ServicesBaseConfig	todo	module n/a: Services 8 access-list layout, used only to convert old volumes
-AccessListImpl8.2	ServicesBaseConfig	todo	module n/a: Services 8 access-list layout, used only to convert old volumes
-AccessListImpl8.1	ServicesBaseConfig	todo	module n/a: Services 8 access-list layout, used only to convert old volumes
-Services8ConvertImpl.0	ServicesBaseConfig	todo	module n/a: converts Services 8 file records on a volume to Services 10/11 form
-Services8ConvertImpl.3	ServicesBaseConfig	todo	module n/a: converts Services 8 file records on a volume to Services 10/11 form
-Services8ConvertImpl.2	ServicesBaseConfig	todo	module n/a: converts Services 8 file records on a volume to Services 10/11 form
-Services8ConvertImpl.1	ServicesBaseConfig	todo	module n/a: converts Services 8 file records on a volume to Services 10/11 form
+AutoCopyVolumeImpl.0	ServicesBaseConfig	differs	copies one drive onto another unattended with the same start, count and finish lines as Copy Volume, then halts; Drongo has volumes, not drives
+AutoCopyVolumeImpl.3	ServicesBaseConfig	differs	copies one drive onto another unattended with the same start, count and finish lines as Copy Volume, then halts; Drongo has volumes, not drives
+AutoCopyVolumeImpl.4	ServicesBaseConfig	differs	copies one drive onto another unattended with the same start, count and finish lines as Copy Volume, then halts; Drongo has volumes, not drives
+AutoCopyVolumeImpl.2	ServicesBaseConfig	differs	copies one drive onto another unattended with the same start, count and finish lines as Copy Volume, then halts; Drongo has volumes, not drives
+AutoCopyVolumeImpl.1	ServicesBaseConfig	differs	copies one drive onto another unattended with the same start, count and finish lines as Copy Volume, then halts; Drongo has volumes, not drives
+CommonVolumeOpsImpl.0	ServicesBaseConfig	differs	opens, scavenges and copies Pilot logical volumes under a monitor; Drongo's volumes are folders in fs/config.db; copying a volume onto itself is refused there too
+CommonVolumeOpsImpl.20	ServicesBaseConfig	differs	opens, scavenges and copies Pilot logical volumes under a monitor; Drongo's volumes are folders in fs/config.db; copying a volume onto itself is refused there too
+CommonVolumeOpsImpl.19	ServicesBaseConfig	differs	opens, scavenges and copies Pilot logical volumes under a monitor; Drongo's volumes are folders in fs/config.db; copying a volume onto itself is refused there too
+CommonVolumeOpsImpl.23	ServicesBaseConfig	differs	opens, scavenges and copies Pilot logical volumes under a monitor; Drongo's volumes are folders in fs/config.db; copying a volume onto itself is refused there too
+CommonVolumeOpsImpl.28	ServicesBaseConfig	differs	opens, scavenges and copies Pilot logical volumes under a monitor; Drongo's volumes are folders in fs/config.db; copying a volume onto itself is refused there too
+CommonVolumeOpsImpl.21	ServicesBaseConfig	differs	opens, scavenges and copies Pilot logical volumes under a monitor; Drongo's volumes are folders in fs/config.db; copying a volume onto itself is refused there too
+CommonVolumeOpsImpl.22	ServicesBaseConfig	differs	opens, scavenges and copies Pilot logical volumes under a monitor; Drongo's volumes are folders in fs/config.db; copying a volume onto itself is refused there too
+CommonVolumeOpsImpl.12	ServicesBaseConfig	differs	opens, scavenges and copies Pilot logical volumes under a monitor; Drongo's volumes are folders in fs/config.db; copying a volume onto itself is refused there too
+CommonVolumeOpsImpl.24	ServicesBaseConfig	differs	opens, scavenges and copies Pilot logical volumes under a monitor; Drongo's volumes are folders in fs/config.db; copying a volume onto itself is refused there too
+CommonVolumeOpsImpl.25	ServicesBaseConfig	differs	opens, scavenges and copies Pilot logical volumes under a monitor; Drongo's volumes are folders in fs/config.db; copying a volume onto itself is refused there too
+CommonVolumeOpsImpl.26	ServicesBaseConfig	differs	opens, scavenges and copies Pilot logical volumes under a monitor; Drongo's volumes are folders in fs/config.db; copying a volume onto itself is refused there too
+CommonVolumeOpsImpl.27	ServicesBaseConfig	differs	opens, scavenges and copies Pilot logical volumes under a monitor; Drongo's volumes are folders in fs/config.db; copying a volume onto itself is refused there too
+CommonVolumeOpsImpl.18	ServicesBaseConfig	differs	opens, scavenges and copies Pilot logical volumes under a monitor; Drongo's volumes are folders in fs/config.db; copying a volume onto itself is refused there too
+CommonVolumeOpsImpl.31	ServicesBaseConfig	differs	opens, scavenges and copies Pilot logical volumes under a monitor; Drongo's volumes are folders in fs/config.db; copying a volume onto itself is refused there too
+CommonVolumeOpsImpl.29	ServicesBaseConfig	differs	opens, scavenges and copies Pilot logical volumes under a monitor; Drongo's volumes are folders in fs/config.db; copying a volume onto itself is refused there too
+CommonVolumeOpsImpl.32	ServicesBaseConfig	differs	opens, scavenges and copies Pilot logical volumes under a monitor; Drongo's volumes are folders in fs/config.db; copying a volume onto itself is refused there too
+CommonVolumeOpsImpl.30	ServicesBaseConfig	differs	opens, scavenges and copies Pilot logical volumes under a monitor; Drongo's volumes are folders in fs/config.db; copying a volume onto itself is refused there too
+CommonVolumeOpsImpl.8	ServicesBaseConfig	differs	opens, scavenges and copies Pilot logical volumes under a monitor; Drongo's volumes are folders in fs/config.db; copying a volume onto itself is refused there too
+CommonVolumeOpsImpl.4	ServicesBaseConfig	differs	opens, scavenges and copies Pilot logical volumes under a monitor; Drongo's volumes are folders in fs/config.db; copying a volume onto itself is refused there too
+CommonVolumeOpsImpl.10	ServicesBaseConfig	differs	opens, scavenges and copies Pilot logical volumes under a monitor; Drongo's volumes are folders in fs/config.db; copying a volume onto itself is refused there too
+CommonVolumeOpsImpl.3	ServicesBaseConfig	differs	opens, scavenges and copies Pilot logical volumes under a monitor; Drongo's volumes are folders in fs/config.db; copying a volume onto itself is refused there too
+CommonVolumeOpsImpl.1	ServicesBaseConfig	differs	opens, scavenges and copies Pilot logical volumes under a monitor; Drongo's volumes are folders in fs/config.db; copying a volume onto itself is refused there too
+CommonVolumeOpsImpl.13	ServicesBaseConfig	differs	opens, scavenges and copies Pilot logical volumes under a monitor; Drongo's volumes are folders in fs/config.db; copying a volume onto itself is refused there too
+CommonVolumeOpsImpl.6	ServicesBaseConfig	differs	opens, scavenges and copies Pilot logical volumes under a monitor; Drongo's volumes are folders in fs/config.db; copying a volume onto itself is refused there too
+CommonVolumeOpsImpl.16	ServicesBaseConfig	differs	opens, scavenges and copies Pilot logical volumes under a monitor; Drongo's volumes are folders in fs/config.db; copying a volume onto itself is refused there too
+CommonVolumeOpsImpl.9	ServicesBaseConfig	differs	opens, scavenges and copies Pilot logical volumes under a monitor; Drongo's volumes are folders in fs/config.db; copying a volume onto itself is refused there too
+CommonVolumeOpsImpl.15	ServicesBaseConfig	differs	opens, scavenges and copies Pilot logical volumes under a monitor; Drongo's volumes are folders in fs/config.db; copying a volume onto itself is refused there too
+CommonVolumeOpsImpl.5	ServicesBaseConfig	differs	opens, scavenges and copies Pilot logical volumes under a monitor; Drongo's volumes are folders in fs/config.db; copying a volume onto itself is refused there too
+CommonVolumeOpsImpl.7	ServicesBaseConfig	differs	opens, scavenges and copies Pilot logical volumes under a monitor; Drongo's volumes are folders in fs/config.db; copying a volume onto itself is refused there too
+CommonVolumeOpsImpl.2	ServicesBaseConfig	differs	opens, scavenges and copies Pilot logical volumes under a monitor; Drongo's volumes are folders in fs/config.db; copying a volume onto itself is refused there too
+CommonVolumeOpsImpl.17	ServicesBaseConfig	differs	opens, scavenges and copies Pilot logical volumes under a monitor; Drongo's volumes are folders in fs/config.db; copying a volume onto itself is refused there too
+CommonVolumeOpsImpl.11	ServicesBaseConfig	differs	opens, scavenges and copies Pilot logical volumes under a monitor; Drongo's volumes are folders in fs/config.db; copying a volume onto itself is refused there too
+CommonVolumeOpsImpl.14	ServicesBaseConfig	differs	opens, scavenges and copies Pilot logical volumes under a monitor; Drongo's volumes are folders in fs/config.db; copying a volume onto itself is refused there too
+CopyVolumeImpl.0	ServicesBaseConfig	differs	copies a Pilot logical volume page by page (the other volume smaller: refused); Drongo copies the volume's drawers and folders (Volumes::copy_volume)
+CopyVolumeImpl.1	ServicesBaseConfig	differs	copies a Pilot logical volume page by page (the other volume smaller: refused); Drongo copies the volume's drawers and folders (Volumes::copy_volume)
+CopyVolumeImpl.2	ServicesBaseConfig	differs	copies a Pilot logical volume page by page (the other volume smaller: refused); Drongo copies the volume's drawers and folders (Volumes::copy_volume)
+CopyVolumeImpl.3	ServicesBaseConfig	differs	copies a Pilot logical volume page by page (the other volume smaller: refused); Drongo copies the volume's drawers and folders (Volumes::copy_volume)
+CopyVolumeImpl.4	ServicesBaseConfig	differs	copies a Pilot logical volume page by page (the other volume smaller: refused); Drongo copies the volume's drawers and folders (Volumes::copy_volume)
+CopyFilesImpl.0	ServicesBaseConfig	glue	copies Pilot file pages between volumes; no behaviour of the service
+CopyFilesImpl.2	ServicesBaseConfig	glue	copies Pilot file pages between volumes; no behaviour of the service
+CopyFilesImpl.1	ServicesBaseConfig	glue	copies Pilot file pages between volumes; no behaviour of the service
+CopyFilesImpl.4	ServicesBaseConfig	glue	copies Pilot file pages between volumes; no behaviour of the service
+CopyFilesImpl.6	ServicesBaseConfig	glue	copies Pilot file pages between volumes; no behaviour of the service
+CopyFilesImpl.3	ServicesBaseConfig	glue	copies Pilot file pages between volumes; no behaviour of the service
+CopyFilesImpl.5	ServicesBaseConfig	glue	copies Pilot file pages between volumes; no behaviour of the service
+CopyFilesImpl.7	ServicesBaseConfig	glue	copies Pilot file pages between volumes; no behaviour of the service
+CopyFilesImpl.8	ServicesBaseConfig	glue	copies Pilot file pages between volumes; no behaviour of the service
+CopyFilesImpl.9	ServicesBaseConfig	glue	copies Pilot file pages between volumes; no behaviour of the service
+CopyFilesImpl.10	ServicesBaseConfig	glue	copies Pilot file pages between volumes; no behaviour of the service
+BasicFileImpl.43	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.31	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.14	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.36	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.1	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.4	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.44	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.49	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.50	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.52	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.25	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.30	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.46	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.2	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.12	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.24	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.55	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.15	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.57	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.47	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.51	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.39	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.34	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.9	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.7	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.10	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.3	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.8	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.59	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.21	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.18	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.61	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.22	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.62	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.13	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.58	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.26	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.19	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.11	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.20	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.17	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.27	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.32	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.37	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.68	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.16	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.45	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.40	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.38	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.33	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.56	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.6	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.23	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.65	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.66	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.64	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.35	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.5	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.48	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.63	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.29	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.28	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.67	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.53	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.41	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.42	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.54	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.60	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+BasicFileImpl.0	ServicesBaseConfig	differs	a file's leader page and segments on a Pilot volume; Drongo's files are host files with attributes in the folder's sidecar. More than its room for attributes is refused with spaceError there; Drongo sets no such limit
+ContainedFileAImpl.22	ServicesBaseConfig	differs	directories are B-trees on a Pilot volume with counts and positions kept in them; Drongo's are host folders with a sidecar. Same outcomes: no children in a file, the page limit, position first, last and between, an unknown position refused
+ContainedFileAImpl.14	ServicesBaseConfig	differs	directories are B-trees on a Pilot volume with counts and positions kept in them; Drongo's are host folders with a sidecar. Same outcomes: no children in a file, the page limit, position first, last and between, an unknown position refused
+ContainedFileAImpl.20	ServicesBaseConfig	differs	directories are B-trees on a Pilot volume with counts and positions kept in them; Drongo's are host folders with a sidecar. Same outcomes: no children in a file, the page limit, position first, last and between, an unknown position refused
+ContainedFileAImpl.17	ServicesBaseConfig	differs	directories are B-trees on a Pilot volume with counts and positions kept in them; Drongo's are host folders with a sidecar. Same outcomes: no children in a file, the page limit, position first, last and between, an unknown position refused
+ContainedFileAImpl.1	ServicesBaseConfig	differs	directories are B-trees on a Pilot volume with counts and positions kept in them; Drongo's are host folders with a sidecar. Same outcomes: no children in a file, the page limit, position first, last and between, an unknown position refused
+ContainedFileAImpl.10	ServicesBaseConfig	differs	directories are B-trees on a Pilot volume with counts and positions kept in them; Drongo's are host folders with a sidecar. Same outcomes: no children in a file, the page limit, position first, last and between, an unknown position refused
+ContainedFileAImpl.24	ServicesBaseConfig	differs	directories are B-trees on a Pilot volume with counts and positions kept in them; Drongo's are host folders with a sidecar. Same outcomes: no children in a file, the page limit, position first, last and between, an unknown position refused
+ContainedFileAImpl.19	ServicesBaseConfig	differs	directories are B-trees on a Pilot volume with counts and positions kept in them; Drongo's are host folders with a sidecar. Same outcomes: no children in a file, the page limit, position first, last and between, an unknown position refused
+ContainedFileAImpl.25	ServicesBaseConfig	differs	directories are B-trees on a Pilot volume with counts and positions kept in them; Drongo's are host folders with a sidecar. Same outcomes: no children in a file, the page limit, position first, last and between, an unknown position refused
+ContainedFileAImpl.26	ServicesBaseConfig	differs	directories are B-trees on a Pilot volume with counts and positions kept in them; Drongo's are host folders with a sidecar. Same outcomes: no children in a file, the page limit, position first, last and between, an unknown position refused
+ContainedFileAImpl.27	ServicesBaseConfig	differs	directories are B-trees on a Pilot volume with counts and positions kept in them; Drongo's are host folders with a sidecar. Same outcomes: no children in a file, the page limit, position first, last and between, an unknown position refused
+ContainedFileAImpl.30	ServicesBaseConfig	differs	directories are B-trees on a Pilot volume with counts and positions kept in them; Drongo's are host folders with a sidecar. Same outcomes: no children in a file, the page limit, position first, last and between, an unknown position refused
+ContainedFileAImpl.31	ServicesBaseConfig	differs	directories are B-trees on a Pilot volume with counts and positions kept in them; Drongo's are host folders with a sidecar. Same outcomes: no children in a file, the page limit, position first, last and between, an unknown position refused
+ContainedFileAImpl.7	ServicesBaseConfig	differs	directories are B-trees on a Pilot volume with counts and positions kept in them; Drongo's are host folders with a sidecar. Same outcomes: no children in a file, the page limit, position first, last and between, an unknown position refused
+ContainedFileAImpl.15	ServicesBaseConfig	differs	directories are B-trees on a Pilot volume with counts and positions kept in them; Drongo's are host folders with a sidecar. Same outcomes: no children in a file, the page limit, position first, last and between, an unknown position refused
+ContainedFileAImpl.16	ServicesBaseConfig	differs	directories are B-trees on a Pilot volume with counts and positions kept in them; Drongo's are host folders with a sidecar. Same outcomes: no children in a file, the page limit, position first, last and between, an unknown position refused
+ContainedFileAImpl.18	ServicesBaseConfig	differs	directories are B-trees on a Pilot volume with counts and positions kept in them; Drongo's are host folders with a sidecar. Same outcomes: no children in a file, the page limit, position first, last and between, an unknown position refused
+ContainedFileAImpl.4	ServicesBaseConfig	differs	directories are B-trees on a Pilot volume with counts and positions kept in them; Drongo's are host folders with a sidecar. Same outcomes: no children in a file, the page limit, position first, last and between, an unknown position refused
+ContainedFileAImpl.12	ServicesBaseConfig	differs	directories are B-trees on a Pilot volume with counts and positions kept in them; Drongo's are host folders with a sidecar. Same outcomes: no children in a file, the page limit, position first, last and between, an unknown position refused
+ContainedFileAImpl.11	ServicesBaseConfig	differs	directories are B-trees on a Pilot volume with counts and positions kept in them; Drongo's are host folders with a sidecar. Same outcomes: no children in a file, the page limit, position first, last and between, an unknown position refused
+ContainedFileAImpl.5	ServicesBaseConfig	differs	directories are B-trees on a Pilot volume with counts and positions kept in them; Drongo's are host folders with a sidecar. Same outcomes: no children in a file, the page limit, position first, last and between, an unknown position refused
+ContainedFileAImpl.29	ServicesBaseConfig	differs	directories are B-trees on a Pilot volume with counts and positions kept in them; Drongo's are host folders with a sidecar. Same outcomes: no children in a file, the page limit, position first, last and between, an unknown position refused
+ContainedFileAImpl.8	ServicesBaseConfig	differs	directories are B-trees on a Pilot volume with counts and positions kept in them; Drongo's are host folders with a sidecar. Same outcomes: no children in a file, the page limit, position first, last and between, an unknown position refused
+ContainedFileAImpl.28	ServicesBaseConfig	differs	directories are B-trees on a Pilot volume with counts and positions kept in them; Drongo's are host folders with a sidecar. Same outcomes: no children in a file, the page limit, position first, last and between, an unknown position refused
+ContainedFileAImpl.2	ServicesBaseConfig	differs	directories are B-trees on a Pilot volume with counts and positions kept in them; Drongo's are host folders with a sidecar. Same outcomes: no children in a file, the page limit, position first, last and between, an unknown position refused
+ContainedFileAImpl.3	ServicesBaseConfig	differs	directories are B-trees on a Pilot volume with counts and positions kept in them; Drongo's are host folders with a sidecar. Same outcomes: no children in a file, the page limit, position first, last and between, an unknown position refused
+ContainedFileAImpl.6	ServicesBaseConfig	differs	directories are B-trees on a Pilot volume with counts and positions kept in them; Drongo's are host folders with a sidecar. Same outcomes: no children in a file, the page limit, position first, last and between, an unknown position refused
+ContainedFileAImpl.9	ServicesBaseConfig	differs	directories are B-trees on a Pilot volume with counts and positions kept in them; Drongo's are host folders with a sidecar. Same outcomes: no children in a file, the page limit, position first, last and between, an unknown position refused
+ContainedFileAImpl.0	ServicesBaseConfig	differs	directories are B-trees on a Pilot volume with counts and positions kept in them; Drongo's are host folders with a sidecar. Same outcomes: no children in a file, the page limit, position first, last and between, an unknown position refused
+ContainedFileAImpl.21	ServicesBaseConfig	differs	directories are B-trees on a Pilot volume with counts and positions kept in them; Drongo's are host folders with a sidecar. Same outcomes: no children in a file, the page limit, position first, last and between, an unknown position refused
+ContainedFileAImpl.13	ServicesBaseConfig	differs	directories are B-trees on a Pilot volume with counts and positions kept in them; Drongo's are host folders with a sidecar. Same outcomes: no children in a file, the page limit, position first, last and between, an unknown position refused
+ContainedFileAImpl.23	ServicesBaseConfig	differs	directories are B-trees on a Pilot volume with counts and positions kept in them; Drongo's are host folders with a sidecar. Same outcomes: no children in a file, the page limit, position first, last and between, an unknown position refused
+ContainedFileBImpl.26	ServicesBaseConfig	differs	directory entries by name and by position in a B-tree, page and child counts; Drongo sorts the folder and keeps positions in its sidecar. Same outcomes: orderings on name, dates, users, type and position; no room left at a position spreads them anew instead of failing
+ContainedFileBImpl.2	ServicesBaseConfig	differs	directory entries by name and by position in a B-tree, page and child counts; Drongo sorts the folder and keeps positions in its sidecar. Same outcomes: orderings on name, dates, users, type and position; no room left at a position spreads them anew instead of failing
+ContainedFileBImpl.9	ServicesBaseConfig	differs	directory entries by name and by position in a B-tree, page and child counts; Drongo sorts the folder and keeps positions in its sidecar. Same outcomes: orderings on name, dates, users, type and position; no room left at a position spreads them anew instead of failing
+ContainedFileBImpl.29	ServicesBaseConfig	differs	directory entries by name and by position in a B-tree, page and child counts; Drongo sorts the folder and keeps positions in its sidecar. Same outcomes: orderings on name, dates, users, type and position; no room left at a position spreads them anew instead of failing
+ContainedFileBImpl.3	ServicesBaseConfig	differs	directory entries by name and by position in a B-tree, page and child counts; Drongo sorts the folder and keeps positions in its sidecar. Same outcomes: orderings on name, dates, users, type and position; no room left at a position spreads them anew instead of failing
+ContainedFileBImpl.18	ServicesBaseConfig	differs	directory entries by name and by position in a B-tree, page and child counts; Drongo sorts the folder and keeps positions in its sidecar. Same outcomes: orderings on name, dates, users, type and position; no room left at a position spreads them anew instead of failing
+ContainedFileBImpl.45	ServicesBaseConfig	differs	directory entries by name and by position in a B-tree, page and child counts; Drongo sorts the folder and keeps positions in its sidecar. Same outcomes: orderings on name, dates, users, type and position; no room left at a position spreads them anew instead of failing
+ContainedFileBImpl.4	ServicesBaseConfig	differs	directory entries by name and by position in a B-tree, page and child counts; Drongo sorts the folder and keeps positions in its sidecar. Same outcomes: orderings on name, dates, users, type and position; no room left at a position spreads them anew instead of failing
+ContainedFileBImpl.6	ServicesBaseConfig	differs	directory entries by name and by position in a B-tree, page and child counts; Drongo sorts the folder and keeps positions in its sidecar. Same outcomes: orderings on name, dates, users, type and position; no room left at a position spreads them anew instead of failing
+ContainedFileBImpl.14	ServicesBaseConfig	differs	directory entries by name and by position in a B-tree, page and child counts; Drongo sorts the folder and keeps positions in its sidecar. Same outcomes: orderings on name, dates, users, type and position; no room left at a position spreads them anew instead of failing
+ContainedFileBImpl.25	ServicesBaseConfig	differs	directory entries by name and by position in a B-tree, page and child counts; Drongo sorts the folder and keeps positions in its sidecar. Same outcomes: orderings on name, dates, users, type and position; no room left at a position spreads them anew instead of failing
+ContainedFileBImpl.11	ServicesBaseConfig	differs	directory entries by name and by position in a B-tree, page and child counts; Drongo sorts the folder and keeps positions in its sidecar. Same outcomes: orderings on name, dates, users, type and position; no room left at a position spreads them anew instead of failing
+ContainedFileBImpl.7	ServicesBaseConfig	differs	directory entries by name and by position in a B-tree, page and child counts; Drongo sorts the folder and keeps positions in its sidecar. Same outcomes: orderings on name, dates, users, type and position; no room left at a position spreads them anew instead of failing
+ContainedFileBImpl.17	ServicesBaseConfig	differs	directory entries by name and by position in a B-tree, page and child counts; Drongo sorts the folder and keeps positions in its sidecar. Same outcomes: orderings on name, dates, users, type and position; no room left at a position spreads them anew instead of failing
+ContainedFileBImpl.15	ServicesBaseConfig	differs	directory entries by name and by position in a B-tree, page and child counts; Drongo sorts the folder and keeps positions in its sidecar. Same outcomes: orderings on name, dates, users, type and position; no room left at a position spreads them anew instead of failing
+ContainedFileBImpl.8	ServicesBaseConfig	differs	directory entries by name and by position in a B-tree, page and child counts; Drongo sorts the folder and keeps positions in its sidecar. Same outcomes: orderings on name, dates, users, type and position; no room left at a position spreads them anew instead of failing
+ContainedFileBImpl.1	ServicesBaseConfig	differs	directory entries by name and by position in a B-tree, page and child counts; Drongo sorts the folder and keeps positions in its sidecar. Same outcomes: orderings on name, dates, users, type and position; no room left at a position spreads them anew instead of failing
+ContainedFileBImpl.13	ServicesBaseConfig	differs	directory entries by name and by position in a B-tree, page and child counts; Drongo sorts the folder and keeps positions in its sidecar. Same outcomes: orderings on name, dates, users, type and position; no room left at a position spreads them anew instead of failing
+ContainedFileBImpl.16	ServicesBaseConfig	differs	directory entries by name and by position in a B-tree, page and child counts; Drongo sorts the folder and keeps positions in its sidecar. Same outcomes: orderings on name, dates, users, type and position; no room left at a position spreads them anew instead of failing
+ContainedFileBImpl.12	ServicesBaseConfig	differs	directory entries by name and by position in a B-tree, page and child counts; Drongo sorts the folder and keeps positions in its sidecar. Same outcomes: orderings on name, dates, users, type and position; no room left at a position spreads them anew instead of failing
+ContainedFileBImpl.22	ServicesBaseConfig	differs	directory entries by name and by position in a B-tree, page and child counts; Drongo sorts the folder and keeps positions in its sidecar. Same outcomes: orderings on name, dates, users, type and position; no room left at a position spreads them anew instead of failing
+ContainedFileBImpl.40	ServicesBaseConfig	differs	directory entries by name and by position in a B-tree, page and child counts; Drongo sorts the folder and keeps positions in its sidecar. Same outcomes: orderings on name, dates, users, type and position; no room left at a position spreads them anew instead of failing
+ContainedFileBImpl.21	ServicesBaseConfig	differs	directory entries by name and by position in a B-tree, page and child counts; Drongo sorts the folder and keeps positions in its sidecar. Same outcomes: orderings on name, dates, users, type and position; no room left at a position spreads them anew instead of failing
+ContainedFileBImpl.39	ServicesBaseConfig	differs	directory entries by name and by position in a B-tree, page and child counts; Drongo sorts the folder and keeps positions in its sidecar. Same outcomes: orderings on name, dates, users, type and position; no room left at a position spreads them anew instead of failing
+ContainedFileBImpl.20	ServicesBaseConfig	differs	directory entries by name and by position in a B-tree, page and child counts; Drongo sorts the folder and keeps positions in its sidecar. Same outcomes: orderings on name, dates, users, type and position; no room left at a position spreads them anew instead of failing
+ContainedFileBImpl.5	ServicesBaseConfig	differs	directory entries by name and by position in a B-tree, page and child counts; Drongo sorts the folder and keeps positions in its sidecar. Same outcomes: orderings on name, dates, users, type and position; no room left at a position spreads them anew instead of failing
+ContainedFileBImpl.30	ServicesBaseConfig	differs	directory entries by name and by position in a B-tree, page and child counts; Drongo sorts the folder and keeps positions in its sidecar. Same outcomes: orderings on name, dates, users, type and position; no room left at a position spreads them anew instead of failing
+ContainedFileBImpl.19	ServicesBaseConfig	differs	directory entries by name and by position in a B-tree, page and child counts; Drongo sorts the folder and keeps positions in its sidecar. Same outcomes: orderings on name, dates, users, type and position; no room left at a position spreads them anew instead of failing
+ContainedFileBImpl.24	ServicesBaseConfig	differs	directory entries by name and by position in a B-tree, page and child counts; Drongo sorts the folder and keeps positions in its sidecar. Same outcomes: orderings on name, dates, users, type and position; no room left at a position spreads them anew instead of failing
+ContainedFileBImpl.34	ServicesBaseConfig	differs	directory entries by name and by position in a B-tree, page and child counts; Drongo sorts the folder and keeps positions in its sidecar. Same outcomes: orderings on name, dates, users, type and position; no room left at a position spreads them anew instead of failing
+ContainedFileBImpl.35	ServicesBaseConfig	differs	directory entries by name and by position in a B-tree, page and child counts; Drongo sorts the folder and keeps positions in its sidecar. Same outcomes: orderings on name, dates, users, type and position; no room left at a position spreads them anew instead of failing
+ContainedFileBImpl.23	ServicesBaseConfig	differs	directory entries by name and by position in a B-tree, page and child counts; Drongo sorts the folder and keeps positions in its sidecar. Same outcomes: orderings on name, dates, users, type and position; no room left at a position spreads them anew instead of failing
+ContainedFileBImpl.44	ServicesBaseConfig	differs	directory entries by name and by position in a B-tree, page and child counts; Drongo sorts the folder and keeps positions in its sidecar. Same outcomes: orderings on name, dates, users, type and position; no room left at a position spreads them anew instead of failing
+ContainedFileBImpl.47	ServicesBaseConfig	differs	directory entries by name and by position in a B-tree, page and child counts; Drongo sorts the folder and keeps positions in its sidecar. Same outcomes: orderings on name, dates, users, type and position; no room left at a position spreads them anew instead of failing
+ContainedFileBImpl.48	ServicesBaseConfig	differs	directory entries by name and by position in a B-tree, page and child counts; Drongo sorts the folder and keeps positions in its sidecar. Same outcomes: orderings on name, dates, users, type and position; no room left at a position spreads them anew instead of failing
+ContainedFileBImpl.31	ServicesBaseConfig	differs	directory entries by name and by position in a B-tree, page and child counts; Drongo sorts the folder and keeps positions in its sidecar. Same outcomes: orderings on name, dates, users, type and position; no room left at a position spreads them anew instead of failing
+ContainedFileBImpl.37	ServicesBaseConfig	differs	directory entries by name and by position in a B-tree, page and child counts; Drongo sorts the folder and keeps positions in its sidecar. Same outcomes: orderings on name, dates, users, type and position; no room left at a position spreads them anew instead of failing
+ContainedFileBImpl.10	ServicesBaseConfig	differs	directory entries by name and by position in a B-tree, page and child counts; Drongo sorts the folder and keeps positions in its sidecar. Same outcomes: orderings on name, dates, users, type and position; no room left at a position spreads them anew instead of failing
+ContainedFileBImpl.46	ServicesBaseConfig	differs	directory entries by name and by position in a B-tree, page and child counts; Drongo sorts the folder and keeps positions in its sidecar. Same outcomes: orderings on name, dates, users, type and position; no room left at a position spreads them anew instead of failing
+ContainedFileBImpl.36	ServicesBaseConfig	differs	directory entries by name and by position in a B-tree, page and child counts; Drongo sorts the folder and keeps positions in its sidecar. Same outcomes: orderings on name, dates, users, type and position; no room left at a position spreads them anew instead of failing
+ContainedFileBImpl.38	ServicesBaseConfig	differs	directory entries by name and by position in a B-tree, page and child counts; Drongo sorts the folder and keeps positions in its sidecar. Same outcomes: orderings on name, dates, users, type and position; no room left at a position spreads them anew instead of failing
+ContainedFileBImpl.27	ServicesBaseConfig	differs	directory entries by name and by position in a B-tree, page and child counts; Drongo sorts the folder and keeps positions in its sidecar. Same outcomes: orderings on name, dates, users, type and position; no room left at a position spreads them anew instead of failing
+ContainedFileBImpl.28	ServicesBaseConfig	differs	directory entries by name and by position in a B-tree, page and child counts; Drongo sorts the folder and keeps positions in its sidecar. Same outcomes: orderings on name, dates, users, type and position; no room left at a position spreads them anew instead of failing
+ContainedFileBImpl.32	ServicesBaseConfig	differs	directory entries by name and by position in a B-tree, page and child counts; Drongo sorts the folder and keeps positions in its sidecar. Same outcomes: orderings on name, dates, users, type and position; no room left at a position spreads them anew instead of failing
+ContainedFileBImpl.41	ServicesBaseConfig	differs	directory entries by name and by position in a B-tree, page and child counts; Drongo sorts the folder and keeps positions in its sidecar. Same outcomes: orderings on name, dates, users, type and position; no room left at a position spreads them anew instead of failing
+ContainedFileBImpl.43	ServicesBaseConfig	differs	directory entries by name and by position in a B-tree, page and child counts; Drongo sorts the folder and keeps positions in its sidecar. Same outcomes: orderings on name, dates, users, type and position; no room left at a position spreads them anew instead of failing
+ContainedFileBImpl.33	ServicesBaseConfig	differs	directory entries by name and by position in a B-tree, page and child counts; Drongo sorts the folder and keeps positions in its sidecar. Same outcomes: orderings on name, dates, users, type and position; no room left at a position spreads them anew instead of failing
+ContainedFileBImpl.42	ServicesBaseConfig	differs	directory entries by name and by position in a B-tree, page and child counts; Drongo sorts the folder and keeps positions in its sidecar. Same outcomes: orderings on name, dates, users, type and position; no room left at a position spreads them anew instead of failing
+ContainedFileBImpl.0	ServicesBaseConfig	differs	directory entries by name and by position in a B-tree, page and child counts; Drongo sorts the folder and keeps positions in its sidecar. Same outcomes: orderings on name, dates, users, type and position; no room left at a position spreads them anew instead of failing
+ContainedFileCImpl.1	ServicesBaseConfig	differs	attributes read from and set in a file's leader page; Drongo keeps them in the folder's sidecar. Same outcomes: lowest, highest and exact versions, a directory's default access list, times and users
+ContainedFileCImpl.2	ServicesBaseConfig	differs	attributes read from and set in a file's leader page; Drongo keeps them in the folder's sidecar. Same outcomes: lowest, highest and exact versions, a directory's default access list, times and users
+ContainedFileCImpl.3	ServicesBaseConfig	differs	attributes read from and set in a file's leader page; Drongo keeps them in the folder's sidecar. Same outcomes: lowest, highest and exact versions, a directory's default access list, times and users
+ContainedFileCImpl.36	ServicesBaseConfig	differs	attributes read from and set in a file's leader page; Drongo keeps them in the folder's sidecar. Same outcomes: lowest, highest and exact versions, a directory's default access list, times and users
+ContainedFileCImpl.31	ServicesBaseConfig	differs	attributes read from and set in a file's leader page; Drongo keeps them in the folder's sidecar. Same outcomes: lowest, highest and exact versions, a directory's default access list, times and users
+ContainedFileCImpl.32	ServicesBaseConfig	differs	attributes read from and set in a file's leader page; Drongo keeps them in the folder's sidecar. Same outcomes: lowest, highest and exact versions, a directory's default access list, times and users
+ContainedFileCImpl.9	ServicesBaseConfig	differs	attributes read from and set in a file's leader page; Drongo keeps them in the folder's sidecar. Same outcomes: lowest, highest and exact versions, a directory's default access list, times and users
+ContainedFileCImpl.4	ServicesBaseConfig	differs	attributes read from and set in a file's leader page; Drongo keeps them in the folder's sidecar. Same outcomes: lowest, highest and exact versions, a directory's default access list, times and users
+ContainedFileCImpl.18	ServicesBaseConfig	differs	attributes read from and set in a file's leader page; Drongo keeps them in the folder's sidecar. Same outcomes: lowest, highest and exact versions, a directory's default access list, times and users
+ContainedFileCImpl.10	ServicesBaseConfig	differs	attributes read from and set in a file's leader page; Drongo keeps them in the folder's sidecar. Same outcomes: lowest, highest and exact versions, a directory's default access list, times and users
+ContainedFileCImpl.15	ServicesBaseConfig	differs	attributes read from and set in a file's leader page; Drongo keeps them in the folder's sidecar. Same outcomes: lowest, highest and exact versions, a directory's default access list, times and users
+ContainedFileCImpl.11	ServicesBaseConfig	differs	attributes read from and set in a file's leader page; Drongo keeps them in the folder's sidecar. Same outcomes: lowest, highest and exact versions, a directory's default access list, times and users
+ContainedFileCImpl.7	ServicesBaseConfig	differs	attributes read from and set in a file's leader page; Drongo keeps them in the folder's sidecar. Same outcomes: lowest, highest and exact versions, a directory's default access list, times and users
+ContainedFileCImpl.23	ServicesBaseConfig	differs	attributes read from and set in a file's leader page; Drongo keeps them in the folder's sidecar. Same outcomes: lowest, highest and exact versions, a directory's default access list, times and users
+ContainedFileCImpl.26	ServicesBaseConfig	differs	attributes read from and set in a file's leader page; Drongo keeps them in the folder's sidecar. Same outcomes: lowest, highest and exact versions, a directory's default access list, times and users
+ContainedFileCImpl.33	ServicesBaseConfig	differs	attributes read from and set in a file's leader page; Drongo keeps them in the folder's sidecar. Same outcomes: lowest, highest and exact versions, a directory's default access list, times and users
+ContainedFileCImpl.20	ServicesBaseConfig	differs	attributes read from and set in a file's leader page; Drongo keeps them in the folder's sidecar. Same outcomes: lowest, highest and exact versions, a directory's default access list, times and users
+ContainedFileCImpl.35	ServicesBaseConfig	differs	attributes read from and set in a file's leader page; Drongo keeps them in the folder's sidecar. Same outcomes: lowest, highest and exact versions, a directory's default access list, times and users
+ContainedFileCImpl.28	ServicesBaseConfig	differs	attributes read from and set in a file's leader page; Drongo keeps them in the folder's sidecar. Same outcomes: lowest, highest and exact versions, a directory's default access list, times and users
+ContainedFileCImpl.17	ServicesBaseConfig	differs	attributes read from and set in a file's leader page; Drongo keeps them in the folder's sidecar. Same outcomes: lowest, highest and exact versions, a directory's default access list, times and users
+ContainedFileCImpl.34	ServicesBaseConfig	differs	attributes read from and set in a file's leader page; Drongo keeps them in the folder's sidecar. Same outcomes: lowest, highest and exact versions, a directory's default access list, times and users
+ContainedFileCImpl.37	ServicesBaseConfig	differs	attributes read from and set in a file's leader page; Drongo keeps them in the folder's sidecar. Same outcomes: lowest, highest and exact versions, a directory's default access list, times and users
+ContainedFileCImpl.5	ServicesBaseConfig	differs	attributes read from and set in a file's leader page; Drongo keeps them in the folder's sidecar. Same outcomes: lowest, highest and exact versions, a directory's default access list, times and users
+ContainedFileCImpl.12	ServicesBaseConfig	differs	attributes read from and set in a file's leader page; Drongo keeps them in the folder's sidecar. Same outcomes: lowest, highest and exact versions, a directory's default access list, times and users
+ContainedFileCImpl.16	ServicesBaseConfig	differs	attributes read from and set in a file's leader page; Drongo keeps them in the folder's sidecar. Same outcomes: lowest, highest and exact versions, a directory's default access list, times and users
+ContainedFileCImpl.25	ServicesBaseConfig	differs	attributes read from and set in a file's leader page; Drongo keeps them in the folder's sidecar. Same outcomes: lowest, highest and exact versions, a directory's default access list, times and users
+ContainedFileCImpl.27	ServicesBaseConfig	differs	attributes read from and set in a file's leader page; Drongo keeps them in the folder's sidecar. Same outcomes: lowest, highest and exact versions, a directory's default access list, times and users
+ContainedFileCImpl.8	ServicesBaseConfig	differs	attributes read from and set in a file's leader page; Drongo keeps them in the folder's sidecar. Same outcomes: lowest, highest and exact versions, a directory's default access list, times and users
+ContainedFileCImpl.21	ServicesBaseConfig	differs	attributes read from and set in a file's leader page; Drongo keeps them in the folder's sidecar. Same outcomes: lowest, highest and exact versions, a directory's default access list, times and users
+ContainedFileCImpl.6	ServicesBaseConfig	differs	attributes read from and set in a file's leader page; Drongo keeps them in the folder's sidecar. Same outcomes: lowest, highest and exact versions, a directory's default access list, times and users
+ContainedFileCImpl.22	ServicesBaseConfig	differs	attributes read from and set in a file's leader page; Drongo keeps them in the folder's sidecar. Same outcomes: lowest, highest and exact versions, a directory's default access list, times and users
+ContainedFileCImpl.13	ServicesBaseConfig	differs	attributes read from and set in a file's leader page; Drongo keeps them in the folder's sidecar. Same outcomes: lowest, highest and exact versions, a directory's default access list, times and users
+ContainedFileCImpl.30	ServicesBaseConfig	differs	attributes read from and set in a file's leader page; Drongo keeps them in the folder's sidecar. Same outcomes: lowest, highest and exact versions, a directory's default access list, times and users
+ContainedFileCImpl.14	ServicesBaseConfig	differs	attributes read from and set in a file's leader page; Drongo keeps them in the folder's sidecar. Same outcomes: lowest, highest and exact versions, a directory's default access list, times and users
+ContainedFileCImpl.39	ServicesBaseConfig	differs	attributes read from and set in a file's leader page; Drongo keeps them in the folder's sidecar. Same outcomes: lowest, highest and exact versions, a directory's default access list, times and users
+ContainedFileCImpl.38	ServicesBaseConfig	differs	attributes read from and set in a file's leader page; Drongo keeps them in the folder's sidecar. Same outcomes: lowest, highest and exact versions, a directory's default access list, times and users
+ContainedFileCImpl.19	ServicesBaseConfig	differs	attributes read from and set in a file's leader page; Drongo keeps them in the folder's sidecar. Same outcomes: lowest, highest and exact versions, a directory's default access list, times and users
+ContainedFileCImpl.24	ServicesBaseConfig	differs	attributes read from and set in a file's leader page; Drongo keeps them in the folder's sidecar. Same outcomes: lowest, highest and exact versions, a directory's default access list, times and users
+ContainedFileCImpl.29	ServicesBaseConfig	differs	attributes read from and set in a file's leader page; Drongo keeps them in the folder's sidecar. Same outcomes: lowest, highest and exact versions, a directory's default access list, times and users
+ContainedFileCImpl.0	ServicesBaseConfig	differs	attributes read from and set in a file's leader page; Drongo keeps them in the folder's sidecar. Same outcomes: lowest, highest and exact versions, a directory's default access list, times and users
+ContainedFileDImpl.24	ServicesBaseConfig	match	a list walks down the levels and tries the filter on each file: relations on users without case, times, numbers, version, position and name patterns; and, or, not (Service::select, Filter::passes)
+ContainedFileDImpl.1	ServicesBaseConfig	match	a list walks down the levels and tries the filter on each file: relations on users without case, times, numbers, version, position and name patterns; and, or, not (Service::select, Filter::passes)
+ContainedFileDImpl.23	ServicesBaseConfig	match	a list walks down the levels and tries the filter on each file: relations on users without case, times, numbers, version, position and name patterns; and, or, not (Service::select, Filter::passes)
+ContainedFileDImpl.34	ServicesBaseConfig	match	a list walks down the levels and tries the filter on each file: relations on users without case, times, numbers, version, position and name patterns; and, or, not (Service::select, Filter::passes)
+ContainedFileDImpl.39	ServicesBaseConfig	match	a list walks down the levels and tries the filter on each file: relations on users without case, times, numbers, version, position and name patterns; and, or, not (Service::select, Filter::passes)
+ContainedFileDImpl.46	ServicesBaseConfig	match	a list walks down the levels and tries the filter on each file: relations on users without case, times, numbers, version, position and name patterns; and, or, not (Service::select, Filter::passes)
+ContainedFileDImpl.16	ServicesBaseConfig	match	a list walks down the levels and tries the filter on each file: relations on users without case, times, numbers, version, position and name patterns; and, or, not (Service::select, Filter::passes)
+ContainedFileDImpl.2	ServicesBaseConfig	match	a list walks down the levels and tries the filter on each file: relations on users without case, times, numbers, version, position and name patterns; and, or, not (Service::select, Filter::passes)
+ContainedFileDImpl.37	ServicesBaseConfig	match	a list walks down the levels and tries the filter on each file: relations on users without case, times, numbers, version, position and name patterns; and, or, not (Service::select, Filter::passes)
+ContainedFileDImpl.31	ServicesBaseConfig	match	a list walks down the levels and tries the filter on each file: relations on users without case, times, numbers, version, position and name patterns; and, or, not (Service::select, Filter::passes)
+ContainedFileDImpl.41	ServicesBaseConfig	match	a list walks down the levels and tries the filter on each file: relations on users without case, times, numbers, version, position and name patterns; and, or, not (Service::select, Filter::passes)
+ContainedFileDImpl.28	ServicesBaseConfig	match	a list walks down the levels and tries the filter on each file: relations on users without case, times, numbers, version, position and name patterns; and, or, not (Service::select, Filter::passes)
+ContainedFileDImpl.49	ServicesBaseConfig	match	a list walks down the levels and tries the filter on each file: relations on users without case, times, numbers, version, position and name patterns; and, or, not (Service::select, Filter::passes)
+ContainedFileDImpl.43	ServicesBaseConfig	match	a list walks down the levels and tries the filter on each file: relations on users without case, times, numbers, version, position and name patterns; and, or, not (Service::select, Filter::passes)
+ContainedFileDImpl.3	ServicesBaseConfig	match	a list walks down the levels and tries the filter on each file: relations on users without case, times, numbers, version, position and name patterns; and, or, not (Service::select, Filter::passes)
+ContainedFileDImpl.48	ServicesBaseConfig	match	a list walks down the levels and tries the filter on each file: relations on users without case, times, numbers, version, position and name patterns; and, or, not (Service::select, Filter::passes)
+ContainedFileDImpl.11	ServicesBaseConfig	match	a list walks down the levels and tries the filter on each file: relations on users without case, times, numbers, version, position and name patterns; and, or, not (Service::select, Filter::passes)
+ContainedFileDImpl.18	ServicesBaseConfig	match	a list walks down the levels and tries the filter on each file: relations on users without case, times, numbers, version, position and name patterns; and, or, not (Service::select, Filter::passes)
+ContainedFileDImpl.44	ServicesBaseConfig	match	a list walks down the levels and tries the filter on each file: relations on users without case, times, numbers, version, position and name patterns; and, or, not (Service::select, Filter::passes)
+ContainedFileDImpl.47	ServicesBaseConfig	match	a list walks down the levels and tries the filter on each file: relations on users without case, times, numbers, version, position and name patterns; and, or, not (Service::select, Filter::passes)
+ContainedFileDImpl.21	ServicesBaseConfig	match	a list walks down the levels and tries the filter on each file: relations on users without case, times, numbers, version, position and name patterns; and, or, not (Service::select, Filter::passes)
+ContainedFileDImpl.29	ServicesBaseConfig	match	a list walks down the levels and tries the filter on each file: relations on users without case, times, numbers, version, position and name patterns; and, or, not (Service::select, Filter::passes)
+ContainedFileDImpl.20	ServicesBaseConfig	match	a list walks down the levels and tries the filter on each file: relations on users without case, times, numbers, version, position and name patterns; and, or, not (Service::select, Filter::passes)
+ContainedFileDImpl.9	ServicesBaseConfig	match	a list walks down the levels and tries the filter on each file: relations on users without case, times, numbers, version, position and name patterns; and, or, not (Service::select, Filter::passes)
+ContainedFileDImpl.25	ServicesBaseConfig	match	a list walks down the levels and tries the filter on each file: relations on users without case, times, numbers, version, position and name patterns; and, or, not (Service::select, Filter::passes)
+ContainedFileDImpl.33	ServicesBaseConfig	match	a list walks down the levels and tries the filter on each file: relations on users without case, times, numbers, version, position and name patterns; and, or, not (Service::select, Filter::passes)
+ContainedFileDImpl.17	ServicesBaseConfig	match	a list walks down the levels and tries the filter on each file: relations on users without case, times, numbers, version, position and name patterns; and, or, not (Service::select, Filter::passes)
+ContainedFileDImpl.30	ServicesBaseConfig	match	a list walks down the levels and tries the filter on each file: relations on users without case, times, numbers, version, position and name patterns; and, or, not (Service::select, Filter::passes)
+ContainedFileDImpl.32	ServicesBaseConfig	match	a list walks down the levels and tries the filter on each file: relations on users without case, times, numbers, version, position and name patterns; and, or, not (Service::select, Filter::passes)
+ContainedFileDImpl.35	ServicesBaseConfig	match	a list walks down the levels and tries the filter on each file: relations on users without case, times, numbers, version, position and name patterns; and, or, not (Service::select, Filter::passes)
+ContainedFileDImpl.36	ServicesBaseConfig	match	a list walks down the levels and tries the filter on each file: relations on users without case, times, numbers, version, position and name patterns; and, or, not (Service::select, Filter::passes)
+ContainedFileDImpl.27	ServicesBaseConfig	match	a list walks down the levels and tries the filter on each file: relations on users without case, times, numbers, version, position and name patterns; and, or, not (Service::select, Filter::passes)
+ContainedFileDImpl.26	ServicesBaseConfig	fixed	filters on pathnames: tests a_deep_list_can_match_pathnames_from_the_folder_listed_as_services_11_2_does, a_star_stays_within_one_name_and_two_go_on_into_further_ones
+ContainedFileDImpl.40	ServicesBaseConfig	match	a list walks down the levels and tries the filter on each file: relations on users without case, times, numbers, version, position and name patterns; and, or, not (Service::select, Filter::passes)
+ContainedFileDImpl.10	ServicesBaseConfig	match	a list walks down the levels and tries the filter on each file: relations on users without case, times, numbers, version, position and name patterns; and, or, not (Service::select, Filter::passes)
+ContainedFileDImpl.42	ServicesBaseConfig	match	a list walks down the levels and tries the filter on each file: relations on users without case, times, numbers, version, position and name patterns; and, or, not (Service::select, Filter::passes)
+ContainedFileDImpl.5	ServicesBaseConfig	match	a list walks down the levels and tries the filter on each file: relations on users without case, times, numbers, version, position and name patterns; and, or, not (Service::select, Filter::passes)
+ContainedFileDImpl.14	ServicesBaseConfig	fixed	filters on pathnames: tests a_deep_list_can_match_pathnames_from_the_folder_listed_as_services_11_2_does, a_star_stays_within_one_name_and_two_go_on_into_further_ones
+ContainedFileDImpl.22	ServicesBaseConfig	fixed	filters on pathnames: tests a_deep_list_can_match_pathnames_from_the_folder_listed_as_services_11_2_does, a_star_stays_within_one_name_and_two_go_on_into_further_ones
+ContainedFileDImpl.6	ServicesBaseConfig	fixed	filters on pathnames: tests a_deep_list_can_match_pathnames_from_the_folder_listed_as_services_11_2_does, a_star_stays_within_one_name_and_two_go_on_into_further_ones
+ContainedFileDImpl.4	ServicesBaseConfig	fixed	filters on pathnames: tests a_deep_list_can_match_pathnames_from_the_folder_listed_as_services_11_2_does, a_star_stays_within_one_name_and_two_go_on_into_further_ones
+ContainedFileDImpl.8	ServicesBaseConfig	match	a list walks down the levels and tries the filter on each file: relations on users without case, times, numbers, version, position and name patterns; and, or, not (Service::select, Filter::passes)
+ContainedFileDImpl.38	ServicesBaseConfig	match	a list walks down the levels and tries the filter on each file: relations on users without case, times, numbers, version, position and name patterns; and, or, not (Service::select, Filter::passes)
+ContainedFileDImpl.7	ServicesBaseConfig	fixed	filters on pathnames: tests a_deep_list_can_match_pathnames_from_the_folder_listed_as_services_11_2_does, a_star_stays_within_one_name_and_two_go_on_into_further_ones
+ContainedFileDImpl.13	ServicesBaseConfig	fixed	filters on pathnames: tests a_deep_list_can_match_pathnames_from_the_folder_listed_as_services_11_2_does, a_star_stays_within_one_name_and_two_go_on_into_further_ones
+ContainedFileDImpl.12	ServicesBaseConfig	fixed	filters on pathnames: tests a_deep_list_can_match_pathnames_from_the_folder_listed_as_services_11_2_does, a_star_stays_within_one_name_and_two_go_on_into_further_ones
+ContainedFileDImpl.19	ServicesBaseConfig	fixed	filters on pathnames: tests a_deep_list_can_match_pathnames_from_the_folder_listed_as_services_11_2_does, a_star_stays_within_one_name_and_two_go_on_into_further_ones
+ContainedFileDImpl.45	ServicesBaseConfig	match	a list walks down the levels and tries the filter on each file: relations on users without case, times, numbers, version, position and name patterns; and, or, not (Service::select, Filter::passes)
+ContainedFileDImpl.0	ServicesBaseConfig	match	a list walks down the levels and tries the filter on each file: relations on users without case, times, numbers, version, position and name patterns; and, or, not (Service::select, Filter::passes)
+ContainedFileDImpl.15	ServicesBaseConfig	fixed	filters on pathnames: tests a_deep_list_can_match_pathnames_from_the_folder_listed_as_services_11_2_does, a_star_stays_within_one_name_and_two_go_on_into_further_ones
+NSFileNameInternalImpl.2	ServicesBaseConfig	match	names are written with ' before / ! ' * #, a version after !; Drongo leaves a version out where the name is unique in its directory (test xde_directory_pathnames_omit_version_on_drawers_and_directories_and_root_is_uniquely_named)
+NSFileNameInternalImpl.5	ServicesBaseConfig	fixed	a filter matching pathnames with *, #, ** and versions: test a_deep_list_can_match_pathnames_from_the_folder_listed_as_services_11_2_does
+NSFileNameInternalImpl.7	ServicesBaseConfig	fixed	a filter matching pathnames with *, #, ** and versions: test a_deep_list_can_match_pathnames_from_the_folder_listed_as_services_11_2_does
+NSFileNameInternalImpl.8	ServicesBaseConfig	fixed	a filter matching pathnames with *, #, ** and versions: test a_deep_list_can_match_pathnames_from_the_folder_listed_as_services_11_2_does
+NSFileNameInternalImpl.9	ServicesBaseConfig	fixed	a filter matching pathnames with *, #, ** and versions: test a_deep_list_can_match_pathnames_from_the_folder_listed_as_services_11_2_does
+NSFileNameInternalImpl.3	ServicesBaseConfig	fixed	a filter matching pathnames with *, #, ** and versions: test a_deep_list_can_match_pathnames_from_the_folder_listed_as_services_11_2_does
+NSFileNameInternalImpl.4	ServicesBaseConfig	match	names are written with ' before / ! ' * #, a version after !; Drongo leaves a version out where the name is unique in its directory (test xde_directory_pathnames_omit_version_on_drawers_and_directories_and_root_is_uniquely_named)
+NSFileNameInternalImpl.6	ServicesBaseConfig	match	names are written with ' before / ! ' * #, a version after !; Drongo leaves a version out where the name is unique in its directory (test xde_directory_pathnames_omit_version_on_drawers_and_directories_and_root_is_uniquely_named)
+NSFileNameInternalImpl.1	ServicesBaseConfig	match	names are written with ' before / ! ' * #, a version after !; Drongo leaves a version out where the name is unique in its directory (test xde_directory_pathnames_omit_version_on_drawers_and_directories_and_root_is_uniquely_named)
+NSFileNameInternalImpl.0	ServicesBaseConfig	match	names are written with ' before / ! ' * #, a version after !; Drongo leaves a version out where the name is unique in its directory (test xde_directory_pathnames_omit_version_on_drawers_and_directories_and_root_is_uniquely_named)
+BasicFileScavImpl.0	ServicesBaseConfig	differs	repairs a file's leader page; Drongo's scavenger checks its sidecars (names over 100 characters cut short, lines that do not parse), with the same errors in the log
+BasicFileScavImpl.10	ServicesBaseConfig	differs	repairs a file's leader page; Drongo's scavenger checks its sidecars (names over 100 characters cut short, lines that do not parse), with the same errors in the log
+BasicFileScavImpl.16	ServicesBaseConfig	differs	repairs a file's leader page; Drongo's scavenger checks its sidecars (names over 100 characters cut short, lines that do not parse), with the same errors in the log
+BasicFileScavImpl.14	ServicesBaseConfig	differs	repairs a file's leader page; Drongo's scavenger checks its sidecars (names over 100 characters cut short, lines that do not parse), with the same errors in the log
+BasicFileScavImpl.4	ServicesBaseConfig	differs	repairs a file's leader page; Drongo's scavenger checks its sidecars (names over 100 characters cut short, lines that do not parse), with the same errors in the log
+BasicFileScavImpl.18	ServicesBaseConfig	differs	repairs a file's leader page; Drongo's scavenger checks its sidecars (names over 100 characters cut short, lines that do not parse), with the same errors in the log
+BasicFileScavImpl.19	ServicesBaseConfig	differs	repairs a file's leader page; Drongo's scavenger checks its sidecars (names over 100 characters cut short, lines that do not parse), with the same errors in the log
+BasicFileScavImpl.21	ServicesBaseConfig	differs	repairs a file's leader page; Drongo's scavenger checks its sidecars (names over 100 characters cut short, lines that do not parse), with the same errors in the log
+BasicFileScavImpl.20	ServicesBaseConfig	differs	repairs a file's leader page; Drongo's scavenger checks its sidecars (names over 100 characters cut short, lines that do not parse), with the same errors in the log
+BasicFileScavImpl.17	ServicesBaseConfig	differs	repairs a file's leader page; Drongo's scavenger checks its sidecars (names over 100 characters cut short, lines that do not parse), with the same errors in the log
+BasicFileScavImpl.22	ServicesBaseConfig	differs	repairs a file's leader page; Drongo's scavenger checks its sidecars (names over 100 characters cut short, lines that do not parse), with the same errors in the log
+BasicFileScavImpl.12	ServicesBaseConfig	differs	repairs a file's leader page; Drongo's scavenger checks its sidecars (names over 100 characters cut short, lines that do not parse), with the same errors in the log
+BasicFileScavImpl.7	ServicesBaseConfig	differs	repairs a file's leader page; Drongo's scavenger checks its sidecars (names over 100 characters cut short, lines that do not parse), with the same errors in the log
+BasicFileScavImpl.26	ServicesBaseConfig	differs	repairs a file's leader page; Drongo's scavenger checks its sidecars (names over 100 characters cut short, lines that do not parse), with the same errors in the log
+BasicFileScavImpl.3	ServicesBaseConfig	differs	repairs a file's leader page; Drongo's scavenger checks its sidecars (names over 100 characters cut short, lines that do not parse), with the same errors in the log
+BasicFileScavImpl.25	ServicesBaseConfig	differs	repairs a file's leader page; Drongo's scavenger checks its sidecars (names over 100 characters cut short, lines that do not parse), with the same errors in the log
+BasicFileScavImpl.23	ServicesBaseConfig	differs	repairs a file's leader page; Drongo's scavenger checks its sidecars (names over 100 characters cut short, lines that do not parse), with the same errors in the log
+BasicFileScavImpl.24	ServicesBaseConfig	differs	repairs a file's leader page; Drongo's scavenger checks its sidecars (names over 100 characters cut short, lines that do not parse), with the same errors in the log
+BasicFileScavImpl.11	ServicesBaseConfig	differs	repairs a file's leader page; Drongo's scavenger checks its sidecars (names over 100 characters cut short, lines that do not parse), with the same errors in the log
+BasicFileScavImpl.2	ServicesBaseConfig	differs	repairs a file's leader page; Drongo's scavenger checks its sidecars (names over 100 characters cut short, lines that do not parse), with the same errors in the log
+BasicFileScavImpl.1	ServicesBaseConfig	differs	repairs a file's leader page; Drongo's scavenger checks its sidecars (names over 100 characters cut short, lines that do not parse), with the same errors in the log
+BasicFileScavImpl.9	ServicesBaseConfig	differs	repairs a file's leader page; Drongo's scavenger checks its sidecars (names over 100 characters cut short, lines that do not parse), with the same errors in the log
+BasicFileScavImpl.5	ServicesBaseConfig	differs	repairs a file's leader page; Drongo's scavenger checks its sidecars (names over 100 characters cut short, lines that do not parse), with the same errors in the log
+BasicFileScavImpl.13	ServicesBaseConfig	differs	repairs a file's leader page; Drongo's scavenger checks its sidecars (names over 100 characters cut short, lines that do not parse), with the same errors in the log
+BasicFileScavImpl.15	ServicesBaseConfig	differs	repairs a file's leader page; Drongo's scavenger checks its sidecars (names over 100 characters cut short, lines that do not parse), with the same errors in the log
+BasicFileScavImpl.6	ServicesBaseConfig	differs	repairs a file's leader page; Drongo's scavenger checks its sidecars (names over 100 characters cut short, lines that do not parse), with the same errors in the log
+BasicFileScavImpl.8	ServicesBaseConfig	differs	repairs a file's leader page; Drongo's scavenger checks its sidecars (names over 100 characters cut short, lines that do not parse), with the same errors in the log
+NSScavengerImpl.0	ServicesBaseConfig	differs	scavenges a Pilot volume, then the files on it; Drongo scavenges a volume's folder (Volumes::scavenge)
+NSScavengerImpl.4	ServicesBaseConfig	differs	scavenges a Pilot volume, then the files on it; Drongo scavenges a volume's folder (Volumes::scavenge)
+NSScavengerImpl.2	ServicesBaseConfig	differs	scavenges a Pilot volume, then the files on it; Drongo scavenges a volume's folder (Volumes::scavenge)
+NSScavengerImpl.3	ServicesBaseConfig	differs	scavenges a Pilot volume, then the files on it; Drongo scavenges a volume's folder (Volumes::scavenge)
+NSScavengerImpl.1	ServicesBaseConfig	differs	scavenges a Pilot volume, then the files on it; Drongo scavenges a volume's folder (Volumes::scavenge)
+NSScavEnumImpl.0	ServicesBaseConfig	differs	walks a Pilot volume's pages and leader pages; Drongo's scavenger walks its folders
+NSScavEnumImpl.7	ServicesBaseConfig	differs	walks a Pilot volume's pages and leader pages; Drongo's scavenger walks its folders
+NSScavEnumImpl.3	ServicesBaseConfig	differs	walks a Pilot volume's pages and leader pages; Drongo's scavenger walks its folders
+NSScavEnumImpl.9	ServicesBaseConfig	differs	walks a Pilot volume's pages and leader pages; Drongo's scavenger walks its folders
+NSScavEnumImpl.1	ServicesBaseConfig	differs	walks a Pilot volume's pages and leader pages; Drongo's scavenger walks its folders
+NSScavEnumImpl.2	ServicesBaseConfig	differs	walks a Pilot volume's pages and leader pages; Drongo's scavenger walks its folders
+NSScavEnumImpl.10	ServicesBaseConfig	differs	walks a Pilot volume's pages and leader pages; Drongo's scavenger walks its folders
+NSScavEnumImpl.4	ServicesBaseConfig	differs	walks a Pilot volume's pages and leader pages; Drongo's scavenger walks its folders
+NSScavEnumImpl.11	ServicesBaseConfig	differs	walks a Pilot volume's pages and leader pages; Drongo's scavenger walks its folders
+NSScavEnumImpl.12	ServicesBaseConfig	differs	walks a Pilot volume's pages and leader pages; Drongo's scavenger walks its folders
+NSScavEnumImpl.8	ServicesBaseConfig	differs	walks a Pilot volume's pages and leader pages; Drongo's scavenger walks its folders
+NSScavEnumImpl.6	ServicesBaseConfig	differs	walks a Pilot volume's pages and leader pages; Drongo's scavenger walks its folders
+NSScavEnumImpl.5	ServicesBaseConfig	differs	walks a Pilot volume's pages and leader pages; Drongo's scavenger walks its folders
+NSScavIndexImpl.0	ServicesBaseConfig	differs	rebuilds the directory B-trees, orphans into a directory made for them; Drongo moves folders no drawer owns into a drawer Scavenge of <date> (Volumes::scavenge)
+NSScavIndexImpl.10	ServicesBaseConfig	differs	rebuilds the directory B-trees, orphans into a directory made for them; Drongo moves folders no drawer owns into a drawer Scavenge of <date> (Volumes::scavenge)
+NSScavIndexImpl.15	ServicesBaseConfig	differs	rebuilds the directory B-trees, orphans into a directory made for them; Drongo moves folders no drawer owns into a drawer Scavenge of <date> (Volumes::scavenge)
+NSScavIndexImpl.12	ServicesBaseConfig	differs	rebuilds the directory B-trees, orphans into a directory made for them; Drongo moves folders no drawer owns into a drawer Scavenge of <date> (Volumes::scavenge)
+NSScavIndexImpl.2	ServicesBaseConfig	differs	rebuilds the directory B-trees, orphans into a directory made for them; Drongo moves folders no drawer owns into a drawer Scavenge of <date> (Volumes::scavenge)
+NSScavIndexImpl.1	ServicesBaseConfig	differs	rebuilds the directory B-trees, orphans into a directory made for them; Drongo moves folders no drawer owns into a drawer Scavenge of <date> (Volumes::scavenge)
+NSScavIndexImpl.5	ServicesBaseConfig	fixed	two files of one name and version: test a_scavenge_gives_two_files_of_one_name_and_version_versions_of_their_own
+NSScavIndexImpl.8	ServicesBaseConfig	differs	rebuilds the directory B-trees, orphans into a directory made for them; Drongo moves folders no drawer owns into a drawer Scavenge of <date> (Volumes::scavenge)
+NSScavIndexImpl.7	ServicesBaseConfig	differs	rebuilds the directory B-trees, orphans into a directory made for them; Drongo moves folders no drawer owns into a drawer Scavenge of <date> (Volumes::scavenge)
+NSScavIndexImpl.11	ServicesBaseConfig	differs	rebuilds the directory B-trees, orphans into a directory made for them; Drongo moves folders no drawer owns into a drawer Scavenge of <date> (Volumes::scavenge)
+NSScavIndexImpl.6	ServicesBaseConfig	differs	rebuilds the directory B-trees, orphans into a directory made for them; Drongo moves folders no drawer owns into a drawer Scavenge of <date> (Volumes::scavenge)
+NSScavIndexImpl.4	ServicesBaseConfig	fixed	two files of one name and version: test a_scavenge_gives_two_files_of_one_name_and_version_versions_of_their_own
+NSScavIndexImpl.13	ServicesBaseConfig	differs	rebuilds the directory B-trees, orphans into a directory made for them; Drongo moves folders no drawer owns into a drawer Scavenge of <date> (Volumes::scavenge)
+NSScavIndexImpl.14	ServicesBaseConfig	differs	rebuilds the directory B-trees, orphans into a directory made for them; Drongo moves folders no drawer owns into a drawer Scavenge of <date> (Volumes::scavenge)
+NSScavIndexImpl.9	ServicesBaseConfig	differs	rebuilds the directory B-trees, orphans into a directory made for them; Drongo moves folders no drawer owns into a drawer Scavenge of <date> (Volumes::scavenge)
+NSScavIndexImpl.3	ServicesBaseConfig	fixed	two files of one name and version: test a_scavenge_gives_two_files_of_one_name_and_version_versions_of_their_own
+NSScavIndexImpl.16	ServicesBaseConfig	differs	rebuilds the directory B-trees, orphans into a directory made for them; Drongo moves folders no drawer owns into a drawer Scavenge of <date> (Volumes::scavenge)
+NSScavIndexImpl.17	ServicesBaseConfig	differs	rebuilds the directory B-trees, orphans into a directory made for them; Drongo moves folders no drawer owns into a drawer Scavenge of <date> (Volumes::scavenge)
+NSScavTableImpl.0	ServicesBaseConfig	differs	the scavenger's table of files and its log in a binary file; Drongo keeps the log as text
+NSScavTableImpl.1	ServicesBaseConfig	differs	the scavenger's table of files and its log in a binary file; Drongo keeps the log as text
+NSScavTableImpl.20	ServicesBaseConfig	differs	the scavenger's table of files and its log in a binary file; Drongo keeps the log as text
+NSScavTableImpl.24	ServicesBaseConfig	differs	the scavenger's table of files and its log in a binary file; Drongo keeps the log as text
+NSScavTableImpl.25	ServicesBaseConfig	differs	the scavenger's table of files and its log in a binary file; Drongo keeps the log as text
+NSScavTableImpl.18	ServicesBaseConfig	differs	the scavenger's table of files and its log in a binary file; Drongo keeps the log as text
+NSScavTableImpl.28	ServicesBaseConfig	differs	the scavenger's table of files and its log in a binary file; Drongo keeps the log as text
+NSScavTableImpl.12	ServicesBaseConfig	differs	the scavenger's table of files and its log in a binary file; Drongo keeps the log as text
+NSScavTableImpl.26	ServicesBaseConfig	differs	the scavenger's table of files and its log in a binary file; Drongo keeps the log as text
+NSScavTableImpl.6	ServicesBaseConfig	differs	the scavenger's table of files and its log in a binary file; Drongo keeps the log as text
+NSScavTableImpl.10	ServicesBaseConfig	differs	the scavenger's table of files and its log in a binary file; Drongo keeps the log as text
+NSScavTableImpl.9	ServicesBaseConfig	differs	the scavenger's table of files and its log in a binary file; Drongo keeps the log as text
+NSScavTableImpl.16	ServicesBaseConfig	differs	the scavenger's table of files and its log in a binary file; Drongo keeps the log as text
+NSScavTableImpl.5	ServicesBaseConfig	differs	the scavenger's table of files and its log in a binary file; Drongo keeps the log as text
+NSScavTableImpl.23	ServicesBaseConfig	differs	the scavenger's table of files and its log in a binary file; Drongo keeps the log as text
+NSScavTableImpl.4	ServicesBaseConfig	differs	the scavenger's table of files and its log in a binary file; Drongo keeps the log as text
+NSScavTableImpl.3	ServicesBaseConfig	differs	the scavenger's table of files and its log in a binary file; Drongo keeps the log as text
+NSScavTableImpl.21	ServicesBaseConfig	differs	the scavenger's table of files and its log in a binary file; Drongo keeps the log as text
+NSScavTableImpl.19	ServicesBaseConfig	differs	the scavenger's table of files and its log in a binary file; Drongo keeps the log as text
+NSScavTableImpl.22	ServicesBaseConfig	differs	the scavenger's table of files and its log in a binary file; Drongo keeps the log as text
+NSScavTableImpl.27	ServicesBaseConfig	differs	the scavenger's table of files and its log in a binary file; Drongo keeps the log as text
+NSScavTableImpl.2	ServicesBaseConfig	differs	the scavenger's table of files and its log in a binary file; Drongo keeps the log as text
+NSScavTableImpl.11	ServicesBaseConfig	differs	the scavenger's table of files and its log in a binary file; Drongo keeps the log as text
+NSScavTableImpl.7	ServicesBaseConfig	differs	the scavenger's table of files and its log in a binary file; Drongo keeps the log as text
+NSScavTableImpl.14	ServicesBaseConfig	differs	the scavenger's table of files and its log in a binary file; Drongo keeps the log as text
+NSScavTableImpl.13	ServicesBaseConfig	differs	the scavenger's table of files and its log in a binary file; Drongo keeps the log as text
+NSScavTableImpl.17	ServicesBaseConfig	differs	the scavenger's table of files and its log in a binary file; Drongo keeps the log as text
+NSScavTableImpl.8	ServicesBaseConfig	differs	the scavenger's table of files and its log in a binary file; Drongo keeps the log as text
+NSScavTableImpl.15	ServicesBaseConfig	differs	the scavenger's table of files and its log in a binary file; Drongo keeps the log as text
+NSScavengerLogImpl.0	ServicesBaseConfig	differs	reads the binary scavenger log; Drongo's is text, laid out as Services 11.2 shows it
+NSScavengerLogImpl.6	ServicesBaseConfig	differs	reads the binary scavenger log; Drongo's is text, laid out as Services 11.2 shows it
+NSScavengerLogImpl.2	ServicesBaseConfig	differs	reads the binary scavenger log; Drongo's is text, laid out as Services 11.2 shows it
+NSScavengerLogImpl.7	ServicesBaseConfig	differs	reads the binary scavenger log; Drongo's is text, laid out as Services 11.2 shows it
+NSScavengerLogImpl.8	ServicesBaseConfig	differs	reads the binary scavenger log; Drongo's is text, laid out as Services 11.2 shows it
+NSScavengerLogImpl.9	ServicesBaseConfig	differs	reads the binary scavenger log; Drongo's is text, laid out as Services 11.2 shows it
+NSScavengerLogImpl.1	ServicesBaseConfig	differs	reads the binary scavenger log; Drongo's is text, laid out as Services 11.2 shows it
+NSScavengerLogImpl.5	ServicesBaseConfig	differs	reads the binary scavenger log; Drongo's is text, laid out as Services 11.2 shows it
+NSScavengerLogImpl.10	ServicesBaseConfig	differs	reads the binary scavenger log; Drongo's is text, laid out as Services 11.2 shows it
+NSScavengerLogImpl.4	ServicesBaseConfig	differs	reads the binary scavenger log; Drongo's is text, laid out as Services 11.2 shows it
+NSScavengerLogImpl.3	ServicesBaseConfig	differs	reads the binary scavenger log; Drongo's is text, laid out as Services 11.2 shows it
+AccessListImpl8.0	ServicesBaseConfig	differs	converts Services 8 volumes on disk; Drongo has none to convert
+AccessListImpl8.2	ServicesBaseConfig	differs	converts Services 8 volumes on disk; Drongo has none to convert
+AccessListImpl8.1	ServicesBaseConfig	differs	converts Services 8 volumes on disk; Drongo has none to convert
+Services8ConvertImpl.0	ServicesBaseConfig	differs	converts Services 8 volumes on disk; Drongo has none to convert
+Services8ConvertImpl.3	ServicesBaseConfig	differs	converts Services 8 volumes on disk; Drongo has none to convert
+Services8ConvertImpl.2	ServicesBaseConfig	differs	converts Services 8 volumes on disk; Drongo has none to convert
+Services8ConvertImpl.1	ServicesBaseConfig	differs	converts Services 8 volumes on disk; Drongo has none to convert

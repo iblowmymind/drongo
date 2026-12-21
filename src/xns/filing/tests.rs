@@ -1011,6 +1011,28 @@ fn a_deep_list_gives_each_folder_then_its_contents_walking_each_level_in_the_sco
 }
 
 #[test]
+fn a_deep_list_can_match_pathnames_from_the_folder_listed_as_services_11_2_does() {
+    let (s, dir) = service("pathnames");
+    std::fs::create_dir_all(dir.join("Memos/Old")).unwrap();
+    for f in ["Top.mesa", "Memos/Tool.mesa", "Memos/Tool.bcd", "Memos/Old/Tool.mesa"] {
+        std::fs::write(dir.join(f), f).unwrap();
+    }
+    let sess = session(&s, 5);
+    let d = drawer(&s, 5, &sess);
+    let matching = |pattern: &[u8]| {
+        listed_names(&s, &sess, d, |w| {
+            w.word(2).word(3).word(65535).word(2);
+            let mut filter = Writer::default();
+            filter.word(11).long(PATHNAME).words(&string_value(pattern));
+            w.bytes(&filter.done());
+        })
+    };
+    assert_eq!(matching(b"memos/*.mesa"), ["Tool.mesa"]);
+    assert_eq!(matching(b"**/*.mesa"), ["Tool.mesa", "Tool.mesa", "Top.mesa"]);
+    assert_eq!(matching(b"Memos/Old"), ["Old"]);
+}
+
+#[test]
 fn a_list_of_depth_zero_gives_nothing_and_a_count_of_zero_sets_no_limit() {
     let (s, dir) = service("depth0");
     for f in ["x", "y"] {

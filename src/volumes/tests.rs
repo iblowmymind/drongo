@@ -1,4 +1,5 @@
 use super::*;
+use crate::xns::filing::tree;
 
 fn volumes(tag: &str) -> Volumes {
     let d = std::env::temp_dir().join(format!("drongo-volumes-{tag}-{}", std::process::id()));
@@ -113,4 +114,22 @@ fn a_volume_past_the_most_there_can_be_is_refused_as_that_not_as_a_name_taken() 
         assert_eq!(v.create(&format!("V{i}:D:O")).unwrap(), Added::Yes);
     }
     assert_eq!(v.create("One More:D:O").unwrap(), Added::Full);
+}
+
+#[test]
+fn a_scavenge_gives_two_files_of_one_name_and_version_versions_of_their_own() {
+    let v = volumes("same-version");
+    v.create("Vol").unwrap();
+    v.add_drawer("Vol", "Memos", "", 0).unwrap();
+    let dir = v.drawer_dir("Vol", "Memos");
+    std::fs::write(dir.join("Plan"), b"one").unwrap();
+    std::fs::write(dir.join("Plan copy"), b"two").unwrap();
+    let side = tree::parse_sidecar("Plan copy\tname=plan\tversion=1");
+    std::fs::write(dir.join(tree::SIDECAR), tree::format_sidecar(&side)).unwrap();
+    let date = |_: i64| "today".to_string();
+    let faults = |r: scavenge::Report| r.problems.into_iter().map(|p| (p.name, p.faults)).collect::<Vec<_>>();
+    assert_eq!(faults(v.scavenge("Vol", false, false, &date).unwrap()), [("Memos/Plan copy".to_string(), vec![scavenge::Fault::VersionTaken])]);
+    let side = tree::parse_sidecar(&std::fs::read_to_string(dir.join(tree::SIDECAR)).unwrap());
+    assert_eq!(side.get("Plan copy").and_then(|m| m.version), Some(2));
+    assert_eq!(faults(v.scavenge("Vol", false, false, &date).unwrap()), []);
 }

@@ -9,6 +9,7 @@
 
 pub mod activity;
 pub mod attributes;
+pub mod pathname;
 pub mod position;
 pub mod serial;
 pub mod tree;
@@ -24,6 +25,7 @@ use std::collections::HashMap;
 use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
+use pathname::Step;
 use tree::{Child, FileId, Meta, Node, Tree, User, NULL_ID};
 
 pub const PROGRAM: u32 = 10;
@@ -1812,16 +1814,15 @@ impl Service {
         let mut out = Vec::new();
         let positions = types.iter().any(|t| matches!(*t, POSITION | ALL)) || scope.filter.names(POSITION) || scope.ordering.is_some_and(|o| o.key == POSITION);
         let walk = Walk { scope, session, positions, limit: limit.min(MAX_SEARCH) };
-        self.enumerate(dir, &walk, (scope.depth, 0), &mut out)?;
+        self.enumerate(dir, &walk, &mut Vec::new(), &mut out)?;
         Ok(out)
     }
 
-    /// One directory of `select`, with the levels left to go and the
-    /// levels gone.
-    fn enumerate(&self, dir: &Node, walk: &Walk, (left, gone): (u16, u16), out: &mut Vec<(Node, Child)>) -> Result<()> {
+    /// One directory of `select`, `way` down from the one listed.
+    fn enumerate(&self, dir: &Node, walk: &Walk, way: &mut Vec<Step>, out: &mut Vec<(Node, Child)>) -> Result<()> {
         // No real tree goes deeper (SDS gives up past a 1023-byte path).
-        const DEEPEST: u16 = 256;
-        if left == 0 || gone >= DEEPEST {
+        const DEEPEST: usize = 256;
+        if way.len() >= DEEPEST.min(usize::from(walk.scope.depth)) {
             return Ok(());
         }
         let Walk { scope, session, positions, limit } = *walk;
@@ -1835,7 +1836,8 @@ impl Service {
         }
         for (n, c) in kids {
             let span = versions.get(&c.name().to_ascii_lowercase()).copied().unwrap_or_default();
-            let pass = scope.filter.passes(&|k| self.attribute(&n, k, Some(&c)), &|| span).map_err(scope_fail)?;
+            way.push(Step { name: c.name().to_vec(), version: c.version(), versions: span });
+            let pass = scope.filter.passes(&|k| self.attribute(&n, k, Some(&c)), way).map_err(scope_fail)?;
             if pass {
                 out.push((n.clone(), c.clone()));
                 if out.len() >= limit {
@@ -1843,11 +1845,12 @@ impl Service {
                 }
             }
             if c.is_dir && self.require(&n, session, crate::volumes::rights::READ).is_ok() {
-                self.enumerate(&n, walk, (left - 1, gone + 1), out)?;
+                self.enumerate(&n, walk, way, out)?;
                 if out.len() >= limit {
                     return Ok(());
                 }
             }
+            way.pop();
         }
         Ok(())
     }

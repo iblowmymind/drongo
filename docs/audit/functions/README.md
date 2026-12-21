@@ -25,12 +25,15 @@ The object store under the SDS mail and Clearinghouse servers (page cache, heap 
 read for its texts, limits, errors and restart, not line by line: SQLite takes its place, so its rows are
 `differs`.
 
+`tools/mesa-pseudo.py ALL.dis MODULE [ENTRY...]` turns a `mesatools dis` listing of the Services 11.2 code,
+which has no symbols, into readable pseudo-code; read the modules with it.
+
 `tools/audit-ledger.py` keeps the lists: `next FILE` gives the next functions, `set FILE STATUS
 FUNCTION... -- NOTE` records them, `count` rewrites the table below. The order of work: Mail,
 Clearinghouse and Authentication, Filing, Print, GAP, then the rest.
 
 <!-- count -->
-**10910 of 31804 functions done, 20894 left.**
+**11324 of 31804 functions done, 20480 left.**
 
 | Ledger | Functions | Left | Match | Fixed | Differs | Glue |
 |---|---|---|---|---|---|---|
@@ -49,7 +52,7 @@ Clearinghouse and Authentication, Filing, Print, GAP, then the rest.
 | [services11-esr](services11-esr.tsv) | 121 | 121 | 0 | 0 | 0 | 0 |
 | [services11-executive](services11-executive.tsv) | 831 | 831 | 0 | 0 | 0 | 0 |
 | [services11-external-communication](services11-external-communication.tsv) | 2192 | 2050 | 0 | 0 | 0 | 142 |
-| [services11-file-service](services11-file-service.tsv) | 414 | 414 | 0 | 0 | 0 | 0 |
+| [services11-file-service](services11-file-service.tsv) | 414 | 0 | 45 | 18 | 340 | 11 |
 | [services11-internetwork-routing](services11-internetwork-routing.tsv) | 121 | 121 | 0 | 0 | 0 | 0 |
 | [services11-librarian](services11-librarian.tsv) | 400 | 400 | 0 | 0 | 0 | 0 |
 | [services11-mail-gateway](services11-mail-gateway.tsv) | 1117 | 1117 | 0 | 0 | 0 | 0 |
@@ -69,4 +72,4 @@ Clearinghouse and Authentication, Filing, Print, GAP, then the rest.
 | [unix-mail](unix-mail.tsv) | 189 | 173 | 0 | 0 | 0 | 16 |
 | [unix-time](unix-time.tsv) | 54 | 38 | 0 | 0 | 0 | 16 |
 | [unix-transport](unix-transport.tsv) | 1577 | 1200 | 1 | 0 | 0 | 376 |
-| Total | 31804 | 20894 | 3311 | 610 | 2015 | 4974 |
+| Total | 31804 | 20480 | 3356 | 628 | 2355 | 4985 |

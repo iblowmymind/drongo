@@ -3,6 +3,7 @@
 //! ones known here by number, every other kept as the client gave it.
 //! Also the filters and orderings of Find and List.
 
+use super::pathname::{Pattern, Step};
 use super::position;
 use super::tree::{FileId, User};
 use crate::xns::courier::{Malformed, Reader, Writer};
@@ -431,7 +432,8 @@ enum Leaf {
 
 impl Leaf {
     /// None for an interpreted attribute SDS will not filter on
-    /// (checksum, fileID, ordering, parentID, the access lists, pathname).
+    /// (checksum, fileID, ordering, parentID, the access lists; pathname
+    /// but for `matches`, which Services 11.2 takes).
     fn of(kind: u32) -> Option<Leaf> {
         Some(match kind {
             CHILDREN_UNIQUELY_NAMED | IS_DIRECTORY | IS_TEMPORARY => Leaf::Boolean,
@@ -523,21 +525,22 @@ impl Filter {
             Filter::All | Filter::None => Ok(()),
             Filter::And(v) | Filter::Or(v) => v.iter().try_for_each(Filter::check),
             Filter::Not(f) => f.check(),
+            Filter::Matches(attr) if attr.kind == PATHNAME => pathname_pattern(attr).map(|_| ()),
             Filter::Relation { attr, .. } | Filter::Matches(attr) => Leaf::of(attr.kind).map(|_| ()).ok_or(UNIMPLEMENTED_FILTER),
         }
     }
 
     /// Whether a file passes, given a way to find its attributes and the
-    /// lowest and highest versions of its name in its directory. A
+    /// way down to it from the directory listed, itself the last. A
     /// relation an attribute cannot be compared by fails only when a file
     /// is tried, as in SDS.
-    pub fn passes(&self, get: &dyn Fn(u32) -> Option<Vec<u16>>, versions: &dyn Fn() -> (u16, u16)) -> Result<bool, ScopeProblem> {
+    pub fn passes(&self, get: &dyn Fn(u32) -> Option<Vec<u16>>, way: &[Step]) -> Result<bool, ScopeProblem> {
         Ok(match self {
             Filter::All => true,
             Filter::None => false,
             Filter::And(v) => {
                 for f in v {
-                    if !f.passes(get, versions)? {
+                    if !f.passes(get, way)? {
                         return Ok(false);
                     }
                 }
@@ -545,23 +548,30 @@ impl Filter {
             }
             Filter::Or(v) => {
                 for f in v {
-                    if f.passes(get, versions)? {
+                    if f.passes(get, way)? {
                         return Ok(true);
                     }
                 }
                 false
             }
-            Filter::Not(f) => !f.passes(get, versions)?,
-            Filter::Matches(a) => leaf(MATCHES, a, Interpretation::String, get, versions)?,
-            Filter::Relation { op, attr, interpretation } => leaf(*op, attr, *interpretation, get, versions)?,
+            Filter::Not(f) => !f.passes(get, way)?,
+            Filter::Matches(a) if a.kind == PATHNAME => pathname_pattern(a)?.matches(way),
+            Filter::Matches(a) => leaf(MATCHES, a, Interpretation::String, get, way)?,
+            Filter::Relation { op, attr, interpretation } => leaf(*op, attr, *interpretation, get, way)?,
         })
     }
+}
+
+/// The pattern of a filter on the pathname; ScopeValueError [illegal,
+/// filter] for one that is no pathname.
+fn pathname_pattern(attr: &Attribute) -> Result<Pattern, ScopeProblem> {
+    read_string(&attr.value).ok().and_then(|p| Pattern::parse(&p)).ok_or(ScopeProblem { value: true, problem: 0, kind: 2 })
 }
 
 /// One relation (or `matches`) on one attribute of a file. A file without
 /// the attribute (or with an empty value) passes only `less`, as in SDS;
 /// a boolean it lacks passes nothing.
-fn leaf(op: u16, attr: &Attribute, interpretation: Interpretation, get: &dyn Fn(u32) -> Option<Vec<u16>>, versions: &dyn Fn() -> (u16, u16)) -> Result<bool, ScopeProblem> {
+fn leaf(op: u16, attr: &Attribute, interpretation: Interpretation, get: &dyn Fn(u32) -> Option<Vec<u16>>, way: &[Step]) -> Result<bool, ScopeProblem> {
     let class = Leaf::of(attr.kind).ok_or(UNIMPLEMENTED_FILTER)?;
     let have = get(attr.kind).filter(|v| !v.is_empty());
     let Some(have) = have else {
@@ -606,9 +616,10 @@ fn leaf(op: u16, attr: &Attribute, interpretation: Interpretation, get: &dyn Fn(
         }
         Leaf::Card => numbers(read_word(&have).ok().map(u32::from), read_word(&attr.value).ok().map(u32::from)),
         Leaf::Version => {
+            let (lowest, highest) = way.last().map(|s| s.versions).unwrap_or_default();
             let wanted = read_word(&attr.value).ok().map(|v| match v {
-                VERSION_HIGHEST => versions().1,
-                VERSION_LOWEST => versions().0,
+                VERSION_HIGHEST => highest,
+                VERSION_LOWEST => lowest,
                 v => v,
             });
             numbers(read_word(&have).ok().map(u32::from), wanted.map(u32::from))
@@ -821,7 +832,7 @@ mod tests {
             _ => None,
         };
         let rel = |op, kind, value| Filter::Relation { op, attr: Attribute { kind, value }, interpretation: Interpretation::None };
-        let none = || (0, 0);
+        let none: [Step; 0] = [];
         assert_eq!(rel(2, NAME, string_value(b"LETTERS")).passes(&get, &none), Ok(true));
         assert_eq!(rel(5, VERSION, vec![2]).passes(&get, &none), Ok(true));
         assert_eq!(rel(0, CREATED_ON, long_value(2_800_000_000)).passes(&get, &none), Ok(true));
@@ -838,7 +849,7 @@ mod tests {
     fn a_file_lacking_an_attribute_passes_only_less_and_no_boolean_relation() {
         let get = |_: u32| Some(Vec::new());
         let rel = |op, kind, value| Filter::Relation { op, attr: Attribute { kind, value }, interpretation: Interpretation::None };
-        let none = || (0, 0);
+        let none: [Step; 0] = [];
         for kind in [NAME, CREATED_BY, CREATED_ON, DATA_SIZE, NUMBER_OF_CHILDREN, VERSION] {
             assert_eq!(rel(0, kind, vec![0, 0]).passes(&get, &none), Ok(true), "{kind}: less");
             for op in 1..=5 {
@@ -856,7 +867,7 @@ mod tests {
             _ => None,
         };
         let rel = |op, kind, value| Filter::Relation { op, attr: Attribute { kind, value }, interpretation: Interpretation::None };
-        let none = || (0, 0);
+        let none: [Step; 0] = [];
         assert_eq!(rel(3, IS_DIRECTORY, vec![0]).passes(&get, &none), Ok(true));
         assert_eq!(rel(4, IS_DIRECTORY, vec![0]).passes(&get, &none), Err(ScopeProblem { value: true, problem: 2, kind: 2 }));
         let m = Filter::Matches(Attribute { kind: DATA_SIZE, value: string_value(b"1*") });
@@ -870,6 +881,9 @@ mod tests {
             assert_eq!(f.check(), Err(ScopeProblem { value: true, problem: 3, kind: 2 }), "{kind}");
         }
         assert_eq!(Filter::Matches(Attribute { kind: 4938, value: string_value(b"*") }).check(), Ok(()));
+        let pathname = |p: &[u8]| Filter::Matches(Attribute { kind: PATHNAME, value: string_value(p) }).check();
+        assert_eq!(pathname(b"Memos/*"), Ok(()), "Services 11.2 matches pathnames");
+        assert_eq!(pathname(b"/Memos"), Err(ScopeProblem { value: true, problem: 0, kind: 2 }));
     }
 
     #[test]
@@ -880,12 +894,13 @@ mod tests {
             VERSION => Some(vec![3]),
             _ => None,
         };
+        let versions = |lowest, highest| [Step { name: b"Menu".to_vec(), version: 3, versions: (lowest, highest) }];
         let rel = |op, value| Filter::Relation { op, attr: Attribute { kind: VERSION, value }, interpretation: Interpretation::None };
-        assert_eq!(rel(2, vec![VERSION_HIGHEST]).passes(&get, &|| (1, 3)), Ok(true));
-        assert_eq!(rel(2, vec![VERSION_HIGHEST]).passes(&get, &|| (1, 4)), Ok(false), "an older version is not the highest");
-        assert_eq!(rel(0, vec![VERSION_HIGHEST]).passes(&get, &|| (1, 4)), Ok(true));
-        assert_eq!(rel(2, vec![VERSION_LOWEST]).passes(&get, &|| (3, 4)), Ok(true));
-        assert_eq!(rel(2, vec![VERSION_LOWEST]).passes(&get, &|| (2, 4)), Ok(false));
+        assert_eq!(rel(2, vec![VERSION_HIGHEST]).passes(&get, &versions(1, 3)), Ok(true));
+        assert_eq!(rel(2, vec![VERSION_HIGHEST]).passes(&get, &versions(1, 4)), Ok(false), "an older version is not the highest");
+        assert_eq!(rel(0, vec![VERSION_HIGHEST]).passes(&get, &versions(1, 4)), Ok(true));
+        assert_eq!(rel(2, vec![VERSION_LOWEST]).passes(&get, &versions(3, 4)), Ok(true));
+        assert_eq!(rel(2, vec![VERSION_LOWEST]).passes(&get, &versions(2, 4)), Ok(false));
     }
 
     #[test]
@@ -902,9 +917,9 @@ mod tests {
     fn a_position_filter_compares_word_by_word() {
         let get = |_: u32| Some(position::value(&[3, 0x8000]));
         let rel = |op, words: &[u16]| Filter::Relation { op, attr: Attribute { kind: POSITION, value: position::value(words) }, interpretation: Interpretation::None };
-        assert_eq!(rel(5, &[3]).passes(&get, &|| (0, 0)), Ok(true), "past [3]");
-        assert_eq!(rel(5, &[4]).passes(&get, &|| (0, 0)), Ok(false), "though it has more words than [4]");
-        assert_eq!(rel(2, &[3, 0x8000]).passes(&get, &|| (0, 0)), Ok(true));
+        assert_eq!(rel(5, &[3]).passes(&get, &[]), Ok(true), "past [3]");
+        assert_eq!(rel(5, &[4]).passes(&get, &[]), Ok(false), "though it has more words than [4]");
+        assert_eq!(rel(2, &[3, 0x8000]).passes(&get, &[]), Ok(true));
     }
 
     #[test]

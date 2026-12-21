@@ -33,6 +33,8 @@ pub enum Fault {
     MissingPages,
     OrphanFile,
     InvalidAttributeValue { line: String },
+    /// Another file of the directory has its name and version.
+    VersionTaken,
     StringTooLong { attribute: &'static str },
     UnreadablePages,
     WrongNumberOfChildren { old: usize, new: usize },
@@ -46,6 +48,7 @@ impl Fault {
             Fault::MissingPages => vec!["Error 16 - missing pages".into()],
             Fault::OrphanFile => vec!["Error 17 - orphan file".into()],
             Fault::InvalidAttributeValue { line } => vec!["Error 8 - invalid attribute value".into(), "  attribute type: unknown attribute type".into(), format!("  attribute value: {line}")],
+            Fault::VersionTaken => vec!["Error 8 - invalid attribute value".into(), "  attribute type: version".into()],
             Fault::StringTooLong { attribute } => vec!["Error 27 - string is too long".into(), format!("  attribute type: {attribute}")],
             Fault::UnreadablePages => vec!["Error 29 - unreadable pages".into()],
             Fault::WrongNumberOfChildren { old, new } => vec!["Error 31 - wrong number of children".into(), format!("  Old count: {old}"), format!("  New count: {new}")],
@@ -211,6 +214,40 @@ pub fn read_log(path: &Path) -> std::io::Result<String> {
     Ok(s)
 }
 
+/// Give each file whose name and version another of its directory has the
+/// next version nobody has, and return their host names (the Services 11.2
+/// scavenger, NSScavIndexImpl; on a host, `Memo` and `memo` are two files
+/// but one name).
+fn part_versions(dir: &Path, side: &mut tree::Sidecar) -> Vec<String> {
+    let Ok(rd) = std::fs::read_dir(dir) else { return Vec::new() };
+    let mut hosts: Vec<String> = rd.flatten().filter_map(|e| e.file_name().into_string().ok()).filter(|h| !tree::is_clutter(h)).take(tree::MAX_CHILDREN).collect();
+    hosts.sort();
+    let mut names: std::collections::HashMap<Vec<u8>, Vec<(u16, String)>> = std::collections::HashMap::new();
+    for host in hosts {
+        let meta = side.get(&host);
+        let name = meta.and_then(|m| m.name.as_deref()).unwrap_or(host.as_bytes()).to_ascii_lowercase();
+        let version = meta.and_then(|m| m.version).unwrap_or(1);
+        names.entry(name).or_default().push((version, host));
+    }
+    let mut parted = Vec::new();
+    for files in names.into_values() {
+        let mut taken: std::collections::BTreeSet<u16> = files.iter().map(|(v, _)| *v).collect();
+        let mut seen = std::collections::BTreeSet::new();
+        for (version, host) in files {
+            if seen.insert(version) {
+                continue;
+            }
+            // 0 and 177777B are no versions but "lowest" and "highest".
+            let Some(free) = (version.max(1)..u16::MAX).find(|v| !taken.contains(v)) else { continue };
+            taken.insert(free);
+            side.entry(host.clone()).or_default().version = Some(free);
+            parted.push(host);
+        }
+    }
+    parted.sort();
+    parted
+}
+
 /// Check a directory and what is under it.
 fn walk(dir: &Path, name: &str, page_level: bool, depth: usize, r: &mut Report) {
     if depth > MAX_DEPTH {
@@ -244,6 +281,10 @@ fn walk(dir: &Path, name: &str, page_level: bool, depth: usize, r: &mut Report) 
             r.problems.push(Problem { name: format!("{name}/{host}"), kind: "unspecified", faults: vec![Fault::StringTooLong { attribute: "name" }] });
             changed = true;
         }
+    }
+    for host in part_versions(dir, &mut side) {
+        r.problems.push(Problem { name: format!("{name}/{host}"), kind: "unspecified", faults: vec![Fault::VersionTaken] });
+        changed = true;
     }
     if changed {
         let _ = crate::fs::write_atomic(&side_path, tree::format_sidecar(&side).as_bytes());
