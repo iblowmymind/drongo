@@ -21,18 +21,22 @@ left out. Services 11.2 procedures have no names: `Module.N` is entry N.
 Not listed, because they are no part of the Services: the CD's document filters, database access, help
 viewer, installer and the GlobalView workstation software.
 
+The object store under the SDS mail and Clearinghouse servers (page cache, heap file, compactor, locks) was
+read for its texts, limits, errors and restart, not line by line: SQLite takes its place, so its rows are
+`differs`.
+
 `tools/audit-ledger.py` keeps the lists: `next FILE` gives the next functions, `set FILE STATUS
 FUNCTION... -- NOTE` records them, `count` rewrites the table below. The order of work: Mail,
 Clearinghouse and Authentication, Filing, Print, GAP, then the rest.
 
 <!-- count -->
-**6755 of 31804 functions done, 25049 left.**
+**7122 of 31804 functions done, 24682 left.**
 
 | Ledger | Functions | Left | Match | Fixed | Differs | Glue |
 |---|---|---|---|---|---|---|
 | [gvds-clearinghouse-service](gvds-clearinghouse-service.tsv) | 1391 | 1391 | 0 | 0 | 0 | 0 |
-| [gvds-common-software](gvds-common-software.tsv) | 2807 | 1107 | 922 | 395 | 217 | 166 |
-| [gvds-mail-service](gvds-mail-service.tsv) | 1 | 1 | 0 | 0 | 0 | 0 |
+| [gvds-common-software](gvds-common-software.tsv) | 2807 | 741 | 922 | 395 | 583 | 166 |
+| [gvds-mail-service](gvds-mail-service.tsv) | 1 | 0 | 0 | 0 | 1 | 0 |
 | [gvds-network-initialization-utility](gvds-network-initialization-utility.tsv) | 41 | 41 | 0 | 0 | 0 | 0 |
 | [gvds-print-service](gvds-print-service.tsv) | 715 | 715 | 0 | 0 | 0 | 0 |
 | [gvds-se-core](gvds-se-core.tsv) | 789 | 789 | 0 | 0 | 0 | 0 |
@@ -65,4 +69,4 @@ Clearinghouse and Authentication, Filing, Print, GAP, then the rest.
 | [unix-mail](unix-mail.tsv) | 189 | 173 | 0 | 0 | 0 | 16 |
 | [unix-time](unix-time.tsv) | 54 | 38 | 0 | 0 | 0 | 16 |
 | [unix-transport](unix-transport.tsv) | 1577 | 1200 | 1 | 0 | 0 | 376 |
-| Total | 31804 | 25049 | 1293 | 395 | 498 | 4569 |
+| Total | 31804 | 24682 | 1293 | 395 | 865 | 4569 |

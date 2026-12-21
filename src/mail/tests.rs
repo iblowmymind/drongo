@@ -27,6 +27,20 @@ fn a_message_posted_to_two_mailboxes_stays_until_both_delete_it() {
 }
 
 #[test]
+fn a_message_the_server_ended_before_placing_is_gone_at_the_next_start() {
+    let s = store("unplaced");
+    s.add_mailbox("Tom:D:O").unwrap();
+    let kept = s.post("x", 4, &[], &[(1, vec![1])], &["Tom:D:O".into()]).unwrap();
+    let lost = s.create("x", 4, &[], &[(1, vec![2])]).unwrap();
+    let root = s.root.clone();
+    drop(s);
+    let s = Store::open(&root).unwrap();
+    assert!(s.message(lost.id).unwrap().is_none());
+    assert!(!root.join("msg").join(lost.id.to_string()).exists());
+    assert_eq!(s.deliveries("Tom:D:O").unwrap()[0].message.id, kept);
+}
+
+#[test]
 fn indexes_keep_rising_so_a_deleted_message_is_never_named_again() {
     let s = store("index");
     s.add_mailbox("Tom:D:O").unwrap();

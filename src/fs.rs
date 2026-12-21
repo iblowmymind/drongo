@@ -1,16 +1,22 @@
 //! Files on the host.
 
-use std::io;
+use std::io::{self, Write as _};
 use std::path::Path;
 
 /// Replace `path` with `bytes` in one step: the new contents go to a
-/// temporary file beside it, which is then renamed over it.  A full disk,
-/// a crash or a kill part-way leaves the old file whole.
+/// temporary file beside it, which reaches the disk before it is renamed over
+/// `path`.  A full disk, a crash, a kill or a power failure part-way leaves
+/// the old file whole.
 pub fn write_atomic(path: &Path, bytes: &[u8]) -> io::Result<()> {
     let mut tmp = path.as_os_str().to_owned();
     tmp.push(".tmp");
     let tmp = Path::new(&tmp);
-    std::fs::write(tmp, bytes).and_then(|()| std::fs::rename(tmp, path)).inspect_err(|_| {
+    let write = || {
+        let mut f = std::fs::File::create(tmp)?;
+        f.write_all(bytes)?;
+        f.sync_all()
+    };
+    write().and_then(|()| std::fs::rename(tmp, path)).inspect_err(|_| {
         let _ = std::fs::remove_file(tmp);
     })
 }

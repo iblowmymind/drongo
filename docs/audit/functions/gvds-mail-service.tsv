@@ -1,2 +1,2 @@
 # function	copies	status	note
-MSStarter.MSStarter	sds14,sds12~	todo	module n/a: starter that loads the Mail Service configuration; SDS 14 mail runs on the UNIX side
+MSStarter.MSStarter	sds14,sds12~	differs	loads the Mail Service configuration into GVX; Drongo's services are in one program and started by Activate

@@ -171,7 +171,22 @@ impl Store {
     pub fn open(root: &Path) -> Result<Store> {
         std::fs::create_dir_all(root.join("msg"))?;
         let db = Db::open(&root.join("config.db"), &format!("{SCHEMA}{}{}{}{}", backup::SCHEMA, gateway::SCHEMA, forward::SCHEMA, routing::SCHEMA))?;
-        Ok(Store { db, root: root.to_path_buf(), stats: stats::Stats::default(), opened: crate::store::now_unix(), policy: Arc::default(), sessions: Arc::default(), asked: Asked::default(), log: log::Log::default(), backup: backup::Runtime::default(), gateway: gateway::Runtime::default(), forward: forward::Runtime::default(), retrying: AtomicBool::new(false), taken: Mutex::default(), check_due: AtomicI64::new(0) })
+        let store = Store { db, root: root.to_path_buf(), stats: stats::Stats::default(), opened: crate::store::now_unix(), policy: Arc::default(), sessions: Arc::default(), asked: Asked::default(), log: log::Log::default(), backup: backup::Runtime::default(), gateway: gateway::Runtime::default(), forward: forward::Runtime::default(), retrying: AtomicBool::new(false), taken: Mutex::default(), check_due: AtomicI64::new(0) };
+        store.collect_unplaced()?;
+        Ok(store)
+    }
+
+    /// Drop the messages that nothing holds: the server ended between
+    /// `create` and `place`, before the sender was told they were taken.
+    /// SDS never commits such an object, and its restart frees the pages.
+    fn collect_unplaced(&self) -> Result<()> {
+        let ids: Vec<i64> = {
+            let c = self.db.lock();
+            let mut q = c.prepare("SELECT id FROM messages WHERE id NOT IN (SELECT message FROM deliveries UNION SELECT message FROM gateway_queue UNION SELECT message FROM forward_queue UNION SELECT message FROM pending_queue)")?;
+            let ids = q.query_map([], |r| r.get(0))?.collect::<std::result::Result<_, _>>()?;
+            ids
+        };
+        ids.into_iter().try_for_each(|id| self.collect(id))
     }
 
     pub fn mailboxes(&self) -> Result<Vec<String>> {
