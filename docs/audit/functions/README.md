@@ -18,6 +18,12 @@ SDS 12 code differs from SDS 14's has its own line, `name@sds12`. In the GVDS ap
 bodies and catch phrases (`NoName_*`) count with their procedure, and the compiler's `XR_*` module code is
 left out. Services 11.2 procedures have no names: `Module.N` is entry N.
 
+Many done lines share one note with the rest of their module or group: they were read and judged
+together, and the note is about the group, not a check of that one function. About 4,600 lines that are not
+`glue` share their note with 20 or more others (counted 2026-12-21). Take those as read, and compare them
+one by one before calling them checked. From now on a line gets a status only when that function was compared with the
+code named in its note.
+
 Not listed, because they are no part of the Services: the CD's document filters, database access, help
 viewer, installer and the GlobalView workstation software.
 

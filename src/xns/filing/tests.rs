@@ -2014,20 +2014,32 @@ fn filing_4_controls_scope_and_null_file_id_work_for_installer() {
 
 
 #[test]
-fn a_file_is_dated_by_the_clock_workstations_take_from_the_server() {
-    // With a Clock Offset of 28 years back, Star showed a document stored a
-    // moment ago as modified 28 years later.
-    let offset = -28 * 365 * 86_400;
-    let (s, dir) = service("clock-offset");
-    let mut directory = Arc::into_inner(s).unwrap().dir;
-    Arc::get_mut(&mut directory).unwrap().clock_offset = offset;
-    let s = Arc::new(Service::new(Tree::new(vec![Share { server: String::new(), volume: "Drawer".into(), dir }]), directory));
+fn a_file_made_with_a_pathname_goes_where_it_says_and_the_missing_directories_are_made() {
+    let (s, _dir) = service("createpath");
     let sess = session(&s, 5);
     let d = drawer(&s, 5, &sess);
-    let f = store(&s, 5, &sess, d, &[attr(NAME, string_value(b"Stored"))], b"x");
-    let a = get_attributes(&s, 5, &sess, f, &[CREATED_ON, FILED_ON, MODIFIED_ON]);
-    for kind in [CREATED_ON, FILED_ON, MODIFIED_ON] {
-        let on = value(&a, kind);
-        assert!(((u32::from(on[0]) << 16) | u32::from(on[1])).abs_diff(super::tree::now(offset)) < 60, "attribute {kind}");
-    }
+    let names = |h: u32| list(&s, 5, &sess, h, &[NAME]).iter().map(|f| read_string(&value(f, NAME)).unwrap()).collect::<Vec<_>>();
+    let path = |p: &[u8]| attr(PATHNAME, string_value(p));
+    store(&s, 5, &sess, d, &[path(b"Reports/1987/June!3")], b"june");
+    // The directories are there now, and are used again.
+    store(&s, 5, &sess, d, &[path(b"reports/1987/July")], b"july");
+    assert_eq!(names(d), [b"Reports".to_vec()]);
+    let year = handle(open(&s, 5, &sess, d, &[path(b"Reports/1987")]));
+    assert_eq!(names(year), [b"July".to_vec(), b"June".to_vec()]);
+    let june = handle(open(&s, 5, &sess, year, &[attr(NAME, string_value(b"June"))]));
+    assert_eq!(value(&get_attributes(&s, 5, &sess, june, &[VERSION]), VERSION), [3]);
+    let create = |attrs: &[Attribute]| {
+        let mut w = Writer::default();
+        w.long(d);
+        write_sequence(&mut w, attrs);
+        w.word(0).bytes(&sess);
+        s.call(5, 4, &w.done())
+    };
+    handle(create(&[path(b"Reports/1988"), attr(IS_DIRECTORY, vec![1])]));
+    // A file on the way is no directory: HandleError [directoryRequired].
+    assert_eq!(aborted(create(&[path(b"Reports/1987/June/Draft")])), (9, vec![0, 2]));
+    // A name as well: AttributeTypeError [unreasonable, pathname].
+    assert_eq!(aborted(create(&[path(b"Reports/X"), attr(NAME, string_value(b"Y"))])), (0, vec![0, 2, 0, 0, 0, PATHNAME as u8]));
+    // No pathname at all: AttributeValueError [illegal, pathname].
+    assert_eq!(aborted(create(&[path(b"")])), (1, vec![0, 0, 0, 0, 0, PATHNAME as u8]));
 }

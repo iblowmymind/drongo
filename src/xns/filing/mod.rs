@@ -59,12 +59,20 @@ mod forbidden {
         ACCESS_LIST, CHECKSUM, CHILDREN_UNIQUELY_NAMED, CREATED_BY, CREATED_ON, DATA_SIZE, DEFAULT_ACCESS_LIST, IS_DIRECTORY, IS_TEMPORARY, MODIFIED_BY,
         MODIFIED_ON, NUMBER_OF_CHILDREN, ORDERING, POSITION, READ_BY, READ_ON, STORED_SIZE, SUBTREE_SIZE, SUBTREE_SIZE_LIMIT, TYPE,
     ];
-    pub const CREATE: &[u32] = &[FILE_ID, MODIFIED_BY, MODIFIED_ON, NUMBER_OF_CHILDREN, PARENT_ID, PATHNAME, READ_BY, READ_ON, STORED_SIZE, SUBTREE_SIZE];
+    /// PATHNAME is not here: SDS refuses it, Services 11.2 makes the file
+    /// at its end ([`super::Service::at_pathname`]).
+    pub const CREATE: &[u32] = &[FILE_ID, MODIFIED_BY, MODIFIED_ON, NUMBER_OF_CHILDREN, PARENT_ID, READ_BY, READ_ON, STORED_SIZE, SUBTREE_SIZE];
     pub const CHANGE: &[u32] =
         &[FILE_ID, IS_DIRECTORY, IS_TEMPORARY, MODIFIED_BY, MODIFIED_ON, NUMBER_OF_CHILDREN, PARENT_ID, PATHNAME, READ_BY, READ_ON, STORED_SIZE, SUBTREE_SIZE];
     pub const COPY: &[u32] = &[
         CHECKSUM, CHILDREN_UNIQUELY_NAMED, CREATED_BY, CREATED_ON, DATA_SIZE, FILE_ID, IS_DIRECTORY, MODIFIED_BY, MODIFIED_ON, NUMBER_OF_CHILDREN, ORDERING,
         PARENT_ID, PATHNAME, READ_BY, READ_ON, STORED_SIZE, SUBTREE_SIZE, TYPE,
+    ];
+    /// COPY's, but for the pathname, which Services 11.2 takes here too
+    /// (StreamOpsAImpl 18).
+    pub const DESERIALIZE: &[u32] = &[
+        CHECKSUM, CHILDREN_UNIQUELY_NAMED, CREATED_BY, CREATED_ON, DATA_SIZE, FILE_ID, IS_DIRECTORY, MODIFIED_BY, MODIFIED_ON, NUMBER_OF_CHILDREN, ORDERING,
+        PARENT_ID, READ_BY, READ_ON, STORED_SIZE, SUBTREE_SIZE, TYPE,
     ];
     pub const REPLACE: &[u32] = &[
         ACCESS_LIST, CHILDREN_UNIQUELY_NAMED, DEFAULT_ACCESS_LIST, FILE_ID, IS_DIRECTORY, IS_TEMPORARY, MODIFIED_BY, MODIFIED_ON, NAME, NUMBER_OF_CHILDREN,
@@ -72,6 +80,8 @@ mod forbidden {
     ];
 
     /// AttributeTypeError [disallowed] for the first attribute in `table`.
+    /// One given twice is taken, as SDS does (Services 11.2 refuses it,
+    /// [duplicated]: NSFilingControlAImpl 6; so with controls and scopes).
     pub fn check(table: &[u32], attrs: &[Attribute]) -> Result<(), super::Fail> {
         match attrs.iter().find(|a| table.contains(&a.kind)) {
             Some(a) => Err(super::Fail::AttributeType(super::Problem::Disallowed, a.kind)),
@@ -410,6 +420,16 @@ fn read_named_controls(version: u16, r: &mut Reader, mut c: Controls) -> Result<
 
 /// Filing 5's AccessTypes in order: read, write, owner, add, remove.
 const ACCESS_TYPES: [u8; 5] = [crate::volumes::rights::READ, crate::volumes::rights::WRITE, crate::volumes::rights::OWNER, crate::volumes::rights::ADD, crate::volumes::rights::REMOVE];
+
+/// The attributes a part of a pathname gives a new file: its name, and its
+/// version unless that is the next one.
+fn named(name: &[u8], version: u16) -> Vec<Attribute> {
+    let mut attrs = vec![Attribute { kind: NAME, value: string_value(name) }];
+    if version != VERSION_HIGHEST {
+        attrs.push(Attribute { kind: VERSION, value: vec![version] });
+    }
+    attrs
+}
 
 /// A pathname: components split at unquoted `/`, each with a version
 /// after an unquoted `!` (none: the highest); `'` quotes the next byte.
@@ -1294,6 +1314,44 @@ impl Service {
         Ok(())
     }
 
+    /// Where a file made with a pathname goes: the directory its last part
+    /// is made in, and the attributes with that part's name and version in
+    /// the pathname's place.  The directories on the way that are missing
+    /// are made, as Services 11.2 does (FileOpsAImpl 62, 9 and 22; SDS
+    /// refuses the attribute).  Attributes with no pathname stay as given.
+    fn at_pathname(&self, dir: &Node, mut attrs: Vec<Attribute>, session: u32) -> Result<(Node, Vec<Attribute>)> {
+        use crate::volumes::rights::ADD;
+        let Some(at) = attrs.iter().position(|a| a.kind == PATHNAME) else { return Ok((dir.clone(), attrs)) };
+        // The name and the pathname both name the file.
+        if attrs.iter().any(|a| a.kind == NAME) {
+            return Err(Fail::AttributeType(Problem::Unreasonable, PATHNAME));
+        }
+        let illegal = || Fail::AttributeValue(Problem::Illegal, PATHNAME);
+        let path = read_string(&attrs.remove(at).value).map_err(|_| illegal())?;
+        let mut parts = parse_pathname(&path).ok_or_else(illegal)?;
+        let (name, version) = parts.pop().ok_or_else(illegal)?;
+        let mut into = dir.clone();
+        for (name, version) in parts {
+            into = match self.child(&into, &name, version) {
+                Some((n, _)) if self.tree().is_dir(&n) => n,
+                Some(_) => return Err(Fail::Handle(HandleProblem::DirectoryRequired)),
+                None => {
+                    self.require(&into, session, ADD)?;
+                    self.implicit(&[Some(&into)], session, true)?;
+                    let mut made = named(&name, version);
+                    made.push(Attribute { kind: IS_DIRECTORY, value: vec![1] });
+                    self.create(&into, &made, session, None)?
+                }
+            };
+        }
+        self.require(&into, session, ADD)?;
+        self.implicit(&[Some(&into)], session, true)?;
+        // A version of its own goes over the pathname's.
+        let own_version = attrs.iter().any(|a| a.kind == VERSION);
+        attrs.extend(named(&name, version).into_iter().filter(|a| a.kind != VERSION || !own_version));
+        Ok((into, attrs))
+    }
+
     /// Make a file or directory in `dir` from attributes; its node.
     fn create(&self, dir: &Node, attrs: &[Attribute], session: u32, content: Option<&[u8]>) -> Result<Node> {
         if let Node::Root(volume) = dir {
@@ -1998,11 +2056,17 @@ impl Service {
                     return Ok(Err(Fail::Handle(HandleProblem::NullDisallowed)));
                 }
                 let d = try_!(self.handle(dir, s, false));
-                try_!(self.effective(dir, &d, s, crate::volumes::rights::ADD));
+                let by_pathname = attrs.iter().any(|a| a.kind == PATHNAME);
+                if !by_pathname {
+                    try_!(self.effective(dir, &d, s, crate::volumes::rights::ADD));
+                }
                 if !self.tree().is_dir(&d) {
                     return Ok(Err(Fail::Handle(HandleProblem::DirectoryRequired)));
                 }
-                try_!(self.implicit(&[Some(&d)], s, true));
+                if !by_pathname {
+                    try_!(self.implicit(&[Some(&d)], s, true));
+                }
+                let (d, attrs) = try_!(self.at_pathname(&d, attrs, s));
                 let n = try_!(self.create(&d, &attrs, s, None));
                 let controls = match controls {
                     Ok(c) => c,
@@ -2172,7 +2236,7 @@ impl Service {
                 let source = r.bulk()?;
                 let s = session!();
                 let serialized = procedure == 16;
-                try_!(forbidden::check(if serialized { forbidden::COPY } else { forbidden::CREATE }, &attrs));
+                try_!(forbidden::check(if serialized { forbidden::DESERIALIZE } else { forbidden::CREATE }, &attrs));
                 // SDS FS_Store: a null source stores nothing; the handle
                 // it gives is null.
                 if !serialized && source == Bulk::Null {
@@ -2181,13 +2245,16 @@ impl Service {
                 try_!(immediate(source));
                 let controls = try_!(controls);
                 let d = try_!(self.directory(dir, s));
-                try_!(self.effective(dir, &d, s, crate::volumes::rights::ADD));
-                try_!(self.implicit(&[Some(&d)], s, true));
+                if !attrs.iter().any(|a| a.kind == PATHNAME) {
+                    try_!(self.effective(dir, &d, s, crate::volumes::rights::ADD));
+                    try_!(self.implicit(&[Some(&d)], s, true));
+                }
                 // SDS FS_Store writes the stream to disk as it comes, with
                 // no limit; space is looked at once it has all landed.
                 let spool = try_!(self.tree().path(&d).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient)).and_then(|p| Ok(Spool::create(&p)?)));
                 Done::Spool(spool, Box::new(move |me: &Service, mut spool: Spool| -> Result<Vec<u8>> {
                     let len = usize::try_from(spool.len()).unwrap_or(usize::MAX);
+                    let (d, attrs) = me.at_pathname(&d, attrs, s)?;
                     me.room(&d, len)?;
                     me.subtree_room(&d, len)?;
                     if serialized {
