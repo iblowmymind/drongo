@@ -152,10 +152,6 @@ fn a_server_registers_as_a_server_with_its_description_and_list_servers_finds_it
     let (_, item) = srv.chs.retrieve_item(&me, crate::chs::property::SERVER).expect("registered as a server");
     assert_eq!(item, crate::chs::string_item("Building 35 server"));
     assert!(srv.chs.retrieve_item(&me, crate::chs::property::SALIENT_SERVER).is_err(), "not registered as a Salient server");
-    // A stale SALIENT_SERVER entry left in an existing DB is removed on re-register.
-    srv.chs.set_item(&me, crate::chs::property::SALIENT_SERVER, &crate::chs::string_item("SalientServer")).unwrap();
-    crate::xns::register(&srv.chs, &me, crate::xns::idp::Addr { net: [0; 4], host: [0; 6], socket: 0 }, crate::xns::Offered::default(), "desc", "Building 35 server").unwrap();
-    assert!(srv.chs.retrieve_item(&me, crate::chs::property::SALIENT_SERVER).is_err(), "stale Salient property removed");
     let out = session(&srv, "clearinghouse\rlist servers\r\r");
     assert!(out.contains(&me.object), "{out}");
 }

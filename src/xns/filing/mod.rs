@@ -337,7 +337,7 @@ fn read_handle(r: &mut Reader) -> Result<u32, Malformed> {
 
 /// Controls as a call gives them (SDS interprete_controls): a type may
 /// come again, the last counting; a lock past exclusive, or an access
-/// type past remove (fullAccess too in Filing 5+), is ControlValueError [illegal].
+/// type past remove (but fullAccess alone), is ControlValueError [illegal].
 fn read_controls(version: u16, r: &mut Reader) -> Result<Result<Controls, Fail>, Malformed> {
     Ok(read_named_controls(version, r, Controls::default())?.map(|(c, _)| c))
 }
@@ -367,8 +367,15 @@ fn read_named_controls(version: u16, r: &mut Reader, mut c: Controls) -> Result<
                 }
             },
             2 => {
+                let types = r.words()?;
+                // Mesa clients say fullAccess as the one type 177777B
+                // (NSFileCourierUtilityBImpl ControlDescription).
+                if types == [FULL_ACCESS] {
+                    c.access = crate::volumes::rights::ALL;
+                    continue;
+                }
                 c.access = 0;
-                for t in r.words()? {
+                for t in types {
                     match ACCESS_TYPES.get(usize::from(t)) {
                         Some(&bit) => c.access |= bit,
                         None => {
@@ -1011,12 +1018,7 @@ impl Service {
                 Node::Root(_) => break,
             };
             let meta = if matches!(p, Node::Root(_)) { Meta::default() } else { self.tree.meta(&at) };
-            let version = meta.version.unwrap_or(1);
-            let parent_unique = matches!(p, Node::Root(_))
-                || self.tree.meta(&p).extra.get(&CHILDREN_UNIQUELY_NAMED).and_then(|v| v.first()).is_some_and(|&w| w != 0);
-            let is_dir = self.tree.is_dir(&at);
-            let show_version = !parent_unique && (!is_dir || version != 1);
-            parts.push((meta.name.clone().unwrap_or_else(|| host.into_bytes()), show_version.then_some(version)));
+            parts.push((meta.name.clone().unwrap_or_else(|| host.into_bytes()), meta.version.unwrap_or(1)));
             at = p;
         }
         let mut out = Vec::new();
@@ -1025,9 +1027,7 @@ impl Service {
                 out.push(b'/');
             }
             quote_path_part(name, &mut out);
-            if let Some(v) = version {
-                out.extend_from_slice(format!("!{v}").as_bytes());
-            }
+            out.extend_from_slice(format!("!{version}").as_bytes());
         }
         out
     }

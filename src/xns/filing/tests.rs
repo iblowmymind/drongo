@@ -1054,11 +1054,20 @@ fn a_handle_opened_for_reading_only_may_not_write_and_gets_its_controls_back_one
     let mut w = Writer::default();
     w.word(3).word(0).word(0).word(1).word(20).word(2).words(&[0, 1, 2, 3, 4]);
     assert_eq!(get(full), w.done(), "every right named, never fullAccess");
-    // An access type past remove, or fullAccess, is ControlValueError [illegal, access].
+    let open_for = |types: &[u16]| {
+        let mut w = Writer::default();
+        write_sequence(&mut w, &[attr(NAME, string_value(b"Memo"))]);
+        w.long(d).word(1).word(2).words(types).bytes(&sess);
+        s.call(5, 2, &w.done())
+    };
+    // Mesa clients ask for fullAccess as the one type 177777B.
+    let all = handle(open_for(&[0xffff]));
     let mut w = Writer::default();
-    write_sequence(&mut w, &[attr(NAME, string_value(b"Memo"))]);
-    w.long(d).word(1).word(2).word(1).word(0xffff).bytes(&sess);
-    assert_eq!(aborted(s.call(5, 2, &w.done())), (3, vec![0, 0, 0, 2]));
+    w.word(3).word(0).word(0).word(1).word(20).word(2).words(&[0, 1, 2, 3, 4]);
+    assert_eq!(get(all), w.done());
+    // An access type past remove is ControlValueError [illegal, access].
+    assert_eq!(aborted(open_for(&[5])), (3, vec![0, 0, 0, 2]));
+    assert_eq!(aborted(open_for(&[0, 0xffff])), (3, vec![0, 0, 0, 2]));
 }
 
 #[test]
@@ -1725,7 +1734,7 @@ fn byte_and_whole_transfers_look_at_their_bulk_data_before_access() {
 }
 
 #[test]
-fn xde_directory_pathnames_omit_version_on_drawers_and_directories_and_root_is_uniquely_named() {
+fn every_pathname_component_carries_its_version_as_xde_strips_back_to_it() {
     let (s, _dir) = service("xdepath");
     let sess = session(&s, 5);
     let root = handle(open(&s, 5, &sess, 0, &[]));
@@ -1733,21 +1742,23 @@ fn xde_directory_pathnames_omit_version_on_drawers_and_directories_and_root_is_u
     assert_eq!(value(&root_attrs, CHILDREN_UNIQUELY_NAMED), bool_value(true), "volume root has uniquely named drawers");
     let d = drawer(&s, 5, &sess);
     let d_path = read_string(&value(&get_attributes(&s, 5, &sess, d, &[PATHNAME]), PATHNAME)).unwrap();
-    assert_eq!(d_path, b"Drawer", "drawer pathname omits !1");
+    // SDS writes a version on every component, and XDE's FileTransfersNSB
+    // cuts a directory's path back to its last "!": without one it is empty.
+    assert_eq!(d_path, b"Drawer!1");
     let mut w = Writer::default();
     w.long(d);
     write_sequence(&mut w, &[attr(NAME, string_value(b"Sub")), attr(IS_DIRECTORY, bool_value(true))]);
     w.word(0).bytes(&sess);
     let sub = handle(s.call(5, 4, &w.done()));
     let sub_path = read_string(&value(&get_attributes(&s, 5, &sess, sub, &[PATHNAME]), PATHNAME)).unwrap();
-    assert_eq!(sub_path, b"Drawer/Sub", "directory pathname omits !1");
+    assert_eq!(sub_path, b"Drawer!1/Sub!1");
     let f = store(&s, 5, &sess, sub, &[attr(NAME, string_value(b"Doc.mesa"))], b"hello");
     let f_path = read_string(&value(&get_attributes(&s, 5, &sess, f, &[PATHNAME]), PATHNAME)).unwrap();
-    assert_eq!(f_path, b"Drawer/Sub/Doc.mesa!1", "regular file still carries its version");
+    assert_eq!(f_path, b"Drawer!1/Sub!1/Doc.mesa!1");
     // Leading slash in pathname is accepted.
     let opened = handle(open(&s, 5, &sess, 0, &[attr(PATHNAME, string_value(b"/Drawer/Sub"))]));
     let opened_path = read_string(&value(&get_attributes(&s, 5, &sess, opened, &[PATHNAME]), PATHNAME)).unwrap();
-    assert_eq!(opened_path, b"Drawer/Sub");
+    assert_eq!(opened_path, b"Drawer!1/Sub!1");
 }
 
 #[test]

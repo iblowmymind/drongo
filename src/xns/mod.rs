@@ -142,9 +142,7 @@ pub fn register(db: &chs::Database, server: &Name, address: Addr, offered: Offer
     db.set_item(server, property::SERVER, &chs::string_item(if server_description.is_empty() { description } else { server_description }))?;
     // Do not advertise SALIENT_SERVER (10066): GVX treats a Salient server as
     // GVDS and calls Courier program 1420 (StartRemoteSE) instead of Services
-    // 11.2 GAP when opening service executive icons. Clean up any stale entry
-    // left in an existing database.
-    let _ = db.delete_property(server, property::SALIENT_SERVER);
+    // 11.2 GAP when opening service executive icons.
     let services = [(offered.filing, property::FILE_SERVICE), (offered.printing, property::PRINT_SERVICE), (offered.mail, property::MAIL_SERVICE), (offered.communication, property::EXTERNAL_COMMUNICATIONS_SERVICE), (offered.routing, property::INTERNETWORK_ROUTING_SERVICE), (offered.terminal, property::INTERACTIVE_TERMINAL_SERVICE)];
     for (on, p) in services {
         if on {
@@ -172,7 +170,6 @@ pub fn register_service(db: &chs::Database, volume: &Name, address: Addr, prop: 
     db.set_item(volume, property::ADDRESS_LIST, &address_item(address))?;
     db.set_item(volume, property::AUTHENTICATION_LEVEL, &[1, 1])?;
     db.set_item(volume, prop, &chs::string_item(&volume.object))?;
-    let _ = db.delete_property(volume, property::SALIENT_SERVER);
     if db.strong_key(volume).is_none() {
         let k = crate::prefix::secret::random::<8>().map_err(|e| chs::Error::Other(e.to_string()))?;
         db.set_strong_key(volume, Some(chs::crypto::odd_parity(k)))?;

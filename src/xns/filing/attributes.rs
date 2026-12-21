@@ -183,7 +183,7 @@ fn write_key(w: &mut Writer, key: &[String; 3]) {
 }
 
 /// `fullAccess`, the one-element AccessSequence that grants every right.
-const FULL_ACCESS: u16 = 0xffff;
+pub(super) const FULL_ACCESS: u16 = 0xffff;
 
 /// The rights an AccessType (Filing 5: read 0, write 1, owner 2, add 3,
 /// remove 4) grants.
