@@ -1,0 +1,190 @@
+# function	copies	status	note
+_init	gvxsend,gvxscan	todo	
+_fini	gvxsend,gvxscan	todo	
+_start	gvxsend,gvxscan	todo	
+__cg89_used	gvxsend	todo	
+main	gvxsend	todo	
+SendMail	gvxsend	todo	
+GetToField	gvxsend	todo	
+GetCCField	gvxsend	todo	
+WriteRFC822Header	gvxsend	todo	
+WriteMIMEBodyFormat	gvxsend	todo	
+PrintMenuOfFiles	gvxsend,sds12:gvxsend~	todo	
+CreateMenuList	gvxsend	todo	
+EqualProc	gvxsend,sds12:gvxsend~	todo	
+EncodeBase64	gvxsend	todo	
+OutputBase64Chunk	gvxsend	todo	
+FileStream_OpenRead	gvxsend	todo	
+FileStream_OpenWrite	gvxsend	todo	
+FileStream_OpenAppend	gvxsend	todo	
+FileStream_OpenUpdate	gvxsend	todo	
+FileStream_CreateUpdate	gvxsend,sds12:gvxsend~	todo	
+FileStream_RemoveFile	gvxsend	todo	
+FileStream_RenameFile	gvxsend	todo	
+Wr_PutCharToFile	gvxsend,sds12:gvxsend~	todo	
+Wr_PutStringToFile	gvxsend,sds12:gvxsend~	todo	
+Wr_PutStringToStdout	gvxsend,sds12:gvxsend~	todo	
+Wr_PutStringToStdoutWONL	gvxsend,sds12:gvxsend~	todo	
+Wr_Close	gvxsend,sds12:gvxsend~	todo	
+Wr_Flush	gvxsend,sds12:gvxsend~	todo	
+Wr_IsEOF	gvxsend	todo	
+Wr_SetSeek	gvxsend	todo	
+Wr_GetIndex	gvxsend	todo	
+Wr_GetFileDescriptor	gvxsend	todo	
+Rd_GetCharFromFile	gvxsend,sds12:gvxsend~	todo	
+Rd_GetCharFromStdin	gvxsend,sds12:gvxsend~	todo	
+Rd_IsEof	gvxsend	todo	
+Rd_UngetChar	gvxsend,sds12:gvxsend~	todo	
+Rd_GetStringFromFile	gvxsend,sds12:gvxsend~	todo	
+Rd_UnGetStringFromFile	gvxsend,sds12:gvxsend~	todo	
+Rd_GetStringFromStdinWONL	gvxsend,sds12:gvxsend~	todo	
+Rd_GetStringFromStdin	gvxsend,sds12:gvxsend~	todo	
+Rd_Close	gvxsend,sds12:gvxsend~	todo	
+Rd_GetFileDescriptor	gvxsend,sds12:gvxsend~	todo	
+Rope_Create	gvxsend,sds12:gvxsend~	todo	
+Rope_MakeRope	gvxsend,sds12:gvxsend~	todo	
+Rope_Size	gvxsend,sds12:gvxsend~	todo	
+Rope_Empty	gvxsend,sds12:gvxsend~	todo	
+Rope_Indexs	gvxsend,sds12:gvxsend~	todo	
+Rope_Indexc	gvxsend,sds12:gvxsend~	todo	
+Rope_C2R	gvxsend,sds12:gvxsend~	todo	
+Rope_Concat	gvxsend,sds12:gvxsend~	todo	
+Rope_Cat	gvxsend,sds12:gvxsend~	todo	
+Rope_Append	gvxsend,sds12:gvxsend~	todo	
+Rope_Fetch	gvxsend,sds12:gvxsend~	todo	
+Rope_Rest	gvxsend,sds12:gvxsend~	todo	
+Rope_Substring	gvxsend	todo	
+Rope_Equal	gvxsend,sds12:gvxsend~	todo	
+Rope_Similar	gvxsend,sds12:gvxsend~	todo	
+Rope_Copy	gvxsend,sds12:gvxsend~	todo	
+Rope_Destroy	gvxsend,sds12:gvxsend~	todo	
+Rope_Rope2Cstring	gvxsend,sds12:gvxsend~	todo	
+Rope_Lt	gvxsend,sds12:gvxsend~	todo	
+Rope_Le	gvxsend,sds12:gvxsend~	todo	
+Rope_Ge	gvxsend,sds12:gvxsend~	todo	
+Rope_Gt	gvxsend,sds12:gvxsend~	todo	
+RopeUtilities_Long2Rope	gvxsend	todo	
+RopeUtilities_SignedLong2Rope	gvxsend	todo	
+RopeUtilities_UnsignedLong2Rope	gvxsend	todo	
+RopeUtilities_Int2Rope	gvxsend	todo	
+RopeUtilities_UnsignedInt2Rope	gvxsend	todo	
+RopeUtilities_Short2Rope	gvxsend	todo	
+RopeUtilities_UnsignedShort2Rope	gvxsend	todo	
+List_Create	gvxsend,sds12:gvxsend~	todo	
+List_Insert	gvxsend,sds12:gvxsend~	todo	
+List_Delete	gvxsend	todo	
+List_Member	gvxsend	todo	
+List_IsEmpty	gvxsend,sds12:gvxsend~	todo	
+List_Size	gvxsend,sds12:gvxsend~	todo	
+List_Append	gvxsend,sds12:gvxsend~	todo	
+List_GetAllElements	gvxsend	todo	
+List_GenerateElements	gvxsend,sds12:gvxsend~	todo	
+List_NextGenerate	gvxsend,sds12:gvxsend~	todo	
+List_EndGenerate	gvxsend,sds12:gvxsend~	todo	
+List_Equal	gvxsend,sds12:gvxsend~	todo	
+List_Similar1	gvxsend	todo	
+List_Copy1	gvxsend	todo	
+List_Destroy	gvxsend	todo	
+CopyNode	gvxsend	todo	
+ToBase64	gvxscan	todo	
+__cg89_used@gvxscan	gvxscan	todo	
+FromBase64	gvxscan	todo	
+BinaryToB64	gvxscan	todo	
+B64ToBinary	gvxscan	todo	
+OpenMailFile	gvxscan	todo	
+CloseMailFile	gvxscan	todo	
+CopyToTemp	gvxscan	todo	
+GetMessages	gvxscan	todo	
+CopyFromTemp	gvxscan	todo	
+rewrite_msg	gvxscan	todo	
+main@gvxscan	gvxscan	todo	
+ScanMailFile	gvxscan	todo	
+ExtractGVDoc	gvxscan	todo	
+OpenGVDocFile	gvxscan	todo	
+main@sds12:gvxsend	sds12:gvxsend	todo	
+SendMail@sds12:gvxsend	sds12:gvxsend	todo	
+GetToField@sds12:gvxsend	sds12:gvxsend	todo	
+GetCCField@sds12:gvxsend	sds12:gvxsend	todo	
+WriteRFC822Header@sds12:gvxsend	sds12:gvxsend	todo	
+WriteMIMEBodyFormat@sds12:gvxsend	sds12:gvxsend	todo	
+CreateMenuList@sds12:gvxsend	sds12:gvxsend	todo	
+EncodeBase64@sds12:gvxsend	sds12:gvxsend	todo	
+OutputBase64Chunk@sds12:gvxsend	sds12:gvxsend	todo	
+init_size_map	sds12:gvxsend	todo	was n/a: memory allocator and garbage collector
+gc_malloc_atomic	sds12:gvxsend	todo	was n/a: memory allocator and garbage collector
+gc_malloc	sds12:gvxsend	todo	was n/a: memory allocator and garbage collector
+gc_realloc	sds12:gvxsend	todo	was n/a: memory allocator and garbage collector
+gc_free	sds12:gvxsend	todo	was n/a: memory allocator and garbage collector
+holdsigs	sds12:gvxsend	glue	C library and string helpers
+gc_init	sds12:gvxsend	todo	was n/a: memory allocator and garbage collector
+gc_printf	sds12:gvxsend	todo	was n/a: memory allocator and garbage collector
+allocaobj	sds12:gvxsend	todo	was n/a: memory allocator and garbage collector
+allocobj	sds12:gvxsend	todo	was n/a: memory allocator and garbage collector
+save_regs_in_stack	sds12:gvxsend	todo	was n/a: memory allocator and garbage collector
+mark_regs	sds12:gvxsend	todo	was n/a: memory allocator and garbage collector
+get_current_sp	sds12:gvxsend	todo	was n/a: memory allocator and garbage collector
+new_hblk	sds12:gvxsend	todo	was n/a: memory allocator and garbage collector
+clear_marks	sds12:gvxsend	glue	generated by the Courier compiler: frees or measures a value in memory
+mark	sds12:gvxsend	todo	was n/a: memory allocator and garbage collector
+mark_all	sds12:gvxsend	todo	was n/a: memory allocator and garbage collector
+gcollect	sds12:gvxsend	todo	was n/a: memory allocator and garbage collector
+expand_hp	sds12:gvxsend	todo	was n/a: memory allocator and garbage collector
+_allocobj	sds12:gvxsend	todo	
+_allocaobj	sds12:gvxsend	todo	
+put_mark_stack_bottom	sds12:gvxsend	todo	was n/a: memory allocator and garbage collector
+reclaim	sds12:gvxsend	todo	was n/a: memory allocator and garbage collector
+sufficient_hb	sds12:gvxsend	todo	was n/a: memory allocator and garbage collector
+allochblk	sds12:gvxsend	todo	was n/a: memory allocator and garbage collector
+clear_header	sds12:gvxsend	glue	generated by the Courier compiler: frees or measures a value in memory
+freehblk	sds12:gvxsend	todo	was n/a: memory allocator and garbage collector
+add_hblklist	sds12:gvxsend	todo	was n/a: memory allocator and garbage collector
+del_hblklist	sds12:gvxsend	todo	was n/a: memory allocator and garbage collector
+init_hblklist	sds12:gvxsend	todo	was n/a: memory allocator and garbage collector
+mark_roots	sds12:gvxsend	todo	was n/a: memory allocator and garbage collector
+tl_mark	sds12:gvxsend	todo	was n/a: memory allocator and garbage collector
+tl_mark_all	sds12:gvxsend	todo	was n/a: memory allocator and garbage collector
+Rope_Substring@sds12:gvxsend	sds12:gvxsend	todo	
+List_Delete@sds12:gvxsend	sds12:gvxsend	todo	
+List_Member@sds12:gvxsend	sds12:gvxsend	todo	
+List_GetAllElements@sds12:gvxsend	sds12:gvxsend	todo	
+List_Similar1@sds12:gvxsend	sds12:gvxsend	todo	
+List_Copy1@sds12:gvxsend	sds12:gvxsend	todo	
+List_Destroy@sds12:gvxsend	sds12:gvxsend	todo	
+CopyNode@sds12:gvxsend	sds12:gvxsend	todo	
+Rd_IsEof@sds12:gvxsend	sds12:gvxsend	todo	
+Wr_IsEOF@sds12:gvxsend	sds12:gvxsend	todo	
+Wr_SetSeek@sds12:gvxsend	sds12:gvxsend	todo	
+Wr_GetIndex@sds12:gvxsend	sds12:gvxsend	todo	
+Wr_GetFileDescriptor@sds12:gvxsend	sds12:gvxsend	todo	
+FileStream_OpenRead@sds12:gvxsend	sds12:gvxsend	todo	
+FileStream_OpenWrite@sds12:gvxsend	sds12:gvxsend	todo	
+FileStream_OpenAppend@sds12:gvxsend	sds12:gvxsend	todo	
+FileStream_OpenUpdate@sds12:gvxsend	sds12:gvxsend	todo	
+FileStream_RemoveFile@sds12:gvxsend	sds12:gvxsend	todo	
+FileStream_RenameFile@sds12:gvxsend	sds12:gvxsend	todo	
+FileStream_LockFileRead	sds12:gvxsend	todo	
+FileStream_LockFileWrite	sds12:gvxsend	todo	
+FileStream_UnlockFileRead	sds12:gvxsend	todo	
+FileStream_UnlockFileWrite	sds12:gvxsend	todo	
+etext	sds12:gvxsend,sds12:gvxdecode~	todo	was n/a: memory allocator and garbage collector
+main@sds12:gvxdecode	sds12:gvxdecode	todo	
+MakeTempFileName	sds12:gvxdecode	todo	
+GetFilename	sds12:gvxdecode	todo	
+ReadHeader	sds12:gvxdecode	todo	
+CopyData	sds12:gvxdecode	todo	
+FindMessage	sds12:gvxdecode	todo	
+char64	sds12:gvxdecode	todo	
+DecodeBase64	sds12:gvxdecode	todo	
+isalpha	sds12:gvxdecode	glue	C library and string helpers
+isupper	sds12:gvxdecode	glue	C library and string helpers
+islower	sds12:gvxdecode	glue	C library and string helpers
+isdigit	sds12:gvxdecode	glue	C library and string helpers
+isxdigit	sds12:gvxdecode	glue	C library and string helpers
+isspace	sds12:gvxdecode	glue	C library and string helpers
+ispunct	sds12:gvxdecode	glue	C library and string helpers
+isalnum	sds12:gvxdecode	glue	C library and string helpers
+isprint	sds12:gvxdecode	glue	C library and string helpers
+isgraph	sds12:gvxdecode	glue	C library and string helpers
+iscntrl	sds12:gvxdecode	glue	C library and string helpers
+isascii	sds12:gvxdecode	glue	C library and string helpers
+toascii	sds12:gvxdecode	glue	C library and string helpers

@@ -1,0 +1,207 @@
+# function	copies	status	note
+_init	p3.v3	todo	
+_fini	p3.v3	todo	
+_start	p3.v3	todo	
+__cg89_used	p3.v3	todo	
+wsname	p3.v3	todo	was n/a: builds the workstation's name for the UNIX login record (utmp host)
+handle_child	p3.v3	todo	was n/a: UNIX child reaping (login process)
+Gap3_Create	p3.v3	match	terminal session kinds, two transports, service, errors 0/2/17/19/20
+cleanup	p3.v3	todo	
+cleanup_no_spp	p3.v3	todo	
+interrupt	p3.v3	match	interrupt attention: p3.v3 flushes the pty and sends the terminal's interrupt; Drongo sends Ctrl-C to the terminal (xns::gap Session::attention)
+read_from_net	p3.v3	todo	
+read_when_ready	p3.v3	todo	
+spp_close	p3.v3	todo	
+spp_close_reply	p3.v3	todo	
+t_rcv_with_type	p3.v3,sds12:p3.v3~	todo	
+t_orderly_release	p3.v3,sds12:p3.v3~	todo	
+t_snd_with_type	p3.v3,sds12:p3.v3~	todo	
+write_to_net	p3.v3	todo	
+telnet	p3.v3	todo	
+ptyflush	p3.v3	todo	was n/a: writes buffered network input to the pty
+netflush	p3.v3	todo	was n/a: writes buffered pty output to the connection; Drongo sends each output chunk as it comes (Session::poll)
+Gap3_Delete	p3.v3	match	does nothing, as Drongo's (procedure 3 returns)
+Gap3_Reset	p3.v3	match	does nothing, as Drongo's (procedure 0 returns)
+t_snd_mediumup	p3.v3	match	mediumUp attention once the session is up (test create_for_the_administrator_turns_the_connection_into_a_terminal_session)
+get_pty_name	p3.v3	todo	was n/a: UNIX pseudo-terminal naming
+rmut	p3.v3	todo	was n/a: UNIX utmp entry removal at logout
+server_Gap3_Reset	p3.v3,sds12:p3.v3~	match	returns; Drongo returns
+server_Gap3_Create	p3.v3,sds12:p3.v3~	match	Create: session parameters, two transports (service then teletype), service 0-3 else serviceNotFound; compared in COVERAGE (Remote System Administration)
+server_Gap3_Delete	p3.v3,sds12:p3.v3~	match	unmarshals a session handle and returns; Drongo returns
+Process_Gap3_Errors	p3.v3	todo	
+server_Gap3_establish_another	p3.v3	todo	was n/a: Courier multiplexer re-registration (UNIX process per connection)
+main	p3.v3	todo	
+cour_addr_req	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_bdt_finish	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_bdt_fork	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_begin_passthru	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_begin_passthru_when_idle	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_client_request	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_close_conn	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_del_value	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_end_passthru	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_enter_service	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_establish_conn	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_establish_service	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_get_ret	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_get_value	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_handoff_fork	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_special_handoff_fork	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_iestablish_service	p3.v3	todo	
+cour_open_fd	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_poll_service	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_quit_service	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_raise_system_error	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_register_helper	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_rem_addr_req	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_reset_uid	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_retrieve_item	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_send_call	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_send_call_get_ret	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_send_noproc_return	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_send_return	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_server_countdown	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_set_value	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_timer	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_unblock_stream	p3.v3	todo	
+open_til_equal	p3.v3	todo	
+read_msg	p3.v3	todo	
+write_msg	p3.v3	todo	
+cour_quiet	p3.v3	todo	
+cour_active	p3.v3	todo	
+cour_raise	p3.v3	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+Allocate	p3.v3	todo	was n/a: memory allocator and garbage collector
+Deallocate	p3.v3	todo	was n/a: memory allocator and garbage collector
+sizeof_String	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_String	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_String	p3.v3	todo	
+internalize_String	p3.v3	todo	
+sizeof_enumeration	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_enumeration	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_enumeration	p3.v3	todo	
+internalize_enumeration	p3.v3	todo	
+clear_Sequence_of_Unspecified	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Sequence_of_Unspecified	p3.v3	todo	
+internalize_Sequence_of_Unspecified	p3.v3	todo	
+sizeof_Authentication1_ClearinghouseThreePartName	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Authentication1_ClearinghouseThreePartName	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Authentication1_ClearinghouseThreePartName	p3.v3	todo	
+clear_Authentication1_T_r14_1_1	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Authentication1_T_r14_1_1	p3.v3	todo	
+sizeof_Authentication1_Credentials	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Authentication1_Credentials	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Authentication1_Credentials	p3.v3	todo	
+clear_Authentication1_Verifier	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Authentication1_Verifier	p3.v3	todo	
+externalize_T_cn14_1_2	p3.v3	todo	
+externalize_T_cn14_1_3	p3.v3	todo	
+internalize_Authentication1_ClearinghouseThreePartName	p3.v3	todo	
+internalize_Authentication1_T_r14_1_1	p3.v3	todo	
+internalize_Authentication1_Credentials	p3.v3	todo	
+internalize_Authentication1_Verifier	p3.v3	todo	
+internalize_T_cn14_1_2	p3.v3	todo	
+internalize_T_cn14_1_3	p3.v3	todo	
+externalize_Gap3_SessionHandle	p3.v3	todo	
+externalize_Gap3_FlowControl	p3.v3	todo	
+externalize_Gap3_T_c3_3_5	p3.v3	todo	
+externalize_Gap3_T_c3_3_6	p3.v3	todo	
+externalize_Gap3_T_c3_3_7	p3.v3	todo	
+externalize_Gap3_T_c3_3_8	p3.v3	todo	
+externalize_Gap3_T_c3_3_9	p3.v3	todo	
+sizeof_Gap3_SessionParameterObject	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Gap3_SessionParameterObject	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Gap3_SessionParameterObject	p3.v3	todo	
+externalize_Gap3_T_c3_3_13	p3.v3	todo	
+externalize_Gap3_T_c3_3_14	p3.v3	todo	
+sizeof_Gap3_T_r3_3_12	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Gap3_T_r3_3_12	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Gap3_T_r3_3_12	p3.v3	todo	
+sizeof_Gap3_CommParamObject	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Gap3_CommParamObject	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Gap3_CommParamObject	p3.v3	todo	
+externalize_Gap3_Resource	p3.v3	todo	
+externalize_Gap3_T_c3_3_22	p3.v3	todo	
+externalize_Gap3_T_c3_3_23	p3.v3	todo	
+sizeof_Gap3_T_r3_3_21	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Gap3_T_r3_3_21	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Gap3_T_r3_3_21	p3.v3	todo	
+sizeof_Gap3_T_c3_3_20	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Gap3_T_c3_3_20	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Gap3_T_c3_3_20	p3.v3	todo	
+sizeof_Gap3_T_c3_3_24	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Gap3_T_c3_3_24	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Gap3_T_c3_3_24	p3.v3	todo	
+sizeof_Gap3_T_c3_3_25	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Gap3_T_c3_3_25	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Gap3_T_c3_3_25	p3.v3	todo	
+sizeof_Gap3_T_c3_3_26	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Gap3_T_c3_3_26	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Gap3_T_c3_3_26	p3.v3	todo	
+externalize_Gap3_T_c3_3_27	p3.v3	todo	
+sizeof_Gap3_T_c3_3_28	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Gap3_T_c3_3_28	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Gap3_T_c3_3_28	p3.v3	todo	
+sizeof_Gap3_TransportObject	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Gap3_TransportObject	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Gap3_TransportObject	p3.v3	todo	
+externalize_Gap3_CreateResults	p3.v3	todo	
+sizeof_Gap3_T_p3_3_52	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Gap3_T_p3_3_52	p3.v3	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Gap3_T_p3_3_52	p3.v3	todo	
+internalize_Gap3_SessionHandle	p3.v3	todo	
+internalize_Gap3_FlowControl	p3.v3	todo	
+internalize_Gap3_T_c3_3_5	p3.v3	todo	
+internalize_Gap3_T_c3_3_6	p3.v3	todo	
+internalize_Gap3_T_c3_3_7	p3.v3	todo	
+internalize_Gap3_T_c3_3_8	p3.v3	todo	
+internalize_Gap3_T_c3_3_9	p3.v3	todo	
+internalize_Gap3_SessionParameterObject	p3.v3	todo	
+internalize_Gap3_T_c3_3_13	p3.v3	todo	
+internalize_Gap3_T_c3_3_14	p3.v3	todo	
+internalize_Gap3_T_r3_3_12	p3.v3	todo	
+internalize_Gap3_CommParamObject	p3.v3	todo	
+internalize_Gap3_Resource	p3.v3	todo	
+internalize_Gap3_T_c3_3_22	p3.v3	todo	
+internalize_Gap3_T_c3_3_23	p3.v3	todo	
+internalize_Gap3_T_r3_3_21	p3.v3	todo	
+internalize_Gap3_T_c3_3_20	p3.v3	todo	
+internalize_Gap3_T_c3_3_24	p3.v3	todo	
+internalize_Gap3_T_c3_3_25	p3.v3	todo	
+internalize_Gap3_T_c3_3_26	p3.v3	todo	
+internalize_Gap3_T_c3_3_27	p3.v3	todo	
+internalize_Gap3_T_c3_3_28	p3.v3	todo	
+internalize_Gap3_TransportObject	p3.v3	todo	
+internalize_Gap3_CreateResults	p3.v3	todo	
+internalize_Gap3_T_p3_3_52	p3.v3	todo	
+sub_207c@sds12:p3.v3	sds12:p3.v3	todo	
+sub_2290@sds12:p3.v3	sds12:p3.v3	todo	
+sub_23b4@sds12:p3.v3	sds12:p3.v3	todo	
+sub_2424@sds12:p3.v3	sds12:p3.v3	todo	
+sub_2980@sds12:p3.v3	sds12:p3.v3	todo	
+sub_2a8c@sds12:p3.v3	sds12:p3.v3	todo	
+sub_2adc@sds12:p3.v3	sds12:p3.v3	todo	
+sub_2b6c@sds12:p3.v3	sds12:p3.v3	todo	
+sub_2dd8@sds12:p3.v3	sds12:p3.v3	todo	
+sub_2f5c@sds12:p3.v3	sds12:p3.v3	todo	
+sub_3040@sds12:p3.v3	sds12:p3.v3	todo	
+sub_32fc@sds12:p3.v3	sds12:p3.v3	todo	
+sub_3330@sds12:p3.v3	sds12:p3.v3	todo	
+sub_3a30@sds12:p3.v3	sds12:p3.v3	todo	
+sub_3abc@sds12:p3.v3	sds12:p3.v3	todo	
+sub_3b70@sds12:p3.v3	sds12:p3.v3	todo	
+sub_3bd8@sds12:p3.v3	sds12:p3.v3	todo	
+sub_3c70@sds12:p3.v3	sds12:p3.v3	todo	
+sub_4300@sds12:p3.v3	sds12:p3.v3	todo	
+sub_44c8@sds12:p3.v3	sds12:p3.v3	todo	
+sub_44f4@sds12:p3.v3	sds12:p3.v3	todo	
+sub_4528@sds12:p3.v3	sds12:p3.v3	todo	
+sub_455c@sds12:p3.v3	sds12:p3.v3	todo	
+sub_4580@sds12:p3.v3	sds12:p3.v3	todo	
+sub_45d0@sds12:p3.v3	sds12:p3.v3	todo	
+sub_466c@sds12:p3.v3	sds12:p3.v3	todo	
+sub_4680@sds12:p3.v3	sds12:p3.v3	todo	
+sub_46b4@sds12:p3.v3	sds12:p3.v3	todo	
+sub_4770@sds12:p3.v3	sds12:p3.v3	todo	
+sub_47e8@sds12:p3.v3	sds12:p3.v3	todo	
+sub_4858@sds12:p3.v3	sds12:p3.v3	todo	
+sub_4930@sds12:p3.v3	sds12:p3.v3	todo	

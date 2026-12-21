@@ -1,0 +1,227 @@
+# function	copies	status	note
+AsynMessagesImpl.10	SMServiceConfig	todo	module read: exports Courier program 34 (events, immediate notices; not built)
+AsynMessagesImpl.8	SMServiceConfig	todo	module read: exports Courier program 34 (events, immediate notices; not built)
+AsynMessagesImpl.9	SMServiceConfig	todo	module read: exports Courier program 34 (events, immediate notices; not built)
+AsynMessagesImpl.15	SMServiceConfig	todo	module read: exports Courier program 34 (events, immediate notices; not built)
+AsynMessagesImpl.1	SMServiceConfig	todo	module read: exports Courier program 34 (events, immediate notices; not built)
+AsynMessagesImpl.5	SMServiceConfig	todo	module read: exports Courier program 34 (events, immediate notices; not built)
+AsynMessagesImpl.2	SMServiceConfig	todo	module read: exports Courier program 34 (events, immediate notices; not built)
+AsynMessagesImpl.3	SMServiceConfig	todo	module read: exports Courier program 34 (events, immediate notices; not built)
+AsynMessagesImpl.7	SMServiceConfig	todo	module read: exports Courier program 34 (events, immediate notices; not built)
+AsynMessagesImpl.0	SMServiceConfig	todo	module read: exports Courier program 34 (events, immediate notices; not built)
+AsynMessagesImpl.11	SMServiceConfig	todo	module read: exports Courier program 34 (events, immediate notices; not built)
+AsynMessagesImpl.12	SMServiceConfig	todo	module read: exports Courier program 34 (events, immediate notices; not built)
+AsynMessagesImpl.13	SMServiceConfig	todo	module read: exports Courier program 34 (events, immediate notices; not built)
+AsynMessagesImpl.4	SMServiceConfig	todo	module read: exports Courier program 34 (events, immediate notices; not built)
+AsynMessagesImpl.14	SMServiceConfig	todo	module read: exports Courier program 34 (events, immediate notices; not built)
+AsynMessagesImpl.6	SMServiceConfig	todo	module read: exports Courier program 34 (events, immediate notices; not built)
+SMFunXMessagesImpl.0	SMServiceConfig	todo	module read: Server Monitor texts; those Drongo shows are from SMS.messages
+SMFunXMessagesImpl.2	SMServiceConfig	todo	module read: Server Monitor texts; those Drongo shows are from SMS.messages
+SMFunXMessagesImpl.3	SMServiceConfig	todo	module read: Server Monitor texts; those Drongo shows are from SMS.messages
+SMFunXMessagesImpl.1	SMServiceConfig	todo	module read: Server Monitor texts; those Drongo shows are from SMS.messages
+ServerMonitorImpl.2	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
+ServerMonitorImpl.12	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
+ServerMonitorImpl.36	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
+ServerMonitorImpl.9	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
+ServerMonitorImpl.38	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
+ServerMonitorImpl.3	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
+ServerMonitorImpl.16	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
+ServerMonitorImpl.24	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
+ServerMonitorImpl.18	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
+ServerMonitorImpl.11	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
+ServerMonitorImpl.23	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
+ServerMonitorImpl.1	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
+ServerMonitorImpl.5	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
+ServerMonitorImpl.28	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
+ServerMonitorImpl.19	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
+ServerMonitorImpl.8	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
+ServerMonitorImpl.46	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
+ServerMonitorImpl.47	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
+ServerMonitorImpl.37	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
+ServerMonitorImpl.34	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
+ServerMonitorImpl.35	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
+ServerMonitorImpl.32	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
+ServerMonitorImpl.29	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
+ServerMonitorImpl.4	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
+ServerMonitorImpl.49	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
+ServerMonitorImpl.26	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
+ServerMonitorImpl.21	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
+ServerMonitorImpl.15	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
+ServerMonitorImpl.7	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
+ServerMonitorImpl.48	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
+ServerMonitorImpl.31	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
+ServerMonitorImpl.20	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
+ServerMonitorImpl.25	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
+ServerMonitorImpl.33	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
+ServerMonitorImpl.27	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
+ServerMonitorImpl.10	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
+ServerMonitorImpl.17	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
+ServerMonitorImpl.44	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
+ServerMonitorImpl.39	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
+ServerMonitorImpl.40	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
+ServerMonitorImpl.30	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
+ServerMonitorImpl.42	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
+ServerMonitorImpl.43	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
+ServerMonitorImpl.0	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
+ServerMonitorImpl.22	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
+ServerMonitorImpl.6	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
+ServerMonitorImpl.13	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
+ServerMonitorImpl.14	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
+ServerMonitorImpl.45	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
+ServerMonitorImpl.41	SMServiceConfig	todo	module checked: poll by Network Management procedure 1; poll states (entry 23); Last restart
+ServerMonitorNotify.13	SMServiceConfig	todo	module checked: IRS event notice lines (src/xns/esr.rs tests)
+ServerMonitorNotify.15	SMServiceConfig	todo	module checked: IRS event notice lines (src/xns/esr.rs tests)
+ServerMonitorNotify.12	SMServiceConfig	todo	module checked: IRS event notice lines (src/xns/esr.rs tests)
+ServerMonitorNotify.1	SMServiceConfig	todo	module checked: IRS event notice lines (src/xns/esr.rs tests)
+ServerMonitorNotify.5	SMServiceConfig	todo	module checked: IRS event notice lines (src/xns/esr.rs tests)
+ServerMonitorNotify.4	SMServiceConfig	todo	module checked: IRS event notice lines (src/xns/esr.rs tests)
+ServerMonitorNotify.2	SMServiceConfig	todo	module checked: IRS event notice lines (src/xns/esr.rs tests)
+ServerMonitorNotify.7	SMServiceConfig	todo	module checked: IRS event notice lines (src/xns/esr.rs tests)
+ServerMonitorNotify.8	SMServiceConfig	todo	module checked: IRS event notice lines (src/xns/esr.rs tests)
+ServerMonitorNotify.9	SMServiceConfig	todo	module checked: IRS event notice lines (src/xns/esr.rs tests)
+ServerMonitorNotify.6	SMServiceConfig	todo	module checked: IRS event notice lines (src/xns/esr.rs tests)
+ServerMonitorNotify.11	SMServiceConfig	todo	module checked: IRS event notice lines (src/xns/esr.rs tests)
+ServerMonitorNotify.3	SMServiceConfig	todo	module checked: IRS event notice lines (src/xns/esr.rs tests)
+ServerMonitorNotify.0	SMServiceConfig	todo	module checked: IRS event notice lines (src/xns/esr.rs tests)
+ServerMonitorNotify.14	SMServiceConfig	todo	module checked: IRS event notice lines (src/xns/esr.rs tests)
+ServerMonitorNotify.10	SMServiceConfig	todo	module checked: IRS event notice lines (src/xns/esr.rs tests)
+ServerMonitorSupport.2	SMServiceConfig	todo	module n/a: Courier descriptions of the Server Monitor records for its database and backup (Drongo keeps sms/config.db)
+ServerMonitorSupport.3	SMServiceConfig	todo	module n/a: Courier descriptions of the Server Monitor records for its database and backup (Drongo keeps sms/config.db)
+ServerMonitorSupport.13	SMServiceConfig	todo	module n/a: Courier descriptions of the Server Monitor records for its database and backup (Drongo keeps sms/config.db)
+ServerMonitorSupport.11	SMServiceConfig	todo	module n/a: Courier descriptions of the Server Monitor records for its database and backup (Drongo keeps sms/config.db)
+ServerMonitorSupport.4	SMServiceConfig	todo	module n/a: Courier descriptions of the Server Monitor records for its database and backup (Drongo keeps sms/config.db)
+ServerMonitorSupport.5	SMServiceConfig	todo	module n/a: Courier descriptions of the Server Monitor records for its database and backup (Drongo keeps sms/config.db)
+ServerMonitorSupport.12	SMServiceConfig	todo	module n/a: Courier descriptions of the Server Monitor records for its database and backup (Drongo keeps sms/config.db)
+ServerMonitorSupport.7	SMServiceConfig	todo	module n/a: Courier descriptions of the Server Monitor records for its database and backup (Drongo keeps sms/config.db)
+ServerMonitorSupport.1	SMServiceConfig	todo	module n/a: Courier descriptions of the Server Monitor records for its database and backup (Drongo keeps sms/config.db)
+ServerMonitorSupport.6	SMServiceConfig	todo	module n/a: Courier descriptions of the Server Monitor records for its database and backup (Drongo keeps sms/config.db)
+ServerMonitorSupport.10	SMServiceConfig	todo	module n/a: Courier descriptions of the Server Monitor records for its database and backup (Drongo keeps sms/config.db)
+ServerMonitorSupport.9	SMServiceConfig	todo	module n/a: Courier descriptions of the Server Monitor records for its database and backup (Drongo keeps sms/config.db)
+ServerMonitorSupport.8	SMServiceConfig	todo	module n/a: Courier descriptions of the Server Monitor records for its database and backup (Drongo keeps sms/config.db)
+ServerMonitorSupport.0	SMServiceConfig	todo	module n/a: Courier descriptions of the Server Monitor records for its database and backup (Drongo keeps sms/config.db)
+SMXMessagesImplA.0	SMServiceConfig	todo	module read: Server Monitor texts
+SMXMessagesImplA.2	SMServiceConfig	todo	module read: Server Monitor texts
+SMXMessagesImplA.3	SMServiceConfig	todo	module read: Server Monitor texts
+SMXMessagesImplA.1	SMServiceConfig	todo	module read: Server Monitor texts
+SMXMessagesImplB.0	SMServiceConfig	todo	module read: Server Monitor texts
+SMXMessagesImplB.1	SMServiceConfig	todo	module read: Server Monitor texts
+SMOperatorImpl.3	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.1	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.2	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.36	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.13	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.15	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.63	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.30	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.45	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.66	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.11	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.64	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.24	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.29	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.26	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.60	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.33	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.34	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.17	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.58	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.16	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.38	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.48	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.50	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.4	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.6	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.31	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.43	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.46	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.61	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.40	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.5	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.7	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.23	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.59	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.67	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.25	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.47	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.39	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.32	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.41	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.21	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.18	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.14	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.9	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.53	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.22	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.37	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.42	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.35	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.10	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.27	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.52	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.51	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.49	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.54	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.0	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.56	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.55	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.57	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.19	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.65	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.62	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.12	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.20	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.8	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.28	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorImpl.44	SMServiceConfig	todo	module read: commands and prompts from SMS.messages (Drongo sms)
+SMOperatorSupport.13	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
+SMOperatorSupport.2	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
+SMOperatorSupport.3	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
+SMOperatorSupport.14	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
+SMOperatorSupport.1	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
+SMOperatorSupport.26	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
+SMOperatorSupport.15	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
+SMOperatorSupport.17	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
+SMOperatorSupport.4	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
+SMOperatorSupport.11	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
+SMOperatorSupport.7	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
+SMOperatorSupport.10	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
+SMOperatorSupport.21	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
+SMOperatorSupport.25	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
+SMOperatorSupport.20	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
+SMOperatorSupport.8	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
+SMOperatorSupport.5	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
+SMOperatorSupport.19	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
+SMOperatorSupport.24	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
+SMOperatorSupport.6	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
+SMOperatorSupport.18	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
+SMOperatorSupport.12	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
+SMOperatorSupport.9	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
+SMOperatorSupport.27	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
+SMOperatorSupport.16	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
+SMOperatorSupport.22	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
+SMOperatorSupport.30	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
+SMOperatorSupport.29	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
+SMOperatorSupport.23	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
+SMOperatorSupport.0	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
+SMOperatorSupport.28	SMServiceConfig	todo	module checked: name-length messages say the kind of name (Server, User, Workstation) as Drongo now does; error table read
+SMSPFImpl.0	SMServiceConfig	todo	module n/a: Server Monitor software option (out of scope)
+SMSPFImpl.2	SMServiceConfig	todo	module n/a: Server Monitor software option (out of scope)
+SMSPFImpl.4	SMServiceConfig	todo	module n/a: Server Monitor software option (out of scope)
+SMSPFImpl.12	SMServiceConfig	todo	module n/a: Server Monitor software option (out of scope)
+SMSPFImpl.13	SMServiceConfig	todo	module n/a: Server Monitor software option (out of scope)
+SMSPFImpl.3	SMServiceConfig	todo	module n/a: Server Monitor software option (out of scope)
+SMSPFImpl.11	SMServiceConfig	todo	module n/a: Server Monitor software option (out of scope)
+SMSPFImpl.10	SMServiceConfig	todo	module n/a: Server Monitor software option (out of scope)
+SMSPFImpl.9	SMServiceConfig	todo	module n/a: Server Monitor software option (out of scope)
+SMSPFImpl.6	SMServiceConfig	todo	module n/a: Server Monitor software option (out of scope)
+SMSPFImpl.14	SMServiceConfig	todo	module n/a: Server Monitor software option (out of scope)
+SMSPFImpl.7	SMServiceConfig	todo	module n/a: Server Monitor software option (out of scope)
+SMSPFImpl.5	SMServiceConfig	todo	module n/a: Server Monitor software option (out of scope)
+SMSPFImpl.1	SMServiceConfig	todo	module n/a: Server Monitor software option (out of scope)
+SMSPFImpl.8	SMServiceConfig	todo	module n/a: Server Monitor software option (out of scope)
+SMSPFImpl.15	SMServiceConfig	todo	module n/a: Server Monitor software option (out of scope)
+SMEventsIRSImpl.0	SMServiceConfig	todo	module read: IRS event record (19 words); field meanings inferred
+SMEventsIRSImpl.2	SMServiceConfig	todo	module read: IRS event record (19 words); field meanings inferred
+SMEventsIRSImpl.1	SMServiceConfig	todo	module read: IRS event record (19 words); field meanings inferred
+ServerMonitorSDF.0	ServerMonitorSDF	todo	module n/a: service descriptor file
+ServerMonitorSDF.1	ServerMonitorSDF	todo	module n/a: service descriptor file

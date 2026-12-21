@@ -1,0 +1,67 @@
+# function	copies	status	note
+_init	init_genesis	todo	
+_fini	init_genesis	todo	
+_start	init_genesis	todo	
+__cg89_used	init_genesis	todo	
+getnetworkid	init_genesis	todo	
+setnetworkid	init_genesis	todo	
+activateinr	init_genesis	todo	
+str_to_bin	init_genesis	glue	C library and string helpers
+hex_digit	init_genesis,sds12:init_genesis~	todo	
+hex_val	init_genesis,sds12:init_genesis~	glue	C library and string helpers
+a2i	init_genesis,sds12:init_genesis~	todo	
+fx_init_net	init_genesis	todo	
+get_netnumber	init_genesis	todo	
+precharge	init_genesis	todo	
+is_inr	init_genesis	todo	
+set_routing	init_genesis	todo	
+unset_routing	init_genesis	todo	
+main	init_genesis	todo	
+get_system_dir	init_genesis	todo	
+get_genesis_filename	init_genesis	todo	
+init_genesis	init_genesis	todo	
+set_data	init_genesis	todo	
+set_xr	init_genesis	todo	
+file_addr	init_genesis	todo	
+make_networkid	init_genesis	todo	
+get_addr	init_genesis,sds12:init_genesis~	todo	
+usage	init_genesis	todo	
+verify_dir	init_genesis	todo	
+rm_file	init_genesis	todo	
+view_file	init_genesis	todo	
+hex_digit#2	init_genesis,sds12:init_genesis~	todo	
+hex_val#2	init_genesis,sds12:init_genesis~	glue	C library and string helpers
+a2i#2	init_genesis,sds12:init_genesis~	todo	
+getnetworkid@sds12:init_genesis	sds12:init_genesis	todo	
+setnetworkid@sds12:init_genesis	sds12:init_genesis	todo	
+activateinr@sds12:init_genesis	sds12:init_genesis	todo	
+fx_init_net@sds12:init_genesis	sds12:init_genesis	todo	
+get_netnumber@sds12:init_genesis	sds12:init_genesis	todo	
+precharge@sds12:init_genesis	sds12:init_genesis	todo	
+is_inr@sds12:init_genesis	sds12:init_genesis	todo	
+set_routing@sds12:init_genesis	sds12:init_genesis	todo	
+unset_routing@sds12:init_genesis	sds12:init_genesis	todo	
+main@sds12:init_genesis	sds12:init_genesis	todo	
+init_genesis@sds12:init_genesis	sds12:init_genesis	todo	
+set_data@sds12:init_genesis	sds12:init_genesis	todo	
+set_xr@sds12:init_genesis	sds12:init_genesis	todo	
+file_addr@sds12:init_genesis	sds12:init_genesis	todo	
+make_networkid@sds12:init_genesis	sds12:init_genesis	todo	
+usage@sds12:init_genesis	sds12:init_genesis	todo	
+verify_dir@sds12:init_genesis	sds12:init_genesis	todo	
+rm_file@sds12:init_genesis	sds12:init_genesis	todo	
+view_file@sds12:init_genesis	sds12:init_genesis	todo	
+isalpha	sds12:init_genesis	glue	C library and string helpers
+isupper	sds12:init_genesis	glue	C library and string helpers
+islower	sds12:init_genesis	glue	C library and string helpers
+isdigit	sds12:init_genesis	glue	C library and string helpers
+isxdigit	sds12:init_genesis	glue	C library and string helpers
+isspace	sds12:init_genesis	glue	C library and string helpers
+ispunct	sds12:init_genesis	glue	C library and string helpers
+isalnum	sds12:init_genesis	glue	C library and string helpers
+isprint	sds12:init_genesis	glue	C library and string helpers
+isgraph	sds12:init_genesis	glue	C library and string helpers
+iscntrl	sds12:init_genesis	glue	C library and string helpers
+isascii	sds12:init_genesis	glue	C library and string helpers
+toascii	sds12:init_genesis	glue	C library and string helpers
+etext	sds12:init_genesis	todo	was n/a: memory allocator and garbage collector

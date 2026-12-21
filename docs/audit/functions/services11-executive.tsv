@@ -1,0 +1,832 @@
+# function	copies	status	note
+NSTTYAImpl.53	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.37	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.11	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.61	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.62	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.5	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.16	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.13	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.8	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.15	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.22	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.2	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.60	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.7	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.26	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.21	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.59	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.12	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.38	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.39	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.9	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.17	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.27	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.28	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.30	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.31	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.24	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.25	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.34	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.23	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.36	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.18	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.4	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.55	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.3	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.49	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.50	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.51	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.29	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.57	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.58	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.56	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.14	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.32	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.6	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.33	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.1	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.10	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.40	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.41	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.42	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.43	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.44	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.45	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.46	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.47	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.48	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.19	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.35	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.20	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.54	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.52	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYAImpl.0	ServicesBaseConfig	todo	module n/a: terminal output buffer, columns, characters
+NSTTYBImpl.16	ServicesBaseConfig	todo	module checked: (More) at a full screen, then a new line (entries 6, 4, 9)
+NSTTYBImpl.2	ServicesBaseConfig	todo	module checked: (More) at a full screen, then a new line (entries 6, 4, 9)
+NSTTYBImpl.15	ServicesBaseConfig	todo	module checked: (More) at a full screen, then a new line (entries 6, 4, 9)
+NSTTYBImpl.11	ServicesBaseConfig	todo	module checked: (More) at a full screen, then a new line (entries 6, 4, 9)
+NSTTYBImpl.1	ServicesBaseConfig	todo	module checked: (More) at a full screen, then a new line (entries 6, 4, 9)
+NSTTYBImpl.5	ServicesBaseConfig	todo	module checked: (More) at a full screen, then a new line (entries 6, 4, 9)
+NSTTYBImpl.3	ServicesBaseConfig	todo	module checked: (More) at a full screen, then a new line (entries 6, 4, 9)
+NSTTYBImpl.7	ServicesBaseConfig	todo	module checked: (More) at a full screen, then a new line (entries 6, 4, 9)
+NSTTYBImpl.19	ServicesBaseConfig	todo	module checked: (More) at a full screen, then a new line (entries 6, 4, 9)
+NSTTYBImpl.8	ServicesBaseConfig	todo	module checked: (More) at a full screen, then a new line (entries 6, 4, 9)
+NSTTYBImpl.14	ServicesBaseConfig	todo	module checked: (More) at a full screen, then a new line (entries 6, 4, 9)
+NSTTYBImpl.6	ServicesBaseConfig	todo	module checked: (More) at a full screen, then a new line (entries 6, 4, 9)
+NSTTYBImpl.4	ServicesBaseConfig	todo	module checked: (More) at a full screen, then a new line (entries 6, 4, 9)
+NSTTYBImpl.20	ServicesBaseConfig	todo	module checked: (More) at a full screen, then a new line (entries 6, 4, 9)
+NSTTYBImpl.9	ServicesBaseConfig	todo	module checked: (More) at a full screen, then a new line (entries 6, 4, 9)
+NSTTYBImpl.10	ServicesBaseConfig	todo	module checked: (More) at a full screen, then a new line (entries 6, 4, 9)
+NSTTYBImpl.13	ServicesBaseConfig	todo	module checked: (More) at a full screen, then a new line (entries 6, 4, 9)
+NSTTYBImpl.21	ServicesBaseConfig	todo	module checked: (More) at a full screen, then a new line (entries 6, 4, 9)
+NSTTYBImpl.18	ServicesBaseConfig	todo	module checked: (More) at a full screen, then a new line (entries 6, 4, 9)
+NSTTYBImpl.22	ServicesBaseConfig	todo	module checked: (More) at a full screen, then a new line (entries 6, 4, 9)
+NSTTYBImpl.12	ServicesBaseConfig	todo	module checked: (More) at a full screen, then a new line (entries 6, 4, 9)
+NSTTYBImpl.24	ServicesBaseConfig	todo	module checked: (More) at a full screen, then a new line (entries 6, 4, 9)
+NSTTYBImpl.23	ServicesBaseConfig	todo	module checked: (More) at a full screen, then a new line (entries 6, 4, 9)
+NSTTYBImpl.17	ServicesBaseConfig	todo	module checked: (More) at a full screen, then a new line (entries 6, 4, 9)
+NSTTYBImpl.28	ServicesBaseConfig	todo	module checked: (More) at a full screen, then a new line (entries 6, 4, 9)
+NSTTYBImpl.29	ServicesBaseConfig	todo	module checked: (More) at a full screen, then a new line (entries 6, 4, 9)
+NSTTYBImpl.26	ServicesBaseConfig	todo	module checked: (More) at a full screen, then a new line (entries 6, 4, 9)
+NSTTYBImpl.27	ServicesBaseConfig	todo	module checked: (More) at a full screen, then a new line (entries 6, 4, 9)
+NSTTYBImpl.25	ServicesBaseConfig	todo	module checked: (More) at a full screen, then a new line (entries 6, 4, 9)
+NSTTYBImpl.0	ServicesBaseConfig	todo	module checked: (More) at a full screen, then a new line (entries 6, 4, 9)
+NSTTYCImpl.4	ServicesBaseConfig	todo	module n/a: terminal helpers
+NSTTYCImpl.5	ServicesBaseConfig	todo	module n/a: terminal helpers
+NSTTYCImpl.6	ServicesBaseConfig	todo	module n/a: terminal helpers
+NSTTYCImpl.1	ServicesBaseConfig	todo	module n/a: terminal helpers
+NSTTYCImpl.2	ServicesBaseConfig	todo	module n/a: terminal helpers
+NSTTYCImpl.3	ServicesBaseConfig	todo	module n/a: terminal helpers
+NSTTYCImpl.0	ServicesBaseConfig	todo	module n/a: terminal helpers
+NSTranslateImpl.0	ServicesBaseConfig	todo	module n/a: terminal type translation tables loaded from files
+NSTranslateImpl.9	ServicesBaseConfig	todo	module n/a: terminal type translation tables loaded from files
+NSTranslateImpl.5	ServicesBaseConfig	todo	module n/a: terminal type translation tables loaded from files
+NSTranslateImpl.16	ServicesBaseConfig	todo	module n/a: terminal type translation tables loaded from files
+NSTranslateImpl.17	ServicesBaseConfig	todo	module n/a: terminal type translation tables loaded from files
+NSTranslateImpl.18	ServicesBaseConfig	todo	module n/a: terminal type translation tables loaded from files
+NSTranslateImpl.19	ServicesBaseConfig	todo	module n/a: terminal type translation tables loaded from files
+NSTranslateImpl.20	ServicesBaseConfig	todo	module n/a: terminal type translation tables loaded from files
+NSTranslateImpl.21	ServicesBaseConfig	todo	module n/a: terminal type translation tables loaded from files
+NSTranslateImpl.22	ServicesBaseConfig	todo	module n/a: terminal type translation tables loaded from files
+NSTranslateImpl.23	ServicesBaseConfig	todo	module n/a: terminal type translation tables loaded from files
+NSTranslateImpl.24	ServicesBaseConfig	todo	module n/a: terminal type translation tables loaded from files
+NSTranslateImpl.3	ServicesBaseConfig	todo	module n/a: terminal type translation tables loaded from files
+NSTranslateImpl.4	ServicesBaseConfig	todo	module n/a: terminal type translation tables loaded from files
+NSTranslateImpl.26	ServicesBaseConfig	todo	module n/a: terminal type translation tables loaded from files
+NSTranslateImpl.27	ServicesBaseConfig	todo	module n/a: terminal type translation tables loaded from files
+NSTranslateImpl.28	ServicesBaseConfig	todo	module n/a: terminal type translation tables loaded from files
+NSTranslateImpl.29	ServicesBaseConfig	todo	module n/a: terminal type translation tables loaded from files
+NSTranslateImpl.10	ServicesBaseConfig	todo	module n/a: terminal type translation tables loaded from files
+NSTranslateImpl.12	ServicesBaseConfig	todo	module n/a: terminal type translation tables loaded from files
+NSTranslateImpl.8	ServicesBaseConfig	todo	module n/a: terminal type translation tables loaded from files
+NSTranslateImpl.6	ServicesBaseConfig	todo	module n/a: terminal type translation tables loaded from files
+NSTranslateImpl.7	ServicesBaseConfig	todo	module n/a: terminal type translation tables loaded from files
+NSTranslateImpl.11	ServicesBaseConfig	todo	module n/a: terminal type translation tables loaded from files
+NSTranslateImpl.2	ServicesBaseConfig	todo	module n/a: terminal type translation tables loaded from files
+NSTranslateImpl.1	ServicesBaseConfig	todo	module n/a: terminal type translation tables loaded from files
+NSTranslateImpl.25	ServicesBaseConfig	todo	module n/a: terminal type translation tables loaded from files
+NSTranslateImpl.14	ServicesBaseConfig	todo	module n/a: terminal type translation tables loaded from files
+NSTranslateImpl.15	ServicesBaseConfig	todo	module n/a: terminal type translation tables loaded from files
+NSTranslateImpl.13	ServicesBaseConfig	todo	module n/a: terminal type translation tables loaded from files
+SCSFileStreamImpl.0	ServicesBaseConfig	todo	module n/a: file stream used by the terminal translation
+SCSFileStreamImpl.20	ServicesBaseConfig	todo	module n/a: file stream used by the terminal translation
+SCSFileStreamImpl.4	ServicesBaseConfig	todo	module n/a: file stream used by the terminal translation
+SCSFileStreamImpl.5	ServicesBaseConfig	todo	module n/a: file stream used by the terminal translation
+SCSFileStreamImpl.13	ServicesBaseConfig	todo	module n/a: file stream used by the terminal translation
+SCSFileStreamImpl.10	ServicesBaseConfig	todo	module n/a: file stream used by the terminal translation
+SCSFileStreamImpl.11	ServicesBaseConfig	todo	module n/a: file stream used by the terminal translation
+SCSFileStreamImpl.8	ServicesBaseConfig	todo	module n/a: file stream used by the terminal translation
+SCSFileStreamImpl.9	ServicesBaseConfig	todo	module n/a: file stream used by the terminal translation
+SCSFileStreamImpl.14	ServicesBaseConfig	todo	module n/a: file stream used by the terminal translation
+SCSFileStreamImpl.15	ServicesBaseConfig	todo	module n/a: file stream used by the terminal translation
+SCSFileStreamImpl.18	ServicesBaseConfig	todo	module n/a: file stream used by the terminal translation
+SCSFileStreamImpl.6	ServicesBaseConfig	todo	module n/a: file stream used by the terminal translation
+SCSFileStreamImpl.16	ServicesBaseConfig	todo	module n/a: file stream used by the terminal translation
+SCSFileStreamImpl.12	ServicesBaseConfig	todo	module n/a: file stream used by the terminal translation
+SCSFileStreamImpl.2	ServicesBaseConfig	todo	module n/a: file stream used by the terminal translation
+SCSFileStreamImpl.3	ServicesBaseConfig	todo	module n/a: file stream used by the terminal translation
+SCSFileStreamImpl.1	ServicesBaseConfig	todo	module n/a: file stream used by the terminal translation
+SCSFileStreamImpl.7	ServicesBaseConfig	todo	module n/a: file stream used by the terminal translation
+SCSFileStreamImpl.17	ServicesBaseConfig	todo	module n/a: file stream used by the terminal translation
+SCSFileStreamImpl.21	ServicesBaseConfig	todo	module n/a: file stream used by the terminal translation
+SCSFileStreamImpl.22	ServicesBaseConfig	todo	module n/a: file stream used by the terminal translation
+SCSFileStreamImpl.23	ServicesBaseConfig	todo	module n/a: file stream used by the terminal translation
+SCSFileStreamImpl.19	ServicesBaseConfig	todo	module n/a: file stream used by the terminal translation
+NSNameImpl.8	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
+NSNameImpl.1	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
+NSNameImpl.11	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
+NSNameImpl.6	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
+NSNameImpl.9	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
+NSNameImpl.13	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
+NSNameImpl.3	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
+NSNameImpl.14	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
+NSNameImpl.15	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
+NSNameImpl.19	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
+NSNameImpl.4	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
+NSNameImpl.2	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
+NSNameImpl.12	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
+NSNameImpl.10	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
+NSNameImpl.7	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
+NSNameImpl.20	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
+NSNameImpl.16	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
+NSNameImpl.17	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
+NSNameImpl.5	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
+NSNameImpl.26	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
+NSNameImpl.22	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
+NSNameImpl.25	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
+NSNameImpl.23	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
+NSNameImpl.24	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
+NSNameImpl.18	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
+NSNameImpl.21	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
+NSNameImpl.0	ServicesBaseConfig	todo	module n/a: name parsing library (40/20/20 limits as Drongo, from GlobalView NSName)
+NSStringExtrasImpl.1	ServicesBaseConfig	todo	module n/a: string library
+NSStringExtrasImpl.0	ServicesBaseConfig	todo	module n/a: string library
+XFormatSCSImpl.1	ServicesBaseConfig	todo	module n/a: format library glue
+XFormatSCSImpl.3	ServicesBaseConfig	todo	module n/a: format library glue
+XFormatSCSImpl.2	ServicesBaseConfig	todo	module n/a: format library glue
+XFormatSCSImpl.0	ServicesBaseConfig	todo	module n/a: format library glue
+NSStringImpl.2	ServicesBaseConfig	todo	module n/a: string library
+NSStringImpl.11	ServicesBaseConfig	todo	module n/a: string library
+NSStringImpl.1	ServicesBaseConfig	todo	module n/a: string library
+NSStringImpl.10	ServicesBaseConfig	todo	module n/a: string library
+NSStringImpl.30	ServicesBaseConfig	todo	module n/a: string library
+NSStringImpl.12	ServicesBaseConfig	todo	module n/a: string library
+NSStringImpl.9	ServicesBaseConfig	todo	module n/a: string library
+NSStringImpl.14	ServicesBaseConfig	todo	module n/a: string library
+NSStringImpl.3	ServicesBaseConfig	todo	module n/a: string library
+NSStringImpl.17	ServicesBaseConfig	todo	module n/a: string library
+NSStringImpl.32	ServicesBaseConfig	todo	module n/a: string library
+NSStringImpl.19	ServicesBaseConfig	todo	module n/a: string library
+NSStringImpl.21	ServicesBaseConfig	todo	module n/a: string library
+NSStringImpl.34	ServicesBaseConfig	todo	module n/a: string library
+NSStringImpl.22	ServicesBaseConfig	todo	module n/a: string library
+NSStringImpl.36	ServicesBaseConfig	todo	module n/a: string library
+NSStringImpl.26	ServicesBaseConfig	todo	module n/a: string library
+NSStringImpl.27	ServicesBaseConfig	todo	module n/a: string library
+NSStringImpl.20	ServicesBaseConfig	todo	module n/a: string library
+NSStringImpl.8	ServicesBaseConfig	todo	module n/a: string library
+NSStringImpl.5	ServicesBaseConfig	todo	module n/a: string library
+NSStringImpl.23	ServicesBaseConfig	todo	module n/a: string library
+NSStringImpl.7	ServicesBaseConfig	todo	module n/a: string library
+NSStringImpl.29	ServicesBaseConfig	todo	module n/a: string library
+NSStringImpl.13	ServicesBaseConfig	todo	module n/a: string library
+NSStringImpl.15	ServicesBaseConfig	todo	module n/a: string library
+NSStringImpl.16	ServicesBaseConfig	todo	module n/a: string library
+NSStringImpl.18	ServicesBaseConfig	todo	module n/a: string library
+NSStringImpl.6	ServicesBaseConfig	todo	module n/a: string library
+NSStringImpl.24	ServicesBaseConfig	todo	module n/a: string library
+NSStringImpl.25	ServicesBaseConfig	todo	module n/a: string library
+NSStringImpl.28	ServicesBaseConfig	todo	module n/a: string library
+NSStringImpl.4	ServicesBaseConfig	todo	module n/a: string library
+NSStringImpl.31	ServicesBaseConfig	todo	module n/a: string library
+NSStringImpl.33	ServicesBaseConfig	todo	module n/a: string library
+NSStringImpl.35	ServicesBaseConfig	todo	module n/a: string library
+NSStringImpl.0	ServicesBaseConfig	todo	module n/a: string library
+ServicesFormatImpl.0	ServicesBaseConfig	todo	module n/a: formats a name for display
+ServicesFormatImpl.1	ServicesBaseConfig	todo	module n/a: formats a name for display
+NSStringConvertImpl.0	ServicesBaseConfig	todo	module n/a: dispatches the character set conversions
+NSStringConvertImpl.3	ServicesBaseConfig	todo	module n/a: dispatches the character set conversions
+NSStringConvertImpl.4	ServicesBaseConfig	todo	module n/a: dispatches the character set conversions
+NSStringConvertImpl.2	ServicesBaseConfig	todo	module n/a: dispatches the character set conversions
+NSStringConvertImpl.5	ServicesBaseConfig	todo	module n/a: dispatches the character set conversions
+NSStringConvertImpl.1	ServicesBaseConfig	todo	module n/a: dispatches the character set conversions
+XC82ToInterimImpl.0	ServicesBaseConfig	todo	module n/a: character set conversion (XC82 to interim)
+XC82ToInterimImpl.1	ServicesBaseConfig	todo	module n/a: character set conversion (XC82 to interim)
+InterimToXC82Impl.0	ServicesBaseConfig	todo	module n/a: character set conversion (interim to XC82); Drongo keeps XStrings as they come
+InterimToXC82Impl.1	ServicesBaseConfig	todo	module n/a: character set conversion (interim to XC82); Drongo keeps XStrings as they come
+StandardToXC82Impl.0	ServicesBaseConfig	todo	module n/a: character set conversion (standard to XC82)
+StandardToXC82Impl.1	ServicesBaseConfig	todo	module n/a: character set conversion (standard to XC82)
+XC82ToStandardImpl.0	ServicesBaseConfig	todo	module n/a: character set conversion (XC82 to standard)
+XC82ToStandardImpl.1	ServicesBaseConfig	todo	module n/a: character set conversion (XC82 to standard)
+NSRemoteExecImpl.2	ServicesBaseConfig	todo	module read: remote Executive over a GAP stream: checks the limit of remote Executives ("Maximum allowable limit of remote connections exhausted: <1>", as Drongo) and starts a session
+NSRemoteExecImpl.5	ServicesBaseConfig	todo	module read: remote Executive over a GAP stream: checks the limit of remote Executives ("Maximum allowable limit of remote connections exhausted: <1>", as Drongo) and starts a session
+NSRemoteExecImpl.0	ServicesBaseConfig	todo	module read: remote Executive over a GAP stream: checks the limit of remote Executives ("Maximum allowable limit of remote connections exhausted: <1>", as Drongo) and starts a session
+NSRemoteExecImpl.3	ServicesBaseConfig	todo	module read: remote Executive over a GAP stream: checks the limit of remote Executives ("Maximum allowable limit of remote connections exhausted: <1>", as Drongo) and starts a session
+NSRemoteExecImpl.4	ServicesBaseConfig	todo	module read: remote Executive over a GAP stream: checks the limit of remote Executives ("Maximum allowable limit of remote connections exhausted: <1>", as Drongo) and starts a session
+NSRemoteExecImpl.1	ServicesBaseConfig	todo	module read: remote Executive over a GAP stream: checks the limit of remote Executives ("Maximum allowable limit of remote connections exhausted: <1>", as Drongo) and starts a session
+NSTelnetStreamImpl.2	ServicesBaseConfig	todo	module n/a: byte stream for the remote Executive over GAP (Drongo's gap.rs carries it)
+NSTelnetStreamImpl.19	ServicesBaseConfig	todo	module n/a: byte stream for the remote Executive over GAP (Drongo's gap.rs carries it)
+NSTelnetStreamImpl.8	ServicesBaseConfig	todo	module n/a: byte stream for the remote Executive over GAP (Drongo's gap.rs carries it)
+NSTelnetStreamImpl.9	ServicesBaseConfig	todo	module n/a: byte stream for the remote Executive over GAP (Drongo's gap.rs carries it)
+NSTelnetStreamImpl.13	ServicesBaseConfig	todo	module n/a: byte stream for the remote Executive over GAP (Drongo's gap.rs carries it)
+NSTelnetStreamImpl.4	ServicesBaseConfig	todo	module n/a: byte stream for the remote Executive over GAP (Drongo's gap.rs carries it)
+NSTelnetStreamImpl.10	ServicesBaseConfig	todo	module n/a: byte stream for the remote Executive over GAP (Drongo's gap.rs carries it)
+NSTelnetStreamImpl.14	ServicesBaseConfig	todo	module n/a: byte stream for the remote Executive over GAP (Drongo's gap.rs carries it)
+NSTelnetStreamImpl.7	ServicesBaseConfig	todo	module n/a: byte stream for the remote Executive over GAP (Drongo's gap.rs carries it)
+NSTelnetStreamImpl.12	ServicesBaseConfig	todo	module n/a: byte stream for the remote Executive over GAP (Drongo's gap.rs carries it)
+NSTelnetStreamImpl.11	ServicesBaseConfig	todo	module n/a: byte stream for the remote Executive over GAP (Drongo's gap.rs carries it)
+NSTelnetStreamImpl.6	ServicesBaseConfig	todo	module n/a: byte stream for the remote Executive over GAP (Drongo's gap.rs carries it)
+NSTelnetStreamImpl.5	ServicesBaseConfig	todo	module n/a: byte stream for the remote Executive over GAP (Drongo's gap.rs carries it)
+NSTelnetStreamImpl.3	ServicesBaseConfig	todo	module n/a: byte stream for the remote Executive over GAP (Drongo's gap.rs carries it)
+NSTelnetStreamImpl.1	ServicesBaseConfig	todo	module n/a: byte stream for the remote Executive over GAP (Drongo's gap.rs carries it)
+NSTelnetStreamImpl.16	ServicesBaseConfig	todo	module n/a: byte stream for the remote Executive over GAP (Drongo's gap.rs carries it)
+NSTelnetStreamImpl.15	ServicesBaseConfig	todo	module n/a: byte stream for the remote Executive over GAP (Drongo's gap.rs carries it)
+NSTelnetStreamImpl.18	ServicesBaseConfig	todo	module n/a: byte stream for the remote Executive over GAP (Drongo's gap.rs carries it)
+NSTelnetStreamImpl.17	ServicesBaseConfig	todo	module n/a: byte stream for the remote Executive over GAP (Drongo's gap.rs carries it)
+NSTelnetStreamImpl.0	ServicesBaseConfig	todo	module n/a: byte stream for the remote Executive over GAP (Drongo's gap.rs carries it)
+NSExecAImpl.21	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.4	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.7	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.20	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.37	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.55	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.59	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.63	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.61	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.46	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.57	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.60	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.62	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.44	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.72	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.51	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.2	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.29	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.31	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.74	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.66	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.40	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.30	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.70	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.35	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.14	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.6	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.8	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.75	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.9	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.43	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.36	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.47	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.0	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.18	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.15	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.1	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.28	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.13	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.5	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.23	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.3	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.45	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.24	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.25	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.49	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.38	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.48	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.53	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.32	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.52	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.42	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.16	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.34	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.26	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.67	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.41	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.68	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.11	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.71	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.65	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.73	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.27	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.39	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.12	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.69	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.22	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.33	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.19	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.50	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.56	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.10	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.64	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.58	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.54	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecAImpl.17	ServicesBaseConfig	todo	module read: texts only (table NSExecAImpl: server name, network number, restart reasons, interrupt points, Register Server); procedures not traced
+NSExecBImpl.29	ServicesBaseConfig	todo	module checked: key loop, help listing, flash, SPACE completion (9ef9afe)
+NSExecBImpl.30	ServicesBaseConfig	todo	module checked: key loop, help listing, flash, SPACE completion (9ef9afe)
+NSExecBImpl.8	ServicesBaseConfig	todo	module checked: key loop, help listing, flash, SPACE completion (9ef9afe)
+NSExecBImpl.31	ServicesBaseConfig	todo	module checked: key loop, help listing, flash, SPACE completion (9ef9afe)
+NSExecBImpl.15	ServicesBaseConfig	todo	module checked: key loop, help listing, flash, SPACE completion (9ef9afe)
+NSExecBImpl.35	ServicesBaseConfig	todo	module checked: key loop, help listing, flash, SPACE completion (9ef9afe)
+NSExecBImpl.22	ServicesBaseConfig	todo	module checked: key loop, help listing, flash, SPACE completion (9ef9afe)
+NSExecBImpl.33	ServicesBaseConfig	todo	module checked: key loop, help listing, flash, SPACE completion (9ef9afe)
+NSExecBImpl.10	ServicesBaseConfig	todo	module checked: key loop, help listing, flash, SPACE completion (9ef9afe)
+NSExecBImpl.24	ServicesBaseConfig	todo	module checked: key loop, help listing, flash, SPACE completion (9ef9afe)
+NSExecBImpl.18	ServicesBaseConfig	todo	module checked: key loop, help listing, flash, SPACE completion (9ef9afe)
+NSExecBImpl.1	ServicesBaseConfig	todo	module checked: key loop, help listing, flash, SPACE completion (9ef9afe)
+NSExecBImpl.19	ServicesBaseConfig	todo	module checked: key loop, help listing, flash, SPACE completion (9ef9afe)
+NSExecBImpl.32	ServicesBaseConfig	todo	module checked: key loop, help listing, flash, SPACE completion (9ef9afe)
+NSExecBImpl.3	ServicesBaseConfig	todo	module checked: key loop, help listing, flash, SPACE completion (9ef9afe)
+NSExecBImpl.2	ServicesBaseConfig	todo	module checked: key loop, help listing, flash, SPACE completion (9ef9afe)
+NSExecBImpl.12	ServicesBaseConfig	todo	module checked: key loop, help listing, flash, SPACE completion (9ef9afe)
+NSExecBImpl.17	ServicesBaseConfig	todo	module checked: key loop, help listing, flash, SPACE completion (9ef9afe)
+NSExecBImpl.4	ServicesBaseConfig	todo	module checked: key loop, help listing, flash, SPACE completion (9ef9afe)
+NSExecBImpl.16	ServicesBaseConfig	todo	module checked: key loop, help listing, flash, SPACE completion (9ef9afe)
+NSExecBImpl.13	ServicesBaseConfig	todo	module checked: key loop, help listing, flash, SPACE completion (9ef9afe)
+NSExecBImpl.23	ServicesBaseConfig	todo	module checked: key loop, help listing, flash, SPACE completion (9ef9afe)
+NSExecBImpl.6	ServicesBaseConfig	todo	module checked: key loop, help listing, flash, SPACE completion (9ef9afe)
+NSExecBImpl.21	ServicesBaseConfig	todo	module checked: key loop, help listing, flash, SPACE completion (9ef9afe)
+NSExecBImpl.14	ServicesBaseConfig	todo	module checked: key loop, help listing, flash, SPACE completion (9ef9afe)
+NSExecBImpl.11	ServicesBaseConfig	todo	module checked: key loop, help listing, flash, SPACE completion (9ef9afe)
+NSExecBImpl.20	ServicesBaseConfig	todo	module checked: key loop, help listing, flash, SPACE completion (9ef9afe)
+NSExecBImpl.7	ServicesBaseConfig	todo	module checked: key loop, help listing, flash, SPACE completion (9ef9afe)
+NSExecBImpl.28	ServicesBaseConfig	todo	module checked: key loop, help listing, flash, SPACE completion (9ef9afe)
+NSExecBImpl.27	ServicesBaseConfig	todo	module checked: key loop, help listing, flash, SPACE completion (9ef9afe)
+NSExecBImpl.25	ServicesBaseConfig	todo	module checked: key loop, help listing, flash, SPACE completion (9ef9afe)
+NSExecBImpl.9	ServicesBaseConfig	todo	module checked: key loop, help listing, flash, SPACE completion (9ef9afe)
+NSExecBImpl.0	ServicesBaseConfig	todo	module checked: key loop, help listing, flash, SPACE completion (9ef9afe)
+NSExecBImpl.5	ServicesBaseConfig	todo	module checked: key loop, help listing, flash, SPACE completion (9ef9afe)
+NSExecBImpl.26	ServicesBaseConfig	todo	module checked: key loop, help listing, flash, SPACE completion (9ef9afe)
+NSExecBImpl.34	ServicesBaseConfig	todo	module checked: key loop, help listing, flash, SPACE completion (9ef9afe)
+NSExecCImpl.8	ServicesBaseConfig	todo	module read: Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)
+NSExecCImpl.12	ServicesBaseConfig	todo	module read: Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)
+NSExecCImpl.48	ServicesBaseConfig	todo	module read: Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)
+NSExecCImpl.49	ServicesBaseConfig	todo	module read: Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)
+NSExecCImpl.3	ServicesBaseConfig	todo	module read: Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)
+NSExecCImpl.36	ServicesBaseConfig	todo	module read: Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)
+NSExecCImpl.41	ServicesBaseConfig	todo	module read: Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)
+NSExecCImpl.45	ServicesBaseConfig	todo	module read: Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)
+NSExecCImpl.26	ServicesBaseConfig	todo	module read: Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)
+NSExecCImpl.29	ServicesBaseConfig	todo	module read: Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)
+NSExecCImpl.13	ServicesBaseConfig	todo	module read: Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)
+NSExecCImpl.33	ServicesBaseConfig	todo	module read: Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)
+NSExecCImpl.37	ServicesBaseConfig	todo	module read: Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)
+NSExecCImpl.35	ServicesBaseConfig	todo	module read: Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)
+NSExecCImpl.7	ServicesBaseConfig	todo	module read: Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)
+NSExecCImpl.32	ServicesBaseConfig	todo	module read: Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)
+NSExecCImpl.2	ServicesBaseConfig	todo	module read: Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)
+NSExecCImpl.38	ServicesBaseConfig	todo	module read: Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)
+NSExecCImpl.39	ServicesBaseConfig	todo	module read: Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)
+NSExecCImpl.4	ServicesBaseConfig	todo	module read: Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)
+NSExecCImpl.23	ServicesBaseConfig	todo	module read: Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)
+NSExecCImpl.5	ServicesBaseConfig	todo	module read: Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)
+NSExecCImpl.22	ServicesBaseConfig	todo	module read: Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)
+NSExecCImpl.10	ServicesBaseConfig	todo	module read: Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)
+NSExecCImpl.31	ServicesBaseConfig	todo	module read: Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)
+NSExecCImpl.0	ServicesBaseConfig	todo	module read: Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)
+NSExecCImpl.9	ServicesBaseConfig	todo	module read: Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)
+NSExecCImpl.34	ServicesBaseConfig	todo	module read: Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)
+NSExecCImpl.15	ServicesBaseConfig	todo	module read: Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)
+NSExecCImpl.14	ServicesBaseConfig	todo	module read: Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)
+NSExecCImpl.27	ServicesBaseConfig	todo	module read: Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)
+NSExecCImpl.1	ServicesBaseConfig	todo	module read: Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)
+NSExecCImpl.28	ServicesBaseConfig	todo	module read: Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)
+NSExecCImpl.11	ServicesBaseConfig	todo	module read: Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)
+NSExecCImpl.50	ServicesBaseConfig	todo	module read: Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)
+NSExecCImpl.24	ServicesBaseConfig	todo	module read: Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)
+NSExecCImpl.51	ServicesBaseConfig	todo	module read: Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)
+NSExecCImpl.43	ServicesBaseConfig	todo	module read: Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)
+NSExecCImpl.42	ServicesBaseConfig	todo	module read: Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)
+NSExecCImpl.6	ServicesBaseConfig	todo	module read: Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)
+NSExecCImpl.44	ServicesBaseConfig	todo	module read: Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)
+NSExecCImpl.17	ServicesBaseConfig	todo	module read: Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)
+NSExecCImpl.25	ServicesBaseConfig	todo	module read: Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)
+NSExecCImpl.20	ServicesBaseConfig	todo	module read: Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)
+NSExecCImpl.47	ServicesBaseConfig	todo	module read: Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)
+NSExecCImpl.16	ServicesBaseConfig	todo	module read: Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)
+NSExecCImpl.40	ServicesBaseConfig	todo	module read: Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)
+NSExecCImpl.18	ServicesBaseConfig	todo	module read: Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)
+NSExecCImpl.19	ServicesBaseConfig	todo	module read: Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)
+NSExecCImpl.30	ServicesBaseConfig	todo	module read: Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)
+NSExecCImpl.21	ServicesBaseConfig	todo	module read: Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)
+NSExecCImpl.46	ServicesBaseConfig	todo	module read: Logon, Logoff, Enable, Disable: texts and order as Drongo ("<1>:<2>:<3> logged off", "You are not a domain administrator for <1>:<2>"); "Cannot determine if..." when the CH is unreachable (Drongo's CH is local)
+NSExecDImpl.0	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.1	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.43	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.22	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.54	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.36	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.41	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.53	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.30	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.45	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.42	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.16	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.23	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.26	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.58	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.33	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.38	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.25	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.27	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.17	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.46	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.24	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.20	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.50	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.51	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.56	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.48	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.13	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.9	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.44	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.12	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.6	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.14	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.8	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.7	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.59	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.52	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.39	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.4	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.35	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.19	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.63	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.64	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.49	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.32	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.18	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.47	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.62	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.55	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.5	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.29	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.37	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.15	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.57	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.34	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.28	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.60	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.61	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.31	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.40	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.10	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.2	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.3	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.11	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecDImpl.21	ServicesBaseConfig	todo	module checked: Stop Service (Y offered; N means not at once, still stops), Expunge Service ("<acr>: Confirm", Y offered); Activate, Deactivate, Run and Start texts as Drongo; Run's "Normal startup?" for some services not built
+NSExecEImpl.3	ServicesBaseConfig	todo	module checked: Install Service: refused in four lines once services have run, "Installing <1>..." "done", "<1>: Activate?" Y offered; floppy prompts n/a
+NSExecEImpl.4	ServicesBaseConfig	todo	module checked: Install Service: refused in four lines once services have run, "Installing <1>..." "done", "<1>: Activate?" Y offered; floppy prompts n/a
+NSExecEImpl.15	ServicesBaseConfig	todo	module checked: Install Service: refused in four lines once services have run, "Installing <1>..." "done", "<1>: Activate?" Y offered; floppy prompts n/a
+NSExecEImpl.38	ServicesBaseConfig	todo	module checked: Install Service: refused in four lines once services have run, "Installing <1>..." "done", "<1>: Activate?" Y offered; floppy prompts n/a
+NSExecEImpl.9	ServicesBaseConfig	todo	module checked: Install Service: refused in four lines once services have run, "Installing <1>..." "done", "<1>: Activate?" Y offered; floppy prompts n/a
+NSExecEImpl.21	ServicesBaseConfig	todo	module checked: Install Service: refused in four lines once services have run, "Installing <1>..." "done", "<1>: Activate?" Y offered; floppy prompts n/a
+NSExecEImpl.37	ServicesBaseConfig	todo	module checked: Install Service: refused in four lines once services have run, "Installing <1>..." "done", "<1>: Activate?" Y offered; floppy prompts n/a
+NSExecEImpl.24	ServicesBaseConfig	todo	module checked: Install Service: refused in four lines once services have run, "Installing <1>..." "done", "<1>: Activate?" Y offered; floppy prompts n/a
+NSExecEImpl.34	ServicesBaseConfig	todo	module checked: Install Service: refused in four lines once services have run, "Installing <1>..." "done", "<1>: Activate?" Y offered; floppy prompts n/a
+NSExecEImpl.35	ServicesBaseConfig	todo	module checked: Install Service: refused in four lines once services have run, "Installing <1>..." "done", "<1>: Activate?" Y offered; floppy prompts n/a
+NSExecEImpl.19	ServicesBaseConfig	todo	module checked: Install Service: refused in four lines once services have run, "Installing <1>..." "done", "<1>: Activate?" Y offered; floppy prompts n/a
+NSExecEImpl.20	ServicesBaseConfig	todo	module checked: Install Service: refused in four lines once services have run, "Installing <1>..." "done", "<1>: Activate?" Y offered; floppy prompts n/a
+NSExecEImpl.6	ServicesBaseConfig	todo	module checked: Install Service: refused in four lines once services have run, "Installing <1>..." "done", "<1>: Activate?" Y offered; floppy prompts n/a
+NSExecEImpl.28	ServicesBaseConfig	todo	module checked: Install Service: refused in four lines once services have run, "Installing <1>..." "done", "<1>: Activate?" Y offered; floppy prompts n/a
+NSExecEImpl.23	ServicesBaseConfig	todo	module checked: Install Service: refused in four lines once services have run, "Installing <1>..." "done", "<1>: Activate?" Y offered; floppy prompts n/a
+NSExecEImpl.10	ServicesBaseConfig	todo	module checked: Install Service: refused in four lines once services have run, "Installing <1>..." "done", "<1>: Activate?" Y offered; floppy prompts n/a
+NSExecEImpl.18	ServicesBaseConfig	todo	module checked: Install Service: refused in four lines once services have run, "Installing <1>..." "done", "<1>: Activate?" Y offered; floppy prompts n/a
+NSExecEImpl.39	ServicesBaseConfig	todo	module checked: Install Service: refused in four lines once services have run, "Installing <1>..." "done", "<1>: Activate?" Y offered; floppy prompts n/a
+NSExecEImpl.13	ServicesBaseConfig	todo	module checked: Install Service: refused in four lines once services have run, "Installing <1>..." "done", "<1>: Activate?" Y offered; floppy prompts n/a
+NSExecEImpl.7	ServicesBaseConfig	todo	module checked: Install Service: refused in four lines once services have run, "Installing <1>..." "done", "<1>: Activate?" Y offered; floppy prompts n/a
+NSExecEImpl.26	ServicesBaseConfig	todo	module checked: Install Service: refused in four lines once services have run, "Installing <1>..." "done", "<1>: Activate?" Y offered; floppy prompts n/a
+NSExecEImpl.17	ServicesBaseConfig	todo	module checked: Install Service: refused in four lines once services have run, "Installing <1>..." "done", "<1>: Activate?" Y offered; floppy prompts n/a
+NSExecEImpl.5	ServicesBaseConfig	todo	module checked: Install Service: refused in four lines once services have run, "Installing <1>..." "done", "<1>: Activate?" Y offered; floppy prompts n/a
+NSExecEImpl.11	ServicesBaseConfig	todo	module checked: Install Service: refused in four lines once services have run, "Installing <1>..." "done", "<1>: Activate?" Y offered; floppy prompts n/a
+NSExecEImpl.41	ServicesBaseConfig	todo	module checked: Install Service: refused in four lines once services have run, "Installing <1>..." "done", "<1>: Activate?" Y offered; floppy prompts n/a
+NSExecEImpl.14	ServicesBaseConfig	todo	module checked: Install Service: refused in four lines once services have run, "Installing <1>..." "done", "<1>: Activate?" Y offered; floppy prompts n/a
+NSExecEImpl.29	ServicesBaseConfig	todo	module checked: Install Service: refused in four lines once services have run, "Installing <1>..." "done", "<1>: Activate?" Y offered; floppy prompts n/a
+NSExecEImpl.16	ServicesBaseConfig	todo	module checked: Install Service: refused in four lines once services have run, "Installing <1>..." "done", "<1>: Activate?" Y offered; floppy prompts n/a
+NSExecEImpl.33	ServicesBaseConfig	todo	module checked: Install Service: refused in four lines once services have run, "Installing <1>..." "done", "<1>: Activate?" Y offered; floppy prompts n/a
+NSExecEImpl.2	ServicesBaseConfig	todo	module checked: Install Service: refused in four lines once services have run, "Installing <1>..." "done", "<1>: Activate?" Y offered; floppy prompts n/a
+NSExecEImpl.0	ServicesBaseConfig	todo	module checked: Install Service: refused in four lines once services have run, "Installing <1>..." "done", "<1>: Activate?" Y offered; floppy prompts n/a
+NSExecEImpl.31	ServicesBaseConfig	todo	module checked: Install Service: refused in four lines once services have run, "Installing <1>..." "done", "<1>: Activate?" Y offered; floppy prompts n/a
+NSExecEImpl.12	ServicesBaseConfig	todo	module checked: Install Service: refused in four lines once services have run, "Installing <1>..." "done", "<1>: Activate?" Y offered; floppy prompts n/a
+NSExecEImpl.1	ServicesBaseConfig	todo	module checked: Install Service: refused in four lines once services have run, "Installing <1>..." "done", "<1>: Activate?" Y offered; floppy prompts n/a
+NSExecEImpl.32	ServicesBaseConfig	todo	module checked: Install Service: refused in four lines once services have run, "Installing <1>..." "done", "<1>: Activate?" Y offered; floppy prompts n/a
+NSExecEImpl.30	ServicesBaseConfig	todo	module checked: Install Service: refused in four lines once services have run, "Installing <1>..." "done", "<1>: Activate?" Y offered; floppy prompts n/a
+NSExecEImpl.40	ServicesBaseConfig	todo	module checked: Install Service: refused in four lines once services have run, "Installing <1>..." "done", "<1>: Activate?" Y offered; floppy prompts n/a
+NSExecEImpl.22	ServicesBaseConfig	todo	module checked: Install Service: refused in four lines once services have run, "Installing <1>..." "done", "<1>: Activate?" Y offered; floppy prompts n/a
+NSExecEImpl.36	ServicesBaseConfig	todo	module checked: Install Service: refused in four lines once services have run, "Installing <1>..." "done", "<1>: Activate?" Y offered; floppy prompts n/a
+NSExecEImpl.8	ServicesBaseConfig	todo	module checked: Install Service: refused in four lines once services have run, "Installing <1>..." "done", "<1>: Activate?" Y offered; floppy prompts n/a
+NSExecEImpl.27	ServicesBaseConfig	todo	module checked: Install Service: refused in four lines once services have run, "Installing <1>..." "done", "<1>: Activate?" Y offered; floppy prompts n/a
+NSExecEImpl.25	ServicesBaseConfig	todo	module checked: Install Service: refused in four lines once services have run, "Installing <1>..." "done", "<1>: Activate?" Y offered; floppy prompts n/a
+NSExecFImpl.1	ServicesBaseConfig	todo	module n/a: Executive internals: command table registration
+NSExecFImpl.2	ServicesBaseConfig	todo	module n/a: Executive internals: command table registration
+NSExecFImpl.0	ServicesBaseConfig	todo	module n/a: Executive internals: command table registration
+NSExecFImpl.5	ServicesBaseConfig	todo	module n/a: Executive internals: command table registration
+NSExecFImpl.6	ServicesBaseConfig	todo	module n/a: Executive internals: command table registration
+NSExecFImpl.3	ServicesBaseConfig	todo	module n/a: Executive internals: command table registration
+NSExecFImpl.4	ServicesBaseConfig	todo	module n/a: Executive internals: command table registration
+NSExecFImpl.7	ServicesBaseConfig	todo	module n/a: Executive internals: command table registration
+NSExecFImpl.8	ServicesBaseConfig	todo	module n/a: Executive internals: command table registration
+NSExecZImpl.13	ServicesBaseConfig	todo	module n/a: Executive internals: output helpers (a line with CR)
+NSExecZImpl.15	ServicesBaseConfig	todo	module n/a: Executive internals: output helpers (a line with CR)
+NSExecZImpl.8	ServicesBaseConfig	todo	module n/a: Executive internals: output helpers (a line with CR)
+NSExecZImpl.12	ServicesBaseConfig	todo	module n/a: Executive internals: output helpers (a line with CR)
+NSExecZImpl.10	ServicesBaseConfig	todo	module n/a: Executive internals: output helpers (a line with CR)
+NSExecZImpl.14	ServicesBaseConfig	todo	module n/a: Executive internals: output helpers (a line with CR)
+NSExecZImpl.16	ServicesBaseConfig	todo	module n/a: Executive internals: output helpers (a line with CR)
+NSExecZImpl.17	ServicesBaseConfig	todo	module n/a: Executive internals: output helpers (a line with CR)
+NSExecZImpl.1	ServicesBaseConfig	todo	module n/a: Executive internals: output helpers (a line with CR)
+NSExecZImpl.6	ServicesBaseConfig	todo	module n/a: Executive internals: output helpers (a line with CR)
+NSExecZImpl.22	ServicesBaseConfig	todo	module n/a: Executive internals: output helpers (a line with CR)
+NSExecZImpl.5	ServicesBaseConfig	todo	module n/a: Executive internals: output helpers (a line with CR)
+NSExecZImpl.9	ServicesBaseConfig	todo	module n/a: Executive internals: output helpers (a line with CR)
+NSExecZImpl.11	ServicesBaseConfig	todo	module n/a: Executive internals: output helpers (a line with CR)
+NSExecZImpl.23	ServicesBaseConfig	todo	module n/a: Executive internals: output helpers (a line with CR)
+NSExecZImpl.18	ServicesBaseConfig	todo	module n/a: Executive internals: output helpers (a line with CR)
+NSExecZImpl.19	ServicesBaseConfig	todo	module n/a: Executive internals: output helpers (a line with CR)
+NSExecZImpl.7	ServicesBaseConfig	todo	module n/a: Executive internals: output helpers (a line with CR)
+NSExecZImpl.3	ServicesBaseConfig	todo	module n/a: Executive internals: output helpers (a line with CR)
+NSExecZImpl.2	ServicesBaseConfig	todo	module n/a: Executive internals: output helpers (a line with CR)
+NSExecZImpl.21	ServicesBaseConfig	todo	module n/a: Executive internals: output helpers (a line with CR)
+NSExecZImpl.4	ServicesBaseConfig	todo	module n/a: Executive internals: output helpers (a line with CR)
+NSExecZImpl.20	ServicesBaseConfig	todo	module n/a: Executive internals: output helpers (a line with CR)
+NSExecZImpl.0	ServicesBaseConfig	todo	module n/a: Executive internals: output helpers (a line with CR)
+NSExecClientImpl.0	ServicesBaseConfig	todo	module n/a: Executive internals: session client hook
+NSExecClientImpl.1	ServicesBaseConfig	todo	module n/a: Executive internals: session client hook
+ServerCmdsImpl.27	ServicesBaseConfig	todo	module checked: Show Logged On User, List Executives, Quit Connection, Copy Volume (tests); List Services and Show Time as Drongo; volume commands are server commands in Services (FS context in Drongo, not moved)
+ServerCmdsImpl.33	ServicesBaseConfig	todo	module checked: Show Logged On User, List Executives, Quit Connection, Copy Volume (tests); List Services and Show Time as Drongo; volume commands are server commands in Services (FS context in Drongo, not moved)
+ServerCmdsImpl.7	ServicesBaseConfig	todo	module checked: Show Logged On User, List Executives, Quit Connection, Copy Volume (tests); List Services and Show Time as Drongo; volume commands are server commands in Services (FS context in Drongo, not moved)
+ServerCmdsImpl.25	ServicesBaseConfig	todo	module checked: Show Logged On User, List Executives, Quit Connection, Copy Volume (tests); List Services and Show Time as Drongo; volume commands are server commands in Services (FS context in Drongo, not moved)
+ServerCmdsImpl.3	ServicesBaseConfig	todo	module checked: Show Logged On User, List Executives, Quit Connection, Copy Volume (tests); List Services and Show Time as Drongo; volume commands are server commands in Services (FS context in Drongo, not moved)
+ServerCmdsImpl.2	ServicesBaseConfig	todo	module checked: Show Logged On User, List Executives, Quit Connection, Copy Volume (tests); List Services and Show Time as Drongo; volume commands are server commands in Services (FS context in Drongo, not moved)
+ServerCmdsImpl.6	ServicesBaseConfig	todo	module checked: Show Logged On User, List Executives, Quit Connection, Copy Volume (tests); List Services and Show Time as Drongo; volume commands are server commands in Services (FS context in Drongo, not moved)
+ServerCmdsImpl.14	ServicesBaseConfig	todo	module checked: Show Logged On User, List Executives, Quit Connection, Copy Volume (tests); List Services and Show Time as Drongo; volume commands are server commands in Services (FS context in Drongo, not moved)
+ServerCmdsImpl.11	ServicesBaseConfig	todo	module checked: Show Logged On User, List Executives, Quit Connection, Copy Volume (tests); List Services and Show Time as Drongo; volume commands are server commands in Services (FS context in Drongo, not moved)
+ServerCmdsImpl.34	ServicesBaseConfig	todo	module checked: Show Logged On User, List Executives, Quit Connection, Copy Volume (tests); List Services and Show Time as Drongo; volume commands are server commands in Services (FS context in Drongo, not moved)
+ServerCmdsImpl.22	ServicesBaseConfig	todo	module checked: Show Logged On User, List Executives, Quit Connection, Copy Volume (tests); List Services and Show Time as Drongo; volume commands are server commands in Services (FS context in Drongo, not moved)
+ServerCmdsImpl.15	ServicesBaseConfig	todo	module checked: Show Logged On User, List Executives, Quit Connection, Copy Volume (tests); List Services and Show Time as Drongo; volume commands are server commands in Services (FS context in Drongo, not moved)
+ServerCmdsImpl.41	ServicesBaseConfig	todo	module checked: Show Logged On User, List Executives, Quit Connection, Copy Volume (tests); List Services and Show Time as Drongo; volume commands are server commands in Services (FS context in Drongo, not moved)
+ServerCmdsImpl.16	ServicesBaseConfig	todo	module checked: Show Logged On User, List Executives, Quit Connection, Copy Volume (tests); List Services and Show Time as Drongo; volume commands are server commands in Services (FS context in Drongo, not moved)
+ServerCmdsImpl.40	ServicesBaseConfig	todo	module checked: Show Logged On User, List Executives, Quit Connection, Copy Volume (tests); List Services and Show Time as Drongo; volume commands are server commands in Services (FS context in Drongo, not moved)
+ServerCmdsImpl.47	ServicesBaseConfig	todo	module checked: Show Logged On User, List Executives, Quit Connection, Copy Volume (tests); List Services and Show Time as Drongo; volume commands are server commands in Services (FS context in Drongo, not moved)
+ServerCmdsImpl.36	ServicesBaseConfig	todo	module checked: Show Logged On User, List Executives, Quit Connection, Copy Volume (tests); List Services and Show Time as Drongo; volume commands are server commands in Services (FS context in Drongo, not moved)
+ServerCmdsImpl.28	ServicesBaseConfig	todo	module checked: Show Logged On User, List Executives, Quit Connection, Copy Volume (tests); List Services and Show Time as Drongo; volume commands are server commands in Services (FS context in Drongo, not moved)
+ServerCmdsImpl.21	ServicesBaseConfig	todo	module checked: Show Logged On User, List Executives, Quit Connection, Copy Volume (tests); List Services and Show Time as Drongo; volume commands are server commands in Services (FS context in Drongo, not moved)
+ServerCmdsImpl.37	ServicesBaseConfig	todo	module checked: Show Logged On User, List Executives, Quit Connection, Copy Volume (tests); List Services and Show Time as Drongo; volume commands are server commands in Services (FS context in Drongo, not moved)
+ServerCmdsImpl.29	ServicesBaseConfig	todo	module checked: Show Logged On User, List Executives, Quit Connection, Copy Volume (tests); List Services and Show Time as Drongo; volume commands are server commands in Services (FS context in Drongo, not moved)
+ServerCmdsImpl.45	ServicesBaseConfig	todo	module checked: Show Logged On User, List Executives, Quit Connection, Copy Volume (tests); List Services and Show Time as Drongo; volume commands are server commands in Services (FS context in Drongo, not moved)
+ServerCmdsImpl.26	ServicesBaseConfig	todo	module checked: Show Logged On User, List Executives, Quit Connection, Copy Volume (tests); List Services and Show Time as Drongo; volume commands are server commands in Services (FS context in Drongo, not moved)
+ServerCmdsImpl.23	ServicesBaseConfig	todo	module checked: Show Logged On User, List Executives, Quit Connection, Copy Volume (tests); List Services and Show Time as Drongo; volume commands are server commands in Services (FS context in Drongo, not moved)
+ServerCmdsImpl.38	ServicesBaseConfig	todo	module checked: Show Logged On User, List Executives, Quit Connection, Copy Volume (tests); List Services and Show Time as Drongo; volume commands are server commands in Services (FS context in Drongo, not moved)
+ServerCmdsImpl.43	ServicesBaseConfig	todo	module checked: Show Logged On User, List Executives, Quit Connection, Copy Volume (tests); List Services and Show Time as Drongo; volume commands are server commands in Services (FS context in Drongo, not moved)
+ServerCmdsImpl.44	ServicesBaseConfig	todo	module checked: Show Logged On User, List Executives, Quit Connection, Copy Volume (tests); List Services and Show Time as Drongo; volume commands are server commands in Services (FS context in Drongo, not moved)
+ServerCmdsImpl.39	ServicesBaseConfig	todo	module checked: Show Logged On User, List Executives, Quit Connection, Copy Volume (tests); List Services and Show Time as Drongo; volume commands are server commands in Services (FS context in Drongo, not moved)
+ServerCmdsImpl.46	ServicesBaseConfig	todo	module checked: Show Logged On User, List Executives, Quit Connection, Copy Volume (tests); List Services and Show Time as Drongo; volume commands are server commands in Services (FS context in Drongo, not moved)
+ServerCmdsImpl.12	ServicesBaseConfig	todo	module checked: Show Logged On User, List Executives, Quit Connection, Copy Volume (tests); List Services and Show Time as Drongo; volume commands are server commands in Services (FS context in Drongo, not moved)
+ServerCmdsImpl.42	ServicesBaseConfig	todo	module checked: Show Logged On User, List Executives, Quit Connection, Copy Volume (tests); List Services and Show Time as Drongo; volume commands are server commands in Services (FS context in Drongo, not moved)
+ServerCmdsImpl.19	ServicesBaseConfig	todo	module checked: Show Logged On User, List Executives, Quit Connection, Copy Volume (tests); List Services and Show Time as Drongo; volume commands are server commands in Services (FS context in Drongo, not moved)
+ServerCmdsImpl.32	ServicesBaseConfig	todo	module checked: Show Logged On User, List Executives, Quit Connection, Copy Volume (tests); List Services and Show Time as Drongo; volume commands are server commands in Services (FS context in Drongo, not moved)
+ServerCmdsImpl.48	ServicesBaseConfig	todo	module checked: Show Logged On User, List Executives, Quit Connection, Copy Volume (tests); List Services and Show Time as Drongo; volume commands are server commands in Services (FS context in Drongo, not moved)
+ServerCmdsImpl.24	ServicesBaseConfig	todo	module checked: Show Logged On User, List Executives, Quit Connection, Copy Volume (tests); List Services and Show Time as Drongo; volume commands are server commands in Services (FS context in Drongo, not moved)
+ServerCmdsImpl.18	ServicesBaseConfig	todo	module checked: Show Logged On User, List Executives, Quit Connection, Copy Volume (tests); List Services and Show Time as Drongo; volume commands are server commands in Services (FS context in Drongo, not moved)
+ServerCmdsImpl.17	ServicesBaseConfig	todo	module checked: Show Logged On User, List Executives, Quit Connection, Copy Volume (tests); List Services and Show Time as Drongo; volume commands are server commands in Services (FS context in Drongo, not moved)
+ServerCmdsImpl.0	ServicesBaseConfig	todo	module checked: Show Logged On User, List Executives, Quit Connection, Copy Volume (tests); List Services and Show Time as Drongo; volume commands are server commands in Services (FS context in Drongo, not moved)
+ServerCmdsImpl.1	ServicesBaseConfig	todo	module checked: Show Logged On User, List Executives, Quit Connection, Copy Volume (tests); List Services and Show Time as Drongo; volume commands are server commands in Services (FS context in Drongo, not moved)
+ServerCmdsImpl.5	ServicesBaseConfig	todo	module checked: Show Logged On User, List Executives, Quit Connection, Copy Volume (tests); List Services and Show Time as Drongo; volume commands are server commands in Services (FS context in Drongo, not moved)
+ServerCmdsImpl.10	ServicesBaseConfig	todo	module checked: Show Logged On User, List Executives, Quit Connection, Copy Volume (tests); List Services and Show Time as Drongo; volume commands are server commands in Services (FS context in Drongo, not moved)
+ServerCmdsImpl.8	ServicesBaseConfig	todo	module checked: Show Logged On User, List Executives, Quit Connection, Copy Volume (tests); List Services and Show Time as Drongo; volume commands are server commands in Services (FS context in Drongo, not moved)
+ServerCmdsImpl.31	ServicesBaseConfig	todo	module checked: Show Logged On User, List Executives, Quit Connection, Copy Volume (tests); List Services and Show Time as Drongo; volume commands are server commands in Services (FS context in Drongo, not moved)
+ServerCmdsImpl.4	ServicesBaseConfig	todo	module checked: Show Logged On User, List Executives, Quit Connection, Copy Volume (tests); List Services and Show Time as Drongo; volume commands are server commands in Services (FS context in Drongo, not moved)
+ServerCmdsImpl.20	ServicesBaseConfig	todo	module checked: Show Logged On User, List Executives, Quit Connection, Copy Volume (tests); List Services and Show Time as Drongo; volume commands are server commands in Services (FS context in Drongo, not moved)
+ServerCmdsImpl.35	ServicesBaseConfig	todo	module checked: Show Logged On User, List Executives, Quit Connection, Copy Volume (tests); List Services and Show Time as Drongo; volume commands are server commands in Services (FS context in Drongo, not moved)
+ServerCmdsImpl.30	ServicesBaseConfig	todo	module checked: Show Logged On User, List Executives, Quit Connection, Copy Volume (tests); List Services and Show Time as Drongo; volume commands are server commands in Services (FS context in Drongo, not moved)
+ServerCmdsImpl.13	ServicesBaseConfig	todo	module checked: Show Logged On User, List Executives, Quit Connection, Copy Volume (tests); List Services and Show Time as Drongo; volume commands are server commands in Services (FS context in Drongo, not moved)
+ServerCmdsImpl.9	ServicesBaseConfig	todo	module checked: Show Logged On User, List Executives, Quit Connection, Copy Volume (tests); List Services and Show Time as Drongo; volume commands are server commands in Services (FS context in Drongo, not moved)
+SCSCommonImpl.2	ServicesBaseConfig	todo	module n/a: formats a message with arguments onto the terminal
+SCSCommonImpl.1	ServicesBaseConfig	todo	module n/a: formats a message with arguments onto the terminal
+SCSCommonImpl.6	ServicesBaseConfig	todo	module n/a: formats a message with arguments onto the terminal
+SCSCommonImpl.4	ServicesBaseConfig	todo	module n/a: formats a message with arguments onto the terminal
+SCSCommonImpl.5	ServicesBaseConfig	todo	module n/a: formats a message with arguments onto the terminal
+SCSCommonImpl.3	ServicesBaseConfig	todo	module n/a: formats a message with arguments onto the terminal
+SCSCommonImpl.0	ServicesBaseConfig	todo	module n/a: formats a message with arguments onto the terminal
+NSServiceImpl.7	ServicesBaseConfig	todo	module n/a: the list of service descriptors (names, acronyms) the commands choose from
+NSServiceImpl.6	ServicesBaseConfig	todo	module n/a: the list of service descriptors (names, acronyms) the commands choose from
+NSServiceImpl.5	ServicesBaseConfig	todo	module n/a: the list of service descriptors (names, acronyms) the commands choose from
+NSServiceImpl.2	ServicesBaseConfig	todo	module n/a: the list of service descriptors (names, acronyms) the commands choose from
+NSServiceImpl.8	ServicesBaseConfig	todo	module n/a: the list of service descriptors (names, acronyms) the commands choose from
+NSServiceImpl.9	ServicesBaseConfig	todo	module n/a: the list of service descriptors (names, acronyms) the commands choose from
+NSServiceImpl.4	ServicesBaseConfig	todo	module n/a: the list of service descriptors (names, acronyms) the commands choose from
+NSServiceImpl.3	ServicesBaseConfig	todo	module n/a: the list of service descriptors (names, acronyms) the commands choose from
+NSServiceImpl.1	ServicesBaseConfig	todo	module n/a: the list of service descriptors (names, acronyms) the commands choose from
+NSServiceImpl.0	ServicesBaseConfig	todo	module n/a: the list of service descriptors (names, acronyms) the commands choose from
+NSFileSupportAImpl.19	ServicesBaseConfig	todo	module checked: Scavenge: Select Volume, Normal scavenge? (Y), options lines, Confirm (Y)
+NSFileSupportAImpl.3	ServicesBaseConfig	todo	module checked: Scavenge: Select Volume, Normal scavenge? (Y), options lines, Confirm (Y)
+NSFileSupportAImpl.12	ServicesBaseConfig	todo	module checked: Scavenge: Select Volume, Normal scavenge? (Y), options lines, Confirm (Y)
+NSFileSupportAImpl.1	ServicesBaseConfig	todo	module checked: Scavenge: Select Volume, Normal scavenge? (Y), options lines, Confirm (Y)
+NSFileSupportAImpl.6	ServicesBaseConfig	todo	module checked: Scavenge: Select Volume, Normal scavenge? (Y), options lines, Confirm (Y)
+NSFileSupportAImpl.10	ServicesBaseConfig	todo	module checked: Scavenge: Select Volume, Normal scavenge? (Y), options lines, Confirm (Y)
+NSFileSupportAImpl.13	ServicesBaseConfig	todo	module checked: Scavenge: Select Volume, Normal scavenge? (Y), options lines, Confirm (Y)
+NSFileSupportAImpl.20	ServicesBaseConfig	todo	module checked: Scavenge: Select Volume, Normal scavenge? (Y), options lines, Confirm (Y)
+NSFileSupportAImpl.24	ServicesBaseConfig	todo	module checked: Scavenge: Select Volume, Normal scavenge? (Y), options lines, Confirm (Y)
+NSFileSupportAImpl.15	ServicesBaseConfig	todo	module checked: Scavenge: Select Volume, Normal scavenge? (Y), options lines, Confirm (Y)
+NSFileSupportAImpl.23	ServicesBaseConfig	todo	module checked: Scavenge: Select Volume, Normal scavenge? (Y), options lines, Confirm (Y)
+NSFileSupportAImpl.18	ServicesBaseConfig	todo	module checked: Scavenge: Select Volume, Normal scavenge? (Y), options lines, Confirm (Y)
+NSFileSupportAImpl.4	ServicesBaseConfig	todo	module checked: Scavenge: Select Volume, Normal scavenge? (Y), options lines, Confirm (Y)
+NSFileSupportAImpl.14	ServicesBaseConfig	todo	module checked: Scavenge: Select Volume, Normal scavenge? (Y), options lines, Confirm (Y)
+NSFileSupportAImpl.16	ServicesBaseConfig	todo	module checked: Scavenge: Select Volume, Normal scavenge? (Y), options lines, Confirm (Y)
+NSFileSupportAImpl.7	ServicesBaseConfig	todo	module checked: Scavenge: Select Volume, Normal scavenge? (Y), options lines, Confirm (Y)
+NSFileSupportAImpl.2	ServicesBaseConfig	todo	module checked: Scavenge: Select Volume, Normal scavenge? (Y), options lines, Confirm (Y)
+NSFileSupportAImpl.11	ServicesBaseConfig	todo	module checked: Scavenge: Select Volume, Normal scavenge? (Y), options lines, Confirm (Y)
+NSFileSupportAImpl.17	ServicesBaseConfig	todo	module checked: Scavenge: Select Volume, Normal scavenge? (Y), options lines, Confirm (Y)
+NSFileSupportAImpl.5	ServicesBaseConfig	todo	module checked: Scavenge: Select Volume, Normal scavenge? (Y), options lines, Confirm (Y)
+NSFileSupportAImpl.8	ServicesBaseConfig	todo	module checked: Scavenge: Select Volume, Normal scavenge? (Y), options lines, Confirm (Y)
+NSFileSupportAImpl.21	ServicesBaseConfig	todo	module checked: Scavenge: Select Volume, Normal scavenge? (Y), options lines, Confirm (Y)
+NSFileSupportAImpl.22	ServicesBaseConfig	todo	module checked: Scavenge: Select Volume, Normal scavenge? (Y), options lines, Confirm (Y)
+NSFileSupportAImpl.9	ServicesBaseConfig	todo	module checked: Scavenge: Select Volume, Normal scavenge? (Y), options lines, Confirm (Y)
+NSFileSupportAImpl.25	ServicesBaseConfig	todo	module checked: Scavenge: Select Volume, Normal scavenge? (Y), options lines, Confirm (Y)
+NSFileSupportAImpl.0	ServicesBaseConfig	todo	module checked: Scavenge: Select Volume, Normal scavenge? (Y), options lines, Confirm (Y)
+NSFileSupportBImpl.16	ServicesBaseConfig	todo	module checked: Show Scavenger Log: Select Scavenger Log, End of log.
+NSFileSupportBImpl.6	ServicesBaseConfig	todo	module checked: Show Scavenger Log: Select Scavenger Log, End of log.
+NSFileSupportBImpl.22	ServicesBaseConfig	todo	module checked: Show Scavenger Log: Select Scavenger Log, End of log.
+NSFileSupportBImpl.17	ServicesBaseConfig	todo	module checked: Show Scavenger Log: Select Scavenger Log, End of log.
+NSFileSupportBImpl.23	ServicesBaseConfig	todo	module checked: Show Scavenger Log: Select Scavenger Log, End of log.
+NSFileSupportBImpl.18	ServicesBaseConfig	todo	module checked: Show Scavenger Log: Select Scavenger Log, End of log.
+NSFileSupportBImpl.20	ServicesBaseConfig	todo	module checked: Show Scavenger Log: Select Scavenger Log, End of log.
+NSFileSupportBImpl.21	ServicesBaseConfig	todo	module checked: Show Scavenger Log: Select Scavenger Log, End of log.
+NSFileSupportBImpl.24	ServicesBaseConfig	todo	module checked: Show Scavenger Log: Select Scavenger Log, End of log.
+NSFileSupportBImpl.12	ServicesBaseConfig	todo	module checked: Show Scavenger Log: Select Scavenger Log, End of log.
+NSFileSupportBImpl.9	ServicesBaseConfig	todo	module checked: Show Scavenger Log: Select Scavenger Log, End of log.
+NSFileSupportBImpl.7	ServicesBaseConfig	todo	module checked: Show Scavenger Log: Select Scavenger Log, End of log.
+NSFileSupportBImpl.14	ServicesBaseConfig	todo	module checked: Show Scavenger Log: Select Scavenger Log, End of log.
+NSFileSupportBImpl.4	ServicesBaseConfig	todo	module checked: Show Scavenger Log: Select Scavenger Log, End of log.
+NSFileSupportBImpl.11	ServicesBaseConfig	todo	module checked: Show Scavenger Log: Select Scavenger Log, End of log.
+NSFileSupportBImpl.8	ServicesBaseConfig	todo	module checked: Show Scavenger Log: Select Scavenger Log, End of log.
+NSFileSupportBImpl.15	ServicesBaseConfig	todo	module checked: Show Scavenger Log: Select Scavenger Log, End of log.
+NSFileSupportBImpl.19	ServicesBaseConfig	todo	module checked: Show Scavenger Log: Select Scavenger Log, End of log.
+NSFileSupportBImpl.1	ServicesBaseConfig	todo	module checked: Show Scavenger Log: Select Scavenger Log, End of log.
+NSFileSupportBImpl.5	ServicesBaseConfig	todo	module checked: Show Scavenger Log: Select Scavenger Log, End of log.
+NSFileSupportBImpl.3	ServicesBaseConfig	todo	module checked: Show Scavenger Log: Select Scavenger Log, End of log.
+NSFileSupportBImpl.13	ServicesBaseConfig	todo	module checked: Show Scavenger Log: Select Scavenger Log, End of log.
+NSFileSupportBImpl.2	ServicesBaseConfig	todo	module checked: Show Scavenger Log: Select Scavenger Log, End of log.
+NSFileSupportBImpl.10	ServicesBaseConfig	todo	module checked: Show Scavenger Log: Select Scavenger Log, End of log.
+NSFileSupportBImpl.0	ServicesBaseConfig	todo	module checked: Show Scavenger Log: Select Scavenger Log, End of log.
+ScavengerLogMessagesImpl.0	ServicesBaseConfig	todo	module read: scavenger log texts: Error 1-38 numbering and words as Drongo's log
+ScavengerLogMessagesImpl.1	ServicesBaseConfig	todo	module read: scavenger log texts: Error 1-38 numbering and words as Drongo's log
+ScavengerLogMessagesImpl.2	ServicesBaseConfig	todo	module read: scavenger log texts: Error 1-38 numbering and words as Drongo's log
+SCSFileMgmtImpl.4	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.27	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.49	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.31	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.66	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.58	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.59	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.28	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.52	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.36	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.54	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.25	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.56	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.38	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.72	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.30	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.69	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.21	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.73	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.74	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.33	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.71	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.22	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.48	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.45	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.39	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.53	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.32	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.55	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.24	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.42	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.50	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.40	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.51	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.44	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.63	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.6	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.16	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.46	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.13	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.15	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.35	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.14	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.34	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.2	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.1	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.23	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.19	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.7	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.37	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.3	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.9	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.8	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.61	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.62	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.10	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.64	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.65	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.75	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.67	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.68	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.41	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.43	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.47	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.57	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.20	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.70	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.5	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.17	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.11	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.60	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.12	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.76	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.26	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.0	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.18	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+SCSFileMgmtImpl.29	ServicesBaseConfig	todo	module read: List/Delete/Show/Run Files and remote directory commands: every text in Drongo (src/exec/remote.rs)
+NSExecMessagesAImpl.0	ServicesBaseConfig	todo	module read: message tables SCS File Mgmt, ServerCmdsImpl, UserProfile Editor decoded and compared (COVERAGE: Message texts)
+NSExecMessagesAImpl.2	ServicesBaseConfig	todo	module read: message tables SCS File Mgmt, ServerCmdsImpl, UserProfile Editor decoded and compared (COVERAGE: Message texts)
+NSExecMessagesAImpl.1	ServicesBaseConfig	todo	module read: message tables SCS File Mgmt, ServerCmdsImpl, UserProfile Editor decoded and compared (COVERAGE: Message texts)
+NSExecMessagesAImpl.4	ServicesBaseConfig	todo	module read: message tables SCS File Mgmt, ServerCmdsImpl, UserProfile Editor decoded and compared (COVERAGE: Message texts)
+NSExecMessagesAImpl.3	ServicesBaseConfig	todo	module read: message tables SCS File Mgmt, ServerCmdsImpl, UserProfile Editor decoded and compared (COVERAGE: Message texts)
+NSExecMessagesBImpl.0	ServicesBaseConfig	todo	module read: message tables NSExecAImpl, NSExecCommon decoded and compared
+NSExecMessagesBImpl.2	ServicesBaseConfig	todo	module read: message tables NSExecAImpl, NSExecCommon decoded and compared
+NSExecMessagesBImpl.1	ServicesBaseConfig	todo	module read: message tables NSExecAImpl, NSExecCommon decoded and compared
+NSExecMessagesBImpl.4	ServicesBaseConfig	todo	module read: message tables NSExecAImpl, NSExecCommon decoded and compared
+NSExecMessagesBImpl.3	ServicesBaseConfig	todo	module read: message tables NSExecAImpl, NSExecCommon decoded and compared
+UserProfileNSExecEditorImpl.12	ServicesBaseConfig	todo	module read: Show/Change Profile: Section to be shown/changed, Entry to be changed, Values to be removed, No sections defined; Drongo loops the same way
+UserProfileNSExecEditorImpl.5	ServicesBaseConfig	todo	module read: Show/Change Profile: Section to be shown/changed, Entry to be changed, Values to be removed, No sections defined; Drongo loops the same way
+UserProfileNSExecEditorImpl.7	ServicesBaseConfig	todo	module read: Show/Change Profile: Section to be shown/changed, Entry to be changed, Values to be removed, No sections defined; Drongo loops the same way
+UserProfileNSExecEditorImpl.33	ServicesBaseConfig	todo	module read: Show/Change Profile: Section to be shown/changed, Entry to be changed, Values to be removed, No sections defined; Drongo loops the same way
+UserProfileNSExecEditorImpl.11	ServicesBaseConfig	todo	module read: Show/Change Profile: Section to be shown/changed, Entry to be changed, Values to be removed, No sections defined; Drongo loops the same way
+UserProfileNSExecEditorImpl.36	ServicesBaseConfig	todo	module read: Show/Change Profile: Section to be shown/changed, Entry to be changed, Values to be removed, No sections defined; Drongo loops the same way
+UserProfileNSExecEditorImpl.43	ServicesBaseConfig	todo	module read: Show/Change Profile: Section to be shown/changed, Entry to be changed, Values to be removed, No sections defined; Drongo loops the same way
+UserProfileNSExecEditorImpl.29	ServicesBaseConfig	todo	module read: Show/Change Profile: Section to be shown/changed, Entry to be changed, Values to be removed, No sections defined; Drongo loops the same way
+UserProfileNSExecEditorImpl.31	ServicesBaseConfig	todo	module read: Show/Change Profile: Section to be shown/changed, Entry to be changed, Values to be removed, No sections defined; Drongo loops the same way
+UserProfileNSExecEditorImpl.3	ServicesBaseConfig	todo	module read: Show/Change Profile: Section to be shown/changed, Entry to be changed, Values to be removed, No sections defined; Drongo loops the same way
+UserProfileNSExecEditorImpl.24	ServicesBaseConfig	todo	module read: Show/Change Profile: Section to be shown/changed, Entry to be changed, Values to be removed, No sections defined; Drongo loops the same way
+UserProfileNSExecEditorImpl.2	ServicesBaseConfig	todo	module read: Show/Change Profile: Section to be shown/changed, Entry to be changed, Values to be removed, No sections defined; Drongo loops the same way
+UserProfileNSExecEditorImpl.15	ServicesBaseConfig	todo	module read: Show/Change Profile: Section to be shown/changed, Entry to be changed, Values to be removed, No sections defined; Drongo loops the same way
+UserProfileNSExecEditorImpl.35	ServicesBaseConfig	todo	module read: Show/Change Profile: Section to be shown/changed, Entry to be changed, Values to be removed, No sections defined; Drongo loops the same way
+UserProfileNSExecEditorImpl.9	ServicesBaseConfig	todo	module read: Show/Change Profile: Section to be shown/changed, Entry to be changed, Values to be removed, No sections defined; Drongo loops the same way
+UserProfileNSExecEditorImpl.40	ServicesBaseConfig	todo	module read: Show/Change Profile: Section to be shown/changed, Entry to be changed, Values to be removed, No sections defined; Drongo loops the same way
+UserProfileNSExecEditorImpl.16	ServicesBaseConfig	todo	module read: Show/Change Profile: Section to be shown/changed, Entry to be changed, Values to be removed, No sections defined; Drongo loops the same way
+UserProfileNSExecEditorImpl.13	ServicesBaseConfig	todo	module read: Show/Change Profile: Section to be shown/changed, Entry to be changed, Values to be removed, No sections defined; Drongo loops the same way
+UserProfileNSExecEditorImpl.32	ServicesBaseConfig	todo	module read: Show/Change Profile: Section to be shown/changed, Entry to be changed, Values to be removed, No sections defined; Drongo loops the same way
+UserProfileNSExecEditorImpl.1	ServicesBaseConfig	todo	module read: Show/Change Profile: Section to be shown/changed, Entry to be changed, Values to be removed, No sections defined; Drongo loops the same way
+UserProfileNSExecEditorImpl.23	ServicesBaseConfig	todo	module read: Show/Change Profile: Section to be shown/changed, Entry to be changed, Values to be removed, No sections defined; Drongo loops the same way
+UserProfileNSExecEditorImpl.10	ServicesBaseConfig	todo	module read: Show/Change Profile: Section to be shown/changed, Entry to be changed, Values to be removed, No sections defined; Drongo loops the same way
+UserProfileNSExecEditorImpl.22	ServicesBaseConfig	todo	module read: Show/Change Profile: Section to be shown/changed, Entry to be changed, Values to be removed, No sections defined; Drongo loops the same way
+UserProfileNSExecEditorImpl.47	ServicesBaseConfig	todo	module read: Show/Change Profile: Section to be shown/changed, Entry to be changed, Values to be removed, No sections defined; Drongo loops the same way
+UserProfileNSExecEditorImpl.19	ServicesBaseConfig	todo	module read: Show/Change Profile: Section to be shown/changed, Entry to be changed, Values to be removed, No sections defined; Drongo loops the same way
+UserProfileNSExecEditorImpl.34	ServicesBaseConfig	todo	module read: Show/Change Profile: Section to be shown/changed, Entry to be changed, Values to be removed, No sections defined; Drongo loops the same way
+UserProfileNSExecEditorImpl.30	ServicesBaseConfig	todo	module read: Show/Change Profile: Section to be shown/changed, Entry to be changed, Values to be removed, No sections defined; Drongo loops the same way
+UserProfileNSExecEditorImpl.14	ServicesBaseConfig	todo	module read: Show/Change Profile: Section to be shown/changed, Entry to be changed, Values to be removed, No sections defined; Drongo loops the same way
+UserProfileNSExecEditorImpl.48	ServicesBaseConfig	todo	module read: Show/Change Profile: Section to be shown/changed, Entry to be changed, Values to be removed, No sections defined; Drongo loops the same way
+UserProfileNSExecEditorImpl.38	ServicesBaseConfig	todo	module read: Show/Change Profile: Section to be shown/changed, Entry to be changed, Values to be removed, No sections defined; Drongo loops the same way
+UserProfileNSExecEditorImpl.39	ServicesBaseConfig	todo	module read: Show/Change Profile: Section to be shown/changed, Entry to be changed, Values to be removed, No sections defined; Drongo loops the same way
+UserProfileNSExecEditorImpl.46	ServicesBaseConfig	todo	module read: Show/Change Profile: Section to be shown/changed, Entry to be changed, Values to be removed, No sections defined; Drongo loops the same way
+UserProfileNSExecEditorImpl.6	ServicesBaseConfig	todo	module read: Show/Change Profile: Section to be shown/changed, Entry to be changed, Values to be removed, No sections defined; Drongo loops the same way
+UserProfileNSExecEditorImpl.4	ServicesBaseConfig	todo	module read: Show/Change Profile: Section to be shown/changed, Entry to be changed, Values to be removed, No sections defined; Drongo loops the same way
+UserProfileNSExecEditorImpl.27	ServicesBaseConfig	todo	module read: Show/Change Profile: Section to be shown/changed, Entry to be changed, Values to be removed, No sections defined; Drongo loops the same way
+UserProfileNSExecEditorImpl.42	ServicesBaseConfig	todo	module read: Show/Change Profile: Section to be shown/changed, Entry to be changed, Values to be removed, No sections defined; Drongo loops the same way
+UserProfileNSExecEditorImpl.21	ServicesBaseConfig	todo	module read: Show/Change Profile: Section to be shown/changed, Entry to be changed, Values to be removed, No sections defined; Drongo loops the same way
+UserProfileNSExecEditorImpl.49	ServicesBaseConfig	todo	module read: Show/Change Profile: Section to be shown/changed, Entry to be changed, Values to be removed, No sections defined; Drongo loops the same way
+UserProfileNSExecEditorImpl.25	ServicesBaseConfig	todo	module read: Show/Change Profile: Section to be shown/changed, Entry to be changed, Values to be removed, No sections defined; Drongo loops the same way
+UserProfileNSExecEditorImpl.37	ServicesBaseConfig	todo	module read: Show/Change Profile: Section to be shown/changed, Entry to be changed, Values to be removed, No sections defined; Drongo loops the same way
+UserProfileNSExecEditorImpl.8	ServicesBaseConfig	todo	module read: Show/Change Profile: Section to be shown/changed, Entry to be changed, Values to be removed, No sections defined; Drongo loops the same way
+UserProfileNSExecEditorImpl.41	ServicesBaseConfig	todo	module read: Show/Change Profile: Section to be shown/changed, Entry to be changed, Values to be removed, No sections defined; Drongo loops the same way
+UserProfileNSExecEditorImpl.18	ServicesBaseConfig	todo	module read: Show/Change Profile: Section to be shown/changed, Entry to be changed, Values to be removed, No sections defined; Drongo loops the same way
+UserProfileNSExecEditorImpl.20	ServicesBaseConfig	todo	module read: Show/Change Profile: Section to be shown/changed, Entry to be changed, Values to be removed, No sections defined; Drongo loops the same way
+UserProfileNSExecEditorImpl.44	ServicesBaseConfig	todo	module read: Show/Change Profile: Section to be shown/changed, Entry to be changed, Values to be removed, No sections defined; Drongo loops the same way
+UserProfileNSExecEditorImpl.45	ServicesBaseConfig	todo	module read: Show/Change Profile: Section to be shown/changed, Entry to be changed, Values to be removed, No sections defined; Drongo loops the same way
+UserProfileNSExecEditorImpl.0	ServicesBaseConfig	todo	module read: Show/Change Profile: Section to be shown/changed, Entry to be changed, Values to be removed, No sections defined; Drongo loops the same way
+UserProfileNSExecEditorImpl.26	ServicesBaseConfig	todo	module read: Show/Change Profile: Section to be shown/changed, Entry to be changed, Values to be removed, No sections defined; Drongo loops the same way
+UserProfileNSExecEditorImpl.28	ServicesBaseConfig	todo	module read: Show/Change Profile: Section to be shown/changed, Entry to be changed, Values to be removed, No sections defined; Drongo loops the same way
+UserProfileNSExecEditorImpl.17	ServicesBaseConfig	todo	module read: Show/Change Profile: Section to be shown/changed, Entry to be changed, Values to be removed, No sections defined; Drongo loops the same way
+Phase2ServerNotifier.1	ServicesBaseConfig	todo	module n/a: tells NSExecAImpl that startup phase 2 began
+Phase2ServerNotifier.0	ServicesBaseConfig	todo	module n/a: tells NSExecAImpl that startup phase 2 began

@@ -1,0 +1,790 @@
+# function	copies	status	note
+SCMessageFileImpl.getnetworkid	sds14,sds12~	todo	module n/a: loads the external SC messages file
+SCMessageFileImpl.setnetworkid	sds14,sds12~	todo	module n/a: loads the external SC messages file
+SCMessageFileImpl.activateinr	sds14,sds12~	todo	module n/a: loads the external SC messages file
+SCMessageFileImpl.str_to_bin	sds14,sds12~	todo	module n/a: loads the external SC messages file
+SCMessageFileImpl.hex_digit	sds14,sds12~	todo	module n/a: loads the external SC messages file
+SCMessageFileImpl.hex_val	sds14,sds12~	todo	module n/a: loads the external SC messages file
+SCMessageFileImpl.a2i	sds14	todo	module n/a: loads the external SC messages file
+SCMessageFileImpl.SCMessageFileImpl	sds14,sds12~	todo	module n/a: loads the external SC messages file
+SCMessageFileImpl.DeleteMessages	sds14,sds12	todo	module n/a: loads the external SC messages file
+SCMessageFileImpl.GetMessageHandle	sds14,sds12~	todo	module n/a: loads the external SC messages file
+SCMessageFileImpl.Init	sds14,sds12~	todo	module n/a: loads the external SC messages file
+SCDataImpl.SCDataImpl	sds14,sds12~	todo	module read: genesis flag file and network number (Drongo: Server Name set)
+SCDataImpl.GetGenesisFlag	sds14	todo	module read: genesis flag file and network number (Drongo: Server Name set)
+SCDataImpl.GetNetworkNumber	sds14	todo	module read: genesis flag file and network number (Drongo: Server Name set)
+SCDataImpl.GetNetNum	sds14	todo	module read: genesis flag file and network number (Drongo: Server Name set)
+SCDataImpl.SetGenesisFlag	sds14	todo	module read: genesis flag file and network number (Drongo: Server Name set)
+SCDataImpl.SetNetworkNumber	sds14	todo	module read: genesis flag file and network number (Drongo: Server Name set)
+SCDataImpl.GetEnv	sds14	todo	module read: genesis flag file and network number (Drongo: Server Name set)
+SCDataImpl.GetGenesisFileName	sds14	todo	module read: genesis flag file and network number (Drongo: Server Name set)
+SCImpl.SCImpl	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.AnnounceServerCommands	sds14	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.StatusProc	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.InitializeServer	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.RegisterServer	sds14	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.FreeProfileData	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.ReadServerProfile	sds14	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.GetProfileNameEntry	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.GetProfileDescEntry	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.GetProfileServerKey	sds14	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.GetProfileNetNum	sds14	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.ServerInitProc	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.ServerReInitProc	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.ServerInitProcX	sds14	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.Genesis	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.GetLocalNetNum	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.StoreServerProfile	sds14	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.ChangeServerProfile	sds14	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.ClientProc	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.DisableUser	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.EnableUser	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.IsUserAnSA	sds14	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.ShowLog	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.proc	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.ListServices	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.ListClient	sds14	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.ListExecutives	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.ListProc	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.ShowProgress	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.ShowServerProfile	sds14	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.ShowUser	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.GetMaxExecutives	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.GetTimeoutValue	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.GetWorkingDirectory	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.LogFileSizeProc	sds14	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.NetNumProc	sds14,sds12	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.RemExeProc	sds14,sds12	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.TimeoutProc	sds14,sds12	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.SerDesProc	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.SerNamProc	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.DescVerify	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.NameVerify	sds14	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.DisableHelpProc	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.EnableHelpProc	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.ShowUserHelpProc	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.ChangeProfileHelpProc	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.ShowProfileHelpProc	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.ShowLogHelpProc	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.ListExecutivesHelpProc	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.ListServicesHelpProc	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.IsUserDisabled	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.InSAMode	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.IsUserLoggedOn	sds14,sds12	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.ScanChSets	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.GetChSets	sds14	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.ScanValue	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.AnalyzeCom	sds14	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.AnalyzeInt	sds14	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.ExpandChsets	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.StripST	sds14	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.FreeChSets	sds14,sds12~	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.CheckSpaceInName	sds14	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+StartTimeoutCacheImpl.StartTimeoutCacheImpl	sds14,sds12~	todo	module n/a: SendMsg connection cache timer
+TextIOImpl.TextIOImpl	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
+TextIOImpl.LengthHint	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
+TextIOImpl.ApplyStatus	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
+TextIOImpl.GetChoice	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
+TextIOImpl.GetChoices	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
+TextIOImpl.GetDate	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
+TextIOImpl.GetDateAndTime	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
+TextIOImpl.GetHostNumber	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
+TextIOImpl.GetInteger	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
+TextIOImpl.GetNetworkNumber	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
+TextIOImpl.GetPathName	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
+TextIOImpl.GetReal	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
+TextIOImpl.GetText	sds14	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
+TextIOImpl.GetTime	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
+TextIOImpl.GetXName	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
+TextIOImpl.GetYesNo	sds14	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
+TextIOImpl.ReadOnly	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
+TextIOImpl.PutMessage	sds14	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
+TextIOImpl.PutTextMessage	sds14	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
+TextIOImpl.PutLogMessage	sds14	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
+TextIOImpl.BroadcastMessage	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
+TextIOImpl.NoMoreInput	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
+TextIOImpl.AbortCommand	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
+TextIOImpl.DisplayLogWindow	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
+TextIOImpl.MyDestroyProc	sds14,sds12	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
+TextIOImpl.MakeWindow	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
+TextIOImpl.LogWindowFull	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
+TextIOImpl.SetClearBouncingKbdProc	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
+TextIOImpl.DummyGreeterProc	sds14,sds12	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
+TextIOImpl.ErrMsgInBooting	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
+TextIOImpl.CheckExecOnLocal	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
+TextIOImpl.EnumProc	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
+TextIOImpl.GetKeep	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
+TextIOImpl.Init	sds14,sds12~	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
+SelfRegImpl.SelfRegImpl	sds14,sds12~	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.RegisterInitProc	sds14,sds12~	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.GetRegisteredCHSName	sds14,sds12~	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.SetRegisteredCHSName	sds14,sds12~	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.AddCHEntry	sds14	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.DeleteCHEntry	sds14,sds12~	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.FillInEntry	sds14	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.FreeEntry	sds14,sds12~	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.UpdateCHEntry	sds14	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.ClearCHEntry	sds14	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.CHEntryStatus	sds14	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.FreeData	sds14	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.ComparePL	sds14	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.InList	sds14	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.LookupAddresses	sds14	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.FreeData#2	sds14	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.UpdateCH	sds14,sds12~	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.AddDescription	sds14,sds12~	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.AddMyAddressList	sds14	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.AddMyAuthLevels	sds14,sds12~	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.AddSalientServer	sds14,sds12~	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.UpdateKey	sds14,sds12~	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.ClearCH	sds14	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+NSDeviceImpl.NSDeviceImpl	sds14,sds12	todo	module read: form device interface behind program 1420
+NSDeviceImpl.Connect	sds14,sds12~	todo	module read: form device interface behind program 1420
+NSDeviceImpl.Create	sds14	todo	module read: form device interface behind program 1420
+NSDeviceImpl.RegisterService	sds14	todo	module read: form device interface behind program 1420
+NSDeviceImpl.GetCommands	sds14,sds12~	todo	module read: form device interface behind program 1420
+NSDeviceImpl.Destroy	sds14,sds12~	todo	module read: form device interface behind program 1420
+NSDeviceImpl.ExecuteCommand	sds14,sds12~	todo	module read: form device interface behind program 1420
+NSDeviceImpl.ReturnSpecialResult	sds14	todo	module read: form device interface behind program 1420
+NSDeviceImpl.SpecialItemChanged	sds14	todo	module read: form device interface behind program 1420
+NSDeviceImpl.ReturnResults	sds14,sds12~	todo	module read: form device interface behind program 1420
+NSDeviceImpl.GetVisibilities	sds14,sds12~	todo	module read: form device interface behind program 1420
+NSDeviceImpl.Verify	sds14,sds12~	todo	module read: form device interface behind program 1420
+NSDeviceImpl.CancelCommand	sds14,sds12~	todo	module read: form device interface behind program 1420
+NSDeviceImpl.GetServices	sds14,sds12~	todo	module read: form device interface behind program 1420
+NSDeviceImpl.GetClients	sds14	todo	module read: form device interface behind program 1420
+NSDeviceTableImpl.NSDeviceTableImpl	sds14,sds12~	todo	module read: device table (client id, address, start time, user)
+NSDeviceTableImpl.Connect	sds14	todo	module read: device table (client id, address, start time, user)
+NSDeviceTableImpl.Create	sds14,sds12~	todo	module read: device table (client id, address, start time, user)
+NSDeviceTableImpl.RegisterService	sds14,sds12~	todo	module read: device table (client id, address, start time, user)
+NSDeviceTableImpl.DeviceCancel	sds14,sds12~	todo	module read: device table (client id, address, start time, user)
+NSDeviceTableImpl.FreeHandle	sds14,sds12~	todo	module read: device table (client id, address, start time, user)
+NSDeviceTableImpl.CheckForAborts	sds14,sds12~	todo	module read: device table (client id, address, start time, user)
+NSDeviceTableImpl.GetClientID	sds14,sds12~	todo	module read: device table (client id, address, start time, user)
+NSDeviceTableImpl.GetNetworkAddress	sds14,sds12~	todo	module read: device table (client id, address, start time, user)
+NSDeviceTableImpl.GetStartTime	sds14,sds12~	todo	module read: device table (client id, address, start time, user)
+NSDeviceTableImpl.GetUserIdentity	sds14,sds12~	todo	module read: device table (client id, address, start time, user)
+NSDeviceTableImpl.GetUserName	sds14,sds12~	todo	module read: device table (client id, address, start time, user)
+NSDeviceTableImpl.GetVersionNumber	sds14	todo	module read: device table (client id, address, start time, user)
+NSDeviceTableImpl.GetEnabled	sds14,sds12~	todo	module read: device table (client id, address, start time, user)
+NSDeviceTableImpl.GetFileSession	sds14,sds12~	todo	module read: device table (client id, address, start time, user)
+NSDeviceTableImpl.SetEnabledAndFS	sds14,sds12~	todo	module read: device table (client id, address, start time, user)
+NSDeviceTableImpl.GetContext	sds14,sds12~	todo	module read: device table (client id, address, start time, user)
+NSDeviceTableImpl.SetContextAndHandler	sds14,sds12~	todo	module read: device table (client id, address, start time, user)
+NSDeviceTableImpl.GetTermHandler	sds14,sds12~	todo	module read: device table (client id, address, start time, user)
+NSDeviceTableImpl.BroadcastAll	sds14	todo	module read: device table (client id, address, start time, user)
+NSDeviceTableImpl.MarkCommandsChanged	sds14	todo	module read: device table (client id, address, start time, user)
+NSDeviceTableImpl.UnmarkCommandsChanged	sds14,sds12~	todo	module read: device table (client id, address, start time, user)
+NSDeviceTableImpl.ListExecutives	sds14	todo	module read: device table (client id, address, start time, user)
+NSDeviceTableImpl.GetStatusProc	sds14,sds12~	todo	module read: device table (client id, address, start time, user)
+NSDeviceTableImpl.GetDevice	sds14,sds12~	todo	module read: device table (client id, address, start time, user)
+NSDeviceTableImpl.GetDeviceInternal	sds14	todo	module read: device table (client id, address, start time, user)
+NSDeviceTableImpl.GetHandle	sds14	todo	module read: device table (client id, address, start time, user)
+NSDeviceTableImpl.InitServerStructures	sds14	todo	module read: device table (client id, address, start time, user)
+NSDeviceObjectImpl.NSDeviceObjectImpl	sds14,sds12~	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.AddItemToForm	sds14	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.NoMoreInput	sds14,sds12~	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.Execute	sds14	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.ManageCallback	sds14,sds12~	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.StartUpSimulator	sds14,sds12~	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.NotifyCommandDone	sds14,sds12~	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.NotifyCommandDoneInternal	sds14,sds12~	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.ReturnSpecialResult	sds14	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.SpecialChanged	sds14	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.Simulator	sds14	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.ProcessResults	sds14	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.VerifyResults	sds14	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.IsCommandDone	sds14,sds12~	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.CancelCommandClient	sds14,sds12~	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.DeviceCancel	sds14,sds12~	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.Cleanup	sds14,sds12	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.ResetVariables	sds14,sds12~	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.ResetVariablesInternal	sds14,sds12~	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.ClearForm	sds14,sds12~	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.ClearFormInternal	sds14,sds12~	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.ClearData	sds14,sds12~	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.ClearDataInternal	sds14	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.GetInUse	sds14,sds12~	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.SetInUse	sds14,sds12~	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.GetClientID	sds14,sds12~	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.SetClientID	sds14,sds12~	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.GetDeviceType	sds14	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.SetDeviceType	sds14	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.GetVersion	sds14	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.SetVersion	sds14	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.GetRemoteAddress	sds14,sds12~	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.SetRemoteAddress	sds14,sds12~	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.GetStartTime	sds14,sds12~	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.SetStartTime	sds14,sds12~	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.GetTimeout	sds14,sds12~	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.SetTimeout	sds14,sds12~	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.GetUserIdentity	sds14,sds12~	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.SetUserIdentity	sds14,sds12~	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.SetCommandsChanged	sds14,sds12~	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.ResetCommandsChanged	sds14,sds12~	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.GetUserName	sds14,sds12~	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.SetUserName	sds14,sds12~	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.GetTermHandler	sds14,sds12~	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.SetTermHandler	sds14,sds12~	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.GetContext	sds14,sds12~	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.SetContext	sds14,sds12~	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.GetEnabled	sds14,sds12~	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.GetFileSession	sds14,sds12~	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.SetEnabledAndFS	sds14,sds12~	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.GetCancelled	sds14,sds12~	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.SetCancelled	sds14,sds12~	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.GetSpecialBeenChanged	sds14,sds12~	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.SetLengthHint	sds14,sds12~	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.GetApplyStatus	sds14,sds12~	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.ResetDevice	sds14	todo	module read: form device objects and the TTY simulator
+NSExecImpl.NSExecImpl	sds14,sds12	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
+NSExecImpl.AssignClientID	sds14,sds12~	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
+NSExecImpl.CreateClient	sds14,sds12~	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
+NSExecImpl.GetClientID	sds14,sds12~	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
+NSExecImpl.GetClientVersionNumber	sds14	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
+NSExecImpl.DestroyClient	sds14,sds12~	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
+NSExecImpl.EnumerateClients	sds14,sds12~	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
+NSExecImpl.AddClientCommands	sds14,sds12~	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
+NSExecImpl.RemoveClientCommands	sds14,sds12~	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
+NSExecImpl.SetContext	sds14,sds12~	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
+NSExecImpl.GetContext	sds14,sds12~	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
+NSExecImpl.DestroyContext	sds14,sds12~	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
+NSExecImpl.UserName	sds14,sds12~	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
+NSExecImpl.UserIdentity	sds14,sds12~	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
+NSExecImpl.UserLogonName	sds14,sds12~	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
+NSExecImpl.IsExecLocal	sds14,sds12~	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
+NSExecImpl.ServerName	sds14	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
+NSExecImpl.ServerIdentity	sds14	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
+NSExecImpl.FreeProfileData	sds14,sds12~	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
+NSExecImpl.GetServerKeyFromServerProfile	sds14	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
+NSExecImpl.GetProfileNameEntry	sds14,sds12~	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
+NSExecImpl.GetProfileServerKey	sds14	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
+NSExecImpl.ClientState	sds14,sds12~	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
+NSExecImpl.CheckForAbort	sds14,sds12~	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
+NSExecImpl.GetUserState	sds14,sds12~	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
+NSExecImpl.Enabled	sds14,sds12~	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
+NSExecImpl.LoggedOn	sds14,sds12~	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
+NSExecImpl.Set	sds14	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
+NSExecImpl.NonNormal	sds14,sds12	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
+NSExecImpl.CHSNonNormal	sds14,sds12~	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
+NSExecImpl.PutLogEntry	sds14,sds12~	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
+NSExecImpl.GetLogHandle	sds14,sds12~	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
+NSClientTableImpl.NSClientTableImpl	sds14,sds12~	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.AddClientCommands	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.AddServerCommands	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.AddCommandsInternal	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.GetVerbKey	sds14,sds12~	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.SetCommandOrder	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.GetDelim	sds14,sds12~	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.GetSortOrderIndex	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.AddToSeq	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.OverwriteCommand	sds14,sds12~	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.InsertCommand	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.AssignClientID	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.CreateClient	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.DestroyClient	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.EnumerateClients	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.EnumerateClientsInternal	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.FreeCommands	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.IncrementService	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.DecrementService	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.GetServerCHSName	sds14,sds12~	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.SetServerCHSName	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.GetServerIdentity	sds14,sds12~	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.GetLogHandle	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.SetServerIdentity	sds14,sds12~	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.GetServerInitInfo	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.SetServerInitInfo	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.GetServiceCHSName	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.SetServiceCHSName	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.GetServiceInitInfo	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.SetServiceInitInfo	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.GetCallBack	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.GetClientPrompts	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.GetServerInternal	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.GetServiceInternal	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.GetVisibilities	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.GetConnectProc	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.GetDisconnectProc	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.GetStatusProc	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.ClientFullyRegistered	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.GetApplicationName	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.InitServerStructures	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.RemoveClientCommands	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.RemoveCommands	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.CancelIfNoStopped	sds14,sds12~	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.ListClient	sds14,sds12~	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.SetLogoffEvent	sds14,sds12~	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.CancelSuspend	sds14,sds12~	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.ListSvc	sds14,sds12~	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.WorkaroundForUWS13691	sds14	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSProfileImpl.NSProfileImpl	sds14,sds12	todo	module n/a: profile file open/close/delete
+NSProfileImpl.Open	sds14,sds12~	todo	module n/a: profile file open/close/delete
+NSProfileImpl.Close	sds14,sds12~	todo	module n/a: profile file open/close/delete
+NSProfileImpl.Delete	sds14,sds12~	todo	module n/a: profile file open/close/delete
+NSVerbsMsgFileImpl.NSVerbsMsgFileImpl	sds14,sds12~	todo	module n/a: loads the external verbs messages file
+NSVerbsMsgFileImpl.DeleteMessages	sds14,sds12	todo	module n/a: loads the external verbs messages file
+NSVerbsMsgFileImpl.GetMessageHandle	sds14,sds12	todo	module n/a: loads the external verbs messages file
+NSVerbsMsgFileImpl.Init	sds14,sds12~	todo	module n/a: loads the external verbs messages file
+ServerLogImpl.ServerLogImpl	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.GetHandle	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.LinkNewLog	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.ParseName	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.proc	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.ChangeSize	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.InitializeLogData	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.OpenLogFileEntry	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.OpenLogFile	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.GetLogByName	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.GetLogByNameInternal	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.EnableLogging	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.LoggingEnabled	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.DisableLogging	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.DeleteHandle	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.DeleteHandleInternal	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.GetStartUpTime	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.GetDefaultLogProc	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.RegisterLoggingProc	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.DefaultLogProc	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.ReadLog	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.ReadLogInternal	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.WriteLogEntry	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.WriteLogEntryInternal	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.Valid	sds14,sds12~	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.DebugMsg	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.DebugMsgI	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.ShiftLogs	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.UpdateLogWatchers	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.AddMsg	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.StartLogWatcher	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.StartInternal	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.SetGlobalPtr	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.WatchForLines	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.Wait	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.ReadLine	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.UpdateLogHandle	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.SetLogHandle	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.StopLogWatcher	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.RemoveItemFromQueue	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.Init	sds14	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerCharWatchImpl.ServerCharWatchImpl	sds14	todo	module read: activity characters for LogWatch kind 1 (Drongo writes none)
+ServerCharWatchImpl.StartCharWatcher	sds14	todo	module read: activity characters for LogWatch kind 1 (Drongo writes none)
+ServerCharWatchImpl.WatchForChars	sds14	todo	module read: activity characters for LogWatch kind 1 (Drongo writes none)
+ServerCharWatchImpl.GetChars	sds14	todo	module read: activity characters for LogWatch kind 1 (Drongo writes none)
+ServerCharWatchImpl.Wait	sds14	todo	module read: activity characters for LogWatch kind 1 (Drongo writes none)
+ServerCharWatchImpl.StopCharWatcher	sds14	todo	module read: activity characters for LogWatch kind 1 (Drongo writes none)
+ServerCharWatchImpl.RemoveItemFromQueue	sds14	todo	module read: activity characters for LogWatch kind 1 (Drongo writes none)
+ServerCharWatchImpl.PutChar	sds14	todo	module read: activity characters for LogWatch kind 1 (Drongo writes none)
+SvsLogWatch1Description.SvsLogWatch1Description	sds14	todo	module n/a: SvsLogWatch1 descriptions (no procedures)
+SvsLogWatch1Description.DescribeOperationType	sds14	todo	module n/a: SvsLogWatch1 descriptions (no procedures)
+SvsLogWatch1Description.DescribeLogType	sds14	todo	module n/a: SvsLogWatch1 descriptions (no procedures)
+SvsLogWatch1Description.DescribeProcessID	sds14	todo	module n/a: SvsLogWatch1 descriptions (no procedures)
+SvsLogWatch1Description.DescribeCode	sds14	todo	module n/a: SvsLogWatch1 descriptions (no procedures)
+SvsLogWatch1Description.DescribePostEntryArgs	sds14	todo	module n/a: SvsLogWatch1 descriptions (no procedures)
+SvsLogWatch1Description.DescribePostEntryRes	sds14	todo	module n/a: SvsLogWatch1 descriptions (no procedures)
+SvsLogWatch1Description.DescribeNetworkAddress	sds14	todo	module n/a: SvsLogWatch1 descriptions (no procedures)
+SvsLogWatch1Description.DescribeStartWatcherArgs	sds14	todo	module n/a: SvsLogWatch1 descriptions (no procedures)
+SvsLogWatch1Description.DescribeStartWatcherRes	sds14	todo	module n/a: SvsLogWatch1 descriptions (no procedures)
+SvsLogWatch1Description.DescribeStopWatcherArgs	sds14	todo	module n/a: SvsLogWatch1 descriptions (no procedures)
+SvsLogWatch1Description.DescribeCheckLoggingArgs	sds14	todo	module n/a: SvsLogWatch1 descriptions (no procedures)
+SvsLogWatch1Description.DescribeCheckLoggingRes	sds14	todo	module n/a: SvsLogWatch1 descriptions (no procedures)
+SvsLogWatch1Description.DescribeSetLoggingArgs	sds14	todo	module n/a: SvsLogWatch1 descriptions (no procedures)
+SvsLogWatch1Description.DescribeSetLoggingRes	sds14	todo	module n/a: SvsLogWatch1 descriptions (no procedures)
+SvsLogWatch1Description.DescribeChangeLogSizeArgs	sds14	todo	module n/a: SvsLogWatch1 descriptions (no procedures)
+SvsLogWatch1Description.DescribeChangeLogSizeRes	sds14	todo	module n/a: SvsLogWatch1 descriptions (no procedures)
+SvsLogWatch1ServerImpl.SvsLogWatch1ServerImpl	sds14	todo	module read: internal SvsLogWatch1 dispatcher behind p32.v1 (see LogWatch)
+SvsLogWatch1ServerImpl.Dispatcher	sds14	todo	module read: internal SvsLogWatch1 dispatcher behind p32.v1 (see LogWatch)
+SvsLogWatch1ServerImpl.DoPostEntry	sds14	todo	module read: internal SvsLogWatch1 dispatcher behind p32.v1 (see LogWatch)
+SvsLogWatch1ServerImpl.DoStartWatcher	sds14	todo	module read: internal SvsLogWatch1 dispatcher behind p32.v1 (see LogWatch)
+SvsLogWatch1ServerImpl.DoStopWatcher	sds14	todo	module read: internal SvsLogWatch1 dispatcher behind p32.v1 (see LogWatch)
+SvsLogWatch1ServerImpl.DoCheckLogging	sds14	todo	module read: internal SvsLogWatch1 dispatcher behind p32.v1 (see LogWatch)
+SvsLogWatch1ServerImpl.DoSetLogging	sds14	todo	module read: internal SvsLogWatch1 dispatcher behind p32.v1 (see LogWatch)
+SvsLogWatch1ServerImpl.DoChangeLogSize	sds14	todo	module read: internal SvsLogWatch1 dispatcher behind p32.v1 (see LogWatch)
+SvsLogWatch1ServerImpl.RemoteBind	sds14	todo	module read: internal SvsLogWatch1 dispatcher behind p32.v1 (see LogWatch)
+SvsLogWatch1ServerImpl.RemoteUnbind	sds14	todo	module read: internal SvsLogWatch1 dispatcher behind p32.v1 (see LogWatch)
+SvsLogWatch1Impl.SvsLogWatch1Impl	sds14	todo	module read: GlobalView side of LogWatch (see LogWatch)
+SvsLogWatch1Impl.LogMsg	sds14	todo	module read: GlobalView side of LogWatch (see LogWatch)
+SvsLogWatch1Impl.PostEntry	sds14	todo	module read: GlobalView side of LogWatch (see LogWatch)
+SvsLogWatch1Impl.StartWatcher	sds14	todo	module read: GlobalView side of LogWatch (see LogWatch)
+SvsLogWatch1Impl.SendDataToTool	sds14	todo	module read: GlobalView side of LogWatch (see LogWatch)
+SvsLogWatch1Impl.StopWatcher	sds14	todo	module read: GlobalView side of LogWatch (see LogWatch)
+SvsLogWatch1Impl.CheckLogging	sds14	todo	module read: GlobalView side of LogWatch (see LogWatch)
+SvsLogWatch1Impl.SetLogging	sds14	todo	module read: GlobalView side of LogWatch (see LogWatch)
+SvsLogWatch1Impl.ChangeLogSize	sds14	todo	module read: GlobalView side of LogWatch (see LogWatch)
+LogWatch1Description.LogWatch1Description	sds14	todo	module read: program 32 v1 descriptions (the layouts of p32.v1, which src/xns/logwatch.rs serves)
+LogWatch1Description.DescribeOperationType	sds14	todo	module read: program 32 v1 descriptions (the layouts of p32.v1, which src/xns/logwatch.rs serves)
+LogWatch1Description.DescribeProcessID	sds14	todo	module read: program 32 v1 descriptions (the layouts of p32.v1, which src/xns/logwatch.rs serves)
+LogWatch1Description.DescribeLogType	sds14	todo	module read: program 32 v1 descriptions (the layouts of p32.v1, which src/xns/logwatch.rs serves)
+LogWatch1Description.DescribeCode	sds14	todo	module read: program 32 v1 descriptions (the layouts of p32.v1, which src/xns/logwatch.rs serves)
+LogWatch1Description.DescribeCharsCallBackArgs	sds14	todo	module read: program 32 v1 descriptions (the layouts of p32.v1, which src/xns/logwatch.rs serves)
+LogWatch1Description.ArrayNotingProc0	sds14	todo	module read: program 32 v1 descriptions (the layouts of p32.v1, which src/xns/logwatch.rs serves)
+LogWatch1Description.DescribeCharsCallBackRes	sds14	todo	module read: program 32 v1 descriptions (the layouts of p32.v1, which src/xns/logwatch.rs serves)
+LogWatch1Description.DescribeCheckMyAddrRes	sds14	todo	module read: program 32 v1 descriptions (the layouts of p32.v1, which src/xns/logwatch.rs serves)
+LogWatch1Description.DescribeStartWatcherArgs	sds14	todo	module read: program 32 v1 descriptions (the layouts of p32.v1, which src/xns/logwatch.rs serves)
+LogWatch1Description.DescribeStartWatcherRes	sds14	todo	module read: program 32 v1 descriptions (the layouts of p32.v1, which src/xns/logwatch.rs serves)
+LogWatch1Description.DescribeStopWatcherArgs	sds14	todo	module read: program 32 v1 descriptions (the layouts of p32.v1, which src/xns/logwatch.rs serves)
+LogWatch1Description.DescribeCheckLoggingArgs	sds14	todo	module read: program 32 v1 descriptions (the layouts of p32.v1, which src/xns/logwatch.rs serves)
+LogWatch1Description.DescribeCheckLoggingRes	sds14	todo	module read: program 32 v1 descriptions (the layouts of p32.v1, which src/xns/logwatch.rs serves)
+LogWatch1Description.DescribeSetLoggingArgs	sds14	todo	module read: program 32 v1 descriptions (the layouts of p32.v1, which src/xns/logwatch.rs serves)
+LogWatch1Description.DescribeSetLoggingRes	sds14	todo	module read: program 32 v1 descriptions (the layouts of p32.v1, which src/xns/logwatch.rs serves)
+LogWatch1ClientImpl.LogWatch1ClientImpl	sds14	todo	module read: CharsCallBack client of program 32
+LogWatch1ClientImpl.CharsCallBack	sds14	todo	module read: CharsCallBack client of program 32
+LogWatch1ClientImpl.RemoteBind	sds14	todo	module read: CharsCallBack client of program 32
+LogWatch1ClientImpl.RemoteUnbind	sds14	todo	module read: CharsCallBack client of program 32
+LogWatch1ClientImpl.DoCourierCall	sds14	todo	module read: CharsCallBack client of program 32
+CoreMessageFileImpl.CoreMessageFileImpl	sds14,sds12~	todo	module n/a: loads the external core messages file
+CoreMessageFileImpl.DeleteMessages	sds14,sds12	todo	module n/a: loads the external core messages file
+CoreMessageFileImpl.GetMessageHandle	sds14,sds12	todo	module n/a: loads the external core messages file
+CoreMessageFileImpl.Init	sds14,sds12~	todo	module n/a: loads the external core messages file
+LogWindowImpl.LogWindowImpl	sds14,sds12~	todo	module n/a: GlobalView log window
+LogWindowImpl.Append	sds14,sds12~	todo	module n/a: GlobalView log window
+LogWindowImpl.InterruptCreateLog	sds14,sds12~	todo	module n/a: GlobalView log window
+LogWindowImpl.CallBack	sds14,sds12	todo	module n/a: GlobalView log window
+LogWindowImpl.WhatSandyShouldDo	sds14,sds12~	todo	module n/a: GlobalView log window
+LogWindowImpl.ThreadProc	sds14,sds12~	todo	module n/a: GlobalView log window
+LogWindowImpl.FileProc	sds14,sds12~	todo	module n/a: GlobalView log window
+LogWindowImpl.ChangeSizeProc	sds14,sds12~	todo	module n/a: GlobalView log window
+LogWindowImpl.ClearLog	sds14,sds12~	todo	module n/a: GlobalView log window
+LogWindowImpl.ClearLogInternal	sds14,sds12~	todo	module n/a: GlobalView log window
+LogWindowImpl.Create	sds14,sds12~	todo	module n/a: GlobalView log window
+LogWindowImpl.Destroy	sds14,sds12~	todo	module n/a: GlobalView log window
+LogWindowImpl.DestroyLogContext	sds14,sds12~	todo	module n/a: GlobalView log window
+LogWindowImpl.GetLogContext	sds14,sds12~	todo	module n/a: GlobalView log window
+LogWindowImpl.LogDisplay	sds14,sds12~	todo	module n/a: GlobalView log window
+LogWindowImpl.EachBox	sds14,sds12~	todo	module n/a: GlobalView log window
+LogWindowImpl.LogNotify	sds14	todo	module n/a: GlobalView log window
+LogWindowImpl.PassNotification	sds14,sds12~	todo	module n/a: GlobalView log window
+LogWindowImpl.MaybeScroll	sds14,sds12~	todo	module n/a: GlobalView log window
+LogWindowImpl.SaveLog	sds14,sds12~	todo	module n/a: GlobalView log window
+LogWindowImpl.BuildLogWindowFromFile	sds14,sds12~	todo	module n/a: GlobalView log window
+LogWindowImpl.GetReader	sds14,sds12~	todo	module n/a: GlobalView log window
+LogWindowImpl.SaveReader	sds14,sds12~	todo	module n/a: GlobalView log window
+LogWindowImpl.XFormatObject	sds14,sds12~	todo	module n/a: GlobalView log window
+LogWindowImpl.XFormatProc	sds14,sds12~	todo	module n/a: GlobalView log window
+LogWindowImpl.WriterObject	sds14,sds12~	todo	module n/a: GlobalView log window
+LogWindowImpl.WriterProc	sds14,sds12~	todo	module n/a: GlobalView log window
+LogWindowImpl.Extra	sds14,sds12~	todo	module n/a: GlobalView log window
+LogWindowImpl.LargeNodeThresh	sds14,sds12~	todo	module n/a: GlobalView log window
+LogWindowImpl.CreateLog	sds14,sds12~	todo	module n/a: GlobalView log window
+LogWindowImpl.CreateLogInternal	sds14	todo	module n/a: GlobalView log window
+XStringUtilityImpl.XStringUtilityImpl	sds14,sds12	todo	module n/a: character-set scan and string compare
+XStringUtilityImpl.ScanChsets	sds14	todo	module n/a: character-set scan and string compare
+XStringUtilityImpl.Compare	sds14,sds12~	todo	module n/a: character-set scan and string compare
+NSDeviceDescription.NSDeviceDescription	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribePasswd	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.PasswdArrayDataProc	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribeStrings	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.StringArrayDataProc	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribeNames	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.NameArrayDataProc	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribeBools	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.BooleanArrayDataProc	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribeIntData	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribeTextData	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribeChoiceData	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribeChoicesData	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribeYesNoData	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribeTimedYNData	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribeTimeData	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribeXNameData	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribeNetData	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribeHostData	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribePathData	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribeRealData	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribeVariantData	sds14	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribeChoicesResult	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.ChosenArrayDataProc	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribeVariantResult	sds14	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribeItemObject	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribeItems	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.ItemArrayDataProc	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribeResult	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribeResults	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.ResultArrayDataProc	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribeConnectArgs	sds14	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribeConnectArgsV1	sds14	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribeConnectRes	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribeCreateArgs	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribeCreateRes	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribeRegisterServiceArgs	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribeRegisterServiceRes	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribeGetCommandsArgs	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribeGetCommandsRes	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribeDestroyArgs	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribeDestroyRes	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribeExecuteCommandArgs	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribeExecuteCommandRes	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribeReturnSpecialResultArgs	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribeReturnSpecialResultRes	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribeSpecialItemChangedArgs	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribeSpecialItemChangedRes	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribeReturnResultsArgs	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribeReturnResultsRes	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribeGetVisibilitiesArgs	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribeGetVisibilitiesRes	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribeVerifyArgs	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribeVerifyRes	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribeSendMessageArgs	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribeSendMessageRes	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribeCancelCommandArgs	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribeCancelCommandRes	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribeSendTextMessageArgs	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribeSendTextMessageRes	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.SetRC	sds14,sds12~	todo	module read: program 1420 argument and result descriptions (form items)
+SESharedKeysImpl.SESharedKeysImpl	sds14,sds12	todo	module n/a: shared keys holder (no procedures)
+SendMsgDescImpl.SendMsgDescImpl	sds14,sds12	todo	module read: program 1421 descriptions
+SendMsgDescImpl.DescribeSendMessageArgs	sds14,sds12~	todo	module read: program 1421 descriptions
+SendMsgDescImpl.DescribeSendMessageResults	sds14,sds12~	todo	module read: program 1421 descriptions
+SendMsgDescImpl.DescribeSendTextMessageArgs	sds14,sds12~	todo	module read: program 1421 descriptions
+SendMsgDescImpl.DescribeSendTextMessageRes	sds14,sds12~	todo	module read: program 1421 descriptions
+SendMsg2DescImpl.SendMsg2DescImpl	sds14	todo	module read: program 2552 descriptions
+SendMsg2DescImpl.DescribeSendMessageArgs	sds14	todo	module read: program 2552 descriptions
+SendMsg2DescImpl.DescribeSendMessageResults	sds14	todo	module read: program 2552 descriptions
+SendMsg2DescImpl.DescribeSendTextMessageArgs	sds14	todo	module read: program 2552 descriptions
+SendMsg2DescImpl.DescribeSendTextMessageRes	sds14	todo	module read: program 2552 descriptions
+NSUtilityImpl.NSUtilityImpl	sds14,sds12	todo	module n/a: item, string and name allocation and copying for forms
+NSUtilityImpl.CreateItem	sds14,sds12~	todo	module n/a: item, string and name allocation and copying for forms
+NSUtilityImpl.CreateBools	sds14,sds12~	todo	module n/a: item, string and name allocation and copying for forms
+NSUtilityImpl.CreateItems	sds14	todo	module n/a: item, string and name allocation and copying for forms
+NSUtilityImpl.CreateItemsSeq	sds14	todo	module n/a: item, string and name allocation and copying for forms
+NSUtilityImpl.CreateResults	sds14	todo	module n/a: item, string and name allocation and copying for forms
+NSUtilityImpl.CreateStrings	sds14	todo	module n/a: item, string and name allocation and copying for forms
+NSUtilityImpl.CreateXNames	sds14	todo	module n/a: item, string and name allocation and copying for forms
+NSUtilityImpl.FreeItem	sds14,sds12~	todo	module n/a: item, string and name allocation and copying for forms
+NSUtilityImpl.FreeResult	sds14,sds12~	todo	module n/a: item, string and name allocation and copying for forms
+NSUtilityImpl.FreeString	sds14,sds12~	todo	module n/a: item, string and name allocation and copying for forms
+NSUtilityImpl.FreeXName	sds14,sds12~	todo	module n/a: item, string and name allocation and copying for forms
+NSUtilityImpl.FreeBools	sds14,sds12~	todo	module n/a: item, string and name allocation and copying for forms
+NSUtilityImpl.FreeItems	sds14	todo	module n/a: item, string and name allocation and copying for forms
+NSUtilityImpl.FreeResults	sds14	todo	module n/a: item, string and name allocation and copying for forms
+NSUtilityImpl.FreeStrings	sds14	todo	module n/a: item, string and name allocation and copying for forms
+NSUtilityImpl.FreeXNames	sds14	todo	module n/a: item, string and name allocation and copying for forms
+NSUtilityImpl.CopyBools	sds14	todo	module n/a: item, string and name allocation and copying for forms
+NSUtilityImpl.CopyItem	sds14,sds12~	todo	module n/a: item, string and name allocation and copying for forms
+NSUtilityImpl.CopyItems	sds14	todo	module n/a: item, string and name allocation and copying for forms
+NSUtilityImpl.CopyOption	sds14,sds12~	todo	module n/a: item, string and name allocation and copying for forms
+NSUtilityImpl.CopyResult	sds14	todo	module n/a: item, string and name allocation and copying for forms
+NSUtilityImpl.CopyString	sds14,sds12~	todo	module n/a: item, string and name allocation and copying for forms
+NSUtilityImpl.CopyStrings	sds14	todo	module n/a: item, string and name allocation and copying for forms
+NSUtilityImpl.CopyXName	sds14,sds12~	todo	module n/a: item, string and name allocation and copying for forms
+NSUtilityImpl.CopyXNames	sds14	todo	module n/a: item, string and name allocation and copying for forms
+NSUtilityImpl.EmptyString	sds14,sds12~	todo	module n/a: item, string and name allocation and copying for forms
+NSUtilityImpl.EmptyXName	sds14,sds12	todo	module n/a: item, string and name allocation and copying for forms
+NSUtilityImpl.XNameToXString	sds14,sds12~	todo	module n/a: item, string and name allocation and copying for forms
+NSUtilityImpl.ExecToDevice	sds14,sds12~	todo	module n/a: item, string and name allocation and copying for forms
+NSUtilityImpl.RegToDevice	sds14,sds12~	todo	module n/a: item, string and name allocation and copying for forms
+NSUtilityImpl.UnRegToDevice	sds14,sds12	todo	module n/a: item, string and name allocation and copying for forms
+NSUtilityImpl.DeviceToExec	sds14,sds12~	todo	module n/a: item, string and name allocation and copying for forms
+NSDeviceServerStubImpl.NSDeviceServerStubImpl	sds14,sds12~	todo	module read: Courier program 1420 v1-2 (NSDevice) procedures 0-10, 12; not served (only SDS setty and the GV window call it)
+NSDeviceServerStubImpl.Dispatcher	sds14,sds12~	todo	module read: Courier program 1420 v1-2 (NSDevice) procedures 0-10, 12; not served (only SDS setty and the GV window call it)
+NSDeviceServerStubImpl.DoConnect	sds14	todo	module read: Courier program 1420 v1-2 (NSDevice) procedures 0-10, 12; not served (only SDS setty and the GV window call it)
+NSDeviceServerStubImpl.DoCreate	sds14,sds12~	todo	module read: Courier program 1420 v1-2 (NSDevice) procedures 0-10, 12; not served (only SDS setty and the GV window call it)
+NSDeviceServerStubImpl.DoRegisterService	sds14,sds12~	todo	module read: Courier program 1420 v1-2 (NSDevice) procedures 0-10, 12; not served (only SDS setty and the GV window call it)
+NSDeviceServerStubImpl.DoGetCommands	sds14,sds12~	todo	module read: Courier program 1420 v1-2 (NSDevice) procedures 0-10, 12; not served (only SDS setty and the GV window call it)
+NSDeviceServerStubImpl.DoDestroy	sds14	todo	module read: Courier program 1420 v1-2 (NSDevice) procedures 0-10, 12; not served (only SDS setty and the GV window call it)
+NSDeviceServerStubImpl.DoExecuteCommand	sds14,sds12~	todo	module read: Courier program 1420 v1-2 (NSDevice) procedures 0-10, 12; not served (only SDS setty and the GV window call it)
+NSDeviceServerStubImpl.DoReturnSpecialResult	sds14	todo	module read: Courier program 1420 v1-2 (NSDevice) procedures 0-10, 12; not served (only SDS setty and the GV window call it)
+NSDeviceServerStubImpl.DoSpecialItemChanged	sds14,sds12~	todo	module read: Courier program 1420 v1-2 (NSDevice) procedures 0-10, 12; not served (only SDS setty and the GV window call it)
+NSDeviceServerStubImpl.DoReturnResults	sds14,sds12~	todo	module read: Courier program 1420 v1-2 (NSDevice) procedures 0-10, 12; not served (only SDS setty and the GV window call it)
+NSDeviceServerStubImpl.DescribeGetVisibilitiesArgsSETTY	sds14	todo	module read: Courier program 1420 v1-2 (NSDevice) procedures 0-10, 12; not served (only SDS setty and the GV window call it)
+NSDeviceServerStubImpl.DoGetVisibilities	sds14	todo	module read: Courier program 1420 v1-2 (NSDevice) procedures 0-10, 12; not served (only SDS setty and the GV window call it)
+NSDeviceServerStubImpl.DoVerify	sds14,sds12~	todo	module read: Courier program 1420 v1-2 (NSDevice) procedures 0-10, 12; not served (only SDS setty and the GV window call it)
+NSDeviceServerStubImpl.DoCancelCommand	sds14,sds12~	todo	module read: Courier program 1420 v1-2 (NSDevice) procedures 0-10, 12; not served (only SDS setty and the GV window call it)
+NSDeviceServerStubImpl.DescryptPasswd	sds14	todo	module read: Courier program 1420 v1-2 (NSDevice) procedures 0-10, 12; not served (only SDS setty and the GV window call it)
+NSDeviceServerStubImpl.StartRemoteSE	sds14,sds12~	todo	module read: Courier program 1420 v1-2 (NSDevice) procedures 0-10, 12; not served (only SDS setty and the GV window call it)
+NSDeviceServerStubImpl.StopRemoteSE	sds14	todo	module read: Courier program 1420 v1-2 (NSDevice) procedures 0-10, 12; not served (only SDS setty and the GV window call it)
+SendMsgClientImpl.SendMsgClientImpl	sds14,sds12	todo	module read: client of program 1421 (SDS plumbing; nothing to answer)
+SendMsgClientImpl.CreateConnection	sds14	todo	module read: client of program 1421 (SDS plumbing; nothing to answer)
+SendMsgClientImpl.FindExistingConnection	sds14	todo	module read: client of program 1421 (SDS plumbing; nothing to answer)
+SendMsgClientImpl.ReleaseConnection	sds14	todo	module read: client of program 1421 (SDS plumbing; nothing to answer)
+SendMsgClientImpl.FindEntryFromHandle	sds14	todo	module read: client of program 1421 (SDS plumbing; nothing to answer)
+SendMsgClientImpl.TimeStamp	sds14,sds12~	todo	module read: client of program 1421 (SDS plumbing; nothing to answer)
+SendMsgClientImpl.GetCourierHandle	sds14,sds12~	todo	module read: client of program 1421 (SDS plumbing; nothing to answer)
+SendMsgClientImpl.GetCourierHandleInternal	sds14,sds12~	todo	module read: client of program 1421 (SDS plumbing; nothing to answer)
+SendMsgClientImpl.TimeoutCache	sds14	todo	module read: client of program 1421 (SDS plumbing; nothing to answer)
+SendMsgClientImpl.CheckStamps	sds14	todo	module read: client of program 1421 (SDS plumbing; nothing to answer)
+SendMsgClientImpl.CheckRemoteSite	sds14	todo	module read: client of program 1421 (SDS plumbing; nothing to answer)
+SendMsgClientImpl.SendMessage	sds14,sds12~	todo	module read: client of program 1421 (SDS plumbing; nothing to answer)
+SendMsgClientImpl.SendMessageInternal	sds14,sds12~	todo	module read: client of program 1421 (SDS plumbing; nothing to answer)
+SendMsgClientImpl.SendTextMessage	sds14,sds12~	todo	module read: client of program 1421 (SDS plumbing; nothing to answer)
+SendMsgClientImpl.SendTextMessageInternal	sds14	todo	module read: client of program 1421 (SDS plumbing; nothing to answer)
+SendMsgClient2Impl.SendMsgClient2Impl	sds14	todo	module read: client of program 2552 (SDS plumbing; nothing to answer)
+SendMsgClient2Impl.CreateConnection	sds14	todo	module read: client of program 2552 (SDS plumbing; nothing to answer)
+SendMsgClient2Impl.FindExistingConnection	sds14	todo	module read: client of program 2552 (SDS plumbing; nothing to answer)
+SendMsgClient2Impl.ReleaseConnection	sds14	todo	module read: client of program 2552 (SDS plumbing; nothing to answer)
+SendMsgClient2Impl.FindEntryFromHandle	sds14	todo	module read: client of program 2552 (SDS plumbing; nothing to answer)
+SendMsgClient2Impl.TimeStamp	sds14	todo	module read: client of program 2552 (SDS plumbing; nothing to answer)
+SendMsgClient2Impl.GetCourierHandle	sds14	todo	module read: client of program 2552 (SDS plumbing; nothing to answer)
+SendMsgClient2Impl.GetCourierHandleInternal	sds14	todo	module read: client of program 2552 (SDS plumbing; nothing to answer)
+SendMsgClient2Impl.TimeoutCache	sds14	todo	module read: client of program 2552 (SDS plumbing; nothing to answer)
+SendMsgClient2Impl.CheckStamps	sds14	todo	module read: client of program 2552 (SDS plumbing; nothing to answer)
+SendMsgClient2Impl.CheckRemoteSite	sds14	todo	module read: client of program 2552 (SDS plumbing; nothing to answer)
+SendMsgClient2Impl.SendMessage	sds14	todo	module read: client of program 2552 (SDS plumbing; nothing to answer)
+SendMsgClient2Impl.SendMessageInternal	sds14	todo	module read: client of program 2552 (SDS plumbing; nothing to answer)
+SendMsgClient2Impl.SendTextMessage	sds14	todo	module read: client of program 2552 (SDS plumbing; nothing to answer)
+SendMsgClient2Impl.SendTextMessageInternal	sds14	todo	module read: client of program 2552 (SDS plumbing; nothing to answer)
+TextIOImpl.GetText@sds12	sds12	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
+TextIOImpl.GetYesNo@sds12	sds12	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
+TextIOImpl.PutMessage@sds12	sds12	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
+TextIOImpl.PutTextMessage@sds12	sds12	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
+TextIOImpl.PutLogMessage@sds12	sds12	todo	module read: form-item prompts drawn by a device (setty or a window); Drongo's terminal follows Services 11.2 NSExec
+SelfRegImpl.AddCHEntry@sds12	sds12	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.FillInEntry@sds12	sds12	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.UpdateCHEntry@sds12	sds12	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.ClearCHEntry@sds12	sds12	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.CHEntryStatus@sds12	sds12	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.FreeData@sds12	sds12	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.ComparePL@sds12	sds12	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.InList@sds12	sds12	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.LookupAddresses@sds12	sds12	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.FreeData#2@sds12	sds12	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.AddMyAddressList@sds12	sds12	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.ClearCH@sds12	sds12	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+NSDeviceImpl.Create@sds12	sds12	todo	module read: form device interface behind program 1420
+NSDeviceImpl.RegisterService@sds12	sds12	todo	module read: form device interface behind program 1420
+NSDeviceImpl.ReturnSpecialResult@sds12	sds12	todo	module read: form device interface behind program 1420
+NSDeviceImpl.SpecialItemChanged@sds12	sds12	todo	module read: form device interface behind program 1420
+NSDeviceImpl.GetClients@sds12	sds12	todo	module read: form device interface behind program 1420
+NSDeviceTableImpl.Connect@sds12	sds12	todo	module read: device table (client id, address, start time, user)
+NSDeviceTableImpl.BroadcastAll@sds12	sds12	todo	module read: device table (client id, address, start time, user)
+NSDeviceTableImpl.MarkCommandsChanged@sds12	sds12	todo	module read: device table (client id, address, start time, user)
+NSDeviceTableImpl.ListExecutives@sds12	sds12	todo	module read: device table (client id, address, start time, user)
+NSDeviceTableImpl.GetDeviceInternal@sds12	sds12	todo	module read: device table (client id, address, start time, user)
+NSDeviceTableImpl.GetHandle@sds12	sds12	todo	module read: device table (client id, address, start time, user)
+NSDeviceTableImpl.InitServerStructures@sds12	sds12	todo	module read: device table (client id, address, start time, user)
+NSDeviceObjectImpl.AddItemToForm@sds12	sds12	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.Execute@sds12	sds12	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.ReturnSpecialResult@sds12	sds12	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.SpecialChanged@sds12	sds12	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.Simulator@sds12	sds12	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.ProcessResults@sds12	sds12	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.VerifyResults@sds12	sds12	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.ClearDataInternal@sds12	sds12	todo	module read: form device objects and the TTY simulator
+NSDeviceObjectImpl.ResetDevice@sds12	sds12	todo	module read: form device objects and the TTY simulator
+NSExecImpl.ServerName@sds12	sds12	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
+NSExecImpl.ServerIdentity@sds12	sds12	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
+NSExecImpl.GetServerKeyFromServerProfile@sds12	sds12	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
+NSExecImpl.GetProfileServerKey@sds12	sds12	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
+NSExecImpl.Set@sds12	sds12	todo	module read: client table, identities, logon state (GlobalView side of the Executive)
+NSClientTableImpl.AddClientCommands@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.AddServerCommands@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.AddCommandsInternal@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.SetCommandOrder@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.GetSortOrderIndex@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.AddToSeq@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.InsertCommand@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.AssignClientID@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.CreateClient@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.DestroyClient@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.EnumerateClients@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.EnumerateClientsInternal@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.FreeCommands@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.IncrementService@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.DecrementService@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.SetServerCHSName@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.GetLogHandle@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.GetServerInitInfo@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.SetServerInitInfo@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.GetServiceCHSName@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.SetServiceCHSName@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.GetServiceInitInfo@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.SetServiceInitInfo@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.GetCallBack@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.GetClientPrompts@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.GetServerInternal@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.GetServiceInternal@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.GetVisibilities@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.GetConnectProc@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.GetDisconnectProc@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.GetStatusProc@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.ClientFullyRegistered@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.GetApplicationName@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.InitServerStructures@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.RemoveClientCommands@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.RemoveCommands@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+NSClientTableImpl.WorkaroundForUWS13691@sds12	sds12	todo	module read: commands per client and their order; Drongo's help order follows Services 11.2
+ServerLogImpl.ServerLogImpl@sds12	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.GetHandle@sds12	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.ChangeSize@sds12	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.WriteToNewLog	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.InitializeLogFile	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.OpenLogFile@sds12	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.InitSESession	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.GetLogByName@sds12	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.GetLogByNameInternal@sds12	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.EnableLogging@sds12	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.LoggingEnabled@sds12	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.DisableLogging@sds12	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.DeleteHandle@sds12	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.DeleteHandleInternal@sds12	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.GetStartUpTime@sds12	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.GetDefaultLogProc@sds12	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.RegisterLoggingProc@sds12	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.DefaultLogProc@sds12	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.ReadLog@sds12	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.ReadLogInternal@sds12	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.GetLine	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.WriteLogEntry@sds12	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.WriteLogEntryInternal@sds12	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.AddMsg@sds12	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.IncrementWritable	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.CloseLogFiles	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.Init@sds12	sds12	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+LogWindowImpl.LogNotify@sds12	sds12	todo	module n/a: GlobalView log window
+LogWindowImpl.CreateLogInternal@sds12	sds12	todo	module n/a: GlobalView log window
+XStringUtilityImpl.ScanChsets@sds12	sds12	todo	module n/a: character-set scan and string compare
+NSDeviceDescription.DescribeVariantData@sds12	sds12	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribeVariantResult@sds12	sds12	todo	module read: program 1420 argument and result descriptions (form items)
+NSDeviceDescription.DescribeConnectArgs@sds12	sds12	todo	module read: program 1420 argument and result descriptions (form items)
+NSUtilityImpl.CreateItems@sds12	sds12	todo	module n/a: item, string and name allocation and copying for forms
+NSUtilityImpl.CreateItemsSeq@sds12	sds12	todo	module n/a: item, string and name allocation and copying for forms
+NSUtilityImpl.CreateResults@sds12	sds12	todo	module n/a: item, string and name allocation and copying for forms
+NSUtilityImpl.CreateStrings@sds12	sds12	todo	module n/a: item, string and name allocation and copying for forms
+NSUtilityImpl.CreateXNames@sds12	sds12	todo	module n/a: item, string and name allocation and copying for forms
+NSUtilityImpl.FreeItems@sds12	sds12	todo	module n/a: item, string and name allocation and copying for forms
+NSUtilityImpl.FreeResults@sds12	sds12	todo	module n/a: item, string and name allocation and copying for forms
+NSUtilityImpl.FreeStrings@sds12	sds12	todo	module n/a: item, string and name allocation and copying for forms
+NSUtilityImpl.FreeXNames@sds12	sds12	todo	module n/a: item, string and name allocation and copying for forms
+NSUtilityImpl.CopyBools@sds12	sds12	todo	module n/a: item, string and name allocation and copying for forms
+NSUtilityImpl.CopyItems@sds12	sds12	todo	module n/a: item, string and name allocation and copying for forms
+NSUtilityImpl.CopyResult@sds12	sds12	todo	module n/a: item, string and name allocation and copying for forms
+NSUtilityImpl.CopyStrings@sds12	sds12	todo	module n/a: item, string and name allocation and copying for forms
+NSUtilityImpl.CopyXNames@sds12	sds12	todo	module n/a: item, string and name allocation and copying for forms
+NSDeviceServerStubImpl.DoConnect@sds12	sds12	todo	module read: Courier program 1420 v1-2 (NSDevice) procedures 0-10, 12; not served (only SDS setty and the GV window call it)
+NSDeviceServerStubImpl.DoDestroy@sds12	sds12	todo	module read: Courier program 1420 v1-2 (NSDevice) procedures 0-10, 12; not served (only SDS setty and the GV window call it)
+NSDeviceServerStubImpl.DoReturnSpecialResult@sds12	sds12	todo	module read: Courier program 1420 v1-2 (NSDevice) procedures 0-10, 12; not served (only SDS setty and the GV window call it)
+NSDeviceServerStubImpl.DoGetVisibilities@sds12	sds12	todo	module read: Courier program 1420 v1-2 (NSDevice) procedures 0-10, 12; not served (only SDS setty and the GV window call it)
+NSDeviceServerStubImpl.DescryptPasswd@sds12	sds12	todo	module read: Courier program 1420 v1-2 (NSDevice) procedures 0-10, 12; not served (only SDS setty and the GV window call it)
+NSDeviceServerStubImpl.StopRemoteSE@sds12	sds12	todo	module read: Courier program 1420 v1-2 (NSDevice) procedures 0-10, 12; not served (only SDS setty and the GV window call it)
+SendMsgClientImpl.CreateConnection@sds12	sds12	todo	module read: client of program 1421 (SDS plumbing; nothing to answer)
+SendMsgClientImpl.FindExistingConnection@sds12	sds12	todo	module read: client of program 1421 (SDS plumbing; nothing to answer)
+SendMsgClientImpl.ReleaseConnection@sds12	sds12	todo	module read: client of program 1421 (SDS plumbing; nothing to answer)
+SendMsgClientImpl.FindEntryFromHandle@sds12	sds12	todo	module read: client of program 1421 (SDS plumbing; nothing to answer)
+SendMsgClientImpl.TimeoutCache@sds12	sds12	todo	module read: client of program 1421 (SDS plumbing; nothing to answer)
+SendMsgClientImpl.CheckStamps@sds12	sds12	todo	module read: client of program 1421 (SDS plumbing; nothing to answer)
+SendMsgClientImpl.CheckRemoteSite@sds12	sds12	todo	module read: client of program 1421 (SDS plumbing; nothing to answer)
+SendMsgClientImpl.SendTextMessageInternal@sds12	sds12	todo	module read: client of program 1421 (SDS plumbing; nothing to answer)
+SCMessageFileImpl.a2i@sds12	sds12	todo	module n/a: loads the external SC messages file
+SCDataImpl.GetGenesisFlag@sds12	sds12	todo	module read: genesis flag file and network number (Drongo: Server Name set)
+SCDataImpl.GetNetworkNumber@sds12	sds12	todo	module read: genesis flag file and network number (Drongo: Server Name set)
+SCDataImpl.GetNetNum@sds12	sds12	todo	module read: genesis flag file and network number (Drongo: Server Name set)
+SCDataImpl.SetGenesisFlag@sds12	sds12	todo	module read: genesis flag file and network number (Drongo: Server Name set)
+SCDataImpl.SetNetworkNumber@sds12	sds12	todo	module read: genesis flag file and network number (Drongo: Server Name set)
+SCImpl.AnnounceServerCommands@sds12	sds12	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.RegisterServer@sds12	sds12	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.ReadServerProfile@sds12	sds12	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.GetProfileServerKey@sds12	sds12	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.GetProfileNetNum@sds12	sds12	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.ServerInitProcX@sds12	sds12	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.StoreServerProfile@sds12	sds12	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.ChangeServerProfile@sds12	sds12	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.IsUserAnSA@sds12	sds12	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.ListClient@sds12	sds12	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.ShowServerProfile@sds12	sds12	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.LogFileSizeProc@sds12	sds12	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.NameVerify@sds12	sds12	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.GetChSets@sds12	sds12	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.AnalyzeCom@sds12	sds12	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.AnalyzeInt@sds12	sds12	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.StripST@sds12	sds12	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2
+SCImpl.CheckSpaceInName@sds12	sds12	todo	module read: SDS server commands and Server.profile (RemoteExecs 1-8 default 6, Timeout 30, LogSize 1000-32000); Drongo follows Services 11.2

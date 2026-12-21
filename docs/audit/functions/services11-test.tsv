@@ -1,0 +1,315 @@
+# function	copies	status	note
+DiagnosticsImpl.0	DiagnosticsConfig	todo	module read: Test commands registered; Terminal is Drongos
+DiagnosticsImpl.2	DiagnosticsConfig	todo	module read: Test commands registered; Terminal is Drongos
+DiagnosticsImpl.3	DiagnosticsConfig	todo	module read: Test commands registered; Terminal is Drongos
+DiagnosticsImpl.4	DiagnosticsConfig	todo	module read: Test commands registered; Terminal is Drongos
+DiagnosticsImpl.5	DiagnosticsConfig	todo	module read: Test commands registered; Terminal is Drongos
+DiagnosticsImpl.6	DiagnosticsConfig	todo	module read: Test commands registered; Terminal is Drongos
+DiagnosticsImpl.7	DiagnosticsConfig	todo	module read: Test commands registered; Terminal is Drongos
+DiagnosticsImpl.8	DiagnosticsConfig	todo	module read: Test commands registered; Terminal is Drongos
+DiagnosticsImpl.1	DiagnosticsConfig	todo	module read: Test commands registered; Terminal is Drongos
+DiagnosticsImpl.10	DiagnosticsConfig	todo	module read: Test commands registered; Terminal is Drongos
+DiagnosticsImpl.11	DiagnosticsConfig	todo	module read: Test commands registered; Terminal is Drongos
+DiagnosticsImpl.12	DiagnosticsConfig	todo	module read: Test commands registered; Terminal is Drongos
+DiagnosticsImpl.9	DiagnosticsConfig	todo	module read: Test commands registered; Terminal is Drongos
+DiagnosticsImpl.14	DiagnosticsConfig	todo	module read: Test commands registered; Terminal is Drongos
+DiagnosticsImpl.13	DiagnosticsConfig	todo	module read: Test commands registered; Terminal is Drongos
+DiagnosticsImpl.15	DiagnosticsConfig	todo	module read: Test commands registered; Terminal is Drongos
+DiagnosticsImpl.16	DiagnosticsConfig	todo	module read: Test commands registered; Terminal is Drongos
+CIUTestImpl.0	DiagnosticsConfig	todo	module n/a: CIU hardware test
+CIUTestImpl.2	DiagnosticsConfig	todo	module n/a: CIU hardware test
+CIUTestImpl.3	DiagnosticsConfig	todo	module n/a: CIU hardware test
+CIUTestImpl.1	DiagnosticsConfig	todo	module n/a: CIU hardware test
+CIUTestImpl.4	DiagnosticsConfig	todo	module n/a: CIU hardware test
+CIUTestImpl.5	DiagnosticsConfig	todo	module n/a: CIU hardware test
+CIUTestImpl.6	DiagnosticsConfig	todo	module n/a: CIU hardware test
+DialerTestImpl.0	DiagnosticsConfig	todo	module n/a: dialer hardware test
+DialerTestImpl.2	DiagnosticsConfig	todo	module n/a: dialer hardware test
+DialerTestImpl.4	DiagnosticsConfig	todo	module n/a: dialer hardware test
+DialerTestImpl.3	DiagnosticsConfig	todo	module n/a: dialer hardware test
+DialerTestImpl.1	DiagnosticsConfig	todo	module n/a: dialer hardware test
+EchoTestImpl.0	DiagnosticsConfig	todo	module read: questions as Drongo asks them (checked earlier); result lines use DiagnosticsImpl.16 layout but their texts were not decoded
+EchoTestImpl.20	DiagnosticsConfig	todo	module read: questions as Drongo asks them (checked earlier); result lines use DiagnosticsImpl.16 layout but their texts were not decoded
+EchoTestImpl.21	DiagnosticsConfig	todo	module read: questions as Drongo asks them (checked earlier); result lines use DiagnosticsImpl.16 layout but their texts were not decoded
+EchoTestImpl.9	DiagnosticsConfig	todo	module read: questions as Drongo asks them (checked earlier); result lines use DiagnosticsImpl.16 layout but their texts were not decoded
+EchoTestImpl.3	DiagnosticsConfig	todo	module read: questions as Drongo asks them (checked earlier); result lines use DiagnosticsImpl.16 layout but their texts were not decoded
+EchoTestImpl.8	DiagnosticsConfig	todo	module read: questions as Drongo asks them (checked earlier); result lines use DiagnosticsImpl.16 layout but their texts were not decoded
+EchoTestImpl.2	DiagnosticsConfig	todo	module read: questions as Drongo asks them (checked earlier); result lines use DiagnosticsImpl.16 layout but their texts were not decoded
+EchoTestImpl.13	DiagnosticsConfig	todo	module read: questions as Drongo asks them (checked earlier); result lines use DiagnosticsImpl.16 layout but their texts were not decoded
+EchoTestImpl.18	DiagnosticsConfig	todo	module read: questions as Drongo asks them (checked earlier); result lines use DiagnosticsImpl.16 layout but their texts were not decoded
+EchoTestImpl.19	DiagnosticsConfig	todo	module read: questions as Drongo asks them (checked earlier); result lines use DiagnosticsImpl.16 layout but their texts were not decoded
+EchoTestImpl.11	DiagnosticsConfig	todo	module read: questions as Drongo asks them (checked earlier); result lines use DiagnosticsImpl.16 layout but their texts were not decoded
+EchoTestImpl.6	DiagnosticsConfig	todo	module read: questions as Drongo asks them (checked earlier); result lines use DiagnosticsImpl.16 layout but their texts were not decoded
+EchoTestImpl.7	DiagnosticsConfig	todo	module read: questions as Drongo asks them (checked earlier); result lines use DiagnosticsImpl.16 layout but their texts were not decoded
+EchoTestImpl.10	DiagnosticsConfig	todo	module read: questions as Drongo asks them (checked earlier); result lines use DiagnosticsImpl.16 layout but their texts were not decoded
+EchoTestImpl.15	DiagnosticsConfig	todo	module read: questions as Drongo asks them (checked earlier); result lines use DiagnosticsImpl.16 layout but their texts were not decoded
+EchoTestImpl.16	DiagnosticsConfig	todo	module read: questions as Drongo asks them (checked earlier); result lines use DiagnosticsImpl.16 layout but their texts were not decoded
+EchoTestImpl.12	DiagnosticsConfig	todo	module read: questions as Drongo asks them (checked earlier); result lines use DiagnosticsImpl.16 layout but their texts were not decoded
+EchoTestImpl.1	DiagnosticsConfig	todo	module read: questions as Drongo asks them (checked earlier); result lines use DiagnosticsImpl.16 layout but their texts were not decoded
+EchoTestImpl.14	DiagnosticsConfig	todo	module read: questions as Drongo asks them (checked earlier); result lines use DiagnosticsImpl.16 layout but their texts were not decoded
+EchoTestImpl.4	DiagnosticsConfig	todo	module read: questions as Drongo asks them (checked earlier); result lines use DiagnosticsImpl.16 layout but their texts were not decoded
+EchoTestImpl.5	DiagnosticsConfig	todo	module read: questions as Drongo asks them (checked earlier); result lines use DiagnosticsImpl.16 layout but their texts were not decoded
+EchoTestImpl.17	DiagnosticsConfig	todo	module read: questions as Drongo asks them (checked earlier); result lines use DiagnosticsImpl.16 layout but their texts were not decoded
+FloppyTestImpl.0	DiagnosticsConfig	todo	module n/a: floppy hardware test
+FloppyTestImpl.5	DiagnosticsConfig	todo	module n/a: floppy hardware test
+FloppyTestImpl.9	DiagnosticsConfig	todo	module n/a: floppy hardware test
+FloppyTestImpl.7	DiagnosticsConfig	todo	module n/a: floppy hardware test
+FloppyTestImpl.11	DiagnosticsConfig	todo	module n/a: floppy hardware test
+FloppyTestImpl.12	DiagnosticsConfig	todo	module n/a: floppy hardware test
+FloppyTestImpl.13	DiagnosticsConfig	todo	module n/a: floppy hardware test
+FloppyTestImpl.14	DiagnosticsConfig	todo	module n/a: floppy hardware test
+FloppyTestImpl.8	DiagnosticsConfig	todo	module n/a: floppy hardware test
+FloppyTestImpl.6	DiagnosticsConfig	todo	module n/a: floppy hardware test
+FloppyTestImpl.10	DiagnosticsConfig	todo	module n/a: floppy hardware test
+FloppyTestImpl.2	DiagnosticsConfig	todo	module n/a: floppy hardware test
+FloppyTestImpl.3	DiagnosticsConfig	todo	module n/a: floppy hardware test
+FloppyTestImpl.4	DiagnosticsConfig	todo	module n/a: floppy hardware test
+FloppyTestImpl.1	DiagnosticsConfig	todo	module n/a: floppy hardware test
+FloppyTestSupportImpl.0	DiagnosticsConfig	todo	module n/a: floppy hardware test
+FloppyTestSupportImpl.1	DiagnosticsConfig	todo	module n/a: floppy hardware test
+FloppyTestSupportImpl.2	DiagnosticsConfig	todo	module n/a: floppy hardware test
+FloppyTestSupportImpl.3	DiagnosticsConfig	todo	module n/a: floppy hardware test
+FloppyTestSupportImpl.4	DiagnosticsConfig	todo	module n/a: floppy hardware test
+ListServersImpl.0	DiagnosticsConfig	todo	module checked: "Press Break key to cancel." then "Enquiring Network Servers from Clearinghouse..." (entry 2; exec::test tests)
+ListServersImpl.2	DiagnosticsConfig	todo	module checked: "Press Break key to cancel." then "Enquiring Network Servers from Clearinghouse..." (entry 2; exec::test tests)
+ListServersImpl.3	DiagnosticsConfig	todo	module checked: "Press Break key to cancel." then "Enquiring Network Servers from Clearinghouse..." (entry 2; exec::test tests)
+ListServersImpl.7	DiagnosticsConfig	todo	module checked: "Press Break key to cancel." then "Enquiring Network Servers from Clearinghouse..." (entry 2; exec::test tests)
+ListServersImpl.4	DiagnosticsConfig	todo	module checked: "Press Break key to cancel." then "Enquiring Network Servers from Clearinghouse..." (entry 2; exec::test tests)
+ListServersImpl.5	DiagnosticsConfig	todo	module checked: "Press Break key to cancel." then "Enquiring Network Servers from Clearinghouse..." (entry 2; exec::test tests)
+ListServersImpl.6	DiagnosticsConfig	todo	module checked: "Press Break key to cancel." then "Enquiring Network Servers from Clearinghouse..." (entry 2; exec::test tests)
+ListServersImpl.1	DiagnosticsConfig	todo	module checked: "Press Break key to cancel." then "Enquiring Network Servers from Clearinghouse..." (entry 2; exec::test tests)
+RS232CTestImpl.0	DiagnosticsConfig	todo	module n/a: RS-232-C hardware test
+RS232CTestImpl.13	DiagnosticsConfig	todo	module n/a: RS-232-C hardware test
+RS232CTestImpl.3	DiagnosticsConfig	todo	module n/a: RS-232-C hardware test
+RS232CTestImpl.4	DiagnosticsConfig	todo	module n/a: RS-232-C hardware test
+RS232CTestImpl.16	DiagnosticsConfig	todo	module n/a: RS-232-C hardware test
+RS232CTestImpl.17	DiagnosticsConfig	todo	module n/a: RS-232-C hardware test
+RS232CTestImpl.18	DiagnosticsConfig	todo	module n/a: RS-232-C hardware test
+RS232CTestImpl.14	DiagnosticsConfig	todo	module n/a: RS-232-C hardware test
+RS232CTestImpl.20	DiagnosticsConfig	todo	module n/a: RS-232-C hardware test
+RS232CTestImpl.21	DiagnosticsConfig	todo	module n/a: RS-232-C hardware test
+RS232CTestImpl.22	DiagnosticsConfig	todo	module n/a: RS-232-C hardware test
+RS232CTestImpl.23	DiagnosticsConfig	todo	module n/a: RS-232-C hardware test
+RS232CTestImpl.15	DiagnosticsConfig	todo	module n/a: RS-232-C hardware test
+RS232CTestImpl.19	DiagnosticsConfig	todo	module n/a: RS-232-C hardware test
+RS232CTestImpl.12	DiagnosticsConfig	todo	module n/a: RS-232-C hardware test
+RS232CTestImpl.10	DiagnosticsConfig	todo	module n/a: RS-232-C hardware test
+RS232CTestImpl.5	DiagnosticsConfig	todo	module n/a: RS-232-C hardware test
+RS232CTestImpl.6	DiagnosticsConfig	todo	module n/a: RS-232-C hardware test
+RS232CTestImpl.1	DiagnosticsConfig	todo	module n/a: RS-232-C hardware test
+RS232CTestImpl.2	DiagnosticsConfig	todo	module n/a: RS-232-C hardware test
+RS232CTestImpl.9	DiagnosticsConfig	todo	module n/a: RS-232-C hardware test
+RS232CTestImpl.7	DiagnosticsConfig	todo	module n/a: RS-232-C hardware test
+RS232CTestImpl.8	DiagnosticsConfig	todo	module n/a: RS-232-C hardware test
+RS232CTestImpl.11	DiagnosticsConfig	todo	module n/a: RS-232-C hardware test
+ShowEtherStatImpl.0	DiagnosticsConfig	todo	module checked: heading, elapsed time, count lines (number in 10 columns, 12 blanks, name), only non-zero counters, rates only for increments, Reset shows the increment first
+ShowEtherStatImpl.12	DiagnosticsConfig	todo	module checked: heading, elapsed time, count lines (number in 10 columns, 12 blanks, name), only non-zero counters, rates only for increments, Reset shows the increment first
+ShowEtherStatImpl.9	DiagnosticsConfig	todo	module checked: heading, elapsed time, count lines (number in 10 columns, 12 blanks, name), only non-zero counters, rates only for increments, Reset shows the increment first
+ShowEtherStatImpl.10	DiagnosticsConfig	todo	module checked: heading, elapsed time, count lines (number in 10 columns, 12 blanks, name), only non-zero counters, rates only for increments, Reset shows the increment first
+ShowEtherStatImpl.5	DiagnosticsConfig	todo	module checked: heading, elapsed time, count lines (number in 10 columns, 12 blanks, name), only non-zero counters, rates only for increments, Reset shows the increment first
+ShowEtherStatImpl.6	DiagnosticsConfig	todo	module checked: heading, elapsed time, count lines (number in 10 columns, 12 blanks, name), only non-zero counters, rates only for increments, Reset shows the increment first
+ShowEtherStatImpl.2	DiagnosticsConfig	todo	module checked: heading, elapsed time, count lines (number in 10 columns, 12 blanks, name), only non-zero counters, rates only for increments, Reset shows the increment first
+ShowEtherStatImpl.4	DiagnosticsConfig	todo	module checked: heading, elapsed time, count lines (number in 10 columns, 12 blanks, name), only non-zero counters, rates only for increments, Reset shows the increment first
+ShowEtherStatImpl.3	DiagnosticsConfig	todo	module checked: heading, elapsed time, count lines (number in 10 columns, 12 blanks, name), only non-zero counters, rates only for increments, Reset shows the increment first
+ShowEtherStatImpl.1	DiagnosticsConfig	todo	module checked: heading, elapsed time, count lines (number in 10 columns, 12 blanks, name), only non-zero counters, rates only for increments, Reset shows the increment first
+ShowEtherStatImpl.8	DiagnosticsConfig	todo	module checked: heading, elapsed time, count lines (number in 10 columns, 12 blanks, name), only non-zero counters, rates only for increments, Reset shows the increment first
+ShowEtherStatImpl.11	DiagnosticsConfig	todo	module checked: heading, elapsed time, count lines (number in 10 columns, 12 blanks, name), only non-zero counters, rates only for increments, Reset shows the increment first
+ShowEtherStatImpl.7	DiagnosticsConfig	todo	module checked: heading, elapsed time, count lines (number in 10 columns, 12 blanks, name), only non-zero counters, rates only for increments, Reset shows the increment first
+DiagMessageImplA.0	DiagnosticsConfig	todo	module read: Test texts; List Servers' "Press Break key to cancel." added
+DiagMessageImplA.2	DiagnosticsConfig	todo	module read: Test texts; List Servers' "Press Break key to cancel." added
+DiagMessageImplA.3	DiagnosticsConfig	todo	module read: Test texts; List Servers' "Press Break key to cancel." added
+DiagMessageImplA.4	DiagnosticsConfig	todo	module read: Test texts; List Servers' "Press Break key to cancel." added
+DiagMessageImplA.1	DiagnosticsConfig	todo	module read: Test texts; List Servers' "Press Break key to cancel." added
+DiagMessageImplA.6	DiagnosticsConfig	todo	module read: Test texts; List Servers' "Press Break key to cancel." added
+DiagMessageImplA.7	DiagnosticsConfig	todo	module read: Test texts; List Servers' "Press Break key to cancel." added
+DiagMessageImplA.8	DiagnosticsConfig	todo	module read: Test texts; List Servers' "Press Break key to cancel." added
+DiagMessageImplA.5	DiagnosticsConfig	todo	module read: Test texts; List Servers' "Press Break key to cancel." added
+DiagMessageImplB.0	DiagnosticsConfig	todo	module n/a: floppy test texts
+DiagMessageImplB.1	DiagnosticsConfig	todo	module n/a: floppy test texts
+DiagMessageImplB.3	DiagnosticsConfig	todo	module n/a: floppy test texts
+DiagMessageImplB.2	DiagnosticsConfig	todo	module n/a: floppy test texts
+DiagSDF.0	DiagnosticsConfig	todo	module n/a: service descriptor file
+DiagSDF.1	DiagnosticsConfig	todo	module n/a: service descriptor file
+DiagSDF.2	DiagnosticsConfig	todo	module n/a: service descriptor file
+ListNetworkServersImpl.0	DiagnosticsConfig	todo	module read: Clearinghouse enumeration of servers with address and description, as Drongo List Servers
+ListNetworkServersImpl.1	DiagnosticsConfig	todo	module read: Clearinghouse enumeration of servers with address and description, as Drongo List Servers
+ListNetworkServersImpl.2	DiagnosticsConfig	todo	module read: Clearinghouse enumeration of servers with address and description, as Drongo List Servers
+FloppyOnlineDiagnosticsImpl.0	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
+FloppyOnlineDiagnosticsImpl.34	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
+FloppyOnlineDiagnosticsImpl.36	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
+FloppyOnlineDiagnosticsImpl.37	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
+FloppyOnlineDiagnosticsImpl.14	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
+FloppyOnlineDiagnosticsImpl.39	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
+FloppyOnlineDiagnosticsImpl.40	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
+FloppyOnlineDiagnosticsImpl.41	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
+FloppyOnlineDiagnosticsImpl.42	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
+FloppyOnlineDiagnosticsImpl.43	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
+FloppyOnlineDiagnosticsImpl.38	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
+FloppyOnlineDiagnosticsImpl.45	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
+FloppyOnlineDiagnosticsImpl.35	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
+FloppyOnlineDiagnosticsImpl.24	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
+FloppyOnlineDiagnosticsImpl.6	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
+FloppyOnlineDiagnosticsImpl.16	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
+FloppyOnlineDiagnosticsImpl.15	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
+FloppyOnlineDiagnosticsImpl.5	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
+FloppyOnlineDiagnosticsImpl.7	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
+FloppyOnlineDiagnosticsImpl.30	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
+FloppyOnlineDiagnosticsImpl.21	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
+FloppyOnlineDiagnosticsImpl.44	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
+FloppyOnlineDiagnosticsImpl.13	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
+FloppyOnlineDiagnosticsImpl.33	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
+FloppyOnlineDiagnosticsImpl.1	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
+FloppyOnlineDiagnosticsImpl.10	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
+FloppyOnlineDiagnosticsImpl.17	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
+FloppyOnlineDiagnosticsImpl.18	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
+FloppyOnlineDiagnosticsImpl.19	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
+FloppyOnlineDiagnosticsImpl.32	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
+FloppyOnlineDiagnosticsImpl.25	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
+FloppyOnlineDiagnosticsImpl.26	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
+FloppyOnlineDiagnosticsImpl.4	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
+FloppyOnlineDiagnosticsImpl.9	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
+FloppyOnlineDiagnosticsImpl.3	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
+FloppyOnlineDiagnosticsImpl.28	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
+FloppyOnlineDiagnosticsImpl.12	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
+FloppyOnlineDiagnosticsImpl.27	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
+FloppyOnlineDiagnosticsImpl.22	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
+FloppyOnlineDiagnosticsImpl.2	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
+FloppyOnlineDiagnosticsImpl.8	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
+FloppyOnlineDiagnosticsImpl.31	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
+FloppyOnlineDiagnosticsImpl.11	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
+FloppyOnlineDiagnosticsImpl.23	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
+FloppyOnlineDiagnosticsImpl.20	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
+FloppyOnlineDiagnosticsImpl.29	DiagnosticsConfig	todo	module n/a: floppy hardware diagnostics
+OnlineKeyboardDiscriptionsImpl.0	DiagnosticsConfig	todo	module n/a: keyboard hardware test
+OnlineKeyboardDisplayDiagImpl.0	DiagnosticsConfig	todo	module n/a: keyboard and display hardware test
+OnlineKeyboardDisplayDiagImpl.2	DiagnosticsConfig	todo	module n/a: keyboard and display hardware test
+OnlineKeyboardDisplayDiagImpl.6	DiagnosticsConfig	todo	module n/a: keyboard and display hardware test
+OnlineKeyboardDisplayDiagImpl.3	DiagnosticsConfig	todo	module n/a: keyboard and display hardware test
+OnlineKeyboardDisplayDiagImpl.1	DiagnosticsConfig	todo	module n/a: keyboard and display hardware test
+OnlineKeyboardDisplayDiagImpl.4	DiagnosticsConfig	todo	module n/a: keyboard and display hardware test
+OnlineKeyboardDisplayDiagImpl.7	DiagnosticsConfig	todo	module n/a: keyboard and display hardware test
+OnlineKeyboardDisplayDiagImpl.11	DiagnosticsConfig	todo	module n/a: keyboard and display hardware test
+OnlineKeyboardDisplayDiagImpl.8	DiagnosticsConfig	todo	module n/a: keyboard and display hardware test
+OnlineKeyboardDisplayDiagImpl.9	DiagnosticsConfig	todo	module n/a: keyboard and display hardware test
+OnlineKeyboardDisplayDiagImpl.10	DiagnosticsConfig	todo	module n/a: keyboard and display hardware test
+OnlineKeyboardDisplayDiagImpl.5	DiagnosticsConfig	todo	module n/a: keyboard and display hardware test
+OnlineKeyboardDisplayDiagImpl.12	DiagnosticsConfig	todo	module n/a: keyboard and display hardware test
+OnlineKeyboardDisplayDiagImpl.13	DiagnosticsConfig	todo	module n/a: keyboard and display hardware test
+OnlineKeyboardDisplayDiagImpl.14	DiagnosticsConfig	todo	module n/a: keyboard and display hardware test
+OnlineKeyboardDisplayDiagImpl.15	DiagnosticsConfig	todo	module n/a: keyboard and display hardware test
+DiagClient.0	DiagnosticsConfig	todo	module read: program 51 decoded; not served
+DiagClient.9	DiagnosticsConfig	todo	module read: program 51 decoded; not served
+DiagClient.10	DiagnosticsConfig	todo	module read: program 51 decoded; not served
+DiagClient.8	DiagnosticsConfig	todo	module read: program 51 decoded; not served
+DiagClient.14	DiagnosticsConfig	todo	module read: program 51 decoded; not served
+DiagClient.22	DiagnosticsConfig	todo	module read: program 51 decoded; not served
+DiagClient.11	DiagnosticsConfig	todo	module read: program 51 decoded; not served
+DiagClient.5	DiagnosticsConfig	todo	module read: program 51 decoded; not served
+DiagClient.2	DiagnosticsConfig	todo	module read: program 51 decoded; not served
+DiagClient.3	DiagnosticsConfig	todo	module read: program 51 decoded; not served
+DiagClient.1	DiagnosticsConfig	todo	module read: program 51 decoded; not served
+DiagClient.20	DiagnosticsConfig	todo	module read: program 51 decoded; not served
+DiagClient.26	DiagnosticsConfig	todo	module read: program 51 decoded; not served
+DiagClient.18	DiagnosticsConfig	todo	module read: program 51 decoded; not served
+DiagClient.21	DiagnosticsConfig	todo	module read: program 51 decoded; not served
+DiagClient.13	DiagnosticsConfig	todo	module read: program 51 decoded; not served
+DiagClient.16	DiagnosticsConfig	todo	module read: program 51 decoded; not served
+DiagClient.27	DiagnosticsConfig	todo	module read: program 51 decoded; not served
+DiagClient.15	DiagnosticsConfig	todo	module read: program 51 decoded; not served
+DiagClient.25	DiagnosticsConfig	todo	module read: program 51 decoded; not served
+DiagClient.17	DiagnosticsConfig	todo	module read: program 51 decoded; not served
+DiagClient.24	DiagnosticsConfig	todo	module read: program 51 decoded; not served
+DiagClient.19	DiagnosticsConfig	todo	module read: program 51 decoded; not served
+DiagClient.23	DiagnosticsConfig	todo	module read: program 51 decoded; not served
+DiagClient.12	DiagnosticsConfig	todo	module read: program 51 decoded; not served
+DiagClient.6	DiagnosticsConfig	todo	module read: program 51 decoded; not served
+DiagClient.7	DiagnosticsConfig	todo	module read: program 51 decoded; not served
+DiagClient.4	DiagnosticsConfig	todo	module read: program 51 decoded; not served
+DiagDescriptions.0	DiagnosticsConfig	todo	module read: Courier descriptions of programs 50 and 51 (see DiagServer)
+DiagDescriptions.3	DiagnosticsConfig	todo	module read: Courier descriptions of programs 50 and 51 (see DiagServer)
+DiagDescriptions.1	DiagnosticsConfig	todo	module read: Courier descriptions of programs 50 and 51 (see DiagServer)
+DiagDescriptions.14	DiagnosticsConfig	todo	module read: Courier descriptions of programs 50 and 51 (see DiagServer)
+DiagDescriptions.21	DiagnosticsConfig	todo	module read: Courier descriptions of programs 50 and 51 (see DiagServer)
+DiagDescriptions.5	DiagnosticsConfig	todo	module read: Courier descriptions of programs 50 and 51 (see DiagServer)
+DiagDescriptions.6	DiagnosticsConfig	todo	module read: Courier descriptions of programs 50 and 51 (see DiagServer)
+DiagDescriptions.7	DiagnosticsConfig	todo	module read: Courier descriptions of programs 50 and 51 (see DiagServer)
+DiagDescriptions.8	DiagnosticsConfig	todo	module read: Courier descriptions of programs 50 and 51 (see DiagServer)
+DiagDescriptions.9	DiagnosticsConfig	todo	module read: Courier descriptions of programs 50 and 51 (see DiagServer)
+DiagDescriptions.10	DiagnosticsConfig	todo	module read: Courier descriptions of programs 50 and 51 (see DiagServer)
+DiagDescriptions.11	DiagnosticsConfig	todo	module read: Courier descriptions of programs 50 and 51 (see DiagServer)
+DiagDescriptions.12	DiagnosticsConfig	todo	module read: Courier descriptions of programs 50 and 51 (see DiagServer)
+DiagDescriptions.13	DiagnosticsConfig	todo	module read: Courier descriptions of programs 50 and 51 (see DiagServer)
+DiagDescriptions.2	DiagnosticsConfig	todo	module read: Courier descriptions of programs 50 and 51 (see DiagServer)
+DiagDescriptions.4	DiagnosticsConfig	todo	module read: Courier descriptions of programs 50 and 51 (see DiagServer)
+DiagDescriptions.16	DiagnosticsConfig	todo	module read: Courier descriptions of programs 50 and 51 (see DiagServer)
+DiagDescriptions.17	DiagnosticsConfig	todo	module read: Courier descriptions of programs 50 and 51 (see DiagServer)
+DiagDescriptions.18	DiagnosticsConfig	todo	module read: Courier descriptions of programs 50 and 51 (see DiagServer)
+DiagDescriptions.19	DiagnosticsConfig	todo	module read: Courier descriptions of programs 50 and 51 (see DiagServer)
+DiagDescriptions.15	DiagnosticsConfig	todo	module read: Courier descriptions of programs 50 and 51 (see DiagServer)
+DiagDescriptions.20	DiagnosticsConfig	todo	module read: Courier descriptions of programs 50 and 51 (see DiagServer)
+DiagServer.0	DiagnosticsConfig	todo	module read: program 50 decoded; not served
+DiagServer.4	DiagnosticsConfig	todo	module read: program 50 decoded; not served
+DiagServer.6	DiagnosticsConfig	todo	module read: program 50 decoded; not served
+DiagServer.2	DiagnosticsConfig	todo	module read: program 50 decoded; not served
+DiagServer.5	DiagnosticsConfig	todo	module read: program 50 decoded; not served
+DiagServer.3	DiagnosticsConfig	todo	module read: program 50 decoded; not served
+DiagServer.1	DiagnosticsConfig	todo	module read: program 50 decoded; not served
+DiagServer.8	DiagnosticsConfig	todo	module read: program 50 decoded; not served
+DiagServer.9	DiagnosticsConfig	todo	module read: program 50 decoded; not served
+DiagServer.10	DiagnosticsConfig	todo	module read: program 50 decoded; not served
+DiagServer.11	DiagnosticsConfig	todo	module read: program 50 decoded; not served
+DiagServer.12	DiagnosticsConfig	todo	module read: program 50 decoded; not served
+DiagServer.7	DiagnosticsConfig	todo	module read: program 50 decoded; not served
+DiagServer.20	DiagnosticsConfig	todo	module read: program 50 decoded; not served
+DiagServer.15	DiagnosticsConfig	todo	module read: program 50 decoded; not served
+DiagServer.13	DiagnosticsConfig	todo	module read: program 50 decoded; not served
+DiagServer.22	DiagnosticsConfig	todo	module read: program 50 decoded; not served
+DiagServer.17	DiagnosticsConfig	todo	module read: program 50 decoded; not served
+DiagServer.21	DiagnosticsConfig	todo	module read: program 50 decoded; not served
+DiagServer.14	DiagnosticsConfig	todo	module read: program 50 decoded; not served
+DiagServer.23	DiagnosticsConfig	todo	module read: program 50 decoded; not served
+DiagServer.16	DiagnosticsConfig	todo	module read: program 50 decoded; not served
+DiagServer.18	DiagnosticsConfig	todo	module read: program 50 decoded; not served
+DiagServer.19	DiagnosticsConfig	todo	module read: program 50 decoded; not served
+EtherDiagEchoImpl.0	DiagnosticsConfig	todo	module read: echo test and Ethernet statistics workers
+EtherDiagEchoImpl.7	DiagnosticsConfig	todo	module read: echo test and Ethernet statistics workers
+EtherDiagEchoImpl.3	DiagnosticsConfig	todo	module read: echo test and Ethernet statistics workers
+EtherDiagEchoImpl.15	DiagnosticsConfig	todo	module read: echo test and Ethernet statistics workers
+EtherDiagEchoImpl.6	DiagnosticsConfig	todo	module read: echo test and Ethernet statistics workers
+EtherDiagEchoImpl.9	DiagnosticsConfig	todo	module read: echo test and Ethernet statistics workers
+EtherDiagEchoImpl.4	DiagnosticsConfig	todo	module read: echo test and Ethernet statistics workers
+EtherDiagEchoImpl.19	DiagnosticsConfig	todo	module read: echo test and Ethernet statistics workers
+EtherDiagEchoImpl.18	DiagnosticsConfig	todo	module read: echo test and Ethernet statistics workers
+EtherDiagEchoImpl.10	DiagnosticsConfig	todo	module read: echo test and Ethernet statistics workers
+EtherDiagEchoImpl.8	DiagnosticsConfig	todo	module read: echo test and Ethernet statistics workers
+EtherDiagEchoImpl.12	DiagnosticsConfig	todo	module read: echo test and Ethernet statistics workers
+EtherDiagEchoImpl.5	DiagnosticsConfig	todo	module read: echo test and Ethernet statistics workers
+EtherDiagEchoImpl.14	DiagnosticsConfig	todo	module read: echo test and Ethernet statistics workers
+EtherDiagEchoImpl.17	DiagnosticsConfig	todo	module read: echo test and Ethernet statistics workers
+EtherDiagEchoImpl.2	DiagnosticsConfig	todo	module read: echo test and Ethernet statistics workers
+EtherDiagEchoImpl.16	DiagnosticsConfig	todo	module read: echo test and Ethernet statistics workers
+EtherDiagEchoImpl.11	DiagnosticsConfig	todo	module read: echo test and Ethernet statistics workers
+EtherDiagEchoImpl.1	DiagnosticsConfig	todo	module read: echo test and Ethernet statistics workers
+EtherDiagEchoImpl.13	DiagnosticsConfig	todo	module read: echo test and Ethernet statistics workers
+RS232CDiagnosticImpl.0	DiagnosticsConfig	todo	module read: RS-232-C and dialer tests; no hardware
+RS232CDiagnosticImpl.3	DiagnosticsConfig	todo	module read: RS-232-C and dialer tests; no hardware
+RS232CDiagnosticImpl.12	DiagnosticsConfig	todo	module read: RS-232-C and dialer tests; no hardware
+RS232CDiagnosticImpl.17	DiagnosticsConfig	todo	module read: RS-232-C and dialer tests; no hardware
+RS232CDiagnosticImpl.10	DiagnosticsConfig	todo	module read: RS-232-C and dialer tests; no hardware
+RS232CDiagnosticImpl.4	DiagnosticsConfig	todo	module read: RS-232-C and dialer tests; no hardware
+RS232CDiagnosticImpl.7	DiagnosticsConfig	todo	module read: RS-232-C and dialer tests; no hardware
+RS232CDiagnosticImpl.9	DiagnosticsConfig	todo	module read: RS-232-C and dialer tests; no hardware
+RS232CDiagnosticImpl.1	DiagnosticsConfig	todo	module read: RS-232-C and dialer tests; no hardware
+RS232CDiagnosticImpl.5	DiagnosticsConfig	todo	module read: RS-232-C and dialer tests; no hardware
+RS232CDiagnosticImpl.21	DiagnosticsConfig	todo	module read: RS-232-C and dialer tests; no hardware
+RS232CDiagnosticImpl.15	DiagnosticsConfig	todo	module read: RS-232-C and dialer tests; no hardware
+RS232CDiagnosticImpl.8	DiagnosticsConfig	todo	module read: RS-232-C and dialer tests; no hardware
+RS232CDiagnosticImpl.18	DiagnosticsConfig	todo	module read: RS-232-C and dialer tests; no hardware
+RS232CDiagnosticImpl.14	DiagnosticsConfig	todo	module read: RS-232-C and dialer tests; no hardware
+RS232CDiagnosticImpl.20	DiagnosticsConfig	todo	module read: RS-232-C and dialer tests; no hardware
+RS232CDiagnosticImpl.16	DiagnosticsConfig	todo	module read: RS-232-C and dialer tests; no hardware
+RS232CDiagnosticImpl.13	DiagnosticsConfig	todo	module read: RS-232-C and dialer tests; no hardware
+RS232CDiagnosticImpl.2	DiagnosticsConfig	todo	module read: RS-232-C and dialer tests; no hardware
+RS232CDiagnosticImpl.19	DiagnosticsConfig	todo	module read: RS-232-C and dialer tests; no hardware
+RS232CDiagnosticImpl.6	DiagnosticsConfig	todo	module read: RS-232-C and dialer tests; no hardware
+RS232CDiagnosticImpl.11	DiagnosticsConfig	todo	module read: RS-232-C and dialer tests; no hardware

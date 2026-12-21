@@ -1,0 +1,24 @@
+# function	copies	status	note
+AdjustTimeToolMsgFileImpl.AdjustTimeToolMsgFileImpl	sds14,sds12~	todo	module n/a: loads the tool's external messages file
+AdjustTimeToolMsgFileImpl.DeleteMessages	sds14,sds12	todo	module n/a: loads the tool's external messages file
+AdjustTimeToolMsgFileImpl.GetMessageHandle	sds14,sds12	todo	module n/a: loads the tool's external messages file
+AdjustTimeToolMsgFileImpl.Init	sds14,sds12~	todo	module n/a: loads the tool's external messages file
+AdjustTimeToolImpl.AdjustTimeToolImpl	sds14,sds12~	todo	module read: GlobalView tool slewing the host clock (adjtime, at most 1800 s, administrators only); Drongo never sets the host clock
+AdjustTimeToolImpl.MakeShell	sds14,sds12~	todo	module read: GlobalView tool slewing the host clock (adjtime, at most 1800 s, administrators only); Drongo never sets the host clock
+AdjustTimeToolImpl.TransitionProc	sds14,sds12	todo	module read: GlobalView tool slewing the host clock (adjtime, at most 1800 s, administrators only); Drongo never sets the host clock
+AdjustTimeToolImpl.FormLayout	sds14,sds12~	todo	module read: GlobalView tool slewing the host clock (adjtime, at most 1800 s, administrators only); Drongo never sets the host clock
+AdjustTimeToolImpl.MakeItems	sds14,sds12~	todo	module read: GlobalView tool slewing the host clock (adjtime, at most 1800 s, administrators only); Drongo never sets the host clock
+AdjustTimeToolImpl.SelectDirection	sds14,sds12	todo	module read: GlobalView tool slewing the host clock (adjtime, at most 1800 s, administrators only); Drongo never sets the host clock
+AdjustTimeToolImpl.AdjustTime	sds14	todo	module read: GlobalView tool slewing the host clock (adjtime, at most 1800 s, administrators only); Drongo never sets the host clock
+AdjustTimeToolImpl.ForkAdjustClock	sds14,sds12~	todo	module read: GlobalView tool slewing the host clock (adjtime, at most 1800 s, administrators only); Drongo never sets the host clock
+AdjustTimeToolImpl.CheckSA	sds14	todo	module read: GlobalView tool slewing the host clock (adjtime, at most 1800 s, administrators only); Drongo never sets the host clock
+AdjustTimeToolImpl.AddLogoffDependency	sds14,sds12~	todo	module read: GlobalView tool slewing the host clock (adjtime, at most 1800 s, administrators only); Drongo never sets the host clock
+AdjustTimeToolImpl.AddLogonDependency	sds14,sds12~	todo	module read: GlobalView tool slewing the host clock (adjtime, at most 1800 s, administrators only); Drongo never sets the host clock
+AdjustTimeToolImpl.GetClockSlippingDelta	sds14,sds12~	todo	module read: GlobalView tool slewing the host clock (adjtime, at most 1800 s, administrators only); Drongo never sets the host clock
+AdjustTimeToolImpl.UnixAdjTime	sds14,sds12~	todo	module read: GlobalView tool slewing the host clock (adjtime, at most 1800 s, administrators only); Drongo never sets the host clock
+AdjustTimeToolImpl.LogoffEvent	sds14,sds12~	todo	module read: GlobalView tool slewing the host clock (adjtime, at most 1800 s, administrators only); Drongo never sets the host clock
+AdjustTimeToolImpl.LogonEvent	sds14,sds12~	todo	module read: GlobalView tool slewing the host clock (adjtime, at most 1800 s, administrators only); Drongo never sets the host clock
+AdjustTimeToolImpl.PostMessage	sds14,sds12~	todo	module read: GlobalView tool slewing the host clock (adjtime, at most 1800 s, administrators only); Drongo never sets the host clock
+AdjustTimeToolImpl.PostAndConfirm	sds14,sds12~	todo	module read: GlobalView tool slewing the host clock (adjtime, at most 1800 s, administrators only); Drongo never sets the host clock
+AdjustTimeToolImpl.AdjustTime@sds12	sds12	todo	module read: GlobalView tool slewing the host clock (adjtime, at most 1800 s, administrators only); Drongo never sets the host clock
+AdjustTimeToolImpl.CheckSA@sds12	sds12	todo	module read: GlobalView tool slewing the host clock (adjtime, at most 1800 s, administrators only); Drongo never sets the host clock

@@ -1,0 +1,122 @@
+# function	copies	status	note
+ESRImpl.0	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
+ESRImpl.14	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
+ESRImpl.25	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
+ESRImpl.21	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
+ESRImpl.8	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
+ESRImpl.28	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
+ESRImpl.29	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
+ESRImpl.10	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
+ESRImpl.12	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
+ESRImpl.20	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
+ESRImpl.33	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
+ESRImpl.15	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
+ESRImpl.44	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
+ESRImpl.4	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
+ESRImpl.43	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
+ESRImpl.2	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
+ESRImpl.27	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
+ESRImpl.5	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
+ESRImpl.24	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
+ESRImpl.6	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
+ESRImpl.23	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
+ESRImpl.41	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
+ESRImpl.16	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
+ESRImpl.7	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
+ESRImpl.31	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
+ESRImpl.42	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
+ESRImpl.1	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
+ESRImpl.3	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
+ESRImpl.18	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
+ESRImpl.30	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
+ESRImpl.26	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
+ESRImpl.32	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
+ESRImpl.9	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
+ESRImpl.17	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
+ESRImpl.13	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
+ESRImpl.11	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
+ESRImpl.22	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
+ESRImpl.37	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
+ESRImpl.38	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
+ESRImpl.34	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
+ESRImpl.35	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
+ESRImpl.36	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
+ESRImpl.40	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
+ESRImpl.19	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
+ESRImpl.39	ESRConfig	todo	module checked: recipient store limits and keys (src/esr.rs tests)
+ESRStableDataImpl.0	ESRConfig	todo	module read: EventRecipients.database; Drongo keeps esr/config.db
+ESRStableDataImpl.1	ESRConfig	todo	module read: EventRecipients.database; Drongo keeps esr/config.db
+ESRStableDataImpl.3	ESRConfig	todo	module read: EventRecipients.database; Drongo keeps esr/config.db
+ESRStableDataImpl.2	ESRConfig	todo	module read: EventRecipients.database; Drongo keeps esr/config.db
+ESRStableDataImpl.4	ESRConfig	todo	module read: EventRecipients.database; Drongo keeps esr/config.db
+ESRTransmitClient.0	ESRConfig	todo	module read: Drongo sends no 140 reports yet (IRS payload meanings unsettled)
+ESRTransmitClient.5	ESRConfig	todo	module read: Drongo sends no 140 reports yet (IRS payload meanings unsettled)
+ESRTransmitClient.1	ESRConfig	todo	module read: Drongo sends no 140 reports yet (IRS payload meanings unsettled)
+ESRTransmitClient.9	ESRConfig	todo	module read: Drongo sends no 140 reports yet (IRS payload meanings unsettled)
+ESRTransmitClient.8	ESRConfig	todo	module read: Drongo sends no 140 reports yet (IRS payload meanings unsettled)
+ESRTransmitClient.7	ESRConfig	todo	module read: Drongo sends no 140 reports yet (IRS payload meanings unsettled)
+ESRTransmitClient.6	ESRConfig	todo	module read: Drongo sends no 140 reports yet (IRS payload meanings unsettled)
+ESRTransmitClient.4	ESRConfig	todo	module read: Drongo sends no 140 reports yet (IRS payload meanings unsettled)
+ESRTransmitClient.2	ESRConfig	todo	module read: Drongo sends no 140 reports yet (IRS payload meanings unsettled)
+ESRTransmitClient.3	ESRConfig	todo	module read: Drongo sends no 140 reports yet (IRS payload meanings unsettled)
+ESRTransmitClient.10	ESRConfig	todo	module read: Drongo sends no 140 reports yet (IRS payload meanings unsettled)
+ESRTransmitServer.0	ESRConfig	todo	module checked: program 140 v0 Notify
+ESRTransmitServer.6	ESRConfig	todo	module checked: program 140 v0 Notify
+ESRTransmitServer.3	ESRConfig	todo	module checked: program 140 v0 Notify
+ESRTransmitServer.11	ESRConfig	todo	module checked: program 140 v0 Notify
+ESRTransmitServer.5	ESRConfig	todo	module checked: program 140 v0 Notify
+ESRTransmitServer.7	ESRConfig	todo	module checked: program 140 v0 Notify
+ESRTransmitServer.2	ESRConfig	todo	module checked: program 140 v0 Notify
+ESRTransmitServer.1	ESRConfig	todo	module checked: program 140 v0 Notify
+ESRTransmitServer.4	ESRConfig	todo	module checked: program 140 v0 Notify
+ESRTransmitServer.12	ESRConfig	todo	module checked: program 140 v0 Notify
+ESRTransmitServer.10	ESRConfig	todo	module checked: program 140 v0 Notify
+ESRTransmitServer.8	ESRConfig	todo	module checked: program 140 v0 Notify
+ESRTransmitServer.9	ESRConfig	todo	module checked: program 140 v0 Notify
+ESRRegisterClient.0	ESRConfig	todo	module checked: Server Monitor registers with 139 (exec/sms.rs tests)
+ESRRegisterClient.5	ESRConfig	todo	module checked: Server Monitor registers with 139 (exec/sms.rs tests)
+ESRRegisterClient.2	ESRConfig	todo	module checked: Server Monitor registers with 139 (exec/sms.rs tests)
+ESRRegisterClient.1	ESRConfig	todo	module checked: Server Monitor registers with 139 (exec/sms.rs tests)
+ESRRegisterClient.6	ESRConfig	todo	module checked: Server Monitor registers with 139 (exec/sms.rs tests)
+ESRRegisterClient.12	ESRConfig	todo	module checked: Server Monitor registers with 139 (exec/sms.rs tests)
+ESRRegisterClient.13	ESRConfig	todo	module checked: Server Monitor registers with 139 (exec/sms.rs tests)
+ESRRegisterClient.7	ESRConfig	todo	module checked: Server Monitor registers with 139 (exec/sms.rs tests)
+ESRRegisterClient.8	ESRConfig	todo	module checked: Server Monitor registers with 139 (exec/sms.rs tests)
+ESRRegisterClient.9	ESRConfig	todo	module checked: Server Monitor registers with 139 (exec/sms.rs tests)
+ESRRegisterClient.10	ESRConfig	todo	module checked: Server Monitor registers with 139 (exec/sms.rs tests)
+ESRRegisterClient.11	ESRConfig	todo	module checked: Server Monitor registers with 139 (exec/sms.rs tests)
+ESRRegisterClient.3	ESRConfig	todo	module checked: Server Monitor registers with 139 (exec/sms.rs tests)
+ESRRegisterClient.4	ESRConfig	todo	module checked: Server Monitor registers with 139 (exec/sms.rs tests)
+ESRRegisterSupport.0	ESRConfig	todo	module checked: program 139 descriptions
+ESRRegisterSupport.1	ESRConfig	todo	module checked: program 139 descriptions
+ESRRegisterSupport.3	ESRConfig	todo	module checked: program 139 descriptions
+ESRRegisterSupport.4	ESRConfig	todo	module checked: program 139 descriptions
+ESRRegisterSupport.5	ESRConfig	todo	module checked: program 139 descriptions
+ESRRegisterSupport.6	ESRConfig	todo	module checked: program 139 descriptions
+ESRRegisterSupport.7	ESRConfig	todo	module checked: program 139 descriptions
+ESRRegisterSupport.9	ESRConfig	todo	module checked: program 139 descriptions
+ESRRegisterSupport.10	ESRConfig	todo	module checked: program 139 descriptions
+ESRRegisterSupport.8	ESRConfig	todo	module checked: program 139 descriptions
+ESRRegisterSupport.11	ESRConfig	todo	module checked: program 139 descriptions
+ESRRegisterSupport.12	ESRConfig	todo	module checked: program 139 descriptions
+ESRRegisterSupport.2	ESRConfig	todo	module checked: program 139 descriptions
+ESRRegisterServer.0	ESRConfig	todo	module checked: program 139 v0 (src/xns/esr.rs tests)
+ESRRegisterServer.3	ESRConfig	todo	module checked: program 139 v0 (src/xns/esr.rs tests)
+ESRRegisterServer.16	ESRConfig	todo	module checked: program 139 v0 (src/xns/esr.rs tests)
+ESRRegisterServer.4	ESRConfig	todo	module checked: program 139 v0 (src/xns/esr.rs tests)
+ESRRegisterServer.1	ESRConfig	todo	module checked: program 139 v0 (src/xns/esr.rs tests)
+ESRRegisterServer.6	ESRConfig	todo	module checked: program 139 v0 (src/xns/esr.rs tests)
+ESRRegisterServer.18	ESRConfig	todo	module checked: program 139 v0 (src/xns/esr.rs tests)
+ESRRegisterServer.5	ESRConfig	todo	module checked: program 139 v0 (src/xns/esr.rs tests)
+ESRRegisterServer.9	ESRConfig	todo	module checked: program 139 v0 (src/xns/esr.rs tests)
+ESRRegisterServer.8	ESRConfig	todo	module checked: program 139 v0 (src/xns/esr.rs tests)
+ESRRegisterServer.15	ESRConfig	todo	module checked: program 139 v0 (src/xns/esr.rs tests)
+ESRRegisterServer.10	ESRConfig	todo	module checked: program 139 v0 (src/xns/esr.rs tests)
+ESRRegisterServer.17	ESRConfig	todo	module checked: program 139 v0 (src/xns/esr.rs tests)
+ESRRegisterServer.12	ESRConfig	todo	module checked: program 139 v0 (src/xns/esr.rs tests)
+ESRRegisterServer.19	ESRConfig	todo	module checked: program 139 v0 (src/xns/esr.rs tests)
+ESRRegisterServer.2	ESRConfig	todo	module checked: program 139 v0 (src/xns/esr.rs tests)
+ESRRegisterServer.7	ESRConfig	todo	module checked: program 139 v0 (src/xns/esr.rs tests)
+ESRRegisterServer.13	ESRConfig	todo	module checked: program 139 v0 (src/xns/esr.rs tests)
+ESRRegisterServer.11	ESRConfig	todo	module checked: program 139 v0 (src/xns/esr.rs tests)
+ESRRegisterServer.14	ESRConfig	todo	module checked: program 139 v0 (src/xns/esr.rs tests)

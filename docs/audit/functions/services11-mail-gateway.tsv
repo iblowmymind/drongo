@@ -1,0 +1,1118 @@
+# function	copies	status	note
+MGWExtInterfaceImplA.0	DistSvcConfig	todo	module read: Mail Gateway commands (X.400 partners, message domains, ports; texts in MGWMessageKeysImpl); X.400 commands not built
+MGWExtInterfaceImplA.27	DistSvcConfig	todo	module read: Mail Gateway commands (X.400 partners, message domains, ports; texts in MGWMessageKeysImpl); X.400 commands not built
+MGWExtInterfaceImplA.9	DistSvcConfig	todo	module read: Mail Gateway commands (X.400 partners, message domains, ports; texts in MGWMessageKeysImpl); X.400 commands not built
+MGWExtInterfaceImplA.8	DistSvcConfig	todo	module read: Mail Gateway commands (X.400 partners, message domains, ports; texts in MGWMessageKeysImpl); X.400 commands not built
+MGWExtInterfaceImplA.5	DistSvcConfig	todo	module read: Mail Gateway commands (X.400 partners, message domains, ports; texts in MGWMessageKeysImpl); X.400 commands not built
+MGWExtInterfaceImplA.2	DistSvcConfig	todo	module read: Mail Gateway commands (X.400 partners, message domains, ports; texts in MGWMessageKeysImpl); X.400 commands not built
+MGWExtInterfaceImplA.3	DistSvcConfig	todo	module read: Mail Gateway commands (X.400 partners, message domains, ports; texts in MGWMessageKeysImpl); X.400 commands not built
+MGWExtInterfaceImplA.4	DistSvcConfig	todo	module read: Mail Gateway commands (X.400 partners, message domains, ports; texts in MGWMessageKeysImpl); X.400 commands not built
+MGWExtInterfaceImplA.28	DistSvcConfig	todo	module read: Mail Gateway commands (X.400 partners, message domains, ports; texts in MGWMessageKeysImpl); X.400 commands not built
+MGWExtInterfaceImplA.7	DistSvcConfig	todo	module read: Mail Gateway commands (X.400 partners, message domains, ports; texts in MGWMessageKeysImpl); X.400 commands not built
+MGWExtInterfaceImplA.11	DistSvcConfig	todo	module read: Mail Gateway commands (X.400 partners, message domains, ports; texts in MGWMessageKeysImpl); X.400 commands not built
+MGWExtInterfaceImplA.12	DistSvcConfig	todo	module read: Mail Gateway commands (X.400 partners, message domains, ports; texts in MGWMessageKeysImpl); X.400 commands not built
+MGWExtInterfaceImplA.13	DistSvcConfig	todo	module read: Mail Gateway commands (X.400 partners, message domains, ports; texts in MGWMessageKeysImpl); X.400 commands not built
+MGWExtInterfaceImplA.29	DistSvcConfig	todo	module read: Mail Gateway commands (X.400 partners, message domains, ports; texts in MGWMessageKeysImpl); X.400 commands not built
+MGWExtInterfaceImplA.15	DistSvcConfig	todo	module read: Mail Gateway commands (X.400 partners, message domains, ports; texts in MGWMessageKeysImpl); X.400 commands not built
+MGWExtInterfaceImplA.16	DistSvcConfig	todo	module read: Mail Gateway commands (X.400 partners, message domains, ports; texts in MGWMessageKeysImpl); X.400 commands not built
+MGWExtInterfaceImplA.6	DistSvcConfig	todo	module read: Mail Gateway commands (X.400 partners, message domains, ports; texts in MGWMessageKeysImpl); X.400 commands not built
+MGWExtInterfaceImplA.10	DistSvcConfig	todo	module read: Mail Gateway commands (X.400 partners, message domains, ports; texts in MGWMessageKeysImpl); X.400 commands not built
+MGWExtInterfaceImplA.34	DistSvcConfig	todo	module read: Mail Gateway commands (X.400 partners, message domains, ports; texts in MGWMessageKeysImpl); X.400 commands not built
+MGWExtInterfaceImplA.31	DistSvcConfig	todo	module read: Mail Gateway commands (X.400 partners, message domains, ports; texts in MGWMessageKeysImpl); X.400 commands not built
+MGWExtInterfaceImplA.21	DistSvcConfig	todo	module read: Mail Gateway commands (X.400 partners, message domains, ports; texts in MGWMessageKeysImpl); X.400 commands not built
+MGWExtInterfaceImplA.14	DistSvcConfig	todo	module read: Mail Gateway commands (X.400 partners, message domains, ports; texts in MGWMessageKeysImpl); X.400 commands not built
+MGWExtInterfaceImplA.30	DistSvcConfig	todo	module read: Mail Gateway commands (X.400 partners, message domains, ports; texts in MGWMessageKeysImpl); X.400 commands not built
+MGWExtInterfaceImplA.22	DistSvcConfig	todo	module read: Mail Gateway commands (X.400 partners, message domains, ports; texts in MGWMessageKeysImpl); X.400 commands not built
+MGWExtInterfaceImplA.23	DistSvcConfig	todo	module read: Mail Gateway commands (X.400 partners, message domains, ports; texts in MGWMessageKeysImpl); X.400 commands not built
+MGWExtInterfaceImplA.17	DistSvcConfig	todo	module read: Mail Gateway commands (X.400 partners, message domains, ports; texts in MGWMessageKeysImpl); X.400 commands not built
+MGWExtInterfaceImplA.19	DistSvcConfig	todo	module read: Mail Gateway commands (X.400 partners, message domains, ports; texts in MGWMessageKeysImpl); X.400 commands not built
+MGWExtInterfaceImplA.20	DistSvcConfig	todo	module read: Mail Gateway commands (X.400 partners, message domains, ports; texts in MGWMessageKeysImpl); X.400 commands not built
+MGWExtInterfaceImplA.25	DistSvcConfig	todo	module read: Mail Gateway commands (X.400 partners, message domains, ports; texts in MGWMessageKeysImpl); X.400 commands not built
+MGWExtInterfaceImplA.18	DistSvcConfig	todo	module read: Mail Gateway commands (X.400 partners, message domains, ports; texts in MGWMessageKeysImpl); X.400 commands not built
+MGWExtInterfaceImplA.32	DistSvcConfig	todo	module read: Mail Gateway commands (X.400 partners, message domains, ports; texts in MGWMessageKeysImpl); X.400 commands not built
+MGWExtInterfaceImplA.24	DistSvcConfig	todo	module read: Mail Gateway commands (X.400 partners, message domains, ports; texts in MGWMessageKeysImpl); X.400 commands not built
+MGWExtInterfaceImplA.26	DistSvcConfig	todo	module read: Mail Gateway commands (X.400 partners, message domains, ports; texts in MGWMessageKeysImpl); X.400 commands not built
+MGWExtInterfaceImplA.33	DistSvcConfig	todo	module read: Mail Gateway commands (X.400 partners, message domains, ports; texts in MGWMessageKeysImpl); X.400 commands not built
+MGWExtInterfaceImplA.1	DistSvcConfig	todo	module read: Mail Gateway commands (X.400 partners, message domains, ports; texts in MGWMessageKeysImpl); X.400 commands not built
+MGWExtInterfaceImplB.0	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.15	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.11	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.12	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.46	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.54	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.20	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.21	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.33	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.14	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.52	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.13	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.34	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.10	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.41	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.22	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.40	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.48	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.32	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.30	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.27	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.9	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.37	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.43	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.24	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.42	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.39	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.36	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.44	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.29	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.19	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.28	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.18	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.26	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.31	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.49	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.5	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.23	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.16	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.25	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.2	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.38	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.45	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.50	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.47	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.17	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.3	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.8	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.55	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.7	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.6	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.51	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.35	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.53	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.1	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplB.4	DistSvcConfig	todo	module read: Mail Gateway info and statistics commands (X.25, HDLC, OSI addresses, Show Port Statistics, Observe Gateway Log); not built
+MGWExtInterfaceImplC.0	DistSvcConfig	todo	module read: address entry for the gateway commands ("Problem: Could not scan name or address", NSAP/X.121 conversion); not built
+MGWExtInterfaceImplC.12	DistSvcConfig	todo	module read: address entry for the gateway commands ("Problem: Could not scan name or address", NSAP/X.121 conversion); not built
+MGWExtInterfaceImplC.10	DistSvcConfig	todo	module read: address entry for the gateway commands ("Problem: Could not scan name or address", NSAP/X.121 conversion); not built
+MGWExtInterfaceImplC.23	DistSvcConfig	todo	module read: address entry for the gateway commands ("Problem: Could not scan name or address", NSAP/X.121 conversion); not built
+MGWExtInterfaceImplC.15	DistSvcConfig	todo	module read: address entry for the gateway commands ("Problem: Could not scan name or address", NSAP/X.121 conversion); not built
+MGWExtInterfaceImplC.13	DistSvcConfig	todo	module read: address entry for the gateway commands ("Problem: Could not scan name or address", NSAP/X.121 conversion); not built
+MGWExtInterfaceImplC.14	DistSvcConfig	todo	module read: address entry for the gateway commands ("Problem: Could not scan name or address", NSAP/X.121 conversion); not built
+MGWExtInterfaceImplC.21	DistSvcConfig	todo	module read: address entry for the gateway commands ("Problem: Could not scan name or address", NSAP/X.121 conversion); not built
+MGWExtInterfaceImplC.16	DistSvcConfig	todo	module read: address entry for the gateway commands ("Problem: Could not scan name or address", NSAP/X.121 conversion); not built
+MGWExtInterfaceImplC.24	DistSvcConfig	todo	module read: address entry for the gateway commands ("Problem: Could not scan name or address", NSAP/X.121 conversion); not built
+MGWExtInterfaceImplC.25	DistSvcConfig	todo	module read: address entry for the gateway commands ("Problem: Could not scan name or address", NSAP/X.121 conversion); not built
+MGWExtInterfaceImplC.20	DistSvcConfig	todo	module read: address entry for the gateway commands ("Problem: Could not scan name or address", NSAP/X.121 conversion); not built
+MGWExtInterfaceImplC.6	DistSvcConfig	todo	module read: address entry for the gateway commands ("Problem: Could not scan name or address", NSAP/X.121 conversion); not built
+MGWExtInterfaceImplC.7	DistSvcConfig	todo	module read: address entry for the gateway commands ("Problem: Could not scan name or address", NSAP/X.121 conversion); not built
+MGWExtInterfaceImplC.4	DistSvcConfig	todo	module read: address entry for the gateway commands ("Problem: Could not scan name or address", NSAP/X.121 conversion); not built
+MGWExtInterfaceImplC.29	DistSvcConfig	todo	module read: address entry for the gateway commands ("Problem: Could not scan name or address", NSAP/X.121 conversion); not built
+MGWExtInterfaceImplC.26	DistSvcConfig	todo	module read: address entry for the gateway commands ("Problem: Could not scan name or address", NSAP/X.121 conversion); not built
+MGWExtInterfaceImplC.11	DistSvcConfig	todo	module read: address entry for the gateway commands ("Problem: Could not scan name or address", NSAP/X.121 conversion); not built
+MGWExtInterfaceImplC.22	DistSvcConfig	todo	module read: address entry for the gateway commands ("Problem: Could not scan name or address", NSAP/X.121 conversion); not built
+MGWExtInterfaceImplC.19	DistSvcConfig	todo	module read: address entry for the gateway commands ("Problem: Could not scan name or address", NSAP/X.121 conversion); not built
+MGWExtInterfaceImplC.18	DistSvcConfig	todo	module read: address entry for the gateway commands ("Problem: Could not scan name or address", NSAP/X.121 conversion); not built
+MGWExtInterfaceImplC.28	DistSvcConfig	todo	module read: address entry for the gateway commands ("Problem: Could not scan name or address", NSAP/X.121 conversion); not built
+MGWExtInterfaceImplC.2	DistSvcConfig	todo	module read: address entry for the gateway commands ("Problem: Could not scan name or address", NSAP/X.121 conversion); not built
+MGWExtInterfaceImplC.17	DistSvcConfig	todo	module read: address entry for the gateway commands ("Problem: Could not scan name or address", NSAP/X.121 conversion); not built
+MGWExtInterfaceImplC.5	DistSvcConfig	todo	module read: address entry for the gateway commands ("Problem: Could not scan name or address", NSAP/X.121 conversion); not built
+MGWExtInterfaceImplC.1	DistSvcConfig	todo	module read: address entry for the gateway commands ("Problem: Could not scan name or address", NSAP/X.121 conversion); not built
+MGWExtInterfaceImplC.8	DistSvcConfig	todo	module read: address entry for the gateway commands ("Problem: Could not scan name or address", NSAP/X.121 conversion); not built
+MGWExtInterfaceImplC.27	DistSvcConfig	todo	module read: address entry for the gateway commands ("Problem: Could not scan name or address", NSAP/X.121 conversion); not built
+MGWExtInterfaceImplC.9	DistSvcConfig	todo	module read: address entry for the gateway commands ("Problem: Could not scan name or address", NSAP/X.121 conversion); not built
+MGWExtInterfaceImplC.3	DistSvcConfig	todo	module read: address entry for the gateway commands ("Problem: Could not scan name or address", NSAP/X.121 conversion); not built
+MGWExtInterfaceImplD.0	DistSvcConfig	todo	module read: Expunge Mail Gateway (MSRestart, CIU port data); Drongo's Expunge Mail Gateway uses the same texts
+MGWExtInterfaceImplD.2	DistSvcConfig	todo	module read: Expunge Mail Gateway (MSRestart, CIU port data); Drongo's Expunge Mail Gateway uses the same texts
+MGWExtInterfaceImplD.3	DistSvcConfig	todo	module read: Expunge Mail Gateway (MSRestart, CIU port data); Drongo's Expunge Mail Gateway uses the same texts
+MGWExtInterfaceImplD.6	DistSvcConfig	todo	module read: Expunge Mail Gateway (MSRestart, CIU port data); Drongo's Expunge Mail Gateway uses the same texts
+MGWExtInterfaceImplD.4	DistSvcConfig	todo	module read: Expunge Mail Gateway (MSRestart, CIU port data); Drongo's Expunge Mail Gateway uses the same texts
+MGWExtInterfaceImplD.5	DistSvcConfig	todo	module read: Expunge Mail Gateway (MSRestart, CIU port data); Drongo's Expunge Mail Gateway uses the same texts
+MGWExtInterfaceImplD.1	DistSvcConfig	todo	module read: Expunge Mail Gateway (MSRestart, CIU port data); Drongo's Expunge Mail Gateway uses the same texts
+MGWMessageKeysImpl.0	DistSvcConfig	todo	module read: MailGateway.messages texts: Drongo's foreign gateway commands use them; the CH comment "Mail Gateway to <domain>:<org>" for routing entries noted
+MGWMessageKeysImpl.5	DistSvcConfig	todo	module read: MailGateway.messages texts: Drongo's foreign gateway commands use them; the CH comment "Mail Gateway to <domain>:<org>" for routing entries noted
+MGWMessageKeysImpl.3	DistSvcConfig	todo	module read: MailGateway.messages texts: Drongo's foreign gateway commands use them; the CH comment "Mail Gateway to <domain>:<org>" for routing entries noted
+MGWMessageKeysImpl.1	DistSvcConfig	todo	module read: MailGateway.messages texts: Drongo's foreign gateway commands use them; the CH comment "Mail Gateway to <domain>:<org>" for routing entries noted
+MGWMessageKeysImpl.2	DistSvcConfig	todo	module read: MailGateway.messages texts: Drongo's foreign gateway commands use them; the CH comment "Mail Gateway to <domain>:<org>" for routing entries noted
+MGWMessageKeysImpl.4	DistSvcConfig	todo	module read: MailGateway.messages texts: Drongo's foreign gateway commands use them; the CH comment "Mail Gateway to <domain>:<org>" for routing entries noted
+MGWControlImplA.0	DistSvcConfig	todo	module read: well-known gateway names
+MGWControlImplA.22	DistSvcConfig	todo	module read: well-known gateway names
+MGWControlImplA.11	DistSvcConfig	todo	module read: well-known gateway names
+MGWControlImplA.34	DistSvcConfig	todo	module read: well-known gateway names
+MGWControlImplA.25	DistSvcConfig	todo	module read: well-known gateway names
+MGWControlImplA.12	DistSvcConfig	todo	module read: well-known gateway names
+MGWControlImplA.33	DistSvcConfig	todo	module read: well-known gateway names
+MGWControlImplA.31	DistSvcConfig	todo	module read: well-known gateway names
+MGWControlImplA.19	DistSvcConfig	todo	module read: well-known gateway names
+MGWControlImplA.32	DistSvcConfig	todo	module read: well-known gateway names
+MGWControlImplA.30	DistSvcConfig	todo	module read: well-known gateway names
+MGWControlImplA.38	DistSvcConfig	todo	module read: well-known gateway names
+MGWControlImplA.15	DistSvcConfig	todo	module read: well-known gateway names
+MGWControlImplA.24	DistSvcConfig	todo	module read: well-known gateway names
+MGWControlImplA.26	DistSvcConfig	todo	module read: well-known gateway names
+MGWControlImplA.16	DistSvcConfig	todo	module read: well-known gateway names
+MGWControlImplA.17	DistSvcConfig	todo	module read: well-known gateway names
+MGWControlImplA.36	DistSvcConfig	todo	module read: well-known gateway names
+MGWControlImplA.28	DistSvcConfig	todo	module read: well-known gateway names
+MGWControlImplA.39	DistSvcConfig	todo	module read: well-known gateway names
+MGWControlImplA.3	DistSvcConfig	todo	module read: well-known gateway names
+MGWControlImplA.4	DistSvcConfig	todo	module read: well-known gateway names
+MGWControlImplA.18	DistSvcConfig	todo	module read: well-known gateway names
+MGWControlImplA.6	DistSvcConfig	todo	module read: well-known gateway names
+MGWControlImplA.1	DistSvcConfig	todo	module read: well-known gateway names
+MGWControlImplA.21	DistSvcConfig	todo	module read: well-known gateway names
+MGWControlImplA.5	DistSvcConfig	todo	module read: well-known gateway names
+MGWControlImplA.14	DistSvcConfig	todo	module read: well-known gateway names
+MGWControlImplA.29	DistSvcConfig	todo	module read: well-known gateway names
+MGWControlImplA.20	DistSvcConfig	todo	module read: well-known gateway names
+MGWControlImplA.13	DistSvcConfig	todo	module read: well-known gateway names
+MGWControlImplA.8	DistSvcConfig	todo	module read: well-known gateway names
+MGWControlImplA.23	DistSvcConfig	todo	module read: well-known gateway names
+MGWControlImplA.10	DistSvcConfig	todo	module read: well-known gateway names
+MGWControlImplA.2	DistSvcConfig	todo	module read: well-known gateway names
+MGWControlImplA.35	DistSvcConfig	todo	module read: well-known gateway names
+MGWControlImplA.27	DistSvcConfig	todo	module read: well-known gateway names
+MGWControlImplA.37	DistSvcConfig	todo	module read: well-known gateway names
+MGWControlImplA.7	DistSvcConfig	todo	module read: well-known gateway names
+MGWControlImplA.9	DistSvcConfig	todo	module read: well-known gateway names
+MGWControlImplB.0	DistSvcConfig	todo	module read: X.400 gateway message processing (P1, X.409, MailFormat), role from links; X.400 not built
+MGWControlImplB.14	DistSvcConfig	todo	module read: X.400 gateway message processing (P1, X.409, MailFormat), role from links; X.400 not built
+MGWControlImplB.30	DistSvcConfig	todo	module read: X.400 gateway message processing (P1, X.409, MailFormat), role from links; X.400 not built
+MGWControlImplB.28	DistSvcConfig	todo	module read: X.400 gateway message processing (P1, X.409, MailFormat), role from links; X.400 not built
+MGWControlImplB.11	DistSvcConfig	todo	module read: X.400 gateway message processing (P1, X.409, MailFormat), role from links; X.400 not built
+MGWControlImplB.22	DistSvcConfig	todo	module read: X.400 gateway message processing (P1, X.409, MailFormat), role from links; X.400 not built
+MGWControlImplB.31	DistSvcConfig	todo	module read: X.400 gateway message processing (P1, X.409, MailFormat), role from links; X.400 not built
+MGWControlImplB.20	DistSvcConfig	todo	module read: X.400 gateway message processing (P1, X.409, MailFormat), role from links; X.400 not built
+MGWControlImplB.25	DistSvcConfig	todo	module read: X.400 gateway message processing (P1, X.409, MailFormat), role from links; X.400 not built
+MGWControlImplB.18	DistSvcConfig	todo	module read: X.400 gateway message processing (P1, X.409, MailFormat), role from links; X.400 not built
+MGWControlImplB.19	DistSvcConfig	todo	module read: X.400 gateway message processing (P1, X.409, MailFormat), role from links; X.400 not built
+MGWControlImplB.16	DistSvcConfig	todo	module read: X.400 gateway message processing (P1, X.409, MailFormat), role from links; X.400 not built
+MGWControlImplB.13	DistSvcConfig	todo	module read: X.400 gateway message processing (P1, X.409, MailFormat), role from links; X.400 not built
+MGWControlImplB.26	DistSvcConfig	todo	module read: X.400 gateway message processing (P1, X.409, MailFormat), role from links; X.400 not built
+MGWControlImplB.23	DistSvcConfig	todo	module read: X.400 gateway message processing (P1, X.409, MailFormat), role from links; X.400 not built
+MGWControlImplB.24	DistSvcConfig	todo	module read: X.400 gateway message processing (P1, X.409, MailFormat), role from links; X.400 not built
+MGWControlImplB.5	DistSvcConfig	todo	module read: X.400 gateway message processing (P1, X.409, MailFormat), role from links; X.400 not built
+MGWControlImplB.17	DistSvcConfig	todo	module read: X.400 gateway message processing (P1, X.409, MailFormat), role from links; X.400 not built
+MGWControlImplB.15	DistSvcConfig	todo	module read: X.400 gateway message processing (P1, X.409, MailFormat), role from links; X.400 not built
+MGWControlImplB.27	DistSvcConfig	todo	module read: X.400 gateway message processing (P1, X.409, MailFormat), role from links; X.400 not built
+MGWControlImplB.12	DistSvcConfig	todo	module read: X.400 gateway message processing (P1, X.409, MailFormat), role from links; X.400 not built
+MGWControlImplB.21	DistSvcConfig	todo	module read: X.400 gateway message processing (P1, X.409, MailFormat), role from links; X.400 not built
+MGWControlImplB.10	DistSvcConfig	todo	module read: X.400 gateway message processing (P1, X.409, MailFormat), role from links; X.400 not built
+MGWControlImplB.1	DistSvcConfig	todo	module read: X.400 gateway message processing (P1, X.409, MailFormat), role from links; X.400 not built
+MGWControlImplB.3	DistSvcConfig	todo	module read: X.400 gateway message processing (P1, X.409, MailFormat), role from links; X.400 not built
+MGWControlImplB.4	DistSvcConfig	todo	module read: X.400 gateway message processing (P1, X.409, MailFormat), role from links; X.400 not built
+MGWControlImplB.6	DistSvcConfig	todo	module read: X.400 gateway message processing (P1, X.409, MailFormat), role from links; X.400 not built
+MGWControlImplB.7	DistSvcConfig	todo	module read: X.400 gateway message processing (P1, X.409, MailFormat), role from links; X.400 not built
+MGWControlImplB.32	DistSvcConfig	todo	module read: X.400 gateway message processing (P1, X.409, MailFormat), role from links; X.400 not built
+MGWControlImplB.29	DistSvcConfig	todo	module read: X.400 gateway message processing (P1, X.409, MailFormat), role from links; X.400 not built
+MGWControlImplB.2	DistSvcConfig	todo	module read: X.400 gateway message processing (P1, X.409, MailFormat), role from links; X.400 not built
+MGWControlImplB.9	DistSvcConfig	todo	module read: X.400 gateway message processing (P1, X.409, MailFormat), role from links; X.400 not built
+MGWControlImplB.8	DistSvcConfig	todo	module read: X.400 gateway message processing (P1, X.409, MailFormat), role from links; X.400 not built
+MGWControlImplB.33	DistSvcConfig	todo	module read: X.400 gateway message processing (P1, X.409, MailFormat), role from links; X.400 not built
+MGWOSIControlImpl.0	DistSvcConfig	todo	module read: OSI stack control for X.400 (ISO 8073, CLNP, X.25); not built
+MGWOSIControlImpl.15	DistSvcConfig	todo	module read: OSI stack control for X.400 (ISO 8073, CLNP, X.25); not built
+MGWOSIControlImpl.8	DistSvcConfig	todo	module read: OSI stack control for X.400 (ISO 8073, CLNP, X.25); not built
+MGWOSIControlImpl.19	DistSvcConfig	todo	module read: OSI stack control for X.400 (ISO 8073, CLNP, X.25); not built
+MGWOSIControlImpl.18	DistSvcConfig	todo	module read: OSI stack control for X.400 (ISO 8073, CLNP, X.25); not built
+MGWOSIControlImpl.22	DistSvcConfig	todo	module read: OSI stack control for X.400 (ISO 8073, CLNP, X.25); not built
+MGWOSIControlImpl.6	DistSvcConfig	todo	module read: OSI stack control for X.400 (ISO 8073, CLNP, X.25); not built
+MGWOSIControlImpl.17	DistSvcConfig	todo	module read: OSI stack control for X.400 (ISO 8073, CLNP, X.25); not built
+MGWOSIControlImpl.20	DistSvcConfig	todo	module read: OSI stack control for X.400 (ISO 8073, CLNP, X.25); not built
+MGWOSIControlImpl.21	DistSvcConfig	todo	module read: OSI stack control for X.400 (ISO 8073, CLNP, X.25); not built
+MGWOSIControlImpl.16	DistSvcConfig	todo	module read: OSI stack control for X.400 (ISO 8073, CLNP, X.25); not built
+MGWOSIControlImpl.3	DistSvcConfig	todo	module read: OSI stack control for X.400 (ISO 8073, CLNP, X.25); not built
+MGWOSIControlImpl.11	DistSvcConfig	todo	module read: OSI stack control for X.400 (ISO 8073, CLNP, X.25); not built
+MGWOSIControlImpl.23	DistSvcConfig	todo	module read: OSI stack control for X.400 (ISO 8073, CLNP, X.25); not built
+MGWOSIControlImpl.12	DistSvcConfig	todo	module read: OSI stack control for X.400 (ISO 8073, CLNP, X.25); not built
+MGWOSIControlImpl.4	DistSvcConfig	todo	module read: OSI stack control for X.400 (ISO 8073, CLNP, X.25); not built
+MGWOSIControlImpl.2	DistSvcConfig	todo	module read: OSI stack control for X.400 (ISO 8073, CLNP, X.25); not built
+MGWOSIControlImpl.14	DistSvcConfig	todo	module read: OSI stack control for X.400 (ISO 8073, CLNP, X.25); not built
+MGWOSIControlImpl.13	DistSvcConfig	todo	module read: OSI stack control for X.400 (ISO 8073, CLNP, X.25); not built
+MGWOSIControlImpl.7	DistSvcConfig	todo	module read: OSI stack control for X.400 (ISO 8073, CLNP, X.25); not built
+MGWOSIControlImpl.10	DistSvcConfig	todo	module read: OSI stack control for X.400 (ISO 8073, CLNP, X.25); not built
+MGWOSIControlImpl.9	DistSvcConfig	todo	module read: OSI stack control for X.400 (ISO 8073, CLNP, X.25); not built
+MGWOSIControlImpl.24	DistSvcConfig	todo	module read: OSI stack control for X.400 (ISO 8073, CLNP, X.25); not built
+MGWOSIControlImpl.5	DistSvcConfig	todo	module read: OSI stack control for X.400 (ISO 8073, CLNP, X.25); not built
+MGWOSIControlImpl.1	DistSvcConfig	todo	module read: OSI stack control for X.400 (ISO 8073, CLNP, X.25); not built
+MGWForwardingMapImpl.0	DistSvcConfig	todo	module read: X.400 forwarding map (which partner routes a domain); not built
+MGWForwardingMapImpl.19	DistSvcConfig	todo	module read: X.400 forwarding map (which partner routes a domain); not built
+MGWForwardingMapImpl.20	DistSvcConfig	todo	module read: X.400 forwarding map (which partner routes a domain); not built
+MGWForwardingMapImpl.23	DistSvcConfig	todo	module read: X.400 forwarding map (which partner routes a domain); not built
+MGWForwardingMapImpl.26	DistSvcConfig	todo	module read: X.400 forwarding map (which partner routes a domain); not built
+MGWForwardingMapImpl.25	DistSvcConfig	todo	module read: X.400 forwarding map (which partner routes a domain); not built
+MGWForwardingMapImpl.24	DistSvcConfig	todo	module read: X.400 forwarding map (which partner routes a domain); not built
+MGWForwardingMapImpl.21	DistSvcConfig	todo	module read: X.400 forwarding map (which partner routes a domain); not built
+MGWForwardingMapImpl.22	DistSvcConfig	todo	module read: X.400 forwarding map (which partner routes a domain); not built
+MGWForwardingMapImpl.6	DistSvcConfig	todo	module read: X.400 forwarding map (which partner routes a domain); not built
+MGWForwardingMapImpl.5	DistSvcConfig	todo	module read: X.400 forwarding map (which partner routes a domain); not built
+MGWForwardingMapImpl.12	DistSvcConfig	todo	module read: X.400 forwarding map (which partner routes a domain); not built
+MGWForwardingMapImpl.18	DistSvcConfig	todo	module read: X.400 forwarding map (which partner routes a domain); not built
+MGWForwardingMapImpl.10	DistSvcConfig	todo	module read: X.400 forwarding map (which partner routes a domain); not built
+MGWForwardingMapImpl.11	DistSvcConfig	todo	module read: X.400 forwarding map (which partner routes a domain); not built
+MGWForwardingMapImpl.3	DistSvcConfig	todo	module read: X.400 forwarding map (which partner routes a domain); not built
+MGWForwardingMapImpl.4	DistSvcConfig	todo	module read: X.400 forwarding map (which partner routes a domain); not built
+MGWForwardingMapImpl.17	DistSvcConfig	todo	module read: X.400 forwarding map (which partner routes a domain); not built
+MGWForwardingMapImpl.8	DistSvcConfig	todo	module read: X.400 forwarding map (which partner routes a domain); not built
+MGWForwardingMapImpl.13	DistSvcConfig	todo	module read: X.400 forwarding map (which partner routes a domain); not built
+MGWForwardingMapImpl.1	DistSvcConfig	todo	module read: X.400 forwarding map (which partner routes a domain); not built
+MGWForwardingMapImpl.9	DistSvcConfig	todo	module read: X.400 forwarding map (which partner routes a domain); not built
+MGWForwardingMapImpl.7	DistSvcConfig	todo	module read: X.400 forwarding map (which partner routes a domain); not built
+MGWForwardingMapImpl.15	DistSvcConfig	todo	module read: X.400 forwarding map (which partner routes a domain); not built
+MGWForwardingMapImpl.16	DistSvcConfig	todo	module read: X.400 forwarding map (which partner routes a domain); not built
+MGWForwardingMapImpl.2	DistSvcConfig	todo	module read: X.400 forwarding map (which partner routes a domain); not built
+MGWForwardingMapImpl.14	DistSvcConfig	todo	module read: X.400 forwarding map (which partner routes a domain); not built
+MGWBCImpl.0	DistSvcConfig	todo	module read: Mail Gateway port data kept in the CIU stable data, older layout converted (role from links)
+MGWBCImpl.16	DistSvcConfig	todo	module read: Mail Gateway port data kept in the CIU stable data, older layout converted (role from links)
+MGWBCImpl.17	DistSvcConfig	todo	module read: Mail Gateway port data kept in the CIU stable data, older layout converted (role from links)
+MGWBCImpl.14	DistSvcConfig	todo	module read: Mail Gateway port data kept in the CIU stable data, older layout converted (role from links)
+MGWBCImpl.3	DistSvcConfig	todo	module read: Mail Gateway port data kept in the CIU stable data, older layout converted (role from links)
+MGWBCImpl.6	DistSvcConfig	todo	module read: Mail Gateway port data kept in the CIU stable data, older layout converted (role from links)
+MGWBCImpl.12	DistSvcConfig	todo	module read: Mail Gateway port data kept in the CIU stable data, older layout converted (role from links)
+MGWBCImpl.13	DistSvcConfig	todo	module read: Mail Gateway port data kept in the CIU stable data, older layout converted (role from links)
+MGWBCImpl.18	DistSvcConfig	todo	module read: Mail Gateway port data kept in the CIU stable data, older layout converted (role from links)
+MGWBCImpl.19	DistSvcConfig	todo	module read: Mail Gateway port data kept in the CIU stable data, older layout converted (role from links)
+MGWBCImpl.7	DistSvcConfig	todo	module read: Mail Gateway port data kept in the CIU stable data, older layout converted (role from links)
+MGWBCImpl.9	DistSvcConfig	todo	module read: Mail Gateway port data kept in the CIU stable data, older layout converted (role from links)
+MGWBCImpl.8	DistSvcConfig	todo	module read: Mail Gateway port data kept in the CIU stable data, older layout converted (role from links)
+MGWBCImpl.4	DistSvcConfig	todo	module read: Mail Gateway port data kept in the CIU stable data, older layout converted (role from links)
+MGWBCImpl.15	DistSvcConfig	todo	module read: Mail Gateway port data kept in the CIU stable data, older layout converted (role from links)
+MGWBCImpl.11	DistSvcConfig	todo	module read: Mail Gateway port data kept in the CIU stable data, older layout converted (role from links)
+MGWBCImpl.2	DistSvcConfig	todo	module read: Mail Gateway port data kept in the CIU stable data, older layout converted (role from links)
+MGWBCImpl.1	DistSvcConfig	todo	module read: Mail Gateway port data kept in the CIU stable data, older layout converted (role from links)
+MGWBCImpl.5	DistSvcConfig	todo	module read: Mail Gateway port data kept in the CIU stable data, older layout converted (role from links)
+MGWBCImpl.10	DistSvcConfig	todo	module read: Mail Gateway port data kept in the CIU stable data, older layout converted (role from links)
+MGWXNSPolicyImpl.0	DistSvcConfig	todo	module read: XNS gateway queue policy (when to call, MSPolicy load)
+MGWXNSPolicyImpl.14	DistSvcConfig	todo	module read: XNS gateway queue policy (when to call, MSPolicy load)
+MGWXNSPolicyImpl.15	DistSvcConfig	todo	module read: XNS gateway queue policy (when to call, MSPolicy load)
+MGWXNSPolicyImpl.18	DistSvcConfig	todo	module read: XNS gateway queue policy (when to call, MSPolicy load)
+MGWXNSPolicyImpl.12	DistSvcConfig	todo	module read: XNS gateway queue policy (when to call, MSPolicy load)
+MGWXNSPolicyImpl.4	DistSvcConfig	todo	module read: XNS gateway queue policy (when to call, MSPolicy load)
+MGWXNSPolicyImpl.7	DistSvcConfig	todo	module read: XNS gateway queue policy (when to call, MSPolicy load)
+MGWXNSPolicyImpl.11	DistSvcConfig	todo	module read: XNS gateway queue policy (when to call, MSPolicy load)
+MGWXNSPolicyImpl.13	DistSvcConfig	todo	module read: XNS gateway queue policy (when to call, MSPolicy load)
+MGWXNSPolicyImpl.9	DistSvcConfig	todo	module read: XNS gateway queue policy (when to call, MSPolicy load)
+MGWXNSPolicyImpl.16	DistSvcConfig	todo	module read: XNS gateway queue policy (when to call, MSPolicy load)
+MGWXNSPolicyImpl.17	DistSvcConfig	todo	module read: XNS gateway queue policy (when to call, MSPolicy load)
+MGWXNSPolicyImpl.5	DistSvcConfig	todo	module read: XNS gateway queue policy (when to call, MSPolicy load)
+MGWXNSPolicyImpl.1	DistSvcConfig	todo	module read: XNS gateway queue policy (when to call, MSPolicy load)
+MGWXNSPolicyImpl.6	DistSvcConfig	todo	module read: XNS gateway queue policy (when to call, MSPolicy load)
+MGWXNSPolicyImpl.3	DistSvcConfig	todo	module read: XNS gateway queue policy (when to call, MSPolicy load)
+MGWXNSPolicyImpl.22	DistSvcConfig	todo	module read: XNS gateway queue policy (when to call, MSPolicy load)
+MGWXNSPolicyImpl.8	DistSvcConfig	todo	module read: XNS gateway queue policy (when to call, MSPolicy load)
+MGWXNSPolicyImpl.21	DistSvcConfig	todo	module read: XNS gateway queue policy (when to call, MSPolicy load)
+MGWXNSPolicyImpl.20	DistSvcConfig	todo	module read: XNS gateway queue policy (when to call, MSPolicy load)
+MGWXNSPolicyImpl.23	DistSvcConfig	todo	module read: XNS gateway queue policy (when to call, MSPolicy load)
+MGWXNSPolicyImpl.10	DistSvcConfig	todo	module read: XNS gateway queue policy (when to call, MSPolicy load)
+MGWXNSPolicyImpl.2	DistSvcConfig	todo	module read: XNS gateway queue policy (when to call, MSPolicy load)
+MGWXNSPolicyImpl.19	DistSvcConfig	todo	module read: XNS gateway queue policy (when to call, MSPolicy load)
+MailGatewayImpl.0	DistSvcConfig	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
+MailGatewayImpl.11	DistSvcConfig	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
+MailGatewayImpl.5	DistSvcConfig	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
+MailGatewayImpl.4	DistSvcConfig	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
+MailGatewayImpl.15	DistSvcConfig	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
+MailGatewayImpl.9	DistSvcConfig	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
+MailGatewayImpl.13	DistSvcConfig	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
+MailGatewayImpl.14	DistSvcConfig	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
+MailGatewayImpl.2	DistSvcConfig	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
+MailGatewayImpl.16	DistSvcConfig	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
+MailGatewayImpl.12	DistSvcConfig	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
+MailGatewayImpl.10	DistSvcConfig	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
+MailGatewayImpl.8	DistSvcConfig	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
+MailGatewayImpl.22	DistSvcConfig	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
+MailGatewayImpl.18	DistSvcConfig	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
+MailGatewayImpl.17	DistSvcConfig	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
+MailGatewayImpl.28	DistSvcConfig	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
+MailGatewayImpl.30	DistSvcConfig	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
+MailGatewayImpl.19	DistSvcConfig	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
+MailGatewayImpl.25	DistSvcConfig	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
+MailGatewayImpl.20	DistSvcConfig	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
+MailGatewayImpl.47	DistSvcConfig	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
+MailGatewayImpl.6	DistSvcConfig	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
+MailGatewayImpl.23	DistSvcConfig	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
+MailGatewayImpl.24	DistSvcConfig	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
+MailGatewayImpl.51	DistSvcConfig	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
+MailGatewayImpl.26	DistSvcConfig	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
+MailGatewayImpl.27	DistSvcConfig	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
+MailGatewayImpl.7	DistSvcConfig	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
+MailGatewayImpl.48	DistSvcConfig	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
+MailGatewayImpl.3	DistSvcConfig	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
+MailGatewayImpl.50	DistSvcConfig	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
+MailGatewayImpl.32	DistSvcConfig	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
+MailGatewayImpl.49	DistSvcConfig	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
+MailGatewayImpl.34	DistSvcConfig	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
+MailGatewayImpl.35	DistSvcConfig	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
+MailGatewayImpl.36	DistSvcConfig	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
+MailGatewayImpl.37	DistSvcConfig	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
+MailGatewayImpl.38	DistSvcConfig	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
+MailGatewayImpl.39	DistSvcConfig	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
+MailGatewayImpl.40	DistSvcConfig	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
+MailGatewayImpl.41	DistSvcConfig	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
+MailGatewayImpl.29	DistSvcConfig	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
+MailGatewayImpl.43	DistSvcConfig	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
+MailGatewayImpl.31	DistSvcConfig	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
+MailGatewayImpl.45	DistSvcConfig	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
+MailGatewayImpl.33	DistSvcConfig	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
+MailGatewayImpl.21	DistSvcConfig	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
+MailGatewayImpl.42	DistSvcConfig	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
+MailGatewayImpl.46	DistSvcConfig	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
+MailGatewayImpl.44	DistSvcConfig	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
+MailGatewayImpl.1	DistSvcConfig	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
+MailGatewayImpl.52	DistSvcConfig	todo	module read: X.400 Mail Gateway database (partners, intervals, ports, code name); Drongo's gateway is the dial-up XNS one; X.400 not done
+MGWDescriptionsImpl.0	DistSvcConfig	todo	module read: X.400 gateway descriptions
+MGWDescriptionsImpl.3	DistSvcConfig	todo	module read: X.400 gateway descriptions
+MGWDescriptionsImpl.7	DistSvcConfig	todo	module read: X.400 gateway descriptions
+MGWDescriptionsImpl.15	DistSvcConfig	todo	module read: X.400 gateway descriptions
+MGWDescriptionsImpl.16	DistSvcConfig	todo	module read: X.400 gateway descriptions
+MGWDescriptionsImpl.13	DistSvcConfig	todo	module read: X.400 gateway descriptions
+MGWDescriptionsImpl.11	DistSvcConfig	todo	module read: X.400 gateway descriptions
+MGWDescriptionsImpl.8	DistSvcConfig	todo	module read: X.400 gateway descriptions
+MGWDescriptionsImpl.14	DistSvcConfig	todo	module read: X.400 gateway descriptions
+MGWDescriptionsImpl.10	DistSvcConfig	todo	module read: X.400 gateway descriptions
+MGWDescriptionsImpl.9	DistSvcConfig	todo	module read: X.400 gateway descriptions
+MGWDescriptionsImpl.4	DistSvcConfig	todo	module read: X.400 gateway descriptions
+MGWDescriptionsImpl.5	DistSvcConfig	todo	module read: X.400 gateway descriptions
+MGWDescriptionsImpl.6	DistSvcConfig	todo	module read: X.400 gateway descriptions
+MGWDescriptionsImpl.2	DistSvcConfig	todo	module read: X.400 gateway descriptions
+MGWDescriptionsImpl.12	DistSvcConfig	todo	module read: X.400 gateway descriptions
+MGWDescriptionsImpl.1	DistSvcConfig	todo	module read: X.400 gateway descriptions
+MGWXNSQueueMgtImpl.0	DistSvcConfig	todo	module read: XNS gateway queue entries and recipient lists (more than 1000 recipients refused: "unreasonable Recipient List")
+MGWXNSQueueMgtImpl.10	DistSvcConfig	todo	module read: XNS gateway queue entries and recipient lists (more than 1000 recipients refused: "unreasonable Recipient List")
+MGWXNSQueueMgtImpl.11	DistSvcConfig	todo	module read: XNS gateway queue entries and recipient lists (more than 1000 recipients refused: "unreasonable Recipient List")
+MGWXNSQueueMgtImpl.12	DistSvcConfig	todo	module read: XNS gateway queue entries and recipient lists (more than 1000 recipients refused: "unreasonable Recipient List")
+MGWXNSQueueMgtImpl.9	DistSvcConfig	todo	module read: XNS gateway queue entries and recipient lists (more than 1000 recipients refused: "unreasonable Recipient List")
+MGWXNSQueueMgtImpl.14	DistSvcConfig	todo	module read: XNS gateway queue entries and recipient lists (more than 1000 recipients refused: "unreasonable Recipient List")
+MGWXNSQueueMgtImpl.15	DistSvcConfig	todo	module read: XNS gateway queue entries and recipient lists (more than 1000 recipients refused: "unreasonable Recipient List")
+MGWXNSQueueMgtImpl.16	DistSvcConfig	todo	module read: XNS gateway queue entries and recipient lists (more than 1000 recipients refused: "unreasonable Recipient List")
+MGWXNSQueueMgtImpl.6	DistSvcConfig	todo	module read: XNS gateway queue entries and recipient lists (more than 1000 recipients refused: "unreasonable Recipient List")
+MGWXNSQueueMgtImpl.1	DistSvcConfig	todo	module read: XNS gateway queue entries and recipient lists (more than 1000 recipients refused: "unreasonable Recipient List")
+MGWXNSQueueMgtImpl.5	DistSvcConfig	todo	module read: XNS gateway queue entries and recipient lists (more than 1000 recipients refused: "unreasonable Recipient List")
+MGWXNSQueueMgtImpl.3	DistSvcConfig	todo	module read: XNS gateway queue entries and recipient lists (more than 1000 recipients refused: "unreasonable Recipient List")
+MGWXNSQueueMgtImpl.13	DistSvcConfig	todo	module read: XNS gateway queue entries and recipient lists (more than 1000 recipients refused: "unreasonable Recipient List")
+MGWXNSQueueMgtImpl.8	DistSvcConfig	todo	module read: XNS gateway queue entries and recipient lists (more than 1000 recipients refused: "unreasonable Recipient List")
+MGWXNSQueueMgtImpl.7	DistSvcConfig	todo	module read: XNS gateway queue entries and recipient lists (more than 1000 recipients refused: "unreasonable Recipient List")
+MGWXNSQueueMgtImpl.4	DistSvcConfig	todo	module read: XNS gateway queue entries and recipient lists (more than 1000 recipients refused: "unreasonable Recipient List")
+MGWXNSQueueMgtImpl.2	DistSvcConfig	todo	module read: XNS gateway queue entries and recipient lists (more than 1000 recipients refused: "unreasonable Recipient List")
+MGWXNSQueueReaderImpl.0	DistSvcConfig	todo	module read: XNS gateway transfer: Courier MailTransport over the dial-up stream, old or new Mail Service at the other end, serialized-file contents only, refuses when the database is full
+MGWXNSQueueReaderImpl.13	DistSvcConfig	todo	module read: XNS gateway transfer: Courier MailTransport over the dial-up stream, old or new Mail Service at the other end, serialized-file contents only, refuses when the database is full
+MGWXNSQueueReaderImpl.18	DistSvcConfig	todo	module read: XNS gateway transfer: Courier MailTransport over the dial-up stream, old or new Mail Service at the other end, serialized-file contents only, refuses when the database is full
+MGWXNSQueueReaderImpl.14	DistSvcConfig	todo	module read: XNS gateway transfer: Courier MailTransport over the dial-up stream, old or new Mail Service at the other end, serialized-file contents only, refuses when the database is full
+MGWXNSQueueReaderImpl.11	DistSvcConfig	todo	module read: XNS gateway transfer: Courier MailTransport over the dial-up stream, old or new Mail Service at the other end, serialized-file contents only, refuses when the database is full
+MGWXNSQueueReaderImpl.19	DistSvcConfig	todo	module read: XNS gateway transfer: Courier MailTransport over the dial-up stream, old or new Mail Service at the other end, serialized-file contents only, refuses when the database is full
+MGWXNSQueueReaderImpl.20	DistSvcConfig	todo	module read: XNS gateway transfer: Courier MailTransport over the dial-up stream, old or new Mail Service at the other end, serialized-file contents only, refuses when the database is full
+MGWXNSQueueReaderImpl.6	DistSvcConfig	todo	module read: XNS gateway transfer: Courier MailTransport over the dial-up stream, old or new Mail Service at the other end, serialized-file contents only, refuses when the database is full
+MGWXNSQueueReaderImpl.21	DistSvcConfig	todo	module read: XNS gateway transfer: Courier MailTransport over the dial-up stream, old or new Mail Service at the other end, serialized-file contents only, refuses when the database is full
+MGWXNSQueueReaderImpl.5	DistSvcConfig	todo	module read: XNS gateway transfer: Courier MailTransport over the dial-up stream, old or new Mail Service at the other end, serialized-file contents only, refuses when the database is full
+MGWXNSQueueReaderImpl.17	DistSvcConfig	todo	module read: XNS gateway transfer: Courier MailTransport over the dial-up stream, old or new Mail Service at the other end, serialized-file contents only, refuses when the database is full
+MGWXNSQueueReaderImpl.12	DistSvcConfig	todo	module read: XNS gateway transfer: Courier MailTransport over the dial-up stream, old or new Mail Service at the other end, serialized-file contents only, refuses when the database is full
+MGWXNSQueueReaderImpl.24	DistSvcConfig	todo	module read: XNS gateway transfer: Courier MailTransport over the dial-up stream, old or new Mail Service at the other end, serialized-file contents only, refuses when the database is full
+MGWXNSQueueReaderImpl.16	DistSvcConfig	todo	module read: XNS gateway transfer: Courier MailTransport over the dial-up stream, old or new Mail Service at the other end, serialized-file contents only, refuses when the database is full
+MGWXNSQueueReaderImpl.4	DistSvcConfig	todo	module read: XNS gateway transfer: Courier MailTransport over the dial-up stream, old or new Mail Service at the other end, serialized-file contents only, refuses when the database is full
+MGWXNSQueueReaderImpl.22	DistSvcConfig	todo	module read: XNS gateway transfer: Courier MailTransport over the dial-up stream, old or new Mail Service at the other end, serialized-file contents only, refuses when the database is full
+MGWXNSQueueReaderImpl.15	DistSvcConfig	todo	module read: XNS gateway transfer: Courier MailTransport over the dial-up stream, old or new Mail Service at the other end, serialized-file contents only, refuses when the database is full
+MGWXNSQueueReaderImpl.1	DistSvcConfig	todo	module read: XNS gateway transfer: Courier MailTransport over the dial-up stream, old or new Mail Service at the other end, serialized-file contents only, refuses when the database is full
+MGWXNSQueueReaderImpl.7	DistSvcConfig	todo	module read: XNS gateway transfer: Courier MailTransport over the dial-up stream, old or new Mail Service at the other end, serialized-file contents only, refuses when the database is full
+MGWXNSQueueReaderImpl.8	DistSvcConfig	todo	module read: XNS gateway transfer: Courier MailTransport over the dial-up stream, old or new Mail Service at the other end, serialized-file contents only, refuses when the database is full
+MGWXNSQueueReaderImpl.9	DistSvcConfig	todo	module read: XNS gateway transfer: Courier MailTransport over the dial-up stream, old or new Mail Service at the other end, serialized-file contents only, refuses when the database is full
+MGWXNSQueueReaderImpl.10	DistSvcConfig	todo	module read: XNS gateway transfer: Courier MailTransport over the dial-up stream, old or new Mail Service at the other end, serialized-file contents only, refuses when the database is full
+MGWXNSQueueReaderImpl.3	DistSvcConfig	todo	module read: XNS gateway transfer: Courier MailTransport over the dial-up stream, old or new Mail Service at the other end, serialized-file contents only, refuses when the database is full
+MGWXNSQueueReaderImpl.23	DistSvcConfig	todo	module read: XNS gateway transfer: Courier MailTransport over the dial-up stream, old or new Mail Service at the other end, serialized-file contents only, refuses when the database is full
+MGWXNSQueueReaderImpl.2	DistSvcConfig	todo	module read: XNS gateway transfer: Courier MailTransport over the dial-up stream, old or new Mail Service at the other end, serialized-file contents only, refuses when the database is full
+MGWStreamImpl.0	DistSvcConfig	todo	module read: dial-up XNS link: Hayes modem, HDLC, then a network stream (SPP); Drongo uses its own TCP framing by design
+MGWStreamImpl.32	DistSvcConfig	todo	module read: dial-up XNS link: Hayes modem, HDLC, then a network stream (SPP); Drongo uses its own TCP framing by design
+MGWStreamImpl.5	DistSvcConfig	todo	module read: dial-up XNS link: Hayes modem, HDLC, then a network stream (SPP); Drongo uses its own TCP framing by design
+MGWStreamImpl.2	DistSvcConfig	todo	module read: dial-up XNS link: Hayes modem, HDLC, then a network stream (SPP); Drongo uses its own TCP framing by design
+MGWStreamImpl.44	DistSvcConfig	todo	module read: dial-up XNS link: Hayes modem, HDLC, then a network stream (SPP); Drongo uses its own TCP framing by design
+MGWStreamImpl.10	DistSvcConfig	todo	module read: dial-up XNS link: Hayes modem, HDLC, then a network stream (SPP); Drongo uses its own TCP framing by design
+MGWStreamImpl.36	DistSvcConfig	todo	module read: dial-up XNS link: Hayes modem, HDLC, then a network stream (SPP); Drongo uses its own TCP framing by design
+MGWStreamImpl.15	DistSvcConfig	todo	module read: dial-up XNS link: Hayes modem, HDLC, then a network stream (SPP); Drongo uses its own TCP framing by design
+MGWStreamImpl.14	DistSvcConfig	todo	module read: dial-up XNS link: Hayes modem, HDLC, then a network stream (SPP); Drongo uses its own TCP framing by design
+MGWStreamImpl.43	DistSvcConfig	todo	module read: dial-up XNS link: Hayes modem, HDLC, then a network stream (SPP); Drongo uses its own TCP framing by design
+MGWStreamImpl.22	DistSvcConfig	todo	module read: dial-up XNS link: Hayes modem, HDLC, then a network stream (SPP); Drongo uses its own TCP framing by design
+MGWStreamImpl.45	DistSvcConfig	todo	module read: dial-up XNS link: Hayes modem, HDLC, then a network stream (SPP); Drongo uses its own TCP framing by design
+MGWStreamImpl.46	DistSvcConfig	todo	module read: dial-up XNS link: Hayes modem, HDLC, then a network stream (SPP); Drongo uses its own TCP framing by design
+MGWStreamImpl.31	DistSvcConfig	todo	module read: dial-up XNS link: Hayes modem, HDLC, then a network stream (SPP); Drongo uses its own TCP framing by design
+MGWStreamImpl.13	DistSvcConfig	todo	module read: dial-up XNS link: Hayes modem, HDLC, then a network stream (SPP); Drongo uses its own TCP framing by design
+MGWStreamImpl.8	DistSvcConfig	todo	module read: dial-up XNS link: Hayes modem, HDLC, then a network stream (SPP); Drongo uses its own TCP framing by design
+MGWStreamImpl.12	DistSvcConfig	todo	module read: dial-up XNS link: Hayes modem, HDLC, then a network stream (SPP); Drongo uses its own TCP framing by design
+MGWStreamImpl.38	DistSvcConfig	todo	module read: dial-up XNS link: Hayes modem, HDLC, then a network stream (SPP); Drongo uses its own TCP framing by design
+MGWStreamImpl.42	DistSvcConfig	todo	module read: dial-up XNS link: Hayes modem, HDLC, then a network stream (SPP); Drongo uses its own TCP framing by design
+MGWStreamImpl.34	DistSvcConfig	todo	module read: dial-up XNS link: Hayes modem, HDLC, then a network stream (SPP); Drongo uses its own TCP framing by design
+MGWStreamImpl.9	DistSvcConfig	todo	module read: dial-up XNS link: Hayes modem, HDLC, then a network stream (SPP); Drongo uses its own TCP framing by design
+MGWStreamImpl.6	DistSvcConfig	todo	module read: dial-up XNS link: Hayes modem, HDLC, then a network stream (SPP); Drongo uses its own TCP framing by design
+MGWStreamImpl.28	DistSvcConfig	todo	module read: dial-up XNS link: Hayes modem, HDLC, then a network stream (SPP); Drongo uses its own TCP framing by design
+MGWStreamImpl.16	DistSvcConfig	todo	module read: dial-up XNS link: Hayes modem, HDLC, then a network stream (SPP); Drongo uses its own TCP framing by design
+MGWStreamImpl.11	DistSvcConfig	todo	module read: dial-up XNS link: Hayes modem, HDLC, then a network stream (SPP); Drongo uses its own TCP framing by design
+MGWStreamImpl.26	DistSvcConfig	todo	module read: dial-up XNS link: Hayes modem, HDLC, then a network stream (SPP); Drongo uses its own TCP framing by design
+MGWStreamImpl.29	DistSvcConfig	todo	module read: dial-up XNS link: Hayes modem, HDLC, then a network stream (SPP); Drongo uses its own TCP framing by design
+MGWStreamImpl.27	DistSvcConfig	todo	module read: dial-up XNS link: Hayes modem, HDLC, then a network stream (SPP); Drongo uses its own TCP framing by design
+MGWStreamImpl.25	DistSvcConfig	todo	module read: dial-up XNS link: Hayes modem, HDLC, then a network stream (SPP); Drongo uses its own TCP framing by design
+MGWStreamImpl.23	DistSvcConfig	todo	module read: dial-up XNS link: Hayes modem, HDLC, then a network stream (SPP); Drongo uses its own TCP framing by design
+MGWStreamImpl.20	DistSvcConfig	todo	module read: dial-up XNS link: Hayes modem, HDLC, then a network stream (SPP); Drongo uses its own TCP framing by design
+MGWStreamImpl.30	DistSvcConfig	todo	module read: dial-up XNS link: Hayes modem, HDLC, then a network stream (SPP); Drongo uses its own TCP framing by design
+MGWStreamImpl.21	DistSvcConfig	todo	module read: dial-up XNS link: Hayes modem, HDLC, then a network stream (SPP); Drongo uses its own TCP framing by design
+MGWStreamImpl.24	DistSvcConfig	todo	module read: dial-up XNS link: Hayes modem, HDLC, then a network stream (SPP); Drongo uses its own TCP framing by design
+MGWStreamImpl.17	DistSvcConfig	todo	module read: dial-up XNS link: Hayes modem, HDLC, then a network stream (SPP); Drongo uses its own TCP framing by design
+MGWStreamImpl.18	DistSvcConfig	todo	module read: dial-up XNS link: Hayes modem, HDLC, then a network stream (SPP); Drongo uses its own TCP framing by design
+MGWStreamImpl.7	DistSvcConfig	todo	module read: dial-up XNS link: Hayes modem, HDLC, then a network stream (SPP); Drongo uses its own TCP framing by design
+MGWStreamImpl.1	DistSvcConfig	todo	module read: dial-up XNS link: Hayes modem, HDLC, then a network stream (SPP); Drongo uses its own TCP framing by design
+MGWStreamImpl.4	DistSvcConfig	todo	module read: dial-up XNS link: Hayes modem, HDLC, then a network stream (SPP); Drongo uses its own TCP framing by design
+MGWStreamImpl.3	DistSvcConfig	todo	module read: dial-up XNS link: Hayes modem, HDLC, then a network stream (SPP); Drongo uses its own TCP framing by design
+MGWStreamImpl.19	DistSvcConfig	todo	module read: dial-up XNS link: Hayes modem, HDLC, then a network stream (SPP); Drongo uses its own TCP framing by design
+MGWStreamImpl.33	DistSvcConfig	todo	module read: dial-up XNS link: Hayes modem, HDLC, then a network stream (SPP); Drongo uses its own TCP framing by design
+MGWStreamImpl.40	DistSvcConfig	todo	module read: dial-up XNS link: Hayes modem, HDLC, then a network stream (SPP); Drongo uses its own TCP framing by design
+MGWStreamImpl.37	DistSvcConfig	todo	module read: dial-up XNS link: Hayes modem, HDLC, then a network stream (SPP); Drongo uses its own TCP framing by design
+MGWStreamImpl.41	DistSvcConfig	todo	module read: dial-up XNS link: Hayes modem, HDLC, then a network stream (SPP); Drongo uses its own TCP framing by design
+MGWStreamImpl.39	DistSvcConfig	todo	module read: dial-up XNS link: Hayes modem, HDLC, then a network stream (SPP); Drongo uses its own TCP framing by design
+MGWStreamImpl.35	DistSvcConfig	todo	module read: dial-up XNS link: Hayes modem, HDLC, then a network stream (SPP); Drongo uses its own TCP framing by design
+MGWXNSBCImpl.0	DistSvcConfig	todo	module read: XNS gateway transfer to an old (Services 8) Mail Service through MSFormatConversionImplB (new to old), MailTransport descriptions
+MGWXNSBCImpl.10	DistSvcConfig	todo	module read: XNS gateway transfer to an old (Services 8) Mail Service through MSFormatConversionImplB (new to old), MailTransport descriptions
+MGWXNSBCImpl.14	DistSvcConfig	todo	module read: XNS gateway transfer to an old (Services 8) Mail Service through MSFormatConversionImplB (new to old), MailTransport descriptions
+MGWXNSBCImpl.11	DistSvcConfig	todo	module read: XNS gateway transfer to an old (Services 8) Mail Service through MSFormatConversionImplB (new to old), MailTransport descriptions
+MGWXNSBCImpl.19	DistSvcConfig	todo	module read: XNS gateway transfer to an old (Services 8) Mail Service through MSFormatConversionImplB (new to old), MailTransport descriptions
+MGWXNSBCImpl.15	DistSvcConfig	todo	module read: XNS gateway transfer to an old (Services 8) Mail Service through MSFormatConversionImplB (new to old), MailTransport descriptions
+MGWXNSBCImpl.16	DistSvcConfig	todo	module read: XNS gateway transfer to an old (Services 8) Mail Service through MSFormatConversionImplB (new to old), MailTransport descriptions
+MGWXNSBCImpl.17	DistSvcConfig	todo	module read: XNS gateway transfer to an old (Services 8) Mail Service through MSFormatConversionImplB (new to old), MailTransport descriptions
+MGWXNSBCImpl.18	DistSvcConfig	todo	module read: XNS gateway transfer to an old (Services 8) Mail Service through MSFormatConversionImplB (new to old), MailTransport descriptions
+MGWXNSBCImpl.9	DistSvcConfig	todo	module read: XNS gateway transfer to an old (Services 8) Mail Service through MSFormatConversionImplB (new to old), MailTransport descriptions
+MGWXNSBCImpl.12	DistSvcConfig	todo	module read: XNS gateway transfer to an old (Services 8) Mail Service through MSFormatConversionImplB (new to old), MailTransport descriptions
+MGWXNSBCImpl.7	DistSvcConfig	todo	module read: XNS gateway transfer to an old (Services 8) Mail Service through MSFormatConversionImplB (new to old), MailTransport descriptions
+MGWXNSBCImpl.3	DistSvcConfig	todo	module read: XNS gateway transfer to an old (Services 8) Mail Service through MSFormatConversionImplB (new to old), MailTransport descriptions
+MGWXNSBCImpl.13	DistSvcConfig	todo	module read: XNS gateway transfer to an old (Services 8) Mail Service through MSFormatConversionImplB (new to old), MailTransport descriptions
+MGWXNSBCImpl.5	DistSvcConfig	todo	module read: XNS gateway transfer to an old (Services 8) Mail Service through MSFormatConversionImplB (new to old), MailTransport descriptions
+MGWXNSBCImpl.2	DistSvcConfig	todo	module read: XNS gateway transfer to an old (Services 8) Mail Service through MSFormatConversionImplB (new to old), MailTransport descriptions
+MGWXNSBCImpl.1	DistSvcConfig	todo	module read: XNS gateway transfer to an old (Services 8) Mail Service through MSFormatConversionImplB (new to old), MailTransport descriptions
+MGWXNSBCImpl.6	DistSvcConfig	todo	module read: XNS gateway transfer to an old (Services 8) Mail Service through MSFormatConversionImplB (new to old), MailTransport descriptions
+MGWXNSBCImpl.4	DistSvcConfig	todo	module read: XNS gateway transfer to an old (Services 8) Mail Service through MSFormatConversionImplB (new to old), MailTransport descriptions
+MGWXNSBCImpl.8	DistSvcConfig	todo	module read: XNS gateway transfer to an old (Services 8) Mail Service through MSFormatConversionImplB (new to old), MailTransport descriptions
+MGWHayesImpl.0	DistSvcConfig	todo	module read: Hayes dialer: init " &F &S1 S7=20 E1 Q0 &W", answer "S0=1 E0", results CONNECT (0600/1200/2400), NO CARRIER, BUSY, ERROR, NO DIALTONE, NO ANSWER; Drongo dials TCP or Hercules digits by design
+MGWHayesImpl.13	DistSvcConfig	todo	module read: Hayes dialer: init " &F &S1 S7=20 E1 Q0 &W", answer "S0=1 E0", results CONNECT (0600/1200/2400), NO CARRIER, BUSY, ERROR, NO DIALTONE, NO ANSWER; Drongo dials TCP or Hercules digits by design
+MGWHayesImpl.17	DistSvcConfig	todo	module read: Hayes dialer: init " &F &S1 S7=20 E1 Q0 &W", answer "S0=1 E0", results CONNECT (0600/1200/2400), NO CARRIER, BUSY, ERROR, NO DIALTONE, NO ANSWER; Drongo dials TCP or Hercules digits by design
+MGWHayesImpl.6	DistSvcConfig	todo	module read: Hayes dialer: init " &F &S1 S7=20 E1 Q0 &W", answer "S0=1 E0", results CONNECT (0600/1200/2400), NO CARRIER, BUSY, ERROR, NO DIALTONE, NO ANSWER; Drongo dials TCP or Hercules digits by design
+MGWHayesImpl.19	DistSvcConfig	todo	module read: Hayes dialer: init " &F &S1 S7=20 E1 Q0 &W", answer "S0=1 E0", results CONNECT (0600/1200/2400), NO CARRIER, BUSY, ERROR, NO DIALTONE, NO ANSWER; Drongo dials TCP or Hercules digits by design
+MGWHayesImpl.20	DistSvcConfig	todo	module read: Hayes dialer: init " &F &S1 S7=20 E1 Q0 &W", answer "S0=1 E0", results CONNECT (0600/1200/2400), NO CARRIER, BUSY, ERROR, NO DIALTONE, NO ANSWER; Drongo dials TCP or Hercules digits by design
+MGWHayesImpl.18	DistSvcConfig	todo	module read: Hayes dialer: init " &F &S1 S7=20 E1 Q0 &W", answer "S0=1 E0", results CONNECT (0600/1200/2400), NO CARRIER, BUSY, ERROR, NO DIALTONE, NO ANSWER; Drongo dials TCP or Hercules digits by design
+MGWHayesImpl.10	DistSvcConfig	todo	module read: Hayes dialer: init " &F &S1 S7=20 E1 Q0 &W", answer "S0=1 E0", results CONNECT (0600/1200/2400), NO CARRIER, BUSY, ERROR, NO DIALTONE, NO ANSWER; Drongo dials TCP or Hercules digits by design
+MGWHayesImpl.15	DistSvcConfig	todo	module read: Hayes dialer: init " &F &S1 S7=20 E1 Q0 &W", answer "S0=1 E0", results CONNECT (0600/1200/2400), NO CARRIER, BUSY, ERROR, NO DIALTONE, NO ANSWER; Drongo dials TCP or Hercules digits by design
+MGWHayesImpl.12	DistSvcConfig	todo	module read: Hayes dialer: init " &F &S1 S7=20 E1 Q0 &W", answer "S0=1 E0", results CONNECT (0600/1200/2400), NO CARRIER, BUSY, ERROR, NO DIALTONE, NO ANSWER; Drongo dials TCP or Hercules digits by design
+MGWHayesImpl.16	DistSvcConfig	todo	module read: Hayes dialer: init " &F &S1 S7=20 E1 Q0 &W", answer "S0=1 E0", results CONNECT (0600/1200/2400), NO CARRIER, BUSY, ERROR, NO DIALTONE, NO ANSWER; Drongo dials TCP or Hercules digits by design
+MGWHayesImpl.14	DistSvcConfig	todo	module read: Hayes dialer: init " &F &S1 S7=20 E1 Q0 &W", answer "S0=1 E0", results CONNECT (0600/1200/2400), NO CARRIER, BUSY, ERROR, NO DIALTONE, NO ANSWER; Drongo dials TCP or Hercules digits by design
+MGWHayesImpl.3	DistSvcConfig	todo	module read: Hayes dialer: init " &F &S1 S7=20 E1 Q0 &W", answer "S0=1 E0", results CONNECT (0600/1200/2400), NO CARRIER, BUSY, ERROR, NO DIALTONE, NO ANSWER; Drongo dials TCP or Hercules digits by design
+MGWHayesImpl.2	DistSvcConfig	todo	module read: Hayes dialer: init " &F &S1 S7=20 E1 Q0 &W", answer "S0=1 E0", results CONNECT (0600/1200/2400), NO CARRIER, BUSY, ERROR, NO DIALTONE, NO ANSWER; Drongo dials TCP or Hercules digits by design
+MGWHayesImpl.5	DistSvcConfig	todo	module read: Hayes dialer: init " &F &S1 S7=20 E1 Q0 &W", answer "S0=1 E0", results CONNECT (0600/1200/2400), NO CARRIER, BUSY, ERROR, NO DIALTONE, NO ANSWER; Drongo dials TCP or Hercules digits by design
+MGWHayesImpl.8	DistSvcConfig	todo	module read: Hayes dialer: init " &F &S1 S7=20 E1 Q0 &W", answer "S0=1 E0", results CONNECT (0600/1200/2400), NO CARRIER, BUSY, ERROR, NO DIALTONE, NO ANSWER; Drongo dials TCP or Hercules digits by design
+MGWHayesImpl.4	DistSvcConfig	todo	module read: Hayes dialer: init " &F &S1 S7=20 E1 Q0 &W", answer "S0=1 E0", results CONNECT (0600/1200/2400), NO CARRIER, BUSY, ERROR, NO DIALTONE, NO ANSWER; Drongo dials TCP or Hercules digits by design
+MGWHayesImpl.9	DistSvcConfig	todo	module read: Hayes dialer: init " &F &S1 S7=20 E1 Q0 &W", answer "S0=1 E0", results CONNECT (0600/1200/2400), NO CARRIER, BUSY, ERROR, NO DIALTONE, NO ANSWER; Drongo dials TCP or Hercules digits by design
+MGWHayesImpl.1	DistSvcConfig	todo	module read: Hayes dialer: init " &F &S1 S7=20 E1 Q0 &W", answer "S0=1 E0", results CONNECT (0600/1200/2400), NO CARRIER, BUSY, ERROR, NO DIALTONE, NO ANSWER; Drongo dials TCP or Hercules digits by design
+MGWHayesImpl.11	DistSvcConfig	todo	module read: Hayes dialer: init " &F &S1 S7=20 E1 Q0 &W", answer "S0=1 E0", results CONNECT (0600/1200/2400), NO CARRIER, BUSY, ERROR, NO DIALTONE, NO ANSWER; Drongo dials TCP or Hercules digits by design
+MGWHayesImpl.7	DistSvcConfig	todo	module read: Hayes dialer: init " &F &S1 S7=20 E1 Q0 &W", answer "S0=1 E0", results CONNECT (0600/1200/2400), NO CARRIER, BUSY, ERROR, NO DIALTONE, NO ANSWER; Drongo dials TCP or Hercules digits by design
+MGWOrgCacheImpl.0	DistSvcConfig	todo	module read: cache of organizations from the Clearinghouse for gateway routing; not built
+MGWOrgCacheImpl.7	DistSvcConfig	todo	module read: cache of organizations from the Clearinghouse for gateway routing; not built
+MGWOrgCacheImpl.6	DistSvcConfig	todo	module read: cache of organizations from the Clearinghouse for gateway routing; not built
+MGWOrgCacheImpl.1	DistSvcConfig	todo	module read: cache of organizations from the Clearinghouse for gateway routing; not built
+MGWOrgCacheImpl.8	DistSvcConfig	todo	module read: cache of organizations from the Clearinghouse for gateway routing; not built
+MGWOrgCacheImpl.4	DistSvcConfig	todo	module read: cache of organizations from the Clearinghouse for gateway routing; not built
+MGWOrgCacheImpl.3	DistSvcConfig	todo	module read: cache of organizations from the Clearinghouse for gateway routing; not built
+MGWOrgCacheImpl.5	DistSvcConfig	todo	module read: cache of organizations from the Clearinghouse for gateway routing; not built
+MGWOrgCacheImpl.2	DistSvcConfig	todo	module read: cache of organizations from the Clearinghouse for gateway routing; not built
+MGWCHImplA.0	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
+MGWCHImplA.22	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
+MGWCHImplA.21	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
+MGWCHImplA.24	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
+MGWCHImplA.14	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
+MGWCHImplA.26	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
+MGWCHImplA.11	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
+MGWCHImplA.23	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
+MGWCHImplA.25	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
+MGWCHImplA.18	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
+MGWCHImplA.30	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
+MGWCHImplA.6	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
+MGWCHImplA.9	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
+MGWCHImplA.19	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
+MGWCHImplA.16	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
+MGWCHImplA.32	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
+MGWCHImplA.33	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
+MGWCHImplA.17	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
+MGWCHImplA.1	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
+MGWCHImplA.2	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
+MGWCHImplA.12	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
+MGWCHImplA.3	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
+MGWCHImplA.8	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
+MGWCHImplA.27	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
+MGWCHImplA.28	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
+MGWCHImplA.7	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
+MGWCHImplA.15	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
+MGWCHImplA.31	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
+MGWCHImplA.13	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
+MGWCHImplA.29	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
+MGWCHImplA.10	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
+MGWCHImplA.5	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
+MGWCHImplA.4	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
+MGWCHImplA.20	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (squashed names, org lists)
+MGWCHImplB.0	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (continued)
+MGWCHImplB.19	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (continued)
+MGWCHImplB.28	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (continued)
+MGWCHImplB.30	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (continued)
+MGWCHImplB.26	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (continued)
+MGWCHImplB.27	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (continued)
+MGWCHImplB.24	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (continued)
+MGWCHImplB.32	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (continued)
+MGWCHImplB.33	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (continued)
+MGWCHImplB.1	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (continued)
+MGWCHImplB.20	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (continued)
+MGWCHImplB.2	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (continued)
+MGWCHImplB.29	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (continued)
+MGWCHImplB.3	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (continued)
+MGWCHImplB.8	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (continued)
+MGWCHImplB.5	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (continued)
+MGWCHImplB.22	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (continued)
+MGWCHImplB.6	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (continued)
+MGWCHImplB.14	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (continued)
+MGWCHImplB.9	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (continued)
+MGWCHImplB.12	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (continued)
+MGWCHImplB.7	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (continued)
+MGWCHImplB.10	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (continued)
+MGWCHImplB.31	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (continued)
+MGWCHImplB.16	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (continued)
+MGWCHImplB.11	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (continued)
+MGWCHImplB.4	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (continued)
+MGWCHImplB.15	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (continued)
+MGWCHImplB.21	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (continued)
+MGWCHImplB.17	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (continued)
+MGWCHImplB.34	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (continued)
+MGWCHImplB.23	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (continued)
+MGWCHImplB.25	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (continued)
+MGWCHImplB.13	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (continued)
+MGWCHImplB.18	DistSvcConfig	todo	module read: X.400 gateway Clearinghouse routing (continued)
+MGWObjectImpl.0	DistSvcConfig	todo	module read: gateway message objects (.x409 files); not built
+MGWObjectImpl.13	DistSvcConfig	todo	module read: gateway message objects (.x409 files); not built
+MGWObjectImpl.12	DistSvcConfig	todo	module read: gateway message objects (.x409 files); not built
+MGWObjectImpl.10	DistSvcConfig	todo	module read: gateway message objects (.x409 files); not built
+MGWObjectImpl.18	DistSvcConfig	todo	module read: gateway message objects (.x409 files); not built
+MGWObjectImpl.19	DistSvcConfig	todo	module read: gateway message objects (.x409 files); not built
+MGWObjectImpl.14	DistSvcConfig	todo	module read: gateway message objects (.x409 files); not built
+MGWObjectImpl.21	DistSvcConfig	todo	module read: gateway message objects (.x409 files); not built
+MGWObjectImpl.22	DistSvcConfig	todo	module read: gateway message objects (.x409 files); not built
+MGWObjectImpl.23	DistSvcConfig	todo	module read: gateway message objects (.x409 files); not built
+MGWObjectImpl.24	DistSvcConfig	todo	module read: gateway message objects (.x409 files); not built
+MGWObjectImpl.9	DistSvcConfig	todo	module read: gateway message objects (.x409 files); not built
+MGWObjectImpl.6	DistSvcConfig	todo	module read: gateway message objects (.x409 files); not built
+MGWObjectImpl.27	DistSvcConfig	todo	module read: gateway message objects (.x409 files); not built
+MGWObjectImpl.8	DistSvcConfig	todo	module read: gateway message objects (.x409 files); not built
+MGWObjectImpl.15	DistSvcConfig	todo	module read: gateway message objects (.x409 files); not built
+MGWObjectImpl.16	DistSvcConfig	todo	module read: gateway message objects (.x409 files); not built
+MGWObjectImpl.17	DistSvcConfig	todo	module read: gateway message objects (.x409 files); not built
+MGWObjectImpl.25	DistSvcConfig	todo	module read: gateway message objects (.x409 files); not built
+MGWObjectImpl.26	DistSvcConfig	todo	module read: gateway message objects (.x409 files); not built
+MGWObjectImpl.20	DistSvcConfig	todo	module read: gateway message objects (.x409 files); not built
+MGWObjectImpl.2	DistSvcConfig	todo	module read: gateway message objects (.x409 files); not built
+MGWObjectImpl.5	DistSvcConfig	todo	module read: gateway message objects (.x409 files); not built
+MGWObjectImpl.3	DistSvcConfig	todo	module read: gateway message objects (.x409 files); not built
+MGWObjectImpl.11	DistSvcConfig	todo	module read: gateway message objects (.x409 files); not built
+MGWObjectImpl.1	DistSvcConfig	todo	module read: gateway message objects (.x409 files); not built
+MGWObjectImpl.7	DistSvcConfig	todo	module read: gateway message objects (.x409 files); not built
+MGWObjectImpl.4	DistSvcConfig	todo	module read: gateway message objects (.x409 files); not built
+MGWUtilitiesImpl.0	DistSvcConfig	todo	module read: X.400 gateway utilities
+MGWUtilitiesImpl.14	DistSvcConfig	todo	module read: X.400 gateway utilities
+MGWUtilitiesImpl.13	DistSvcConfig	todo	module read: X.400 gateway utilities
+MGWUtilitiesImpl.10	DistSvcConfig	todo	module read: X.400 gateway utilities
+MGWUtilitiesImpl.5	DistSvcConfig	todo	module read: X.400 gateway utilities
+MGWUtilitiesImpl.22	DistSvcConfig	todo	module read: X.400 gateway utilities
+MGWUtilitiesImpl.15	DistSvcConfig	todo	module read: X.400 gateway utilities
+MGWUtilitiesImpl.11	DistSvcConfig	todo	module read: X.400 gateway utilities
+MGWUtilitiesImpl.25	DistSvcConfig	todo	module read: X.400 gateway utilities
+MGWUtilitiesImpl.26	DistSvcConfig	todo	module read: X.400 gateway utilities
+MGWUtilitiesImpl.27	DistSvcConfig	todo	module read: X.400 gateway utilities
+MGWUtilitiesImpl.12	DistSvcConfig	todo	module read: X.400 gateway utilities
+MGWUtilitiesImpl.29	DistSvcConfig	todo	module read: X.400 gateway utilities
+MGWUtilitiesImpl.28	DistSvcConfig	todo	module read: X.400 gateway utilities
+MGWUtilitiesImpl.23	DistSvcConfig	todo	module read: X.400 gateway utilities
+MGWUtilitiesImpl.16	DistSvcConfig	todo	module read: X.400 gateway utilities
+MGWUtilitiesImpl.30	DistSvcConfig	todo	module read: X.400 gateway utilities
+MGWUtilitiesImpl.17	DistSvcConfig	todo	module read: X.400 gateway utilities
+MGWUtilitiesImpl.18	DistSvcConfig	todo	module read: X.400 gateway utilities
+MGWUtilitiesImpl.19	DistSvcConfig	todo	module read: X.400 gateway utilities
+MGWUtilitiesImpl.20	DistSvcConfig	todo	module read: X.400 gateway utilities
+MGWUtilitiesImpl.21	DistSvcConfig	todo	module read: X.400 gateway utilities
+MGWUtilitiesImpl.6	DistSvcConfig	todo	module read: X.400 gateway utilities
+MGWUtilitiesImpl.33	DistSvcConfig	todo	module read: X.400 gateway utilities
+MGWUtilitiesImpl.31	DistSvcConfig	todo	module read: X.400 gateway utilities
+MGWUtilitiesImpl.3	DistSvcConfig	todo	module read: X.400 gateway utilities
+MGWUtilitiesImpl.1	DistSvcConfig	todo	module read: X.400 gateway utilities
+MGWUtilitiesImpl.4	DistSvcConfig	todo	module read: X.400 gateway utilities
+MGWUtilitiesImpl.24	DistSvcConfig	todo	module read: X.400 gateway utilities
+MGWUtilitiesImpl.9	DistSvcConfig	todo	module read: X.400 gateway utilities
+MGWUtilitiesImpl.2	DistSvcConfig	todo	module read: X.400 gateway utilities
+MGWUtilitiesImpl.7	DistSvcConfig	todo	module read: X.400 gateway utilities
+MGWUtilitiesImpl.32	DistSvcConfig	todo	module read: X.400 gateway utilities
+MGWUtilitiesImpl.8	DistSvcConfig	todo	module read: X.400 gateway utilities
+MGWRTSImplA.0	DistSvcConfig	todo	module read: X.400 RTS sending ("Sending message to", retry when RTS too busy); not built
+MGWRTSImplA.28	DistSvcConfig	todo	module read: X.400 RTS sending ("Sending message to", retry when RTS too busy); not built
+MGWRTSImplA.24	DistSvcConfig	todo	module read: X.400 RTS sending ("Sending message to", retry when RTS too busy); not built
+MGWRTSImplA.35	DistSvcConfig	todo	module read: X.400 RTS sending ("Sending message to", retry when RTS too busy); not built
+MGWRTSImplA.30	DistSvcConfig	todo	module read: X.400 RTS sending ("Sending message to", retry when RTS too busy); not built
+MGWRTSImplA.25	DistSvcConfig	todo	module read: X.400 RTS sending ("Sending message to", retry when RTS too busy); not built
+MGWRTSImplA.26	DistSvcConfig	todo	module read: X.400 RTS sending ("Sending message to", retry when RTS too busy); not built
+MGWRTSImplA.27	DistSvcConfig	todo	module read: X.400 RTS sending ("Sending message to", retry when RTS too busy); not built
+MGWRTSImplA.32	DistSvcConfig	todo	module read: X.400 RTS sending ("Sending message to", retry when RTS too busy); not built
+MGWRTSImplA.6	DistSvcConfig	todo	module read: X.400 RTS sending ("Sending message to", retry when RTS too busy); not built
+MGWRTSImplA.12	DistSvcConfig	todo	module read: X.400 RTS sending ("Sending message to", retry when RTS too busy); not built
+MGWRTSImplA.3	DistSvcConfig	todo	module read: X.400 RTS sending ("Sending message to", retry when RTS too busy); not built
+MGWRTSImplA.13	DistSvcConfig	todo	module read: X.400 RTS sending ("Sending message to", retry when RTS too busy); not built
+MGWRTSImplA.14	DistSvcConfig	todo	module read: X.400 RTS sending ("Sending message to", retry when RTS too busy); not built
+MGWRTSImplA.15	DistSvcConfig	todo	module read: X.400 RTS sending ("Sending message to", retry when RTS too busy); not built
+MGWRTSImplA.36	DistSvcConfig	todo	module read: X.400 RTS sending ("Sending message to", retry when RTS too busy); not built
+MGWRTSImplA.1	DistSvcConfig	todo	module read: X.400 RTS sending ("Sending message to", retry when RTS too busy); not built
+MGWRTSImplA.23	DistSvcConfig	todo	module read: X.400 RTS sending ("Sending message to", retry when RTS too busy); not built
+MGWRTSImplA.37	DistSvcConfig	todo	module read: X.400 RTS sending ("Sending message to", retry when RTS too busy); not built
+MGWRTSImplA.38	DistSvcConfig	todo	module read: X.400 RTS sending ("Sending message to", retry when RTS too busy); not built
+MGWRTSImplA.33	DistSvcConfig	todo	module read: X.400 RTS sending ("Sending message to", retry when RTS too busy); not built
+MGWRTSImplA.34	DistSvcConfig	todo	module read: X.400 RTS sending ("Sending message to", retry when RTS too busy); not built
+MGWRTSImplA.7	DistSvcConfig	todo	module read: X.400 RTS sending ("Sending message to", retry when RTS too busy); not built
+MGWRTSImplA.9	DistSvcConfig	todo	module read: X.400 RTS sending ("Sending message to", retry when RTS too busy); not built
+MGWRTSImplA.10	DistSvcConfig	todo	module read: X.400 RTS sending ("Sending message to", retry when RTS too busy); not built
+MGWRTSImplA.8	DistSvcConfig	todo	module read: X.400 RTS sending ("Sending message to", retry when RTS too busy); not built
+MGWRTSImplA.17	DistSvcConfig	todo	module read: X.400 RTS sending ("Sending message to", retry when RTS too busy); not built
+MGWRTSImplA.18	DistSvcConfig	todo	module read: X.400 RTS sending ("Sending message to", retry when RTS too busy); not built
+MGWRTSImplA.11	DistSvcConfig	todo	module read: X.400 RTS sending ("Sending message to", retry when RTS too busy); not built
+MGWRTSImplA.4	DistSvcConfig	todo	module read: X.400 RTS sending ("Sending message to", retry when RTS too busy); not built
+MGWRTSImplA.22	DistSvcConfig	todo	module read: X.400 RTS sending ("Sending message to", retry when RTS too busy); not built
+MGWRTSImplA.21	DistSvcConfig	todo	module read: X.400 RTS sending ("Sending message to", retry when RTS too busy); not built
+MGWRTSImplA.20	DistSvcConfig	todo	module read: X.400 RTS sending ("Sending message to", retry when RTS too busy); not built
+MGWRTSImplA.29	DistSvcConfig	todo	module read: X.400 RTS sending ("Sending message to", retry when RTS too busy); not built
+MGWRTSImplA.16	DistSvcConfig	todo	module read: X.400 RTS sending ("Sending message to", retry when RTS too busy); not built
+MGWRTSImplA.31	DistSvcConfig	todo	module read: X.400 RTS sending ("Sending message to", retry when RTS too busy); not built
+MGWRTSImplA.5	DistSvcConfig	todo	module read: X.400 RTS sending ("Sending message to", retry when RTS too busy); not built
+MGWRTSImplA.19	DistSvcConfig	todo	module read: X.400 RTS sending ("Sending message to", retry when RTS too busy); not built
+MGWRTSImplA.2	DistSvcConfig	todo	module read: X.400 RTS sending ("Sending message to", retry when RTS too busy); not built
+MGWRTSImplB.0	DistSvcConfig	todo	module read: X.400 RTS receiving; not built
+MGWRTSImplB.12	DistSvcConfig	todo	module read: X.400 RTS receiving; not built
+MGWRTSImplB.11	DistSvcConfig	todo	module read: X.400 RTS receiving; not built
+MGWRTSImplB.13	DistSvcConfig	todo	module read: X.400 RTS receiving; not built
+MGWRTSImplB.10	DistSvcConfig	todo	module read: X.400 RTS receiving; not built
+MGWRTSImplB.6	DistSvcConfig	todo	module read: X.400 RTS receiving; not built
+MGWRTSImplB.3	DistSvcConfig	todo	module read: X.400 RTS receiving; not built
+MGWRTSImplB.7	DistSvcConfig	todo	module read: X.400 RTS receiving; not built
+MGWRTSImplB.1	DistSvcConfig	todo	module read: X.400 RTS receiving; not built
+MGWRTSImplB.2	DistSvcConfig	todo	module read: X.400 RTS receiving; not built
+MGWRTSImplB.15	DistSvcConfig	todo	module read: X.400 RTS receiving; not built
+MGWRTSImplB.4	DistSvcConfig	todo	module read: X.400 RTS receiving; not built
+MGWRTSImplB.14	DistSvcConfig	todo	module read: X.400 RTS receiving; not built
+MGWRTSImplB.8	DistSvcConfig	todo	module read: X.400 RTS receiving; not built
+MGWRTSImplB.5	DistSvcConfig	todo	module read: X.400 RTS receiving; not built
+MGWRTSImplB.9	DistSvcConfig	todo	module read: X.400 RTS receiving; not built
+MGWRTSImplB.16	DistSvcConfig	todo	module read: X.400 RTS receiving; not built
+MGWRTSImplC.0	DistSvcConfig	todo	module read: X.400 messages spooled to files; not built
+MGWRTSImplC.9	DistSvcConfig	todo	module read: X.400 messages spooled to files; not built
+MGWRTSImplC.10	DistSvcConfig	todo	module read: X.400 messages spooled to files; not built
+MGWRTSImplC.11	DistSvcConfig	todo	module read: X.400 messages spooled to files; not built
+MGWRTSImplC.12	DistSvcConfig	todo	module read: X.400 messages spooled to files; not built
+MGWRTSImplC.13	DistSvcConfig	todo	module read: X.400 messages spooled to files; not built
+MGWRTSImplC.14	DistSvcConfig	todo	module read: X.400 messages spooled to files; not built
+MGWRTSImplC.8	DistSvcConfig	todo	module read: X.400 messages spooled to files; not built
+MGWRTSImplC.3	DistSvcConfig	todo	module read: X.400 messages spooled to files; not built
+MGWRTSImplC.2	DistSvcConfig	todo	module read: X.400 messages spooled to files; not built
+MGWRTSImplC.7	DistSvcConfig	todo	module read: X.400 messages spooled to files; not built
+MGWRTSImplC.4	DistSvcConfig	todo	module read: X.400 messages spooled to files; not built
+MGWRTSImplC.5	DistSvcConfig	todo	module read: X.400 messages spooled to files; not built
+MGWRTSImplC.6	DistSvcConfig	todo	module read: X.400 messages spooled to files; not built
+MGWRTSImplC.1	DistSvcConfig	todo	module read: X.400 messages spooled to files; not built
+MGWRTSImplC.15	DistSvcConfig	todo	module read: X.400 messages spooled to files; not built
+MGWLogImpl.0	DistSvcConfig	todo	module read: gateway log lines (Observe Gateway Log: XNS and X.400 sent/received, reports, RTS associations); Drongo logs its own XNS gateway lines
+MGWLogImpl.40	DistSvcConfig	todo	module read: gateway log lines (Observe Gateway Log: XNS and X.400 sent/received, reports, RTS associations); Drongo logs its own XNS gateway lines
+MGWLogImpl.36	DistSvcConfig	todo	module read: gateway log lines (Observe Gateway Log: XNS and X.400 sent/received, reports, RTS associations); Drongo logs its own XNS gateway lines
+MGWLogImpl.39	DistSvcConfig	todo	module read: gateway log lines (Observe Gateway Log: XNS and X.400 sent/received, reports, RTS associations); Drongo logs its own XNS gateway lines
+MGWLogImpl.44	DistSvcConfig	todo	module read: gateway log lines (Observe Gateway Log: XNS and X.400 sent/received, reports, RTS associations); Drongo logs its own XNS gateway lines
+MGWLogImpl.41	DistSvcConfig	todo	module read: gateway log lines (Observe Gateway Log: XNS and X.400 sent/received, reports, RTS associations); Drongo logs its own XNS gateway lines
+MGWLogImpl.37	DistSvcConfig	todo	module read: gateway log lines (Observe Gateway Log: XNS and X.400 sent/received, reports, RTS associations); Drongo logs its own XNS gateway lines
+MGWLogImpl.43	DistSvcConfig	todo	module read: gateway log lines (Observe Gateway Log: XNS and X.400 sent/received, reports, RTS associations); Drongo logs its own XNS gateway lines
+MGWLogImpl.38	DistSvcConfig	todo	module read: gateway log lines (Observe Gateway Log: XNS and X.400 sent/received, reports, RTS associations); Drongo logs its own XNS gateway lines
+MGWLogImpl.42	DistSvcConfig	todo	module read: gateway log lines (Observe Gateway Log: XNS and X.400 sent/received, reports, RTS associations); Drongo logs its own XNS gateway lines
+MGWLogImpl.9	DistSvcConfig	todo	module read: gateway log lines (Observe Gateway Log: XNS and X.400 sent/received, reports, RTS associations); Drongo logs its own XNS gateway lines
+MGWLogImpl.47	DistSvcConfig	todo	module read: gateway log lines (Observe Gateway Log: XNS and X.400 sent/received, reports, RTS associations); Drongo logs its own XNS gateway lines
+MGWLogImpl.46	DistSvcConfig	todo	module read: gateway log lines (Observe Gateway Log: XNS and X.400 sent/received, reports, RTS associations); Drongo logs its own XNS gateway lines
+MGWLogImpl.21	DistSvcConfig	todo	module read: gateway log lines (Observe Gateway Log: XNS and X.400 sent/received, reports, RTS associations); Drongo logs its own XNS gateway lines
+MGWLogImpl.45	DistSvcConfig	todo	module read: gateway log lines (Observe Gateway Log: XNS and X.400 sent/received, reports, RTS associations); Drongo logs its own XNS gateway lines
+MGWLogImpl.7	DistSvcConfig	todo	module read: gateway log lines (Observe Gateway Log: XNS and X.400 sent/received, reports, RTS associations); Drongo logs its own XNS gateway lines
+MGWLogImpl.8	DistSvcConfig	todo	module read: gateway log lines (Observe Gateway Log: XNS and X.400 sent/received, reports, RTS associations); Drongo logs its own XNS gateway lines
+MGWLogImpl.13	DistSvcConfig	todo	module read: gateway log lines (Observe Gateway Log: XNS and X.400 sent/received, reports, RTS associations); Drongo logs its own XNS gateway lines
+MGWLogImpl.20	DistSvcConfig	todo	module read: gateway log lines (Observe Gateway Log: XNS and X.400 sent/received, reports, RTS associations); Drongo logs its own XNS gateway lines
+MGWLogImpl.3	DistSvcConfig	todo	module read: gateway log lines (Observe Gateway Log: XNS and X.400 sent/received, reports, RTS associations); Drongo logs its own XNS gateway lines
+MGWLogImpl.2	DistSvcConfig	todo	module read: gateway log lines (Observe Gateway Log: XNS and X.400 sent/received, reports, RTS associations); Drongo logs its own XNS gateway lines
+MGWLogImpl.31	DistSvcConfig	todo	module read: gateway log lines (Observe Gateway Log: XNS and X.400 sent/received, reports, RTS associations); Drongo logs its own XNS gateway lines
+MGWLogImpl.35	DistSvcConfig	todo	module read: gateway log lines (Observe Gateway Log: XNS and X.400 sent/received, reports, RTS associations); Drongo logs its own XNS gateway lines
+MGWLogImpl.33	DistSvcConfig	todo	module read: gateway log lines (Observe Gateway Log: XNS and X.400 sent/received, reports, RTS associations); Drongo logs its own XNS gateway lines
+MGWLogImpl.18	DistSvcConfig	todo	module read: gateway log lines (Observe Gateway Log: XNS and X.400 sent/received, reports, RTS associations); Drongo logs its own XNS gateway lines
+MGWLogImpl.19	DistSvcConfig	todo	module read: gateway log lines (Observe Gateway Log: XNS and X.400 sent/received, reports, RTS associations); Drongo logs its own XNS gateway lines
+MGWLogImpl.24	DistSvcConfig	todo	module read: gateway log lines (Observe Gateway Log: XNS and X.400 sent/received, reports, RTS associations); Drongo logs its own XNS gateway lines
+MGWLogImpl.28	DistSvcConfig	todo	module read: gateway log lines (Observe Gateway Log: XNS and X.400 sent/received, reports, RTS associations); Drongo logs its own XNS gateway lines
+MGWLogImpl.23	DistSvcConfig	todo	module read: gateway log lines (Observe Gateway Log: XNS and X.400 sent/received, reports, RTS associations); Drongo logs its own XNS gateway lines
+MGWLogImpl.4	DistSvcConfig	todo	module read: gateway log lines (Observe Gateway Log: XNS and X.400 sent/received, reports, RTS associations); Drongo logs its own XNS gateway lines
+MGWLogImpl.17	DistSvcConfig	todo	module read: gateway log lines (Observe Gateway Log: XNS and X.400 sent/received, reports, RTS associations); Drongo logs its own XNS gateway lines
+MGWLogImpl.32	DistSvcConfig	todo	module read: gateway log lines (Observe Gateway Log: XNS and X.400 sent/received, reports, RTS associations); Drongo logs its own XNS gateway lines
+MGWLogImpl.27	DistSvcConfig	todo	module read: gateway log lines (Observe Gateway Log: XNS and X.400 sent/received, reports, RTS associations); Drongo logs its own XNS gateway lines
+MGWLogImpl.22	DistSvcConfig	todo	module read: gateway log lines (Observe Gateway Log: XNS and X.400 sent/received, reports, RTS associations); Drongo logs its own XNS gateway lines
+MGWLogImpl.34	DistSvcConfig	todo	module read: gateway log lines (Observe Gateway Log: XNS and X.400 sent/received, reports, RTS associations); Drongo logs its own XNS gateway lines
+MGWLogImpl.30	DistSvcConfig	todo	module read: gateway log lines (Observe Gateway Log: XNS and X.400 sent/received, reports, RTS associations); Drongo logs its own XNS gateway lines
+MGWLogImpl.14	DistSvcConfig	todo	module read: gateway log lines (Observe Gateway Log: XNS and X.400 sent/received, reports, RTS associations); Drongo logs its own XNS gateway lines
+MGWLogImpl.26	DistSvcConfig	todo	module read: gateway log lines (Observe Gateway Log: XNS and X.400 sent/received, reports, RTS associations); Drongo logs its own XNS gateway lines
+MGWLogImpl.6	DistSvcConfig	todo	module read: gateway log lines (Observe Gateway Log: XNS and X.400 sent/received, reports, RTS associations); Drongo logs its own XNS gateway lines
+MGWLogImpl.5	DistSvcConfig	todo	module read: gateway log lines (Observe Gateway Log: XNS and X.400 sent/received, reports, RTS associations); Drongo logs its own XNS gateway lines
+MGWLogImpl.29	DistSvcConfig	todo	module read: gateway log lines (Observe Gateway Log: XNS and X.400 sent/received, reports, RTS associations); Drongo logs its own XNS gateway lines
+MGWLogImpl.16	DistSvcConfig	todo	module read: gateway log lines (Observe Gateway Log: XNS and X.400 sent/received, reports, RTS associations); Drongo logs its own XNS gateway lines
+MGWLogImpl.25	DistSvcConfig	todo	module read: gateway log lines (Observe Gateway Log: XNS and X.400 sent/received, reports, RTS associations); Drongo logs its own XNS gateway lines
+MGWLogImpl.1	DistSvcConfig	todo	module read: gateway log lines (Observe Gateway Log: XNS and X.400 sent/received, reports, RTS associations); Drongo logs its own XNS gateway lines
+MGWLogImpl.15	DistSvcConfig	todo	module read: gateway log lines (Observe Gateway Log: XNS and X.400 sent/received, reports, RTS associations); Drongo logs its own XNS gateway lines
+MGWLogImpl.10	DistSvcConfig	todo	module read: gateway log lines (Observe Gateway Log: XNS and X.400 sent/received, reports, RTS associations); Drongo logs its own XNS gateway lines
+MGWLogImpl.12	DistSvcConfig	todo	module read: gateway log lines (Observe Gateway Log: XNS and X.400 sent/received, reports, RTS associations); Drongo logs its own XNS gateway lines
+MGWLogImpl.11	DistSvcConfig	todo	module read: gateway log lines (Observe Gateway Log: XNS and X.400 sent/received, reports, RTS associations); Drongo logs its own XNS gateway lines
+MGWMessageConversionImplA.0	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplA.49	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplA.47	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplA.53	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplA.50	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplA.20	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplA.7	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplA.21	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplA.19	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplA.31	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplA.38	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplA.12	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplA.10	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplA.4	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplA.2	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplA.29	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplA.23	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplA.11	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplA.6	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplA.15	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplA.36	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplA.22	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplA.26	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplA.42	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplA.25	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplA.46	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplA.13	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplA.27	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplA.28	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplA.18	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplA.17	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplA.24	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplA.33	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplA.34	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplA.35	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplA.30	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplA.5	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplA.14	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplA.39	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplA.40	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplA.41	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplA.1	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplA.51	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplA.48	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplA.32	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplA.43	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplA.45	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplA.8	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplA.37	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplA.44	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplA.3	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplA.52	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplA.16	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplA.9	DistSvcConfig	todo	module read: X.400 P2 to XNS message conversion (role from links); not built
+MGWMessageConversionImplB.0	DistSvcConfig	todo	module read: X.400 conversion helpers; not built
+MGWMessageConversionImplB.25	DistSvcConfig	todo	module read: X.400 conversion helpers; not built
+MGWMessageConversionImplB.26	DistSvcConfig	todo	module read: X.400 conversion helpers; not built
+MGWMessageConversionImplB.10	DistSvcConfig	todo	module read: X.400 conversion helpers; not built
+MGWMessageConversionImplB.11	DistSvcConfig	todo	module read: X.400 conversion helpers; not built
+MGWMessageConversionImplB.12	DistSvcConfig	todo	module read: X.400 conversion helpers; not built
+MGWMessageConversionImplB.13	DistSvcConfig	todo	module read: X.400 conversion helpers; not built
+MGWMessageConversionImplB.8	DistSvcConfig	todo	module read: X.400 conversion helpers; not built
+MGWMessageConversionImplB.9	DistSvcConfig	todo	module read: X.400 conversion helpers; not built
+MGWMessageConversionImplB.4	DistSvcConfig	todo	module read: X.400 conversion helpers; not built
+MGWMessageConversionImplB.21	DistSvcConfig	todo	module read: X.400 conversion helpers; not built
+MGWMessageConversionImplB.22	DistSvcConfig	todo	module read: X.400 conversion helpers; not built
+MGWMessageConversionImplB.24	DistSvcConfig	todo	module read: X.400 conversion helpers; not built
+MGWMessageConversionImplB.14	DistSvcConfig	todo	module read: X.400 conversion helpers; not built
+MGWMessageConversionImplB.5	DistSvcConfig	todo	module read: X.400 conversion helpers; not built
+MGWMessageConversionImplB.7	DistSvcConfig	todo	module read: X.400 conversion helpers; not built
+MGWMessageConversionImplB.17	DistSvcConfig	todo	module read: X.400 conversion helpers; not built
+MGWMessageConversionImplB.18	DistSvcConfig	todo	module read: X.400 conversion helpers; not built
+MGWMessageConversionImplB.19	DistSvcConfig	todo	module read: X.400 conversion helpers; not built
+MGWMessageConversionImplB.20	DistSvcConfig	todo	module read: X.400 conversion helpers; not built
+MGWMessageConversionImplB.15	DistSvcConfig	todo	module read: X.400 conversion helpers; not built
+MGWMessageConversionImplB.16	DistSvcConfig	todo	module read: X.400 conversion helpers; not built
+MGWMessageConversionImplB.23	DistSvcConfig	todo	module read: X.400 conversion helpers; not built
+MGWMessageConversionImplB.2	DistSvcConfig	todo	module read: X.400 conversion helpers; not built
+MGWMessageConversionImplB.3	DistSvcConfig	todo	module read: X.400 conversion helpers; not built
+MGWMessageConversionImplB.1	DistSvcConfig	todo	module read: X.400 conversion helpers; not built
+MGWMessageConversionImplB.6	DistSvcConfig	todo	module read: X.400 conversion helpers; not built
+MGWMessageConversionImplC.0	DistSvcConfig	todo	module read: X.400 O/R name attributes (FreeFormName, TelephoneNumber, X121Address, TerminalID, UAIdentifier) to RNames; not built
+MGWMessageConversionImplC.24	DistSvcConfig	todo	module read: X.400 O/R name attributes (FreeFormName, TelephoneNumber, X121Address, TerminalID, UAIdentifier) to RNames; not built
+MGWMessageConversionImplC.23	DistSvcConfig	todo	module read: X.400 O/R name attributes (FreeFormName, TelephoneNumber, X121Address, TerminalID, UAIdentifier) to RNames; not built
+MGWMessageConversionImplC.29	DistSvcConfig	todo	module read: X.400 O/R name attributes (FreeFormName, TelephoneNumber, X121Address, TerminalID, UAIdentifier) to RNames; not built
+MGWMessageConversionImplC.35	DistSvcConfig	todo	module read: X.400 O/R name attributes (FreeFormName, TelephoneNumber, X121Address, TerminalID, UAIdentifier) to RNames; not built
+MGWMessageConversionImplC.26	DistSvcConfig	todo	module read: X.400 O/R name attributes (FreeFormName, TelephoneNumber, X121Address, TerminalID, UAIdentifier) to RNames; not built
+MGWMessageConversionImplC.28	DistSvcConfig	todo	module read: X.400 O/R name attributes (FreeFormName, TelephoneNumber, X121Address, TerminalID, UAIdentifier) to RNames; not built
+MGWMessageConversionImplC.1	DistSvcConfig	todo	module read: X.400 O/R name attributes (FreeFormName, TelephoneNumber, X121Address, TerminalID, UAIdentifier) to RNames; not built
+MGWMessageConversionImplC.30	DistSvcConfig	todo	module read: X.400 O/R name attributes (FreeFormName, TelephoneNumber, X121Address, TerminalID, UAIdentifier) to RNames; not built
+MGWMessageConversionImplC.31	DistSvcConfig	todo	module read: X.400 O/R name attributes (FreeFormName, TelephoneNumber, X121Address, TerminalID, UAIdentifier) to RNames; not built
+MGWMessageConversionImplC.41	DistSvcConfig	todo	module read: X.400 O/R name attributes (FreeFormName, TelephoneNumber, X121Address, TerminalID, UAIdentifier) to RNames; not built
+MGWMessageConversionImplC.32	DistSvcConfig	todo	module read: X.400 O/R name attributes (FreeFormName, TelephoneNumber, X121Address, TerminalID, UAIdentifier) to RNames; not built
+MGWMessageConversionImplC.38	DistSvcConfig	todo	module read: X.400 O/R name attributes (FreeFormName, TelephoneNumber, X121Address, TerminalID, UAIdentifier) to RNames; not built
+MGWMessageConversionImplC.7	DistSvcConfig	todo	module read: X.400 O/R name attributes (FreeFormName, TelephoneNumber, X121Address, TerminalID, UAIdentifier) to RNames; not built
+MGWMessageConversionImplC.16	DistSvcConfig	todo	module read: X.400 O/R name attributes (FreeFormName, TelephoneNumber, X121Address, TerminalID, UAIdentifier) to RNames; not built
+MGWMessageConversionImplC.36	DistSvcConfig	todo	module read: X.400 O/R name attributes (FreeFormName, TelephoneNumber, X121Address, TerminalID, UAIdentifier) to RNames; not built
+MGWMessageConversionImplC.37	DistSvcConfig	todo	module read: X.400 O/R name attributes (FreeFormName, TelephoneNumber, X121Address, TerminalID, UAIdentifier) to RNames; not built
+MGWMessageConversionImplC.4	DistSvcConfig	todo	module read: X.400 O/R name attributes (FreeFormName, TelephoneNumber, X121Address, TerminalID, UAIdentifier) to RNames; not built
+MGWMessageConversionImplC.39	DistSvcConfig	todo	module read: X.400 O/R name attributes (FreeFormName, TelephoneNumber, X121Address, TerminalID, UAIdentifier) to RNames; not built
+MGWMessageConversionImplC.40	DistSvcConfig	todo	module read: X.400 O/R name attributes (FreeFormName, TelephoneNumber, X121Address, TerminalID, UAIdentifier) to RNames; not built
+MGWMessageConversionImplC.5	DistSvcConfig	todo	module read: X.400 O/R name attributes (FreeFormName, TelephoneNumber, X121Address, TerminalID, UAIdentifier) to RNames; not built
+MGWMessageConversionImplC.13	DistSvcConfig	todo	module read: X.400 O/R name attributes (FreeFormName, TelephoneNumber, X121Address, TerminalID, UAIdentifier) to RNames; not built
+MGWMessageConversionImplC.25	DistSvcConfig	todo	module read: X.400 O/R name attributes (FreeFormName, TelephoneNumber, X121Address, TerminalID, UAIdentifier) to RNames; not built
+MGWMessageConversionImplC.33	DistSvcConfig	todo	module read: X.400 O/R name attributes (FreeFormName, TelephoneNumber, X121Address, TerminalID, UAIdentifier) to RNames; not built
+MGWMessageConversionImplC.34	DistSvcConfig	todo	module read: X.400 O/R name attributes (FreeFormName, TelephoneNumber, X121Address, TerminalID, UAIdentifier) to RNames; not built
+MGWMessageConversionImplC.11	DistSvcConfig	todo	module read: X.400 O/R name attributes (FreeFormName, TelephoneNumber, X121Address, TerminalID, UAIdentifier) to RNames; not built
+MGWMessageConversionImplC.27	DistSvcConfig	todo	module read: X.400 O/R name attributes (FreeFormName, TelephoneNumber, X121Address, TerminalID, UAIdentifier) to RNames; not built
+MGWMessageConversionImplC.17	DistSvcConfig	todo	module read: X.400 O/R name attributes (FreeFormName, TelephoneNumber, X121Address, TerminalID, UAIdentifier) to RNames; not built
+MGWMessageConversionImplC.19	DistSvcConfig	todo	module read: X.400 O/R name attributes (FreeFormName, TelephoneNumber, X121Address, TerminalID, UAIdentifier) to RNames; not built
+MGWMessageConversionImplC.14	DistSvcConfig	todo	module read: X.400 O/R name attributes (FreeFormName, TelephoneNumber, X121Address, TerminalID, UAIdentifier) to RNames; not built
+MGWMessageConversionImplC.3	DistSvcConfig	todo	module read: X.400 O/R name attributes (FreeFormName, TelephoneNumber, X121Address, TerminalID, UAIdentifier) to RNames; not built
+MGWMessageConversionImplC.21	DistSvcConfig	todo	module read: X.400 O/R name attributes (FreeFormName, TelephoneNumber, X121Address, TerminalID, UAIdentifier) to RNames; not built
+MGWMessageConversionImplC.8	DistSvcConfig	todo	module read: X.400 O/R name attributes (FreeFormName, TelephoneNumber, X121Address, TerminalID, UAIdentifier) to RNames; not built
+MGWMessageConversionImplC.15	DistSvcConfig	todo	module read: X.400 O/R name attributes (FreeFormName, TelephoneNumber, X121Address, TerminalID, UAIdentifier) to RNames; not built
+MGWMessageConversionImplC.22	DistSvcConfig	todo	module read: X.400 O/R name attributes (FreeFormName, TelephoneNumber, X121Address, TerminalID, UAIdentifier) to RNames; not built
+MGWMessageConversionImplC.6	DistSvcConfig	todo	module read: X.400 O/R name attributes (FreeFormName, TelephoneNumber, X121Address, TerminalID, UAIdentifier) to RNames; not built
+MGWMessageConversionImplC.12	DistSvcConfig	todo	module read: X.400 O/R name attributes (FreeFormName, TelephoneNumber, X121Address, TerminalID, UAIdentifier) to RNames; not built
+MGWMessageConversionImplC.9	DistSvcConfig	todo	module read: X.400 O/R name attributes (FreeFormName, TelephoneNumber, X121Address, TerminalID, UAIdentifier) to RNames; not built
+MGWMessageConversionImplC.20	DistSvcConfig	todo	module read: X.400 O/R name attributes (FreeFormName, TelephoneNumber, X121Address, TerminalID, UAIdentifier) to RNames; not built
+MGWMessageConversionImplC.2	DistSvcConfig	todo	module read: X.400 O/R name attributes (FreeFormName, TelephoneNumber, X121Address, TerminalID, UAIdentifier) to RNames; not built
+MGWMessageConversionImplC.18	DistSvcConfig	todo	module read: X.400 O/R name attributes (FreeFormName, TelephoneNumber, X121Address, TerminalID, UAIdentifier) to RNames; not built
+MGWMessageConversionImplC.10	DistSvcConfig	todo	module read: X.400 O/R name attributes (FreeFormName, TelephoneNumber, X121Address, TerminalID, UAIdentifier) to RNames; not built
+MGWMessageConversionImplD.0	DistSvcConfig	todo	module read: XNS to X.400 P1 envelope conversion; not built
+MGWMessageConversionImplD.28	DistSvcConfig	todo	module read: XNS to X.400 P1 envelope conversion; not built
+MGWMessageConversionImplD.31	DistSvcConfig	todo	module read: XNS to X.400 P1 envelope conversion; not built
+MGWMessageConversionImplD.30	DistSvcConfig	todo	module read: XNS to X.400 P1 envelope conversion; not built
+MGWMessageConversionImplD.13	DistSvcConfig	todo	module read: XNS to X.400 P1 envelope conversion; not built
+MGWMessageConversionImplD.7	DistSvcConfig	todo	module read: XNS to X.400 P1 envelope conversion; not built
+MGWMessageConversionImplD.23	DistSvcConfig	todo	module read: XNS to X.400 P1 envelope conversion; not built
+MGWMessageConversionImplD.8	DistSvcConfig	todo	module read: XNS to X.400 P1 envelope conversion; not built
+MGWMessageConversionImplD.11	DistSvcConfig	todo	module read: XNS to X.400 P1 envelope conversion; not built
+MGWMessageConversionImplD.3	DistSvcConfig	todo	module read: XNS to X.400 P1 envelope conversion; not built
+MGWMessageConversionImplD.5	DistSvcConfig	todo	module read: XNS to X.400 P1 envelope conversion; not built
+MGWMessageConversionImplD.20	DistSvcConfig	todo	module read: XNS to X.400 P1 envelope conversion; not built
+MGWMessageConversionImplD.25	DistSvcConfig	todo	module read: XNS to X.400 P1 envelope conversion; not built
+MGWMessageConversionImplD.14	DistSvcConfig	todo	module read: XNS to X.400 P1 envelope conversion; not built
+MGWMessageConversionImplD.15	DistSvcConfig	todo	module read: XNS to X.400 P1 envelope conversion; not built
+MGWMessageConversionImplD.16	DistSvcConfig	todo	module read: XNS to X.400 P1 envelope conversion; not built
+MGWMessageConversionImplD.9	DistSvcConfig	todo	module read: XNS to X.400 P1 envelope conversion; not built
+MGWMessageConversionImplD.10	DistSvcConfig	todo	module read: XNS to X.400 P1 envelope conversion; not built
+MGWMessageConversionImplD.19	DistSvcConfig	todo	module read: XNS to X.400 P1 envelope conversion; not built
+MGWMessageConversionImplD.12	DistSvcConfig	todo	module read: XNS to X.400 P1 envelope conversion; not built
+MGWMessageConversionImplD.21	DistSvcConfig	todo	module read: XNS to X.400 P1 envelope conversion; not built
+MGWMessageConversionImplD.18	DistSvcConfig	todo	module read: XNS to X.400 P1 envelope conversion; not built
+MGWMessageConversionImplD.2	DistSvcConfig	todo	module read: XNS to X.400 P1 envelope conversion; not built
+MGWMessageConversionImplD.24	DistSvcConfig	todo	module read: XNS to X.400 P1 envelope conversion; not built
+MGWMessageConversionImplD.17	DistSvcConfig	todo	module read: XNS to X.400 P1 envelope conversion; not built
+MGWMessageConversionImplD.29	DistSvcConfig	todo	module read: XNS to X.400 P1 envelope conversion; not built
+MGWMessageConversionImplD.6	DistSvcConfig	todo	module read: XNS to X.400 P1 envelope conversion; not built
+MGWMessageConversionImplD.4	DistSvcConfig	todo	module read: XNS to X.400 P1 envelope conversion; not built
+MGWMessageConversionImplD.1	DistSvcConfig	todo	module read: XNS to X.400 P1 envelope conversion; not built
+MGWMessageConversionImplD.22	DistSvcConfig	todo	module read: XNS to X.400 P1 envelope conversion; not built
+MGWMessageConversionImplD.27	DistSvcConfig	todo	module read: XNS to X.400 P1 envelope conversion; not built
+MGWMessageConversionImplD.26	DistSvcConfig	todo	module read: XNS to X.400 P1 envelope conversion; not built
+MGWMessageConversionImplE.0	DistSvcConfig	todo	module read: XNS to X.400 P2 heading conversion; not built
+MGWMessageConversionImplE.29	DistSvcConfig	todo	module read: XNS to X.400 P2 heading conversion; not built
+MGWMessageConversionImplE.3	DistSvcConfig	todo	module read: XNS to X.400 P2 heading conversion; not built
+MGWMessageConversionImplE.8	DistSvcConfig	todo	module read: XNS to X.400 P2 heading conversion; not built
+MGWMessageConversionImplE.2	DistSvcConfig	todo	module read: XNS to X.400 P2 heading conversion; not built
+MGWMessageConversionImplE.13	DistSvcConfig	todo	module read: XNS to X.400 P2 heading conversion; not built
+MGWMessageConversionImplE.14	DistSvcConfig	todo	module read: XNS to X.400 P2 heading conversion; not built
+MGWMessageConversionImplE.15	DistSvcConfig	todo	module read: XNS to X.400 P2 heading conversion; not built
+MGWMessageConversionImplE.12	DistSvcConfig	todo	module read: XNS to X.400 P2 heading conversion; not built
+MGWMessageConversionImplE.10	DistSvcConfig	todo	module read: XNS to X.400 P2 heading conversion; not built
+MGWMessageConversionImplE.11	DistSvcConfig	todo	module read: XNS to X.400 P2 heading conversion; not built
+MGWMessageConversionImplE.6	DistSvcConfig	todo	module read: XNS to X.400 P2 heading conversion; not built
+MGWMessageConversionImplE.27	DistSvcConfig	todo	module read: XNS to X.400 P2 heading conversion; not built
+MGWMessageConversionImplE.4	DistSvcConfig	todo	module read: XNS to X.400 P2 heading conversion; not built
+MGWMessageConversionImplE.22	DistSvcConfig	todo	module read: XNS to X.400 P2 heading conversion; not built
+MGWMessageConversionImplE.9	DistSvcConfig	todo	module read: XNS to X.400 P2 heading conversion; not built
+MGWMessageConversionImplE.7	DistSvcConfig	todo	module read: XNS to X.400 P2 heading conversion; not built
+MGWMessageConversionImplE.18	DistSvcConfig	todo	module read: XNS to X.400 P2 heading conversion; not built
+MGWMessageConversionImplE.19	DistSvcConfig	todo	module read: XNS to X.400 P2 heading conversion; not built
+MGWMessageConversionImplE.20	DistSvcConfig	todo	module read: XNS to X.400 P2 heading conversion; not built
+MGWMessageConversionImplE.21	DistSvcConfig	todo	module read: XNS to X.400 P2 heading conversion; not built
+MGWMessageConversionImplE.28	DistSvcConfig	todo	module read: XNS to X.400 P2 heading conversion; not built
+MGWMessageConversionImplE.16	DistSvcConfig	todo	module read: XNS to X.400 P2 heading conversion; not built
+MGWMessageConversionImplE.17	DistSvcConfig	todo	module read: XNS to X.400 P2 heading conversion; not built
+MGWMessageConversionImplE.25	DistSvcConfig	todo	module read: XNS to X.400 P2 heading conversion; not built
+MGWMessageConversionImplE.26	DistSvcConfig	todo	module read: XNS to X.400 P2 heading conversion; not built
+MGWMessageConversionImplE.24	DistSvcConfig	todo	module read: XNS to X.400 P2 heading conversion; not built
+MGWMessageConversionImplE.5	DistSvcConfig	todo	module read: XNS to X.400 P2 heading conversion; not built
+MGWMessageConversionImplE.1	DistSvcConfig	todo	module read: XNS to X.400 P2 heading conversion; not built
+MGWMessageConversionImplE.23	DistSvcConfig	todo	module read: XNS to X.400 P2 heading conversion; not built
+MGWMessageConversionImplF.0	DistSvcConfig	todo	module read: X.400 conversion of names and texts; not built
+MGWMessageConversionImplF.17	DistSvcConfig	todo	module read: X.400 conversion of names and texts; not built
+MGWMessageConversionImplF.18	DistSvcConfig	todo	module read: X.400 conversion of names and texts; not built
+MGWMessageConversionImplF.22	DistSvcConfig	todo	module read: X.400 conversion of names and texts; not built
+MGWMessageConversionImplF.23	DistSvcConfig	todo	module read: X.400 conversion of names and texts; not built
+MGWMessageConversionImplF.24	DistSvcConfig	todo	module read: X.400 conversion of names and texts; not built
+MGWMessageConversionImplF.19	DistSvcConfig	todo	module read: X.400 conversion of names and texts; not built
+MGWMessageConversionImplF.20	DistSvcConfig	todo	module read: X.400 conversion of names and texts; not built
+MGWMessageConversionImplF.21	DistSvcConfig	todo	module read: X.400 conversion of names and texts; not built
+MGWMessageConversionImplF.10	DistSvcConfig	todo	module read: X.400 conversion of names and texts; not built
+MGWMessageConversionImplF.14	DistSvcConfig	todo	module read: X.400 conversion of names and texts; not built
+MGWMessageConversionImplF.15	DistSvcConfig	todo	module read: X.400 conversion of names and texts; not built
+MGWMessageConversionImplF.8	DistSvcConfig	todo	module read: X.400 conversion of names and texts; not built
+MGWMessageConversionImplF.9	DistSvcConfig	todo	module read: X.400 conversion of names and texts; not built
+MGWMessageConversionImplF.12	DistSvcConfig	todo	module read: X.400 conversion of names and texts; not built
+MGWMessageConversionImplF.7	DistSvcConfig	todo	module read: X.400 conversion of names and texts; not built
+MGWMessageConversionImplF.11	DistSvcConfig	todo	module read: X.400 conversion of names and texts; not built
+MGWMessageConversionImplF.6	DistSvcConfig	todo	module read: X.400 conversion of names and texts; not built
+MGWMessageConversionImplF.1	DistSvcConfig	todo	module read: X.400 conversion of names and texts; not built
+MGWMessageConversionImplF.2	DistSvcConfig	todo	module read: X.400 conversion of names and texts; not built
+MGWMessageConversionImplF.5	DistSvcConfig	todo	module read: X.400 conversion of names and texts; not built
+MGWMessageConversionImplF.16	DistSvcConfig	todo	module read: X.400 conversion of names and texts; not built
+MGWMessageConversionImplF.4	DistSvcConfig	todo	module read: X.400 conversion of names and texts; not built
+MGWMessageConversionImplF.3	DistSvcConfig	todo	module read: X.400 conversion of names and texts; not built
+MGWMessageConversionImplF.13	DistSvcConfig	todo	module read: X.400 conversion of names and texts; not built
+MGWMessageConversionImplG.0	DistSvcConfig	todo	module read: X.400 P2 body parts; not built
+MGWMessageConversionImplG.17	DistSvcConfig	todo	module read: X.400 P2 body parts; not built
+MGWMessageConversionImplG.20	DistSvcConfig	todo	module read: X.400 P2 body parts; not built
+MGWMessageConversionImplG.21	DistSvcConfig	todo	module read: X.400 P2 body parts; not built
+MGWMessageConversionImplG.22	DistSvcConfig	todo	module read: X.400 P2 body parts; not built
+MGWMessageConversionImplG.23	DistSvcConfig	todo	module read: X.400 P2 body parts; not built
+MGWMessageConversionImplG.18	DistSvcConfig	todo	module read: X.400 P2 body parts; not built
+MGWMessageConversionImplG.19	DistSvcConfig	todo	module read: X.400 P2 body parts; not built
+MGWMessageConversionImplG.9	DistSvcConfig	todo	module read: X.400 P2 body parts; not built
+MGWMessageConversionImplG.8	DistSvcConfig	todo	module read: X.400 P2 body parts; not built
+MGWMessageConversionImplG.12	DistSvcConfig	todo	module read: X.400 P2 body parts; not built
+MGWMessageConversionImplG.16	DistSvcConfig	todo	module read: X.400 P2 body parts; not built
+MGWMessageConversionImplG.2	DistSvcConfig	todo	module read: X.400 P2 body parts; not built
+MGWMessageConversionImplG.3	DistSvcConfig	todo	module read: X.400 P2 body parts; not built
+MGWMessageConversionImplG.6	DistSvcConfig	todo	module read: X.400 P2 body parts; not built
+MGWMessageConversionImplG.7	DistSvcConfig	todo	module read: X.400 P2 body parts; not built
+MGWMessageConversionImplG.10	DistSvcConfig	todo	module read: X.400 P2 body parts; not built
+MGWMessageConversionImplG.15	DistSvcConfig	todo	module read: X.400 P2 body parts; not built
+MGWMessageConversionImplG.13	DistSvcConfig	todo	module read: X.400 P2 body parts; not built
+MGWMessageConversionImplG.11	DistSvcConfig	todo	module read: X.400 P2 body parts; not built
+MGWMessageConversionImplG.1	DistSvcConfig	todo	module read: X.400 P2 body parts; not built
+MGWMessageConversionImplG.4	DistSvcConfig	todo	module read: X.400 P2 body parts; not built
+MGWMessageConversionImplG.14	DistSvcConfig	todo	module read: X.400 P2 body parts; not built
+MGWMessageConversionImplG.5	DistSvcConfig	todo	module read: X.400 P2 body parts; not built
+MGWMessageConversionImplH.0	DistSvcConfig	todo	module read: X.400 reports to XNS; not built
+MGWMessageConversionImplH.3	DistSvcConfig	todo	module read: X.400 reports to XNS; not built
+MGWMessageConversionImplH.1	DistSvcConfig	todo	module read: X.400 reports to XNS; not built
+MGWMessageConversionImplH.5	DistSvcConfig	todo	module read: X.400 reports to XNS; not built
+MGWMessageConversionImplH.8	DistSvcConfig	todo	module read: X.400 reports to XNS; not built
+MGWMessageConversionImplH.2	DistSvcConfig	todo	module read: X.400 reports to XNS; not built
+MGWMessageConversionImplH.6	DistSvcConfig	todo	module read: X.400 reports to XNS; not built
+MGWMessageConversionImplH.7	DistSvcConfig	todo	module read: X.400 reports to XNS; not built
+MGWMessageConversionImplH.4	DistSvcConfig	todo	module read: X.400 reports to XNS; not built
+P1Impl.0	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.34	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.31	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.36	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.44	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.18	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.46	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.28	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.37	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.27	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.38	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.8	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.4	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.43	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.33	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.10	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.48	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.9	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.50	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.35	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.3	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.45	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.32	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.6	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.56	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.25	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.58	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.24	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.60	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.7	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.62	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.1	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.39	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.2	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.40	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.20	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.52	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.22	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.54	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.29	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.41	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.5	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.42	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.26	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.23	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.47	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.16	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.63	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.13	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.49	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.11	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.51	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.17	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.53	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.12	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.55	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.15	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.57	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.14	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.59	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.21	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.61	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.19	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.30	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P1Impl.64	DistSvcConfig	todo	module read: X.400 P1 (message transfer envelope) X.409 encoding and decoding; not built
+P2Impl.0	DistSvcConfig	todo	module read: X.400 P2 (interpersonal message) X.409 encoding and decoding; not built
+P2Impl.19	DistSvcConfig	todo	module read: X.400 P2 (interpersonal message) X.409 encoding and decoding; not built
+P2Impl.21	DistSvcConfig	todo	module read: X.400 P2 (interpersonal message) X.409 encoding and decoding; not built
+P2Impl.22	DistSvcConfig	todo	module read: X.400 P2 (interpersonal message) X.409 encoding and decoding; not built
+P2Impl.26	DistSvcConfig	todo	module read: X.400 P2 (interpersonal message) X.409 encoding and decoding; not built
+P2Impl.4	DistSvcConfig	todo	module read: X.400 P2 (interpersonal message) X.409 encoding and decoding; not built
+P2Impl.28	DistSvcConfig	todo	module read: X.400 P2 (interpersonal message) X.409 encoding and decoding; not built
+P2Impl.8	DistSvcConfig	todo	module read: X.400 P2 (interpersonal message) X.409 encoding and decoding; not built
+P2Impl.29	DistSvcConfig	todo	module read: X.400 P2 (interpersonal message) X.409 encoding and decoding; not built
+P2Impl.10	DistSvcConfig	todo	module read: X.400 P2 (interpersonal message) X.409 encoding and decoding; not built
+P2Impl.23	DistSvcConfig	todo	module read: X.400 P2 (interpersonal message) X.409 encoding and decoding; not built
+P2Impl.3	DistSvcConfig	todo	module read: X.400 P2 (interpersonal message) X.409 encoding and decoding; not built
+P2Impl.24	DistSvcConfig	todo	module read: X.400 P2 (interpersonal message) X.409 encoding and decoding; not built
+P2Impl.2	DistSvcConfig	todo	module read: X.400 P2 (interpersonal message) X.409 encoding and decoding; not built
+P2Impl.30	DistSvcConfig	todo	module read: X.400 P2 (interpersonal message) X.409 encoding and decoding; not built
+P2Impl.5	DistSvcConfig	todo	module read: X.400 P2 (interpersonal message) X.409 encoding and decoding; not built
+P2Impl.27	DistSvcConfig	todo	module read: X.400 P2 (interpersonal message) X.409 encoding and decoding; not built
+P2Impl.7	DistSvcConfig	todo	module read: X.400 P2 (interpersonal message) X.409 encoding and decoding; not built
+P2Impl.17	DistSvcConfig	todo	module read: X.400 P2 (interpersonal message) X.409 encoding and decoding; not built
+P2Impl.41	DistSvcConfig	todo	module read: X.400 P2 (interpersonal message) X.409 encoding and decoding; not built
+P2Impl.31	DistSvcConfig	todo	module read: X.400 P2 (interpersonal message) X.409 encoding and decoding; not built
+P2Impl.43	DistSvcConfig	todo	module read: X.400 P2 (interpersonal message) X.409 encoding and decoding; not built
+P2Impl.33	DistSvcConfig	todo	module read: X.400 P2 (interpersonal message) X.409 encoding and decoding; not built
+P2Impl.25	DistSvcConfig	todo	module read: X.400 P2 (interpersonal message) X.409 encoding and decoding; not built
+P2Impl.1	DistSvcConfig	todo	module read: X.400 P2 (interpersonal message) X.409 encoding and decoding; not built
+P2Impl.6	DistSvcConfig	todo	module read: X.400 P2 (interpersonal message) X.409 encoding and decoding; not built
+P2Impl.37	DistSvcConfig	todo	module read: X.400 P2 (interpersonal message) X.409 encoding and decoding; not built
+P2Impl.12	DistSvcConfig	todo	module read: X.400 P2 (interpersonal message) X.409 encoding and decoding; not built
+P2Impl.39	DistSvcConfig	todo	module read: X.400 P2 (interpersonal message) X.409 encoding and decoding; not built
+P2Impl.18	DistSvcConfig	todo	module read: X.400 P2 (interpersonal message) X.409 encoding and decoding; not built
+P2Impl.35	DistSvcConfig	todo	module read: X.400 P2 (interpersonal message) X.409 encoding and decoding; not built
+P2Impl.16	DistSvcConfig	todo	module read: X.400 P2 (interpersonal message) X.409 encoding and decoding; not built
+P2Impl.32	DistSvcConfig	todo	module read: X.400 P2 (interpersonal message) X.409 encoding and decoding; not built
+P2Impl.9	DistSvcConfig	todo	module read: X.400 P2 (interpersonal message) X.409 encoding and decoding; not built
+P2Impl.34	DistSvcConfig	todo	module read: X.400 P2 (interpersonal message) X.409 encoding and decoding; not built
+P2Impl.15	DistSvcConfig	todo	module read: X.400 P2 (interpersonal message) X.409 encoding and decoding; not built
+P2Impl.36	DistSvcConfig	todo	module read: X.400 P2 (interpersonal message) X.409 encoding and decoding; not built
+P2Impl.11	DistSvcConfig	todo	module read: X.400 P2 (interpersonal message) X.409 encoding and decoding; not built
+P2Impl.38	DistSvcConfig	todo	module read: X.400 P2 (interpersonal message) X.409 encoding and decoding; not built
+P2Impl.13	DistSvcConfig	todo	module read: X.400 P2 (interpersonal message) X.409 encoding and decoding; not built
+P2Impl.40	DistSvcConfig	todo	module read: X.400 P2 (interpersonal message) X.409 encoding and decoding; not built
+P2Impl.14	DistSvcConfig	todo	module read: X.400 P2 (interpersonal message) X.409 encoding and decoding; not built
+P2Impl.42	DistSvcConfig	todo	module read: X.400 P2 (interpersonal message) X.409 encoding and decoding; not built
+P2Impl.20	DistSvcConfig	todo	module read: X.400 P2 (interpersonal message) X.409 encoding and decoding; not built
+P2Impl.44	DistSvcConfig	todo	module read: X.400 P2 (interpersonal message) X.409 encoding and decoding; not built

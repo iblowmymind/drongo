@@ -1,0 +1,1823 @@
+# function	copies	status	note
+IeeeFloatA.7	DistSvcConfig	glue	Mesa floating point
+IeeeFloatA.0	DistSvcConfig	glue	Mesa floating point
+IeeeFloatA.2	DistSvcConfig	glue	Mesa floating point
+IeeeFloatA.1	DistSvcConfig	glue	Mesa floating point
+IeeeFloatA.4	DistSvcConfig	glue	Mesa floating point
+IeeeFloatA.6	DistSvcConfig	glue	Mesa floating point
+IeeeFloatA.5	DistSvcConfig	glue	Mesa floating point
+IeeeFloatA.3	DistSvcConfig	glue	Mesa floating point
+IeeeFloatB.0	DistSvcConfig	glue	Mesa floating point
+IeeeFloatB.5	DistSvcConfig	glue	Mesa floating point
+IeeeFloatB.1	DistSvcConfig	glue	Mesa floating point
+IeeeFloatB.3	DistSvcConfig	glue	Mesa floating point
+IeeeFloatB.4	DistSvcConfig	glue	Mesa floating point
+IeeeFloatB.2	DistSvcConfig	glue	Mesa floating point
+IeeeFloatB.6	DistSvcConfig	glue	Mesa floating point
+IeeeFloatB.7	DistSvcConfig	glue	Mesa floating point
+IeeeUtil.4	DistSvcConfig	glue	Mesa floating point
+IeeeUtil.3	DistSvcConfig	glue	Mesa floating point
+IeeeUtil.15	DistSvcConfig	glue	Mesa floating point
+IeeeUtil.5	DistSvcConfig	glue	Mesa floating point
+IeeeUtil.11	DistSvcConfig	glue	Mesa floating point
+IeeeUtil.13	DistSvcConfig	glue	Mesa floating point
+IeeeUtil.18	DistSvcConfig	glue	Mesa floating point
+IeeeUtil.7	DistSvcConfig	glue	Mesa floating point
+IeeeUtil.17	DistSvcConfig	glue	Mesa floating point
+IeeeUtil.6	DistSvcConfig	glue	Mesa floating point
+IeeeUtil.2	DistSvcConfig	glue	Mesa floating point
+IeeeUtil.12	DistSvcConfig	glue	Mesa floating point
+IeeeUtil.10	DistSvcConfig	glue	Mesa floating point
+IeeeUtil.8	DistSvcConfig	glue	Mesa floating point
+IeeeUtil.1	DistSvcConfig	glue	Mesa floating point
+IeeeUtil.21	DistSvcConfig	glue	Mesa floating point
+IeeeUtil.9	DistSvcConfig	glue	Mesa floating point
+IeeeUtil.14	DistSvcConfig	glue	Mesa floating point
+IeeeUtil.20	DistSvcConfig	glue	Mesa floating point
+IeeeUtil.16	DistSvcConfig	glue	Mesa floating point
+IeeeUtil.0	DistSvcConfig	glue	Mesa floating point
+IeeeUtil.19	DistSvcConfig	glue	Mesa floating point
+IeeeMode.0	DistSvcConfig	glue	Mesa floating point
+IeeeIOA.0	DistSvcConfig	glue	Mesa floating point
+IeeeIOB.0	DistSvcConfig	glue	Mesa floating point
+RealFnsImpl.0	DistSvcConfig	glue	Mesa floating point
+RealControl.3	DistSvcConfig	glue	Mesa floating point
+RealControl.4	DistSvcConfig	glue	Mesa floating point
+RealControl.5	DistSvcConfig	glue	Mesa floating point
+RealControl.6	DistSvcConfig	glue	Mesa floating point
+RealControl.7	DistSvcConfig	glue	Mesa floating point
+RealControl.8	DistSvcConfig	glue	Mesa floating point
+RealControl.9	DistSvcConfig	glue	Mesa floating point
+RealControl.1	DistSvcConfig	glue	Mesa floating point
+RealControl.11	DistSvcConfig	glue	Mesa floating point
+RealControl.12	DistSvcConfig	glue	Mesa floating point
+RealControl.13	DistSvcConfig	glue	Mesa floating point
+RealControl.10	DistSvcConfig	glue	Mesa floating point
+RealControl.15	DistSvcConfig	glue	Mesa floating point
+RealControl.16	DistSvcConfig	glue	Mesa floating point
+RealControl.17	DistSvcConfig	glue	Mesa floating point
+RealControl.14	DistSvcConfig	glue	Mesa floating point
+RealControl.0	DistSvcConfig	glue	Mesa floating point
+RealControl.2	DistSvcConfig	glue	Mesa floating point
+ServerLogImpl.10	DistSvcConfig	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.3	DistSvcConfig	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.5	DistSvcConfig	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.1	DistSvcConfig	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.18	DistSvcConfig	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.4	DistSvcConfig	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.2	DistSvcConfig	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.12	DistSvcConfig	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.8	DistSvcConfig	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.6	DistSvcConfig	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.19	DistSvcConfig	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.7	DistSvcConfig	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.15	DistSvcConfig	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.17	DistSvcConfig	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.0	DistSvcConfig	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.11	DistSvcConfig	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.9	DistSvcConfig	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.14	DistSvcConfig	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.16	DistSvcConfig	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogImpl.13	DistSvcConfig	todo	module read: log file format, logging on/off, observers and start pages (LogWatch)
+ServerLogWatchImpl.5	DistSvcConfig	todo	module read: activity-character watchers (LogWatch kind 1; Drongo writes none)
+ServerLogWatchImpl.6	DistSvcConfig	todo	module read: activity-character watchers (LogWatch kind 1; Drongo writes none)
+ServerLogWatchImpl.4	DistSvcConfig	todo	module read: activity-character watchers (LogWatch kind 1; Drongo writes none)
+ServerLogWatchImpl.2	DistSvcConfig	todo	module read: activity-character watchers (LogWatch kind 1; Drongo writes none)
+ServerLogWatchImpl.1	DistSvcConfig	todo	module read: activity-character watchers (LogWatch kind 1; Drongo writes none)
+ServerLogWatchImpl.3	DistSvcConfig	todo	module read: activity-character watchers (LogWatch kind 1; Drongo writes none)
+ServerLogWatchImpl.7	DistSvcConfig	todo	module read: activity-character watchers (LogWatch kind 1; Drongo writes none)
+ServerLogWatchImpl.0	DistSvcConfig	todo	module read: activity-character watchers (LogWatch kind 1; Drongo writes none)
+LogDisplayImpl.1	DistSvcConfig	todo	module read: log by name and LogWatch export (entries 2-4 only)
+LogDisplayImpl.11	DistSvcConfig	todo	module read: log by name and LogWatch export (entries 2-4 only)
+LogDisplayImpl.7	DistSvcConfig	todo	module read: log by name and LogWatch export (entries 2-4 only)
+LogDisplayImpl.8	DistSvcConfig	todo	module read: log by name and LogWatch export (entries 2-4 only)
+LogDisplayImpl.4	DistSvcConfig	todo	module read: log by name and LogWatch export (entries 2-4 only)
+LogDisplayImpl.2	DistSvcConfig	todo	module read: log by name and LogWatch export (entries 2-4 only)
+LogDisplayImpl.3	DistSvcConfig	todo	module read: log by name and LogWatch export (entries 2-4 only)
+LogDisplayImpl.10	DistSvcConfig	todo	module read: log by name and LogWatch export (entries 2-4 only)
+LogDisplayImpl.5	DistSvcConfig	todo	module read: log by name and LogWatch export (entries 2-4 only)
+LogDisplayImpl.6	DistSvcConfig	todo	module read: log by name and LogWatch export (entries 2-4 only)
+LogDisplayImpl.9	DistSvcConfig	todo	module read: log by name and LogWatch export (entries 2-4 only)
+LogDisplayImpl.0	DistSvcConfig	todo	module read: log by name and LogWatch export (entries 2-4 only)
+CourierServerLogWatch.0	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
+CourierServerLogWatch.18	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
+CourierServerLogWatch.23	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
+CourierServerLogWatch.37	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
+CourierServerLogWatch.20	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
+CourierServerLogWatch.43	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
+CourierServerLogWatch.39	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
+CourierServerLogWatch.2	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
+CourierServerLogWatch.6	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
+CourierServerLogWatch.7	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
+CourierServerLogWatch.11	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
+CourierServerLogWatch.22	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
+CourierServerLogWatch.13	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
+CourierServerLogWatch.44	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
+CourierServerLogWatch.34	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
+CourierServerLogWatch.40	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
+CourierServerLogWatch.1	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
+CourierServerLogWatch.30	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
+CourierServerLogWatch.32	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
+CourierServerLogWatch.27	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
+CourierServerLogWatch.25	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
+CourierServerLogWatch.24	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
+CourierServerLogWatch.26	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
+CourierServerLogWatch.29	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
+CourierServerLogWatch.16	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
+CourierServerLogWatch.42	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
+CourierServerLogWatch.35	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
+CourierServerLogWatch.19	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
+CourierServerLogWatch.36	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
+CourierServerLogWatch.21	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
+CourierServerLogWatch.17	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
+CourierServerLogWatch.5	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
+CourierServerLogWatch.4	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
+CourierServerLogWatch.3	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
+CourierServerLogWatch.14	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
+CourierServerLogWatch.10	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
+CourierServerLogWatch.8	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
+CourierServerLogWatch.12	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
+CourierServerLogWatch.38	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
+CourierServerLogWatch.33	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
+CourierServerLogWatch.9	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
+CourierServerLogWatch.41	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
+CourierServerLogWatch.31	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
+CourierServerLogWatch.28	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
+CourierServerLogWatch.15	DistSvcConfig	todo	module checked: Courier program 32 export, dispatcher, procedures 2-6 and the CharsCallBack sender (src/xns/logwatch.rs)
+DateImpl.0	ServicesBaseConfig	todo	module n/a: date parsing library
+DateImpl.1	ServicesBaseConfig	todo	module n/a: date parsing library
+DateImpl.3	ServicesBaseConfig	todo	module n/a: date parsing library
+DateImpl.5	ServicesBaseConfig	todo	module n/a: date parsing library
+DateImpl.4	ServicesBaseConfig	todo	module n/a: date parsing library
+DateImpl.10	ServicesBaseConfig	todo	module n/a: date parsing library
+DateImpl.6	ServicesBaseConfig	todo	module n/a: date parsing library
+DateImpl.7	ServicesBaseConfig	todo	module n/a: date parsing library
+DateImpl.8	ServicesBaseConfig	todo	module n/a: date parsing library
+DateImpl.9	ServicesBaseConfig	todo	module n/a: date parsing library
+DateImpl.21	ServicesBaseConfig	todo	module n/a: date parsing library
+DateImpl.11	ServicesBaseConfig	todo	module n/a: date parsing library
+DateImpl.12	ServicesBaseConfig	todo	module n/a: date parsing library
+DateImpl.13	ServicesBaseConfig	todo	module n/a: date parsing library
+DateImpl.14	ServicesBaseConfig	todo	module n/a: date parsing library
+DateImpl.15	ServicesBaseConfig	todo	module n/a: date parsing library
+DateImpl.16	ServicesBaseConfig	todo	module n/a: date parsing library
+DateImpl.17	ServicesBaseConfig	todo	module n/a: date parsing library
+DateImpl.18	ServicesBaseConfig	todo	module n/a: date parsing library
+DateImpl.19	ServicesBaseConfig	todo	module n/a: date parsing library
+DateImpl.20	ServicesBaseConfig	todo	module n/a: date parsing library
+DateImpl.2	ServicesBaseConfig	todo	module n/a: date parsing library
+BackstopNubImplNS.0	ServicesBaseConfig	todo	module n/a: backstop log writer
+BackstopNubImplNS.1	ServicesBaseConfig	todo	module n/a: backstop log writer
+BackstopNubImplNS.2	ServicesBaseConfig	todo	module n/a: backstop log writer
+BackstopNubImplNS.3	ServicesBaseConfig	todo	module n/a: backstop log writer
+ExtendedStringImpl.0	ServicesBaseConfig	todo	module n/a: string library
+ExtendedStringImpl.3	ServicesBaseConfig	todo	module n/a: string library
+ExtendedStringImpl.4	ServicesBaseConfig	todo	module n/a: string library
+ExtendedStringImpl.1	ServicesBaseConfig	todo	module n/a: string library
+ExtendedStringImpl.5	ServicesBaseConfig	todo	module n/a: string library
+ExtendedStringImpl.7	ServicesBaseConfig	todo	module n/a: string library
+ExtendedStringImpl.6	ServicesBaseConfig	todo	module n/a: string library
+ExtendedStringImpl.2	ServicesBaseConfig	todo	module n/a: string library
+ExtendedStringImpl.8	ServicesBaseConfig	todo	module n/a: string library
+ExtendedStringImpl.9	ServicesBaseConfig	todo	module n/a: string library
+AccessFloppyImpl.0	ServicesBaseConfig	todo	module n/a: floppy drive access
+AccessFloppyImpl.9	ServicesBaseConfig	todo	module n/a: floppy drive access
+AccessFloppyImpl.10	ServicesBaseConfig	todo	module n/a: floppy drive access
+AccessFloppyImpl.13	ServicesBaseConfig	todo	module n/a: floppy drive access
+AccessFloppyImpl.11	ServicesBaseConfig	todo	module n/a: floppy drive access
+AccessFloppyImpl.12	ServicesBaseConfig	todo	module n/a: floppy drive access
+AccessFloppyImpl.7	ServicesBaseConfig	todo	module n/a: floppy drive access
+AccessFloppyImpl.14	ServicesBaseConfig	todo	module n/a: floppy drive access
+AccessFloppyImpl.2	ServicesBaseConfig	todo	module n/a: floppy drive access
+AccessFloppyImpl.3	ServicesBaseConfig	todo	module n/a: floppy drive access
+AccessFloppyImpl.1	ServicesBaseConfig	todo	module n/a: floppy drive access
+AccessFloppyImpl.4	ServicesBaseConfig	todo	module n/a: floppy drive access
+AccessFloppyImpl.6	ServicesBaseConfig	todo	module n/a: floppy drive access
+AccessFloppyImpl.8	ServicesBaseConfig	todo	module n/a: floppy drive access
+AccessFloppyImpl.5	ServicesBaseConfig	todo	module n/a: floppy drive access
+LogImpl.0	ServicesBaseConfig	todo	module n/a: server log writer (Drongo keeps its log in SQLite)
+LogImpl.3	ServicesBaseConfig	todo	module n/a: server log writer (Drongo keeps its log in SQLite)
+LogImpl.5	ServicesBaseConfig	todo	module n/a: server log writer (Drongo keeps its log in SQLite)
+LogImpl.4	ServicesBaseConfig	todo	module n/a: server log writer (Drongo keeps its log in SQLite)
+LogImpl.9	ServicesBaseConfig	todo	module n/a: server log writer (Drongo keeps its log in SQLite)
+LogImpl.6	ServicesBaseConfig	todo	module n/a: server log writer (Drongo keeps its log in SQLite)
+LogImpl.7	ServicesBaseConfig	todo	module n/a: server log writer (Drongo keeps its log in SQLite)
+LogImpl.8	ServicesBaseConfig	todo	module n/a: server log writer (Drongo keeps its log in SQLite)
+LogImpl.17	ServicesBaseConfig	todo	module n/a: server log writer (Drongo keeps its log in SQLite)
+LogImpl.18	ServicesBaseConfig	todo	module n/a: server log writer (Drongo keeps its log in SQLite)
+LogImpl.10	ServicesBaseConfig	todo	module n/a: server log writer (Drongo keeps its log in SQLite)
+LogImpl.11	ServicesBaseConfig	todo	module n/a: server log writer (Drongo keeps its log in SQLite)
+LogImpl.12	ServicesBaseConfig	todo	module n/a: server log writer (Drongo keeps its log in SQLite)
+LogImpl.13	ServicesBaseConfig	todo	module n/a: server log writer (Drongo keeps its log in SQLite)
+LogImpl.14	ServicesBaseConfig	todo	module n/a: server log writer (Drongo keeps its log in SQLite)
+LogImpl.15	ServicesBaseConfig	todo	module n/a: server log writer (Drongo keeps its log in SQLite)
+LogImpl.16	ServicesBaseConfig	todo	module n/a: server log writer (Drongo keeps its log in SQLite)
+LogImpl.1	ServicesBaseConfig	todo	module n/a: server log writer (Drongo keeps its log in SQLite)
+LogImpl.2	ServicesBaseConfig	todo	module n/a: server log writer (Drongo keeps its log in SQLite)
+LogFileImpl.0	ServicesBaseConfig	todo	module n/a: server log file on a Pilot volume (Drongo keeps its log in SQLite)
+LogFileImpl.3	ServicesBaseConfig	todo	module n/a: server log file on a Pilot volume (Drongo keeps its log in SQLite)
+LogFileImpl.5	ServicesBaseConfig	todo	module n/a: server log file on a Pilot volume (Drongo keeps its log in SQLite)
+LogFileImpl.4	ServicesBaseConfig	todo	module n/a: server log file on a Pilot volume (Drongo keeps its log in SQLite)
+LogFileImpl.9	ServicesBaseConfig	todo	module n/a: server log file on a Pilot volume (Drongo keeps its log in SQLite)
+LogFileImpl.10	ServicesBaseConfig	todo	module n/a: server log file on a Pilot volume (Drongo keeps its log in SQLite)
+LogFileImpl.6	ServicesBaseConfig	todo	module n/a: server log file on a Pilot volume (Drongo keeps its log in SQLite)
+LogFileImpl.7	ServicesBaseConfig	todo	module n/a: server log file on a Pilot volume (Drongo keeps its log in SQLite)
+LogFileImpl.8	ServicesBaseConfig	todo	module n/a: server log file on a Pilot volume (Drongo keeps its log in SQLite)
+LogFileImpl.2	ServicesBaseConfig	todo	module n/a: server log file on a Pilot volume (Drongo keeps its log in SQLite)
+LogFileImpl.1	ServicesBaseConfig	todo	module n/a: server log file on a Pilot volume (Drongo keeps its log in SQLite)
+MemoryStreamImpl.0	ServicesBaseConfig	todo	module n/a: memory stream library
+MemoryStreamImpl.10	ServicesBaseConfig	todo	module n/a: memory stream library
+MemoryStreamImpl.3	ServicesBaseConfig	todo	module n/a: memory stream library
+MemoryStreamImpl.7	ServicesBaseConfig	todo	module n/a: memory stream library
+MemoryStreamImpl.5	ServicesBaseConfig	todo	module n/a: memory stream library
+MemoryStreamImpl.1	ServicesBaseConfig	todo	module n/a: memory stream library
+MemoryStreamImpl.4	ServicesBaseConfig	todo	module n/a: memory stream library
+MemoryStreamImpl.8	ServicesBaseConfig	todo	module n/a: memory stream library
+MemoryStreamImpl.2	ServicesBaseConfig	todo	module n/a: memory stream library
+MemoryStreamImpl.9	ServicesBaseConfig	todo	module n/a: memory stream library
+MemoryStreamImpl.6	ServicesBaseConfig	todo	module n/a: memory stream library
+XTimeImpl.3	ServicesBaseConfig	todo	module n/a: time format library
+XTimeImpl.9	ServicesBaseConfig	todo	module n/a: time format library
+XTimeImpl.2	ServicesBaseConfig	todo	module n/a: time format library
+XTimeImpl.8	ServicesBaseConfig	todo	module n/a: time format library
+XTimeImpl.1	ServicesBaseConfig	todo	module n/a: time format library
+XTimeImpl.11	ServicesBaseConfig	todo	module n/a: time format library
+XTimeImpl.10	ServicesBaseConfig	todo	module n/a: time format library
+XTimeImpl.7	ServicesBaseConfig	todo	module n/a: time format library
+XTimeImpl.5	ServicesBaseConfig	todo	module n/a: time format library
+XTimeImpl.4	ServicesBaseConfig	todo	module n/a: time format library
+XTimeImpl.6	ServicesBaseConfig	todo	module n/a: time format library
+XTimeImpl.0	ServicesBaseConfig	todo	module n/a: time format library
+XTimeImplB.18	ServicesBaseConfig	todo	module n/a: time format library
+XTimeImplB.6	ServicesBaseConfig	todo	module n/a: time format library
+XTimeImplB.20	ServicesBaseConfig	todo	module n/a: time format library
+XTimeImplB.8	ServicesBaseConfig	todo	module n/a: time format library
+XTimeImplB.21	ServicesBaseConfig	todo	module n/a: time format library
+XTimeImplB.12	ServicesBaseConfig	todo	module n/a: time format library
+XTimeImplB.13	ServicesBaseConfig	todo	module n/a: time format library
+XTimeImplB.25	ServicesBaseConfig	todo	module n/a: time format library
+XTimeImplB.7	ServicesBaseConfig	todo	module n/a: time format library
+XTimeImplB.22	ServicesBaseConfig	todo	module n/a: time format library
+XTimeImplB.10	ServicesBaseConfig	todo	module n/a: time format library
+XTimeImplB.23	ServicesBaseConfig	todo	module n/a: time format library
+XTimeImplB.24	ServicesBaseConfig	todo	module n/a: time format library
+XTimeImplB.2	ServicesBaseConfig	todo	module n/a: time format library
+XTimeImplB.1	ServicesBaseConfig	todo	module n/a: time format library
+XTimeImplB.5	ServicesBaseConfig	todo	module n/a: time format library
+XTimeImplB.14	ServicesBaseConfig	todo	module n/a: time format library
+XTimeImplB.11	ServicesBaseConfig	todo	module n/a: time format library
+XTimeImplB.15	ServicesBaseConfig	todo	module n/a: time format library
+XTimeImplB.3	ServicesBaseConfig	todo	module n/a: time format library
+XTimeImplB.4	ServicesBaseConfig	todo	module n/a: time format library
+XTimeImplB.17	ServicesBaseConfig	todo	module n/a: time format library
+XTimeImplB.16	ServicesBaseConfig	todo	module n/a: time format library
+XTimeImplB.9	ServicesBaseConfig	todo	module n/a: time format library
+XTimeImplB.19	ServicesBaseConfig	todo	module n/a: time format library
+XTimeImplB.26	ServicesBaseConfig	todo	module n/a: time format library
+XTimeImplB.0	ServicesBaseConfig	todo	module n/a: time format library
+XFormatImpl.17	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
+XFormatImpl.11	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
+XFormatImpl.22	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
+XFormatImpl.26	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
+XFormatImpl.29	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
+XFormatImpl.27	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
+XFormatImpl.28	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
+XFormatImpl.9	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
+XFormatImpl.25	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
+XFormatImpl.8	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
+XFormatImpl.16	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
+XFormatImpl.1	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
+XFormatImpl.21	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
+XFormatImpl.3	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
+XFormatImpl.4	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
+XFormatImpl.31	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
+XFormatImpl.18	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
+XFormatImpl.19	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
+XFormatImpl.20	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
+XFormatImpl.15	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
+XFormatImpl.33	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
+XFormatImpl.5	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
+XFormatImpl.32	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
+XFormatImpl.10	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
+XFormatImpl.13	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
+XFormatImpl.7	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
+XFormatImpl.30	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
+XFormatImpl.23	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
+XFormatImpl.24	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
+XFormatImpl.2	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
+XFormatImpl.12	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
+XFormatImpl.14	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
+XFormatImpl.6	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
+XFormatImpl.0	ServicesBaseConfig	todo	module n/a: format library (entry 21 writes n blanks, entry 4 n new lines)
+XStringImplA.1	ServicesBaseConfig	todo	module n/a: string library
+XStringImplA.2	ServicesBaseConfig	todo	module n/a: string library
+XStringImplA.18	ServicesBaseConfig	todo	module n/a: string library
+XStringImplA.31	ServicesBaseConfig	todo	module n/a: string library
+XStringImplA.4	ServicesBaseConfig	todo	module n/a: string library
+XStringImplA.20	ServicesBaseConfig	todo	module n/a: string library
+XStringImplA.5	ServicesBaseConfig	todo	module n/a: string library
+XStringImplA.10	ServicesBaseConfig	todo	module n/a: string library
+XStringImplA.11	ServicesBaseConfig	todo	module n/a: string library
+XStringImplA.6	ServicesBaseConfig	todo	module n/a: string library
+XStringImplA.9	ServicesBaseConfig	todo	module n/a: string library
+XStringImplA.32	ServicesBaseConfig	todo	module n/a: string library
+XStringImplA.13	ServicesBaseConfig	todo	module n/a: string library
+XStringImplA.14	ServicesBaseConfig	todo	module n/a: string library
+XStringImplA.15	ServicesBaseConfig	todo	module n/a: string library
+XStringImplA.16	ServicesBaseConfig	todo	module n/a: string library
+XStringImplA.17	ServicesBaseConfig	todo	module n/a: string library
+XStringImplA.3	ServicesBaseConfig	todo	module n/a: string library
+XStringImplA.8	ServicesBaseConfig	todo	module n/a: string library
+XStringImplA.7	ServicesBaseConfig	todo	module n/a: string library
+XStringImplA.21	ServicesBaseConfig	todo	module n/a: string library
+XStringImplA.22	ServicesBaseConfig	todo	module n/a: string library
+XStringImplA.23	ServicesBaseConfig	todo	module n/a: string library
+XStringImplA.24	ServicesBaseConfig	todo	module n/a: string library
+XStringImplA.25	ServicesBaseConfig	todo	module n/a: string library
+XStringImplA.26	ServicesBaseConfig	todo	module n/a: string library
+XStringImplA.19	ServicesBaseConfig	todo	module n/a: string library
+XStringImplA.12	ServicesBaseConfig	todo	module n/a: string library
+XStringImplA.29	ServicesBaseConfig	todo	module n/a: string library
+XStringImplA.30	ServicesBaseConfig	todo	module n/a: string library
+XStringImplA.27	ServicesBaseConfig	todo	module n/a: string library
+XStringImplA.28	ServicesBaseConfig	todo	module n/a: string library
+XStringImplA.0	ServicesBaseConfig	todo	module n/a: string library
+XStringImplB.15	ServicesBaseConfig	todo	module n/a: string library
+XStringImplB.5	ServicesBaseConfig	todo	module n/a: string library
+XStringImplB.8	ServicesBaseConfig	todo	module n/a: string library
+XStringImplB.2	ServicesBaseConfig	todo	module n/a: string library
+XStringImplB.7	ServicesBaseConfig	todo	module n/a: string library
+XStringImplB.4	ServicesBaseConfig	todo	module n/a: string library
+XStringImplB.6	ServicesBaseConfig	todo	module n/a: string library
+XStringImplB.9	ServicesBaseConfig	todo	module n/a: string library
+XStringImplB.16	ServicesBaseConfig	todo	module n/a: string library
+XStringImplB.3	ServicesBaseConfig	todo	module n/a: string library
+XStringImplB.1	ServicesBaseConfig	todo	module n/a: string library
+XStringImplB.11	ServicesBaseConfig	todo	module n/a: string library
+XStringImplB.10	ServicesBaseConfig	todo	module n/a: string library
+XStringImplB.19	ServicesBaseConfig	todo	module n/a: string library
+XStringImplB.17	ServicesBaseConfig	todo	module n/a: string library
+XStringImplB.14	ServicesBaseConfig	todo	module n/a: string library
+XStringImplB.12	ServicesBaseConfig	todo	module n/a: string library
+XStringImplB.18	ServicesBaseConfig	todo	module n/a: string library
+XStringImplB.20	ServicesBaseConfig	todo	module n/a: string library
+XStringImplB.21	ServicesBaseConfig	todo	module n/a: string library
+XStringImplB.13	ServicesBaseConfig	todo	module n/a: string library
+XStringImplB.22	ServicesBaseConfig	todo	module n/a: string library
+XStringImplB.0	ServicesBaseConfig	todo	module n/a: string library
+XStringCompareImpl.23	ServicesBaseConfig	todo	module n/a: string library
+XStringCompareImpl.4	ServicesBaseConfig	todo	module n/a: string library
+XStringCompareImpl.3	ServicesBaseConfig	todo	module n/a: string library
+XStringCompareImpl.21	ServicesBaseConfig	todo	module n/a: string library
+XStringCompareImpl.13	ServicesBaseConfig	todo	module n/a: string library
+XStringCompareImpl.1	ServicesBaseConfig	todo	module n/a: string library
+XStringCompareImpl.6	ServicesBaseConfig	todo	module n/a: string library
+XStringCompareImpl.15	ServicesBaseConfig	todo	module n/a: string library
+XStringCompareImpl.7	ServicesBaseConfig	todo	module n/a: string library
+XStringCompareImpl.2	ServicesBaseConfig	todo	module n/a: string library
+XStringCompareImpl.18	ServicesBaseConfig	todo	module n/a: string library
+XStringCompareImpl.22	ServicesBaseConfig	todo	module n/a: string library
+XStringCompareImpl.16	ServicesBaseConfig	todo	module n/a: string library
+XStringCompareImpl.9	ServicesBaseConfig	todo	module n/a: string library
+XStringCompareImpl.8	ServicesBaseConfig	todo	module n/a: string library
+XStringCompareImpl.20	ServicesBaseConfig	todo	module n/a: string library
+XStringCompareImpl.10	ServicesBaseConfig	todo	module n/a: string library
+XStringCompareImpl.5	ServicesBaseConfig	todo	module n/a: string library
+XStringCompareImpl.17	ServicesBaseConfig	todo	module n/a: string library
+XStringCompareImpl.14	ServicesBaseConfig	todo	module n/a: string library
+XStringCompareImpl.19	ServicesBaseConfig	todo	module n/a: string library
+XStringCompareImpl.11	ServicesBaseConfig	todo	module n/a: string library
+XStringCompareImpl.12	ServicesBaseConfig	todo	module n/a: string library
+XStringCompareImpl.0	ServicesBaseConfig	todo	module n/a: string library
+XStringCourierImpl.1	ServicesBaseConfig	todo	module n/a: string library
+XStringCourierImpl.3	ServicesBaseConfig	todo	module n/a: string library
+XStringCourierImpl.2	ServicesBaseConfig	todo	module n/a: string library
+XStringCourierImpl.0	ServicesBaseConfig	todo	module n/a: string library
+NSSessionImpl.1	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
+NSSessionImpl.3	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
+NSSessionImpl.5	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
+NSSessionImpl.9	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
+NSSessionImpl.36	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
+NSSessionImpl.16	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
+NSSessionImpl.29	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
+NSSessionImpl.20	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
+NSSessionImpl.18	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
+NSSessionImpl.32	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
+NSSessionImpl.24	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
+NSSessionImpl.8	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
+NSSessionImpl.37	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
+NSSessionImpl.38	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
+NSSessionImpl.39	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
+NSSessionImpl.40	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
+NSSessionImpl.41	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
+NSSessionImpl.17	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
+NSSessionImpl.15	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
+NSSessionImpl.14	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
+NSSessionImpl.13	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
+NSSessionImpl.25	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
+NSSessionImpl.2	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
+NSSessionImpl.21	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
+NSSessionImpl.6	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
+NSSessionImpl.7	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
+NSSessionImpl.10	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
+NSSessionImpl.11	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
+NSSessionImpl.0	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
+NSSessionImpl.19	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
+NSSessionImpl.4	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
+NSSessionImpl.30	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
+NSSessionImpl.34	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
+NSSessionImpl.12	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
+NSSessionImpl.33	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
+NSSessionImpl.22	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
+NSSessionImpl.23	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
+NSSessionImpl.35	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
+NSSessionImpl.31	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
+NSSessionImpl.27	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
+NSSessionImpl.26	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
+NSSessionImpl.28	ServicesBaseConfig	todo	module read: Executive session records: creation and last activity times (List Executives)
+AccessCacheImpl.21	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
+AccessCacheImpl.13	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
+AccessCacheImpl.4	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
+AccessCacheImpl.2	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
+AccessCacheImpl.8	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
+AccessCacheImpl.14	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
+AccessCacheImpl.26	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
+AccessCacheImpl.11	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
+AccessCacheImpl.10	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
+AccessCacheImpl.3	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
+AccessCacheImpl.7	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
+AccessCacheImpl.5	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
+AccessCacheImpl.1	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
+AccessCacheImpl.22	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
+AccessCacheImpl.9	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
+AccessCacheImpl.20	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
+AccessCacheImpl.12	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
+AccessCacheImpl.24	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
+AccessCacheImpl.25	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
+AccessCacheImpl.23	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
+AccessCacheImpl.16	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
+AccessCacheImpl.6	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
+AccessCacheImpl.15	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
+AccessCacheImpl.17	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
+AccessCacheImpl.18	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
+AccessCacheImpl.19	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
+AccessCacheImpl.0	ServicesBaseConfig	todo	module read: per-session cache of up to 16 names and membership answers; Drongo asks its store each time
+AccessListImpl.12	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
+AccessListImpl.16	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
+AccessListImpl.4	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
+AccessListImpl.7	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
+AccessListImpl.26	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
+AccessListImpl.20	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
+AccessListImpl.28	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
+AccessListImpl.29	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
+AccessListImpl.23	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
+AccessListImpl.27	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
+AccessListImpl.25	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
+AccessListImpl.24	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
+AccessListImpl.14	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
+AccessListImpl.2	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
+AccessListImpl.21	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
+AccessListImpl.6	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
+AccessListImpl.17	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
+AccessListImpl.8	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
+AccessListImpl.3	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
+AccessListImpl.15	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
+AccessListImpl.11	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
+AccessListImpl.10	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
+AccessListImpl.9	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
+AccessListImpl.22	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
+AccessListImpl.13	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
+AccessListImpl.5	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
+AccessListImpl.19	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
+AccessListImpl.1	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
+AccessListImpl.18	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
+AccessListImpl.0	ServicesBaseConfig	todo	module read: access entry matching part by part (equal or exactly *), then group membership via AccessCacheImpl; pattern validity as fsadm5; Drongo gives the same answers for valid entries
+FileOpsAImpl.37	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.54	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.1	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.35	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.44	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.12	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.7	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.17	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.50	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.11	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.40	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.63	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.42	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.55	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.6	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.36	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.65	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.2	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.25	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.32	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.48	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.39	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.58	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.18	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.27	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.4	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.30	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.26	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.66	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.45	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.46	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.53	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.8	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.51	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.20	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.61	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.5	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.29	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.23	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.21	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.28	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.19	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.15	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.38	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.43	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.3	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.59	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.60	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.49	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.62	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.47	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.64	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.9	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.16	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.22	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.41	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.33	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.52	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.13	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.14	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.56	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.10	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.34	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.57	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.24	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.31	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsAImpl.0	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.30	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.42	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.40	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.20	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.3	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.64	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.48	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.4	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.1	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.2	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.19	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.6	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.27	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.17	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.50	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.60	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.44	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.45	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.54	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.36	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.38	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.21	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.22	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.28	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.23	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.7	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.11	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.8	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.14	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.24	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.13	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.37	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.56	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.58	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.41	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.47	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.15	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.12	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.55	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.5	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.32	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.57	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.10	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.61	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.62	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.63	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.9	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.34	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.39	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.25	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.65	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.49	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.18	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.51	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.52	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.53	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.26	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.33	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.59	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.35	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.67	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.29	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.43	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.31	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.46	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.16	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.66	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsBImpl.0	ServicesBaseConfig	todo	module read: Filing operations as JobImpl jobs; structure read, not traced procedure by procedure (Drongo follows SDS p10.v5)
+FileOpsCImpl.20	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
+FileOpsCImpl.26	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
+FileOpsCImpl.25	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
+FileOpsCImpl.4	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
+FileOpsCImpl.9	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
+FileOpsCImpl.6	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
+FileOpsCImpl.18	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
+FileOpsCImpl.15	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
+FileOpsCImpl.21	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
+FileOpsCImpl.22	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
+FileOpsCImpl.3	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
+FileOpsCImpl.7	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
+FileOpsCImpl.23	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
+FileOpsCImpl.16	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
+FileOpsCImpl.17	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
+FileOpsCImpl.24	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
+FileOpsCImpl.19	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
+FileOpsCImpl.10	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
+FileOpsCImpl.2	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
+FileOpsCImpl.5	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
+FileOpsCImpl.1	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
+FileOpsCImpl.8	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
+FileOpsCImpl.11	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
+FileOpsCImpl.12	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
+FileOpsCImpl.14	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
+FileOpsCImpl.13	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
+FileOpsCImpl.0	ServicesBaseConfig	todo	module read: Filing session and credentials side (logon via AuthInitiatorImpl, FilingSessionAImpl); structure read, not traced
+SegmentOpsImpl.14	ServicesBaseConfig	todo	module n/a: Pilot file store segments
+SegmentOpsImpl.30	ServicesBaseConfig	todo	module n/a: Pilot file store segments
+SegmentOpsImpl.16	ServicesBaseConfig	todo	module n/a: Pilot file store segments
+SegmentOpsImpl.29	ServicesBaseConfig	todo	module n/a: Pilot file store segments
+SegmentOpsImpl.24	ServicesBaseConfig	todo	module n/a: Pilot file store segments
+SegmentOpsImpl.13	ServicesBaseConfig	todo	module n/a: Pilot file store segments
+SegmentOpsImpl.1	ServicesBaseConfig	todo	module n/a: Pilot file store segments
+SegmentOpsImpl.2	ServicesBaseConfig	todo	module n/a: Pilot file store segments
+SegmentOpsImpl.6	ServicesBaseConfig	todo	module n/a: Pilot file store segments
+SegmentOpsImpl.38	ServicesBaseConfig	todo	module n/a: Pilot file store segments
+SegmentOpsImpl.18	ServicesBaseConfig	todo	module n/a: Pilot file store segments
+SegmentOpsImpl.34	ServicesBaseConfig	todo	module n/a: Pilot file store segments
+SegmentOpsImpl.15	ServicesBaseConfig	todo	module n/a: Pilot file store segments
+SegmentOpsImpl.36	ServicesBaseConfig	todo	module n/a: Pilot file store segments
+SegmentOpsImpl.19	ServicesBaseConfig	todo	module n/a: Pilot file store segments
+SegmentOpsImpl.40	ServicesBaseConfig	todo	module n/a: Pilot file store segments
+SegmentOpsImpl.21	ServicesBaseConfig	todo	module n/a: Pilot file store segments
+SegmentOpsImpl.42	ServicesBaseConfig	todo	module n/a: Pilot file store segments
+SegmentOpsImpl.8	ServicesBaseConfig	todo	module n/a: Pilot file store segments
+SegmentOpsImpl.5	ServicesBaseConfig	todo	module n/a: Pilot file store segments
+SegmentOpsImpl.3	ServicesBaseConfig	todo	module n/a: Pilot file store segments
+SegmentOpsImpl.4	ServicesBaseConfig	todo	module n/a: Pilot file store segments
+SegmentOpsImpl.7	ServicesBaseConfig	todo	module n/a: Pilot file store segments
+SegmentOpsImpl.17	ServicesBaseConfig	todo	module n/a: Pilot file store segments
+SegmentOpsImpl.28	ServicesBaseConfig	todo	module n/a: Pilot file store segments
+SegmentOpsImpl.11	ServicesBaseConfig	todo	module n/a: Pilot file store segments
+SegmentOpsImpl.33	ServicesBaseConfig	todo	module n/a: Pilot file store segments
+SegmentOpsImpl.10	ServicesBaseConfig	todo	module n/a: Pilot file store segments
+SegmentOpsImpl.20	ServicesBaseConfig	todo	module n/a: Pilot file store segments
+SegmentOpsImpl.31	ServicesBaseConfig	todo	module n/a: Pilot file store segments
+SegmentOpsImpl.26	ServicesBaseConfig	todo	module n/a: Pilot file store segments
+SegmentOpsImpl.37	ServicesBaseConfig	todo	module n/a: Pilot file store segments
+SegmentOpsImpl.12	ServicesBaseConfig	todo	module n/a: Pilot file store segments
+SegmentOpsImpl.39	ServicesBaseConfig	todo	module n/a: Pilot file store segments
+SegmentOpsImpl.25	ServicesBaseConfig	todo	module n/a: Pilot file store segments
+SegmentOpsImpl.41	ServicesBaseConfig	todo	module n/a: Pilot file store segments
+SegmentOpsImpl.22	ServicesBaseConfig	todo	module n/a: Pilot file store segments
+SegmentOpsImpl.32	ServicesBaseConfig	todo	module n/a: Pilot file store segments
+SegmentOpsImpl.9	ServicesBaseConfig	todo	module n/a: Pilot file store segments
+SegmentOpsImpl.23	ServicesBaseConfig	todo	module n/a: Pilot file store segments
+SegmentOpsImpl.27	ServicesBaseConfig	todo	module n/a: Pilot file store segments
+SegmentOpsImpl.35	ServicesBaseConfig	todo	module n/a: Pilot file store segments
+SegmentOpsImpl.0	ServicesBaseConfig	todo	module n/a: Pilot file store segments
+StreamOpsAImpl.47	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.3	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.24	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.17	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.2	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.56	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.5	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.57	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.28	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.53	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.37	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.32	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.44	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.36	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.43	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.29	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.21	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.40	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.10	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.6	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.1	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.33	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.35	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.15	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.16	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.27	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.30	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.51	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.34	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.7	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.25	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.54	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.9	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.26	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.38	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.31	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.45	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.20	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.42	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.12	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.18	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.19	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.52	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.50	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.49	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.55	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.8	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.14	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.46	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.39	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.58	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.13	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.22	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.41	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.11	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.4	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.48	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.23	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsAImpl.0	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsBImpl.16	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsBImpl.7	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsBImpl.36	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsBImpl.4	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsBImpl.43	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsBImpl.44	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsBImpl.12	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsBImpl.3	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsBImpl.5	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsBImpl.17	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsBImpl.22	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsBImpl.46	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsBImpl.35	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsBImpl.14	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsBImpl.25	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsBImpl.37	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsBImpl.27	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsBImpl.28	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsBImpl.29	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsBImpl.30	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsBImpl.31	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsBImpl.32	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsBImpl.33	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsBImpl.34	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsBImpl.1	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsBImpl.11	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsBImpl.19	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsBImpl.9	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsBImpl.21	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsBImpl.6	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsBImpl.24	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsBImpl.10	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsBImpl.38	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsBImpl.39	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsBImpl.2	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsBImpl.41	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsBImpl.8	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsBImpl.42	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsBImpl.20	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsBImpl.23	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsBImpl.45	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsBImpl.13	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsBImpl.26	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsBImpl.18	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsBImpl.40	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsBImpl.15	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+StreamOpsBImpl.0	ServicesBaseConfig	todo	module n/a: Pilot file store byte streams
+VolumeOpsImpl.2	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
+VolumeOpsImpl.1	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
+VolumeOpsImpl.20	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
+VolumeOpsImpl.3	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
+VolumeOpsImpl.5	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
+VolumeOpsImpl.23	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
+VolumeOpsImpl.31	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
+VolumeOpsImpl.16	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
+VolumeOpsImpl.32	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
+VolumeOpsImpl.34	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
+VolumeOpsImpl.35	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
+VolumeOpsImpl.4	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
+VolumeOpsImpl.26	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
+VolumeOpsImpl.19	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
+VolumeOpsImpl.21	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
+VolumeOpsImpl.22	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
+VolumeOpsImpl.28	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
+VolumeOpsImpl.18	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
+VolumeOpsImpl.39	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
+VolumeOpsImpl.33	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
+VolumeOpsImpl.8	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
+VolumeOpsImpl.41	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
+VolumeOpsImpl.40	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
+VolumeOpsImpl.27	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
+VolumeOpsImpl.30	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
+VolumeOpsImpl.29	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
+VolumeOpsImpl.7	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
+VolumeOpsImpl.6	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
+VolumeOpsImpl.12	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
+VolumeOpsImpl.24	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
+VolumeOpsImpl.36	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
+VolumeOpsImpl.17	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
+VolumeOpsImpl.10	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
+VolumeOpsImpl.13	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
+VolumeOpsImpl.11	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
+VolumeOpsImpl.15	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
+VolumeOpsImpl.37	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
+VolumeOpsImpl.14	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
+VolumeOpsImpl.9	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
+VolumeOpsImpl.38	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
+VolumeOpsImpl.25	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
+VolumeOpsImpl.0	ServicesBaseConfig	todo	module n/a: Pilot file store volume operations
+BNodeImpl.2	ServicesBaseConfig	todo	module n/a: B-tree pages of the Pilot file store's directory index
+BNodeImpl.1	ServicesBaseConfig	todo	module n/a: B-tree pages of the Pilot file store's directory index
+BNodeImpl.14	ServicesBaseConfig	todo	module n/a: B-tree pages of the Pilot file store's directory index
+BNodeImpl.9	ServicesBaseConfig	todo	module n/a: B-tree pages of the Pilot file store's directory index
+BNodeImpl.11	ServicesBaseConfig	todo	module n/a: B-tree pages of the Pilot file store's directory index
+BNodeImpl.6	ServicesBaseConfig	todo	module n/a: B-tree pages of the Pilot file store's directory index
+BNodeImpl.3	ServicesBaseConfig	todo	module n/a: B-tree pages of the Pilot file store's directory index
+BNodeImpl.7	ServicesBaseConfig	todo	module n/a: B-tree pages of the Pilot file store's directory index
+BNodeImpl.4	ServicesBaseConfig	todo	module n/a: B-tree pages of the Pilot file store's directory index
+BNodeImpl.5	ServicesBaseConfig	todo	module n/a: B-tree pages of the Pilot file store's directory index
+BNodeImpl.12	ServicesBaseConfig	todo	module n/a: B-tree pages of the Pilot file store's directory index
+BNodeImpl.10	ServicesBaseConfig	todo	module n/a: B-tree pages of the Pilot file store's directory index
+BNodeImpl.8	ServicesBaseConfig	todo	module n/a: B-tree pages of the Pilot file store's directory index
+BNodeImpl.15	ServicesBaseConfig	todo	module n/a: B-tree pages of the Pilot file store's directory index
+BNodeImpl.13	ServicesBaseConfig	todo	module n/a: B-tree pages of the Pilot file store's directory index
+BNodeImpl.0	ServicesBaseConfig	todo	module n/a: B-tree pages of the Pilot file store's directory index
+IndexAImpl.13	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexAImpl.1	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexAImpl.14	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexAImpl.12	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexAImpl.5	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexAImpl.3	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexAImpl.18	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexAImpl.4	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexAImpl.10	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexAImpl.6	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexAImpl.8	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexAImpl.11	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexAImpl.9	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexAImpl.2	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexAImpl.15	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexAImpl.7	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexAImpl.16	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexAImpl.17	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexAImpl.0	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexBImpl.1	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexBImpl.3	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexBImpl.15	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexBImpl.9	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexBImpl.4	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexBImpl.14	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexBImpl.16	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexBImpl.17	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexBImpl.19	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexBImpl.11	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexBImpl.7	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexBImpl.2	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexBImpl.12	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexBImpl.0	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexBImpl.10	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexBImpl.5	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexBImpl.13	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexBImpl.8	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexBImpl.6	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexBImpl.18	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexEntryImpl.10	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexEntryImpl.3	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexEntryImpl.4	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexEntryImpl.1	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexEntryImpl.5	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexEntryImpl.7	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexEntryImpl.9	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexEntryImpl.8	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexEntryImpl.15	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexEntryImpl.16	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexEntryImpl.2	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexEntryImpl.11	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexEntryImpl.17	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexEntryImpl.6	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexEntryImpl.12	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexEntryImpl.13	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexEntryImpl.14	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexEntryImpl.0	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexMgrImpl.23	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexMgrImpl.6	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexMgrImpl.3	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexMgrImpl.2	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexMgrImpl.30	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexMgrImpl.12	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexMgrImpl.38	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexMgrImpl.18	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexMgrImpl.27	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexMgrImpl.35	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexMgrImpl.45	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexMgrImpl.24	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexMgrImpl.26	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexMgrImpl.44	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexMgrImpl.20	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexMgrImpl.36	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexMgrImpl.22	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexMgrImpl.34	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexMgrImpl.1	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexMgrImpl.39	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexMgrImpl.16	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexMgrImpl.10	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexMgrImpl.9	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexMgrImpl.33	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexMgrImpl.40	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexMgrImpl.32	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexMgrImpl.29	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexMgrImpl.8	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexMgrImpl.42	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexMgrImpl.19	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexMgrImpl.37	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexMgrImpl.25	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexMgrImpl.5	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexMgrImpl.31	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexMgrImpl.46	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexMgrImpl.15	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexMgrImpl.41	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexMgrImpl.43	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexMgrImpl.7	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexMgrImpl.17	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexMgrImpl.28	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexMgrImpl.13	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexMgrImpl.21	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexMgrImpl.14	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexMgrImpl.11	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexMgrImpl.4	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+IndexMgrImpl.0	ServicesBaseConfig	todo	module n/a: Pilot file store directory index
+JobImpl.22	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.12	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.21	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.11	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.53	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.50	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.3	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.1	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.52	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.37	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.13	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.28	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.6	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.5	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.4	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.16	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.17	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.25	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.8	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.23	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.14	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.18	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.39	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.2	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.9	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.49	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.35	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.24	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.42	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.46	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.26	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.33	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.30	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.40	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.44	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.48	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.32	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.19	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.15	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.20	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.34	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.38	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.43	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.7	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.55	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.10	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.47	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.45	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.27	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.31	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.41	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.36	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.54	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.29	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.51	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+JobImpl.0	ServicesBaseConfig	todo	module n/a: Pilot file store transactions (jobs)
+FilingSessionAImpl.5	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionAImpl.11	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionAImpl.7	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionAImpl.3	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionAImpl.2	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionAImpl.18	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionAImpl.12	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionAImpl.6	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionAImpl.1	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionAImpl.16	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionAImpl.19	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionAImpl.15	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionAImpl.14	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionAImpl.8	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionAImpl.9	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionAImpl.22	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionAImpl.13	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionAImpl.10	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionAImpl.17	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionAImpl.21	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionAImpl.20	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionAImpl.23	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionAImpl.0	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionAImpl.4	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionBImpl.3	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionBImpl.2	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionBImpl.33	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionBImpl.30	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionBImpl.31	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionBImpl.19	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionBImpl.1	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionBImpl.28	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionBImpl.4	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionBImpl.25	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionBImpl.24	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionBImpl.16	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionBImpl.6	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionBImpl.8	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionBImpl.13	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionBImpl.7	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionBImpl.26	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionBImpl.15	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionBImpl.11	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionBImpl.20	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionBImpl.32	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionBImpl.10	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionBImpl.5	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionBImpl.9	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionBImpl.21	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionBImpl.23	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionBImpl.17	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionBImpl.18	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionBImpl.29	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionBImpl.34	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionBImpl.27	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionBImpl.14	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionBImpl.22	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionBImpl.0	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+FilingSessionBImpl.12	ServicesBaseConfig	todo	module n/a: local filing sessions over the Pilot file store
+LockImpl.16	ServicesBaseConfig	todo	module n/a: Pilot file store locks
+LockImpl.14	ServicesBaseConfig	todo	module n/a: Pilot file store locks
+LockImpl.7	ServicesBaseConfig	todo	module n/a: Pilot file store locks
+LockImpl.5	ServicesBaseConfig	todo	module n/a: Pilot file store locks
+LockImpl.4	ServicesBaseConfig	todo	module n/a: Pilot file store locks
+LockImpl.6	ServicesBaseConfig	todo	module n/a: Pilot file store locks
+LockImpl.8	ServicesBaseConfig	todo	module n/a: Pilot file store locks
+LockImpl.3	ServicesBaseConfig	todo	module n/a: Pilot file store locks
+LockImpl.2	ServicesBaseConfig	todo	module n/a: Pilot file store locks
+LockImpl.11	ServicesBaseConfig	todo	module n/a: Pilot file store locks
+LockImpl.17	ServicesBaseConfig	todo	module n/a: Pilot file store locks
+LockImpl.9	ServicesBaseConfig	todo	module n/a: Pilot file store locks
+LockImpl.18	ServicesBaseConfig	todo	module n/a: Pilot file store locks
+LockImpl.19	ServicesBaseConfig	todo	module n/a: Pilot file store locks
+LockImpl.10	ServicesBaseConfig	todo	module n/a: Pilot file store locks
+LockImpl.13	ServicesBaseConfig	todo	module n/a: Pilot file store locks
+LockImpl.12	ServicesBaseConfig	todo	module n/a: Pilot file store locks
+LockImpl.1	ServicesBaseConfig	todo	module n/a: Pilot file store locks
+LockImpl.0	ServicesBaseConfig	todo	module n/a: Pilot file store locks
+LockImpl.15	ServicesBaseConfig	todo	module n/a: Pilot file store locks
+NetMgtServiceImplA.0	ServicesBaseConfig	todo	module checked: Courier program 30 v0 export and dispatcher table
+NetMgtServiceImplA.4	ServicesBaseConfig	todo	module checked: Courier program 30 v0 export and dispatcher table
+NetMgtServiceImplA.3	ServicesBaseConfig	todo	module checked: Courier program 30 v0 export and dispatcher table
+NetMgtServiceImplA.9	ServicesBaseConfig	todo	module checked: Courier program 30 v0 export and dispatcher table
+NetMgtServiceImplA.13	ServicesBaseConfig	todo	module checked: Courier program 30 v0 export and dispatcher table
+NetMgtServiceImplA.6	ServicesBaseConfig	todo	module checked: Courier program 30 v0 export and dispatcher table
+NetMgtServiceImplA.7	ServicesBaseConfig	todo	module checked: Courier program 30 v0 export and dispatcher table
+NetMgtServiceImplA.1	ServicesBaseConfig	todo	module checked: Courier program 30 v0 export and dispatcher table
+NetMgtServiceImplA.8	ServicesBaseConfig	todo	module checked: Courier program 30 v0 export and dispatcher table
+NetMgtServiceImplA.2	ServicesBaseConfig	todo	module checked: Courier program 30 v0 export and dispatcher table
+NetMgtServiceImplA.10	ServicesBaseConfig	todo	module checked: Courier program 30 v0 export and dispatcher table
+NetMgtServiceImplA.11	ServicesBaseConfig	todo	module checked: Courier program 30 v0 export and dispatcher table
+NetMgtServiceImplA.12	ServicesBaseConfig	todo	module checked: Courier program 30 v0 export and dispatcher table
+NetMgtServiceImplA.5	ServicesBaseConfig	todo	module checked: Courier program 30 v0 export and dispatcher table
+NetMgtServiceImplA.14	ServicesBaseConfig	todo	module checked: Courier program 30 v0 export and dispatcher table
+NetMgtServiceImplA.15	ServicesBaseConfig	todo	module checked: Courier program 30 v0 export and dispatcher table
+NetMgtServiceImplA.16	ServicesBaseConfig	todo	module checked: Courier program 30 v0 export and dispatcher table
+NetMgtServiceImplA.17	ServicesBaseConfig	todo	module checked: Courier program 30 v0 export and dispatcher table
+NetMgtServiceImplA.18	ServicesBaseConfig	todo	module checked: Courier program 30 v0 export and dispatcher table
+NetMgtServiceImplB.0	ServicesBaseConfig	todo	module read: procedures 1 and 2 served; 3, 6-8, 13, 14, 18 not
+NetMgtServiceImplB.3	ServicesBaseConfig	todo	module read: procedures 1 and 2 served; 3, 6-8, 13, 14, 18 not
+NetMgtServiceImplB.6	ServicesBaseConfig	todo	module read: procedures 1 and 2 served; 3, 6-8, 13, 14, 18 not
+NetMgtServiceImplB.4	ServicesBaseConfig	todo	module read: procedures 1 and 2 served; 3, 6-8, 13, 14, 18 not
+NetMgtServiceImplB.5	ServicesBaseConfig	todo	module read: procedures 1 and 2 served; 3, 6-8, 13, 14, 18 not
+NetMgtServiceImplB.11	ServicesBaseConfig	todo	module read: procedures 1 and 2 served; 3, 6-8, 13, 14, 18 not
+NetMgtServiceImplB.9	ServicesBaseConfig	todo	module read: procedures 1 and 2 served; 3, 6-8, 13, 14, 18 not
+NetMgtServiceImplB.7	ServicesBaseConfig	todo	module read: procedures 1 and 2 served; 3, 6-8, 13, 14, 18 not
+NetMgtServiceImplB.8	ServicesBaseConfig	todo	module read: procedures 1 and 2 served; 3, 6-8, 13, 14, 18 not
+NetMgtServiceImplB.12	ServicesBaseConfig	todo	module read: procedures 1 and 2 served; 3, 6-8, 13, 14, 18 not
+NetMgtServiceImplB.10	ServicesBaseConfig	todo	module read: procedures 1 and 2 served; 3, 6-8, 13, 14, 18 not
+NetMgtServiceImplB.2	ServicesBaseConfig	todo	module read: procedures 1 and 2 served; 3, 6-8, 13, 14, 18 not
+NetMgtServiceImplB.1	ServicesBaseConfig	todo	module read: procedures 1 and 2 served; 3, 6-8, 13, 14, 18 not
+NetMgtServiceImplC.0	ServicesBaseConfig	todo	module read: procedures 15-17 (program load), 8010 only; not served
+NetMgtServiceImplC.7	ServicesBaseConfig	todo	module read: procedures 15-17 (program load), 8010 only; not served
+NetMgtServiceImplC.8	ServicesBaseConfig	todo	module read: procedures 15-17 (program load), 8010 only; not served
+NetMgtServiceImplC.10	ServicesBaseConfig	todo	module read: procedures 15-17 (program load), 8010 only; not served
+NetMgtServiceImplC.6	ServicesBaseConfig	todo	module read: procedures 15-17 (program load), 8010 only; not served
+NetMgtServiceImplC.5	ServicesBaseConfig	todo	module read: procedures 15-17 (program load), 8010 only; not served
+NetMgtServiceImplC.2	ServicesBaseConfig	todo	module read: procedures 15-17 (program load), 8010 only; not served
+NetMgtServiceImplC.1	ServicesBaseConfig	todo	module read: procedures 15-17 (program load), 8010 only; not served
+NetMgtServiceImplC.3	ServicesBaseConfig	todo	module read: procedures 15-17 (program load), 8010 only; not served
+NetMgtServiceImplC.4	ServicesBaseConfig	todo	module read: procedures 15-17 (program load), 8010 only; not served
+NetMgtServiceImplC.9	ServicesBaseConfig	todo	module read: procedures 15-17 (program load), 8010 only; not served
+NetMgtServiceImplC.11	ServicesBaseConfig	todo	module read: procedures 15-17 (program load), 8010 only; not served
+NetMgtServiceImplD.0	ServicesBaseConfig	todo	module checked: procedures 21-24 served; 10-12 reports read, not served
+NetMgtServiceImplD.12	ServicesBaseConfig	todo	module checked: procedures 21-24 served; 10-12 reports read, not served
+NetMgtServiceImplD.15	ServicesBaseConfig	todo	module checked: procedures 21-24 served; 10-12 reports read, not served
+NetMgtServiceImplD.14	ServicesBaseConfig	todo	module checked: procedures 21-24 served; 10-12 reports read, not served
+NetMgtServiceImplD.16	ServicesBaseConfig	todo	module checked: procedures 21-24 served; 10-12 reports read, not served
+NetMgtServiceImplD.11	ServicesBaseConfig	todo	module checked: procedures 21-24 served; 10-12 reports read, not served
+NetMgtServiceImplD.2	ServicesBaseConfig	todo	module checked: procedures 21-24 served; 10-12 reports read, not served
+NetMgtServiceImplD.8	ServicesBaseConfig	todo	module checked: procedures 21-24 served; 10-12 reports read, not served
+NetMgtServiceImplD.5	ServicesBaseConfig	todo	module checked: procedures 21-24 served; 10-12 reports read, not served
+NetMgtServiceImplD.18	ServicesBaseConfig	todo	module checked: procedures 21-24 served; 10-12 reports read, not served
+NetMgtServiceImplD.17	ServicesBaseConfig	todo	module checked: procedures 21-24 served; 10-12 reports read, not served
+NetMgtServiceImplD.7	ServicesBaseConfig	todo	module checked: procedures 21-24 served; 10-12 reports read, not served
+NetMgtServiceImplD.4	ServicesBaseConfig	todo	module checked: procedures 21-24 served; 10-12 reports read, not served
+NetMgtServiceImplD.1	ServicesBaseConfig	todo	module checked: procedures 21-24 served; 10-12 reports read, not served
+NetMgtServiceImplD.3	ServicesBaseConfig	todo	module checked: procedures 21-24 served; 10-12 reports read, not served
+NetMgtServiceImplD.10	ServicesBaseConfig	todo	module checked: procedures 21-24 served; 10-12 reports read, not served
+NetMgtServiceImplD.9	ServicesBaseConfig	todo	module checked: procedures 21-24 served; 10-12 reports read, not served
+NetMgtServiceImplD.6	ServicesBaseConfig	todo	module checked: procedures 21-24 served; 10-12 reports read, not served
+NetMgtServiceImplD.13	ServicesBaseConfig	todo	module checked: procedures 21-24 served; 10-12 reports read, not served
+NetMgtServiceImplE.0	ServicesBaseConfig	todo	module checked: procedures 21-24 (netmgt tests)
+NetMgtServiceImplE.2	ServicesBaseConfig	todo	module checked: procedures 21-24 (netmgt tests)
+NetMgtServiceImplE.7	ServicesBaseConfig	todo	module checked: procedures 21-24 (netmgt tests)
+NetMgtServiceImplE.3	ServicesBaseConfig	todo	module checked: procedures 21-24 (netmgt tests)
+NetMgtServiceImplE.9	ServicesBaseConfig	todo	module checked: procedures 21-24 (netmgt tests)
+NetMgtServiceImplE.6	ServicesBaseConfig	todo	module checked: procedures 21-24 (netmgt tests)
+NetMgtServiceImplE.8	ServicesBaseConfig	todo	module checked: procedures 21-24 (netmgt tests)
+NetMgtServiceImplE.4	ServicesBaseConfig	todo	module checked: procedures 21-24 (netmgt tests)
+NetMgtServiceImplE.5	ServicesBaseConfig	todo	module checked: procedures 21-24 (netmgt tests)
+NetMgtServiceImplE.1	ServicesBaseConfig	todo	module checked: procedures 21-24 (netmgt tests)
+NetMgtServiceSupportImpl.0	ServicesBaseConfig	todo	module read: support for program 30
+NetMgtServiceSupportImpl.2	ServicesBaseConfig	todo	module read: support for program 30
+NetMgtServiceSupportImpl.3	ServicesBaseConfig	todo	module read: support for program 30
+NetMgtServiceSupportImpl.7	ServicesBaseConfig	todo	module read: support for program 30
+NetMgtServiceSupportImpl.6	ServicesBaseConfig	todo	module read: support for program 30
+NetMgtServiceSupportImpl.4	ServicesBaseConfig	todo	module read: support for program 30
+NetMgtServiceSupportImpl.5	ServicesBaseConfig	todo	module read: support for program 30
+NetMgtServiceSupportImpl.8	ServicesBaseConfig	todo	module read: support for program 30
+NetMgtServiceSupportImpl.1	ServicesBaseConfig	todo	module read: support for program 30
+NetMgtSupport.0	ServicesBaseConfig	todo	module checked: result descriptions
+NetMgtSupport.5	ServicesBaseConfig	todo	module checked: result descriptions
+NetMgtSupport.11	ServicesBaseConfig	todo	module checked: result descriptions
+NetMgtSupport.12	ServicesBaseConfig	todo	module checked: result descriptions
+NetMgtSupport.7	ServicesBaseConfig	todo	module checked: result descriptions
+NetMgtSupport.6	ServicesBaseConfig	todo	module checked: result descriptions
+NetMgtSupport.15	ServicesBaseConfig	todo	module checked: result descriptions
+NetMgtSupport.8	ServicesBaseConfig	todo	module checked: result descriptions
+NetMgtSupport.9	ServicesBaseConfig	todo	module checked: result descriptions
+NetMgtSupport.10	ServicesBaseConfig	todo	module checked: result descriptions
+NetMgtSupport.27	ServicesBaseConfig	todo	module checked: result descriptions
+NetMgtSupport.28	ServicesBaseConfig	todo	module checked: result descriptions
+NetMgtSupport.13	ServicesBaseConfig	todo	module checked: result descriptions
+NetMgtSupport.14	ServicesBaseConfig	todo	module checked: result descriptions
+NetMgtSupport.4	ServicesBaseConfig	todo	module checked: result descriptions
+NetMgtSupport.16	ServicesBaseConfig	todo	module checked: result descriptions
+NetMgtSupport.17	ServicesBaseConfig	todo	module checked: result descriptions
+NetMgtSupport.1	ServicesBaseConfig	todo	module checked: result descriptions
+NetMgtSupport.18	ServicesBaseConfig	todo	module checked: result descriptions
+NetMgtSupport.19	ServicesBaseConfig	todo	module checked: result descriptions
+NetMgtSupport.20	ServicesBaseConfig	todo	module checked: result descriptions
+NetMgtSupport.21	ServicesBaseConfig	todo	module checked: result descriptions
+NetMgtSupport.22	ServicesBaseConfig	todo	module checked: result descriptions
+NetMgtSupport.23	ServicesBaseConfig	todo	module checked: result descriptions
+NetMgtSupport.24	ServicesBaseConfig	todo	module checked: result descriptions
+NetMgtSupport.25	ServicesBaseConfig	todo	module checked: result descriptions
+NetMgtSupport.26	ServicesBaseConfig	todo	module checked: result descriptions
+NetMgtSupport.3	ServicesBaseConfig	todo	module checked: result descriptions
+NetMgtSupport.2	ServicesBaseConfig	todo	module checked: result descriptions
+NetMgtSupport.29	ServicesBaseConfig	todo	module checked: result descriptions
+NetMgtSupport.30	ServicesBaseConfig	todo	module checked: result descriptions
+NetMgtSupport.31	ServicesBaseConfig	todo	module checked: result descriptions
+NetMgtSupport.32	ServicesBaseConfig	todo	module checked: result descriptions
+NetMgtSupport.33	ServicesBaseConfig	todo	module checked: result descriptions
+DMachineTypeHead.0	ServicesBaseConfig	todo	module n/a: machine type of the hardware
+DMachineTypeHead.1	ServicesBaseConfig	todo	module n/a: machine type of the hardware
+DMachineTypeHead.3	ServicesBaseConfig	todo	module n/a: machine type of the hardware
+DMachineTypeHead.2	ServicesBaseConfig	todo	module n/a: machine type of the hardware
+TurnOnMPUsageDisplay.0	ServicesBaseConfig	glue	processor idle and maintenance panel
+CpuIdleImpl.0	ServicesBaseConfig	glue	processor idle and maintenance panel
+CpuIdleImpl.5	ServicesBaseConfig	glue	processor idle and maintenance panel
+CpuIdleImpl.6	ServicesBaseConfig	glue	processor idle and maintenance panel
+CpuIdleImpl.7	ServicesBaseConfig	glue	processor idle and maintenance panel
+CpuIdleImpl.8	ServicesBaseConfig	glue	processor idle and maintenance panel
+CpuIdleImpl.4	ServicesBaseConfig	glue	processor idle and maintenance panel
+CpuIdleImpl.3	ServicesBaseConfig	glue	processor idle and maintenance panel
+CpuIdleImpl.1	ServicesBaseConfig	glue	processor idle and maintenance panel
+CpuIdleImpl.2	ServicesBaseConfig	glue	processor idle and maintenance panel
+ListenerImpl.0	ServicesBaseConfig	todo	module checked: socket 24 WSInfo locate, pilotInfo, xdeInfo, rejects (GlobalView 2.3 WSInfo.mesa layouts; src/xns/wsinfo.rs)
+ListenerImpl.3	ServicesBaseConfig	todo	module checked: socket 24 WSInfo locate, pilotInfo, xdeInfo, rejects (GlobalView 2.3 WSInfo.mesa layouts; src/xns/wsinfo.rs)
+ListenerImpl.2	ServicesBaseConfig	todo	module checked: socket 24 WSInfo locate, pilotInfo, xdeInfo, rejects (GlobalView 2.3 WSInfo.mesa layouts; src/xns/wsinfo.rs)
+ListenerImpl.1	ServicesBaseConfig	todo	module checked: socket 24 WSInfo locate, pilotInfo, xdeInfo, rejects (GlobalView 2.3 WSInfo.mesa layouts; src/xns/wsinfo.rs)
+ListenerImpl.5	ServicesBaseConfig	todo	module checked: socket 24 WSInfo locate, pilotInfo, xdeInfo, rejects (GlobalView 2.3 WSInfo.mesa layouts; src/xns/wsinfo.rs)
+ListenerImpl.6	ServicesBaseConfig	todo	module checked: socket 24 WSInfo locate, pilotInfo, xdeInfo, rejects (GlobalView 2.3 WSInfo.mesa layouts; src/xns/wsinfo.rs)
+ListenerImpl.7	ServicesBaseConfig	todo	module checked: socket 24 WSInfo locate, pilotInfo, xdeInfo, rejects (GlobalView 2.3 WSInfo.mesa layouts; src/xns/wsinfo.rs)
+ListenerImpl.4	ServicesBaseConfig	todo	module checked: socket 24 WSInfo locate, pilotInfo, xdeInfo, rejects (GlobalView 2.3 WSInfo.mesa layouts; src/xns/wsinfo.rs)
+ListenerImpl.13	ServicesBaseConfig	todo	module checked: socket 24 WSInfo locate, pilotInfo, xdeInfo, rejects (GlobalView 2.3 WSInfo.mesa layouts; src/xns/wsinfo.rs)
+ListenerImpl.9	ServicesBaseConfig	todo	module checked: socket 24 WSInfo locate, pilotInfo, xdeInfo, rejects (GlobalView 2.3 WSInfo.mesa layouts; src/xns/wsinfo.rs)
+ListenerImpl.12	ServicesBaseConfig	todo	module checked: socket 24 WSInfo locate, pilotInfo, xdeInfo, rejects (GlobalView 2.3 WSInfo.mesa layouts; src/xns/wsinfo.rs)
+ListenerImpl.10	ServicesBaseConfig	todo	module checked: socket 24 WSInfo locate, pilotInfo, xdeInfo, rejects (GlobalView 2.3 WSInfo.mesa layouts; src/xns/wsinfo.rs)
+ListenerImpl.11	ServicesBaseConfig	todo	module checked: socket 24 WSInfo locate, pilotInfo, xdeInfo, rejects (GlobalView 2.3 WSInfo.mesa layouts; src/xns/wsinfo.rs)
+ListenerImpl.8	ServicesBaseConfig	todo	module checked: socket 24 WSInfo locate, pilotInfo, xdeInfo, rejects (GlobalView 2.3 WSInfo.mesa layouts; src/xns/wsinfo.rs)
+NSHeraldImpl.0	ServicesBaseConfig	todo	module read: herald "Series 8000 Network Services. Version"; Drongo names itself (deliberate)
+NSHeraldImpl.1	ServicesBaseConfig	todo	module read: herald "Series 8000 Network Services. Version"; Drongo names itself (deliberate)
+NSHeraldImpl.2	ServicesBaseConfig	todo	module read: herald "Series 8000 Network Services. Version"; Drongo names itself (deliberate)
+NSHeraldImpl.3	ServicesBaseConfig	todo	module read: herald "Series 8000 Network Services. Version"; Drongo names itself (deliberate)
+NSHeraldImpl.4	ServicesBaseConfig	todo	module read: herald "Series 8000 Network Services. Version"; Drongo names itself (deliberate)
+NSHeraldImpl.5	ServicesBaseConfig	todo	module read: herald "Series 8000 Network Services. Version"; Drongo names itself (deliberate)
+NSHeraldImpl.6	ServicesBaseConfig	todo	module read: herald "Series 8000 Network Services. Version"; Drongo names itself (deliberate)
+NSHeraldImpl.7	ServicesBaseConfig	todo	module read: herald "Series 8000 Network Services. Version"; Drongo names itself (deliberate)
+NetMgtClientImpl.0	ServicesBaseConfig	todo	module checked: Create program 30 version 0; poll call
+NetMgtClientImpl.2	ServicesBaseConfig	todo	module checked: Create program 30 version 0; poll call
+NetMgtClientImpl.3	ServicesBaseConfig	todo	module checked: Create program 30 version 0; poll call
+NetMgtClientImpl.1	ServicesBaseConfig	todo	module checked: Create program 30 version 0; poll call
+ServerInfoImpl.0	ServicesBaseConfig	todo	module read: client of 1-8, 18, 21-24
+ServerInfoImpl.3	ServicesBaseConfig	todo	module read: client of 1-8, 18, 21-24
+ServerInfoImpl.4	ServicesBaseConfig	todo	module read: client of 1-8, 18, 21-24
+ServerInfoImpl.8	ServicesBaseConfig	todo	module read: client of 1-8, 18, 21-24
+ServerInfoImpl.9	ServicesBaseConfig	todo	module read: client of 1-8, 18, 21-24
+ServerInfoImpl.5	ServicesBaseConfig	todo	module read: client of 1-8, 18, 21-24
+ServerInfoImpl.6	ServicesBaseConfig	todo	module read: client of 1-8, 18, 21-24
+ServerInfoImpl.7	ServicesBaseConfig	todo	module read: client of 1-8, 18, 21-24
+ServerInfoImpl.18	ServicesBaseConfig	todo	module read: client of 1-8, 18, 21-24
+ServerInfoImpl.19	ServicesBaseConfig	todo	module read: client of 1-8, 18, 21-24
+ServerInfoImpl.10	ServicesBaseConfig	todo	module read: client of 1-8, 18, 21-24
+ServerInfoImpl.11	ServicesBaseConfig	todo	module read: client of 1-8, 18, 21-24
+ServerInfoImpl.12	ServicesBaseConfig	todo	module read: client of 1-8, 18, 21-24
+ServerInfoImpl.13	ServicesBaseConfig	todo	module read: client of 1-8, 18, 21-24
+ServerInfoImpl.14	ServicesBaseConfig	todo	module read: client of 1-8, 18, 21-24
+ServerInfoImpl.15	ServicesBaseConfig	todo	module read: client of 1-8, 18, 21-24
+ServerInfoImpl.16	ServicesBaseConfig	todo	module read: client of 1-8, 18, 21-24
+ServerInfoImpl.17	ServicesBaseConfig	todo	module read: client of 1-8, 18, 21-24
+ServerInfoImpl.1	ServicesBaseConfig	todo	module read: client of 1-8, 18, 21-24
+ServerInfoImpl.2	ServicesBaseConfig	todo	module read: client of 1-8, 18, 21-24
+NSAddressTranslationImpl.0	ServicesBaseConfig	todo	module n/a: network address translation library
+NSAddressTranslationImpl.8	ServicesBaseConfig	todo	module n/a: network address translation library
+NSAddressTranslationImpl.3	ServicesBaseConfig	todo	module n/a: network address translation library
+NSAddressTranslationImpl.6	ServicesBaseConfig	todo	module n/a: network address translation library
+NSAddressTranslationImpl.1	ServicesBaseConfig	todo	module n/a: network address translation library
+NSAddressTranslationImpl.4	ServicesBaseConfig	todo	module n/a: network address translation library
+NSAddressTranslationImpl.7	ServicesBaseConfig	todo	module n/a: network address translation library
+NSAddressTranslationImpl.2	ServicesBaseConfig	todo	module n/a: network address translation library
+NSAddressTranslationImpl.5	ServicesBaseConfig	todo	module n/a: network address translation library
+MessageImpl.2	ServicesBaseConfig	todo	module n/a: loads .messages files
+MessageImpl.1	ServicesBaseConfig	todo	module n/a: loads .messages files
+MessageImpl.3	ServicesBaseConfig	todo	module n/a: loads .messages files
+MessageImpl.10	ServicesBaseConfig	todo	module n/a: loads .messages files
+MessageImpl.13	ServicesBaseConfig	todo	module n/a: loads .messages files
+MessageImpl.4	ServicesBaseConfig	todo	module n/a: loads .messages files
+MessageImpl.11	ServicesBaseConfig	todo	module n/a: loads .messages files
+MessageImpl.5	ServicesBaseConfig	todo	module n/a: loads .messages files
+MessageImpl.7	ServicesBaseConfig	todo	module n/a: loads .messages files
+MessageImpl.6	ServicesBaseConfig	todo	module n/a: loads .messages files
+MessageImpl.0	ServicesBaseConfig	todo	module n/a: loads .messages files
+MessageImpl.12	ServicesBaseConfig	todo	module n/a: loads .messages files
+MessageImpl.14	ServicesBaseConfig	todo	module n/a: loads .messages files
+MessageImpl.9	ServicesBaseConfig	todo	module n/a: loads .messages files
+MessageImpl.8	ServicesBaseConfig	todo	module n/a: loads .messages files
+ServiceDomainNamesImpl.0	ServicesBaseConfig	todo	module n/a: message domain names
+NSBackstopCommonImpl.2	ServicesBaseConfig	todo	module n/a: backstop (crash) log; Drongo has none, Show Backstop Log says "No Backstop log exists." as ServerCmdsImpl entry 24
+NSBackstopCommonImpl.3	ServicesBaseConfig	todo	module n/a: backstop (crash) log; Drongo has none, Show Backstop Log says "No Backstop log exists." as ServerCmdsImpl entry 24
+NSBackstopCommonImpl.7	ServicesBaseConfig	todo	module n/a: backstop (crash) log; Drongo has none, Show Backstop Log says "No Backstop log exists." as ServerCmdsImpl entry 24
+NSBackstopCommonImpl.4	ServicesBaseConfig	todo	module n/a: backstop (crash) log; Drongo has none, Show Backstop Log says "No Backstop log exists." as ServerCmdsImpl entry 24
+NSBackstopCommonImpl.5	ServicesBaseConfig	todo	module n/a: backstop (crash) log; Drongo has none, Show Backstop Log says "No Backstop log exists." as ServerCmdsImpl entry 24
+NSBackstopCommonImpl.6	ServicesBaseConfig	todo	module n/a: backstop (crash) log; Drongo has none, Show Backstop Log says "No Backstop log exists." as ServerCmdsImpl entry 24
+NSBackstopCommonImpl.1	ServicesBaseConfig	todo	module n/a: backstop (crash) log; Drongo has none, Show Backstop Log says "No Backstop log exists." as ServerCmdsImpl entry 24
+NSBackstopCommonImpl.0	ServicesBaseConfig	todo	module n/a: backstop (crash) log; Drongo has none, Show Backstop Log says "No Backstop log exists." as ServerCmdsImpl entry 24
+NSBackstopMessagesImpl.0	ServicesBaseConfig	todo	module n/a: backstop texts
+NSBackstopMessagesImpl.1	ServicesBaseConfig	todo	module n/a: backstop texts
+NSBackstopMessagesImpl.2	ServicesBaseConfig	todo	module n/a: backstop texts
+NSBackstopUserImpl.6	ServicesBaseConfig	todo	module n/a: backstop log reading
+NSBackstopUserImpl.3	ServicesBaseConfig	todo	module n/a: backstop log reading
+NSBackstopUserImpl.2	ServicesBaseConfig	todo	module n/a: backstop log reading
+NSBackstopUserImpl.8	ServicesBaseConfig	todo	module n/a: backstop log reading
+NSBackstopUserImpl.1	ServicesBaseConfig	todo	module n/a: backstop log reading
+NSBackstopUserImpl.5	ServicesBaseConfig	todo	module n/a: backstop log reading
+NSBackstopUserImpl.7	ServicesBaseConfig	todo	module n/a: backstop log reading
+NSBackstopUserImpl.4	ServicesBaseConfig	todo	module n/a: backstop log reading
+NSBackstopUserImpl.0	ServicesBaseConfig	todo	module n/a: backstop log reading
+ProductFactoringAImpl.9	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringAImpl.16	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringAImpl.7	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringAImpl.19	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringAImpl.18	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringAImpl.1	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringAImpl.6	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringAImpl.14	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringAImpl.3	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringAImpl.5	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringAImpl.13	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringAImpl.2	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringAImpl.10	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringAImpl.4	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringAImpl.17	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringAImpl.12	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringAImpl.11	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringAImpl.8	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringAImpl.15	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringAImpl.0	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringBImpl.5	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringBImpl.3	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringBImpl.7	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringBImpl.11	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringBImpl.6	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringBImpl.12	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringBImpl.10	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringBImpl.8	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringBImpl.1	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringBImpl.9	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringBImpl.2	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringBImpl.21	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringBImpl.22	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringBImpl.23	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringBImpl.24	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringBImpl.13	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringBImpl.14	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringBImpl.15	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringBImpl.16	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringBImpl.17	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringBImpl.18	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringBImpl.19	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringBImpl.20	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringBImpl.4	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringBImpl.0	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringCImpl.7	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringCImpl.8	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringCImpl.1	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringCImpl.3	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringCImpl.9	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringCImpl.2	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringCImpl.10	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringCImpl.11	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringCImpl.4	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringCImpl.6	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringCImpl.5	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringCImpl.0	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringDImpl.0	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringDImpl.7	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringDImpl.9	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringDImpl.10	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringDImpl.1	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringDImpl.4	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringDImpl.3	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringDImpl.2	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringDImpl.6	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringDImpl.5	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringDImpl.8	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringDImpl.11	ServicesBaseConfig	differs	software options are out of scope (owner)
+ProductFactoringDImpl.12	ServicesBaseConfig	differs	software options are out of scope (owner)
+ServicesPFConverterImpl.0	ServicesBaseConfig	differs	software options are out of scope (owner)
+ServicesPFConverterImpl.2	ServicesBaseConfig	differs	software options are out of scope (owner)
+ServicesPFConverterImpl.1	ServicesBaseConfig	differs	software options are out of scope (owner)
+OptionFileImpl.4	ServicesBaseConfig	differs	software options are out of scope (owner)
+OptionFileImpl.10	ServicesBaseConfig	differs	software options are out of scope (owner)
+OptionFileImpl.1	ServicesBaseConfig	differs	software options are out of scope (owner)
+OptionFileImpl.7	ServicesBaseConfig	differs	software options are out of scope (owner)
+OptionFileImpl.12	ServicesBaseConfig	differs	software options are out of scope (owner)
+OptionFileImpl.2	ServicesBaseConfig	differs	software options are out of scope (owner)
+OptionFileImpl.16	ServicesBaseConfig	differs	software options are out of scope (owner)
+OptionFileImpl.5	ServicesBaseConfig	differs	software options are out of scope (owner)
+OptionFileImpl.6	ServicesBaseConfig	differs	software options are out of scope (owner)
+OptionFileImpl.9	ServicesBaseConfig	differs	software options are out of scope (owner)
+OptionFileImpl.11	ServicesBaseConfig	differs	software options are out of scope (owner)
+OptionFileImpl.3	ServicesBaseConfig	differs	software options are out of scope (owner)
+OptionFileImpl.13	ServicesBaseConfig	differs	software options are out of scope (owner)
+OptionFileImpl.14	ServicesBaseConfig	differs	software options are out of scope (owner)
+OptionFileImpl.15	ServicesBaseConfig	differs	software options are out of scope (owner)
+OptionFileImpl.8	ServicesBaseConfig	differs	software options are out of scope (owner)
+OptionFileImpl.0	ServicesBaseConfig	differs	software options are out of scope (owner)
+OptionFileTextImpl.15	ServicesBaseConfig	differs	software options are out of scope (owner)
+OptionFileTextImpl.3	ServicesBaseConfig	differs	software options are out of scope (owner)
+OptionFileTextImpl.19	ServicesBaseConfig	differs	software options are out of scope (owner)
+OptionFileTextImpl.4	ServicesBaseConfig	differs	software options are out of scope (owner)
+OptionFileTextImpl.7	ServicesBaseConfig	differs	software options are out of scope (owner)
+OptionFileTextImpl.1	ServicesBaseConfig	differs	software options are out of scope (owner)
+OptionFileTextImpl.16	ServicesBaseConfig	differs	software options are out of scope (owner)
+OptionFileTextImpl.21	ServicesBaseConfig	differs	software options are out of scope (owner)
+OptionFileTextImpl.12	ServicesBaseConfig	differs	software options are out of scope (owner)
+OptionFileTextImpl.2	ServicesBaseConfig	differs	software options are out of scope (owner)
+OptionFileTextImpl.5	ServicesBaseConfig	differs	software options are out of scope (owner)
+OptionFileTextImpl.26	ServicesBaseConfig	differs	software options are out of scope (owner)
+OptionFileTextImpl.10	ServicesBaseConfig	differs	software options are out of scope (owner)
+OptionFileTextImpl.9	ServicesBaseConfig	differs	software options are out of scope (owner)
+OptionFileTextImpl.23	ServicesBaseConfig	differs	software options are out of scope (owner)
+OptionFileTextImpl.6	ServicesBaseConfig	differs	software options are out of scope (owner)
+OptionFileTextImpl.18	ServicesBaseConfig	differs	software options are out of scope (owner)
+OptionFileTextImpl.25	ServicesBaseConfig	differs	software options are out of scope (owner)
+OptionFileTextImpl.8	ServicesBaseConfig	differs	software options are out of scope (owner)
+OptionFileTextImpl.20	ServicesBaseConfig	differs	software options are out of scope (owner)
+OptionFileTextImpl.22	ServicesBaseConfig	differs	software options are out of scope (owner)
+OptionFileTextImpl.14	ServicesBaseConfig	differs	software options are out of scope (owner)
+OptionFileTextImpl.11	ServicesBaseConfig	differs	software options are out of scope (owner)
+OptionFileTextImpl.13	ServicesBaseConfig	differs	software options are out of scope (owner)
+OptionFileTextImpl.17	ServicesBaseConfig	differs	software options are out of scope (owner)
+OptionFileTextImpl.24	ServicesBaseConfig	differs	software options are out of scope (owner)
+OptionFileTextImpl.0	ServicesBaseConfig	differs	software options are out of scope (owner)
+BWSMessagesImpl.1	ServicesBaseConfig	todo	module n/a: product factoring texts (software options, out of scope)
+BWSMessagesImpl.2	ServicesBaseConfig	todo	module n/a: product factoring texts (software options, out of scope)
+BWSMessagesImpl.0	ServicesBaseConfig	todo	module n/a: product factoring texts (software options, out of scope)
+SCSMsgsImpl.0	ServicesBaseConfig	todo	module n/a: holds the message table handles
+SCSMsgsImpl.2	ServicesBaseConfig	todo	module n/a: holds the message table handles
+SCSMsgsImpl.4	ServicesBaseConfig	todo	module n/a: holds the message table handles
+SCSMsgsImpl.1	ServicesBaseConfig	todo	module n/a: holds the message table handles
+SCSMsgsImpl.3	ServicesBaseConfig	todo	module n/a: holds the message table handles
+SCSMsgsImpl.5	ServicesBaseConfig	todo	module n/a: holds the message table handles
+SelfRegImpl.31	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.12	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.10	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.8	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.40	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.1	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.11	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.2	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.17	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.28	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.38	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.21	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.20	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.4	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.33	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.14	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.23	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.41	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.27	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.32	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.13	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.34	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.25	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.39	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.29	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.5	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.36	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.19	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.15	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.7	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.35	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.9	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.6	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.24	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.3	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.16	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.37	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.18	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.42	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.26	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.30	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.22	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegImpl.0	ServicesBaseConfig	todo	module read: self-registered properties: 4, 10066, 8, own property with description
+SelfRegMessagesImpl.0	ServicesBaseConfig	todo	module read: self-registration texts (entry exists, overwrite?, updated); Drongo registers itself without asking
+SelfRegMessagesImpl.1	ServicesBaseConfig	todo	module read: self-registration texts (entry exists, overwrite?, updated); Drongo registers itself without asking
+SelfRegMessagesImpl.2	ServicesBaseConfig	todo	module read: self-registration texts (entry exists, overwrite?, updated); Drongo registers itself without asking
+ServicesErrorImpl.1	ServicesBaseConfig	todo	module n/a: error-to-text dispatch
+ServicesErrorImpl.8	ServicesBaseConfig	todo	module n/a: error-to-text dispatch
+ServicesErrorImpl.3	ServicesBaseConfig	todo	module n/a: error-to-text dispatch
+ServicesErrorImpl.4	ServicesBaseConfig	todo	module n/a: error-to-text dispatch
+ServicesErrorImpl.5	ServicesBaseConfig	todo	module n/a: error-to-text dispatch
+ServicesErrorImpl.2	ServicesBaseConfig	todo	module n/a: error-to-text dispatch
+ServicesErrorImpl.7	ServicesBaseConfig	todo	module n/a: error-to-text dispatch
+ServicesErrorImpl.6	ServicesBaseConfig	todo	module n/a: error-to-text dispatch
+ServicesErrorImpl.0	ServicesBaseConfig	todo	module n/a: error-to-text dispatch
+MsgOpsAImpl.7	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsAImpl.13	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsAImpl.22	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsAImpl.23	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsAImpl.4	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsAImpl.14	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsAImpl.9	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsAImpl.8	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsAImpl.18	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsAImpl.11	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsAImpl.10	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsAImpl.6	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsAImpl.21	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsAImpl.5	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsAImpl.15	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsAImpl.12	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsAImpl.1	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsAImpl.16	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsAImpl.2	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsAImpl.17	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsAImpl.19	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsAImpl.3	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsAImpl.20	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsAImpl.0	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsBImpl.13	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsBImpl.7	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsBImpl.6	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsBImpl.14	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsBImpl.23	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsBImpl.24	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsBImpl.25	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsBImpl.26	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsBImpl.15	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsBImpl.28	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsBImpl.29	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsBImpl.30	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsBImpl.31	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsBImpl.16	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsBImpl.17	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsBImpl.18	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsBImpl.19	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsBImpl.20	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsBImpl.21	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsBImpl.22	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsBImpl.2	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsBImpl.9	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsBImpl.3	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsBImpl.11	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsBImpl.1	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsBImpl.27	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsBImpl.10	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsBImpl.12	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsBImpl.8	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsBImpl.5	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsBImpl.4	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsBImpl.0	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsCImpl.6	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsCImpl.1	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsCImpl.8	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsCImpl.3	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsCImpl.5	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsCImpl.10	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsCImpl.11	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsCImpl.9	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsCImpl.2	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsCImpl.7	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsCImpl.4	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsCImpl.0	ServicesBaseConfig	todo	module n/a: error-to-text library
+MsgOpsDImpl.1	ServicesBaseConfig	todo	module n/a: error-to-text library (elapsed time format used by Copy Volume and Scavenge)
+MsgOpsDImpl.4	ServicesBaseConfig	todo	module n/a: error-to-text library (elapsed time format used by Copy Volume and Scavenge)
+MsgOpsDImpl.2	ServicesBaseConfig	todo	module n/a: error-to-text library (elapsed time format used by Copy Volume and Scavenge)
+MsgOpsDImpl.5	ServicesBaseConfig	todo	module n/a: error-to-text library (elapsed time format used by Copy Volume and Scavenge)
+MsgOpsDImpl.6	ServicesBaseConfig	todo	module n/a: error-to-text library (elapsed time format used by Copy Volume and Scavenge)
+MsgOpsDImpl.3	ServicesBaseConfig	todo	module n/a: error-to-text library (elapsed time format used by Copy Volume and Scavenge)
+MsgOpsDImpl.0	ServicesBaseConfig	todo	module n/a: error-to-text library (elapsed time format used by Copy Volume and Scavenge)
+CHAndAuthErrorMessagesImpl.1	ServicesBaseConfig	todo	module read: texts for Clearinghouse and Authentication errors at the Executive; Logon's "Invalid name and password." as Drongo
+CHAndAuthErrorMessagesImpl.2	ServicesBaseConfig	todo	module read: texts for Clearinghouse and Authentication errors at the Executive; Logon's "Invalid name and password." as Drongo
+CHAndAuthErrorMessagesImpl.0	ServicesBaseConfig	todo	module read: texts for Clearinghouse and Authentication errors at the Executive; Logon's "Invalid name and password." as Drongo
+PilotErrorMessagesImpl.1	ServicesBaseConfig	todo	module n/a: texts for Pilot errors
+PilotErrorMessagesImpl.2	ServicesBaseConfig	todo	module n/a: texts for Pilot errors
+PilotErrorMessagesImpl.0	ServicesBaseConfig	todo	module n/a: texts for Pilot errors
+FSAndVolErrorMessagesImpl.1	ServicesBaseConfig	todo	module n/a: texts for Pilot file and volume errors
+FSAndVolErrorMessagesImpl.2	ServicesBaseConfig	todo	module n/a: texts for Pilot file and volume errors
+FSAndVolErrorMessagesImpl.0	ServicesBaseConfig	todo	module n/a: texts for Pilot file and volume errors
+MsgOpsMessagesImpl.1	ServicesBaseConfig	todo	module n/a: error-to-text library texts
+MsgOpsMessagesImpl.2	ServicesBaseConfig	todo	module n/a: error-to-text library texts
+MsgOpsMessagesImpl.0	ServicesBaseConfig	todo	module n/a: error-to-text library texts
+DescribePFOptionsImpl.0	ServicesBaseConfig	differs	software options are out of scope (owner)
+DescribePFOptionsImpl.3	ServicesBaseConfig	differs	software options are out of scope (owner)
+DescribePFOptionsImpl.1	ServicesBaseConfig	differs	software options are out of scope (owner)
+DescribePFOptionsImpl.2	ServicesBaseConfig	differs	software options are out of scope (owner)
+ServicesPFSupportImpl.0	ServicesBaseConfig	differs	software options are out of scope (owner)
+ServicesPFSupportImpl.12	ServicesBaseConfig	differs	software options are out of scope (owner)
+ServicesPFSupportImpl.22	ServicesBaseConfig	differs	software options are out of scope (owner)
+ServicesPFSupportImpl.1	ServicesBaseConfig	differs	software options are out of scope (owner)
+ServicesPFSupportImpl.2	ServicesBaseConfig	differs	software options are out of scope (owner)
+ServicesPFSupportImpl.14	ServicesBaseConfig	differs	software options are out of scope (owner)
+ServicesPFSupportImpl.19	ServicesBaseConfig	differs	software options are out of scope (owner)
+ServicesPFSupportImpl.8	ServicesBaseConfig	differs	software options are out of scope (owner)
+ServicesPFSupportImpl.6	ServicesBaseConfig	differs	software options are out of scope (owner)
+ServicesPFSupportImpl.21	ServicesBaseConfig	differs	software options are out of scope (owner)
+ServicesPFSupportImpl.16	ServicesBaseConfig	differs	software options are out of scope (owner)
+ServicesPFSupportImpl.7	ServicesBaseConfig	differs	software options are out of scope (owner)
+ServicesPFSupportImpl.15	ServicesBaseConfig	differs	software options are out of scope (owner)
+ServicesPFSupportImpl.24	ServicesBaseConfig	differs	software options are out of scope (owner)
+ServicesPFSupportImpl.25	ServicesBaseConfig	differs	software options are out of scope (owner)
+ServicesPFSupportImpl.3	ServicesBaseConfig	differs	software options are out of scope (owner)
+ServicesPFSupportImpl.9	ServicesBaseConfig	differs	software options are out of scope (owner)
+ServicesPFSupportImpl.17	ServicesBaseConfig	differs	software options are out of scope (owner)
+ServicesPFSupportImpl.18	ServicesBaseConfig	differs	software options are out of scope (owner)
+ServicesPFSupportImpl.5	ServicesBaseConfig	differs	software options are out of scope (owner)
+ServicesPFSupportImpl.23	ServicesBaseConfig	differs	software options are out of scope (owner)
+ServicesPFSupportImpl.13	ServicesBaseConfig	differs	software options are out of scope (owner)
+ServicesPFSupportImpl.10	ServicesBaseConfig	differs	software options are out of scope (owner)
+ServicesPFSupportImpl.4	ServicesBaseConfig	differs	software options are out of scope (owner)
+ServicesPFSupportImpl.20	ServicesBaseConfig	differs	software options are out of scope (owner)
+ServicesPFSupportImpl.11	ServicesBaseConfig	differs	software options are out of scope (owner)
+ServicesPFSupportMessagesImpl.2	ServicesBaseConfig	differs	software options are out of scope (owner)
+ServicesPFSupportMessagesImpl.1	ServicesBaseConfig	differs	software options are out of scope (owner)
+ServicesPFSupportMessagesImpl.4	ServicesBaseConfig	differs	software options are out of scope (owner)
+ServicesPFSupportMessagesImpl.3	ServicesBaseConfig	differs	software options are out of scope (owner)
+ServicesPFSupportMessagesImpl.0	ServicesBaseConfig	differs	software options are out of scope (owner)
+TextInputImpl.7	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.16	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.5	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.60	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.56	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.41	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.14	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.34	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.45	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.23	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.9	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.1	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.19	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.57	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.3	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.2	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.10	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.4	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.40	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.54	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.30	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.59	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.49	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.13	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.39	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.12	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.6	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.44	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.28	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.37	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.15	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.24	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.46	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.18	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.55	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.42	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.22	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.38	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.33	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.36	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.20	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.17	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.29	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.26	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.11	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.50	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.35	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.21	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.58	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.53	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.51	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.27	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.8	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.47	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.48	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.25	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.31	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.32	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.43	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.52	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputImpl.0	ServicesBaseConfig	todo	module read: echo stars (4e42768); Confirm (entry 51/21): Y or N offered or none; (More) is NSTTYB's
+TextInputMessagesImpl.0	ServicesBaseConfig	todo	module read: prompt texts ((More), Y/N, Enter choice number, Invalid Choices, name limits) as Drongo
+TextInputMessagesImpl.1	ServicesBaseConfig	todo	module read: prompt texts ((More), Y/N, Enter choice number, Invalid Choices, name limits) as Drongo
+TextInputMessagesImpl.2	ServicesBaseConfig	todo	module read: prompt texts ((More), Y/N, Enter choice number, Invalid Choices, name limits) as Drongo
+StableDataImpl.3	ServicesBaseConfig	todo	module n/a: profile storage on the Pilot volume (Show/Change Profile compared through UserProfileNSExecEditorImpl)
+StableDataImpl.1	ServicesBaseConfig	todo	module n/a: profile storage on the Pilot volume (Show/Change Profile compared through UserProfileNSExecEditorImpl)
+StableDataImpl.8	ServicesBaseConfig	todo	module n/a: profile storage on the Pilot volume (Show/Change Profile compared through UserProfileNSExecEditorImpl)
+StableDataImpl.5	ServicesBaseConfig	todo	module n/a: profile storage on the Pilot volume (Show/Change Profile compared through UserProfileNSExecEditorImpl)
+StableDataImpl.6	ServicesBaseConfig	todo	module n/a: profile storage on the Pilot volume (Show/Change Profile compared through UserProfileNSExecEditorImpl)
+StableDataImpl.7	ServicesBaseConfig	todo	module n/a: profile storage on the Pilot volume (Show/Change Profile compared through UserProfileNSExecEditorImpl)
+StableDataImpl.2	ServicesBaseConfig	todo	module n/a: profile storage on the Pilot volume (Show/Change Profile compared through UserProfileNSExecEditorImpl)
+StableDataImpl.4	ServicesBaseConfig	todo	module n/a: profile storage on the Pilot volume (Show/Change Profile compared through UserProfileNSExecEditorImpl)
+StableDataImpl.10	ServicesBaseConfig	todo	module n/a: profile storage on the Pilot volume (Show/Change Profile compared through UserProfileNSExecEditorImpl)
+StableDataImpl.9	ServicesBaseConfig	todo	module n/a: profile storage on the Pilot volume (Show/Change Profile compared through UserProfileNSExecEditorImpl)
+StableDataImpl.11	ServicesBaseConfig	todo	module n/a: profile storage on the Pilot volume (Show/Change Profile compared through UserProfileNSExecEditorImpl)
+StableDataImpl.12	ServicesBaseConfig	todo	module n/a: profile storage on the Pilot volume (Show/Change Profile compared through UserProfileNSExecEditorImpl)
+StableDataImpl.15	ServicesBaseConfig	todo	module n/a: profile storage on the Pilot volume (Show/Change Profile compared through UserProfileNSExecEditorImpl)
+StableDataImpl.14	ServicesBaseConfig	todo	module n/a: profile storage on the Pilot volume (Show/Change Profile compared through UserProfileNSExecEditorImpl)
+StableDataImpl.13	ServicesBaseConfig	todo	module n/a: profile storage on the Pilot volume (Show/Change Profile compared through UserProfileNSExecEditorImpl)
+StableDataImpl.0	ServicesBaseConfig	todo	module n/a: profile storage on the Pilot volume (Show/Change Profile compared through UserProfileNSExecEditorImpl)
+UserProfileStableDataImpl.7	ServicesBaseConfig	todo	module n/a: profile storage
+UserProfileStableDataImpl.3	ServicesBaseConfig	todo	module n/a: profile storage
+UserProfileStableDataImpl.15	ServicesBaseConfig	todo	module n/a: profile storage
+UserProfileStableDataImpl.8	ServicesBaseConfig	todo	module n/a: profile storage
+UserProfileStableDataImpl.13	ServicesBaseConfig	todo	module n/a: profile storage
+UserProfileStableDataImpl.10	ServicesBaseConfig	todo	module n/a: profile storage
+UserProfileStableDataImpl.2	ServicesBaseConfig	todo	module n/a: profile storage
+UserProfileStableDataImpl.14	ServicesBaseConfig	todo	module n/a: profile storage
+UserProfileStableDataImpl.1	ServicesBaseConfig	todo	module n/a: profile storage
+UserProfileStableDataImpl.6	ServicesBaseConfig	todo	module n/a: profile storage
+UserProfileStableDataImpl.4	ServicesBaseConfig	todo	module n/a: profile storage
+UserProfileStableDataImpl.9	ServicesBaseConfig	todo	module n/a: profile storage
+UserProfileStableDataImpl.16	ServicesBaseConfig	todo	module n/a: profile storage
+UserProfileStableDataImpl.11	ServicesBaseConfig	todo	module n/a: profile storage
+UserProfileStableDataImpl.12	ServicesBaseConfig	todo	module n/a: profile storage
+UserProfileStableDataImpl.5	ServicesBaseConfig	todo	module n/a: profile storage
+UserProfileStableDataImpl.0	ServicesBaseConfig	todo	module n/a: profile storage
+UserProfileImpl.14	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
+UserProfileImpl.3	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
+UserProfileImpl.15	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
+UserProfileImpl.2	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
+UserProfileImpl.16	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
+UserProfileImpl.25	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
+UserProfileImpl.18	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
+UserProfileImpl.13	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
+UserProfileImpl.11	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
+UserProfileImpl.12	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
+UserProfileImpl.22	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
+UserProfileImpl.17	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
+UserProfileImpl.7	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
+UserProfileImpl.1	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
+UserProfileImpl.5	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
+UserProfileImpl.4	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
+UserProfileImpl.29	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
+UserProfileImpl.42	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
+UserProfileImpl.43	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
+UserProfileImpl.44	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
+UserProfileImpl.45	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
+UserProfileImpl.46	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
+UserProfileImpl.47	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
+UserProfileImpl.6	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
+UserProfileImpl.8	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
+UserProfileImpl.31	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
+UserProfileImpl.27	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
+UserProfileImpl.28	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
+UserProfileImpl.24	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
+UserProfileImpl.30	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
+UserProfileImpl.34	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
+UserProfileImpl.32	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
+UserProfileImpl.33	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
+UserProfileImpl.39	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
+UserProfileImpl.35	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
+UserProfileImpl.36	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
+UserProfileImpl.37	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
+UserProfileImpl.40	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
+UserProfileImpl.26	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
+UserProfileImpl.41	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
+UserProfileImpl.38	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
+UserProfileImpl.19	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
+UserProfileImpl.23	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
+UserProfileImpl.20	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
+UserProfileImpl.10	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
+UserProfileImpl.21	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
+UserProfileImpl.9	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
+UserProfileImpl.0	ServicesBaseConfig	todo	module n/a: profile storage (sections, entries, values)
+UserProfileTextImpl.4	ServicesBaseConfig	todo	module n/a: profile file text form
+UserProfileTextImpl.14	ServicesBaseConfig	todo	module n/a: profile file text form
+UserProfileTextImpl.19	ServicesBaseConfig	todo	module n/a: profile file text form
+UserProfileTextImpl.18	ServicesBaseConfig	todo	module n/a: profile file text form
+UserProfileTextImpl.10	ServicesBaseConfig	todo	module n/a: profile file text form
+UserProfileTextImpl.7	ServicesBaseConfig	todo	module n/a: profile file text form
+UserProfileTextImpl.1	ServicesBaseConfig	todo	module n/a: profile file text form
+UserProfileTextImpl.3	ServicesBaseConfig	todo	module n/a: profile file text form
+UserProfileTextImpl.21	ServicesBaseConfig	todo	module n/a: profile file text form
+UserProfileTextImpl.9	ServicesBaseConfig	todo	module n/a: profile file text form
+UserProfileTextImpl.15	ServicesBaseConfig	todo	module n/a: profile file text form
+UserProfileTextImpl.6	ServicesBaseConfig	todo	module n/a: profile file text form
+UserProfileTextImpl.22	ServicesBaseConfig	todo	module n/a: profile file text form
+UserProfileTextImpl.11	ServicesBaseConfig	todo	module n/a: profile file text form
+UserProfileTextImpl.20	ServicesBaseConfig	todo	module n/a: profile file text form
+UserProfileTextImpl.17	ServicesBaseConfig	todo	module n/a: profile file text form
+UserProfileTextImpl.2	ServicesBaseConfig	todo	module n/a: profile file text form
+UserProfileTextImpl.8	ServicesBaseConfig	todo	module n/a: profile file text form
+UserProfileTextImpl.13	ServicesBaseConfig	todo	module n/a: profile file text form
+UserProfileTextImpl.12	ServicesBaseConfig	todo	module n/a: profile file text form
+UserProfileTextImpl.5	ServicesBaseConfig	todo	module n/a: profile file text form
+UserProfileTextImpl.0	ServicesBaseConfig	todo	module n/a: profile file text form
+UserProfileTextImpl.16	ServicesBaseConfig	todo	module n/a: profile file text form
+XMessageImpl.8	ServicesBaseConfig	todo	module n/a: message table lookup
+XMessageImpl.1	ServicesBaseConfig	todo	module n/a: message table lookup
+XMessageImpl.9	ServicesBaseConfig	todo	module n/a: message table lookup
+XMessageImpl.6	ServicesBaseConfig	todo	module n/a: message table lookup
+XMessageImpl.11	ServicesBaseConfig	todo	module n/a: message table lookup
+XMessageImpl.5	ServicesBaseConfig	todo	module n/a: message table lookup
+XMessageImpl.2	ServicesBaseConfig	todo	module n/a: message table lookup
+XMessageImpl.13	ServicesBaseConfig	todo	module n/a: message table lookup
+XMessageImpl.3	ServicesBaseConfig	todo	module n/a: message table lookup
+XMessageImpl.15	ServicesBaseConfig	todo	module n/a: message table lookup
+XMessageImpl.4	ServicesBaseConfig	todo	module n/a: message table lookup
+XMessageImpl.12	ServicesBaseConfig	todo	module n/a: message table lookup
+XMessageImpl.14	ServicesBaseConfig	todo	module n/a: message table lookup
+XMessageImpl.0	ServicesBaseConfig	todo	module n/a: message table lookup
+XMessageImpl.7	ServicesBaseConfig	todo	module n/a: message table lookup
+XMessageImpl.10	ServicesBaseConfig	todo	module n/a: message table lookup
+XComSoftMessageImpl.0	ServicesBaseConfig	todo	module n/a: date and time texts (XComSoft.Messages; Drongo's format.rs uses them)
+XComSoftMessageImpl.2	ServicesBaseConfig	todo	module n/a: date and time texts (XComSoft.Messages; Drongo's format.rs uses them)
+XComSoftMessageImpl.4	ServicesBaseConfig	todo	module n/a: date and time texts (XComSoft.Messages; Drongo's format.rs uses them)
+XComSoftMessageImpl.3	ServicesBaseConfig	todo	module n/a: date and time texts (XComSoft.Messages; Drongo's format.rs uses them)
+XComSoftMessageImpl.1	ServicesBaseConfig	todo	module n/a: date and time texts (XComSoft.Messages; Drongo's format.rs uses them)
+DummyPilotClientImpl.0	ServicesBaseConfig	todo	module n/a: Pilot client stub
+DummyPilotClientImpl.1	ServicesBaseConfig	todo	module n/a: Pilot client stub
+StartThem.0	StartServiceBcds	todo	module n/a: starts the bound configurations
+StartThem.1	StartServiceBcds	todo	module n/a: starts the bound configurations
+StartIncludedBcds.0	StartServiceBcds	todo	module n/a: starts the bound configurations
+StartIncludedBcds.1	StartServiceBcds	todo	module n/a: starts the bound configurations
+StartIncludedBcds.2	StartServiceBcds	todo	module n/a: starts the bound configurations
+StartIncludedBcds.3	StartServiceBcds	todo	module n/a: starts the bound configurations

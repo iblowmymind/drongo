@@ -1,0 +1,42 @@
+# function	copies	status	note
+GenesisUtilWinImpl.getnetworkid	sds14,sds12~	todo	module n/a: GlobalView form window for GenesisUtilImpl (Drongo: the Manager's genesis page); CheckGenesis = CH genesis lookup
+GenesisUtilWinImpl.setnetworkid	sds14,sds12~	todo	module n/a: GlobalView form window for GenesisUtilImpl (Drongo: the Manager's genesis page); CheckGenesis = CH genesis lookup
+GenesisUtilWinImpl.activateinr	sds14,sds12~	todo	module n/a: GlobalView form window for GenesisUtilImpl (Drongo: the Manager's genesis page); CheckGenesis = CH genesis lookup
+GenesisUtilWinImpl.str_to_bin	sds14,sds12~	todo	module n/a: GlobalView form window for GenesisUtilImpl (Drongo: the Manager's genesis page); CheckGenesis = CH genesis lookup
+GenesisUtilWinImpl.hex_digit	sds14,sds12~	todo	module n/a: GlobalView form window for GenesisUtilImpl (Drongo: the Manager's genesis page); CheckGenesis = CH genesis lookup
+GenesisUtilWinImpl.hex_val	sds14,sds12~	todo	module n/a: GlobalView form window for GenesisUtilImpl (Drongo: the Manager's genesis page); CheckGenesis = CH genesis lookup
+GenesisUtilWinImpl.a2i	sds14	todo	module n/a: GlobalView form window for GenesisUtilImpl (Drongo: the Manager's genesis page); CheckGenesis = CH genesis lookup
+GenesisUtilWinImpl.GenesisUtilWinImpl	sds14,sds12~	todo	module n/a: GlobalView form window for GenesisUtilImpl (Drongo: the Manager's genesis page); CheckGenesis = CH genesis lookup
+GenesisUtilWinImpl.MakeShell	sds14,sds12~	todo	module n/a: GlobalView form window for GenesisUtilImpl (Drongo: the Manager's genesis page); CheckGenesis = CH genesis lookup
+GenesisUtilWinImpl.Transition	sds14,sds12~	todo	module n/a: GlobalView form window for GenesisUtilImpl (Drongo: the Manager's genesis page); CheckGenesis = CH genesis lookup
+GenesisUtilWinImpl.DestroyContext	sds14,sds12~	todo	module n/a: GlobalView form window for GenesisUtilImpl (Drongo: the Manager's genesis page); CheckGenesis = CH genesis lookup
+GenesisUtilWinImpl.MakeItems	sds14	todo	module n/a: GlobalView form window for GenesisUtilImpl (Drongo: the Manager's genesis page); CheckGenesis = CH genesis lookup
+GenesisUtilWinImpl.DoLayout	sds14	todo	module n/a: GlobalView form window for GenesisUtilImpl (Drongo: the Manager's genesis page); CheckGenesis = CH genesis lookup
+GenesisUtilWinImpl.DoApply	sds14,sds12~	todo	module n/a: GlobalView form window for GenesisUtilImpl (Drongo: the Manager's genesis page); CheckGenesis = CH genesis lookup
+GenesisUtilWinImpl.CheckGenesis	sds14,sds12~	todo	module n/a: GlobalView form window for GenesisUtilImpl (Drongo: the Manager's genesis page); CheckGenesis = CH genesis lookup
+GenesisUtilWinImpl.ApplyAnyChanges	sds14,sds12~	todo	module n/a: GlobalView form window for GenesisUtilImpl (Drongo: the Manager's genesis page); CheckGenesis = CH genesis lookup
+GenesisUtilWinImpl.SetReadOnly	sds14	todo	module n/a: GlobalView form window for GenesisUtilImpl (Drongo: the Manager's genesis page); CheckGenesis = CH genesis lookup
+GenesisUtilWinImpl.Init	sds14,sds12~	todo	module n/a: GlobalView form window for GenesisUtilImpl (Drongo: the Manager's genesis page); CheckGenesis = CH genesis lookup
+GenesisUtilImpl.GenesisUtilImpl	sds14	todo	module checked: Apply's checks and order (genesis_checks_as_the_network_initialization_utility_does_and_in_its_order); CH database size not asked
+GenesisUtilImpl.UnformatNetworkNumber	sds14,sds12~	todo	module checked: Apply's checks and order (genesis_checks_as_the_network_initialization_utility_does_and_in_its_order); CH database size not asked
+GenesisUtilImpl.Apply	sds14,sds12~	todo	module checked: Apply's checks and order (genesis_checks_as_the_network_initialization_utility_does_and_in_its_order); CH database size not asked
+GenesisUtilImpl.Cleanup	sds14,sds12~	todo	module checked: Apply's checks and order (genesis_checks_as_the_network_initialization_utility_does_and_in_its_order); CH database size not asked
+GenesisUtilImpl.ParseDomainName	sds14,sds12~	todo	module checked: Apply's checks and order (genesis_checks_as_the_network_initialization_utility_does_and_in_its_order); CH database size not asked
+GenesisUtilImpl.StartCHDatabase	sds14,sds12~	todo	module checked: Apply's checks and order (genesis_checks_as_the_network_initialization_utility_does_and_in_its_order); CH database size not asked
+GenesisUtilImpl.StartProc	sds14,sds12~	todo	module checked: Apply's checks and order (genesis_checks_as_the_network_initialization_utility_does_and_in_its_order); CH database size not asked
+GenesisUtilImpl.AddDomain	sds14,sds12~	todo	module checked: Apply's checks and order (genesis_checks_as_the_network_initialization_utility_does_and_in_its_order); CH database size not asked
+GenesisUtilImpl.DoAddDomain	sds14,sds12~	todo	module checked: Apply's checks and order (genesis_checks_as_the_network_initialization_utility_does_and_in_its_order); CH database size not asked
+GenesisUtilImpl.AddOrgAndDomainToDatabase	sds14	todo	module checked: Apply's checks and order (genesis_checks_as_the_network_initialization_utility_does_and_in_its_order); CH database size not asked
+GenesisUtilImpl.FlushOrg	sds14,sds12~	todo	module checked: Apply's checks and order (genesis_checks_as_the_network_initialization_utility_does_and_in_its_order); CH database size not asked
+GenesisUtilImpl.AddAdminAccess	sds14,sds12~	todo	module checked: Apply's checks and order (genesis_checks_as_the_network_initialization_utility_does_and_in_its_order); CH database size not asked
+GenesisUtilImpl.AddUser	sds14,sds12~	todo	module checked: Apply's checks and order (genesis_checks_as_the_network_initialization_utility_does_and_in_its_order); CH database size not asked
+GenesisUtilImpl.CHAdminSignalHandler	sds14,sds12~	todo	module checked: Apply's checks and order (genesis_checks_as_the_network_initialization_utility_does_and_in_its_order); CH database size not asked
+GenesisUtilMessagesFileImpl.GenesisUtilMessagesFileImpl	sds14,sds12~	todo	module n/a: loads the external messages file (texts not on the CD)
+GenesisUtilMessagesFileImpl.GetGUMessageHandle	sds14,sds12	todo	module n/a: loads the external messages file (texts not on the CD)
+GenesisUtilMessagesFileImpl.Init	sds14,sds12~	todo	module n/a: loads the external messages file (texts not on the CD)
+GenesisUtilWinImpl.a2i@sds12	sds12	todo	module n/a: GlobalView form window for GenesisUtilImpl (Drongo: the Manager's genesis page); CheckGenesis = CH genesis lookup
+GenesisUtilWinImpl.MakeItems@sds12	sds12	todo	module n/a: GlobalView form window for GenesisUtilImpl (Drongo: the Manager's genesis page); CheckGenesis = CH genesis lookup
+GenesisUtilWinImpl.DoLayout@sds12	sds12	todo	module n/a: GlobalView form window for GenesisUtilImpl (Drongo: the Manager's genesis page); CheckGenesis = CH genesis lookup
+GenesisUtilWinImpl.SetReadOnly@sds12	sds12	todo	module n/a: GlobalView form window for GenesisUtilImpl (Drongo: the Manager's genesis page); CheckGenesis = CH genesis lookup
+GenesisUtilImpl.GenesisUtilImpl@sds12	sds12	todo	module checked: Apply's checks and order (genesis_checks_as_the_network_initialization_utility_does_and_in_its_order); CH database size not asked
+GenesisUtilImpl.AddOrgAndDomainToDatabase@sds12	sds12	todo	module checked: Apply's checks and order (genesis_checks_as_the_network_initialization_utility_does_and_in_its_order); CH database size not asked

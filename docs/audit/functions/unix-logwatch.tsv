@@ -1,0 +1,284 @@
+# function	copies	status	note
+_init	p32.v1,p2552.v1	todo	
+_fini	p32.v1,p2552.v1	todo	
+_start	p32.v1,p2552.v1	todo	
+BDTread_LogWatch1_CharsCallBackResults	p32.v1	todo	
+__cg89_used	p32.v1	todo	
+BDTread_LogWatch1_CheckMyAddrResults	p32.v1	todo	
+BDTread_LogWatch1_StartWatcherResults	p32.v1	todo	
+BDTread_LogWatch1_CheckLoggingResults	p32.v1	todo	
+BDTread_LogWatch1_SetLoggingResults	p32.v1	todo	
+BDTwrite_LogWatch1_CharsCallBackResults	p32.v1	todo	
+BDTwrite_LogWatch1_CheckMyAddrResults	p32.v1	todo	
+BDTwrite_LogWatch1_StartWatcherResults	p32.v1	todo	
+BDTwrite_LogWatch1_CheckLoggingResults	p32.v1	todo	
+BDTwrite_LogWatch1_SetLoggingResults	p32.v1	todo	
+LogWatch1_CharsCallBack_Server	p32.v1	todo	
+LogWatch1_CheckMyAddr_Server	p32.v1	todo	
+LogWatch1_StartWatcher_Server	p32.v1	todo	
+LogWatch1_StopWatcher_Server	p32.v1	todo	
+LogWatch1_CheckLogging_Server	p32.v1	todo	
+LogWatch1_SetLogging_Server	p32.v1	todo	
+Process_LogWatch1_Errors	p32.v1	todo	
+server_LogWatch1_establish_another	p32.v1	todo	
+LogWatch1_Server	p32.v1	todo	
+externalize_LogWatch1_CharsCallBackResults	p32.v1	todo	
+externalize_LogWatch1_CheckMyAddrResults	p32.v1	todo	
+externalize_LogWatch1_StartWatcherResults	p32.v1	todo	
+externalize_LogWatch1_CheckLoggingResults	p32.v1	todo	
+externalize_LogWatch1_SetLoggingResults	p32.v1	todo	
+internalize_LogWatch1_CharsCallBackResults	p32.v1	todo	
+internalize_LogWatch1_CheckMyAddrResults	p32.v1	todo	
+internalize_LogWatch1_StartWatcherResults	p32.v1	todo	
+internalize_LogWatch1_CheckLoggingResults	p32.v1	todo	
+internalize_LogWatch1_SetLoggingResults	p32.v1	todo	
+LogWatch1_CharsCallBack	p32.v1	todo	
+LogWatch1_CheckMyAddr	p32.v1	todo	
+LogWatch1_StartWatcher	p32.v1	todo	
+LogWatch1_StopWatcher	p32.v1	todo	
+LogWatch1_CheckLogging	p32.v1	todo	
+LogWatch1_SetLogging	p32.v1	todo	
+SvsLogWatch1_PostEntry	p32.v1	todo	
+SvsLogWatch1_StartWatcher	p32.v1	todo	
+SvsLogWatch1_StopWatcher	p32.v1	todo	
+SvsLogWatch1_CheckLogging	p32.v1	todo	
+SvsLogWatch1_SetLogging	p32.v1	todo	
+SvsLogWatch1_ChangeLogSize	p32.v1	todo	
+externalize_SvsLogWatch1_PostEntryResults	p32.v1	todo	
+externalize_SvsLogWatch1_StartWatcherResults	p32.v1	todo	
+externalize_SvsLogWatch1_T_r2501_1_6	p32.v1	todo	
+externalize_SvsLogWatch1_T_r2501_1_7	p32.v1	todo	
+externalize_SvsLogWatch1_NetworkAddress	p32.v1	todo	
+externalize_SvsLogWatch1_CheckLoggingResults	p32.v1	todo	
+externalize_SvsLogWatch1_SetLoggingResults	p32.v1	todo	
+externalize_SvsLogWatch1_ChangeLogSizeResults	p32.v1	todo	
+internalize_SvsLogWatch1_PostEntryResults	p32.v1	todo	
+internalize_SvsLogWatch1_StartWatcherResults	p32.v1	todo	
+internalize_SvsLogWatch1_T_r2501_1_6	p32.v1	todo	
+internalize_SvsLogWatch1_T_r2501_1_7	p32.v1	todo	
+internalize_SvsLogWatch1_NetworkAddress	p32.v1	todo	
+internalize_SvsLogWatch1_CheckLoggingResults	p32.v1	todo	
+internalize_SvsLogWatch1_SetLoggingResults	p32.v1	todo	
+internalize_SvsLogWatch1_ChangeLogSizeResults	p32.v1	todo	
+GetLogName	p32.v1	todo	
+AddMonitorObj	p32.v1	todo	
+DelMonitorObj	p32.v1	todo	
+CheckAddr	p32.v1	todo	
+AddrEqual	p32.v1	todo	
+FmtLocalAddrStr	p32.v1	todo	
+AddrToStr	p32.v1	todo	
+GetRemoteAddrStr	p32.v1	todo	
+setsig	p32.v1	todo	
+catchsigs	p32.v1	todo	
+sigcleanup	p32.v1	todo	
+LogAvailable	p32.v1	todo	
+OpenLog	p32.v1	todo	
+SendEntry	p32.v1	todo	
+SendEntries	p32.v1	todo	
+UnixLogWatcher	p32.v1	todo	
+LogWatch1_CharsCallBack_Stub	p32.v1	todo	
+LogWatch1_CheckMyAddr_Stub	p32.v1	todo	
+ForkUnixLogWatcher	p32.v1	todo	
+LogWatch1_StartWatcher_Stub	p32.v1	todo	
+LogWatch1_StopWatcher_Stub	p32.v1	todo	
+LogWatch1_CheckLogging_Stub	p32.v1	todo	
+LogWatch1_SetLogging_Stub	p32.v1	todo	
+main	p32.v1	todo	
+init_table	p32.v1	todo	
+my_malloc	p32.v1	todo	
+my_calloc	p32.v1	todo	
+alloc_bug	p32.v1	todo	
+my_free	p32.v1	todo	
+my_realloc	p32.v1	todo	
+my_alloc_stats	p32.v1	todo	
+my_alloc_print	p32.v1	todo	
+debug_message	p32.v1	todo	
+console_message	p32.v1	todo	was n/a: debug and console printing
+bdt_error	p32.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+our_bdt_read_init	p32.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+our_bdt_read_end	p32.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+our_bdt_read_abort	p32.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+our_cour_bdt_read	p32.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+our_bdt_read_fill_buffer	p32.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+BDTread_Boolean	p32.v1	todo	
+BDTread_Cardinal	p32.v1	todo	
+BDTread_LongCardinal	p32.v1	todo	
+BDTread_Raw	p32.v1	todo	
+BDTread_LongRaw	p32.v1	todo	
+BDTread_Unspecified	p32.v1	todo	
+BDTread_LongUnspecified	p32.v1	todo	
+BDTread_Integer	p32.v1	todo	
+BDTread_LongInteger	p32.v1	todo	
+BDTread_enumeration	p32.v1	todo	
+BDTread_long_enumeration	p32.v1	todo	
+BDTread_char	p32.v1	todo	
+BDTread_String	p32.v1	todo	
+BDTread_SequenceOfUnspecified	p32.v1	todo	
+our_bdt_write_init	p32.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+our_bdt_write_end	p32.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+our_bdt_write_abort	p32.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+our_cour_bdt_write	p32.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+our_bdt_write_flush_buffer	p32.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+BDTwrite_char	p32.v1	todo	
+BDTwrite_Boolean	p32.v1	todo	
+BDTwrite_Cardinal	p32.v1	todo	
+BDTwrite_LongCardinal	p32.v1	todo	
+BDTwrite_Raw	p32.v1	todo	
+BDTwrite_LongRaw	p32.v1	todo	
+BDTwrite_Unspecified	p32.v1	todo	
+BDTwrite_LongUnspecified	p32.v1	todo	
+BDTwrite_Integer	p32.v1	todo	
+BDTwrite_LongInteger	p32.v1	todo	
+BDTwrite_enumeration	p32.v1	todo	
+BDTwrite_long_enumeration	p32.v1	todo	
+BDTwrite_String	p32.v1	todo	
+BDTwrite_SequenceOfUnspecified	p32.v1	todo	
+cour_addr_req	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_bdt_finish	p32.v1,p2552.v1~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_bdt_fork	p32.v1,p2552.v1~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_begin_passthru	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_begin_passthru_when_idle	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_client_request	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_close_conn	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_del_value	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_end_passthru	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_sigchld_wait	p32.v1	todo	
+cour_enter_service	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_establish_conn	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_establish_service	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_get_ret	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_get_value	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_handoff_fork	p32.v1,p2552.v1~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_special_handoff_fork	p32.v1,p2552.v1~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_iestablish_service	p32.v1,p2552.v1	todo	
+cour_open_fd	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_poll_service	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_quit_service	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_raise_system_error	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_register_helper	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_rem_addr_req	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_reset_uid	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_retrieve_item	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_send_call	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_send_call_get_ret	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_send_noproc_return	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_send_return	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_server_countdown	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_set_value	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_timer	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_unblock_stream	p32.v1,p2552.v1	todo	
+open_til_equal	p32.v1,p2552.v1	todo	
+read_msg	p32.v1	todo	
+write_msg	p32.v1,p2552.v1	todo	
+RejectErrorToString	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_raise	p32.v1,p2552.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+Allocate	p32.v1,p2552.v1	todo	was n/a: memory allocator and garbage collector
+Deallocate	p32.v1,p2552.v1	todo	was n/a: memory allocator and garbage collector
+sizeof_String	p32.v1,p2552.v1	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_String	p32.v1,p2552.v1	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_String	p32.v1,p2552.v1	todo	
+internalize_String	p32.v1,p2552.v1	todo	
+sizeof_enumeration	p32.v1,p2552.v1	glue	generated by the Courier compiler: frees or measures a value in memory
+sizeof_long_enumeration	p32.v1,p2552.v1	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_enumeration	p32.v1,p2552.v1	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_long_enumeration	p32.v1,p2552.v1	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_enumeration	p32.v1,p2552.v1	todo	
+externalize_long_enumeration	p32.v1,p2552.v1	todo	
+internalize_enumeration	p32.v1,p2552.v1	todo	
+internalize_long_enumeration	p32.v1,p2552.v1	todo	
+clear_SequenceOfUnspecified	p32.v1,p2552.v1	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_SequenceOfUnspecified	p32.v1,p2552.v1	todo	
+internalize_SequenceOfUnspecified	p32.v1,p2552.v1	todo	
+cour_set_disconnect_timeout	p32.v1	todo	
+find_address	p32.v1	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+find_dest_relative_netid	p32.v1	todo	
+find_my_hostid	p32.v1	todo	
+get_delay_to_net	p32.v1	todo	
+get_registered_services	p32.v1	todo	
+hex_digit	p32.v1	todo	
+hex_val	p32.v1	glue	C library and string helpers
+nd_get	p32.v1	todo	
+nd_set	p32.v1	todo	
+set_sst	p32.v1	todo	
+str_to_bin	p32.v1	glue	C library and string helpers
+wait_for_attention	p32.v1	todo	
+xr_nd_get	p32.v1	todo	
+display_nd_vars	p32.v1	todo	
+cour_remote_address_req	p32.v1	todo	
+cour_local_address_req	p32.v1	todo	
+local_address_req	p32.v1	todo	
+print_hex	p32.v1	todo	
+buffered_hex_dump	p32.v1	todo	
+clear_Authentication1_Credentials	p32.v1	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Authentication1_Credentials	p32.v1	todo	
+externalize_Authentication1_CallErrorArgs	p32.v1	todo	
+externalize_Authentication1_AuthenticationErrorArgs	p32.v1	todo	
+internalize_Authentication1_Credentials	p32.v1	todo	
+internalize_Authentication1_CallErrorArgs	p32.v1	todo	
+internalize_Authentication1_AuthenticationErrorArgs	p32.v1	todo	
+sizeof_Authentication1_Credentials	p32.v1	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Authentication2_GetStrongCredentialsResults	p32.v1	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Authentication2_Credentials	p32.v1	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Authentication2_CredentialsPackage	p32.v1	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Authentication2_StrongCredentials	p32.v1	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Authentication2_GetStrongCredentialsResults	p32.v1	todo	
+externalize_Authentication2_Credentials	p32.v1	todo	
+externalize_Authentication2_Key	p32.v1	todo	
+externalize_Authentication2_Block	p32.v1	todo	
+externalize_Authentication2_CheckSimpleCredentialsResults	p32.v1	todo	
+externalize_Authentication2_CredentialsPackage	p32.v1	todo	
+externalize_Authentication2_StrongCredentials	p32.v1	todo	
+externalize_Authentication2_StrongVerifier	p32.v1	todo	
+externalize_Authentication2_AuthenticationErrorArgs	p32.v1	todo	
+externalize_Authentication2_CallErrorArgs	p32.v1	todo	
+internalize_Authentication2_GetStrongCredentialsResults	p32.v1	todo	
+internalize_Authentication2_Credentials	p32.v1	todo	
+internalize_Authentication2_Key	p32.v1	todo	
+internalize_Authentication2_Block	p32.v1	todo	
+internalize_Authentication2_CheckSimpleCredentialsResults	p32.v1	todo	
+internalize_Authentication2_CredentialsPackage	p32.v1	todo	
+internalize_Authentication2_StrongCredentials	p32.v1	todo	
+internalize_Authentication2_StrongVerifier	p32.v1	todo	
+internalize_Authentication2_AuthenticationErrorArgs	p32.v1	todo	
+internalize_Authentication2_CallErrorArgs	p32.v1	todo	
+sizeof_Authentication2_GetStrongCredentialsResults	p32.v1	glue	generated by the Courier compiler: frees or measures a value in memory
+sizeof_Authentication2_Credentials	p32.v1	glue	generated by the Courier compiler: frees or measures a value in memory
+sizeof_Authentication2_CredentialsPackage	p32.v1	glue	generated by the Courier compiler: frees or measures a value in memory
+sizeof_Authentication2_StrongCredentials	p32.v1	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse0_Name	p32.v1	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse0_Name	p32.v1	todo	
+externalize_Clearinghouse0_T_r2_0_1	p32.v1	todo	
+externalize_Clearinghouse0_T_r2_0_2	p32.v1	todo	
+externalize_Clearinghouse0_NetworkAddress	p32.v1	todo	
+internalize_Clearinghouse0_Name	p32.v1	todo	
+internalize_Clearinghouse0_T_r2_0_1	p32.v1	todo	
+internalize_Clearinghouse0_T_r2_0_2	p32.v1	todo	
+internalize_Clearinghouse0_NetworkAddress	p32.v1	todo	
+sizeof_Clearinghouse0_Name	p32.v1	glue	generated by the Courier compiler: frees or measures a value in memory
+Send2Msg1_SendMessage_Stub	p2552.v1	todo	
+__cg89_used@p2552.v1	p2552.v1	todo	
+Send2Msg1_SendTextMessage_Stub	p2552.v1	todo	
+SendMsgRegistry	p2552.v1	todo	
+SendMsgPurge	p2552.v1	todo	
+addreg	p2552.v1	todo	
+delreg	p2552.v1	todo	
+findreg	p2552.v1	todo	
+sndmsgout	p2552.v1	todo	
+KillMe	p2552.v1	todo	
+SetKill	p2552.v1	todo	
+main@p2552.v1	p2552.v1	todo	
+Send2Msg1_SendMessage_Server	p2552.v1	todo	
+Send2Msg1_SendTextMessage_Server	p2552.v1	todo	
+Process_Send2Msg1_Errors	p2552.v1	todo	
+server_Send2Msg1_establish_another	p2552.v1	todo	
+Send2Msg1_Server	p2552.v1	todo	
+SendMsgRegister	p2552.v1	todo	
+createmsgq	p2552.v1	todo	
+deletemsgq	p2552.v1	todo	
+xnsaddr	p2552.v1	todo	
+getsvraddr	p2552.v1	todo	
+externalize_Send2Msg1_SendMessageResults	p2552.v1	todo	
+externalize_Send2Msg1_SendTextMessageResults	p2552.v1	todo	
+internalize_Send2Msg1_SendMessageResults	p2552.v1	todo	
+internalize_Send2Msg1_SendTextMessageResults	p2552.v1	todo	
+read_msg@p2552.v1	p2552.v1	todo	

@@ -1,0 +1,101 @@
+# function	copies	status	note
+FloppyImplPublicA.0	ServicesBaseConfig	todo	module read: Pilot Floppy interface (open, files, leaders, version 0x32CB records); Drongo reads files from an image, never writes or formats
+FloppyImplPublicA.12	ServicesBaseConfig	todo	module read: Pilot Floppy interface (open, files, leaders, version 0x32CB records); Drongo reads files from an image, never writes or formats
+FloppyImplPublicA.32	ServicesBaseConfig	todo	module read: Pilot Floppy interface (open, files, leaders, version 0x32CB records); Drongo reads files from an image, never writes or formats
+FloppyImplPublicA.5	ServicesBaseConfig	todo	module read: Pilot Floppy interface (open, files, leaders, version 0x32CB records); Drongo reads files from an image, never writes or formats
+FloppyImplPublicA.10	ServicesBaseConfig	todo	module read: Pilot Floppy interface (open, files, leaders, version 0x32CB records); Drongo reads files from an image, never writes or formats
+FloppyImplPublicA.36	ServicesBaseConfig	todo	module read: Pilot Floppy interface (open, files, leaders, version 0x32CB records); Drongo reads files from an image, never writes or formats
+FloppyImplPublicA.7	ServicesBaseConfig	todo	module read: Pilot Floppy interface (open, files, leaders, version 0x32CB records); Drongo reads files from an image, never writes or formats
+FloppyImplPublicA.27	ServicesBaseConfig	todo	module read: Pilot Floppy interface (open, files, leaders, version 0x32CB records); Drongo reads files from an image, never writes or formats
+FloppyImplPublicA.9	ServicesBaseConfig	todo	module read: Pilot Floppy interface (open, files, leaders, version 0x32CB records); Drongo reads files from an image, never writes or formats
+FloppyImplPublicA.29	ServicesBaseConfig	todo	module read: Pilot Floppy interface (open, files, leaders, version 0x32CB records); Drongo reads files from an image, never writes or formats
+FloppyImplPublicA.11	ServicesBaseConfig	todo	module read: Pilot Floppy interface (open, files, leaders, version 0x32CB records); Drongo reads files from an image, never writes or formats
+FloppyImplPublicA.3	ServicesBaseConfig	todo	module read: Pilot Floppy interface (open, files, leaders, version 0x32CB records); Drongo reads files from an image, never writes or formats
+FloppyImplPublicA.2	ServicesBaseConfig	todo	module read: Pilot Floppy interface (open, files, leaders, version 0x32CB records); Drongo reads files from an image, never writes or formats
+FloppyImplPublicA.14	ServicesBaseConfig	todo	module read: Pilot Floppy interface (open, files, leaders, version 0x32CB records); Drongo reads files from an image, never writes or formats
+FloppyImplPublicA.34	ServicesBaseConfig	todo	module read: Pilot Floppy interface (open, files, leaders, version 0x32CB records); Drongo reads files from an image, never writes or formats
+FloppyImplPublicA.16	ServicesBaseConfig	todo	module read: Pilot Floppy interface (open, files, leaders, version 0x32CB records); Drongo reads files from an image, never writes or formats
+FloppyImplPublicA.31	ServicesBaseConfig	todo	module read: Pilot Floppy interface (open, files, leaders, version 0x32CB records); Drongo reads files from an image, never writes or formats
+FloppyImplPublicA.8	ServicesBaseConfig	todo	module read: Pilot Floppy interface (open, files, leaders, version 0x32CB records); Drongo reads files from an image, never writes or formats
+FloppyImplPublicA.19	ServicesBaseConfig	todo	module read: Pilot Floppy interface (open, files, leaders, version 0x32CB records); Drongo reads files from an image, never writes or formats
+FloppyImplPublicA.40	ServicesBaseConfig	todo	module read: Pilot Floppy interface (open, files, leaders, version 0x32CB records); Drongo reads files from an image, never writes or formats
+FloppyImplPublicA.21	ServicesBaseConfig	todo	module read: Pilot Floppy interface (open, files, leaders, version 0x32CB records); Drongo reads files from an image, never writes or formats
+FloppyImplPublicA.4	ServicesBaseConfig	todo	module read: Pilot Floppy interface (open, files, leaders, version 0x32CB records); Drongo reads files from an image, never writes or formats
+FloppyImplPublicA.13	ServicesBaseConfig	todo	module read: Pilot Floppy interface (open, files, leaders, version 0x32CB records); Drongo reads files from an image, never writes or formats
+FloppyImplPublicA.28	ServicesBaseConfig	todo	module read: Pilot Floppy interface (open, files, leaders, version 0x32CB records); Drongo reads files from an image, never writes or formats
+FloppyImplPublicA.15	ServicesBaseConfig	todo	module read: Pilot Floppy interface (open, files, leaders, version 0x32CB records); Drongo reads files from an image, never writes or formats
+FloppyImplPublicA.26	ServicesBaseConfig	todo	module read: Pilot Floppy interface (open, files, leaders, version 0x32CB records); Drongo reads files from an image, never writes or formats
+FloppyImplPublicA.6	ServicesBaseConfig	todo	module read: Pilot Floppy interface (open, files, leaders, version 0x32CB records); Drongo reads files from an image, never writes or formats
+FloppyImplPublicA.18	ServicesBaseConfig	todo	module read: Pilot Floppy interface (open, files, leaders, version 0x32CB records); Drongo reads files from an image, never writes or formats
+FloppyImplPublicA.38	ServicesBaseConfig	todo	module read: Pilot Floppy interface (open, files, leaders, version 0x32CB records); Drongo reads files from an image, never writes or formats
+FloppyImplPublicA.20	ServicesBaseConfig	todo	module read: Pilot Floppy interface (open, files, leaders, version 0x32CB records); Drongo reads files from an image, never writes or formats
+FloppyImplPublicA.30	ServicesBaseConfig	todo	module read: Pilot Floppy interface (open, files, leaders, version 0x32CB records); Drongo reads files from an image, never writes or formats
+FloppyImplPublicA.25	ServicesBaseConfig	todo	module read: Pilot Floppy interface (open, files, leaders, version 0x32CB records); Drongo reads files from an image, never writes or formats
+FloppyImplPublicA.22	ServicesBaseConfig	todo	module read: Pilot Floppy interface (open, files, leaders, version 0x32CB records); Drongo reads files from an image, never writes or formats
+FloppyImplPublicA.33	ServicesBaseConfig	todo	module read: Pilot Floppy interface (open, files, leaders, version 0x32CB records); Drongo reads files from an image, never writes or formats
+FloppyImplPublicA.24	ServicesBaseConfig	todo	module read: Pilot Floppy interface (open, files, leaders, version 0x32CB records); Drongo reads files from an image, never writes or formats
+FloppyImplPublicA.35	ServicesBaseConfig	todo	module read: Pilot Floppy interface (open, files, leaders, version 0x32CB records); Drongo reads files from an image, never writes or formats
+FloppyImplPublicA.17	ServicesBaseConfig	todo	module read: Pilot Floppy interface (open, files, leaders, version 0x32CB records); Drongo reads files from an image, never writes or formats
+FloppyImplPublicA.37	ServicesBaseConfig	todo	module read: Pilot Floppy interface (open, files, leaders, version 0x32CB records); Drongo reads files from an image, never writes or formats
+FloppyImplPublicA.23	ServicesBaseConfig	todo	module read: Pilot Floppy interface (open, files, leaders, version 0x32CB records); Drongo reads files from an image, never writes or formats
+FloppyImplPublicA.39	ServicesBaseConfig	todo	module read: Pilot Floppy interface (open, files, leaders, version 0x32CB records); Drongo reads files from an image, never writes or formats
+FloppyImplPublicA.1	ServicesBaseConfig	todo	module read: Pilot Floppy interface (open, files, leaders, version 0x32CB records); Drongo reads files from an image, never writes or formats
+FloppyImplPublicA.41	ServicesBaseConfig	todo	module read: Pilot Floppy interface (open, files, leaders, version 0x32CB records); Drongo reads files from an image, never writes or formats
+FloppyImplPublicB.0	ServicesBaseConfig	todo	module read: Pilot Floppy file read/write paths; Drongo only reads
+FloppyImplPublicB.4	ServicesBaseConfig	todo	module read: Pilot Floppy file read/write paths; Drongo only reads
+FloppyImplPublicB.5	ServicesBaseConfig	todo	module read: Pilot Floppy file read/write paths; Drongo only reads
+FloppyImplPublicB.2	ServicesBaseConfig	todo	module read: Pilot Floppy file read/write paths; Drongo only reads
+FloppyImplPublicB.1	ServicesBaseConfig	todo	module read: Pilot Floppy file read/write paths; Drongo only reads
+FloppyImplPublicB.6	ServicesBaseConfig	todo	module read: Pilot Floppy file read/write paths; Drongo only reads
+FloppyImplPublicB.7	ServicesBaseConfig	todo	module read: Pilot Floppy file read/write paths; Drongo only reads
+FloppyImplPublicB.8	ServicesBaseConfig	todo	module read: Pilot Floppy file read/write paths; Drongo only reads
+FloppyImplPublicB.3	ServicesBaseConfig	todo	module read: Pilot Floppy file read/write paths; Drongo only reads
+FloppyImplPublicC.0	ServicesBaseConfig	todo	module read: Pilot Floppy volume operations (format, marker pages 0xCCF3); not built, images are read-only
+FloppyImplPublicC.5	ServicesBaseConfig	todo	module read: Pilot Floppy volume operations (format, marker pages 0xCCF3); not built, images are read-only
+FloppyImplPublicC.12	ServicesBaseConfig	todo	module read: Pilot Floppy volume operations (format, marker pages 0xCCF3); not built, images are read-only
+FloppyImplPublicC.2	ServicesBaseConfig	todo	module read: Pilot Floppy volume operations (format, marker pages 0xCCF3); not built, images are read-only
+FloppyImplPublicC.8	ServicesBaseConfig	todo	module read: Pilot Floppy volume operations (format, marker pages 0xCCF3); not built, images are read-only
+FloppyImplPublicC.6	ServicesBaseConfig	todo	module read: Pilot Floppy volume operations (format, marker pages 0xCCF3); not built, images are read-only
+FloppyImplPublicC.1	ServicesBaseConfig	todo	module read: Pilot Floppy volume operations (format, marker pages 0xCCF3); not built, images are read-only
+FloppyImplPublicC.15	ServicesBaseConfig	todo	module read: Pilot Floppy volume operations (format, marker pages 0xCCF3); not built, images are read-only
+FloppyImplPublicC.10	ServicesBaseConfig	todo	module read: Pilot Floppy volume operations (format, marker pages 0xCCF3); not built, images are read-only
+FloppyImplPublicC.14	ServicesBaseConfig	todo	module read: Pilot Floppy volume operations (format, marker pages 0xCCF3); not built, images are read-only
+FloppyImplPublicC.3	ServicesBaseConfig	todo	module read: Pilot Floppy volume operations (format, marker pages 0xCCF3); not built, images are read-only
+FloppyImplPublicC.13	ServicesBaseConfig	todo	module read: Pilot Floppy volume operations (format, marker pages 0xCCF3); not built, images are read-only
+FloppyImplPublicC.11	ServicesBaseConfig	todo	module read: Pilot Floppy volume operations (format, marker pages 0xCCF3); not built, images are read-only
+FloppyImplPublicC.9	ServicesBaseConfig	todo	module read: Pilot Floppy volume operations (format, marker pages 0xCCF3); not built, images are read-only
+FloppyImplPublicC.4	ServicesBaseConfig	todo	module read: Pilot Floppy volume operations (format, marker pages 0xCCF3); not built, images are read-only
+FloppyImplPublicC.7	ServicesBaseConfig	todo	module read: Pilot Floppy volume operations (format, marker pages 0xCCF3); not built, images are read-only
+FloppyImplPublicD.0	ServicesBaseConfig	todo	module read: Pilot Floppy file list maintenance; not built, images are read-only
+FloppyImplPublicD.3	ServicesBaseConfig	todo	module read: Pilot Floppy file list maintenance; not built, images are read-only
+FloppyImplPublicD.4	ServicesBaseConfig	todo	module read: Pilot Floppy file list maintenance; not built, images are read-only
+FloppyImplPublicD.5	ServicesBaseConfig	todo	module read: Pilot Floppy file list maintenance; not built, images are read-only
+FloppyImplPublicD.8	ServicesBaseConfig	todo	module read: Pilot Floppy file list maintenance; not built, images are read-only
+FloppyImplPublicD.7	ServicesBaseConfig	todo	module read: Pilot Floppy file list maintenance; not built, images are read-only
+FloppyImplPublicD.6	ServicesBaseConfig	todo	module read: Pilot Floppy file list maintenance; not built, images are read-only
+FloppyImplPublicD.1	ServicesBaseConfig	todo	module read: Pilot Floppy file list maintenance; not built, images are read-only
+FloppyImplPublicD.2	ServicesBaseConfig	todo	module read: Pilot Floppy file list maintenance; not built, images are read-only
+FloppyImplPrivate.0	ServicesBaseConfig	todo	module read: Pilot floppy driver internals (channel, space, bad pages); Drongo reads images only, with the same sector-nine (0xC30C) and file-list (0xB2CB) seals
+FloppyImplPrivate.5	ServicesBaseConfig	todo	module read: Pilot floppy driver internals (channel, space, bad pages); Drongo reads images only, with the same sector-nine (0xC30C) and file-list (0xB2CB) seals
+FloppyImplPrivate.20	ServicesBaseConfig	todo	module read: Pilot floppy driver internals (channel, space, bad pages); Drongo reads images only, with the same sector-nine (0xC30C) and file-list (0xB2CB) seals
+FloppyImplPrivate.15	ServicesBaseConfig	todo	module read: Pilot floppy driver internals (channel, space, bad pages); Drongo reads images only, with the same sector-nine (0xC30C) and file-list (0xB2CB) seals
+FloppyImplPrivate.22	ServicesBaseConfig	todo	module read: Pilot floppy driver internals (channel, space, bad pages); Drongo reads images only, with the same sector-nine (0xC30C) and file-list (0xB2CB) seals
+FloppyImplPrivate.23	ServicesBaseConfig	todo	module read: Pilot floppy driver internals (channel, space, bad pages); Drongo reads images only, with the same sector-nine (0xC30C) and file-list (0xB2CB) seals
+FloppyImplPrivate.6	ServicesBaseConfig	todo	module read: Pilot floppy driver internals (channel, space, bad pages); Drongo reads images only, with the same sector-nine (0xC30C) and file-list (0xB2CB) seals
+FloppyImplPrivate.8	ServicesBaseConfig	todo	module read: Pilot floppy driver internals (channel, space, bad pages); Drongo reads images only, with the same sector-nine (0xC30C) and file-list (0xB2CB) seals
+FloppyImplPrivate.11	ServicesBaseConfig	todo	module read: Pilot floppy driver internals (channel, space, bad pages); Drongo reads images only, with the same sector-nine (0xC30C) and file-list (0xB2CB) seals
+FloppyImplPrivate.4	ServicesBaseConfig	todo	module read: Pilot floppy driver internals (channel, space, bad pages); Drongo reads images only, with the same sector-nine (0xC30C) and file-list (0xB2CB) seals
+FloppyImplPrivate.16	ServicesBaseConfig	todo	module read: Pilot floppy driver internals (channel, space, bad pages); Drongo reads images only, with the same sector-nine (0xC30C) and file-list (0xB2CB) seals
+FloppyImplPrivate.10	ServicesBaseConfig	todo	module read: Pilot floppy driver internals (channel, space, bad pages); Drongo reads images only, with the same sector-nine (0xC30C) and file-list (0xB2CB) seals
+FloppyImplPrivate.13	ServicesBaseConfig	todo	module read: Pilot floppy driver internals (channel, space, bad pages); Drongo reads images only, with the same sector-nine (0xC30C) and file-list (0xB2CB) seals
+FloppyImplPrivate.14	ServicesBaseConfig	todo	module read: Pilot floppy driver internals (channel, space, bad pages); Drongo reads images only, with the same sector-nine (0xC30C) and file-list (0xB2CB) seals
+FloppyImplPrivate.3	ServicesBaseConfig	todo	module read: Pilot floppy driver internals (channel, space, bad pages); Drongo reads images only, with the same sector-nine (0xC30C) and file-list (0xB2CB) seals
+FloppyImplPrivate.21	ServicesBaseConfig	todo	module read: Pilot floppy driver internals (channel, space, bad pages); Drongo reads images only, with the same sector-nine (0xC30C) and file-list (0xB2CB) seals
+FloppyImplPrivate.12	ServicesBaseConfig	todo	module read: Pilot floppy driver internals (channel, space, bad pages); Drongo reads images only, with the same sector-nine (0xC30C) and file-list (0xB2CB) seals
+FloppyImplPrivate.17	ServicesBaseConfig	todo	module read: Pilot floppy driver internals (channel, space, bad pages); Drongo reads images only, with the same sector-nine (0xC30C) and file-list (0xB2CB) seals
+FloppyImplPrivate.18	ServicesBaseConfig	todo	module read: Pilot floppy driver internals (channel, space, bad pages); Drongo reads images only, with the same sector-nine (0xC30C) and file-list (0xB2CB) seals
+FloppyImplPrivate.19	ServicesBaseConfig	todo	module read: Pilot floppy driver internals (channel, space, bad pages); Drongo reads images only, with the same sector-nine (0xC30C) and file-list (0xB2CB) seals
+FloppyImplPrivate.1	ServicesBaseConfig	todo	module read: Pilot floppy driver internals (channel, space, bad pages); Drongo reads images only, with the same sector-nine (0xC30C) and file-list (0xB2CB) seals
+FloppyImplPrivate.7	ServicesBaseConfig	todo	module read: Pilot floppy driver internals (channel, space, bad pages); Drongo reads images only, with the same sector-nine (0xC30C) and file-list (0xB2CB) seals
+FloppyImplPrivate.2	ServicesBaseConfig	todo	module read: Pilot floppy driver internals (channel, space, bad pages); Drongo reads images only, with the same sector-nine (0xC30C) and file-list (0xB2CB) seals
+FloppyImplPrivate.9	ServicesBaseConfig	todo	module read: Pilot floppy driver internals (channel, space, bad pages); Drongo reads images only, with the same sector-nine (0xC30C) and file-list (0xB2CB) seals

@@ -1,0 +1,55 @@
+# function	copies	status	note
+_start	xnstime	todo	
+__cg89_used	xnstime	todo	
+main	xnstime	todo	
+BroadcastForTime	xnstime	todo	
+ReceiveTimeResponse	xnstime	todo	
+unix_to_xnstime	xnstime,sds12:xnstime.svr~,sds12:xnstime.ws~	todo	was n/a: host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)
+xns_to_unixtime	xnstime,sds12:xnstime.svr~,sds12:xnstime.ws~	todo	was n/a: host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)
+set_filedate_from_xns	xnstime,sds12:xnstime.svr~,sds12:xnstime.ws~	todo	was n/a: host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)
+xns_ctime	xnstime,sds12:xnstime.svr~,sds12:xnstime.ws~	todo	was n/a: host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)
+t_bind	xnstime	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+t_close	xnstime	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+t_error	xnstime	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+t_look	xnstime	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+t_open	xnstime	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+t_rcvudata	xnstime	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+t_rcvuderr	xnstime	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+t_sndudata	xnstime	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+_t_checkfd	xnstime	todo	
+_t_aligned_copy	xnstime,sds12:xnstime.svr~,sds12:xnstime.ws~	todo	
+_t_max	xnstime,sds12:xnstime.svr~,sds12:xnstime.ws~	todo	
+_t_putback	xnstime,sds12:xnstime.svr~,sds12:xnstime.ws~	todo	
+_t_is_event	xnstime	todo	
+_t_is_ok	xnstime	todo	
+_t_do_ioctl	xnstime	todo	
+_t_alloc_bufs	xnstime	todo	
+_t_setsize	xnstime	todo	
+_null_tiptr	xnstime	todo	
+_t_restore_state	xnstime	todo	
+_t_blocksigpoll	xnstime	todo	
+_fini	xnstime	todo	
+_init	xnstime	todo	
+main@sds12:xnstime.svr	sds12:xnstime.svr,sds12:xnstime.ws	todo	
+BroadcastForTime@sds12:xnstime.svr	sds12:xnstime.svr	todo	
+ReceiveTimeResponse@sds12:xnstime.svr	sds12:xnstime.svr	todo	
+t_bind@sds12:xnstime.svr	sds12:xnstime.svr,sds12:xnstime.ws	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+t_error@sds12:xnstime.svr	sds12:xnstime.svr,sds12:xnstime.ws	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+t_close@sds12:xnstime.svr	sds12:xnstime.svr,sds12:xnstime.ws	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+t_look@sds12:xnstime.svr	sds12:xnstime.svr,sds12:xnstime.ws~	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+t_rcvudata@sds12:xnstime.svr	sds12:xnstime.svr,sds12:xnstime.ws	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+t_rcvuderr@sds12:xnstime.svr	sds12:xnstime.svr,sds12:xnstime.ws	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+t_sndudata@sds12:xnstime.svr	sds12:xnstime.svr,sds12:xnstime.ws	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+t_open@sds12:xnstime.svr	sds12:xnstime.svr,sds12:xnstime.ws	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+_t_checkfd@sds12:xnstime.svr	sds12:xnstime.svr,sds12:xnstime.ws	todo	
+data.o	sds12:xnstime.svr,sds12:xnstime.ws	todo	
+errlst.o	sds12:xnstime.svr,sds12:xnstime.ws	todo	
+utility.o	sds12:xnstime.svr,sds12:xnstime.ws	todo	
+_t_is_event@sds12:xnstime.svr	sds12:xnstime.svr,sds12:xnstime.ws	todo	
+_t_is_ok@sds12:xnstime.svr	sds12:xnstime.svr,sds12:xnstime.ws	todo	
+_t_do_ioctl@sds12:xnstime.svr	sds12:xnstime.svr,sds12:xnstime.ws	todo	
+_t_alloc_bufs@sds12:xnstime.svr	sds12:xnstime.svr,sds12:xnstime.ws	todo	
+_t_setsize@sds12:xnstime.svr	sds12:xnstime.svr,sds12:xnstime.ws~	todo	
+etext	sds12:xnstime.svr,sds12:xnstime.ws~	todo	was n/a: memory allocator and garbage collector
+BroadcastForTime@sds12:xnstime.ws	sds12:xnstime.ws	todo	
+ReceiveTimeResponse@sds12:xnstime.ws	sds12:xnstime.ws	todo	

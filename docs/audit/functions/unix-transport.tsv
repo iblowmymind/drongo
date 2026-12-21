@@ -1,0 +1,1578 @@
+# function	copies	status	note
+_init	xnsstart,tihelper	todo	
+_fini	xnsstart,tihelper	todo	
+_start	xnsstart,tihelper	todo	
+__cg89_used	xnsstart,tihelper	todo	
+main	xnsstart	todo	
+fatal	xnsstart,sds12:xnsstart~	todo	
+bind_adr	xnsstart	todo	
+xns_ethernet_setup	xnsstart	todo	
+xecho_setup	xnsstart	todo	
+show_xns_address	xnsstart,sds12:xnsstart~	todo	
+cour_set_disconnect_timeout	xnsstart,tihelper,sds12:xnsstart~	todo	
+find_address	xnsstart,tihelper,sds12:xnsstart~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+find_dest_relative_netid	xnsstart,tihelper,sds12:xnsstart~	todo	
+find_my_hostid	xnsstart,tihelper,sds12:xnsstart~	todo	
+get_delay_to_net	xnsstart,tihelper,sds12:xnsstart~	todo	
+get_registered_services	xnsstart,tihelper,sds12:xnsstart~	todo	
+hex_digit	xnsstart,tihelper~,sds12:xnsstart~,sds12:xnshelper~	todo	
+hex_val	xnsstart,sds12:xnsstart~	glue	C library and string helpers
+nd_get	xnsstart,tihelper	todo	
+nd_set	xnsstart,tihelper,sds12:xnsstart~	todo	
+set_sst	xnsstart,tihelper,sds12:xnsstart~	todo	
+str_to_bin	xnsstart,sds12:xnsstart~	glue	C library and string helpers
+xr_nd_get	xnsstart,tihelper	todo	
+xns_link	xnsstart	todo	
+xns_unlink	xnsstart,sds12:xnsstart~	todo	
+xns_ether_tos	xnsstart,sds12:xnsstart~	todo	
+cour_addr_req	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_bdt_finish	xnsstart,tihelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_bdt_fork	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_begin_passthru	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_begin_passthru_when_idle	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_client_request	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_close_conn	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_del_value	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_end_passthru	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_enter_service	xnsstart,tihelper	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_establish_conn	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_establish_service	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_get_ret	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_get_value	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_handoff_fork	xnsstart,tihelper	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_special_handoff_fork	xnsstart,tihelper	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_iestablish_service	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	
+cour_open_fd	xnsstart,tihelper	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_poll_service	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_quit_service	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_raise_system_error	xnsstart,tihelper	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_register_helper	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_rem_addr_req	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_reset_uid	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_retrieve_item	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_send_call	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_send_call_get_ret	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_send_noproc_return	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_send_return	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_server_countdown	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_set_value	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_timer	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_unblock_stream	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	
+open_til_equal	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	
+read_msg	xnsstart,tihelper	todo	
+write_msg	xnsstart,tihelper	todo	
+cour_quiet	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	
+cour_active	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	
+cour_raise	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+Allocate	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: memory allocator and garbage collector
+Deallocate	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	was n/a: memory allocator and garbage collector
+sizeof_String	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_String	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_String	xnsstart,tihelper	todo	
+internalize_String	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	
+sizeof_enumeration	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_enumeration	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_enumeration	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	
+internalize_enumeration	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	
+clear_Sequence_of_Unspecified	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Sequence_of_Unspecified	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	
+internalize_Sequence_of_Unspecified	xnsstart,tihelper,sds12:xnsstart~,sds12:xnshelper~	todo	
+add_remote_addr	tihelper	todo	
+del_remote_addr	tihelper,sds12:xnshelper~	todo	
+lookup_remote_addr	tihelper	todo	
+main@tihelper	tihelper	todo	
+add_all_trs	tihelper	todo	
+advertise_ch	tihelper	todo	
+advertise_tr	tihelper,sds12:xnshelper~	todo	
+cmd_to_str	tihelper,sds12:xnshelper~	todo	
+helper_child_handler	tihelper	todo	
+cmux_call_request	tihelper	todo	
+cmux_client_request	tihelper	todo	
+cmux_helper_dbg	tihelper,sds12:xnshelper~	todo	
+helper_dispatch	tihelper	todo	
+hex_val@tihelper	tihelper,sds12:xnshelper~	glue	C library and string helpers
+ignore_case_strcmp	tihelper,sds12:xnshelper~	todo	
+icour_establish_conn	tihelper	todo	
+icour_establish_conn_tiap	tihelper	todo	
+initialize_pexti	tihelper	todo	
+initialize_NIS_variable	tihelper	todo	
+initialize_TI	tihelper	todo	
+listener_dispatch	tihelper	todo	
+ci_count	tihelper,sds12:xnshelper~	todo	
+proto_accept1	tihelper	todo	
+proto_accept	tihelper	todo	
+proto_listener	tihelper	todo	
+proto_open_idle	tihelper	todo	
+str_ioctl	tihelper	todo	
+str_to_bin@tihelper	tihelper,sds12:xnshelper~	glue	C library and string helpers
+sv_add	tihelper,sds12:xnshelper~	todo	
+sv_del	tihelper,sds12:xnshelper~	todo	
+sv_poll	tihelper	todo	
+ch_add	tihelper	todo	
+ch_add_with_tiinfo	tihelper	todo	
+ch_augment_based_on_hint	tihelper	todo	
+ch_augment_base_chs	tihelper	todo	
+ch_cache_get_addr_by_name	tihelper	todo	
+ch_cache_get_next_chs	tihelper	todo	
+ch_cache_get_ch_tiap_from_tiinfo	tihelper	todo	
+ch_init	tihelper	todo	
+ch_init_tr_add	tihelper	todo	
+ch_local_add	tihelper	todo	
+ch_local_chs	tihelper	todo	
+ch_delete	tihelper	todo	
+ch_dump_list	tihelper	todo	
+ch_get_members	tihelper	todo	
+ch_iretrieve_item	tihelper	todo	
+ch_lookup_addr	tihelper	todo	
+ch_new_ch	tihelper	todo	
+ch_retrieve_ch_addr_and_add	tihelper	todo	
+ch_retrieve_ch_addr	tihelper	todo	
+ch_retrieve_ch_rtt_query	tihelper	todo	
+ch_retrieve_ch_rtt_query_poll	tihelper	todo	
+ch_retrieve_item	tihelper	todo	
+ch_spp_retrieve_item	tihelper	todo	
+dc_add	tihelper	todo	
+dc_from_name	tihelper	todo	
+expand_it	tihelper,sds12:xnshelper~	todo	
+expand_name	tihelper	todo	
+format_nsaddr	tihelper,sds12:xnshelper~	todo	
+internalize_Bytes	tihelper,sds12:xnshelper~	todo	
+str_to_chname	tihelper	todo	
+xpe_open	tihelper	todo	
+redo_xpe_recv_response	tihelper	todo	
+mpex_open	tihelper	todo	
+mpex_recv_response	tihelper	todo	
+mpex_send_call	tihelper	todo	
+mpex_send_request	tihelper	todo	
+string_from_tia	tihelper	todo	
+string_from_tiinfo	tihelper	todo	
+testmain	tihelper	todo	
+localTIaddrsIP	tihelper	todo	
+ipconf	tihelper	todo	
+localTIaddrsNETWARE	tihelper	todo	
+localTIaddrsXNS	tihelper	todo	
+localTIints	tihelper	todo	
+hex_digit#2	tihelper	todo	
+hex_val#2	tihelper	glue	C library and string helpers
+str_to_bin#2	tihelper	glue	C library and string helpers
+ti_allocateTIA	tihelper	todo	
+ti_dupTIA	tihelper	todo	
+ti_get_addrs	tihelper	todo	
+ti_get_addr_from_cour	tihelper	todo	
+ti_get_addr_from_mpex	tihelper	todo	
+ti_get_addr_from_pex	tihelper	todo	
+ti_get_cour_addr_bin	tihelper	todo	
+ti_get_cour_addr_text	tihelper	todo	
+ti_get_family_string	tihelper	todo	
+ti_get_hostid	tihelper	todo	
+ti_get_mpex_addr	tihelper	todo	
+ti_get_pex_addr	tihelper	todo	
+ti_get_mpex_dev	tihelper	todo	
+ti_get_pex_dev	tihelper	todo	
+ti_get_property_from_family	tihelper	todo	
+ti_get_transport_family	tihelper	todo	
+ti_host_equal	tihelper	todo	
+ti_mem_free	tihelper	todo	
+ti_set_broadcast	tihelper	todo	
+ti_set_host_addr	tihelper	todo	
+ti_set_cour_endpoint	tihelper	todo	
+ti_set_pex_endpoint	tihelper	todo	
+ti_transport_available	tihelper	todo	
+ti_transport_available_chs	tihelper	todo	
+ti_cour_client_request	tihelper	todo	
+ti_cour_close_conn	tihelper	todo	
+ti_cour_get_value	tihelper	todo	
+ti_cour_open_fd	tihelper	todo	
+ti_hexstr_to_bin	tihelper	todo	
+ti_init_info	tihelper	todo	
+ti_parse_addrs	tihelper	todo	
+ti_parse_string	tihelper	todo	
+ti_parse_string_string	tihelper	todo	
+ti_parse_string_value	tihelper	todo	
+gq_init	tihelper,sds12:xnshelper~	todo	
+gq_link	tihelper,sds12:xnshelper~	todo	
+gq_lookup	tihelper,sds12:xnshelper~	todo	
+gq_new	tihelper,sds12:xnshelper~	todo	
+gq_unlink	tihelper,sds12:xnshelper~	todo	
+ignore_case_strcmp#2	tihelper	todo	
+tr_add	tihelper	todo	
+tr_delete	tihelper,sds12:xnshelper~	todo	
+tr_from_uid	tihelper,sds12:xnshelper~	todo	
+tr_from_name_and_uid	tihelper,sds12:xnshelper~	todo	
+Clearinghouse2_CreateObject	tihelper,sds12:xnshelper~	todo	
+Clearinghouse2_DeleteObject	tihelper,sds12:xnshelper~	todo	
+Clearinghouse2_LookupObject	tihelper	todo	
+Clearinghouse2_ListOrganizations	tihelper,sds12:xnshelper~	todo	
+Clearinghouse2_ListDomain	tihelper,sds12:xnshelper~	todo	
+Clearinghouse2_ListObjects	tihelper,sds12:xnshelper~	todo	
+Clearinghouse2_ListAliasesOf	tihelper,sds12:xnshelper~	todo	
+Clearinghouse2_CreateAlias	tihelper,sds12:xnshelper~	todo	
+Clearinghouse2_DeleteAlias	tihelper	todo	
+Clearinghouse2_ListAliases	tihelper,sds12:xnshelper~	todo	
+Clearinghouse2_DeleteProperty	tihelper,sds12:xnshelper~	todo	
+Clearinghouse2_ListProperties	tihelper	todo	
+Clearinghouse2_AddItemProperty	tihelper,sds12:xnshelper~	todo	
+Clearinghouse2_RetrieveItem	tihelper,sds12:xnshelper~	todo	
+Clearinghouse2_ChangeItem	tihelper,sds12:xnshelper~	todo	
+Clearinghouse2_AddGroupProperty	tihelper,sds12:xnshelper~	todo	
+Clearinghouse2_RetrieveMembers	tihelper,sds12:xnshelper~	todo	
+Clearinghouse2_AddMember	tihelper,sds12:xnshelper~	todo	
+Clearinghouse2_AddSelf	tihelper,sds12:xnshelper~	todo	
+Clearinghouse2_DeleteMember	tihelper,sds12:xnshelper~	todo	
+Clearinghouse2_DeleteSelf	tihelper,sds12:xnshelper~	todo	
+Clearinghouse2_IsMember	tihelper,sds12:xnshelper~	todo	
+Clearinghouse2_RetrieveAddresses	tihelper,sds12:xnshelper~	todo	
+Clearinghouse2_ListDomainServed	tihelper,sds12:xnshelper~	todo	
+sizeof_Clearinghouse2_TwoPartName	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_TwoPartName	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_TwoPartName	tihelper,sds12:xnshelper~	todo	
+sizeof_Clearinghouse2_ThreePartName	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_ThreePartName	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_ThreePartName	tihelper,sds12:xnshelper~	todo	
+sizeof_Clearinghouse2_T_r2_2_13	tihelper	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_T_r2_2_13	tihelper	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_T_r2_2_13	tihelper	todo	
+sizeof_Clearinghouse2_T_c2_2_12	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_T_c2_2_12	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_T_c2_2_12	tihelper,sds12:xnshelper~	todo	
+sizeof_Clearinghouse2_T_c2_2_14	tihelper	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_T_c2_2_14	tihelper	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_T_c2_2_14	tihelper	todo	
+sizeof_Clearinghouse2_StreamOfDomain	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_StreamOfDomain	tihelper,sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_StreamOfDomain	tihelper,sds12:xnshelper~	todo	
+sizeof_Clearinghouse2_T_r2_2_16	tihelper	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_T_r2_2_16	tihelper	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_T_r2_2_16	tihelper	todo	
+sizeof_Clearinghouse2_T_c2_2_15	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_T_c2_2_15	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_T_c2_2_15	tihelper,sds12:xnshelper~	todo	
+sizeof_Clearinghouse2_T_c2_2_17	tihelper	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_T_c2_2_17	tihelper	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_T_c2_2_17	tihelper	todo	
+sizeof_Clearinghouse2_StreamOfDomainName	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_StreamOfDomainName	tihelper,sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_StreamOfDomainName	tihelper,sds12:xnshelper~	todo	
+sizeof_Clearinghouse2_T_r2_2_19	tihelper	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_T_r2_2_19	tihelper	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_T_r2_2_19	tihelper	todo	
+sizeof_Clearinghouse2_T_c2_2_18	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_T_c2_2_18	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_T_c2_2_18	tihelper,sds12:xnshelper~	todo	
+sizeof_Clearinghouse2_T_c2_2_20	tihelper	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_T_c2_2_20	tihelper	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_T_c2_2_20	tihelper	todo	
+sizeof_Clearinghouse2_StreamOfObject	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_StreamOfObject	tihelper,sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_StreamOfObject	tihelper,sds12:xnshelper~	todo	
+sizeof_Clearinghouse2_T_r2_2_22	tihelper	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_T_r2_2_22	tihelper	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_T_r2_2_22	tihelper	todo	
+sizeof_Clearinghouse2_T_c2_2_21	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_T_c2_2_21	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_T_c2_2_21	tihelper,sds12:xnshelper~	todo	
+sizeof_Clearinghouse2_T_c2_2_23	tihelper	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_T_c2_2_23	tihelper	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_T_c2_2_23	tihelper	todo	
+sizeof_Clearinghouse2_StreamOfObjectName	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_StreamOfObjectName	tihelper,sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_StreamOfObjectName	tihelper,sds12:xnshelper~	todo	
+sizeof_Clearinghouse2_T_r2_2_25	tihelper	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_T_r2_2_25	tihelper	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_T_r2_2_25	tihelper	todo	
+sizeof_Clearinghouse2_T_c2_2_24	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_T_c2_2_24	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_T_c2_2_24	tihelper,sds12:xnshelper~	todo	
+sizeof_Clearinghouse2_T_c2_2_26	tihelper	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_T_c2_2_26	tihelper	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_T_c2_2_26	tihelper	todo	
+sizeof_Clearinghouse2_StreamOfOrganization	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_StreamOfOrganization	tihelper,sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_StreamOfOrganization	tihelper,sds12:xnshelper~	todo	
+sizeof_Clearinghouse2_T_r2_2_28	tihelper	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_T_r2_2_28	tihelper	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_T_r2_2_28	tihelper	todo	
+sizeof_Clearinghouse2_T_c2_2_27	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_T_c2_2_27	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_T_c2_2_27	tihelper,sds12:xnshelper~	todo	
+sizeof_Clearinghouse2_T_c2_2_29	tihelper	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_T_c2_2_29	tihelper	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_T_c2_2_29	tihelper	todo	
+sizeof_Clearinghouse2_StreamOfThreePartName	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_StreamOfThreePartName	tihelper,sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_StreamOfThreePartName	tihelper,sds12:xnshelper~	todo	
+clear_Clearinghouse2_Properties	tihelper,sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_Properties	tihelper	todo	
+clear_Clearinghouse2_Item	tihelper,sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_Item	tihelper	todo	
+externalize_Clearinghouse2_T_r2_2_30	tihelper	todo	
+externalize_Clearinghouse2_T_r2_2_31	tihelper	todo	
+externalize_Clearinghouse2_NetworkAddress	tihelper,sds12:xnshelper~	todo	
+clear_Clearinghouse2_NetworkAddressList	tihelper,sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_NetworkAddressList	tihelper	todo	
+sizeof_Clearinghouse2_Authenticator	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_Authenticator	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_Authenticator	tihelper,sds12:xnshelper~	todo	
+externalize_T_cn2_2_32	tihelper,sds12:xnshelper~	todo	
+externalize_T_cn2_2_33	tihelper,sds12:xnshelper~	todo	
+externalize_T_cn2_2_34	tihelper,sds12:xnshelper~	todo	
+sizeof_T_cn2_2_35	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_T_cn2_2_35	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_T_cn2_2_35	tihelper,sds12:xnshelper~	todo	
+sizeof_T_cn2_2_36	tihelper	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_T_cn2_2_36	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_T_cn2_2_36	tihelper,sds12:xnshelper~	todo	
+sizeof_T_cn2_2_37	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_T_cn2_2_37	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_T_cn2_2_37	tihelper,sds12:xnshelper~	todo	
+sizeof_Clearinghouse2_LookupObjectResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_LookupObjectResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_LookupObjectResults	tihelper,sds12:xnshelper~	todo	
+sizeof_Clearinghouse2_ListAliasesOfResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_ListAliasesOfResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_ListAliasesOfResults	tihelper,sds12:xnshelper~	todo	
+sizeof_Clearinghouse2_CreateAliasResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_CreateAliasResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_CreateAliasResults	tihelper,sds12:xnshelper~	todo	
+sizeof_Clearinghouse2_DeleteAliasResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_DeleteAliasResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_DeleteAliasResults	tihelper,sds12:xnshelper~	todo	
+sizeof_Clearinghouse2_DeletePropertyResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_DeletePropertyResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_DeletePropertyResults	tihelper,sds12:xnshelper~	todo	
+sizeof_Clearinghouse2_ListPropertiesResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_ListPropertiesResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_ListPropertiesResults	tihelper,sds12:xnshelper~	todo	
+sizeof_Clearinghouse2_AddItemPropertyResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_AddItemPropertyResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_AddItemPropertyResults	tihelper,sds12:xnshelper~	todo	
+sizeof_Clearinghouse2_RetrieveItemResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_RetrieveItemResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_RetrieveItemResults	tihelper,sds12:xnshelper~	todo	
+sizeof_Clearinghouse2_ChangeItemResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_ChangeItemResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_ChangeItemResults	tihelper,sds12:xnshelper~	todo	
+sizeof_Clearinghouse2_AddGroupPropertyResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_AddGroupPropertyResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_AddGroupPropertyResults	tihelper,sds12:xnshelper~	todo	
+sizeof_Clearinghouse2_RetrieveMembersResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_RetrieveMembersResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_RetrieveMembersResults	tihelper,sds12:xnshelper~	todo	
+sizeof_Clearinghouse2_AddMemberResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_AddMemberResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_AddMemberResults	tihelper,sds12:xnshelper~	todo	
+sizeof_Clearinghouse2_AddSelfResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_AddSelfResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_AddSelfResults	tihelper,sds12:xnshelper~	todo	
+sizeof_Clearinghouse2_DeleteMemberResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_DeleteMemberResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_DeleteMemberResults	tihelper,sds12:xnshelper~	todo	
+sizeof_Clearinghouse2_DeleteSelfResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_DeleteSelfResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_DeleteSelfResults	tihelper,sds12:xnshelper~	todo	
+sizeof_Clearinghouse2_IsMemberResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_IsMemberResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_IsMemberResults	tihelper,sds12:xnshelper~	todo	
+sizeof_Clearinghouse2_RetrieveAddressesResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_RetrieveAddressesResults	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_RetrieveAddressesResults	tihelper,sds12:xnshelper~	todo	
+internalize_Clearinghouse2_TwoPartName	tihelper,sds12:xnshelper~	todo	
+internalize_Clearinghouse2_ThreePartName	tihelper,sds12:xnshelper~	todo	
+internalize_Clearinghouse2_T_r2_2_13	tihelper	todo	
+internalize_Clearinghouse2_T_c2_2_12	tihelper,sds12:xnshelper~	todo	
+internalize_Clearinghouse2_T_c2_2_14	tihelper	todo	
+internalize_Clearinghouse2_StreamOfDomain	tihelper,sds12:xnshelper~	todo	
+internalize_Clearinghouse2_T_r2_2_16	tihelper	todo	
+internalize_Clearinghouse2_T_c2_2_15	tihelper,sds12:xnshelper~	todo	
+internalize_Clearinghouse2_T_c2_2_17	tihelper	todo	
+internalize_Clearinghouse2_StreamOfDomainName	tihelper,sds12:xnshelper~	todo	
+internalize_Clearinghouse2_T_r2_2_19	tihelper	todo	
+internalize_Clearinghouse2_T_c2_2_18	tihelper,sds12:xnshelper~	todo	
+internalize_Clearinghouse2_T_c2_2_20	tihelper	todo	
+internalize_Clearinghouse2_StreamOfObject	tihelper,sds12:xnshelper~	todo	
+internalize_Clearinghouse2_T_r2_2_22	tihelper	todo	
+internalize_Clearinghouse2_T_c2_2_21	tihelper,sds12:xnshelper~	todo	
+internalize_Clearinghouse2_T_c2_2_23	tihelper	todo	
+internalize_Clearinghouse2_StreamOfObjectName	tihelper,sds12:xnshelper~	todo	
+internalize_Clearinghouse2_T_r2_2_25	tihelper	todo	
+internalize_Clearinghouse2_T_c2_2_24	tihelper,sds12:xnshelper~	todo	
+internalize_Clearinghouse2_T_c2_2_26	tihelper	todo	
+internalize_Clearinghouse2_StreamOfOrganization	tihelper,sds12:xnshelper~	todo	
+internalize_Clearinghouse2_T_r2_2_28	tihelper	todo	
+internalize_Clearinghouse2_T_c2_2_27	tihelper,sds12:xnshelper~	todo	
+internalize_Clearinghouse2_T_c2_2_29	tihelper	todo	
+internalize_Clearinghouse2_StreamOfThreePartName	tihelper,sds12:xnshelper~	todo	
+internalize_Clearinghouse2_Properties	tihelper	todo	
+internalize_Clearinghouse2_Item	tihelper	todo	
+internalize_Clearinghouse2_T_r2_2_30	tihelper	todo	
+internalize_Clearinghouse2_T_r2_2_31	tihelper	todo	
+internalize_Clearinghouse2_NetworkAddress	tihelper,sds12:xnshelper~	todo	
+internalize_Clearinghouse2_NetworkAddressList	tihelper	todo	
+internalize_Clearinghouse2_Authenticator	tihelper,sds12:xnshelper~	todo	
+internalize_T_cn2_2_32	tihelper,sds12:xnshelper~	todo	
+internalize_T_cn2_2_33	tihelper,sds12:xnshelper~	todo	
+internalize_T_cn2_2_34	tihelper,sds12:xnshelper~	todo	
+internalize_T_cn2_2_35	tihelper,sds12:xnshelper~	todo	
+internalize_T_cn2_2_36	tihelper,sds12:xnshelper~	todo	
+internalize_T_cn2_2_37	tihelper,sds12:xnshelper~	todo	
+internalize_Clearinghouse2_LookupObjectResults	tihelper,sds12:xnshelper~	todo	
+internalize_Clearinghouse2_ListAliasesOfResults	tihelper,sds12:xnshelper~	todo	
+internalize_Clearinghouse2_CreateAliasResults	tihelper,sds12:xnshelper~	todo	
+internalize_Clearinghouse2_DeleteAliasResults	tihelper,sds12:xnshelper~	todo	
+internalize_Clearinghouse2_DeletePropertyResults	tihelper,sds12:xnshelper~	todo	
+internalize_Clearinghouse2_ListPropertiesResults	tihelper,sds12:xnshelper~	todo	
+internalize_Clearinghouse2_AddItemPropertyResults	tihelper,sds12:xnshelper~	todo	
+internalize_Clearinghouse2_RetrieveItemResults	tihelper,sds12:xnshelper~	todo	
+internalize_Clearinghouse2_ChangeItemResults	tihelper,sds12:xnshelper~	todo	
+internalize_Clearinghouse2_AddGroupPropertyResults	tihelper,sds12:xnshelper~	todo	
+internalize_Clearinghouse2_RetrieveMembersResults	tihelper,sds12:xnshelper~	todo	
+internalize_Clearinghouse2_AddMemberResults	tihelper,sds12:xnshelper~	todo	
+internalize_Clearinghouse2_AddSelfResults	tihelper,sds12:xnshelper~	todo	
+internalize_Clearinghouse2_DeleteMemberResults	tihelper,sds12:xnshelper~	todo	
+internalize_Clearinghouse2_DeleteSelfResults	tihelper,sds12:xnshelper~	todo	
+internalize_Clearinghouse2_IsMemberResults	tihelper,sds12:xnshelper~	todo	
+internalize_Clearinghouse2_RetrieveAddressesResults	tihelper,sds12:xnshelper~	todo	
+sizeof_Authentication1_ClearinghouseThreePartName	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Authentication1_ClearinghouseThreePartName	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Authentication1_ClearinghouseThreePartName	tihelper,sds12:xnshelper~	todo	
+clear_Authentication1_T_r14_1_1	tihelper,sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Authentication1_T_r14_1_1	tihelper	todo	
+sizeof_Authentication1_Credentials	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Authentication1_Credentials	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Authentication1_Credentials	tihelper,sds12:xnshelper~	todo	
+clear_Authentication1_Verifier	tihelper,sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Authentication1_Verifier	tihelper	todo	
+externalize_T_cn14_1_2	tihelper,sds12:xnshelper~	todo	
+externalize_T_cn14_1_3	tihelper,sds12:xnshelper~	todo	
+internalize_Authentication1_ClearinghouseThreePartName	tihelper,sds12:xnshelper~	todo	
+internalize_Authentication1_T_r14_1_1	tihelper	todo	
+internalize_Authentication1_Credentials	tihelper,sds12:xnshelper~	todo	
+internalize_Authentication1_Verifier	tihelper	todo	
+internalize_T_cn14_1_2	tihelper,sds12:xnshelper~	todo	
+internalize_T_cn14_1_3	tihelper,sds12:xnshelper~	todo	
+clear_BulkData1_T_r0_1_2	tihelper,sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_BulkData1_T_r0_1_2	tihelper	todo	
+sizeof_BulkData1_T_c0_1_1	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_BulkData1_T_c0_1_1	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_BulkData1_T_c0_1_1	tihelper,sds12:xnshelper~	todo	
+clear_BulkData1_T_c0_1_3	tihelper,sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_BulkData1_T_c0_1_3	tihelper	todo	
+sizeof_BulkData1_StreamOfUnspecified	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_BulkData1_StreamOfUnspecified	tihelper,sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_BulkData1_StreamOfUnspecified	tihelper,sds12:xnshelper~	todo	
+externalize_BulkData1_T_r0_1_4	tihelper	todo	
+externalize_BulkData1_T_r0_1_5	tihelper	todo	
+externalize_BulkData1_Identifier	tihelper,sds12:xnshelper~	todo	
+externalize_BulkData1_T_r0_1_9	tihelper	todo	
+externalize_BulkData1_T_r0_1_10	tihelper	todo	
+externalize_BulkData1_T_c0_1_8	tihelper,sds12:xnshelper~	todo	
+sizeof_BulkData1_Descriptor	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_BulkData1_Descriptor	tihelper,sds12:xnshelper~	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_BulkData1_Descriptor	tihelper,sds12:xnshelper~	todo	
+internalize_BulkData1_T_r0_1_2	tihelper	todo	
+internalize_BulkData1_T_c0_1_1	tihelper,sds12:xnshelper~	todo	
+internalize_BulkData1_T_c0_1_3	tihelper	todo	
+internalize_BulkData1_StreamOfUnspecified	tihelper,sds12:xnshelper~	todo	
+internalize_BulkData1_T_r0_1_4	tihelper	todo	
+internalize_BulkData1_T_r0_1_5	tihelper	todo	
+internalize_BulkData1_Identifier	tihelper,sds12:xnshelper~	todo	
+internalize_BulkData1_T_r0_1_9	tihelper	todo	
+internalize_BulkData1_T_r0_1_10	tihelper	todo	
+internalize_BulkData1_T_c0_1_8	tihelper,sds12:xnshelper~	todo	
+internalize_BulkData1_Descriptor	tihelper,sds12:xnshelper~	todo	
+CH_NameToString	tihelper,sds12:xnshelper~	match	value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)
+CH_StringToName	tihelper	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
+copy	tihelper,sds12:xnshelper~	todo	
+_init@courmux	courmux	todo	
+_fini@courmux	courmux	todo	
+_info	courmux	todo	
+_mi_driver_attach	courmux,pexti~,pextim_xpe~,xecho_xr~,xpe_xr~,xr~,xs_xr~,spcp_tcp~,nulls~	todo	
+_mi_driver_detach	courmux,pexti~,pextim_xpe~,xecho_xr~,xpe_xr~,xr~,xs_xr~,spcp_tcp~,nulls~	todo	
+_mi_driver_identify	courmux,pexti,pextim_xpe,xecho_xr,xpe_xr,xr,xs_xr,spcp_tcp,nulls	todo	
+_mi_driver_info	courmux,pexti~,pextim_xpe~,xecho_xr,xpe_xr,xr~,xs_xr,spcp_tcp~,nulls~	todo	
+_mi_init_modlinkage	courmux	todo	
+_mi_validate_flags	courmux,pexti~,pextim_xpe~,xecho_xr~,xpe_xr~,xr~,xs_xr~,spcp_tcp~,nulls~	todo	
+cmux_addr_complete	courmux,sds12:xnsdrv.o~	todo	
+cmux_addr_req	courmux,sds12:xnsdrv.o~	todo	
+cmux_append_attn	courmux,sds12:xnsdrv.o~	todo	
+cmux_attn_put	courmux,sds12:xnsdrv.o~	todo	
+cmux_cache_conn	courmux	todo	
+cmux_call_reject	courmux	todo	
+cmux_cleanup	courmux,sds12:xnsdrv.o~	todo	
+cmux_client_err	courmux	todo	
+cmux_client_req	courmux	todo	
+cmux_close	courmux	todo	
+cmux_close_pend	courmux	todo	
+cmux_connect	courmux,sds12:xnsdrv.o~	todo	
+cmux_cmuxl_abort	courmux,sds12:xnsdrv.o~	todo	
+cmux_cmuxl_bind	courmux	todo	
+cmux_cmuxl_cleanup	courmux	todo	
+cmux_cmuxl_flush	courmux,sds12:xnsdrv.o~	todo	
+cmux_cmuxl_unbind	courmux,sds12:xnsdrv.o~	todo	
+cmux_complete_linking	courmux	todo	
+cmux_count_gq	courmux,sds12:xnsdrv.o	todo	
+cmux_dev_lookup	courmux,sds12:xnsdrv.o~	todo	
+cmux_get_conn_xport	courmux	todo	
+cmux_get_all_contexts	courmux	todo	
+cmux_get_cmux_mpprintf	courmux	todo	
+cmux_get_cmuxl_mpprintf	courmux	todo	
+cmux_get_cmuxmsg_mpprintf	courmux	todo	
+cmux_get_error_counts	courmux,sds12:xnsdrv.o~	todo	
+cmux_get_ms_til_disconnect	courmux,sds12:xnsdrv.o~	todo	
+cmux_get_registered_services	courmux	todo	
+cmux_helper_add	courmux,sds12:xnsdrv.o~	todo	
+cmux_helper_delete	courmux	todo	
+cmux_helper_lookup	courmux,sds12:xnsdrv.o~	todo	
+cmux_helper_msg	courmux	todo	
+cmux_helper_no_more_transports	courmux	todo	
+cmux_helper_reply	courmux,sds12:xnsdrv.o~	todo	
+cmux_illegal_transition	courmux	todo	
+cmux_inbound_event	courmux,sds12:xnsdrv.o~	todo	
+cmux_incoming_client_ready	courmux	todo	
+cmux_kick_waiting_client	courmux,sds12:xnsdrv.o~	todo	
+cmux_lclient_err	courmux,sds12:xnsdrv.o~	todo	
+cmux_lclient_err_transport_down	courmux	todo	
+cmux_lrput	courmux	todo	
+cmux_lrsrv	courmux	todo	
+cmux_lwput	courmux,sds12:xnsdrv.o~	todo	
+cmux_lwsrv	courmux	todo	
+cmux_muxid_lookup	courmux,sds12:xnsdrv.o~	todo	
+cmux_open	courmux	todo	
+cmux_dump	courmux	todo	
+cmux_outbound_prep	courmux	todo	
+cmux_passthru_begin	courmux,sds12:xnsdrv.o~	todo	
+cmux_passthru_begin_deferred	courmux,sds12:xnsdrv.o~	todo	
+cmux_passthru_end	courmux,sds12:xnsdrv.o~	todo	
+cmux_passthru_lrput	courmux,sds12:xnsdrv.o~	todo	
+cmux_passthru_lwsrv	courmux	todo	
+cmux_rem_addr_req	courmux,sds12:xnsdrv.o~	todo	
+cmux_rem_addr_resp	courmux	todo	
+cmux_reject_message	courmux,sds12:xnsdrv.o~	todo	
+cmux_rput	courmux	todo	
+cmux_rsrv	courmux	todo	
+cmux_schedule	courmux,sds12:xnsdrv.o~	todo	
+cmux_send_closeReply	courmux,sds12:xnsdrv.o~	todo	
+cmux_send_close	courmux,sds12:xnsdrv.o~	todo	
+cmux_server_add	courmux	todo	
+cmux_server_countdown_set	courmux,sds12:xnsdrv.o~	todo	
+cmux_server_quit	courmux,sds12:xnsdrv.o~	todo	
+cmux_server_reset_uid	courmux	todo	
+cmux_server_startup_request	courmux,sds12:xnsdrv.o~	todo	
+cmux_server_delete	courmux	todo	
+cmux_server_ilookup	courmux	todo	
+cmux_server_ready	courmux	todo	
+cmux_set_helper_dbg	courmux,sds12:xnsdrv.o~	todo	
+cmux_set_ms_til_disconnect	courmux,sds12:xnsdrv.o~	todo	
+cmux_stop_bdt_write	courmux	todo	
+cmux_strip_empties	courmux	todo	
+cmux_transition_to_idle	courmux	todo	
+cmux_unblock	courmux,sds12:xnsdrv.o~	todo	
+cmux_u32_to_be32_param	courmux,sds12:xnsdrv.o~	todo	
+cmux_wput	courmux	todo	
+cmux_wsrv	courmux	todo	
+mi_q_shuffle	courmux	todo	
+msg_frag_lengths	courmux,sds12:xnsdrv.o~	todo	
+target_comp	courmux,sds12:xnsdrv.o~	todo	
+MCODE	courmux	todo	
+TCODE	courmux	todo	
+DCODE	courmux	todo	
+disp_get_all_contexts	courmux	todo	
+disp_get_disp_mpprintf	courmux	todo	
+dispdev_close	courmux	todo	
+dispmod_close	courmux	todo	
+dispdev_open	courmux	todo	
+dispmod_openD	courmux	todo	
+dispmod_openT	courmux	todo	
+addr_strlog	courmux	todo	
+param	courmux	todo	
+disrupt_next	courmux	todo	
+record_event	courmux	todo	
+show_msgT	courmux	todo	
+show_msgD	courmux	todo	
+dispdev_wput	courmux	todo	
+dispmod_wput	courmux	todo	
+dispdev_rput	courmux	todo	
+dispmod_rput	courmux	todo	
+he_free	courmux,sds12:xnsdrv.o~	todo	
+he_alloc	courmux,sds12:xnsdrv.o	todo	
+mi_addr_scanf	courmux	todo	
+mi_allocq	courmux	todo	
+mi_bufcall	courmux,sds12:xnsdrv.o~	todo	
+mi_close_comm	courmux	todo	
+mi_free	courmux,sds12:xnsdrv.o~	todo	
+mi_gq_head	courmux,sds12:xnsdrv.o~	todo	
+mi_gq_in	courmux,sds12:xnsdrv.o~	todo	
+mi_gq_init	courmux,sds12:xnsdrv.o~	todo	
+mi_gq_out	courmux,sds12:xnsdrv.o~	todo	
+mi_iprintf	courmux	todo	
+mi_ibc_qenable	courmux,sds12:xnsdrv.o~	todo	
+mi_ibc_timer	courmux	todo	
+mi_ibc_timer_add	courmux	todo	
+mi_ibc_timer_del	courmux	todo	
+mi_mpprintf	courmux,sds12:xnsdrv.o~	todo	
+mi_mpprintf_putc	courmux	todo	
+mi_next_ptr	courmux,sds12:xnsdrv.o	todo	
+mi_open_comm	courmux	todo	
+mi_set_sth_wroff	courmux	todo	
+mi_sprintf	courmux,sds12:xnsdrv.o~	todo	
+mi_sprintf_putc	courmux,sds12:xnsdrv.o~	todo	
+mi_strcmp	courmux,sds12:xnsdrv.o~	todo	
+mi_strcmpf	courmux,sds12:xnsdrv.o~	todo	
+mi_strlen	courmux,sds12:xnsdrv.o~	todo	
+mi_strlenf	courmux,sds12:xnsdrv.o~	todo	
+mi_strlog	courmux,sds12:xnsdrv.o~	todo	
+mi_strtol	courmux	todo	
+mi_nd_get	courmux	todo	
+mi_tpi_ack_alloc	courmux,sds12:xnsdrv.o~	todo	
+mi_tpi_addr_and_opt	courmux,sds12:xnsdrv.o~	todo	
+mi_tpi_conn_con	courmux,sds12:xnsdrv.o~	todo	
+mi_tpi_conn_ind	courmux,sds12:xnsdrv.o~	todo	
+mi_tpi_conn_req	courmux,sds12:xnsdrv.o~	todo	
+mi_tpi_data_ind	courmux,sds12:xnsdrv.o~	todo	
+mi_tpi_data_req	courmux,sds12:xnsdrv.o~	todo	
+mi_tpi_discon_ind	courmux,sds12:xnsdrv.o~	todo	
+mi_tpi_discon_req	courmux,sds12:xnsdrv.o~	todo	
+mi_tpi_err_ack_alloc	courmux,sds12:xnsdrv.o~	todo	
+mi_tpi_exdata_ind	courmux,sds12:xnsdrv.o~	todo	
+mi_tpi_exdata_req	courmux,sds12:xnsdrv.o~	todo	
+mi_tpi_info_req	courmux,sds12:xnsdrv.o~	todo	
+mi_tpi_ioctl_info_req	courmux	todo	
+mi_tpi_ok_ack_alloc	courmux,sds12:xnsdrv.o~	todo	
+mi_tpi_ordrel_ind	courmux,sds12:xnsdrv.o~	todo	
+mi_tpi_ordrel_req	courmux,sds12:xnsdrv.o~	todo	
+mi_tpi_trailer_alloc	courmux,sds12:xnsdrv.o~	todo	
+mi_tpi_uderror_ind	courmux,sds12:xnsdrv.o~	todo	
+mi_tpi_unitdata_ind	courmux,sds12:xnsdrv.o~	todo	
+mi_tpi_unitdata_req	courmux,sds12:xnsdrv.o~	todo	
+mi_zalloc	courmux,sds12:xnsdrv.o~	todo	
+mi_bzero	courmux,sds12:xnsdrv.o~	todo	
+nd_free	courmux,sds12:xnsdrv.o~	todo	
+nd_getset	courmux	todo	
+nd_get_default	courmux,sds12:xnsdrv.o	todo	
+nd_get_long	courmux,sds12:xnsdrv.o~	todo	
+nd_get_names	courmux	todo	
+nd_load	courmux	todo	
+nd_set_default	courmux,sds12:xnsdrv.o	todo	
+nd_set_long	courmux,sds12:xnsdrv.o~	todo	
+nd_strcmp	courmux,sds12:xnsdrv.o~	todo	
+null_close	courmux	todo	
+null_lrput	courmux,sds12:xnsdrv.o~	todo	
+null_open	courmux	todo	
+null_rput	courmux,sds12:xnsdrv.o~	todo	
+null_wput	courmux,sds12:xnsdrv.o~	todo	
+hash_lookup	courmux	todo	
+pex_bind	courmux	todo	
+pex_cleanup	courmux	todo	
+pexhelp_close	courmux	todo	
+pexhelp_open	courmux	todo	
+pexhelpx_open	courmux	todo	
+pexhelp_rput	courmux	todo	
+pexhelp_wput	courmux	todo	
+pexti_close	courmux	todo	
+pexti_open	courmux	todo	
+pextim_open	courmux	todo	
+pexti_opencom	courmux	todo	
+pexti_rput	courmux	todo	
+pextim_rput	courmux	todo	
+pexti_rsrv	courmux	todo	
+pex_timer	courmux	todo	
+pextim_wput	courmux	todo	
+pextim_wput_errack	courmux	todo	
+pexti_wput	courmux	todo	
+pexti_wsrv	courmux	todo	
+pex_unbind	courmux	todo	
+spcp_cleanup	courmux	todo	
+spcp_close	courmux	todo	
+spcp_data_downstream	courmux	todo	
+spcp_data_upstream	courmux	todo	
+spcp_open	courmux	todo	
+spcp_rput	courmux	todo	
+spcp_rsrv	courmux	todo	
+spcp_wput	courmux	todo	
+spcp_wsrv	courmux	todo	
+xecho_close	courmux	todo	
+xecho_info_req	courmux	todo	
+xecho_open	courmux	todo	
+xecho_rput	courmux,sds12:xnsdrv.o~	todo	
+xecho_rsrv	courmux	todo	
+xecho_wput	courmux	todo	
+xecho_wsrv	courmux	todo	
+xpe_cleanup	courmux,sds12:xnsdrv.o	todo	
+xpe_close	courmux	todo	
+xpe_info_req	courmux	todo	
+xpe_mflush	courmux	todo	
+xpe_open@courmux	courmux	todo	
+xpe_rput	courmux	todo	
+xpe_rsrv	courmux	todo	
+xpe_timer	courmux	todo	
+xpe_uderror	courmux	todo	
+xpe_unitdata_ind	courmux	todo	
+xpe_wput	courmux	todo	
+xpe_wsrv	courmux	todo	
+xrip_add_router	courmux,sds12:xnsdrv.o~	todo	
+xrip_check_router	courmux,sds12:xnsdrv.o~	todo	
+xrip_del_router	courmux,sds12:xnsdrv.o~	todo	
+xrip_cache_router	courmux,sds12:xnsdrv.o~	todo	
+xr_enqueue	courmux,sds12:xnsdrv.o~	todo	
+xr_extract_queue	courmux,sds12:xnsdrv.o~	todo	
+xr_dequeue	courmux	todo	
+xr_test_and_set	courmux,sds12:xnsdrv.o~	todo	
+xr_advertise_routes	courmux,sds12:xnsdrv.o~	todo	
+xr_advertise_routes_as_unavailable	courmux,sds12:xnsdrv.o~	todo	
+xr_advertise_to_one_tap	courmux,sds12:xnsdrv.o~	todo	
+xr_augment_response	courmux	todo	
+xr_check_routing_table_entries	courmux,sds12:xnsdrv.o~	todo	
+xr_decrement_routing_table_entries	courmux	todo	
+xr_inbound_response	courmux,sds12:xnsdrv.o~	todo	
+xr_inbound_request	courmux	todo	
+xr_inbound_rip	courmux	todo	
+xr_get_current_fill	courmux,sds12:xnsdrv.o~	todo	
+xr_fill	courmux,sds12:xnsdrv.o~	todo	
+xr_send_one_request	courmux	todo	
+xr_set_fill	courmux,sds12:xnsdrv.o~	todo	
+xr_mark_entry_dead	courmux,sds12:xnsdrv.o~	todo	
+xr_update_routing_table	courmux	todo	
+xr_update_unnumbered_net_table	courmux,sds12:xnsdrv.o~	todo	
+xr_update_vanilla_routing_table	courmux	todo	
+xr_xrl_cache_fault	courmux	todo	
+xr_xrl_cache_fault_done	courmux	todo	
+xr_response_template	courmux,sds12:xnsdrv.o~	todo	
+xrip_timer	courmux	todo	
+xr_timer	courmux	todo	
+xr_add_device	courmux	todo	
+xr_add_route	courmux,sds12:xnsdrv.o~	todo	
+xr_bind	courmux	todo	
+xr_broadcast_this_packet	courmux	todo	
+xr_checksum	courmux,sds12:xnsdrv.o~	todo	
+xr_client_err	courmux	todo	
+xr_cleanup	courmux,sds12:xnsdrv.o~	todo	
+xr_close	courmux	todo	
+xr_del_device	courmux	todo	
+xr_del_route	courmux	todo	
+xr_delivered_to_local_socket	courmux	todo	
+xr_encapsulate_and_transmit	courmux	todo	
+xr_err_discard	courmux	todo	
+xr_err_msg	courmux,sds12:xnsdrv.o~	todo	
+xr_feed_monitors	courmux,sds12:xnsdrv.o~	todo	
+xr_flush_cache_entry	courmux,sds12:xnsdrv.o~	todo	
+xr_forward	courmux	todo	
+xr_get_g_host	courmux,sds12:xnsdrv.o	todo	
+xr_get_g_network	courmux,sds12:xnsdrv.o~	todo	
+xr_get_hops	courmux	todo	
+xr_get_nets_at_hop	courmux,sds12:xnsdrv.o~	todo	
+xr_get_relative_netid	courmux	todo	
+xr_get_rtr_precharge	courmux,sds12:xnsdrv.o~	todo	
+xr_get_duplicate_routes	courmux,sds12:xnsdrv.o~	todo	
+xr_get_rtr_tbls	courmux	todo	
+xr_get_rtt	courmux	todo	
+xr_get_is_inr	courmux,sds12:xnsdrv.o~	todo	
+xr_get_stats	courmux,sds12:xnsdrv.o~	todo	
+xr_get_snap_shot	courmux,sds12:xnsdrv.o~	todo	
+xr_get_enumerate	courmux,sds12:xnsdrv.o~	todo	
+xr_get_list_dump	courmux,sds12:xnsdrv.o~	todo	
+xr_bit_rotate	courmux	todo	
+xr_ones_add	courmux,sds12:xnsdrv.o~	todo	
+xr_inc_checksum	courmux,sds12:xnsdrv.o~	todo	
+xr_info_req	courmux	todo	
+xr_is_broadcast_net	courmux,sds12:xnsdrv.o~	todo	
+xr_lrput	courmux	todo	
+xr_lrsrv	courmux	todo	
+xr_lwsrv	courmux	todo	
+xr_mem_release	courmux,sds12:xnsdrv.o~	todo	
+xr_nd_value_extract	courmux,sds12:xnsdrv.o~	todo	
+xr_nd_arg	courmux	todo	
+xr_nd_get_device_type	courmux,sds12:xnsdrv.o~	todo	
+xr_nd_xrl_lookup	courmux,sds12:xnsdrv.o~	todo	
+xr_notify	courmux	todo	
+xr_open	courmux	todo	
+xr_rcvdND_GET	courmux	todo	
+xr_ring_forward	courmux,sds12:xnsdrv.o~	todo	
+xr_send_packet	courmux	todo	
+xr_set_dest_relative_net_id	courmux,sds12:xnsdrv.o~	todo	
+xr_set_comm	courmux,sds12:xnsdrv.o~	todo	
+xr_set_g_allow_routing	courmux,sds12:xnsdrv.o~	todo	
+xr_set_g_host	courmux,sds12:xnsdrv.o~	todo	
+xr_set_g_network	courmux	todo	
+xr_set_rtt	courmux,sds12:xnsdrv.o~	todo	
+xr_set_stats	courmux,sds12:xnsdrv.o~	todo	
+xr_unbind	courmux,sds12:xnsdrv.o~	todo	
+xr_unhash	courmux	todo	
+xr_wput	courmux	todo	
+xr_wsrv	courmux	todo	
+xr_xrl_hash	courmux,sds12:xnsdrv.o~	todo	
+xr_xrl_reorder	courmux,sds12:xnsdrv.o~	todo	
+xr_xrl_unhash	courmux	todo	
+xr_xrlpp_lookup	courmux	todo	
+xr_csum	courmux,sds12:xnsdrv.o~	todo	
+xs_setNetAddr	courmux,sds12:xnsdrv.o~	todo	
+xs_cpyNetAddr	courmux,sds12:xnsdrv.o~	todo	
+xs_clean_death	courmux	todo	
+xs_client_err	courmux	todo	
+xs_cleanup	courmux,sds12:xnsdrv.o~	todo	
+xs_close	courmux	todo	
+xs_conn_id_lookup	courmux,sds12:xnsdrv.o~	todo	
+xs_cr_lookup	courmux,sds12:xnsdrv.o~	todo	
+xs_disconnect	courmux,sds12:xnsdrv.o~	todo	
+xs_display	courmux	todo	
+replyT_ERROR_ACK	courmux,sds12:xnsdrv.o~	todo	
+xs_err_ack	courmux,sds12:xnsdrv.o~	todo	
+xs_err_msg	courmux,sds12:xnsdrv.o~	todo	
+xs_err_dispatch	courmux,sds12:xnsdrv.o~	todo	
+xs_rcvdErrorPacket	courmux	todo	
+xs_get_count_CR	courmux	todo	
+xs_get_all_contexts	courmux	todo	
+xs_get_xs_mpprintf	courmux	todo	
+xs_get_src_dst	courmux,sds12:xnsdrv.o	todo	
+xs_getstate	courmux,sds12:xnsdrv.o~	todo	
+xs_info_req	courmux	todo	
+xs_initializePrivateData	courmux	todo	
+xs_initializeConnection	courmux,sds12:xnsdrv.o~	todo	
+xs_connectionAlreadyThere	courmux,sds12:xnsdrv.o~	todo	
+xs_open	courmux	todo	
+xs_param_get	courmux,sds12:xnsdrv.o~	todo	
+xs_param_register	courmux,sds12:xnsdrv.o~	todo	
+xs_param_set	courmux,sds12:xnsdrv.o~	todo	
+xs_cleanupTable	courmux,sds12:xnsdrv.o~	todo	
+xs_cleanupPoolTable	courmux,sds12:xnsdrv.o~	todo	
+xs_rput	courmux,sds12:xnsdrv.o~	todo	
+xs_rcvdT_BIND_ACK	courmux	todo	
+xs_rcvdSppPacket	courmux	todo	
+xs_duplicatePacket	courmux,sds12:xnsdrv.o~	todo	
+xs_processSppState	courmux,sds12:xnsdrv.o~	todo	
+xs_acceptablePacket	courmux	todo	
+xs_insertRcvdPacketInTable	courmux	todo	
+xs_putOutOfBound	courmux,sds12:xnsdrv.o~	todo	
+xs_insertAttention	courmux,sds12:xnsdrv.o~	todo	
+xs_extractAttention	courmux,sds12:xnsdrv.o~	todo	
+xs_rcvdAckOfND_GET	courmux	todo	
+xs_delayToNet	courmux,sds12:xnsdrv.o~	todo	
+xs_rsrv	courmux	todo	
+xs_sendAcknowledge	courmux,sds12:xnsdrv.o~	todo	
+xs_sendSystemPacket	courmux	todo	
+xs_set_probe_interval	courmux	todo	
+xs_set_rexmit_interval	courmux,sds12:xnsdrv.o~	todo	
+xs_wput	courmux	todo	
+xs_rcvdM_STOP	courmux,sds12:xnsdrv.o~	todo	
+xs_rcvdM_START	courmux,sds12:xnsdrv.o~	todo	
+xs_errorT_DATA_REQ	courmux	todo	
+xs_errorT_EXDATA_REQ	courmux	todo	
+xs_rcvdM_IOCTL	courmux	todo	
+xs_rcvdM_FLUSH	courmux	todo	
+xs_wsrv	courmux	todo	
+xs_splitPacket	courmux,sds12:xnsdrv.o~	todo	
+xs_startTimer	courmux,sds12:xnsdrv.o~	todo	
+xs_setNextTimeout	courmux,sds12:xnsdrv.o~	todo	
+xs_retransmitter	courmux,sds12:xnsdrv.o~	todo	
+xs_flushCacheEntry	courmux,sds12:xnsdrv.o~	todo	
+xs_recomputeRxmtInterval	courmux,sds12:xnsdrv.o~	todo	
+xs_appendL2L3L4Header	courmux,sds12:xnsdrv.o~	todo	
+xs_assignSeqAndAssertSend	courmux,sds12:xnsdrv.o~	todo	
+xs_systemPacket	courmux,sds12:xnsdrv.o~	todo	
+xs_sendPacket	courmux	todo	
+xs_extractRxmt	courmux,sds12:xnsdrv.o~	todo	
+xs_insertRxmtOrConsume	courmux,sds12:xnsdrv.o~	todo	
+xs_sendSequencedPacket	courmux	todo	
+xs_cleanupFIFO	courmux	todo	
+xs_initPoolTable	courmux,sds12:xnsdrv.o~	todo	
+xs_getInternalMsg	courmux	todo	
+xs_freeInternalMsg	courmux	todo	
+xs_makeupT_EXDATA_IND	courmux,sds12:xnsdrv.o~	todo	
+xs_rcvdT_CONN_REQ	courmux,sds12:xnsdrv.o~	todo	
+xs_rcvdDelayToNet	courmux	todo	
+xs_putDelayToNetRequest	courmux,sds12:xnsdrv.o~	todo	
+xs_getUniqueConnID	courmux,sds12:xnsdrv.o~	todo	
+xs_rcvdT_CONN_RES	courmux	todo	
+xs_establish	courmux	todo	
+xs_listen	courmux	todo	
+xs_approveConnection	courmux,sds12:xnsdrv.o~	todo	
+xs_crAlreadyRcvd	courmux,sds12:xnsdrv.o~	todo	
+xs_negotiate	courmux	todo	
+xs_negCheckParamPacket	courmux,sds12:xnsdrv.o~	todo	
+xs_negCollectParams	courmux,sds12:xnsdrv.o~	todo	
+xs_negCheckParams	courmux	todo	
+xs_negGetDefaultValue	courmux,sds12:xnsdrv.o~	todo	
+xs_negCheckParamRange	courmux,sds12:xnsdrv.o~	todo	
+xs_negApplyParams	courmux	todo	
+xs_negSystemPacket	courmux	todo	
+xs_negSetParamsToPacket	courmux	todo	
+_init@pexti	pexti,pextim_xpe,xecho_xr,xpe_xr,xr,xs_xr,spcp_tcp,nulls	todo	
+_fini@pexti	pexti,pextim_xpe,spcp_tcp,nulls	todo	
+_info@pexti	pexti,pextim_xpe,xecho_xr,xpe_xr,xr,xs_xr,spcp_tcp,nulls	todo	
+_fini@xecho_xr	xecho_xr,xpe_xr,xs_xr	todo	
+_fini@xr	xr	todo	
+xecho_setup@sds12:xnsstart	sds12:xnsstart	todo	
+main@sds12:xnsstart	sds12:xnsstart	todo	
+nit_bind	sds12:xnsstart	todo	
+xns_ethernet_setup@sds12:xnsstart	sds12:xnsstart	todo	
+nd_get@sds12:xnsstart	sds12:xnsstart	todo	
+xr_nd_get@sds12:xnsstart	sds12:xnsstart	todo	
+xns_link@sds12:xnsstart	sds12:xnsstart	todo	
+cour_bdt_finish@sds12:xnsstart	sds12:xnsstart,sds12:xnshelper~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_enter_service@sds12:xnsstart	sds12:xnsstart,sds12:xnshelper	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_handoff_fork@sds12:xnsstart	sds12:xnsstart,sds12:xnshelper	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_special_handoff_fork@sds12:xnsstart	sds12:xnsstart,sds12:xnshelper	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_open_fd@sds12:xnsstart	sds12:xnsstart,sds12:xnshelper	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+cour_raise_system_error@sds12:xnsstart	sds12:xnsstart,sds12:xnshelper	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+read_msg@sds12:xnsstart	sds12:xnsstart,sds12:xnshelper	todo	
+write_msg@sds12:xnsstart	sds12:xnsstart,sds12:xnshelper	todo	
+externalize_String@sds12:xnsstart	sds12:xnsstart,sds12:xnshelper	todo	
+t_bind	sds12:xnsstart,sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+t_close	sds12:xnsstart,sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+t_open	sds12:xnsstart,sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+_t_checkfd	sds12:xnsstart,sds12:xnshelper	todo	
+data.o	sds12:xnsstart,sds12:xnshelper	todo	
+errlst.o	sds12:xnsstart,sds12:xnshelper	todo	
+utility.o	sds12:xnsstart,sds12:xnshelper	todo	
+_t_aligned_copy	sds12:xnsstart,sds12:xnshelper	todo	
+_t_max	sds12:xnsstart,sds12:xnshelper	todo	
+_t_putback	sds12:xnsstart,sds12:xnshelper	todo	
+_t_is_event	sds12:xnsstart,sds12:xnshelper	todo	
+_t_is_ok	sds12:xnsstart,sds12:xnshelper	todo	
+_t_do_ioctl	sds12:xnsstart,sds12:xnshelper	todo	
+_t_alloc_bufs	sds12:xnsstart,sds12:xnshelper	todo	
+_t_setsize	sds12:xnsstart,sds12:xnshelper	todo	
+isalpha	sds12:xnsstart,sds12:xnshelper	glue	C library and string helpers
+isupper	sds12:xnsstart,sds12:xnshelper	glue	C library and string helpers
+islower	sds12:xnsstart,sds12:xnshelper	glue	C library and string helpers
+isdigit	sds12:xnsstart,sds12:xnshelper	glue	C library and string helpers
+isxdigit	sds12:xnsstart,sds12:xnshelper	glue	C library and string helpers
+isspace	sds12:xnsstart,sds12:xnshelper	glue	C library and string helpers
+ispunct	sds12:xnsstart,sds12:xnshelper	glue	C library and string helpers
+isalnum	sds12:xnsstart,sds12:xnshelper	glue	C library and string helpers
+isprint	sds12:xnsstart,sds12:xnshelper	glue	C library and string helpers
+isgraph	sds12:xnsstart,sds12:xnshelper	glue	C library and string helpers
+iscntrl	sds12:xnsstart,sds12:xnshelper	glue	C library and string helpers
+isascii	sds12:xnsstart,sds12:xnshelper	glue	C library and string helpers
+toascii	sds12:xnsstart	glue	C library and string helpers
+etext	sds12:xnsstart,sds12:xnshelper~	todo	was n/a: memory allocator and garbage collector
+add_remote_addr@sds12:xnshelper	sds12:xnshelper	todo	
+lookup_remote_addr@sds12:xnshelper	sds12:xnshelper	todo	
+main@sds12:xnshelper	sds12:xnshelper	todo	
+advertise_ch@sds12:xnshelper	sds12:xnshelper	todo	
+helper_child_handler@sds12:xnshelper	sds12:xnshelper	todo	
+cmux_call_request@sds12:xnshelper	sds12:xnshelper	todo	
+cmux_client_request@sds12:xnshelper	sds12:xnshelper	todo	
+helper_dispatch@sds12:xnshelper	sds12:xnshelper	todo	
+icour_establish_conn@sds12:xnshelper	sds12:xnshelper	todo	
+listener_dispatch@sds12:xnshelper	sds12:xnshelper	todo	
+proto_accept1@sds12:xnshelper	sds12:xnshelper	todo	
+proto_accept@sds12:xnshelper	sds12:xnshelper	todo	
+proto_listener@sds12:xnshelper	sds12:xnshelper	todo	
+proto_open_idle@sds12:xnshelper	sds12:xnshelper	todo	
+str_ioctl@sds12:xnshelper	sds12:xnshelper	todo	
+sv_poll@sds12:xnshelper	sds12:xnshelper	todo	
+tr_add@sds12:xnshelper	sds12:xnshelper	todo	
+find_auth_servers	sds12:xnshelper	todo	
+xr_host	sds12:xnshelper	todo	
+auth_add_self	sds12:xnshelper	todo	
+ch_add@sds12:xnshelper	sds12:xnshelper	todo	
+ch_add_from_hint	sds12:xnshelper	todo	
+ch_augment_based_on_hint@sds12:xnshelper	sds12:xnshelper	todo	
+ch_augment_with_broadcast	sds12:xnshelper	todo	
+ch_delete@sds12:xnshelper	sds12:xnshelper	todo	
+ch_dump_list@sds12:xnshelper	sds12:xnshelper	todo	
+ch_from_gq_and_addr	sds12:xnshelper	todo	
+ch_get_members@sds12:xnshelper	sds12:xnshelper	todo	
+ch_get_rtt	sds12:xnshelper	todo	
+ch_iretrieve_item@sds12:xnshelper	sds12:xnshelper	todo	
+ch_lookup_addr@sds12:xnshelper	sds12:xnshelper	todo	
+ch_new_ch@sds12:xnshelper	sds12:xnshelper	todo	
+ch_retrieve_ch_addr_and_add@sds12:xnshelper	sds12:xnshelper	todo	
+ch_retrieve_item@sds12:xnshelper	sds12:xnshelper	todo	
+ch_spp_retrieve_item@sds12:xnshelper	sds12:xnshelper	todo	
+dc_add@sds12:xnshelper	sds12:xnshelper	todo	
+dc_from_name@sds12:xnshelper	sds12:xnshelper	todo	
+expand_name@sds12:xnshelper	sds12:xnshelper	todo	
+str_to_chname@sds12:xnshelper	sds12:xnshelper	todo	
+xpe_open@sds12:xnshelper	sds12:xnshelper	todo	
+xpe_recv_response	sds12:xnshelper	todo	
+xpe_send_call	sds12:xnshelper	todo	
+xpe_send_request	sds12:xnshelper	todo	
+CH_StringToName@sds12:xnshelper	sds12:xnshelper	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
+Clearinghouse2_LookupObject@sds12:xnshelper	sds12:xnshelper	todo	
+Clearinghouse2_DeleteAlias@sds12:xnshelper	sds12:xnshelper	todo	
+Clearinghouse2_ListProperties@sds12:xnshelper	sds12:xnshelper	todo	
+sizeof_Clearinghouse2_T_r2_2_13@sds12:xnshelper	sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_T_r2_2_13@sds12:xnshelper	sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_T_r2_2_13@sds12:xnshelper	sds12:xnshelper	todo	
+sizeof_Clearinghouse2_T_c2_2_14@sds12:xnshelper	sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_T_c2_2_14@sds12:xnshelper	sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_T_c2_2_14@sds12:xnshelper	sds12:xnshelper	todo	
+sizeof_Clearinghouse2_T_r2_2_16@sds12:xnshelper	sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_T_r2_2_16@sds12:xnshelper	sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_T_r2_2_16@sds12:xnshelper	sds12:xnshelper	todo	
+sizeof_Clearinghouse2_T_c2_2_17@sds12:xnshelper	sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_T_c2_2_17@sds12:xnshelper	sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_T_c2_2_17@sds12:xnshelper	sds12:xnshelper	todo	
+sizeof_Clearinghouse2_T_r2_2_19@sds12:xnshelper	sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_T_r2_2_19@sds12:xnshelper	sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_T_r2_2_19@sds12:xnshelper	sds12:xnshelper	todo	
+sizeof_Clearinghouse2_T_c2_2_20@sds12:xnshelper	sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_T_c2_2_20@sds12:xnshelper	sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_T_c2_2_20@sds12:xnshelper	sds12:xnshelper	todo	
+sizeof_Clearinghouse2_T_r2_2_22@sds12:xnshelper	sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_T_r2_2_22@sds12:xnshelper	sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_T_r2_2_22@sds12:xnshelper	sds12:xnshelper	todo	
+sizeof_Clearinghouse2_T_c2_2_23@sds12:xnshelper	sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_T_c2_2_23@sds12:xnshelper	sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_T_c2_2_23@sds12:xnshelper	sds12:xnshelper	todo	
+sizeof_Clearinghouse2_T_r2_2_25@sds12:xnshelper	sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_T_r2_2_25@sds12:xnshelper	sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_T_r2_2_25@sds12:xnshelper	sds12:xnshelper	todo	
+sizeof_Clearinghouse2_T_c2_2_26@sds12:xnshelper	sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_T_c2_2_26@sds12:xnshelper	sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_T_c2_2_26@sds12:xnshelper	sds12:xnshelper	todo	
+sizeof_Clearinghouse2_T_r2_2_28@sds12:xnshelper	sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_T_r2_2_28@sds12:xnshelper	sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_T_r2_2_28@sds12:xnshelper	sds12:xnshelper	todo	
+sizeof_Clearinghouse2_T_c2_2_29@sds12:xnshelper	sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
+clear_Clearinghouse2_T_c2_2_29@sds12:xnshelper	sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
+externalize_Clearinghouse2_T_c2_2_29@sds12:xnshelper	sds12:xnshelper	todo	
+externalize_Clearinghouse2_Properties@sds12:xnshelper	sds12:xnshelper	todo	
+externalize_Clearinghouse2_Item@sds12:xnshelper	sds12:xnshelper	todo	
+externalize_Clearinghouse2_T_r2_2_30@sds12:xnshelper	sds12:xnshelper	todo	
+externalize_Clearinghouse2_T_r2_2_31@sds12:xnshelper	sds12:xnshelper	todo	
+externalize_Clearinghouse2_NetworkAddressList@sds12:xnshelper	sds12:xnshelper	todo	
+sizeof_T_cn2_2_36@sds12:xnshelper	sds12:xnshelper	glue	generated by the Courier compiler: frees or measures a value in memory
+internalize_Clearinghouse2_T_r2_2_13@sds12:xnshelper	sds12:xnshelper	todo	
+internalize_Clearinghouse2_T_c2_2_14@sds12:xnshelper	sds12:xnshelper	todo	
+internalize_Clearinghouse2_T_r2_2_16@sds12:xnshelper	sds12:xnshelper	todo	
+internalize_Clearinghouse2_T_c2_2_17@sds12:xnshelper	sds12:xnshelper	todo	
+internalize_Clearinghouse2_T_r2_2_19@sds12:xnshelper	sds12:xnshelper	todo	
+internalize_Clearinghouse2_T_c2_2_20@sds12:xnshelper	sds12:xnshelper	todo	
+internalize_Clearinghouse2_T_r2_2_22@sds12:xnshelper	sds12:xnshelper	todo	
+internalize_Clearinghouse2_T_c2_2_23@sds12:xnshelper	sds12:xnshelper	todo	
+internalize_Clearinghouse2_T_r2_2_25@sds12:xnshelper	sds12:xnshelper	todo	
+internalize_Clearinghouse2_T_c2_2_26@sds12:xnshelper	sds12:xnshelper	todo	
+internalize_Clearinghouse2_T_r2_2_28@sds12:xnshelper	sds12:xnshelper	todo	
+internalize_Clearinghouse2_T_c2_2_29@sds12:xnshelper	sds12:xnshelper	todo	
+internalize_Clearinghouse2_Properties@sds12:xnshelper	sds12:xnshelper	todo	
+internalize_Clearinghouse2_Item@sds12:xnshelper	sds12:xnshelper	todo	
+internalize_Clearinghouse2_T_r2_2_30@sds12:xnshelper	sds12:xnshelper	todo	
+internalize_Clearinghouse2_T_r2_2_31@sds12:xnshelper	sds12:xnshelper	todo	
+internalize_Clearinghouse2_NetworkAddressList@sds12:xnshelper	sds12:xnshelper	todo	
+externalize_Authentication1_T_r14_1_1@sds12:xnshelper	sds12:xnshelper	todo	
+externalize_Authentication1_Verifier@sds12:xnshelper	sds12:xnshelper	todo	
+internalize_Authentication1_T_r14_1_1@sds12:xnshelper	sds12:xnshelper	todo	
+internalize_Authentication1_Verifier@sds12:xnshelper	sds12:xnshelper	todo	
+externalize_BulkData1_T_r0_1_2@sds12:xnshelper	sds12:xnshelper	todo	
+externalize_BulkData1_T_c0_1_3@sds12:xnshelper	sds12:xnshelper	todo	
+externalize_BulkData1_T_r0_1_4@sds12:xnshelper	sds12:xnshelper	todo	
+externalize_BulkData1_T_r0_1_5@sds12:xnshelper	sds12:xnshelper	todo	
+externalize_BulkData1_T_r0_1_9@sds12:xnshelper	sds12:xnshelper	todo	
+externalize_BulkData1_T_r0_1_10@sds12:xnshelper	sds12:xnshelper	todo	
+internalize_BulkData1_T_r0_1_2@sds12:xnshelper	sds12:xnshelper	todo	
+internalize_BulkData1_T_c0_1_3@sds12:xnshelper	sds12:xnshelper	todo	
+internalize_BulkData1_T_r0_1_4@sds12:xnshelper	sds12:xnshelper	todo	
+internalize_BulkData1_T_r0_1_5@sds12:xnshelper	sds12:xnshelper	todo	
+internalize_BulkData1_T_r0_1_9@sds12:xnshelper	sds12:xnshelper	todo	
+internalize_BulkData1_T_r0_1_10@sds12:xnshelper	sds12:xnshelper	todo	
+t_accept	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+t_error	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+t_listen	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+t_look	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+t_snddis	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+t_rcvudata	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+t_rcvuderr	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+t_sndudata	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+t_alloc	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+_alloc_buf	sds12:xnshelper	todo	
+t_free	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+srand	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+rand	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+signal	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+sleep	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+fopen	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+freopen	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+fprintf	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+_cleanup	sds12:xnshelper	todo	
+fclose	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+fflush	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+_flsbuf	sds12:xnshelper	todo	
+_xflsbuf	sds12:xnshelper	todo	
+_wrtchk	sds12:xnshelper	todo	
+_findbuf	sds12:xnshelper	todo	
+_bufsync	sds12:xnshelper	todo	
+setbuf	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+sprintf	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+kill	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+lseek	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+open	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+setpgrp	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+_kill	sds12:xnshelper	todo	
+kill.o	sds12:xnshelper	todo	
+_lseek	sds12:xnshelper	todo	
+lseek.o	sds12:xnshelper	todo	
+_setjmp	sds12:xnshelper	todo	
+setjmp	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+setjmp.o	sds12:xnshelper	todo	
+_longjmp	sds12:xnshelper	todo	
+longjmp	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+strcpy	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+strcmp	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+strlen	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+memcmp	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+strncmp	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+calloc	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+cfree	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+malloc	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+free	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+realloc	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+abort	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+toascii@sds12:xnshelper	sds12:xnshelper	glue	C library and string helpers
+exit	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+getenv	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+isatty	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+memcpy	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+memset	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+perror	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+strcat	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+strchr	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+strrchr	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+strtol	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+time	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+tolower	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+gethostbyaddr	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+gethostbyname	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+sethostent	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+endhostent	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+gethostent	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+_yp_dobind	sds12:xnshelper	todo	
+_yp_dobind_soft	sds12:xnshelper	todo	
+yp_bind	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+yp_softbind	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+yp_unbind	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+yp_get_default_domain	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+usingypmap	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+yp_ismapthere	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+yp_first	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+v1prot_dofirst	sds12:xnshelper	todo	
+yp_next	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+v1prot_donext	sds12:xnshelper	todo	
+yp_match	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+xdr_datum	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+xdr_ypdomain_wrap_string	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+xdr_ypmap_wrap_string	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+xdr_ypreq_key	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+xdr_ypreq_nokey	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+xdr_ypresp_val	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+xdr_ypresp_key_val	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+xdr_yp_inaddr	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+xdr_yp_binding	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+xdr_ypbind_resp	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+xdr_ypowner_wrap_string	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+xdr_ypmap_parms	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+_xdr_yprequest	sds12:xnshelper	todo	
+_xdr_ypresponse	sds12:xnshelper	todo	
+_xdr_ypbind_oldsetdom	sds12:xnshelper	todo	
+_doprnt	sds12:xnshelper	todo	
+_mkarglst	sds12:xnshelper	todo	
+_getarg	sds12:xnshelper	todo	
+fgets	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+_findiop	sds12:xnshelper	todo	
+_f_morefiles	sds12:xnshelper	todo	
+f_prealloc	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+_fwalk	sds12:xnshelper	todo	
+rewind	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+execl	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+setsid	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+setspgldr	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+sigvec	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+wait3	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+bind	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+close	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+connect	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+dup	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+dup2	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+fcntl	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+flock	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+fstat	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+getdomainname	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+getdtablesize	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+getmsg	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+getpagesize	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+getpid	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+getsockname	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+gettimeofday	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+ioctl	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+killpg	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+munmap	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+poll	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+putmsg	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+read	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+setitimer	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+sigblock	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+sigpause	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+sigsetmask	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+socket	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+wait4	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+write	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+_exit	sds12:xnshelper	todo	
+exit.o	sds12:xnshelper	todo	
+fork	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+geteuid	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+mmap	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+sbrk	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+_sigtramp	sds12:xnshelper	todo	
+_sigvec	sds12:xnshelper	todo	
+sigvec.o	sds12:xnshelper	todo	
+syscall	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+_filbuf	sds12:xnshelper	todo	
+execve	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+bcmp	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+bcopy	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+bzero	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+strncpy	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+_perror	sds12:xnshelper	todo	
+perror.o	sds12:xnshelper	todo	
+atoi	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+memccpy	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+memchr	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+setlocale	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+getlocale_ctype	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+getlocale_numeric	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+openlocale	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+localeconv	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+localdtconv	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+init_statics	sds12:xnshelper	todo	
+strcasecmp	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+strncasecmp	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+stricmp	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+strnicmp	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+strpbrk	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+strspn	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+strtok	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+syslog	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+vsyslog	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+openlog	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+closelog	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+setlogmask	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+econvert	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+fconvert	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+_gcvt	sds12:xnshelper	todo	
+gconvert	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+gcvt	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+decimal_round	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+binary_to_decimal_integer	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+binary_to_decimal_fraction	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+_unpacked_to_decimal	sds12:xnshelper	todo	
+double_to_decimal	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+quadruple_to_decimal	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+_fp_normalize	sds12:xnshelper	todo	
+unpack_dble.o	sds12:xnshelper	todo	
+_fp_set_exception	sds12:xnshelper	todo	
+_class_double	sds12:xnshelper	todo	
+_fp_leftshift	sds12:xnshelper	todo	
+_unpack_double	sds12:xnshelper	todo	
+_class_quadruple	sds12:xnshelper	todo	
+_unpack_quadruple	sds12:xnshelper	todo	
+_fourdigitsquick	sds12:xnshelper	todo	
+base_S.o	sds12:xnshelper	todo	
+_multiply_base_two_vector	sds12:xnshelper	todo	
+_multiply_base_ten_vector	sds12:xnshelper	todo	
+_umac	sds12:xnshelper	todo	
+base_il.o	sds12:xnshelper	todo	
+_carry_in_b10000	sds12:xnshelper	todo	
+_carry_propagate_two	sds12:xnshelper	todo	
+_carry_propagate_ten	sds12:xnshelper	todo	
+_prodc_b10000	sds12:xnshelper	todo	
+sprintf_sup.o	sds12:xnshelper	todo	
+_prod_b65536	sds12:xnshelper	todo	
+_prod_b10000	sds12:xnshelper	todo	
+_lshift_b10000	sds12:xnshelper	todo	
+_prod_10000_b65536	sds12:xnshelper	todo	
+_prod_65536_b10000	sds12:xnshelper	todo	
+_carry_out_b10000	sds12:xnshelper	todo	
+_left_shift_base_ten	sds12:xnshelper	todo	
+_left_shift_base_two	sds12:xnshelper	todo	
+_right_shift_base_two	sds12:xnshelper	todo	
+_multiply_base_ten	sds12:xnshelper	todo	
+_multiply_base_two	sds12:xnshelper	todo	
+_multiply_base_ten_by_two	sds12:xnshelper	todo	
+_unpacked_to_big_float	sds12:xnshelper	todo	
+_mul_65536short	sds12:xnshelper	todo	
+_big_binary_to_big_decimal	sds12:xnshelper	todo	
+_copy_big_float_digits	sds12:xnshelper	todo	
+times_power.o	sds12:xnshelper	todo	
+_free_big_float	sds12:xnshelper	todo	
+_base_conversion_abort	sds12:xnshelper	todo	
+_big_float_times_power	sds12:xnshelper	todo	
+qeconvert	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+qfconvert	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+qgconvert	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+inet_addr	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+inet_ntoa	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+clntudp_bufcreate	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+clntudp_create	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+_rpc_dtablesize	sds12:xnshelper	todo	
+pmap_getport	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+xdr_pmap	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+xdr_opaque_auth	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+xdr_des_block	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+xdr_accepted_reply	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+xdr_rejected_reply	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+xdr_replymsg	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+xdr_callhdr	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+_seterr_reply	sds12:xnshelper	todo	
+xdr_free	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+xdr_void	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+xdr_int	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+xdr_u_int	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+xdr_long	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+xdr_u_long	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+xdr_short	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+xdr_u_short	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+xdr_char	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+xdr_u_char	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+xdr_bool	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+xdr_enum	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+xdr_opaque	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+xdr_bytes	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+xdr_netobj	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+xdr_union	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+xdr_string	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+xdr_wrapstring	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+xdrmem_create	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+ypprot_err	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+wait	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+recvfrom	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+select	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+sendto	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+writev	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+vfork	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+printf	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+vsprintf	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+alarm	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+ctime	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+index	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+big_power.o	sds12:xnshelper	todo	
+bindresvport	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+small_power.o	sds12:xnshelper	todo	
+authnone_create	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+tzsetwall	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+tzset	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+localtime	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+gmtime	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+offtime	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+mktime	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+timelocal	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+timegm	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+timeoff	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+asctime	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+access	sds12:xnshelper	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+load	sds12:xnsdrv.o	todo	
+xnsdrv_vdcmd	sds12:xnsdrv.o	todo	
+mystrcat	sds12:xnsdrv.o	todo	
+appendnum	sds12:xnsdrv.o	todo	
+modstat	sds12:xnsdrv.o	todo	
+clearentry	sds12:xnsdrv.o	todo	
+unload	sds12:xnsdrv.o	todo	
+cmux_cache_conn@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+cmux_call_reject@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+cmux_client_err@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+cmux_client_req@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+cmux_close@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+cmux_close_pend@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+cmux_cmuxl_bind@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+cmux_cmuxl_cleanup@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+cmux_complete_linking@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+cmux_get_conn_xport@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+cmux_get_all_contexts@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+cmux_get_cmux_mpprintf@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+cmux_get_cmuxl_mpprintf@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+cmux_get_registered_services@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+cmux_helper_delete@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+cmux_helper_msg@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+cmux_helper_no_more_transports@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+cmux_illegal_transition@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+cmux_incoming_client_ready@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+cmux_lclient_err_transport_down@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+cmux_lrput@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+cmux_lrsrv@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+cmux_lwsrv@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+cmux_open@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+cmux_dump@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+cmux_outbound_prep@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+cmux_passthru_lwsrv@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+cmux_rem_addr_resp@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+cmux_rput@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+cmux_rsrv@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+cmux_server_add@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+cmux_server_reset_uid@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+cmux_server_delete@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+cmux_server_ilookup@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+cmux_server_ready@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+cmux_stop_bdt_write@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+cmux_strip_empties@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+cmux_transition_to_idle@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+cmux_wput@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+cmux_wsrv@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+mi_q_shuffle@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+mi_mpprintf_putc@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+strlog	sds12:xnsdrv.o	todo	
+log_close	sds12:xnsdrv.o	todo	
+log_deliver	sds12:xnsdrv.o	todo	
+log_open	sds12:xnsdrv.o	todo	
+log_should_deliver	sds12:xnsdrv.o	todo	
+log_wput	sds12:xnsdrv.o	todo	
+mi_addr_scanf@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+mi_allocq@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+mi_close_comm@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+mi_iprintf@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+mi_itimer	sds12:xnsdrv.o	todo	
+mi_itimer_fire	sds12:xnsdrv.o	todo	
+mi_itimer_init	sds12:xnsdrv.o	todo	
+mi_itimer_rsrv	sds12:xnsdrv.o	todo	
+mi_link_device	sds12:xnsdrv.o	todo	
+mi_ibc_timer@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+mi_ibc_timer_add@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+mi_ibc_timer_del@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+mi_mpprintf_putc#2	sds12:xnsdrv.o	todo	
+mi_open_comm@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+mi_set_sth_wroff@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+mi_strtol@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+mi_timer	sds12:xnsdrv.o	todo	
+mi_timer_alloc	sds12:xnsdrv.o	todo	
+mi_timer_fire	sds12:xnsdrv.o	todo	
+mi_timer_free	sds12:xnsdrv.o	todo	
+mi_timer_valid	sds12:xnsdrv.o	todo	
+mi_nd_get@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+mi_tpi_ioctl_info_req@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+strchr@sds12:xnsdrv.o	sds12:xnsdrv.o	glue	C library, Sun RPC, NIS or TLI (linked into the SDS 12 SunOS program)
+nd_getset@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+nd_get_names@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+nd_load@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+null_close@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+null_open@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+sc_close	sds12:xnsdrv.o	todo	
+sc_get_info	sds12:xnsdrv.o	todo	
+sc_get_names	sds12:xnsdrv.o	todo	
+sc_open	sds12:xnsdrv.o	todo	
+sc_rput	sds12:xnsdrv.o	todo	
+sc_wput	sds12:xnsdrv.o	todo	
+dev_install	sds12:xnsdrv.o	todo	
+dev_remove	sds12:xnsdrv.o	todo	
+dname_to_dindex	sds12:xnsdrv.o	todo	
+dname_to_str	sds12:xnsdrv.o	todo	
+fmodsw_install	sds12:xnsdrv.o	todo	
+fmodsw_remove	sds12:xnsdrv.o	todo	
+fname_to_str	sds12:xnsdrv.o	todo	
+get_module_names	sds12:xnsdrv.o	todo	
+spcp_activate	sds12:xnsdrv.o	todo	
+spcp_error	sds12:xnsdrv.o	todo	
+spcpopen	sds12:xnsdrv.o	todo	
+spcpclose	sds12:xnsdrv.o	todo	
+cutout_mp	sds12:xnsdrv.o	todo	
+modify_conn_req	sds12:xnsdrv.o	todo	
+modify_data_req	sds12:xnsdrv.o	todo	
+do_spcpwput	sds12:xnsdrv.o	todo	
+spcpwput	sds12:xnsdrv.o	todo	
+spcpwsrv	sds12:xnsdrv.o	todo	
+split_segment	sds12:xnsdrv.o	todo	
+do_spcprput	sds12:xnsdrv.o	todo	
+spcprput	sds12:xnsdrv.o	todo	
+spcprsrv	sds12:xnsdrv.o	todo	
+xecho_close@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xecho_info_req@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xecho_open@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xecho_rsrv@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xecho_wput@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xecho_wsrv@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xnsnit_addr_get	sds12:xnsdrv.o	todo	
+xnsnit_addr_set	sds12:xnsdrv.o	todo	
+xnsnit_get_device_type	sds12:xnsdrv.o	todo	
+xnsnit_close	sds12:xnsdrv.o	todo	
+xnsnit_open	sds12:xnsdrv.o	todo	
+xnsnit_rput	sds12:xnsdrv.o	todo	
+xnsnit_rsrv	sds12:xnsdrv.o	todo	
+xnsnit_status_get	sds12:xnsdrv.o	todo	
+xnsnit_wput	sds12:xnsdrv.o	todo	
+xpe_close@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xpe_info_req@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xpe_mflush@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xpe_open@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xpe_rput@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xpe_rsrv@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xpe_timer@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xpe_uderror@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xpe_unitdata_ind@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xpe_wput@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xpe_wsrv@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xr_dequeue@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xr_augment_response@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xr_decrement_routing_table_entries@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xr_inbound_request@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xr_inbound_rip@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xr_send_one_request@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xr_update_routing_table@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xr_update_vanilla_routing_table@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xr_xrl_cache_fault@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xr_xrl_cache_fault_done@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xrip_timer@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xr_timer@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xr_add_device@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xr_bind@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xr_broadcast_this_packet@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xr_client_err@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xr_close@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xr_del_device@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xr_del_route@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xr_delivered_to_local_socket@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xr_encapsulate_and_transmit@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xr_err_discard@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xr_forward@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xr_get_hops@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xr_get_relative_netid@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xr_get_rtr_tbls@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xr_get_rtt@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xr_bit_rotate@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xr_info_req@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xr_lrput@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xr_lrsrv@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xr_lwsrv@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xr_nd_arg@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xr_notify@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xr_open@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xr_rcvdND_GET@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xr_send_packet@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xr_set_g_network@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xr_unhash@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xr_wput@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xr_wsrv@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xr_xrl_unhash@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xr_xrlpp_lookup@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xs_clean_death@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xs_client_err@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xs_close@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xs_display@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xs_rcvdErrorPacket@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xs_info_req@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xs_initializePrivateData@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xs_open@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xs_rcvdT_BIND_ACK@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xs_rcvdSppPacket@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xs_acceptablePacket@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xs_insertRcvdPacketInTable@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xs_rcvdAckOfND_GET@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xs_rsrv@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xs_sendSystemPacket@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xs_wput@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xs_errorT_DATA_REQ@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xs_errorT_EXDATA_REQ@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xs_rcvdM_IOCTL@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xs_rcvdM_FLUSH@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xs_wsrv@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xs_sendPacket@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xs_sendSequencedPacket@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xs_cleanupFIFO@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xs_getInternalMsg@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xs_freeInternalMsg@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xs_rcvdDelayToNet@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xs_rcvdT_CONN_RES@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xs_establish@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xs_listen@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xs_negotiate@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xs_negCheckParams@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xs_negApplyParams@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xs_negSystemPacket@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	
+xs_negSetParamsToPacket@sds12:xnsdrv.o	sds12:xnsdrv.o	todo	

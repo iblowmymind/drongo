@@ -1,0 +1,84 @@
+# function	copies	status	note
+AuthRemoteProgramImpl.13	DistSvcConfig	todo	module checked: internal to Courier CallProblem (GenerateCallError)
+AuthRemoteProgramImpl.5	DistSvcConfig	todo	module checked: internal to Courier CallProblem (GenerateCallError)
+AuthRemoteProgramImpl.3	DistSvcConfig	todo	module checked: internal to Courier CallProblem (GenerateCallError)
+AuthRemoteProgramImpl.1	DistSvcConfig	todo	module checked: internal to Courier CallProblem (GenerateCallError)
+AuthRemoteProgramImpl.10	DistSvcConfig	todo	module checked: internal to Courier CallProblem (GenerateCallError)
+AuthRemoteProgramImpl.15	DistSvcConfig	todo	module checked: internal to Courier CallProblem (GenerateCallError)
+AuthRemoteProgramImpl.6	DistSvcConfig	todo	module checked: internal to Courier CallProblem (GenerateCallError)
+AuthRemoteProgramImpl.7	DistSvcConfig	todo	module checked: internal to Courier CallProblem (GenerateCallError)
+AuthRemoteProgramImpl.8	DistSvcConfig	todo	module checked: internal to Courier CallProblem (GenerateCallError)
+AuthRemoteProgramImpl.9	DistSvcConfig	todo	module checked: internal to Courier CallProblem (GenerateCallError)
+AuthRemoteProgramImpl.2	DistSvcConfig	todo	module checked: internal to Courier CallProblem (GenerateCallError)
+AuthRemoteProgramImpl.11	DistSvcConfig	todo	module checked: internal to Courier CallProblem (GenerateCallError)
+AuthRemoteProgramImpl.14	DistSvcConfig	todo	module checked: internal to Courier CallProblem (GenerateCallError)
+AuthRemoteProgramImpl.18	DistSvcConfig	todo	module checked: internal to Courier CallProblem (GenerateCallError)
+AuthRemoteProgramImpl.0	DistSvcConfig	todo	module checked: internal to Courier CallProblem (GenerateCallError)
+AuthRemoteProgramImpl.4	DistSvcConfig	todo	module checked: internal to Courier CallProblem (GenerateCallError)
+AuthRemoteProgramImpl.16	DistSvcConfig	todo	module checked: internal to Courier CallProblem (GenerateCallError)
+AuthRemoteProgramImpl.17	DistSvcConfig	todo	module checked: internal to Courier CallProblem (GenerateCallError)
+AuthRemoteProgramImpl.12	DistSvcConfig	todo	module checked: internal to Courier CallProblem (GenerateCallError)
+AuthServerOpsImpl.10	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
+AuthServerOpsImpl.7	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
+AuthServerOpsImpl.12	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
+AuthServerOpsImpl.17	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
+AuthServerOpsImpl.14	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
+AuthServerOpsImpl.24	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
+AuthServerOpsImpl.9	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
+AuthServerOpsImpl.18	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
+AuthServerOpsImpl.23	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
+AuthServerOpsImpl.8	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
+AuthServerOpsImpl.34	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
+AuthServerOpsImpl.6	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
+AuthServerOpsImpl.5	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
+AuthServerOpsImpl.1	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
+AuthServerOpsImpl.20	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
+AuthServerOpsImpl.13	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
+AuthServerOpsImpl.22	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
+AuthServerOpsImpl.29	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
+AuthServerOpsImpl.28	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
+AuthServerOpsImpl.25	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
+AuthServerOpsImpl.30	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
+AuthServerOpsImpl.27	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
+AuthServerOpsImpl.15	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
+AuthServerOpsImpl.2	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
+AuthServerOpsImpl.4	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
+AuthServerOpsImpl.3	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
+AuthServerOpsImpl.26	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
+AuthServerOpsImpl.19	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
+AuthServerOpsImpl.0	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
+AuthServerOpsImpl.32	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
+AuthServerOpsImpl.16	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
+AuthServerOpsImpl.21	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
+AuthServerOpsImpl.31	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
+AuthServerOpsImpl.33	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
+AuthServerOpsImpl.11	DistSvcConfig	todo	module checked: CheckSimpleCredentials FALSE for a wrong password, simpleKeyDoesNotExist [initiator] for no key; GetStrongCredentials errors; credentials lifetime 86400 s
+KeyStoreImpl.17	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
+KeyStoreImpl.12	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
+KeyStoreImpl.19	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
+KeyStoreImpl.20	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
+KeyStoreImpl.15	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
+KeyStoreImpl.11	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
+KeyStoreImpl.10	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
+KeyStoreImpl.14	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
+KeyStoreImpl.2	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
+KeyStoreImpl.3	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
+KeyStoreImpl.13	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
+KeyStoreImpl.9	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
+KeyStoreImpl.16	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
+KeyStoreImpl.1	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
+KeyStoreImpl.18	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
+KeyStoreImpl.5	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
+KeyStoreImpl.8	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
+KeyStoreImpl.26	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
+KeyStoreImpl.4	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
+KeyStoreImpl.27	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
+KeyStoreImpl.6	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
+KeyStoreImpl.21	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
+KeyStoreImpl.22	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
+KeyStoreImpl.7	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
+KeyStoreImpl.23	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
+KeyStoreImpl.24	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
+KeyStoreImpl.25	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
+KeyStoreImpl.0	DistSvcConfig	todo	module checked: key procedures' CallErrors (SDS 14 GVDS RaiseCallError)
+SharedKeysKeysImpl.0	DistSvcConfig	todo	module n/a: shared keys holder
