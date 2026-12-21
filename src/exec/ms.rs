@@ -10,11 +10,13 @@ use super::term::Term;
 use super::{Access, Command, Outcome, Session, Stop};
 use crate::catalog::Service;
 use crate::chs::{property, Name};
+use crate::mail::backup::{Automatic, Why};
 use crate::mail::forward::Contact;
 use crate::mail::policy::Op;
 use crate::mail::registration::{self, Trouble};
 use crate::mail::stats::{percent, DELAYS, FATES, LENGTHS};
 use crate::server::{Run, Server};
+use crate::xns::mail::backup;
 use crate::xns::mail::forward::NotOffloaded;
 use crate::xns::mail::moving::{self, NotMade};
 use super::format;
@@ -418,7 +420,7 @@ fn show_backup_parameters(s: &mut Session) -> Outcome {
     let Some(p) = s.server.mail.backup_parameters() else { return s.say("Backup parameters are not set.").map_err(Stop::from) };
     let mut out = format!("File Service: {}\nFile Drawer: {}\n", p.file_service, p.drawer);
     match p.automatic {
-        Some((days, hour)) => out.push_str(&format!("Automatic backups: Yes\nFrequency (in days) of backup: {days}\nHour of the Day: {hour}\n")),
+        Some(Automatic { days, hour }) => out.push_str(&format!("Automatic backups: Yes\nHour of the Day: {hour}\nFrequency (in days) of backup: {days}\n")),
         None => out.push_str("Automatic backups: No\n"),
     }
     s.term.put(&out).map_err(Stop::from)
@@ -434,17 +436,21 @@ fn set_backup_parameters(s: &mut Session) -> Outcome {
     if drawer.is_empty() {
         return Ok(());
     }
-    if let Err(why) = s.server.drawer_path(&file_service, &drawer) {
-        s.say(&format!("Warning: {why}"))?;
-    }
     let automatic = if s.confirm("Automatic backups")? {
-        let days = number(s, "Frequency (in days) of backup", was.automatic.map_or(1, |a| a.0), 1..=99)?;
-        let hour = number(s, "Hour of the Day", was.automatic.map_or(2, |a| a.1), 0..=23)?;
-        Some((days, hour))
+        let hour = number(s, "Hour of the Day", was.automatic.map_or(2, |a| a.hour), 0..=23)?;
+        let days = number(s, "Frequency (in days) of backup", was.automatic.map_or(1, |a| a.days), 1..=30)?;
+        Some(Automatic { days, hour })
     } else {
         None
     };
+    if !s.confirm("Confirm")? {
+        return s.say("Command Cancelled").map_err(Stop::from);
+    }
+    s.say("Changing Backup Parameters...")?;
     let p = crate::mail::backup::Parameters { file_service: s.server.qualify(&file_service), drawer, automatic };
+    if let Err(why) = backup::admit(&s.server, s.user(), &p) {
+        return s.say(why.text()).map_err(Stop::from);
+    }
     match s.server.mail.set_backup_parameters(&p) {
         Ok(()) => s.say("Done.").map_err(Stop::from),
         Err(_) => s.say("Database too full to store parameters.").map_err(Stop::from),
@@ -469,24 +475,11 @@ fn force_backup(s: &mut Session) -> Outcome {
     }
     s.say("Backup started")?;
     let srv = s.server.clone();
-    let r = backup_now(&srv);
-    match r {
-        Ok(()) => s.say("Backup finished").map_err(Stop::from),
-        Err(why) => s.say(&format!("Failed\nFailure Reason: {why}")).map_err(Stop::from),
+    match backup::back_up(&srv, Why::Forced) {
+        Some(Ok(())) => s.say("Backup finished").map_err(Stop::from),
+        Some(Err(why)) => s.say(&format!("Failed\nFailure Reason: {}", why.text())).map_err(Stop::from),
+        None => s.say("Backup in progress").map_err(Stop::from),
     }
-}
-
-/// Back the Mail Service up as its parameters say: or why it failed.
-pub fn backup_now(srv: &crate::server::Server) -> Result<(), String> {
-    let Some(p) = srv.mail.backup_parameters() else { return Err("Backup parameters are not set.".into()) };
-    let dir = srv.drawer_path(&p.file_service, &p.drawer).map_err(str::to_string)?;
-    let Ok(_running) = srv.mail.policy.begin(Op::Backup) else { return Err("Backup in progress".into()) };
-    let r = srv.mail.backup_to(&dir).map_err(|e| e.to_string());
-    match &r {
-        Ok(()) => srv.log("Mail Service", &format!("Backup to {} <{}> finished", p.file_service, p.drawer)),
-        Err(e) => srv.log_failure("Mail Service", &format!("Backup to {} <{}> failed: {e}", p.file_service, p.drawer)),
-    }
-    r
 }
 
 /// The Mail Service's restore option (in the Services, a choice when the
@@ -502,10 +495,9 @@ fn restore(s: &mut Session) -> Outcome {
         return s.say("Command Cancelled").map_err(Stop::from);
     }
     s.say("Restoring Mail Service database.")?;
-    let r = s.server.drawer_path(&p.file_service, &p.drawer).map_err(str::to_string).and_then(|d| s.server.mail.restore_from(&d).map_err(|e| e.to_string()));
-    match r {
+    match backup::restore(&s.server, s.user(), &p) {
         Ok(()) => s.say("Done.").map_err(Stop::from),
-        Err(e) => s.say(&format!("Restore failed. {e}")).map_err(Stop::from),
+        Err(e) => s.say(&format!("Restore failed. {}", e.text())).map_err(Stop::from),
     }
 }
 

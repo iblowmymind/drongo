@@ -35,6 +35,9 @@ Rows that are not done or checked:
 | 30 Network Management 10-17, 31, 32 | not served |
 | 34 Asynchronous Messages | received, never sent |
 | Courier programs found only in records | not read |
+| Executive help for each command (`MSHelpImpl` and the other services' help files) | not served |
+| Executive broadcasts ("MS: Backup started") | not served |
+| A drawer's access list changed over Filing | kept apart from the one the Executive shows and changes |
 | SDS 14 Executive differences | not followed, deliberately |
 | Copy Container, Deactivate, Display Bad Page Table, Retrieve Remote Files, Scavenge Volume | n/a |
 | List/Set/Show Software Options | out of scope (owner) |

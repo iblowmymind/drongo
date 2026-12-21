@@ -7,8 +7,8 @@ RNameImpl.AppendMinor	sds14,sds12~	fixed	src/mail/rname.rs
 RNameImpl.AppendRName	sds14,sds12~	fixed	src/mail/rname.rs
 RNameImpl.ClearRName	sds14,sds12~	glue	allocation, copying and clean-up of records
 RNameImpl.ClearRNameRecord	sds14,sds12~	glue	allocation, copying and clean-up of records
-RNameImpl.CompareRNames	sds14,sds12~	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.Match	sds14,sds12~	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
+RNameImpl.CompareRNames	sds14,sds12~	match	field by field, any case; called once, by the queue reader, where Drongo compares the Clearinghouse names it has made of them (src/mail/rname.rs addressee)
+RNameImpl.Match	sds14,sds12~	match	field by field, any case; called once, by the queue reader, where Drongo compares the Clearinghouse names it has made of them (src/mail/rname.rs addressee)
 RNameImpl.CopyXName	sds14,sds12~	glue	allocation, copying and clean-up of records
 RNameImpl.CopyRName	sds14,sds12~	glue	allocation, copying and clean-up of records
 RNameImpl.CopyRNameRecord	sds14,sds12~	glue	allocation, copying and clean-up of records
@@ -34,8 +34,8 @@ RNameImpl.RNameToXString	sds14,sds12~	fixed	src/mail/rname.rs
 RNameImpl.DescribeRName	sds14,sds12~	match	src/mail/rname.rs
 RNameImpl.DescribeRNameList	sds14,sds12~	match	src/mail/rname.rs
 RNameImpl.DescribeRNameArray	sds14,sds12~	match	src/mail/rname.rs
-RNameImpl.CompareGWSpecificInfo	sds14,sds12~	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
-RNameImpl.ComparePersonal	sds14,sds12~	todo	module read: RName CHOICE: 0 XNS name, 1 gateway record (4 XStrings, org units <=20, personal 0/1, GW info <=10 pairs): src/xns/mail.rs read_rname reads the same
+RNameImpl.CompareGWSpecificInfo	sds14,sds12~	match	field by field, any case; called once, by the queue reader, where Drongo compares the Clearinghouse names it has made of them (src/mail/rname.rs addressee)
+RNameImpl.ComparePersonal	sds14,sds12~	match	field by field, any case; called once, by the queue reader, where Drongo compares the Clearinghouse names it has made of them (src/mail/rname.rs addressee)
 RNameImpl.CopyGWSpecificInfo	sds14,sds12~	glue	allocation, copying and clean-up of records
 RNameImpl.CopyOrgUnits	sds14,sds12~	glue	allocation, copying and clean-up of records
 RNameImpl.CopyPersonalRecord	sds14,sds12~	glue	allocation, copying and clean-up of records
@@ -294,48 +294,48 @@ MSMsgsImpl.MsgHandle	sds14,sds12	todo	module n/a: loads the external Mail Servic
 MSMsgsImpl.HelpMsgHandle	sds14,sds12	todo	module n/a: loads the external Mail Service message files 1-4
 MSMsgsImpl.MCHMsgHandle	sds14,sds12	todo	module n/a: loads the external Mail Service message files 1-4
 MSMsgsImpl.MGWMsgHandle	sds14,sds12	todo	module n/a: loads the external Mail Service message files 1-4
-MSBackupImpl.MSBackupImpl	sds14,sds12~	todo	module read: backup to a File Service: parameters, force, auto, restore (Drongo: src/mail/backup.rs, Services 11.2 command names)
-MSBackupImpl.DescribeBackupData	sds14	todo	module read: backup to a File Service: parameters, force, auto, restore (Drongo: src/mail/backup.rs, Services 11.2 command names)
-MSBackupImpl.GetCurrentData	sds14,sds12	todo	module read: backup to a File Service: parameters, force, auto, restore (Drongo: src/mail/backup.rs, Services 11.2 command names)
-MSBackupImpl.ForceBackup	sds14	todo	module read: backup to a File Service: parameters, force, auto, restore (Drongo: src/mail/backup.rs, Services 11.2 command names)
-MSBackupImpl.CleanUp	sds14,sds12~	todo	module read: backup to a File Service: parameters, force, auto, restore (Drongo: src/mail/backup.rs, Services 11.2 command names)
-MSBackupImpl.PutStatus	sds14	todo	module read: backup to a File Service: parameters, force, auto, restore (Drongo: src/mail/backup.rs, Services 11.2 command names)
-MSBackupImpl.GetStatus	sds14,sds12~	todo	module read: backup to a File Service: parameters, force, auto, restore (Drongo: src/mail/backup.rs, Services 11.2 command names)
-MSBackupImpl.RestoreMS	sds14,sds12~	todo	module read: backup to a File Service: parameters, force, auto, restore (Drongo: src/mail/backup.rs, Services 11.2 command names)
-MSBackupImpl.SetParameters	sds14	todo	module read: backup to a File Service: parameters, force, auto, restore (Drongo: src/mail/backup.rs, Services 11.2 command names)
-MSBackupImpl.CleanUp#2	sds14,sds12~	todo	module read: backup to a File Service: parameters, force, auto, restore (Drongo: src/mail/backup.rs, Services 11.2 command names)
-MSBackupImpl.processor	sds14,sds12~	todo	module read: backup to a File Service: parameters, force, auto, restore (Drongo: src/mail/backup.rs, Services 11.2 command names)
-MSBackupImpl.verifyFS	sds14,sds12~	todo	module read: backup to a File Service: parameters, force, auto, restore (Drongo: src/mail/backup.rs, Services 11.2 command names)
-MSBackupImpl.verifyFD	sds14,sds12~	todo	module read: backup to a File Service: parameters, force, auto, restore (Drongo: src/mail/backup.rs, Services 11.2 command names)
-MSBackupImpl.Confirm	sds14,sds12	todo	module read: backup to a File Service: parameters, force, auto, restore (Drongo: src/mail/backup.rs, Services 11.2 command names)
-MSBackupImpl.GetTime	sds14	todo	module read: backup to a File Service: parameters, force, auto, restore (Drongo: src/mail/backup.rs, Services 11.2 command names)
-MSBackupImpl.GetHowOften	sds14	todo	module read: backup to a File Service: parameters, force, auto, restore (Drongo: src/mail/backup.rs, Services 11.2 command names)
-MSBackupImpl.ShowParameters	sds14	todo	module read: backup to a File Service: parameters, force, auto, restore (Drongo: src/mail/backup.rs, Services 11.2 command names)
-MSBackupImpl.CleanUp#3	sds14,sds12~	todo	module read: backup to a File Service: parameters, force, auto, restore (Drongo: src/mail/backup.rs, Services 11.2 command names)
-MSBackupImpl.StartMSBackups	sds14,sds12~	todo	module read: backup to a File Service: parameters, force, auto, restore (Drongo: src/mail/backup.rs, Services 11.2 command names)
-MSBackupImpl.StopAutoBackups	sds14,sds12~	todo	module read: backup to a File Service: parameters, force, auto, restore (Drongo: src/mail/backup.rs, Services 11.2 command names)
-MSBackupImpl.BackupInternal	sds14	todo	module read: backup to a File Service: parameters, force, auto, restore (Drongo: src/mail/backup.rs, Services 11.2 command names)
-MSBackupImpl.GetStrings	sds14,sds12~	todo	module read: backup to a File Service: parameters, force, auto, restore (Drongo: src/mail/backup.rs, Services 11.2 command names)
-MSBackupImpl.SetStatus	sds14,sds12~	todo	module read: backup to a File Service: parameters, force, auto, restore (Drongo: src/mail/backup.rs, Services 11.2 command names)
-MSBackupImpl.BroadcastMessage	sds14,sds12~	todo	module read: backup to a File Service: parameters, force, auto, restore (Drongo: src/mail/backup.rs, Services 11.2 command names)
-MSBackupImpl.ErrorTransient	sds14,sds12~	todo	module read: backup to a File Service: parameters, force, auto, restore (Drongo: src/mail/backup.rs, Services 11.2 command names)
-MSBackupImpl.ForceBackupInternal	sds14,sds12~	todo	module read: backup to a File Service: parameters, force, auto, restore (Drongo: src/mail/backup.rs, Services 11.2 command names)
-MSBackupImpl.GetParameters	sds14,sds12~	todo	module read: backup to a File Service: parameters, force, auto, restore (Drongo: src/mail/backup.rs, Services 11.2 command names)
-MSBackupImpl.GetParametersFromHeap	sds14	todo	module read: backup to a File Service: parameters, force, auto, restore (Drongo: src/mail/backup.rs, Services 11.2 command names)
-MSBackupImpl.SetParametersInternal	sds14,sds12~	todo	module read: backup to a File Service: parameters, force, auto, restore (Drongo: src/mail/backup.rs, Services 11.2 command names)
-MSBackupImpl.AssignNewValues	sds14	todo	module read: backup to a File Service: parameters, force, auto, restore (Drongo: src/mail/backup.rs, Services 11.2 command names)
-MSBackupImpl.WriteParametersToHeap	sds14	todo	module read: backup to a File Service: parameters, force, auto, restore (Drongo: src/mail/backup.rs, Services 11.2 command names)
-MSBackupImpl.Keep	sds14,sds12~	todo	module read: backup to a File Service: parameters, force, auto, restore (Drongo: src/mail/backup.rs, Services 11.2 command names)
-MSBackupImpl.BackupProcess	sds14,sds12~	todo	module read: backup to a File Service: parameters, force, auto, restore (Drongo: src/mail/backup.rs, Services 11.2 command names)
-MSBackupImpl.BackupDone	sds14,sds12~	todo	module read: backup to a File Service: parameters, force, auto, restore (Drongo: src/mail/backup.rs, Services 11.2 command names)
-MSBackupImpl.DoIt	sds14,sds12~	todo	module read: backup to a File Service: parameters, force, auto, restore (Drongo: src/mail/backup.rs, Services 11.2 command names)
-MSBackupImpl.GetWait	sds14,sds12~	todo	module read: backup to a File Service: parameters, force, auto, restore (Drongo: src/mail/backup.rs, Services 11.2 command names)
-MSBackupImpl.TranslateNSFileError	sds14,sds12~	todo	module read: backup to a File Service: parameters, force, auto, restore (Drongo: src/mail/backup.rs, Services 11.2 command names)
-MSBackupImpl.TranslateCourierError	sds14,sds12~	todo	module read: backup to a File Service: parameters, force, auto, restore (Drongo: src/mail/backup.rs, Services 11.2 command names)
-MSBackupImpl.DoActualWork	sds14	todo	module read: backup to a File Service: parameters, force, auto, restore (Drongo: src/mail/backup.rs, Services 11.2 command names)
-MSBackupImpl.BackUpCallBack	sds14,sds12~	todo	module read: backup to a File Service: parameters, force, auto, restore (Drongo: src/mail/backup.rs, Services 11.2 command names)
-MSBackupImpl.RestoreCallBack	sds14	todo	module read: backup to a File Service: parameters, force, auto, restore (Drongo: src/mail/backup.rs, Services 11.2 command names)
-MSBackupImpl.DeleteOlderCopies	sds14,sds12~	todo	module read: backup to a File Service: parameters, force, auto, restore (Drongo: src/mail/backup.rs, Services 11.2 command names)
+MSBackupImpl.MSBackupImpl	sds14,sds12~	glue	initial values, heap descriptors and clean-up of the TextIO dialogue and the object store; Drongo keeps the parameters in mail/config.db
+MSBackupImpl.DescribeBackupData	sds14	glue	initial values, heap descriptors and clean-up of the TextIO dialogue and the object store; Drongo keeps the parameters in mail/config.db
+MSBackupImpl.GetCurrentData	sds14,sds12	glue	initial values, heap descriptors and clean-up of the TextIO dialogue and the object store; Drongo keeps the parameters in mail/config.db
+MSBackupImpl.ForceBackup	sds14	match	src/exec/ms.rs backup_status, force_backup; src/mail/backup.rs
+MSBackupImpl.CleanUp	sds14,sds12~	glue	initial values, heap descriptors and clean-up of the TextIO dialogue and the object store; Drongo keeps the parameters in mail/config.db
+MSBackupImpl.PutStatus	sds14	match	src/exec/ms.rs backup_status, force_backup; src/mail/backup.rs
+MSBackupImpl.GetStatus	sds14,sds12~	match	src/exec/ms.rs backup_status, force_backup; src/mail/backup.rs
+MSBackupImpl.RestoreMS	sds14,sds12~	fixed	one file <Mail Service>.MSBackup on any File Service, holding the whole database with its queues, older versions deleted once it is stored (was a folder on this server only, and the queues were lost): src/xns/mail/backup.rs
+MSBackupImpl.SetParameters	sds14	fixed	hour, then frequency 1..30 (was 1..99, frequency first), then Confirm; src/exec/ms.rs
+MSBackupImpl.CleanUp#2	sds14,sds12~	glue	initial values, heap descriptors and clean-up of the TextIO dialogue and the object store; Drongo keeps the parameters in mail/config.db
+MSBackupImpl.processor	sds14,sds12~	glue	initial values, heap descriptors and clean-up of the TextIO dialogue and the object store; Drongo keeps the parameters in mail/config.db
+MSBackupImpl.verifyFS	sds14,sds12~	fixed	a File Service or drawer that is not there is refused (was a warning), and the Mail Service goes on the drawer's access list: src/xns/mail/backup.rs admit
+MSBackupImpl.verifyFD	sds14,sds12~	fixed	a File Service or drawer that is not there is refused (was a warning), and the Mail Service goes on the drawer's access list: src/xns/mail/backup.rs admit
+MSBackupImpl.Confirm	sds14,sds12	match	src/exec/ms.rs backup_status, force_backup; src/mail/backup.rs
+MSBackupImpl.GetTime	sds14	fixed	hour, then frequency 1..30 (was 1..99, frequency first), then Confirm; src/exec/ms.rs
+MSBackupImpl.GetHowOften	sds14	fixed	hour, then frequency 1..30 (was 1..99, frequency first), then Confirm; src/exec/ms.rs
+MSBackupImpl.ShowParameters	sds14	fixed	hour, then frequency 1..30 (was 1..99, frequency first), then Confirm; src/exec/ms.rs
+MSBackupImpl.CleanUp#3	sds14,sds12~	glue	initial values, heap descriptors and clean-up of the TextIO dialogue and the object store; Drongo keeps the parameters in mail/config.db
+MSBackupImpl.StartMSBackups	sds14,sds12~	fixed	first at the next such hour plus days-1, one more try 20 minutes after a passing failure: src/mail/backup.rs backup_due, backed_up
+MSBackupImpl.StopAutoBackups	sds14,sds12~	match	src/exec/ms.rs backup_status, force_backup; src/mail/backup.rs
+MSBackupImpl.BackupInternal	sds14	fixed	first at the next such hour plus days-1, one more try 20 minutes after a passing failure: src/mail/backup.rs backup_due, backed_up
+MSBackupImpl.GetStrings	sds14,sds12~	glue	initial values, heap descriptors and clean-up of the TextIO dialogue and the object store; Drongo keeps the parameters in mail/config.db
+MSBackupImpl.SetStatus	sds14,sds12~	fixed	first at the next such hour plus days-1, one more try 20 minutes after a passing failure: src/mail/backup.rs backup_due, backed_up
+MSBackupImpl.BroadcastMessage	sds14,sds12~	differs	SDS also tells every Executive 'MS: <text>'; Drongo writes the server log only, until the Executive's broadcasts are built (NSExec TextIO.BroadcastMessage)
+MSBackupImpl.ErrorTransient	sds14,sds12~	fixed	first at the next such hour plus days-1, one more try 20 minutes after a passing failure: src/mail/backup.rs backup_due, backed_up
+MSBackupImpl.ForceBackupInternal	sds14,sds12~	match	src/exec/ms.rs backup_status, force_backup; src/mail/backup.rs
+MSBackupImpl.GetParameters	sds14,sds12~	match	src/exec/ms.rs backup_status, force_backup; src/mail/backup.rs
+MSBackupImpl.GetParametersFromHeap	sds14	glue	initial values, heap descriptors and clean-up of the TextIO dialogue and the object store; Drongo keeps the parameters in mail/config.db
+MSBackupImpl.SetParametersInternal	sds14,sds12~	fixed	a File Service or drawer that is not there is refused (was a warning), and the Mail Service goes on the drawer's access list: src/xns/mail/backup.rs admit
+MSBackupImpl.AssignNewValues	sds14	fixed	a File Service or drawer that is not there is refused (was a warning), and the Mail Service goes on the drawer's access list: src/xns/mail/backup.rs admit
+MSBackupImpl.WriteParametersToHeap	sds14	match	src/exec/ms.rs backup_status, force_backup; src/mail/backup.rs
+MSBackupImpl.Keep	sds14,sds12~	glue	initial values, heap descriptors and clean-up of the TextIO dialogue and the object store; Drongo keeps the parameters in mail/config.db
+MSBackupImpl.BackupProcess	sds14,sds12~	fixed	first at the next such hour plus days-1, one more try 20 minutes after a passing failure: src/mail/backup.rs backup_due, backed_up
+MSBackupImpl.BackupDone	sds14,sds12~	match	src/exec/ms.rs backup_status, force_backup; src/mail/backup.rs
+MSBackupImpl.DoIt	sds14,sds12~	fixed	first at the next such hour plus days-1, one more try 20 minutes after a passing failure: src/mail/backup.rs backup_due, backed_up
+MSBackupImpl.GetWait	sds14,sds12~	fixed	first at the next such hour plus days-1, one more try 20 minutes after a passing failure: src/mail/backup.rs backup_due, backed_up
+MSBackupImpl.TranslateNSFileError	sds14,sds12~	fixed	src/xns/mail/backup.rs Problem
+MSBackupImpl.TranslateCourierError	sds14,sds12~	fixed	src/xns/mail/backup.rs Problem
+MSBackupImpl.DoActualWork	sds14	fixed	one file <Mail Service>.MSBackup on any File Service, holding the whole database with its queues, older versions deleted once it is stored (was a folder on this server only, and the queues were lost): src/xns/mail/backup.rs
+MSBackupImpl.BackUpCallBack	sds14,sds12~	fixed	one file <Mail Service>.MSBackup on any File Service, holding the whole database with its queues, older versions deleted once it is stored (was a folder on this server only, and the queues were lost): src/xns/mail/backup.rs
+MSBackupImpl.RestoreCallBack	sds14	fixed	one file <Mail Service>.MSBackup on any File Service, holding the whole database with its queues, older versions deleted once it is stored (was a folder on this server only, and the queues were lost): src/xns/mail/backup.rs
+MSBackupImpl.DeleteOlderCopies	sds14,sds12~	fixed	one file <Mail Service>.MSBackup on any File Service, holding the whole database with its queues, older versions deleted once it is stored (was a folder on this server only, and the queues were lost): src/xns/mail/backup.rs
 MSExtInterfaceImpl.MSExtInterfaceImpl	sds14	match	message texts, prompts and when each command is offered: src/exec/ms.rs
 MSExtInterfaceImpl.ClientName	sds14	match	message texts, prompts and when each command is offered: src/exec/ms.rs
 MSExtInterfaceImpl.IsServerInited	sds14,sds12	match	message texts, prompts and when each command is offered: src/exec/ms.rs
@@ -716,7 +716,7 @@ MSHelpImpl.ShowServiceProfile	sds14,sds12~	todo	module read: help for the 21 SDS
 MSHelpImpl.Shutdown	sds14,sds12~	todo	module read: help for the 21 SDS Mail Service commands (texts external)
 MSHelpImpl.ChangeParametersCmd	sds14,sds12~	todo	module read: help for the 21 SDS Mail Service commands (texts external)
 MSHelpImpl.ShowParametersCmd	sds14,sds12~	todo	module read: help for the 21 SDS Mail Service commands (texts external)
-SharedKeysKeysImpl.SharedKeysKeysImpl	sds14,sds12	todo	module n/a: shared keys holder
+SharedKeysKeysImpl.SharedKeysKeysImpl	sds14,sds12	glue	empty: B-tree key types only
 MailboxImpl.MailboxImpl	sds14,sds12~	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
 MailboxImpl.RestartFile	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
 MailboxImpl.RestartMailbox	sds14	match	the mailbox file (pages, maps, small and large status): src/mail.rs keeps the same facts in SQLite
@@ -870,7 +870,7 @@ MSMessageMgtImpl.FreeReportItem	sds14	match	start-up, transfer buffers and stora
 MSMessageMgtImpl.EnvelopeFromStream	sds14,sds12~	match	src/xns/mail/routing.rs report, owners, send_report and src/mail.rs create, place
 MSMessageMgtImpl.EnvelopeFromObject	sds14,sds12~	match	src/xns/mail/routing.rs report, owners, send_report and src/mail.rs create, place
 MSMessageMgtImpl.EnvelopeListFromObject	sds14,sds12~	match	src/xns/mail/routing.rs report, owners, send_report and src/mail.rs create, place
-MSMessageMgtImpl.Remail	sds14	todo	mail left in a reaped mailbox is posted again to its owner (Mailbox ReapMailbox): compare with that module
+MSMessageMgtImpl.Remail	sds14	match	src/xns/mail/moving.rs
 MSMessageMgtImpl.BeginWriteMessage	sds14	match	src/xns/mail/routing.rs report, owners, send_report and src/mail.rs create, place
 MSMessageMgtImpl.EndWriteMessage	sds14,sds12~	match	src/xns/mail/routing.rs report, owners, send_report and src/mail.rs create, place
 MSMessageMgtImpl.NoteName	sds14,sds12~	match	src/xns/mail/routing.rs report, owners, send_report and src/mail.rs create, place
@@ -890,7 +890,7 @@ MSMessageMgtImpl.WriteReport	sds14	fixed	src/xns/mail/report.rs of_list, of_mess
 MSMessageMgtImpl.Cleanup#3	sds14,sds12~	match	start-up, transfer buffers and storage freed; Drongo has no need of them
 MSMessageMgtImpl.GetPriority	sds14	fixed	none given is unspecified, 48 hours: test a_message_is_given_up_after_its_prioritys_time_and_later_over_a_weekend
 MSMessageMgtImpl.GetTransportOptions	sds14	fixed	src/xns/mail/report.rs of_list, of_message, contents, options: tests in src/xns/mail/routing/tests.rs
-MSMessageMgtImpl.LogRemail	sds14,sds12~	todo	mail left in a reaped mailbox is posted again to its owner (Mailbox ReapMailbox): compare with that module
+MSMessageMgtImpl.LogRemail	sds14,sds12~	match	src/xns/mail/moving.rs
 MSMessageMgtImpl.LogReturn	sds14	match	log and report texts only
 MSPolicyImpl.MSPolicyImpl	sds14	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
 MSPolicyImpl.Activate	sds14,sds12~	fixed	150 and 45 minute waits, woken early: src/mail/routing.rs, src/xns/mail/forward.rs; no profile entries to change them
@@ -1067,21 +1067,21 @@ MSServerCacheImpl.ProdServers	sds14	fixed	a server stays down until it answers Q
 MSServerCacheImpl.DoQuery	sds14	fixed	a server stays down until it answers QueryUp, then the pending queue is read: src/mail/forward.rs, src/xns/mail/forward.rs ask_due
 MSServerCacheImpl.MakeValid	sds14	match	the servers spoken to since boot: src/mail/forward.rs contacted
 MSServerCacheImpl.Init	sds14,sds12~	match	the servers spoken to since boot: src/mail/forward.rs contacted
-MSSiteCacheImpl.MSSiteCacheImpl	sds14,sds12~	todo	module read: recipient site cache (local, forward, gateway, pending, bad) and cache flush
+MSSiteCacheImpl.MSSiteCacheImpl	sds14,sds12~	match	the server for a name, asked once and remembered; Drongo asks the Clearinghouse each time: src/xns/mail/routing.rs Router
 MSSiteCacheImpl.FindMBXSite	sds14	fixed	both servers down: pending; otherwise as src/xns/mail/routing.rs route
 MSSiteCacheImpl.NameFoundProc	sds14	fixed	both servers down: pending; otherwise as src/xns/mail/routing.rs route
-MSSiteCacheImpl.GetLocalMBoxHandle	sds14	todo	module read: recipient site cache (local, forward, gateway, pending, bad) and cache flush
-MSSiteCacheImpl.NameFoundProc#2	sds14	todo	module read: recipient site cache (local, forward, gateway, pending, bad) and cache flush
-MSSiteCacheImpl.ProvideCacheEntryData	sds14	todo	module read: recipient site cache (local, forward, gateway, pending, bad) and cache flush
+MSSiteCacheImpl.GetLocalMBoxHandle	sds14	match	the server for a name, asked once and remembered; Drongo asks the Clearinghouse each time: src/xns/mail/routing.rs Router
+MSSiteCacheImpl.NameFoundProc#2	sds14	match	the server for a name, asked once and remembered; Drongo asks the Clearinghouse each time: src/xns/mail/routing.rs Router
+MSSiteCacheImpl.ProvideCacheEntryData	sds14	match	the server for a name, asked once and remembered; Drongo asks the Clearinghouse each time: src/xns/mail/routing.rs Router
 MSSiteCacheImpl.GetMBXs	sds14	fixed	both servers down: pending; otherwise as src/xns/mail/routing.rs route
-MSSiteCacheImpl.ResolveAlias	sds14,sds12~	todo	module read: recipient site cache (local, forward, gateway, pending, bad) and cache flush
-MSSiteCacheImpl.NameFoundProc#3	sds14,sds12~	todo	module read: recipient site cache (local, forward, gateway, pending, bad) and cache flush
-MSSiteCacheImpl.SingleFlush	sds14,sds12~	todo	module read: recipient site cache (local, forward, gateway, pending, bad) and cache flush
-MSSiteCacheImpl.ClearNameInfo	sds14	todo	module read: recipient site cache (local, forward, gateway, pending, bad) and cache flush
-MSSiteCacheImpl.ValidateName	sds14	todo	module read: recipient site cache (local, forward, gateway, pending, bad) and cache flush
-MSSiteCacheImpl.NameFoundProc#4	sds14	todo	module read: recipient site cache (local, forward, gateway, pending, bad) and cache flush
-MSSiteCacheImpl.SendCacheFlush	sds14,sds12~	todo	module read: recipient site cache (local, forward, gateway, pending, bad) and cache flush
-MSSiteCacheImpl.MakeXNSNameFromGatewayName	sds14	todo	module read: recipient site cache (local, forward, gateway, pending, bad) and cache flush
+MSSiteCacheImpl.ResolveAlias	sds14,sds12~	match	the server for a name, asked once and remembered; Drongo asks the Clearinghouse each time: src/xns/mail/routing.rs Router
+MSSiteCacheImpl.NameFoundProc#3	sds14,sds12~	match	the server for a name, asked once and remembered; Drongo asks the Clearinghouse each time: src/xns/mail/routing.rs Router
+MSSiteCacheImpl.SingleFlush	sds14,sds12~	match	the server for a name, asked once and remembered; Drongo asks the Clearinghouse each time: src/xns/mail/routing.rs Router
+MSSiteCacheImpl.ClearNameInfo	sds14	match	the server for a name, asked once and remembered; Drongo asks the Clearinghouse each time: src/xns/mail/routing.rs Router
+MSSiteCacheImpl.ValidateName	sds14	match	the server for a name, asked once and remembered; Drongo asks the Clearinghouse each time: src/xns/mail/routing.rs Router
+MSSiteCacheImpl.NameFoundProc#4	sds14	match	the server for a name, asked once and remembered; Drongo asks the Clearinghouse each time: src/xns/mail/routing.rs Router
+MSSiteCacheImpl.SendCacheFlush	sds14,sds12~	match	the server for a name, asked once and remembered; Drongo asks the Clearinghouse each time: src/xns/mail/routing.rs Router
+MSSiteCacheImpl.MakeXNSNameFromGatewayName	sds14	fixed	a gateway name with one unit reaches the user it names here; Drongo refused every one as illegalName: src/mail/rname.rs addressee
 MSSiteCacheInternalImpl.MSSiteCacheInternalImpl	sds14,sds12~	match	a cache of what the Clearinghouse says of a name; Drongo asks each time, so nothing goes stale
 MSSiteCacheInternalImpl.ChangeCacheTimeLimit	sds14,sds12~	match	a cache of what the Clearinghouse says of a name; Drongo asks each time, so nothing goes stale
 MSSiteCacheInternalImpl.ChangeMaxSizeOfCache	sds14,sds12~	match	a cache of what the Clearinghouse says of a name; Drongo asks each time, so nothing goes stale

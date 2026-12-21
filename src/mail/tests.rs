@@ -50,23 +50,21 @@ fn a_heading_writes_names_as_clearinghouse_records_organization_first() {
 }
 
 #[test]
-fn a_restore_brings_back_deleted_body_parts_and_takes_a_backup_made_before_they_were_kept() {
+fn a_restore_brings_back_deleted_body_parts_and_refuses_what_is_no_backup() {
     let s = store("restore-parts");
-    let drawer = std::env::temp_dir().join(format!("drongo-mail-restore-drawer-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&drawer);
-    std::fs::create_dir_all(&drawer).unwrap();
+    let file = std::env::temp_dir().join(format!("drongo-mail-restore-{}", std::process::id()));
     s.add_mailbox("Tom:D:O").unwrap();
     s.post("x", 4, &[], &[(1, vec![1]), (2, vec![2])], &["Tom:D:O".into()]).unwrap();
     s.delete_parts("Tom:D:O", 1, &BTreeSet::from([1])).unwrap();
-    s.backup_to(&drawer).unwrap();
+    s.write_backup(&file).unwrap();
     s.delete("Tom:D:O", 1, 1).unwrap();
-    s.restore_from(&drawer).unwrap();
-    assert_eq!(s.deliveries("Tom:D:O").unwrap()[0].deleted_parts, BTreeSet::from([1]));
-
-    let old = rusqlite::Connection::open(drawer.join(backup::FOLDER).join("config.db")).unwrap();
-    old.execute_batch("DROP TABLE deleted_parts;").unwrap();
-    drop(old);
-    s.restore_from(&drawer).unwrap();
+    s.restore_from(&file).unwrap();
     let d = s.deliveries("Tom:D:O").unwrap();
-    assert!(d.len() == 1 && d[0].deleted_parts.is_empty());
+    assert_eq!(d[0].deleted_parts, BTreeSet::from([1]));
+    assert_eq!(s.part(&d[0].message, 0).unwrap(), [1]);
+
+    std::fs::write(&file, b"not a database").unwrap();
+    assert!(s.restore_from(&file).is_err());
+    assert_eq!(s.deliveries("Tom:D:O").unwrap().len(), 1, "what is here stays");
+    let _ = std::fs::remove_file(&file);
 }

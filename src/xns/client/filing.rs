@@ -1,11 +1,12 @@
 //! A Filing client (Filing 5, or 4 for a server without 5): what Drongo
 //! uses to reach a File Service on another server — the Executive's
-//! remote directories, and the Clearinghouse's backups there.
+//! remote directories, and the Clearinghouse's and the Mail Service's
+//! backups there.
 
 use super::{simple_credentials, Courier, Endpoint, Error, Reply, Who};
 use crate::chs::Name;
 use crate::xns::courier::{Reader, Writer};
-use crate::xns::filing::attributes::{read_sequence, string_value, write_sequence, Attribute, NAME, PATHNAME, VERSION};
+use crate::xns::filing::attributes::{from_v4, read_sequence, string_value, to_v4, write_sequence, Attribute, NAME, PATHNAME, VERSION};
 use crate::xns::idp::Addr;
 use std::sync::Arc;
 
@@ -73,11 +74,18 @@ fn answer(r: Reply) -> Result<(Vec<u8>, Option<Vec<u8>>)> {
 impl Filing {
     /// Log on to the File Service `service` at `at` as `who`.
     pub fn logon(ep: &Arc<Endpoint>, at: Addr, service: &Name, who: Option<&Who>) -> Result<Filing> {
+        let mut credentials = Writer::default();
+        simple_credentials(&mut credentials, who);
+        Self::logon_with(ep, at, service, &credentials.done())
+    }
+
+    /// Log on with `credentials` and their verifier, as a call carries
+    /// them.
+    pub fn logon_with(ep: &Arc<Endpoint>, at: Addr, service: &Name, credentials: &[u8]) -> Result<Filing> {
         let mut courier = Courier::open(ep, at)?;
         let mut args = Writer::default();
         service.write(&mut args);
-        simple_credentials(&mut args, who);
-        let args = args.done();
+        let args = args.bytes(credentials).done();
         for version in [5, 4] {
             match courier.call(PROGRAM, version, 0, &args, None)? {
                 Reply::Reject { reason: 1, .. } => continue,
@@ -120,6 +128,27 @@ impl Filing {
 
     pub fn close(&mut self, file: Handle) -> Result<()> {
         self.call(3, Writer::default().long(file), None).map(|_| ())
+    }
+
+    /// The attributes `types` of an open file, as Filing 5 has them.
+    pub fn attributes(&mut self, file: Handle, types: &[u32]) -> Result<Vec<Attribute>> {
+        let mut w = Writer::default();
+        w.long(file).word(types.len() as u16);
+        for &t in types {
+            w.long(t);
+        }
+        let (results, _) = self.call(8, &mut w, None)?;
+        let got = read_sequence(&mut Reader::new(&results)).map_err(|_| Failure::Protocol)?;
+        Ok(if self.version == 4 { got.into_iter().map(from_v4).collect() } else { got })
+    }
+
+    /// Change `attributes` (as Filing 5 has them) of an open file.
+    pub fn change(&mut self, file: Handle, attributes: Vec<Attribute>) -> Result<()> {
+        let given: Vec<Attribute> = if self.version == 4 { attributes.into_iter().map(to_v4).collect() } else { attributes };
+        let mut w = Writer::default();
+        w.long(file);
+        write_sequence(&mut w, &given);
+        self.call(9, &mut w, None).map(|_| ())
     }
 
     pub fn delete(&mut self, file: Handle) -> Result<()> {

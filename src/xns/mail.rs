@@ -383,7 +383,7 @@ impl Service {
                 let n = r.word()?;
                 let mut recipients = Vec::new();
                 for _ in 0..n.min(2000) {
-                    let name = read_rname(r)?;
+                    let name = RName::read(r)?.addressee();
                     let id = r.word()?;
                     let report = Report::from_word(r.word()?);
                     recipients.push((name, id, report));
@@ -418,7 +418,7 @@ impl Service {
                 let mut invalid = Vec::new();
                 for (name, id, report) in recipients {
                     let Some(r) = name.map(|name| Recipient { name, id, report }) else {
-                        invalid.push((id, Invalid::IllegalName as u16));
+                        invalid.push((id, Invalid::NoSuchRecipient as u16));
                         continue;
                     };
                     match self.router().refusal(&r, lists) {
@@ -799,6 +799,7 @@ impl Service {
     }
 }
 
+pub mod backup;
 pub mod forward;
 pub mod interserver;
 pub mod moving;

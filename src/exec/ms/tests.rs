@@ -55,7 +55,7 @@ fn a_forced_backup_to_a_drawer_on_this_server_restores_the_mailboxes_it_held() {
     srv.fs.add_drawer(&volume, "Mail Backup", "", 0).unwrap();
     srv.mail.add_mailbox("Smith:Drongo:Xerox").unwrap();
     srv.mail.post("Jones:Drongo:Xerox", 0, &[0, 0], &[(1, b"hello".to_vec())], &["Smith:Drongo:Xerox".into()]).unwrap();
-    let out = run(&srv, "mail\rforce backup\rset backup parameters\rDrongo\rMail Backup\rn\rforce backup\ry\r");
+    let out = run(&srv, "mail\rforce backup\rset backup parameters\rDrongo\rMail Backup\rn\ry\rforce backup\ry\r");
     assert!(out.contains("Backup parameters are not set."), "{out}");
     assert!(out.contains("Backup started\nBackup finished"), "{out}");
     srv.mail.delete_mailbox("Smith:Drongo:Xerox").unwrap();

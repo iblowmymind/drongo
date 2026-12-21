@@ -59,6 +59,27 @@ impl RName {
         }
     }
 
+    /// The Clearinghouse name mail for this name goes to
+    /// (`MakeXNSNameFromGatewayName`): a gateway name with one unit may be
+    /// that of a user here, their organization, the unit as the domain and
+    /// their free name, or given name and surname.
+    pub fn addressee(self) -> Option<Name> {
+        let g = match self {
+            RName::Xns(n) => return Some(n),
+            RName::Gateway(g) => g,
+        };
+        let [domain] = g.units.as_slice() else { return None };
+        let fits = |s: &str| !s.is_empty() && s.chars().count() <= MAX_OBJECT;
+        let object = match &g.person {
+            Person::Free(s) => s.clone(),
+            Person::Parts([given, _, surname, _]) => {
+                let full = format!("{given} {surname}");
+                if given.is_empty() || !fits(&full) { surname.clone() } else { full }
+            }
+        };
+        (!g.organization.is_empty() && fits(&object)).then(|| Name { organization: g.organization.clone(), domain: domain.clone(), object })
+    }
+
     /// The Clearinghouse name an old client is given (`ConvertToXName`).
     pub fn to_name(&self) -> Name {
         match self {
@@ -223,6 +244,19 @@ pub mod tests {
         assert_eq!(n.to_string(), "US:ATT::Acme:R':D:Lee;Ann;;;TTY;7");
         assert_eq!(n.to_name(), Name::new("Lee", "Acme%R:D", "US%ATT"));
         assert_eq!(n.xns(), None);
+    }
+
+    #[test]
+    fn a_gateway_name_with_one_unit_reaches_the_user_it_names_here() {
+        let gateway = |units: &[&str], person| {
+            RName::Gateway(Box::new(Gateway { organization: "Acme".into(), units: units.iter().map(ToString::to_string).collect(), person, ..Gateway::default() }))
+        };
+        let ann = || Person::Parts(["Ann".into(), "B".into(), "Lee".into(), String::new()]);
+        assert_eq!(gateway(&["Sales"], ann()).addressee(), Some(Name::new("Ann Lee", "Sales", "Acme")));
+        assert_eq!(gateway(&["Sales"], Person::Free("Ann".into())).addressee(), Some(Name::new("Ann", "Sales", "Acme")));
+        assert_eq!(gateway(&["Sales"], Person::Free("A".repeat(41))).addressee(), None);
+        assert_eq!(gateway(&["Sales"], Person::default()).addressee(), None);
+        assert_eq!(gateway(&["Sales", "West"], ann()).addressee(), None);
     }
 
     #[test]

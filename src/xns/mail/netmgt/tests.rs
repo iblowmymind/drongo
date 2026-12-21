@@ -190,8 +190,8 @@ fn the_other_servers_the_statistics_and_the_processes_are_told() {
         w.word(k);
     });
     assert_eq!((wake(425), wake(400)), (vec![0, 1], vec![0, 0]));
-    assert!(s.store.backup_due(0, 0), "a backup was asked for");
-    assert!(!s.store.backup_due(0, 0), "once");
+    assert_eq!(s.store.backup_due(0, 0), Some(crate::mail::backup::Why::Forced), "a backup was asked for");
+    assert_eq!(s.store.backup_due(0, 0), None, "once");
     assert!(tom(&s, 9, |w| {
         w.bool(true);
     })

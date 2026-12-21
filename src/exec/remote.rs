@@ -12,7 +12,7 @@ use super::{format, Access, Command, Outcome, Session, Stop};
 use crate::catalog::Service;
 use crate::chs::Name;
 use crate::server::Run;
-use crate::xns::client::filing::{Filing, Handle};
+use crate::xns::client::filing::{Failure, Filing, Handle};
 use crate::xns::client::{clearinghouse, Who};
 use crate::xns::filing::attributes::{long_value, read_long, read_string, read_word, string_value, Attribute, CREATED_BY, CREATED_ON, DATA_SIZE, IS_DIRECTORY, MODIFIED_ON, NAME, TYPE, T_DIRECTORY, T_UNSPECIFIED, VERSION};
 use crate::xns::filing::tree::{self, Child, Meta, Node, Tree};
@@ -168,12 +168,18 @@ impl Place {
     /// of it (0: all).  Err says why not.
     pub fn store_version(&mut self, name: &str, data: &[u8], created: u32, who: Option<tree::User>, keep: usize) -> Result<(), String> {
         self.store_typed(name, data, created, who, None)?;
-        if keep > 0 {
-            let mut same: Vec<Entry> = self.entries()?.into_iter().filter(|e| !e.is_dir && e.name.eq_ignore_ascii_case(name)).collect();
-            same.sort_by_key(|e| e.version);
-            for old in same.iter().take(same.len().saturating_sub(keep)) {
-                self.delete(old)?;
-            }
+        if keep == 0 {
+            return Ok(());
+        }
+        self.keep_newest(name, keep)
+    }
+
+    /// Delete all but the `keep` newest versions of the file `name`.
+    pub fn keep_newest(&mut self, name: &str, keep: usize) -> Result<(), String> {
+        let mut same: Vec<Entry> = self.entries()?.into_iter().filter(|e| !e.is_dir && e.name.eq_ignore_ascii_case(name)).collect();
+        same.sort_by_key(|e| e.version);
+        for old in same.iter().take(same.len().saturating_sub(keep)) {
+            self.delete(old)?;
         }
         Ok(())
     }
@@ -327,41 +333,97 @@ pub fn resolve(s: &Session, path: &str) -> Result<Place, &'static str> {
     resolve_for(&s.server, s.user(), path)
 }
 
+/// Who a directory is reached for: whose credentials another server's File
+/// Service is given.
+#[derive(Clone, Copy)]
+pub enum Caller<'a> {
+    User(Option<&'a super::User>),
+    /// This server itself, with its own strong credentials.
+    Server,
+}
+
+/// Why a directory can't be had.
+#[derive(Debug)]
+pub enum Unreached {
+    /// Not a pathname, or not a service's name.
+    Malformed(&'static str),
+    /// The File Service here is stopped.
+    Stopped,
+    /// No Clearinghouse gives its address.
+    Unknown,
+    /// This server has no key for it, so no credentials it would take.
+    NoKey,
+    NotFound,
+    NotADirectory,
+    Filing(Failure),
+}
+
+impl Unreached {
+    /// The Services Executive's message for it.
+    pub fn message(&self) -> &'static str {
+        match self {
+            Unreached::Malformed(why) => why,
+            Unreached::Stopped => "Service unavailable.",
+            Unreached::Unknown => "Service unavailable or unknown.",
+            Unreached::NoKey => "Invalid name and password.",
+            Unreached::NotFound => "File not found.",
+            Unreached::NotADirectory => "A directory is required for that operation.",
+            Unreached::Filing(f) => f.message(),
+        }
+    }
+}
+
 /// Find `path` as `user` (another server's File Service is logged on to
 /// with their credentials).
 pub fn resolve_for(server: &crate::server::Server, user: Option<&super::User>, path: &str) -> Result<Place, &'static str> {
-    let (service, rest) = path.trim().strip_prefix('(').and_then(|r| r.split_once(')')).ok_or("Illegal pathname specified.")?;
+    resolve_as(server, Caller::User(user), path).map_err(|why| why.message())
+}
+
+/// Find `path` for `caller`.
+pub fn resolve_as(server: &crate::server::Server, caller: Caller, path: &str) -> Result<Place, Unreached> {
+    let (service, rest) = path.trim().strip_prefix('(').and_then(|r| r.split_once(')')).ok_or(Unreached::Malformed("Illegal pathname specified."))?;
     let (d, o) = server.domain();
     let name = Name::parse(service.trim(), &Name::new("", &d, &o));
     if name.object.is_empty() {
-        return Err("Illegal service name specified.");
+        return Err(Unreached::Malformed("Illegal service name specified."));
     }
     let rest = rest.trim();
     if !rest.is_empty() && rest.split('/').any(str::is_empty) {
-        return Err("Illegal pathname specified.");
+        return Err(Unreached::Malformed("Illegal pathname specified."));
     }
     let full = format!("{}:{}:{}", name.object, name.domain, name.organization);
     let tree = Tree::new(server.fs.shares()).with_clock(server.clock_offset());
     if let Some(v) = tree.volumes.iter().position(|v| v.eq_ignore_ascii_case(&full)) {
         if server.state(Service::File) != Some(Run::Started) {
-            return Err("Service unavailable.");
+            return Err(Unreached::Stopped);
         }
-        let mut dir = Node::Root(u16::try_from(v).map_err(|_| "Service unavailable or unknown.")?);
+        let mut dir = Node::Root(u16::try_from(v).map_err(|_| Unreached::Unknown)?);
         for part in rest.split('/').filter(|p| !p.is_empty()) {
-            let c = child(&tree, &dir, part.as_bytes()).ok_or("File not found.")?;
+            let c = child(&tree, &dir, part.as_bytes()).ok_or(Unreached::NotFound)?;
             if !c.is_dir {
-                return Err("A directory is required for that operation.");
+                return Err(Unreached::NotADirectory);
             }
-            dir = tree.child_node(&dir, &c.host).ok_or("File not found.")?;
+            dir = tree.child_node(&dir, &c.host).ok_or(Unreached::NotFound)?;
         }
         return Ok(Place::Local(Found { tree, dir }));
     }
-    // Another server's File Service, as the logged-on user.
-    let who = user.and_then(|u| u.key.map(|key| Who { name: Name::parse(&u.name, &Name::default()), key }));
-    let Some((found, at)) = clearinghouse::locate(&server.client, &server.chs, &name, who.as_ref()) else {
-        return Err("Service unavailable or unknown.");
+    // Another server's File Service.
+    let who = match caller {
+        Caller::User(user) => user.and_then(|u| u.key.map(|key| Who { name: Name::parse(&u.name, &Name::default()), key })),
+        Caller::Server => None,
     };
-    let mut filing = Filing::logon(&server.client, at, &found, who.as_ref()).map_err(|e| e.message())?;
+    let Some((found, at)) = clearinghouse::locate(&server.client, &server.chs, &name, who.as_ref()) else {
+        return Err(Unreached::Unknown);
+    };
+    let mut filing = match caller {
+        Caller::User(_) => Filing::logon(&server.client, at, &found, who.as_ref()),
+        Caller::Server => {
+            let me = Name::parse(&server.name(), &Name::default());
+            let own = crate::xns::authentication::own_credentials(&server.chs, &me, &found, at.host, server.clock_offset()).ok_or(Unreached::NoKey)?;
+            Filing::logon_with(&server.client, at, &found, &own)
+        }
+    }
+    .map_err(Unreached::Filing)?;
     let dir = if rest.is_empty() {
         0
     } else {
@@ -369,25 +431,19 @@ pub fn resolve_for(server: &crate::server::Server, user: Option<&super::User>, p
             Ok(h) => h,
             Err(e) => {
                 filing.logoff();
-                return Err(e.message());
+                return Err(Unreached::Filing(e));
             }
         }
     };
-    let mut place = Place::Remote { filing: Box::new(filing), dir };
     // A file is not a directory: listing it says so.
-    if let Err(why) = place.entries() {
-        place.finish();
-        return Err(if why == "Unexpected problem." { "A directory is required for that operation." } else { static_message(&why) });
+    if let Err(why) = filing.list(dir, &[NAME]) {
+        filing.logoff();
+        return Err(match why {
+            Failure::Remote { .. } if why.message() == Failure::Remote { error: u16::MAX, problem: 0 }.message() => Unreached::NotADirectory,
+            _ => Unreached::Filing(why),
+        });
     }
-    Ok(place)
-}
-
-/// One of the Filing client's messages, as the static text it is.
-fn static_message(why: &str) -> &'static str {
-    ["Service unavailable.", "Communication error.", "File not found.", "Access rights insufficient.", "Invalid name and password.", "A directory is required for that operation.", "Service unavailable or unknown.", "Insufficient space."]
-        .into_iter()
-        .find(|m| *m == why)
-        .unwrap_or("Unexpected problem.")
+    Ok(Place::Remote { filing: Box::new(filing), dir })
 }
 
 /// The child named `name` (any case), its highest version.

@@ -134,6 +134,8 @@ pub struct Store {
     pub sessions: Arc<sessions::Sessions>,
     /// What network management asked for (program 135).
     pub asked: Asked,
+    /// When the next backup is.
+    pub backup: backup::Runtime,
     /// The External Mail Gateway's line and counts.
     pub gateway: gateway::Runtime,
     /// The forward queue's sender.
@@ -170,7 +172,7 @@ impl Store {
     pub fn open(root: &Path) -> Result<Store> {
         std::fs::create_dir_all(root.join("msg"))?;
         let db = Db::open(&root.join("config.db"), &format!("{SCHEMA}{}{}{}{}", backup::SCHEMA, gateway::SCHEMA, forward::SCHEMA, routing::SCHEMA))?;
-        Ok(Store { db, root: root.to_path_buf(), stats: stats::Stats::default(), opened: crate::store::now_unix(), policy: Arc::default(), sessions: Arc::default(), asked: Asked::default(), gateway: gateway::Runtime::default(), forward: forward::Runtime::default(), retrying: AtomicBool::new(false), taken: Mutex::default(), check_due: AtomicI64::new(0) })
+        Ok(Store { db, root: root.to_path_buf(), stats: stats::Stats::default(), opened: crate::store::now_unix(), policy: Arc::default(), sessions: Arc::default(), asked: Asked::default(), backup: backup::Runtime::default(), gateway: gateway::Runtime::default(), forward: forward::Runtime::default(), retrying: AtomicBool::new(false), taken: Mutex::default(), check_due: AtomicI64::new(0) })
     }
 
     pub fn mailboxes(&self) -> Result<Vec<String>> {

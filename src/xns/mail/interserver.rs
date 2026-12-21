@@ -16,6 +16,7 @@ use super::{Mail, Service};
 use crate::chs::{property, Name};
 use crate::mail::old;
 use crate::mail::registration;
+use crate::mail::rname::RName;
 use crate::mail::policy::{Op, Refusal, Running};
 use crate::mail::routing::{Destination, Recipient, Report};
 
@@ -174,7 +175,7 @@ impl Service {
         let mut names = Vec::new();
         loop {
             let tag = r.word()?;
-            let who = super::read_rname(r)?;
+            let who = RName::read(r)?.addressee();
             let (id, report) = (r.word()?, Report::from_word(r.word()?));
             match tag {
                 0 => {
