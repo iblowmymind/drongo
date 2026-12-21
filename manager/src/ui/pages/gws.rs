@@ -97,18 +97,16 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         let Some(s) = st.status.show(ui).cloned() else { return };
         let count = |n: &str| s.statistics.iter().find(|x| x.name == n).map_or(0, |x| x.value);
         let errors: u64 = s.statistics.iter().filter(|x| !ALWAYS.contains(&x.name.as_str())).map(|x| x.value).sum();
-        let tiles = [
-            (t!("gws-stat-sessions"), count("sessions")),
-            (t!("gws-stat-blocks-sent"), count("blocksSent")),
-            (t!("gws-stat-blocks-received"), count("blocksReceived")),
-            (t!("gws-tile-problems"), errors),
-        ];
-        ui.columns(4, |c| {
-            for (ui, (l, n)) in c.iter_mut().zip(tiles) {
-                kit::tile(ui, &l, &kit::count(n as f64), "", None);
-            }
-        });
-        ui.add_space(8.);
+        let tile = |label: String, n: u64| kit::Figure::new(label, kit::count(n as f64));
+        kit::figures(
+            ui,
+            &[
+                tile(t!("gws-stat-sessions"), count("sessions")),
+                tile(t!("gws-stat-blocks-sent"), count("blocksSent")),
+                tile(t!("gws-stat-blocks-received"), count("blocksReceived")),
+                tile(t!("gws-tile-problems"), errors),
+            ],
+        );
         level_cards(ui, "gws-top", [&t!("gws-config-title"), &t!("gws-statistics-title")], |ui, side| match side {
             kit::Side::Left => {
                 widgets::form(ui, "gws-config", |ui| {

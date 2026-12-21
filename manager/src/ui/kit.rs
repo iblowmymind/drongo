@@ -589,7 +589,8 @@ pub fn table(
             let ctx = ui.ctx().clone();
             let hover_id = ui.scope_id().with("hover");
             let mut all = column_widths(&ctx);
-            let start = start_widths(all.get(id), n, rows, ui.available_width());
+            let width = ui.available_width();
+            let start = start_widths(all.get(id), n, rows, width);
             let shown_id = ui.scope_id().with("shown-widths");
             // Room between columns, so ones fitted to their text don't touch.
             const GAP: f32 = 14.;
@@ -599,7 +600,8 @@ pub fn table(
                 b = b.column(match &start {
                     _ if i + 1 == n => Column::remainder().at_least(40.).clip(true).resizable(false),
                     Start::Widths(w) => Column::initial(w.get(i).copied().unwrap_or(80.)).at_least(32.).clip(true),
-                    Start::Fit => Column::auto().at_least(32.).clip(true),
+                    // However long its text, a column leaves room for others.
+                    Start::Fit => Column::auto().at_least(32.).at_most((width * 0.7).max(32.)).clip(true),
                 });
             }
             b.header(22., |mut h| {
@@ -693,8 +695,10 @@ pub fn graph(ui: &mut egui::Ui, height: f32, series: &[(&str, Vec<(i64, f64)>)],
         return;
     };
     let span = (t1 - t0).max(1) as f32;
-    let top = if max <= 0. { 1. } else { max * 1.1 };
-    let at = |t: i64, y: f64| egui::pos2(rect.left() + (t - t0) as f32 / span * rect.width(), rect.bottom() - 2. - (y / top) as f32 * (rect.height() - 4.));
+    let top = if max <= 0. { 1. } else { max };
+    // The top line is for the highest value, above the lines.
+    let room = rect.height() - 16.;
+    let at = |t: i64, y: f64| egui::pos2(rect.left() + (t - t0) as f32 / span * rect.width(), rect.bottom() - 2. - (y / top) as f32 * room);
     for (n, (_, s)) in series.iter().enumerate() {
         let color = style::series(v, n);
         let pts: Vec<egui::Pos2> = s.iter().map(|(t, y)| at(*t, *y)).collect();
@@ -734,10 +738,20 @@ pub fn meter(ui: &mut egui::Ui, width: f32, fill: f32) {
 /// A lamp and a word: a service's or a switch's state.
 pub fn state(ui: &mut egui::Ui, lit: Option<Color32>, text: &str) {
     ui.horizontal(|ui| {
-        let (rect, _) = ui.allocate_exact_size(egui::vec2(10., 16.), egui::Sense::hover());
-        widgets::lamp(ui.painter(), rect.center(), lit, style::secondary(ui.visuals()));
+        lamp(ui, lit);
         ui.label(text);
     });
+}
+
+/// A row of a list with a lamp, a name and a quiet line under it.
+pub fn two_line_row(ui: &mut egui::Ui, selected: bool, lit: Option<Color32>, name: &str, line: &str) -> egui::Response {
+    let r = ui.add(egui::Button::selectable(selected, "").min_size(egui::vec2(ui.available_width(), 40.)));
+    let v = ui.visuals();
+    let (p, middle) = (ui.painter().with_clip_rect(r.rect.intersect(ui.clip_rect())), r.rect.left_center());
+    widgets::lamp(&p, middle + egui::vec2(12., -8.), lit, style::secondary(v));
+    p.text(middle + egui::vec2(24., -8.), egui::Align2::LEFT_CENTER, name, egui::TextStyle::Body.resolve(ui.style()), v.strong_text_color());
+    p.text(middle + egui::vec2(24., 8.), egui::Align2::LEFT_CENTER, line, egui::FontId::proportional(11.), style::secondary(v));
+    r
 }
 
 /// Whether a click landed anywhere in `area` (a card already drawn),
@@ -747,22 +761,93 @@ pub fn clicked_in(ui: &egui::Ui, area: &egui::Response) -> bool {
     area.contains_pointer() && ui.input(|i| i.pointer.primary_clicked())
 }
 
-/// A figure on a tile: a label, a big value, and a note when there is
-/// something to say (an empty one keeps the tiles level).
-pub fn tile(ui: &mut egui::Ui, label: &str, value: &str, note: &str, color: Option<Color32>) -> egui::Response {
-    style::group_frame(ui.visuals())
-        .show(ui, |ui| {
-            ui.set_min_width(ui.available_width());
-            widgets::quiet(ui, RichText::new(label).small());
-            let mut t = RichText::new(value).size(22.).color(ui.visuals().strong_text_color());
-            if let Some(c) = color {
-                t = t.color(c);
+/// A figure on a tile: a label, a big value, a note when there is
+/// something to say, and a colour when it needs attention.
+#[derive(Clone, Debug, Default)]
+pub struct Figure {
+    label: String,
+    value: String,
+    note: String,
+    color: Option<Color32>,
+    opens: bool,
+}
+
+impl Figure {
+    pub fn new(label: impl Into<String>, value: impl Into<String>) -> Figure {
+        Figure { label: label.into(), value: value.into(), ..Figure::default() }
+    }
+    pub fn note(mut self, note: impl Into<String>) -> Figure {
+        self.note = note.into();
+        self
+    }
+    pub fn color(mut self, color: Option<Color32>) -> Figure {
+        self.color = color;
+        self
+    }
+    /// A click on it opens something (`figures` says which was clicked).
+    pub fn opens(mut self) -> Figure {
+        self.opens = true;
+        self
+    }
+}
+
+/// A row of figures, level with each other: they have room for a note
+/// only if one of them has a note.  Returns the one clicked.
+pub fn figures(ui: &mut egui::Ui, items: &[Figure]) -> Option<usize> {
+    let noted = items.iter().any(|f| !f.note.is_empty());
+    let mut clicked = None;
+    let gap = std::mem::replace(&mut ui.spacing_mut().item_spacing.x, style::PAD);
+    ui.columns(items.len().max(1), |cols| {
+        for (n, (ui, f)) in cols.iter_mut().zip(items).enumerate() {
+            ui.spacing_mut().item_spacing.x = gap;
+            let r = style::group_frame(ui.visuals())
+                .show(ui, |ui| {
+                    ui.set_min_width(ui.available_width());
+                    ui.spacing_mut().item_spacing.y = 4.;
+                    widgets::quiet(ui, RichText::new(&f.label).small());
+                    let color = f.color.unwrap_or(ui.visuals().strong_text_color());
+                    ui.add(egui::Label::new(RichText::new(&f.value).size(22.).color(color)).truncate());
+                    if noted {
+                        let note = if f.note.is_empty() { " " } else { &f.note };
+                        ui.add(egui::Label::new(RichText::new(note).small().color(style::secondary(ui.visuals()))).truncate());
+                    }
+                })
+                .response;
+            if f.opens && r.interact(egui::Sense::click()).on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
+                clicked = Some(n);
             }
-            ui.label(t);
-            widgets::quiet(ui, RichText::new(if note.is_empty() { " " } else { note }).small());
-        })
-        .response
-        .interact(egui::Sense::click())
+        }
+    });
+    ui.spacing_mut().item_spacing.x = gap;
+    ui.add_space(style::PAD - ui.spacing().item_spacing.y);
+    clicked
+}
+
+/// What lamps or lines of these colours mean, for the right of a card's
+/// title (a right-to-left row).  None is a hollow lamp.
+pub fn legend(ui: &mut egui::Ui, items: &[(Option<Color32>, String)]) {
+    ui.spacing_mut().item_spacing.x = 4.;
+    for (color, text) in items.iter().rev() {
+        widgets::quiet(ui, RichText::new(text).small());
+        lamp(ui, *color);
+        ui.add_space(4.);
+    }
+}
+
+/// A lamp in a row of text.
+pub fn lamp(ui: &mut egui::Ui, lit: Option<Color32>) -> egui::Response {
+    let (rect, r) = ui.allocate_exact_size(egui::vec2(10., 16.), egui::Sense::hover());
+    widgets::lamp(ui.painter(), rect.center(), lit, style::secondary(ui.visuals()));
+    r
+}
+
+/// A card's title, with what belongs at its right.
+pub fn card_title(ui: &mut egui::Ui, title: &str, right: impl FnOnce(&mut egui::Ui)) {
+    ui.horizontal(|ui| {
+        widgets::title_label(ui, title);
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), right);
+    });
+    ui.add_space(4.);
 }
 
 /// A page's title, with a note beside it and buttons at the right.
@@ -820,6 +905,22 @@ pub fn split(ui: &mut egui::Ui, fraction: f32, mut area: impl FnMut(&mut egui::U
             area(ui, Side::Right);
         });
     });
+    // The cards end with the space that follows them already.
+    ui.add_space(-ui.spacing().item_spacing.y);
+}
+
+/// A `split` whose two sides end level: `side` is given the height to
+/// fill (the taller side's need, last frame) and returns its own need, as
+/// `widgets::card_at_least` does.
+pub fn level_split(ui: &mut egui::Ui, id: &str, fraction: f32, mut side: impl FnMut(&mut egui::Ui, Side, f32) -> f32) {
+    let row = ui.make_persistent_id(id);
+    let height = ui.ctx().data(|d| d.get_temp::<f32>(row)).unwrap_or(0.);
+    let mut needed = 0_f32;
+    split(ui, fraction, |ui, which| needed = needed.max(side(ui, which, height)));
+    if (needed - height).abs() > 0.5 {
+        ui.ctx().data_mut(|d| d.insert_temp(row, needed));
+        ui.ctx().request_repaint();
+    }
 }
 
 /// An on/off switch; returns true when clicked (the caller flips it,

@@ -39,7 +39,8 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     sources.sort();
     sources.dedup();
     let shown: Vec<&LogLine> = lines.values().filter(|l| st.source.as_ref().is_none_or(|s| *s == l.source) && kit::matches(&st.filter, &format!("{} {}", l.source, l.message))).collect();
-    kit::header(ui, &t!("log-title"), "", |ui| {
+    let note = t!("log-entries", count = shown.len(), shown = kit::count(shown.len() as f64));
+    kit::header(ui, &t!("log-title"), &note, |ui| {
         if ui.button(t!("log-copy-csv")).clicked() {
             let rows: Vec<Vec<String>> = shown.iter().map(|l| vec![kit::stamp(l.time), l.source.clone(), l.message.clone()]).collect();
             let headers = [t!("log-column-time"), t!("log-column-source"), t!("log-column-message")];
@@ -52,34 +53,40 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
                 st.older.request(here.conn, "server.log", json!({"before": f, "limit": 500}));
             }
         }
-        ui.checkbox(&mut st.follow, t!("log-follow"));
     });
-    ui.horizontal(|ui| {
-        kit::filter(ui, &mut st.filter, &t!("log-filter"), 280.);
-        egui::ComboBox::from_id_salt("log-source").selected_text(st.source.clone().unwrap_or_else(|| t!("log-every-source"))).show_ui(ui, |ui| {
-            ui.selectable_value(&mut st.source, None, t!("log-every-source"));
-            for s in &sources {
-                ui.selectable_value(&mut st.source, Some(s.clone()), s);
-            }
+    widgets::card(ui, "", |ui| {
+        ui.horizontal(|ui| {
+            kit::filter(ui, &mut st.filter, &t!("log-filter"), 280.);
+            egui::ComboBox::from_id_salt("log-source").width(160.).selected_text(st.source.clone().unwrap_or_else(|| t!("log-every-source"))).show_ui(ui, |ui| {
+                ui.selectable_value(&mut st.source, None, t!("log-every-source"));
+                for s in &sources {
+                    ui.selectable_value(&mut st.source, Some(s.clone()), s);
+                }
+            });
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| ui.checkbox(&mut st.follow, t!("log-follow")));
         });
-    });
-    ui.add_space(6.);
-    if shown.is_empty() {
-        widgets::hint(ui, &t!("log-none-match"));
-        return;
-    }
-    let h = ui.available_height() - 8.;
-    widgets::list_well(ui, |ui| {
-        egui::ScrollArea::vertical().stick_to_bottom(st.follow).max_height(h).auto_shrink([false, false]).show_rows(ui, 20., shown.len(), |ui, range| {
-            for l in shown.get(range).unwrap_or_default() {
-                ui.horizontal(|ui| {
-                    widgets::quiet(ui, RichText::new(kit::stamp(l.time)).monospace());
-                    // The server's own name for the manager's entries.
-                    let color = if l.source == "Management" { style::accent(ui.visuals()) } else { ui.visuals().strong_text_color() };
-                    ui.add_sized([110., 18.], egui::Label::new(RichText::new(&l.source).color(color)).truncate());
-                    ui.add(egui::Label::new(&l.message).truncate());
-                });
-            }
+        ui.add_space(4.);
+        if shown.is_empty() {
+            widgets::hint(ui, &t!("log-none-match"));
+            return;
+        }
+        let h = ui.available_height() - 24.;
+        widgets::list_well(ui, |ui| {
+            egui::ScrollArea::vertical().stick_to_bottom(st.follow).max_height(h).auto_shrink([false, false]).show_rows(ui, 20., shown.len(), |ui, range| {
+                for l in shown.get(range).unwrap_or_default() {
+                    ui.horizontal(|ui| {
+                        widgets::quiet(ui, RichText::new(kit::stamp(l.time)).monospace());
+                        // The server's own name for the manager's entries.
+                        let color = if l.source == "Management" { style::accent(ui.visuals()) } else { ui.visuals().strong_text_color() };
+                        let source = egui::Label::new(RichText::new(&l.source).color(color)).truncate();
+                        ui.allocate_ui_with_layout(egui::vec2(150., 18.), egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                            ui.set_min_width(150.);
+                            ui.add(source);
+                        });
+                        ui.add(egui::Label::new(&l.message).truncate());
+                    });
+                }
+            });
         });
     });
 }

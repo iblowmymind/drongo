@@ -401,6 +401,7 @@ pub fn text_edit(text: &mut String) -> egui::TextEdit<'_> {
     egui::TextEdit::singleline(text)
         .margin(egui::Margin::symmetric(6, 3))
         .min_size(egui::vec2(0., style::CONTROL))
+        .align(egui::Align2::LEFT_CENTER)
 }
 
 /// A row of a menu opened by `menu_button`.

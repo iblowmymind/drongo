@@ -30,6 +30,7 @@ pub mod security;
 pub mod services;
 pub mod sms;
 pub mod terminal;
+pub mod trends;
 
 use super::icons::Icon;
 use super::kit::Here;

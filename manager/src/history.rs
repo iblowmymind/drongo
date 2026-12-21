@@ -61,6 +61,16 @@ impl History {
     }
 }
 
+/// Several servers' series added up: at each time any of them has, the
+/// latest value of each.
+pub fn total(series: &[Vec<(i64, f64)>]) -> Vec<(i64, f64)> {
+    let mut times: Vec<i64> = series.iter().flatten().map(|(t, _)| *t).collect();
+    times.sort_unstable();
+    times.dedup();
+    let latest = |s: &[(i64, f64)], t: i64| s.get(..s.partition_point(|(x, _)| *x <= t)).and_then(<[_]>::last).map_or(0., |(_, v)| *v);
+    times.into_iter().map(|t| (t, series.iter().map(|s| latest(s, t)).sum())).collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -77,6 +87,12 @@ mod tests {
         }
         assert_eq!(h.len(), KEPT);
         assert_eq!(h.series("x", 0).first(), Some(&(10, 10.)));
+    }
+
+    #[test]
+    fn a_total_adds_the_latest_value_of_each_series() {
+        let series = [vec![(1, 10.), (3, 20.)], vec![(2, 5.)], Vec::new()];
+        assert_eq!(total(&series), [(1, 10.), (2, 15.), (3, 25.)]);
     }
 
     #[test]

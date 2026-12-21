@@ -13,6 +13,9 @@ pub struct ServerInfo {
     pub description: String,
     pub version: String,
     pub network_number: u64,
+    /// None from an older server.
+    #[serde(default)]
+    pub pup_network: Option<u8>,
     pub processor: String,
     /// How the server is on the Ethernet ("Hosting NetHub at …").
     pub network: String,

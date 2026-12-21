@@ -1,6 +1,6 @@
 //! Every service on the server: started or stopped (the switch at the
 //! left), enabled or disabled (whether the server runs it at all, the
-//! button at the right), and what each one is doing.
+//! button at the right), and how each one is.
 
 use super::super::kit::{self, Here};
 use super::super::{style, widgets};
@@ -10,10 +10,17 @@ use eframe::egui::{self, RichText};
 use serde_json::json;
 use std::collections::BTreeSet;
 
-#[derive(Default)]
 pub struct State {
     /// Services ticked for a bulk action, by acronym.
     chosen: BTreeSet<String>,
+    sort: kit::Sort,
+}
+
+impl Default for State {
+    /// In the server's own order: sorted by no column there is.
+    fn default() -> State {
+        State { chosen: BTreeSet::new(), sort: kit::Sort { column: usize::MAX, descending: false } }
+    }
 }
 
 /// Whether a service is on: run, or on the active list to run at start.
@@ -21,11 +28,49 @@ fn on(s: &Service) -> bool {
     s.active || s.state != RunState::NotRun
 }
 
+/// How a service is, as its lamp shows it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Health {
+    Alarm,
+    Started,
+    Stopped,
+    Disabled,
+}
+
+impl Health {
+    pub fn of(s: &Service, alarm: bool) -> Health {
+        match s.state {
+            _ if !on(s) => Health::Disabled,
+            RunState::Started if alarm => Health::Alarm,
+            RunState::Started => Health::Started,
+            RunState::Stopped | RunState::NotRun => Health::Stopped,
+        }
+    }
+
+    pub fn text(self) -> String {
+        match self {
+            Health::Alarm => t!("services-state-alarm"),
+            Health::Started => t!("services-state-started"),
+            Health::Stopped => t!("services-state-stopped"),
+            Health::Disabled => t!("services-state-disabled"),
+        }
+    }
+
+    /// The lamp's colour; None is a hollow lamp.
+    pub fn lamp(self, v: &egui::Visuals) -> Option<egui::Color32> {
+        match self {
+            Health::Alarm => Some(style::amber(v)),
+            Health::Started => Some(style::ok(v)),
+            Health::Stopped => Some(style::accent(v)),
+            Health::Disabled => None,
+        }
+    }
+}
+
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     let snap = here.snap.clone();
-    let on_count = snap.services.iter().filter(|s| on(s)).count();
     let started = snap.services.iter().filter(|s| s.state == RunState::Started).count();
-    kit::header(ui, &t!("services-title"), &if started < on_count { t!("services-not-started", count = on_count - started) } else { String::new() }, |ui| {
+    kit::header(ui, &t!("services-title"), &t!("services-started-of", started = started, all = snap.services.len()), |ui| {
         let chosen: Vec<Service> = snap.services.iter().filter(|s| st.chosen.contains(&s.acronym)).cloned().collect();
         if !chosen.is_empty() {
             if here.button(ui, "services.stop", &t!("services-stop-chosen", count = chosen.len())) {
@@ -38,18 +83,45 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
                     start(here, s);
                 }
             }
-            widgets::quiet(ui, t!("services-chosen", count = chosen.len()));
         }
     });
     widgets::page(ui, |ui| {
-        if on_count == 0 {
-            widgets::card(ui, "", |ui| {
-                widgets::hint(ui, &t!("services-none-on"));
+        widgets::card(ui, "", |ui| {
+            let mut rows = snap.services.clone();
+            st.sort.apply(&mut rows, |s, c| match c {
+                1 => kit::SortKey::Number(f64::from(u8::from(s.state != RunState::Started))),
+                2 => kit::text_key(&s.name),
+                3 => kit::SortKey::Number(f64::from(Health::of(s, false) as u8)),
+                // The server's own order.
+                _ => kit::SortKey::Number(0.),
             });
-        }
-        for s in snap.services.clone() {
-            row(ui, here, st, &s);
-        }
+            let headers = ["", &t!("services-column-run"), &t!("services-column-service"), &t!("services-column-state"), ""];
+            kit::table(ui, "services", &headers, Some(&mut st.sort), rows.len(), None, f32::INFINITY, |r, c, ui| {
+                let Some(s) = rows.get(r) else { return };
+                match c {
+                    0 => {
+                        let mut ticked = st.chosen.contains(&s.acronym);
+                        if ui.checkbox(&mut ticked, "").changed() {
+                            if ticked {
+                                st.chosen.insert(s.acronym.clone());
+                            } else {
+                                st.chosen.remove(&s.acronym);
+                            }
+                        }
+                    }
+                    1 => start_stop(ui, here, s),
+                    2 => {
+                        ui.label(widgets::strong(ui, &s.name));
+                        widgets::quiet(ui, RichText::new(&s.acronym).small());
+                    }
+                    3 => {
+                        let health = Health::of(s, false);
+                        kit::state(ui, health.lamp(ui.visuals()), &health.text());
+                    }
+                    _ => drop(ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| enable_disable(ui, here, s))),
+                }
+            });
+        });
     });
 }
 
@@ -61,48 +133,19 @@ fn start(here: &mut Here, s: &Service) {
     }
 }
 
-fn row(ui: &mut egui::Ui, here: &mut Here, st: &mut State, s: &Service) {
-    let v = ui.visuals().clone();
-    style::group_frame(&v).show(ui, |ui| {
-        ui.set_width(ui.available_width());
-        ui.horizontal(|ui| {
-            let mut ticked = st.chosen.contains(&s.acronym);
-            if ui.checkbox(&mut ticked, "").changed() {
-                if ticked {
-                    st.chosen.insert(s.acronym.clone());
-                } else {
-                    st.chosen.remove(&s.acronym);
-                }
-            }
-            start_stop(ui, here, s);
-            ui.add_space(6.);
-            ui.horizontal(|ui| {
-                ui.label(widgets::strong(ui, &s.name));
-                widgets::quiet(ui, RichText::new(&s.acronym).small());
-            });
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                let is_on = on(s);
-                let (enable, disable) = (here.allowed("services.enable"), here.allowed("services.disable"));
-                // Older servers: on is activate + run/start, off is stop + deactivate.
-                let fallback = enable == Allowed::Missing;
-                let can = if fallback { here.may("services.activate") && here.may("services.deactivate") } else { enable == Allowed::Yes && disable == Allowed::Yes };
-                let text = if is_on { t!("services-disable") } else { t!("services-enable") };
-                let r = ui.add_enabled(can, egui::Button::new(text)).on_disabled_hover_text(t!("services-cant-enable"));
-                if r.clicked() {
-                    toggle(here, s, is_on, fallback);
-                }
-                ui.add_space(8.);
-                let (lamp, text) = match (is_on, s.state) {
-                    (false, _) => (None, t!("services-state-disabled")),
-                    (true, RunState::Started) => (Some(style::ok(&v)), t!("services-state-started")),
-                    (true, RunState::Stopped) => (Some(style::amber(&v)), t!("services-state-stopped")),
-                    (true, RunState::NotRun) => (Some(style::amber(&v)), t!("services-state-enabled")),
-                };
-                ui.add_sized([170., 20.], |ui: &mut egui::Ui| ui.horizontal(|ui| kit::state(ui, lamp, &text)).response);
-            });
-        });
-    });
-    ui.add_space(4.);
+/// The button that enables and disables a service: whether the server
+/// runs it at all.
+fn enable_disable(ui: &mut egui::Ui, here: &mut Here, s: &Service) {
+    let is_on = on(s);
+    let (enable, disable) = (here.allowed("services.enable"), here.allowed("services.disable"));
+    // Older servers: on is activate + run/start, off is stop + deactivate.
+    let fallback = enable == Allowed::Missing;
+    let can = if fallback { here.may("services.activate") && here.may("services.deactivate") } else { enable == Allowed::Yes && disable == Allowed::Yes };
+    let text = if is_on { t!("services-disable") } else { t!("services-enable") };
+    let button = egui::Button::new(text).min_size(egui::vec2(72., 0.));
+    if ui.add_enabled(can, button).on_disabled_hover_text(t!("services-cant-enable")).clicked() {
+        toggle(here, s, is_on, fallback);
+    }
 }
 
 fn toggle(here: &mut Here, s: &Service, is_on: bool, fallback: bool) {

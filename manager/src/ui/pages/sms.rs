@@ -145,17 +145,12 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         let responding = servers.iter().filter(|w| w.health == Health::Responding).count();
         let changes: u64 = servers.iter().map(|w| u64::from(w.up_down_count)).sum();
         let tiles = [
-            (t!("sms-tile-servers"), kit::count(servers.len() as f64), None),
-            (t!("sms-tile-responding"), kit::count(responding as f64), (responding > 0).then_some(style::ok(ui.visuals()))),
-            (t!("sms-tile-not-responding"), kit::count(down as f64), (down > 0).then_some(style::error(ui.visuals()))),
-            (t!("sms-tile-changes"), kit::count(changes as f64), None),
+            kit::Figure::new(t!("sms-tile-servers"), kit::count(servers.len() as f64)),
+            kit::Figure::new(t!("sms-tile-responding"), kit::count(responding as f64)).color((responding > 0).then_some(style::ok(ui.visuals()))),
+            kit::Figure::new(t!("sms-tile-not-responding"), kit::count(down as f64)).color((down > 0).then_some(style::error(ui.visuals()))),
+            kit::Figure::new(t!("sms-tile-changes"), kit::count(changes as f64)),
         ];
-        ui.columns(4, |c| {
-            for (ui, (l, n, color)) in c.iter_mut().zip(tiles) {
-                kit::tile(ui, &l, &n, "", color);
-            }
-        });
-        ui.add_space(8.);
+        kit::figures(ui, &tiles);
         let now = here.snap.info.now;
         widgets::card(ui, &t!("sms-servers"), |ui| {
             if st.servers.ok().is_none() {

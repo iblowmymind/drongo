@@ -2,16 +2,19 @@
 
 config-title = Configuration
 # The button that sends every edited entry.
-config-apply = { $count ->
-    [one] Apply { $count } Change
-   *[other] Apply { $count } Changes
+config-apply = Apply
+# Beside the title: how many entries are edited and not yet applied.
+config-unsaved = { $count ->
+    [one] { $count } unsaved change
+   *[other] { $count } unsaved changes
 }
 # Shown in Activity once done. $entry is the entry's name, $value its new value.
 config-set-done = Set { $entry } to { $value }
 config-revert = Revert
 config-reload = Reload
-config-filter = Filter entries
-# An entry with an edit not yet applied. $entry is its name.
+config-filter = Filter settings
+config-none-match = No setting matches.
+# An entry or a section with an edit not yet applied. $entry is its name.
 config-edited-entry = { $entry } •
 # Beside a value that isn't the default. $value is the default.
 config-default = default { $value }

@@ -122,6 +122,7 @@ pub fn server_metrics(c: &Call) -> Result<Value, Fault> {
         print.insert(p.name.clone(), Value::Object(m));
     }
     let b = &s.boot.stats;
+    let ethernet = s.ethernet.read();
     let ecs: u64 = s.ecs.ports().unwrap_or_default().iter().map(|p| s.ecs.statistics(p.line).connections.load(Relaxed)).sum();
     Ok(json!({
         "time": crate::store::now_unix(),
@@ -134,6 +135,7 @@ pub fn server_metrics(c: &Call) -> Result<Value, Fault> {
         "mail": {"received": mail.received, "localDeliveries": mail.local_deliveries, "messages": s.mail.messages(), "pages": s.mail.pages(), "sessionsOpen": s.mail.stats.active().len()},
         "print": Value::Object(print),
         "boot": {"bootRequested": b.boot_requested.load(Relaxed), "bootSent": b.boot_sent.load(Relaxed), "microcodeRequested": b.microcode_requested.load(Relaxed), "microcodeSent": b.microcode_sent.load(Relaxed)},
+        "ethernet": {"bytesReceived": ethernet.words_received * 2, "bytesSent": ethernet.words_sent * 2},
         "ecs": {"sessions": ecs},
         "irs": {"routes": s.irs.routes().len(), "circuits": s.irs.circuits().map(|v| v.len()).unwrap_or(0)},
         "executives": s.executives().len(),

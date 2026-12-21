@@ -69,6 +69,20 @@ impl Snapshot {
         self.services.iter().find(|s| s.acronym.eq_ignore_ascii_case(acronym))
     }
 
+    /// Who is logged in: File Service sessions, and Executives with a user
+    /// logged on.  None when the token may read neither.
+    pub fn users(&self) -> Option<Users> {
+        let filing = self.metrics.get("file.sessionsOpen").map(|n| *n as usize);
+        let executive = self.executives.as_ref().map(|e| e.iter().filter(|e| e.user.is_some()).count());
+        (filing.is_some() || executive.is_some()).then(|| Users { filing: filing.unwrap_or(0), executive: executive.unwrap_or(0) })
+    }
+
+    /// The workstations on the Ethernet the server hosts: every station
+    /// but its own services'.  None when it hosts none.
+    pub fn workstations(&self) -> Option<Vec<&Station>> {
+        self.stations.as_ref().map(|s| s.iter().filter(|s| s.peer != "Drongo").collect())
+    }
+
     /// The numbers the manager graphs and checks, by name.
     pub fn gauges(&self) -> BTreeMap<String, f64> {
         let mut g = self.metrics.clone();
@@ -86,6 +100,8 @@ impl Snapshot {
         if let Some(ports) = &self.ports {
             put("ecs.inUse", ports.iter().map(|p| p.statistics.in_use as f64).sum());
             put("ecs.bytes", ports.iter().map(|p| (p.statistics.sent + p.statistics.received) as f64).sum());
+            put("ecs.received", ports.iter().map(|p| p.statistics.received as f64).sum());
+            put("ecs.sent", ports.iter().map(|p| p.statistics.sent as f64).sum());
             put("ecs.connections", ports.iter().map(|p| p.statistics.connections as f64).sum());
         }
         if let Some(c) = &self.circuits {
@@ -111,6 +127,27 @@ impl Snapshot {
             put("fs.drawers", v.iter().map(|v| v.drawers.len() as f64).sum());
         }
         g
+    }
+}
+
+/// The people logged in to a server, by how.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Users {
+    pub filing: usize,
+    pub executive: usize,
+}
+
+impl Users {
+    pub fn total(self) -> usize {
+        self.filing + self.executive
+    }
+
+    /// "3 Filing · 2 Executive", or nothing when nobody is.
+    pub fn note(self) -> String {
+        if self.total() == 0 {
+            return String::new();
+        }
+        t!("fleet-users-note", filing = self.filing, executive = self.executive)
     }
 }
 

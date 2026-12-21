@@ -306,6 +306,7 @@ fn server_info(c: &Call) -> Result<Value, Fault> {
         "description": s.profile(profile::SERVER, "Server Description"),
         "version": env!("CARGO_PKG_VERSION"),
         "networkNumber": s.network_number(),
+        "pupNetwork": s.pup_network(),
         "processor": format::processor(s.processor()),
         "network": s.attachment(),
         "started": s.started,

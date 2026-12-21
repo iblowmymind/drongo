@@ -36,6 +36,19 @@ pub struct Condition {
     pub text: String,
 }
 
+impl Condition {
+    /// The acronym of the service it is about.
+    pub fn service(&self) -> Option<&'static str> {
+        match self.key.split('.').next().unwrap_or_default() {
+            "print" => Some("PS"),
+            "fs" => Some("FS"),
+            "irs" => Some("IRS"),
+            "mail" => Some("MS"),
+            _ => None,
+        }
+    }
+}
+
 /// The thresholds alarms are raised at.
 #[derive(Clone, Copy, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(default, rename_all = "camelCase")]

@@ -1,13 +1,14 @@
 ## A server's Services page, and the switch that starts and stops a service (src/ui/pages/services.rs).
 
 services-title = Services
-# Beside the title: how many services are enabled but not started.
-services-not-started = { $count } enabled but not started
+# Beside the title: how many of the server's services are started.
+services-started-of = { $started } of { $all } started
+services-column-run = Run
+services-column-service = Service
+services-column-state = State
 # Buttons for the services ticked in the list.
 services-stop-chosen = Stop { $count }
 services-start-chosen = Start { $count }
-services-chosen = { $count } chosen
-services-none-on = Nothing runs on this server yet. Enable the services it should offer; each one's page appears in the sidebar once it is enabled.
 
 # Shown in Activity once done. $name is the service's name.
 services-stopped-done = Stopped { $name }
@@ -23,7 +24,8 @@ services-cant-enable = Your token can't enable or disable services. It needs adm
 services-state-disabled = Disabled
 services-state-started = Started
 services-state-stopped = Stopped
-services-state-enabled = Enabled, runs at next start
+# A started service with an open alarm.
+services-state-alarm = Alarm
 
 services-disable-title = Disable Service
 services-disable-text = Disable { $name }? It stops now and stays off after a restart.

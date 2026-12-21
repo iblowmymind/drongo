@@ -49,25 +49,16 @@ pub(super) fn report(ui: &mut egui::Ui, id: &str, text: &str, height: f32) {
     });
 }
 
-/// Two cards side by side, as tall as the taller one needed last frame
-/// so their bottoms line up; `card(ui, side)` fills each.
+/// Two cards side by side that end level; `card(ui, side)` fills each.
 pub(super) fn level_cards(ui: &mut egui::Ui, id: &str, titles: [&str; 2], mut card: impl FnMut(&mut egui::Ui, kit::Side)) {
-    let row = ui.make_persistent_id(id);
-    let height = ui.ctx().data(|d| d.get_temp::<f32>(row)).unwrap_or(0.);
     let [left, right] = titles;
-    let mut needed = 0_f32;
-    kit::split(ui, 0.5, |ui, side| {
+    kit::level_split(ui, id, 0.5, |ui, side, height| {
         let title = match side {
             kit::Side::Left => left,
             kit::Side::Right => right,
         };
-        let ((), n) = widgets::card_at_least(ui, title, height, |ui| card(ui, side));
-        needed = needed.max(n);
+        widgets::card_at_least(ui, title, height, |ui| card(ui, side)).1
     });
-    if (needed - height).abs() > 0.5 {
-        ui.ctx().data_mut(|d| d.insert_temp(row, needed));
-        ui.ctx().request_repaint();
-    }
 }
 
 /// A choice from `list`, each shown by its label.
@@ -255,18 +246,16 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     widgets::page(ui, |ui| {
         let Some(status) = status.clone().or_else(|| st.status.show(ui).cloned()) else { return };
         if let Some(s) = st.stats.ok() {
-            let tiles = [
-                (t!("rbs-tile-sent"), s.count("jobsSent")),
-                (t!("rbs-tile-received"), s.count("jobsReceived")),
-                (t!("rbs-tile-aborted"), s.count("aborted")),
-                (t!("rbs-tile-connections"), s.count("connections")),
-            ];
-            ui.columns(4, |c| {
-                for (ui, (l, n)) in c.iter_mut().zip(tiles) {
-                    kit::tile(ui, &l, &kit::count(n as f64), "", None);
-                }
-            });
-            ui.add_space(8.);
+            let tile = |label: String, n: &str| kit::Figure::new(label, kit::count(s.count(n) as f64));
+            kit::figures(
+                ui,
+                &[
+                    tile(t!("rbs-tile-sent"), "jobsSent"),
+                    tile(t!("rbs-tile-received"), "jobsReceived"),
+                    tile(t!("rbs-tile-aborted"), "aborted"),
+                    tile(t!("rbs-tile-connections"), "connections"),
+                ],
+            );
         }
         level_cards(ui, "rbs-top", [&t!("rbs-port-title"), &t!("rbs-running-title")], |ui, side| match side {
             kit::Side::Left => port_card(ui, here, st, &status, started),

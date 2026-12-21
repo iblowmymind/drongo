@@ -582,7 +582,10 @@ impl Server {
 
     pub fn attachment(&self) -> String {
         match &self.lock().attachment {
-            Attachment::Hub(h) => format!("Hosting NetHub at {} ({} stations)", h.addr, h.stations().len()),
+            Attachment::Hub(h) => match h.stations().len() {
+                1 => format!("Hosting NetHub at {} (1 station)", h.addr),
+                n => format!("Hosting NetHub at {} ({n} stations)", h.addr),
+            },
             Attachment::Joined(a) => format!("Joined NetHub at {a}"),
             Attachment::Adapter(d) => format!("Ethernet adapter {d}"),
             Attachment::Detached(why) => format!("Not attached: {why}"),
@@ -1056,6 +1059,11 @@ impl Server {
         }
     }
 
+    /// The Pup network number of the server's Ethernet.
+    pub fn pup_network(&self) -> u8 {
+        self.profile(PUP, "Pup Network Number").parse().unwrap_or(crate::PUP_NET)
+    }
+
     /// What the started services offer, from the profile and the prefix.
     fn services(&self, run: &BTreeMap<Service, Run>) -> Services {
         let on = |s: Service| run.get(&s) == Some(&Run::Started);
@@ -1112,7 +1120,7 @@ impl Server {
                 self.irs.clone() as Arc<dyn crate::services::Router>
             }),
             here: self.here(),
-            pup_net: self.profile(PUP, "Pup Network Number").parse().unwrap_or(crate::PUP_NET),
+            pup_net: self.pup_network(),
             pup,
             logger: Some({
                 let me = self.me.clone();

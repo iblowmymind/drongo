@@ -1,18 +1,6 @@
 ## The File Service page (src/ui/pages/files.rs).
 
 files-title = File Service
-# The page's note: how many volumes, drawers and pages in all. $shown is
-# $pages as shown, as "1.2 K".
-files-header-note = { $volumes ->
-    [one] { $volumes } volume
-   *[other] { $volumes } volumes
-}, { $drawers ->
-    [one] { $drawers } drawer
-   *[other] { $drawers } drawers
-}, { $pages ->
-    [one] { $shown } page
-   *[other] { $shown } pages
-}
 files-add-drawer = Add Drawer…
 files-new-volume = New Volume…
 files-no-volumes = No volumes yet
@@ -22,15 +10,25 @@ files-tab-browse = Browse Files
 
 ## The list of volumes and a volume's state.
 files-volumes = Volumes
-# Under a volume's name: $state is its state (Online, Open, Closed).
-files-volume-line = { $drawers ->
-    [one] { $state } · { $drawers } drawer
-   *[other] { $state } · { $drawers } drawers
+files-volumes-offline = { $count } not online
+files-drawers = Drawers
+files-drawers-full = { $count } nearly full
+files-storage = Storage used
+# $shown is the number of pages ($count) as shown, as "1.2 K".
+files-storage-pages = { $count ->
+    [one] { $shown } page
+   *[other] { $shown } pages
 }
-files-volume-state = Volume state
+# Under a volume's name. $size is the space its files take, as "1.2 MB".
+files-volume-line = { $drawers ->
+    [one] { $drawers } drawer · { $size }
+   *[other] { $drawers } drawers · { $size }
+}
+files-volume-state = State
 # $state is the new state (Online, Open, Closed).
 files-set-volume-state = Set { $name } { $state }
 files-delete-volume = Delete Volume…
+files-delete-volume-online = Close the volume before deleting it
 files-delete-volume-title = Delete Volume
 # $count is how many drawers the volume has.
 files-delete-volume-text = { $count ->
@@ -56,12 +54,14 @@ files-limit-none = None
 # How full a drawer is; $percent is a whole number.
 files-used-percent = { $percent }%
 files-no-limit = No limit
-files-delete-drawer = Delete Drawer
+files-delete-drawer = Delete Drawer…
+files-delete-drawer-title = Delete Drawer
 files-delete-drawer-text = Delete the drawer { $name } on { $volume } and every file in it? This cannot be undone.
 files-deleted-drawer = Deleted drawer { $name }
-files-properties = Properties…
 files-add-access = Add Access…
 files-access-list = Access list
+files-col-member = Member
+files-col-rights = Rights
 files-access-only-owner = Only the owner.
 files-access-remove = Remove
 # $member is a user or group taken off the drawer's access list.
@@ -92,5 +92,4 @@ files-add-access-title = Add Access
 files-member-hint = a user or group, or *:domain:org
 # $rights lists what the member may do, as "read, write".
 files-gave-access = Gave { $member } { $rights } on { $drawer }
-files-change-drawer-title = Change Drawer
 files-changed-drawer = Changed drawer { $drawer }

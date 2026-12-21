@@ -1,33 +1,35 @@
 ## The Print Service page (src/ui/pages/print.rs).
 
 print-title = Print Service
-# The page's note when documents wait; $count is how many, over every printer.
-print-header-waiting = { $count } waiting
+# The figures at the top.
+print-printers = Printers
+print-printers-stopped = { $count } stopped
+print-queued = Queued
+# Documents printed since the server started.
+print-printed = Printed since start
+print-fonts = Fonts
+print-tab-printers = Printers & Queue
+print-tab-fonts = Fonts ({ $count })
 print-add-printer = Add Printer…
 print-no-printers = No printers yet
 print-no-printers-hint = Workstations print to a printer of this server, and each printer saves what it prints as PDF. Add one with Add Printer, named as workstations should see it.
 
 ## A printer's queuing and printing switches.
-print-switch-started = Started
 # $by is who stopped it.
 print-switch-stopped-by = Stopped by { $by }
 # $by is who stopped it, $reason the reason they gave.
 print-switch-stopped-by-because = Stopped by { $by }: { $reason }
 
 ## A printer's card.
-print-delete-printer-tip = Delete Printer…
-print-delete-printer-not-allowed = Your token can't delete printers.
+print-delete-printer = Delete Printer…
 print-delete-printer-title = Delete Printer
 print-delete-printer-text = Delete the printer { $name }, its queue, history and fonts? This cannot be undone.
 print-delete-printer-button = Delete
 print-deleted-printer = Deleted printer { $name }
 print-row-queuing = Queuing
 print-row-printing = Printing
-print-row-waiting = Waiting
-print-documents-waiting = { $count ->
-    [one] { $count } document
-   *[other] { $count } documents
-}
+# Under a printer's name in the list.
+print-documents-waiting = { $count } waiting
 print-row-paper = Paper
 print-paper-letter = Letter
 print-paper-legal = Legal
@@ -42,10 +44,6 @@ print-substitution-modern = Modern
 print-substitution-classic = Classic
 # $fonts is the substitution's label (Modern, Classic).
 print-set-substitution = Set { $name } to { $fonts } fonts
-print-stop-printing-button = Stop Printing…
-print-stop-queuing-button = Stop Queuing…
-print-start-printing = Start Printing
-print-start-queuing = Start Queuing
 print-started-printing = Started printing on { $name }
 print-started-queuing = Started queuing on { $name }
 
@@ -75,7 +73,8 @@ print-fetching-pdf = Fetching the PDF…
 print-saved-pdf = Saved { $path }
 
 ## A printer's Interpress fonts.
-print-fonts-title = Interpress fonts
+print-font-filter = Filter fonts
+print-no-font-matches = No font matches.
 print-install-fonts = Install Fonts…
 # The file picker's title.
 print-install-fonts-title = Install Fonts
@@ -112,14 +111,14 @@ print-stopped-queuing = Stopped queuing on { $name }
 
 ## A printer's banner page, as the PS Executive's Set Banner offers it.
 print-row-banner = Banner page
-print-banner-copy = For every copy of a document
-print-banner-set = For every set of copies of a document
-print-banner-none = Suppressed
+print-banner-copy = Every copy
+print-banner-set = Every set of copies
+print-banner-none = None
 # $banner is the setting's label.
 print-set-banner = Set { $name }'s banner page to { $banner }
 
 ## A printer's default action: what this computer does with each document it finishes.
-print-row-default-action = Default printer action
+print-row-default-action = After printing
 print-default-action-hint = What this computer does with each document the printer finishes, while the manager is open.
 print-action-print = Print
 print-action-dialog = Print Dialog

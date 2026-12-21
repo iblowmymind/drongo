@@ -17,8 +17,6 @@ pub struct State {
     /// the server's.
     resources: Option<(u32, u32)>,
     rename: Option<(String, String)>,
-    /// The two cards side by side, as tall as the taller.
-    heights: (f32, f32),
     stale: bool,
 }
 
@@ -51,39 +49,27 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         return;
     };
     widgets::page(ui, |ui| {
-        let tiles = [
-            (t!("its-tile-users-on"), t!("its-users-of", on = on, max = s.max_users)),
-            (t!("its-tile-sessions"), kit::count(s.sessions.len() as f64)),
-            (t!("its-tile-pages"), if s.pages_per_user == 0 { t!("its-pages-most") } else { kit::count(f64::from(s.pages_per_user)) }),
-        ];
-        ui.columns(3, |c| {
-            for (ui, (l, n)) in c.iter_mut().zip(tiles) {
-                kit::tile(ui, &l, &n, "", None);
-            }
-        });
-        ui.add_space(8.);
-        let tallest = st.heights.0.max(st.heights.1);
-        let mut needed = (0., 0.);
-        kit::split(ui, 0.5, |ui, side| match side {
+        kit::figures(
+            ui,
+            &[
+                kit::Figure::new(t!("its-tile-users-on"), t!("its-users-of", on = on, max = s.max_users)),
+                kit::Figure::new(t!("its-tile-sessions"), kit::count(s.sessions.len() as f64)),
+                kit::Figure::new(t!("its-tile-pages"), if s.pages_per_user == 0 { t!("its-pages-most") } else { kit::count(f64::from(s.pages_per_user)) }),
+            ],
+        );
+        kit::level_split(ui, "its-top", 0.5, |ui, side, height| match side {
             kit::Side::Left => {
-                let ((), h) = widgets::card_at_least(ui, &t!("its-service"), tallest, |ui| {
+                widgets::card_at_least(ui, &t!("its-service"), height, |ui| {
                     widgets::form(ui, "its-service", |ui| {
                         widgets::row(ui, &t!("its-row-name"), |ui| ui.label(&s.name));
                         widgets::row(ui, &t!("its-row-description"), |ui| ui.label(&s.description));
                         widgets::row(ui, &t!("its-row-address"), |ui| ui.label(&s.address));
                     });
-                });
-                needed.0 = h;
+                })
+                .1
             }
-            kit::Side::Right => {
-                let ((), h) = widgets::card_at_least(ui, &t!("its-resources"), tallest, |ui| resources(ui, here, st, &s));
-                needed.1 = h;
-            }
+            kit::Side::Right => widgets::card_at_least(ui, &t!("its-resources"), height, |ui| resources(ui, here, st, &s)).1,
         });
-        if needed != st.heights {
-            st.heights = needed;
-            ui.ctx().request_repaint();
-        }
         widgets::card(ui, &t!("its-sessions"), |ui| {
             if s.sessions.is_empty() {
                 widgets::hint(ui, &t!("its-no-sessions"));
