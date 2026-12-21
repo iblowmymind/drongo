@@ -16,8 +16,7 @@
 //! the boot folder: `<octal>.eb` (microcode and Pilot boot files in
 //! Ethernet format) or `<octal>.boot` (Alto boot files), named by a
 //! `BootDirectory` file in the format of [Indigo]<Portola>BootDirectory.txt.
-//! The loader is the folder's `BreathOfLife` file, or the words of
-//! [Indigo]<PupGateway>Calaveras>Private>EtherBoot.mesa.
+//! The loader is the folder's `BreathOfLife` file, or the built-in one.
 
 use crate::boot_service::requests::{Asker, Outcome};
 use crate::store::FileStore;
@@ -92,15 +91,14 @@ pub struct Boot3 {
     /// to resend until acknowledged.
     pending: VecDeque<(u64, Frame, bool)>,
     eftp: Option<Eftp>,
-    bol: Option<Vec<u16>>,
+    bol: Vec<u16>,
     bol_next: u64,
     pub log: Vec<String>,
 }
 
 /// The Alto Ethernet boot loader (`bootLoaderProgram` from
 /// `[Indigo]<PupGateway>Calaveras>Private>EtherBoot.mesa`), broadcast as a
-/// Breath of Life packet (Ethernet type 602b) so Alto, Dolphin, and Dorado
-/// EtherBoot work without having to mirror Indigo's PupGateway volume.
+/// Breath of Life packet (Ethernet type 602b).
 const DEFAULT_BREATH_OF_LIFE: [u16; 254] = [
     0o000000, 0o000602, 0o022574, 0o100000, 0o040437, 0o102000, 0o034431, 0o164000,
     0o061005, 0o102460, 0o024567, 0o034572, 0o061006, 0o024565, 0o034570, 0o061006,
@@ -161,11 +159,7 @@ impl Boot3 {
             .and_then(|d| std::fs::read(d.join("BreathOfLife")).ok())
             .filter(|b| b.len() <= 4096)
             .map(|b| b.chunks(2).map(|c| u16::from_be_bytes([c[0], *c.get(1).unwrap_or(&0)])).collect())
-            .or_else(|| {
-                let path = BootFile::resolve("[Indigo]<PupGateway>Calaveras>Private>EtherBoot.mesa", &store)?;
-                ether_boot(&std::fs::read(path).ok()?)
-            })
-            .or_else(|| Some(DEFAULT_BREATH_OF_LIFE.to_vec()));
+            .unwrap_or_else(|| DEFAULT_BREATH_OF_LIFE.to_vec());
         Boot3 {
             host,
             hosts: vec![host],
@@ -433,14 +427,12 @@ impl Boot3 {
             return None;
         }
         if now >= self.bol_next {
-            if let Some(loader) = &self.bol {
-                self.bol_next = now + BOL_PERIOD_NS;
-                if self.eftp.is_none() {
-                    let mut f = vec![(0o377 << 8) | u16::from(self.host), BREATH_OF_LIFE];
-                    f.extend_from_slice(&loader[2.min(loader.len())..]);
-                    f.resize(256, 0);
-                    return Some(f);
-                }
+            self.bol_next = now + BOL_PERIOD_NS;
+            if self.eftp.is_none() {
+                let mut f = vec![(0o377 << 8) | u16::from(self.host), BREATH_OF_LIFE];
+                f.extend_from_slice(&self.bol[2.min(self.bol.len())..]);
+                f.resize(256, 0);
+                return Some(f);
             }
         }
         if !self.pending.front().is_some_and(|p| p.0 <= now) {
@@ -466,27 +458,8 @@ impl Boot3 {
         if !self.on {
             return u64::MAX;
         }
-        let bol = if self.bol.is_some() { self.bol_next } else { u64::MAX };
-        self.pending.front().map_or(u64::MAX, |p| p.0).min(bol)
+        self.pending.front().map_or(u64::MAX, |p| p.0).min(self.bol_next)
     }
-}
-
-/// EtherBoot.mesa's bootLoaderProgram: an octal array with a commented
-/// address before each word.  Every address is checked, so an incomplete
-/// source cannot put a truncated loader on the wire.
-pub fn ether_boot(bytes: &[u8]) -> Option<Vec<u16>> {
-    let mut packet = Vec::new();
-    let text = String::from_utf8_lossy(bytes);
-    for line in text.split(['\r', '\n']) {
-        let Some((address, data)) = line.trim().strip_prefix("--").and_then(|s| s.split_once("--")) else { continue };
-        let Ok(index) = usize::from_str_radix(address.trim(), 8) else { continue };
-        if index != 0o31 + packet.len() {
-            return None;
-        }
-        let (word, _) = data.trim().split_once('B')?;
-        packet.push(u16::from_str_radix(word, 8).ok()?);
-    }
-    (packet.len() == 0o426 - 0o31 + 1 && packet.starts_with(&[0, 0o602])).then_some(packet)
 }
 
 #[cfg(test)]

@@ -181,9 +181,14 @@ pub fn pacific_dst(unix: i64) -> bool {
 pub fn ftp_date(unix: i64) -> String {
     let dst = pacific_dst(unix);
     let local = unix - if dst { 7 } else { 8 } * 3600;
+    format!("{} {}", pup_date(local), if dst { "PDT" } else { "PST" })
+}
+
+/// `02-Jul-86 13:16:20`, as Pup servers write a date.
+pub fn pup_date(local: i64) -> String {
     let (y, m, d) = civil_from_days(local.div_euclid(86_400));
     let r = local.rem_euclid(86_400);
-    format!("{:02}-{}-{:02} {:02}:{:02}:{:02} {}", d, MONTHS[m as usize - 1], y.rem_euclid(100), r / 3600, r / 60 % 60, r % 60, if dst { "PDT" } else { "PST" })
+    format!("{:02}-{}-{:02} {:02}:{:02}:{:02}", d, MONTHS[m as usize - 1], y.rem_euclid(100), r / 3600, r / 60 % 60, r % 60)
 }
 
 /// Seconds since 1970 of an FTP or archive date (`02-Jul-86 13:16:20 PDT`,

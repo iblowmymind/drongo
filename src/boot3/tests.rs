@@ -35,8 +35,6 @@ fn boot_list_files_coexist_with_folder_files_and_resolve_versions() {
     let names = String::from_utf8_lossy(&names);
     assert!(names.contains("NetExec.boot") && names.contains("New.boot"));
     assert!(!names.contains("Old.boot") && !names.contains("!1"), "the boot list's entry replaces the folder's");
-    assert_eq!(ether_boot(b"-- 31 -- 0B\n-- 33 -- 1B\n"), None, "a gap in the loader's addresses");
-    assert_eq!(ether_boot(&[0xff, 0, b'-', b'-']), None);
     std::fs::remove_dir_all(dir).unwrap();
 }
 
@@ -182,6 +180,22 @@ fn xns_qualified_volumes_resolve_for_pup_boot_and_name_lookup() {
     let tp = crate::parse_pup(&tbytes).unwrap();
     assert_eq!((tp.ptype, tp.data.len()), (0o205, 4));
     assert_eq!(tp.dst.net, 5);
+    // String time (200b) is the time of the Time Service's own zone.
+    let zone = crate::time::Zone { east_minutes: 12 * 60, dst_start: 0, dst_end: 0 };
+    let s = crate::services::Services { pup_time: true, zone: Some(zone), ..Default::default() };
+    let mut p = crate::Pup3::new(5, s, 0);
+    let string_time = crate::Pup { ptype: 0o200, id: 3, ..old_time };
+    let mut tf = vec![0o105, PUP];
+    tf.extend(crate::make_pup(&string_time).chunks(2).map(|c| u16::from_be_bytes([c[0], *c.get(1).unwrap_or(&0)])));
+    let before = zone.local(crate::store::now_unix());
+    assert!(p.receive(&tf, 0));
+    let sreply = p.poll(3_000_000).expect("string time reply");
+    let after = zone.local(crate::store::now_unix());
+    let sbytes: Vec<u8> = sreply[2..].iter().flat_map(|w| w.to_be_bytes()).collect();
+    let sp = crate::parse_pup(&sbytes).unwrap();
+    let text = String::from_utf8(sp.data).unwrap();
+    assert_eq!(sp.ptype, 0o201);
+    assert!((before..=after).any(|t| crate::store::pup_date(t) == text), "{text}");
     std::fs::remove_dir_all(dir).unwrap();
 }
 

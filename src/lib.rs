@@ -1168,10 +1168,10 @@ fn misc(
     let dst = PupAddr { net: if p.src.net == 0 { net.pup_net } else { p.src.net }, ..p.src };
     match p.ptype {
         0o200 if pup_time => {
-            // String time: raw ASCII "DD-MMM-YY HH:MM:SS" (no timezone suffix).
-            let full = store::ftp_date(store::now_unix() + clock);
-            let s = full.rsplit_once(' ').map_or(full.as_str(), |(dt, _)| dt);
-            net.send(0o201, p.id, dst, h, 4, s.as_bytes());
+            // String time: raw ASCII "DD-MMM-YY HH:MM:SS", local time
+            // without a zone.
+            let local = net.zone.unwrap_or(time::Zone::PACIFIC).local(store::now_unix() + clock);
+            net.send(0o201, p.id, dst, h, 4, store::pup_date(local).as_bytes());
             net.log(format!("string time to {:o}#{:o}#", p.src.net, p.src.host));
         }
         0o204 if pup_time => {

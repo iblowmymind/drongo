@@ -230,6 +230,15 @@ impl std::fmt::Display for DateTime {
     }
 }
 
+/// The Sunday (in days since 1970) on or before a day of the year, the days
+/// counted as in a leap year (121 is always 30 April).
+fn sunday_by(year: i32, day: u16) -> i64 {
+    let of_leap_year = DateTime::from_unix((DateTime::days_from_civil(2000, 1, 1) + i64::from(day) - 1) * 86_400);
+    let month_end = DateTime::days_in_month(year, of_leap_year.month);
+    let day = DateTime::days_from_civil(year, of_leap_year.month, of_leap_year.day.min(month_end));
+    day - (day + 4).rem_euclid(7)
+}
+
 /// The local time a time server gives with the time: the zone's offset
 /// and the days of the year daylight time begins and ends (0: none).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -262,6 +271,24 @@ impl Zone {
         ((0..=14).contains(&h) && (0..60).contains(&m)).then_some(sign * (h * 60 + m))
     }
 
+    /// The local time of a UTC instant (both in seconds since 1970),
+    /// daylight time counted in from 2:00 on its first Sunday to 2:00 on
+    /// its last.
+    pub fn local(self, unix: i64) -> i64 {
+        let standard = unix + i64::from(self.east_minutes) * 60;
+        let daylight = (1..=365).contains(&self.dst_start) && (1..=365).contains(&self.dst_end) && {
+            let year = DateTime::from_unix(standard).year;
+            let start = sunday_by(year, self.dst_start) * 86_400 + 2 * 3600;
+            // It ends at 2:00 daylight time.
+            let end = sunday_by(year, self.dst_end) * 86_400 + 3600;
+            match start <= end {
+                true => (start..end).contains(&standard),
+                false => !(end..start).contains(&standard), // south of the equator
+            }
+        };
+        standard + if daylight { 3600 } else { 0 }
+    }
+
     /// West or east, hours and minutes, as time protocols send them.
     pub fn parts(self) -> (bool, u8, u8) {
         let east = self.east_minutes > 0;
@@ -270,3 +297,23 @@ impl Zone {
     }
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_zones_local_time_counts_daylight_time_from_sunday_to_sunday() {
+        let utc = |s: &str| DateTime::parse(s).unwrap().unix_seconds();
+        let local = |zone: Zone, s: &str| DateTime::from_unix(zone.local(utc(s))).to_string();
+        // 1986: last Sunday of April (27th) to the last of October (26th).
+        assert_eq!(local(Zone::PACIFIC, "1986-04-27 09:59"), "1986-04-27 01:59:00");
+        assert_eq!(local(Zone::PACIFIC, "1986-04-27 10:00"), "1986-04-27 03:00:00");
+        assert_eq!(local(Zone::PACIFIC, "1986-10-26 08:59"), "1986-10-26 01:59:00");
+        assert_eq!(local(Zone::PACIFIC, "1986-10-26 09:00"), "1986-10-26 01:00:00");
+        let east = Zone { east_minutes: 180, dst_start: 0, dst_end: 0 };
+        assert_eq!(local(east, "1986-07-01 22:30"), "1986-07-02 01:30:00", "no daylight time");
+        let south = Zone { east_minutes: 600, dst_start: 305, dst_end: 90 };
+        assert_eq!(local(south, "1986-01-10 00:00"), "1986-01-10 11:00:00");
+        assert_eq!(local(south, "1986-07-10 00:00"), "1986-07-10 10:00:00");
+    }
+}
