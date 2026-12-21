@@ -8,8 +8,8 @@
 use super::report::{self, Delivered, NonDelivered, Reason};
 use super::{write_rname, Invalid, Service};
 use crate::chs::{self, property, Database, Name};
-use crate::mail::registration::read_servers;
-use crate::mail::routing::{items, optional_item, Destination, Recipient, Report};
+use crate::mail::registration::{read_servers, MAILBOX_UPDATE};
+use crate::mail::routing::{items, optional_item, Destination, Pending, Recipient, Report};
 use crate::mail::{heading, Store};
 use crate::prefix::Error;
 use crate::server::Server;
@@ -132,10 +132,8 @@ impl Router<'_> {
         full.same(self.here) || self.db.distinguished(&full).is_some_and(|d| d.same(self.here))
     }
 
-    /// The dead letter box: who reports are from, "Postmaster of" the
-    /// server in at most 40 characters (`MSLookupsImpl.SetDeadLetterBox`).
     pub fn postmaster(&self) -> Name {
-        Name { object: format!("Postmaster of {}", self.here.object).chars().take(40).collect(), ..self.here.clone() }
+        postmaster(self.here)
     }
 
     /// The Mail Service a user's mailboxes property names first.
@@ -204,13 +202,19 @@ impl Router<'_> {
         }
     }
 
-    /// The other Mail Service to send a user's mail to: the first the
-    /// mailboxes property names that is not known to be down
-    /// (`MSSiteCacheImpl.GetMBXs`), else the first.
-    fn server_for(&self, servers: &[Name]) -> Option<String> {
-        let mut others = servers.iter().filter(|s| !self.is_here(s)).map(|s| self.db.complete(s).to_string()).peekable();
-        let first = others.peek().cloned();
-        others.find(|s| !self.store.is_down(s)).or(first)
+    /// Where a user's mail goes when the mailboxes property names other
+    /// Mail Services: the first of them not known to be down
+    /// (`MSSiteCacheImpl.GetMBXs`), else it is pending
+    /// (`MSBucketsImpl.PushOffServer`).
+    fn elsewhere(&self, servers: &[Name], to: Recipient) -> Option<Destination> {
+        let others: Vec<String> = servers.iter().filter(|s| !self.is_here(s)).map(|s| self.db.complete(s).to_string()).collect();
+        if others.is_empty() {
+            return None;
+        }
+        Some(match others.into_iter().find(|s| !self.store.is_down(s)) {
+            Some(server) => Destination::Elsewhere { server, to },
+            None => Destination::Pending(to),
+        })
     }
 
     /// Whether the sender is in the closure of a group's moderators; None
@@ -319,8 +323,8 @@ impl Router<'_> {
             }
             return routes.add(to);
         }
-        if let Some(server) = e.servers.as_deref().and_then(|s| self.server_for(s)) {
-            return routes.add(Destination::Elsewhere { server, to: Recipient { name: e.name, ..r } });
+        if let Some(d) = e.servers.as_deref().and_then(|s| self.elsewhere(s, Recipient { name: e.name.clone(), ..r.clone() })) {
+            return routes.add(d);
         }
         match &e.members {
             Some(members) => self.expand(sender, &e.name, members, &r, routes),
@@ -405,6 +409,12 @@ impl Router<'_> {
     }
 }
 
+/// A Mail Service's dead letter box: who reports are from, "Postmaster of"
+/// the server in at most 40 characters (`MSLookupsImpl.SetDeadLetterBox`).
+pub fn postmaster(server: &Name) -> Name {
+    Name { object: format!("Postmaster of {}", server.object).chars().take(40).collect(), ..server.clone() }
+}
+
 /// The owners of a list: the administrators of its members property, nine
 /// at most (`EachOwner`).
 pub(super) fn owners(db: &chs::Database, list: &Name) -> Vec<Name> {
@@ -459,7 +469,7 @@ pub fn retry_pending(server: &Arc<Server>, now: i64) {
         let here = Name::parse(&s.name(), &Name::default());
         let router = Router { store: &s.mail, db: &s.chs, here: &here, network: Some(&s.client) };
         for p in due {
-            if let Err(e) = router.retry(&p.message, &p.recipients, now) {
+            if let Err(e) = router.retry(&p, now) {
                 s.log("Mail Service", &format!("Mail from {} could not be tried again: {e}.", p.message.originator));
             }
         }
@@ -468,8 +478,8 @@ pub fn retry_pending(server: &Arc<Server>, now: i64) {
 }
 
 impl Router<'_> {
-    pub fn retry(&self, m: &crate::mail::Message, recipients: &[Recipient], now: i64) -> Result<(), Error> {
-        if self.store.timed_out(m, m.posted, now) {
+    pub fn retry(&self, Pending { message: m, recipients, since }: &Pending, now: i64) -> Result<(), Error> {
+        if self.store.timed_out(m, *since, now) {
             self.give_up(m, recipients)?;
             for r in recipients {
                 self.store.off_pending_queue(m.id, r)?;
@@ -478,14 +488,19 @@ impl Router<'_> {
         }
         let sender = return_to(m);
         for r in recipients {
-            let mut routes = self.routes(sender.as_ref(), std::slice::from_ref(r));
-            if routes.to.contains(&Destination::Pending(r.clone())) {
+            // What one Mail Service tells another is addressed to the server.
+            let mut routes = match self.elsewhere(std::slice::from_ref(&r.name), r.clone()) {
+                Some(d) if m.contents_type == MAILBOX_UPDATE => Routes { to: vec![d], ..Routes::default() },
+                Some(_) | None => self.routes(sender.as_ref(), std::slice::from_ref(r)),
+            };
+            let still = |d: &Destination| matches!(d, Destination::Pending(p) if p.name.same(&r.name) || self.db.distinguished(&r.name).is_some_and(|n| n.same(&p.name)));
+            if routes.to.iter().any(still) {
                 self.store.pend_longer(m.id, r, now)?;
-                routes.to.retain(|d| *d != Destination::Pending(r.clone()));
+                routes.to.retain(|d| !still(d));
             } else {
                 self.store.off_pending_queue(m.id, r)?;
             }
-            self.store.place(m, &routes.to)?;
+            self.store.place_from(m, *since, &routes.to)?;
             self.report(m, &routes)?;
         }
         self.store.collect(m.id)

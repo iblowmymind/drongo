@@ -255,13 +255,20 @@ impl Store {
     /// keeps the message on the pending queue (`Deliver` pushes it there
     /// when `Mailbox.AddMessage` fails).
     pub fn place(&self, m: &Message, to: &[Destination]) -> Result<()> {
+        self.place_from(m, m.posted, to)
+    }
+
+    /// The same for a message whose time to be delivered runs from `since`.
+    /// What goes on the pending queue is looked at soon, then at each of
+    /// its readings.
+    pub fn place_from(&self, m: &Message, since: i64, to: &[Destination]) -> Result<()> {
         for d in to {
             match d {
                 Destination::Gateway(recipient) => {
                     self.queue_for_gateway(m.id, recipient)?;
                 }
-                Destination::Elsewhere { server, to } => self.queue_to_forward(m.id, m.posted, server, to)?,
-                Destination::Pending(to) => self.queue_pending(m.id, to)?,
+                Destination::Elsewhere { server, to } => self.queue_to_forward(m.id, since, server, to)?,
+                Destination::Pending(to) => self.queue_pending(m.id, since, 0, to)?,
                 Destination::Mailbox(mailbox) => {
                     if self.has_taken(mailbox, m) {
                         continue;
@@ -271,7 +278,7 @@ impl Store {
                         self.stats.delivered();
                         self.stats.waited(stats::Fate::Delivered, crate::store::now_unix() - m.posted);
                     } else {
-                        self.queue_pending(m.id, &Recipient { name: Name::parse(mailbox, &Name::default()), id: 0, report: Report::NonDelivery })?;
+                        self.queue_pending(m.id, since, 0, &Recipient { name: Name::parse(mailbox, &Name::default()), id: 0, report: Report::NonDelivery })?;
                     }
                 }
             }

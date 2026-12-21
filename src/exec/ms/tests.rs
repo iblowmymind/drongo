@@ -2,7 +2,9 @@ use super::super::term::Script;
 use super::super::Session;
 use crate::chs::{property, Name};
 use crate::prefix::Prefix;
-use crate::server::Server;
+use crate::catalog::Service;
+use crate::mail::policy::Op;
+use crate::server::{Run, Server};
 use std::sync::Arc;
 
 #[test]
@@ -90,9 +92,76 @@ fn shutdown_says_the_service_stopped_and_shutdown_finished_on_two_lines() {
     // Services 11.2 MSMessageKeysImpl: "Mail Service has stopped." and
     // "MS Shutdown finished.  Reboot and Expunge." are two texts.
     let srv = server("shutdown");
-    let out = run(&srv, "mail\rshutdown mail service\ry\r");
+    srv.start_service(Service::Mail).ok();
+    srv.mail.add_mailbox("Smith:Drongo:Xerox").unwrap();
+    let out = run(&srv, "mail\rshutdown mail service\ry\ry\rn\r");
+    assert!(out.contains("Preparing for Mail Service Expunge"), "{out}");
+    assert!(out.contains("There are still mailboxes on this server (1 of them)."), "{out}");
+    assert!(out.contains("Command Cancelled"), "{out}");
+    assert_eq!(srv.state(Service::Mail), Some(Run::Started));
+    srv.mail.delete_mailbox("Smith:Drongo:Xerox").unwrap();
+    let out = run(&srv, "mail\rshutdown mail service\ry\ry\ry\r");
+    assert!(out.contains("The local Clearinghouse will suffer"), "{out}");
     assert!(out.contains("Mail Service has stopped.\nMS Shutdown finished.  Reboot and Expunge."), "{out}");
     assert!(!out.contains("\\n"), "{out}");
+    assert!(run(&srv, "mail\rshutdown mail service\r").contains("Mail Service NOT started."));
+}
+
+/// `CloseDownMS`: no one new logs on, and the service stops when the last
+/// session has ended.
+#[test]
+fn a_service_stopped_in_its_own_time_waits_for_its_sessions() {
+    let srv = server("stop-wait");
+    srv.start_service(Service::Mail).ok();
+    let open = |policy: &Arc<crate::mail::policy::Policy>| {
+        let running = policy.begin(Op::Retrieval).unwrap();
+        srv.mail.sessions.open(crate::mail::sessions::Session::Retrieve { mailbox: "Smith:Drongo:Xerox".into(), held: None }, Name::new("Smith", "Drongo", "Xerox"), running).unwrap()
+    };
+    let token = open(&srv.mail.policy);
+    let them = srv.clone();
+    let user = std::thread::spawn(move || {
+        while them.mail.policy.begin(Op::Logon).is_ok() {
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        assert_eq!(them.state(Service::Mail), Some(Run::Started));
+        them.mail.sessions.end(token, |_| true).unwrap();
+    });
+    let out = run(&srv, "mail\rshutdown mail service\rn\ry\ry\r");
+    user.join().unwrap();
+    assert!(out.contains("Outstanding Mail Service sessions:\n  Smith:Drongo:Xerox\nSessions ended:\n  Smith:Drongo:Xerox\nStopping the Mail Service processes"), "{out}");
+    srv.start_service(Service::Mail).unwrap();
+    assert!(srv.mail.policy.begin(Op::Logon).is_ok(), "started again, it takes everyone");
+}
+
+/// `OffloadTheMessages`.
+#[test]
+fn shutdown_sends_the_queued_mail_to_the_mail_service_named() {
+    use crate::mail::routing::{Destination, Recipient, Report};
+    use crate::xns::mail::forward::tests::{mailboxes, server as on_hub};
+    let a = on_hub("offload-a", "A:Drongo:Xerox", "00-00-AA-00-00-5A", None);
+    let attachment = a.attachment();
+    let hub = attachment.strip_prefix("Hosting NetHub at ").and_then(|r| r.split(' ').next()).unwrap();
+    let b = on_hub("offload-b", "B:Drongo:Xerox", "00-00-AA-00-00-5B", Some(hub));
+    let bn = Name::parse(&b.name(), &Name::default());
+    let john = Name::new("John Smith", "Drongo", "Xerox");
+    b.chs.create_object(&john).unwrap();
+    b.chs.set_item(&john, property::MAILBOXES, &mailboxes(&bn)).unwrap();
+    b.mail.add_mailbox(&john.to_string()).unwrap();
+    a.chs.create_object(&bn).unwrap();
+    a.chs.set_item(&bn, property::ADDRESS_LIST, &crate::xns::address_item(b.courier_address())).unwrap();
+    a.chs.set_item(&bn, property::MAIL_SERVICE, &[0]).unwrap();
+    a.chs.set_strong_key(&bn, b.chs.strong_key(&bn)).unwrap();
+    let to = Recipient { name: john.clone(), id: 0, report: Report::Never };
+    for d in [Destination::Elsewhere { server: "Gone:Drongo:Xerox".into(), to: to.clone() }, Destination::Pending(to)] {
+        a.mail.post("Jones:Drongo:Xerox", 4, &[], &[(0, vec![0, 0])], &[d]).unwrap();
+    }
+    a.stop_service(Service::Clearinghouse).ok();
+    let out = run(&a, "mail\rshutdown mail service\ry\ry\rNowhere\rB\r");
+    assert!(out.contains("There are queued messages which must be moved to another MS (2)"), "{out}");
+    assert!(out.contains("Not a valid MS name."), "{out}");
+    assert!(out.contains("MS Shutdown finished."), "{out}");
+    assert_eq!((a.mail.forward_queue_length(), a.mail.pending_queue_length(), a.mail.messages()), (0, 0, 0));
+    assert_eq!(b.mail.deliveries(&john.to_string()).unwrap().len(), 2);
 }
 
 #[test]

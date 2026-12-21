@@ -199,14 +199,25 @@ impl std::fmt::Display for Name {
 /// `*` matches any run of characters; otherwise without regard to case.
 pub fn matches(pattern: &str, s: &str) -> bool {
     let (p, s): (Vec<char>, Vec<char>) = (pattern.to_lowercase().chars().collect(), s.to_lowercase().chars().collect());
-    fn go(p: &[char], s: &[char]) -> bool {
-        match p.split_first() {
-            None => s.is_empty(),
-            Some(('*', rest)) => (0..=s.len()).any(|k| go(rest, &s[k..])),
-            Some((c, rest)) => s.first() == Some(c) && go(rest, &s[1..]),
+    let (mut at, mut from) = (0, 0);
+    // The last `*` passed, and where what follows it is being tried: only
+    // that one need ever take more, so many of them cost no more time.
+    let mut star: Option<(usize, usize)> = None;
+    while from < s.len() {
+        match (p.get(at), star) {
+            (Some('*'), _) => {
+                star = Some((at + 1, from));
+                at += 1;
+            }
+            (Some(c), _) if *c == s[from] => (at, from) = (at + 1, from + 1),
+            (_, Some((after, tried))) => {
+                star = Some((after, tried + 1));
+                (at, from) = (after, tried + 1);
+            }
+            (_, None) => return false,
         }
     }
-    go(&p, &s)
+    p[at..].iter().all(|c| *c == '*')
 }
 
 /// Whether a member pattern (which may have `*` in any part) covers a name.

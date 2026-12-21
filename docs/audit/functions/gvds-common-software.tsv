@@ -161,11 +161,11 @@ MailFormatImpl.SelectParameters	sds14	fixed	client heading codec: order, empty a
 MailFormatImpl.SerializeDefinedAttributes	sds14	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
 MailFormatImpl.SerializePrimaryAttributes	sds14	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
 MailFormatImpl.SerializeUserDefinedAttributes	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
-XPatternsImpl.XPatternsImpl	sds14,sds12	todo	module read: wildcard matching of strings and names (Drongo: chs patterns)
-XPatternsImpl.MatchPatternAndLiteralStrings	sds14,sds12~	todo	module read: wildcard matching of strings and names (Drongo: chs patterns)
-XPatternsImpl.MatchPart	sds14,sds12~	todo	module read: wildcard matching of strings and names (Drongo: chs patterns)
-XPatternsImpl.GetChar	sds14,sds12~	todo	module read: wildcard matching of strings and names (Drongo: chs patterns)
-XPatternsImpl.MatchPatternAndLiteralNames	sds14,sds12~	todo	module read: wildcard matching of strings and names (Drongo: chs patterns)
+XPatternsImpl.XPatternsImpl	sds14,sds12	fixed	src/chs/mod.rs matches: the same answers, in time that does not grow with the stars
+XPatternsImpl.MatchPatternAndLiteralStrings	sds14,sds12~	fixed	src/chs/mod.rs matches: the same answers, in time that does not grow with the stars
+XPatternsImpl.MatchPart	sds14,sds12~	fixed	src/chs/mod.rs matches: the same answers, in time that does not grow with the stars
+XPatternsImpl.GetChar	sds14,sds12~	fixed	src/chs/mod.rs matches: the same answers, in time that does not grow with the stars
+XPatternsImpl.MatchPatternAndLiteralNames	sds14,sds12~	fixed	src/chs/mod.rs matches: the same answers, in time that does not grow with the stars
 MailCommonCourierImpl.MailCommonCourierImpl	sds14,sds12~	match	auth pair, mailbox+credentials, session [token, verifier], mailbox property [time, up to 5 servers], socket 26
 MailCommonCourierImpl.GetSocket	sds14,sds12	match	auth pair, mailbox+credentials, session [token, verifier], mailbox property [time, up to 5 servers], socket 26
 MailCommonCourierImpl.DescribeAuthPair	sds14,sds12~	match	auth pair, mailbox+credentials, session [token, verifier], mailbox property [time, up to 5 servers], socket 26
@@ -336,66 +336,66 @@ MSBackupImpl.DoActualWork	sds14	todo	module read: backup to a File Service: para
 MSBackupImpl.BackUpCallBack	sds14,sds12~	todo	module read: backup to a File Service: parameters, force, auto, restore (Drongo: src/mail/backup.rs, Services 11.2 command names)
 MSBackupImpl.RestoreCallBack	sds14	todo	module read: backup to a File Service: parameters, force, auto, restore (Drongo: src/mail/backup.rs, Services 11.2 command names)
 MSBackupImpl.DeleteOlderCopies	sds14,sds12~	todo	module read: backup to a File Service: parameters, force, auto, restore (Drongo: src/mail/backup.rs, Services 11.2 command names)
-MSExtInterfaceImpl.MSExtInterfaceImpl	sds14	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.ClientName	sds14	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.IsServerInited	sds14,sds12	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.NoteSpecialCommands	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.PutMessage	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.MsgToString	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.TextBeginEndMessage	sds14	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.PutCR	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.StartMS	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.StartServer	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.SetServerStates	sds14,sds12	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.Status	sds14	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.StopServer	sds14	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.Confirm	sds14,sds12	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.GetMode	sds14	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.CloseDownMS	sds14	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.Included	sds14	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.CheckSessions	sds14	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.ExtractTerminated	sds14	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.FreeSessionInfo	sds14	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.TerminateSessions	sds14	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.terminate	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.Shutdown	sds14	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.EachMailbox	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.GetMode#2	sds14	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.processor	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.verify	sds14	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.Confirm#2	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.Cleanup	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.MakeName	sds14	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.FreeName	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
+MSExtInterfaceImpl.MSExtInterfaceImpl	sds14	match	message texts, prompts and when each command is offered: src/exec/ms.rs
+MSExtInterfaceImpl.ClientName	sds14	match	message texts, prompts and when each command is offered: src/exec/ms.rs
+MSExtInterfaceImpl.IsServerInited	sds14,sds12	match	message texts, prompts and when each command is offered: src/exec/ms.rs
+MSExtInterfaceImpl.NoteSpecialCommands	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
+MSExtInterfaceImpl.PutMessage	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
+MSExtInterfaceImpl.MsgToString	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
+MSExtInterfaceImpl.TextBeginEndMessage	sds14	match	message texts, prompts and when each command is offered: src/exec/ms.rs
+MSExtInterfaceImpl.PutCR	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
+MSExtInterfaceImpl.StartMS	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
+MSExtInterfaceImpl.StartServer	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
+MSExtInterfaceImpl.SetServerStates	sds14,sds12	fixed	src/exec/ms.rs close_down, shutdown, wait_for_sessions; Stop Service
+MSExtInterfaceImpl.Status	sds14	match	message texts, prompts and when each command is offered: src/exec/ms.rs
+MSExtInterfaceImpl.StopServer	sds14	fixed	src/exec/ms.rs close_down, shutdown, wait_for_sessions; Stop Service
+MSExtInterfaceImpl.Confirm	sds14,sds12	fixed	src/exec/ms.rs close_down, shutdown, wait_for_sessions; Stop Service
+MSExtInterfaceImpl.GetMode	sds14	fixed	src/exec/ms.rs close_down, shutdown, wait_for_sessions; Stop Service
+MSExtInterfaceImpl.CloseDownMS	sds14	fixed	src/exec/ms.rs close_down, shutdown, wait_for_sessions; Stop Service
+MSExtInterfaceImpl.Included	sds14	fixed	src/exec/ms.rs close_down, shutdown, wait_for_sessions; Stop Service
+MSExtInterfaceImpl.CheckSessions	sds14	fixed	src/exec/ms.rs close_down, shutdown, wait_for_sessions; Stop Service
+MSExtInterfaceImpl.ExtractTerminated	sds14	fixed	src/exec/ms.rs close_down, shutdown, wait_for_sessions; Stop Service
+MSExtInterfaceImpl.FreeSessionInfo	sds14	fixed	src/exec/ms.rs close_down, shutdown, wait_for_sessions; Stop Service
+MSExtInterfaceImpl.TerminateSessions	sds14	fixed	src/exec/ms.rs close_down, shutdown, wait_for_sessions; Stop Service
+MSExtInterfaceImpl.terminate	sds14,sds12~	fixed	src/exec/ms.rs close_down, shutdown, wait_for_sessions; Stop Service
+MSExtInterfaceImpl.Shutdown	sds14	fixed	src/exec/ms.rs close_down, shutdown, wait_for_sessions; Stop Service
+MSExtInterfaceImpl.EachMailbox	sds14,sds12~	fixed	src/exec/ms.rs close_down, shutdown, wait_for_sessions; Stop Service
+MSExtInterfaceImpl.GetMode#2	sds14	fixed	src/exec/ms.rs close_down, shutdown, wait_for_sessions; Stop Service
+MSExtInterfaceImpl.processor	sds14,sds12~	fixed	src/exec/ms.rs close_down, shutdown, wait_for_sessions; Stop Service
+MSExtInterfaceImpl.verify	sds14	fixed	src/exec/ms.rs close_down, shutdown, wait_for_sessions; Stop Service
+MSExtInterfaceImpl.Confirm#2	sds14,sds12~	fixed	src/exec/ms.rs close_down, shutdown, wait_for_sessions; Stop Service
+MSExtInterfaceImpl.Cleanup	sds14,sds12~	fixed	src/exec/ms.rs close_down, shutdown, wait_for_sessions; Stop Service
+MSExtInterfaceImpl.MakeName	sds14	match	message texts, prompts and when each command is offered: src/exec/ms.rs
+MSExtInterfaceImpl.FreeName	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
 MSExtInterfaceImpl.AddCommands	sds14	fixed	src/exec/ms.rs, worded as Services 11.2
 MSExtInterfaceImpl.AddMailboxes	sds14	fixed	src/exec/ms.rs, worded as Services 11.2
-MSExtInterfaceImpl.Cleanup#2	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
+MSExtInterfaceImpl.Cleanup#2	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
 MSExtInterfaceImpl.Create	sds14,sds12~	fixed	src/exec/ms.rs, worded as Services 11.2
 MSExtInterfaceImpl.MailboxMoved	sds14,sds12~	fixed	src/exec/ms.rs, worded as Services 11.2
 MSExtInterfaceImpl.PutMessageMoving	sds14	fixed	src/exec/ms.rs, worded as Services 11.2
 MSExtInterfaceImpl.IsAdmin	sds14,sds12~	differs	Drongo does not ask whether the caller administers the other server's domain
 MSExtInterfaceImpl.VerifyPrimary	sds14,sds12~	fixed	src/exec/ms.rs, worded as Services 11.2
 MSExtInterfaceImpl.VerifySecondary	sds14,sds12~	fixed	src/exec/ms.rs, worded as Services 11.2
-MSExtInterfaceImpl.processor#2	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.verify#2	sds14	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
+MSExtInterfaceImpl.processor#2	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
+MSExtInterfaceImpl.verify#2	sds14	match	message texts, prompts and when each command is offered: src/exec/ms.rs
 MSExtInterfaceImpl.GetDefaultMailboxes	sds14,sds12~	fixed	src/exec/ms.rs, worded as Services 11.2
 MSExtInterfaceImpl.DeleteMailboxes	sds14	fixed	src/exec/ms.rs, worded as Services 11.2
 MSExtInterfaceImpl.ConfirmProc	sds14,sds12~	fixed	src/exec/ms.rs, worded as Services 11.2
-MSExtInterfaceImpl.Cleanup#3	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
+MSExtInterfaceImpl.Cleanup#3	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
 MSExtInterfaceImpl.CheckDeletable	sds14	fixed	src/exec/ms.rs, worded as Services 11.2
 MSExtInterfaceImpl.DeletePri	sds14,sds12	fixed	src/exec/ms.rs, worded as Services 11.2
 MSExtInterfaceImpl.DeleteSec	sds14,sds12	fixed	src/exec/ms.rs, worded as Services 11.2
-MSExtInterfaceImpl.processor#3	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.verify#3	sds14	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
+MSExtInterfaceImpl.processor#3	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
+MSExtInterfaceImpl.verify#3	sds14	match	message texts, prompts and when each command is offered: src/exec/ms.rs
 MSExtInterfaceImpl.DeleteMailboxesInternal	sds14	fixed	src/exec/ms.rs, worded as Services 11.2
-MSExtInterfaceImpl.Cleanup#4	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
+MSExtInterfaceImpl.Cleanup#4	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
 MSExtInterfaceImpl.ListMailboxes	sds14	fixed	src/exec/ms.rs, worded as Services 11.2
-MSExtInterfaceImpl.Cleanup#5	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
+MSExtInterfaceImpl.Cleanup#5	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
 MSExtInterfaceImpl.EachMbox	sds14	fixed	src/exec/ms.rs, worded as Services 11.2
-MSExtInterfaceImpl.processor#4	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.verify#4	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.Cleanup#6	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.confirm	sds14,sds12	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
+MSExtInterfaceImpl.processor#4	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
+MSExtInterfaceImpl.verify#4	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
+MSExtInterfaceImpl.Cleanup#6	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
+MSExtInterfaceImpl.confirm	sds14,sds12	match	message texts, prompts and when each command is offered: src/exec/ms.rs
 MSExtInterfaceImpl.ShowDelays	sds14,sds12~	match	src/exec/ms.rs, src/mail/stats.rs
 MSExtInterfaceImpl.WriteDelays	sds14	match	src/exec/ms.rs, src/mail/stats.rs
 MSExtInterfaceImpl.ShowMessageLengths	sds14,sds12~	match	src/exec/ms.rs, src/mail/stats.rs
@@ -414,28 +414,28 @@ MSExtInterfaceImpl.Write	sds14,sds12~	match	src/exec/ms.rs, src/mail/stats.rs
 MSExtInterfaceImpl.WriteCurrent	sds14	match	src/exec/ms.rs, src/mail/stats.rs
 MSExtInterfaceImpl.WriteMailboxes	sds14	fixed	src/exec/ms.rs, worded as Services 11.2
 MSExtInterfaceImpl.EachMailbox#2	sds14,sds12~	fixed	src/exec/ms.rs, worded as Services 11.2
-MSExtInterfaceImpl.WhereToSendMessages	sds14	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.ExpandMsg	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
+MSExtInterfaceImpl.WhereToSendMessages	sds14	fixed	Delete Mailboxes: src/exec/ms.rs
+MSExtInterfaceImpl.ExpandMsg	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
 MSExtInterfaceImpl.GetDistinguishedName	sds14,sds12~	match	src/exec/ms.rs, src/mail/stats.rs
 MSExtInterfaceImpl.GetPattern	sds14,sds12~	fixed	src/exec/ms.rs, worded as Services 11.2
 MSExtInterfaceImpl.LookupCHProp	sds14	match	src/exec/ms.rs, src/mail/stats.rs
 MSExtInterfaceImpl.IsAUserMailbox	sds14,sds12~	match	src/exec/ms.rs, src/mail/stats.rs
-MSExtInterfaceImpl.IsAFileService	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.IsADLMailbox	sds14	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
+MSExtInterfaceImpl.IsAFileService	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
+MSExtInterfaceImpl.IsADLMailbox	sds14	match	message texts, prompts and when each command is offered: src/exec/ms.rs
 MSExtInterfaceImpl.IsAMailService	sds14,sds12~	match	src/exec/ms.rs, src/mail/stats.rs
 MSExtInterfaceImpl.HasWildcard	sds14	fixed	src/exec/ms.rs, worded as Services 11.2
 MSExtInterfaceImpl.IsPattern	sds14,sds12~	fixed	src/exec/ms.rs, worded as Services 11.2
-MSExtInterfaceImpl.InSAMode	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.IsStartedAndUserLoggedOn	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.InSAModeAndStarted	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.InSAModeAndStopped	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.InSAModeStoppedAndNonNormal	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.InSAModeAndNotShutdown	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.IsUserLoggedOn	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
+MSExtInterfaceImpl.InSAMode	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
+MSExtInterfaceImpl.IsStartedAndUserLoggedOn	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
+MSExtInterfaceImpl.InSAModeAndStarted	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
+MSExtInterfaceImpl.InSAModeAndStopped	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
+MSExtInterfaceImpl.InSAModeStoppedAndNonNormal	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
+MSExtInterfaceImpl.InSAModeAndNotShutdown	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
+MSExtInterfaceImpl.IsUserLoggedOn	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
 MSExtInterfaceImpl.LongPercent	sds14,sds12~	match	src/exec/ms.rs, src/mail/stats.rs
 MSExtInterfaceImpl.ProtocolOpToString	sds14,sds12~	fixed	src/exec/ms.rs, worded as Services 11.2
-MSExtInterfaceImpl.PutExpanded	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
-MSExtInterfaceImpl.PutExpandedInCmd	sds14,sds12~	todo	module read: SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
+MSExtInterfaceImpl.PutExpanded	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
+MSExtInterfaceImpl.PutExpandedInCmd	sds14,sds12~	match	message texts, prompts and when each command is offered: src/exec/ms.rs
 MSExtInterfaceImpl.PutStorageStatus	sds14	fixed	src/exec/ms.rs, worded as Services 11.2
 MSExtInterfaceImpl.PutUptime	sds14	match	src/exec/ms.rs, src/mail/stats.rs
 MSExtInterfaceImpl.ReadPolicyControl	sds14,sds12~	match	src/exec/ms.rs, src/mail/stats.rs
@@ -663,21 +663,21 @@ MSRestartImpl.EnableLogging	sds14,sds12~	todo	module read: start, profile, self-
 MSRestartImpl.DisableLogging	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
 MSRestartImpl.LoggingEnabled	sds14,sds12~	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
 MSRestartImpl.StartTrap	sds14	todo	module read: start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge
-MSScavengeImpl.MSScavengeImpl	sds14	todo	module n/a: Mail Service file check and rebuild
-MSScavengeImpl.Init	sds14,sds12~	todo	module n/a: Mail Service file check and rebuild
-MSScavengeImpl.CheckMSFiles	sds14	todo	module n/a: Mail Service file check and rebuild
-MSScavengeImpl.CurrentHeapSize	sds14,sds12~	todo	module n/a: Mail Service file check and rebuild
-MSScavengeImpl.SmashFiles	sds14,sds12~	todo	module n/a: Mail Service file check and rebuild
-MSScavengeImpl.ListProc	sds14,sds12~	todo	module n/a: Mail Service file check and rebuild
-MSScavengeImpl.WriteMSData	sds14	todo	module n/a: Mail Service file check and rebuild
-MSStatsImpl.MSStatsImpl	sds14	todo	module checked: delay and message-length statistics (src/mail/stats.rs)
-MSStatsImpl.NoteDelay	sds14	todo	module checked: delay and message-length statistics (src/mail/stats.rs)
-MSStatsImpl.NewNoteDelay	sds14	todo	module checked: delay and message-length statistics (src/mail/stats.rs)
-MSStatsImpl.NoteMessageLength	sds14	todo	module checked: delay and message-length statistics (src/mail/stats.rs)
-MSStatsImpl.ReadDelays	sds14,sds12~	todo	module checked: delay and message-length statistics (src/mail/stats.rs)
-MSStatsImpl.ReadMessageLengths	sds14	todo	module checked: delay and message-length statistics (src/mail/stats.rs)
-MSStatsImpl.LongPercent	sds14	todo	module checked: delay and message-length statistics (src/mail/stats.rs)
-MSStatsImpl.RegisterExtraStats	sds14	todo	module checked: delay and message-length statistics (src/mail/stats.rs)
+MSScavengeImpl.MSScavengeImpl	sds14	differs	sizes and rebuilds the storage files; SQLite has no counterpart to scavenge
+MSScavengeImpl.Init	sds14,sds12~	differs	sizes and rebuilds the storage files; SQLite has no counterpart to scavenge
+MSScavengeImpl.CheckMSFiles	sds14	differs	sizes and rebuilds the storage files; SQLite has no counterpart to scavenge
+MSScavengeImpl.CurrentHeapSize	sds14,sds12~	differs	sizes and rebuilds the storage files; SQLite has no counterpart to scavenge
+MSScavengeImpl.SmashFiles	sds14,sds12~	differs	sizes and rebuilds the storage files; SQLite has no counterpart to scavenge
+MSScavengeImpl.ListProc	sds14,sds12~	differs	sizes and rebuilds the storage files; SQLite has no counterpart to scavenge
+MSScavengeImpl.WriteMSData	sds14	differs	sizes and rebuilds the storage files; SQLite has no counterpart to scavenge
+MSStatsImpl.MSStatsImpl	sds14	match	src/mail/stats.rs
+MSStatsImpl.NoteDelay	sds14	match	src/mail/stats.rs
+MSStatsImpl.NewNoteDelay	sds14	match	src/mail/stats.rs
+MSStatsImpl.NoteMessageLength	sds14	match	src/mail/stats.rs
+MSStatsImpl.ReadDelays	sds14,sds12~	match	src/mail/stats.rs
+MSStatsImpl.ReadMessageLengths	sds14	match	src/mail/stats.rs
+MSStatsImpl.LongPercent	sds14	match	src/mail/stats.rs
+MSStatsImpl.RegisterExtraStats	sds14	match	src/mail/stats.rs
 MSCommandExtrasImpl.MSCommandExtrasImpl	sds14,sds12~	differs	SDS 14's Set/Show Parameters, not in Services 11.2's Executive
 MSCommandExtrasImpl.SetParameterCommand	sds14	differs	SDS 14's Set/Show Parameters, not in Services 11.2's Executive
 MSCommandExtrasImpl.processor1	sds14	differs	SDS 14's Set/Show Parameters, not in Services 11.2's Executive
@@ -892,98 +892,98 @@ MSMessageMgtImpl.GetPriority	sds14	fixed	none given is unspecified, 48 hours: te
 MSMessageMgtImpl.GetTransportOptions	sds14	fixed	src/xns/mail/report.rs of_list, of_message, contents, options: tests in src/xns/mail/routing/tests.rs
 MSMessageMgtImpl.LogRemail	sds14,sds12~	todo	mail left in a reaped mailbox is posted again to its owner (Mailbox ReapMailbox): compare with that module
 MSMessageMgtImpl.LogReturn	sds14	match	log and report texts only
-MSPolicyImpl.MSPolicyImpl	sds14	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.Activate	sds14,sds12~	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.RunPeriodic	sds14,sds12~	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.PeriodicWait	sds14,sds12~	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.TimedWait	sds14,sds12~	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.AbortTimedWait	sds14,sds12~	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.CalculateNextHour	sds14	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.CalculateNextTime	sds14,sds12~	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.WaitUntil	sds14,sds12~	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.CheckFreeHeap	sds14,sds12~	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.CheckLengthHint	sds14,sds12~	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.ComputeWillingness	sds14	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.CheckOperation	sds14,sds12~	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.CheckOp	sds14	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.EndOperation	sds14,sds12~	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.EndOp	sds14	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.SetOpWaitTimeout	sds14,sds12~	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.DisableOpWaitTimeout	sds14,sds12~	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.WaitOperation	sds14,sds12~	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.WaitForNoOperation	sds14,sds12~	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.ReadOperationControl	sds14,sds12~	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.ReadOperationTotals	sds14,sds12~	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.SetOperationLimit	sds14,sds12~	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.SetOperationAllowed	sds14,sds12~	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.StartUpServer	sds14	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.StopServer	sds14	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.ReallyStopServer	sds14,sds12~	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.BroadcastCondition	sds14,sds12~	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.WaitOnCondition	sds14,sds12~	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.SignalAtPriority	sds14,sds12~	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.SetDatabaseSizes	sds14,sds12~	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.Init	sds14	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.SetReadPendingWait	sds14,sds12~	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.GetReadPendingWait	sds14,sds12~	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.SetProdServersWait	sds14,sds12~	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.GetProdServersWait	sds14,sds12~	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.SetReadMailWait	sds14,sds12~	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.GetReadMailWait	sds14,sds12~	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.SetWillingnessValues	sds14,sds12~	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.GetWillingnessValues	sds14,sds12~	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.SetPolicyPercentages	sds14,sds12~	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.GetPolicyPercentages	sds14	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.GetMSSiteCacheSize	sds14	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.GetDuplicateCacheSize	sds14	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.SetPolicyControls	sds14	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.GetPolicyControls	sds14	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.GetPolicyControlsInternal	sds14	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.proc	sds14	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.GetDefaultPolicyControls	sds14	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.GetEntry	sds14	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.SetValue	sds14	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.GetValue	sds14	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.GetParameters	sds14	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.StartTrap	sds14	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSQueueImpl.MSQueueImpl	sds14	todo	module n/a: input, pending and forward queue files
-MSQueueImpl.AddToBFM	sds14	todo	module n/a: input, pending and forward queue files
-MSQueueImpl.RmFromBFM	sds14	todo	module n/a: input, pending and forward queue files
-MSQueueImpl.IncrQCount	sds14	todo	module n/a: input, pending and forward queue files
-MSQueueImpl.DecrQCount	sds14	todo	module n/a: input, pending and forward queue files
-MSQueueImpl.ResetQCount	sds14	todo	module n/a: input, pending and forward queue files
-MSQueueImpl.GetCount	sds14,sds12~	todo	module n/a: input, pending and forward queue files
-MSQueueImpl.FlushMessagesFromQ	sds14	todo	module n/a: input, pending and forward queue files
-MSQueueImpl.eachMsg	sds14,sds12~	todo	module n/a: input, pending and forward queue files
-MSQueueImpl.InnerWaitNonEmpty	sds14	todo	module n/a: input, pending and forward queue files
-MSQueueImpl.MSPendingQFull	sds14	todo	module n/a: input, pending and forward queue files
-MSQueueImpl.WaitForNonEmpty	sds14,sds12~	todo	module n/a: input, pending and forward queue files
-MSQueueImpl.GetItem	sds14,sds12~	todo	module n/a: input, pending and forward queue files
-MSQueueImpl.NextItem	sds14	todo	module n/a: input, pending and forward queue files
-MSQueueImpl.ReleaseData	sds14,sds12~	todo	module n/a: input, pending and forward queue files
-MSQueueImpl.StartRead	sds14	todo	module n/a: input, pending and forward queue files
-MSQueueImpl.EndRead	sds14	todo	module n/a: input, pending and forward queue files
-MSQueueImpl.SubWrite	sds14	todo	module n/a: input, pending and forward queue files
-MSQueueImpl.Write	sds14	todo	module n/a: input, pending and forward queue files
-MSQueueImpl.Action	sds14,sds12~	todo	module n/a: input, pending and forward queue files
-MSQueueImpl.SubTransfer	sds14,sds12~	todo	module n/a: input, pending and forward queue files
-MSQueueImpl.Transfer	sds14,sds12~	todo	module n/a: input, pending and forward queue files
-MSQueueImpl.SLHeaderDesc	sds14,sds12~	todo	module n/a: input, pending and forward queue files
-MSQueueImpl.DescribeSLName	sds14	todo	module n/a: input, pending and forward queue files
-MSQueueImpl.ReadSLHeader	sds14,sds12~	todo	module n/a: input, pending and forward queue files
-MSQueueImpl.FreeSLHeader	sds14,sds12~	todo	module n/a: input, pending and forward queue files
-MSQueueImpl.WriteSLHeader	sds14,sds12~	todo	module n/a: input, pending and forward queue files
-MSQueueImpl.DisplayQueue	sds14,sds12~	todo	module n/a: input, pending and forward queue files
-MSQueueImpl.eachMsg#2	sds14,sds12~	todo	module n/a: input, pending and forward queue files
-MSQueueImpl.EnumerateQueueMsgs	sds14	todo	module n/a: input, pending and forward queue files
-MSQueueImpl.GetRPos	sds14,sds12~	todo	module n/a: input, pending and forward queue files
-MSQueueImpl.GetThisItem	sds14,sds12~	todo	module n/a: input, pending and forward queue files
-MSQueueImpl.EnumerateQueueObjs	sds14	todo	module n/a: input, pending and forward queue files
-MSQueueImpl.StartShutdown	sds14,sds12~	todo	module n/a: input, pending and forward queue files
-MSQueueImpl.ResumeOperation	sds14,sds12~	todo	module n/a: input, pending and forward queue files
-MSQueueImpl.RestartQueues	sds14	todo	module n/a: input, pending and forward queue files
-MSQueueImpl.InitQFile	sds14,sds12~	todo	module n/a: input, pending and forward queue files
-MSQueueImpl.InsertIntoQueue	sds14	todo	module n/a: input, pending and forward queue files
+MSPolicyImpl.MSPolicyImpl	sds14	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
+MSPolicyImpl.Activate	sds14,sds12~	fixed	150 and 45 minute waits, woken early: src/mail/routing.rs, src/xns/mail/forward.rs; no profile entries to change them
+MSPolicyImpl.RunPeriodic	sds14,sds12~	fixed	150 and 45 minute waits, woken early: src/mail/routing.rs, src/xns/mail/forward.rs; no profile entries to change them
+MSPolicyImpl.PeriodicWait	sds14,sds12~	fixed	150 and 45 minute waits, woken early: src/mail/routing.rs, src/xns/mail/forward.rs; no profile entries to change them
+MSPolicyImpl.TimedWait	sds14,sds12~	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
+MSPolicyImpl.AbortTimedWait	sds14,sds12~	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
+MSPolicyImpl.CalculateNextHour	sds14	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
+MSPolicyImpl.CalculateNextTime	sds14,sds12~	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
+MSPolicyImpl.WaitUntil	sds14,sds12~	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
+MSPolicyImpl.CheckFreeHeap	sds14,sds12~	differs	willingness and room from the size of the database file: SQLite grows with the disk; polls answer by the policy alone
+MSPolicyImpl.CheckLengthHint	sds14,sds12~	fixed	ForwardMessage answers 23 to a message longer than is ever taken; there is no lack of heap to answer 22 for
+MSPolicyImpl.ComputeWillingness	sds14	differs	willingness and room from the size of the database file: SQLite grows with the disk; polls answer by the policy alone
+MSPolicyImpl.CheckOperation	sds14,sds12~	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
+MSPolicyImpl.CheckOp	sds14	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
+MSPolicyImpl.EndOperation	sds14,sds12~	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
+MSPolicyImpl.EndOp	sds14	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
+MSPolicyImpl.SetOpWaitTimeout	sds14,sds12~	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
+MSPolicyImpl.DisableOpWaitTimeout	sds14,sds12~	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
+MSPolicyImpl.WaitOperation	sds14,sds12~	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
+MSPolicyImpl.WaitForNoOperation	sds14,sds12~	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
+MSPolicyImpl.ReadOperationControl	sds14,sds12~	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
+MSPolicyImpl.ReadOperationTotals	sds14,sds12~	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
+MSPolicyImpl.SetOperationLimit	sds14,sds12~	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
+MSPolicyImpl.SetOperationAllowed	sds14,sds12~	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
+MSPolicyImpl.StartUpServer	sds14	fixed	stopping waits for the sessions, starting opens every operation: src/exec/ms.rs, src/mail/policy.rs open_all
+MSPolicyImpl.StopServer	sds14	fixed	stopping waits for the sessions, starting opens every operation: src/exec/ms.rs, src/mail/policy.rs open_all
+MSPolicyImpl.ReallyStopServer	sds14,sds12~	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
+MSPolicyImpl.BroadcastCondition	sds14,sds12~	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
+MSPolicyImpl.WaitOnCondition	sds14,sds12~	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
+MSPolicyImpl.SignalAtPriority	sds14,sds12~	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
+MSPolicyImpl.SetDatabaseSizes	sds14,sds12~	differs	willingness and room from the size of the database file: SQLite grows with the disk; polls answer by the policy alone
+MSPolicyImpl.Init	sds14	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
+MSPolicyImpl.SetReadPendingWait	sds14,sds12~	fixed	150 and 45 minute waits, woken early: src/mail/routing.rs, src/xns/mail/forward.rs; no profile entries to change them
+MSPolicyImpl.GetReadPendingWait	sds14,sds12~	fixed	150 and 45 minute waits, woken early: src/mail/routing.rs, src/xns/mail/forward.rs; no profile entries to change them
+MSPolicyImpl.SetProdServersWait	sds14,sds12~	fixed	150 and 45 minute waits, woken early: src/mail/routing.rs, src/xns/mail/forward.rs; no profile entries to change them
+MSPolicyImpl.GetProdServersWait	sds14,sds12~	fixed	150 and 45 minute waits, woken early: src/mail/routing.rs, src/xns/mail/forward.rs; no profile entries to change them
+MSPolicyImpl.SetReadMailWait	sds14,sds12~	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
+MSPolicyImpl.GetReadMailWait	sds14,sds12~	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
+MSPolicyImpl.SetWillingnessValues	sds14,sds12~	differs	willingness and room from the size of the database file: SQLite grows with the disk; polls answer by the policy alone
+MSPolicyImpl.GetWillingnessValues	sds14,sds12~	differs	willingness and room from the size of the database file: SQLite grows with the disk; polls answer by the policy alone
+MSPolicyImpl.SetPolicyPercentages	sds14,sds12~	differs	willingness and room from the size of the database file: SQLite grows with the disk; polls answer by the policy alone
+MSPolicyImpl.GetPolicyPercentages	sds14	differs	willingness and room from the size of the database file: SQLite grows with the disk; polls answer by the policy alone
+MSPolicyImpl.GetMSSiteCacheSize	sds14	differs	limits and figures kept in the server's profile file; Drongo has the defaults, and SetPolicy (program 135) changes limits until the restart, as in SDS
+MSPolicyImpl.GetDuplicateCacheSize	sds14	differs	limits and figures kept in the server's profile file; Drongo has the defaults, and SetPolicy (program 135) changes limits until the restart, as in SDS
+MSPolicyImpl.SetPolicyControls	sds14	differs	limits and figures kept in the server's profile file; Drongo has the defaults, and SetPolicy (program 135) changes limits until the restart, as in SDS
+MSPolicyImpl.GetPolicyControls	sds14	differs	limits and figures kept in the server's profile file; Drongo has the defaults, and SetPolicy (program 135) changes limits until the restart, as in SDS
+MSPolicyImpl.GetPolicyControlsInternal	sds14	differs	limits and figures kept in the server's profile file; Drongo has the defaults, and SetPolicy (program 135) changes limits until the restart, as in SDS
+MSPolicyImpl.proc	sds14	differs	limits and figures kept in the server's profile file; Drongo has the defaults, and SetPolicy (program 135) changes limits until the restart, as in SDS
+MSPolicyImpl.GetDefaultPolicyControls	sds14	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
+MSPolicyImpl.GetEntry	sds14	differs	limits and figures kept in the server's profile file; Drongo has the defaults, and SetPolicy (program 135) changes limits until the restart, as in SDS
+MSPolicyImpl.SetValue	sds14	differs	limits and figures kept in the server's profile file; Drongo has the defaults, and SetPolicy (program 135) changes limits until the restart, as in SDS
+MSPolicyImpl.GetValue	sds14	differs	limits and figures kept in the server's profile file; Drongo has the defaults, and SetPolicy (program 135) changes limits until the restart, as in SDS
+MSPolicyImpl.GetParameters	sds14	differs	limits and figures kept in the server's profile file; Drongo has the defaults, and SetPolicy (program 135) changes limits until the restart, as in SDS
+MSPolicyImpl.StartTrap	sds14	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
+MSQueueImpl.MSQueueImpl	sds14	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
+MSQueueImpl.AddToBFM	sds14	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
+MSQueueImpl.RmFromBFM	sds14	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
+MSQueueImpl.IncrQCount	sds14	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
+MSQueueImpl.DecrQCount	sds14	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
+MSQueueImpl.ResetQCount	sds14	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
+MSQueueImpl.GetCount	sds14,sds12~	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
+MSQueueImpl.FlushMessagesFromQ	sds14	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
+MSQueueImpl.eachMsg	sds14,sds12~	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
+MSQueueImpl.InnerWaitNonEmpty	sds14	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
+MSQueueImpl.MSPendingQFull	sds14	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
+MSQueueImpl.WaitForNonEmpty	sds14,sds12~	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
+MSQueueImpl.GetItem	sds14,sds12~	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
+MSQueueImpl.NextItem	sds14	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
+MSQueueImpl.ReleaseData	sds14,sds12~	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
+MSQueueImpl.StartRead	sds14	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
+MSQueueImpl.EndRead	sds14	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
+MSQueueImpl.SubWrite	sds14	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
+MSQueueImpl.Write	sds14	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
+MSQueueImpl.Action	sds14,sds12~	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
+MSQueueImpl.SubTransfer	sds14,sds12~	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
+MSQueueImpl.Transfer	sds14,sds12~	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
+MSQueueImpl.SLHeaderDesc	sds14,sds12~	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
+MSQueueImpl.DescribeSLName	sds14	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
+MSQueueImpl.ReadSLHeader	sds14,sds12~	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
+MSQueueImpl.FreeSLHeader	sds14,sds12~	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
+MSQueueImpl.WriteSLHeader	sds14,sds12~	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
+MSQueueImpl.DisplayQueue	sds14,sds12~	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
+MSQueueImpl.eachMsg#2	sds14,sds12~	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
+MSQueueImpl.EnumerateQueueMsgs	sds14	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
+MSQueueImpl.GetRPos	sds14,sds12~	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
+MSQueueImpl.GetThisItem	sds14,sds12~	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
+MSQueueImpl.EnumerateQueueObjs	sds14	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
+MSQueueImpl.StartShutdown	sds14,sds12~	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
+MSQueueImpl.ResumeOperation	sds14,sds12~	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
+MSQueueImpl.RestartQueues	sds14	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
+MSQueueImpl.InitQFile	sds14,sds12~	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
+MSQueueImpl.InsertIntoQueue	sds14	match	queues kept in files with counts; the same in SQLite (forward_queue, pending_queue, gateway_queue), counted by count_queues
 MSQueueReaderImpl.MSQueueReaderImpl	sds14	match	queue reader processes; Drongo delivers as it posts and looks at the pending and forward queues every 15 seconds
 MSQueueReaderImpl.AdjustQReaders	sds14	match	queue reader processes; Drongo delivers as it posts and looks at the pending and forward queues every 15 seconds
 MSQueueReaderImpl.GetValue	sds14	match	queue reader processes; Drongo delivers as it posts and looks at the pending and forward queues every 15 seconds
@@ -991,14 +991,14 @@ MSQueueReaderImpl.SetValue	sds14	match	queue reader processes; Drongo delivers a
 MSQueueReaderImpl.StartQReaders	sds14	match	queue reader processes; Drongo delivers as it posts and looks at the pending and forward queues every 15 seconds
 MSQueueReaderImpl.StopQReaders	sds14	match	queue reader processes; Drongo delivers as it posts and looks at the pending and forward queues every 15 seconds
 MSQueueReaderImpl.ProcessIQueues	sds14	match	queue reader processes; Drongo delivers as it posts and looks at the pending and forward queues every 15 seconds
-MSQueueReaderImpl.SortPendingQueue	sds14	match	queue reader processes; Drongo delivers as it posts and looks at the pending and forward queues every 15 seconds
+MSQueueReaderImpl.SortPendingQueue	sds14	fixed	retry waits, answers and offloading: src/xns/mail/forward.rs
 MSQueueReaderImpl.SortForwardQueue	sds14	match	queue reader processes; Drongo delivers as it posts and looks at the pending and forward queues every 15 seconds
 MSQueueReaderImpl.IncrMsgStats	sds14	match	counts and log lines
 MSQueueReaderImpl.ExpandWildcards	sds14	fixed	src/xns/mail/routing.rs routes and src/mail/routing.rs: tests in src/xns/mail/routing/tests.rs
 MSQueueReaderImpl.AppendToInvalidRecipientList	sds14	fixed	src/xns/mail/routing.rs routes and src/mail/routing.rs: tests in src/xns/mail/routing/tests.rs
 MSQueueReaderImpl.FreeInvalidRecipientList	sds14	match	queue reader processes; Drongo delivers as it posts and looks at the pending and forward queues every 15 seconds
 MSQueueReaderImpl.GenerateReportForTooComplex	sds14,sds12~	differs	the reason sent is tooManyRecipients (12); SDS sends its reason 8
-MSQueueReaderImpl.Cleanup	sds14,sds12~	match	queue reader processes; Drongo delivers as it posts and looks at the pending and forward queues every 15 seconds
+MSQueueReaderImpl.Cleanup	sds14,sds12~	fixed	retry waits, answers and offloading: src/xns/mail/forward.rs
 MSQueueReaderImpl.MakeBad	sds14,sds12~	fixed	src/xns/mail/routing.rs routes and src/mail/routing.rs: tests in src/xns/mail/routing/tests.rs
 MSQueueReaderImpl.MakeGood	sds14,sds12~	fixed	src/xns/mail/routing.rs routes and src/mail/routing.rs: tests in src/xns/mail/routing/tests.rs
 MSQueueReaderImpl.LookupSender	sds14	fixed	src/xns/mail/routing.rs routes and src/mail/routing.rs: tests in src/xns/mail/routing/tests.rs
@@ -1015,9 +1015,9 @@ MSQueueReaderImpl.HasTimedOut	sds14	fixed	src/xns/mail/routing.rs routes and src
 MSQueueReaderImpl.DeliverMsg	sds14	fixed	src/xns/mail/routing.rs routes and src/mail/routing.rs: tests in src/xns/mail/routing/tests.rs
 MSQueueReaderImpl.Cleanup#2	sds14	match	queue reader processes; Drongo delivers as it posts and looks at the pending and forward queues every 15 seconds
 MSQueueReaderImpl.CheckSLName	sds14	fixed	src/xns/mail/routing.rs routes and src/mail/routing.rs: tests in src/xns/mail/routing/tests.rs
-MSQueueReaderImpl.ForwardMessage	sds14	differs	a failed try waits a minute, then longer each time, and a server that is down is left for the recipient's next mail server; SDS uses 60 seconds and the pending queue
+MSQueueReaderImpl.ForwardMessage	sds14	fixed	retry waits, answers and offloading: src/xns/mail/forward.rs
 MSQueueReaderImpl.Cleanup#3	sds14	match	queue reader processes; Drongo delivers as it posts and looks at the pending and forward queues every 15 seconds
-MSQueueReaderImpl.OffloadTheMessages	sds14	match	queue reader processes; Drongo delivers as it posts and looks at the pending and forward queues every 15 seconds
+MSQueueReaderImpl.OffloadTheMessages	sds14	fixed	retry waits, answers and offloading: src/xns/mail/forward.rs
 MSQueueReaderImpl.LogInputProcessed	sds14,sds12~	match	counts and log lines
 MSQueueReaderImpl.Add	sds14	match	counts and log lines
 MSQueueReaderImpl.LogForward	sds14,sds12~	match	counts and log lines
@@ -1026,54 +1026,54 @@ MSQueueReaderImpl.StartLog	sds14	match	counts and log lines
 MSQueueReaderImpl.Flush	sds14	match	counts and log lines
 MSQueueReaderImpl.SetMessageTimeouts	sds14,sds12~	differs	the time limits are SDS's defaults, not settable
 MSQueueReaderImpl.GetMessageTimeouts	sds14	differs	the time limits are SDS's defaults, not settable
-MSBucketsImpl.MSBucketsImpl	sds14	todo	module n/a: per-server delivery buckets for forwarding
-MSBucketsImpl.DescribeDestinationPtrs	sds14	todo	module n/a: per-server delivery buckets for forwarding
-MSBucketsImpl.DescribeEncodedAttribute	sds14	todo	module n/a: per-server delivery buckets for forwarding
-MSBucketsImpl.DescribeOverflowName	sds14	todo	module n/a: per-server delivery buckets for forwarding
-MSBucketsImpl.PopInternal	sds14	todo	module n/a: per-server delivery buckets for forwarding
-MSBucketsImpl.Pop	sds14	todo	module n/a: per-server delivery buckets for forwarding
-MSBucketsImpl.PopOverflow	sds14	todo	module n/a: per-server delivery buckets for forwarding
-MSBucketsImpl.NewSL	sds14	todo	module n/a: per-server delivery buckets for forwarding
-MSBucketsImpl.PushOffServer	sds14	todo	module n/a: per-server delivery buckets for forwarding
-MSBucketsImpl.PushOnOverflowList	sds14	todo	module n/a: per-server delivery buckets for forwarding
-MSBucketsImpl.PushWithOverflow	sds14	todo	module n/a: per-server delivery buckets for forwarding
-MSBucketsImpl.PushDegenerate	sds14	todo	module n/a: per-server delivery buckets for forwarding
-MSBucketsImpl.Push	sds14	todo	module n/a: per-server delivery buckets for forwarding
-MSBucketsImpl.LogPush	sds14	todo	module n/a: per-server delivery buckets for forwarding
-MSBucketsImpl.PushMsgOnQueue	sds14	todo	module n/a: per-server delivery buckets for forwarding
-MSBucketsImpl.AddWriter	sds14	todo	module n/a: per-server delivery buckets for forwarding
-MSBucketsImpl.DeleteWriter	sds14	todo	module n/a: per-server delivery buckets for forwarding
-MSBucketsImpl.Initialize	sds14	todo	module n/a: per-server delivery buckets for forwarding
-MSBucketsImpl.SetValues	sds14	todo	module n/a: per-server delivery buckets for forwarding
-MSBucketsImpl.Create	sds14	todo	module n/a: per-server delivery buckets for forwarding
-MSBucketsImpl.Destroy	sds14	todo	module n/a: per-server delivery buckets for forwarding
-MSBucketsImpl.GetBoolean	sds14	todo	module n/a: per-server delivery buckets for forwarding
-MSBucketsImpl.SetMaxDestinations	sds14	todo	module n/a: per-server delivery buckets for forwarding
-MSBucketsImpl.GetMaxDestinations	sds14	todo	module n/a: per-server delivery buckets for forwarding
-MSBucketsImpl.NoteRecipient	sds14	todo	module n/a: per-server delivery buckets for forwarding
-MSServerCacheImpl.MSServerCacheImpl	sds14,sds12~	todo	module checked: other Mail Services' up/down cache (Show Other Servers)
-MSServerCacheImpl.Addr	sds14	todo	module checked: other Mail Services' up/down cache (Show Other Servers)
-MSServerCacheImpl.AssertDown	sds14,sds12~	todo	module checked: other Mail Services' up/down cache (Show Other Servers)
-MSServerCacheImpl.Enumerate	sds14,sds12~	todo	module checked: other Mail Services' up/down cache (Show Other Servers)
-MSServerCacheImpl.IsLocal	sds14,sds12	todo	module checked: other Mail Services' up/down cache (Show Other Servers)
-MSServerCacheImpl.Name	sds14,sds12	todo	module checked: other Mail Services' up/down cache (Show Other Servers)
-MSServerCacheImpl.Query	sds14,sds12	todo	module checked: other Mail Services' up/down cache (Show Other Servers)
-MSServerCacheImpl.Get	sds14,sds12~	todo	module checked: other Mail Services' up/down cache (Show Other Servers)
-MSServerCacheImpl.AssertStatusKnown	sds14,sds12~	todo	module checked: other Mail Services' up/down cache (Show Other Servers)
-MSServerCacheImpl.Create	sds14	todo	module checked: other Mail Services' up/down cache (Show Other Servers)
-MSServerCacheImpl.LogChange	sds14	todo	module checked: other Mail Services' up/down cache (Show Other Servers)
-MSServerCacheImpl.LogChangeInternal	sds14,sds12~	todo	module checked: other Mail Services' up/down cache (Show Other Servers)
-MSServerCacheImpl.ProdServers	sds14	todo	module checked: other Mail Services' up/down cache (Show Other Servers)
-MSServerCacheImpl.DoQuery	sds14	todo	module checked: other Mail Services' up/down cache (Show Other Servers)
-MSServerCacheImpl.MakeValid	sds14	todo	module checked: other Mail Services' up/down cache (Show Other Servers)
-MSServerCacheImpl.Init	sds14,sds12~	todo	module checked: other Mail Services' up/down cache (Show Other Servers)
+MSBucketsImpl.MSBucketsImpl	sds14	match	gathers a message's recipients by server before queueing, as Destination does in src/mail/routing.rs; 15 destinations at once is a file limit
+MSBucketsImpl.DescribeDestinationPtrs	sds14	match	gathers a message's recipients by server before queueing, as Destination does in src/mail/routing.rs; 15 destinations at once is a file limit
+MSBucketsImpl.DescribeEncodedAttribute	sds14	match	gathers a message's recipients by server before queueing, as Destination does in src/mail/routing.rs; 15 destinations at once is a file limit
+MSBucketsImpl.DescribeOverflowName	sds14	match	gathers a message's recipients by server before queueing, as Destination does in src/mail/routing.rs; 15 destinations at once is a file limit
+MSBucketsImpl.PopInternal	sds14	match	gathers a message's recipients by server before queueing, as Destination does in src/mail/routing.rs; 15 destinations at once is a file limit
+MSBucketsImpl.Pop	sds14	match	gathers a message's recipients by server before queueing, as Destination does in src/mail/routing.rs; 15 destinations at once is a file limit
+MSBucketsImpl.PopOverflow	sds14	match	gathers a message's recipients by server before queueing, as Destination does in src/mail/routing.rs; 15 destinations at once is a file limit
+MSBucketsImpl.NewSL	sds14	match	gathers a message's recipients by server before queueing, as Destination does in src/mail/routing.rs; 15 destinations at once is a file limit
+MSBucketsImpl.PushOffServer	sds14	fixed	mail whose servers are all down is pending: src/xns/mail/routing.rs elsewhere
+MSBucketsImpl.PushOnOverflowList	sds14	match	gathers a message's recipients by server before queueing, as Destination does in src/mail/routing.rs; 15 destinations at once is a file limit
+MSBucketsImpl.PushWithOverflow	sds14	match	gathers a message's recipients by server before queueing, as Destination does in src/mail/routing.rs; 15 destinations at once is a file limit
+MSBucketsImpl.PushDegenerate	sds14	match	gathers a message's recipients by server before queueing, as Destination does in src/mail/routing.rs; 15 destinations at once is a file limit
+MSBucketsImpl.Push	sds14	match	gathers a message's recipients by server before queueing, as Destination does in src/mail/routing.rs; 15 destinations at once is a file limit
+MSBucketsImpl.LogPush	sds14	match	gathers a message's recipients by server before queueing, as Destination does in src/mail/routing.rs; 15 destinations at once is a file limit
+MSBucketsImpl.PushMsgOnQueue	sds14	match	gathers a message's recipients by server before queueing, as Destination does in src/mail/routing.rs; 15 destinations at once is a file limit
+MSBucketsImpl.AddWriter	sds14	match	gathers a message's recipients by server before queueing, as Destination does in src/mail/routing.rs; 15 destinations at once is a file limit
+MSBucketsImpl.DeleteWriter	sds14	match	gathers a message's recipients by server before queueing, as Destination does in src/mail/routing.rs; 15 destinations at once is a file limit
+MSBucketsImpl.Initialize	sds14	match	gathers a message's recipients by server before queueing, as Destination does in src/mail/routing.rs; 15 destinations at once is a file limit
+MSBucketsImpl.SetValues	sds14	match	gathers a message's recipients by server before queueing, as Destination does in src/mail/routing.rs; 15 destinations at once is a file limit
+MSBucketsImpl.Create	sds14	match	gathers a message's recipients by server before queueing, as Destination does in src/mail/routing.rs; 15 destinations at once is a file limit
+MSBucketsImpl.Destroy	sds14	match	gathers a message's recipients by server before queueing, as Destination does in src/mail/routing.rs; 15 destinations at once is a file limit
+MSBucketsImpl.GetBoolean	sds14	match	gathers a message's recipients by server before queueing, as Destination does in src/mail/routing.rs; 15 destinations at once is a file limit
+MSBucketsImpl.SetMaxDestinations	sds14	match	gathers a message's recipients by server before queueing, as Destination does in src/mail/routing.rs; 15 destinations at once is a file limit
+MSBucketsImpl.GetMaxDestinations	sds14	match	gathers a message's recipients by server before queueing, as Destination does in src/mail/routing.rs; 15 destinations at once is a file limit
+MSBucketsImpl.NoteRecipient	sds14	match	gathers a message's recipients by server before queueing, as Destination does in src/mail/routing.rs; 15 destinations at once is a file limit
+MSServerCacheImpl.MSServerCacheImpl	sds14,sds12~	match	the servers spoken to since boot: src/mail/forward.rs contacted
+MSServerCacheImpl.Addr	sds14	fixed	a server stays down until it answers QueryUp, then the pending queue is read: src/mail/forward.rs, src/xns/mail/forward.rs ask_due
+MSServerCacheImpl.AssertDown	sds14,sds12~	fixed	a server stays down until it answers QueryUp, then the pending queue is read: src/mail/forward.rs, src/xns/mail/forward.rs ask_due
+MSServerCacheImpl.Enumerate	sds14,sds12~	match	the servers spoken to since boot: src/mail/forward.rs contacted
+MSServerCacheImpl.IsLocal	sds14,sds12	match	the servers spoken to since boot: src/mail/forward.rs contacted
+MSServerCacheImpl.Name	sds14,sds12	match	the servers spoken to since boot: src/mail/forward.rs contacted
+MSServerCacheImpl.Query	sds14,sds12	fixed	a server stays down until it answers QueryUp, then the pending queue is read: src/mail/forward.rs, src/xns/mail/forward.rs ask_due
+MSServerCacheImpl.Get	sds14,sds12~	match	the servers spoken to since boot: src/mail/forward.rs contacted
+MSServerCacheImpl.AssertStatusKnown	sds14,sds12~	fixed	a server stays down until it answers QueryUp, then the pending queue is read: src/mail/forward.rs, src/xns/mail/forward.rs ask_due
+MSServerCacheImpl.Create	sds14	match	the servers spoken to since boot: src/mail/forward.rs contacted
+MSServerCacheImpl.LogChange	sds14	fixed	a server stays down until it answers QueryUp, then the pending queue is read: src/mail/forward.rs, src/xns/mail/forward.rs ask_due
+MSServerCacheImpl.LogChangeInternal	sds14,sds12~	fixed	a server stays down until it answers QueryUp, then the pending queue is read: src/mail/forward.rs, src/xns/mail/forward.rs ask_due
+MSServerCacheImpl.ProdServers	sds14	fixed	a server stays down until it answers QueryUp, then the pending queue is read: src/mail/forward.rs, src/xns/mail/forward.rs ask_due
+MSServerCacheImpl.DoQuery	sds14	fixed	a server stays down until it answers QueryUp, then the pending queue is read: src/mail/forward.rs, src/xns/mail/forward.rs ask_due
+MSServerCacheImpl.MakeValid	sds14	match	the servers spoken to since boot: src/mail/forward.rs contacted
+MSServerCacheImpl.Init	sds14,sds12~	match	the servers spoken to since boot: src/mail/forward.rs contacted
 MSSiteCacheImpl.MSSiteCacheImpl	sds14,sds12~	todo	module read: recipient site cache (local, forward, gateway, pending, bad) and cache flush
-MSSiteCacheImpl.FindMBXSite	sds14	todo	module read: recipient site cache (local, forward, gateway, pending, bad) and cache flush
-MSSiteCacheImpl.NameFoundProc	sds14	todo	module read: recipient site cache (local, forward, gateway, pending, bad) and cache flush
+MSSiteCacheImpl.FindMBXSite	sds14	fixed	both servers down: pending; otherwise as src/xns/mail/routing.rs route
+MSSiteCacheImpl.NameFoundProc	sds14	fixed	both servers down: pending; otherwise as src/xns/mail/routing.rs route
 MSSiteCacheImpl.GetLocalMBoxHandle	sds14	todo	module read: recipient site cache (local, forward, gateway, pending, bad) and cache flush
 MSSiteCacheImpl.NameFoundProc#2	sds14	todo	module read: recipient site cache (local, forward, gateway, pending, bad) and cache flush
 MSSiteCacheImpl.ProvideCacheEntryData	sds14	todo	module read: recipient site cache (local, forward, gateway, pending, bad) and cache flush
-MSSiteCacheImpl.GetMBXs	sds14	todo	module read: recipient site cache (local, forward, gateway, pending, bad) and cache flush
+MSSiteCacheImpl.GetMBXs	sds14	fixed	both servers down: pending; otherwise as src/xns/mail/routing.rs route
 MSSiteCacheImpl.ResolveAlias	sds14,sds12~	todo	module read: recipient site cache (local, forward, gateway, pending, bad) and cache flush
 MSSiteCacheImpl.NameFoundProc#3	sds14,sds12~	todo	module read: recipient site cache (local, forward, gateway, pending, bad) and cache flush
 MSSiteCacheImpl.SingleFlush	sds14,sds12~	todo	module read: recipient site cache (local, forward, gateway, pending, bad) and cache flush
@@ -1082,22 +1082,22 @@ MSSiteCacheImpl.ValidateName	sds14	todo	module read: recipient site cache (local
 MSSiteCacheImpl.NameFoundProc#4	sds14	todo	module read: recipient site cache (local, forward, gateway, pending, bad) and cache flush
 MSSiteCacheImpl.SendCacheFlush	sds14,sds12~	todo	module read: recipient site cache (local, forward, gateway, pending, bad) and cache flush
 MSSiteCacheImpl.MakeXNSNameFromGatewayName	sds14	todo	module read: recipient site cache (local, forward, gateway, pending, bad) and cache flush
-MSSiteCacheInternalImpl.MSSiteCacheInternalImpl	sds14,sds12~	todo	module n/a: site cache storage (within MSSiteCacheImpl)
-MSSiteCacheInternalImpl.ChangeCacheTimeLimit	sds14,sds12~	todo	module n/a: site cache storage (within MSSiteCacheImpl)
-MSSiteCacheInternalImpl.ChangeMaxSizeOfCache	sds14,sds12~	todo	module n/a: site cache storage (within MSSiteCacheImpl)
-MSSiteCacheInternalImpl.GetCacheStatistics	sds14,sds12~	todo	module n/a: site cache storage (within MSSiteCacheImpl)
-MSSiteCacheInternalImpl.Create	sds14,sds12~	todo	module n/a: site cache storage (within MSSiteCacheImpl)
-MSSiteCacheInternalImpl.CleanUpEntry	sds14,sds12~	todo	module n/a: site cache storage (within MSSiteCacheImpl)
-MSSiteCacheInternalImpl.FlushCacheContents	sds14,sds12~	todo	module n/a: site cache storage (within MSSiteCacheImpl)
-MSSiteCacheInternalImpl.ConfirmRemoval	sds14,sds12~	todo	module n/a: site cache storage (within MSSiteCacheImpl)
-MSSiteCacheInternalImpl.Operate	sds14,sds12~	todo	module n/a: site cache storage (within MSSiteCacheImpl)
-MSSiteCacheInternalImpl.LookUpRName	sds14,sds12~	todo	module n/a: site cache storage (within MSSiteCacheImpl)
-MSSiteCacheInternalImpl.LookUpName	sds14	todo	module n/a: site cache storage (within MSSiteCacheImpl)
-MSSiteCacheInternalImpl.EntryInCacheMatched	sds14,sds12~	todo	module n/a: site cache storage (within MSSiteCacheImpl)
-MSSiteCacheInternalImpl.ConfirmRemoval#2	sds14,sds12~	todo	module n/a: site cache storage (within MSSiteCacheImpl)
-MSSiteCacheInternalImpl.ScanCache	sds14,sds12~	todo	module n/a: site cache storage (within MSSiteCacheImpl)
-MSSiteCacheInternalImpl.PotentialHitProc	sds14,sds12~	todo	module n/a: site cache storage (within MSSiteCacheImpl)
-MSSiteCacheInternalImpl.StartServerProdder	sds14,sds12~	todo	module n/a: site cache storage (within MSSiteCacheImpl)
+MSSiteCacheInternalImpl.MSSiteCacheInternalImpl	sds14,sds12~	match	a cache of what the Clearinghouse says of a name; Drongo asks each time, so nothing goes stale
+MSSiteCacheInternalImpl.ChangeCacheTimeLimit	sds14,sds12~	match	a cache of what the Clearinghouse says of a name; Drongo asks each time, so nothing goes stale
+MSSiteCacheInternalImpl.ChangeMaxSizeOfCache	sds14,sds12~	match	a cache of what the Clearinghouse says of a name; Drongo asks each time, so nothing goes stale
+MSSiteCacheInternalImpl.GetCacheStatistics	sds14,sds12~	match	a cache of what the Clearinghouse says of a name; Drongo asks each time, so nothing goes stale
+MSSiteCacheInternalImpl.Create	sds14,sds12~	match	a cache of what the Clearinghouse says of a name; Drongo asks each time, so nothing goes stale
+MSSiteCacheInternalImpl.CleanUpEntry	sds14,sds12~	match	a cache of what the Clearinghouse says of a name; Drongo asks each time, so nothing goes stale
+MSSiteCacheInternalImpl.FlushCacheContents	sds14,sds12~	match	a cache of what the Clearinghouse says of a name; Drongo asks each time, so nothing goes stale
+MSSiteCacheInternalImpl.ConfirmRemoval	sds14,sds12~	match	a cache of what the Clearinghouse says of a name; Drongo asks each time, so nothing goes stale
+MSSiteCacheInternalImpl.Operate	sds14,sds12~	match	a cache of what the Clearinghouse says of a name; Drongo asks each time, so nothing goes stale
+MSSiteCacheInternalImpl.LookUpRName	sds14,sds12~	match	a cache of what the Clearinghouse says of a name; Drongo asks each time, so nothing goes stale
+MSSiteCacheInternalImpl.LookUpName	sds14	match	a cache of what the Clearinghouse says of a name; Drongo asks each time, so nothing goes stale
+MSSiteCacheInternalImpl.EntryInCacheMatched	sds14,sds12~	match	a cache of what the Clearinghouse says of a name; Drongo asks each time, so nothing goes stale
+MSSiteCacheInternalImpl.ConfirmRemoval#2	sds14,sds12~	match	a cache of what the Clearinghouse says of a name; Drongo asks each time, so nothing goes stale
+MSSiteCacheInternalImpl.ScanCache	sds14,sds12~	match	a cache of what the Clearinghouse says of a name; Drongo asks each time, so nothing goes stale
+MSSiteCacheInternalImpl.PotentialHitProc	sds14,sds12~	match	a cache of what the Clearinghouse says of a name; Drongo asks each time, so nothing goes stale
+MSSiteCacheInternalImpl.StartServerProdder	sds14,sds12~	match	a cache of what the Clearinghouse says of a name; Drongo asks each time, so nothing goes stale
 InbasketServerImpl.InbasketServerImpl	sds14,sds12~	fixed	src/xns/mail.rs; range and index errors, anchor, new until changed; MailPoll/GetSize check credentials on purpose
 InbasketServerImpl.Dispatcher	sds14,sds12~	fixed	src/xns/mail.rs; range and index errors, anchor, new until changed; MailPoll/GetSize check credentials on purpose
 InbasketServerImpl.ExpeditedCheck	sds14,sds12~	fixed	src/xns/mail.rs; range and index errors, anchor, new until changed; MailPoll/GetSize check credentials on purpose
@@ -2478,12 +2478,12 @@ MSPolicyImpl.Init@sds12	sds12	todo	module checked: operations, limits, session t
 MSPolicyImpl.proc@sds12	sds12	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
 MSPolicyImpl.SetValue@sds12	sds12	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
 MSPolicyImpl.GetPolicyPercentages@sds12	sds12	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.SetPoliciesAllowed	sds12	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.GetPoliciesAllowed	sds12	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.proc#2	sds12	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.SetPolicyLimits	sds12	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.GetPolicyLimits	sds12	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
-MSPolicyImpl.proc#3	sds12	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
+MSPolicyImpl.SetPoliciesAllowed	sds12	todo	SDS 12 only: not read yet
+MSPolicyImpl.GetPoliciesAllowed	sds12	todo	SDS 12 only: not read yet
+MSPolicyImpl.proc#2	sds12	todo	SDS 12 only: not read yet
+MSPolicyImpl.SetPolicyLimits	sds12	todo	SDS 12 only: not read yet
+MSPolicyImpl.GetPolicyLimits	sds12	todo	SDS 12 only: not read yet
+MSPolicyImpl.proc#3	sds12	todo	SDS 12 only: not read yet
 MSPolicyImpl.GetValue@sds12	sds12	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
 MSPolicyImpl.GetParameters@sds12	sds12	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
 MSPolicyImpl.StartTrap@sds12	sds12	todo	module checked: operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)

@@ -350,6 +350,7 @@ impl Server {
             if s.state(Service::Mail) == Some(Run::Started) {
                 crate::mail::gateway::call_due(&s, now_unix());
                 crate::xns::mail::forward::send_due(&s, now_unix());
+                crate::xns::mail::forward::ask_due(&s, now_unix());
                 crate::xns::mail::routing::retry_pending(&s, now_unix());
                 s.mail.sessions.drop_idle();
             }
@@ -753,6 +754,7 @@ impl Server {
                 });
             }
             Service::Mail => {
+                self.mail.policy.open_all();
                 if let Some(me) = self.me.upgrade() {
                     crate::mail::gateway::listen(&me);
                 }
@@ -788,6 +790,7 @@ impl Server {
         }
         if s == Service::Mail {
             crate::mail::gateway::stop_listening(&self.mail);
+            self.mail.sessions.clear();
         }
         if s == Service::CommunicationsMonitoring {
             self.cms.stop_logging();

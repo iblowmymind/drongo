@@ -6,6 +6,7 @@
 //! MailTransport GetLocations finds that property and an address for each
 //! mail service it names (MailStubConfig `GetLocations`, Mail `MailboxExists`).
 
+use super::term::Term;
 use super::{Access, Command, Outcome, Session, Stop};
 use crate::catalog::Service;
 use crate::chs::{property, Name};
@@ -13,7 +14,8 @@ use crate::mail::forward::Contact;
 use crate::mail::policy::Op;
 use crate::mail::registration::{self, Trouble};
 use crate::mail::stats::{percent, DELAYS, FATES, LENGTHS};
-use crate::server::Server;
+use crate::server::{Run, Server};
+use crate::xns::mail::forward::NotOffloaded;
 use crate::xns::mail::moving::{self, NotMade};
 use super::format;
 
@@ -74,14 +76,19 @@ fn mail_service(s: &mut Session, which: &str, default: &str) -> Result<Option<Na
     if registration::same_server(&s.server.chs, &n, &here) {
         return Ok(Some(here));
     }
-    let found = match s.server.chs.lookup(&n) {
-        Ok(d) => s.server.chs.retrieve_item(&d, property::MAIL_SERVICE).is_ok().then_some(d),
-        Err(_) => crate::xns::client::clearinghouse::locate(&s.server.client, &s.server.chs, &n, None).map(|(d, _)| d),
-    };
+    let found = registered(s, &n);
     if found.is_none() {
         s.say("Not a valid MS name.")?;
     }
     Ok(found)
+}
+
+/// A Mail Service's distinguished name, if it is registered.
+fn registered(s: &Session, n: &Name) -> Option<Name> {
+    match s.server.chs.lookup(n) {
+        Ok(d) => s.server.chs.retrieve_item(&d, property::MAIL_SERVICE).is_ok().then_some(d),
+        Err(_) => crate::xns::client::clearinghouse::locate(&s.server.client, &s.server.chs, n, None).map(|(d, _)| d),
+    }
 }
 
 fn here(server: &Server) -> Name {
@@ -485,7 +492,7 @@ pub fn backup_now(srv: &crate::server::Server) -> Result<(), String> {
 /// The Mail Service's restore option (in the Services, a choice when the
 /// service starts): put back the last backup.
 fn restore(s: &mut Session) -> Outcome {
-    if s.server.state(Service::Mail) == Some(crate::server::Run::Started) {
+    if s.server.state(Service::Mail) == Some(Run::Started) {
         return s.say("Stop the Mail Service first.").map_err(Stop::from);
     }
     let Some(p) = s.server.mail.backup_parameters() else { return s.say("Backup parameters are not set.").map_err(Stop::from) };
@@ -502,22 +509,125 @@ fn restore(s: &mut Session) -> Outcome {
     }
 }
 
-/// Shutdown Mail Service: the queues are forwarded to another Mail
-/// Service and the service stops, ready to be expunged.  Mail here is
-/// delivered as it is posted, so the queues are empty.
-fn shutdown(s: &mut Session) -> Outcome {
-    let c = s.server.mail.stats.snapshot();
-    let queued = c.input.current + c.forward.current + c.pending.current;
-    if queued > 0 {
-        s.say(&format!("There are queued messages which must be moved to another MS ({queued})"))?;
-        let _ = s.ask("Name of a MS that this mail can be sent to")?;
+/// What `close_down` closes first: no one new may log on, retrieve or
+/// forward mail here.
+const CLOSED_FIRST: [Op; 3] = [Op::Logon, Op::Delivery, Op::ServerInput];
+
+/// Stop the Mail Service, at once or when its sessions have ended
+/// (`MSExtInterfaceImpl.CloseDownMS`); false when the user thinks better
+/// of it.
+pub(super) fn close_down(s: &mut Session, immediately: bool) -> Result<bool, Stop> {
+    if s.server.state(Service::Clearinghouse) == Some(Run::Started) {
+        s.say("The local Clearinghouse will suffer if the Mail Service is stopped for any length of time")?;
+        if !s.confirm("Continue")? {
+            return Ok(false);
+        }
     }
-    if !s.confirm("Confirm")? {
-        return s.say("Shutdown aborted!").map_err(Stop::from);
+    let mail = s.server.mail.clone();
+    let allow = |allowed: bool| CLOSED_FIRST.map(|op| mail.policy.set(op, allowed, mail.policy.read(op).limit));
+    if !immediately {
+        s.say("Press BREAK To Abort")?;
+        allow(false);
+        match wait_for_sessions(s) {
+            Ok(()) => {}
+            Err(Stop::Cancel) => {
+                allow(true);
+                return Ok(false);
+            }
+            Err(Stop::Hangup) => {
+                allow(true);
+                return Err(Stop::Hangup);
+            }
+        }
     }
     s.say("Stopping the Mail Service processes")?;
+    if mail.is_gateway() {
+        s.say("Stopping the Mail Gateway")?;
+    }
     let _ = s.server.stop_service(Service::Mail);
+    Ok(true)
+}
+
+/// List the open sessions, then each as it ends.
+fn wait_for_sessions(s: &mut Session) -> Outcome {
+    s.say("Mail Service will stop when last user logs off")?;
+    s.say("Outstanding Mail Service sessions:")?;
+    let mail = s.server.mail.clone();
+    let open = || -> Vec<(u32, String)> { mail.sessions.active().into_iter().map(|a| (a.token, a.user.to_string())).collect() };
+    let mut waiting = open();
+    if waiting.is_empty() {
+        return s.say("None found.").map_err(Stop::from);
+    }
+    for (_, user) in &waiting {
+        s.say(&format!("  {user}"))?;
+    }
+    s.say("Sessions ended:")?;
+    while !waiting.is_empty() {
+        if s.term.key_within(std::time::Duration::from_secs(3))? == Some(super::term::CTRL_C) {
+            return Err(Stop::Cancel);
+        }
+        let still = open();
+        for (_, user) in waiting.iter().filter(|w| !still.contains(w)) {
+            s.say(&format!("  {user}"))?;
+        }
+        waiting = still;
+    }
+    Ok(())
+}
+
+/// Shutdown Mail Service, before it is expunged: the service stops, and
+/// the mail on its queues goes to another Mail Service.
+fn shutdown(s: &mut Session) -> Outcome {
+    if s.server.state(Service::Mail) != Some(Run::Started) {
+        return s.say("Mail Service NOT started.").map_err(Stop::from);
+    }
+    let immediately = s.confirm("Stop immediately")?;
+    s.say("Preparing for Mail Service Expunge")?;
+    if !s.confirm("Confirm")? {
+        return s.say("Command Cancelled").map_err(Stop::from);
+    }
+    // The dead letter box goes with the service.
+    let own = crate::xns::mail::routing::postmaster(&here(&s.server)).to_string();
+    let left = s.server.mail.mailboxes().unwrap_or_default().into_iter().filter(|m| !m.eq_ignore_ascii_case(&own)).count();
+    if left > 0 {
+        s.say(&format!("There are still mailboxes on this server ({left} of them)."))?;
+        if !s.confirm("Continue")? {
+            return s.say("Command Cancelled").map_err(Stop::from);
+        }
+    }
+    if !close_down(s, immediately)? {
+        return s.say("Command Cancelled").map_err(Stop::from);
+    }
     s.say("Mail Service has stopped.")?;
+    loop {
+        let queued = s.server.mail.forward_queue_length() + s.server.mail.pending_queue_length();
+        if queued == 0 {
+            break;
+        }
+        s.say(&format!("There are queued messages which must be moved to another MS ({queued})"))?;
+        // BREAK is disabled in the Services, which leaves no way out when
+        // no other Mail Service can be reached; here it leaves the mail.
+        let typed = match s.ask("Name of a MS that this mail can be sent to") {
+            Err(Stop::Cancel) => return s.say("Shutdown failed. Mail Service stopped.").map_err(Stop::from),
+            other => other?,
+        };
+        if typed.is_empty() {
+            continue;
+        }
+        let n = Name::parse(&s.server.qualify(&typed), &Name::default());
+        let Some(them) = registered(s, &n).filter(|d| !registration::same_server(&s.server.chs, d, &here(&s.server))) else {
+            s.say("Not a valid MS name.")?;
+            continue;
+        };
+        if let Err(why) = crate::xns::mail::forward::offload(&s.server, &them) {
+            s.say(match why {
+                NotOffloaded::Unavailable => "The specified MS is no longer available",
+                NotOffloaded::Busy => "The specified MS is too busy",
+                NotOffloaded::NoRoom => "Not enough disk space on the specified MS",
+                NotOffloaded::Trouble => "Unexpected problem",
+            })?;
+        }
+    }
     s.say("MS Shutdown finished.  Reboot and Expunge.").map_err(Stop::from)
 }
 

@@ -174,7 +174,7 @@ fn mail_goes_to_a_users_second_server_while_the_first_is_down() {
     s.store.heard_from("One:Dunnock:Xerox", crate::mail::forward::Contact::Down);
     assert_eq!(server(), "Two:Dunnock:Xerox");
     s.store.heard_from("Two:Dunnock:Xerox", crate::mail::forward::Contact::Down);
-    assert_eq!(server(), "One:Dunnock:Xerox", "neither is up: the first");
+    assert_eq!(s.router().routes(None, &[to("Bob", Report::Never)]).to, [Destination::Pending(to("Bob", Report::Never))], "neither is up: it waits");
 }
 
 fn transport_options(contents: bool, alternate: bool) -> Vec<u8> {
@@ -240,11 +240,11 @@ fn a_recipient_nobody_can_be_asked_about_waits_and_is_reported_when_its_time_is_
     let now = crate::store::now_unix();
     let due = s.store.due_pending(now).unwrap();
     assert_eq!((due.len(), due[0].message.id, due[0].recipients.as_slice()), (1, id, std::slice::from_ref(&far)));
-    s.router().retry(&due[0].message, &due[0].recipients, now).unwrap();
+    s.router().retry(&due[0], now).unwrap();
     assert!(s.store.due_pending(now).unwrap().is_empty(), "tried again later");
     let later = now + 97 * 3600;
     let due = s.store.due_pending(later).unwrap();
-    s.router().retry(&due[0].message, &due[0].recipients, later).unwrap();
+    s.router().retry(&due[0], later).unwrap();
     assert_eq!((s.store.pending_queue_length(), s.store.message(id).unwrap()), (0, None));
     let got = mail_of(&s, "Tom Sawyer");
     assert_eq!(read_report(&got[0]).1, Kind::Other { good: Vec::new(), bad: vec![(far.name, 9, 3)] });
@@ -262,7 +262,7 @@ fn a_pending_recipient_gets_the_mail_once_known() {
     s.store.add_mailbox(&far.name.to_string()).unwrap();
     let now = crate::store::now_unix();
     for p in s.store.due_pending(now).unwrap() {
-        s.router().retry(&p.message, &p.recipients, now).unwrap();
+        s.router().retry(&p, now).unwrap();
     }
     assert_eq!((s.store.pending_queue_length(), s.store.deliveries(&far.name.to_string()).unwrap()[0].message.id), (0, id));
 }

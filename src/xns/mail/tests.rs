@@ -377,7 +377,7 @@ fn interserver_query_up_answers_for_this_mail_service_only() {
     // ForwardMessage to another server's name: 10 (`DoForwardMessage`).
     assert_eq!(returned(s.call_interserver(3, 2, &forward_args(&other, 10))), [0, 10]);
     let me = s.dir.server.clone();
-    assert_eq!(returned(s.call_interserver(3, 2, &forward_args(&me, 64 << 20))), [0, 22], "a length hint past the limit");
+    assert_eq!(returned(s.call_interserver(3, 2, &forward_args(&me, 64 << 20))), [0, 23], "a length hint past the limit");
 }
 
 /// RemoteCreateMailbox is procedure 3 (the client `RemoteCreateMailbox`
@@ -484,7 +484,7 @@ fn forward2_args(server: &Name, hint: u32, source: bool) -> Vec<u8> {
 }
 
 /// Version 2 ForwardMessage: another server's name is 10, a length hint
-/// past the limit 22 (`MSInterserverBCImpl`'s `DoForwardMessage` checks
+/// past the limit 23 (`MSInterserverBCImpl`'s `DoForwardMessage` checks
 /// both as version 3 does); arguments that stop short are invalid.
 #[test]
 fn interserver_version_2_forward_message_answers_a_wrong_server_and_a_long_message() {
@@ -492,7 +492,7 @@ fn interserver_version_2_forward_message_answers_a_wrong_server_and_a_long_messa
     let me = s.dir.server.clone();
     let other = Name::new("Elsewhere", "Dunnock", "Xerox");
     assert_eq!(returned(s.call_interserver(2, 2, &forward2_args(&other, 100, true))), [0, 10]);
-    assert_eq!(returned(s.call_interserver(2, 2, &forward2_args(&me, 64 << 20, true))), [0, 22]);
+    assert_eq!(returned(s.call_interserver(2, 2, &forward2_args(&me, 64 << 20, true))), [0, 23]);
     assert_eq!(s.call_interserver(2, 2, &forward2_args(&me, 100, false)), Outcome::Reject(Reject::InvalidArguments));
 }
 

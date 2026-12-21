@@ -67,13 +67,14 @@ const DELAY_KEYS: [u16; DELAYS.len()] = [450, 454, 451, 453, 456, 457, 452, 455,
 const FIRST_LENGTH_KEY: u16 = 550;
 /// The release string GetStatistics ends with, SDS 14's.
 const RELEASE: &str = "12.2";
-/// ForceActivation's keys: the forward queue, reading mail, the
-/// anti-entropy pass, a backup, and one more process.
-const WAKE_FORWARDING: u16 = 419;
+/// ForceActivation's keys: reading the pending queue, reading mail, the
+/// anti-entropy pass, a backup, and asking other Mail Services if they
+/// are up.
+const WAKE_PENDING: u16 = 419;
 const WAKE_READ_MAIL: u16 = 423;
 const WAKE_ANTI_ENTROPY: u16 = 424;
 const WAKE_BACKUP: u16 = 425;
-const WAKE_OTHER: u16 = 505;
+const WAKE_SERVERS: u16 = 505;
 /// NetMgtFlushCHUpdates' highest choice.
 const LAST_FLUSH_CHOICE: u16 = 3;
 
@@ -222,13 +223,17 @@ impl Service {
             // ForceActivation [process] -> whether there is such a process.
             8 => {
                 let woken = match r.word()? {
-                    WAKE_FORWARDING => self.store.forward_now().is_ok(),
+                    WAKE_PENDING => self.store.pending_now().is_ok(),
+                    WAKE_SERVERS => {
+                        self.store.forward.ask_next.store(crate::store::now_unix(), Ordering::Relaxed);
+                        true
+                    }
                     WAKE_BACKUP => {
                         self.store.asked.backup.store(true, Ordering::Release);
                         true
                     }
                     // Drongo does this work as it comes: nothing waits.
-                    WAKE_READ_MAIL | WAKE_ANTI_ENTROPY | WAKE_OTHER => true,
+                    WAKE_READ_MAIL | WAKE_ANTI_ENTROPY => true,
                     _ => false,
                 };
                 w.bool(woken);

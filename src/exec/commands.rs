@@ -535,9 +535,14 @@ fn stop_service(s: &mut Session) -> Outcome {
     for svc in pick(s, v, "No services are available to stop.")? {
         // NSExecDImpl entry 31: Y is offered, and the answer only says
         // whether to stop at once or once current work is done; the
-        // service stops either way.  Drongo's services stop at once.
-        let _immediately = s.confirm_default(&format!("{}: Stop immediately?", svc.acronym()), true)?;
+        // service stops either way.  Drongo's other services stop at once.
+        let immediately = s.confirm_default(&format!("{}: Stop immediately?", svc.acronym()), true)?;
         s.say(&format!("Stopping {}.", svc.name()))?;
+        if svc == Service::Mail {
+            let stopped = super::ms::close_down(s, immediately)?;
+            s.say(if stopped { "Mail Service has stopped." } else { "Command Cancelled" })?;
+            continue;
+        }
         if let Err(e) = s.server.stop_service(svc) {
             s.say(refusal(e))?;
         }

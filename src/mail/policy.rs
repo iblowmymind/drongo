@@ -206,6 +206,14 @@ impl Policy {
         self.controls()[op as usize]
     }
 
+    /// Open every operation, as when the service starts
+    /// (`StartUpServer`).
+    pub fn open_all(&self) {
+        for c in self.controls().iter_mut() {
+            c.allowed = true;
+        }
+    }
+
     /// Open or close an operation and set how many may run at once; those
     /// under way go on.
     pub fn set(&self, op: Op, allowed: bool, limit: u16) {

@@ -1,4 +1,6 @@
 use super::*;
+use crate::mail::routing::Destination;
+use crate::xns::mail::routing::Router;
 use crate::catalog::Service;
 use crate::chs::property;
 use crate::prefix::profile::{NETWORK, SERVER};
@@ -8,7 +10,7 @@ use std::time::Duration;
 
 /// A server with its Mail Service started, on the NetHub `hub` or hosting
 /// its own.
-pub(in crate::xns::mail) fn server(tag: &str, name: &str, processor: &str, hub: Option<&str>) -> Arc<Server> {
+pub(crate) fn server(tag: &str, name: &str, processor: &str, hub: Option<&str>) -> Arc<Server> {
     let d = std::env::temp_dir().join(format!("drongo-forward-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
     let p = Prefix::open(&d).unwrap();
@@ -31,7 +33,7 @@ pub(in crate::xns::mail) fn server(tag: &str, name: &str, processor: &str, hub: 
 }
 
 /// MailboxesValue naming one server.
-fn mailboxes(at: &Name) -> Vec<u16> {
+pub(crate) fn mailboxes(at: &Name) -> Vec<u16> {
     let mut w = Writer::default();
     w.long(0).word(1);
     at.write(&mut w);
@@ -75,7 +77,29 @@ fn mail_for_a_mailbox_on_another_mail_service_is_sent_there() {
     let m = &got[0].message;
     assert_eq!((m.originator.as_str(), m.contents_type, m.parts.as_slice()), ("Tom Sawyer:Drongo:Xerox", 4, &[(0, 2), (5, 4)][..]));
     assert_eq!(b.mail.part(m, 1).unwrap(), b"\0\x02Hi");
-    assert_eq!(a.mail.contacted(), [(bn.to_string(), crate::mail::forward::Contact::Up)]);
+    assert_eq!(a.mail.contacted(), [(bn.to_string(), Contact::Up)]);
+
+    // B stops taking mail: a QueryUp says so, and what is posted for it
+    // waits until another says it is up.
+    assert!(is_up(&a, &bn.to_string()));
+    b.mail.policy.set(Op::ServerInput, false, 3);
+    assert!(!is_up(&a, &bn.to_string()));
+    a.mail.heard_from(&bn.to_string(), Contact::Down);
+    let here = Router { store: &a.mail, db: &a.chs, here: &an, network: None };
+    let mail = super::super::Mail { originator: None, return_to: None, contents_type: 4, optional: &[], parts: &[(0, vec![0, 0])] };
+    here.send(mail, &[Recipient { name: john.clone(), id: 3, report: Report::Never }]).unwrap();
+    assert_eq!((a.mail.pending_queue_length(), a.mail.forward_queue_length()), (1, 0));
+    b.mail.policy.set(Op::ServerInput, true, 3);
+    a.mail.forward.ask_next.store(1, Ordering::Relaxed);
+    let end = std::time::Instant::now() + Duration::from_secs(20);
+    while b.mail.deliveries(&john.to_string()).unwrap().len() < 2 {
+        assert!(std::time::Instant::now() < end, "the message did not go once B was up");
+        let now = crate::store::now_unix();
+        ask_due(&a, now);
+        super::super::routing::retry_pending(&a, now);
+        send_due(&a, now);
+        std::thread::sleep(Duration::from_millis(20));
+    }
 }
 
 /// A recipient only another Clearinghouse knows is asked about there; one
@@ -108,7 +132,7 @@ fn a_recipient_only_another_clearinghouse_knows_is_found_there() {
     while a.mail.pending_queue_length() > 0 {
         assert!(std::time::Instant::now() < end, "the names were not found");
         for p in a.mail.due_pending(now).unwrap() {
-            router.retry(&p.message, &p.recipients, now).unwrap();
+            router.retry(&p, now).unwrap();
         }
         now += 3600;
     }

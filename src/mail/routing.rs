@@ -3,7 +3,7 @@
 //! delivery time limit (SDS 14 `MSQueueReaderImpl.HasTimedOut`).
 //! `crate::xns::mail::routing` works out the destinations.
 
-use super::{forward, Message, Result, Store};
+use super::{Message, Result, Store};
 use crate::chs::Name;
 use crate::xns::courier::Reader;
 use rusqlite::params;
@@ -14,8 +14,8 @@ CREATE TABLE IF NOT EXISTS pending_queue (
     recipient TEXT NOT NULL COLLATE NOCASE,
     id INTEGER NOT NULL,
     report INTEGER NOT NULL,
-    due INTEGER NOT NULL DEFAULT 0,
-    wait INTEGER NOT NULL DEFAULT 0,
+    due INTEGER NOT NULL,
+    since INTEGER NOT NULL,
     PRIMARY KEY (message, recipient)
 );
 ";
@@ -78,6 +78,8 @@ pub enum Priority {
 const PRIORITY: u32 = 14;
 const HOUR: i64 = 60 * 60;
 const DAY: i64 = 24 * HOUR;
+/// How often the pending queue is read (`MSPolicyImpl`'s `readPendingWait`).
+pub(super) const PENDING_WAIT: i64 = 150 * 60;
 /// No message but an urgent one is given up before the server has been up
 /// this long.
 const SETTLING: i64 = 6 * HOUR;
@@ -149,6 +151,8 @@ impl Message {
 pub struct Pending {
     pub message: Message,
     pub recipients: Vec<Recipient>,
+    /// From when its time to be delivered runs, as `forward::Waiting`'s.
+    pub since: i64,
 }
 
 impl Store {
@@ -157,8 +161,8 @@ impl Store {
         now >= m.deadline(since) && (now - self.opened >= SETTLING || m.priority() == Priority::Urgent)
     }
 
-    pub(super) fn queue_pending(&self, id: i64, to: &Recipient) -> Result<()> {
-        self.db.lock().execute("INSERT OR IGNORE INTO pending_queue (message, recipient, id, report) VALUES (?1, ?2, ?3, ?4)", params![id, to.name.to_string(), to.id, to.report as u16])?;
+    pub(super) fn queue_pending(&self, id: i64, since: i64, due: i64, to: &Recipient) -> Result<()> {
+        self.db.lock().execute("INSERT OR IGNORE INTO pending_queue (message, recipient, id, report, due, since) VALUES (?1, ?2, ?3, ?4, ?5, ?6)", params![id, to.name.to_string(), to.id, to.report as u16, due, since])?;
         self.count_queues();
         Ok(())
     }
@@ -170,18 +174,19 @@ impl Store {
 
     /// The messages whose pending recipients are to be tried again.
     pub fn due_pending(&self, now: i64) -> Result<Vec<Pending>> {
-        let rows: Vec<(i64, Recipient)> = {
+        let rows: Vec<(i64, Recipient, i64)> = {
             let c = self.db.lock();
-            let mut q = c.prepare("SELECT message, recipient, id, report FROM pending_queue WHERE due <= ?1 ORDER BY message, recipient")?;
-            let v = q.query_map([now], |r| Ok((r.get(0)?, Recipient { name: Name::parse(&r.get::<_, String>(1)?, &Name::default()), id: r.get(2)?, report: Report::from_word(r.get(3)?) })))?.collect::<std::result::Result<_, _>>()?;
+            let mut q = c.prepare("SELECT message, recipient, id, report, since FROM pending_queue WHERE due <= ?1 ORDER BY message, recipient")?;
+            let v = q.query_map([now], |r| Ok((r.get(0)?, Recipient { name: Name::parse(&r.get::<_, String>(1)?, &Name::default()), id: r.get(2)?, report: Report::from_word(r.get(3)?) }, r.get(4)?)))?.collect::<std::result::Result<_, _>>()?;
             v
         };
         let mut out: Vec<Pending> = Vec::new();
-        for (id, r) in rows {
+        for (id, r, since) in rows {
             if let Some(p) = out.last_mut().filter(|p| p.message.id == id) {
                 p.recipients.push(r);
+                p.since = p.since.max(since);
             } else if let Some(message) = self.message(id)? {
-                out.push(Pending { message, recipients: vec![r] });
+                out.push(Pending { message, recipients: vec![r], since });
             }
         }
         Ok(out)
@@ -194,12 +199,16 @@ impl Store {
         Ok(())
     }
 
-    /// A recipient is still pending: it waits, longer after each try.
+    /// A recipient is still pending: it waits for the next reading.
     pub fn pend_longer(&self, id: i64, r: &Recipient, now: i64) -> Result<()> {
-        self.db.lock().execute(
-            "UPDATE pending_queue SET wait = MIN(MAX(wait * 2, ?3), ?4), due = ?5 + MIN(MAX(wait * 2, ?3), ?4) WHERE message = ?1 AND recipient = ?2",
-            params![id, r.name.to_string(), forward::FIRST_WAIT, forward::LONGEST_WAIT, now],
-        )?;
+        self.db.lock().execute("UPDATE pending_queue SET due = ?3 WHERE message = ?1 AND recipient = ?2", params![id, r.name.to_string(), now + PENDING_WAIT])?;
+        Ok(())
+    }
+
+    /// Read the pending queue at the next chance, not when its wait is over
+    /// (`MSPolicyImpl.Activate`).
+    pub fn pending_now(&self) -> Result<()> {
+        self.db.lock().execute("UPDATE pending_queue SET due = 0", [])?;
         Ok(())
     }
 }

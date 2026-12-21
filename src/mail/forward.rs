@@ -1,15 +1,15 @@
 //! The forward queue: messages for mailboxes on other Mail Services, each
 //! recipient waiting with the server its mailboxes property names, as
-//! SDS 14's `MSQueueReaderImpl.Deliver` puts them in a bucket by server.
+//! SDS 14's `MSQueueReaderImpl.Deliver` puts them in a bucket by server,
+//! and what is known of those servers (`MSServerCacheImpl`).
 //! `crate::xns::mail::forward` sends them.
 
-use super::routing::{Recipient, Report};
+use super::routing::{Recipient, Report, PENDING_WAIT};
 use super::{Message, Result, Store};
 use crate::chs::Name;
 use rusqlite::params;
-use std::sync::atomic::AtomicBool;
+use std::sync::atomic::{AtomicBool, AtomicI64};
 use std::sync::Mutex;
-use std::time::{Duration, Instant};
 
 pub(super) const SCHEMA: &str = "
 CREATE TABLE IF NOT EXISTS forward_queue (
@@ -17,7 +17,6 @@ CREATE TABLE IF NOT EXISTS forward_queue (
     server TEXT NOT NULL COLLATE NOCASE,
     recipient TEXT NOT NULL COLLATE NOCASE,
     due INTEGER NOT NULL DEFAULT 0,
-    wait INTEGER NOT NULL DEFAULT 0,
     id INTEGER NOT NULL DEFAULT 0,
     report INTEGER NOT NULL DEFAULT 1,
     since INTEGER NOT NULL,
@@ -25,14 +24,9 @@ CREATE TABLE IF NOT EXISTS forward_queue (
 );
 ";
 
-/// How long a message waits after a first try that failed, and the most it
-/// waits after more, doubling (Drongo's figures: SDS's were not read).
-pub(super) const FIRST_WAIT: i64 = 60;
-pub(super) const LONGEST_WAIT: i64 = 60 * 60;
-
-/// How long a Mail Service that did not answer is taken to be down
-/// (Drongo's figure).
-const DOWN: Duration = Duration::from_secs(10 * 60);
+/// How long a message waits when its server is too busy
+/// (`MSQueueReaderImpl`'s `delayForwarding`).
+const BUSY_WAIT: i64 = 60;
 
 /// What the sender keeps while the server runs.
 #[derive(Default)]
@@ -40,7 +34,11 @@ pub struct Runtime {
     /// Whether a sender is at work: one at a time.
     pub sending: AtomicBool,
     /// The Mail Services spoken to since boot, and how it went last.
-    contacted: Mutex<Vec<(String, Contact, Instant)>>,
+    contacted: Mutex<Vec<(String, Contact)>>,
+    /// Whether they are being asked if they are up, and when they are to be
+    /// asked next (Unix seconds; 0 is not yet set).
+    pub asking: AtomicBool,
+    pub ask_next: AtomicI64,
 }
 
 /// How another Mail Service last answered (`MSServerCache`'s status).
@@ -109,41 +107,49 @@ impl Store {
         self.collect(w.message.id)
     }
 
-    /// A try failed: the message waits, longer after each try.
+    /// The server is too busy: the message stays on the queue a while.
     pub fn forward_later(&self, w: &Waiting, now: i64) -> Result<()> {
-        self.db.lock().execute(
-            "UPDATE forward_queue SET wait = MIN(MAX(wait * 2, ?3), ?4), due = ?5 + MIN(MAX(wait * 2, ?3), ?4) WHERE message = ?1 AND server = ?2",
-            params![w.message.id, w.server, FIRST_WAIT, LONGEST_WAIT, now],
-        )?;
+        self.db.lock().execute("UPDATE forward_queue SET due = ?3 WHERE message = ?1 AND server = ?2", params![w.message.id, w.server, now + BUSY_WAIT])?;
         Ok(())
     }
 
-    /// Send what waits on the queue at the next chance, not when its wait
-    /// is over.
-    pub fn forward_now(&self) -> Result<()> {
-        self.db.lock().execute("UPDATE forward_queue SET due = 0", [])?;
-        Ok(())
+    /// The server is down or did not take the message: its recipients go on
+    /// the pending queue, to be routed again when that is read next.
+    pub fn forward_to_pending(&self, w: &Waiting, now: i64) -> Result<()> {
+        for r in &w.recipients {
+            self.queue_pending(w.message.id, w.since, now + PENDING_WAIT, r)?;
+        }
+        self.off_forward_queue(w)
     }
 
-    /// Note how a call to another Mail Service went.
+    /// Note how a call to another Mail Service went.  Mail may be pending
+    /// for one that has come up, so the pending queue is read at once
+    /// (`ProdServers`).
     pub fn heard_from(&self, server: &str, how: Contact) {
-        let mut c = self.forward.contacted.lock().unwrap_or_else(|p| p.into_inner());
-        match c.iter_mut().find(|(s, ..)| s.eq_ignore_ascii_case(server)) {
-            Some((_, was, when)) => (*was, *when) = (how, Instant::now()),
-            None => c.push((server.to_string(), how, Instant::now())),
+        let was = {
+            let mut c = self.forward.contacted.lock().unwrap_or_else(|p| p.into_inner());
+            match c.iter_mut().find(|(s, _)| s.eq_ignore_ascii_case(server)) {
+                Some((_, known)) => Some(std::mem::replace(known, how)),
+                None => {
+                    c.push((server.to_string(), how));
+                    None
+                }
+            }
+        };
+        if (was, how) == (Some(Contact::Down), Contact::Up) {
+            let _ = self.pending_now();
         }
     }
 
-    /// Whether the last call to another Mail Service failed, a short
-    /// while ago; after that it is worth another.
+    /// Whether another Mail Service was down when last called; it stays so
+    /// until it is asked again and answers.
     pub fn is_down(&self, server: &str) -> bool {
-        let c = self.forward.contacted.lock().unwrap_or_else(|p| p.into_inner());
-        c.iter().any(|(s, how, when)| s.eq_ignore_ascii_case(server) && *how == Contact::Down && when.elapsed() < DOWN)
+        self.contacted().iter().any(|(s, how)| s.eq_ignore_ascii_case(server) && *how == Contact::Down)
     }
 
     /// The other Mail Services this one has called since boot.
     pub fn contacted(&self) -> Vec<(String, Contact)> {
-        self.forward.contacted.lock().unwrap_or_else(|p| p.into_inner()).iter().map(|(s, how, _)| (s.clone(), *how)).collect()
+        self.forward.contacted.lock().unwrap_or_else(|p| p.into_inner()).clone()
     }
 }
 
@@ -153,7 +159,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_message_waits_longer_after_each_failed_try_and_goes_once_taken() {
+    fn a_message_waits_a_minute_for_a_busy_server_and_goes_once_taken() {
         let d = std::env::temp_dir().join(format!("drongo-forwardq-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         let s = Store::open(&d).unwrap();
@@ -167,13 +173,33 @@ mod tests {
         assert!(s.due_to_forward(1059).unwrap().is_empty());
         let again = s.due_to_forward(1060).unwrap();
         s.forward_later(&again[0], 1060).unwrap();
-        assert!(s.due_to_forward(1179).unwrap().is_empty(), "twice as long after the second");
-        assert_eq!(s.due_to_forward(1180).unwrap().len(), 1);
+        assert!(s.due_to_forward(1119).unwrap().is_empty(), "as long after the second");
+        assert_eq!(s.due_to_forward(1120).unwrap().len(), 1);
         drop(s);
         let s = Store::open(&d).unwrap();
         assert_eq!(s.forward_queue_length(), 1, "the queue is kept across a restart");
         s.forwarded(&s.due_to_forward(1180).unwrap()[0]).unwrap();
         assert_eq!((s.forward_queue_length(), s.message(id).unwrap()), (0, None), "taken: nothing here holds it");
         assert_eq!(s.contacted(), [("B:Dunnock:Xerox".to_string(), Contact::Up)]);
+    }
+
+    /// `MSQueueReaderImpl.ForwardMessage`'s Cleanup, `ProdServers`.
+    #[test]
+    fn mail_for_a_server_that_is_down_is_pending_until_it_is_up() {
+        let d = std::env::temp_dir().join(format!("drongo-forwarddown-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        let s = Store::open(&d).unwrap();
+        let r = Recipient { name: Name::new("John Smith", "Dunnock", "Xerox"), id: 7, report: Report::All };
+        s.post("Huck Finn:Dunnock:Xerox", 4, &[], &[(0, vec![0, 0])], &[Destination::Elsewhere { server: "B:Dunnock:Xerox".into(), to: r.clone() }]).unwrap();
+        let w = &s.due_to_forward(1000).unwrap()[0];
+        s.heard_from(&w.server, Contact::Down);
+        s.forward_to_pending(w, 1000).unwrap();
+        assert_eq!((s.forward_queue_length(), s.pending_queue_length()), (0, 1));
+        assert!(s.is_down("b:dunnock:xerox"));
+        assert!(s.due_pending(1000 + 150 * 60 - 1).unwrap().is_empty(), "the pending queue is read every 150 minutes");
+        let due = &s.due_pending(1000 + 150 * 60).unwrap()[0];
+        assert_eq!((due.recipients.as_slice(), due.since), (std::slice::from_ref(&r), w.since));
+        s.heard_from("B:Dunnock:Xerox", Contact::Up);
+        assert_eq!(s.due_pending(1000).unwrap().len(), 1, "it came up: at once");
     }
 }

@@ -84,6 +84,8 @@ pub struct Ended {
 /// An open mailing session, as Show Activity lists it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Active {
+    /// Which session it is: no two since the service started are the same.
+    pub token: u32,
     pub kind: &'static str,
     pub user: Name,
     pub since: i64,
@@ -197,8 +199,8 @@ impl Sessions {
         let mut t = self.table();
         t.drop_idle();
         t.open
-            .values()
-            .map(|o| Active { kind: o.session.kind(), user: o.user.clone(), since: o.since, last_action: crate::store::now_unix() - o.used.elapsed().as_secs() as i64 })
+            .iter()
+            .map(|(&token, o)| Active { token, kind: o.session.kind(), user: o.user.clone(), since: o.since, last_action: crate::store::now_unix() - o.used.elapsed().as_secs() as i64 })
             .collect()
     }
 

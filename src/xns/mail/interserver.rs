@@ -26,10 +26,11 @@ pub const PROGRAM: u32 = 126;
 pub const NOT_THIS_SERVER: u16 = 10;
 pub const REFUSED: u16 = 2;
 pub const TOO_BUSY: u16 = 3;
-/// Taken; and a length hint past the policy's limit
-/// (`MSPolicy.CheckLengthHint`'s first refusal).
+/// Taken; no room now for a message that long; and one longer than is ever
+/// taken (`MSPolicy.CheckLengthHint`'s 1 and 2).
 pub const ACCEPTED: u16 = 0;
-pub const TOO_LONG: u16 = 22;
+pub const NO_ROOM: u16 = 22;
+pub const TOO_LONG: u16 = 23;
 /// `DoRemoteCreateMailbox`'s answers, `Mailbox.RemoteCreateMailbox`'s
 /// (MailboxMgrImpl, Mailbox item 14): the mailbox is made here; refused
 /// (the policy, the caller's credentials or session, or an individual
@@ -123,7 +124,7 @@ impl Service {
     /// length hint, Postmark [RName, Time], MessageID (five words,
     /// MailTransportCourier item 5), CARDINAL, enumeration, BOOLEAN]).
     /// `DoForwardMessage`: a first name that is not this server is 10, a
-    /// length hint past what the service takes 22, otherwise 0 once the
+    /// length hint past what the service takes 23, otherwise 0 once the
     /// stream is in: the forwarded recipients (`SLName`s up to an empty
     /// one), the message's encoded envelope and its content as posted
     /// (`ReceiveForwardedMsg`, `CopyStream`), delivered here.
@@ -256,7 +257,7 @@ impl Service {
     /// postmark server, LONG postmark time, MessageID (five words), an
     /// old encoded list (SEQUENCE of [LONG type, SEQUENCE OF UNSPECIFIED],
     /// at most 500, `DescribeOldEncodedList`), source].  `DoForwardMessage`
-    /// answers 10 when the second name is not this server and 22 for a
+    /// answers 10 when the second name is not this server and 23 for a
     /// length hint past the limit, as version 3 does, and otherwise takes
     /// the stream (`accept_forwarded_old`).
     fn forward2(self: &Arc<Self>, r: &mut Reader) -> Result<Outcome, Malformed> {

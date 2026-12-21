@@ -160,3 +160,15 @@ fn is_member_finds_a_member_however_deep_the_groups_nest() {
     assert!(d.is_member(&n("G0"), property::MEMBERS, property::MEMBERS, &n("Tom Sawyer")).unwrap().0);
     assert!(!d.is_member(&n("G0"), property::MEMBERS, property::MEMBERS, &n("Huck Finn")).unwrap().0);
 }
+
+/// `XPatternsImpl.MatchPart`; a name's 40 characters of `*a` would keep a
+/// matcher that tries every split busy for hours.
+#[test]
+fn a_pattern_matches_any_run_for_each_star_and_many_stars_take_no_longer() {
+    for (p, s, is) in [("*", "", true), ("a*", "A", true), ("*b*d", "abcd", true), ("*b*d", "abdc", false), ("a*b", "acbcb", true), ("", "x", false), ("**x", "x", true), ("a", "ab", false)] {
+        assert_eq!(matches(p, s), is, "{p} {s}");
+    }
+    let start = std::time::Instant::now();
+    assert!(!matches(&format!("{}*b", "*a".repeat(19)), &"a".repeat(40)));
+    assert!(start.elapsed().as_secs() < 5);
+}

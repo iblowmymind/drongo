@@ -4,22 +4,27 @@
 //! has only version 2 gets that (`MSInterserverBC.ForwardMsgToOldServer`).
 //! The calls carry this server's own strong credentials.  What the other
 //! server does not take stays on the forward queue
-//! (`crate::mail::forward`) and is tried again.
+//! (`crate::mail::forward`) when it is too busy, and else is pending
+//! until the server is up; every 45 minutes the servers spoken to are
+//! asked if they are (`MSServerCacheImpl.ProdServers`).
 
 use super::super::client::{clearinghouse, Courier, Reply};
 use super::super::courier::{Reader, Writer};
 use super::super::idp::Addr;
-use super::interserver::{ACCEPTED, PROGRAM};
+use super::interserver::{ACCEPTED, NO_ROOM, PROGRAM, TOO_BUSY, TOO_LONG};
 use crate::chs::Name;
 use crate::mail::forward::{Contact, Waiting};
 use crate::mail::policy::Op;
-use crate::mail::routing::{Destination, Recipient, Report};
-use super::routing::Router;
+use crate::mail::routing::{Recipient, Report};
 use crate::server::Server;
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
+const QUERY_UP: u16 = 0;
 const FORWARD_MESSAGE: u16 = 2;
+/// How often the other Mail Services are asked if they are up
+/// (`MSPolicyImpl`'s `prodServersWait`).
+const ASK_WAIT: i64 = 45 * 60;
 /// The old inbasket envelope version 2's arguments carry
 /// (`ConstructInbasketEnv`): one item, type 1000, one word 0.
 const OLD_STATUS: u32 = 1000;
@@ -28,12 +33,14 @@ const SEGMENT: usize = 512;
 /// Courier's noSuchVersion.
 const NO_SUCH_VERSION: u16 = 1;
 
-/// Why a message was not forwarded.
+/// Why a message was not forwarded (`MSQueueReaderImpl.ForwardMessage`).
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum Failure {
-    /// The server could not be reached: its other messages wait too.
-    Unreachable(String),
-    /// The server answered, and did not take this message.
+    /// The server is down, or as good as: all its mail is pending.
+    Down(String),
+    /// It is up and takes no more now: the message stays on the queue.
+    Busy,
+    /// It is up and did not take this message, which is pending.
     Refused(String),
 }
 
@@ -51,12 +58,11 @@ pub fn send_due(server: &Arc<Server>, now: i64) {
 }
 
 fn send(server: &Server, due: &[Waiting], now: i64) {
-    let mut unreachable: Option<&str> = None;
     for w in due {
         // Closed or full (network management's SetPolicy): it stays due.
         let Ok(_running) = server.mail.policy.begin(Op::ReadForward) else { return };
-        if unreachable.is_some_and(|s| s.eq_ignore_ascii_case(&w.server)) {
-            let _ = keep(server, w, now);
+        if server.mail.is_down(&w.server) {
+            let _ = server.mail.forward_to_pending(w, now);
             continue;
         }
         let words = match send_one(server, w) {
@@ -64,58 +70,68 @@ fn send(server: &Server, due: &[Waiting], now: i64) {
                 let _ = server.mail.forwarded(w);
                 format!("Mail from {} forwarded to {}.", w.message.originator, w.server)
             }
-            Err(f) => {
-                let why = match f {
-                    Failure::Unreachable(why) => {
-                        unreachable = Some(&w.server);
-                        server.mail.heard_from(&w.server, Contact::Down);
-                        why
-                    }
-                    Failure::Refused(why) => why,
-                };
-                let next = match keep(server, w, now) {
-                    Ok(Next::Again) | Err(_) => "will be tried again",
-                    Ok(Next::AnotherWay) => "goes another way",
-                    Ok(Next::GivenUp) => "is given up",
-                };
-                format!("Mail from {} could not be forwarded to {} and {next}: {why}.", w.message.originator, w.server)
+            Err(Failure::Busy) => {
+                let _ = server.mail.forward_later(w, now);
+                format!("{} is too busy for mail from {}, which will be tried again.", w.server, w.message.originator)
+            }
+            Err(Failure::Refused(why)) => {
+                let _ = server.mail.forward_to_pending(w, now);
+                format!("Mail from {} could not be forwarded to {} and is pending: {why}.", w.message.originator, w.server)
+            }
+            Err(Failure::Down(why)) => {
+                server.mail.heard_from(&w.server, Contact::Down);
+                let _ = server.mail.forward_to_pending(w, now);
+                format!("Mail from {} could not be forwarded to {} and is pending: {why}.", w.message.originator, w.server)
             }
         };
         server.log("Mail Service", &words);
     }
 }
 
-/// What becomes of a message its server did not take.
-enum Next {
-    Again,
-    /// The mailboxes property names another server that is not down.
-    AnotherWay,
-    GivenUp,
+/// Ask the Mail Services spoken to since boot if they are up, when it is
+/// time (`ProdServers`).
+pub fn ask_due(server: &Arc<Server>, now: i64) {
+    let f = &server.mail.forward;
+    let next = f.ask_next.load(Ordering::Relaxed);
+    if next == 0 {
+        f.ask_next.store(now + ASK_WAIT, Ordering::Relaxed);
+    }
+    if next == 0 || now < next || f.asking.swap(true, Ordering::AcqRel) {
+        return;
+    }
+    f.ask_next.store(now + ASK_WAIT, Ordering::Relaxed);
+    let s = server.clone();
+    std::thread::spawn(move || {
+        for (name, was) in s.mail.contacted() {
+            let how = if is_up(&s, &name) { Contact::Up } else { Contact::Down };
+            s.mail.heard_from(&name, how);
+            if how != was {
+                s.log("Mail Service", &format!("{name} is {}.", if how == Contact::Up { "up" } else { "down" }));
+            }
+        }
+        s.mail.forward.asking.store(false, Ordering::Release);
+    });
 }
 
-/// Keep a message that could not be forwarded: for another of its
-/// recipients' mail servers when this one is down, else to try again,
-/// until its time runs out and the sender is told.
-fn keep(server: &Server, w: &Waiting, now: i64) -> Result<Next, crate::prefix::Error> {
-    let here = Name::parse(&server.name(), &Name::default());
-    let router = Router { store: &server.mail, db: &server.chs, here: &here, network: Some(&server.client) };
-    if server.mail.timed_out(&w.message, w.since, now) {
-        router.give_up(&w.message, &w.recipients)?;
-        server.mail.off_forward_queue(w)?;
-        server.mail.collect(w.message.id)?;
-        return Ok(Next::GivenUp);
+/// Whether a Mail Service is up and takes forwarded mail
+/// (`MSInterserverImpl.QueryUp`): version 3 [server, asker, whether the
+/// asker takes mail], or version 2 [server].
+fn is_up(server: &Server, name: &str) -> bool {
+    let me = Name::parse(&server.name(), &Name::default());
+    let Some((them, at)) = clearinghouse::locate(&server.client, &server.chs, &Name::parse(name, &me), None) else { return false };
+    let Ok(mut line) = Courier::open(&server.client, at) else { return false };
+    let mut old = Writer::default();
+    them.write(&mut old);
+    let mut args = Writer::default();
+    them.write(&mut args);
+    me.write(&mut args);
+    args.bool(server.mail.policy.would_allow(Op::ServerInput).is_ok());
+    let mut reply = line.call(PROGRAM, 3, QUERY_UP, &args.done(), None);
+    if matches!(&reply, Ok(Reply::Reject { reason: NO_SUCH_VERSION, args }) if wants_old_version(args)) {
+        reply = line.call(PROGRAM, 2, QUERY_UP, &old.done(), None);
     }
-    if server.mail.is_down(&w.server) {
-        let other = |d: &Destination| !matches!(d, Destination::Elsewhere { server, .. } if server.eq_ignore_ascii_case(&w.server));
-        let to = router.routes(None, &w.recipients).to;
-        if !to.is_empty() && to.iter().all(other) {
-            server.mail.off_forward_queue(w)?;
-            server.mail.place(&w.message, &to)?;
-            return Ok(Next::AnotherWay);
-        }
-    }
-    server.mail.forward_later(w, now)?;
-    Ok(Next::Again)
+    line.close();
+    matches!(reply, Ok(Reply::Return { results, .. }) if Reader::new(&results).bool() == Ok(true))
 }
 
 /// Where another Mail Service is, by its distinguished name, and this
@@ -137,12 +153,56 @@ pub(super) fn peer(server: &Server, me: &Name, them: &Name) -> Result<Peer, Stri
     Ok(Peer { name, at, credentials })
 }
 
+/// Why another Mail Service did not take all the queued mail
+/// (`OffloadTheMessages`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum NotOffloaded {
+    Unavailable,
+    Busy,
+    NoRoom,
+    Trouble,
+}
+
+impl From<Failure> for NotOffloaded {
+    fn from(f: Failure) -> NotOffloaded {
+        match f {
+            Failure::Down(_) => NotOffloaded::Unavailable,
+            Failure::Busy => NotOffloaded::Busy,
+            Failure::Refused(_) => NotOffloaded::NoRoom,
+        }
+    }
+}
+
+/// Send every message on the forward and pending queues to one Mail
+/// Service, which routes them from there.  What it took is off the queues,
+/// also when it does not take them all.
+pub fn offload(server: &Server, to: &Name) -> Result<(), NotOffloaded> {
+    let trouble = |_| NotOffloaded::Trouble;
+    let to = to.to_string();
+    if !is_up(server, &to) {
+        return Err(NotOffloaded::Unavailable);
+    }
+    for w in server.mail.due_to_forward(i64::MAX).map_err(trouble)? {
+        send_one(server, &Waiting { server: to.clone(), ..w.clone() })?;
+        server.mail.off_forward_queue(&w).map_err(trouble)?;
+        server.mail.collect(w.message.id).map_err(trouble)?;
+    }
+    for p in server.mail.due_pending(i64::MAX).map_err(trouble)? {
+        send_one(server, &Waiting { server: to.clone(), message: p.message.clone(), recipients: p.recipients.clone(), since: p.since })?;
+        for r in &p.recipients {
+            server.mail.off_pending_queue(p.message.id, r).map_err(trouble)?;
+        }
+        server.mail.collect(p.message.id).map_err(trouble)?;
+    }
+    Ok(())
+}
+
 fn send_one(server: &Server, w: &Waiting) -> Result<(), Failure> {
     let me = Name::parse(&server.name(), &Name::default());
-    let Peer { name: them, at, credentials } = peer(server, &me, &Name::parse(&w.server, &me)).map_err(Failure::Unreachable)?;
+    let Peer { name: them, at, credentials } = peer(server, &me, &Name::parse(&w.server, &me)).map_err(Failure::Down)?;
     let m = &w.message;
     let parts: Vec<Vec<u8>> = (0..m.parts.len()).map(|n| server.mail.part(m, n)).collect::<Result<_, _>>().map_err(|e| Failure::Refused(e.to_string()))?;
-    let mut line = Courier::open(&server.client, at).map_err(|e| Failure::Unreachable(e.to_string()))?;
+    let mut line = Courier::open(&server.client, at).map_err(|e| Failure::Down(e.to_string()))?;
     let content = parts.concat();
     let args = arguments(&me, &them, m, content.len(), &credentials);
     let mut reply = line.call(PROGRAM, 3, FORWARD_MESSAGE, &args, Some(&stream(&me, m, &w.recipients, &content)));
@@ -155,12 +215,14 @@ fn send_one(server: &Server, w: &Waiting) -> Result<(), Failure> {
     match reply {
         Ok(Reply::Return { results, .. }) => match Reader::new(&results).word() {
             Ok(ACCEPTED) => Ok(()),
-            Ok(n) => Err(Failure::Refused(format!("it answered {n}"))),
-            Err(_) => Err(Failure::Refused("its answer was cut short".into())),
+            Ok(TOO_BUSY) => Err(Failure::Busy),
+            Ok(n @ (NO_ROOM | TOO_LONG)) => Err(Failure::Refused(format!("it answered {n}"))),
+            Ok(n) => Err(Failure::Down(format!("it answered {n}"))),
+            Err(_) => Err(Failure::Down("its answer was cut short".into())),
         },
-        Ok(Reply::Abort { error, .. }) => Err(Failure::Refused(format!("error {error}"))),
-        Ok(Reply::Reject { reason, .. }) => Err(Failure::Refused(format!("it rejected the call ({reason})"))),
-        Err(e) => Err(Failure::Unreachable(e.to_string())),
+        Ok(Reply::Abort { error, .. }) => Err(Failure::Down(format!("error {error}"))),
+        Ok(Reply::Reject { reason, .. }) => Err(Failure::Down(format!("it rejected the call ({reason})"))),
+        Err(e) => Err(Failure::Down(e.to_string())),
     }
 }
 
@@ -247,4 +309,4 @@ pub(super) fn old_stream(me: &Name, m: &crate::mail::Message, to: &[Recipient], 
 }
 
 #[cfg(test)]
-pub(super) mod tests;
+pub(crate) mod tests;
