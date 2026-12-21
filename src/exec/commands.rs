@@ -280,7 +280,7 @@ fn copy_volume(s: &mut Session) -> Outcome {
         Err(e) => {
             s.say("")?;
             s.say("Unexpected Error.  Command aborted.")?;
-            s.server.log("Server", &format!("Copy Volume failed: {e}"));
+            s.server.log_failure("Server", &format!("Copy Volume failed: {e}"));
         }
     }
     Ok(())
@@ -342,7 +342,7 @@ fn scavenge(s: &mut Session) -> Outcome {
         }
         Err(e) => {
             s.say("The scavenge was incomplete.")?;
-            s.server.log("Scavenger", &format!("{volume} not scavenged: {e}"));
+            s.server.log_failure("Scavenger", &format!("{volume} not scavenged: {e}"));
         }
     }
     Ok(())

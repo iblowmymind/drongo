@@ -500,7 +500,7 @@ pub fn listen(server: &Arc<Server>) {
     stop_listening(m);
     let Some((phone, _)) = m.local_gateway() else { return };
     let Ok(l) = TcpListener::bind(phone.as_str()) else {
-        server.log("Mail Service", &format!("Mail Gateway: cannot answer at {phone}."));
+        server.log_failure("Mail Service", &format!("Mail Gateway: cannot answer at {phone}."));
         return;
     };
     let _ = l.set_nonblocking(true);
@@ -559,7 +559,7 @@ fn answer(server: &Server, mut c: TcpStream) {
             return;
         }
         if mailboxes.is_empty() {
-            server.log("Mail Service", &format!("Mail Gateway: a message from {} had no recipients here.", msg.originator));
+            server.log_failure("Mail Service", &format!("Mail Gateway: a message from {} had no recipients here.", msg.originator));
         }
         server.mail.gateway.messages_received.fetch_add(1, Ordering::Relaxed);
         if c.write_all(b"A").is_err() {

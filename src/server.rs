@@ -430,6 +430,14 @@ impl Server {
         }
     }
 
+    /// `log` a line that says something failed, marked so.
+    pub fn log_failure(&self, source: &str, message: &str) {
+        if self.logwatch.keeps(source) {
+            self.prefix.log_failure(source, message);
+            self.logwatch.written();
+        }
+    }
+
     /// An entry of the profile, or its default.
     pub fn profile(&self, section: &str, entry: &str) -> String {
         let default = profile::find(section, entry).map_or("", |e| e.default);
@@ -593,7 +601,7 @@ impl Server {
                 Ok(())
             }
             Err(e) => {
-                self.log("Server", &format!("{} not expunged: {e}", s.name()));
+                self.log_failure("Server", &format!("{} not expunged: {e}", s.name()));
                 Err(Refused::NotInstalled)
             }
         }
@@ -878,7 +886,7 @@ impl Server {
             _ => Hub::serve(&addr, None).map(Attachment::Hub).map_err(|e| e.to_string()),
         };
         r.unwrap_or_else(|e| {
-            self.log("Network", &format!("{how} at {addr}: {e}"));
+            self.log_failure("Network", &format!("{how} at {addr}: {e}"));
             Attachment::Detached(e)
         })
     }
@@ -948,7 +956,7 @@ impl Server {
                 let thread = net::run_services(link, port, stop.clone());
                 st.attached = Some(Attached { stop, thread: Some(thread) });
             }
-            Err(e) => self.log("Network", &format!("services not on the network: {e}")),
+            Err(e) => self.log_failure("Network", &format!("services not on the network: {e}")),
         }
     }
 
@@ -1333,7 +1341,7 @@ impl crate::xns::netmgt::Host for NetMgt {
 impl crate::xns::gap::Gateway for Gateway {
     fn refused(&self, asked: &str, why: Refusal) {
         if let Some(server) = self.0.upgrade() {
-            server.log("Server", &format!("A remote terminal session was refused ({}): it asked for {asked}.", why.name()));
+            server.log_failure("Server", &format!("A remote terminal session was refused ({}): it asked for {asked}.", why.name()));
         }
     }
 

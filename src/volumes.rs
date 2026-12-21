@@ -11,9 +11,11 @@ use rusqlite::{params, OptionalExtension};
 use std::path::{Path, PathBuf};
 
 mod backup;
+mod listing;
 mod scavenge;
 pub use backup::{archive_file, each as each_in_backup, manifest as backup_manifest, Destination, Existing, Increment, Manifest, Medium, Next, Params as BackupParams, Place, Progress, Restore, Stopped, Target, Verdict, MAX_CYCLE};
 mod usage;
+pub use listing::{Entries, Grant, Summary, EVERYONE};
 pub use scavenge::{read_log, Fault, Log, Problem, Report};
 pub use usage::{Desktop, OldVersion, Usage};
 
@@ -116,7 +118,7 @@ pub const DESKTOPS_OWNER: &str = "Administrator:System Dom:System Org";
 pub const DESKTOPS_RIGHTS: u8 = rights::READ | rights::ADD | rights::REMOVE;
 
 /// The most volumes, and drawers on one, a prefix holds.
-pub const MAX_VOLUMES: usize = 64;
+pub const MAX_VOLUMES: usize = 1000;
 pub const MAX_DRAWERS: usize = 10_000;
 
 /// A new drawer name's longest (SDS 14 fsadm5 GetDrawerName: GetText of
@@ -141,6 +143,7 @@ pub fn drawer_name_problem(name: &str) -> Option<String> {
 pub struct Volumes {
     db: Db,
     root: PathBuf,
+    counted: std::sync::Mutex<listing::Counted>,
 }
 
 impl Volumes {
@@ -157,7 +160,7 @@ impl Volumes {
             }
             c.execute_batch(backup::SCHEMA)?;
         }
-        let v = Volumes { db, root: root.to_path_buf() };
+        let v = Volumes { db, root: root.to_path_buf(), counted: Default::default() };
         // Volumes made before the desktop directory have none.
         for vol in v.volumes()? {
             v.ensure_desktops(&vol.name)?;
@@ -253,10 +256,15 @@ impl Volumes {
     }
 
     pub fn drawers(&self, volume: &str) -> Result<Vec<Drawer>> {
+        self.read_drawers(volume, None)
+    }
+
+    /// A volume's drawers, or the one named.
+    fn read_drawers(&self, volume: &str, name: Option<&str>) -> Result<Vec<Drawer>> {
         let c = self.db.lock();
-        let mut q = c.prepare("SELECT name, owner, page_limit, host FROM drawers WHERE volume = ?1 ORDER BY name LIMIT ?2")?;
+        let mut q = c.prepare("SELECT name, owner, page_limit, host FROM drawers WHERE volume = ?1 AND (?3 IS NULL OR name = ?3) ORDER BY name LIMIT ?2")?;
         let mut v: Vec<Drawer> = q
-            .query_map(params![volume, MAX_DRAWERS as i64], |r| {
+            .query_map(params![volume, MAX_DRAWERS as i64, name], |r| {
                 Ok(Drawer { name: r.get(0)?, owner: r.get(1)?, page_limit: r.get(2)?, access: Vec::new(), host: r.get::<_, Option<String>>(3)?.map(PathBuf::from) })
             })?
             .collect::<std::result::Result<_, _>>()?;
@@ -268,7 +276,7 @@ impl Volumes {
     }
 
     pub fn drawer(&self, volume: &str, name: &str) -> Result<Option<Drawer>> {
-        Ok(self.drawers(volume)?.into_iter().find(|d| d.name.eq_ignore_ascii_case(name)))
+        Ok(self.read_drawers(volume, Some(name))?.into_iter().next())
     }
 
     /// Add a drawer, its owner granted full access; false if it exists.

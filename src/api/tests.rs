@@ -1079,3 +1079,66 @@ fn boot_requests_say_who_asked_for_which_file_and_what_became_of_it() {
     let one = call(&s, &reader, "boot.requests", json!({"number": 0o3425, "xns": false}));
     assert_eq!(one["result"].as_array().unwrap().len(), 1, "{one}");
 }
+
+#[test]
+fn the_long_lists_are_searched_and_counted_on_the_server() {
+    use crate::chs::Name;
+    let s = server("longlists");
+    let reader = token(&s, "Reader", Scope::Read);
+    let admin = token(&s, "Admin", Scope::Admin);
+    let ok = |method: &str, params: Value| {
+        let v = call(&s, &admin, method, params);
+        assert!(v["error"].is_null(), "{method}: {v}");
+        v["result"].clone()
+    };
+    ok("chs.domain.add", json!({"domain": "Quarry:Xerox"}));
+    for n in ["Ada:Drongo:Xerox", "Ada:Quarry:Xerox", "Ben:Quarry:Xerox"] {
+        ok("chs.user.add", json!({"name": n, "password": "p"}));
+    }
+    ok("chs.group.add", json!({"name": "Masons:Quarry:Xerox", "description": "Stone"}));
+    ok("chs.member.add", json!({"name": "Masons:Quarry:Xerox", "property": crate::chs::property::MEMBERS, "member": "Ada:Quarry:Xerox"}));
+    ok("fs.volume.create", json!({"name": "Slate:Quarry:Xerox"}));
+    for (d, owner) in [("Plans", "Ada:Quarry:Xerox"), ("Orders", "Ben:Quarry:Xerox")] {
+        ok("fs.drawer.add", json!({"volume": "Slate:Quarry:Xerox", "name": d, "owner": owner, "pageLimit": 4}));
+    }
+    ok("fs.drawer.access.set", json!({"volume": "Slate:Quarry:Xerox", "drawer": "Orders", "member": "Masons:Quarry:Xerox", "rights": ["read"]}));
+    std::fs::write(s.fs.drawer_dir("Slate:Quarry:Xerox", "Plans").join("x"), [0; 1500]).unwrap();
+    let read = |method: &str, params: Value| call(&s, &reader, method, params)["result"].clone();
+
+    let found = read("chs.search", json!({"text": "ada", "kind": "User"}));
+    assert_eq!((&found["total"], &found["objects"][1]["name"], &found["objects"][1]["drawersOwned"]), (&json!(2), &json!("Ada:Quarry:Xerox"), &json!(1)), "{found}");
+    let quarry = read("chs.search", json!({"domain": "Quarry", "limit": 1}));
+    assert_eq!(quarry["objects"].as_array().map(Vec::len), Some(1));
+    assert!(quarry["kinds"].as_array().unwrap().contains(&json!({"kind": "User", "count": 2})), "{quarry}");
+    assert!(read("chs.domains", json!({})).as_array().unwrap().iter().any(|d| d["domain"] == "Quarry" && d["objects"].as_u64() >= Some(3)));
+
+    let reach = read("chs.reach", json!({"name": "Ada:Quarry:Xerox"}));
+    assert_eq!(reach["groups"], json!([{"group": "Masons:Quarry:Xerox", "through": "Ada:Quarry:Xerox"}]));
+    let orders = reach["drawers"].as_array().unwrap().iter().find(|d| d["drawer"] == "Orders").unwrap();
+    assert_eq!((&orders["rights"], &orders["through"], &orders["owner"]), (&json!(1), &json!(["Masons:Quarry:Xerox"]), &json!(false)), "{reach}");
+    // What chs.reach says is what the File Service allows.
+    let who = Name::new("Ada", "Quarry", "Xerox");
+    assert!(s.chs.is_member(&Name::new("Masons", "Quarry", "Xerox"), crate::chs::property::MEMBERS, crate::chs::property::MEMBERS, &who).unwrap().0);
+
+    let v = read("fs.volumes", json!({}));
+    let slate = v.as_array().unwrap().iter().find(|v| v["name"] == "Slate:Quarry:Xerox").unwrap();
+    assert_eq!((&slate["drawers"], &slate["filling"]), (&json!(3), &json!([{"name": "Plans", "pages": 3, "pageLimit": 4}])), "{v}");
+    let drawers = read("fs.drawers", json!({"volume": "Slate:Quarry:Xerox"}));
+    assert_eq!((drawers.as_array().map(Vec::len), &drawers[0]["everyone"]), (Some(3), &json!(25)), "Desktops: everyone may read, add and remove");
+    let one = read("fs.drawer", json!({"volume": "Slate:Quarry:Xerox", "drawer": "orders"}));
+    assert_eq!(one["access"].as_array().map(Vec::len), Some(2), "{one}");
+    let open = read("fs.access", json!({"everyone": true, "rights": 8}));
+    assert_eq!((&open["total"], &open["entries"][0]["drawer"]), (&json!(2), &json!("Desktops")), "each volume has one");
+}
+
+#[test]
+fn a_log_line_that_says_something_failed_is_marked() {
+    let s = server("logfailures");
+    let admin = token(&s, "Admin", Scope::Admin);
+    let from = call(&s, &admin, "server.log", json!({"limit": 1}))["result"][0]["id"].as_i64().unwrap_or(0);
+    call(&s, &admin, "chs.domain.add", json!({"domain": "Quarry:Xerox"}));
+    call(&s, &admin, "chs.domain.add", json!({"domain": "Quarry:Xerox"}));
+    let lines = call(&s, &admin, "server.log", json!({"after": from}));
+    let marks: Vec<bool> = lines["result"].as_array().unwrap().iter().filter(|l| l["source"] == "Management").map(|l| l["failed"].as_bool().unwrap()).collect();
+    assert_eq!(marks, [false, true], "the second is refused: {lines}");
+}

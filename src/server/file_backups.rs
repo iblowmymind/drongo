@@ -215,11 +215,11 @@ impl Server {
             let s = held.server.clone();
             let (i, r) = s.fs.back_up(&held.run.target, &to, epoch, cycle, &held.run.progress);
             let what = format!("Backup of {}: increment {}", i.target, i.number);
-            s.log("File Service", &match &r {
-                Ok(()) => format!("{what} complete, {} files to {to}.", i.files),
-                Err(Stopped::Interrupted) => format!("{what} stopped, {} files to {to}.", i.files),
-                Err(Stopped::Failed(e)) => format!("{what} failed: {e}"),
-            });
+            match &r {
+                Ok(()) => s.log("File Service", &format!("{what} complete, {} files to {to}.", i.files)),
+                Err(Stopped::Interrupted) => s.log("File Service", &format!("{what} stopped, {} files to {to}.", i.files)),
+                Err(Stopped::Failed(e)) => s.log_failure("File Service", &format!("{what} failed: {e}")),
+            }
             drop(held);
             let _ = done.send((i, r));
         });
@@ -247,10 +247,10 @@ impl Server {
 
     /// Note a restore in the log, and serve drawers it brought back.
     pub fn restored(&self, volume: &str, from: &str, files: u64, problem: Option<&str>) {
-        self.log("File Service", &match problem {
-            None => format!("Restore of {volume}: {files} files from {from}."),
-            Some(e) => format!("Restore of {volume} from {from} ended after {files} files: {e}"),
-        });
+        match problem {
+            None => self.log("File Service", &format!("Restore of {volume}: {files} files from {from}.")),
+            Some(e) => self.log_failure("File Service", &format!("Restore of {volume} from {from} ended after {files} files: {e}")),
+        }
         self.refresh_services();
     }
 
@@ -276,7 +276,7 @@ impl Server {
             match r {
                 Ok(_) => drop(self.file_backups.lock().refused.remove(&target)),
                 Err(why) => {
-                    self.log("File Service", &format!("Automatic backup of {target} could not start: {why}"));
+                    self.log_failure("File Service", &format!("Automatic backup of {target} could not start: {why}"));
                     self.file_backups.lock().refused.insert(target, (now, why));
                 }
             }

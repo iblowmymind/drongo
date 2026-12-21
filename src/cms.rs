@@ -431,7 +431,7 @@ impl Store {
         let when = crate::exec::format::local_date(crate::store::now_unix());
         let text = render(banner, p, entries, p.format, &format!("{} {when}", p.log_name));
         if let Err(e) = server.boot.put(&p.log_name, text.as_bytes()) {
-            server.log(SOURCE, &format!("No attempt to perform remote filing operation. ({e})"));
+            server.log_failure(SOURCE, &format!("No attempt to perform remote filing operation. ({e})"));
             return;
         }
         // Auto-logging as stored now: filing may have met the threshold
@@ -495,7 +495,7 @@ pub fn file_remote(server: &crate::server::Server, p: &Profile, remote: &Remote,
         }
         Err(why) if !saving => {
             server.log(SOURCE, why);
-            server.log(SOURCE, "Profile ERROR found in Remote Directory...auto logging disabled.");
+            server.log_failure(SOURCE, "Profile ERROR found in Remote Directory...auto logging disabled.");
             let mut now = server.cms.profile();
             now.remote = None;
             now.filed = 0;

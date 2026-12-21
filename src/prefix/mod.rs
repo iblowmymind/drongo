@@ -134,6 +134,9 @@ CREATE TABLE IF NOT EXISTS log (
     source TEXT NOT NULL,
     message TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS log_failures (
+    line INTEGER PRIMARY KEY
+);
 ";
 
 /// A prefix, open.
@@ -240,6 +243,14 @@ impl Prefix {
     /// Record a line in the server log.
     pub fn log(&self, source: &str, message: &str) {
         let _ = self.config.lock().execute("INSERT INTO log (time, source, message) VALUES (?1, ?2, ?3)", params![crate::store::now_unix(), source, message]);
+    }
+
+    /// Record a line that says something failed.
+    pub fn log_failure(&self, source: &str, message: &str) {
+        self.log(source, message);
+        let c = self.config.lock();
+        // Another line may have come in between: mark this one.
+        let _ = c.execute("INSERT OR IGNORE INTO log_failures SELECT MAX(id) FROM log WHERE source = ?1 AND message = ?2", params![source, message]);
     }
 }
 

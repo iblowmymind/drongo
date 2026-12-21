@@ -99,9 +99,9 @@ pub fn system_version(_: &Call) -> Result<Value, Fault> {
 /// server.log {after}: lines after a log id, oldest first, for a live tail.
 pub fn server_log_after(c: &Call, after: i64, limit: usize) -> Result<Value, Fault> {
     let conn = c.server.prefix.config.lock();
-    let mut q = conn.prepare("SELECT id, time, source, message FROM log WHERE id > ?1 ORDER BY id LIMIT ?2").map_err(|e| refused(e.to_string()))?;
+    let mut q = conn.prepare("SELECT id, time, source, message, id IN (SELECT line FROM log_failures) FROM log WHERE id > ?1 ORDER BY id LIMIT ?2").map_err(|e| refused(e.to_string()))?;
     let rows = q
-        .query_map(rusqlite::params![after, limit as i64], |r| Ok(json!({"id": r.get::<_, i64>(0)?, "time": r.get::<_, i64>(1)?, "source": r.get::<_, String>(2)?, "message": r.get::<_, String>(3)?})))
+        .query_map(rusqlite::params![after, limit as i64], |r| Ok(json!({"id": r.get::<_, i64>(0)?, "time": r.get::<_, i64>(1)?, "source": r.get::<_, String>(2)?, "message": r.get::<_, String>(3)?, "failed": r.get::<_, bool>(4)?})))
         .map_err(|e| refused(e.to_string()))?;
     Ok(Value::Array(rows.flatten().collect()))
 }

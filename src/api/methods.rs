@@ -17,6 +17,7 @@ mod files;
 mod gws;
 mod its;
 mod librarian;
+mod lists;
 pub(crate) mod more;
 mod rbs;
 mod sms;
@@ -122,7 +123,7 @@ pub static METHODS: &[Method] = &[
     m("system.methods", Scope::Read, "The methods, with the scope each needs.", methods),
     m("system.whoami", Scope::Read, "The calling token's name and scope.", whoami),
     m("server.info", Scope::Read, "The server's name, numbers, network and uptime.", server_info),
-    m("server.log", Scope::Read, "Server log lines, newest last {limit, before} or, for a live tail, the lines after an id {after}.", server_log),
+    m("server.log", Scope::Read, "Server log lines, newest last {limit, before}, with whether each says something failed, or, for a live tail, the lines after an id {after}.", server_log),
     m("genesis.status", Scope::Read, "Whether genesis has set the prefix up {done, server}.", more::genesis_status),
     m("genesis.parseNetwork", Scope::Read, "A network number as typed {text} → {network, text}.", more::genesis_parse_network),
     m("genesis.run", Scope::Admin, "Set up a new prefix; refused once it is set up.", more::genesis_run),
@@ -142,7 +143,9 @@ pub static METHODS: &[Method] = &[
     m("services.disable", Scope::Admin, "Turn a service off {service}: stop it, close its context and deactivate it.", services_disable),
     m("profile.get", Scope::Read, "Profile entries {section?}.", profile_get),
     m("profile.set", Scope::Admin, "Change a profile entry {section, entry, value}.", profile_set),
-    m("chs.domains", Scope::Read, "Every organization and domain.", chs_domains),
+    m("chs.domains", Scope::Read, "Every organization and domain, with how many objects each holds.", lists::chs_domains),
+    m("chs.search", Scope::Read, "Objects in every domain, or one, a page at a time {text? (part of a name or alias), organization?, domain?, kind?, order? (name, domain, organization, kind), descending?, offset?, limit? (100)} → {total, kinds: [{kind, count}], objects}.", lists::chs_search),
+    m("chs.reach", Scope::Read, "The groups a name is in and the file drawers it can reach, with its rights and through which member {name}.", lists::chs_reach),
     m("chs.domain.add", Scope::Admin, "Add a domain {domain: \"domain:organization\"}.", more::chs_domain_add),
     m("chs.domain.delete", Scope::Admin, "Delete a domain and its objects {domain}.", more::chs_domain_delete),
     m("chs.objects", Scope::Read, "Object names matching {pattern?, property?}; with detail: true, each with its property numbers.", chs_objects),
@@ -162,7 +165,10 @@ pub static METHODS: &[Method] = &[
     m("chs.printService.add", Scope::Admin, "Register a print service that cannot register itself {name, description?, network, processor}.", chs_print_service_add),
     m("chs.description.set", Scope::Admin, "Change an object's description {name, description}.", chs_description_set),
     m("chs.home.set", Scope::Admin, "Change a user's home File Service {name, fileService?}; none clears it.", chs_home_set),
-    m("fs.volumes", Scope::Read, "File Service volumes and their drawers.", fs_volumes),
+    m("fs.volumes", Scope::Read, "File Service volumes: state, description, how many drawers, and the drawers at least half way to their page limits.", lists::fs_volumes),
+    m("fs.drawers", Scope::Read, "A volume's drawers {volume}: owner, pages, how many access list entries and the rights of everyone.", lists::fs_drawers),
+    m("fs.drawer", Scope::Read, "One drawer with its access list {volume, drawer}.", lists::fs_drawer),
+    m("fs.access", Scope::Read, "Access list entries on every volume, a page at a time {member? (part of a name) | everyone?, rights? (bits), volume?, offset?, limit? (100)} → {total, entries}.", lists::fs_access),
     m("fs.volume.create", Scope::Admin, "Create a volume {name}.", fs_volume_create),
     m("fs.volume.state", Scope::Admin, "Set a volume closed, open or online {name, state}.", fs_volume_state),
     m("fs.drawer.add", Scope::Admin, "Add a file drawer {volume, name, owner, pageLimit?, path?}; with path, the drawer serves that host folder in place.", fs_drawer_add),
@@ -284,11 +290,10 @@ pub fn dispatch(server: &Arc<Server>, token: &Token, method: &str, params: &Valu
     // An open Executive's keys and screens are not logged one by one:
     // its opening and closing are, and its commands as at any Executive.
     if m.scope > Scope::Read && !matches!(m.name, "executive.send" | "executive.read") {
-        let outcome = match &r {
-            Ok(_) => "done".to_string(),
-            Err(f) => format!("refused: {}", f.message),
-        };
-        server.log("Management", &format!("{} called {} ({outcome})", token.name, m.name));
+        match &r {
+            Ok(_) => server.log("Management", &format!("{} called {} (done)", token.name, m.name)),
+            Err(f) => server.log_failure("Management", &format!("{} called {} (refused: {})", token.name, m.name, f.message)),
+        }
     }
     r
 }
@@ -336,9 +341,9 @@ fn server_log(c: &Call) -> Result<Value, Fault> {
     }
     let before = c.number("before")?.map_or(i64::MAX, |b| i64::try_from(b).unwrap_or(i64::MAX));
     let conn = c.server.prefix.config.lock();
-    let mut q = conn.prepare("SELECT id, time, source, message FROM (SELECT * FROM log WHERE id < ?1 ORDER BY id DESC LIMIT ?2) ORDER BY id").map_err(|e| refused(e.to_string()))?;
+    let mut q = conn.prepare("SELECT id, time, source, message, id IN (SELECT line FROM log_failures) FROM (SELECT * FROM log WHERE id < ?1 ORDER BY id DESC LIMIT ?2) ORDER BY id").map_err(|e| refused(e.to_string()))?;
     let rows = q
-        .query_map(rusqlite::params![before, limit as i64], |r| Ok(json!({"id": r.get::<_, i64>(0)?, "time": r.get::<_, i64>(1)?, "source": r.get::<_, String>(2)?, "message": r.get::<_, String>(3)?})))
+        .query_map(rusqlite::params![before, limit as i64], |r| Ok(json!({"id": r.get::<_, i64>(0)?, "time": r.get::<_, i64>(1)?, "source": r.get::<_, String>(2)?, "message": r.get::<_, String>(3)?, "failed": r.get::<_, bool>(4)?})))
         .map_err(|e| refused(e.to_string()))?;
     Ok(Value::Array(rows.flatten().collect()))
 }
@@ -474,11 +479,6 @@ fn profile_set(c: &Call) -> Result<Value, Fault> {
 
 fn ch(e: &chs::Error) -> Fault {
     refused(crate::exec::chs::problem(e))
-}
-
-fn chs_domains(c: &Call) -> Result<Value, Fault> {
-    let all = c.server.chs.all_domains().map_err(|e| ch(&e))?;
-    Ok(Value::Array(all.into_iter().map(|(o, d)| json!({"organization": o, "domain": d})).collect()))
 }
 
 fn chs_objects(c: &Call) -> Result<Value, Fault> {
@@ -656,28 +656,6 @@ fn chs_home_set(c: &Call) -> Result<Value, Fault> {
 }
 
 // --- File Service ---
-
-fn fs_volumes(c: &Call) -> Result<Value, Fault> {
-    let fs = &c.server.fs;
-    let volumes = fs.volumes().map_err(|e| refused(e.to_string()))?;
-    Ok(Value::Array(
-        volumes
-            .iter()
-            .map(|v| {
-                let drawers: Vec<Value> = fs
-                    .drawers(&v.name)
-                    .unwrap_or_default()
-                    .iter()
-                    .map(|d| {
-                        let access: Vec<Value> = d.access.iter().map(|(who, r)| json!({"member": who, "rights": r})).collect();
-                        json!({"name": d.name, "owner": d.owner, "pageLimit": d.page_limit, "pages": fs.pages(&v.name, &d.name), "access": access, "path": d.host.as_ref().map(|h| h.to_string_lossy())})
-                    })
-                    .collect();
-                json!({"name": v.name, "state": v.state.text(), "drawers": drawers})
-            })
-            .collect(),
-    ))
-}
 
 fn fs_volume_create(c: &Call) -> Result<Value, Fault> {
     let n = c.name("name")?.to_string();

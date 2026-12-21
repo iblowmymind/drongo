@@ -67,7 +67,7 @@ pub fn listen(server: &Arc<Server>) {
         let l = match std::net::TcpListener::bind(&p.dial_in) {
             Ok(l) => l,
             Err(e) => {
-                server.log("External Communication Service", &format!("{}: no dial-in at {}: {e}", p.name, p.dial_in));
+                server.log_failure("External Communication Service", &format!("{}: no dial-in at {}: {e}", p.name, p.dial_in));
                 continue;
             }
         };

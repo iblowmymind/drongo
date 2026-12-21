@@ -303,10 +303,10 @@ pub fn backup_now(srv: &crate::server::Server) -> Result<(), String> {
     let Some(p) = srv.mail.backup_parameters() else { return Err("Backup parameters are not set.".into()) };
     let dir = srv.drawer_path(&p.file_service, &p.drawer).map_err(str::to_string)?;
     let r = srv.mail.backup_to(&dir).map_err(|e| e.to_string());
-    srv.log("Mail Service", &match &r {
-        Ok(()) => format!("Backup to {} <{}> finished", p.file_service, p.drawer),
-        Err(e) => format!("Backup to {} <{}> failed: {e}", p.file_service, p.drawer),
-    });
+    match &r {
+        Ok(()) => srv.log("Mail Service", &format!("Backup to {} <{}> finished", p.file_service, p.drawer)),
+        Err(e) => srv.log_failure("Mail Service", &format!("Backup to {} <{}> failed: {e}", p.file_service, p.drawer)),
+    }
     r
 }
 
