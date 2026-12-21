@@ -12,7 +12,7 @@ use crate::chs::{property, Name};
 use crate::mail::policy::{Op, Refusal, Running};
 use crate::mail::rname::RName;
 use crate::mail::routing::{Recipient, Report, MESSAGE_ID};
-use crate::mail::sessions::{Ended, Posting, Session, Sessions};
+use crate::mail::sessions::{Ended, Posting, Session, Sessions, Step};
 use crate::mail::{Delivery, Store};
 use routing::Mail;
 use std::collections::BTreeSet;
@@ -205,7 +205,7 @@ impl Service {
     /// the session ends (`Logoff`).  False if there is no such session.
     fn end_retrieval(&self, t: u32) -> bool {
         let ended = self.store.sessions.end(t, |s| matches!(s, Session::Retrieve { .. }));
-        let Some(Ended { session: Session::Retrieve { mailbox, held }, .. }) = &ended else { return false };
+        let Some(Ended { session: Session::Retrieve { mailbox, held, .. }, .. }) = &ended else { return false };
         if let Some(i) = *held {
             let _ = self.store.delete(mailbox, i, i);
         }
@@ -222,7 +222,7 @@ impl Service {
     fn in_inbasket<T>(&self, t: u32, f: impl FnOnce(&String, &mut BTreeSet<u32>) -> T) -> Option<T> {
         self.store.sessions.with(t, |s| match s {
             Session::Inbasket { mailbox, deleted } => Some(f(mailbox, deleted)),
-            Session::Post(_) | Session::Retrieve { .. } => None,
+            Session::Post(_) | Session::Retrieve { .. } | Session::OldInbasket { .. } => None,
         })
     }
 
@@ -230,8 +230,8 @@ impl Service {
     /// being retrieved.
     fn in_retrieval<T>(&self, t: u32, f: impl FnOnce(&String, &mut Option<u32>) -> T) -> Option<T> {
         self.store.sessions.with(t, |s| match s {
-            Session::Retrieve { mailbox, held } => Some(f(mailbox, held)),
-            Session::Post(_) | Session::Inbasket { .. } => None,
+            Session::Retrieve { mailbox, held, .. } => Some(f(mailbox, held)),
+            Session::Post(_) | Session::Inbasket { .. } | Session::OldInbasket { .. } => None,
         })
     }
 
@@ -268,7 +268,7 @@ impl Service {
         if self.store.sessions.holder(&mailbox).is_some() {
             return abort(ACCESS, &[2]);
         }
-        let Some(t) = self.store.sessions.open(Session::Retrieve { mailbox, held: None }, who, running) else {
+        let Some(t) = self.store.sessions.open(Session::Retrieve { mailbox, held: None, step: Step::Ready }, who, running) else {
             return refused(SERVICE, Refusal::Busy);
         };
         let mut w = Writer::default();
@@ -456,7 +456,7 @@ impl Service {
                 // The parts come in the order BeginPost gave their types.
                 let expected = |s: &mut Session| match s {
                     Session::Post(p) => Some(p.kinds.get(p.parts.len()) == Some(&kind)),
-                    Session::Retrieve { .. } | Session::Inbasket { .. } => None,
+                    Session::Retrieve { .. } | Session::Inbasket { .. } | Session::OldInbasket { .. } => None,
                 };
                 match self.store.sessions.with(t, expected) {
                     Some(true) => {}
@@ -477,7 +477,7 @@ impl Service {
                             }
                             Some(fits)
                         }
-                        Session::Retrieve { .. } | Session::Inbasket { .. } => None,
+                        Session::Retrieve { .. } | Session::Inbasket { .. } | Session::OldInbasket { .. } => None,
                     });
                     match added {
                         Some(true) => Outcome::Return(Vec::new()),
@@ -595,10 +595,6 @@ impl Service {
             _ => return Outcome::Reject(Reject::NoSuchVersion { low: 1, high: 2 }),
         }
         .unwrap_or(Outcome::Reject(Reject::InvalidArguments))
-    }
-
-    fn session_mailbox(&self, t: u32) -> Option<String> {
-        self.in_inbasket(t, |m, _| m.clone())
     }
 
     fn inbasket(self: &Arc<Self>, procedure: u16, r: &mut Reader) -> Result<Outcome, Malformed> {

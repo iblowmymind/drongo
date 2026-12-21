@@ -25,11 +25,83 @@ pub enum Session {
     Post(Posting),
     /// MailTransport retrieval: the mailbox, which it holds as an Inbasket
     /// session does, and the message being retrieved.
-    Retrieve { mailbox: String, held: Option<u32> },
+    Retrieve { mailbox: String, held: Option<u32>, step: Step },
     /// An Inbasket session: the mailbox, which it holds (InbasketInUse),
     /// and the messages deleted in it (Delete and ChangeBodyPartsStatus
     /// take effect at Logoff; a session that is dropped keeps none of them).
     Inbasket { mailbox: String, deleted: BTreeSet<u32> },
+    /// An Inbasket session of version 1, which holds the mailbox too.
+    OldInbasket { mailbox: String, seen: Seen },
+}
+
+/// The messages a version 1 Inbasket session sees, by position from 1: those
+/// in the mailbox at Logon, then what each MailCheck finds (`MakeMap` and
+/// `UpdateMap`).  One deleted keeps its position until the session ends.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Seen(Vec<Seat>);
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct Seat {
+    index: u32,
+    deleted: bool,
+}
+
+/// The position InvalidIndex names.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct NoSuchPosition(pub u16);
+
+impl Seen {
+    /// Add the messages that came after the last one seen.
+    pub fn update(&mut self, indices: impl IntoIterator<Item = u32>) {
+        let last = self.0.last().map_or(0, |s| s.index);
+        self.0.extend(indices.into_iter().filter(|&index| index > last).map(|index| Seat { index, deleted: false }));
+    }
+
+    /// The last position.
+    pub fn last(&self) -> u16 {
+        u16::try_from(self.0.len()).unwrap_or(u16::MAX)
+    }
+
+    /// The messages of a range as (position, mailbox index), less those
+    /// deleted (`OperateOnRange`): last 0 means the first alone, which must
+    /// then not be deleted.
+    pub fn range(&self, first: u16, last: u16) -> Result<Vec<(u16, u32)>, NoSuchPosition> {
+        let alone = last == 0;
+        let end = if alone { first } else { last };
+        if first == 0 || first > self.last() {
+            return Err(NoSuchPosition(first));
+        }
+        if end > self.last() {
+            return Err(NoSuchPosition(end));
+        }
+        let there: Vec<(u16, u32)> = (1..).zip(&self.0).filter(|(p, s)| (first..=end).contains(p) && !s.deleted).map(|(p, s)| (p, s.index)).collect();
+        if alone && there.is_empty() {
+            return Err(NoSuchPosition(first));
+        }
+        Ok(there)
+    }
+
+    /// Every message left, as `range` gives them.
+    pub fn all(&self) -> Vec<(u16, u32)> {
+        self.range(1, self.last()).unwrap_or_default()
+    }
+
+    pub fn delete(&mut self, first: u16, last: u16) {
+        for (p, s) in (1..).zip(&mut self.0) {
+            s.deleted |= (first..=last.max(first)).contains(&p);
+        }
+    }
+}
+
+/// Where a MailTransport 4 retrieval is with its message: each must be
+/// disposed of before the next (`MailTransportServerInternalImpl.IsLegal`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Step {
+    /// The next envelope may be asked for.
+    Ready,
+    /// The envelope was given: the content may be asked for once.
+    Envelope,
+    Content,
 }
 
 /// Seconds an Inbasket session may be idle, and what MailCheck tells an
@@ -41,7 +113,7 @@ impl Session {
         match self {
             Session::Post(_) => "Post",
             Session::Retrieve { .. } => "Retrieve",
-            Session::Inbasket { .. } => "Inbasket",
+            Session::Inbasket { .. } | Session::OldInbasket { .. } => "Inbasket",
         }
     }
 
@@ -51,7 +123,7 @@ impl Session {
         match self {
             Session::Post(_) => (Duration::from_secs(120), 100),
             Session::Retrieve { .. } => (Duration::from_secs(120), 6),
-            Session::Inbasket { .. } => (Duration::from_secs(u64::from(INBASKET_IDLE)), 40),
+            Session::Inbasket { .. } | Session::OldInbasket { .. } => (Duration::from_secs(u64::from(INBASKET_IDLE)), 40),
         }
     }
 
@@ -59,7 +131,7 @@ impl Session {
     fn holds(&self) -> Option<&str> {
         match self {
             Session::Post(_) => None,
-            Session::Retrieve { mailbox, .. } | Session::Inbasket { mailbox, .. } => Some(mailbox),
+            Session::Retrieve { mailbox, .. } | Session::Inbasket { mailbox, .. } | Session::OldInbasket { mailbox, .. } => Some(mailbox),
         }
     }
 }

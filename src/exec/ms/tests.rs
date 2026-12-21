@@ -120,7 +120,7 @@ fn a_service_stopped_in_its_own_time_waits_for_its_sessions() {
     srv.start_service(Service::Mail).ok();
     let open = |policy: &Arc<crate::mail::policy::Policy>| {
         let running = policy.begin(Op::Retrieval).unwrap();
-        srv.mail.sessions.open(crate::mail::sessions::Session::Retrieve { mailbox: "Smith:Drongo:Xerox".into(), held: None }, Name::new("Smith", "Drongo", "Xerox"), running).unwrap()
+        srv.mail.sessions.open(crate::mail::sessions::Session::Retrieve { mailbox: "Smith:Drongo:Xerox".into(), held: None, step: crate::mail::sessions::Step::Ready }, Name::new("Smith", "Drongo", "Xerox"), running).unwrap()
     };
     let token = open(&srv.mail.policy);
     let them = srv.clone();

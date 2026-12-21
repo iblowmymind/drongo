@@ -90,7 +90,8 @@ fn lafite_posts_with_mailtransport_4_and_reads_with_inbasket_1() {
     returned(call1(&s, 0, &ib, &w.done()));
     assert_eq!(returned(call1(&s, 3, &ib, &[0, 0])), [0, 0]);
     returned(call1(&s, 1, &ib, &[0, 1, 0, 1]));
-    assert_eq!(returned(call1(&s, 6, &ib, &[]))[..2], [0, 0]);
+    assert!(s.store.deliveries("John Smith:Dunnock:Xerox").unwrap().is_empty(), "deleted at once");
+    assert_eq!(returned(call1(&s, 6, &ib, &[]))[..2], [0, 1], "it keeps its position while the session lasts");
     assert_eq!(returned(call1(&s, 4, &ib, &[])), [0; 8], "Logoff gives back a cache verifier");
     assert!(matches!(call1(&s, 6, &ib, &[]), Outcome::Abort { error: 5, .. }), "the session is gone");
 }
@@ -144,4 +145,119 @@ fn version_4_server_poll_gives_one_willingness_from_version_5s() {
     assert_eq!(&b[..4], &[0, 1, 0, 1], "willingness 11 - 10, then one address");
     assert!(matches!(s.call_transport(3, 0, &[]), Outcome::Reject(Reject::NoSuchVersion { low: 4, high: 5 })));
     assert!(matches!(s.call_inbasket(3, 0, &[]), Outcome::Reject(Reject::NoSuchVersion { low: 1, high: 2 })));
+}
+
+/// `MailTransportServerInternalImpl` procedure 3, `IsLegal`: the message
+/// retrieved stays only for disposition 2, and each is disposed of before
+/// the next is asked for.
+#[test]
+fn a_message_retrieved_with_mailtransport_4_leaves_unless_it_is_to_be_kept() {
+    let s = service("retrieval4");
+    for subject in ["One", "Two"] {
+        returned(post4(&s, &["John Smith"], true, &lafite_note("John Smith:Dunnock:Xerox", subject, "Paint it.")));
+    }
+    let left = || s.store.deliveries("John Smith:Dunnock:Xerox").unwrap().iter().map(|d| d.index).collect::<Vec<_>>();
+    let mut w = Writer::default();
+    agent(&mut w, "John Smith", "secret");
+    Name::new("John Smith", "Dunnock", "Xerox").write(&mut w);
+    let session = returned(s.call_transport(4, 2, &w.done()));
+    let call = |procedure: u16, word: Option<u16>| {
+        let mut w = Writer::default();
+        w.bytes(&session);
+        word.into_iter().for_each(|x| {
+            w.word(x);
+        });
+        s.call_transport(4, procedure, &w.done())
+    };
+    let wrong = abort(transport::SESSION, &[1]);
+    assert_eq!((call(4, Some(1)), call(3, Some(0))), (abort(transport::SESSION, &[1]), abort(transport::SESSION, &[1])), "nothing is retrieved yet");
+    let first = returned(call(5, None));
+    assert_eq!(call(5, None), wrong, "the first is not disposed of");
+    assert!(matches!(call(4, Some(1)), Outcome::ReturnWithBulk { .. }));
+    assert_eq!(call(4, Some(1)), wrong, "its content is given once");
+    returned(call(3, Some(2)));
+    assert_eq!(returned(call(5, None)), first, "kept: the same one again");
+    returned(call(3, Some(0)));
+    assert_ne!(returned(call(5, None)), first);
+    assert_eq!(left(), [2], "taken: it left");
+    returned(call(3, Some(1)));
+    returned(call(6, None));
+    assert!(left().is_empty());
+    assert_eq!(call(5, None), abort(transport::SESSION, &[0]));
+}
+
+/// `InbasketOldServerImpl`: `CheckOut` at Logon, `MakeMap`, `UpdateMap` and
+/// `OperateOnRange`.
+#[test]
+fn an_inbasket_1_session_counts_positions_from_its_own_logon() {
+    let s = service("positions");
+    let post = |subject: &str| {
+        returned(post4(&s, &["John Smith"], true, &lafite_note("John Smith:Dunnock:Xerox", subject, "x")));
+    };
+    let words = |v: &[u16]| v.iter().fold(Writer::default(), |mut w, x| { w.word(*x); w }).done();
+    let bad = |i: u16| abort(inbasket1::INVALID_INDEX, &[i]);
+    ["One", "Two", "Three"].into_iter().for_each(post);
+    let ib = logon1(&s);
+    let mut again = Writer::default();
+    agent(&mut again, "John Smith", "secret");
+    Name::new("John Smith", "Dunnock", "Xerox").write(&mut again);
+    again.word(0).word(0).word(0).word(0).bool(true);
+    assert_eq!(s.call_inbasket(1, 5, &again.done()), abort(inbasket1::ACCESS, &[2]), "InbasketInUse");
+
+    for (range, wrong) in [([0, 1], 0), ([4, 4], 4), ([1, 4], 4)] {
+        assert_eq!(call1(&s, 1, &ib, &words(&range)), bad(wrong));
+    }
+    returned(call1(&s, 1, &ib, &words(&[1, 0])));
+    assert_eq!(call1(&s, 1, &ib, &words(&[1, 0])), bad(1), "one message, already deleted");
+    returned(call1(&s, 1, &ib, &words(&[1, 1])));
+    assert_eq!(returned(call1(&s, 3, &ib, &words(&[0]))), [0, 2], "the others keep their positions");
+
+    post("Four");
+    assert_eq!(call1(&s, 1, &ib, &words(&[4, 4])), bad(4), "not seen before MailCheck");
+    assert_eq!(returned(call1(&s, 6, &ib, &[]))[..2], [0, 4]);
+    returned(call1(&s, 0, &ib, &words(&[4, 4, 1])));
+    returned(call1(&s, 0, &ib, &words(&[4, 4, 0])));
+    assert_eq!(returned(call1(&s, 3, &ib, &words(&[1]))), [0, 4], "a known message is not new again");
+
+    returned(call1(&s, 4, &ib, &[]));
+    let ib = logon1(&s);
+    assert_eq!(returned(call1(&s, 3, &ib, &words(&[1]))), [0, 3], "the next session counts from 1 again");
+}
+
+#[test]
+fn an_inbasket_1_list_has_an_empty_item_for_an_attribute_the_message_lacks() {
+    let s = service("empties");
+    returned(post4(&s, &["John Smith"], true, &lafite_note("John Smith:Dunnock:Xerox", "a", "b")));
+    let ib = logon1(&s);
+    let mut w = Writer::default();
+    w.word(1).word(0).bool(false).bool(false).word(1).long(4999).word(1);
+    let Outcome::ReturnWithBulk { bulk, .. } = call1(&s, 2, &ib, &w.done()) else { panic!("List sends a stream") };
+    let mut expected = Writer::default();
+    expected.word(0).word(1).word(1).word(0).word(0).word(1).long(4999).word(0).word(1).word(0);
+    assert_eq!(bulk, expected.done());
+}
+
+#[test]
+fn an_inbasket_1_retrieve_may_ask_for_any_contents_type() {
+    let s = service("any");
+    returned(post4(&s, &["John Smith"], true, &lafite_note("John Smith:Dunnock:Xerox", "a", "b")));
+    let ib = logon1(&s);
+    let mut w = Writer::default();
+    w.word(1).long(u32::MAX).word(1);
+    assert!(matches!(call1(&s, 8, &ib, &w.done()), Outcome::ReturnWithBulk { .. }));
+}
+
+#[test]
+fn an_inbasket_1_mailpoll_tells_no_message_when_none_is_new() {
+    let s = service("poll1");
+    returned(post4(&s, &["John Smith"], true, &lafite_note("John Smith:Dunnock:Xerox", "a", "b")));
+    let poll = || {
+        let mut w = Writer::default();
+        agent(&mut w, "John Smith", "secret");
+        Name::new("John Smith", "Dunnock", "Xerox").write(&mut w);
+        returned(s.call_inbasket(1, 7, &w.done()))
+    };
+    assert_eq!(poll(), [0, 1, 0, 0, 0, 1, 0, 1]);
+    s.store.set_status("John Smith:Dunnock:Xerox", 1, None, true).unwrap();
+    assert_eq!(poll(), [0, 0, 0, 0, 0, 1, 0, 1]);
 }

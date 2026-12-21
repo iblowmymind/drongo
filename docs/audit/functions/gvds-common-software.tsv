@@ -1135,12 +1135,12 @@ InbasketServerImpl.ScanEncodedList	sds14,sds12~	fixed	src/xns/mail.rs; range and
 InbasketServerImpl.HereIsAttribute	sds14,sds12~	fixed	src/xns/mail.rs; range and index errors, anchor, new until changed; MailPoll/GetSize check credentials on purpose
 InbasketServerImpl.ExportInbasket	sds14,sds12~	fixed	src/xns/mail.rs; range and index errors, anchor, new until changed; MailPoll/GetSize check credentials on purpose
 InbasketServerImpl.StartTrap	sds14,sds12~	fixed	src/xns/mail.rs; range and index errors, anchor, new until changed; MailPoll/GetSize check credentials on purpose
-MailServerDispatcherImpl.MailServerDispatcherImpl	sds14,sds12~	todo	module read: exports MailTransport 4-5 and Inbasket 1-2 (see Mail Service)
-MailServerDispatcherImpl.InitProtocols	sds14,sds12~	todo	module read: exports MailTransport 4-5 and Inbasket 1-2 (see Mail Service)
-MailServerDispatcherImpl.RegisterProtocolExporter	sds14,sds12~	todo	module read: exports MailTransport 4-5 and Inbasket 1-2 (see Mail Service)
-MailServerDispatcherImpl.NewSession	sds14,sds12~	todo	module read: exports MailTransport 4-5 and Inbasket 1-2 (see Mail Service)
-MailServerDispatcherImpl.Enter	sds14,sds12~	todo	module read: exports MailTransport 4-5 and Inbasket 1-2 (see Mail Service)
-MailServerDispatcherImpl.ExportProgram	sds14	todo	module read: exports MailTransport 4-5 and Inbasket 1-2 (see Mail Service)
+MailServerDispatcherImpl.MailServerDispatcherImpl	sds14,sds12~	glue	Courier export and start-up order
+MailServerDispatcherImpl.InitProtocols	sds14,sds12~	glue	Courier export and start-up order
+MailServerDispatcherImpl.RegisterProtocolExporter	sds14,sds12~	glue	Courier export and start-up order
+MailServerDispatcherImpl.NewSession	sds14,sds12~	match	credentials checked, session table full is ServiceError
+MailServerDispatcherImpl.Enter	sds14,sds12~	differs	a session is known by its token; SDS checks a strong verifier again on each call
+MailServerDispatcherImpl.ExportProgram	sds14	glue	Courier export and start-up order
 MailTransportServerImpl.MailTransportServerImpl	sds14,sds12~	match	src/xns/mail.rs transport and its tests
 MailTransportServerImpl.Dispatcher	sds14,sds12~	match	src/xns/mail.rs transport and its tests
 MailTransportServerImpl.cleanup	sds14,sds12~	match	src/xns/mail.rs transport and its tests
@@ -1227,111 +1227,111 @@ MSInterserverCourierImpl.DescribeQueryUpArgs	sds14,sds12~	match	descriptions of 
 MSInterserverCourierImpl.DescribeForwardArgs	sds14,sds12~	match	descriptions of program 126 arguments and results
 MSInterserverCourierImpl.DescribeSLInfo	sds14,sds12~	match	descriptions of program 126 arguments and results
 MSInterserverCourierImpl.DescribeRemoteCreateArgs	sds14,sds12~	match	descriptions of program 126 arguments and results
-InbasketOldCourierImpl.InbasketOldCourierImpl	sds14,sds12	todo	module checked: Inbasket 1 layouts, List stream
-InbasketOldCourierImpl.GetError	sds14	todo	module checked: Inbasket 1 layouts, List stream
-InbasketOldCourierImpl.LookupProcedure	sds14	todo	module checked: Inbasket 1 layouts, List stream
-InbasketOldCourierImpl.SerializeListStream	sds14,sds12~	todo	module checked: Inbasket 1 layouts, List stream
-InbasketOldCourierImpl.SerializeListElement	sds14,sds12~	todo	module checked: Inbasket 1 layouts, List stream
-InbasketOldCourierImpl.DescribeArguments	sds14	todo	module checked: Inbasket 1 layouts, List stream
-InbasketOldCourierImpl.DescribeEncodedTypeArray	sds14	todo	module checked: Inbasket 1 layouts, List stream
-InbasketOldCourierImpl.DescribeResults	sds14	todo	module checked: Inbasket 1 layouts, List stream
-InbasketOldCourierImpl.DescribeNameList	sds14,sds12~	todo	module checked: Inbasket 1 layouts, List stream
-InbasketOldCourierImpl.DescribeNameArray	sds14	todo	module checked: Inbasket 1 layouts, List stream
-InbasketOldCourierImpl.DescribeEncodedList	sds14,sds12~	todo	module checked: Inbasket 1 layouts, List stream
-InbasketOldCourierImpl.DescribeEncodedAttribute	sds14	todo	module checked: Inbasket 1 layouts, List stream
-InbasketOldCourierImpl.DescribeWords	sds14,sds12~	todo	module checked: Inbasket 1 layouts, List stream
-InbasketOldCourierImpl.DescribeOneWord	sds14,sds12~	todo	module checked: Inbasket 1 layouts, List stream
-InbasketOldCourierImpl.DescribePostmark	sds14,sds12~	todo	module checked: Inbasket 1 layouts, List stream
-InbasketOldCourierImpl.DescribeOldInbasketState	sds14,sds12~	todo	module checked: Inbasket 1 layouts, List stream
-InbasketOldCourierImpl.DescribeUndeliverables	sds14,sds12~	todo	module checked: Inbasket 1 layouts, List stream
-InbasketOldCourierImpl.DescribeUndeliveredName	sds14	todo	module checked: Inbasket 1 layouts, List stream
-InbasketOldCourierImpl.DescribeListElement	sds14,sds12~	todo	module checked: Inbasket 1 layouts, List stream
-InbasketOldCourierImpl.DescribeListHeader	sds14,sds12~	todo	module checked: Inbasket 1 layouts, List stream
-InbasketOldCourierImpl.DescribeSink	sds14,sds12~	todo	module checked: Inbasket 1 layouts, List stream
-InbasketOldCourierImpl.DescribeTypeMismatch	sds14,sds12~	todo	module checked: Inbasket 1 layouts, List stream
-InbasketOldServerImpl.InbasketOldServerImpl	sds14,sds12~	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.Dispatcher	sds14,sds12~	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.BeginOperation	sds14	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.ChangeStatus	sds14,sds12~	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.ChangeIt	sds14,sds12~	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.ConvertToOldStatus	sds14,sds12	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.DecodeContentsType	sds14	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.Delete	sds14	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.DeleteIt	sds14,sds12~	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.DescribeNameList	sds14,sds12~	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.DescribeNameArray	sds14	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.DeserializeLongCardinal	sds14,sds12~	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.DoInbasketOp	sds14	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.CleanUp	sds14,sds12~	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.Enter	sds14,sds12~	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.EncodeMsgStatus	sds14,sds12~	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.Error	sds14	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.IsInvisibleStatusSet	sds14,sds12~	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.IsReceivedStatusSet	sds14,sds12~	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.List	sds14,sds12~	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.ListOneMsg	sds14	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.Cleanup	sds14,sds12~	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.ListToStream	sds14,sds12~	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.XStreamCallBack	sds14,sds12~	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.Cleanup#2	sds14,sds12~	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.Start	sds14,sds12~	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.Locate	sds14,sds12~	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.LocateIt	sds14,sds12~	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.Logon	sds14	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.CheckAccessToMailbox	sds14	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.MailCheck	sds14	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.MaybeGetBulkDataHandle	sds14	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.NewSession	sds14,sds12~	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.OperateOnRange	sds14	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.BinarySearch	sds14	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.Poll	sds14	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.ReadPostedTime	sds14,sds12~	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.LookForPostmark	sds14,sds12~	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.Retrieve	sds14	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.OperateCallBack	sds14,sds12~	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.Cleanup#3	sds14,sds12~	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.CleanupLocals	sds14,sds12~	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.XStreamCallBack#2	sds14,sds12~	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.Cleanup#4	sds14,sds12~	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.ScanEncodedList	sds14,sds12~	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.HereIsAttribute	sds14	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.SetCurrentData	sds14,sds12~	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.SetInvisibleStatus	sds14,sds12~	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.SetReceivedStatus	sds14,sds12~	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.UpdateMap	sds14	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.MakeMapEnumProc	sds14	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.NextEntryPtr	sds14	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-InbasketOldServerImpl.EndSession	sds14	todo	module checked: Inbasket 1 served (src/xns/mail/old.rs)
-MailErrorsForBCImpl.MailErrorsForBCImpl	sds14,sds12	todo	module read: new-to-old error and reason mapping for MailTransport 4 and Inbasket 1 (old.rs keeps version 5's numbers, as GetErrorInfo)
-MailTransportServerInternalImpl.MailTransportServerInternalImpl	sds14	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.BCDispatch	sds14,sds12~	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.cleanup	sds14,sds12~	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.OldError	sds14	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.cleanup#2	sds14,sds12~	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.doPost	sds14	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.cleanup#3	sds14,sds12~	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.postAttrs	sds14,sds12~	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.cleanup#4	sds14,sds12~	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.postNote	sds14,sds12~	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.cleanup#5	sds14,sds12~	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.CopyStream	sds14	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.postNSFile	sds14,sds12~	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.doRetrieve	sds14,sds12~	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.cleanup#6	sds14,sds12~	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.getSource	sds14	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.Enter	sds14,sds12~	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.EndSession	sds14,sds12~	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.FreeUndeliverables	sds14	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.SaveEnv	sds14	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.CopyValue	sds14	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.IsNote	sds14,sds12	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.IsLegal	sds14,sds12~	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.NewVerifier	sds14,sds12~	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.SavePostArgs	sds14,sds12~	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.MapList	sds14	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.MapNewToOldReason	sds14	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.IncStats	sds14	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
-MailTransportServerInternalImpl.StartTrap	sds14	todo	module read: internal plumbing of MailTransportServerImpl (no own wire behaviour)
+InbasketOldCourierImpl.InbasketOldCourierImpl	sds14,sds12	match	Inbasket 1's arguments, results and errors (old.rs)
+InbasketOldCourierImpl.GetError	sds14	match	Inbasket 1's arguments, results and errors (old.rs)
+InbasketOldCourierImpl.LookupProcedure	sds14	match	Inbasket 1's arguments, results and errors (old.rs)
+InbasketOldCourierImpl.SerializeListStream	sds14,sds12~	match	Inbasket 1's arguments, results and errors (old.rs)
+InbasketOldCourierImpl.SerializeListElement	sds14,sds12~	match	Inbasket 1's arguments, results and errors (old.rs)
+InbasketOldCourierImpl.DescribeArguments	sds14	match	Inbasket 1's arguments, results and errors (old.rs)
+InbasketOldCourierImpl.DescribeEncodedTypeArray	sds14	match	Inbasket 1's arguments, results and errors (old.rs)
+InbasketOldCourierImpl.DescribeResults	sds14	match	Inbasket 1's arguments, results and errors (old.rs)
+InbasketOldCourierImpl.DescribeNameList	sds14,sds12~	match	Inbasket 1's arguments, results and errors (old.rs)
+InbasketOldCourierImpl.DescribeNameArray	sds14	match	Inbasket 1's arguments, results and errors (old.rs)
+InbasketOldCourierImpl.DescribeEncodedList	sds14,sds12~	match	Inbasket 1's arguments, results and errors (old.rs)
+InbasketOldCourierImpl.DescribeEncodedAttribute	sds14	match	Inbasket 1's arguments, results and errors (old.rs)
+InbasketOldCourierImpl.DescribeWords	sds14,sds12~	match	Inbasket 1's arguments, results and errors (old.rs)
+InbasketOldCourierImpl.DescribeOneWord	sds14,sds12~	match	Inbasket 1's arguments, results and errors (old.rs)
+InbasketOldCourierImpl.DescribePostmark	sds14,sds12~	match	Inbasket 1's arguments, results and errors (old.rs)
+InbasketOldCourierImpl.DescribeOldInbasketState	sds14,sds12~	match	Inbasket 1's arguments, results and errors (old.rs)
+InbasketOldCourierImpl.DescribeUndeliverables	sds14,sds12~	match	Inbasket 1's arguments, results and errors (old.rs)
+InbasketOldCourierImpl.DescribeUndeliveredName	sds14	match	Inbasket 1's arguments, results and errors (old.rs)
+InbasketOldCourierImpl.DescribeListElement	sds14,sds12~	match	Inbasket 1's arguments, results and errors (old.rs)
+InbasketOldCourierImpl.DescribeListHeader	sds14,sds12~	match	Inbasket 1's arguments, results and errors (old.rs)
+InbasketOldCourierImpl.DescribeSink	sds14,sds12~	match	Inbasket 1's arguments, results and errors (old.rs)
+InbasketOldCourierImpl.DescribeTypeMismatch	sds14,sds12~	match	Inbasket 1's arguments, results and errors (old.rs)
+InbasketOldServerImpl.InbasketOldServerImpl	sds14,sds12~	match	Inbasket 1 as SDS (src/xns/mail/old.rs)
+InbasketOldServerImpl.Dispatcher	sds14,sds12~	match	Inbasket 1 as SDS (src/xns/mail/old.rs)
+InbasketOldServerImpl.BeginOperation	sds14	match	Inbasket 1 as SDS (src/xns/mail/old.rs)
+InbasketOldServerImpl.ChangeStatus	sds14,sds12~	fixed	Inbasket 1 sessions count positions, hold the mailbox, any contents type, empty items (old.rs tests)
+InbasketOldServerImpl.ChangeIt	sds14,sds12~	fixed	Inbasket 1 sessions count positions, hold the mailbox, any contents type, empty items (old.rs tests)
+InbasketOldServerImpl.ConvertToOldStatus	sds14,sds12	match	Inbasket 1 as SDS (src/xns/mail/old.rs)
+InbasketOldServerImpl.DecodeContentsType	sds14	fixed	Inbasket 1 sessions count positions, hold the mailbox, any contents type, empty items (old.rs tests)
+InbasketOldServerImpl.Delete	sds14	fixed	Inbasket 1 sessions count positions, hold the mailbox, any contents type, empty items (old.rs tests)
+InbasketOldServerImpl.DeleteIt	sds14,sds12~	fixed	Inbasket 1 sessions count positions, hold the mailbox, any contents type, empty items (old.rs tests)
+InbasketOldServerImpl.DescribeNameList	sds14,sds12~	match	Inbasket 1 as SDS (src/xns/mail/old.rs)
+InbasketOldServerImpl.DescribeNameArray	sds14	match	Inbasket 1 as SDS (src/xns/mail/old.rs)
+InbasketOldServerImpl.DeserializeLongCardinal	sds14,sds12~	match	Inbasket 1 as SDS (src/xns/mail/old.rs)
+InbasketOldServerImpl.DoInbasketOp	sds14	match	Inbasket 1 as SDS (src/xns/mail/old.rs)
+InbasketOldServerImpl.CleanUp	sds14,sds12~	match	Inbasket 1 as SDS (src/xns/mail/old.rs)
+InbasketOldServerImpl.Enter	sds14,sds12~	match	Inbasket 1 as SDS (src/xns/mail/old.rs)
+InbasketOldServerImpl.EncodeMsgStatus	sds14,sds12~	match	Inbasket 1 as SDS (src/xns/mail/old.rs)
+InbasketOldServerImpl.Error	sds14	match	Inbasket 1 as SDS (src/xns/mail/old.rs)
+InbasketOldServerImpl.IsInvisibleStatusSet	sds14,sds12~	fixed	Inbasket 1 sessions count positions, hold the mailbox, any contents type, empty items (old.rs tests)
+InbasketOldServerImpl.IsReceivedStatusSet	sds14,sds12~	match	Inbasket 1 as SDS (src/xns/mail/old.rs)
+InbasketOldServerImpl.List	sds14,sds12~	fixed	Inbasket 1 sessions count positions, hold the mailbox, any contents type, empty items (old.rs tests)
+InbasketOldServerImpl.ListOneMsg	sds14	fixed	Inbasket 1 sessions count positions, hold the mailbox, any contents type, empty items (old.rs tests)
+InbasketOldServerImpl.Cleanup	sds14,sds12~	match	Inbasket 1 as SDS (src/xns/mail/old.rs)
+InbasketOldServerImpl.ListToStream	sds14,sds12~	match	Inbasket 1 as SDS (src/xns/mail/old.rs)
+InbasketOldServerImpl.XStreamCallBack	sds14,sds12~	match	Inbasket 1 as SDS (src/xns/mail/old.rs)
+InbasketOldServerImpl.Cleanup#2	sds14,sds12~	match	Inbasket 1 as SDS (src/xns/mail/old.rs)
+InbasketOldServerImpl.Start	sds14,sds12~	match	Inbasket 1 as SDS (src/xns/mail/old.rs)
+InbasketOldServerImpl.Locate	sds14,sds12~	match	Inbasket 1 as SDS (src/xns/mail/old.rs)
+InbasketOldServerImpl.LocateIt	sds14,sds12~	match	Inbasket 1 as SDS (src/xns/mail/old.rs)
+InbasketOldServerImpl.Logon	sds14	fixed	Inbasket 1 sessions count positions, hold the mailbox, any contents type, empty items (old.rs tests)
+InbasketOldServerImpl.CheckAccessToMailbox	sds14	fixed	Inbasket 1 sessions count positions, hold the mailbox, any contents type, empty items (old.rs tests)
+InbasketOldServerImpl.MailCheck	sds14	fixed	Inbasket 1 sessions count positions, hold the mailbox, any contents type, empty items (old.rs tests)
+InbasketOldServerImpl.MaybeGetBulkDataHandle	sds14	match	Inbasket 1 as SDS (src/xns/mail/old.rs)
+InbasketOldServerImpl.NewSession	sds14,sds12~	match	Inbasket 1 as SDS (src/xns/mail/old.rs)
+InbasketOldServerImpl.OperateOnRange	sds14	fixed	Inbasket 1 sessions count positions, hold the mailbox, any contents type, empty items (old.rs tests)
+InbasketOldServerImpl.BinarySearch	sds14	fixed	Inbasket 1 sessions count positions, hold the mailbox, any contents type, empty items (old.rs tests)
+InbasketOldServerImpl.Poll	sds14	fixed	Inbasket 1 sessions count positions, hold the mailbox, any contents type, empty items (old.rs tests)
+InbasketOldServerImpl.ReadPostedTime	sds14,sds12~	match	Inbasket 1 as SDS (src/xns/mail/old.rs)
+InbasketOldServerImpl.LookForPostmark	sds14,sds12~	match	Inbasket 1 as SDS (src/xns/mail/old.rs)
+InbasketOldServerImpl.Retrieve	sds14	fixed	Inbasket 1 sessions count positions, hold the mailbox, any contents type, empty items (old.rs tests)
+InbasketOldServerImpl.OperateCallBack	sds14,sds12~	match	Inbasket 1 as SDS (src/xns/mail/old.rs)
+InbasketOldServerImpl.Cleanup#3	sds14,sds12~	match	Inbasket 1 as SDS (src/xns/mail/old.rs)
+InbasketOldServerImpl.CleanupLocals	sds14,sds12~	match	Inbasket 1 as SDS (src/xns/mail/old.rs)
+InbasketOldServerImpl.XStreamCallBack#2	sds14,sds12~	match	Inbasket 1 as SDS (src/xns/mail/old.rs)
+InbasketOldServerImpl.Cleanup#4	sds14,sds12~	match	Inbasket 1 as SDS (src/xns/mail/old.rs)
+InbasketOldServerImpl.ScanEncodedList	sds14,sds12~	fixed	Inbasket 1 sessions count positions, hold the mailbox, any contents type, empty items (old.rs tests)
+InbasketOldServerImpl.HereIsAttribute	sds14	fixed	Inbasket 1 sessions count positions, hold the mailbox, any contents type, empty items (old.rs tests)
+InbasketOldServerImpl.SetCurrentData	sds14,sds12~	fixed	Inbasket 1 sessions count positions, hold the mailbox, any contents type, empty items (old.rs tests)
+InbasketOldServerImpl.SetInvisibleStatus	sds14,sds12~	fixed	Inbasket 1 sessions count positions, hold the mailbox, any contents type, empty items (old.rs tests)
+InbasketOldServerImpl.SetReceivedStatus	sds14,sds12~	fixed	Inbasket 1 sessions count positions, hold the mailbox, any contents type, empty items (old.rs tests)
+InbasketOldServerImpl.UpdateMap	sds14	fixed	Inbasket 1 sessions count positions, hold the mailbox, any contents type, empty items (old.rs tests)
+InbasketOldServerImpl.MakeMapEnumProc	sds14	fixed	Inbasket 1 sessions count positions, hold the mailbox, any contents type, empty items (old.rs tests)
+InbasketOldServerImpl.NextEntryPtr	sds14	fixed	Inbasket 1 sessions count positions, hold the mailbox, any contents type, empty items (old.rs tests)
+InbasketOldServerImpl.EndSession	sds14	match	Inbasket 1 as SDS (src/xns/mail/old.rs)
+MailErrorsForBCImpl.MailErrorsForBCImpl	sds14,sds12	match	error map of the older versions
+MailTransportServerInternalImpl.MailTransportServerInternalImpl	sds14	match	MailTransport 4 as SDS (src/xns/mail/old.rs)
+MailTransportServerInternalImpl.BCDispatch	sds14,sds12~	fixed	a retrieved message leaves unless kept, envelope and content in turn
+MailTransportServerInternalImpl.cleanup	sds14,sds12~	match	MailTransport 4 as SDS (src/xns/mail/old.rs)
+MailTransportServerInternalImpl.OldError	sds14	match	MailTransport 4 as SDS (src/xns/mail/old.rs)
+MailTransportServerInternalImpl.cleanup#2	sds14,sds12~	match	MailTransport 4 as SDS (src/xns/mail/old.rs)
+MailTransportServerInternalImpl.doPost	sds14	match	MailTransport 4 as SDS (src/xns/mail/old.rs)
+MailTransportServerInternalImpl.cleanup#3	sds14,sds12~	match	MailTransport 4 as SDS (src/xns/mail/old.rs)
+MailTransportServerInternalImpl.postAttrs	sds14,sds12~	match	MailTransport 4 as SDS (src/xns/mail/old.rs)
+MailTransportServerInternalImpl.cleanup#4	sds14,sds12~	match	MailTransport 4 as SDS (src/xns/mail/old.rs)
+MailTransportServerInternalImpl.postNote	sds14,sds12~	match	MailTransport 4 as SDS (src/xns/mail/old.rs)
+MailTransportServerInternalImpl.cleanup#5	sds14,sds12~	match	MailTransport 4 as SDS (src/xns/mail/old.rs)
+MailTransportServerInternalImpl.CopyStream	sds14	match	MailTransport 4 as SDS (src/xns/mail/old.rs)
+MailTransportServerInternalImpl.postNSFile	sds14,sds12~	match	MailTransport 4 as SDS (src/xns/mail/old.rs)
+MailTransportServerInternalImpl.doRetrieve	sds14,sds12~	differs	other contents types are passed on as they are, SDS answers OtherError malformed
+MailTransportServerInternalImpl.cleanup#6	sds14,sds12~	match	MailTransport 4 as SDS (src/xns/mail/old.rs)
+MailTransportServerInternalImpl.getSource	sds14	differs	other contents types are passed on as they are, SDS answers OtherError malformed
+MailTransportServerInternalImpl.Enter	sds14,sds12~	match	MailTransport 4 as SDS (src/xns/mail/old.rs)
+MailTransportServerInternalImpl.EndSession	sds14,sds12~	fixed	a retrieved message leaves unless kept, envelope and content in turn
+MailTransportServerInternalImpl.FreeUndeliverables	sds14	match	MailTransport 4 as SDS (src/xns/mail/old.rs)
+MailTransportServerInternalImpl.SaveEnv	sds14	match	MailTransport 4 as SDS (src/xns/mail/old.rs)
+MailTransportServerInternalImpl.CopyValue	sds14	match	MailTransport 4 as SDS (src/xns/mail/old.rs)
+MailTransportServerInternalImpl.IsNote	sds14,sds12	match	MailTransport 4 as SDS (src/xns/mail/old.rs)
+MailTransportServerInternalImpl.IsLegal	sds14,sds12~	fixed	a retrieved message leaves unless kept, envelope and content in turn
+MailTransportServerInternalImpl.NewVerifier	sds14,sds12~	match	MailTransport 4 as SDS (src/xns/mail/old.rs)
+MailTransportServerInternalImpl.SavePostArgs	sds14,sds12~	match	MailTransport 4 as SDS (src/xns/mail/old.rs)
+MailTransportServerInternalImpl.MapList	sds14	match	MailTransport 4 as SDS (src/xns/mail/old.rs)
+MailTransportServerInternalImpl.MapNewToOldReason	sds14	match	MailTransport 4 as SDS (src/xns/mail/old.rs)
+MailTransportServerInternalImpl.IncStats	sds14	match	MailTransport 4 as SDS (src/xns/mail/old.rs)
+MailTransportServerInternalImpl.StartTrap	sds14	match	MailTransport 4 as SDS (src/xns/mail/old.rs)
 MSFormatConversionImplA.MSFormatConversionImplA	sds14,sds12~	glue	allocation, clean-up and copying of Mesa records
 MSFormatConversionImplA.AddGWPostmark	sds14	differs	the X.400 gateway's second postmark; Drongo has no X.400 gateway
 MSFormatConversionImplA.ClearAttributes	sds14,sds12~	glue	allocation, clean-up and copying of Mesa records
@@ -1530,70 +1530,70 @@ MSInterserverBCImpl.CopyData	sds14	match	src/xns/mail/interserver.rs forward2, f
 MSInterserverBCImpl.IsNote	sds14,sds12~	glue	no caller in the object
 MSInterserverBCImpl.IsNSFile	sds14	glue	no caller in the object
 MSInterserverBCImpl.StartTrap	sds14	glue	module start and clean-up
-MTBCImpl.MTBCImpl	sds14,sds12~	todo	module checked: MailTransport 4 served (src/xns/mail/old.rs)
-MTBCImpl.DescribeArguments	sds14	todo	module checked: MailTransport 4 served (src/xns/mail/old.rs)
-MTBCImpl.DescribeNameArray	sds14	todo	module checked: MailTransport 4 served (src/xns/mail/old.rs)
-MTBCImpl.DescribeResults	sds14	todo	module checked: MailTransport 4 served (src/xns/mail/old.rs)
-MTBCImpl.DescribeProtocolSession	sds14,sds12~	todo	module checked: MailTransport 4 served (src/xns/mail/old.rs)
-MTBCImpl.DescribeEncodedList	sds14,sds12~	todo	module checked: MailTransport 4 served (src/xns/mail/old.rs)
-MTBCImpl.DescribeEncodedAttribute	sds14	todo	module checked: MailTransport 4 served (src/xns/mail/old.rs)
-MTBCImpl.DescribeWords	sds14,sds12~	todo	module checked: MailTransport 4 served (src/xns/mail/old.rs)
-MTBCImpl.GetErrorInfo	sds14	todo	module checked: MailTransport 4 served (src/xns/mail/old.rs)
-MTBCImpl.DescribeUndeliverables	sds14,sds12~	todo	module checked: MailTransport 4 served (src/xns/mail/old.rs)
-MTBCImpl.DescribeUndeliveredName	sds14	todo	module checked: MailTransport 4 served (src/xns/mail/old.rs)
-MTBCImpl.DescribeSource	sds14,sds12~	todo	module checked: MailTransport 4 served (src/xns/mail/old.rs)
-MTBCImpl.DescribeSink	sds14,sds12~	todo	module checked: MailTransport 4 served (src/xns/mail/old.rs)
-MTBCImpl.DescribeOneWord	sds14,sds12~	todo	module checked: MailTransport 4 served (src/xns/mail/old.rs)
-MTBCImpl.ConvertToNewArgs	sds14	todo	module checked: MailTransport 4 served (src/xns/mail/old.rs)
-MTBCImpl.ConvertToNewContentType	sds14,sds12~	todo	module checked: MailTransport 4 served (src/xns/mail/old.rs)
-MTBCImpl.MapToBPTypeSeq	sds14	todo	module checked: MailTransport 4 served (src/xns/mail/old.rs)
-MTBCImpl.CopyVerifier	sds14	todo	module checked: MailTransport 4 served (src/xns/mail/old.rs)
-MTBCImpl.FreeNewArgs	sds14,sds12~	todo	module checked: MailTransport 4 served (src/xns/mail/old.rs)
-MTBCImpl.FreePostArgs	sds14,sds12~	todo	module checked: MailTransport 4 served (src/xns/mail/old.rs)
-MTBCImpl.ConvertToOldRes	sds14	todo	module checked: MailTransport 4 served (src/xns/mail/old.rs)
-MTBCImpl.CopyNSAddress	sds14	todo	module checked: MailTransport 4 served (src/xns/mail/old.rs)
-MTBCImpl.CopyUndeliverables	sds14	todo	module checked: MailTransport 4 served (src/xns/mail/old.rs)
-MailStreamImpl.MailStreamImpl	sds14,sds12~	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.ConvertToRecipientsList	sds14	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.ConvertToRNameList	sds14	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.DeleteProc	sds14,sds12~	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.DescribeLongCardinal	sds14,sds12~	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.DeserializeBoolean	sds14,sds12~	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.DeserializeLongCardinal	sds14,sds12~	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.DestroySerializer	sds14,sds12~	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.EatAttributes	sds14,sds12~	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.EmptyAttributes	sds14,sds12~	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.EncodeAttribute	sds14	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.DescribeQNameList	sds14,sds12~	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.DescribeNameArray	sds14	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.EncodeAttributeList	sds14	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.EncodeAttributeType	sds14,sds12~	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.FreeNewAttributes	sds14	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.FreeUniqueMessageID	sds14,sds12~	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.InvalidNamesToUndeliverables	sds14	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.MakeSerializer	sds14,sds12~	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.MapNewToOldReason	sds14,sds12~	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.ModifiedGetProc	sds14,sds12~	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.ModifiedPutProc	sds14,sds12~	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.ModifiedSendNowProc	sds14,sds12~	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.OldAttributesRecordToNew	sds14	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.MakeUniqueMessageID	sds14,sds12~	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.OldGetProc	sds14,sds12~	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.OldMakeSerializer	sds14,sds12~	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.OldPutProc	sds14	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.OldSendNowProc	sds14	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.OldToNewAttributes	sds14	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.Retrieve	sds14	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.FreeAllocatedStorage	sds14	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.BodyProc	sds14	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.Send	sds14	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.AttributesProc	sds14,sds12~	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.BodyProc#2	sds14	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.FreeAllocatedStorage#2	sds14	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.SendFilingAttributes	sds14,sds12~	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.SerializeBoolean	sds14	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.SerializeLongCardinal	sds14,sds12~	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
-MailStreamImpl.Init	sds14,sds12~	todo	module read: message serializers, old/new attribute and reason conversion (MapNewToOldReason, used by old.rs)
+MTBCImpl.MTBCImpl	sds14,sds12~	match	MailTransport 4 answered from 5: poll willingness, error map, reasons
+MTBCImpl.DescribeArguments	sds14	match	MailTransport 4 answered from 5: poll willingness, error map, reasons
+MTBCImpl.DescribeNameArray	sds14	match	MailTransport 4 answered from 5: poll willingness, error map, reasons
+MTBCImpl.DescribeResults	sds14	match	MailTransport 4 answered from 5: poll willingness, error map, reasons
+MTBCImpl.DescribeProtocolSession	sds14,sds12~	match	MailTransport 4 answered from 5: poll willingness, error map, reasons
+MTBCImpl.DescribeEncodedList	sds14,sds12~	match	MailTransport 4 answered from 5: poll willingness, error map, reasons
+MTBCImpl.DescribeEncodedAttribute	sds14	match	MailTransport 4 answered from 5: poll willingness, error map, reasons
+MTBCImpl.DescribeWords	sds14,sds12~	match	MailTransport 4 answered from 5: poll willingness, error map, reasons
+MTBCImpl.GetErrorInfo	sds14	match	MailTransport 4 answered from 5: poll willingness, error map, reasons
+MTBCImpl.DescribeUndeliverables	sds14,sds12~	match	MailTransport 4 answered from 5: poll willingness, error map, reasons
+MTBCImpl.DescribeUndeliveredName	sds14	match	MailTransport 4 answered from 5: poll willingness, error map, reasons
+MTBCImpl.DescribeSource	sds14,sds12~	match	MailTransport 4 answered from 5: poll willingness, error map, reasons
+MTBCImpl.DescribeSink	sds14,sds12~	match	MailTransport 4 answered from 5: poll willingness, error map, reasons
+MTBCImpl.DescribeOneWord	sds14,sds12~	match	MailTransport 4 answered from 5: poll willingness, error map, reasons
+MTBCImpl.ConvertToNewArgs	sds14	match	MailTransport 4 answered from 5: poll willingness, error map, reasons
+MTBCImpl.ConvertToNewContentType	sds14,sds12~	match	MailTransport 4 answered from 5: poll willingness, error map, reasons
+MTBCImpl.MapToBPTypeSeq	sds14	match	MailTransport 4 answered from 5: poll willingness, error map, reasons
+MTBCImpl.CopyVerifier	sds14	match	MailTransport 4 answered from 5: poll willingness, error map, reasons
+MTBCImpl.FreeNewArgs	sds14,sds12~	match	MailTransport 4 answered from 5: poll willingness, error map, reasons
+MTBCImpl.FreePostArgs	sds14,sds12~	match	MailTransport 4 answered from 5: poll willingness, error map, reasons
+MTBCImpl.ConvertToOldRes	sds14	match	MailTransport 4 answered from 5: poll willingness, error map, reasons
+MTBCImpl.CopyNSAddress	sds14	match	MailTransport 4 answered from 5: poll willingness, error map, reasons
+MTBCImpl.CopyUndeliverables	sds14	match	MailTransport 4 answered from 5: poll willingness, error map, reasons
+MailStreamImpl.MailStreamImpl	sds14,sds12~	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
+MailStreamImpl.ConvertToRecipientsList	sds14	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
+MailStreamImpl.ConvertToRNameList	sds14	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
+MailStreamImpl.DeleteProc	sds14,sds12~	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
+MailStreamImpl.DescribeLongCardinal	sds14,sds12~	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
+MailStreamImpl.DeserializeBoolean	sds14,sds12~	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
+MailStreamImpl.DeserializeLongCardinal	sds14,sds12~	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
+MailStreamImpl.DestroySerializer	sds14,sds12~	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
+MailStreamImpl.EatAttributes	sds14,sds12~	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
+MailStreamImpl.EmptyAttributes	sds14,sds12~	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
+MailStreamImpl.EncodeAttribute	sds14	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
+MailStreamImpl.DescribeQNameList	sds14,sds12~	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
+MailStreamImpl.DescribeNameArray	sds14	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
+MailStreamImpl.EncodeAttributeList	sds14	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
+MailStreamImpl.EncodeAttributeType	sds14,sds12~	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
+MailStreamImpl.FreeNewAttributes	sds14	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
+MailStreamImpl.FreeUniqueMessageID	sds14,sds12~	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
+MailStreamImpl.InvalidNamesToUndeliverables	sds14	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
+MailStreamImpl.MakeSerializer	sds14,sds12~	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
+MailStreamImpl.MapNewToOldReason	sds14,sds12~	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
+MailStreamImpl.ModifiedGetProc	sds14,sds12~	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
+MailStreamImpl.ModifiedPutProc	sds14,sds12~	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
+MailStreamImpl.ModifiedSendNowProc	sds14,sds12~	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
+MailStreamImpl.OldAttributesRecordToNew	sds14	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
+MailStreamImpl.MakeUniqueMessageID	sds14,sds12~	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
+MailStreamImpl.OldGetProc	sds14,sds12~	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
+MailStreamImpl.OldMakeSerializer	sds14,sds12~	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
+MailStreamImpl.OldPutProc	sds14	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
+MailStreamImpl.OldSendNowProc	sds14	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
+MailStreamImpl.OldToNewAttributes	sds14	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
+MailStreamImpl.Retrieve	sds14	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
+MailStreamImpl.FreeAllocatedStorage	sds14	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
+MailStreamImpl.BodyProc	sds14	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
+MailStreamImpl.Send	sds14	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
+MailStreamImpl.AttributesProc	sds14,sds12~	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
+MailStreamImpl.BodyProc#2	sds14	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
+MailStreamImpl.FreeAllocatedStorage#2	sds14	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
+MailStreamImpl.SendFilingAttributes	sds14,sds12~	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
+MailStreamImpl.SerializeBoolean	sds14	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
+MailStreamImpl.SerializeLongCardinal	sds14,sds12~	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
+MailStreamImpl.Init	sds14,sds12~	differs	a client of the older mail protocols for programs in the same image, which Drongo has none of; its conversions are those of MailTransport 4 (src/mail/old.rs)
 MGWControlImplA.MGWControlImplA	sds14,sds12~	todo	module read: well-known gateway names
 MGWControlImplA.GetWellKnownName	sds14,sds12~	todo	module read: well-known gateway names
 MGWControlImplA.IsGatewayObject	sds14,sds12~	todo	module read: well-known gateway names

@@ -8,7 +8,7 @@
 use super::*;
 use crate::mail::old;
 use crate::mail::routing::optional_item;
-use crate::mail::sessions::INBASKET_IDLE;
+use crate::mail::sessions::{NoSuchPosition, Seen, INBASKET_IDLE};
 
 /// Inbasket 1's remote errors.
 mod inbasket1 {
@@ -21,9 +21,17 @@ mod inbasket1 {
     pub const TRANSFER: u16 = 7;
 }
 
+/// The disposition of MailTransport 4's procedure 3 that leaves the message
+/// in the mailbox.
+const KEEP: u16 = 2;
+
+/// What Inbasket 1's Retrieve asks for when any contents type will do.
+const ANY_CONTENTS: u32 = u32::MAX;
+
 /// Inbasket 1's AccessProblem.
 mod access {
     pub const INSUFFICIENT: u16 = 0;
+    pub const IN_USE: u16 = 2;
     pub const NO_SUCH_RECIPIENT: u16 = 3;
 }
 
@@ -174,6 +182,24 @@ impl Service {
         w.done()
     }
 
+    /// Take a retrieval session from one of `from` to `to`, or
+    /// SessionError's problem: no such session (0), wrongState (1).
+    fn step(&self, t: u32, from: &[Step], to: Step) -> Result<(), u16> {
+        let stepped = self.store.sessions.with(t, |s| match s {
+            Session::Retrieve { step, .. } if from.contains(step) => {
+                *step = to;
+                Some(true)
+            }
+            Session::Retrieve { .. } => Some(false),
+            Session::Post(_) | Session::Inbasket { .. } | Session::OldInbasket { .. } => None,
+        });
+        match stepped {
+            Some(true) => Ok(()),
+            Some(false) => Err(1),
+            None => Err(0),
+        }
+    }
+
     pub(super) fn transport4(self: &Arc<Self>, procedure: u16, r: &mut Reader) -> Result<Outcome, Malformed> {
         use transport::*;
         Ok(match procedure {
@@ -295,6 +321,9 @@ impl Service {
             // RetrieveEnvelope [session] -> [empty, old envelope].
             5 => {
                 let t = Self::read_session(r)?;
+                if let Err(p) = self.step(t, &[Step::Ready], Step::Envelope) {
+                    return Ok(abort(SESSION, &[p]));
+                }
                 let Some(next) = self.next_to_retrieve(t) else { return Ok(abort(SESSION, &[0])) };
                 let mut w = Writer::default();
                 match next {
@@ -313,7 +342,7 @@ impl Service {
             4 => {
                 let t = Self::read_session(r)?;
                 let sink = r.bulk()?;
-                let d = match self.being_retrieved(t) {
+                let d = match self.step(t, &[Step::Envelope], Step::Content).and_then(|()| self.being_retrieved(t)) {
                     Ok(d) => d,
                     Err(p) => return Ok(abort(SESSION, &[p])),
                 };
@@ -324,13 +353,24 @@ impl Service {
                     Bulk::Elsewhere => abort(OTHER, &[0]),
                 }
             }
-            // AbortRetrieval [session, a word SDS drops]; EndRetrieval [session].
-            3 | 6 => {
+            // [session, disposition]: what is to become of the message
+            // retrieved.  It stays for KEEP (version 5's AbortRetrieval),
+            // and else leaves when the next is asked for or the session ends.
+            3 => {
                 let t = Self::read_session(r)?;
-                if procedure == 3 {
-                    r.word()?;
+                let keep = r.word()? == KEEP;
+                if let Err(p) = self.step(t, &[Step::Envelope, Step::Content], Step::Ready) {
+                    return Ok(abort(SESSION, &[p]));
                 }
-                if !(if procedure == 6 { self.end_retrieval(t) } else { self.abort_retrieval(t) }) {
+                if keep {
+                    self.abort_retrieval(t);
+                }
+                Outcome::Return(Vec::new())
+            }
+            // EndRetrieval [session].
+            6 => {
+                let t = Self::read_session(r)?;
+                if !self.end_retrieval(t) {
                     return Ok(abort(SESSION, &[0]));
                 }
                 Outcome::Return(Vec::new())
@@ -341,20 +381,34 @@ impl Service {
 
     /// The Inbasket 1 mailbox a session holds, its messages, and the
     /// range read before it (which must not run backwards).
-    fn session1(&self, r: &mut Reader) -> Result<Option<String>, Malformed> {
+    /// The mailbox of a version 1 session, and what the session sees there.
+    fn session1(&self, r: &mut Reader) -> Result<Option<(u32, String, Seen)>, Malformed> {
         let t = Self::read_session(r)?;
-        Ok(self.session_mailbox(t))
+        Ok(self.in_old_inbasket(t, |mailbox, seen| (t, mailbox.clone(), seen.clone())))
     }
 
-    fn range(r: &mut Reader) -> Result<(u32, u32), Malformed> {
-        Ok((u32::from(r.word()?), u32::from(r.word()?)))
+    fn in_old_inbasket<T>(&self, t: u32, f: impl FnOnce(&String, &mut Seen) -> T) -> Option<T> {
+        self.store.sessions.with(t, |s| match s {
+            Session::OldInbasket { mailbox, seen } => Some(f(mailbox, seen)),
+            Session::Post(_) | Session::Retrieve { .. } | Session::Inbasket { .. } => None,
+        })
+    }
+
+    /// The messages at `positions`, each with its position; one that has
+    /// left the mailbox since is passed over.
+    fn at(&self, mailbox: &str, positions: &[(u16, u32)]) -> Vec<(u16, Delivery)> {
+        let all = self.store.deliveries(mailbox).unwrap_or_default();
+        all.into_iter().filter_map(|d| positions.iter().find(|p| p.1 == d.index).map(|p| (p.0, d))).collect()
+    }
+
+    fn range(r: &mut Reader) -> Result<(u16, u16), Malformed> {
+        Ok((r.word()?, r.word()?))
     }
 
     /// The old Inbasket state: last index, new count (SDS always says 0),
     /// is primary, primary is up.
-    fn old_state(&self, mailbox: &str) -> Vec<u8> {
-        let last = self.store.deliveries(mailbox).unwrap_or_default().last().map_or(0, |d| d.index);
-        Writer::default().word(last.min(u32::from(u16::MAX)) as u16).word(0).bool(true).bool(true).done()
+    fn old_state(last: u16) -> Vec<u8> {
+        Writer::default().word(last).word(0).bool(true).bool(true).done()
     }
 
     pub(super) fn inbasket1(self: &Arc<Self>, procedure: u16, r: &mut Reader) -> Result<Outcome, Malformed> {
@@ -394,9 +448,16 @@ impl Service {
                     Err(_) => return Ok(abort(ACCESS, &[access::INSUFFICIENT])),
                 };
                 if procedure == 7 {
-                    return Ok(Outcome::Return(self.old_state(&mailbox)));
+                    // No message at all is told when none is new (`Poll`).
+                    let (new, total) = self.state(&mailbox);
+                    return Ok(Outcome::Return(Self::old_state(if new == 0 { 0 } else { total })));
                 }
-                let session = Session::Inbasket { mailbox: mailbox.clone(), deleted: std::collections::BTreeSet::new() };
+                if self.store.sessions.holder(&mailbox).is_some() {
+                    return Ok(abort(ACCESS, &[access::IN_USE]));
+                }
+                let mut seen = Seen::default();
+                seen.update(self.store.deliveries(&mailbox).unwrap_or_default().iter().map(|d| d.index));
+                let session = Session::OldInbasket { mailbox: mailbox.clone(), seen };
                 let Some(t) = running.take().and_then(|r| self.store.sessions.open(session, who, r)) else {
                     return Ok(refused(SERVICE, Refusal::Busy));
                 };
@@ -410,69 +471,77 @@ impl Service {
             // Logoff [session] -> cacheVerifier.
             4 => {
                 let t = Self::read_session(r)?;
-                if !self.log_off(t) {
+                if self.store.sessions.end(t, |s| matches!(s, Session::OldInbasket { .. })).is_none() {
                     return Ok(abort(SESSION, &[0]));
                 }
                 Outcome::Return(vec![0; 8])
             }
             // MailCheck [session] -> [state, continuance].
             6 => {
-                let Some(m) = self.session1(r)? else { return Ok(abort(SESSION, &[0])) };
+                let Some((t, m, _)) = self.session1(r)? else { return Ok(abort(SESSION, &[0])) };
+                let there = self.store.deliveries(&m).unwrap_or_default();
+                let last = self.in_old_inbasket(t, |_, seen| {
+                    seen.update(there.iter().map(|d| d.index));
+                    seen.last()
+                });
+                let Some(last) = last else { return Ok(abort(SESSION, &[0])) };
                 let mut w = Writer::default();
-                w.bytes(&self.old_state(&m)).word(INBASKET_IDLE);
+                w.bytes(&Self::old_state(last)).word(INBASKET_IDLE);
                 Outcome::Return(w.done())
             }
-            // ChangeStatus [session, range, status]; Delete [session, range].
+            // ChangeStatus [session, range, status]; Delete [session, range],
+            // which is done at once.
             0 | 1 => {
-                let Some(m) = self.session1(r)? else { return Ok(abort(SESSION, &[0])) };
+                let Some((t, m, seen)) = self.session1(r)? else { return Ok(abort(SESSION, &[0])) };
                 let (first, last) = Self::range(r)?;
                 let status = if procedure == 0 { Some(OldStatus::read(r)?) } else { None };
-                if last < first {
-                    return Ok(abort(INVALID_INDEX, &[last as u16]));
-                }
-                match status {
+                let chosen = match seen.range(first, last) {
+                    Ok(chosen) => chosen,
+                    Err(NoSuchPosition(p)) => return Ok(abort(INVALID_INDEX, &[p])),
+                };
+                let done = match status {
                     None => {
-                        if self.store.delete(&m, first, last).is_err() {
-                            return Ok(abort(SERVICE, &[2]));
-                        }
+                        self.in_old_inbasket(t, |_, seen| seen.delete(first, last));
+                        chosen.iter().try_for_each(|&(_, index)| self.store.delete(&m, index, index))
                     }
-                    Some(s) => {
-                        for d in self.store.deliveries(&m).unwrap_or_default().into_iter().filter(|d| (first..=last).contains(&d.index)) {
-                            let (user, known) = match s {
-                                OldStatus::New => (d.user_status & !RECEIVED_BIT, false),
-                                OldStatus::Known => (d.user_status, true),
-                                OldStatus::Received => (d.user_status | RECEIVED_BIT, true),
-                            };
-                            let _ = self.store.set_status(&m, d.index, Some(user), known);
-                        }
-                    }
+                    // Any status makes the message known, and only
+                    // "received" is kept beside that: nothing makes a
+                    // message new again.
+                    Some(s) => self.at(&m, &chosen).iter().try_for_each(|(_, d)| {
+                        let user = (s == OldStatus::Received).then_some(d.user_status | RECEIVED_BIT);
+                        self.store.set_status(&m, d.index, user, true)
+                    }),
+                };
+                match done {
+                    Ok(()) => Outcome::Return(Vec::new()),
+                    Err(_) => abort(SERVICE, &[2]),
                 }
-                Outcome::Return(Vec::new())
             }
             // Locate [session, status] -> the first message with it, or 0.
             3 => {
-                let Some(m) = self.session1(r)? else { return Ok(abort(SESSION, &[0])) };
+                let Some((_, m, seen)) = self.session1(r)? else { return Ok(abort(SESSION, &[0])) };
                 let s = OldStatus::read(r)?;
-                let i = self.store.deliveries(&m).unwrap_or_default().into_iter().find(|d| OldStatus::of(d) == s).map_or(0, |d| d.index);
-                Outcome::Return(Writer::default().word(i.min(u32::from(u16::MAX)) as u16).done())
+                let position = self.at(&m, &seen.all()).iter().find(|(_, d)| OldStatus::of(d) == s).map_or(0, |(p, _)| *p);
+                Outcome::Return(Writer::default().word(position).done())
             }
             // List [session, range, selections, sink]: a stream of
             // [index, transport envelope, inbasket envelope, the mail
             // attributes asked for], one per segment (`SerializeListStream`).
             2 => {
-                let Some(m) = self.session1(r)? else { return Ok(abort(SESSION, &[0])) };
+                let Some((_, m, seen)) = self.session1(r)? else { return Ok(abort(SESSION, &[0])) };
                 let (first, last) = Self::range(r)?;
                 let (transport, inbasket) = (r.bool()?, r.bool()?);
                 let n = r.word()?;
                 let wanted: Vec<u32> = (0..n.min(500)).map(|_| r.long()).collect::<Result<_, _>>()?;
                 let sink = r.bulk()?;
-                if last < first {
-                    return Ok(abort(INVALID_INDEX, &[last as u16]));
-                }
+                let chosen = match seen.range(first, last) {
+                    Ok(chosen) => chosen,
+                    Err(NoSuchPosition(p)) => return Ok(abort(INVALID_INDEX, &[p])),
+                };
                 let mut w = Writer::default();
-                for d in self.store.deliveries(&m).unwrap_or_default().into_iter().filter(|d| (first..=last).contains(&d.index)) {
+                for (position, d) in self.at(&m, &chosen) {
                     let (content, attributes) = self.old_content(&d);
-                    w.word(0).word(1).word(d.index as u16);
+                    w.word(0).word(1).word(position);
                     if transport {
                         w.bytes(&envelope(&self.dir.server, &d.message, content.len()));
                     } else {
@@ -483,10 +552,13 @@ impl Service {
                     } else {
                         w.word(0);
                     }
-                    let chosen: Vec<&old::Attribute> = wanted.iter().filter_map(|t| attributes.iter().find(|a| a.0 == *t)).collect();
-                    w.word(chosen.len() as u16);
-                    for (t, v) in chosen {
-                        old_item(&mut w, *t, v);
+                    // One item for each attribute asked for, empty when
+                    // the message lacks it; none for other contents.
+                    let standard = contents_type(&d.message) == crate::mail::heading::STANDARD_MESSAGE;
+                    let asked = if standard { wanted.as_slice() } else { &[] };
+                    w.word(asked.len() as u16);
+                    for t in asked {
+                        old_item(&mut w, *t, attributes.iter().find(|a| a.0 == *t).map_or(&[], |a| a.1.as_slice()));
                     }
                 }
                 w.word(1).word(0);
@@ -499,13 +571,14 @@ impl Service {
             // Retrieve [session, index, contentsType, sink] -> [transport
             // envelope, inbasket envelope], the message as bulk data.
             8 => {
-                let Some(m) = self.session1(r)? else { return Ok(abort(SESSION, &[0])) };
-                let index = u32::from(r.word()?);
+                let Some((_, m, seen)) = self.session1(r)? else { return Ok(abort(SESSION, &[0])) };
+                let position = r.word()?;
                 let asked = r.long()?;
                 let sink = r.bulk()?;
-                let Some(d) = self.store.deliveries(&m).unwrap_or_default().into_iter().find(|d| d.index == index) else { return Ok(abort(INVALID_INDEX, &[index as u16])) };
+                let found = seen.range(position, 0).ok().and_then(|chosen| self.at(&m, &chosen).pop());
+                let Some((_, d)) = found else { return Ok(abort(INVALID_INDEX, &[position])) };
                 let kind = old::old_contents_type(contents_type(&d.message));
-                if asked != kind {
+                if asked != ANY_CONTENTS && asked != kind {
                     let mut w = Writer::default();
                     w.long(kind);
                     return Ok(Outcome::Abort { error: CONTENTS_TYPE_MISMATCH, args: w.done() });
