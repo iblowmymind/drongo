@@ -6,6 +6,11 @@ use crate::catalog::Service;
 use crate::chs::{self, property, AccessList, ArgumentProblem, Error, Name, Scope, UpdateProblem};
 use crate::chs::workstation::{Workaround, Workstation};
 use crate::xns;
+use groups::*;
+use show::{kind_of, name_of_kind};
+
+mod groups;
+mod show;
 
 const fn cmd(words: &'static str, access: Access, when: fn(&Session) -> bool, run: fn(&mut Session) -> Outcome) -> Command {
     Command { words, context: Some(Service::Clearinghouse), access, when, run }
@@ -28,49 +33,101 @@ pub static COMMANDS: &[Command] = &[
     cmd("Add Domain", Access::Enabled, any, add_domain),
     cmd("Add Group", Access::Enabled, any, add_group),
     cmd("Add Member", Access::LoggedOn, any, add_member),
-    cmd("Add Print Service", Access::Enabled, manual, add_print_service),
+    cmd("Add Moderator", Access::LoggedOn, any, add_moderator),
+    cmd("Add Boot Service", Access::Enabled, manual, add_service::<{ property::BOOT_SERVICE }>),
+    cmd("Add Communications Monitoring Service", Access::Enabled, manual, add_service::<{ property::COMMUNICATIONS_MONITORING_SERVICE }>),
+    cmd("Add External Communication Service", Access::Enabled, manual, add_service::<{ property::EXTERNAL_COMMUNICATIONS_SERVICE }>),
+    cmd("Add File Service", Access::Enabled, manual, add_service::<{ property::FILE_SERVICE }>),
+    cmd("Add Gateway Service", Access::Enabled, manual, add_service::<{ property::GATEWAY_SERVICE }>),
+    cmd("Add Interactive Terminal Service", Access::Enabled, manual, add_service::<{ property::INTERACTIVE_TERMINAL_SERVICE }>),
+    cmd("Add Internetwork Routing Service", Access::Enabled, manual, add_service::<{ property::INTERNETWORK_ROUTING_SERVICE }>),
+    cmd("Add Mail Service", Access::Enabled, manual, add_service::<{ property::MAIL_SERVICE }>),
+    cmd("Add Print Service", Access::Enabled, manual, add_service::<{ property::PRINT_SERVICE }>),
+    cmd("Add Remote Batch Service", Access::Enabled, manual, add_service::<{ property::REMOTE_BATCH_SERVICE }>),
     cmd("Add User", Access::Enabled, any, add_user),
     cmd("Add Workstation", Access::Enabled, any, add_workstation),
     cmd("Change Default", Access::LoggedOn, any, change_default),
     cmd("Compare Databases", Access::Enabled, any, compare_databases),
     cmd("Change Domain Access", Access::Enabled, any, change_domain_access),
     cmd("Change Group Access", Access::LoggedOn, any, change_group_access),
+    cmd("Change Group Moderation", Access::LoggedOn, any, change_group_moderation),
     cmd("Change Organization Access", Access::Enabled, any, change_organization_access),
     cmd("Change Password", Access::LoggedOn, any, change_password),
-    cmd("Change Print Service", Access::Enabled, manual, change_print_service),
+    cmd("Change Boot Service", Access::Enabled, manual, change_service::<{ property::BOOT_SERVICE }>),
+    cmd("Change Communications Monitoring Service", Access::Enabled, manual, change_service::<{ property::COMMUNICATIONS_MONITORING_SERVICE }>),
+    cmd("Change External Communication Service", Access::Enabled, manual, change_service::<{ property::EXTERNAL_COMMUNICATIONS_SERVICE }>),
+    cmd("Change File Service", Access::Enabled, manual, change_service::<{ property::FILE_SERVICE }>),
+    cmd("Change Gateway Service", Access::Enabled, manual, change_service::<{ property::GATEWAY_SERVICE }>),
+    cmd("Change Interactive Terminal Service", Access::Enabled, manual, change_service::<{ property::INTERACTIVE_TERMINAL_SERVICE }>),
+    cmd("Change Internetwork Routing Service", Access::Enabled, manual, change_service::<{ property::INTERNETWORK_ROUTING_SERVICE }>),
+    cmd("Change Mail Service", Access::Enabled, manual, change_service::<{ property::MAIL_SERVICE }>),
+    cmd("Change Print Service", Access::Enabled, manual, change_service::<{ property::PRINT_SERVICE }>),
+    cmd("Change Remote Batch Service", Access::Enabled, manual, change_service::<{ property::REMOTE_BATCH_SERVICE }>),
     cmd("Change User", Access::Enabled, any, change_user),
     cmd("Change Workstation", Access::Enabled, any, change_workstation),
     cmd("Delete", Access::Enabled, any, delete),
     cmd("Delete Alias", Access::Enabled, any, delete_alias),
     cmd("Delete Domain", Access::Enabled, any, delete_domain),
     cmd("Delete Member", Access::LoggedOn, any, delete_member),
-    cmd("List Aliases", Access::LoggedOn, any, list_aliases),
+    cmd("Delete Moderator", Access::LoggedOn, any, delete_moderator),
+    cmd("List Aliases", Access::LoggedOn, any, show::list_aliases),
     cmd("List Domains", Access::LoggedOn, any, list_domains),
     cmd("List Local Domains", Access::LoggedOn, any, list_local_domains),
     cmd("List Local Organizations", Access::LoggedOn, any, list_organizations),
-    cmd("List Groups", Access::LoggedOn, any, list_groups),
     cmd("List Members", Access::LoggedOn, any, list_members),
+    cmd("List Moderators", Access::LoggedOn, any, list_moderators),
     cmd("List Organizations", Access::LoggedOn, any, list_organizations),
-    cmd("List Users", Access::LoggedOn, any, list_users),
-    cmd("List Workstations", Access::LoggedOn, any, list_workstations),
-    cmd("List Servers", Access::Anyone, any, list_servers),
-    cmd("List Clearinghouse Services", Access::Anyone, any, list_clearinghouses),
-    cmd("List File Services", Access::Anyone, any, list_file_services),
-    cmd("List Print Services", Access::Anyone, any, list_print_services),
-    cmd("List Mail Services", Access::Anyone, any, list_mail_services),
-    cmd("List External Communication Services", Access::Anyone, any, list_ecs),
-    cmd("List Internetwork Routing Services", Access::Anyone, any, list_irs),
-    cmd("List Interactive Terminal Services", Access::Anyone, any, list_its),
+    cmd("List Groups", Access::LoggedOn, any, show::list::<{ property::USER_GROUP }>),
+    cmd("List Users", Access::LoggedOn, any, show::list::<{ property::USER }>),
+    cmd("List Workstations", Access::LoggedOn, any, show::list::<{ property::WORKSTATION }>),
+    cmd("List Servers", Access::Anyone, any, show::list::<{ property::SERVER }>),
+    cmd("List Clearinghouse Services", Access::Anyone, any, show::list::<{ property::CLEARINGHOUSE_SERVICE }>),
+    cmd("List File Services", Access::Anyone, any, show::list::<{ property::FILE_SERVICE }>),
+    cmd("List Print Services", Access::Anyone, any, show::list::<{ property::PRINT_SERVICE }>),
+    cmd("List Mail Services", Access::Anyone, any, show::list::<{ property::MAIL_SERVICE }>),
+    cmd("List External Communication Services", Access::Anyone, any, show::list::<{ property::EXTERNAL_COMMUNICATIONS_SERVICE }>),
+    cmd("List Internetwork Routing Services", Access::Anyone, any, show::list::<{ property::INTERNETWORK_ROUTING_SERVICE }>),
+    cmd("List Interactive Terminal Services", Access::Anyone, any, show::list::<{ property::INTERACTIVE_TERMINAL_SERVICE }>),
+    cmd("List Boot Services", Access::Anyone, any, show::list::<{ property::BOOT_SERVICE }>),
+    cmd("List Communications Monitoring Services", Access::Anyone, any, show::list::<{ property::COMMUNICATIONS_MONITORING_SERVICE }>),
+    cmd("List Gateway Services", Access::Anyone, any, show::list::<{ property::GATEWAY_SERVICE }>),
+    cmd("List Remote Batch Services", Access::Anyone, any, show::list::<{ property::REMOTE_BATCH_SERVICE }>),
+    cmd("List Communication Interface Units", Access::Anyone, any, show::list::<{ property::COMMUNICATIONS_INTERFACE_UNIT }>),
+    cmd("List RS232C Ports", Access::Anyone, any, show::list::<{ property::RS232C_PORT }>),
+    cmd("List IBM 3270 Hosts", Access::Anyone, any, show::list::<{ property::IBM3270_HOST }>),
+    cmd("List Siemens 9750 Hosts", Access::Anyone, any, show::list::<{ property::SIEMENS_9750_HOST }>),
+    cmd("List Fujitsu 6650 Hosts", Access::Anyone, any, show::list::<{ property::FUJITSU_6650_HOST }>),
+    cmd("List Hitachi 560 Hosts", Access::Anyone, any, show::list::<{ property::HITACHI_560_HOST }>),
+    cmd("List Nec 6300 Hosts", Access::Anyone, any, show::list::<{ property::NEC_6300_HOST }>),
+    cmd("List Univac 50 Hosts", Access::Anyone, any, show::list::<{ property::UNIVAC_50_HOST }>),
     cmd("Show Default", Access::LoggedOn, any, show_default),
     cmd("Show Domain", Access::LoggedOn, any, show_domain),
+    cmd("Show Group", Access::LoggedOn, any, show_group),
     cmd("Show Group Access", Access::LoggedOn, any, show_group_access),
     cmd("Show Organization", Access::LoggedOn, any, show_organization),
     cmd("Show Status", Access::Anyone, any, show_status),
     cmd("Show User", Access::LoggedOn, any, show_user),
-    cmd("Show Workstation", Access::LoggedOn, any, show_workstation),
-    cmd("Show File Service", Access::LoggedOn, any, show_file_service),
-    cmd("Show Print Service", Access::LoggedOn, any, show_print_service),
-    cmd("Show Mail Service", Access::LoggedOn, any, show_mail_service),
+    cmd("Show RS232C Port", Access::LoggedOn, any, show::show_rs232c_port),
+    cmd("Show Workstation", Access::LoggedOn, any, show::show::<{ property::WORKSTATION }>),
+    cmd("Show Server", Access::LoggedOn, any, show::show::<{ property::SERVER }>),
+    cmd("Show Clearinghouse Service", Access::LoggedOn, any, show::show::<{ property::CLEARINGHOUSE_SERVICE }>),
+    cmd("Show File Service", Access::LoggedOn, any, show::show::<{ property::FILE_SERVICE }>),
+    cmd("Show Print Service", Access::LoggedOn, any, show::show::<{ property::PRINT_SERVICE }>),
+    cmd("Show Mail Service", Access::LoggedOn, any, show::show::<{ property::MAIL_SERVICE }>),
+    cmd("Show External Communication Service", Access::LoggedOn, any, show::show::<{ property::EXTERNAL_COMMUNICATIONS_SERVICE }>),
+    cmd("Show Internetwork Routing Service", Access::LoggedOn, any, show::show::<{ property::INTERNETWORK_ROUTING_SERVICE }>),
+    cmd("Show Interactive Terminal Service", Access::LoggedOn, any, show::show::<{ property::INTERACTIVE_TERMINAL_SERVICE }>),
+    cmd("Show Boot Service", Access::LoggedOn, any, show::show::<{ property::BOOT_SERVICE }>),
+    cmd("Show Communications Monitoring Service", Access::LoggedOn, any, show::show::<{ property::COMMUNICATIONS_MONITORING_SERVICE }>),
+    cmd("Show Gateway Service", Access::LoggedOn, any, show::show::<{ property::GATEWAY_SERVICE }>),
+    cmd("Show Remote Batch Service", Access::LoggedOn, any, show::show::<{ property::REMOTE_BATCH_SERVICE }>),
+    cmd("Show Communication Interface Unit", Access::LoggedOn, any, show::show::<{ property::COMMUNICATIONS_INTERFACE_UNIT }>),
+    cmd("Show IBM 3270 Host", Access::LoggedOn, any, show::show_host::<0>),
+    cmd("Show Siemens 9750 Host", Access::LoggedOn, any, show::show_host::<1>),
+    cmd("Show Fujitsu 6650 Host", Access::LoggedOn, any, show::show_host::<2>),
+    cmd("Show Hitachi 560 Host", Access::LoggedOn, any, show::show_host::<3>),
+    cmd("Show Nec 6300 Host", Access::LoggedOn, any, show::show_host::<4>),
+    cmd("Show Univac 50 Host", Access::LoggedOn, any, show::show_host::<5>),
 ];
 
 // --- Helpers ---
@@ -150,6 +207,8 @@ fn legal_name(typed: &str, how: Typed) -> bool {
     })
 }
 
+const REFUSED: &str = "Name may not contain any of these characters:  * [ ] < > # , ; :";
+
 /// Ask for a name until one without refused characters is typed.
 fn ask_name(s: &mut Session, prompt: &str, how: Typed) -> Result<String, Stop> {
     loop {
@@ -157,7 +216,7 @@ fn ask_name(s: &mut Session, prompt: &str, how: Typed) -> Result<String, Stop> {
         if legal_name(&typed, how) {
             return Ok(typed);
         }
-        s.say("Name may not contain any of these characters:  * [ ] < > # , ; :")?;
+        s.say(REFUSED)?;
     }
 }
 
@@ -181,24 +240,50 @@ fn ask_object(s: &mut Session, prompt: &str) -> Result<Option<Name>, Stop> {
     }
 }
 
-fn denied(s: &mut Session) -> Outcome {
-    s.say("Problem: Insufficient access privileges").map_err(Stop::from)
+/// Ask for an object of the kind `property` makes one; anything else, and
+/// a name nothing has, is no such object registered.
+fn ask_kind(s: &mut Session, prompt: &str, property: u32) -> Result<Option<Name>, Stop> {
+    let typed = ask_name(s, prompt, Typed::Name)?;
+    if typed.is_empty() {
+        return Ok(None);
+    }
+    find_kind(s, &parse(s, &typed), property)
 }
 
-fn kind_of(s: &Session, n: &Name) -> &'static str {
-    let props = s.server.chs.properties(n).map(|(_, p)| p).unwrap_or_default();
-    let has = |p| props.contains(&p);
-    if has(property::USER) {
-        "User"
-    } else if has(property::USER_GROUP) {
-        "Group"
-    } else if has(property::WORKSTATION) {
-        "Workstation"
-    } else if has(property::CLEARINGHOUSE_SERVICE) || has(property::FILE_SERVICE) || has(property::PRINT_SERVICE) || has(property::MAIL_SERVICE) {
-        "Server"
-    } else {
-        "object"
+/// The object of a kind a name stands for, or the warning that there is none.
+fn find_kind(s: &mut Session, n: &Name, property: u32) -> Result<Option<Name>, Stop> {
+    match s.server.chs.properties(n) {
+        Ok((found, p)) if p.contains(&property) => return Ok(Some(found)),
+        Ok(_) | Err(Error::Argument(ArgumentProblem::NoSuchObject, _)) => {
+            s.say(&format!("Warning:  No {} named {n} is registered.", name_of_kind(property)))?;
+        }
+        Err(e) => say_problem(s, &e)?,
     }
+    Ok(None)
+}
+
+/// Whether a name for something new is an alias or an object's already,
+/// which is said.
+fn taken(s: &mut Session, n: &Name) -> Result<bool, Stop> {
+    let db = s.server.chs.clone();
+    if let Ok(target) = db.alias_target(n) {
+        s.say(&format!("{n} is already an alias for {target}."))?;
+        return Ok(true);
+    }
+    let Some(existing) = db.distinguished(n) else { return Ok(false) };
+    s.say(&format!("{existing} is already a registered {}.", kind_of(s, &existing)))?;
+    Ok(true)
+}
+
+/// The description an object of a kind has.
+fn description(s: &Session, n: &Name, property: u32) -> String {
+    s.server.chs.retrieve_item(n, property).ok().and_then(|(_, w)| chs::item_string(&w)).unwrap_or_default()
+}
+
+const UNCHANGED: &str = "Warning: Access list was not changed.";
+
+fn denied(s: &mut Session) -> Outcome {
+    s.say("Problem: Insufficient access privileges").map_err(Stop::from)
 }
 
 // --- Domains and organizations ---
@@ -323,13 +408,36 @@ fn show_organization(s: &mut Session) -> Outcome {
     s.say(&text).map_err(Stop::from)
 }
 
-/// Grant or revoke administrators of a domain or organization.
-fn change_access(s: &mut Session, scope: Scope, what: String) -> Outcome {
-    let Some(who) = ask_object(s, "Name")? else { return Ok(()) };
+/// Grant or revoke administrators of a domain or organization, shown as
+/// `what`.  The name may be a pattern or one not registered (SDS 14
+/// `ChangeAccessInternal`), so a deleted user can be taken off.
+fn change_access(s: &mut Session, scope: Scope, what: &str) -> Outcome {
+    let typed = ask_name(s, "Name", Typed::Pattern)?;
+    if typed.is_empty() {
+        return Ok(());
+    }
+    let who = resolve(s, parse(s, &typed));
     let admin = s.confirm("Admin Access?")?;
-    match s.server.chs.set_acl(&scope, AccessList::Administrators, &who, admin) {
-        Ok(_) if admin => s.say(&format!("Done. {who} granted Admin access to {what}.")).map_err(Stop::from),
-        Ok(_) => s.say(&format!("Done. {who} revoked Admin access to {what}.")).map_err(Stop::from),
+    let db = s.server.chs.clone();
+    if !admin && !s.genesis() {
+        if me(s).is_some_and(|m| m.same(&who)) {
+            return s.say("Problem:  Cannot delete self from access list.").map_err(Stop::from);
+        }
+        let admins = match db.acl(&scope, AccessList::Administrators) {
+            Ok(v) => v,
+            Err(e) => return say_problem(s, &e),
+        };
+        if matches!(admins.as_slice(), [last] if last.same(&who)) {
+            match scope {
+                Scope::Organization(_) => return s.say("Problem: You cannot delete the last administrator for an organization.").map_err(Stop::from),
+                // The organization's administrators still have the domain.
+                Scope::Domain(..) | Scope::Property(..) => s.say("Warning: The last administrator for this domain has been deleted.")?,
+            }
+        }
+    }
+    match db.set_acl(&scope, AccessList::Administrators, &who, admin) {
+        Ok(false) => s.say(UNCHANGED).map_err(Stop::from),
+        Ok(true) => s.say(&format!("Done. {who} {} Admin access to {what}.", if admin { "granted" } else { "revoked" })).map_err(Stop::from),
         Err(e) => say_problem(s, &e),
     }
 }
@@ -343,7 +451,7 @@ fn change_domain_access(s: &mut Session) -> Outcome {
     if !may(s, &n.organization, &n.domain) {
         return denied(s);
     }
-    change_access(s, Scope::Domain(n.organization.clone(), n.domain.clone()), format!("{}:{}", n.domain, n.organization))
+    change_access(s, Scope::Domain(n.organization.clone(), n.domain.clone()), &format!("{}:{}", n.domain, n.organization))
 }
 
 fn change_organization_access(s: &mut Session) -> Outcome {
@@ -355,7 +463,7 @@ fn change_organization_access(s: &mut Session) -> Outcome {
     if !s.genesis() && !me(s).is_some_and(|m| s.server.chs.administers_organization(&m, &org)) {
         return denied(s);
     }
-    change_access(s, Scope::Organization(org.clone()), org)
+    change_access(s, Scope::Organization(org.clone()), &format!("::{org}"))
 }
 
 // --- Users ---
@@ -373,8 +481,7 @@ fn add_user(s: &mut Session) -> Outcome {
         if !may(s, &user.organization, &user.domain) {
             return denied(s);
         }
-        if let Ok(existing) = s.server.chs.lookup(&user) {
-            s.say(&format!("{existing} is already a registered {}.", kind_of(s, &existing)))?;
+        if taken(s, &user)? {
             return Ok(());
         }
         let password = s.ask_with("Password", Echo::Hidden)?;
@@ -390,10 +497,7 @@ fn add_user(s: &mut Session) -> Outcome {
         }
         let home = (!home.is_empty()).then(|| parse(s, &home));
         if let Some(h) = &home {
-            let registered = s.server.chs.retrieve_item(h, property::FILE_SERVICE).is_ok();
-            if !registered {
-                s.say(&format!("Warning:  No File Service named {h} is registered."))?;
-            }
+            find_kind(s, h, property::FILE_SERVICE)?;
         }
         if s.confirm("Confirm this User information?")? {
             let db = s.server.chs.clone();
@@ -415,43 +519,44 @@ fn add_user(s: &mut Session) -> Outcome {
     }
 }
 
+/// Change User: the description and home File Service it has are offered,
+/// and nothing changes until they are confirmed.
 fn change_user(s: &mut Session) -> Outcome {
-    let Some(user) = ask_object(s, "Name")? else { return Ok(()) };
+    let Some(user) = ask_kind(s, "Name", property::USER)? else { return Ok(()) };
     if !may(s, &user.organization, &user.domain) {
         return denied(s);
     }
     s.say(&format!("Changing User: {user}."))?;
     let db = s.server.chs.clone();
-    let description = s.ask("Description")?;
-    if !description.is_empty() {
-        if let Err(e) = db.set_item(&user, property::USER, &chs::string_item(&description)) {
-            return say_problem(s, &e);
+    let was = description(s, &user, property::USER);
+    let new = s.ask_default("Description", &was)?;
+    let home = home_file_service(s, &user).map(|h| h.to_string()).unwrap_or_default();
+    let typed = loop {
+        let typed = s.ask_default("\"Home\" File Service", &home)?;
+        if legal_name(&typed, Typed::Name) {
+            break typed;
         }
+        s.say(REFUSED)?;
+    };
+    let home = (!typed.is_empty()).then(|| parse(s, &typed));
+    if let Some(h) = &home {
+        find_kind(s, h, property::FILE_SERVICE)?;
     }
-    let home = ask_name(s, "\"Home\" File Service", Typed::Name)?;
-    if !home.is_empty() {
-        let h = parse(s, &home);
-        if let Err(e) = xns::set_home(&db, &user, Some(&h)) {
-            return say_problem(s, &e);
-        }
+    if !s.confirm("Confirm this User information?")? {
+        return s.say("Database unchanged").map_err(Stop::from);
     }
-    s.say(&format!("Done.  {user} (User) changed.")).map_err(Stop::from)
+    match db.set_item(&user, property::USER, &chs::string_item(&new)).and_then(|_| xns::set_home(&db, &user, home.as_ref())) {
+        Ok(_) => s.say(&format!("Done.  {user} (User) changed.")).map_err(Stop::from),
+        Err(e) => say_problem(s, &e),
+    }
 }
 
 fn change_password(s: &mut Session) -> Outcome {
     let mine = me(s);
     let typed = ask_name(s, "Name", Typed::Name)?;
-    let user = if typed.is_empty() {
-        match &mine {
-            Some(m) => m.clone(),
-            None => return Ok(()),
-        }
-    } else {
-        match s.server.chs.lookup(&parse(s, &typed)) {
-            Ok(u) => u,
-            Err(e) => return say_problem(s, &e),
-        }
-    };
+    let named = if typed.is_empty() { mine.clone() } else { Some(parse(s, &typed)) };
+    let Some(named) = named else { return Ok(()) };
+    let Some(user) = find_kind(s, &named, property::USER)? else { return Ok(()) };
     let own = mine.as_ref().is_some_and(|m| m.same(&user));
     if !own && !may(s, &user.organization, &user.domain) {
         return s.say("Problem: You must be a Domain Administrator to change passwords other than your own.").map_err(Stop::from);
@@ -468,23 +573,25 @@ fn change_password(s: &mut Session) -> Outcome {
 }
 
 fn show_user(s: &mut Session) -> Outcome {
-    let Some(user) = ask_object(s, "Name")? else { return Ok(()) };
+    let Some(user) = ask_kind(s, "Name", property::USER)? else { return Ok(()) };
     let db = s.server.chs.clone();
-    let mut out = format!("Full name: {user}\n");
-    if let Some(d) = db.retrieve_item(&user, property::USER).ok().and_then(|(_, w)| chs::item_string(&w)) {
-        out.push_str(&format!("Description: {d}\n"));
+    let mut out = format!("Full Name: {user}\nDescription: {}\n", description(s, &user, property::USER));
+    if let Some(h) = home_file_service(s, &user) {
+        out.push_str(&format!("Home File Service: {h}\n"));
     }
-    if let Ok((_, w)) = db.retrieve_item(&user, property::USER_DATA) {
-        if let Some(h) = home_of(&w).filter(|h| !h.object.is_empty()) {
-            out.push_str(&format!("Home File Service: {h}\n"));
-        }
+    for m in crate::mail::registration::servers_of(&db, &user) {
+        out.push_str(&format!("Mail Service: {m}\n"));
     }
-    if let Ok((_, aliases)) = db.aliases_of(&user) {
-        for a in aliases {
-            out.push_str(&format!("Alias: {a}\n"));
-        }
+    for a in db.aliases_of(&user).map(|(_, v)| v).unwrap_or_default() {
+        out.push_str(&format!("Alias: {a}\n"));
     }
     s.term.put(&out).map_err(Stop::from)
+}
+
+/// The home File Service a user has, if any.
+fn home_file_service(s: &Session, user: &Name) -> Option<Name> {
+    let (_, w) = s.server.chs.retrieve_item(user, property::USER_DATA).ok()?;
+    home_of(&w).filter(|h| !h.object.is_empty())
 }
 
 /// The file service a UserDataValue names.
@@ -493,70 +600,113 @@ pub(crate) fn home_of(w: &[u16]) -> Option<Name> {
     Name::read(&mut xns::courier::Reader::new(&bytes)).ok()
 }
 
+/// Add Workstation.  The numbers are what SDS 14's `AddWorkstation` asks
+/// for besides; a workstation may be entered without them.
 fn add_workstation(s: &mut Session) -> Outcome {
     let typed = ask_name(s, "Name", Typed::Name)?;
+    if typed.is_empty() {
+        return Ok(());
+    }
     let n = parse(s, &typed);
     if !may(s, &n.organization, &n.domain) {
         return denied(s);
     }
+    if taken(s, &n)? {
+        return Ok(());
+    }
     let description = s.ask("Description")?;
-    match xns::add_workstation(&s.server.chs, &n, &description) {
-        Ok(_) => s.say(&format!("Done.  {n} (Workstation) added.")).map_err(Stop::from),
+    let address = ask_address(s, None, Blank::Allowed)?;
+    let db = s.server.chs.clone();
+    match xns::add_workstation(&db, &n, &description).and_then(|n| set_address(&db, &n, address)) {
+        Ok(()) => s.say(&format!("Done.  {n} (Workstation) added.")).map_err(Stop::from),
         Err(e) => say_problem(s, &e),
     }
 }
 
-/// Change Workstation (Drongo's own): the machine's processor number,
-/// which services know it by, and each workaround it may need.
 fn change_workstation(s: &mut Session) -> Outcome {
-    let Some(n) = ask_object(s, "Name")? else { return Ok(()) };
+    let Some(n) = ask_kind(s, "Name", property::WORKSTATION)? else { return Ok(()) };
     if !may(s, &n.organization, &n.domain) {
         return denied(s);
     }
+    s.say(&format!("Changing Workstation: {n}."))?;
+    let was = description(s, &n, property::WORKSTATION);
+    let new = s.ask_default("Description", &was)?;
+    let address = ask_address(s, address_of(s, &n), Blank::Allowed)?;
     let db = s.server.chs.clone();
-    let Ok(old) = db.workstation(&n) else { return not_a_workstation(s, &n) };
-    let shown = old.processor.map(super::format::processor).unwrap_or_default();
-    let processor = loop {
-        let typed = s.ask_default("Processor Number", &shown)?;
-        if typed.trim().is_empty() {
-            break None;
-        }
-        match crate::prefix::profile::parse_processor(&typed) {
-            Some(p) => break Some(p),
-            None => s.say("Invalid processor number.")?,
-        }
-    };
+    // Drongo's own: what its services do differently for the machine, known
+    // to them by its processor number.
     let mut workarounds = Vec::new();
-    if processor.is_some() {
+    if address.is_some() {
+        let had = db.workstation(&n).map(|w| w.workarounds).unwrap_or_default();
         for &w in Workaround::ALL {
-            if s.confirm_default(&format!("{}?", w.name()), old.workarounds.contains(&w))? {
+            if s.confirm_default(&format!("{}?", w.name()), had.contains(&w))? {
                 workarounds.push(w);
             }
         }
     }
-    match db.set_workstation(&n, s.server.here().net, &Workstation { processor, workarounds }) {
-        Ok(_) => s.say(&format!("Done.  {n} (Workstation) changed.")).map_err(Stop::from),
+    if !s.confirm("Confirm this Workstation information?")? {
+        return s.say("Database unchanged").map_err(Stop::from);
+    }
+    let changed = || {
+        let n = db.set_item(&n, property::WORKSTATION, &chs::string_item(&new))?;
+        if let Some((net, host)) = address {
+            db.set_workstation(&n, net.to_be_bytes(), &Workstation { processor: Some(host), workarounds })?;
+        }
+        set_address(&db, &n, address)
+    };
+    match changed() {
+        Ok(()) => s.say(&format!("Done.  {n} (Workstation) changed.")).map_err(Stop::from),
         Err(e) => say_problem(s, &e),
     }
 }
 
-/// Show Workstation (Drongo's own).
-fn show_workstation(s: &mut Session) -> Outcome {
-    let Some(n) = ask_object(s, "Name")? else { return Ok(()) };
-    let db = s.server.chs.clone();
-    let (Ok(w), Ok((_, d))) = (db.workstation(&n), db.retrieve_item(&n, property::WORKSTATION)) else { return not_a_workstation(s, &n) };
-    let mut out = format!("Full Name: {n}\nDescription: {}\n", chs::item_string(&d).unwrap_or_default());
-    if let Some(p) = w.processor {
-        out.push_str(&format!("Processor Number: {}\n", super::format::processor(p)));
-    }
-    for w in w.workarounds {
-        out.push_str(&format!("Workaround: {}\n", w.name()));
-    }
-    s.term.put(&out).map_err(Stop::from)
+/// A network and processor number.
+type Address = (u32, [u8; 6]);
+
+/// Whether RETURN may leave an address out.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Blank {
+    Allowed,
+    Refused,
 }
 
-fn not_a_workstation(s: &mut Session, n: &Name) -> Outcome {
-    s.say(&format!("Warning:  No Workstation named {n} is registered.")).map_err(Stop::from)
+/// The first address an object has.
+fn address_of(s: &Session, n: &Name) -> Option<Address> {
+    let (_, item) = s.server.chs.retrieve_item(n, property::ADDRESS_LIST).ok()?;
+    show::addresses(&item).first().copied()
+}
+
+/// Give an object its address, or leave it as it is.
+fn set_address(db: &chs::Database, n: &Name, address: Option<Address>) -> chs::Result<()> {
+    let Some((net, host)) = address else { return Ok(()) };
+    let at = xns::idp::Addr { net: net.to_be_bytes(), host, socket: xns::COURIER_SOCKET };
+    db.set_item(n, property::ADDRESS_LIST, &xns::address_item(at))?;
+    if db.retrieve_item(n, property::AUTHENTICATION_LEVEL).is_err() {
+        db.set_item(n, property::AUTHENTICATION_LEVEL, &[1, 0])?;
+    }
+    Ok(())
+}
+
+/// Ask for a network and processor number, the ones it has offered.
+fn ask_address(s: &mut Session, was: Option<Address>, blank: Blank) -> Result<Option<Address>, Stop> {
+    let (net, host) = was.map(|(n, h)| (super::format::number(u64::from(n)), super::format::processor(h))).unwrap_or_default();
+    let net = loop {
+        let t = s.ask_default("Network Number", &net)?;
+        if t.is_empty() && blank == Blank::Allowed {
+            return Ok(None);
+        }
+        match crate::genesis::parse_network(&t) {
+            Ok(v) => break v,
+            Err(why) => s.say(why)?,
+        }
+    };
+    loop {
+        let t = s.ask_default("Processor Number", &host)?;
+        match crate::prefix::profile::parse_processor(&t) {
+            Some(h) => return Ok(Some((net, h))),
+            None => s.say("Invalid processor number.")?,
+        }
+    }
 }
 
 // --- Aliases and deletion ---
@@ -578,10 +728,11 @@ fn add_alias(s: &mut Session) -> Outcome {
             return Ok(());
         }
         let a = parse(s, &typed);
-        match db.create_alias(&a, &target) {
-            Ok(_) => s.say(&format!("Done. {a} now stands for {target}."))?,
-            Err(Error::Update { name, .. }) => s.say(&format!("{a} is already an alias for {name}."))?,
-            Err(e) => say_problem(s, &e)?,
+        if !taken(s, &a)? {
+            match db.create_alias(&a, &target) {
+                Ok(_) => s.say(&format!("Done. {a} now stands for {target}."))?,
+                Err(e) => say_problem(s, &e)?,
+            }
         }
         if !s.confirm("Add another Alias?")? {
             return Ok(());
@@ -593,7 +744,7 @@ fn delete_alias(s: &mut Session) -> Outcome {
     let typed = ask_name(s, "Alias", Typed::Name)?;
     let a = parse(s, &typed);
     let db = s.server.chs.clone();
-    let Ok(target) = db.lookup(&a) else { return s.say(&format!("Warning:  {a} is not registered.")).map_err(Stop::from) };
+    let Ok(target) = db.alias_target(&a) else { return s.say(&format!("Warning:  {a} is not registered.")).map_err(Stop::from) };
     if !may(s, &a.organization, &a.domain) {
         return denied(s);
     }
@@ -622,198 +773,7 @@ fn delete(s: &mut Session) -> Outcome {
     }
 }
 
-// --- Groups ---
-
-fn add_group(s: &mut Session) -> Outcome {
-    let typed = ask_name(s, "Name", Typed::Name)?;
-    let n = parse(s, &typed);
-    if !may(s, &n.organization, &n.domain) {
-        return denied(s);
-    }
-    let description = s.ask("Description")?;
-    match xns::add_group(&s.server.chs, &n, &description) {
-        Ok(n) => s.say(&format!("Done. {n} (Group) added.")).map_err(Stop::from),
-        Err(e) => say_problem(s, &e),
-    }
-}
-
-/// Whether the user may change a group's members (for themself alone, `myself`).
-fn may_change_group(s: &Session, group: &Name, myself: bool) -> bool {
-    s.genesis() || me(s).is_some_and(|m| s.server.chs.may_change_property(&m, group, property::MEMBERS, myself))
-}
-
-fn add_member(s: &mut Session) -> Outcome {
-    let Some(group) = ask_object(s, "Group")? else { return Ok(()) };
-    loop {
-        let typed = ask_name(s, "Member", Typed::Pattern)?;
-        if typed.is_empty() {
-            return Ok(());
-        }
-        let typed_name = parse(s, &typed);
-        // A pattern is kept as typed; a name is the object it names.
-        let member = if typed.contains('*') { typed_name } else { s.server.chs.lookup(&typed_name).unwrap_or(typed_name) };
-        let myself = me(s).is_some_and(|m| m.same(&member));
-        if !may_change_group(s, &group, myself) {
-            s.say(&format!("Problem:  Incorrect access rights to add {member} to {group} group."))?;
-        } else {
-            match s.server.chs.add_member(&group, property::MEMBERS, &member) {
-                Ok(_) => s.say(&format!("Done. {member} added to {group}."))?,
-                Err(e) => say_problem(s, &e)?,
-            }
-        }
-        if !s.confirm("Add another Member?")? {
-            return Ok(());
-        }
-    }
-}
-
-fn delete_member(s: &mut Session) -> Outcome {
-    let Some(group) = ask_object(s, "Group")? else { return Ok(()) };
-    let typed = ask_name(s, "Member", Typed::Pattern)?;
-    let typed_name = parse(s, &typed);
-    let member = if typed.contains('*') { typed_name } else { s.server.chs.lookup(&typed_name).unwrap_or(typed_name) };
-    let myself = me(s).is_some_and(|m| m.same(&member));
-    if !may_change_group(s, &group, myself) {
-        return s.say(&format!("Problem:  Incorrect access rights to delete {member} from {group} group.")).map_err(Stop::from);
-    }
-    s.say(&format!("Deleting {member} from {group}."))?;
-    if !s.confirm("Confirm?")? {
-        return Ok(());
-    }
-    match s.server.chs.delete_member(&group, property::MEMBERS, &member) {
-        Ok(_) => s.say("Done.").map_err(Stop::from),
-        Err(Error::Update { .. }) => s.say(&format!("Warning: {member} is not a member of group {group}")).map_err(Stop::from),
-        Err(e) => say_problem(s, &e),
-    }
-}
-
-fn list_members(s: &mut Session) -> Outcome {
-    let Some(group) = ask_object(s, "Group")? else { return Ok(()) };
-    match s.server.chs.retrieve_members(&group, property::MEMBERS) {
-        Ok((_, v)) if v.is_empty() => s.say(&format!("{group} has no members.")).map_err(Stop::from),
-        Ok((_, v)) => s.term.put(&v.iter().map(|m| format!("{m}\n")).collect::<String>()).map_err(Stop::from),
-        Err(e) => say_problem(s, &e),
-    }
-}
-
-fn change_group_access(s: &mut Session) -> Outcome {
-    let Some(group) = ask_object(s, "Group")? else { return Ok(()) };
-    if !may_change_group(s, &group, false) {
-        return s.say("Incorrect access rights.").map_err(Stop::from);
-    }
-    let scope = Scope::Property(group.clone(), property::MEMBERS);
-    loop {
-        let typed = ask_name(s, "Access by", Typed::Pattern)?;
-        let who = parse(s, &typed);
-        let who = if typed.contains('*') { who } else { s.server.chs.lookup(&who).unwrap_or(who) };
-        let admin = s.confirm("Admin Access?")?;
-        let own = s.confirm("Self Access?")?;
-        if me(s).is_some_and(|m| m.same(&who)) && !admin && !s.genesis() && !may(s, &group.organization, &group.domain) {
-            s.say("Problem:  Cannot delete self from access list.")?;
-        } else {
-            let db = s.server.chs.clone();
-            let r = db.set_acl(&scope, AccessList::Administrators, &who, admin).and_then(|_| db.set_acl(&scope, AccessList::SelfControl, &who, own));
-            if let Err(e) = r {
-                say_problem(s, &e)?;
-            }
-        }
-        if !s.confirm("Change another Access List entry?")? {
-            return s.say("Done. Access List Changed").map_err(Stop::from);
-        }
-    }
-}
-
-fn show_group_access(s: &mut Session) -> Outcome {
-    let Some(group) = ask_object(s, "Group")? else { return Ok(()) };
-    let scope = Scope::Property(group.clone(), property::MEMBERS);
-    let db = s.server.chs.clone();
-    let mut out = "Access List:\n".to_string();
-    for (list, label) in [(AccessList::Administrators, "Admin access"), (AccessList::SelfControl, "Self access")] {
-        for n in db.acl(&scope, list).unwrap_or_default() {
-            out.push_str(&format!("    {n}  ({label})\n"));
-        }
-    }
-    s.term.put(&out).map_err(Stop::from)
-}
-
 // --- Listing ---
-
-fn ask_pattern(s: &mut Session) -> Result<Name, Stop> {
-    let typed = ask_name(s, "Pattern", Typed::Pattern)?;
-    Ok(parse(s, if typed.is_empty() { "*" } else { &typed }))
-}
-
-/// List objects with `prop` matching a pattern, as `what` (singular).
-fn list_with(s: &mut Session, prop: u32, what: &str) -> Outcome {
-    let p = ask_pattern(s)?;
-    match s.server.chs.list_objects(&p, prop) {
-        Ok(v) if v.is_empty() => s.say(&format!("No {what} matching {p} is registered.")).map_err(Stop::from),
-        Ok(v) => s.term.put(&v.iter().map(|o| format!("{o}:{}:{}\n", p.domain, p.organization)).collect::<String>()).map_err(Stop::from),
-        Err(e) => say_problem(s, &e),
-    }
-}
-
-fn list_users(s: &mut Session) -> Outcome {
-    list_with(s, property::USER, "User")
-}
-
-fn list_groups(s: &mut Session) -> Outcome {
-    list_with(s, property::USER_GROUP, "Group")
-}
-
-fn list_workstations(s: &mut Session) -> Outcome {
-    list_with(s, property::WORKSTATION, "Workstation")
-}
-
-fn list_servers(s: &mut Session) -> Outcome {
-    list_with(s, property::SERVER, "Server")
-}
-
-fn list_clearinghouses(s: &mut Session) -> Outcome {
-    list_with(s, property::CLEARINGHOUSE_SERVICE, "Clearinghouse Service")
-}
-
-fn list_file_services(s: &mut Session) -> Outcome {
-    list_with(s, property::FILE_SERVICE, "File Service")
-}
-
-fn list_print_services(s: &mut Session) -> Outcome {
-    list_with(s, property::PRINT_SERVICE, "Print Service")
-}
-
-fn list_mail_services(s: &mut Session) -> Outcome {
-    list_with(s, property::MAIL_SERVICE, "Mail Service")
-}
-
-fn list_ecs(s: &mut Session) -> Outcome {
-    list_with(s, property::EXTERNAL_COMMUNICATIONS_SERVICE, "External Communication Service")
-}
-
-fn list_irs(s: &mut Session) -> Outcome {
-    list_with(s, property::INTERNETWORK_ROUTING_SERVICE, "Internetwork Routing Service")
-}
-
-fn list_its(s: &mut Session) -> Outcome {
-    list_with(s, property::INTERACTIVE_TERMINAL_SERVICE, "Interactive Terminal Service")
-}
-
-fn list_aliases(s: &mut Session) -> Outcome {
-    let p = ask_pattern(s)?;
-    let db = s.server.chs.clone();
-    match db.list_aliases(&p) {
-        Ok(v) if v.is_empty() => s.say(&format!("No Alias matching {p} is registered.")).map_err(Stop::from),
-        Ok(v) => {
-            let mut out = String::new();
-            for a in v {
-                let n = Name::new(&a, &p.domain, &p.organization);
-                let target = db.lookup(&n).map(|t| t.to_string()).unwrap_or_default();
-                out.push_str(&format!("{n} stands for {target} ({}).\n", kind_of(s, &n)));
-            }
-            s.term.put(&out).map_err(Stop::from)
-        }
-        Err(e) => say_problem(s, &e),
-    }
-}
 
 fn list_domains(s: &mut Session) -> Outcome {
     let typed = ask_name(s, "Pattern", Typed::Pattern)?;
@@ -845,8 +805,10 @@ fn list_organizations(s: &mut Session) -> Outcome {
 fn show_status(s: &mut Session) -> Outcome {
     let up = crate::store::now_unix() - s.server.started;
     let pages = std::fs::metadata(s.server.prefix.path("chs/config.db")).map(|m| m.len().div_ceil(512)).unwrap_or(0);
+    let running = matches!(s.server.state(Service::Clearinghouse), Some(crate::server::Run::Started));
     let mut out = format!(
-        "Database: {pages} disk pages used\nBooted: {}\nUptime: {}:{:02}:{:02}\nDomains served:\n",
+        "Service is {}\nDatabase: {pages} disk pages used\nBooted: {}\nUptime: {}:{:02}:{:02}\nDomains served:\n",
+        if running { "started" } else { "stopped" },
         super::format::date(crate::time::DateTime::from_unix(s.server.started + crate::time::host_utc_offset())),
         up / 3600,
         up / 60 % 60,
@@ -858,39 +820,6 @@ fn show_status(s: &mut Session) -> Outcome {
     s.term.put(&out).map_err(Stop::from)
 }
 
-fn show_service(s: &mut Session, prop: u32, what: &str) -> Outcome {
-    let Some(n) = ask_object(s, "Name")? else { return Ok(()) };
-    let db = s.server.chs.clone();
-    let Ok((_, d)) = db.retrieve_item(&n, prop) else { return s.say(&format!("Warning:  No {what} named {n} is registered.")).map_err(Stop::from) };
-    let mut out = format!("Full Name: {n}\nDescription: {}\n", chs::item_string(&d).unwrap_or_default());
-    if let Ok((_, a)) = db.retrieve_item(&n, property::ADDRESS_LIST) {
-        // A sequence of (network: 2 words, host: 3 words, socket).
-        if a.len() >= 7 {
-            let net = u32::from(a[1]) << 16 | u32::from(a[2]);
-            let host: Vec<u8> = a[3..6].iter().flat_map(|w| w.to_be_bytes()).collect();
-            out.push_str(&format!("Network Number: {}\n", super::format::number(u64::from(net))));
-            out.push_str(&format!("Processor Number: {}\n", super::format::processor(host.try_into().unwrap_or([0; 6]))));
-        }
-    }
-    if let Ok((_, l)) = db.retrieve_item(&n, property::AUTHENTICATION_LEVEL) {
-        let yes = |w: Option<&u16>| if w.copied().unwrap_or(0) != 0 { "Yes" } else { "No" };
-        out.push_str(&format!("Simple Authentication Supported: {}\nStrong Authentication Supported: {}\n", yes(l.first()), yes(l.get(1))));
-    }
-    s.term.put(&out).map_err(Stop::from)
-}
-
-fn show_file_service(s: &mut Session) -> Outcome {
-    show_service(s, property::FILE_SERVICE, "File Service")
-}
-
-fn show_print_service(s: &mut Session) -> Outcome {
-    show_service(s, property::PRINT_SERVICE, "Print Service")
-}
-
-fn show_mail_service(s: &mut Session) -> Outcome {
-    show_service(s, property::MAIL_SERVICE, "Mail Service")
-}
-
 // --- Manual registration ---
 
 fn enable_manual_registration(s: &mut Session) -> Outcome {
@@ -899,76 +828,52 @@ fn enable_manual_registration(s: &mut Session) -> Outcome {
 }
 
 /// Ask for a service's description, network and processor numbers (the
-/// current ones offered), confirm and register it as a Print Service.
-fn register_print_service(s: &mut Session, n: &Name, verb: &str) -> Outcome {
-    s.manual_registration = false;
+/// current ones offered), confirm and register them.
+fn register_service(s: &mut Session, n: &Name, property: u32, verb: &str) -> Outcome {
+    let what = name_of_kind(property);
     let db = s.server.chs.clone();
-    let description = db.retrieve_item(n, property::PRINT_SERVICE).ok().and_then(|(_, d)| chs::item_string(&d)).unwrap_or_default();
-    let (net, host) = db
-        .retrieve_item(n, property::ADDRESS_LIST)
-        .ok()
-        .filter(|(_, a)| a.len() >= 7)
-        .map(|(_, a)| (super::format::number(u64::from(u32::from(a[1]) << 16 | u32::from(a[2]))), super::format::processor(a[3..6].iter().flat_map(|w| w.to_be_bytes()).collect::<Vec<u8>>().try_into().unwrap_or([0; 6]))))
-        .unwrap_or_default();
-    let description = s.ask_default("Description", &description)?;
-    let net = loop {
-        let t = s.ask_default("Network Number", &net)?;
-        match crate::genesis::parse_network(&t) {
-            Ok(v) => break v,
-            Err(why) => s.say(why)?,
-        }
-    };
-    let host = loop {
-        let t = s.ask_default("Processor Number", &host)?;
-        match crate::prefix::profile::parse_processor(&t) {
-            Some(h) => break h,
-            None => s.say("Invalid processor number.")?,
-        }
-    };
-    if !s.confirm("Confirm this Print Service information?")? {
+    let was = description(s, n, property);
+    let description = s.ask_default("Description", &was)?;
+    let address = ask_address(s, address_of(s, n), Blank::Refused)?;
+    if !s.confirm(&format!("Confirm this {what} information?"))? {
         return s.say("Database unchanged").map_err(Stop::from);
     }
-    let addr = crate::xns::idp::Addr { net: net.to_be_bytes(), host, socket: crate::xns::COURIER_SOCKET };
-    match xns::add_print_service(&db, n, &description, addr) {
-        Ok(_) => s.say(&format!("Done.  {n} (Print Service) {verb}.")).map_err(Stop::from),
+    let made = match db.distinguished(n) {
+        Some(n) => Ok(n),
+        None => db.create_object(n),
+    };
+    match made.and_then(|n| db.set_item(&n, property, &chs::string_item(&description))).and_then(|n| set_address(&db, &n, address)) {
+        Ok(()) => s.say(&format!("Done.  {n} ({what}) {verb}.")).map_err(Stop::from),
         Err(e) => say_problem(s, &e),
     }
 }
 
-/// Add Print Service: register a printer that cannot register itself
-/// (a 9700 Electronic Printing System), after Enable Manual Registration.
-fn add_print_service(s: &mut Session) -> Outcome {
+/// Add Print Service and its kin: register a service that cannot
+/// register itself (a 9700 Electronic Printing System), after Enable
+/// Manual Registration.
+fn add_service<const PROPERTY: u32>(s: &mut Session) -> Outcome {
+    s.manual_registration = false;
     let typed = ask_name(s, "Name", Typed::Name)?;
     if typed.is_empty() {
-        s.manual_registration = false;
         return Ok(());
     }
     let n = parse(s, &typed);
     if !may(s, &n.organization, &n.domain) {
-        s.manual_registration = false;
         return denied(s);
     }
-    if s.server.chs.distinguished(&n).is_some() {
-        s.manual_registration = false;
-        return s.say(&format!("{n} is already a registered {}.", kind_of(s, &n))).map_err(Stop::from);
+    if taken(s, &n)? {
+        return Ok(());
     }
-    register_print_service(s, &n, "added")
+    register_service(s, &n, PROPERTY, "added")
 }
 
-fn change_print_service(s: &mut Session) -> Outcome {
-    let Some(n) = ask_object(s, "Name")? else {
-        s.manual_registration = false;
-        return Ok(());
-    };
+fn change_service<const PROPERTY: u32>(s: &mut Session) -> Outcome {
+    s.manual_registration = false;
+    let Some(n) = ask_kind(s, "Name", PROPERTY)? else { return Ok(()) };
     if !may(s, &n.organization, &n.domain) {
-        s.manual_registration = false;
         return denied(s);
     }
-    if s.server.chs.retrieve_item(&n, property::PRINT_SERVICE).is_err() {
-        s.manual_registration = false;
-        return s.say(&format!("Warning:  No Print Service named {n} is registered.")).map_err(Stop::from);
-    }
-    register_print_service(s, &n, "changed")
+    register_service(s, &n, PROPERTY, "changed")
 }
 
 // --- Backup and Restore (a single Clearinghouse's database, kept in the

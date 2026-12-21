@@ -798,333 +798,333 @@ ChSvcTop.EntryEnumProc	sds14,sds12~	todo	module read: command registration, star
 ChSvcTop.ListObjectEnumProc	sds14,sds12~	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
 ChSvcTop.SortCache	sds14,sds12~	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
 ChSvcTop.FreeCommandsCache	sds14,sds12~	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.InitCH	sds14,sds12~	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.InitProcA	sds14,sds12~	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.GrowDatabase	sds14,sds12~	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.CheckForProductFactoring	sds14,sds12	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.RegisterCommands	sds14	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
+ChSvcTop.InitCH	sds14,sds12~	match	exec/mod.rs Command access and when; exec/commands.rs starts and stops any service; server.rs opens the database and exports program 2
+ChSvcTop.InitProcA	sds14,sds12~	match	exec/mod.rs Command access and when; exec/commands.rs starts and stops any service; server.rs opens the database and exports program 2
+ChSvcTop.GrowDatabase	sds14,sds12~	differs	database size and the service profile: SQLite grows by itself
+ChSvcTop.CheckForProductFactoring	sds14,sds12	differs	Drongo's Expunge Service does it for every service; software options are out of scope (owner)
+ChSvcTop.RegisterCommands	sds14	match	exec/mod.rs Command access and when; exec/commands.rs starts and stops any service; server.rs opens the database and exports program 2
 ChSvcTop.HelpMakeCommand	sds14,sds12~	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
 ChSvcTop.FreeCommandArray	sds14,sds12~	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
 ChSvcTop.HelpCommand	sds14	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
 ChSvcTop.HelpListObjects	sds14	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.ServiceExpunge	sds14	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.DoIt	sds14,sds12~	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.PrintAuthCallProblem	sds14,sds12~	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.ChStatusProc	sds14,sds12~	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.ConnectProc	sds14	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.ExecTermination	sds14,sds12~	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.DisconnectProc	sds14	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.AlwaysAllowed	sds14,sds12~	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.CHSInitialized	sds14,sds12~	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.EnabledAndStopped	sds14,sds12~	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.EnabledAndStarted	sds14,sds12~	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.StartCHDatabase	sds14,sds12~	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.StartProc	sds14,sds12~	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.StopCHDatabase	sds14,sds12~	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.ChangeServiceProfile	sds14	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.Cleanup	sds14,sds12~	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.ShowServiceProfile	sds14,sds12~	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.Cleanup#2	sds14,sds12~	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.ServiceStart	sds14	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.MakeCHAvailToNetwork	sds14	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.MakeCHUnavailToNetwork	sds14	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.ServiceStop	sds14	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.CHAdminSignalHandler	sds14,sds12~	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.AnnounceCHS	sds14	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcAuthGlossImpl.ChSvcAuthGlossImpl	sds14,sds12	todo	module read: Executive text for Authentication call and authentication problems
-ChSvcAuthGlossImpl.AuthProblemToWriter	sds14	todo	module read: Executive text for Authentication call and authentication problems
-ChSvcAuthGlossImpl.CallProblemToWriter	sds14	todo	module read: Executive text for Authentication call and authentication problems
-ChSvcAuthGlossImpl.NSUnknown	sds14	todo	module read: Executive text for Authentication call and authentication problems
-ChSvcUtilities.ChSvcUtilities	sds14	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.EnumerateType	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.AppendToList	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.AppendNameToList	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.FreeNameList	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.GetPropsForName	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.FreePropArray	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.ProcessorProc	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.VerifyName	sds14	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.NameVerifyProc	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.PatternVerifyProc	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.VerifyNameOrPattern	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.MemberNameVerifyProc	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.DomainNameVerifyProc	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.DomainPatternVerifyProc	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.VerifyDomain	sds14	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.OrgNameVerifyProc	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.OrgPatternVerifyProc	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.VerifyOrg	sds14	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.DescriptionVerifyProc	sds14	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.NameVerifyProcForAdd	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.MemberNameVerifyProcForAdd	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.DomainNameVerifyProcForAdd	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.VerifyDomainForAdd	sds14	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.VerifyNameForAdd	sds14	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.HeadOrTailIsSpace	sds14	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.ContainContChar	sds14	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.ContainNonAscii	sds14	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.LengthHint	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.GetChoice	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.GetChoices	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.FreeChoices	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.GetHostNumber	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.GetInteger	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.GetNetworkNumber	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.GetText	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.FreeText	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.GetXName	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.FreeXName	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.GetYesNo	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.ReadOnly	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.NoMoreInput	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.DoesntExistWarning	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.FullNameDoesntExistWarning	sds14	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.NameAlreadyRegistered	sds14	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.Cleanup	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.ReportRCError	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.DomainNameFromReader	sds14	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.EqualNames	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.EquivalentNames	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.HostToString	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.IsPattern	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.ScanReader	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.NameIsAnAlias	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.NameIsRegistered	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.NetToString	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.ReturnCodeToString	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.NSUnknown	sds14	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.GetCodeWhichString	sds14	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.TypeName	sds14	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.GetNameFromCommandsCache	sds14	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.FlushEntireEntry	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.LookupAndDeserialize	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.FreeEntry	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.DescriptionFor	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.SerializeAndStore	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.MakeAddressList	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.FreeAddressList	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.Expand	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.ExpandMsg	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.Print	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.PutLine	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.PutString	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.Broadcast	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.InUse	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcUtilities.ResetInUse	sds14,sds12~	todo	module read: name checks for Add (spaces, printable characters, forbidden characters), "already registered" type naming
-ChSvcAddOrChangeMisc.ChSvcAddOrChangeMisc	sds14	todo	module read: Add Alias/Service/Workstation/Server, Change Workstation, Change Password (UserOk compares the name with the server's own)
-ChSvcAddOrChangeMisc.AddAlias	sds14	todo	module read: Add Alias/Service/Workstation/Server, Change Workstation, Change Password (UserOk compares the name with the server's own)
-ChSvcAddOrChangeMisc.Cleanup	sds14,sds12~	todo	module read: Add Alias/Service/Workstation/Server, Change Workstation, Change Password (UserOk compares the name with the server's own)
-ChSvcAddOrChangeMisc.AddService	sds14,sds12~	todo	module read: Add Alias/Service/Workstation/Server, Change Workstation, Change Password (UserOk compares the name with the server's own)
-ChSvcAddOrChangeMisc.AddWorkstation	sds14,sds12~	todo	module read: Add Alias/Service/Workstation/Server, Change Workstation, Change Password (UserOk compares the name with the server's own)
-ChSvcAddOrChangeMisc.AddServer	sds14	todo	module read: Add Alias/Service/Workstation/Server, Change Workstation, Change Password (UserOk compares the name with the server's own)
-ChSvcAddOrChangeMisc.Cleanup#2	sds14,sds12~	todo	module read: Add Alias/Service/Workstation/Server, Change Workstation, Change Password (UserOk compares the name with the server's own)
-ChSvcAddOrChangeMisc.ChangeWorkstation	sds14,sds12~	todo	module read: Add Alias/Service/Workstation/Server, Change Workstation, Change Password (UserOk compares the name with the server's own)
-ChSvcAddOrChangeMisc.Cleanup#3	sds14,sds12~	todo	module read: Add Alias/Service/Workstation/Server, Change Workstation, Change Password (UserOk compares the name with the server's own)
-ChSvcAddOrChangeMisc.ProcessorProc	sds14,sds12~	todo	module read: Add Alias/Service/Workstation/Server, Change Workstation, Change Password (UserOk compares the name with the server's own)
-ChSvcAddOrChangeMisc.VerifyProc	sds14	todo	module read: Add Alias/Service/Workstation/Server, Change Workstation, Change Password (UserOk compares the name with the server's own)
-ChSvcAddOrChangeMisc.ChangePassword	sds14	todo	module read: Add Alias/Service/Workstation/Server, Change Workstation, Change Password (UserOk compares the name with the server's own)
-ChSvcAddOrChangeMisc.Cleanup#4	sds14	todo	module read: Add Alias/Service/Workstation/Server, Change Workstation, Change Password (UserOk compares the name with the server's own)
-ChSvcAddOrChangeMisc.invalidChar	sds14	todo	module read: Add Alias/Service/Workstation/Server, Change Workstation, Change Password (UserOk compares the name with the server's own)
-ChSvcAddOrChangeMisc.GetPassword	sds14,sds12~	todo	module read: Add Alias/Service/Workstation/Server, Change Workstation, Change Password (UserOk compares the name with the server's own)
-ChSvcAddOrChangeMisc.VerifyPassword	sds14,sds12~	todo	module read: Add Alias/Service/Workstation/Server, Change Workstation, Change Password (UserOk compares the name with the server's own)
-ChSvcAddOrChangeMisc.UserOk	sds14	todo	module read: Add Alias/Service/Workstation/Server, Change Workstation, Change Password (UserOk compares the name with the server's own)
-ChSvcAddOrChangeUser.ChSvcAddOrChangeUser	sds14	todo	module read: Add/Change User; lastNameIndex where the last word starts, as Drongo
-ChSvcAddOrChangeUser.AddUser	sds14	todo	module read: Add/Change User; lastNameIndex where the last word starts, as Drongo
-ChSvcAddOrChangeUser.Cleanup	sds14	todo	module read: Add/Change User; lastNameIndex where the last word starts, as Drongo
-ChSvcAddOrChangeUser.invalidChar	sds14	todo	module read: Add/Change User; lastNameIndex where the last word starts, as Drongo
-ChSvcAddOrChangeUser.GetPassword	sds14,sds12~	todo	module read: Add/Change User; lastNameIndex where the last word starts, as Drongo
-ChSvcAddOrChangeUser.VerifyPassword	sds14,sds12~	todo	module read: Add/Change User; lastNameIndex where the last word starts, as Drongo
-ChSvcAddOrChangeUser.ChangeUser	sds14	todo	module read: Add/Change User; lastNameIndex where the last word starts, as Drongo
-ChSvcAddOrChangeUser.Cleanup#2	sds14,sds12~	todo	module read: Add/Change User; lastNameIndex where the last word starts, as Drongo
-ChSvcAddOrChangeUser.ProcessorProc	sds14,sds12~	todo	module read: Add/Change User; lastNameIndex where the last word starts, as Drongo
-ChSvcAddOrChangeUser.VerifyProc	sds14	todo	module read: Add/Change User; lastNameIndex where the last word starts, as Drongo
-ChSvcAddOrChangeUser.GetLastNameIndex	sds14,sds12~	todo	module read: Add/Change User; lastNameIndex where the last word starts, as Drongo
-ChSvcAddOrChangeUser.DoWarnings	sds14	todo	module read: Add/Change User; lastNameIndex where the last word starts, as Drongo
-ChSvcBackup.ChSvcBackup	sds14	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.ServiceBackup	sds14	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.Cleanup	sds14,sds12~	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.ServiceRestore	sds14	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.Cleanup#2	sds14,sds12~	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.CompleteRestoreTransaction	sds14	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.CleanupLocalFileTransfer	sds14,sds12~	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.RestoreCallBack	sds14	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.DoStore	sds14	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.Copy	sds14,sds12~	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.DeleteOlderCopies	sds14,sds12~	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.DoRetrieve	sds14,sds12~	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.FindMostRecentBackup	sds14,sds12~	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.GetLatestVersion	sds14	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.EachFile	sds14,sds12~	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.PrintReasonForFailure	sds14,sds12~	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.PrintRestoreStatus	sds14,sds12~	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.SetupFileTransfer	sds14	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.SetupLocalOnlyFileTransfer	sds14,sds12~	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.CleanupFileTransfer	sds14,sds12~	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.CloseFile	sds14,sds12~	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.SetRestoreFlag	sds14,sds12~	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.SetBackupFlag	sds14,sds12~	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.TestRestoreFlag	sds14,sds12~	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcBackup.TestBackupFlag	sds14	todo	module read: Backup and Restore to a file service, two versions kept, as Drongo
-ChSvcDatabase.ChSvcDatabase	sds14	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.AddDomain	sds14,sds12~	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.DoAddDomain	sds14	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.Cleanup	sds14,sds12~	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.DeleteDomain	sds14,sds12~	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.DoDeleteDomain	sds14	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.DescribeTimeAndUser	sds14	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.CleanupTimeAndUser	sds14	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.Cleanup#2	sds14	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.SetTimeDefaults	sds14	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.DescribeTimeParms	sds14	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.CleanupBuffer	sds14	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.PrintErrorMessage	sds14	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.CompareTime	sds14	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.SetValidityBoundaries	sds14	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.GetBoundariesMsg	sds14	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.PrintBoundariesWithMsg	sds14	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.ValuePropertyOp	sds14	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.CleanupBuffer#2	sds14	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.NotifySAsOfLastDeletion	sds14	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.Cleanup#3	sds14	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.CountRecipients	sds14	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.countNames	sds14	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.BuildRecipientList	sds14	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.addNameToList	sds14	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.SendAttributes	sds14	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.SendNote	sds14	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.ServiceCompare	sds14	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.Cleanup#4	sds14	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.AddOrgAndDomainToDatabase	sds14	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.FlushOrg	sds14,sds12~	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.SheKnowsTheOrgPassword	sds14,sds12~	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.MakePassword	sds14,sds12~	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.FormatString	sds14	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDatabase.StringFromBlock	sds14	todo	module checked: Add Domain: creator administers the new organization and domain; organization password deliberately not implemented (owner)
-ChSvcDelete.ChSvcDelete	sds14	todo	module read: Delete Alias, Delete (object)
-ChSvcDelete.DeleteAlias	sds14	todo	module read: Delete Alias, Delete (object)
-ChSvcDelete.Cleanup	sds14,sds12~	todo	module read: Delete Alias, Delete (object)
-ChSvcDelete.DeleteObject	sds14	todo	module read: Delete Alias, Delete (object)
-ChSvcDelete.Cleanup#2	sds14,sds12~	todo	module read: Delete Alias, Delete (object)
-ChSvcGroups.ChSvcGroups	sds14	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.NotAModeratedGroupWarning	sds14	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.AddGroup	sds14	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.Cleanup	sds14	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.NullGroupEnumerator	sds14,sds12~	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.AddMember	sds14	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.AddModerator	sds14	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.AddInternal	sds14	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.Cleanup#2	sds14,sds12~	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.DeleteMember	sds14	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.DeleteModerator	sds14	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.DeleteInternal	sds14	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.Cleanup#3	sds14,sds12~	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.ListMembers	sds14	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.ListModerators	sds14	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.ListInternal	sds14	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.Cleanup#4	sds14,sds12~	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.PrintAnEntry	sds14	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.ChangeGroupAccess	sds14	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.Cleanup#5	sds14,sds12~	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.ChangeGroupModeration	sds14	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.Cleanup#6	sds14	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.DoNothing	sds14,sds12~	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.NullGroupEnumerator#2	sds14	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.ShowGroup	sds14	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.Cleanup#7	sds14	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.PrintAccessList	sds14	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.EachSelfName	sds14,sds12~	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.EachAdminName	sds14,sds12~	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.NamesLeftInSelfList	sds14,sds12~	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.DoNothing#2	sds14	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.ChangeDomainAccess	sds14	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.Cleanup#8	sds14,sds12~	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.IsLastAdmin	sds14,sds12~	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.ChangeOrgAccess	sds14	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.Cleanup#9	sds14	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.IsLastAdmin#2	sds14,sds12~	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.IsARegisteredGroup	sds14	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.DoNothing#3	sds14	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcGroups.ResolveAlias	sds14	todo	module read: groups, moderators (SDS 14 only), group/domain/organization access; revoking the server's own name refused, last-administrator warning (not built)
-ChSvcList.ChSvcList	sds14	todo	module read: List Aliases, Domains, Organizations, Objects, Services, Hosts
-ChSvcList.ListAliases	sds14	todo	module read: List Aliases, Domains, Organizations, Objects, Services, Hosts
-ChSvcList.Cleanup	sds14,sds12~	todo	module read: List Aliases, Domains, Organizations, Objects, Services, Hosts
-ChSvcList.PrintAlias	sds14	todo	module read: List Aliases, Domains, Organizations, Objects, Services, Hosts
-ChSvcList.PutTypeList	sds14,sds12~	todo	module read: List Aliases, Domains, Organizations, Objects, Services, Hosts
-ChSvcList.ListDomains	sds14	todo	module read: List Aliases, Domains, Organizations, Objects, Services, Hosts
-ChSvcList.Cleanup#2	sds14,sds12~	todo	module read: List Aliases, Domains, Organizations, Objects, Services, Hosts
-ChSvcList.PrintADomain	sds14	todo	module read: List Aliases, Domains, Organizations, Objects, Services, Hosts
-ChSvcList.ListOrgs	sds14	todo	module read: List Aliases, Domains, Organizations, Objects, Services, Hosts
-ChSvcList.Cleanup#3	sds14,sds12~	todo	module read: List Aliases, Domains, Organizations, Objects, Services, Hosts
-ChSvcList.PrintAnOrg	sds14,sds12~	todo	module read: List Aliases, Domains, Organizations, Objects, Services, Hosts
-ChSvcList.ListObjects	sds14	todo	module read: List Aliases, Domains, Organizations, Objects, Services, Hosts
-ChSvcList.Cleanup#4	sds14,sds12~	todo	module read: List Aliases, Domains, Organizations, Objects, Services, Hosts
-ChSvcList.PrintInfo	sds14,sds12~	todo	module read: List Aliases, Domains, Organizations, Objects, Services, Hosts
-ChSvcList.ListServices	sds14	todo	module read: List Aliases, Domains, Organizations, Objects, Services, Hosts
-ChSvcList.Cleanup#5	sds14,sds12~	todo	module read: List Aliases, Domains, Organizations, Objects, Services, Hosts
-ChSvcList.PrintInfo#2	sds14,sds12~	todo	module read: List Aliases, Domains, Organizations, Objects, Services, Hosts
-ChSvcList.ListHosts	sds14	todo	module read: List Aliases, Domains, Organizations, Objects, Services, Hosts
-ChSvcList.Cleanup#6	sds14,sds12~	todo	module read: List Aliases, Domains, Organizations, Objects, Services, Hosts
-ChSvcList.PrintInfo#3	sds14,sds12~	todo	module read: List Aliases, Domains, Organizations, Objects, Services, Hosts
-ChSvcList.EnumerateAndPrint	sds14	todo	module read: List Aliases, Domains, Organizations, Objects, Services, Hosts
-ChSvcList.CallPrintProc	sds14,sds12~	todo	module read: List Aliases, Domains, Organizations, Objects, Services, Hosts
-ChSvcList.GetType	sds14	todo	module read: List Aliases, Domains, Organizations, Objects, Services, Hosts
-ChSvcMisc.ChSvcMisc	sds14	todo	module read: Change/Show Default, Show Status (database status report)
-ChSvcMisc.Alert	sds14,sds12~	todo	module read: Change/Show Default, Show Status (database status report)
-ChSvcMisc.WaitForTrouble	sds14	todo	module read: Change/Show Default, Show Status (database status report)
-ChSvcMisc.ChangeDefault	sds14	todo	module read: Change/Show Default, Show Status (database status report)
-ChSvcMisc.Cleanup	sds14,sds12~	todo	module read: Change/Show Default, Show Status (database status report)
-ChSvcMisc.ShowDefault	sds14	todo	module read: Change/Show Default, Show Status (database status report)
-ChSvcMisc.ShowStatus	sds14	todo	module read: Change/Show Default, Show Status (database status report)
-ChSvcMisc.Cleanup#2	sds14,sds12~	todo	module read: Change/Show Default, Show Status (database status report)
-ChSvcMisc.PrintADomain	sds14	todo	module read: Change/Show Default, Show Status (database status report)
-ChSvcMisc.DescribeChsDbStatusReport	sds14,sds12~	todo	module read: Change/Show Default, Show Status (database status report)
-ChSvcMisc.GetDate	sds14,sds12~	todo	module read: Change/Show Default, Show Status (database status report)
-ChSvcMisc.RegisterEvent	sds14,sds12	todo	module read: Change/Show Default, Show Status (database status report)
-ChSvcMisc.ReportChsDbStatus	sds14	todo	module read: Change/Show Default, Show Status (database status report)
-ChSvcShow.ChSvcShow	sds14	todo	module read: Show Server, Service, Workstation, Network Host, User (10003 and 31), Domain, Organization, Size
-ChSvcShow.ShowServer	sds14,sds12~	todo	module read: Show Server, Service, Workstation, Network Host, User (10003 and 31), Domain, Organization, Size
-ChSvcShow.ShowService	sds14,sds12~	todo	module read: Show Server, Service, Workstation, Network Host, User (10003 and 31), Domain, Organization, Size
-ChSvcShow.ShowWorkstation	sds14,sds12~	todo	module read: Show Server, Service, Workstation, Network Host, User (10003 and 31), Domain, Organization, Size
-ChSvcShow.ShowNetworkHost	sds14	todo	module read: Show Server, Service, Workstation, Network Host, User (10003 and 31), Domain, Organization, Size
-ChSvcShow.Cleanup	sds14,sds12~	todo	module read: Show Server, Service, Workstation, Network Host, User (10003 and 31), Domain, Organization, Size
-ChSvcShow.ShowUser	sds14	todo	module read: Show Server, Service, Workstation, Network Host, User (10003 and 31), Domain, Organization, Size
-ChSvcShow.Cleanup#2	sds14,sds12~	todo	module read: Show Server, Service, Workstation, Network Host, User (10003 and 31), Domain, Organization, Size
-ChSvcShow.AliasPrintProc	sds14,sds12~	todo	module read: Show Server, Service, Workstation, Network Host, User (10003 and 31), Domain, Organization, Size
-ChSvcShow.ShowDomain	sds14	todo	module read: Show Server, Service, Workstation, Network Host, User (10003 and 31), Domain, Organization, Size
-ChSvcShow.Cleanup#3	sds14,sds12~	todo	module read: Show Server, Service, Workstation, Network Host, User (10003 and 31), Domain, Organization, Size
-ChSvcShow.AdminProc	sds14,sds12~	todo	module read: Show Server, Service, Workstation, Network Host, User (10003 and 31), Domain, Organization, Size
-ChSvcShow.EachServer	sds14	todo	module read: Show Server, Service, Workstation, Network Host, User (10003 and 31), Domain, Organization, Size
-ChSvcShow.ShowOrg	sds14	todo	module read: Show Server, Service, Workstation, Network Host, User (10003 and 31), Domain, Organization, Size
-ChSvcShow.Cleanup#4	sds14,sds12~	todo	module read: Show Server, Service, Workstation, Network Host, User (10003 and 31), Domain, Organization, Size
-ChSvcShow.AdminProc#2	sds14,sds12~	todo	module read: Show Server, Service, Workstation, Network Host, User (10003 and 31), Domain, Organization, Size
-ChSvcShow.EachServer#2	sds14	todo	module read: Show Server, Service, Workstation, Network Host, User (10003 and 31), Domain, Organization, Size
-ChSvcShow.ShowSize	sds14	todo	module read: Show Server, Service, Workstation, Network Host, User (10003 and 31), Domain, Organization, Size
-ChSvcShow.GetServiceInfo	sds14,sds12~	todo	module read: Show Server, Service, Workstation, Network Host, User (10003 and 31), Domain, Organization, Size
-ChSvcShow.GetUserInfo	sds14,sds12~	todo	module read: Show Server, Service, Workstation, Network Host, User (10003 and 31), Domain, Organization, Size
-ChSvcShow.WhoServes	sds14,sds12~	todo	module read: Show Server, Service, Workstation, Network Host, User (10003 and 31), Domain, Organization, Size
-ChSvcShow.EachServerName	sds14,sds12~	todo	module read: Show Server, Service, Workstation, Network Host, User (10003 and 31), Domain, Organization, Size
-ChSvcShowHostsAndPorts.ChSvcShowHostsAndPorts	sds14	todo	module read: Show Host and Show RS232C Port (SDS 14 only)
-ChSvcShowHostsAndPorts.ShowHost	sds14	todo	module read: Show Host and Show RS232C Port (SDS 14 only)
-ChSvcShowHostsAndPorts.Cleanup	sds14,sds12~	todo	module read: Show Host and Show RS232C Port (SDS 14 only)
-ChSvcShowHostsAndPorts.ShowRS232CPort	sds14	todo	module read: Show Host and Show RS232C Port (SDS 14 only)
-ChSvcShowHostsAndPorts.Cleanup#2	sds14,sds12~	todo	module read: Show Host and Show RS232C Port (SDS 14 only)
-ChSvcShowHostsAndPorts.ResolveGeneric	sds14,sds12~	todo	module read: Show Host and Show RS232C Port (SDS 14 only)
-ChSvcShowHostsAndPorts.GetMainFrameHostInfo	sds14,sds12~	todo	module read: Show Host and Show RS232C Port (SDS 14 only)
-ChSvcShowHostsAndPorts.GetPortInfo	sds14,sds12~	todo	module read: Show Host and Show RS232C Port (SDS 14 only)
-ChSvcShowHostsAndPorts.GetLanguage	sds14,sds12~	todo	module read: Show Host and Show RS232C Port (SDS 14 only)
-ChSvcShowHostsAndPorts.GetDeviceModel	sds14,sds12~	todo	module read: Show Host and Show RS232C Port (SDS 14 only)
-ChSvcShowHostsAndPorts.GetOwningClientType	sds14	todo	module read: Show Host and Show RS232C Port (SDS 14 only)
-ChSvcShowHostsAndPorts.GetLineSpeed	sds14	todo	module read: Show Host and Show RS232C Port (SDS 14 only)
-ChSvcAuthMessagesFileImpl.ChSvcAuthMessagesFileImpl	sds14,sds12~	todo	module n/a: reads the Authentication message file (no procedures)
-ChSvcAuthMessagesFileImpl.AuthGet	sds14,sds12~	todo	module n/a: reads the Authentication message file (no procedures)
-ChSvcAuthMessagesFileImpl.Get	sds14,sds12~	todo	module n/a: reads the Authentication message file (no procedures)
-ChSvcAuthMessagesFileImpl.InitMessages	sds14,sds12~	todo	module n/a: reads the Authentication message file (no procedures)
-ChSvcAuthMessagesFileImpl.MsgHandle	sds14,sds12	todo	module n/a: reads the Authentication message file (no procedures)
-CHSMessagesFileBImpl.CHSMessagesFileBImpl	sds14,sds12	todo	module n/a: reads the Clearinghouse message file (texts not in the reference set)
+ChSvcTop.ServiceExpunge	sds14	differs	Drongo's Expunge Service does it for every service; software options are out of scope (owner)
+ChSvcTop.DoIt	sds14,sds12~	differs	Drongo's Expunge Service does it for every service; software options are out of scope (owner)
+ChSvcTop.PrintAuthCallProblem	sds14,sds12~	differs	commands are not refused by whether the service is started or stopped: Drongo's database is open while the server runs, and its changes are transactions
+ChSvcTop.ChStatusProc	sds14,sds12~	match	exec/mod.rs Command access and when; exec/commands.rs starts and stops any service; server.rs opens the database and exports program 2
+ChSvcTop.ConnectProc	sds14	match	exec/mod.rs Command access and when; exec/commands.rs starts and stops any service; server.rs opens the database and exports program 2
+ChSvcTop.ExecTermination	sds14,sds12~	match	exec/mod.rs Command access and when; exec/commands.rs starts and stops any service; server.rs opens the database and exports program 2
+ChSvcTop.DisconnectProc	sds14	match	exec/mod.rs Command access and when; exec/commands.rs starts and stops any service; server.rs opens the database and exports program 2
+ChSvcTop.AlwaysAllowed	sds14,sds12~	match	exec/mod.rs Command access and when; exec/commands.rs starts and stops any service; server.rs opens the database and exports program 2
+ChSvcTop.CHSInitialized	sds14,sds12~	differs	commands are not refused by whether the service is started or stopped: Drongo's database is open while the server runs, and its changes are transactions
+ChSvcTop.EnabledAndStopped	sds14,sds12~	differs	commands are not refused by whether the service is started or stopped: Drongo's database is open while the server runs, and its changes are transactions
+ChSvcTop.EnabledAndStarted	sds14,sds12~	differs	commands are not refused by whether the service is started or stopped: Drongo's database is open while the server runs, and its changes are transactions
+ChSvcTop.StartCHDatabase	sds14,sds12~	differs	commands are not refused by whether the service is started or stopped: Drongo's database is open while the server runs, and its changes are transactions
+ChSvcTop.StartProc	sds14,sds12~	match	exec/mod.rs Command access and when; exec/commands.rs starts and stops any service; server.rs opens the database and exports program 2
+ChSvcTop.StopCHDatabase	sds14,sds12~	differs	commands are not refused by whether the service is started or stopped: Drongo's database is open while the server runs, and its changes are transactions
+ChSvcTop.ChangeServiceProfile	sds14	differs	database size and the service profile: SQLite grows by itself
+ChSvcTop.Cleanup	sds14,sds12~	differs	database size and the service profile: SQLite grows by itself
+ChSvcTop.ShowServiceProfile	sds14,sds12~	differs	database size and the service profile: SQLite grows by itself
+ChSvcTop.Cleanup#2	sds14,sds12~	differs	database size and the service profile: SQLite grows by itself
+ChSvcTop.ServiceStart	sds14	match	exec/mod.rs Command access and when; exec/commands.rs starts and stops any service; server.rs opens the database and exports program 2
+ChSvcTop.MakeCHAvailToNetwork	sds14	match	exec/mod.rs Command access and when; exec/commands.rs starts and stops any service; server.rs opens the database and exports program 2
+ChSvcTop.MakeCHUnavailToNetwork	sds14	match	exec/mod.rs Command access and when; exec/commands.rs starts and stops any service; server.rs opens the database and exports program 2
+ChSvcTop.ServiceStop	sds14	match	exec/mod.rs Command access and when; exec/commands.rs starts and stops any service; server.rs opens the database and exports program 2
+ChSvcTop.CHAdminSignalHandler	sds14,sds12~	differs	commands are not refused by whether the service is started or stopped: Drongo's database is open while the server runs, and its changes are transactions
+ChSvcTop.AnnounceCHS	sds14	match	exec/mod.rs Command access and when; exec/commands.rs starts and stops any service; server.rs opens the database and exports program 2
+ChSvcAuthGlossImpl.ChSvcAuthGlossImpl	sds14,sds12	differs	a remote server's refusal is said in the words of the client that called it (exec/remote.rs, exec/chs.rs compare_databases)
+ChSvcAuthGlossImpl.AuthProblemToWriter	sds14	differs	a remote server's refusal is said in the words of the client that called it (exec/remote.rs, exec/chs.rs compare_databases)
+ChSvcAuthGlossImpl.CallProblemToWriter	sds14	differs	a remote server's refusal is said in the words of the client that called it (exec/remote.rs, exec/chs.rs compare_databases)
+ChSvcAuthGlossImpl.NSUnknown	sds14	differs	a remote server's refusal is said in the words of the client that called it (exec/remote.rs, exec/chs.rs compare_databases)
+ChSvcUtilities.ChSvcUtilities	sds14	differs	name lists, message expansion, form mechanics and storage release
+ChSvcUtilities.EnumerateType	sds14,sds12~	fixed	exec/chs.rs taken, find_kind, ask_kind, exec/chs/show.rs KINDS; tests a_new_name_that_is_an_alias_or_an_object_already_is_refused, a_group_command_refuses_an_object_that_is_not_a_group
+ChSvcUtilities.AppendToList	sds14,sds12~	differs	name lists, message expansion, form mechanics and storage release
+ChSvcUtilities.AppendNameToList	sds14,sds12~	differs	name lists, message expansion, form mechanics and storage release
+ChSvcUtilities.FreeNameList	sds14,sds12~	differs	name lists, message expansion, form mechanics and storage release
+ChSvcUtilities.GetPropsForName	sds14,sds12~	fixed	exec/chs.rs taken, find_kind, ask_kind, exec/chs/show.rs KINDS; tests a_new_name_that_is_an_alias_or_an_object_already_is_refused, a_group_command_refuses_an_object_that_is_not_a_group
+ChSvcUtilities.FreePropArray	sds14,sds12~	differs	name lists, message expansion, form mechanics and storage release
+ChSvcUtilities.ProcessorProc	sds14,sds12~	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
+ChSvcUtilities.VerifyName	sds14	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
+ChSvcUtilities.NameVerifyProc	sds14,sds12~	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
+ChSvcUtilities.PatternVerifyProc	sds14,sds12~	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
+ChSvcUtilities.VerifyNameOrPattern	sds14,sds12~	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
+ChSvcUtilities.MemberNameVerifyProc	sds14,sds12~	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
+ChSvcUtilities.DomainNameVerifyProc	sds14,sds12~	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
+ChSvcUtilities.DomainPatternVerifyProc	sds14,sds12~	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
+ChSvcUtilities.VerifyDomain	sds14	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
+ChSvcUtilities.OrgNameVerifyProc	sds14,sds12~	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
+ChSvcUtilities.OrgPatternVerifyProc	sds14,sds12~	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
+ChSvcUtilities.VerifyOrg	sds14	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
+ChSvcUtilities.DescriptionVerifyProc	sds14	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
+ChSvcUtilities.NameVerifyProcForAdd	sds14,sds12~	differs	a new name is refused on the terminal for Services 11.2's characters only; a part's outer spaces are trimmed by the prompt, the line editor takes printable ASCII only, and a part that is empty or too long is refused by chs::check_name
+ChSvcUtilities.MemberNameVerifyProcForAdd	sds14,sds12~	differs	a new name is refused on the terminal for Services 11.2's characters only; a part's outer spaces are trimmed by the prompt, the line editor takes printable ASCII only, and a part that is empty or too long is refused by chs::check_name
+ChSvcUtilities.DomainNameVerifyProcForAdd	sds14,sds12~	differs	a new name is refused on the terminal for Services 11.2's characters only; a part's outer spaces are trimmed by the prompt, the line editor takes printable ASCII only, and a part that is empty or too long is refused by chs::check_name
+ChSvcUtilities.VerifyDomainForAdd	sds14	differs	a new name is refused on the terminal for Services 11.2's characters only; a part's outer spaces are trimmed by the prompt, the line editor takes printable ASCII only, and a part that is empty or too long is refused by chs::check_name
+ChSvcUtilities.VerifyNameForAdd	sds14	differs	a new name is refused on the terminal for Services 11.2's characters only; a part's outer spaces are trimmed by the prompt, the line editor takes printable ASCII only, and a part that is empty or too long is refused by chs::check_name
+ChSvcUtilities.HeadOrTailIsSpace	sds14	differs	a new name is refused on the terminal for Services 11.2's characters only; a part's outer spaces are trimmed by the prompt, the line editor takes printable ASCII only, and a part that is empty or too long is refused by chs::check_name
+ChSvcUtilities.ContainContChar	sds14	differs	a new name is refused on the terminal for Services 11.2's characters only; a part's outer spaces are trimmed by the prompt, the line editor takes printable ASCII only, and a part that is empty or too long is refused by chs::check_name
+ChSvcUtilities.ContainNonAscii	sds14	differs	a new name is refused on the terminal for Services 11.2's characters only; a part's outer spaces are trimmed by the prompt, the line editor takes printable ASCII only, and a part that is empty or too long is refused by chs::check_name
+ChSvcUtilities.LengthHint	sds14,sds12~	differs	name lists, message expansion, form mechanics and storage release
+ChSvcUtilities.GetChoice	sds14,sds12~	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
+ChSvcUtilities.GetChoices	sds14,sds12~	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
+ChSvcUtilities.FreeChoices	sds14,sds12~	differs	name lists, message expansion, form mechanics and storage release
+ChSvcUtilities.GetHostNumber	sds14,sds12~	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
+ChSvcUtilities.GetInteger	sds14,sds12~	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
+ChSvcUtilities.GetNetworkNumber	sds14,sds12~	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
+ChSvcUtilities.GetText	sds14,sds12~	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
+ChSvcUtilities.FreeText	sds14,sds12~	differs	name lists, message expansion, form mechanics and storage release
+ChSvcUtilities.GetXName	sds14,sds12~	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
+ChSvcUtilities.FreeXName	sds14,sds12~	differs	name lists, message expansion, form mechanics and storage release
+ChSvcUtilities.GetYesNo	sds14,sds12~	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
+ChSvcUtilities.ReadOnly	sds14,sds12~	differs	name lists, message expansion, form mechanics and storage release
+ChSvcUtilities.NoMoreInput	sds14,sds12~	differs	name lists, message expansion, form mechanics and storage release
+ChSvcUtilities.DoesntExistWarning	sds14,sds12~	fixed	exec/chs.rs taken, find_kind, ask_kind, exec/chs/show.rs KINDS; tests a_new_name_that_is_an_alias_or_an_object_already_is_refused, a_group_command_refuses_an_object_that_is_not_a_group
+ChSvcUtilities.FullNameDoesntExistWarning	sds14	fixed	exec/chs.rs taken, find_kind, ask_kind, exec/chs/show.rs KINDS; tests a_new_name_that_is_an_alias_or_an_object_already_is_refused, a_group_command_refuses_an_object_that_is_not_a_group
+ChSvcUtilities.NameAlreadyRegistered	sds14	fixed	exec/chs.rs taken, find_kind, ask_kind, exec/chs/show.rs KINDS; tests a_new_name_that_is_an_alias_or_an_object_already_is_refused, a_group_command_refuses_an_object_that_is_not_a_group
+ChSvcUtilities.Cleanup	sds14,sds12~	differs	name lists, message expansion, form mechanics and storage release
+ChSvcUtilities.ReportRCError	sds14,sds12~	match	exec/chs.rs problem: Services 11.2's text for each problem
+ChSvcUtilities.DomainNameFromReader	sds14	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
+ChSvcUtilities.EqualNames	sds14,sds12~	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
+ChSvcUtilities.EquivalentNames	sds14,sds12~	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
+ChSvcUtilities.HostToString	sds14,sds12~	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
+ChSvcUtilities.IsPattern	sds14,sds12~	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
+ChSvcUtilities.ScanReader	sds14,sds12~	differs	name lists, message expansion, form mechanics and storage release
+ChSvcUtilities.NameIsAnAlias	sds14,sds12~	fixed	exec/chs.rs taken, find_kind, ask_kind, exec/chs/show.rs KINDS; tests a_new_name_that_is_an_alias_or_an_object_already_is_refused, a_group_command_refuses_an_object_that_is_not_a_group
+ChSvcUtilities.NameIsRegistered	sds14,sds12~	fixed	exec/chs.rs taken, find_kind, ask_kind, exec/chs/show.rs KINDS; tests a_new_name_that_is_an_alias_or_an_object_already_is_refused, a_group_command_refuses_an_object_that_is_not_a_group
+ChSvcUtilities.NetToString	sds14,sds12~	match	exec/chs.rs legal_name, ask_name (Services 11.2's rules: test a_name_with_a_refused_character_is_asked_for_again), parse; genesis.rs parse_network, prefix/profile.rs parse_processor
+ChSvcUtilities.ReturnCodeToString	sds14,sds12~	match	exec/chs.rs problem: Services 11.2's text for each problem
+ChSvcUtilities.NSUnknown	sds14	match	exec/chs.rs problem: Services 11.2's text for each problem
+ChSvcUtilities.GetCodeWhichString	sds14	match	exec/chs.rs problem: Services 11.2's text for each problem
+ChSvcUtilities.TypeName	sds14	fixed	exec/chs.rs taken, find_kind, ask_kind, exec/chs/show.rs KINDS; tests a_new_name_that_is_an_alias_or_an_object_already_is_refused, a_group_command_refuses_an_object_that_is_not_a_group
+ChSvcUtilities.GetNameFromCommandsCache	sds14	differs	name lists, message expansion, form mechanics and storage release
+ChSvcUtilities.FlushEntireEntry	sds14,sds12~	differs	name lists, message expansion, form mechanics and storage release
+ChSvcUtilities.LookupAndDeserialize	sds14,sds12~	match	chs/mod.rs retrieve_item, set_item; xns/mod.rs address_item
+ChSvcUtilities.FreeEntry	sds14,sds12~	differs	name lists, message expansion, form mechanics and storage release
+ChSvcUtilities.DescriptionFor	sds14,sds12~	fixed	exec/chs.rs taken, find_kind, ask_kind, exec/chs/show.rs KINDS; tests a_new_name_that_is_an_alias_or_an_object_already_is_refused, a_group_command_refuses_an_object_that_is_not_a_group
+ChSvcUtilities.SerializeAndStore	sds14,sds12~	match	chs/mod.rs retrieve_item, set_item; xns/mod.rs address_item
+ChSvcUtilities.MakeAddressList	sds14,sds12~	match	chs/mod.rs retrieve_item, set_item; xns/mod.rs address_item
+ChSvcUtilities.FreeAddressList	sds14,sds12~	differs	name lists, message expansion, form mechanics and storage release
+ChSvcUtilities.Expand	sds14,sds12~	differs	name lists, message expansion, form mechanics and storage release
+ChSvcUtilities.ExpandMsg	sds14,sds12~	differs	name lists, message expansion, form mechanics and storage release
+ChSvcUtilities.Print	sds14,sds12~	differs	name lists, message expansion, form mechanics and storage release
+ChSvcUtilities.PutLine	sds14,sds12~	differs	name lists, message expansion, form mechanics and storage release
+ChSvcUtilities.PutString	sds14,sds12~	differs	name lists, message expansion, form mechanics and storage release
+ChSvcUtilities.Broadcast	sds14,sds12~	differs	name lists, message expansion, form mechanics and storage release
+ChSvcUtilities.InUse	sds14,sds12~	differs	name lists, message expansion, form mechanics and storage release
+ChSvcUtilities.ResetInUse	sds14,sds12~	differs	name lists, message expansion, form mechanics and storage release
+ChSvcAddOrChangeMisc.ChSvcAddOrChangeMisc	sds14	differs	form field checks and storage release; the prompts check as Services 11.2 does (ask_address, legal_name)
+ChSvcAddOrChangeMisc.AddAlias	sds14	fixed	exec/chs.rs taken, add_workstation, change_workstation, add_service; tests a_workstation_may_have_an_address_and_its_information_is_changed_and_shown, a_new_name_that_is_an_alias_or_an_object_already_is_refused, a_printer_that_cannot_register_itself_is_added_after_enable_manual_registration
+ChSvcAddOrChangeMisc.Cleanup	sds14,sds12~	differs	form field checks and storage release; the prompts check as Services 11.2 does (ask_address, legal_name)
+ChSvcAddOrChangeMisc.AddService	sds14,sds12~	fixed	exec/chs.rs taken, add_workstation, change_workstation, add_service; tests a_workstation_may_have_an_address_and_its_information_is_changed_and_shown, a_new_name_that_is_an_alias_or_an_object_already_is_refused, a_printer_that_cannot_register_itself_is_added_after_enable_manual_registration
+ChSvcAddOrChangeMisc.AddWorkstation	sds14,sds12~	fixed	exec/chs.rs taken, add_workstation, change_workstation, add_service; tests a_workstation_may_have_an_address_and_its_information_is_changed_and_shown, a_new_name_that_is_an_alias_or_an_object_already_is_refused, a_printer_that_cannot_register_itself_is_added_after_enable_manual_registration
+ChSvcAddOrChangeMisc.AddServer	sds14	fixed	exec/chs.rs taken, add_workstation, change_workstation, add_service; tests a_workstation_may_have_an_address_and_its_information_is_changed_and_shown, a_new_name_that_is_an_alias_or_an_object_already_is_refused, a_printer_that_cannot_register_itself_is_added_after_enable_manual_registration
+ChSvcAddOrChangeMisc.Cleanup#2	sds14,sds12~	differs	form field checks and storage release; the prompts check as Services 11.2 does (ask_address, legal_name)
+ChSvcAddOrChangeMisc.ChangeWorkstation	sds14,sds12~	fixed	exec/chs.rs taken, add_workstation, change_workstation, add_service; tests a_workstation_may_have_an_address_and_its_information_is_changed_and_shown, a_new_name_that_is_an_alias_or_an_object_already_is_refused, a_printer_that_cannot_register_itself_is_added_after_enable_manual_registration
+ChSvcAddOrChangeMisc.Cleanup#3	sds14,sds12~	differs	form field checks and storage release; the prompts check as Services 11.2 does (ask_address, legal_name)
+ChSvcAddOrChangeMisc.ProcessorProc	sds14,sds12~	differs	form field checks and storage release; the prompts check as Services 11.2 does (ask_address, legal_name)
+ChSvcAddOrChangeMisc.VerifyProc	sds14	differs	form field checks and storage release; the prompts check as Services 11.2 does (ask_address, legal_name)
+ChSvcAddOrChangeMisc.ChangePassword	sds14	match	exec/chs.rs change_password: one's own, or anyone's in a domain one administers
+ChSvcAddOrChangeMisc.Cleanup#4	sds14	differs	form field checks and storage release; the prompts check as Services 11.2 does (ask_address, legal_name)
+ChSvcAddOrChangeMisc.invalidChar	sds14	differs	Services 11.2 asks for the password once and then Confirm new password?; the form's second field and its character check are not needed, the line editor takes printable ASCII only (exec/mod.rs edit)
+ChSvcAddOrChangeMisc.GetPassword	sds14,sds12~	differs	Services 11.2 asks for the password once and then Confirm new password?; the form's second field and its character check are not needed, the line editor takes printable ASCII only (exec/mod.rs edit)
+ChSvcAddOrChangeMisc.VerifyPassword	sds14,sds12~	differs	Services 11.2 asks for the password once and then Confirm new password?; the form's second field and its character check are not needed, the line editor takes printable ASCII only (exec/mod.rs edit)
+ChSvcAddOrChangeMisc.UserOk	sds14	match	exec/chs.rs change_password: one's own, or anyone's in a domain one administers
+ChSvcAddOrChangeUser.ChSvcAddOrChangeUser	sds14	differs	form field checks, the second password field and storage release; the prompts are Services 11.2's
+ChSvcAddOrChangeUser.AddUser	sds14	fixed	exec/chs.rs change_user, add_user (taken, find_kind); tests change_user_offers_what_the_user_has_and_waits_for_the_confirmation, a_new_name_that_is_an_alias_or_an_object_already_is_refused
+ChSvcAddOrChangeUser.Cleanup	sds14	differs	form field checks, the second password field and storage release; the prompts are Services 11.2's
+ChSvcAddOrChangeUser.invalidChar	sds14	differs	form field checks, the second password field and storage release; the prompts are Services 11.2's
+ChSvcAddOrChangeUser.GetPassword	sds14,sds12~	differs	form field checks, the second password field and storage release; the prompts are Services 11.2's
+ChSvcAddOrChangeUser.VerifyPassword	sds14,sds12~	differs	form field checks, the second password field and storage release; the prompts are Services 11.2's
+ChSvcAddOrChangeUser.ChangeUser	sds14	fixed	exec/chs.rs change_user, add_user (taken, find_kind); tests change_user_offers_what_the_user_has_and_waits_for_the_confirmation, a_new_name_that_is_an_alias_or_an_object_already_is_refused
+ChSvcAddOrChangeUser.Cleanup#2	sds14,sds12~	differs	form field checks, the second password field and storage release; the prompts are Services 11.2's
+ChSvcAddOrChangeUser.ProcessorProc	sds14,sds12~	differs	form field checks, the second password field and storage release; the prompts are Services 11.2's
+ChSvcAddOrChangeUser.VerifyProc	sds14	differs	form field checks, the second password field and storage release; the prompts are Services 11.2's
+ChSvcAddOrChangeUser.GetLastNameIndex	sds14,sds12~	match	xns/mod.rs add_user: where the last word starts
+ChSvcAddOrChangeUser.DoWarnings	sds14	fixed	exec/chs.rs change_user, add_user (taken, find_kind); tests change_user_offers_what_the_user_has_and_waits_for_the_confirmation, a_new_name_that_is_an_alias_or_an_object_already_is_refused
+ChSvcBackup.ChSvcBackup	sds14	differs	form set-up, file and storage release
+ChSvcBackup.ServiceBackup	sds14	match	exec/chs.rs backup, restore: two versions kept in the Clearinghouse drawer, the newest restored; test backup_keeps_the_database_in_the_clearinghouse_drawer_and_restore_brings_it_back
+ChSvcBackup.Cleanup	sds14,sds12~	differs	form set-up, file and storage release
+ChSvcBackup.ServiceRestore	sds14	match	exec/chs.rs backup, restore: two versions kept in the Clearinghouse drawer, the newest restored; test backup_keeps_the_database_in_the_clearinghouse_drawer_and_restore_brings_it_back
+ChSvcBackup.Cleanup#2	sds14,sds12~	differs	form set-up, file and storage release
+ChSvcBackup.CompleteRestoreTransaction	sds14	differs	restart flags and a restore in steps for the paged database file; Drongo stores a SQLite copy and swaps it in at once (chs::Database::restore_from), so nothing is left half done
+ChSvcBackup.CleanupLocalFileTransfer	sds14,sds12~	differs	restart flags and a restore in steps for the paged database file; Drongo stores a SQLite copy and swaps it in at once (chs::Database::restore_from), so nothing is left half done
+ChSvcBackup.RestoreCallBack	sds14	differs	restart flags and a restore in steps for the paged database file; Drongo stores a SQLite copy and swaps it in at once (chs::Database::restore_from), so nothing is left half done
+ChSvcBackup.DoStore	sds14	match	exec/chs.rs backup, restore: two versions kept in the Clearinghouse drawer, the newest restored; test backup_keeps_the_database_in_the_clearinghouse_drawer_and_restore_brings_it_back
+ChSvcBackup.Copy	sds14,sds12~	match	exec/chs.rs backup, restore: two versions kept in the Clearinghouse drawer, the newest restored; test backup_keeps_the_database_in_the_clearinghouse_drawer_and_restore_brings_it_back
+ChSvcBackup.DeleteOlderCopies	sds14,sds12~	match	exec/chs.rs backup, restore: two versions kept in the Clearinghouse drawer, the newest restored; test backup_keeps_the_database_in_the_clearinghouse_drawer_and_restore_brings_it_back
+ChSvcBackup.DoRetrieve	sds14,sds12~	match	exec/chs.rs backup, restore: two versions kept in the Clearinghouse drawer, the newest restored; test backup_keeps_the_database_in_the_clearinghouse_drawer_and_restore_brings_it_back
+ChSvcBackup.FindMostRecentBackup	sds14,sds12~	match	exec/chs.rs backup, restore: two versions kept in the Clearinghouse drawer, the newest restored; test backup_keeps_the_database_in_the_clearinghouse_drawer_and_restore_brings_it_back
+ChSvcBackup.GetLatestVersion	sds14	match	exec/chs.rs backup, restore: two versions kept in the Clearinghouse drawer, the newest restored; test backup_keeps_the_database_in_the_clearinghouse_drawer_and_restore_brings_it_back
+ChSvcBackup.EachFile	sds14,sds12~	match	exec/chs.rs backup, restore: two versions kept in the Clearinghouse drawer, the newest restored; test backup_keeps_the_database_in_the_clearinghouse_drawer_and_restore_brings_it_back
+ChSvcBackup.PrintReasonForFailure	sds14,sds12~	match	exec/chs.rs backup, restore: two versions kept in the Clearinghouse drawer, the newest restored; test backup_keeps_the_database_in_the_clearinghouse_drawer_and_restore_brings_it_back
+ChSvcBackup.PrintRestoreStatus	sds14,sds12~	match	exec/chs.rs backup, restore: two versions kept in the Clearinghouse drawer, the newest restored; test backup_keeps_the_database_in_the_clearinghouse_drawer_and_restore_brings_it_back
+ChSvcBackup.SetupFileTransfer	sds14	match	exec/chs.rs backup, restore: two versions kept in the Clearinghouse drawer, the newest restored; test backup_keeps_the_database_in_the_clearinghouse_drawer_and_restore_brings_it_back
+ChSvcBackup.SetupLocalOnlyFileTransfer	sds14,sds12~	differs	restart flags and a restore in steps for the paged database file; Drongo stores a SQLite copy and swaps it in at once (chs::Database::restore_from), so nothing is left half done
+ChSvcBackup.CleanupFileTransfer	sds14,sds12~	differs	form set-up, file and storage release
+ChSvcBackup.CloseFile	sds14,sds12~	differs	form set-up, file and storage release
+ChSvcBackup.SetRestoreFlag	sds14,sds12~	differs	restart flags and a restore in steps for the paged database file; Drongo stores a SQLite copy and swaps it in at once (chs::Database::restore_from), so nothing is left half done
+ChSvcBackup.SetBackupFlag	sds14,sds12~	differs	restart flags and a restore in steps for the paged database file; Drongo stores a SQLite copy and swaps it in at once (chs::Database::restore_from), so nothing is left half done
+ChSvcBackup.TestRestoreFlag	sds14,sds12~	differs	restart flags and a restore in steps for the paged database file; Drongo stores a SQLite copy and swaps it in at once (chs::Database::restore_from), so nothing is left half done
+ChSvcBackup.TestBackupFlag	sds14	differs	restart flags and a restore in steps for the paged database file; Drongo stores a SQLite copy and swaps it in at once (chs::Database::restore_from), so nothing is left half done
+ChSvcDatabase.ChSvcDatabase	sds14	differs	the notice before a domain is deleted (validity period, mail to administrators) and the flush of a removed copy protect copies on other Clearinghouses; Drongo's is the only one (COVERAGE, Clearinghouse Executive)
+ChSvcDatabase.AddDomain	sds14,sds12~	match	exec/chs.rs add_domain, delete_domain, compare_databases: the creator administers what they add; tests the_creator_of_a_new_organization_administers_it_and_no_password_is_asked, a_new_domain_in_a_new_organization_is_confirmed_twice_and_listed
+ChSvcDatabase.DoAddDomain	sds14	match	exec/chs.rs add_domain, delete_domain, compare_databases: the creator administers what they add; tests the_creator_of_a_new_organization_administers_it_and_no_password_is_asked, a_new_domain_in_a_new_organization_is_confirmed_twice_and_listed
+ChSvcDatabase.Cleanup	sds14,sds12~	differs	the notice before a domain is deleted (validity period, mail to administrators) and the flush of a removed copy protect copies on other Clearinghouses; Drongo's is the only one (COVERAGE, Clearinghouse Executive)
+ChSvcDatabase.DeleteDomain	sds14,sds12~	match	exec/chs.rs add_domain, delete_domain, compare_databases: the creator administers what they add; tests the_creator_of_a_new_organization_administers_it_and_no_password_is_asked, a_new_domain_in_a_new_organization_is_confirmed_twice_and_listed
+ChSvcDatabase.DoDeleteDomain	sds14	match	exec/chs.rs add_domain, delete_domain, compare_databases: the creator administers what they add; tests the_creator_of_a_new_organization_administers_it_and_no_password_is_asked, a_new_domain_in_a_new_organization_is_confirmed_twice_and_listed
+ChSvcDatabase.DescribeTimeAndUser	sds14	differs	the notice before a domain is deleted (validity period, mail to administrators) and the flush of a removed copy protect copies on other Clearinghouses; Drongo's is the only one (COVERAGE, Clearinghouse Executive)
+ChSvcDatabase.CleanupTimeAndUser	sds14	differs	the notice before a domain is deleted (validity period, mail to administrators) and the flush of a removed copy protect copies on other Clearinghouses; Drongo's is the only one (COVERAGE, Clearinghouse Executive)
+ChSvcDatabase.Cleanup#2	sds14	differs	the notice before a domain is deleted (validity period, mail to administrators) and the flush of a removed copy protect copies on other Clearinghouses; Drongo's is the only one (COVERAGE, Clearinghouse Executive)
+ChSvcDatabase.SetTimeDefaults	sds14	differs	the notice before a domain is deleted (validity period, mail to administrators) and the flush of a removed copy protect copies on other Clearinghouses; Drongo's is the only one (COVERAGE, Clearinghouse Executive)
+ChSvcDatabase.DescribeTimeParms	sds14	differs	the notice before a domain is deleted (validity period, mail to administrators) and the flush of a removed copy protect copies on other Clearinghouses; Drongo's is the only one (COVERAGE, Clearinghouse Executive)
+ChSvcDatabase.CleanupBuffer	sds14	differs	the notice before a domain is deleted (validity period, mail to administrators) and the flush of a removed copy protect copies on other Clearinghouses; Drongo's is the only one (COVERAGE, Clearinghouse Executive)
+ChSvcDatabase.PrintErrorMessage	sds14	match	exec/chs.rs add_domain, delete_domain, compare_databases: the creator administers what they add; tests the_creator_of_a_new_organization_administers_it_and_no_password_is_asked, a_new_domain_in_a_new_organization_is_confirmed_twice_and_listed
+ChSvcDatabase.CompareTime	sds14	differs	the notice before a domain is deleted (validity period, mail to administrators) and the flush of a removed copy protect copies on other Clearinghouses; Drongo's is the only one (COVERAGE, Clearinghouse Executive)
+ChSvcDatabase.SetValidityBoundaries	sds14	differs	the notice before a domain is deleted (validity period, mail to administrators) and the flush of a removed copy protect copies on other Clearinghouses; Drongo's is the only one (COVERAGE, Clearinghouse Executive)
+ChSvcDatabase.GetBoundariesMsg	sds14	differs	the notice before a domain is deleted (validity period, mail to administrators) and the flush of a removed copy protect copies on other Clearinghouses; Drongo's is the only one (COVERAGE, Clearinghouse Executive)
+ChSvcDatabase.PrintBoundariesWithMsg	sds14	differs	the notice before a domain is deleted (validity period, mail to administrators) and the flush of a removed copy protect copies on other Clearinghouses; Drongo's is the only one (COVERAGE, Clearinghouse Executive)
+ChSvcDatabase.ValuePropertyOp	sds14	differs	the notice before a domain is deleted (validity period, mail to administrators) and the flush of a removed copy protect copies on other Clearinghouses; Drongo's is the only one (COVERAGE, Clearinghouse Executive)
+ChSvcDatabase.CleanupBuffer#2	sds14	differs	the notice before a domain is deleted (validity period, mail to administrators) and the flush of a removed copy protect copies on other Clearinghouses; Drongo's is the only one (COVERAGE, Clearinghouse Executive)
+ChSvcDatabase.NotifySAsOfLastDeletion	sds14	differs	the notice before a domain is deleted (validity period, mail to administrators) and the flush of a removed copy protect copies on other Clearinghouses; Drongo's is the only one (COVERAGE, Clearinghouse Executive)
+ChSvcDatabase.Cleanup#3	sds14	differs	the notice before a domain is deleted (validity period, mail to administrators) and the flush of a removed copy protect copies on other Clearinghouses; Drongo's is the only one (COVERAGE, Clearinghouse Executive)
+ChSvcDatabase.CountRecipients	sds14	differs	the notice before a domain is deleted (validity period, mail to administrators) and the flush of a removed copy protect copies on other Clearinghouses; Drongo's is the only one (COVERAGE, Clearinghouse Executive)
+ChSvcDatabase.countNames	sds14	differs	the notice before a domain is deleted (validity period, mail to administrators) and the flush of a removed copy protect copies on other Clearinghouses; Drongo's is the only one (COVERAGE, Clearinghouse Executive)
+ChSvcDatabase.BuildRecipientList	sds14	differs	the notice before a domain is deleted (validity period, mail to administrators) and the flush of a removed copy protect copies on other Clearinghouses; Drongo's is the only one (COVERAGE, Clearinghouse Executive)
+ChSvcDatabase.addNameToList	sds14	differs	the notice before a domain is deleted (validity period, mail to administrators) and the flush of a removed copy protect copies on other Clearinghouses; Drongo's is the only one (COVERAGE, Clearinghouse Executive)
+ChSvcDatabase.SendAttributes	sds14	differs	the notice before a domain is deleted (validity period, mail to administrators) and the flush of a removed copy protect copies on other Clearinghouses; Drongo's is the only one (COVERAGE, Clearinghouse Executive)
+ChSvcDatabase.SendNote	sds14	differs	the notice before a domain is deleted (validity period, mail to administrators) and the flush of a removed copy protect copies on other Clearinghouses; Drongo's is the only one (COVERAGE, Clearinghouse Executive)
+ChSvcDatabase.ServiceCompare	sds14	match	exec/chs.rs add_domain, delete_domain, compare_databases: the creator administers what they add; tests the_creator_of_a_new_organization_administers_it_and_no_password_is_asked, a_new_domain_in_a_new_organization_is_confirmed_twice_and_listed
+ChSvcDatabase.Cleanup#4	sds14	differs	the notice before a domain is deleted (validity period, mail to administrators) and the flush of a removed copy protect copies on other Clearinghouses; Drongo's is the only one (COVERAGE, Clearinghouse Executive)
+ChSvcDatabase.AddOrgAndDomainToDatabase	sds14	match	exec/chs.rs add_domain, delete_domain, compare_databases: the creator administers what they add; tests the_creator_of_a_new_organization_administers_it_and_no_password_is_asked, a_new_domain_in_a_new_organization_is_confirmed_twice_and_listed
+ChSvcDatabase.FlushOrg	sds14,sds12~	differs	the notice before a domain is deleted (validity period, mail to administrators) and the flush of a removed copy protect copies on other Clearinghouses; Drongo's is the only one (COVERAGE, Clearinghouse Executive)
+ChSvcDatabase.SheKnowsTheOrgPassword	sds14,sds12~	differs	owner: organization passwords are never implemented
+ChSvcDatabase.MakePassword	sds14,sds12~	differs	owner: organization passwords are never implemented
+ChSvcDatabase.FormatString	sds14	differs	owner: organization passwords are never implemented
+ChSvcDatabase.StringFromBlock	sds14	differs	owner: organization passwords are never implemented
+ChSvcDelete.ChSvcDelete	sds14	differs	form set-up and storage release
+ChSvcDelete.DeleteAlias	sds14	fixed	exec/chs.rs delete_alias refuses a name that is no alias; test a_new_name_that_is_an_alias_or_an_object_already_is_refused
+ChSvcDelete.Cleanup	sds14,sds12~	differs	form set-up and storage release
+ChSvcDelete.DeleteObject	sds14	match	exec/chs.rs delete
+ChSvcDelete.Cleanup#2	sds14,sds12~	differs	form set-up and storage release
+ChSvcGroups.ChSvcGroups	sds14	differs	form set-up, empty enumerators and storage release; nothing the terminal needs
+ChSvcGroups.NotAModeratedGroupWarning	sds14	fixed	exec/chs/groups.rs; tests a_group_has_moderators_only_while_it_is_moderated, a_group_command_refuses_an_object_that_is_not_a_group
+ChSvcGroups.AddGroup	sds14	differs	the form's Moderated choice is Change Group Moderation's here (Services 11.2's Add Group does not ask); alias and object checks as taken(); test a_new_name_that_is_an_alias_or_an_object_already_is_refused
+ChSvcGroups.Cleanup	sds14	differs	form set-up, empty enumerators and storage release; nothing the terminal needs
+ChSvcGroups.NullGroupEnumerator	sds14,sds12~	differs	form set-up, empty enumerators and storage release; nothing the terminal needs
+ChSvcGroups.AddMember	sds14	fixed	exec/chs/groups.rs add_to, delete_from: no change counts as added, deleted as typed and then as the object an alias names; test a_member_is_deleted_as_typed_even_when_the_name_has_become_an_alias
+ChSvcGroups.AddModerator	sds14	fixed	exec/chs/groups.rs; tests a_group_has_moderators_only_while_it_is_moderated, a_group_command_refuses_an_object_that_is_not_a_group
+ChSvcGroups.AddInternal	sds14	fixed	exec/chs/groups.rs add_to, delete_from: no change counts as added, deleted as typed and then as the object an alias names; test a_member_is_deleted_as_typed_even_when_the_name_has_become_an_alias
+ChSvcGroups.Cleanup#2	sds14,sds12~	differs	form set-up, empty enumerators and storage release; nothing the terminal needs
+ChSvcGroups.DeleteMember	sds14	fixed	exec/chs/groups.rs add_to, delete_from: no change counts as added, deleted as typed and then as the object an alias names; test a_member_is_deleted_as_typed_even_when_the_name_has_become_an_alias
+ChSvcGroups.DeleteModerator	sds14	fixed	exec/chs/groups.rs; tests a_group_has_moderators_only_while_it_is_moderated, a_group_command_refuses_an_object_that_is_not_a_group
+ChSvcGroups.DeleteInternal	sds14	fixed	exec/chs/groups.rs add_to, delete_from: no change counts as added, deleted as typed and then as the object an alias names; test a_member_is_deleted_as_typed_even_when_the_name_has_become_an_alias
+ChSvcGroups.Cleanup#3	sds14,sds12~	differs	form set-up, empty enumerators and storage release; nothing the terminal needs
+ChSvcGroups.ListMembers	sds14	match	exec/chs/groups.rs list_names
+ChSvcGroups.ListModerators	sds14	fixed	exec/chs/groups.rs; tests a_group_has_moderators_only_while_it_is_moderated, a_group_command_refuses_an_object_that_is_not_a_group
+ChSvcGroups.ListInternal	sds14	match	exec/chs/groups.rs list_names
+ChSvcGroups.Cleanup#4	sds14,sds12~	differs	form set-up, empty enumerators and storage release; nothing the terminal needs
+ChSvcGroups.PrintAnEntry	sds14	match	exec/chs/groups.rs list_names
+ChSvcGroups.ChangeGroupAccess	sds14	fixed	exec/chs/groups.rs show_group, access_lines, change_group_access: administrators first, each name with its access; test group_access_is_shown_by_name_with_the_access_each_has
+ChSvcGroups.Cleanup#5	sds14,sds12~	differs	form set-up, empty enumerators and storage release; nothing the terminal needs
+ChSvcGroups.ChangeGroupModeration	sds14	fixed	exec/chs/groups.rs; tests a_group_has_moderators_only_while_it_is_moderated, a_group_command_refuses_an_object_that_is_not_a_group
+ChSvcGroups.Cleanup#6	sds14	differs	form set-up, empty enumerators and storage release; nothing the terminal needs
+ChSvcGroups.DoNothing	sds14,sds12~	differs	form set-up, empty enumerators and storage release; nothing the terminal needs
+ChSvcGroups.NullGroupEnumerator#2	sds14	differs	form set-up, empty enumerators and storage release; nothing the terminal needs
+ChSvcGroups.ShowGroup	sds14	fixed	exec/chs/groups.rs show_group, access_lines, change_group_access: administrators first, each name with its access; test group_access_is_shown_by_name_with_the_access_each_has
+ChSvcGroups.Cleanup#7	sds14	differs	form set-up, empty enumerators and storage release; nothing the terminal needs
+ChSvcGroups.PrintAccessList	sds14	fixed	exec/chs/groups.rs show_group, access_lines, change_group_access: administrators first, each name with its access; test group_access_is_shown_by_name_with_the_access_each_has
+ChSvcGroups.EachSelfName	sds14,sds12~	fixed	exec/chs/groups.rs show_group, access_lines, change_group_access: administrators first, each name with its access; test group_access_is_shown_by_name_with_the_access_each_has
+ChSvcGroups.EachAdminName	sds14,sds12~	fixed	exec/chs/groups.rs show_group, access_lines, change_group_access: administrators first, each name with its access; test group_access_is_shown_by_name_with_the_access_each_has
+ChSvcGroups.NamesLeftInSelfList	sds14,sds12~	fixed	exec/chs/groups.rs show_group, access_lines, change_group_access: administrators first, each name with its access; test group_access_is_shown_by_name_with_the_access_each_has
+ChSvcGroups.DoNothing#2	sds14	differs	form set-up, empty enumerators and storage release; nothing the terminal needs
+ChSvcGroups.ChangeDomainAccess	sds14	fixed	exec/chs.rs change_access: patterns and unregistered names, oneself and the last administrator; test an_administrator_cannot_be_the_one_to_take_themselves_off_nor_leave_an_organization_without_any
+ChSvcGroups.Cleanup#8	sds14,sds12~	differs	form set-up, empty enumerators and storage release; nothing the terminal needs
+ChSvcGroups.IsLastAdmin	sds14,sds12~	fixed	exec/chs.rs change_access: patterns and unregistered names, oneself and the last administrator; test an_administrator_cannot_be_the_one_to_take_themselves_off_nor_leave_an_organization_without_any
+ChSvcGroups.ChangeOrgAccess	sds14	fixed	exec/chs.rs change_access: patterns and unregistered names, oneself and the last administrator; test an_administrator_cannot_be_the_one_to_take_themselves_off_nor_leave_an_organization_without_any
+ChSvcGroups.Cleanup#9	sds14	differs	form set-up, empty enumerators and storage release; nothing the terminal needs
+ChSvcGroups.IsLastAdmin#2	sds14,sds12~	fixed	exec/chs.rs change_access: patterns and unregistered names, oneself and the last administrator; test an_administrator_cannot_be_the_one_to_take_themselves_off_nor_leave_an_organization_without_any
+ChSvcGroups.IsARegisteredGroup	sds14	fixed	exec/chs/groups.rs; tests a_group_has_moderators_only_while_it_is_moderated, a_group_command_refuses_an_object_that_is_not_a_group
+ChSvcGroups.DoNothing#3	sds14	differs	form set-up, empty enumerators and storage release; nothing the terminal needs
+ChSvcGroups.ResolveAlias	sds14	fixed	exec/chs/groups.rs add_to, delete_from: no change counts as added, deleted as typed and then as the object an alias names; test a_member_is_deleted_as_typed_even_when_the_name_has_become_an_alias
+ChSvcList.ChSvcList	sds14	differs	form set-up and storage release
+ChSvcList.ListAliases	sds14	fixed	exec/chs/show.rs list, list_aliases, none: descriptions, every kind, nothing registered; tests a_workstation_may_have_an_address_and_its_information_is_changed_and_shown, a_port_and_a_host_are_shown_from_what_the_communication_service_registers
+ChSvcList.Cleanup	sds14,sds12~	differs	form set-up and storage release
+ChSvcList.PrintAlias	sds14	fixed	exec/chs/show.rs list, list_aliases, none: descriptions, every kind, nothing registered; tests a_workstation_may_have_an_address_and_its_information_is_changed_and_shown, a_port_and_a_host_are_shown_from_what_the_communication_service_registers
+ChSvcList.PutTypeList	sds14,sds12~	fixed	exec/chs/show.rs list, list_aliases, none: descriptions, every kind, nothing registered; tests a_workstation_may_have_an_address_and_its_information_is_changed_and_shown, a_port_and_a_host_are_shown_from_what_the_communication_service_registers
+ChSvcList.ListDomains	sds14	match	exec/chs.rs list_domains, list_organizations
+ChSvcList.Cleanup#2	sds14,sds12~	differs	form set-up and storage release
+ChSvcList.PrintADomain	sds14	match	exec/chs.rs list_domains, list_organizations
+ChSvcList.ListOrgs	sds14	match	exec/chs.rs list_domains, list_organizations
+ChSvcList.Cleanup#3	sds14,sds12~	differs	form set-up and storage release
+ChSvcList.PrintAnOrg	sds14,sds12~	match	exec/chs.rs list_domains, list_organizations
+ChSvcList.ListObjects	sds14	fixed	exec/chs/show.rs list, list_aliases, none: descriptions, every kind, nothing registered; tests a_workstation_may_have_an_address_and_its_information_is_changed_and_shown, a_port_and_a_host_are_shown_from_what_the_communication_service_registers
+ChSvcList.Cleanup#4	sds14,sds12~	differs	form set-up and storage release
+ChSvcList.PrintInfo	sds14,sds12~	fixed	exec/chs/show.rs list, list_aliases, none: descriptions, every kind, nothing registered; tests a_workstation_may_have_an_address_and_its_information_is_changed_and_shown, a_port_and_a_host_are_shown_from_what_the_communication_service_registers
+ChSvcList.ListServices	sds14	fixed	exec/chs/show.rs list, list_aliases, none: descriptions, every kind, nothing registered; tests a_workstation_may_have_an_address_and_its_information_is_changed_and_shown, a_port_and_a_host_are_shown_from_what_the_communication_service_registers
+ChSvcList.Cleanup#5	sds14,sds12~	differs	form set-up and storage release
+ChSvcList.PrintInfo#2	sds14,sds12~	fixed	exec/chs/show.rs list, list_aliases, none: descriptions, every kind, nothing registered; tests a_workstation_may_have_an_address_and_its_information_is_changed_and_shown, a_port_and_a_host_are_shown_from_what_the_communication_service_registers
+ChSvcList.ListHosts	sds14	fixed	exec/chs/show.rs list, list_aliases, none: descriptions, every kind, nothing registered; tests a_workstation_may_have_an_address_and_its_information_is_changed_and_shown, a_port_and_a_host_are_shown_from_what_the_communication_service_registers
+ChSvcList.Cleanup#6	sds14,sds12~	differs	form set-up and storage release
+ChSvcList.PrintInfo#3	sds14,sds12~	fixed	exec/chs/show.rs list, list_aliases, none: descriptions, every kind, nothing registered; tests a_workstation_may_have_an_address_and_its_information_is_changed_and_shown, a_port_and_a_host_are_shown_from_what_the_communication_service_registers
+ChSvcList.EnumerateAndPrint	sds14	fixed	exec/chs/show.rs list, list_aliases, none: descriptions, every kind, nothing registered; tests a_workstation_may_have_an_address_and_its_information_is_changed_and_shown, a_port_and_a_host_are_shown_from_what_the_communication_service_registers
+ChSvcList.CallPrintProc	sds14,sds12~	fixed	exec/chs/show.rs list, list_aliases, none: descriptions, every kind, nothing registered; tests a_workstation_may_have_an_address_and_its_information_is_changed_and_shown, a_port_and_a_host_are_shown_from_what_the_communication_service_registers
+ChSvcList.GetType	sds14	fixed	exec/chs/show.rs list, list_aliases, none: descriptions, every kind, nothing registered; tests a_workstation_may_have_an_address_and_its_information_is_changed_and_shown, a_port_and_a_host_are_shown_from_what_the_communication_service_registers
+ChSvcMisc.ChSvcMisc	sds14	differs	form set-up and storage release
+ChSvcMisc.Alert	sds14,sds12~	differs	watches the database's size and trouble and reports it to the Server Monitor; SQLite grows by itself (COVERAGE, Clearinghouse Executive)
+ChSvcMisc.WaitForTrouble	sds14	differs	watches the database's size and trouble and reports it to the Server Monitor; SQLite grows by itself (COVERAGE, Clearinghouse Executive)
+ChSvcMisc.ChangeDefault	sds14	match	exec/chs.rs change_default, show_default, show_status
+ChSvcMisc.Cleanup	sds14,sds12~	differs	form set-up and storage release
+ChSvcMisc.ShowDefault	sds14	match	exec/chs.rs change_default, show_default, show_status
+ChSvcMisc.ShowStatus	sds14	fixed	exec/chs.rs show_status says whether the service is started
+ChSvcMisc.Cleanup#2	sds14,sds12~	differs	form set-up and storage release
+ChSvcMisc.PrintADomain	sds14	match	exec/chs.rs change_default, show_default, show_status
+ChSvcMisc.DescribeChsDbStatusReport	sds14,sds12~	differs	watches the database's size and trouble and reports it to the Server Monitor; SQLite grows by itself (COVERAGE, Clearinghouse Executive)
+ChSvcMisc.GetDate	sds14,sds12~	match	exec/chs.rs change_default, show_default, show_status
+ChSvcMisc.RegisterEvent	sds14,sds12	differs	watches the database's size and trouble and reports it to the Server Monitor; SQLite grows by itself (COVERAGE, Clearinghouse Executive)
+ChSvcMisc.ReportChsDbStatus	sds14	differs	watches the database's size and trouble and reports it to the Server Monitor; SQLite grows by itself (COVERAGE, Clearinghouse Executive)
+ChSvcShow.ChSvcShow	sds14	differs	form set-up and storage release
+ChSvcShow.ShowServer	sds14,sds12~	fixed	exec/chs/show.rs show, heading, authentication; exec/chs.rs show_user (mail services); tests a_workstation_may_have_an_address_and_its_information_is_changed_and_shown, change_user_offers_what_the_user_has_and_waits_for_the_confirmation
+ChSvcShow.ShowService	sds14,sds12~	fixed	exec/chs/show.rs show, heading, authentication; exec/chs.rs show_user (mail services); tests a_workstation_may_have_an_address_and_its_information_is_changed_and_shown, change_user_offers_what_the_user_has_and_waits_for_the_confirmation
+ChSvcShow.ShowWorkstation	sds14,sds12~	fixed	exec/chs/show.rs show, heading, authentication; exec/chs.rs show_user (mail services); tests a_workstation_may_have_an_address_and_its_information_is_changed_and_shown, change_user_offers_what_the_user_has_and_waits_for_the_confirmation
+ChSvcShow.ShowNetworkHost	sds14	fixed	exec/chs/show.rs show, heading, authentication; exec/chs.rs show_user (mail services); tests a_workstation_may_have_an_address_and_its_information_is_changed_and_shown, change_user_offers_what_the_user_has_and_waits_for_the_confirmation
+ChSvcShow.Cleanup	sds14,sds12~	differs	form set-up and storage release
+ChSvcShow.ShowUser	sds14	fixed	exec/chs/show.rs show, heading, authentication; exec/chs.rs show_user (mail services); tests a_workstation_may_have_an_address_and_its_information_is_changed_and_shown, change_user_offers_what_the_user_has_and_waits_for_the_confirmation
+ChSvcShow.Cleanup#2	sds14,sds12~	differs	form set-up and storage release
+ChSvcShow.AliasPrintProc	sds14,sds12~	fixed	exec/chs/show.rs show, heading, authentication; exec/chs.rs show_user (mail services); tests a_workstation_may_have_an_address_and_its_information_is_changed_and_shown, change_user_offers_what_the_user_has_and_waits_for_the_confirmation
+ChSvcShow.ShowDomain	sds14	match	exec/chs.rs show_domain, show_organization
+ChSvcShow.Cleanup#3	sds14,sds12~	differs	form set-up and storage release
+ChSvcShow.AdminProc	sds14,sds12~	match	exec/chs.rs show_domain, show_organization
+ChSvcShow.EachServer	sds14	match	exec/chs.rs show_domain, show_organization
+ChSvcShow.ShowOrg	sds14	match	exec/chs.rs show_domain, show_organization
+ChSvcShow.Cleanup#4	sds14,sds12~	differs	form set-up and storage release
+ChSvcShow.AdminProc#2	sds14,sds12~	match	exec/chs.rs show_domain, show_organization
+ChSvcShow.EachServer#2	sds14	match	exec/chs.rs show_domain, show_organization
+ChSvcShow.ShowSize	sds14	differs	Drongo's own estimate of the size; one Clearinghouse serves everything (no replication)
+ChSvcShow.GetServiceInfo	sds14,sds12~	fixed	exec/chs/show.rs show, heading, authentication; exec/chs.rs show_user (mail services); tests a_workstation_may_have_an_address_and_its_information_is_changed_and_shown, change_user_offers_what_the_user_has_and_waits_for_the_confirmation
+ChSvcShow.GetUserInfo	sds14,sds12~	fixed	exec/chs/show.rs show, heading, authentication; exec/chs.rs show_user (mail services); tests a_workstation_may_have_an_address_and_its_information_is_changed_and_shown, change_user_offers_what_the_user_has_and_waits_for_the_confirmation
+ChSvcShow.WhoServes	sds14,sds12~	differs	Drongo's own estimate of the size; one Clearinghouse serves everything (no replication)
+ChSvcShow.EachServerName	sds14,sds12~	differs	Drongo's own estimate of the size; one Clearinghouse serves everything (no replication)
+ChSvcShowHostsAndPorts.ChSvcShowHostsAndPorts	sds14	differs	form set-up and storage release
+ChSvcShowHostsAndPorts.ShowHost	sds14	fixed	exec/chs/show.rs show_rs232c_port, show_host, port_lines, host_lines; test a_port_and_a_host_are_shown_from_what_the_communication_service_registers
+ChSvcShowHostsAndPorts.Cleanup	sds14,sds12~	differs	form set-up and storage release
+ChSvcShowHostsAndPorts.ShowRS232CPort	sds14	fixed	exec/chs/show.rs show_rs232c_port, show_host, port_lines, host_lines; test a_port_and_a_host_are_shown_from_what_the_communication_service_registers
+ChSvcShowHostsAndPorts.Cleanup#2	sds14,sds12~	differs	form set-up and storage release
+ChSvcShowHostsAndPorts.ResolveGeneric	sds14,sds12~	fixed	exec/chs/show.rs show_rs232c_port, show_host, port_lines, host_lines; test a_port_and_a_host_are_shown_from_what_the_communication_service_registers
+ChSvcShowHostsAndPorts.GetMainFrameHostInfo	sds14,sds12~	fixed	exec/chs/show.rs show_rs232c_port, show_host, port_lines, host_lines; test a_port_and_a_host_are_shown_from_what_the_communication_service_registers
+ChSvcShowHostsAndPorts.GetPortInfo	sds14,sds12~	fixed	exec/chs/show.rs show_rs232c_port, show_host, port_lines, host_lines; test a_port_and_a_host_are_shown_from_what_the_communication_service_registers
+ChSvcShowHostsAndPorts.GetLanguage	sds14,sds12~	fixed	exec/chs/show.rs show_rs232c_port, show_host, port_lines, host_lines; test a_port_and_a_host_are_shown_from_what_the_communication_service_registers
+ChSvcShowHostsAndPorts.GetDeviceModel	sds14,sds12~	fixed	exec/chs/show.rs show_rs232c_port, show_host, port_lines, host_lines; test a_port_and_a_host_are_shown_from_what_the_communication_service_registers
+ChSvcShowHostsAndPorts.GetOwningClientType	sds14	fixed	exec/chs/show.rs show_rs232c_port, show_host, port_lines, host_lines; test a_port_and_a_host_are_shown_from_what_the_communication_service_registers
+ChSvcShowHostsAndPorts.GetLineSpeed	sds14	fixed	exec/chs/show.rs show_rs232c_port, show_host, port_lines, host_lines; test a_port_and_a_host_are_shown_from_what_the_communication_service_registers
+ChSvcAuthMessagesFileImpl.ChSvcAuthMessagesFileImpl	sds14,sds12~	differs	loads the message file; Drongo's texts are in the code
+ChSvcAuthMessagesFileImpl.AuthGet	sds14,sds12~	differs	loads the message file; Drongo's texts are in the code
+ChSvcAuthMessagesFileImpl.Get	sds14,sds12~	differs	loads the message file; Drongo's texts are in the code
+ChSvcAuthMessagesFileImpl.InitMessages	sds14,sds12~	differs	loads the message file; Drongo's texts are in the code
+ChSvcAuthMessagesFileImpl.MsgHandle	sds14,sds12	differs	loads the message file; Drongo's texts are in the code
+CHSMessagesFileBImpl.CHSMessagesFileBImpl	sds14,sds12	differs	loads the message file; Drongo's texts are in the code
 CHSMessagesFileBImpl.HelpRegisterCHService	sds14,sds12~	todo	module n/a: reads the Clearinghouse message file (texts not in the reference set)
-CHSMessagesFileBImpl.Get	sds14,sds12~	todo	module n/a: reads the Clearinghouse message file (texts not in the reference set)
-CHSMessagesFileBImpl.Expand	sds14,sds12~	todo	module n/a: reads the Clearinghouse message file (texts not in the reference set)
-CHSMessagesFileBImpl.ExpandMsg	sds14,sds12~	todo	module n/a: reads the Clearinghouse message file (texts not in the reference set)
+CHSMessagesFileBImpl.Get	sds14,sds12~	differs	loads the message file; Drongo's texts are in the code
+CHSMessagesFileBImpl.Expand	sds14,sds12~	differs	loads the message file; Drongo's texts are in the code
+CHSMessagesFileBImpl.ExpandMsg	sds14,sds12~	differs	loads the message file; Drongo's texts are in the code
 AuthRemoteProgramImpl.Dispatcher@sds12	sds12	todo	module checked: internal to Courier CallProblem (GenerateCallError)
 AuthRemoteProgramImpl.AppendNetworkNumber@sds12	sds12	todo	module checked: internal to Courier CallProblem (GenerateCallError)
 AuthRemoteProgramImpl.UnexportRemotePrograms@sds12	sds12	todo	module checked: internal to Courier CallProblem (GenerateCallError)

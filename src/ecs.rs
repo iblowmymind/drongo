@@ -148,7 +148,9 @@ pub fn data_item(p: &Port) -> Vec<u16> {
     };
     w.bool(ciu_slot(p.line).is_some()).word(owner).bool(false).word(p.line).word(0);
     w.word(u16::from(!p.full_duplex)).word(if p.autodialer { 4 } else { 0 }).word(u16::from(p.data_bits));
-    w.word(u16::from(p.full_duplex));
+    // Where characters are echoed: 0 application, 1 the Communication
+    // Interface Unit, 2 terminal (ClearinghouseService's Echoing Location).
+    w.word(if p.full_duplex { 0 } else { 2 });
     // FlowControl: its type (none, xOnXOff), then the two characters
     // (GVX CHEntries `DescribeFlowControl`; PARC's CHEntries0.cr has the
     // three words as padding and a CARDINAL "for now").

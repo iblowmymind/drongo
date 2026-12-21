@@ -147,7 +147,7 @@ fn in_a_context_its_verbs_come_first_a_blank_line_then_the_servers_but_not_its_o
     let listing = &out[out.find("CHS>?").unwrap()..];
     assert!(!listing.contains("Clearinghouse"), "{listing}");
     let out = session(&srv, "clearinghouse\rl?", false);
-    assert!(out.contains("CHS>l?\n        List Aliases, Clearinghouse Services, Domains,\n"), "{out}");
+    assert!(out.contains("CHS>l?\n        List Aliases, Boot Services, Clearinghouse Services,\n"), "{out}");
     assert!(out.contains("Workstations\n\n        List Executives, "), "{out}");
 }
 

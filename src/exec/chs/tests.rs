@@ -50,7 +50,7 @@ fn genesis_adds_the_first_user_and_domain_access_then_logon_and_enable_work() {
     assert!(out.ends_with("CHS>adduser") && !out.contains("First Name"), "{out}");
     let out = session(&srv, "logon\rTom Sawyer\rfence\renable\rclearinghouse\rshow user\rTom Sawyer\r");
     assert!(out.contains("CHS!Show user"), "{out}");
-    assert!(out.contains("Full name: Tom Sawyer:Drongo:Xerox\nDescription: System Administrator"), "{out}");
+    assert!(out.contains("Full Name: Tom Sawyer:Drongo:Xerox\nDescription: System Administrator"), "{out}");
 }
 
 #[test]
@@ -98,7 +98,7 @@ fn an_alias_stands_for_its_user_until_deleted() {
     assert!(out.contains("Adding alias for Tom Sawyer\nNew alias to be added:  TS\nDone. TS:Drongo:Xerox now stands for Tom Sawyer:Drongo:Xerox."), "{out}");
     assert!(out.contains("Alias: TS:Drongo:Xerox"), "{out}");
     assert!(out.contains("Deleting alias TS, which stands for Tom Sawyer:Drongo:Xerox.\nConfirm? (Y/N):  y\nDone."), "{out}");
-    assert!(out.contains("TS:Drongo:Xerox is not registered."), "{out}");
+    assert!(out.contains("Warning:  No User named TS:Drongo:Xerox is registered."), "{out}");
 }
 
 #[test]
@@ -115,6 +115,9 @@ fn a_printer_that_cannot_register_itself_is_added_after_enable_manual_registrati
     assert!(out.ends_with("printservice") && !out.contains("Name:"), "{out}");
     let out = session(&srv, "logon\rTom Sawyer\rfence\renable\rclearinghouse\renable manual registration\rchange print service\rBig 9700\r\r\r2-852-126-855\ry\r");
     assert!(out.contains("Description:  The 9700 in Building 1") && out.contains("Done.  Big 9700:Drongo:Xerox (Print Service) changed."), "{out}");
+    // Any other kind of service is registered the same way.
+    let out = session(&srv, "logon\rTom Sawyer\rfence\renable\rclearinghouse\renable manual registration\radd gateway service\rX25\rTo the world\r1\r5\ry\rlist gateway services\r\r");
+    assert!(out.contains("Done.  X25:Drongo:Xerox (Gateway Service) added.") && out.contains("X25:Drongo:Xerox, To the world\n"), "{out}");
 }
 
 #[test]
@@ -209,12 +212,191 @@ fn a_name_with_a_refused_character_is_asked_for_again() {
 
 #[test]
 fn change_workstation_keeps_its_processor_number_and_workarounds() {
-    let srv = server("workstation");
+    let srv = server("workarounds");
     session(&srv, GENESIS);
     crate::xns::add_workstation(&srv.chs, &crate::chs::Name::parse("Dolphin", &srv.chs.default), "Lab 1100").unwrap();
     let on = "logon\rTom Sawyer\rfence\renable\rclearinghouse\r";
-    let out = session(&srv, &format!("{on}change workstation\rDolphin\r20605\ry\rn\rshow workstation\rDolphin\r"));
+    let out = session(&srv, &format!("{on}change workstation\rDolphin\r\r1-034\r20605\ry\rn\ry\rshow workstation\rDolphin\r"));
     assert!(out.contains("Done.  Dolphin:Drongo:Xerox (Workstation) changed."), "{out}");
     let shown = out.rsplit("Full Name: ").next().unwrap();
     assert!(shown.contains("Lab 1100") && shown.contains(&format!("Processor Number: {}", crate::exec::format::processor([0, 0, 0, 0, 0x50, 0x7d]))) && shown.contains("Workaround: Hide Clearinghouse") && !shown.contains("Fix Color Canvas"), "{out}");
+}
+
+/// Genesis, then Tom Sawyer logged on and enabled.
+const ENABLED: &str = "logon\rTom Sawyer\rfence\renable\r";
+
+#[test]
+fn a_group_has_moderators_only_while_it_is_moderated() {
+    let srv = server("moderators");
+    let out = session(
+        &srv,
+        &format!(
+            "{GENESIS}{ENABLED}add group\rCrew\rThe crew\r\
+             add moderator\rCrew\r\
+             change group moderation\rCrew\ry\ry\r\
+             add moderator\rCrew\rTom Sawyer\rn\r\
+             list moderators\rCrew\r\
+             show group\rCrew\r\
+             delete moderator\rCrew\rTom Sawyer\ry\r\
+             list moderators\rCrew\r\
+             change group moderation\rCrew\rn\ry\r\
+             list moderators\rCrew\r"
+        ),
+    );
+    assert_eq!(out.matches("Warning:  Group named Crew:Drongo:Xerox is not moderated.").count(), 2, "{out}");
+    assert_eq!(out.matches("Done. Group moderation changed.").count(), 2, "{out}");
+    assert!(out.contains("Done.  Tom Sawyer:Drongo:Xerox added to Crew:Drongo:Xerox moderators list."), "{out}");
+    assert!(out.contains("Group:  Crew\nTom Sawyer:Drongo:Xerox\n"), "{out}");
+    assert!(out.contains("Full Name: Crew:Drongo:Xerox\nDescription: The crew\nAccess List - moderators:\nAccess List - members:\n"), "{out}");
+    assert!(out.contains("Crew:Drongo:Xerox has no moderators."), "{out}");
+}
+
+#[test]
+fn a_group_command_refuses_an_object_that_is_not_a_group() {
+    let srv = server("notgroup");
+    let out = session(&srv, &format!("{GENESIS}{ENABLED}add member\rTom Sawyer\rshow group\rNobody\r"));
+    assert!(out.contains("Warning:  No Group named Tom Sawyer:Drongo:Xerox is registered."), "{out}");
+    assert!(out.contains("Warning:  No Group named Nobody:Drongo:Xerox is registered."), "{out}");
+}
+
+#[test]
+fn a_member_is_deleted_as_typed_even_when_the_name_has_become_an_alias() {
+    let srv = server("staleMember");
+    let out = session(
+        &srv,
+        &format!(
+            "{GENESIS}{ENABLED}add group\rCrew\r\r\
+             add member\rCrew\rTS\ry\rTS\rn\r\
+             add alias\rTom Sawyer\rTS\rn\r\
+             delete member\rCrew\rTS\ry\r\
+             list members\rCrew\r"
+        ),
+    );
+    assert_eq!(out.matches("Done. TS:Drongo:Xerox added to Crew:Drongo:Xerox.").count(), 2, "adding twice is done both times: {out}");
+    assert!(out.contains("Deleting TS:Drongo:Xerox from Crew:Drongo:Xerox."), "{out}");
+    assert!(out.contains("Crew:Drongo:Xerox has no members."), "{out}");
+}
+
+#[test]
+fn group_access_is_shown_by_name_with_the_access_each_has() {
+    let srv = server("groupaccess");
+    let out = session(
+        &srv,
+        &format!(
+            "{GENESIS}{ENABLED}add group\rCrew\r\r\
+             change group access\rCrew\rTom Sawyer\ry\ry\ry\r*\rn\ry\rn\r\
+             show group access\rCrew\r\
+             change group access\rCrew\r*\rn\ry\rn\r"
+        ),
+    );
+    assert!(out.contains("Access List:\n    Tom Sawyer:Drongo:Xerox\n        Admin access, Self access\n    *:Drongo:Xerox\n        Self access\n"), "{out}");
+    assert!(out.contains("Warning: Access list was not changed."), "{out}");
+}
+
+#[test]
+fn an_administrator_cannot_be_the_one_to_take_themselves_off_nor_leave_an_organization_without_any() {
+    let srv = server("lastadmin");
+    let gone = crate::chs::Name::new("Gone", "Drongo", "Xerox");
+    let out = session(&srv, &format!("{GENESIS}{ENABLED}change domain access\rDrongo:Xerox\rTom Sawyer\rn\r"));
+    assert!(out.contains("Problem:  Cannot delete self from access list."), "{out}");
+    let scope = crate::chs::Scope::Organization("Xerox".into());
+    let tom = crate::chs::Name::new("Tom Sawyer", "Drongo", "Xerox");
+    let list = crate::chs::AccessList::Administrators;
+    let crew = crate::chs::Name::new("Crew", "Drongo", "Xerox");
+    crate::xns::add_group(&srv.chs, &crew, "").unwrap();
+    srv.chs.add_member(&crew, crate::chs::property::MEMBERS, &tom).unwrap();
+    srv.chs.set_acl(&scope, list, &tom, false).unwrap();
+    srv.chs.set_acl(&scope, list, &crew, true).unwrap();
+    let out = session(&srv, &format!("clearinghouse\r{ENABLED}change organization access\rXerox\rCrew\rn\r"));
+    assert!(out.contains("Problem: You cannot delete the last administrator for an organization."), "{out}");
+    // One no longer registered can be taken off.
+    srv.chs.set_acl(&scope, list, &gone, true).unwrap();
+    let out = session(&srv, &format!("clearinghouse\r{ENABLED}change organization access\rXerox\rGone\rn\r"));
+    assert!(out.contains("Done. Gone:Drongo:Xerox revoked Admin access to ::Xerox."), "{out}");
+}
+
+#[test]
+fn change_user_offers_what_the_user_has_and_waits_for_the_confirmation() {
+    let srv = server("changeuser");
+    let out = session(
+        &srv,
+        &format!(
+            "{GENESIS}{ENABLED}add group\rCrew\r\rchange user\rCrew\r\
+             change user\rTom Sawyer\rBoss\r\rn\r\
+             change user\rTom Sawyer\r\rNowhere\ry\r\
+             show user\rTom Sawyer\r"
+        ),
+    );
+    assert!(out.contains("Warning:  No User named Crew:Drongo:Xerox is registered."), "{out}");
+    assert!(out.contains("Database unchanged"), "{out}");
+    assert!(out.contains("Warning:  No File Service named Nowhere:Drongo:Xerox is registered."), "{out}");
+    assert!(out.contains("Full Name: Tom Sawyer:Drongo:Xerox\nDescription: System Administrator\nHome File Service: Nowhere:Drongo:Xerox\n"), "{out}");
+}
+
+#[test]
+fn a_new_name_that_is_an_alias_or_an_object_already_is_refused() {
+    let srv = server("taken");
+    let out = session(
+        &srv,
+        &format!(
+            "{GENESIS}{ENABLED}add group\rCrew\r\r\
+             add alias\rTom Sawyer\rCrew\ry\rTS\rn\r\
+             add workstation\rTS\radd group\rTom Sawyer\r\
+             delete alias\rTom Sawyer\r"
+        ),
+    );
+    assert!(out.contains("Crew:Drongo:Xerox is already a registered Group."), "{out}");
+    assert!(out.contains("TS:Drongo:Xerox is already an alias for Tom Sawyer:Drongo:Xerox."), "{out}");
+    assert!(out.contains("Tom Sawyer:Drongo:Xerox is already a registered User."), "{out}");
+    assert!(out.contains("Warning:  Tom Sawyer:Drongo:Xerox is not registered."), "{out}");
+}
+
+#[test]
+fn a_workstation_may_have_an_address_and_its_information_is_changed_and_shown() {
+    let srv = server("workstation");
+    let out = session(
+        &srv,
+        &format!(
+            "{GENESIS}{ENABLED}add workstation\rPlain\r\r\r\
+             add workstation\rDaisy\rBy the door\r1-034\r2-852-126-854\r\
+             change workstation\rDaisy\r\r\r2-852-126-855\r\ry\r\
+             show workstation\rDaisy\rlist workstations\r\r"
+        ),
+    );
+    assert!(out.contains("Done.  Plain:Drongo:Xerox (Workstation) added."), "{out}");
+    assert!(out.contains("Full Name: Daisy:Drongo:Xerox\nDescription: By the door\nNetwork Number: 1-034\nProcessor Number: 2-852-126-855\nSimple Authentication Supported: Yes\n"), "{out}");
+    assert!(out.contains("\nDaisy:Drongo:Xerox, By the door\nPlain:Drongo:Xerox\n"), "{out}");
+}
+
+#[test]
+fn a_port_and_a_host_are_shown_from_what_the_communication_service_registers() {
+    use crate::chs::{property, string_item, Name};
+    let srv = server("porthost");
+    let port = Name::new("Line 1", "Drongo", "Xerox");
+    srv.chs.create_object(&port).unwrap();
+    srv.chs.set_item(&port, property::RS232C_PORT, &string_item("A line")).unwrap();
+    // Not on a CIU, TTY Emulation, no preemption, line 1, dialer 0, half
+    // duplex, no autodialer, 8 bits, terminal echo, XOn/XOff 21/23, 9600
+    // bps, even, 1 stop bit, DTE, for everyone, 9600 bps valid.
+    let mut data = vec![0, 6, 0, 1, 0, 1, 0, 3, 2, 1, 0o21, 0o23, 12, 2, 0, 0];
+    data.extend(crate::chs::name_item(&Name::default()));
+    data.extend([1, 12]);
+    srv.chs.set_item(&port, property::RS232C_DATA, &data).unwrap();
+    let host = Name::new("Big Blue", "Drongo", "Xerox");
+    srv.chs.create_object(&host).unwrap();
+    srv.chs.set_item(&host, property::IBM3270_HOST, &string_item("Payroll")).unwrap();
+    let mut data = vec![1, 0, 1, 0, 0, 1, 2];
+    data.extend(crate::chs::name_item(&Name::new("Clerks", "Drongo", "Xerox")));
+    srv.chs.set_item(&host, property::IBM3270_HOST_DATA, &data).unwrap();
+    let out = session(&srv, &format!("{GENESIS}{ENABLED}show rs232c port\rLine 1\rshow ibm 3270 host\rBig Blue\rlist gateway services\r\r"));
+    let shown = "Full Name: Line 1:Drongo:Xerox\nDescription: A line\nCIU Port: No\nOwning Client Type: TTY Emulation\nPreemption Allowed: No\nLine Number: 1\nDialer Number: 0\n\
+                 Duplexity: half duplex\nDialing Hardware: none\nCharacter Length: 8\nEchoing Location: Terminal\nXOn Flow Control: 21B\nXOff Flow Control: 23B\nLine Speed: 9600 bps\nParity: even\n\
+                 Stop Bits: 1\nPort Acts As DCE: No\nAccess Control: \nValid Line Speeds: 9600 bps\n";
+    assert!(out.replace("(More)", "").contains(shown), "{out}");
+    assert!(out.contains("Controller Address: 0\nPorts On Controller: 1\nLink Type: SDLC\nLanguage: English (US)\nModel: Model2\nAccess Control: Clerks:Drongo:Xerox\n"), "{out}");
+    assert!(out.contains("No Gateway Service has been registered."), "{out}");
+    // Data that stops short is said to be, not half shown.
+    srv.chs.set_item(&port, property::RS232C_DATA, &[0, 6, 0]).unwrap();
+    let out = session(&srv, &format!("clearinghouse\r{ENABLED}show rs232c port\rLine 1\r"));
+    assert!(out.contains("Code = [property 20001 is malformed]"), "{out}");
 }

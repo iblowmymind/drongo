@@ -160,6 +160,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Add Mailboxes | yes |  |  | done |
 | Add Management Token |  |  |  | done |
 | Add Member | yes |  |  | done |
+| Add Moderator |  |  |  | done (SDS 14 `ChSvcGroups`) |
 | Add Monitored Server | yes | yes |  | done |
 | Add NEC 6300 Host |  | yes |  | done (Services 11.2 ECServiceConfig FujiHostPrivateImpl read: name asked again while refused, the SDLC prompts (Services picks SDLC or BSC by the port's line type; Drongo's ports for these families are bit-synchronous, which is open), the Fujitsu 6651's XID prompt and the Hitachi 560 buffer prompt for all four families, "Confirm this ... information?" No starts over; registered under the family's type and property 60) |
 | Add Partner | yes |  |  | done (Remote Batch Service, manual-sourced) |
@@ -189,12 +190,13 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Change Communication Interface Unit | yes | yes |  | done (Communication Services messages; CIU ports are TCP lines like the server's own) |
 | Change Configuration | yes |  |  | done (850/860 Gateway Service, manual-sourced) |
 | Change Default | yes |  |  | done |
-| Change Domain Access | yes |  |  | done (SDS 14 `ChSvcGroups` also refuses to revoke the server's own name and warns before revoking the last administrator; not built, its texts are not in the reference set) |
+| Change Domain Access | yes |  |  | done (as SDS 14 `ChSvcGroups`: a name or pattern, registered or not; revoking oneself refused; a warning when the last administrator goes) |
 | Change FieldList |  |  |  | done (Adobe Service: XDE 5.0 AdobeService.bcd command name and texts; questions in the order of 610E00220 chapter 2) |
 | Change File Drawer | yes |  |  | done |
 | Change Foreign Gateway | yes |  |  | done (External Mail Gateway, manual-sourced) |
 | Change Fujitsu 6650 Host |  | yes |  | done (Services 11.2 ECServiceConfig read: the host is chosen from "Possible ... Hosts are" and keeps its name; the Add prompts follow with the old answers; No to the confirmation starts over at the list) |
 | Change Group Access | yes |  |  | done |
+| Change Group Moderation |  |  |  | done (SDS 14 `ChSvcGroups`) |
 | Change Hitachi 560 Host |  | yes |  | done (Services 11.2 ECServiceConfig read: the host is chosen from "Possible ... Hosts are" and keeps its name; the Add prompts follow with the old answers; No to the confirmation starts over at the list) |
 | Change IBM 3270 Host | yes | yes |  | done (Services 11.2 ECServiceConfig read: the host is chosen from "Possible ... Hosts are" and keeps its name; the Add prompts follow with the old answers; No to the confirmation starts over at the list) |
 | Change Location of ARs |  |  |  | done (Adobe Service: XDE 5.0 AdobeService.bcd command name and texts; questions in the order of 610E00220 chapter 2) |
@@ -212,6 +214,8 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Change User | yes |  |  | done |
 | Change Volume | yes | yes |  | done |
 | Change Workstation | | | | done (Drongo's own: the processor number, and the workarounds the services make for that machine (Hide Clearinghouse, Fix Color Canvas), kept in property 0x44520001 of its entry) |
+| Change Workstation | | | | done (Drongo's own: the processor number, and the workarounds the services make for that machine, kept in property 0x44520001 of its entry) |
+| Change Workstation |  |  |  | done (SDS 14 `ChSvcAddOrChangeMisc`) |
 | Change X.25 Network | yes |  |  | done (Internetwork Routing Service booklet's Form IRS1 screen, manual-sourced: no IRS code exists) |
 | Checkin Libject |  | yes |  | done (Services 11.2 LibrarianService.messages words; texts per command read from LibServControl) |
 | CIU | yes | yes |  | done (Test: waits for an 873 boot request; Drongo emulates no CIU) |
@@ -242,6 +246,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Delete Mailboxes | yes |  |  | done |
 | Delete Management Token |  |  |  | done |
 | Delete Member | yes |  |  | done |
+| Delete Moderator |  |  |  | done (SDS 14 `ChSvcGroups`) |
 | Delete NEC 6300 Host |  | yes |  | done (Services 11.2 ECServiceConfig read: the host is chosen from the list, never typed; the Clearinghouse entry goes first, a failure asked as the family's warning (yes deletes anyway), then the default-host warning) |
 | Delete Obsolete Backup Increments | yes |  |  | done (Confirm each delete, as the guide shows) |
 | Delete Old Versions | yes |  |  | done |
@@ -284,10 +289,12 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | List All RS232C Ports | yes | yes |  | done (Communication Services messages; CIU ports are TCP lines like the server's own) |
 | List Boot Files |  |  |  | done |
 | List Boot Presets |  |  |  | done |
+| List Boot Services |  |  |  | done (Maintenance Guide; SDS 14 `ChSvcList`) |
 | List Boot Statistics | yes |  |  | done |
 | List Circuits | yes |  |  | done |
 | List Clearinghouse Services |  |  |  | done |
 | List Communication Interface Units | yes | yes |  | done (Communication Services messages; CIU ports are TCP lines like the server's own) |
+| List Communications Monitoring Services |  |  |  | done (Maintenance Guide; SDS 14 `ChSvcList`) |
 | List Configuration | yes |  |  | done (850/860 Gateway Service, manual-sourced) |
 | List Contents | yes |  |  | done (Remote Batch Service, manual-sourced) |
 | List Databases |  | yes |  | done (Services 11.2 LibrarianService.messages words; texts per command read from LibServControl) |
@@ -305,6 +312,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | List Foreign Domains | yes |  |  | done (External Mail Gateway, manual-sourced) |
 | List Foreign Gateways | yes |  |  | done (External Mail Gateway, manual-sourced) |
 | List Fujitsu 6650 Host |  | yes |  | done (Services 11.2 ECServiceConfig read: each of the family's hosts as "name   description", "None" when there are none; the "None" text's mapping is inferred) |
+| List Gateway Services |  |  |  | done (Maintenance Guide; SDS 14 `ChSvcList`) |
 | List Groups | yes |  |  | done |
 | List Hitachi 560 Host |  | yes |  | done (Services 11.2 ECServiceConfig read: each of the family's hosts as "name   description", "None" when there are none; the "None" text's mapping is inferred) |
 | List IBM 3270 Hosts | yes | yes |  | done (Services 11.2 ECServiceConfig read: each host as "name   description", "None" when there are none; the "None" text's mapping is inferred) |
@@ -316,10 +324,12 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | List Mailboxes | yes |  |  | done |
 | List Management Tokens |  |  |  | done |
 | List Members |  |  |  | done |
+| List Moderators |  |  |  | done (SDS 14 `ChSvcGroups`) |
 | List Monitored Servers |  | yes |  | done |
 | List NEC 6300 Host |  | yes |  | done (Services 11.2 ECServiceConfig read: each of the family's hosts as "name   description", "None" when there are none; the "None" text's mapping is inferred) |
 | List Organizations |  |  |  | done |
 | List Print Services |  |  |  | done |
+| List Remote Batch Services |  |  |  | done (Maintenance Guide; SDS 14 `ChSvcList`) |
 | List Remote Files |  | yes |  | done (coresident or another server's) |
 | List Remote Server's Event Recipients |  | yes |  | done (procedure 4 of the monitored server's Event Site Registration, entity 2; see Server Monitor) |
 | List Routes |  |  |  | done |
@@ -409,6 +419,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Show Backstop Log |  | yes |  | done |
 | Show Backup Index | yes |  |  | done (of a volume's log, or one archive's contents) |
 | Show Backup Parameters | yes |  |  | done (Mail and File Service) |
+| Show Boot Service |  |  |  | done (and every other kind of service the Clearinghouse lists; SDS 14 `ChSvcShow`) |
 | Show Client Activity |  |  |  | done (Adobe Service: XDE 5.0 AdobeService.bcd command name and texts; questions in the order of 610E00220 chapter 2) |
 | Show Connection Statistics | yes |  |  | done |
 | Show Default | yes |  |  | done |
@@ -418,8 +429,10 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Show File Service |  |  |  | done |
 | Show Files | yes | yes |  | done |
 | Show Foreign Gateway | yes |  |  | done (External Mail Gateway, manual-sourced) |
+| Show Group |  |  |  | done (SDS 14 `ChSvcGroups`) |
 | Show Group Access | yes |  |  | done |
 | Show History | yes |  |  | done |
+| Show IBM 3270 Host |  |  |  | done (and the five other host families; SDS 14 `ChSvcShowHostsAndPorts`) |
 | Show Interpretation | yes |  |  | done (Remote Batch Service, manual-sourced) |
 | Show Log | yes |  |  | done (Communications Monitoring Service, manual-sourced) |
 | Show Logged On User | yes | yes | yes | checked (ServerCmdsImpl entry 19: eight blanks, "User:  " and the name or None; a status line only for a System Administrator, ", Enabled" when enabled; Drongo printed "User: " with one blank, no indent, and "Status: Non System Administrator"; test `show_logged_on_user_is_indented_and_gives_an_administrators_status`) |
@@ -434,6 +447,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Show Port | yes |  |  | done (Remote Batch Service, manual-sourced) |
 | Show Print Service |  |  |  | done |
 | Show Profile | yes | yes |  | done |
+| Show RS232C Port |  |  |  | done (Maintenance Guide; SDS 14 `ChSvcShowHostsAndPorts`) |
 | Show RS232C Port Statistics | yes | yes |  | done (ECS: Services 11.2 ECServiceConfig read: asynchronous and host ports with "All ports", a host port's controller and devices) |
 | Show Scavenger Log | yes | yes |  | checked (NSFileSupportBImpl entry 6: the log chosen under "Select Scavenger Log"; entry 18 ends with "End of log.") |
 | Show Server |  |  | yes | checked, done (SDS 14 scsx ShowServer and Register -s; the Network Number grouping follows Services, not read from Register) |
@@ -447,6 +461,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Show Usage | yes |  |  | done |
 | Show User | yes |  |  | done |
 | Show Workstation | | | | done (Drongo's own) |
+| Show Workstation |  |  |  | done (SDS 14 `ChSvcShow`) |
 | Shutdown Mail Service | yes |  |  | done |
 | Shutdown Printer | yes |  |  | done |
 | Start | yes |  |  | done |
@@ -496,6 +511,8 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 
 - Test (diagnostics): none left. Echo, List Servers, CIU and Terminal were added; Floppy has no drive to test; Dialer and RS232C answer that the hardware is absent. Terminal is Drongo's addition: Services 11.2 registers seven diagnostics commands and Test, and no Terminal.
 - Clearinghouse: none left. Deactivate is the Services 10 booklet's name for Deactivate Service (done).
+- Test (diagnostics): none left. Echo, List Servers, Floppy (the inserted image), CIU and Terminal were added; Dialer and RS232C answer that the hardware is absent. Terminal is Drongo's addition: Services 11.2 registers seven diagnostics commands and Test, and no Terminal.
+- Clearinghouse: none of the Maintenance Guide's or SDS 14's left but Change and Show Service Profile, Grow Database and Expunge (see the Executive bullet under Clearinghouse). Deactivate is the Services 10 booklet's name for Deactivate Service (done).
 - File Service: none left (List Contents is a Remote Batch Service command).
 - Mail Service: none left (the X.400 Mail Gateway commands of Services 11 are listed below).
 - Print Service: none left.
@@ -552,11 +569,20 @@ Read from Services 11.2 (`CHServerDispatcher`, `CHADC`, `CHReader`; no symbols).
   - `CHServerPacketExchanger`: an expedited (Packet Exchange) Clearinghouse call is served for procedure 0, and for another procedure below 44 only when the `CHProtocol` table in the GVX base marks it and the "expedited courier" control allows; anything else is CallError [useCourier]. The table (interface item 21, bit 0x80000 of the procedure's word, in the GVX base's `CHStubImpl2`; read 2026-12-21) marks 0 RetrieveAddresses, 4 LookupObject, 15 ListProperties, 16 RetrieveItem and 26. To do with the next change to `src/xns/mod.rs`: Drongo still answers every procedure expedited, and one with bulk data gets no reply where SDS says useCourier.
   - `AuthRemoteProgramImpl.Dispatcher` serves TradeProxyForCredentials (9) only when a frame word that nothing sets is on, so it is NoSuchProcedure, as Drongo.
   - Not Courier-visible, and not built: `CHAdminAImpl`/`CHAdminBImpl` (cold start, expunge, adding and removing domains and organizations to the service, copying a domain from a sibling replica, start, stop, suspend for backup), `CHTimeImpl` (update timestamps [GMT, host, sequence], zombies discarded after a time), `CHIntentionImpl` (intention log), `CHDBImpl`/`CHDBRestart` (the store's index, restart and scavenging), `CHMailer` and `CHAntiEntropyImpl` (replication by mail and by comparison), `CHProfileImpl`/`CHAdminDataImpl` (the service profile), `CHMiscPolicyControls` (statistics in `CHPolicy`), `CHLogImpl`.
-  - Executive (`ChSvc*`, the GlobalView port of the Clearinghouse commands; its texts are in a message file not in the reference set, so Drongo keeps the Services 11.2 texts): Add User's names are checked part by part (`VerifyNameForAdd`: no leading or trailing space, only printable ASCII or accented characters, none of the characters a name may not have); lastNameIndex is where the last word starts, as Drongo; Backup keeps two versions (`DeleteOlderCopies`), as Drongo; Show User shows the user's description (10003) and mailboxes (31); "already registered" names the first type property (10000-19999) of the object. SDS 14 has commands Drongo's Services 11.2 set has not: moderated groups (Add, Delete and List Moderator, Change Group Moderation), Show Group, Change Workstation, Add Server, Show Server, Service, Workstation, Network Host, Host and RS232C Port, Show Size, List Hosts, Change and Show Service Profile, Grow Database and Expunge.
+  - Executive (`ChSvc*`, the GlobalView port of the Clearinghouse commands; its texts are SDS 14's Clearinghouse.14.0.US messages), compared function by function 2026-12-21 (`audit/functions/gvds-clearinghouse-service.tsv`; `src/exec/chs.rs`, `src/exec/chs/groups.rs`, `src/exec/chs/show.rs`, tests in `src/exec/chs/tests.rs`). Drongo keeps the Services 11.2 terminal's prompts and texts and takes SDS 14's checks:
+    - Moderated groups, SDS 14 only: Add, Delete and List Moderator(s), Change Group Moderation, Show Group. A group is moderated while it has property 32; Add Group does not ask (SDS's form has a Moderated choice), Change Group Moderation does it. Change Group Access asks "Moderators?" of a moderated group, to choose the list.
+    - A command for one kind of object refuses another kind ("No Group named ... is registered."). Change User on a group used to give it a user property.
+    - A new name that is an alias or an object already is refused before anything is asked, each with its own text. Add Alias called an existing object an alias.
+    - Adding a member who is there already is done; a member is deleted as typed first, then as the object an alias names, so a name that has become an alias can still be taken off.
+    - Change User offers what the user has and changes nothing until "Confirm this User information?" (the Maintenance Guide's screen).
+    - Change Domain and Organization Access: see the command table; the last administrator of an organization stays; no change is said as "Access list was not changed."
+    - Change Workstation, and Add Workstation's network and processor numbers, are SDS 14's; RETURN leaves the numbers out.
+    - List prints each object's description after its name (the Guide's List Users screen), and says "No ... has been registered." for `*`. Every kind in the Guide's table is listed and shown, the six host families and RS232C ports with their data (rs232CData, ibm3270HostData). Echoing was written as 1 (at the Communication Interface Unit) for a full duplex port and 0 (application) for a half duplex one; now 0 and 2 (terminal).
+    - Not taken over: the organization password (owner); the notice, waiting period and mail to administrators before a domain is deleted (they protect copies on other Clearinghouses, and Drongo's is the only one); database size, Grow Database and Service Profile (SQLite grows by itself); commands refused by whether the service is started; Expunge (the general Expunge Service).
 
 - Services 11.2 Clearinghouse modules left open after the GVDS reading (read 2026-12-20, status in `coverage/status.tsv`):
   - Name prompts (`ChSvcQueries` entries 6 and 7, through which every CHS command asks for a name): a name with a control character or any of `[ ] < > # , ;` is refused with text 96 "Name may not contain any of these characters:  * [ ] < > # , ; :" and the question is asked again; `*` is allowed only where a pattern is asked for and only in the first part (before the first `:`); a first or last name on its own (entry 6, Add User) may not have `:` either. Only characters of character set 0 are looked at. Drongo took any characters there; now as 11.2 (test `a_name_with_a_refused_character_is_asked_for_again`). The protocol itself refuses none of them (`StubImpl.CheckName`, above).
-  - `ChSvcTop` registers, beside Add User, Group, Domain, Alias and Member, CHS-context Add and Change commands for every service type and for Communication Interface Unit, IBM 3270 Host and RS232C Port (`ChSvcAddOrChangeCIU`, `ChSvcAddOrChangeIBM3270Host`, `ChSvcAddOrChangeRS232CPort`; nouns are texts 147-167 through `ChSvcMessagesAImpl`'s key tables). Drongo has the CIU, host and port commands in the ECS context (which registers them in the Clearinghouse) and only Add and Change Print Service in the CHS context. Open: the CHS-context versions (and whether 11.2 offers them only after Enable Manual Registration, which was not read).
+  - `ChSvcTop` registers, beside Add User, Group, Domain, Alias and Member, CHS-context Add and Change commands for every service type and for Communication Interface Unit, IBM 3270 Host and RS232C Port (nouns are texts 147-167 through `ChSvcMessagesAImpl`'s key tables). Drongo has them for every service type after Enable Manual Registration (whether 11.2 needs that for each was not read; the Guide says "such as Add Print Service"), and the unit, host and port ones in the ECS context, which registers them in the Clearinghouse.
   - `PatternsImpl` (and the mail stub's `MSPatternsImpl`): `*` matches any run, case is folded by `XChar`, and a `*` does not end its run between a floating diacritic (character set 0 codes 301B-317B, set 53B codes 300B-337B) and the letter after it (the run is tried one character further). Drongo's `chs::matches` works on decoded characters, the same for plain ASCII; accented names were not compared further.
   - `XNameImpl`: three-part names with parts of at most 20, 20 and 40 characters, compared part by part, as `chs::MAX_*`. `ClearinghouseSDF`: the service's description (name "Clearinghouse Service", configurations MailStubConfig, DistSvcConfig, CHSAnnouncer, CommSvcComSoft, SMStub and ESRConfig, files ClearinghouseService.messages and EventRecipients.database). Message key modules (`CHSMessagesBImpl`, `ChSvcMessagesAImpl`, `ChSvcMessagesCImpl`, `ChSvcAuthMessagesImpl`) map internal keys to ClearinghouseService.messages numbers, whose texts Drongo's CHS context uses.
   - Not built (storage): `CHConvertSupport1`/`2` (an older object store, versions 32095-32097, converted at restart), `Compactor`, `HeapStringImpl`, `VMIO`.
