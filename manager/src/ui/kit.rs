@@ -677,7 +677,9 @@ pub fn graph(ui: &mut egui::Ui, height: f32, series: &[(&str, Vec<(i64, f64)>)],
     let t0 = series.iter().flat_map(|(_, s)| s.first().map(|x| x.0)).min();
     let t1 = series.iter().flat_map(|(_, s)| s.last().map(|x| x.0)).max();
     let max = series.iter().flat_map(|(_, s)| s.iter().map(|x| x.1)).fold(0., f64::max);
-    p.hline(rect.x_range(), rect.bottom() - 0.5, style::hairline(v));
+    let hl = style::hairline(v);
+    p.hline(rect.x_range(), rect.bottom() - 0.5, hl);
+    p.hline(rect.x_range(), rect.center().y, egui::Stroke::new(hl.width, hl.color.gamma_multiply(0.6)));
     let (Some(t0), Some(t1)) = (t0, t1) else {
         p.text(rect.center(), egui::Align2::CENTER_CENTER, t!("kit-collecting"), egui::FontId::proportional(11.), style::secondary(v));
         return;
@@ -814,19 +816,53 @@ pub fn split(ui: &mut egui::Ui, fraction: f32, mut area: impl FnMut(&mut egui::U
 /// usually by asking the server).
 pub fn switch(ui: &mut egui::Ui, on: bool, enabled: bool) -> egui::Response {
     let size = egui::vec2(30., 16.);
-    let (rect, response) = ui.allocate_exact_size(size, if enabled { egui::Sense::click() } else { egui::Sense::hover() });
+    let (slot, response) = ui.allocate_exact_size(egui::vec2(size.x, style::CONTROL.max(size.y)), if enabled { egui::Sense::click() } else { egui::Sense::hover() });
+    let rect = egui::Rect::from_center_size(slot.center(), size);
     response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Switch, enabled, on, ""));
     if ui.is_rect_visible(rect) {
         let v = ui.visuals();
         let t = ui.ctx().animate_bool_responsive(response.id, on);
-        let off = v.widgets.inactive.bg_fill;
+        let off = if response.hovered() && enabled { v.widgets.hovered.bg_fill } else { v.widgets.inactive.bg_fill };
         let fill = if on { style::accent_fill(v) } else { off };
         let fill = if enabled { fill } else { fill.gamma_multiply(0.5) };
-        ui.painter().rect(rect, 8., fill, style::field_stroke(v), egui::StrokeKind::Inside);
+        let stroke = if on { egui::Stroke::NONE } else { style::field_stroke(v) };
+        ui.painter().rect(rect, 8., fill, stroke, egui::StrokeKind::Inside);
         let x = egui::lerp((rect.left() + 8.)..=(rect.right() - 8.), t);
-        ui.painter().circle(egui::pos2(x, rect.center().y), 6., Color32::WHITE, egui::Stroke::new(1., style::field_stroke(v).color));
+        let thumb_stroke = if on { egui::Stroke::NONE } else { egui::Stroke::new(0.75, style::field_stroke(v).color) };
+        ui.painter().circle(egui::pos2(x, rect.center().y), 6., Color32::WHITE, thumb_stroke);
     }
     response
+}
+
+/// A compact segmented control matching the 4-pt grid.  Returns true when changed.
+pub fn segmented<T: Copy + PartialEq>(ui: &mut egui::Ui, items: &[(T, String)], current: &mut T, enabled: bool) -> bool {
+    let mut changed = false;
+    let v = ui.visuals().clone();
+    egui::Frame::new()
+        .fill(v.widgets.inactive.bg_fill)
+        .stroke(style::field_stroke(&v))
+        .corner_radius(style::RADIUS)
+        .inner_margin(egui::Margin::same(1))
+        .show(ui, |ui| {
+            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = 1.;
+                for (val, label) in items {
+                    let sel = *current == *val;
+                    let fill = if sel { v.selection.bg_fill } else { Color32::TRANSPARENT };
+                    let text_col = if sel { v.selection.stroke.color } else if enabled { v.text_color() } else { v.weak_text_color() };
+                    let btn = egui::Button::new(RichText::new(label).color(text_col).small())
+                        .fill(fill)
+                        .stroke(egui::Stroke::NONE)
+                        .corner_radius(style::RADIUS.saturating_sub(1))
+                        .min_size(egui::vec2(0., style::CONTROL - 4.));
+                    if ui.add_enabled(enabled, btn).clicked() && !sel {
+                        *current = *val;
+                        changed = true;
+                    }
+                }
+            });
+        });
+    changed
 }
 
 /// A filter field.

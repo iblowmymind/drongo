@@ -44,13 +44,15 @@ fn list_boot_files(s: &mut Session) -> Outcome {
         return Ok(());
     };
     let (entries, _) = parse_profile(&text);
+    let store = crate::store::FileStore::new(s.server.fs.shares());
     for e in entries {
         let kind = match e.file_type {
             FileType::Microcode => "Microcode",
             FileType::Germ => "Germ",
             FileType::Boot => "Boot",
         };
-        let here = if s.server.boot.find(&e.name).is_some() { "" } else { "  (not on this disk)" };
+        let found = e.name.starts_with(['[', '<']) && crate::BootFile::resolve(&e.name, &store).is_some();
+        let here = if found { "" } else { "  (not on File Service)" };
         s.say(&format!("{:<14}{:<11}{:<13o}{}{here}", e.hardware, kind, e.number, e.name))?;
     }
     Ok(())

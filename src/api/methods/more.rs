@@ -32,16 +32,32 @@ pub fn base64(data: &[u8]) -> String {
     s
 }
 
+const B64_DEC: [u8; 256] = {
+    let mut t = [0xFF; 256];
+    let mut i = 0;
+    while i < 64 {
+        t[B64[i] as usize] = i as u8;
+        i += 1;
+    }
+    t
+};
+
 /// Standard base64, padding optional, whitespace ignored; None if malformed.
 pub fn unbase64(s: &str) -> Option<Vec<u8>> {
     let mut out = Vec::with_capacity(s.len() / 4 * 3);
     let (mut acc, mut bits) = (0u32, 0);
-    for b in s.bytes().filter(|b| !b.is_ascii_whitespace()) {
+    for b in s.bytes() {
+        if b.is_ascii_whitespace() {
+            continue;
+        }
         if b == b'=' {
             break;
         }
-        let v = B64.iter().position(|&x| x == b)? as u32;
-        acc = (acc << 6) | v;
+        let v = B64_DEC[usize::from(b)];
+        if v == 0xFF {
+            return None;
+        }
+        acc = (acc << 6) | u32::from(v);
         bits += 6;
         if bits >= 8 {
             bits -= 8;
@@ -357,42 +373,13 @@ pub fn mail_messages(c: &Call) -> Result<Value, Fault> {
 
 // --- Boot Service ---
 
-/// boot.file.put {name, data}: data is the file, base64.
-pub fn boot_file_put(c: &Call) -> Result<Value, Fault> {
-    let data = payload(c, "data")?;
-    c.server.boot.put(c.text("name")?.trim(), &data).map_err(refused)?;
-    // A file the profile names is served from now on.
-    c.server.reload_boot_profile();
-    Ok(Value::Null)
-}
-
-/// Add the entries of a profile from elsewhere (a BootService.profile on
-/// the Etherboot floppies) to this server's, replacing entries with the
-/// same numbers; says which of its files are not in the working directory.
-pub fn boot_profile_import(c: &Call) -> Result<Value, Fault> {
-    let text = c.text("text")?;
-    if text.len() > 1 << 20 {
-        return Err(bad("\"text\" is at most 1 MiB"));
-    }
-    let from = c.text_or("from", "an imported profile")?;
-    let (entries, problems) = crate::boot_service::parse_profile(text);
-    if entries.is_empty() {
-        return Err(refused(format!("{from} has no boot file entries.")));
-    }
-    let lines: Vec<String> = entries.iter().map(crate::boot_service::Entry::line).collect();
-    let profile = crate::boot_service::PROFILE_FILE;
-    c.server.boot.merge_entries(profile, &lines, &format!("From {from}")).map_err(refused)?;
-    c.server.reload_boot_profile();
-    let mut missing: Vec<&str> = entries.iter().map(|e| e.name.as_str()).filter(|n| !n.starts_with(['[', '<']) && c.server.boot.find(n).is_none()).collect();
-    missing.sort_unstable();
-    missing.dedup();
-    Ok(json!({"entries": entries.len(), "missing": missing, "problems": problems}))
-}
-
 /// Give one boot file a number: a profile entry, replacing any with that
-/// number.
+/// number.  The file must be a File Service path such as `[Volume]<Drawer>File`.
 pub fn boot_number_set(c: &Call) -> Result<Value, Fault> {
     let file = c.text("file")?.trim();
+    if !file.starts_with('[') {
+        return Err(bad("boot file must be a File Service path such as [Volume]<Drawer>File"));
+    }
     let number = c.number("number")?.ok_or_else(|| bad("\"number\" (a number) is required"))?;
     let line = format!("Key: {} {} {number:o} {file}", c.text("hardware")?.trim(), c.text("type")?.trim());
     let (entries, problems) = crate::boot_service::parse_profile(&line);
@@ -413,14 +400,6 @@ pub fn boot_number_delete(c: &Call) -> Result<Value, Fault> {
         return Err(refused(format!("No boot file number {number:o}B in the profile.")));
     }
     c.server.reload_boot_profile();
-    Ok(Value::Null)
-}
-
-pub fn boot_file_delete(c: &Call) -> Result<Value, Fault> {
-    let name = c.text("name")?;
-    if !c.server.boot.delete(name).map_err(|e| refused(e.to_string()))? {
-        return Err(refused(format!("No boot file {name}.")));
-    }
     Ok(Value::Null)
 }
 

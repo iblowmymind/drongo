@@ -186,27 +186,21 @@ impl BootService {
         v
     }
 
-    /// Read the profile and set up the database, as at Boot Service
-    /// startup; each message goes to `log`.
-    /// Put a boot file in the working directory (replacing one of that
-    /// name); Err says why it was refused.
+    /// Put a file in the server's working directory (replacing one of that
+    /// name); Err says why it was refused.  Used by CMS logs, Adobe
+    /// descriptions, and Executive working-directory commands.
     pub fn put(&self, name: &str, data: &[u8]) -> Result<(), String> {
         if name.is_empty() || name.contains(['/', '\\']) || name.starts_with('.') || name.len() > 100 {
-            return Err("a boot file name is 1 to 100 characters, without slashes".into());
+            return Err("a working-directory file name is 1 to 100 characters, without slashes".into());
         }
         if data.len() > MAX_BOOT_FILE {
-            return Err(format!("a boot file is at most {MAX_BOOT_FILE} bytes"));
+            return Err(format!("a file is at most {MAX_BOOT_FILE} bytes"));
         }
         crate::fs::write_atomic(&self.dir.join(name), data).map_err(|e| e.to_string())
     }
 
-    /// Delete a boot file from the working directory; false if there is none.
-    pub fn delete(&self, name: &str) -> std::io::Result<bool> {
-        let Some(p) = self.find(name) else { return Ok(false) };
-        std::fs::remove_file(p)?;
-        Ok(true)
-    }
-
+    /// Read the profile and set up the database, as at Boot Service
+    /// startup; each message goes to `log`.
     pub fn activate(&self, profile: &str, log: &dyn Fn(&str)) {
         log("Activating Files In Database.");
         let text = match self.find(profile).map(std::fs::read) {
@@ -223,24 +217,15 @@ impl BootService {
         let mut files = Vec::new();
         let mut microcode = HashSet::new();
         for e in entries {
-            // A file on a file volume is found when it is asked for.
-            if e.name.starts_with(['[', '<']) {
-                files.retain(|f: &BootFile| !(f.xns == e.xns && f.number == e.number));
-                files.push(BootFile { xns: e.xns, number: e.number, file: e.name.clone() });
-                if e.file_type == FileType::Microcode {
-                    microcode.insert((e.xns, e.number));
-                }
+            if !e.name.starts_with(['[', '<']) {
+                log(&format!("{} of (#{:o}) must be a File Service path ([Volume]<Drawer>File).", e.name, e.number));
                 continue;
             }
-            let Some(path) = self.find(&e.name) else {
-                log(&format!("{} of (#{:o}) is not on this disk.", e.name, e.number));
-                continue;
-            };
+            files.retain(|f: &BootFile| !(f.xns == e.xns && f.number == e.number));
+            files.push(BootFile { xns: e.xns, number: e.number, file: e.name.clone() });
             if e.file_type == FileType::Microcode {
                 microcode.insert((e.xns, e.number));
             }
-            files.retain(|f: &BootFile| !(f.xns == e.xns && f.number == e.number));
-            files.push(BootFile { xns: e.xns, number: e.number, file: path.to_string_lossy().into_owned() });
         }
         self.stats.reset(microcode);
         *self.files.lock().unwrap_or_else(|p| p.into_inner()) = files;

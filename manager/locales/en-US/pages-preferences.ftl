@@ -5,10 +5,10 @@ preferences-polling = Polling
 preferences-interval = Check servers every
 # The unit after the number of seconds; begins with a space.
 preferences-seconds = {" "}s
-preferences-graphs-keep = Graphs keep the last 720 checks.
 preferences-appearance = Appearance
+preferences-theme = Theme
 # Appearance and Language: use the system's choice.
-preferences-follow-system = Follow the system
+preferences-follow-system = System
 preferences-light = Light
 preferences-dark = Dark
 preferences-language = Language
@@ -18,3 +18,4 @@ preferences-drawer-full = Drawer full at
 preferences-percent = {" "}%
 preferences-queue-long = Print queue longer than
 preferences-mail-unread = Unread mail past
+preferences-zero-never = 0 = never

@@ -122,6 +122,9 @@ pub enum Purpose {
     /// Changes something: logged in Activity, and the server is polled
     /// again when it is done.
     Change,
+    /// A change made as part of a batch: logged in Activity without
+    /// triggering a full server poll after every item.
+    Bulk,
 }
 
 /// One call a page asked for.
@@ -180,6 +183,7 @@ pub struct Connection {
     tasks: mpsc::Sender<Task>,
     next: u64,
     interval: Arc<Mutex<Duration>>,
+    wake: Waker,
 }
 
 /// Called when there is something new to show.
@@ -190,12 +194,30 @@ impl Connection {
         let shared = Arc::new(Mutex::new(Shared::default()));
         let (tx, rx) = mpsc::channel();
         let interval = Arc::new(Mutex::new(interval));
-        let worker = Worker { client: Client::new(endpoint.clone()), label: label.clone(), shared: shared.clone(), wake, interval: interval.clone() };
+        let worker = Worker { client: Client::new(endpoint.clone()), label: label.clone(), shared: shared.clone(), wake: wake.clone(), interval: interval.clone() };
         let spawned = std::thread::Builder::new().name(format!("manager: {label}")).spawn(move || worker.run(&rx));
         if let Err(e) = spawned {
             lock(&shared).link = Some(Link::Unreachable(t!("fleet-no-thread", error = e.to_string())));
         }
-        Connection { label, endpoint, shared, tasks: tx, next: 1, interval }
+        Connection { label, endpoint, shared, tasks: tx, next: 1, interval, wake }
+    }
+
+    pub fn wake(&self) -> Waker {
+        self.wake.clone()
+    }
+
+    pub fn record_activity(&self, method: &str, params: &Value, outcome: Result<(), String>) {
+        let a = Activity {
+            time: now_unix(),
+            server: self.label.clone(),
+            method: method.to_string(),
+            params: redact(params).to_string(),
+            outcome,
+        };
+        let mut g = lock(&self.shared);
+        g.activity.push(a);
+        let over = g.activity.len().saturating_sub(ACTIVITY_KEPT);
+        g.activity.drain(..over);
     }
 
     pub fn set_interval(&self, d: Duration) {
@@ -326,7 +348,7 @@ impl Worker {
                         continue;
                     }
                     let r = self.client.call(&task.method, task.params.clone());
-                    if task.purpose == Purpose::Change {
+                    if matches!(task.purpose, Purpose::Change | Purpose::Bulk) {
                         let a = Activity {
                             time: now_unix(),
                             server: self.label.clone(),

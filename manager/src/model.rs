@@ -438,9 +438,12 @@ pub struct BootEntry {
     pub hardware: String,
     #[serde(default, rename = "type")]
     pub kind: String,
-    /// Whether the file is in the working directory (older servers: true).
+    /// Whether the file exists on the File Service (older servers: true).
     #[serde(default = "yes")]
     pub here: bool,
+    /// File size in bytes when found on the File Service.
+    #[serde(default)]
+    pub size: Option<u64>,
 }
 
 fn yes() -> bool {

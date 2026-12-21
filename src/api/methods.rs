@@ -171,9 +171,10 @@ pub static METHODS: &[Method] = &[
     m("fs.drawer.access.set", Scope::Admin, "Set a member's rights on a drawer {volume, drawer, member, rights: [read, write, add, remove, owner]}.", more::fs_drawer_access_set),
     m("fs.browse", Scope::Read, "Files in a volume's drawer {volume, path?}, with their attributes.", more::fs_browse),
     m("fs.file.get", Scope::Read, "A file's content, or a file or folder as a PC File Access file {volume, path, format?: raw|pcfa} → {name, version, format, data (base64)}.", files::fs_file_get),
-    m("fs.file.put", Scope::Admin, "Store a file in a drawer or folder {volume, path, data (base64), format?: raw|pcfa, name?, type?} → {name, version, items, notKept?}.", files::fs_file_put),
+    m("fs.file.put", Scope::Admin, "Store a file in a drawer or folder {volume, path, data (base64), format?: raw|pcfa, name?, type?, version?} → {name, version, items, notKept?}.", files::fs_file_put),
     m("fs.file.attributes.set", Scope::Admin, "Change a file's name, type or times {volume, path, name?, type?, createdOn?, modifiedOn?}.", files::fs_file_attributes_set),
     m("fs.file.delete", Scope::Admin, "Delete a file, or a folder and everything in it {volume, path}.", files::fs_file_delete),
+    m("fs.file.move", Scope::Admin, "Move a file or folder to another folder or drawer {volume, path, toVolume?, toPath} -> {name, version}.", files::fs_file_move),
     m("fs.folder.add", Scope::Admin, "Make a folder in a drawer or folder {volume, path, name}.", files::fs_folder_add),
     m("print.printers", Scope::Read, "Printers, their queues and paper.", print_printers),
     m("print.jobs", Scope::Read, "A printer's documents {printer, done?}.", print_jobs),
@@ -198,12 +199,9 @@ pub static METHODS: &[Method] = &[
     m("irs.circuit.delete", Scope::Admin, "Delete a stopped circuit {id}.", irs_circuit_delete),
     m("irs.circuit.start", Scope::Operate, "Start a circuit {id}.", irs_circuit_start),
     m("irs.circuit.stop", Scope::Operate, "Stop a circuit {id}.", irs_circuit_stop),
-    m("boot.files", Scope::Read, "Boot files in the working directory, and the profile's.", boot_files),
+    m("boot.files", Scope::Read, "Boot mappings from the profile, resolved against the File Service.", boot_files),
     m("boot.statistics", Scope::Read, "Boot and microcode requests.", boot_statistics),
-    m("boot.file.put", Scope::Admin, "Store a boot file in the working directory {name, data (base64)}.", more::boot_file_put),
-    m("boot.file.delete", Scope::Admin, "Delete a boot file {name}.", more::boot_file_delete),
-    m("boot.profile.import", Scope::Admin, "Add a BootService.profile's entries to the server's profile and read it again {text, from} -> {entries, missing, problems}.", more::boot_profile_import),
-    m("boot.number.set", Scope::Admin, "Give a boot file a boot file number in the profile {hardware, type, number, file}.", more::boot_number_set),
+    m("boot.number.set", Scope::Admin, "Map a File Service path ([Volume]<Drawer>File) to a boot file number {hardware, type, number, file}.", more::boot_number_set),
     m("boot.number.delete", Scope::Admin, "Take a boot file number out of the profile {number, xns? (true; false for a Pup number)}.", more::boot_number_delete),
     m("sms.servers", Scope::Read, "The servers the Server Monitor watches: address, sampling rate, health, up and down times, and the users told of each.", sms::sms_servers),
     m("sms.server.add", Scope::Admin, "Monitor a server found in the Clearinghouse, as Add Monitored Server {name, rate? (minutes, 1-1440; 5)} -> {name, warning}.", sms::sms_server_add),
@@ -1085,16 +1083,19 @@ fn irs_circuit_stop(c: &Call) -> Result<Value, Fault> {
 
 fn boot_files(c: &Call) -> Result<Value, Fault> {
     let b = &c.server.boot;
-    let files: Vec<Value> = b.list("*").into_iter().map(|(name, mtime, len)| json!({"name": name, "modified": mtime, "length": len})).collect();
-    // The profile as written, each entry saying whether its file is here.
+    let store = crate::store::FileStore::new(c.server.fs.shares());
     let name = crate::boot_service::PROFILE_FILE;
     let text = b.find(name).and_then(|p| std::fs::read(p).ok()).map(|t| String::from_utf8_lossy(&t).into_owned()).unwrap_or_default();
     let profile: Vec<Value> = crate::boot_service::parse_profile(&text)
         .0
         .iter()
-        .map(|e| json!({"number": e.number, "xns": e.xns, "name": e.name, "hardware": e.hardware, "type": e.line().split_whitespace().nth(2), "here": e.name.starts_with(['[', '<']) || b.find(&e.name).is_some()}))
+        .map(|e| {
+            let resolved = e.name.starts_with(['[', '<']).then(|| crate::BootFile::resolve(&e.name, &store)).flatten();
+            let size = resolved.as_ref().and_then(|p| std::fs::metadata(p).ok()).map(|m| m.len());
+            json!({"number": e.number, "xns": e.xns, "name": e.name, "hardware": e.hardware, "type": e.line().split_whitespace().nth(2), "here": resolved.is_some(), "size": size})
+        })
         .collect();
-    Ok(json!({"files": files, "profile": profile}))
+    Ok(json!({"files": [], "profile": profile}))
 }
 
 fn boot_statistics(c: &Call) -> Result<Value, Fault> {

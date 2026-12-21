@@ -22,19 +22,18 @@ fn the_profiles_section_name_is_not_an_entry_or_a_problem() {
 }
 
 #[test]
-fn starting_reads_the_profile_and_finds_files_without_regard_to_case() {
+fn starting_reads_the_profile_and_requires_file_service_paths() {
     let d = std::env::temp_dir().join(format!("drongo-bs-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
     let b = BootService::open(&d).unwrap();
-    std::fs::write(d.join("BootService.profile"), "Key: Dove Microcode 25200004000 EtherInitialDove.db\rKey: Dove Germ 25200004030 Dove.germ\r").unwrap();
-    std::fs::write(d.join("etherinitialdove.DB"), b"x").unwrap();
+    std::fs::write(d.join("BootService.profile"), "Key: Dove Microcode 25200004000 [Cyan]<Boot>EtherInitialDove.db\rKey: Dove Germ 25200004030 Dove.germ\r").unwrap();
     let log = Mutex::new(Vec::new());
     b.activate(PROFILE_FILE, &|m| log.lock().unwrap().push(m.to_string()));
     let files = b.files();
     assert_eq!(files.len(), 1);
     assert_eq!(files[0].number, 0xAA00_0800);
-    assert!(files[0].file.ends_with("etherinitialdove.DB"));
-    assert!(log.lock().unwrap().contains(&"Dove.germ of (#25200004030) is not on this disk.".to_string()));
+    assert_eq!(files[0].file, "[Cyan]<Boot>EtherInitialDove.db");
+    assert!(log.lock().unwrap().contains(&"Dove.germ of (#25200004030) must be a File Service path ([Volume]<Drawer>File).".to_string()));
     b.stats.count(true, 0xAA00_0800, true);
     b.stats.count(true, 0xAA00_0840, false);
     assert_eq!(b.stats.microcode_sent.load(Ordering::Relaxed), 1);

@@ -366,8 +366,12 @@ pub enum Task {
     Export { volume: String, path: String, format: FileFormat, into: PathBuf },
     /// A server entry into another server folder, as PCFA.
     Copy { volume: String, path: String, to_volume: String, folder: String },
-    /// A file of this computer into another of its folders.
+    /// A server entry moved into another server folder (server-side).
+    Move { volume: String, path: String, to_volume: String, to_path: String },
+    /// A file or folder of this computer copied into another of its folders.
     Local { file: PathBuf, into: PathBuf },
+    /// A file or folder of this computer moved into another of its folders.
+    MoveLocal { from: PathBuf, into: PathBuf },
     /// A folder of this computer into a server folder: the folder is made
     /// there, then what is in it is queued.
     Folder { dir: PathBuf, volume: String, folder: String },
@@ -398,10 +402,155 @@ enum Running {
     Idle,
     Getting(usize, Fetch<FileData>),
     Putting(usize, Fetch<Stored>),
+    Moving(usize, Fetch<Value>),
     Making(usize, Fetch<Value>),
     /// The server folder an `ExportFolder` copies, and the folder of this
     /// computer made for it.
     Listing(usize, Fetch<Vec<FileEntry>>, PathBuf),
+}
+
+/// Internal clipboard for Cmd/Ctrl+C, X, V in the file manager.
+#[derive(Clone, Debug)]
+struct Clipboard {
+    source: Place,
+    items: Vec<Item>,
+    cut: bool,
+}
+
+/// Result sent back from a background parallel import worker.
+struct ImportDone {
+    index: usize,
+    params: Value,
+    outcome: Result<Stored, String>,
+    dest: Place,
+}
+
+/// Background parallel uploader for `Task::Import` jobs.
+struct ImportPool {
+    tx: std::sync::mpsc::Sender<(usize, PathBuf, String, String)>,
+    rx: std::sync::mpsc::Receiver<ImportDone>,
+    in_flight: usize,
+    last_relist: std::time::Instant,
+    dirty_dests: Vec<Place>,
+}
+
+const IMPORT_WORKERS: usize = 6;
+const IMPORT_BATCH_MAX_ITEMS: usize = 16;
+const IMPORT_BATCH_MAX_RAW: u64 = 4 << 20;
+const IMPORT_SINGLE_THRESHOLD: u64 = 2 << 20;
+
+impl ImportPool {
+    fn spawn(endpoint: crate::client::Endpoint, wake: crate::fleet::Waker) -> ImportPool {
+        let (job_tx, job_rx) = std::sync::mpsc::channel::<(usize, PathBuf, String, String)>();
+        let (done_tx, done_rx) = std::sync::mpsc::channel::<ImportDone>();
+        let shared_rx = std::sync::Arc::new(std::sync::Mutex::new(job_rx));
+        for n in 0..IMPORT_WORKERS {
+            let rx = shared_rx.clone();
+            let tx = done_tx.clone();
+            let ep = endpoint.clone();
+            let w = wake.clone();
+            let _ = std::thread::Builder::new().name(format!("fs-import-{n}")).spawn(move || {
+                let mut client = crate::client::Client::new(ep);
+                loop {
+                    let first = {
+                        let Ok(guard) = rx.lock() else { break };
+                        match guard.recv() {
+                            Ok(job) => job,
+                            Err(_) => break,
+                        }
+                    };
+                    let mut batch = vec![first];
+                    let mut raw_total = std::fs::metadata(&batch.first().map(|j| j.1.clone()).unwrap_or_default()).map_or(0, |m| m.len());
+                    if raw_total <= IMPORT_SINGLE_THRESHOLD {
+                        while batch.len() < IMPORT_BATCH_MAX_ITEMS {
+                            let next = {
+                                let Ok(guard) = rx.lock() else { break };
+                                guard.try_recv().ok()
+                            };
+                            let Some(job) = next else { break };
+                            let sz = std::fs::metadata(&job.1).map_or(0, |m| m.len());
+                            if sz > IMPORT_SINGLE_THRESHOLD || raw_total + sz > IMPORT_BATCH_MAX_RAW {
+                                // Send this one right after the current batch.
+                                send_import_batch(&mut client, &batch, &tx, &w);
+                                batch.clear();
+                                raw_total = 0;
+                            }
+                            raw_total = raw_total.saturating_add(sz);
+                            batch.push(job);
+                        }
+                    }
+                    send_import_batch(&mut client, &batch, &tx, &w);
+                }
+            });
+        }
+        ImportPool {
+            tx: job_tx,
+            rx: done_rx,
+            in_flight: 0,
+            last_relist: std::time::Instant::now(),
+            dirty_dests: Vec::new(),
+        }
+    }
+}
+
+fn send_import_batch(
+    client: &mut crate::client::Client,
+    batch: &[(usize, PathBuf, String, String)],
+    tx: &std::sync::mpsc::Sender<ImportDone>,
+    wake: &crate::fleet::Waker,
+) {
+    let mut ready: Vec<(usize, Value, Place)> = Vec::with_capacity(batch.len());
+    for (index, file, volume, folder) in batch {
+        let dest = Place::Server {
+            volume: volume.clone(),
+            path: folder.split('/').filter(|s| !s.is_empty()).map(str::to_string).collect(),
+        };
+        match kit::read_file(file) {
+            Ok(bytes) => {
+                let name = file.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+                let params = import_params(volume, folder, &name, &bytes);
+                ready.push((*index, params, dest));
+            }
+            Err(e) => {
+                let _ = tx.send(ImportDone { index: *index, params: Value::Null, outcome: Err(e), dest });
+                (wake)();
+            }
+        }
+    }
+    if ready.is_empty() {
+        return;
+    }
+    if ready.len() == 1 {
+        if let Some((index, params, dest)) = ready.pop() {
+            let log_params = crate::fleet::redact(&params);
+            let outcome = client
+                .call("fs.file.put", params)
+                .map_err(|e| e.to_string())
+                .and_then(|v| crate::model::parse::<Stored>("fs.file.put", v));
+            let _ = tx.send(ImportDone { index, params: log_params, outcome, dest });
+            (wake)();
+        }
+        return;
+    }
+    let calls: Vec<(&str, Value)> = ready.iter().map(|(_, p, _)| ("fs.file.put", p.clone())).collect();
+    match client.batch(&calls) {
+        Ok(answers) => {
+            for ((index, params, dest), ans) in ready.into_iter().zip(answers) {
+                let log_params = crate::fleet::redact(&params);
+                let outcome = ans
+                    .map_err(|e| e.to_string())
+                    .and_then(|v| crate::model::parse::<Stored>("fs.file.put", v));
+                let _ = tx.send(ImportDone { index, params: log_params, outcome, dest });
+            }
+        }
+        Err(e) => {
+            let msg = e.to_string();
+            for (index, params, dest) in ready {
+                let _ = tx.send(ImportDone { index, params: crate::fleet::redact(&params), outcome: Err(msg.clone()), dest });
+            }
+        }
+    }
+    (wake)();
 }
 
 /// The New Folder dialog: the pane it is for, and the name typed.
@@ -423,15 +572,19 @@ pub struct State {
     activity: bool,
     pub jobs: Vec<Job>,
     running: Running,
+    imports: Option<ImportPool>,
     /// The attributes of the one server entry selected, as edited.
     inspecting: Option<Attributes>,
     new_folder: Option<NewFolder>,
     /// Entries of this computer waiting for the person to confirm their
     /// deletion.
     deleting: Option<Vec<Item>>,
-    /// Whether a change was waiting on the server last frame: when the
-    /// last one is answered, the server panes are listed again.
-    was_busy: bool,
+    /// Internal clipboard for Cmd/Ctrl+C, X, V.
+    clipboard: Option<Clipboard>,
+    /// Read server panes and poll the server again once pending changes settle.
+    reread: bool,
+    /// True when a folder row handled a drop this frame so the outer pane skips it.
+    dropped_on_folder: bool,
     pane_rects: [egui::Rect; 2],
 }
 
@@ -449,10 +602,13 @@ impl Default for State {
             activity: false,
             jobs: Vec::new(),
             running: Running::Idle,
+            imports: None,
             inspecting: None,
             new_folder: None,
             deleting: None,
-            was_busy: false,
+            clipboard: None,
+            reread: false,
+            dropped_on_folder: false,
             pane_rects: [egui::Rect::NOTHING; 2],
         }
     }
@@ -518,22 +674,28 @@ impl State {
         let items = self.selected_items(from);
         let source = self.pane(from).place.clone();
         let to = self.pane(from.other()).place.clone();
+        self.transfer_to(from, source, to, items, false);
+    }
+
+    /// Queue copies or moves of `items` from `source` into `to`.
+    fn transfer_to(&mut self, notify_side: Side, source: Place, to: Place, items: Vec<Item>, cut: bool) {
         if items.is_empty() {
             return;
         }
         if matches!(to, Place::Server { ref path, .. } if path.is_empty()) {
-            self.pane_mut(from.other()).error = Some(t!("browse-open-a-drawer"));
+            self.pane_mut(notify_side.other()).error = Some(t!("browse-open-a-drawer"));
             return;
         }
         for item in items {
-            let (label, task) = match plan(&source, &to, &item, self.export) {
-                Ok(t) => t,
-                Err((label, why)) => {
-                    self.jobs.push(Job { label, task: None, state: JobState::Failed(why) });
-                    continue;
-                }
+            let planned = if cut {
+                plan_move(&source, &to, &item)
+            } else {
+                plan(&source, &to, &item, self.export)
             };
-            self.jobs.push(Job { label, task: Some(task), state: JobState::Queued });
+            match planned {
+                Ok((label, task)) => self.jobs.push(Job { label, task: Some(task), state: JobState::Queued }),
+                Err((label, why)) => self.jobs.push(Job { label, task: None, state: JobState::Failed(why) }),
+            }
         }
     }
 
@@ -571,6 +733,42 @@ impl State {
     }
 }
 
+/// Split a trailing `!1`..`!65534` version suffix from an imported filename.
+pub fn split_version_suffix(name: &str) -> (&str, Option<u16>) {
+    let Some((base, ver)) = name.rsplit_once('!') else { return (name, None) };
+    if base.is_empty() || ver.is_empty() || !ver.bytes().all(|b| b.is_ascii_digit()) {
+        return (name, None);
+    }
+    match ver.parse::<u16>() {
+        Ok(v) if (1..=65534).contains(&v) => (base, Some(v)),
+        _ => (name, None),
+    }
+}
+
+/// The transfer that moves `item` from `source` into `to`.
+pub fn plan_move(source: &Place, to: &Place, item: &Item) -> Result<(String, Task), (String, String)> {
+    match (source, to, &item.source) {
+        (Place::Host(_), Place::Host(into), Source::Host(file)) => {
+            Ok((t!("browse-job-move", name = item.name), Task::MoveLocal { from: file.clone(), into: into.clone() }))
+        }
+        (Place::Server { volume, path }, Place::Server { volume: to_volume, path: to_path }, Source::Server(_)) => {
+            if to_path.is_empty() {
+                return Err((t!("browse-job-move", name = item.name), t!("browse-open-a-drawer")));
+            }
+            Ok((
+                t!("browse-job-move-to", name = item.name, folder = to_path.join(" › ")),
+                Task::Move {
+                    volume: volume.clone(),
+                    path: server_path(path, &item.key),
+                    to_volume: to_volume.clone(),
+                    to_path: to_path.join("/"),
+                },
+            ))
+        }
+        _ => Err((t!("browse-job-move", name = item.name), t!("browse-move-same-side"))),
+    }
+}
+
 /// The transfer that copies `item` from `source` into `to`, with its label
 /// for Activity; or the label and why it cannot be done.
 pub fn plan(source: &Place, to: &Place, item: &Item, export: FileFormat) -> Result<(String, Task), (String, String)> {
@@ -602,14 +800,19 @@ pub fn plan(source: &Place, to: &Place, item: &Item, export: FileFormat) -> Resu
 }
 
 /// `fs.file.put`'s parameters for a file of this computer: PCFA when it
-/// carries the NSInterop seal, else plain under its own name, with the
-/// type GlobalView gives its suffix.
+/// carries the NSInterop seal, else plain under its own name (stripping
+/// trailing `!n` into the explicit `version` field), with the type
+/// GlobalView gives its suffix.
 pub fn import_params(volume: &str, folder: &str, name: &str, bytes: &[u8]) -> Value {
     let format = FileFormat::sniff(bytes);
     let mut p = json!({"volume": volume, "path": folder, "format": format.api(), "data": crate::base64::encode(bytes)});
     if let (FileFormat::Raw, Some(o)) = (format, p.as_object_mut()) {
-        o.insert("name".into(), json!(name));
-        if let Some(t) = file_types::for_file_name(name) {
+        let (base, version) = split_version_suffix(name);
+        o.insert("name".into(), json!(base));
+        if let Some(v) = version {
+            o.insert("version".into(), json!(v));
+        }
+        if let Some(t) = file_types::for_file_name(base) {
             o.insert("type".into(), json!(t));
         }
     }
@@ -625,8 +828,89 @@ fn stored_text(s: &Stored) -> String {
     }
 }
 
+/// Drain parallel import completions and dispatch queued `Task::Import` jobs
+/// to the background worker pool.
+fn pump_imports(here: &mut Here, st: &mut State) {
+    let mut finished_any = false;
+    let mut completed: Vec<ImportDone> = Vec::new();
+    if let Some(pool) = &mut st.imports {
+        while let Ok(done) = pool.rx.try_recv() {
+            pool.in_flight = pool.in_flight.saturating_sub(1);
+            completed.push(done);
+        }
+    }
+    for done in completed {
+        finished_any = true;
+        let act_outcome = done.outcome.as_ref().map(|_| ()).map_err(Clone::clone);
+        here.conn.record_activity("fs.file.put", &done.params, act_outcome);
+        let state = match done.outcome {
+            Ok(s) => JobState::Done(stored_text(&s)),
+            Err(e) => JobState::Failed(e),
+        };
+        st.finish(done.index, state);
+        if let Some(pool) = &mut st.imports {
+            if !pool.dirty_dests.contains(&done.dest) {
+                pool.dirty_dests.push(done.dest);
+            }
+        }
+    }
+    // Dispatch every queued Import job immediately to the background worker pool.
+    let to_send: Vec<(usize, PathBuf, String, String)> = st
+        .jobs
+        .iter()
+        .enumerate()
+        .filter(|(_, j)| j.state == JobState::Queued)
+        .filter_map(|(n, j)| match &j.task {
+            Some(Task::Import { file, volume, folder }) => Some((n, file.clone(), volume.clone(), folder.clone())),
+            _ => None,
+        })
+        .collect();
+    if !to_send.is_empty() {
+        if st.imports.is_none() {
+            st.imports = Some(ImportPool::spawn(here.conn.endpoint.clone(), here.conn.wake()));
+        }
+        if let Some(pool) = &mut st.imports {
+            for item in to_send {
+                let idx = item.0;
+                if pool.tx.send(item).is_ok() {
+                    pool.in_flight += 1;
+                    if let Some(j) = st.jobs.get_mut(idx) {
+                        j.state = JobState::Running;
+                    }
+                }
+            }
+        }
+    }
+    // Relist destinations at most every 400 ms during active import, and once
+    // (plus refresh) when the import pool finishes.
+    let (should_relist, pool_idle) = match &st.imports {
+        Some(pool) => {
+            let idle = pool.in_flight == 0;
+            let relist = !pool.dirty_dests.is_empty() && (idle || pool.last_relist.elapsed() >= Duration::from_millis(400));
+            (relist, idle && finished_any)
+        }
+        None => (false, false),
+    };
+    if should_relist {
+        let dests = if let Some(pool) = &mut st.imports {
+            pool.last_relist = std::time::Instant::now();
+            std::mem::take(&mut pool.dirty_dests)
+        } else {
+            Vec::new()
+        };
+        for d in &dests {
+            st.relist(d);
+        }
+    }
+    if pool_idle {
+        st.imports = None;
+        here.conn.refresh();
+    }
+}
+
 /// Move the transfers on: take what the server answered, start the next.
 fn pump(here: &mut Here, st: &mut State) {
+    pump_imports(here, st);
     match std::mem::take(&mut st.running) {
         Running::Idle => start_next(here, st),
         Running::Getting(n, mut f) => {
@@ -647,7 +931,7 @@ fn pump(here: &mut Here, st: &mut State) {
                     st.running = Running::Putting(n, put);
                 }
                 (Some(Err(e)), _) => st.finish(n, JobState::Failed(e)),
-                (Some(Ok(_)) | None, Some(Task::Import { .. } | Task::Local { .. } | Task::Folder { .. } | Task::ExportFolder { .. }) | None) | (None, Some(Task::Export { .. } | Task::Copy { .. })) => st.finish(n, JobState::Failed(t!("browse-no-answer"))),
+                (Some(Ok(_)) | None, Some(Task::Import { .. } | Task::Local { .. } | Task::MoveLocal { .. } | Task::Move { .. } | Task::Folder { .. } | Task::ExportFolder { .. }) | None) | (None, Some(Task::Export { .. } | Task::Copy { .. })) => st.finish(n, JobState::Failed(t!("browse-no-answer"))),
             }
         }
         Running::Putting(n, mut f) => {
@@ -663,7 +947,30 @@ fn pump(here: &mut Here, st: &mut State) {
             st.finish(n, state);
             let task = st.jobs.get(n).and_then(|j| j.task.clone());
             if let Some(Task::Import { volume, folder, .. } | Task::Copy { to_volume: volume, folder, .. }) = task {
-                st.relist(&Place::Server { volume, path: folder.split('/').map(str::to_string).collect() });
+                st.relist(&Place::Server { volume, path: folder.split('/').filter(|s| !s.is_empty()).map(str::to_string).collect() });
+            }
+        }
+        Running::Moving(n, mut f) => {
+            if !f.poll(here.conn) {
+                st.running = Running::Moving(n, f);
+                return;
+            }
+            let task = st.jobs.get(n).and_then(|j| j.task.clone());
+            let state = match f.value.take() {
+                Some(Ok(v)) => {
+                    let name = v.get("name").and_then(Value::as_str).unwrap_or("");
+                    JobState::Done(t!("browse-moved", name = name))
+                }
+                Some(Err(e)) => JobState::Failed(e),
+                None => JobState::Failed(t!("browse-no-answer")),
+            };
+            st.finish(n, state);
+            if let Some(Task::Move { volume, path, to_volume, to_path }) = task {
+                let mut src_parts: Vec<String> = path.split('/').filter(|s| !s.is_empty()).map(str::to_string).collect();
+                let _ = src_parts.pop();
+                st.relist(&Place::Server { volume, path: src_parts });
+                st.relist(&Place::Server { volume: to_volume, path: to_path.split('/').filter(|s| !s.is_empty()).map(str::to_string).collect() });
+                st.reread = true;
             }
         }
         Running::Listing(n, mut f, made) => {
@@ -712,7 +1019,7 @@ fn pump(here: &mut Here, st: &mut State) {
                         Ok(k) => JobState::Done(t!("browse-made-folder-queued", name = name, count = k)),
                         Err(e) => JobState::Failed(e),
                     });
-                    st.relist(&Place::Server { volume, path: folder.split('/').map(str::to_string).collect() });
+                    st.relist(&Place::Server { volume, path: folder.split('/').filter(|s| !s.is_empty()).map(str::to_string).collect() });
                 }
                 Some(Err(e)) => st.finish(n, JobState::Failed(e)),
                 None => st.finish(n, JobState::Failed(t!("browse-no-answer"))),
@@ -722,19 +1029,11 @@ fn pump(here: &mut Here, st: &mut State) {
 }
 
 fn start_next(here: &mut Here, st: &mut State) {
-    let Some(n) = st.jobs.iter().position(|j| j.state == JobState::Queued) else { return };
+    let Some(n) = st.jobs.iter().position(|j| j.state == JobState::Queued && !matches!(j.task, Some(Task::Import { .. }))) else { return };
     let Some(task) = st.jobs.get(n).and_then(|j| j.task.clone()) else { return };
     st.finish(n, JobState::Running);
     match task {
-        Task::Import { file, volume, folder } => match kit::read_file(&file) {
-            Ok(bytes) => {
-                let name = file.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-                let mut put = Fetch::default();
-                put.change(here.conn, "fs.file.put", import_params(&volume, &folder, &name, &bytes));
-                st.running = Running::Putting(n, put);
-            }
-            Err(e) => st.finish(n, JobState::Failed(e)),
-        },
+        Task::Import { .. } => {}
         Task::Export { volume, path, format, .. } => {
             let mut get = Fetch::default();
             get.request(here.conn, "fs.file.get", json!({"volume": volume, "path": path, "format": format.api()}));
@@ -745,9 +1044,23 @@ fn start_next(here: &mut Here, st: &mut State) {
             get.request(here.conn, "fs.file.get", json!({"volume": volume, "path": path, "format": FileFormat::Pcfa.api()}));
             st.running = Running::Getting(n, get);
         }
+        Task::Move { volume, path, to_volume, to_path } => {
+            let mut mv = Fetch::default();
+            mv.change(here.conn, "fs.file.move", json!({"volume": volume, "path": path, "toVolume": to_volume, "toPath": to_path}));
+            st.running = Running::Moving(n, mv);
+        }
         Task::Local { file, into } => {
             let done = copy_local(&file, &into).map(|p| t!("browse-saved-as", file = p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()));
             st.finish(n, done.map_or_else(JobState::Failed, JobState::Done));
+            st.relist(&Place::Host(into));
+        }
+        Task::MoveLocal { from, into } => {
+            let parent = from.parent().map(Path::to_path_buf);
+            let done = move_local(&from, &into).map(|p| t!("browse-moved", name = p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()));
+            st.finish(n, done.map_or_else(JobState::Failed, JobState::Done));
+            if let Some(p) = parent {
+                st.relist(&Place::Host(p));
+            }
             st.relist(&Place::Host(into));
         }
         Task::ExportFolder { volume, path, name, into } => match make_dir(&into, &name) {
@@ -763,6 +1076,27 @@ fn start_next(here: &mut Here, st: &mut State) {
             let mut make = Fetch::default();
             make.change(here.conn, "fs.folder.add", json!({"volume": volume, "path": folder, "name": name}));
             st.running = Running::Making(n, make);
+        }
+    }
+}
+
+/// Move a file or folder of this computer into the folder `into`.
+pub fn move_local(from: &Path, into: &Path) -> Result<PathBuf, String> {
+    let name = from.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+    if from.is_dir() && into.starts_with(from) {
+        return Err(t!("browse-copy-into-itself", name = name));
+    }
+    if from.parent() == Some(into) {
+        return Ok(from.to_path_buf());
+    }
+    let dst = into.join(&name);
+    match std::fs::rename(from, &dst) {
+        Ok(()) => Ok(dst),
+        Err(_) => {
+            let copied = copy_local(from, into)?;
+            let r = if from.is_dir() { std::fs::remove_dir_all(from) } else { std::fs::remove_file(from) };
+            r.map_err(|e| t!("browse-not-deleted", name = name, error = e.to_string()))?;
+            Ok(copied)
         }
     }
 }
@@ -853,15 +1187,16 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[Volum
             }
         }
     }
-    let busy = here.busy();
-    if st.was_busy && !busy {
+    if st.reread && here.settled() {
+        st.reread = false;
         for side in Side::BOTH {
             if matches!(st.pane(side).place, Place::Server { .. }) {
                 st.pane_mut(side).relist();
             }
         }
+        here.conn.refresh();
     }
-    st.was_busy = busy;
+    st.dropped_on_folder = false;
     for side in Side::BOTH {
         let pane = st.pane_mut(side);
         if let Place::Server { volume, path } = &pane.place {
@@ -873,8 +1208,10 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[Volum
             pane.list.keep_fresh(here.conn, "fs.browse", params, Duration::from_secs(10));
         }
     }
+    handle_shortcuts(ui.ctx(), st);
     pump(here, st);
-    if st.jobs.iter().any(|j| matches!(j.state, JobState::Queued | JobState::Running)) {
+    let import_active = st.imports.as_ref().is_some_and(|p| p.in_flight > 0);
+    if import_active || st.jobs.iter().any(|j| matches!(j.state, JobState::Queued | JobState::Running)) {
         ui.ctx().request_repaint_after(Duration::from_millis(100));
     }
 
@@ -909,9 +1246,89 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[Volum
     }
     let mut line = child(status.shrink2(egui::vec2(style::PAD, 0.)), "status", egui::Layout::left_to_right(egui::Align::Center));
     status_line(&mut line, st);
+    draw_drag_tooltip(ui.ctx());
     dropped_files(ui.ctx(), st);
     new_folder_dialog(ui.ctx(), here, st);
     delete_dialog(ui.ctx(), st);
+}
+
+type Dragged = (Side, Vec<String>);
+
+fn handle_shortcuts(ctx: &egui::Context, st: &mut State) {
+    if ctx.wants_keyboard_input() || st.new_folder.is_some() || st.deleting.is_some() {
+        return;
+    }
+    let (mut sel_all, mut copy, mut cut, mut paste) = (false, false, false, false);
+    ctx.input(|i| {
+        for ev in &i.events {
+            match ev {
+                egui::Event::Copy => copy = true,
+                egui::Event::Cut => cut = true,
+                egui::Event::Paste(_) => paste = true,
+                egui::Event::Key { key: egui::Key::A, pressed: true, modifiers, .. } if modifiers.command => sel_all = true,
+                egui::Event::Key { key: egui::Key::C, pressed: true, modifiers, .. } if modifiers.command => copy = true,
+                egui::Event::Key { key: egui::Key::X, pressed: true, modifiers, .. } if modifiers.command => cut = true,
+                egui::Event::Key { key: egui::Key::V, pressed: true, modifiers, .. } if modifiers.command => paste = true,
+                _ => {}
+            }
+        }
+    });
+    let side = st.focus;
+    if sel_all {
+        let keys: BTreeSet<String> = st.visible(side).into_iter().map(|i| i.key).collect();
+        let pane = st.pane_mut(side);
+        pane.selected = keys;
+        pane.anchor = None;
+    }
+    if copy || cut {
+        let items = st.selected_items(side);
+        let source = st.pane(side).place.clone();
+        let can_cut = !cut || !matches!(source, Place::Server { ref path, .. } if path.is_empty());
+        if !items.is_empty() && can_cut {
+            st.clipboard = Some(Clipboard { source, items, cut });
+        }
+    }
+    if paste {
+        paste_clipboard(st, side);
+    }
+}
+
+fn paste_clipboard(st: &mut State, side: Side) {
+    let Some(cb) = st.clipboard.clone() else { return };
+    let to = st.pane(side).place.clone();
+    if matches!(to, Place::Server { ref path, .. } if path.is_empty()) {
+        st.pane_mut(side).error = Some(t!("browse-open-a-drawer"));
+        return;
+    }
+    let cut = cb.cut;
+    st.transfer_to(side, cb.source, to, cb.items, cut);
+    if cut {
+        st.clipboard = None;
+    }
+}
+
+fn is_cut(st: &State, side: Side, key: &str) -> bool {
+    st.clipboard.as_ref().is_some_and(|cb| cb.cut && cb.source == st.pane(side).place && cb.items.iter().any(|i| i.key == key))
+}
+
+fn draw_drag_tooltip(ctx: &egui::Context) {
+    let Some(payload) = egui::DragAndDrop::payload::<Dragged>(ctx) else { return };
+    let Some(pos) = ctx.pointer_latest_pos() else { return };
+    let count = payload.1.len();
+    let label = if count == 1 {
+        payload.1.first().cloned().unwrap_or_default()
+    } else {
+        t!("browse-selection", kind = "items", count = count)
+    };
+    egui::Area::new(egui::Id::unique("browse-drag-tip"))
+        .order(egui::Order::Tooltip)
+        .fixed_pos(pos + egui::vec2(14., 14.))
+        .interactable(false)
+        .show(ctx, |ui| {
+            egui::Frame::popup(ui.style()).inner_margin(egui::Margin::symmetric(8, 4)).show(ui, |ui| {
+                ui.label(label);
+            });
+        });
 }
 
 fn toolbar_ui(ui: &mut egui::Ui, st: &mut State) {
@@ -1042,7 +1459,17 @@ fn pane_ui(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side, volum
                 Side::Left => Icon::ArrowRight,
                 Side::Right => Icon::ArrowLeft,
             };
-            let copy = ui.add_enabled_ui(!pane.selected.is_empty(), |ui| widgets::icon_text_button(ui, icon, &t!("browse-copy"), true, false));
+            let other_place = st.pane(side.other()).place.clone();
+            let this_place = st.pane(side).place.clone();
+            let same_kind = matches!((&this_place, &other_place), (Place::Host(_), Place::Host(_)) | (Place::Server { .. }, Place::Server { .. }));
+            let has_sel = !st.pane(side).selected.is_empty();
+            let move_btn = ui.add_enabled_ui(has_sel && same_kind, |ui| widgets::icon_text_button(ui, icon, &t!("browse-move"), false, false));
+            if move_btn.inner.on_hover_text(t!("browse-move-hint")).clicked() {
+                st.focus = side;
+                let items = st.selected_items(side);
+                st.transfer_to(side, this_place.clone(), other_place.clone(), items, true);
+            }
+            let copy = ui.add_enabled_ui(has_sel, |ui| widgets::icon_text_button(ui, icon, &t!("browse-copy"), true, false));
             if copy.inner.on_hover_text(t!("browse-copy-hint")).clicked() {
                 st.focus = side;
                 st.transfer(side);
@@ -1089,6 +1516,10 @@ fn pane_ui(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side, volum
         if ui.add_enabled(folder.is_some() && here.may("fs.folder.add"), egui::Button::new(t!("browse-new-folder"))).clicked() {
             st.new_folder = Some(NewFolder { side, name: String::new() });
         }
+        let can_paste = st.clipboard.is_some() && !matches!(st.pane(side).place, Place::Server { ref path, .. } if path.is_empty());
+        if ui.add_enabled(can_paste, egui::Button::new(t!("browse-paste"))).clicked() {
+            paste_clipboard(st, side);
+        }
         if ui.button(t!("browse-refresh")).clicked() {
             st.pane_mut(side).relist();
         }
@@ -1110,15 +1541,20 @@ fn pane_ui(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side, volum
             },
         }
     });
-    type Dragged = (Side, Vec<String>);
-    if zone.response.contains_pointer() && egui::DragAndDrop::payload::<Dragged>(ui.ctx()).is_some_and(|p| p.0 != side) {
+    if !st.dropped_on_folder && zone.response.contains_pointer() && egui::DragAndDrop::payload::<Dragged>(ui.ctx()).is_some_and(|p| p.0 != side) {
         ui.painter().rect_stroke(zone.response.rect, style::RADIUS, egui::Stroke::new(2.0_f32, style::accent(ui.visuals())), egui::StrokeKind::Inside);
     }
-    if let Some(payload) = zone.response.dnd_release_payload::<Dragged>() {
-        let (from, keys) = (payload.0, payload.1.clone());
-        if from != side {
-            st.pane_mut(from).selected = keys.into_iter().collect();
-            st.transfer(from);
+    if !st.dropped_on_folder {
+        if let Some(payload) = zone.response.dnd_release_payload::<Dragged>() {
+            let (from, keys) = (payload.0, payload.1.clone());
+            if from != side {
+                let source = st.pane(from).place.clone();
+                let dest = st.pane(side).place.clone();
+                let items: Vec<Item> = st.visible(from).into_iter().filter(|i| keys.contains(&i.key)).collect();
+                let shift = ui.input(|i| i.modifiers.shift);
+                let is_move = shift && matches!((&source, &dest), (Place::Host(_), Place::Host(_)) | (Place::Server { .. }, Place::Server { .. }));
+                st.transfer_to(from, source, dest, items, is_move);
+            }
         }
     }
 }
@@ -1201,7 +1637,24 @@ fn path_bar(ui: &mut egui::Ui, st: &mut State, side: Side) {
             });
         }
         for (n, (name, target)) in crumbs.iter().enumerate().skip(first) {
-            if crumb_button(&mut inner, name, 0., false).clicked() {
+            let btn = crumb_button(&mut inner, name, 0., false);
+            let is_valid_dest = !matches!(target, Place::Server { path, .. } if path.is_empty());
+            if is_valid_dest && btn.contains_pointer() && egui::DragAndDrop::payload::<Dragged>(inner.ctx()).is_some() {
+                inner.painter().rect_stroke(btn.rect, style::RADIUS, egui::Stroke::new(1.5_f32, style::accent(inner.visuals())), egui::StrokeKind::Inside);
+            }
+            if is_valid_dest {
+                if let Some(payload) = btn.dnd_release_payload::<Dragged>() {
+                    let (from, keys) = (payload.0, payload.1.clone());
+                    let source = st.pane(from).place.clone();
+                    if source != *target {
+                        let items: Vec<Item> = st.visible(from).into_iter().filter(|i| keys.contains(&i.key)).collect();
+                        let is_move = !inner.input(|i| i.modifiers.alt) && matches!((&source, target), (Place::Host(_), Place::Host(_)) | (Place::Server { .. }, Place::Server { .. }));
+                        st.transfer_to(from, source, target.clone(), items, is_move);
+                        st.dropped_on_folder = true;
+                    }
+                }
+            }
+            if btn.clicked() {
                 go = Some(target.clone());
             }
             // Subfolder lists are for this computer's folders only; a
@@ -1371,14 +1824,16 @@ fn list_view(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side) {
             let selected = st.pane(side).selected.contains(&item.key);
             let id = ui.scope_id().with(("browse-row", side, &item.key));
             let background = ui.painter().add(egui::Shape::Noop);
+            let cut = is_cut(st, side, &item.key);
             let r = ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = spacing;
                 let [w0, rest @ ..] = widths;
                 let first = cell(ui, w0, |ui| {
                     ui.add_space(4.);
                     let (rect, _) = ui.allocate_exact_size(egui::vec2(16., 16.), egui::Sense::hover());
-                    icons::paint(ui.painter(), item_icon(item), rect.center(), 14., ui.visuals().text_color());
-                    ui.label(&item.name);
+                    let tint = if cut { style::secondary(ui.visuals()) } else { ui.visuals().text_color() };
+                    icons::paint(ui.painter(), item_icon(item), rect.center(), 14., tint);
+                    ui.label(egui::RichText::new(&item.name).color(tint));
                 })
                 .response
                 .rect;
@@ -1402,7 +1857,7 @@ fn list_view(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side) {
                 egui::Shape::Noop
             };
             ui.painter().set(background, shape);
-            item_response(ui, here, st, side, item, &response);
+            item_response(ui, here, st, side, item, &response, whole);
         }
     });
     if items.is_empty() {
@@ -1427,6 +1882,7 @@ fn icon_view(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side) {
             ui.horizontal(|ui| {
                 for item in items.iter().skip(row * columns).take(columns) {
                     let selected = st.pane(side).selected.contains(&item.key);
+                    let cut = is_cut(st, side, &item.key);
                     let (rect, _) = ui.allocate_exact_size(egui::vec2(size, row_height), egui::Sense::hover());
                     let response = ui.interact(rect, ui.scope_id().with(("browse-cell", side, &item.key)), egui::Sense::click_and_drag());
                     let v = ui.visuals();
@@ -1435,18 +1891,41 @@ fn icon_view(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side) {
                     } else if response.hovered() {
                         ui.painter().rect_filled(rect, style::RADIUS, v.widgets.hovered.weak_bg_fill);
                     }
-                    icons::paint(ui.painter(), item_icon(item), rect.center_top() + egui::vec2(0., 34.), 40., style::secondary(v));
-                    let galley = ui.painter().layout(item.name.clone(), egui::TextStyle::Body.resolve(ui.style()), v.text_color(), size - 8.);
+                    let tint = if cut { v.weak_text_color() } else { style::secondary(v) };
+                    let text_col = if cut { style::secondary(v) } else { v.text_color() };
+                    icons::paint(ui.painter(), item_icon(item), rect.center_top() + egui::vec2(0., 34.), 40., tint);
+                    let galley = ui.painter().layout(item.name.clone(), egui::TextStyle::Body.resolve(ui.style()), text_col, size - 8.);
                     let at = egui::pos2(rect.center().x - galley.size().x / 2., rect.top() + 64.);
-                    ui.painter().with_clip_rect(rect).galley(at, galley, v.text_color());
-                    item_response(ui, here, st, side, item, &response.on_hover_text(&item.name));
+                    ui.painter().with_clip_rect(rect).galley(at, galley, text_col);
+                    item_response(ui, here, st, side, item, &response.on_hover_text(&item.name), rect);
                 }
             });
         }
     });
 }
 
-fn item_response(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side, item: &Item, response: &egui::Response) {
+fn item_response(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side, item: &Item, response: &egui::Response, highlight_rect: egui::Rect) {
+    if item.folder {
+        if let Some(payload) = egui::DragAndDrop::payload::<Dragged>(ui.ctx()) {
+            let self_drop = payload.0 == side && payload.1.contains(&item.key);
+            if !self_drop && response.contains_pointer() {
+                ui.painter().rect_stroke(highlight_rect, style::RADIUS, egui::Stroke::new(1.5_f32, style::accent(ui.visuals())), egui::StrokeKind::Inside);
+            }
+        }
+        if let Some(payload) = response.dnd_release_payload::<Dragged>() {
+            let (from, keys) = (payload.0, payload.1.clone());
+            let self_drop = from == side && keys.contains(&item.key);
+            if !self_drop {
+                let source = st.pane(from).place.clone();
+                let dest = st.pane(side).place.inside(&item.key);
+                let items: Vec<Item> = st.visible(from).into_iter().filter(|i| keys.contains(&i.key)).collect();
+                let alt = ui.input(|i| i.modifiers.alt);
+                let is_move = !alt && matches!((&source, &dest), (Place::Host(_), Place::Host(_)) | (Place::Server { .. }, Place::Server { .. }));
+                st.transfer_to(from, source, dest, items, is_move);
+                st.dropped_on_folder = true;
+            }
+        }
+    }
     if response.clicked() {
         st.focus = side;
         let m = ui.input(|i| i.modifiers);
@@ -1474,8 +1953,42 @@ fn item_response(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side,
             open_item(st, side, item);
         }
         ui.separator();
+        let can_cut = !matches!(st.pane(side).place, Place::Server { ref path, .. } if path.is_empty());
+        if ui.add_enabled(can_cut, egui::Button::new(t!("browse-cut"))).clicked() {
+            let items = st.selected_items(side);
+            let source = st.pane(side).place.clone();
+            if !items.is_empty() {
+                st.clipboard = Some(Clipboard { source, items, cut: true });
+            }
+        }
+        if ui.button(t!("browse-copy")).clicked() {
+            let items = st.selected_items(side);
+            let source = st.pane(side).place.clone();
+            if !items.is_empty() {
+                st.clipboard = Some(Clipboard { source, items, cut: false });
+            }
+        }
+        let can_paste_into = item.folder && st.clipboard.is_some();
+        if ui.add_enabled(can_paste_into, egui::Button::new(t!("browse-paste"))).clicked() {
+            if let Some(cb) = st.clipboard.clone() {
+                let dest = st.pane(side).place.inside(&item.key);
+                let cut = cb.cut;
+                st.transfer_to(side, cb.source, dest, cb.items, cut);
+                if cut {
+                    st.clipboard = None;
+                }
+            }
+        }
+        ui.separator();
         if ui.button(t!("browse-copy-to-other-side")).clicked() {
             st.transfer(side);
+        }
+        let other = st.pane(side.other()).place.clone();
+        let here_place = st.pane(side).place.clone();
+        let can_move_other = matches!((&here_place, &other), (Place::Host(_), Place::Host(_)) | (Place::Server { .. }, Place::Server { .. }));
+        if ui.add_enabled(can_move_other && can_cut, egui::Button::new(t!("browse-move-to-other-side"))).clicked() {
+            let items = st.selected_items(side);
+            st.transfer_to(side, here_place, other, items, true);
         }
         if ui.button(t!("browse-copy-name")).clicked() {
             ui.ctx().copy_text(item.name.clone());
@@ -1513,7 +2026,7 @@ fn open_item(st: &mut State, side: Side, item: &Item) {
 }
 
 /// Ask before deleting the selection of a server pane.
-fn delete(here: &mut Here, st: &State, side: Side, volume: &str, path: &[String]) {
+fn delete(here: &mut Here, st: &mut State, side: Side, volume: &str, path: &[String]) {
     let items = st.selected_items(side);
     let question = match items.as_slice() {
         [one] if one.folder => t!("browse-delete-server-folder", name = one.name),
@@ -1525,6 +2038,7 @@ fn delete(here: &mut Here, st: &State, side: Side, volume: &str, path: &[String]
         [one] => t!("browse-deleted-one", name = one.name),
         many => t!("browse-deleted-many", kind = selection_kind(many), count = many.len()),
     };
+    st.reread = true;
     here.confirm(&t!("browse-delete-title"), question, &t!("browse-delete-button"), true, done, calls);
 }
 
@@ -1667,14 +2181,20 @@ fn inspector(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
                         ui.end_row();
                     };
                     edit(ui, &t!("browse-attr-name"), &mut a.name, "");
-                    edit(ui, &t!("browse-attr-type"), &mut a.file_type, &t!("browse-attr-type-hint"));
+                    widgets::quiet(ui, t!("browse-attr-type"));
+                    ui.horizontal(|ui| {
+                        let num_text = parse_type(&a.file_type).ok().flatten().map(|t| format!("[{t}]"));
+                        let box_w = if num_text.is_some() { (wide - 56.).max(60.) } else { wide };
+                        ui.add(widgets::text_edit(&mut a.file_type).hint_text(t!("browse-attr-type-hint")).desired_width(box_w));
+                        if let Some(num) = num_text {
+                            widgets::quiet(ui, egui::RichText::new(num).monospace());
+                        }
+                    });
+                    ui.end_row();
                     edit(ui, &t!("browse-attr-created"), &mut a.created_on, &t!("browse-attr-time-hint"));
                     edit(ui, &t!("browse-attr-modified"), &mut a.modified_on, &t!("browse-attr-time-hint"));
                 });
             });
-            if let Ok(Some(t)) = parse_type(&a.file_type) {
-                widgets::quiet(ui, t!("browse-type-is", name = file_types::name(t)));
-            }
             if let Some(err) = &a.error {
                 widgets::warning(ui, err);
             }
@@ -1686,6 +2206,7 @@ fn inspector(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
                     match a.params(&volume) {
                         Ok(Some(p)) => {
                             here.change(t!("browse-changed", name = a.was.name), "fs.file.attributes.set", p);
+                            st.reread = true;
                             a.error = None;
                         }
                         Ok(None) => {}
@@ -1780,17 +2301,31 @@ fn new_folder_dialog(ctx: &egui::Context, here: &mut Here, st: &mut State) {
     let Some(nf) = &mut st.new_folder else { return };
     let mut open = true;
     let mut close = false;
+    let mut submitted = false;
     widgets::dialog(&t!("browse-new-folder-title"), &mut open).show(ctx, |ui| {
-        widgets::form(ui, "folder", |ui| widgets::row(ui, &t!("browse-new-folder-name"), |ui| ui.add(widgets::text_edit(&mut nf.name).desired_width(260.))));
-        match widgets::dialog_buttons(ui, &t!("browse-new-folder-make"), !nf.name.trim().is_empty(), false) {
-            Some(true) => {
-                here.change(t!("browse-made-folder", name = nf.name.trim()), "fs.folder.add", json!({"volume": volume, "path": folder, "name": nf.name.trim()}));
-                close = true;
-            }
+        let mut enter = false;
+        widgets::form(ui, "folder", |ui| {
+            widgets::row(ui, &t!("browse-new-folder-name"), |ui| {
+                let r = ui.add(widgets::text_edit(&mut nf.name).desired_width(260.));
+                if !r.has_focus() && !r.lost_focus() {
+                    r.request_focus();
+                }
+                enter = r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
+            })
+        });
+        let ready = !nf.name.trim().is_empty();
+        match widgets::dialog_buttons(ui, &t!("browse-new-folder-make"), ready, false) {
+            Some(true) => submitted = true,
             Some(false) => close = true,
+            None if enter && ready => submitted = true,
             None => {}
         }
     });
+    if submitted {
+        here.change(t!("browse-made-folder", name = nf.name.trim()), "fs.folder.add", json!({"volume": volume, "path": folder, "name": nf.name.trim()}));
+        st.reread = true;
+        close = true;
+    }
     if close || !open {
         st.new_folder = None;
     }
@@ -1926,6 +2461,31 @@ mod tests {
         assert_eq!(import_params("Vol", "Plans", "Sheet.XLS", b"hi")["type"], 257_034);
         assert!(import_params("Vol", "Plans", "Notes", b"hi").get("type").is_none(), "no suffix, no type");
         assert!(import_params("Vol", "Plans", "Memo.txt", &[0x17, 0xEE, 0, 1]).get("type").is_none(), "a PCFA file keeps its own type");
+    }
+
+    #[test]
+    fn trailing_bang_version_suffix_is_split_on_import() {
+        assert_eq!(split_version_suffix("test.txt!1"), ("test.txt", Some(1)));
+        assert_eq!(split_version_suffix("test.txt!2"), ("test.txt", Some(2)));
+        assert_eq!(split_version_suffix("test.txt!65534"), ("test.txt", Some(65534)));
+        assert_eq!(split_version_suffix("test.txt!0"), ("test.txt!0", None));
+        assert_eq!(split_version_suffix("test.txt!65535"), ("test.txt!65535", None));
+        assert_eq!(split_version_suffix("test.txt!abc"), ("test.txt!abc", None));
+        assert_eq!(split_version_suffix("!1"), ("!1", None));
+        let p1 = import_params("Vol", "Plans", "test.txt!1", b"one");
+        assert_eq!((p1["name"].as_str(), p1["version"].as_u64(), p1["type"].as_u64()), (Some("test.txt"), Some(1), Some(2)));
+        let p2 = import_params("Vol", "Plans", "test.txt!2", b"two");
+        assert_eq!((p2["name"].as_str(), p2["version"].as_u64(), p2["type"].as_u64()), (Some("test.txt"), Some(2), Some(2)));
+    }
+
+    #[test]
+    fn moving_items_plans_same_side_moves() {
+        let host = Place::Host(PathBuf::from("/tmp/x"));
+        let file = Item { key: "a.txt".into(), name: "a.txt".into(), folder: false, size: Size::Bytes(3), kind: "TXT file".into(), version: None, modified: None, source: Source::Host("/tmp/x/a.txt".into()) };
+        let remote = server_item(&entry(), false);
+        assert!(matches!(plan_move(&host, &Place::Host(PathBuf::from("/tmp/y")), &file), Ok((_, Task::MoveLocal { .. }))));
+        assert!(matches!(plan_move(&server(&["Plans"]), &server(&["Plans", "Sub"]), &remote), Ok((_, Task::Move { ref to_path, .. })) if to_path == "Plans/Sub"));
+        assert!(plan_move(&server(&["Plans"]), &host, &remote).is_err());
     }
 
     #[test]

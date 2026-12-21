@@ -36,6 +36,10 @@ browse-view-icons = Icons
 browse-view-list = List
 browse-copy = Copy
 browse-copy-hint = Copy the selection to the other side
+browse-move = Move
+browse-move-hint = Move the selection to the other side
+browse-cut = Cut
+browse-paste = Paste
 browse-favourite-home = Home
 browse-favourite-downloads = Downloads
 browse-favourite-desktop = Desktop
@@ -107,6 +111,7 @@ browse-selection = { $kind ->
 
 browse-open = Open
 browse-copy-to-other-side = Copy to the Other Side
+browse-move-to-other-side = Move to the Other Side
 browse-copy-name = Copy Name
 browse-copy-path = Copy Path
 browse-delete-menu = Delete…
@@ -178,6 +183,10 @@ browse-job-delete = Delete
 browse-job-copy = Copy { $name }
 # $folder is the folder copied into, its parts joined with ›.
 browse-job-copy-to = Copy { $name } to { $folder }
+browse-job-move = Move { $name }
+browse-job-move-to = Move { $name } to { $folder }
+browse-move-same-side = Moving works only between folders on the same side.
+browse-moved = Moved { $name }
 browse-job-save = Save { $name }
 browse-job-save-as-pcfa = Save { $name } as PCFA
 # A GlobalView application saved as a folder of its files.
@@ -228,8 +237,6 @@ browse-attr-created = Created
 browse-attr-modified = Modified
 # The form a time is typed in.
 browse-attr-time-hint = YYYY-MM-DD HH:MM:SS
-# The name of the file type typed above.
-browse-type-is = Type: { $name }
 browse-save = Save
 browse-revert = Revert
 browse-changed = Changed { $name }

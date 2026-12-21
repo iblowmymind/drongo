@@ -369,6 +369,26 @@ fn files_are_fetched_stored_renamed_and_deleted_as_they_are_or_as_pc_file_access
     assert!(browse("Ada").as_array().unwrap().iter().all(|f| f["name"] != "Plans copy"));
     assert_eq!(call(&s, &admin, "fs.file.delete", json!({"volume": "Vol", "path": "Ada"}))["error"]["code"], methods::REFUSED);
 
+    // Explicit version on fs.file.put (for !1..!n imports) and duplicate refusal.
+    let v5 = ok(call(&s, &admin, "fs.file.put", json!({"volume": "Vol", "path": "Ada", "name": "VerTest.txt", "data": base64(b"v5"), "version": 5})));
+    assert_eq!(v5["version"], 5, "{v5}");
+    let v3 = ok(call(&s, &admin, "fs.file.put", json!({"volume": "Vol", "path": "Ada", "name": "VerTest.txt", "data": base64(b"v3"), "version": 3})));
+    assert_eq!(v3["version"], 3, "{v3}");
+    assert_eq!(call(&s, &admin, "fs.file.put", json!({"volume": "Vol", "path": "Ada", "name": "VerTest.txt", "data": base64(b"dup"), "version": 5}))["error"]["code"], methods::REFUSED);
+
+    // Moving files and folders within a drawer and guarding against self-move.
+    ok(call(&s, &admin, "fs.folder.add", json!({"volume": "Vol", "path": "Ada", "name": "Dest"})));
+    let mv = ok(call(&s, &admin, "fs.file.move", json!({"volume": "Vol", "path": "Ada/VerTest.txt!5", "toPath": "Ada/Dest"})));
+    assert_eq!((&mv["name"], &mv["version"]), (&json!("VerTest.txt"), &json!(5)), "{mv}");
+    assert!(browse("Ada/Dest").as_array().unwrap().iter().any(|f| f["name"] == "VerTest.txt" && f["version"] == 5));
+    assert!(browse("Ada").as_array().unwrap().iter().all(|f| !(f["name"] == "VerTest.txt" && f["version"] == 5)));
+    assert_eq!(call(&s, &admin, "fs.file.move", json!({"volume": "Vol", "path": "Ada/Dest", "toPath": "Ada/Dest"}))["error"]["code"], methods::REFUSED);
+    assert_eq!(call(&s, &reader, "fs.file.move", json!({"volume": "Vol", "path": "Ada/VerTest.txt!3", "toPath": "Ada/Dest"}))["error"]["code"], methods::FORBIDDEN);
+    // Moving a version that already exists bumps to max + 1.
+    ok(call(&s, &admin, "fs.file.put", json!({"volume": "Vol", "path": "Ada/Dest", "name": "VerTest.txt", "data": base64(b"other3"), "version": 3})));
+    let mv2 = ok(call(&s, &admin, "fs.file.move", json!({"volume": "Vol", "path": "Ada/VerTest.txt!3", "toPath": "Ada/Dest"})));
+    assert_eq!(mv2["version"], 6, "{mv2}");
+
     // Read tokens only read; what is not a PC File Access file is refused.
     assert_eq!(call(&s, &reader, "fs.file.delete", json!({"volume": "Vol", "path": "Ada/Plans"}))["error"]["code"], methods::FORBIDDEN);
     let r = call(&s, &admin, "fs.file.put", json!({"volume": "Vol", "path": "Ada", "format": "pcfa", "data": base64(b"not interop")}));
@@ -393,12 +413,18 @@ fn printers_fonts_boot_files_and_mail_are_managed_with_base64_payloads() {
     assert!(call(&s, &admin, "print.printer.delete", json!({"name": "Laser"})).get("error").is_none());
     assert!(s.spool.printer("Laser:Drongo:Xerox").unwrap().is_none());
 
-    let r = call(&s, &admin, "boot.file.put", json!({"name": "Test.boot", "data": methods::base64(b"germ")}));
+    call(&s, &admin, "fs.volume.create", json!({"name": "Cyan"}));
+    call(&s, &admin, "fs.volume.state", json!({"name": "Cyan", "state": "Online"}));
+    call(&s, &admin, "fs.drawer.add", json!({"volume": "Cyan", "name": "Top", "owner": "Drongo"}));
+    let r = call(&s, &admin, "fs.file.put", json!({"volume": "Cyan", "path": "Top", "name": "AltoMesaDorado.eb", "data": methods::base64(b"boot")}));
+    assert!(r.get("error").is_none(), "{r}");
+    let r = call(&s, &admin, "boot.number.set", json!({"hardware": "Dorado", "type": "Boot", "number": 0o10010, "file": "[Cyan]<Top>AltoMesaDorado.eb"}));
     assert!(r.get("error").is_none(), "{r}");
     let files = call(&s, &admin, "boot.files", Value::Null);
-    assert!(files["result"]["files"].as_array().unwrap().iter().any(|f| f["name"] == "Test.boot" && f["length"] == 4), "{files}");
-    assert!(call(&s, &admin, "boot.file.delete", json!({"name": "Test.boot"})).get("error").is_none());
-    assert_eq!(call(&s, &admin, "boot.file.delete", json!({"name": "Test.boot"}))["error"]["message"], "No boot file Test.boot.");
+    assert_eq!(files["result"]["files"], json!([]));
+    let entry = files["result"]["profile"].as_array().unwrap().iter().find(|e| e["name"] == "[Cyan]<Top>AltoMesaDorado.eb").unwrap();
+    assert_eq!((&entry["here"], &entry["size"]), (&json!(true), &json!(4)), "{entry}");
+    assert_eq!(call(&s, &admin, "boot.file.put", json!({"name": "Old.boot", "data": ""}))["error"]["code"], methods::NO_METHOD);
 
     s.mail.add_mailbox("Ada:Drongo:Xerox").unwrap();
     s.mail.post("Babbage:Drongo:Xerox", 0, &[], &[(1, b"hello".to_vec())], &["Ada:Drongo:Xerox".to_string()]).unwrap();
@@ -491,45 +517,55 @@ fn an_open_executive_hides_a_typed_password_and_belongs_to_its_token() {
 #[test]
 fn a_file_of_several_megabytes_goes_over_http_as_the_payload_limit_allows() {
     let s = server("http-big");
+    let admin = token(&s, "Admin", Scope::Admin);
+    call(&s, &admin, "fs.volume.create", json!({"name": "BigVol"}));
+    call(&s, &admin, "fs.volume.state", json!({"name": "BigVol", "state": "Online"}));
+    call(&s, &admin, "fs.drawer.add", json!({"volume": "BigVol", "name": "Boot", "owner": "Drongo"}));
     let addr = serve(&s).unwrap();
     let secret = tokens::create(&s.prefix.config, "Big", Scope::Admin).unwrap();
     let data = vec![0x5a_u8; 3 << 20];
-    let body = json!({"jsonrpc": "2.0", "id": 1, "method": "boot.file.put", "params": {"name": "Big.boot", "data": methods::base64(&data)}}).to_string();
+    let body = json!({"jsonrpc": "2.0", "id": 1, "method": "fs.file.put", "params": {"volume": "BigVol", "path": "Boot", "name": "Big.boot", "data": methods::base64(&data)}}).to_string();
     let mut c = TcpStream::connect(addr).unwrap();
     write!(c, "POST /rpc HTTP/1.1\r\nHost: x\r\nAuthorization: Bearer {secret}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len()).unwrap();
     let mut out = String::new();
     c.read_to_string(&mut out).unwrap();
-    assert!(out.starts_with("HTTP/1.1 200 OK") && out.contains("\"result\":null"), "{}", &out[..out.len().min(300)]);
-    assert_eq!(s.boot.find("Big.boot").map(|p| std::fs::metadata(p).unwrap().len()), Some(3 << 20));
+    assert!(out.starts_with("HTTP/1.1 200 OK") && out.contains("\"name\":\"Big.boot\""), "{}", &out[..out.len().min(300)]);
 }
 
 #[test]
-fn an_imported_boot_profile_joins_the_servers_and_says_which_files_are_missing() {
+fn boot_mappings_require_file_service_paths_and_report_presence() {
     let s = server("boot-import");
     let admin = token(&s, "Admin", Scope::Admin);
-    let mine = call(&s, &admin, "boot.number.set", json!({"hardware": "Dove", "type": "Boot", "number": 0xAA00_0800_u64, "file": "Mine.boot"}));
+    call(&s, &admin, "fs.volume.create", json!({"name": "Cyan"}));
+    call(&s, &admin, "fs.volume.state", json!({"name": "Cyan", "state": "Online"}));
+    call(&s, &admin, "fs.drawer.add", json!({"volume": "Cyan", "name": "Boot", "owner": "Drongo"}));
+    let r = call(&s, &admin, "fs.file.put", json!({"volume": "Cyan", "path": "Boot", "name": "Dove.germ", "data": methods::base64(b"germ")}));
+    assert!(r.get("error").is_none(), "{r}");
+
+    let plain = call(&s, &admin, "boot.number.set", json!({"hardware": "Dove", "type": "Boot", "number": 0xAA00_0800_u64, "file": "Mine.boot"}));
+    assert_eq!(plain["error"]["code"], methods::INVALID_PARAMS, "{plain}");
+
+    let mine = call(&s, &admin, "boot.number.set", json!({"hardware": "Dove", "type": "Boot", "number": 0xAA00_0800_u64, "file": "[Cyan]<Boot>Mine.boot"}));
     assert_eq!(mine["result"], Value::Null, "{mine}");
-    call(&s, &admin, "boot.file.put", json!({"name": "Dove.germ", "data": methods::base64(b"germ")}));
-    let text = "[Boot Service]\n-- 6085\nKey: Dove Germ 25200004030 Dove.germ\nKey: Dove Boot 25200004040 SimpleNetExecDove.boot\nKey: Nonsense\n";
-    let r = call(&s, &admin, "boot.profile.import", json!({"text": text, "from": "BootService.profile"}));
-    assert_eq!(r["result"]["entries"], 2, "{r}");
-    assert_eq!(r["result"]["missing"], json!(["SimpleNetExecDove.boot"]));
-    assert_eq!(r["result"]["problems"].as_array().unwrap().len(), 1, "the bad line is reported");
+    let germ = call(&s, &admin, "boot.number.set", json!({"hardware": "Dove", "type": "Germ", "number": 0xAA00_0818_u64, "file": "[Cyan]<Boot>Dove.germ"}));
+    assert_eq!(germ["result"], Value::Null, "{germ}");
+
     let files = call(&s, &admin, "boot.files", Value::Null);
     let profile = files["result"]["profile"].as_array().unwrap();
     let find = |n: &str| profile.iter().find(|e| e["name"] == n).cloned().unwrap_or(Value::Null);
-    assert_eq!(find("Mine.boot")["number"], 0xAA00_0800_u64, "the server's own entry stays: {files}");
-    assert_eq!(find("Dove.germ")["type"], "Germ");
-    assert_eq!(find("Dove.germ")["here"], true);
-    assert_eq!(find("SimpleNetExecDove.boot")["here"], false);
-    let bad = call(&s, &admin, "boot.number.set", json!({"hardware": "Toaster", "type": "Boot", "number": 1, "file": "X.boot"}));
+    assert_eq!(find("[Cyan]<Boot>Mine.boot")["number"], 0xAA00_0800_u64, "{files}");
+    assert_eq!(find("[Cyan]<Boot>Mine.boot")["here"], false);
+    assert_eq!(find("[Cyan]<Boot>Dove.germ")["type"], "Germ");
+    assert_eq!(find("[Cyan]<Boot>Dove.germ")["here"], true);
+    assert_eq!(find("[Cyan]<Boot>Dove.germ")["size"], 4);
+
+    let bad = call(&s, &admin, "boot.number.set", json!({"hardware": "Toaster", "type": "Boot", "number": 1, "file": "[Cyan]<Boot>X.boot"}));
     assert!(bad["error"]["message"].as_str().unwrap().contains("hardware"), "{bad}");
-    // A number taken out of the profile leaves the others.
     let r = call(&s, &admin, "boot.number.delete", json!({"number": 0xAA00_0800_u64}));
     assert_eq!(r["result"], Value::Null, "{r}");
     let files = call(&s, &admin, "boot.files", Value::Null);
     let names: Vec<&str> = files["result"]["profile"].as_array().unwrap().iter().filter_map(|e| e["name"].as_str()).collect();
-    assert!(!names.contains(&"Mine.boot") && names.contains(&"Dove.germ"), "{files}");
+    assert!(!names.contains(&"[Cyan]<Boot>Mine.boot") && names.contains(&"[Cyan]<Boot>Dove.germ"), "{files}");
     let again = call(&s, &admin, "boot.number.delete", json!({"number": 0xAA00_0800_u64}));
     assert!(again["error"].is_object(), "{again}");
 }

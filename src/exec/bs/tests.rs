@@ -45,7 +45,7 @@ fn boot_files_retrieved_from_a_floppy_are_served_once_the_service_restarts() {
     srv.stop_service(Service::Boot).unwrap();
     srv.start_service(Service::Boot).unwrap();
     let files = srv.boot.files();
-    assert_eq!(files.iter().map(|f| f.number).collect::<Vec<_>>(), [0xAA00_0018]);
+    assert!(files.is_empty(), "plain working-directory boot entries are not activated: {files:?}");
 
     srv.boot.stats.count(true, 0xAA00_0018, true);
     let mut t = Script::typing("boot service\rlist boot statistics\rlist boot files\r");
@@ -54,7 +54,7 @@ fn boot_files_retrieved_from_a_floppy_are_served_once_the_service_restarts() {
         s.run();
     }
     assert!(t.out.contains("  Boot files requested: 1\n  Boot files sent: 1\n  Microcode boot files requested: 0"), "{}", t.out);
-    assert!(t.out.contains("SimpleNetExecDLion.boot  (not on this disk)"), "{}", t.out);
+    assert!(t.out.contains("SimpleNetExecDLion.boot  (not on File Service)"), "{}", t.out);
     let _ = std::fs::remove_dir_all(&d);
 }
 

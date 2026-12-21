@@ -35,6 +35,10 @@ pub struct Launch {
 /// Open the manager; returns when it is closed.
 pub fn run(launch: Launch) -> Result<(), String> {
     let viewport = egui::ViewportBuilder::default().with_title(t!("app-title")).with_inner_size([1280.0, 800.0]).with_min_inner_size([900.0, 560.0]);
+    #[cfg(target_os = "macos")]
+    let viewport = viewport.with_icon(egui::IconData::default());
+    #[cfg(not(target_os = "macos"))]
+    let viewport = viewport.with_icon(eframe::icon_data::from_png_bytes(include_bytes!("icon-256.png")).unwrap_or_default());
     let options = eframe::NativeOptions { viewport, ..Default::default() };
     eframe::run_native(&t!("app-title"), options, Box::new(move |cc| Ok(Box::new(App::new(&cc.egui_ctx, launch))))).map_err(|e| t!("app-no-window", error = e.to_string()))
 }
@@ -474,11 +478,7 @@ impl App {
         match self.view {
             View::Dashboard => pages::dashboard::show(ui, &mut self.servers, &self.alarms, &mut self.global, &mut self.view),
             View::Alarms => {
-                let before = self.settings.rules;
-                pages::alarms::show(ui, &mut self.alarms, &mut self.settings.rules, &mut self.global);
-                if self.settings.rules != before {
-                    self.save();
-                }
+                pages::alarms::show(ui, &mut self.alarms, &mut self.global);
             }
             View::Activity => pages::activity::show(ui, &self.servers, &mut self.global),
             View::Console => pages::console::show(ui, &mut self.servers, &mut self.global),

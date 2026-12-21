@@ -1,27 +1,24 @@
-//! The Boot Service, laid out around setting it up: import a
-//! `BootService.profile` (it brings the files it names from its folder),
-//! or add boot files and map each to a machine, a kind and a boot file
-//! number.  The Boot mapping lists every number the profile serves and
-//! whether its file is here; Boot files lists the working directory and
-//! what each file is mapped to.
+//! The Boot Service: File Service boot mappings (`[Volume]<Drawer>File`)
+//! mapped to machine hardware, kind (Microcode, Germ, Boot), and boot file
+//! number (48-bit XNS or 16-bit Pup octal).
 
 use super::super::kit::{self, Fetch, Here, Sort};
 use super::super::{style, widgets};
-use crate::model::{BootEntry, BootFiles};
+use crate::model::{BootEntry, BootFiles, FileEntry};
 use eframe::egui::{self, RichText};
-use serde_json::{json, Value};
-use std::path::{Path, PathBuf};
+use serde_json::json;
 use std::time::Duration;
 
 /// Machines a profile entry can name: XNS machines, then Pup ones.
 const HARDWARE: &[&str] = &["DLion", "DLionTrident", "Dove", "DLight", "Duke", "Bounty", "Alto", "Dolphin", "Dorado"];
-/// The profile in the working directory that holds the mapping.
-const PROFILE: &str = "BootService.profile";
 /// Kinds of boot file, in the order a machine asks for them.
 const KINDS: &[&str] = &["Microcode", "Germ", "Boot"];
 
-/// A boot file kind's label; the kind sent to the server (and any the
-/// server sends that isn't known here) stays as it is.
+fn is_xns_hardware(hw: &str) -> bool {
+    !matches!(hw, "Alto" | "Dolphin" | "Dorado")
+}
+
+/// A boot file kind's label; the kind sent to the server stays English.
 fn kind_label(kind: &str) -> String {
     match kind {
         "Boot" => t!("boot-kind-boot"),
@@ -37,187 +34,166 @@ fn number_text(e: &BootEntry) -> String {
     if e.xns { kit::boot_number(e.number) } else { format!("{:o}B", e.number) }
 }
 
-/// Where a machine or kind comes in its list, for sorting; unknown ones
-/// last.
+/// Format a File Service boot path: `[Cyan]<Top>AltoMesaDorado.eb`.
+pub fn format_fs_path(volume: &str, drawer_and_path: &[String], file_name: &str) -> String {
+    let short = volume.split(':').next().unwrap_or(volume);
+    match drawer_and_path.split_first() {
+        None => format!("[{short}]<{file_name}>"),
+        Some((drawer, rest)) => {
+            let mut out = format!("[{short}]<{drawer}>");
+            for sub in rest {
+                out.push_str(sub);
+                out.push('>');
+            }
+            out.push_str(file_name);
+            out
+        }
+    }
+}
+
+/// Where a machine or kind comes in its list, for sorting; unknown ones last.
 fn rank(list: &[&str], x: &str) -> f64 {
     list.iter().position(|h| h.eq_ignore_ascii_case(x)).unwrap_or(list.len()) as f64
 }
 
-/// The form that maps a boot file to a number.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+enum ProtoFilter {
+    #[default]
+    All,
+    Xns,
+    Pup,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+enum StatusFilter {
+    #[default]
+    All,
+    Ready,
+    Missing,
+}
+
+/// Form state for adding a new mapping or editing the selected one.
 #[derive(Clone, Debug, Default)]
-struct Mapping {
-    file: String,
-    hardware: Option<&'static str>,
-    kind: Option<&'static str>,
+struct MappingForm {
+    hardware: String,
+    kind: String,
     number: String,
+    path: String,
+}
+
+impl MappingForm {
+    fn from_entry(e: &BootEntry) -> MappingForm {
+        MappingForm {
+            hardware: e.hardware.clone(),
+            kind: e.kind.clone(),
+            number: if e.xns { format!("{:X}H", e.number) } else { format!("{:o}B", e.number) },
+            path: e.name.clone(),
+        }
+    }
+
+    fn blank() -> MappingForm {
+        MappingForm {
+            hardware: "Dorado".into(),
+            kind: "Boot".into(),
+            number: String::new(),
+            path: String::new(),
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum PickerTarget {
+    AddModal,
+    Inspector,
+}
+
+#[derive(Default)]
+struct FsPicker {
+    target: Option<PickerTarget>,
+    volume: String,
+    path: Vec<String>,
+    list: Fetch<Vec<FileEntry>>,
+    asked: Option<(String, Vec<String>)>,
 }
 
 #[derive(Default)]
 pub struct State {
     files: Fetch<BootFiles>,
     map_sort: Sort,
-    file_sort: Sort,
     filter: String,
-    /// The mapping entry chosen, by its number and whether it is XNS.
+    hw_filter: String,
+    proto_filter: ProtoFilter,
+    status_filter: StatusFilter,
+    /// Selected mapping key: (number, xns).
     entry: Option<(u64, bool)>,
-    /// The boot file chosen.
-    selected: Option<String>,
-    adding: kit::Batch,
-    form: Mapping,
-    /// Files just added that the profile doesn't map yet, offered to the
-    /// form one after another.
-    unmapped: Vec<String>,
-    /// Read the files again once the changes made here are answered.
+    /// Inspector editor state for the selected mapping.
+    edit_key: Option<(u64, bool)>,
+    edit: MappingForm,
+    /// Add Mapping dialog state.
+    adding: Option<MappingForm>,
+    /// File Service picker modal state.
+    picker: Option<FsPicker>,
+    /// Re-read `boot.files` once pending changes settle.
     reread: bool,
-}
-
-/// What a profile names: the file of each `Key:` line (its last word).
-pub fn profile_files(text: &str) -> Vec<String> {
-    let mut v: Vec<String> = text
-        .lines()
-        .map(|l| l.split("--").next().unwrap_or("").trim())
-        .filter(|l| l.get(..4).is_some_and(|k| k.eq_ignore_ascii_case("key:")))
-        .filter_map(|l| l.split_whitespace().nth(4).map(str::to_string))
-        .filter(|n| !n.starts_with(['[', '<']))
-        .collect();
-    v.sort_by_key(|n| n.to_ascii_lowercase());
-    v.dedup_by(|a, b| a.eq_ignore_ascii_case(b));
-    v
-}
-
-/// A file in `dir` of this name, whatever its letters' case (floppies
-/// and CDs change it).
-fn find_in(dir: &Path, name: &str) -> Option<PathBuf> {
-    let exact = dir.join(name);
-    if exact.is_file() {
-        return Some(exact);
-    }
-    std::fs::read_dir(dir).ok()?.flatten().map(|e| e.path()).find(|p| p.is_file() && kit::file_name(p).eq_ignore_ascii_case(name))
-}
-
-/// The calls that add picked files: for a profile, the files it names
-/// that are beside it and then its entries; any other file as it is.
-/// Returns them and the files added on their own.
-fn plan(picked: Vec<PathBuf>) -> (Vec<kit::Job>, Vec<String>) {
-    let (mut jobs, mut alone, mut profiles) = (Vec::new(), Vec::new(), Vec::new());
-    let put = |p: &Path| {
-        let name = kit::file_name(p);
-        kit::Job { label: name.clone(), method: "boot.file.put", params: json!({"name": name}), file: Some(p.to_path_buf()) }
-    };
-    for p in picked {
-        if p.extension().is_some_and(|x| x.eq_ignore_ascii_case("profile")) {
-            profiles.push(p);
-        } else {
-            alone.push(kit::file_name(&p));
-            jobs.push(put(&p));
-        }
-    }
-    for p in profiles {
-        let from = kit::file_name(&p);
-        let Ok(text) = kit::read_file(&p).map(|b| String::from_utf8_lossy(&b).into_owned()) else {
-            // Read again when it is sent, which says why it can't be.
-            jobs.push(kit::Job { label: from, method: "boot.profile.import", params: json!({}), file: Some(p) });
-            continue;
-        };
-        let dir = p.parent().unwrap_or(Path::new("."));
-        for name in profile_files(&text) {
-            if let Some(f) = find_in(dir, &name) {
-                alone.retain(|a| !a.eq_ignore_ascii_case(&kit::file_name(&f)));
-                if !jobs.iter().any(|j| j.file.as_ref() == Some(&f)) {
-                    jobs.push(put(&f));
-                }
-            }
-        }
-        jobs.push(kit::Job { label: from.clone(), method: "boot.profile.import", params: json!({"text": text, "from": from}), file: None });
-    }
-    (jobs, alone)
-}
-
-/// Pick a `BootService.profile` and send it with the files it names.
-fn import_profile(here: &mut Here, st: &mut State) {
-    let picked = rfd::FileDialog::new().set_title(t!("boot-import-title")).add_filter(t!("boot-profile-filter"), &["profile"]).pick_file();
-    if let Some(p) = picked {
-        start(here, st, vec![p]);
-    }
-}
-
-/// Pick boot files (a profile among them is imported) and send them.
-fn add_files(here: &mut Here, st: &mut State) {
-    let picked = kit::pick_files(&t!("boot-add-files-title"));
-    if !picked.is_empty() {
-        start(here, st, picked);
-    }
-}
-
-fn start(_here: &mut Here, st: &mut State, picked: Vec<PathBuf>) {
-    let (jobs, alone) = plan(picked);
-    st.unmapped.extend(alone);
-    st.adding = kit::Batch::new(&t!("boot-adding-files"), jobs);
 }
 
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
     st.files.keep_fresh(here.conn, "boot.files", json!({}), Duration::from_secs(10));
-    let stats = here.snap.boot.unwrap_or_default();
-    let idle = !st.adding.running();
-    let mut import = false;
-    let mut add = false;
-    super::services::header(ui, here, "BS", &t!("boot-title"), "", |ui, here| {
-        add |= idle && here.button(ui, "boot.file.put", &t!("boot-add-files"));
-        import |= idle && here.button(ui, "boot.profile.import", &t!("boot-import-profile"));
-    });
-    if st.adding.pump(here.conn) {
-        st.files.request(here.conn, "boot.files", json!({}));
-    }
     if st.reread && here.settled() {
         st.reread = false;
         st.files.request(here.conn, "boot.files", json!({}));
     }
-    widgets::page(ui, |ui| {
-        let added = st.adding.answers().iter().filter(|(j, _)| j.method == "boot.file.put").count();
-        let missing: Vec<String> = st.adding.answers().iter().flat_map(|(_, v)| v.get("missing").and_then(Value::as_array).cloned().unwrap_or_default()).filter_map(|m| m.as_str().map(str::to_string)).collect();
-        let text = if missing.is_empty() { t!("boot-added-files", count = added) } else { t!("boot-added-files-missing", count = added, missing = missing.len(), names = missing.join(", ")) };
-        if st.adding.show(ui, &text) {
-            st.adding = kit::Batch::default();
-        }
-        let tiles = [
-            (t!("boot-tile-boot-requested"), stats.boot_requested),
-            (t!("boot-tile-boot-sent"), stats.boot_sent),
-            (t!("boot-tile-microcode-requested"), stats.microcode_requested),
-            (t!("boot-tile-microcode-sent"), stats.microcode_sent),
-        ];
-        ui.columns(4, |c| {
-            for (ui, (l, n)) in c.iter_mut().zip(tiles) {
-                kit::tile(ui, &l, &kit::count(n as f64), "", None);
+    let profile_opt = st.files.ok().map(|f| &f.profile);
+    let note = match profile_opt {
+        Some(list) if !list.is_empty() => {
+            let missing = list.iter().filter(|e| !e.here).count();
+            if missing > 0 {
+                t!("boot-header-note-missing", count = list.len(), missing = missing)
+            } else {
+                t!("boot-header-note", count = list.len())
             }
-        });
-        ui.add_space(8.);
-        let Some(files) = st.files.show(ui).cloned() else { return };
-        if files.profile.is_empty() && files.files.is_empty() {
-            widgets::card(ui, &t!("boot-get-started"), |ui| {
-                widgets::quiet(ui, t!("boot-nothing-set-up"));
-                ui.add_space(4.);
-                ui.horizontal(|ui| {
-                    import |= idle && here.button(ui, "boot.profile.import", &t!("boot-import-profile"));
-                    add |= idle && here.button(ui, "boot.file.put", &t!("boot-add-files"));
-                });
-            });
-        } else {
-            mapping(ui, here, st, &files, &mut add);
-            boot_files(ui, here, st, &files);
         }
+        Some(_) | None => String::new(),
+    };
+    let mut open_add = false;
+    super::services::header(ui, here, "BS", &t!("boot-title"), &note, |ui, here| {
+        open_add = here.primary(ui, "boot.number.set", &t!("boot-add-mapping"), false);
     });
-    if import {
-        import_profile(here, st);
-    } else if add {
-        add_files(here, st);
+    if open_add {
+        st.adding = Some(MappingForm::blank());
     }
-}
-
-/// The Boot mapping: every number the profile serves, its machine, kind
-/// and file, and whether the file is here; then the form that adds one.
-fn mapping(ui: &mut egui::Ui, here: &mut Here, st: &mut State, files: &BootFiles, add: &mut bool) {
-    widgets::card(ui, &t!("boot-mapping"), |ui| {
-        let mut rows: Vec<&BootEntry> = files.profile.iter().collect();
+    let Some(files) = st.files.show(ui).cloned() else { return };
+    if files.profile.is_empty() {
+        widgets::page(ui, |ui| {
+            widgets::card(ui, &t!("boot-empty-title"), |ui| {
+                if here.primary(ui, "boot.number.set", &t!("boot-add-mapping"), false) {
+                    st.adding = Some(MappingForm::blank());
+                }
+            });
+        });
+    } else {
+        let mut rows: Vec<&BootEntry> = files
+            .profile
+            .iter()
+            .filter(|e| {
+                if !st.hw_filter.is_empty() && !e.hardware.eq_ignore_ascii_case(&st.hw_filter) {
+                    return false;
+                }
+                match st.proto_filter {
+                    ProtoFilter::All => {}
+                    ProtoFilter::Xns if !e.xns => return false,
+                    ProtoFilter::Pup if e.xns => return false,
+                    ProtoFilter::Xns | ProtoFilter::Pup => {}
+                }
+                match st.status_filter {
+                    StatusFilter::All => {}
+                    StatusFilter::Ready if !e.here => return false,
+                    StatusFilter::Missing if e.here => return false,
+                    StatusFilter::Ready | StatusFilter::Missing => {}
+                }
+                kit::matches(&st.filter, &format!("{} {} {} {}", e.hardware, e.kind, number_text(e), e.name))
+            })
+            .collect();
         st.map_sort.apply(&mut rows, |e, c| match c {
             0 => kit::SortKey::Number(rank(HARDWARE, &e.hardware) * 10. + rank(KINDS, &e.kind)),
             1 => kit::SortKey::Number(rank(KINDS, &e.kind)),
@@ -225,151 +201,365 @@ fn mapping(ui: &mut egui::Ui, here: &mut Here, st: &mut State, files: &BootFiles
             3 => kit::text_key(&e.name),
             _ => kit::SortKey::Number(if e.here { 0. } else { 1. }),
         });
-        if !rows.is_empty() {
-            let selected = rows.iter().position(|e| st.entry == Some((e.number, e.xns)));
-            let headers = [t!("boot-col-machine"), t!("boot-col-kind"), t!("boot-col-number"), t!("boot-col-file"), t!("boot-col-status")];
-            let headers: Vec<&str> = headers.iter().map(String::as_str).collect();
-            let clicked = kit::table(ui, "boot-profile", &headers, Some(&mut st.map_sort), rows.len(), selected, 280., |r, c, ui| {
-                let Some(e) = rows.get(r) else { return };
-                match c {
-                    0 => drop(ui.label(&e.hardware)),
-                    1 => drop(ui.label(kind_label(&e.kind))),
-                    2 => drop(ui.label(RichText::new(number_text(e)).monospace())),
-                    3 => drop(ui.label(&e.name)),
-                    _ if e.here => kit::state(ui, Some(style::ok(ui.visuals())), &t!("boot-status-ready")),
-                    _ => kit::state(ui, Some(ui.visuals().warn_fg_color), &t!("boot-status-missing")),
-                }
-            });
-            if let Some(e) = clicked.and_then(|r| rows.get(r)) {
-                st.entry = Some((e.number, e.xns));
-            }
-            let missing = rows.iter().filter(|e| !e.here).count();
-            let chosen = st.entry.and_then(|k| rows.iter().find(|e| (e.number, e.xns) == k).copied());
-            ui.horizontal(|ui| {
-                if let Some(e) = chosen {
-                    let what = t!("boot-entry-name", machine = e.hardware.as_str(), kind = kind_label(&e.kind), number = number_text(e));
-                    if here.button(ui, "boot.number.delete", &t!("boot-remove-entry")) {
-                        here.confirm(&t!("boot-remove-entry-title"), t!("boot-remove-entry-text", entry = what.as_str()), &t!("boot-remove-button"), true, t!("boot-removed-entry", entry = what.as_str()), vec![("boot.number.delete", json!({"number": e.number, "xns": e.xns}))]);
-                        st.entry = None;
-                        st.reread = true;
-                    }
-                }
-                if missing > 0 {
-                    widgets::quiet(ui, t!("boot-missing-count", count = missing));
-                    *add |= !st.adding.running() && here.button(ui, "boot.file.put", &t!("boot-add-missing"));
-                }
-            });
-            ui.add_space(6.);
+        if st.entry.is_none_or(|k| !rows.iter().any(|e| (e.number, e.xns) == k)) {
+            st.entry = rows.first().map(|e| (e.number, e.xns));
         }
-        map_form(ui, here, st, files);
-    });
+        let chosen = st.entry.and_then(|k| rows.iter().find(|e| (e.number, e.xns) == k).copied()).cloned();
+        if st.edit_key != chosen.as_ref().map(|e| (e.number, e.xns)) {
+            st.edit_key = chosen.as_ref().map(|e| (e.number, e.xns));
+            st.edit = chosen.as_ref().map_or_else(MappingForm::blank, MappingForm::from_entry);
+        }
+        kit::split(ui, 0.65, |ui, side| match side {
+            kit::Side::Left => mappings_table(ui, st, &rows),
+            kit::Side::Right => mapping_inspector(ui, here, st, chosen.as_ref()),
+        });
+    }
+    add_dialog(ui.ctx(), here, st);
+    fs_picker_dialog(ui.ctx(), here, st);
 }
 
-/// One line that maps a boot file in the working directory to a machine,
-/// a kind and a number.
-fn map_form(ui: &mut egui::Ui, here: &mut Here, st: &mut State, files: &BootFiles) {
-    if !here.may("boot.number.set") || files.files.is_empty() {
-        return;
-    }
-    // A file just added and not mapped yet comes to the form first.
-    let mapped = |n: &str| n.eq_ignore_ascii_case(PROFILE) || files.profile.iter().any(|e| e.name.eq_ignore_ascii_case(n));
-    st.unmapped.retain(|n| !mapped(n) && files.files.iter().any(|f| f.name.eq_ignore_ascii_case(n)));
-    if st.form.file.is_empty() {
-        if let Some(n) = st.unmapped.first() {
-            st.form.file = n.clone();
-        }
-    }
-    let f = &mut st.form;
-    let (file_ph, machine_ph, kind_ph) = (t!("boot-file-placeholder"), t!("boot-machine-placeholder"), t!("boot-kind-placeholder"));
-    let mut send = None;
-    ui.horizontal_wrapped(|ui| {
-        widgets::quiet(ui, t!("boot-map-label"));
-        egui::ComboBox::from_id_salt("boot-map-file").width(200.).selected_text(if f.file.is_empty() { file_ph.clone() } else { f.file.clone() }).show_ui(ui, |ui| {
-            for b in files.files.iter().filter(|b| !b.name.eq_ignore_ascii_case(PROFILE)) {
-                ui.selectable_value(&mut f.file, b.name.clone(), &b.name);
-            }
+fn mappings_table(ui: &mut egui::Ui, st: &mut State, rows: &[&BootEntry]) {
+    widgets::card(ui, "", |ui| {
+        ui.horizontal_wrapped(|ui| {
+            kit::filter(ui, &mut st.filter, &t!("boot-filter-hint"), 200.);
+            let hw_label = if st.hw_filter.is_empty() { t!("boot-filter-all-machines") } else { st.hw_filter.clone() };
+            egui::ComboBox::from_id_salt("boot-filter-hw").width(120.).selected_text(hw_label).show_ui(ui, |ui| {
+                ui.selectable_value(&mut st.hw_filter, String::new(), t!("boot-filter-all-machines"));
+                for h in HARDWARE {
+                    ui.selectable_value(&mut st.hw_filter, (*h).to_string(), *h);
+                }
+            });
+            let proto_label = match st.proto_filter {
+                ProtoFilter::All => t!("boot-filter-all-protocols"),
+                ProtoFilter::Xns => "XNS".into(),
+                ProtoFilter::Pup => "Pup".into(),
+            };
+            egui::ComboBox::from_id_salt("boot-filter-proto").width(96.).selected_text(proto_label).show_ui(ui, |ui| {
+                ui.selectable_value(&mut st.proto_filter, ProtoFilter::All, t!("boot-filter-all-protocols"));
+                ui.selectable_value(&mut st.proto_filter, ProtoFilter::Xns, "XNS");
+                ui.selectable_value(&mut st.proto_filter, ProtoFilter::Pup, "Pup");
+            });
+            let status_label = match st.status_filter {
+                StatusFilter::All => t!("boot-filter-all-status"),
+                StatusFilter::Ready => t!("boot-status-ready"),
+                StatusFilter::Missing => t!("boot-status-missing"),
+            };
+            egui::ComboBox::from_id_salt("boot-filter-status").width(100.).selected_text(status_label).show_ui(ui, |ui| {
+                ui.selectable_value(&mut st.status_filter, StatusFilter::All, t!("boot-filter-all-status"));
+                ui.selectable_value(&mut st.status_filter, StatusFilter::Ready, t!("boot-status-ready"));
+                ui.selectable_value(&mut st.status_filter, StatusFilter::Missing, t!("boot-status-missing"));
+            });
         });
-        // Machines are named as they are; kinds show their label.
-        egui::ComboBox::from_id_salt("boot-map-hw").selected_text(f.hardware.map_or_else(|| machine_ph.clone(), str::to_string)).show_ui(ui, |ui| {
-            for x in HARDWARE {
-                ui.selectable_value(&mut f.hardware, Some(*x), *x);
-            }
-        });
-        egui::ComboBox::from_id_salt("boot-map-kind").selected_text(f.kind.map_or_else(|| kind_ph.clone(), kind_label)).show_ui(ui, |ui| {
-            for x in KINDS {
-                ui.selectable_value(&mut f.kind, Some(*x), kind_label(x));
-            }
-        });
-        ui.add(widgets::text_edit(&mut f.number).desired_width(130.).hint_text(t!("boot-number-hint")));
-        let parsed = kit::parse_boot_number(&f.number);
-        let ready = !f.file.is_empty() && f.hardware.is_some() && f.kind.is_some() && parsed.is_ok();
-        if ui.add_enabled(ready, egui::Button::new(t!("boot-map-button"))).clicked() {
-            if let (Some(h), Some(k), Ok(v)) = (f.hardware, f.kind, &parsed) {
-                send = Some(json!({"hardware": h, "type": k, "number": v, "file": f.file}));
-            }
-        }
-        match &parsed {
-            _ if f.number.trim().is_empty() => {}
-            Ok(v) => drop(widgets::quiet(ui, RichText::new(kit::boot_number(*v)).monospace())),
-            Err(e) => drop(ui.colored_label(ui.visuals().warn_fg_color, e)),
-        }
-    });
-    if let Some(params) = send {
-        here.change(t!("boot-mapped-file", file = st.form.file.as_str()), "boot.number.set", params);
-        st.unmapped.retain(|n| n != &st.form.file);
-        st.form = Mapping::default();
-        st.reread = true;
-    }
-}
-
-/// The working directory's files and what each is mapped to.
-fn boot_files(ui: &mut egui::Ui, here: &mut Here, st: &mut State, files: &BootFiles) {
-    widgets::card(ui, &t!("boot-files"), |ui| {
-        kit::filter(ui, &mut st.filter, &t!("boot-filter-hint"), 220.);
-        let used = |name: &str| -> Vec<&BootEntry> { files.profile.iter().filter(|e| e.name.eq_ignore_ascii_case(name)).collect() };
-        let mut rows: Vec<_> = files.files.iter().filter(|f| kit::matches(&st.filter, &f.name)).collect();
-        st.file_sort.apply(&mut rows, |f, c| match c {
-            0 => kit::text_key(&f.name),
-            1 => kit::SortKey::Number(f.length as f64),
-            2 => kit::SortKey::Number(f.modified as f64),
-            _ => kit::text_key(&used(&f.name).iter().map(|e| e.hardware.as_str()).collect::<Vec<_>>().join(" ")),
-        });
-        let selected = rows.iter().position(|f| st.selected.as_ref() == Some(&f.name));
-        let headers = [t!("boot-col-file"), t!("boot-col-size"), t!("boot-col-modified"), t!("boot-col-used-by")];
+        ui.add_space(4.);
+        let selected = rows.iter().position(|e| st.entry == Some((e.number, e.xns)));
+        let headers = [t!("boot-col-machine"), t!("boot-col-kind"), t!("boot-col-number"), t!("boot-col-file"), t!("boot-col-status")];
         let headers: Vec<&str> = headers.iter().map(String::as_str).collect();
-        let clicked = kit::table(ui, "boot-files", &headers, Some(&mut st.file_sort), rows.len(), selected, 320., |r, c, ui| {
-            let Some(f) = rows.get(r) else { return };
+        let height = (ui.available_height() - 16.).max(200.);
+        let clicked = kit::table(ui, "boot-profile", &headers, Some(&mut st.map_sort), rows.len(), selected, height, |r, c, ui| {
+            let Some(e) = rows.get(r) else { return };
             match c {
-                0 => drop(ui.label(&f.name)),
-                1 => drop(ui.label(kit::bytes(f.length as f64))),
-                2 => drop(ui.label(kit::stamp(f.modified))),
-                _ => {
-                    let by = used(&f.name);
-                    if f.name.eq_ignore_ascii_case(PROFILE) {
-                        widgets::quiet(ui, t!("boot-the-profile"));
-                    } else if by.is_empty() {
-                        widgets::quiet(ui, t!("boot-not-mapped"));
-                    } else {
-                        ui.label(by.iter().map(|e| t!("boot-used-by", machine = e.hardware.as_str(), kind = kind_label(&e.kind))).collect::<Vec<_>>().join(", "));
-                    }
-                }
+                0 => drop(ui.label(widgets::strong(ui, &e.hardware))),
+                1 => drop(ui.label(kind_label(&e.kind))),
+                2 => drop(ui.label(RichText::new(number_text(e)).monospace())),
+                3 => drop(ui.add(egui::Label::new(RichText::new(&e.name).monospace()).truncate())),
+                _ if e.here => kit::state(ui, Some(style::ok(ui.visuals())), &t!("boot-status-ready")),
+                _ => kit::state(ui, Some(style::error(ui.visuals())), &t!("boot-status-missing")),
             }
         });
-        if let Some(f) = clicked.and_then(|r| rows.get(r)) {
-            st.selected = Some(f.name.clone());
+        if let Some(e) = clicked.and_then(|r| rows.get(r)) {
+            st.entry = Some((e.number, e.xns));
         }
-        if let Some(name) = st.selected.clone().filter(|n| rows.iter().any(|f| &f.name == n)) {
-            ui.horizontal(|ui| {
-                if here.button(ui, "boot.number.set", &t!("boot-map-file")) {
-                    st.form = Mapping { file: name.clone(), ..Mapping::default() };
+    });
+}
+
+fn mapping_inspector(ui: &mut egui::Ui, here: &mut Here, st: &mut State, chosen: Option<&BootEntry>) {
+    let Some(e) = chosen.cloned() else {
+        widgets::card(ui, "", |ui| widgets::quiet(ui, t!("boot-no-selection")));
+        return;
+    };
+    let mut open_picker = false;
+    widgets::card(ui, "", |ui| {
+        ui.horizontal(|ui| {
+            widgets::title_label(ui, &format!("{} · {}", e.hardware, kind_label(&e.kind)));
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                widgets::quiet(ui, if e.xns { "XNS" } else { "Pup" });
+            });
+        });
+        ui.add_space(4.);
+        let may = here.may("boot.number.set");
+        let parsed = kit::parse_boot_number(&st.edit.number);
+        let path_ok = st.edit.path.trim().starts_with('[');
+        widgets::form(ui, "boot-inspector-form", |ui| {
+            widgets::row(ui, &t!("boot-col-machine"), |ui| {
+                ui.add_enabled_ui(may, |ui| {
+                    egui::ComboBox::from_id_salt("boot-edit-hw").selected_text(&st.edit.hardware).show_ui(ui, |ui| {
+                        for h in HARDWARE {
+                            ui.selectable_value(&mut st.edit.hardware, (*h).to_string(), *h);
+                        }
+                    });
+                });
+            });
+            widgets::row(ui, &t!("boot-col-kind"), |ui| {
+                ui.add_enabled_ui(may, |ui| {
+                    egui::ComboBox::from_id_salt("boot-edit-kind").selected_text(kind_label(&st.edit.kind)).show_ui(ui, |ui| {
+                        for k in KINDS {
+                            ui.selectable_value(&mut st.edit.kind, (*k).to_string(), kind_label(k));
+                        }
+                    });
+                });
+            });
+            widgets::row(ui, &t!("boot-col-number"), |ui| {
+                ui.add_enabled(may, widgets::text_edit(&mut st.edit.number).desired_width(150.));
+            });
+            widgets::row(ui, &t!("boot-col-file"), |ui| {
+                let w = (ui.available_width() - 40.).max(100.);
+                ui.add_enabled(may, widgets::text_edit(&mut st.edit.path).desired_width(w));
+                if ui.add_enabled(may, egui::Button::new("…")).on_hover_text(t!("boot-browse-fs")).clicked() {
+                    open_picker = true;
                 }
-                if here.primary(ui, "boot.file.delete", &t!("boot-delete-file", name = name.as_str()), true) {
-                    here.confirm(&t!("boot-delete-file-title"), t!("boot-delete-file-text", name = name.as_str()), &t!("boot-delete-button"), true, t!("boot-deleted-file", name = name.as_str()), vec![("boot.file.delete", json!({"name": name}))]);
+            });
+            widgets::row(ui, &t!("boot-col-status"), |ui| {
+                if e.here {
+                    let label = match e.size {
+                        Some(sz) => t!("boot-file-found-size", size = kit::bytes(sz as f64)),
+                        None => t!("boot-status-ready"),
+                    };
+                    kit::state(ui, Some(style::ok(ui.visuals())), &label);
+                } else {
+                    kit::state(ui, Some(style::error(ui.visuals())), &t!("boot-status-missing-fs"));
+                }
+            });
+        });
+        if !st.edit.number.trim().is_empty() {
+            match &parsed {
+                Ok(n) => {
+                    let max = if is_xns_hardware(&st.edit.hardware) { 0xffff_ffff_ffff } else { 0xffff };
+                    if *n > max {
+                        widgets::warning(ui, &t!("boot-number-range-pup"));
+                    }
+                }
+                Err(err) => widgets::warning(ui, err),
+            }
+        }
+        if !st.edit.path.trim().is_empty() && !path_ok {
+            widgets::warning(ui, &t!("boot-path-format-hint"));
+        }
+        widgets::divider(ui, 8.);
+        ui.horizontal(|ui| {
+            let max = if is_xns_hardware(&st.edit.hardware) { 0xffff_ffff_ffff } else { 0xffff };
+            let ready = may && path_ok && matches!(&parsed, Ok(n) if *n <= max);
+            if ui.add_enabled(ready, widgets::primary_button(ui, &t!("boot-save-button"), false)).clicked() {
+                if let Ok(num) = &parsed {
+                    let new_xns = is_xns_hardware(&st.edit.hardware);
+                    if (e.number, e.xns) != (*num, new_xns) {
+                        here.change(t!("boot-updated-entry"), "boot.number.delete", json!({"number": e.number, "xns": e.xns}));
+                    }
+                    here.change(
+                        t!("boot-mapped-file", file = st.edit.path.trim()),
+                        "boot.number.set",
+                        json!({"hardware": st.edit.hardware, "type": st.edit.kind, "number": num, "file": st.edit.path.trim()}),
+                    );
+                    st.entry = Some((*num, new_xns));
+                    st.edit_key = None;
+                    st.reread = true;
+                }
+            }
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                let what = t!("boot-entry-name", machine = e.hardware.as_str(), kind = kind_label(&e.kind), number = number_text(&e));
+                if here.primary(ui, "boot.number.delete", &t!("boot-remove-button"), true) {
+                    here.confirm(
+                        &t!("boot-remove-entry-title"),
+                        t!("boot-remove-entry-text", entry = what.as_str()),
+                        &t!("boot-remove-button"),
+                        true,
+                        t!("boot-removed-entry", entry = what.as_str()),
+                        vec![("boot.number.delete", json!({"number": e.number, "xns": e.xns}))],
+                    );
+                    st.entry = None;
+                    st.edit_key = None;
                     st.reread = true;
                 }
             });
+        });
+    });
+    if open_picker {
+        open_fs_picker(here, st, PickerTarget::Inspector);
+    }
+}
+
+fn open_fs_picker(here: &Here, st: &mut State, target: PickerTarget) {
+    let default_vol = here.snap.volumes.as_ref().and_then(|v| v.first()).map(|v| v.name.clone()).unwrap_or_default();
+    st.picker = Some(FsPicker {
+        target: Some(target),
+        volume: default_vol,
+        path: Vec::new(),
+        list: Fetch::default(),
+        asked: None,
+    });
+}
+
+fn add_dialog(ctx: &egui::Context, here: &mut Here, st: &mut State) {
+    let Some(form) = &mut st.adding else { return };
+    let mut open = true;
+    let mut close = false;
+    let mut open_picker = false;
+    let mut submit = false;
+    widgets::dialog(&t!("boot-add-mapping-title"), &mut open).default_width(480.).show(ctx, |ui| {
+        widgets::form(ui, "boot-add-form", |ui| {
+            widgets::row(ui, &t!("boot-col-machine"), |ui| {
+                egui::ComboBox::from_id_salt("boot-add-hw").selected_text(&form.hardware).show_ui(ui, |ui| {
+                    for h in HARDWARE {
+                        ui.selectable_value(&mut form.hardware, (*h).to_string(), *h);
+                    }
+                });
+            });
+            widgets::row(ui, &t!("boot-col-kind"), |ui| {
+                egui::ComboBox::from_id_salt("boot-add-kind").selected_text(kind_label(&form.kind)).show_ui(ui, |ui| {
+                    for k in KINDS {
+                        ui.selectable_value(&mut form.kind, (*k).to_string(), kind_label(k));
+                    }
+                });
+            });
+            widgets::row(ui, &t!("boot-col-number"), |ui| {
+                let hint = if is_xns_hardware(&form.hardware) { "AA000200H" } else { "10010B" };
+                ui.add(widgets::text_edit(&mut form.number).desired_width(180.).hint_text(hint));
+                if let Ok(n) = kit::parse_boot_number(&form.number) {
+                    let shown = if is_xns_hardware(&form.hardware) { kit::boot_number(n) } else { format!("{n:o}B") };
+                    widgets::quiet(ui, RichText::new(shown).monospace());
+                }
+            });
+            widgets::row(ui, &t!("boot-col-file"), |ui| {
+                ui.add(widgets::text_edit(&mut form.path).desired_width(260.).hint_text("[Cyan]<Top>AltoMesaDorado.eb"));
+                if ui.button(t!("boot-browse-fs")).clicked() {
+                    open_picker = true;
+                }
+            });
+        });
+        let parsed = kit::parse_boot_number(&form.number);
+        let max = if is_xns_hardware(&form.hardware) { 0xffff_ffff_ffff } else { 0xffff };
+        let path_ok = form.path.trim().starts_with('[');
+        if !form.number.trim().is_empty() {
+            match &parsed {
+                Ok(n) if *n > max => widgets::warning(ui, &t!("boot-number-range-pup")),
+                Ok(_) => {}
+                Err(e) => widgets::warning(ui, e),
+            }
+        }
+        if !form.path.trim().is_empty() && !path_ok {
+            widgets::warning(ui, &t!("boot-path-format-hint"));
+        }
+        let ready = path_ok && matches!(&parsed, Ok(n) if *n <= max);
+        match widgets::dialog_buttons(ui, &t!("boot-add-button"), ready, false) {
+            Some(true) => submit = true,
+            Some(false) => close = true,
+            None => {}
         }
     });
+    if submit {
+        if let Some(f) = &st.adding {
+            if let Ok(num) = kit::parse_boot_number(&f.number) {
+                let xns = is_xns_hardware(&f.hardware);
+                here.change(
+                    t!("boot-mapped-file", file = f.path.trim()),
+                    "boot.number.set",
+                    json!({"hardware": f.hardware, "type": f.kind, "number": num, "file": f.path.trim()}),
+                );
+                st.entry = Some((num, xns));
+                st.edit_key = None;
+                st.reread = true;
+                close = true;
+            }
+        }
+    }
+    if open_picker {
+        open_fs_picker(here, st, PickerTarget::AddModal);
+    }
+    if close || !open {
+        st.adding = None;
+    }
+}
+
+fn fs_picker_dialog(ctx: &egui::Context, here: &mut Here, st: &mut State) {
+    let volumes = here.snap.volumes.clone().unwrap_or_default();
+    let Some(picker) = &mut st.picker else { return };
+    if picker.volume.is_empty() {
+        if let Some(v) = volumes.first() {
+            picker.volume = v.name.clone();
+        }
+    }
+    let key = (picker.volume.clone(), picker.path.clone());
+    if picker.asked.as_ref() != Some(&key) && !picker.volume.is_empty() {
+        picker.list = Fetch::default();
+        picker.asked = Some(key);
+    }
+    if !picker.volume.is_empty() {
+        picker.list.keep_fresh(here.conn, "fs.browse", json!({"volume": picker.volume, "path": picker.path.join("/")}), Duration::from_secs(30));
+    }
+    let mut open = true;
+    let mut picked_path: Option<String> = None;
+    widgets::dialog(&t!("boot-picker-title"), &mut open).default_width(520.).show(ctx, |ui| {
+        ui.horizontal(|ui| {
+            let short = picker.volume.split(':').next().unwrap_or(&picker.volume).to_string();
+            egui::ComboBox::from_id_salt("boot-picker-vol").width(140.).selected_text(short).show_ui(ui, |ui| {
+                for v in &volumes {
+                    let s = v.name.split(':').next().unwrap_or(&v.name);
+                    if ui.selectable_value(&mut picker.volume, v.name.clone(), s).clicked() {
+                        picker.path.clear();
+                    }
+                }
+            });
+            if ui.add_enabled(!picker.path.is_empty(), egui::Button::new("↑")).clicked() {
+                picker.path.pop();
+            }
+            let crumb = if picker.path.is_empty() { "/".to_string() } else { format!("/{}", picker.path.join("/")) };
+            widgets::quiet(ui, RichText::new(crumb).monospace());
+        });
+        ui.add_space(4.);
+        let Some(entries) = picker.list.show(ui).cloned() else { return };
+        let headers = [t!("boot-col-file"), t!("boot-picker-col-size")];
+        let headers: Vec<&str> = headers.iter().map(String::as_str).collect();
+        let clicked = kit::table(ui, "boot-fs-picker", &headers, None, entries.len(), None, 260., |r, c, ui| {
+            let Some(e) = entries.get(r) else { return };
+            match c {
+                0 => {
+                    let prefix = if e.is_directory { "▸ " } else { "" };
+                    ui.label(format!("{prefix}{}", e.name));
+                }
+                _ => {
+                    let sz = if e.is_directory { "—".into() } else { e.size.map_or_else(|| "—".into(), |s| kit::bytes(s as f64)) };
+                    widgets::quiet(ui, sz);
+                }
+            }
+        });
+        if let Some(e) = clicked.and_then(|r| entries.get(r)) {
+            if e.is_directory {
+                picker.path.push(e.name.clone());
+            } else {
+                picked_path = Some(format_fs_path(&picker.volume, &picker.path, &e.name));
+            }
+        }
+        ui.add_space(8.);
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            if ui.button(t!("widgets-cancel")).clicked() {
+                open = false;
+            }
+        });
+    });
+    if let Some(path) = picked_path {
+        let target = st.picker.as_ref().and_then(|p| p.target);
+        match target {
+            Some(PickerTarget::AddModal) => {
+                if let Some(form) = &mut st.adding {
+                    form.path = path;
+                }
+            }
+            Some(PickerTarget::Inspector) => st.edit.path = path,
+            None => {}
+        }
+        st.picker = None;
+    } else if !open {
+        st.picker = None;
+    }
 }
 
 #[cfg(test)]
@@ -377,23 +567,17 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_profile_names_the_files_of_its_key_lines_once_each() {
-        let text = "[Boot Service]\n-- 8010\nKey: DLion Microcode 25200000000 EtherInitial.db\nKey: DLion Boot 25200001000 EIDiskDLion.boot\nKey: DLionTrident Microcode 25200000000 etherinitial.db  -- again\nKey: Dove Boot 25200004040 [Server:Dom:Org]<Boot>X.boot\n";
-        assert_eq!(profile_files(text), ["EIDiskDLion.boot", "EtherInitial.db"]);
+    fn fs_path_formats_volume_drawer_subfolders_and_file() {
+        assert_eq!(format_fs_path("Cyan:Xerox:Xerox", &["Top".into()], "AltoMesaDorado.eb"), "[Cyan]<Top>AltoMesaDorado.eb");
+        assert_eq!(format_fs_path("Cyan", &["Cedar6.1".into(), "Top".into()], "DLion.germ"), "[Cyan]<Cedar6.1>Top>DLion.germ");
     }
 
     #[test]
-    fn a_profile_brings_the_files_beside_it_and_other_files_wait_for_numbers() {
-        let dir = std::env::temp_dir().join(format!("manager-boot-plan-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        std::fs::create_dir_all(&dir).unwrap();
-        std::fs::write(dir.join("BootService.profile"), "Key: Dove Germ 25200004030 Dove.germ\nKey: Dove Boot 25200004040 Gone.boot\n").unwrap();
-        std::fs::write(dir.join("DOVE.GERM"), b"g").unwrap();
-        std::fs::write(dir.join("Mine.boot"), b"m").unwrap();
-        let (jobs, alone) = plan(vec![dir.join("Mine.boot"), dir.join("BootService.profile")]);
-        let what: Vec<(&str, &str)> = jobs.iter().map(|j| (j.method, j.label.as_str())).collect();
-        assert_eq!(what, [("boot.file.put", "Mine.boot"), ("boot.file.put", "DOVE.GERM"), ("boot.profile.import", "BootService.profile")]);
-        assert_eq!(alone, ["Mine.boot"]);
-        let _ = std::fs::remove_dir_all(&dir);
+    fn hardware_distinguishes_xns_and_pup() {
+        assert!(!is_xns_hardware("Alto"));
+        assert!(!is_xns_hardware("Dolphin"));
+        assert!(!is_xns_hardware("Dorado"));
+        assert!(is_xns_hardware("DLion"));
+        assert!(is_xns_hardware("Dove"));
     }
 }

@@ -174,7 +174,7 @@ fn count(it: &Item) -> (usize, usize) {
 }
 
 /// Store `it` in the folder at `parts`; the stored file's name and version.
-fn store(c: &Call, d: &Drawer, parts: &[String], it: &Item) -> Result<(String, u16), Fault> {
+fn store(c: &Call, d: &Drawer, parts: &[String], it: &Item, version: Option<u16>) -> Result<(String, u16), Fault> {
     if it.name.is_empty() || it.name.len() > pcfa::MAX_NAME {
         return Err(bad(format!("A name has 1 to {} characters.", pcfa::MAX_NAME)));
     }
@@ -188,7 +188,8 @@ fn store(c: &Call, d: &Drawer, parts: &[String], it: &Item) -> Result<(String, u
     w.long(serial::Version::Three.number());
     serialize(it, &fallback, &mut w);
     let filing = crate::exec::remote::filing_over(c.server, Tree::new(d.tree.shares.clone()));
-    let node = serial::deserialize(&filing, &dir, &[], &w.done(), 0).map_err(|e| refused(store_failure(&e)))?;
+    let over: Vec<Attribute> = version.into_iter().map(|v| Attribute { kind: fa::VERSION, value: vec![v] }).collect();
+    let node = serial::deserialize(&filing, &dir, &over, &w.done(), 0).map_err(|e| refused(store_failure(&e)))?;
     let made = d.tree.meta(&node);
     Ok((String::from_utf8_lossy(&it.name).into_owned(), made.version.unwrap_or(1)))
 }
@@ -204,9 +205,10 @@ fn store_failure(e: &crate::xns::filing::Fail) -> String {
     }
 }
 
-/// fs.file.put {volume, path, data, format?, name?, type?}: store a file
+/// fs.file.put {volume, path, data, format?, name?, type?, version?}: store a file
 /// in the folder at path (raw needs name; a PC File Access file brings
-/// its own, which name replaces).  A name already there gets a new version.
+/// its own, which name replaces).  A name already there gets a new version
+/// unless version (1..=65534) is given.
 pub fn fs_file_put(c: &Call) -> Result<Value, Fault> {
     let as_pcfa = format(c)?;
     let data = payload(c, "data")?;
@@ -225,8 +227,12 @@ pub fn fs_file_put(c: &Call) -> Result<Value, Fault> {
     if let Some(t) = c.number("type")? {
         it.file_type = u32::try_from(t).map_err(|_| bad("\"type\" is a file type number"))?;
     }
+    let version = match c.number("version")? {
+        None => None,
+        Some(v) => Some(u16::try_from(v).ok().filter(|&v| (1..=65534).contains(&v)).ok_or_else(|| bad("\"version\" must be 1 to 65534"))?),
+    };
     let (items, documents) = count(&it);
-    let (name, version) = store(c, &d, &parts, &it)?;
+    let (name, version) = store(c, &d, &parts, &it, version)?;
     c.server.log("File Service", &format!("{name} stored in {} on {} from the manager", d.drawer, d.volume));
     let mut r = json!({"name": name, "version": version, "items": items});
     if documents > 0 {
@@ -240,7 +246,7 @@ pub fn fs_folder_add(c: &Call) -> Result<Value, Fault> {
     let (d, parts) = open(c)?;
     let now = tree::now();
     let it = Item { name: c.text("name")?.as_bytes().to_vec(), file_type: fa::T_DIRECTORY, is_dir: true, created: now, modified: now, ..Item::default() };
-    let (name, version) = store(c, &d, &parts, &it)?;
+    let (name, version) = store(c, &d, &parts, &it, None)?;
     Ok(json!({"name": name, "version": version}))
 }
 
@@ -292,4 +298,85 @@ pub fn fs_file_delete(c: &Call) -> Result<Value, Fault> {
     }
     c.server.log("File Service", &format!("{} deleted from {} on {} from the manager", String::from_utf8_lossy(&entry.name()), d.drawer, d.volume));
     Ok(Value::Null)
+}
+
+fn copy_tree(from: &std::path::Path, to: &std::path::Path) -> std::io::Result<()> {
+    if from.is_dir() {
+        std::fs::create_dir_all(to)?;
+        for e in std::fs::read_dir(from)? {
+            let e = e?;
+            copy_tree(&e.path(), &to.join(e.file_name()))?;
+        }
+        Ok(())
+    } else {
+        std::fs::copy(from, to).map(|_| ())
+    }
+}
+
+/// Open a drawer from an explicit volume name and folder path.
+fn open_at(c: &Call, volume: &str, path: &str) -> Result<(Drawer, Vec<String>), Fault> {
+    let mut parts = path.split('/').filter(|p| !p.is_empty()).map(str::to_string);
+    let drawer = parts.next().ok_or_else(|| bad("\"toPath\" must start with a file drawer"))?;
+    let d = c.server.fs.drawer(volume, &drawer).map_err(|e| refused(e.to_string()))?.ok_or_else(|| refused(format!("There is no file drawer {drawer}.")))?;
+    let tree = Tree::new(vec![Share { server: volume.to_string(), volume: d.name.clone(), dir: c.server.fs.drawer_dir(volume, &d.name) }]);
+    Ok((Drawer { tree, volume: volume.to_string(), drawer: d.name }, parts.collect()))
+}
+
+/// fs.file.move {volume, path, toVolume?, toPath}: move a file or folder
+/// into another folder or drawer without re-uploading its contents.
+pub fn fs_file_move(c: &Call) -> Result<Value, Fault> {
+    let (src, src_parts) = open(c)?;
+    let (src_node, src_entry) = walk(&src, &src_parts)?;
+    let src_entry = src_entry.ok_or_else(|| refused("A drawer cannot be moved."))?;
+    let to_volume = match c.params.get("toVolume") {
+        None | Some(Value::Null) => src.volume.clone(),
+        Some(_) => c.name("toVolume")?.to_string(),
+    };
+    let to_path = c.text("toPath")?;
+    let (dst, dst_parts) = open_at(c, &to_volume, to_path)?;
+    let (dst_dir, _) = walk(&dst, &dst_parts)?;
+    if !dst.tree.is_dir(&dst_dir) {
+        return Err(refused("Files can only be moved into a drawer or a folder."));
+    }
+    let src_path = &src_entry.path;
+    let dst_dir_path = dst.tree.path(&dst_dir).ok_or_else(|| refused("Destination folder is missing."))?;
+    if src_entry.is_dir && dst_dir_path.starts_with(src_path) {
+        return Err(refused("A folder cannot be moved into itself."));
+    }
+    let raw_name = src_entry.name();
+    let name = String::from_utf8_lossy(&raw_name).into_owned();
+    if src_path.parent() == Some(dst_dir_path.as_path()) {
+        return Ok(json!({"name": name, "version": src_entry.version()}));
+    }
+    let siblings = dst.tree.children(&dst_dir);
+    let same: Vec<u16> = siblings.iter().filter(|k| k.name().eq_ignore_ascii_case(&raw_name)).map(Child::version).collect();
+    let old_ver = src_entry.version();
+    let new_ver = if !same.contains(&old_ver) { old_ver } else { same.iter().max().map_or(1, |v| v.saturating_add(1)) };
+    let new_host = dst.tree.new_host_name(&dst_dir, &raw_name, new_ver).ok_or_else(|| refused("Could not pick a destination file name."))?;
+    let dst_node = dst.tree.child_node(&dst_dir, &new_host).ok_or_else(|| refused("Could not locate destination."))?;
+    let dst_path = dst.tree.path(&dst_node).ok_or_else(|| refused("Could not locate destination."))?;
+    if let Err(err) = std::fs::rename(src_path, &dst_path) {
+        // Cross-device rename fallback: copy tree then remove source.
+        if err.kind() == std::io::ErrorKind::CrossesDevices || err.raw_os_error() == Some(18) {
+            copy_tree(src_path, &dst_path).map_err(|e| refused(format!("Cannot move {name}: {e}")))?;
+            let gone = if src_entry.is_dir { std::fs::remove_dir_all(src_path) } else { std::fs::remove_file(src_path) };
+            gone.map_err(|e| refused(format!("Moved {name}, but could not remove the original: {e}")))?;
+        } else {
+            return Err(refused(format!("Cannot move {name}: {err}")));
+        }
+    }
+    if let Some(src_parent) = src.tree.parent(&src_node) {
+        let mut side = src.tree.sidecar(&src_parent);
+        side.remove(&src_entry.host);
+        src.tree.write_sidecar(&src_parent, &side).map_err(|e| refused(e.to_string()))?;
+    }
+    let mut meta = src_entry.meta.clone();
+    meta.name = (raw_name != new_host.as_bytes()).then_some(raw_name);
+    meta.version = (new_ver != 1).then_some(new_ver);
+    let rel = dst.tree.rel(&dst_node).map(std::path::Path::to_path_buf).unwrap_or_default();
+    meta.id = Some(tree::hashed_id(&dst.drawer, &rel));
+    meta.seq = Some(siblings.iter().filter_map(|k| k.meta.seq).max().map_or(siblings.len() as u32, |s| s + 1));
+    dst.tree.set_meta(&dst_node, meta).map_err(|e| refused(e.to_string()))?;
+    c.server.log("File Service", &format!("{name} moved from {} on {} to {} on {} from the manager", src.drawer, src.volume, dst.drawer, dst.volume));
+    Ok(json!({"name": name, "version": new_ver}))
 }
