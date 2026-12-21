@@ -13,7 +13,7 @@ This ledger shows, item by item, what Drongo has been checked against and what i
 | GlobalView 2.3 Mesa sources (Fuji Xerox, Japanese) | the owner's `fx_sources.zip` (66 folders, 1263 `.mesa`, 1678 `.bcd`) | Workstation side of the services, as source: **AServices** (Filing client `NSFileCourierClientImpl`, `NSFileDistImpl`, `DistributedSessionImpl`, `FilingSessionImpl`, `NSDataStreamImpl` bulk data, `NSFile`/`NSAssignedTypes` interfaces and errors, `NSName`, `NSPrint`, `Auth`, `PaperTypes`); **APilot** (Courier `CourierImplC`, `CourierProtocol`, newer `NSDataStreamImpl`, `NSConstants` sockets, `Stream`, `PacketExchange`, `TimeImpl`); **AMesa**/**WSTool** (`WSInfo` socket 24 protocol and its survey client); **Temp** `SetTimeImpl` (Time Protocol client); **RemotePrinting** (Printing 3 client back end); **ABWS** (`StarFileTypes`, `BWSFileTypes`, `DirectoryFileTypes`, `WSFujiTypesExtra20/22`, desktop code); **Cusp** `ProtoStarFileTypes`; **DFetch** (Courier program 70, an XDE Exec tool, not a Services service); **FTPServer** (GVWin host bridge to NSFile, not an XNS service). Every other folder was searched for service clients: `NSName` keeps names to 40/20/20 bytes with `:` and `*` as Drongo does; `Auth` is the client library's interface (its CallProblem numbering is the library's own, not the wire's; the wire follows Authentication 2 and the SDS server); **RemotePrinting** `BackEndAImpl` sends printObjectName, createDate and senderName, then all ten options (size, empty recipient, message = phone, copies, pages [1, 65535], medium, priority normal, release key 177777B, staple false, twoSided), retries busy and other errors 5 times 5 s apart, asks status by request ID and printer properties every 180 s: Drongo takes all of it; **UXPrint**/**PCPSPrint** are UNIX and PostScript print back ends, not XNS; **AMDI**/**CvPDF** mail coversheet attributes are the workstation's own file attributes for mail notes (MailFormat and the Mail Service interfaces are not in the set); **AMesa** `AddressTranslation` and **APilot** `PacketExchange` are interfaces only. There is no Clearinghouse, Mail Service, Gateway, GAP or External Communication protocol code in the sources |
 | PARC archive | xeroxparcarchive.computerhistory.org | Courier `.cr` specs (Filing5, CHOps3, CHACLOps1, Authentication2, Printing3, MailTransport5, Inbasket2, Time2), the Cedar port of the Services Executive (NSExec, NSTTY, TextInput) |
 | bitsavers manuals | `pdf/xerox/xns_services` | Services 10 library (every service booklet and the cumulative index), Services 11 release document, 1988 installation, maintenance and administration guides, 1983 System Administrator Handbook |
-| XDE 5.0 (project management floppies) | bitsavers `bits/Xerox/8010/xde_5.0.zip`, DMK floppies converted and read with Drongo's floppy reader, BCDs disassembled with mesatools | **LibrarianService**, **AdobeService** (20 modules: AdobeServerControl, AdobeCourierServerImpl, AdobeServerInternals, ParseSystemDescriptionImpl, AdobeUpdaterImpl, AccessCHImpl, BackupImpl …, no symbols), the client tools LibrarianTool and Adobe; the Project Management Services System Administrator's Guide 610E00220 (`pdf/xerox/xde`) |
+| XDE 5.0 (project management floppies) | bitsavers `bits/Xerox/8010/xde_5.0.zip`, DMK floppies converted and read outside Drongo, BCDs disassembled with mesatools | **LibrarianService**, **AdobeService** (20 modules: AdobeServerControl, AdobeCourierServerImpl, AdobeServerInternals, ParseSystemDescriptionImpl, AdobeUpdaterImpl, AccessCHImpl, BackupImpl …, no symbols), the client tools LibrarianTool and Adobe; the Project Management Services System Administrator's Guide 610E00220 (`pdf/xerox/xde`) |
 | PARC Cedar Adobe | `_cdcsl_93-16_/1/cedar/release/{adobe,xnsadobe,crrpc}` | Adobe2.cr, the Sirocco stubs (AdobeP75V2ClientImpl hand-edited to talk to the XDE service), CrRPCBuggy (the service reads no sink descriptor), ARAccessImpl (AR files) |
 | devhawala/dodo | read only, last resort | only the network number parsing was looked at |
 
@@ -177,7 +177,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Assign Univac 50 Host |  | yes |  | done (Services 11.2 ECServiceConfig read: the family's ports, then the hosts that list the port, then "Done" without a period) |
 | Backup | yes |  |  | done (CHS: to any File Service's Clearinghouse drawer, two versions kept) |
 | Backup Databases |  | yes |  | done (Services 11.2 LibrarianService.messages words; texts per command read from LibServControl) |
-| Backup File System | yes |  |  | done (increments to a rigid backup volume; Stop Backup ends one early) |
+| Backup File System | yes |  |  | done (Services 11.0 guide 610E09060's prompts; increments to a .tar.gz archive or a rigid backup volume) |
 | Backup Server Monitor | yes | yes |  | done |
 | Backup Systems |  |  |  | done (Adobe Service: XDE 5.0 AdobeService.bcd command name and texts; questions in the order of 610E00220 chapter 2) |
 | Cancel Document | yes |  |  | done |
@@ -212,7 +212,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | CIU | yes | yes |  | done (Test: waits for an 873 boot request; Drongo emulates no CIU) |
 | Close Volume | yes | yes |  | done |
 | Compare Databases | yes |  |  | done (both ways over the Clearinghouse protocol; see Clearinghouse below) |
-| Copy Container | yes |  |  | n/a (copies a floppy increment; Drongo backs up to rigid volumes only: "No floppy drive can be found.") |
+| Copy Container | yes |  |  | done (to a .tar.gz archive; outside the incremental backup, as the guide says) |
 | Copy Volume | yes | yes |  | checked (ServerCmdsImpl entry 28: the same destination refused with "Destination must differ from source." and asked again, "Confirm" with Y offered then "Are you sure?", a no to either "Command Cancelled" (Drongo said "Command aborted."), "Copying..." and "done"; Services asks for drives, Drongo for volumes, as its volumes are folders; test `copy_volume_makes_the_destination_a_copy_of_the_source`) |
 | Create Database |  | yes |  | done (Services 11.2 LibrarianService.messages words; texts per command read from LibServControl) |
 | Create Volume | yes | yes |  | done |
@@ -238,7 +238,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Delete Management Token |  |  |  | done |
 | Delete Member | yes |  |  | done |
 | Delete NEC 6300 Host |  | yes |  | done (Services 11.2 ECServiceConfig read: the host is chosen from the list, never typed; the Clearinghouse entry goes first, a failure asked as the family's warning (yes deletes anyway), then the default-host warning) |
-| Delete Obsolete Backup Increments | yes |  |  | done |
+| Delete Obsolete Backup Increments | yes |  |  | done (Confirm each delete, as the guide shows) |
 | Delete Old Versions | yes |  |  | done |
 | Delete Partner | yes |  |  | done (Remote Batch Service, manual-sourced) |
 | Delete Port | yes |  |  | done (Remote Batch Service, manual-sourced) |
@@ -258,21 +258,21 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Destroy Database |  | yes |  | done (Services 11.2 LibrarianService.messages words; texts per command read from LibServControl) |
 | Disable | yes | yes |  | done |
 | Display Bad Page Table | yes |  |  | n/a (offline disk diagnostics; Drongo has no disk packs) |
-| Display Summary Log |  | yes |  | done (Test's Floppy) |
+| Display Summary Log |  | yes |  | n/a (Test > Floppy: Drongo has no floppy drive) |
 | Echo | yes | yes |  | done (Test: Services 11.2 DiagnosticsConfig EchoTestImpl questions in its order, ranges and defaults; a remote source is asked for but not started, Drongo calling no program 50) |
-| Eject Floppy |  |  |  | done |
+| Eject Floppy |  |  |  | n/a (Drongo has no floppy drive) |
 | Enable | yes | yes | yes | done |
 | Enable Manual Registration | yes |  |  | done |
 | Examine UpdateList |  |  |  | done (Adobe Service: XDE 5.0 AdobeService.bcd command name and texts; questions in the order of 610E00220 chapter 2) |
 | Expunge Mail Gateway | yes |  |  | done (External Mail Gateway, manual-sourced) |
 | Expunge Service | yes | yes | yes | done (at `drongo <prefix> --interrupt`; deletes CH domains, printers, mailboxes, ports, circuits; FS keeps drawers as Services did). Checked against NSExecDImpl entry 32: the question is "<acronym>: Confirm" with no question mark and Y offered (Drongo asked "Confirm?" with nothing offered); "Expunging <1>." and "<1> expunged." as Drongo |
 | Find DataBase/Service |  |  |  | done (Adobe Service: XDE 5.0 AdobeService.bcd command name and texts; questions in the order of 610E00220 chapter 2) |
-| Floppy | yes | yes |  | done (Test: the inserted image, never written) |
+| Floppy | yes | yes |  | n/a (Drongo has no floppy drive) |
 | Force Backup | yes |  |  | done |
 | Get Default User File |  |  |  | done (Adobe Service: XDE 5.0 AdobeService.bcd command name and texts; questions in the order of 610E00220 chapter 2) |
-| Insert Floppy |  |  |  | done |
+| Insert Floppy |  |  |  | n/a (Drongo has no floppy drive) |
 | Install Font |  |  |  | done |
-| Install From Floppy | yes |  |  | done |
+| Install From Floppy | yes |  |  | n/a (Drongo has no floppy drive; fonts are installed from files) |
 | Install Service | yes | yes | yes | checked (no floppy: lists expunged services). NSExecEImpl entries 15, 19: once any service has been run it says "Cannot install any services.", "One or more services have already been run or loaded.", "Please re-boot the server and attempt installation", "before running any services." (Drongo installed at any time); "Installing <1>..." then "done" (Drongo had a blank and "done."); "<1>: Activate?" with Y offered, or "<1>: Already activated."; tests `install_service_at_the_interrupt_puts_an_expunged_service_back`, `at_the_interrupt_a_service_is_expunged_with_its_data_proceed_runs_the_rest_and_install_puts_it_back`. The floppy prompts (insert, label, hardware errors) are n/a |
 | Install Test Pattern |  |  |  | done |
 | List Aliases |  |  |  | done |
@@ -295,7 +295,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | List File Drawers | yes |  |  | done |
 | List File Services |  |  |  | done |
 | List Files | yes | yes |  | done |
-| List Floppy Files | yes |  |  | done |
+| List Floppy Files | yes |  |  | n/a (Drongo has no floppy drive) |
 | List Fonts | yes |  |  | done |
 | List Foreign Domains | yes |  |  | done (External Mail Gateway, manual-sourced) |
 | List Foreign Gateways | yes |  |  | done (External Mail Gateway, manual-sourced) |
@@ -362,11 +362,11 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Reset Statistics |  |  |  | done |
 | Restore | yes |  |  | done (CHS: from the Clearinghouse drawer) |
 | Restore AR System |  |  |  | done (Adobe Service: XDE 5.0 AdobeService.bcd command name and texts; questions in the order of 610E00220 chapter 2) |
-| Restore Container | yes |  |  | done (one increment back onto its volume) |
-| Restore File System | yes |  |  | done (every increment of the current cycle, oldest first) |
+| Restore Container | yes |  |  | done (from the increments log, archives or a rigid backup volume, newest first) |
+| Restore File System | yes |  |  | done (from the increments log, archives or a rigid backup volume, newest first) |
 | Restore Mail Service |  |  |  | done |
 | Retrieve Files | yes | yes |  | done (coresident or another server's) |
-| Retrieve Floppy Files | yes |  |  | done |
+| Retrieve Floppy Files | yes |  |  | n/a (Drongo has no floppy drive) |
 | Retrieve Remote Files | yes |  |  | n/a (Services 10 name of Retrieve Files) |
 | Run Files |  | yes |  | done (refuses: Drongo runs no Mesa programs) |
 | Run Scavenger |  | yes |  | done (at the interrupt; the Scavenge dialogue below) |
@@ -402,7 +402,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Show Active Log | yes |  |  | done (Communications Monitoring Service, Drongo's words) |
 | Show Activity | yes |  |  | done |
 | Show Backstop Log |  | yes |  | done |
-| Show Backup Index | yes |  |  | done |
+| Show Backup Index | yes |  |  | done (of a volume's log, or one archive's contents) |
 | Show Backup Parameters | yes |  |  | done (Mail and File Service) |
 | Show Client Activity |  |  |  | done (Adobe Service: XDE 5.0 AdobeService.bcd command name and texts; questions in the order of 610E00220 chapter 2) |
 | Show Connection Statistics | yes |  |  | done |
@@ -488,7 +488,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 
 ### Missing commands by service
 
-- Test (diagnostics): none left. Echo, List Servers, Floppy (the inserted image), CIU and Terminal were added; Dialer and RS232C answer that the hardware is absent. Terminal is Drongo's addition: Services 11.2 registers seven diagnostics commands and Test, and no Terminal.
+- Test (diagnostics): none left. Echo, List Servers, CIU and Terminal were added; Floppy has no drive to test; Dialer and RS232C answer that the hardware is absent. Terminal is Drongo's addition: Services 11.2 registers seven diagnostics commands and Test, and no Terminal.
 - Clearinghouse: none left. Deactivate is the Services 10 booklet's name for Deactivate Service (done).
 - File Service: none left (List Contents is a Remote Batch Service command).
 - Mail Service: none left (the X.400 Mail Gateway commands of Services 11 are listed below).
@@ -746,7 +746,7 @@ Font lookup, read from SDS 14's Interpress decomposer (the GVX 2.1 CD's `gvxwork
 - The Xerox print fonts keep characterMasks and characterMetrics as property vectors of code and value (`Xerox.XC1-3-3.Modern`: 783 characters, codes 41B to 176772B); Drongo read them only as vectors indexed by code, so an installed Xerox font drew nothing or the wrong characters. It now reads both forms (test).
 - The CD names its font files three ways: `Xerox.XC1-3-3.Modern-Bold-Italic` (the standard sets), `Xerox.XC1-3-3.Optima.Bold.Italic` (the licensed sets: Optima, Times, Helvetica, Univers, Quartz, Classic Thin, the Printwheel and Terminal faces) and `Xerox.XC2.LT-Univers-55`; a master asks for `xerox/xc1-1-1/optima-bold`. Drongo kept the second form as `xerox/xc1-3-3/optima/bold`, which no name matched, so every licensed face printed with a built-in face. A font is now known by its name with the face's parts joined by hyphens (test over all three forms).
 - An installed font that Drongo cannot draw is passed over for the next font in the order above, and the job warning says "installed as ..., which Drongo cannot draw yet" (test). Drongo's choice: SDS's own creators would draw it.
-- 47 of the CD's 85 Interpress font masters (the PostScript-compatible and other licensed faces) hold their characterMasks as one encrypted sequence of type 14 beginning "Xerox/LCE", which a Xerox printer decrypts with a key Drongo does not have. Drongo names that ("a licensed font with encrypted character masks") instead of failing short of a value, installs such a file as a font from a floppy, and prints with the next font or a built-in face, with the warning above.
+- 47 of the CD's 85 Interpress font masters (the PostScript-compatible and other licensed faces) hold their characterMasks as one encrypted sequence of type 14 beginning "Xerox/LCE", which a Xerox printer decrypts with a key Drongo does not have. Drongo names that ("a licensed font with encrypted character masks") instead of failing short of a value, installs such a file as a font, and prints with the next font or a built-in face, with the warning above.
 - Printer fonts: besides Interpress masters (NS file type 4499), SDS 14's Print Service installs printer fonts of types 4298 and 4500 (`FontController.KnownFontFileType` in GVDS: Print Service, carved from the GVX 2.1 CD). On the CD these are the licensed faces (Optima, Times, Helvetica, Univers, Quartz), Classic Thin, the XC1-1-1 Printwheel and Terminal faces, and the Arabic, Hebrew, Chinese and Japanese sets: 81 files of character bitmaps at 300 dpi, the licensed faces in ten sizes from 6 to 24 points, the Printwheel faces in one. Drongo installed them but drew none, so every licensed face printed with another font. It now draws them (`interpress/printer_font.rs`, which sets out the layout): a character prints with the bitmap of the size nearest the one shown, scaled to it, and moves by that size's escapement (tests). The layout was read from the files themselves, not from Xerox code: the code in SDS 14 that images these files was not found in the carved Print Service or Imaging Basics (whose font creators read Interpress masters, `.cd` files and CFontSolution's `.fis`/`.icf` outlines). Checked: all 81 files on the CD read, 255,910 bitmaps across their sizes, and Optima printed from the CD file at 10 and 24 points matched its design by eye (not a test: the CD fonts are licensed, so the tests build a small font of the same layout). Drongo's choices: the nearest size, scaled, where a 300 dpi printer would have only its sizes; a file copied from the CD with its PC File Access wrapping is read inside it. Not done: the `+Arabic`, `+Hebrew`, `+Chinese` and `+Japanese` sets are installed under their own names and not joined to the face they extend.
 
 Color, read from the Interpress 3.0 standard (XNSS 048601: FINDCOLOR, FINDCOLOROPERATOR, FINDCOLORMODELOPERATOR, MAKESAMPLEDCOLOR), the Cedar 10 Imager on the PARC archive (`ImagerColorImpl`: the Xerox Color Encoding Standard models; `ImagerHighlightContextImpl`: how a color prints on the Xerox 4850 highlight printer, "Siena"), GlobalView's Remote Printing and Printer Registration Tool (GVX 1.0 and 2.1 CDs), and the ViewPoint 3.1 Upgrade Summary:

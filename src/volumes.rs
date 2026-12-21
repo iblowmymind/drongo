@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 
 mod backup;
 mod scavenge;
-pub use backup::{Increment, Medium, Params as BackupParams, Stopped};
+pub use backup::{archive_file, each as each_in_backup, manifest as backup_manifest, Destination, Existing, Increment, Manifest, Medium, Next, Params as BackupParams, Place, Progress, Restore, Stopped, Target, Verdict, MAX_CYCLE};
 mod usage;
 pub use scavenge::{read_log, Fault, Log, Problem, Report};
 pub use usage::{Desktop, OldVersion, Usage};
@@ -182,7 +182,9 @@ impl Volumes {
         if from != to && from.exists() {
             std::fs::rename(&from, &to)?;
         }
-        self.db.lock().execute("UPDATE volumes SET name = ?2 WHERE name = ?1", params![name, new_name])?;
+        let c = self.db.lock();
+        c.execute("UPDATE volumes SET name = ?2 WHERE name = ?1", params![name, new_name])?;
+        Volumes::rename_backups(&c, name, new_name)?;
         Ok(true)
     }
 

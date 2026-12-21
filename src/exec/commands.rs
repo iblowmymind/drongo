@@ -22,10 +22,8 @@ pub static ALL: &[Command] = &[
     cmd("Delete Management Token", Access::Enabled, always, delete_token),
     cmd("Delete Scavenger Log", Access::Enabled, always, delete_scavenger_log),
     cmd("Disable", Access::LoggedOn, is_enabled, disable),
-    cmd("Eject Floppy", Access::Enabled, always, eject_floppy),
     cmd("Enable", Access::LoggedOn, is_not_enabled, enable),
     cmd("Expunge Service", Access::Enabled, is_held, expunge_service),
-    cmd("Insert Floppy", Access::Enabled, always, insert_floppy),
     cmd("Install Service", Access::Enabled, always, install_service),
     cmd("List Executives", Access::Anyone, always, list_executives),
     cmd("List Files", Access::LoggedOn, always, list_files),
@@ -580,7 +578,7 @@ fn install_service(s: &mut Session) -> Outcome {
     }
     let v: Vec<Service> = Service::ALL.into_iter().filter(|x| !s.server.prefix.installed(*x)).collect();
     if v.is_empty() {
-        s.say("No services were found on this floppy.")?;
+        s.say("Every service is installed.")?;
         return Ok(());
     }
     for i in s.choose_many_as("Installation choices:", &names(&v))? {
@@ -800,7 +798,7 @@ fn delete_token(s: &mut Session) -> Outcome {
     Ok(())
 }
 
-// --- The working directory and the floppy drive ---
+// --- The working directory ---
 
 /// List Files: working-directory files matching a pattern, with dates.
 fn list_files(s: &mut Session) -> Outcome {
@@ -833,26 +831,3 @@ fn delete_files(s: &mut Session) -> Outcome {
     Ok(())
 }
 
-/// Insert Floppy (Drongo's): put a floppy image (ImageDisk or raw) in
-/// the server's floppy drive, for the floppy commands to read.
-fn insert_floppy(s: &mut Session) -> Outcome {
-    let path = s.ask("Floppy image file")?;
-    if path.is_empty() {
-        return Ok(());
-    }
-    let path = std::path::PathBuf::from(path);
-    match crate::floppy::Floppy::open(&path) {
-        Ok(f) => {
-            *s.server.floppy.lock().unwrap_or_else(|p| p.into_inner()) = Some(path);
-            s.say(&format!("Floppy disk \"{}\" inserted.", f.label))?;
-        }
-        Err(p) => s.say(p.message())?,
-    }
-    Ok(())
-}
-
-fn eject_floppy(s: &mut Session) -> Outcome {
-    let had = s.server.floppy.lock().unwrap_or_else(|p| p.into_inner()).take();
-    s.say(if had.is_some() { "Floppy disk ejected." } else { "No floppy disk in drive." })?;
-    Ok(())
-}

@@ -158,7 +158,7 @@ fn bisync_characters_from_a_line_are_framed_or_refused_never_a_panic() {
 }
 
 #[test]
-fn files_from_a_prefix_or_a_floppy_are_refused_or_read_never_a_panic() {
+fn files_from_a_prefix_are_refused_or_read_never_a_panic() {
     let mut random = Random(0x1357_9bdf_2468_ace0);
     for round in 0..600 {
         let len = random.next() as usize % 4000;
@@ -172,7 +172,6 @@ fn files_from_a_prefix_or_a_floppy_are_refused_or_read_never_a_panic() {
         b.splice(0..0, head.iter().copied());
         let _ = crate::print::interpress::parse(&b);
         let _ = crate::print::interpress::decode_string(&b);
-        let _ = crate::floppy::Floppy::parse(&b);
         let _ = crate::mail::format::Heading::decode(&b);
         let _ = crate::mail::format::note_text(&b);
         let _ = crate::mail::old::to_new(&b, "a:b:c", "1");

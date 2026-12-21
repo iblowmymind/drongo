@@ -36,6 +36,7 @@ kit-thousands-separator = ,
 ## A part of a page that is missing. $subject says which part, so each
 ## language can word the whole sentence; $scope is the access a token needs.
 kit-unavailable-scope = { $subject ->
+    [backups] Your token can't see backups. It needs { $scope } access.
     [circuits] Your token can't see circuits. It needs { $scope } access.
     [executive] Your token can't see the Executive. It needs { $scope } access.
     [executives] Your token can't see Executives. It needs { $scope } access.
@@ -54,6 +55,7 @@ kit-unavailable-scope = { $subject ->
    *[other] Your token can't see this. It needs { $scope } access.
 }
 kit-unavailable-old = { $subject ->
+    [backups] This server's Drongo is too old to show backups.
     [circuits] This server's Drongo is too old to show circuits.
     [executive] This server's Drongo is too old to show the Executive.
     [executives] This server's Drongo is too old to show Executives.
@@ -72,6 +74,7 @@ kit-unavailable-old = { $subject ->
    *[other] This server's Drongo is too old to show this.
 }
 kit-unavailable-none = { $subject ->
+    [backups] No backups reported yet.
     [circuits] No circuits reported yet.
     [executive] No Executive reported yet.
     [executives] No Executives reported yet.

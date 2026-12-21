@@ -452,6 +452,94 @@ pub struct BootFiles {
     pub profile: Vec<BootEntry>,
 }
 
+/// `fs.backup.list`.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+pub struct Backups {
+    pub jobs: Vec<BackupJob>,
+    /// Backups made, oldest first.
+    pub increments: Vec<BackupMade>,
+    pub running: Vec<BackupRun>,
+    /// The last restore, since the server started.
+    pub restored: Option<Restored>,
+}
+
+/// A backup schedule, or parameters kept for backups started by hand.
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+pub struct BackupJob {
+    pub volume: String,
+    /// Empty for the whole volume.
+    pub drawer: String,
+    /// The archive's path; none when it goes to a file drawer of another
+    /// volume (the Executive's Rigid disk).
+    pub path: Option<String>,
+    /// Where it goes, to be shown.
+    pub to: String,
+    /// Days within which every file goes again; 0: every time.
+    pub cycle: u32,
+    pub automatic: bool,
+    pub start: String,
+    pub stop: String,
+    pub hours: u32,
+    /// Why it could not start last time.
+    pub problem: Option<String>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+pub struct BackupMade {
+    pub id: i64,
+    pub volume: String,
+    pub drawer: String,
+    pub started: i64,
+    pub finished: Option<i64>,
+    pub complete: bool,
+    pub full: bool,
+    pub to: String,
+    /// Whether it is still where it was put.
+    pub here: bool,
+    pub files: u64,
+    pub bytes: u64,
+    pub problem: String,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum BackupKind {
+    Backup,
+    Restore,
+    Copy,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+pub struct BackupRun {
+    pub volume: String,
+    pub drawer: String,
+    pub kind: BackupKind,
+    pub files: u64,
+    pub bytes: u64,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+pub struct Restored {
+    pub volume: String,
+    pub finished: i64,
+    pub files: u64,
+    pub problem: Option<String>,
+}
+
+/// `fs.backup.inspect`: what a backup holds.
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+pub struct BackupContents {
+    pub volume: String,
+    pub started: i64,
+    pub full: bool,
+    pub files: u64,
+    pub drawers: Vec<String>,
+    /// Backups before it that are restored with it.
+    pub before: u64,
+    /// Those of them that are gone.
+    pub missing: Vec<String>,
+}
+
 /// A boot preset: the set of boot files a kind of machine needs.
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "camelCase")]

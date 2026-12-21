@@ -18,7 +18,6 @@ pub static COMMANDS: &[Command] = &[
     cmd("Dialer", Access::Enabled, dialer),
     cmd("CIU", Access::Enabled, ciu),
     cmd("Echo", Access::Enabled, echo),
-    cmd("Floppy", Access::Enabled, floppy),
     cmd("List Servers", Access::Enabled, list_servers),
     cmd("Terminal", Access::Enabled, terminal),
     cmd("RS232C", Access::Enabled, rs232c),
@@ -34,8 +33,6 @@ fn diagnostics(s: &Session) -> bool {
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Diagnostics {
     pub reset: Option<(EtherCount, i64)>,
-    /// What the last floppy test found (Display Summary Log).
-    pub floppy_log: Option<&'static str>,
 }
 
 fn test(s: &mut Session) -> Outcome {
@@ -352,35 +349,6 @@ fn echo(s: &mut Session) -> Outcome {
         }
     }
     s.term.put(&format!("\n{}", c.text("Final Results"))).map_err(Stop::from)
-}
-
-const FLOPPY_CHOICES: [&str; 5] = ["Clean Read/Write Heads", "Display Summary Log", "Exercise Floppy", "Format Diskette", "Standard Test"];
-
-/// Floppy: the drive is the image Insert Floppy put in.  Standard Test
-/// and Exercise Floppy read every sector of it; Clean Read/Write Heads
-/// and Format Diskette want a diagnostic diskette, which an image never
-/// is, so a user's floppy is never written.
-fn floppy(s: &mut Session) -> Outcome {
-    let items: Vec<String> = FLOPPY_CHOICES.iter().map(|c| (*c).to_string()).collect();
-    let Some(choice) = s.choose("Choose what to do next:", &items)? else { return s.say("Floppy Test cancelled.").map_err(Stop::from) };
-    let image = s.server.floppy.lock().unwrap_or_else(|p| p.into_inner()).clone();
-    let Some(path) = image else { return s.say("        The floppy is not ready.\n        Make it ready and try again.").map_err(Stop::from) };
-    let result = match choice {
-        0 | 3 => "        The floppy is not a diagnostic diskette.\n        Insert a diagnostic diskette and try again.".to_string(),
-        1 => s.diagnostics.and_then(|d| d.floppy_log).map_or_else(|| "        No error was found.".to_string(), |e| e.to_string()),
-        _ => {
-            let r = std::fs::read(&path).map_err(|e| e.to_string()).and_then(|b| crate::floppy::Floppy::parse(&b).map(drop).map_err(|p| p.message().to_string()));
-            let line = match r {
-                Ok(()) => "        No error was found.",
-                Err(_) => "        An error was found.",
-            };
-            if let Some(d) = s.diagnostics.as_mut() {
-                d.floppy_log = Some(line);
-            }
-            line.to_string()
-        }
-    };
-    s.say(&result).map_err(Stop::from)
 }
 
 /// CIU: wait for an 873 Communication Interface Unit's boot request.

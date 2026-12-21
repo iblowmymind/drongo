@@ -1003,6 +1003,7 @@ pub fn csv(headers: &[&str], rows: &[Vec<String>]) -> String {
 /// offer, for `unavailable`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Subject {
+    Backups,
     Circuits,
     Executive,
     Executives,
@@ -1025,6 +1026,7 @@ impl Subject {
     /// sentence for each.
     fn key(self) -> &'static str {
         match self {
+            Subject::Backups => "backups",
             Subject::Circuits => "circuits",
             Subject::Executive => "executive",
             Subject::Executives => "executives",

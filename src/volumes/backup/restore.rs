@@ -1,0 +1,280 @@
+//! Putting files back from backups: each file into its file drawer and
+//! folder, made again if they are gone, with its Filing attributes.
+
+use super::super::Volumes;
+use super::store::{self, each, Entry, Manifest, Next, Place};
+use super::{Progress, Stopped};
+use crate::store::Share;
+use crate::xns::filing::tree::{format_sidecar, host_name, parse_sidecar, unescape, FileId, Meta, Node, Tree, DRAWER_SELF, SIDECAR};
+use std::collections::{HashMap, HashSet};
+use std::path::{Path, PathBuf};
+
+/// What becomes of a file that is on the volume and in the backup.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Existing {
+    /// The later of the two stays.
+    KeepNewer,
+    /// The backup's takes its place.
+    Overwrite,
+    /// Both stay, the backup's as the newest version, unless they are the
+    /// same.
+    NewVersion,
+}
+
+/// The answer to whether to restore a file.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Verdict {
+    Restore,
+    Skip,
+    Stop,
+}
+
+/// A container as typed (`Drawer/Folder/File`, a `'` before a character
+/// that would mean something else) as the host names of its parts; empty
+/// for everything.
+pub fn wanted(container: &str) -> Vec<String> {
+    let mut parts = vec![String::new()];
+    let mut chars = container.trim().chars();
+    while let Some(c) = chars.next() {
+        match (c, parts.last_mut()) {
+            ('/', _) => parts.push(String::new()),
+            ('\'', Some(p)) => p.extend(chars.next()),
+            (c, Some(p)) => p.push(c),
+            (_, None) => {}
+        }
+    }
+    parts.iter().map(|p| p.strip_suffix("!1").unwrap_or(p)).filter(|p| !p.is_empty()).map(|p| host_name(p.as_bytes())).collect()
+}
+
+/// Whether `path` is `container` or in it.
+pub fn inside(path: &[String], container: &[String]) -> bool {
+    path.len() >= container.len() && path.iter().zip(container).all(|(a, b)| a.eq_ignore_ascii_case(b))
+}
+
+/// A restore onto a volume, from one backup or several, newest first.
+pub struct Restore<'a> {
+    volumes: &'a Volumes,
+    volume: &'a str,
+    container: Vec<String>,
+    existing: Existing,
+    pub files: u64,
+    /// Files seen already, in a later backup.
+    seen: HashSet<String>,
+    /// Whether a backup has been gone through: directories nothing is in
+    /// come from the latest only.
+    later: bool,
+    /// The directories' attributes, as the backups have them.
+    dirs: HashMap<String, Meta>,
+    /// Where directories known to exist are.
+    places: HashMap<String, PathBuf>,
+    /// Attributes to be written into one directory.
+    pending: Option<(PathBuf, Vec<(String, Meta)>)>,
+    /// The file IDs in use on the volume.
+    ids: HashSet<FileId>,
+}
+
+impl<'a> Restore<'a> {
+    /// Restore what is in `container` (everything if empty) onto `volume`.
+    pub fn new(volumes: &'a Volumes, volume: &'a str, container: &str, existing: Existing) -> Restore<'a> {
+        let mut ids = HashSet::new();
+        for d in volumes.drawers(volume).unwrap_or_default() {
+            ids_under(&volumes.drawer_dir(volume, &d.name), 0, &mut ids);
+        }
+        Restore {
+            volumes,
+            volume,
+            container: wanted(container),
+            existing,
+            files: 0,
+            seen: HashSet::new(),
+            later: false,
+            dirs: HashMap::new(),
+            places: HashMap::new(),
+            pending: None,
+            ids,
+        }
+    }
+
+    /// Restore from one backup.  `ask` is told of each file about to be
+    /// restored, by its name as the Services show it, and decides.  True
+    /// unless it said to stop.
+    pub fn from(&mut self, place: &Place, progress: &Progress, ask: &mut dyn FnMut(&str) -> Verdict) -> Result<bool, Stopped> {
+        let manifest = store::manifest(place)?;
+        let mut go = true;
+        let r: Result<(), Stopped> = each(place, &mut |e| {
+            progress.check()?;
+            let next = self.entry(manifest.as_ref(), e, progress, ask)?;
+            go = next == Next::Go;
+            Ok(next)
+        });
+        let written = self.write_attributes();
+        self.later = true;
+        self.dirs.clear();
+        r?;
+        written?;
+        Ok(go)
+    }
+
+    fn entry(&mut self, m: Option<&Manifest>, e: Entry, progress: &Progress, ask: &mut dyn FnMut(&str) -> Verdict) -> Result<Next, Stopped> {
+        let key = e.path.join("/");
+        let wanted = inside(&e.path, &self.container);
+        if e.is_dir {
+            let own = if e.path.len() == 1 { e.own_attributes().and_then(|s| s.get(DRAWER_SELF)).cloned() } else { e.meta.clone() };
+            if let Some(own) = own {
+                self.dirs.insert(key, own);
+            }
+            if wanted && !self.later {
+                self.directory(m, &e.path)?;
+            }
+            return Ok(Next::Go);
+        }
+        if !wanted || !self.seen.insert(key.clone()) {
+            return Ok(Next::Go);
+        }
+        let failed = |x: std::io::Error| Stopped::Failed(format!("{key}: {x}"));
+        let Some((host, dir)) = e.path.split_last().filter(|(_, d)| !d.is_empty()) else { return Ok(Next::Go) };
+        // Where it goes is only looked at: nothing is made for a file that
+        // is then skipped.
+        let target = self.look(m, dir).map(|d| d.join(host)).filter(|p| p.exists());
+        let now = target.as_deref().map(|p| {
+            let md = std::fs::metadata(p);
+            (md.as_ref().map_or(0, std::fs::Metadata::len), md.and_then(|m| m.modified()).ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map_or(0, |d| d.as_secs() as i64))
+        });
+        let skip = now.is_some_and(|(size, modified)| match self.existing {
+            Existing::KeepNewer => modified >= e.modified,
+            Existing::Overwrite => false,
+            Existing::NewVersion => (size, modified) == (e.size, e.modified),
+        });
+        if skip {
+            return Ok(Next::Go);
+        }
+        match ask(&e.shown()) {
+            Verdict::Restore => {}
+            Verdict::Skip => return Ok(Next::Go),
+            Verdict::Stop => return Ok(Next::Enough),
+        }
+        let parent = self.directory(m, dir)?;
+        let mut meta = e.meta.clone().unwrap_or_default();
+        let mut host = host.clone();
+        if target.is_none() {
+            // Its file ID may have gone to the file's new place.
+            meta.id = meta.id.filter(|id| self.ids.insert(*id));
+        } else if self.existing == Existing::NewVersion {
+            self.write_attributes()?;
+            let name = meta.name.clone().unwrap_or_else(|| host.as_bytes().to_vec());
+            let (tree, node) = self.tree(dir, &parent);
+            let version = tree.children(&node).iter().filter(|c| c.name().eq_ignore_ascii_case(&name)).map(crate::xns::filing::tree::Child::version).max().unwrap_or(0).saturating_add(1);
+            host = tree.new_host_name(&node, &name, version).ok_or_else(|| Stopped::Failed(format!("{key}: there are too many versions of it")))?;
+            meta = Meta { id: None, version: Some(version), name: Some(name), ..meta };
+        } else {
+            let old = std::fs::read_to_string(parent.join(SIDECAR)).map(|t| parse_sidecar(&t)).unwrap_or_default().remove(&host);
+            meta.id = old.and_then(|m| m.id).or(meta.id);
+        }
+        store::put_file(&parent.join(&host), e.data, e.modified).map_err(failed)?;
+        self.files += 1;
+        progress.add(e.size);
+        self.attributes(&parent, host, meta)?;
+        Ok(Next::Go)
+    }
+
+    /// A tree of the one directory `parent`, for its children's names.
+    fn tree(&self, dir: &[String], parent: &Path) -> (Tree, Node) {
+        let share = Share { server: self.volume.to_string(), volume: dir.join("/"), dir: parent.to_path_buf() };
+        (Tree { volumes: vec![self.volume.to_string()], policy: vec![None], shares: vec![share] }, Node::In { share: 0, rel: PathBuf::new() })
+    }
+
+    /// The drawer whose folder in a backup is `folder`, by name.
+    fn drawer_name(&self, m: Option<&Manifest>, folder: &str) -> String {
+        m.and_then(|m| m.drawer(folder)).map(|d| d.name.clone()).unwrap_or_else(|| unescape(folder).map_or_else(|| folder.to_string(), |b| String::from_utf8_lossy(&b).into_owned()))
+    }
+
+    /// Where a directory of a backup is on the volume, if it is there.
+    fn look(&self, m: Option<&Manifest>, path: &[String]) -> Option<PathBuf> {
+        if let Some(p) = self.places.get(&path.join("/")) {
+            return Some(p.clone());
+        }
+        let (folder, below) = path.split_first()?;
+        let d = self.volumes.drawer(self.volume, &self.drawer_name(m, folder)).ok()??;
+        Some(below.iter().fold(self.volumes.drawer_dir(self.volume, &d.name), |p, s| p.join(s)))
+    }
+
+    /// Where a directory of a backup is on the volume, the drawer and
+    /// folders that are gone made again.
+    fn directory(&mut self, m: Option<&Manifest>, path: &[String]) -> Result<PathBuf, Stopped> {
+        let key = path.join("/");
+        if let Some(p) = self.places.get(&key) {
+            return Ok(p.clone());
+        }
+        let Some((last, above)) = path.split_last() else { return Err(Stopped::Failed("a file outside every file drawer".into())) };
+        let place = if above.is_empty() {
+            let name = self.drawer_name(m, last);
+            if self.volumes.drawer(self.volume, &name)?.is_none() {
+                let was = m.and_then(|m| m.drawer(last));
+                if !self.volumes.add_drawer(self.volume, &name, was.map_or("", |d| d.owner.as_str()), was.map_or(0, |d| d.page_limit))? {
+                    return Err(Stopped::Failed(format!("file drawer {name} cannot be added")));
+                }
+                for (member, rights) in was.into_iter().flat_map(|d| &d.access) {
+                    self.volumes.set_access(self.volume, &name, member, *rights)?;
+                }
+                let dir = self.volumes.drawer_dir(self.volume, &name);
+                if let Some(own) = self.dirs.get(&key).cloned() {
+                    self.attributes(&dir, DRAWER_SELF.to_string(), own)?;
+                }
+            }
+            self.volumes.drawer_dir(self.volume, &name)
+        } else {
+            let parent = self.directory(m, above)?;
+            let p = parent.join(last);
+            if !p.is_dir() {
+                std::fs::create_dir(&p).map_err(|e| Stopped::Failed(format!("{key}: {e}")))?;
+                if let Some(mut own) = self.dirs.get(&key).cloned() {
+                    own.id = own.id.filter(|id| self.ids.insert(*id));
+                    self.attributes(&parent, last.clone(), own)?;
+                }
+            }
+            p
+        };
+        self.places.insert(key, place.clone());
+        Ok(place)
+    }
+
+    /// Keep the attributes of `host` in `dir` until files of another
+    /// directory follow.
+    fn attributes(&mut self, dir: &Path, host: String, meta: Meta) -> Result<(), Stopped> {
+        if self.pending.as_ref().is_some_and(|(d, _)| d != dir) {
+            self.write_attributes()?;
+        }
+        if meta != Meta::default() {
+            self.pending.get_or_insert_with(|| (dir.to_path_buf(), Vec::new())).1.push((host, meta));
+        }
+        Ok(())
+    }
+
+    fn write_attributes(&mut self) -> Result<(), Stopped> {
+        let Some((dir, metas)) = self.pending.take() else { return Ok(()) };
+        let file = dir.join(SIDECAR);
+        let mut s = match std::fs::read(&file) {
+            Ok(b) => parse_sidecar(&String::from_utf8_lossy(&b)),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Default::default(),
+            Err(e) => return Err(e.into()),
+        };
+        s.extend(metas);
+        crate::fs::write_atomic(&file, format_sidecar(&s).as_bytes())?;
+        Ok(())
+    }
+}
+
+/// The file IDs the attributes files under `dir` give.
+fn ids_under(dir: &Path, depth: usize, out: &mut HashSet<FileId>) {
+    if let Ok(b) = std::fs::read(dir.join(SIDECAR)) {
+        out.extend(parse_sidecar(&String::from_utf8_lossy(&b)).values().filter_map(|m| m.id));
+    }
+    if depth >= 64 {
+        return;
+    }
+    for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+        if e.file_type().is_ok_and(|t| t.is_dir()) {
+            ids_under(&e.path(), depth + 1, out);
+        }
+    }
+}

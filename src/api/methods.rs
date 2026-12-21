@@ -11,6 +11,7 @@ use serde_json::{json, Map, Value};
 use std::sync::Arc;
 
 mod adobe;
+mod backups;
 mod cms;
 mod files;
 mod gws;
@@ -176,6 +177,15 @@ pub static METHODS: &[Method] = &[
     m("fs.file.delete", Scope::Admin, "Delete a file, or a folder and everything in it {volume, path}.", files::fs_file_delete),
     m("fs.file.move", Scope::Admin, "Move a file or folder to another folder or drawer {volume, path, toVolume?, toPath} -> {name, version}.", files::fs_file_move),
     m("fs.folder.add", Scope::Admin, "Make a folder in a drawer or folder {volume, path, name}.", files::fs_folder_add),
+    m("fs.backup.list", Scope::Read, "The File Service's backup schedules, backups made, what is running and how the last restore went.", backups::fs_backup_list),
+    m("fs.backup.start", Scope::Admin, "Back up a volume, or one file drawer, to an archive on the server {volume, drawer?, path (.tar.gz; {date} is the day), full}; without full, only what changed.", backups::fs_backup_start),
+    m("fs.backup.stop", Scope::Admin, "Stop the backup or restore of a volume {volume}.", backups::fs_backup_stop),
+    m("fs.backup.schedule.set", Scope::Admin, "Back a volume or file drawer up on a schedule {volume, drawer?, path, cycle (days in which every file goes again; 0: every time), hours, start?, stop?, automatic?}, or change what is given of one.", backups::fs_backup_schedule_set),
+    m("fs.backup.schedule.delete", Scope::Admin, "Delete a backup schedule {volume, drawer?}.", backups::fs_backup_schedule_delete),
+    m("fs.backup.schedule.run", Scope::Admin, "Run a scheduled backup now {volume, drawer?}.", backups::fs_backup_schedule_run),
+    m("fs.backup.increment.delete", Scope::Admin, "Delete a backup and its archive {id}.", backups::fs_backup_increment_delete),
+    m("fs.backup.inspect", Scope::Read, "What a backup holds {path | id}, how many backups before it are restored with it, and which of those are missing.", backups::fs_backup_inspect),
+    m("fs.restore", Scope::Admin, "Restore a backup onto a volume {path | id, volume, container? (drawer/folder/file), existing: newer | overwrite | version}.", backups::fs_restore),
     m("print.printers", Scope::Read, "Printers, their queues and paper.", print_printers),
     m("print.jobs", Scope::Read, "A printer's documents {printer, done?}.", print_jobs),
     m("print.cancel", Scope::Operate, "Cancel a document {id}.", print_cancel),

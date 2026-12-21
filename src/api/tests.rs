@@ -981,3 +981,71 @@ fn adobe_systems_are_listed_changed_registered_queued_for_update_and_destroyed_o
     done(call(&s, &admin, "adobe.system.destroy", json!({"name": name})));
     assert!(s.adobe.systems().is_empty());
 }
+
+#[test]
+fn a_volume_is_backed_up_to_archives_on_the_server_and_restored_through_the_api() {
+    use super::methods::base64;
+    let s = server("backups");
+    let admin = token(&s, "Admin", Scope::Admin);
+    let reader = token(&s, "Reader", Scope::Read);
+    let ok = |r: Value| {
+        assert!(r.get("error").is_none(), "{r}");
+        r["result"].clone()
+    };
+    let refusal = |r: Value| r["error"]["message"].as_str().unwrap_or_default().to_string();
+    let to = std::env::temp_dir().join(format!("drongo-api-archives-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&to);
+    std::fs::create_dir_all(&to).unwrap();
+    let at = |n: &str| to.join(n).to_string_lossy().into_owned();
+    let settled = || {
+        for _ in 0..1000 {
+            let l = ok(call(&s, &reader, "fs.backup.list", Value::Null));
+            if l["running"].as_array().unwrap().is_empty() {
+                return l;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        panic!("it did not end")
+    };
+    let put = |name: &str| ok(call(&s, &admin, "fs.file.put", json!({"volume": "Vol", "path": "Ada", "name": name, "data": base64(name.as_bytes()), "type": 2})));
+    ok(call(&s, &admin, "fs.volume.create", json!({"name": "Vol"})));
+    ok(call(&s, &admin, "fs.volume.state", json!({"name": "Vol", "state": "online"})));
+    ok(call(&s, &admin, "fs.drawer.add", json!({"volume": "Vol", "name": "Ada", "owner": "Ada"})));
+    put("Notes");
+
+    assert!(refusal(call(&s, &admin, "fs.backup.start", json!({"volume": "Vol", "path": "vol.tar.gz", "full": true}))).contains("whole path"));
+    assert!(call(&s, &reader, "fs.backup.start", json!({"volume": "Vol", "path": at("1.tar.gz"), "full": true}))["error"]["code"] == methods::FORBIDDEN);
+    ok(call(&s, &admin, "fs.backup.start", json!({"volume": "Vol", "path": at("1.tar.gz"), "full": true})));
+    settled();
+    put("Mill");
+    ok(call(&s, &admin, "fs.backup.start", json!({"volume": "Vol", "path": at("2.tar.gz"), "full": false})));
+    let l = settled();
+    assert_eq!((&l["increments"][0]["full"], &l["increments"][1]["full"], &l["increments"][1]["complete"]), (&json!(true), &json!(false), &json!(true)), "{l}");
+
+    // The later one brings the one it builds on with it.
+    let seen = ok(call(&s, &reader, "fs.backup.inspect", json!({"path": at("2.tar.gz")})));
+    assert_eq!((&seen["drawers"], &seen["before"], &seen["missing"]), (&json!(["Ada", "Desktops"]), &json!(1), &json!([])), "{seen}");
+    ok(call(&s, &admin, "fs.drawer.delete", json!({"volume": "Vol", "name": "Ada"})));
+    ok(call(&s, &admin, "fs.restore", json!({"path": at("2.tar.gz"), "volume": "Vol", "existing": "newer"})));
+    let l = settled();
+    assert_eq!((&l["restored"]["files"], &l["restored"]["problem"]), (&json!(2), &Value::Null), "{l}");
+    let got = ok(call(&s, &reader, "fs.file.get", json!({"volume": "Vol", "path": "Ada/Notes"})));
+    assert_eq!(got["data"], base64(b"Notes"));
+    assert!(refusal(call(&s, &admin, "fs.restore", json!({"path": at("none.tar.gz"), "volume": "Vol", "existing": "newer"}))).contains("no backup"));
+
+    let set = |v: Value| call(&s, &admin, "fs.backup.schedule.set", v);
+    assert!(refusal(set(json!({"volume": "Vol", "drawer": "Ada", "path": at("a-{date}.tar.gz"), "hours": 24}))).contains("cycle"));
+    ok(set(json!({"volume": "Vol", "drawer": "Ada", "path": at("a-{date}.tar.gz"), "cycle": 7, "hours": 24, "start": "2:00", "automatic": false})));
+    assert!(refusal(set(json!({"volume": "Vol", "drawer": "Ada", "start": "25:00"}))).contains("hh:mm"));
+    let job = settled()["jobs"][0].clone();
+    assert_eq!((&job["drawer"], &job["start"], &job["automatic"]), (&json!("Ada"), &json!("2:00"), &json!(false)), "{job}");
+    ok(call(&s, &admin, "fs.backup.schedule.run", json!({"volume": "Vol", "drawer": "Ada"})));
+    let l = settled();
+    let last = &l["increments"][2];
+    assert!(last["drawer"] == "Ada" && last["complete"] == true && !last["to"].as_str().unwrap().contains("{date}"), "{l}");
+    ok(call(&s, &admin, "fs.backup.increment.delete", json!({"id": last["id"]})));
+    assert!(!std::path::Path::new(last["to"].as_str().unwrap()).exists());
+    ok(call(&s, &admin, "fs.backup.schedule.delete", json!({"volume": "Vol", "drawer": "Ada"})));
+    assert!(refusal(call(&s, &admin, "fs.backup.stop", json!({"volume": "Vol"}))).contains("not running"));
+    let _ = std::fs::remove_dir_all(&to);
+}

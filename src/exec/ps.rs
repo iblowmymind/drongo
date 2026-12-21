@@ -27,7 +27,6 @@ pub static COMMANDS: &[Command] = &[
     started_cmd("Delete Target Print Service", Access::Enabled, delete_target),
     cmd("Delete Test Pattern", Access::Enabled, delete_test_pattern),
     cmd("Install Font", Access::Enabled, install_font),
-    cmd("Install From Floppy", Access::Enabled, install_from_floppy),
     cmd("Install Test Pattern", Access::Enabled, install_test_pattern),
     cmd("List Documents", Access::Anyone, list_documents),
     cmd("List Fonts", Access::Anyone, list_fonts),
@@ -433,42 +432,6 @@ fn store_test_pattern(s: &mut Session, p: &Printer, name: &str, data: &[u8]) -> 
         Ok(()) => s.say(&format!("Installed {name}, {} disk pages.", (data.len() as u64).div_ceil(512))).map_err(Stop::from),
         Err(e) => s.say(&format!("Problem: {e}")).map_err(Stop::from),
     }
-}
-
-/// Install fonts and test patterns from the floppy in the drive: each
-/// file that is an Interpress font goes to the fonts, each other
-/// Interpress master to the test patterns.  Printing must be stopped.
-fn install_from_floppy(s: &mut Session) -> Outcome {
-    let Some(p) = select_printer(s)? else { return Ok(()) };
-    if p.printing == Switch::Started {
-        return s.say("Printing must be stopped first (Stop Printing).").map_err(Stop::from);
-    }
-    let Some(f) = super::bs::floppy(s)? else { return Ok(()) };
-    s.say(&format!("Floppy: {}", f.label))?;
-    let (mut fonts, mut patterns) = (0, 0);
-    for file in &f.files {
-        let Ok(data) = f.read(file) else {
-            s.say(&format!("{}: cannot be read.", file.name))?;
-            continue;
-        };
-        if crate::print::interpress::header(&data).is_none() {
-            continue;
-        }
-        if matches!(crate::print::interpress::font_vector(&data), Ok(_) | Err(crate::print::interpress::Error::Encrypted)) && data.len() <= crate::print::interpress::font::MAX_FONT_BYTES {
-            let dir = s.server.spool.fonts_dir(&p.name);
-            let name = crate::xns::filing::tree::host_name(file.name.as_bytes());
-            let name = if name.ends_with(".ip") { name } else { format!("{name}.ip") };
-            if std::fs::create_dir_all(&dir).and_then(|()| crate::fs::write_atomic(&dir.join(&name), &data)).is_ok() {
-                s.say(&format!("Installing font {} ... done", file.name))?;
-                fonts += 1;
-            }
-        } else {
-            let name = file.name.trim_end_matches(".ip").replace(['/', '\\'], "-");
-            store_test_pattern(s, &p, &name, &data)?;
-            patterns += 1;
-        }
-    }
-    s.say(&format!("{fonts} font(s) and {patterns} test pattern(s) installed.")).map_err(Stop::from)
 }
 
 fn reset_statistics(s: &mut Session) -> Outcome {

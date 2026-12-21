@@ -2,7 +2,7 @@
 //! owner, size, limit and access list.
 
 use super::super::kit::{self, Here, Sort};
-use super::browse;
+use super::{backup, browse};
 use super::super::{style, widgets};
 use crate::fleet::Allowed;
 use crate::model::{Drawer, Rights, Volume, VolumeState};
@@ -64,6 +64,7 @@ pub struct State {
     details: f32,
     tab: Tab,
     browse: browse::State,
+    backup: backup::State,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -71,6 +72,7 @@ enum Tab {
     #[default]
     Drawers,
     Browse,
+    Backup,
 }
 
 pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
@@ -99,18 +101,23 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         dialogs(ui.ctx(), here, st);
         return;
     }
-    let (drawers_tab, browse_tab) = (t!("files-tab-drawers"), t!("files-tab-browse"));
-    kit::tabs(ui, &[(Tab::Drawers, drawers_tab.as_str()), (Tab::Browse, browse_tab.as_str())], &mut st.tab);
+    let (drawers_tab, browse_tab, backup_tab) = (t!("files-tab-drawers"), t!("files-tab-browse"), t!("files-tab-backup"));
+    kit::tabs(ui, &[(Tab::Drawers, drawers_tab.as_str()), (Tab::Browse, browse_tab.as_str()), (Tab::Backup, backup_tab.as_str())], &mut st.tab);
     ui.add_space(4.);
-    if st.tab == Tab::Browse {
-        browse::show(ui, here, &mut st.browse, &volumes);
-        dialogs(ui.ctx(), here, st);
-        return;
+    match st.tab {
+        Tab::Drawers => drawers(ui, here, st, &volumes),
+        Tab::Browse => browse::show(ui, here, &mut st.browse, &volumes),
+        Tab::Backup => backup::show(ui, here, &mut st.backup, &volumes),
     }
-    figures(ui, &volumes);
+    dialogs(ui.ctx(), here, st);
+}
+
+/// The Volumes and Drawers tab.
+fn drawers(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[Volume]) {
+    figures(ui, volumes);
     let current = volumes.iter().find(|v| Some(&v.name) == st.volume.as_ref()).cloned();
     kit::split(ui, 0.26, |ui, side| match (side, &current) {
-        (kit::Side::Left, _) => volumes_card(ui, here, st, &volumes, current.as_ref()),
+        (kit::Side::Left, _) => volumes_card(ui, here, st, volumes, current.as_ref()),
         (kit::Side::Right, Some(v)) => {
             if let Some(name) = st.renamed.take_if(|n| v.drawers.iter().any(|d| d.name == *n)) {
                 st.drawer = Some(name);
@@ -125,7 +132,6 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         }
         (kit::Side::Right, None) => {}
     });
-    dialogs(ui.ctx(), here, st);
 }
 
 fn figures(ui: &mut egui::Ui, volumes: &[Volume]) {

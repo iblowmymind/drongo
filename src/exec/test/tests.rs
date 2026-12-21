@@ -135,20 +135,6 @@ fn an_echo_from_a_remote_source_is_not_started_here() {
 }
 
 #[test]
-fn the_floppy_test_reads_the_inserted_image_and_never_formats_it() {
-    let srv = server("floppy");
-    let out = session(&srv, "test\rfloppy\r5\r");
-    assert!(out.contains("        The floppy is not ready.\n        Make it ready and try again."), "{out}");
-    let img = std::env::temp_dir().join(format!("drongo-test-floppy-{}.img", std::process::id()));
-    std::fs::write(&img, vec![0u8; 1024]).unwrap();
-    *srv.floppy.lock().unwrap() = Some(img.clone());
-    let out = session(&srv, "test\rfloppy\r4\rfloppy\r5\rfloppy\r2\r");
-    assert!(out.contains("        The floppy is not a diagnostic diskette.\n        Insert a diagnostic diskette and try again."), "{out}");
-    assert!(out.contains("        An error was found.\n"), "a blank image is no Pilot floppy: {out}");
-    assert_eq!(std::fs::read(&img).unwrap(), vec![0u8; 1024], "the image is untouched");
-}
-
-#[test]
 fn list_servers_in_test_gives_each_address_in_decimal_octal_and_hexadecimal() {
     let srv = server("list-servers");
     let out = session(&srv, "test\rlist servers\r\r");

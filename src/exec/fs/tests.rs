@@ -144,32 +144,50 @@ fn backed_up(srv: &Arc<Server>) {
 #[test]
 fn a_volume_is_backed_up_in_increments_to_a_backup_volume_and_restored_from_them() {
     let srv = server("backup");
+    let v = "Drongo:Drongo:Xerox";
     srv.fs.create("Spare:Drongo:Xerox").unwrap();
     srv.fs.add_drawer("Spare:Drongo:Xerox", "FSBackup", "", 0).unwrap();
-    srv.fs.add_drawer("Drongo:Drongo:Xerox", "Tom", "", 0).unwrap();
-    let tom = srv.fs.drawer_dir("Drongo:Drongo:Xerox", "Tom");
+    srv.fs.add_drawer(v, "Tom", "", 0).unwrap();
+    let tom = srv.fs.drawer_dir(v, "Tom");
     std::fs::write(tom.join("Fence"), b"whitewash").unwrap();
+    std::fs::File::options().write(true).open(tom.join("Fence")).unwrap().set_modified(std::time::UNIX_EPOCH).unwrap();
     let out = session(&srv, "file\rset backup parameters\r1\r2\rSpare\rFSBackup\r\r\r\r7\rn\rshow backup parameters\r1\r");
     assert!(out.contains("Backup medium: Rigid disk\nBackup volume group: Spare\nBackup file drawer: FSBackup\n"), "{out}");
-    let out = session(&srv, "file\rbackup file system\r1\ry\r");
-    assert!(out.contains("Backup of Drongo:Drongo:Xerox started."), "{out}");
-    backed_up(&srv);
-    let incs = srv.fs.increments("Drongo:Drongo:Xerox");
+    let out = session(&srv, "file\rbackup file system\r1\ry\rn\r");
+    assert!(out.contains("Backup will be started immediately.") && out.contains("FS: Backup is starting ...\nFS: Backup completed normally.\nFS: Source volume Drongo:Drongo:Xerox\n"), "{out}");
+    let incs = srv.fs.increments(v);
     assert_eq!(incs.len(), 1);
-    assert!(incs[0].complete && incs[0].files >= 1 && incs[0].backup_volume == "Spare:Drongo:Xerox", "{incs:?}");
-    // The next increment takes only what changed.
-    let _ = session(&srv, "file\rbackup file system\r1\ry\r");
+    assert!(incs[0].complete && incs[0].full && incs[0].files >= 1, "{incs:?}");
+    // The next increment, in the background, takes only what changed.
+    let _ = session(&srv, "file\rbackup file system\r1\ry\ry\r");
     backed_up(&srv);
-    assert_eq!(srv.fs.increments("Drongo:Drongo:Xerox")[1].files, 0);
-    let out = session(&srv, "file\rshow backup index\r1\r1\r\r");
-    assert!(out.contains("Increment 1  ") && out.contains("complete") && out.contains("Tom/Fence"), "{out}");
+    assert_eq!(srv.fs.increments(v)[1].files, 0);
+    let out = session(&srv, "file\rshow backup index\r1\r1\r1\r");
+    assert!(out.contains("This increment completed normally.") && out.contains("Tom!1\n  Fence!1"), "{out}");
     std::fs::remove_file(tom.join("Fence")).unwrap();
-    let out = session(&srv, "file\rrestore container\rTom\r1\ry\r");
-    assert!(out.contains("Tom/Fence restored.\n1 files restored.\nDone"), "{out}");
+    let out = session(&srv, "file\rrestore container\r1\rTom\ry\r\rn\rn\rn\r");
+    assert!(out.contains("Restore backup increments in reverse order.") && out.contains("Tom!1/Fence!1\n1 files restored.\nDone."), "{out}");
     assert_eq!(std::fs::read(tom.join("Fence")).unwrap(), b"whitewash");
-    // Floppies and a second run at once are refused.
-    let out = session(&srv, "file\rbackup file system\r1\rn\r1\r\r7\rcopy container\r");
-    assert!(out.matches("No floppy drive can be found.").count() == 2, "{out}");
+}
+
+#[test]
+fn a_container_is_copied_to_an_archive_file_and_restored_from_it() {
+    let srv = server("archive");
+    let v = "Drongo:Drongo:Xerox";
+    srv.fs.add_drawer(v, "Tom", "", 0).unwrap();
+    let tom = srv.fs.drawer_dir(v, "Tom");
+    std::fs::write(tom.join("Fence"), b"whitewash").unwrap();
+    let to = std::env::temp_dir().join(format!("drongo-container-{}.tar.gz", std::process::id()));
+    let _ = std::fs::remove_file(&to);
+    let out = session(&srv, &format!("file\rcopy container\rTom\rnowhere.zip\r{}\r", to.display()));
+    assert!(out.contains("Copy Container is starting...\nDone."), "{out}");
+    assert!(srv.fs.increments(v).is_empty(), "a copied container is no backup increment");
+    std::fs::remove_file(tom.join("Fence")).unwrap();
+    let out = session(&srv, &format!("file\rrestore container\rTom/Fence\rn\r\rn\rn\r1\r{}\r\r", to.display()));
+    assert!(out.contains("Please indicate the Backup source.") && out.contains("Tom!1/Fence!1\n"), "{out}");
+    assert_eq!(std::fs::read(tom.join("Fence")).unwrap(), b"whitewash");
+    assert!(session(&srv, "file\rstop backup\r").contains("Backup is not running."));
+    let _ = std::fs::remove_file(&to);
 }
 
 #[test]

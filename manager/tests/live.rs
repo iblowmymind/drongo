@@ -245,6 +245,34 @@ fn the_api_2_reads_parse_and_its_changes_take_the_managers_parameters() {
     let files = model::parse::<model::BootFiles>("boot.files", call(&mut c, "boot.files", json!({}))).unwrap();
     assert!(!files.profile.iter().any(|e| e.name == path));
 
+    // A backup to an archive here, what it holds, a schedule and a
+    // restore, as the Backup & Restore tab asks for them.
+    let backups = |c: &mut Client| loop {
+        let l = model::parse::<model::Backups>("fs.backup.list", call(c, "fs.backup.list", json!({}))).unwrap();
+        if l.running.is_empty() {
+            break l;
+        }
+        std::thread::sleep(Duration::from_millis(20));
+    };
+    let archive = std::env::temp_dir().join(format!("drongo-manager-backup-{}.tar.gz", std::process::id())).to_string_lossy().into_owned();
+    let _ = std::fs::remove_file(&archive);
+    call(&mut c, "fs.backup.start", json!({"volume": vol, "drawer": "Designs", "path": archive, "full": true}));
+    let made = backups(&mut c).increments.pop().unwrap();
+    assert!(made.complete && made.full && made.here && made.to == archive && made.drawer == "Designs", "{made:?}");
+    let held = model::parse::<model::BackupContents>("fs.backup.inspect", call(&mut c, "fs.backup.inspect", json!({"path": archive}))).unwrap();
+    assert_eq!((held.drawers.as_slice(), held.files, held.before), (&["Designs".to_string()][..], made.files, 0));
+    call(&mut c, "fs.file.delete", json!({"volume": vol, "path": "Designs/Test.boot"}));
+    call(&mut c, "fs.restore", json!({"path": archive, "volume": vol, "container": "Designs", "existing": "newer"}));
+    let l = backups(&mut c);
+    assert_eq!(l.restored.map(|r| (r.files, r.problem)), Some((1, None)));
+    call(&mut c, "fs.backup.schedule.set", json!({"volume": vol, "drawer": "", "path": archive, "hours": 24, "cycle": 7, "start": "2:00", "stop": ""}));
+    call(&mut c, "fs.backup.schedule.set", json!({"volume": vol, "drawer": "", "automatic": false}));
+    let job = backups(&mut c).jobs.pop().unwrap();
+    assert!(!job.automatic && job.path.as_ref() == Some(&archive) && job.start == "2:00", "{job:?}");
+    call(&mut c, "fs.backup.schedule.delete", json!({"volume": vol, "drawer": ""}));
+    call(&mut c, "fs.backup.increment.delete", json!({"id": made.id}));
+    assert!(!std::path::Path::new(&archive).exists());
+
     // A preset's files on the volume chosen, and the preset added.
     let presets = model::parse::<Vec<model::BootPreset>>("boot.presets", call(&mut c, "boot.presets", json!({}))).unwrap();
     let preset = json!({"id": presets.iter().find(|p| p.machine == "8010" && p.needs_volume).unwrap().id, "volume": vol});

@@ -127,7 +127,7 @@ fn a_question_mark_lists_the_verbs_then_puts_the_prompt_and_the_line_back() {
     // joined by commas; then the prompt again.
     let out = session(&srv, "?", false);
     assert!(out.starts_with(">?\n        Activate, Add, Change, "), "{out}");
-    assert!(out.contains(" Store, Test, Unload, Unregister, 850/860, Adobe, Boot,\n        Clearinghouse, Communications, External, File, Interactive,\n        Internetwork, ") && out.ends_with("Print, Pup, Remote, Server, Time\n>"), "{out}");
+    assert!(out.contains(" Store,\n        Test, Unload, Unregister, 850/860, Adobe, Boot, Clearinghouse,\n        Communications, External, File, Interactive, Internetwork, Librarian,\n        Mail, ") && out.ends_with("Print, Pup, Remote, Server, Time\n>"), "{out}");
     // After a letter, each verb's commands on a line: the first in full,
     // the rest by their objects; the line comes back to be finished.
     let out = session(&srv, "l?ist se\r", false);
@@ -343,7 +343,7 @@ fn at_the_interrupt_a_service_is_expunged_with_its_data_proceed_runs_the_rest_an
     assert!(!srv.held() && srv.state(Service::Print).is_none());
     // After Proceed there is no Expunge Service, and Print cannot be run.
     let out = session(&srv, "e?\x03run service\r", false);
-    assert!(out.contains("Eject Floppy\n        Enable\n") && !out.contains("Expunge"), "{out}");
+    assert!(out.contains("        Enable\n") && !out.contains("Expunge") && !out.contains("Floppy"), "{out}");
     assert!(!out.contains("Print Service"), "{out}");
     // NSExecEImpl entry 15: once a service has been run, nothing can be
     // installed.

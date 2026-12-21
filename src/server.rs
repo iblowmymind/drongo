@@ -6,6 +6,8 @@
 //! server starts.  Every change of what answers, or of the profile entries
 //! the services read, puts a fresh set of services on the network.
 
+pub mod file_backups;
+
 use crate::catalog::Service;
 use crate::chs::{Database, Name};
 use crate::exec::User;
@@ -170,10 +172,8 @@ pub struct Server {
     /// The server log's watchers on other machines, and its logs'
     /// logging (LogWatch).
     pub logwatch: Arc<crate::xns::logwatch::Watchers>,
-    /// The floppy image in the drive (Insert Floppy), if any.
-    pub floppy: Mutex<Option<std::path::PathBuf>>,
-    /// The File Service backups running, by volume: their stop flags.
-    backups: Mutex<std::collections::HashMap<String, Arc<AtomicBool>>>,
+    /// The File Service's backups and restores under way.
+    file_backups: file_backups::Backups,
     /// When the server started (Unix seconds).
     pub started: i64,
     state: Mutex<State>,
@@ -278,8 +278,7 @@ impl Server {
             ethernet: Arc::default(),
             client: Arc::default(),
             logwatch: Arc::default(),
-            floppy: Mutex::new(None),
-            backups: Mutex::default(),
+            file_backups: file_backups::Backups::default(),
             started: now_unix(),
             state: Mutex::new(State { run: BTreeMap::new(), attachment: Attachment::Detached("starting".into()), attached: None, attached_with: Default::default(), held: startup == Startup::Interrupted }),
             execs: Mutex::new(std::collections::VecDeque::new()),
@@ -416,105 +415,6 @@ impl Server {
             let _ = self.mail.post_text(&self.name(), &format!("Server Monitor Service: {short}"), &format!("Server: {}\r{line}\r", w.name), &users);
         }
         true
-    }
-
-    /// Automatic File Service backups: start each volume's when its
-    /// start time has come and its frequency's days have passed since its
-    /// last increment; stop it at its stop time.
-    fn keep_file_backups(&self, now: i64) {
-        let local = now + crate::time::host_utc_offset();
-        let minute = local.rem_euclid(86_400) / 60;
-        let at = |t: &str| t.split_once(':').and_then(|(h, m)| Some(h.trim().parse::<i64>().ok()? * 60 + m.trim().parse::<i64>().ok()?));
-        for v in self.fs.volumes().unwrap_or_default() {
-            let Some(p) = self.fs.backup_params(&v.name).filter(|p| p.automatic && p.medium == crate::volumes::Medium::Rigid) else { continue };
-            let (start, stop) = (at(&p.start), at(&p.stop));
-            let window = match (start, stop) {
-                (Some(a), Some(b)) if a <= b => (a..b).contains(&minute),
-                (Some(a), Some(b)) => minute >= a || minute < b,
-                (Some(a), None) => minute >= a,
-                _ => false,
-            };
-            if !window {
-                if let Some(flag) = self.backups.lock().unwrap_or_else(|p| p.into_inner()).get(&v.name) {
-                    flag.store(true, Ordering::Relaxed);
-                }
-                continue;
-            }
-            let last = self.fs.increments(&v.name).iter().map(|i| i.started).max();
-            if last.is_none_or(|l| now - l >= i64::from(p.frequency.max(1)) * 86_400 - 3600) {
-                let _ = self.start_file_backup(&v.name, &p);
-            }
-        }
-    }
-
-    /// The volume a backup goes to: the first (by name) member of the
-    /// backup volume group (or the volume named) that is one of this
-    /// server's, not `from`, not closed, with the backup file drawer.
-    pub fn backup_volume(&self, from: &str, p: &crate::volumes::BackupParams) -> Result<String, &'static str> {
-        let here = Name::parse(&self.name(), &Name::default());
-        let group = Name::parse(&p.group, &here);
-        let mut names: Vec<Name> = self.chs.retrieve_members(&group, crate::chs::property::MEMBERS).map(|(_, m)| m).unwrap_or_else(|_| vec![group.clone()]);
-        names.sort_by_key(|n| n.to_string().to_ascii_lowercase());
-        let vols = self.fs.volumes().unwrap_or_default();
-        for n in names {
-            let Some(v) = vols.iter().find(|v| Name::parse(&v.name, &here).same(&n)) else { continue };
-            if v.name.eq_ignore_ascii_case(from) || v.state == crate::volumes::State::Closed {
-                continue;
-            }
-            if self.fs.drawer(&v.name, &p.drawer).ok().flatten().is_some() {
-                return Ok(v.name.clone());
-            }
-        }
-        Err("No backup volume is available.")
-    }
-
-    /// Start a backup increment of `volume` in the background; Err says
-    /// why not.
-    pub fn start_file_backup(&self, volume: &str, p: &crate::volumes::BackupParams) -> Result<(), &'static str> {
-        if p.medium == crate::volumes::Medium::Floppy {
-            return Err("No floppy drive can be found.");
-        }
-        let to = self.backup_volume(volume, p)?;
-        if !p.user.is_empty() {
-            let pw = self.prefix.sealer.open(&p.password).unwrap_or_default();
-            let user = Name::parse(&p.user, &Name::parse(&self.name(), &Name::default()));
-            if !self.chs.check_password(&user, &String::from_utf8_lossy(&pw)) {
-                return Err("Invalid backup user name or password.");
-            }
-        }
-        let flag = Arc::new(AtomicBool::new(false));
-        {
-            let mut running = self.backups.lock().unwrap_or_else(|p| p.into_inner());
-            if running.contains_key(volume) {
-                return Err("Backup is already running for this volume.");
-            }
-            running.insert(volume.to_string(), flag.clone());
-        }
-        let Some(me) = self.me.upgrade() else { return Err("Server is stopping.") };
-        let (volume, drawer, epoch, cycle) = (volume.to_string(), p.drawer.clone(), p.epoch, p.cycle);
-        std::thread::spawn(move || {
-            let r = me.fs.back_up(&volume, &to, &drawer, epoch, cycle, &flag);
-            me.backups.lock().unwrap_or_else(|p| p.into_inner()).remove(&volume);
-            let (i, r) = r;
-            me.log("File Service", &match r {
-                Ok(()) => format!("Backup of {volume}: increment {} complete, {} files to {to}.", i.number, i.files),
-                Err(crate::volumes::Stopped::Interrupted) => format!("Backup of {volume}: increment {} stopped, {} files to {to}.", i.number, i.files),
-                Err(crate::volumes::Stopped::Failed(e)) => format!("Backup of {volume}: increment {} failed: {e}", i.number),
-            });
-        });
-        Ok(())
-    }
-
-    /// The volumes whose backup is running.
-    pub fn file_backups(&self) -> Vec<String> {
-        let mut v: Vec<String> = self.backups.lock().unwrap_or_else(|p| p.into_inner()).keys().cloned().collect();
-        v.sort();
-        v
-    }
-
-    /// Stop Backup: ask a running backup to stop; false if none runs.
-    pub fn stop_file_backup(&self, volume: &str) -> bool {
-        self.backups.lock().unwrap_or_else(|p| p.into_inner()).get(volume).map(|f| f.store(true, Ordering::Relaxed)).is_some()
     }
 
     fn lock(&self) -> MutexGuard<'_, State> {

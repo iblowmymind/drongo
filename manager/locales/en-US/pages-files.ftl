@@ -7,6 +7,7 @@ files-no-volumes = No volumes yet
 files-no-volumes-hint = Files live in drawers on a volume. Make a volume with New Volume, put it online so users can reach it, then add a drawer for each user or group.
 files-tab-drawers = Volumes and Drawers
 files-tab-browse = Browse Files
+files-tab-backup = Backup & Restore
 
 ## The list of volumes and a volume's state.
 files-volumes = Volumes

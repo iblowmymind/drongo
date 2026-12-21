@@ -49,7 +49,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
                 widgets::row(ui, &t!("security-scope-label"), |ui| ui.label(who.as_ref().map_or_else(|| "—".to_string(), |w| w.scope.name().to_string())));
                 widgets::row(ui, &t!("security-address-label"), |ui| ui.label(&here.conn.endpoint.address));
             });
-            if !here.conn.endpoint.address.starts_with("localhost") && !here.conn.endpoint.address.starts_with("127.") && !here.conn.endpoint.address.starts_with("[::1]") {
+            if !here.conn.endpoint.is_here() {
                 ui.label(RichText::new(t!("security-unencrypted")).color(style::warn(ui.visuals())));
             }
         });

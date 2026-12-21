@@ -13,8 +13,7 @@
 //!   BootSmash -c does; and its SPP variant (sppRequest), the file in SPP
 //!   data packets each pulled by the requester's acknowledgement, as the
 //!   XGV-PC (ViewBoard) germ asks for its boot file.  The Boot Service
-//!   ([`boot_service`]) finds files through BootService.profile and loads
-//!   them from Etherboot floppies ([`floppy`]);
+//!   ([`boot_service`]) finds files through BootService.profile;
 //! - **Pup on the 10 Mb Ethernet**: Pup host numbers for the workstation
 //!   (XNS socket 9, as MiniEthernetDriverDLion asks, and 10 Mb Pup address
 //!   translation, Ethernet type 1001b); the Pup misc services (socket 4:
@@ -57,7 +56,6 @@ pub mod cms;
 pub mod ecs;
 pub mod esr;
 pub mod exec;
-pub mod floppy;
 pub mod genesis;
 pub mod fs;
 pub mod time;

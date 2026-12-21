@@ -28,6 +28,14 @@ pub struct Endpoint {
     pub token: String,
 }
 
+impl Endpoint {
+    /// Whether the server is on this computer, by its address: it is the
+    /// same files both see.
+    pub fn is_here(&self) -> bool {
+        ["localhost:", "127.", "[::1]"].iter().any(|h| self.address.starts_with(h))
+    }
+}
+
 /// Why a call did not come back with a result.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Error {
