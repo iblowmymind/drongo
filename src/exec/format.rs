@@ -98,6 +98,20 @@ pub fn local_date(unix: i64) -> String {
     date(DateTime::from_unix(unix + crate::time::host_utc_offset()))
 }
 
+/// A line of the server log, as Show Server Log and drongo's own output
+/// show it, without its time.  Machines on the network word some messages,
+/// so control characters (line ends, terminal escapes) become spaces: an
+/// event is always one line.
+pub fn event(source: &str, message: &str) -> String {
+    let text: String = format!("{source}: {message}").chars().map(|c| if c.is_control() { ' ' } else { c }).collect();
+    text.trim_end().to_string()
+}
+
+/// A line of the server log with its time.
+pub fn log_line(unix: i64, source: &str, message: &str) -> String {
+    format!("{}  {}", local_date(unix), event(source, message))
+}
+
 const FULL_MONTHS: [&str; 12] = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 /// `December 5, 1984 13:23:11`, as file listings show a file's date.

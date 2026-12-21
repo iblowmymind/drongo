@@ -518,3 +518,16 @@ fn files_go_to_and_from_a_remote_directory_on_another_servers_file_service() {
     assert!(out.contains("Notes.txt ... deleted") && out.ends_with(&format!("* not found on ({object})Stats\n!")), "{out}");
     assert!(std::fs::read_dir(b.fs.drawer_dir(&vol, "Stats")).unwrap().filter_map(Result::ok).all(|e| e.file_name().to_string_lossy().starts_with('.')), "B's drawer is empty again");
 }
+
+#[test]
+fn show_server_log_gives_each_event_as_the_one_line_drongo_prints() {
+    let srv = server("log-lines");
+    let lines = Arc::new(std::sync::Mutex::new(Vec::new()));
+    let kept = lines.clone();
+    srv.prefix.watch_log(move |time, source, message| kept.lock().unwrap().push(format::log_line(time, source, message)));
+    srv.log("Network Management", "one\rtwo\n\u{1b}[2Jthree\u{9b}\r\n");
+    let printed = lines.lock().unwrap().concat();
+    assert!(printed.ends_with("  Network Management: one two  [2Jthree"), "{printed:?}");
+    let out = session(&srv, "show server log\r", false);
+    assert!(out.contains(&format!("{printed}\nEnd of log.\n")), "{out:?}");
+}

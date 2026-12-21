@@ -149,7 +149,7 @@ fn a_server_shut_down_has_stopped_its_services_and_left_the_network() {
     let active = srv.prefix.active();
     let lines = Arc::new(Mutex::new(Vec::new()));
     let kept = lines.clone();
-    srv.prefix.watch_log(move |source, message| kept.lock().unwrap().push(format!("{source}: {message}")));
+    srv.prefix.watch_log(move |_, source, message| kept.lock().unwrap().push(format!("{source}: {message}")));
     srv.shut_down();
     assert!(srv.contexts().is_empty() && srv.lock().attached.is_none());
     assert_eq!(srv.prefix.active(), active, "the same services run at the next start");

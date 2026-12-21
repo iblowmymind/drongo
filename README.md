@@ -49,7 +49,7 @@ Remember to create the File Service (Volume!) you named in the Administrator use
 
 By default, NetHub will be used at `localhost:3333`, and a Services Executive over Telnet will be available at `localhost:3334`.
 
-The terminal shows the server log as it is written; Ctrl-C stops the server. To have a Services Executive on the terminal instead:
+The terminal shows the server log as it is written, in the same lines the Executive's Show Server Log gives; Ctrl-C stops the server. To have a Services Executive on the terminal instead:
 
 ```
 drongo <prefix> --executive

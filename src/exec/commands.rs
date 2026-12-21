@@ -443,7 +443,8 @@ fn show_server_log(s: &mut Session) -> Outcome {
     };
     let mut out = String::new();
     for (t, src, msg) in rows {
-        out.push_str(&format!("{}  {src}: {msg}\n", local_date(t)));
+        out.push_str(&format::log_line(t, &src, &msg));
+        out.push('\n');
     }
     out.push_str("End of log.\n");
     s.term.put(&out).map_err(Stop::from)

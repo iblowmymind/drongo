@@ -5,7 +5,7 @@
 //! Executives at the profile's Executive Address and management API calls
 //! at its Management Address.
 //!
-//! What it prints is its server log, a line an event ([`events`]), so it
+//! What it prints is its server log, as Show Server Log gives it ([`events`]), so it
 //! runs as a service as it is; `--executive` runs the server's own
 //! Executive on the terminal instead.  SIGTERM, SIGINT and Stop Server
 //! shut it down in order.
@@ -171,7 +171,7 @@ fn run(root: &Path, startup: Startup, shows: Shows) -> Result<(), String> {
     let prefix = Prefix::open(root).map_err(|e| e.to_string())?;
     let events = Arc::new(Events::to_stdout());
     let shown = events.clone();
-    prefix.watch_log(move |source, message| shown.show(source, message));
+    prefix.watch_log(move |time, source, message| shown.show(time, source, message));
     let set_up = drongo::genesis::done(&prefix);
     // The terminal is taken for the Executive, or while genesis asks.
     let tty = if set_up && shows == Shows::Events { None } else { Tty::open() };

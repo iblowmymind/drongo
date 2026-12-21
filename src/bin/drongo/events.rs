@@ -1,7 +1,9 @@
-//! The server log on standard output, a line an event: for a terminal, a
+//! The server log on standard output, in the lines Show Server Log gives, as
+//! they are written: for a terminal, a
 //! file or a service manager's journal.  The log itself is the prefix's;
 //! this only shows what is written to it.
 
+use drongo::exec::format;
 use std::io::Write;
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -19,12 +21,18 @@ impl Events {
     }
 
     /// Show one event.  Standard output going away does not stop a server.
-    pub fn show(&self, source: &str, message: &str) {
-        if self.paused.load(Ordering::SeqCst) {
-            return;
+    pub fn show(&self, time: i64, source: &str, message: &str) {
+        if !self.paused.load(Ordering::SeqCst) {
+            let _ = writeln!(std::io::stdout(), "{}", self.line(time, source, message));
         }
-        let time = self.stamped.then(|| drongo::exec::format::local_date(drongo::store::now_unix()));
-        let _ = writeln!(std::io::stdout(), "{}", line(time.as_deref(), source, message));
+    }
+
+    fn line(&self, time: i64, source: &str, message: &str) -> String {
+        if self.stamped {
+            format::log_line(time, source, message)
+        } else {
+            format::event(source, message)
+        }
     }
 
     pub fn pause(&self) {
@@ -33,17 +41,6 @@ impl Events {
 
     pub fn resume(&self) {
         self.paused.store(false, Ordering::SeqCst);
-    }
-}
-
-/// An event as one line.  Machines on the network word some messages, so
-/// control characters (line ends, terminal escapes) become spaces.
-fn line(time: Option<&str>, source: &str, message: &str) -> String {
-    let text: String = format!("{source}: {message}").chars().map(|c| if c.is_control() { ' ' } else { c }).collect();
-    let text = text.trim_end();
-    match time {
-        Some(t) => format!("{t}  {text}"),
-        None => text.to_string(),
     }
 }
 
@@ -68,8 +65,9 @@ mod tests {
     use super::*;
 
     #[test]
-    fn an_event_is_one_line_whatever_a_machine_on_the_network_put_in_it() {
-        assert_eq!(line(None, "Network Management", "one\rtwo\n\u{1b}[2Jthree\u{9b}\r\n"), "Network Management: one two  [2Jthree");
-        assert_eq!(line(Some("21-Dec-26 13:00:00"), "Server", "Server stopped."), "21-Dec-26 13:00:00  Server: Server stopped.");
+    fn events_are_the_lines_show_server_log_gives_and_the_journal_times_them_itself() {
+        let shown = |stamped| Events { stamped, paused: AtomicBool::new(false) }.line(0, "Server", "Mail Service enabled.");
+        assert_eq!(shown(true), format!("{}  Server: Mail Service enabled.", format::local_date(0)));
+        assert_eq!(shown(false), "Server: Mail Service enabled.");
     }
 }

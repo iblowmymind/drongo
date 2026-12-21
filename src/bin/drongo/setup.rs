@@ -92,7 +92,7 @@ mod tests {
         let p = prefix("log");
         let lines = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
         let kept = lines.clone();
-        p.watch_log(move |_, m| kept.lock().unwrap().push(m.to_string()));
+        p.watch_log(move |_, _, m| kept.lock().unwrap().push(m.to_string()));
         let stop = AtomicBool::new(false);
         let token = std::thread::scope(|s| {
             let h = s.spawn(|| run(&p, None, &stop));

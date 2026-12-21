@@ -148,7 +148,7 @@ pub struct Prefix {
     watcher: OnceLock<LogWatcher>,
 }
 
-type LogWatcher = Box<dyn Fn(&str, &str) + Send + Sync>;
+type LogWatcher = Box<dyn Fn(i64, &str, &str) + Send + Sync>;
 
 impl Prefix {
     /// Open the prefix at `root`, initializing whatever is missing.
@@ -246,16 +246,17 @@ impl Prefix {
 
     /// Record a line in the server log.
     pub fn log(&self, source: &str, message: &str) {
-        let _ = self.config.lock().execute("INSERT INTO log (time, source, message) VALUES (?1, ?2, ?3)", params![crate::store::now_unix(), source, message]);
+        let now = crate::store::now_unix();
+        let _ = self.config.lock().execute("INSERT INTO log (time, source, message) VALUES (?1, ?2, ?3)", params![now, source, message]);
         if let Some(w) = self.watcher.get() {
-            w(source, message);
+            w(now, source, message);
         }
     }
 
-    /// Have `f` told each line (source, message) the server log is given
+    /// Have `f` told each line (time, source, message) the server log is given
     /// from now on.  The program running the server on its own shows them;
     /// embedded (Dunnock), nothing is printed.  The first watcher stands.
-    pub fn watch_log(&self, f: impl Fn(&str, &str) + Send + Sync + 'static) {
+    pub fn watch_log(&self, f: impl Fn(i64, &str, &str) + Send + Sync + 'static) {
         let _ = self.watcher.set(Box::new(f));
     }
 
