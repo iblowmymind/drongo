@@ -5,8 +5,8 @@
 //! Spacing is on a 4-point grid: 4 within a control, 8 between controls,
 //! 12 inside a panel or a group and between groups, 16 around a page.
 //!
-//! Type is IBM Plex Sans: 11 small and 12.5 body in Regular, names and what
-//! a row is read for in Medium and the strong colour, 17 page titles in
+//! Type is Source Sans 3: 11.7 small and 13.3 body in Regular, names and what
+//! a row is read for in Medium and the strong colour, 18 page titles in
 //! SemiBold; values in the text colour, labels in the secondary colour,
 //! disabled controls fainter still. Figures and terminals are in Hack.
 use eframe::egui::{
@@ -25,22 +25,25 @@ pub const SECTION: f32 = 16.;
 pub const RADIUS: u8 = 3;
 /// Corner radius of menus and dialogs.
 pub const CARD_RADIUS: u8 = 5;
+/// The sizes of notes and headings of columns, and of everything else.
+pub const SMALL: f32 = 11.7;
+pub const BODY: f32 = 13.3;
 /// The size of a page's title.
-pub const TITLE: f32 = 17.;
+pub const TITLE: f32 = 18.;
 /// The least height of anything that can be clicked.
 pub const CONTROL: f32 = 24.;
 
-/// The faces of the text, of names and of titles: IBM Plex Sans in three
-/// weights (`fonts/IBMPlexSans-LICENSE.txt`). Each is a family of its own
+/// The faces of the text, of names and of titles: Source Sans 3 in three
+/// weights (`fonts/text-LICENSE.txt`). Each is a family of its own
 /// name, so that inside another application they can stand beside that
 /// one's faces and change nothing of its.
 const TEXT_FACE: &str = "manager text";
 const STRONG: &str = "manager strong";
 const TITLE_FACE: &str = "manager title";
 const FACES: [(&str, &[u8]); 3] = [
-    (TEXT_FACE, include_bytes!("fonts/IBMPlexSans-Regular.ttf")),
-    (STRONG, include_bytes!("fonts/IBMPlexSans-Medium.ttf")),
-    (TITLE_FACE, include_bytes!("fonts/IBMPlexSans-SemiBold.ttf")),
+    (TEXT_FACE, include_bytes!("fonts/text-Regular.ttf")),
+    (STRONG, include_bytes!("fonts/text-Medium.ttf")),
+    (TITLE_FACE, include_bytes!("fonts/text-SemiBold.ttf")),
 ];
 /// The face of the keyboard symbols (`fonts/LICENSE.txt`).
 const SYMBOLS: &str = "manager symbols";
@@ -326,14 +329,14 @@ fn style(dark: bool) -> egui::Style {
     let p = palette(dark);
     let mut style = egui::Style {
         text_styles: [
-        (TextStyle::Small, FontId::new(11., family(TEXT_FACE))),
-        (TextStyle::Body, FontId::new(12.5, family(TEXT_FACE))),
+        (TextStyle::Small, FontId::new(SMALL, family(TEXT_FACE))),
+        (TextStyle::Body, FontId::new(BODY, family(TEXT_FACE))),
         (
             TextStyle::Button,
-            FontId::new(12.5, family(TEXT_FACE)),
+            FontId::new(BODY, family(TEXT_FACE)),
         ),
         (TextStyle::Heading, FontId::new(TITLE, family(TITLE_FACE))),
-        (strong_style(), FontId::new(12.5, family(STRONG))),
+        (strong_style(), FontId::new(BODY, family(STRONG))),
         (
             TextStyle::Monospace,
             FontId::new(12., FontFamily::Monospace),
@@ -444,7 +447,7 @@ mod tests {
             super::family(super::STRONG),
             super::family(super::TITLE_FACE),
         ] {
-            let font = egui::FontId::new(12.5, family);
+            let font = egui::FontId::new(super::BODY, family);
             for c in "⇧⌥⌃⏎⌫".chars() {
                 assert!(ctx.fonts_mut(|f| f.has_glyphs(&font, &c.to_string())), "{font:?} {c}");
             }
@@ -461,7 +464,7 @@ mod tests {
         super::install(&ctx);
         ctx.run_ui(Default::default(), |_| {}).textures_delta.clear();
         for face in [super::TEXT_FACE, super::STRONG, super::TITLE_FACE] {
-            let font = egui::FontId::new(12.5, super::family(face));
+            let font = egui::FontId::new(super::BODY, super::family(face));
             let widths: Vec<f32> = ('0'..='9').map(|c| ctx.fonts_mut(|f| f.glyph_width(&font, c))).collect();
             assert!(widths.iter().all(|w| (w - widths[0]).abs() < 0.01), "{face}: {widths:?}");
         }
