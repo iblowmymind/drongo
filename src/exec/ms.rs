@@ -9,9 +9,11 @@
 use super::{Access, Command, Outcome, Session, Stop};
 use crate::catalog::Service;
 use crate::chs::{property, Name};
-use crate::mail::stats::{DELAYS, FATES, LENGTHS, OPS};
+use crate::mail::forward::Contact;
+use crate::mail::policy::Op;
+use crate::mail::registration::{self, Trouble};
+use crate::mail::stats::{DELAYS, FATES, LENGTHS};
 use crate::server::Server;
-use crate::xns::courier::Writer;
 use super::format;
 
 const fn cmd(words: &'static str, access: Access, run: fn(&mut Session) -> Outcome) -> Command {
@@ -52,29 +54,22 @@ fn user(s: &mut Session) -> Result<Option<Name>, Stop> {
     }
 }
 
-/// MailboxesValue: when, and the mail services holding the mailbox.
-fn mailboxes_item(server: &Name, now: u32) -> Vec<u16> {
-    let mut w = Writer::default();
-    w.long(now).word(1);
-    server.write(&mut w);
-    w.done().chunks(2).map(|c| u16::from_be_bytes([c[0], *c.get(1).unwrap_or(&0)])).collect()
+fn trouble(t: Trouble) -> String {
+    match t {
+        Trouble::Clearinghouse(e) => super::chs::problem(&e),
+        Trouble::Store(e) => e.to_string(),
+    }
 }
 
-/// Give a registered user (by distinguished name) a mailbox on this
-/// server: the mailbox in the Mail Service's store, and the user's
-/// mailboxes property naming this server.  Both are needed; a mailbox with
-/// no property takes mail but no workstation finds it.
+/// Give a registered user (by distinguished name) a mailbox on this server.
 pub(crate) fn give_mailbox(server: &Server, user: &Name) -> Result<(), String> {
     let here = Name::parse(&server.name(), &Name::default());
-    server.mail.add_mailbox(&user.to_string()).map_err(|e| e.to_string())?;
-    server.chs.set_item(user, property::MAILBOXES, &mailboxes_item(&here, server.file_time())).map(|_| ()).map_err(|e| super::chs::problem(&e))
+    registration::give(&server.mail, &server.chs, &here, user).map_err(trouble)
 }
 
-/// Take a user's mailbox away as Delete Mailbox does: the property and the
-/// mailbox with its messages.
+/// Take a user's mailbox away as Delete Mailbox does.
 pub(crate) fn take_mailbox(server: &Server, user: &Name) -> Result<(), String> {
-    let _ = server.chs.delete_property(user, property::MAILBOXES);
-    server.mail.delete_mailbox(&user.to_string()).map_err(|e| e.to_string())
+    registration::take(&server.mail, &server.chs, user).map_err(trouble)
 }
 
 fn add_mailbox(s: &mut Session) -> Outcome {
@@ -172,17 +167,29 @@ fn backup_status(m: &crate::mail::Store) -> String {
     out
 }
 
+/// The operations Show Usage lists, in SDS 14's order, as it names them.
+const USAGE: [(Op, &str); 8] = [
+    (Op::SlotPoll, "Slot Poll"),
+    (Op::InbasketPoll, "Inbasket Poll"),
+    (Op::ClientInput, "Post"),
+    (Op::Delivery, "Deliver"),
+    (Op::Logon, "Logon"),
+    (Op::Listing, "List"),
+    (Op::Retrieval, "Retrieve"),
+    (Op::ServerInput, "Interserver Forward"),
+];
+
 fn show_usage(s: &mut Session) -> Outcome {
-    let c = s.server.mail.stats.snapshot();
-    let mut out = String::new();
-    for (op, n) in OPS.iter().zip(c.ops) {
-        out.push_str(&format!("{:<22}{n:>8}\n", format!("{}:", op.text())));
+    let mut out = format!("{:<22}{:>10}{:>10}{:>10}{:>10}\n", "", "CURR.", "MAX.", "REJECTED", "TOTAL");
+    for (op, name) in USAGE {
+        let c = s.server.mail.policy.read(op);
+        out.push_str(&format!("{name:<22}{:>10}{:>10}{:>10}{:>10}\n", c.current, c.max, c.refused, c.total));
     }
     s.term.put(&out).map_err(Stop::from)
 }
 
 fn show_activity(s: &mut Session) -> Outcome {
-    let a = s.server.mail.stats.active();
+    let a = s.server.mail.sessions.active();
     let mut out = String::from("Outstanding Mail Service sessions:\n");
     if a.is_empty() {
         out.push_str("  None\n");
@@ -194,16 +201,16 @@ fn show_activity(s: &mut Session) -> Outcome {
 }
 
 fn show_delays(s: &mut Session) -> Outcome {
-    let c = s.server.mail.stats.snapshot();
+    let percents = s.server.mail.stats.snapshot().delay_percents();
     let mut out = format!("{:<14}", "TIME UNTIL ...");
     for f in FATES {
         out.push_str(&format!("{:>11}", f.text()));
     }
     out.push('\n');
-    for (row, (_, caption)) in DELAYS.iter().enumerate() {
+    for ((_, caption), row) in DELAYS.iter().zip(percents) {
         out.push_str(&format!("{caption:<14}"));
-        for f in 0..FATES.len() {
-            out.push_str(&format!("{:>11}", c.delays[f][row]));
+        for n in row {
+            out.push_str(&format!("{:>11}", format!("{n}%")));
         }
         out.push('\n');
     }
@@ -220,23 +227,28 @@ fn show_history(s: &mut Session) -> Outcome {
 }
 
 fn show_message_lengths(s: &mut Session) -> Outcome {
-    let c = s.server.mail.stats.snapshot();
-    let mut out = String::new();
-    for ((_, caption), n) in LENGTHS.iter().zip(c.lengths) {
-        out.push_str(&format!("{caption:<18}{n:>8}\n"));
-    }
-    out.push_str(&format!("{:<18}{:>8}\n", "TOTAL", c.lengths.iter().sum::<u64>()));
+    let percents = s.server.mail.stats.snapshot().length_percents();
+    let out: String = LENGTHS.iter().zip(percents).map(|(caption, n)| format!("{caption:<18}{:>8}\n", format!("{n}%"))).collect();
     s.term.put(&out).map_err(Stop::from)
 }
 
-/// The other Mail Services this one has been in contact with since boot:
-/// those that took mail it forwarded.
+/// The other Mail Services this one has called since boot, and whether each
+/// answered the last time.
 fn show_other_servers(s: &mut Session) -> Outcome {
     let found = s.server.mail.contacted();
     if found.is_empty() {
         return s.say("None found.").map_err(Stop::from);
     }
-    s.term.put(&found.iter().map(|n| format!("{n}\n")).collect::<String>()).map_err(Stop::from)
+    s.term.put(&found
+        .iter()
+        .map(|(n, how)| {
+            let how = match how {
+                Contact::Up => "Up",
+                Contact::Down => "Down",
+            };
+            format!("{n}: {how}\n")
+        })
+        .collect::<String>()).map_err(Stop::from)
 }
 
 fn show_backup_parameters(s: &mut Session) -> Outcome {
@@ -305,6 +317,7 @@ fn force_backup(s: &mut Session) -> Outcome {
 pub fn backup_now(srv: &crate::server::Server) -> Result<(), String> {
     let Some(p) = srv.mail.backup_parameters() else { return Err("Backup parameters are not set.".into()) };
     let dir = srv.drawer_path(&p.file_service, &p.drawer).map_err(str::to_string)?;
+    let Ok(_running) = srv.mail.policy.begin(Op::Backup) else { return Err("Backup in progress".into()) };
     let r = srv.mail.backup_to(&dir).map_err(|e| e.to_string());
     match &r {
         Ok(()) => srv.log("Mail Service", &format!("Backup to {} <{}> finished", p.file_service, p.drawer)),

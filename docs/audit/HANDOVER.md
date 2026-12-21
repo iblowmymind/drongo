@@ -30,7 +30,7 @@ done, missing or open) and the other notes in `docs/audit/`.
   unfinished edits). Rebase each on main, rerun clippy and tests, then merge.
 - Next: the ~50 open Services 11.2 modules those branches don't close; then build what is only
   "read" (GAPS.md section 3: Filing 2 and 3, Mail Service mailbox texts, Run Service "Normal startup?",
-  CHS-context CIU/3270/RS232C commands, program 142/135/49/50/35). The sweep brief used for workers
+  CHS-context CIU/3270/RS232C commands, program 142/49/50/35). The sweep brief used for workers
   is kept in /mnt/project-files/audit-handoff/sweep-brief.md.
 
 ## State
@@ -38,7 +38,7 @@ done, missing or open) and the other notes in `docs/audit/`.
 All audit commits are on main (up to e9f59b5), plus the owner's mail fixes 108ece9 and 83c6fac.
 Done in this pass, latest first:
 
-- Inbasket: deletions are kept per session and made permanent at MakePermanent or Logoff (83c6fac; procedure 9 is MakePermanent with a Session, GetSize with a name and credentials);
+- Inbasket: deletions are kept per session and made permanent at Logoff (83c6fac; 9 and 10 are GetSize, and there is no MakePermanent: no real server or client has it, owner's choice 2026-12-21);
   ChangeBodyPartsStatus deletes, RetrieveEnvelopes past the end answers an empty envelope (108ece9).
   Checked against `Inbasket2.cr` and SDS 14 `RetrieveEnvelope`.
 - Filing 4 Serialize writes version 2 with Filing 4 attributes (sizes in pages), and version 2 files
@@ -93,7 +93,7 @@ In the order I would do them (mail first, since GlobalView uses it now):
 5. **Authentication**: badKey for weak strong keys (check SDS/GVDS Auth key rules). *Done 2026-12-20: even-parity byte is badKey, before the Clearinghouse is asked.*
 6. **Clearinghouse**: CHReader details, internal procedures, `CHPolicyImpl`, replication between
    servers; compare `Clearinghouse3_*` in scsx `Register` procedure by procedure. *Done 2026-12-20: compared against CHOps3; IsMember of an item is FALSE; CHPolicy limits read, not copied; replication recorded, not served.*
-7. **Network management**: program 142 (CH, `CHNetMgtServerImpl`), 135 (Mail, `MSNetMgtCourierImpl`; *layouts of every procedure recorded in COVERAGE 2026-12-20, not served*),
+7. **Network management**: program 142 (CH, `CHNetMgtServerImpl`), 135 (Mail, `MSNetMgtCourierImpl`; *built 2026-12-21 in `src/xns/mail/netmgt.rs`, still to be exported from `src/xns/mod.rs`*),
    the rest of program 30 (Drongo serves 1 and 2), 35 (`TomPImpl`).
 8. **LogWatch** (program 32, GVDS native p32.v1), **ESR** (139/140, ESRConfig), **Server Monitor**
    (34) procedures. *LogWatch done 2026-12-20: decoded from Services 11.2's `CourierServerLogWatch`

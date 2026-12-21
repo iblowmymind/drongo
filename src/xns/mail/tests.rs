@@ -2,7 +2,7 @@ use super::*;
 use crate::xns::clearinghouse::tests::{agent, directory_with};
 use crate::xns::Offered;
 
-fn service(tag: &str) -> Arc<Service> {
+pub(super) fn service(tag: &str) -> Arc<Service> {
     let d = std::env::temp_dir().join(format!("drongo-xmail-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
     let store = Arc::new(Store::open(&d).unwrap());
@@ -13,7 +13,7 @@ fn service(tag: &str) -> Arc<Service> {
     Arc::new(Service::new(store, dir))
 }
 
-fn returned(o: Outcome) -> Vec<u8> {
+pub(super) fn returned(o: Outcome) -> Vec<u8> {
     match o {
         Outcome::Return(b) => b,
         o => panic!("expected a return, got {o:?}"),
@@ -237,29 +237,23 @@ fn deleted_messages_leave_the_mailbox_at_logoff() {
     assert_eq!(left, vec![2]);
 }
 
-/// Inbasket2.cr's MakePermanent is procedure 9 with a Session, the number
-/// GlobalView calls GetSize by: it carries out the deletions and the
-/// session goes on.
+/// No released protocol has a MakePermanent: 9 is GetSize in every server
+/// read, so a session given to it deletes nothing.
 #[test]
-fn make_permanent_is_procedure_9_with_a_session_and_keeps_the_session_open() {
-    let s = service("make-permanent");
+fn procedure_9_with_a_session_is_refused_and_makes_no_deletion_permanent() {
+    let s = service("no-make-permanent");
     let sess = session_of(&returned(begin_post(&s, &["John Smith"], false)));
     let mut w = Writer::default();
     w.bytes(&sess).bool(false);
     returned(s.call_transport(5, 9, &w.done()));
-    let mut w = Writer::default();
-    Name::new("John Smith", "Dunnock", "Xerox").write(&mut w);
-    agent(&mut w, "John Smith", "secret");
-    let ib = session_of(&returned(s.call_inbasket(2, 5, &w.done())));
+    let ib = session_of(&returned(logon(&s, "John Smith", "secret")));
     let mut w = Writer::default();
     w.long(1).long(1).bytes(&ib);
     returned(s.call_inbasket(2, 1, &w.done()));
-    assert_eq!(s.store.deliveries("John Smith:Dunnock:Xerox").unwrap().len(), 1, "not yet permanent");
-    assert_eq!(returned(s.call_inbasket(2, 9, &ib)), Vec::<u8>::new());
-    assert!(s.store.deliveries("John Smith:Dunnock:Xerox").unwrap().is_empty(), "permanent before Logoff");
-    assert_eq!(returned(s.call_inbasket(2, 6, &ib)), vec![0, 0, 0, 0], "the session goes on");
+    assert_eq!(s.call_inbasket(2, 9, &ib), Outcome::Reject(Reject::InvalidArguments));
+    assert_eq!(s.store.deliveries("John Smith:Dunnock:Xerox").unwrap().len(), 1, "still there until Logoff");
     returned(s.call_inbasket(2, 4, &ib));
-    assert!(matches!(s.call_inbasket(2, 9, &ib), Outcome::Abort { error: inbasket::SESSION, .. }), "no session: SessionError");
+    assert!(s.store.deliveries("John Smith:Dunnock:Xerox").unwrap().is_empty());
 }
 
 #[test]
@@ -679,13 +673,57 @@ fn a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder() {
     returned(logon(&s));
 }
 
+fn logon(s: &Arc<Service>, user: &str, password: &str) -> Outcome {
+    let mut w = Writer::default();
+    Name::new(user, "Dunnock", "Xerox").write(&mut w);
+    agent(&mut w, user, password);
+    s.call_inbasket(2, 5, &w.done())
+}
+
+/// MSPolicyImpl's timers: 300 s for Inbasket, 120 s for posting and
+/// retrieval.
 #[test]
-fn mail_is_postmarked_by_the_clock_workstations_take_from_the_server() {
-    // With a Clock Offset of 28 years back, Star listed a message posted a
-    // moment ago with a date 28 years later.
-    let offset = -28 * 365 * 86_400;
-    let mut s = Arc::into_inner(service("postmark-clock")).unwrap();
-    Arc::get_mut(&mut s.dir).unwrap().clock_offset = offset;
-    let m = crate::mail::Message { id: 1, posted: crate::store::now_unix(), originator: "Tom Sawyer".into(), contents_type: 0, optional: Vec::new(), parts: Vec::new() };
-    assert!(s.postmark(&m).abs_diff(crate::xns::filing::tree::now(offset)) < 60);
+fn a_session_ends_when_it_has_been_idle_its_time() {
+    let s = service("idle");
+    let ib = session_of(&returned(logon(&s, "John Smith", "secret")));
+    let post = session_of(&returned(begin_post(&s, &["John Smith"], false)));
+    let seconds = std::time::Duration::from_secs;
+    s.store.sessions.age(seconds(119));
+    let mut w = Writer::default();
+    w.bytes(&post).long(1).word(1);
+    let Outcome::ReceiveBulk(f) = s.call_transport(5, 8, &w.done()) else { panic!("body part takes bulk") };
+    s.store.sessions.age(seconds(150));
+    returned((f.0)(Ok(b"Slowly".to_vec())));
+    assert_eq!(s.store.sessions.active().len(), 2, "a session is not idle while its contents come");
+    s.store.sessions.age(seconds(121));
+    let mut w = Writer::default();
+    w.bytes(&post).bool(false);
+    assert_eq!(s.call_transport(5, 9, &w.done()), abort(transport::SESSION, &[0]), "the post was given up");
+    assert_eq!(s.call_inbasket(2, 6, &ib), abort(inbasket::SESSION, &[0]), "and the Inbasket session");
+    assert_eq!((s.store.policy.read(Op::Logon).current, s.store.policy.read(Op::ClientInput).current), (0, 0), "neither counts any more");
+    returned(logon(&s, "John Smith", "secret"));
+}
+
+#[test]
+fn a_procedure_the_policy_refuses_is_a_service_error() {
+    let s = service("policy");
+    let sessions: Vec<Vec<u8>> = (0..4).map(|_| session_of(&returned(begin_post(&s, &["John Smith"], false)))).collect();
+    assert_eq!(begin_post(&s, &["John Smith"], false), abort(transport::SERVICE, &[1]), "four post at once");
+    assert_eq!(s.call_transport(5, 0, &[]), abort(transport::SERVICE, &[1]), "ServerPoll says so");
+    let mut w = Writer::default();
+    w.bytes(&sessions[0]).bool(true);
+    returned(s.call_transport(5, 9, &w.done()));
+    returned(s.call_transport(5, 0, &[]));
+    s.store.policy.set(Op::Logon, false, 8);
+    assert_eq!(logon(&s, "John Smith", "secret"), abort(inbasket::SERVICE, &[2]), "logging on is closed");
+}
+
+#[test]
+fn a_session_of_another_kind_is_left_as_it_is() {
+    let s = service("kinds");
+    let ib = session_of(&returned(logon(&s, "John Smith", "secret")));
+    let mut w = Writer::default();
+    w.bytes(&ib).bool(false);
+    assert_eq!(s.call_transport(5, 9, &w.done()), abort(transport::SESSION, &[0]));
+    returned(s.call_inbasket(2, 6, &ib));
 }

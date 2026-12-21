@@ -404,7 +404,7 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | LibrarianSDF | LibrarianSDF | 2 | none yet | read (AnnounceLib: announces the Librarian Service to NSService with its message file name; Drongo lists the service in its catalog) |
 | XStringHashTableImpl | LibrarianService | 31 | none yet | n/a (in-memory XString hash table of libject names (full table raises 6); Drongo indexes libjects in SQLite) |
 
-## Mail (23/51)
+## Mail (26/51)
 
 | Module | Configuration | Entries | Drongo | Status |
 |---|---|---|---|---|
@@ -428,17 +428,17 @@ Status: **open** (not yet read), **read** (disassembly read, behaviour noted in 
 | MSLookupsImpl | DistSvcConfig/MSCommandConfig | 57 | src/exec/ms.rs, src/mail | read (Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)) |
 | MSMessageKeysImpl | DistSvcConfig/MSCommandConfig | 6 | src/exec/ms.rs, src/mail | read (the Mail Service Executive's texts (MailService.messages defaults): Drongo's Shutdown printed a literal \n between two of them, fixed (test shutdown_says_the_service_stopped_and_shutdown_finished_on_two_lines); Add/Delete/List Mailbox wording still Drongo's (COVERAGE)) |
 | MSMessageMgtImpl | DistSvcConfig/MSTransportConfig | 41 | src/mail.rs, src/xns/mail.rs | read (postmark, message ID, delivery and non-delivery reports, remail; Drongo reports only at Post) |
-| MSNetMgtCourierImpl | DistSvcConfig/MSCommandConfig | 68 | src/exec/ms.rs, src/mail | read (program 135 v2 layouts recorded (SDS 14 GVDS); not served (no client)) |
+| MSNetMgtCourierImpl | DistSvcConfig/MSCommandConfig | 68 | src/exec/ms.rs, src/mail | checked (program 135 v2 (src/xns/mail/netmgt.rs); not exported yet) |
 | MSPatternsImpl | MailStubConfig | 9 | src/xns/mail.rs | read (the mail stub's copy of PatternsImpl (same * matching and diacritic handling)) |
-| MSPolicyImpl | DistSvcConfig/MSTransportConfig | 31 | src/mail.rs, src/xns/mail.rs | checked (willingness formula (Drongo at no load)) |
+| MSPolicyImpl | DistSvcConfig/MSTransportConfig | 31 | src/mail.rs, src/xns/mail.rs | checked (operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)) |
 | MSQueueImpl | DistSvcConfig/MSTransportConfig | 29 | src/mail.rs, src/xns/mail.rs | n/a (input, pending and forward queue files) |
 | MSQueueReaderImpl | DistSvcConfig/MSTransportConfig | 35 | src/mail.rs, src/xns/mail.rs | read (delivery by site kind, DL expansion, moderated lists, timeouts, forwarding (see Mail Service; Drongo delivers locally only)) |
 | MSRestartImpl | DistSvcConfig/MSCommandConfig | 28 | src/exec/ms.rs, src/mail | read (start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge) |
 | MSScavengeImpl | DistSvcConfig/MSCommandConfig | 9 | src/exec/ms.rs, src/mail | n/a (Mail Service file check and rebuild) |
-| MSServerCacheImpl | DistSvcConfig/MSTransportConfig | 16 | src/mail.rs, src/xns/mail.rs | read (other Mail Services' up/down cache (Show Other Servers)) |
+| MSServerCacheImpl | DistSvcConfig/MSTransportConfig | 16 | src/mail.rs, src/xns/mail.rs | checked (other Mail Services' up/down cache (Show Other Servers)) |
 | MSSiteCacheImpl | DistSvcConfig/MSTransportConfig | 14 | src/mail.rs, src/xns/mail.rs | read (recipient site cache (local, forward, gateway, pending, bad) and cache flush) |
 | MSSiteCacheInternalImpl | DistSvcConfig/MSTransportConfig | 15 | src/mail.rs, src/xns/mail.rs | n/a (site cache storage (within MSSiteCacheImpl)) |
-| MSStatsImpl | DistSvcConfig/MSCommandConfig | 6 | src/exec/ms.rs, src/mail | read (delay and message-length statistics (Drongo: src/mail/stats.rs)) |
+| MSStatsImpl | DistSvcConfig/MSCommandConfig | 6 | src/exec/ms.rs, src/mail | checked (delay and message-length statistics (src/mail/stats.rs)) |
 | MTBCImpl | DistSvcConfig/ProtocolConfig | 21 | src/xns/mail.rs | checked (MailTransport 4 served (src/xns/mail/old.rs)) |
 | MailCommonCourierImpl | MailStubConfig | 7 | src/xns/mail.rs | read (mail socket 26 (GetSocket), mailbox property description, shared descriptions) |
 | MailErrorsForBackwardCompatibilityImpl | DistSvcConfig/ProtocolConfig | 1 | src/xns/mail.rs | n/a (signals only (empty main body): Services 8 mail errors raised by MailStubSvs8vs10Impl) |

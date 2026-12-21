@@ -9,12 +9,17 @@ use crate::prefix::{Db, Error};
 use rusqlite::{params, OptionalExtension};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::AtomicBool;
+use std::sync::Arc;
 
 pub mod backup;
 pub mod format;
 pub mod forward;
 pub mod gateway;
 pub mod old;
+pub mod policy;
+pub mod registration;
+pub mod sessions;
 pub mod stats;
 
 pub type Result<T> = std::result::Result<T, Error>;
@@ -106,10 +111,27 @@ pub struct Store {
     root: PathBuf,
     /// What the service has done since boot.
     pub stats: stats::Stats,
+    /// When the store was opened, which is when the server started.
+    pub opened: i64,
+    /// Its operations' limits and counts.
+    pub policy: Arc<policy::Policy>,
+    pub sessions: Arc<sessions::Sessions>,
+    /// What network management asked for (program 135).
+    pub asked: Asked,
     /// The External Mail Gateway's line and counts.
     pub gateway: gateway::Runtime,
     /// The forward queue's sender.
     pub forward: forward::Runtime,
+}
+
+/// What network management asked of the service while it runs.
+#[derive(Default)]
+pub struct Asked {
+    /// A backup now, whatever the hour.
+    pub backup: AtomicBool,
+    /// The setting SetLogging keeps and GetLogging answers.  Drongo's
+    /// Mail Service logs the same either way.
+    pub logging: AtomicBool,
 }
 
 fn parts_text(p: &[(u32, u32)]) -> String {
@@ -124,7 +146,7 @@ impl Store {
     /// Open `mail/config.db` under the prefix folder `root` (`mail/`).
     pub fn open(root: &Path) -> Result<Store> {
         std::fs::create_dir_all(root.join("msg"))?;
-        Ok(Store { db: Db::open(&root.join("config.db"), &format!("{SCHEMA}{}{}{}", backup::SCHEMA, gateway::SCHEMA, forward::SCHEMA))?, root: root.to_path_buf(), stats: stats::Stats::default(), gateway: gateway::Runtime::default(), forward: forward::Runtime::default() })
+        Ok(Store { db: Db::open(&root.join("config.db"), &format!("{SCHEMA}{}{}{}", backup::SCHEMA, gateway::SCHEMA, forward::SCHEMA))?, root: root.to_path_buf(), stats: stats::Stats::default(), opened: crate::store::now_unix(), policy: Arc::default(), sessions: Arc::default(), asked: Asked::default(), gateway: gateway::Runtime::default(), forward: forward::Runtime::default() })
     }
 
     pub fn mailboxes(&self) -> Result<Vec<String>> {

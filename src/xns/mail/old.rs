@@ -7,6 +7,7 @@
 
 use super::*;
 use crate::mail::old;
+use crate::mail::sessions::INBASKET_IDLE;
 
 /// Inbasket 1's remote errors.
 mod inbasket1 {
@@ -65,11 +66,6 @@ impl OldStatus {
         })
     }
 }
-
-/// Seconds an Inbasket 1 client may wait between MailChecks before its
-/// session lapses (MailCheck's continuance; Lafite polls at 4/5 of it).
-/// Drongo's sessions do not lapse; this is Drongo's figure.
-const CONTINUANCE: u16 = 3000;
 
 /// An old envelope item.
 fn old_item(w: &mut Writer, kind: u32, value: &[u8]) {
@@ -138,6 +134,10 @@ impl Service {
             // allowDLRecipients, contentsType, envelope, content] ->
             // [invalidNames, messageID].
             1 => {
+                let running = match self.store.policy.begin(Op::ClientInput) {
+                    Ok(r) => r,
+                    Err(why) => return Ok(refused(SERVICE, why)),
+                };
                 let who = self.credentials(r)?;
                 let n = r.word()?;
                 let recipients: Vec<Name> = (0..n.min(500)).map(|_| Name::read(r)).collect::<Result<_, _>>()?;
@@ -171,6 +171,7 @@ impl Service {
                 }
                 let me = self.clone();
                 let post = move |data: Vec<u8>| -> Outcome {
+                    let _running = running;
                     let poster = who.to_string();
                     let parts = if contents_type == crate::mail::heading::STANDARD_MESSAGE {
                         // The unique string is the date and time, as a workstation
@@ -185,10 +186,6 @@ impl Service {
                     };
                     match me.store.post(&poster, contents_type, &[], &parts, &mailboxes) {
                         Ok(id) => {
-                            me.store.stats.count(Op::Post);
-                            for _ in &mailboxes {
-                                me.store.stats.count(Op::Deliver);
-                            }
                             let mut w = Writer::default();
                             w.bytes(&list);
                             for x in message_id(id) {
@@ -210,6 +207,10 @@ impl Service {
             }
             // BeginRetrieval / MailPoll [credentials, verifier, deliverySlot].
             2 | 7 => {
+                let running = match self.store.policy.begin(if procedure == 7 { Op::SlotPoll } else { Op::Delivery }) {
+                    Ok(r) => r,
+                    Err(why) => return Ok(refused(SERVICE, why)),
+                };
                 let who = self.credentials(r)?;
                 let slot = Name::read(r)?;
                 let who = match who {
@@ -223,40 +224,20 @@ impl Service {
                         Ok((_, m)) => m,
                         Err(p) => return Ok(abort(ACCESS, &[p])),
                     };
-                    self.store.stats.count(Op::SlotPoll);
                     return Ok(Outcome::Return(Writer::default().bool(self.state(&mailbox).1 > 0).bool(true).done()));
                 }
-                let mailbox = match self.mailbox(&slot, &who) {
-                    Ok(m) => m,
-                    Err(p) => return Ok(abort(ACCESS, &[p])),
-                };
-                // The mailbox is checked out: deliverySlotInUse (2) while
-                // another retrieval or Inbasket session holds it (SDS 14
-                // MailTransportServerImpl.Logon).
-                if self.holder(&mailbox).is_some() {
-                    return Ok(abort(ACCESS, &[2]));
-                }
-                self.store.stats.count(Op::Logon);
-                let t = self.open(Session::Retrieve { mailbox, taken: Vec::new(), user: who, used: std::time::Instant::now() });
-                let mut w = Writer::default();
-                Self::write_session(&mut w, t);
-                Outcome::Return(w.done())
+                self.begin_retrieval(&slot, who, running)
             }
             // RetrieveEnvelope [session] -> [empty, old envelope].
             5 => {
                 let t = Self::read_session(r)?;
-                let mut g = self.sessions.lock().unwrap_or_else(|p| p.into_inner());
-                let Some(Session::Retrieve { mailbox, taken, used, .. }) = g.1.get_mut(&t) else { return Ok(abort(SESSION, &[0])) };
-                *used = std::time::Instant::now();
-                let next = self.store.deliveries(mailbox).unwrap_or_default().into_iter().find(|d| !taken.contains(&d.index));
+                let Some(next) = self.next_to_hand_out(t) else { return Ok(abort(SESSION, &[0])) };
                 let mut w = Writer::default();
                 match next {
                     None => {
                         w.bool(true).word(0);
                     }
                     Some(d) => {
-                        taken.push(d.index);
-                        drop(g);
                         let size = self.old_content(&d).0.len();
                         w.bool(false).bytes(&envelope(&self.dir.server, &d.message, size));
                     }
@@ -268,14 +249,11 @@ impl Service {
             4 => {
                 let t = Self::read_session(r)?;
                 let sink = r.bulk()?;
-                let d = {
-                    let g = self.sessions.lock().unwrap_or_else(|p| p.into_inner());
-                    let Some(Session::Retrieve { mailbox, taken, .. }) = g.1.get(&t) else { return Ok(abort(SESSION, &[0])) };
-                    let Some(&last) = taken.last() else { return Ok(abort(SESSION, &[1])) };
-                    self.store.deliveries(mailbox).unwrap_or_default().into_iter().find(|d| d.index == last)
+                let d = match self.last_handed_out(t) {
+                    Ok(d) => d,
+                    Err(p) => return Ok(abort(SESSION, &[p])),
                 };
                 let data = d.map(|d| self.old_content(&d).0).unwrap_or_default();
-                self.store.stats.count(Op::Retrieve);
                 match sink {
                     Bulk::Immediate => Outcome::ReturnWithBulk { bulk: data, results: Vec::new() },
                     Bulk::Null => Outcome::Return(Vec::new()),
@@ -288,12 +266,8 @@ impl Service {
                 if procedure == 3 {
                     r.word()?;
                 }
-                let s = self.close(t);
-                let Some(Session::Retrieve { mailbox, taken, .. }) = s else { return Ok(abort(SESSION, &[0])) };
-                if procedure == 6 {
-                    for i in taken {
-                        let _ = self.store.delete(&mailbox, i, i);
-                    }
+                if !self.end_retrieval(t, procedure == 6) {
+                    return Ok(abort(SESSION, &[0]));
                 }
                 Outcome::Return(Vec::new())
             }
@@ -321,6 +295,18 @@ impl Service {
 
     pub(super) fn inbasket1(self: &Arc<Self>, procedure: u16, r: &mut Reader) -> Result<Outcome, Malformed> {
         use inbasket1::*;
+        let op = match procedure {
+            0 | 1 | 3 => Some(Op::Misc),
+            2 => Some(Op::Listing),
+            5 => Some(Op::Logon),
+            6 | 7 => Some(Op::InbasketPoll),
+            8 => Some(Op::Retrieval),
+            _ => None,
+        };
+        let mut running = match op.map(|op| self.store.policy.begin(op)).transpose() {
+            Ok(r) => r,
+            Err(why) => return Ok(refused(SERVICE, why)),
+        };
         Ok(match procedure {
             // Logon [credentials, verifier, name, cacheVerifier, ignored]
             // -> [session, cacheStatus]; MailPoll [credentials, verifier,
@@ -344,11 +330,12 @@ impl Service {
                     Err(_) => return Ok(abort(ACCESS, &[access::INSUFFICIENT])),
                 };
                 if procedure == 7 {
-                    self.store.stats.count(Op::InbasketPoll);
                     return Ok(Outcome::Return(self.old_state(&mailbox)));
                 }
-                self.store.stats.count(Op::Logon);
-                let t = self.open(Session::Inbasket { mailbox, deleted: std::collections::BTreeSet::new(), user: who, used: std::time::Instant::now() });
+                let session = Session::Inbasket { mailbox, deleted: std::collections::BTreeSet::new() };
+                let Some(t) = running.take().and_then(|r| self.store.sessions.open(session, who, r)) else {
+                    return Ok(refused(SERVICE, Refusal::Busy));
+                };
                 let mut w = Writer::default();
                 Self::write_session(&mut w, t);
                 // cacheStatus: SDS answers 2 whatever the cache verifier.
@@ -358,7 +345,7 @@ impl Service {
             // Logoff [session] -> cacheVerifier.
             4 => {
                 let t = Self::read_session(r)?;
-                if self.close(t).is_none() {
+                if !self.log_off(t) {
                     return Ok(abort(SESSION, &[0]));
                 }
                 Outcome::Return(vec![0; 8])
@@ -367,7 +354,7 @@ impl Service {
             6 => {
                 let Some(m) = self.session1(r)? else { return Ok(abort(SESSION, &[0])) };
                 let mut w = Writer::default();
-                w.bytes(&self.old_state(&m)).word(CONTINUANCE);
+                w.bytes(&self.old_state(&m)).word(INBASKET_IDLE);
                 Outcome::Return(w.done())
             }
             // ChangeStatus [session, range, status]; Delete [session, range].
@@ -459,7 +446,6 @@ impl Service {
                     return Ok(Outcome::Abort { error: CONTENTS_TYPE_MISMATCH, args: w.done() });
                 }
                 let (content, _) = self.old_content(&d);
-                self.store.stats.count(Op::Retrieve);
                 let mut w = Writer::default();
                 w.bytes(&envelope(&self.dir.server, &d.message, content.len())).bytes(&Self::inbasket_envelope(&d));
                 match sink {

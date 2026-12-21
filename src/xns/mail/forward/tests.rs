@@ -76,7 +76,7 @@ fn mail_for_a_mailbox_on_another_mail_service_is_sent_there() {
     let m = &got[0].message;
     assert_eq!((m.originator.as_str(), m.contents_type, m.parts.as_slice()), ("Tom Sawyer:Drongo:Xerox", 4, &[(0, 2), (5, 4)][..]));
     assert_eq!(b.mail.part(m, 1).unwrap(), b"\0\x02Hi");
-    assert_eq!(a.mail.contacted(), [bn.to_string()]);
+    assert_eq!(a.mail.contacted(), [(bn.to_string(), crate::mail::forward::Contact::Up)]);
 }
 
 /// Only a range that has 2 and not 3 gets version 2

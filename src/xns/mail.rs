@@ -10,10 +10,11 @@ use super::authentication::{self, Credentials};
 use super::courier::{Aborted, Bulk, Finish, Malformed, Outcome, Reader, Reject, Writer};
 use super::Directory;
 use crate::chs::{property, Name};
-use crate::mail::stats::Op;
+use crate::mail::policy::{Op, Refusal, Running};
+use crate::mail::sessions::{Ended, Posting, Session, Sessions};
 use crate::mail::{Delivery, Store};
-use std::collections::{BTreeSet, HashMap};
-use std::sync::{Arc, Mutex};
+use std::collections::BTreeSet;
+use std::sync::Arc;
 
 pub const TRANSPORT: u32 = 17;
 pub const INBASKET: u32 = 18;
@@ -22,12 +23,7 @@ pub const INBASKET: u32 = 18;
 /// class (ServerPoll; MSPolicy gives 10 less the load).
 const WILLINGNESS: u16 = 10;
 
-/// The most sessions kept, and members a list expands to.
-const MAX_SESSIONS: usize = 256;
-/// How long an idle Inbasket session keeps its mailbox: the continuance
-/// Drongo gives Inbasket clients (SDS takes its figure from its session
-/// timer, which was not read).
-const INBASKET_IDLE: std::time::Duration = std::time::Duration::from_secs(3000);
+/// The most members a list expands to.
 const MAX_EXPANSION: usize = 5000;
 
 /// MailTransport's remote errors.
@@ -61,33 +57,9 @@ enum Invalid {
     NoDLsAllowed = 3,
 }
 
-struct Posting {
-    originator: Name,
-    mailboxes: Vec<String>,
-    contents_type: u32,
-    optional: Vec<u8>,
-    parts: Vec<(u32, Vec<u8>)>,
-}
-
-enum Session {
-    Post(Posting),
-    /// MailTransport retrieval: the mailbox, and the messages handed out;
-    /// who began it and when it was last used (it holds the mailbox as an
-    /// Inbasket session does).
-    Retrieve { mailbox: String, taken: Vec<u32>, user: Name, used: std::time::Instant },
-    /// An Inbasket session: the mailbox, and the messages deleted in it
-    /// and not yet made permanent (Delete and ChangeBodyPartsStatus take
-    /// effect at MakePermanent or Logoff; a session that is dropped keeps none of them);
-    /// who logged on, and when the session was last used.  It holds the
-    /// mailbox (InbasketInUse) until Logoff or until it has been idle
-    /// for `INBASKET_IDLE`.
-    Inbasket { mailbox: String, deleted: BTreeSet<u32>, user: Name, used: std::time::Instant },
-}
-
 pub struct Service {
     pub store: Arc<Store>,
     pub dir: Arc<Directory>,
-    sessions: Mutex<(u32, HashMap<u32, Session>)>,
 }
 
 fn abort(error: u16, args: &[u16]) -> Outcome {
@@ -96,6 +68,15 @@ fn abort(error: u16, args: &[u16]) -> Outcome {
         w.word(*a);
     }
     Outcome::Abort { error, args: w.done() }
+}
+
+/// ServiceError for an operation that may not start: serviceFull or
+/// serviceUnavailable, the same numbers in both programs.
+fn refused(error: u16, why: Refusal) -> Outcome {
+    abort(error, &[match why {
+        Refusal::Busy => 1,
+        Refusal::Closed => 2,
+    }])
 }
 
 /// An RName: an XNS name, or a gateway (X.400) record, read past.
@@ -189,109 +170,98 @@ fn envelope(server: &Name, m: &crate::mail::Message) -> Vec<u8> {
 
 impl Service {
     pub fn new(store: Arc<Store>, dir: Arc<Directory>) -> Service {
-        Service { store, dir, sessions: Mutex::new((1, HashMap::new())) }
+        // The clients of a service that ran before are gone.
+        store.sessions.clear();
+        Service { store, dir }
     }
 
-    fn open(&self, s: Session) -> u32 {
-        let mut g = self.sessions.lock().unwrap_or_else(|p| p.into_inner());
-        if g.1.len() >= MAX_SESSIONS {
-            if let Some(&old) = g.1.keys().min() {
-                g.1.remove(&old);
-                self.store.stats.closed(old);
-            }
+    /// End an Inbasket session (Logoff): its deletions become permanent.
+    /// False if there is no such session.
+    fn log_off(&self, t: u32) -> bool {
+        let ended = self.store.sessions.end(t, |s| matches!(s, Session::Inbasket { .. }));
+        let Some(Ended { session: Session::Inbasket { mailbox, deleted }, .. }) = &ended else { return false };
+        for &i in deleted {
+            let _ = self.store.delete(mailbox, i, i);
         }
-        let (kind, mailbox) = match &s {
-            Session::Post(p) => ("Post", p.originator.to_string()),
-            Session::Retrieve { mailbox, .. } => ("Retrieve", mailbox.clone()),
-            Session::Inbasket { mailbox, .. } => ("Inbasket", mailbox.clone()),
-        };
-        g.0 = g.0.wrapping_add(1).max(1);
-        let t = g.0;
-        g.1.insert(t, s);
-        self.store.stats.opened(t, kind, &mailbox);
-        t
+        true
     }
 
-    /// End a session (EndPost, Logoff): an Inbasket session's deletions
-    /// become permanent.
-    fn close(&self, t: u32) -> Option<Session> {
-        self.store.stats.closed(t);
-        let s = self.sessions.lock().unwrap_or_else(|p| p.into_inner()).1.remove(&t);
-        if let Some(Session::Inbasket { mailbox, deleted, .. }) = &s {
-            for &i in deleted {
-                let _ = self.store.delete(mailbox, i, i);
-            }
+    /// End a MailTransport retrieval: the messages stay, or those handed
+    /// out go.  False if there is no such session.
+    fn end_retrieval(&self, t: u32, delete: bool) -> bool {
+        let ended = self.store.sessions.end(t, |s| matches!(s, Session::Retrieve { .. }));
+        let Some(Ended { session: Session::Retrieve { mailbox, taken }, .. }) = &ended else { return false };
+        for &i in taken.iter().filter(|_| delete) {
+            let _ = self.store.delete(mailbox, i, i);
         }
-        s
+        true
     }
 
-    /// MakePermanent: carry out the session's deletions now.  False if
-    /// there is no such Inbasket session.
-    fn make_permanent(&self, t: u32) -> crate::mail::Result<bool> {
-        let (mailbox, gone) = match self.sessions.lock().unwrap_or_else(|p| p.into_inner()).1.get_mut(&t) {
-            Some(Session::Inbasket { mailbox, deleted, used, .. }) => {
-                *used = std::time::Instant::now();
-                (mailbox.clone(), std::mem::take(deleted))
-            }
-            _ => return Ok(false),
-        };
-        for i in gone {
-            self.store.delete(&mailbox, i, i)?;
-        }
-        Ok(true)
-    }
-
-    /// Whether procedure 9's arguments are a MakePermanent's: a Session and
-    /// nothing more.  SDS 14 and GlobalView use 9 for GetSize, whose name,
-    /// credentials and verifier are tried first.
-    fn is_make_permanent(args: &[u8]) -> bool {
-        let r = &mut Reader::new(args);
-        let get_size = Name::read(r).is_ok() && r.word().is_ok() && r.words().is_ok() && r.words().is_ok() && r.rest().is_empty();
-        let r = &mut Reader::new(args);
-        !get_size && Self::read_session(r).is_ok() && r.rest().is_empty()
-    }
-
-    /// Mark messages deleted in an Inbasket session, until MakePermanent or
-    /// Logoff.
-    fn mark_deleted(&self, t: u32, indices: impl IntoIterator<Item = u32>) {
-        if let Some(Session::Inbasket { deleted, used, .. }) = self.sessions.lock().unwrap_or_else(|p| p.into_inner()).1.get_mut(&t) {
-            deleted.extend(indices);
-            *used = std::time::Instant::now();
-        }
-    }
-
-    /// Who holds a mailbox in an Inbasket or MailTransport retrieval
-    /// session that is not idle past `INBASKET_IDLE` (SDS 14's Logons
-    /// check the mailbox out: InbasketServerImpl raises InbasketInUse
-    /// with its holder, MailTransportServerImpl deliverySlotInUse).  Idle
-    /// sessions are dropped, an Inbasket session's deletions with it.
-    fn holder(&self, mailbox: &str) -> Option<Name> {
-        let mut g = self.sessions.lock().unwrap_or_else(|p| p.into_inner());
-        let idle: Vec<u32> = g
-            .1
-            .iter()
-            .filter_map(|(&t, s)| matches!(s, Session::Inbasket { mailbox: m, used, .. } | Session::Retrieve { mailbox: m, used, .. } if m == mailbox && used.elapsed() >= INBASKET_IDLE).then_some(t))
-            .collect();
-        for t in idle {
-            g.1.remove(&t);
-            self.store.stats.closed(t);
-        }
-        g.1.values().find_map(|s| match s {
-            Session::Inbasket { mailbox: m, user, .. } | Session::Retrieve { mailbox: m, user, .. } if m == mailbox => Some(user.clone()),
-            _ => None,
+    /// Use an Inbasket session: its mailbox and deletions.
+    fn in_inbasket<T>(&self, t: u32, f: impl FnOnce(&String, &mut BTreeSet<u32>) -> T) -> Option<T> {
+        self.store.sessions.with(t, |s| match s {
+            Session::Inbasket { mailbox, deleted } => Some(f(mailbox, deleted)),
+            Session::Post(_) | Session::Retrieve { .. } => None,
         })
+    }
+
+    /// Use a MailTransport retrieval session: its mailbox and the messages
+    /// handed out.
+    fn in_retrieval<T>(&self, t: u32, f: impl FnOnce(&String, &mut Vec<u32>) -> T) -> Option<T> {
+        self.store.sessions.with(t, |s| match s {
+            Session::Retrieve { mailbox, taken } => Some(f(mailbox, taken)),
+            Session::Post(_) | Session::Inbasket { .. } => None,
+        })
+    }
+
+    /// The next message a retrieval session has not handed out, which it
+    /// now has; the outer None when there is no such session.
+    fn next_to_hand_out(&self, t: u32) -> Option<Option<Delivery>> {
+        let (mailbox, taken) = self.in_retrieval(t, |m, taken| (m.clone(), taken.clone()))?;
+        let next = self.store.deliveries(&mailbox).unwrap_or_default().into_iter().find(|d| !taken.contains(&d.index));
+        if let Some(d) = &next {
+            self.in_retrieval(t, |_, taken| taken.push(d.index))?;
+        }
+        Some(next)
+    }
+
+    /// The message a retrieval session handed out last, or SessionError's
+    /// problem.
+    fn last_handed_out(&self, t: u32) -> Result<Option<Delivery>, u16> {
+        let (mailbox, last) = self.in_retrieval(t, |m, taken| (m.clone(), taken.last().copied())).ok_or(0u16)?;
+        let last = last.ok_or(1u16)?;
+        Ok(self.store.deliveries(&mailbox).unwrap_or_default().into_iter().find(|d| d.index == last))
+    }
+
+    /// BeginRetrieval, in both versions: the mailbox is checked out, so
+    /// deliverySlotInUse (2) while another retrieval or Inbasket session
+    /// holds it (SDS 14 MailTransportServerImpl.Logon).
+    fn begin_retrieval(&self, slot: &Name, who: Name, running: Running) -> Outcome {
+        use transport::*;
+        let mailbox = match self.mailbox(slot, &who) {
+            Ok(m) => m,
+            Err(p) => return abort(ACCESS, &[p]),
+        };
+        if self.store.sessions.holder(&mailbox).is_some() {
+            return abort(ACCESS, &[2]);
+        }
+        let Some(t) = self.store.sessions.open(Session::Retrieve { mailbox, taken: Vec::new() }, who, running) else {
+            return refused(SERVICE, Refusal::Busy);
+        };
+        let mut w = Writer::default();
+        Self::write_session(&mut w, t);
+        Outcome::Return(w.done())
+    }
+
+    /// Mark messages deleted in an Inbasket session, until Logoff.
+    fn mark_deleted(&self, t: u32, indices: impl IntoIterator<Item = u32>) {
+        self.in_inbasket(t, |_, deleted| deleted.extend(indices));
     }
 
     /// The messages an Inbasket session sees: its mailbox's, less those
     /// deleted in it.
     fn session_messages(&self, t: u32) -> Option<(String, Vec<Delivery>)> {
-        let (mailbox, deleted) = match self.sessions.lock().unwrap_or_else(|p| p.into_inner()).1.get_mut(&t) {
-            Some(Session::Inbasket { mailbox, deleted, used, .. }) => {
-                *used = std::time::Instant::now();
-                (mailbox.clone(), deleted.clone())
-            }
-            _ => return None,
-        };
+        let (mailbox, deleted) = self.in_inbasket(t, |m, deleted| (m.clone(), deleted.clone()))?;
         let all = self.store.deliveries(&mailbox).unwrap_or_default();
         Some((mailbox, all.into_iter().filter(|d| !deleted.contains(&d.index)).collect()))
     }
@@ -417,8 +387,12 @@ impl Service {
     fn transport(self: &Arc<Self>, procedure: u16, r: &mut Reader) -> Result<Outcome, Malformed> {
         use transport::*;
         Ok(match procedure {
-            // ServerPoll -> [willingness, address, serverName].
+            // ServerPoll -> [willingness, address, serverName]; ServiceError
+            // when no one may post now (SDS checks without counting).
             0 => {
+                if let Err(why) = self.store.policy.would_allow(Op::ClientInput) {
+                    return Ok(refused(SERVICE, why));
+                }
                 let mut w = Writer::default();
                 w.word(12);
                 for _ in 0..12 {
@@ -432,6 +406,10 @@ impl Service {
             // BeginPost [envelopeData, postIfInvalidNames, allowDLRecipients,
             // optionalEnvelopeData, credentials, verifier] -> [session, invalidNames].
             1 => {
+                let running = match self.store.policy.begin(Op::ClientInput) {
+                    Ok(r) => r,
+                    Err(why) => return Ok(refused(SERVICE, why)),
+                };
                 let n = r.word()?;
                 let mut recipients = Vec::new();
                 for _ in 0..n.min(2000) {
@@ -477,7 +455,10 @@ impl Service {
                 if !invalid.is_empty() && !post_anyway {
                     return Ok(Outcome::Abort { error: INVALID_RECIPIENTS, args: list.done() });
                 }
-                let t = self.open(Session::Post(Posting { originator: who, mailboxes, contents_type, optional, parts: Vec::new() }));
+                let posting = Posting { mailboxes, contents_type, optional, parts: Vec::new() };
+                let Some(t) = self.store.sessions.open(Session::Post(posting), who, running) else {
+                    return Ok(refused(SERVICE, Refusal::Busy));
+                };
                 let mut w = Writer::default();
                 Self::write_session(&mut w, t);
                 w.bytes(&list.done());
@@ -488,27 +469,39 @@ impl Service {
                 let t = Self::read_session(r)?;
                 let kind = r.long()?;
                 let source = r.bulk()?;
-                if !matches!(self.sessions.lock().unwrap_or_else(|p| p.into_inner()).1.get(&t), Some(Session::Post(_))) {
+                let posting = |s: &mut Session| matches!(s, Session::Post(_)).then_some(());
+                if self.store.sessions.with(t, posting).is_none() {
                     return Ok(abort(SESSION, &[0]));
                 }
-                let me = self.clone();
-                let add = move |data: Vec<u8>| -> Outcome {
-                    let mut g = me.sessions.lock().unwrap_or_else(|p| p.into_inner());
-                    match g.1.get_mut(&t) {
-                        Some(Session::Post(p)) if p.parts.len() < crate::mail::MAX_PARTS && p.parts.iter().map(|x| x.1.len()).sum::<usize>() + data.len() <= crate::mail::MAX_MESSAGE => {
-                            p.parts.push((kind, data));
-                            Outcome::Return(Vec::new())
+                // The session is not idle while the contents come.
+                let in_call = self.store.sessions.in_call(t);
+                let add = move |sessions: &Sessions, data: Vec<u8>| -> Outcome {
+                    let added = sessions.with(t, |s| match s {
+                        Session::Post(p) => {
+                            let fits = p.parts.len() < crate::mail::MAX_PARTS && p.parts.iter().map(|x| x.1.len()).sum::<usize>() + data.len() <= crate::mail::MAX_MESSAGE;
+                            if fits {
+                                p.parts.push((kind, data));
+                            }
+                            Some(fits)
                         }
-                        Some(Session::Post(_)) => abort(SERVICE, &[3]),
-                        _ => abort(SESSION, &[0]),
+                        Session::Retrieve { .. } | Session::Inbasket { .. } => None,
+                    });
+                    match added {
+                        Some(true) => Outcome::Return(Vec::new()),
+                        Some(false) => abort(SERVICE, &[3]),
+                        None => abort(SESSION, &[0]),
                     }
                 };
+                let sessions = self.store.sessions.clone();
                 match source {
-                    Bulk::Immediate => Finish::outcome(move |got| match got {
-                        Ok(d) => add(d),
-                        Err(Aborted) => abort(TRANSFER, &[0]),
+                    Bulk::Immediate => Finish::outcome(move |got| {
+                        let _in_call = in_call;
+                        match got {
+                            Ok(d) => add(&sessions, d),
+                            Err(Aborted) => abort(TRANSFER, &[0]),
+                        }
                     }),
-                    Bulk::Null => add(Vec::new()),
+                    Bulk::Null => add(&sessions, Vec::new()),
                     Bulk::Elsewhere => abort(OTHER, &[0]),
                 }
             }
@@ -516,19 +509,13 @@ impl Service {
             9 => {
                 let t = Self::read_session(r)?;
                 let abort_post = r.bool()?;
-                let s = self.close(t);
-                let Some(Session::Post(p)) = s else { return Ok(abort(SESSION, &[0])) };
+                let ended = self.store.sessions.end(t, |s| matches!(s, Session::Post(_)));
+                let Some(Ended { session: Session::Post(p), user, .. }) = &ended else { return Ok(abort(SESSION, &[0])) };
                 let id = if abort_post {
                     0
                 } else {
-                    match self.store.post(&p.originator.to_string(), p.contents_type, &p.optional, &p.parts, &p.mailboxes) {
-                        Ok(id) => {
-                            self.store.stats.count(Op::Post);
-                            for _ in &p.mailboxes {
-                                self.store.stats.count(Op::Deliver);
-                            }
-                            id
-                        }
+                    match self.store.post(&user.to_string(), p.contents_type, &p.optional, &p.parts, &p.mailboxes) {
+                        Ok(id) => id,
                         Err(_) => return Ok(abort(SERVICE, &[3])),
                     }
                 };
@@ -541,6 +528,10 @@ impl Service {
             // BeginRetrieval [deliverySlot, credentials, verifier] -> session;
             // MailPoll [same] -> mailPresent.
             2 | 7 => {
+                let running = match self.store.policy.begin(if procedure == 7 { Op::SlotPoll } else { Op::Delivery }) {
+                    Ok(r) => r,
+                    Err(why) => return Ok(refused(SERVICE, why)),
+                };
                 let slot = Name::read(r)?;
                 let who = match self.credentials(r)? {
                     Ok(n) => n,
@@ -553,39 +544,20 @@ impl Service {
                         Ok((_, m)) => m,
                         Err(p) => return Ok(abort(ACCESS, &[p])),
                     };
-                    self.store.stats.count(Op::SlotPoll);
                     return Ok(Outcome::Return(Writer::default().bool(self.state(&mailbox).1 > 0).done()));
                 }
-                let mailbox = match self.mailbox(&slot, &who) {
-                    Ok(m) => m,
-                    Err(p) => return Ok(abort(ACCESS, &[p])),
-                };
-                // The mailbox is checked out: deliverySlotInUse (2) while
-                // another retrieval or Inbasket session holds it (SDS 14
-                // MailTransportServerImpl.Logon).
-                if self.holder(&mailbox).is_some() {
-                    return Ok(abort(ACCESS, &[2]));
-                }
-                self.store.stats.count(Op::Logon);
-                let t = self.open(Session::Retrieve { mailbox, taken: Vec::new(), user: who, used: std::time::Instant::now() });
-                let mut w = Writer::default();
-                Self::write_session(&mut w, t);
-                Outcome::Return(w.done())
+                self.begin_retrieval(&slot, who, running)
             }
             // RetrieveEnvelope [session] -> [empty, envelope].
             5 => {
                 let t = Self::read_session(r)?;
-                let mut g = self.sessions.lock().unwrap_or_else(|p| p.into_inner());
-                let Some(Session::Retrieve { mailbox, taken, used, .. }) = g.1.get_mut(&t) else { return Ok(abort(SESSION, &[0])) };
-                *used = std::time::Instant::now();
-                let next = self.store.deliveries(mailbox).unwrap_or_default().into_iter().find(|d| !taken.contains(&d.index));
+                let Some(next) = self.next_to_hand_out(t) else { return Ok(abort(SESSION, &[0])) };
                 let mut w = Writer::default();
                 match next {
                     None => {
                         w.bool(true).word(0);
                     }
                     Some(d) => {
-                        taken.push(d.index);
                         w.bool(false).bytes(&envelope(&self.dir.server, &d.message));
                     }
                 }
@@ -595,12 +567,11 @@ impl Service {
             4 => {
                 let sink = r.bulk()?;
                 let t = Self::read_session(r)?;
-                let g = self.sessions.lock().unwrap_or_else(|p| p.into_inner());
-                let Some(Session::Retrieve { mailbox, taken, .. }) = g.1.get(&t) else { return Ok(abort(SESSION, &[0])) };
-                let Some(&last) = taken.last() else { return Ok(abort(SESSION, &[1])) };
-                let d = self.store.deliveries(mailbox).unwrap_or_default().into_iter().find(|d| d.index == last);
+                let d = match self.last_handed_out(t) {
+                    Ok(d) => d,
+                    Err(p) => return Ok(abort(SESSION, &[p])),
+                };
                 let data = d.and_then(|d| self.store.content(&d.message, &[]).ok()).unwrap_or_default();
-                self.store.stats.count(Op::Retrieve);
                 match sink {
                     Bulk::Immediate => Outcome::ReturnWithBulk { bulk: data, results: Vec::new() },
                     Bulk::Null => Outcome::Return(Vec::new()),
@@ -610,12 +581,8 @@ impl Service {
             // AbortRetrieval [session]: the messages stay; EndRetrieval: they go.
             3 | 6 => {
                 let t = Self::read_session(r)?;
-                let s = self.close(t);
-                let Some(Session::Retrieve { mailbox, taken, .. }) = s else { return Ok(abort(SESSION, &[0])) };
-                if procedure == 6 {
-                    for i in taken {
-                        let _ = self.store.delete(&mailbox, i, i);
-                    }
+                if !self.end_retrieval(t, procedure == 6) {
+                    return Ok(abort(SESSION, &[0]));
                 }
                 Outcome::Return(Vec::new())
             }
@@ -634,13 +601,7 @@ impl Service {
     }
 
     fn session_mailbox(&self, t: u32) -> Option<String> {
-        match self.sessions.lock().unwrap_or_else(|p| p.into_inner()).1.get_mut(&t) {
-            Some(Session::Inbasket { mailbox, used, .. }) => {
-                *used = std::time::Instant::now();
-                Some(mailbox.clone())
-            }
-            _ => None,
-        }
+        self.in_inbasket(t, |m, _| m.clone())
     }
 
     fn inbasket(self: &Arc<Self>, procedure: u16, r: &mut Reader) -> Result<Outcome, Malformed> {
@@ -648,24 +609,30 @@ impl Service {
         let state = |w: &mut Writer, s: (u16, u16)| {
             w.word(s.0).word(s.1);
         };
+        // What SDS counts each procedure as; a Logon's lasts as long as its
+        // session.
+        let op = match procedure {
+            0..=3 => Some(Op::Misc),
+            5 => Some(Op::Logon),
+            6 | 7 => Some(Op::InbasketPoll),
+            8 => Some(Op::Retrieval),
+            _ => None,
+        };
+        let mut running = match op.map(|op| self.store.policy.begin(op)).transpose() {
+            Ok(r) => r,
+            Err(why) => return Ok(refused(SERVICE, why)),
+        };
         Ok(match procedure {
-            // MakePermanent [session], as Inbasket2.cr numbers it: the
-            // session's deletions are carried out and the session goes on
-            // (status changes are kept as they are made).
-            9 if Self::is_make_permanent(r.rest()) => {
-                let t = Self::read_session(r)?;
-                match self.make_permanent(t) {
-                    Ok(true) => Outcome::Return(Vec::new()),
-                    Ok(false) => abort(SESSION, &[0]),
-                    Err(_) => abort(SERVICE, &[2]),
-                }
-            }
             // Logon / MailPoll / GetSize [inbasket, credentials, verifier].
-            // GetSize is procedure 9 in SDS 14 (InbasketServerImpl.Dispatch,
-            // InbasketCourierImpl.DescribeArguments) and in GlobalView's
-            // client (InbasketImpl.GetSize calls 9); Inbasket2.cr numbers it
-            // 10, after MakePermanent = 9.  All three are answered: the
-            // arguments tell the two uses of 9 apart.
+            // GetSize is procedure 9 in Services 11.2 and SDS 14
+            // (InbasketServerImpl's dispatcher answers 0-9, and 9 takes
+            // MailPoll's arguments) and in GlobalView's client
+            // (InbasketImpl.GetSize).  Inbasket2.cr numbers it 10, as do
+            // the stubs PARC's Cedar made from it; both are answered.  Its
+            // "MakePermanent: PROCEDURE [session: Session] = 9" is only in
+            // a comment, and no server or client read has it, so Drongo
+            // does not either: 9 with a session is not a GetSize and is
+            // refused.
             5 | 7 | 9 | 10 => {
                 let slot = Name::read(r)?;
                 let who = match self.credentials(r)? {
@@ -682,13 +649,15 @@ impl Service {
                 match procedure {
                     5 => {
                         // InbasketInUse [user] while another session holds the mailbox.
-                        if let Some(holder) = self.holder(&mailbox) {
+                        if let Some(holder) = self.store.sessions.holder(&mailbox) {
                             let mut e = Writer::default();
                             holder.write(&mut e);
                             return Ok(Outcome::Abort { error: IN_USE, args: e.done() });
                         }
-                        self.store.stats.count(Op::Logon);
-                        let t = self.open(Session::Inbasket { mailbox: mailbox.clone(), deleted: BTreeSet::new(), user: who, used: std::time::Instant::now() });
+                        let session = Session::Inbasket { mailbox: mailbox.clone(), deleted: BTreeSet::new() };
+                        let Some(t) = running.take().and_then(|r| self.store.sessions.open(session, who, r)) else {
+                            return Ok(refused(SERVICE, Refusal::Busy));
+                        };
                         Self::write_session(&mut w, t);
                         state(&mut w, self.state(&mailbox));
                         for x in [0x4942, 0, 0, 0, 1] {
@@ -696,7 +665,6 @@ impl Service {
                         }
                     }
                     7 => {
-                        self.store.stats.count(Op::InbasketPoll);
                         state(&mut w, self.state(&mailbox));
                     }
                     _ => {
@@ -709,7 +677,7 @@ impl Service {
             // Logoff [session].
             4 => {
                 let t = Self::read_session(r)?;
-                if self.close(t).is_none() {
+                if !self.log_off(t) {
                     return Ok(abort(SESSION, &[0]));
                 }
                 Outcome::Return(Vec::new())
@@ -761,7 +729,6 @@ impl Service {
                     return Ok(abort(INDEX, &[1]));
                 }
                 let Ok(data) = self.store.content(&d.message, &parts) else { return Ok(abort(SERVICE, &[2])) };
-                self.store.stats.count(Op::Retrieve);
                 let _ = self.store.set_status(&m, index, None, true);
                 match sink {
                     Bulk::Immediate => Outcome::ReturnWithBulk { bulk: data, results: Vec::new() },
@@ -829,6 +796,7 @@ impl Service {
 
 pub mod forward;
 pub mod interserver;
+pub mod netmgt;
 mod old;
 
 #[cfg(test)]

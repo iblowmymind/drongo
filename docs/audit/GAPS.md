@@ -24,7 +24,7 @@ Rows that are not done or checked:
 |---|---|
 | 16 Clearinghouse internal | not served (replication between clearinghouses) |
 | 142 Clearinghouse network management | not served (CHPolicy remote control; read) |
-| 135 Mail Service network management | not served (read) |
+| 135 Mail Service network management | built, not exported yet (one line each in `Programs::answer` and `exported`) |
 | 49 Remote line monitor | not served (decoded) |
 | 50/51 Diagnostics | not served (decoded) |
 | 35 TomP | not served (decoded) |
@@ -65,7 +65,7 @@ and the rest of the SDS programs (fsadm5's own functions, scsx-58adm, xnshelper,
 
 ## 3. Read but not built or tested
 
-Program 16 (CH replication), 142, 135, 49, 50/51, 35, 30 procedures 10-17/31/32, sending program 34,
+Program 16 (CH replication), 142, 49, 50/51, 35, 30 procedures 10-17/31/32, sending program 34,
 IRS (140) reports, LogWatch as SDS serves it
 natively (p32.v1, in no archive here), ECS port types for the later host families, the Mail Service's
 message file words.

@@ -74,11 +74,12 @@ fn the_statistics_count_what_was_posted_and_how_long_it_was() {
     srv.mail.add_mailbox("Smith:Drongo:Xerox").unwrap();
     srv.mail.post("Jones:Drongo:Xerox", 0, &[0, 0], &[(1, vec![b'x'; 1500])], &["Smith:Drongo:Xerox".into()]).unwrap();
     let out = run(&srv, "mail\rshow message lengths\rshow delays\rshow status\rshow activity\rshow usage\rshow history\r");
-    assert!(out.contains(&format!("{:<18}{:>8}", "2-4 pages: ", 1)), "{out}");
-    assert!(out.contains(&format!("{:<14}{:>11}{:>11}{:>11}", "0-2 min: ", 1, 0, 0)), "{out}");
+    assert!(out.contains(&format!("{:<18}{:>8}", "1-2 pages: ", "100%")), "{out}");
+    assert!(out.contains(&format!("{:<14}{:>11}{:>11}{:>11}", "0-2 min: ", "100%", "0%", "0%")), "{out}");
     assert!(out.contains("Messages Received: 1\nLocal Deliveries: 1"), "{out}");
     assert!(out.contains("Outstanding Mail Service sessions:\n  None"), "{out}");
-    assert!(out.contains("Interserver Forward:"), "{out}");
+    assert!(out.contains(&format!("{:<22}{:>10}{:>10}{:>10}{:>10}\n{:<22}{:>10}{:>10}{:>10}{:>10}\n", "", "CURR.", "MAX.", "REJECTED", "TOTAL", "Slot Poll", 0, 0, 0, 0)), "{out}");
+    assert!(out.contains("Interserver Forward"), "{out}");
     assert!(out.contains("Queue History:"), "{out}");
 }
 

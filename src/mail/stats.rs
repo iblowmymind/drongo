@@ -1,38 +1,10 @@
-//! What the Mail Service counts since it was booted: the mailing protocol
-//! operations (Show Usage), how long posted mail waited to be delivered,
-//! read and deleted (Show Delays), how long posted messages were (Show
-//! Message Lengths), and the queues (Show History).  Counts are kept in
+//! What the Mail Service counts since it was booted: how long posted mail
+//! waited to be delivered, read and deleted (Show Delays), how long posted
+//! messages were (Show Message Lengths), and the queues (Show History).
+//! Its operations (Show Usage) are counted in `policy`.  Counts are kept in
 //! memory, as the real service keeps them, and start again at each boot.
 
 use std::sync::Mutex;
-
-/// A mailing protocol operation, as Show Usage names it.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Op {
-    Post,
-    Deliver,
-    Retrieve,
-    Logon,
-    InbasketPoll,
-    SlotPoll,
-    InterserverForward,
-}
-
-pub const OPS: [Op; 7] = [Op::Post, Op::Deliver, Op::Retrieve, Op::Logon, Op::InbasketPoll, Op::SlotPoll, Op::InterserverForward];
-
-impl Op {
-    pub fn text(self) -> &'static str {
-        match self {
-            Op::Post => "Post",
-            Op::Deliver => "Deliver",
-            Op::Retrieve => "Retrieve",
-            Op::Logon => "Logon",
-            Op::InbasketPoll => "Inbasket Poll",
-            Op::SlotPoll => "Slot Poll",
-            Op::InterserverForward => "Interserver Forward",
-        }
-    }
-}
 
 /// What happened to a message, as Show Delays' columns name it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -67,19 +39,28 @@ pub const DELAYS: [(i64, &str); 9] = [
     (i64::MAX, "Longer: "),
 ];
 
-/// Show Message Lengths' rows: the upper bound in pages and the caption.
-pub const LENGTHS: [(u64, &str); 10] = [
-    (1, "0-1 pages: "),
-    (2, "1-2 pages: "),
-    (4, "2-4 pages: "),
-    (8, "4-8 pages: "),
-    (16, "8-16 pages: "),
-    (32, "16-32 pages: "),
-    (64, "32-64 pages: "),
-    (128, "64-128 pages: "),
-    (256, "128-256 pages: "),
-    (u64::MAX, "Longer: "),
+/// Show Message Lengths' rows: up to 1, 2, 4, ... pages, then all longer.
+pub const LENGTHS: [&str; 10] = [
+    "0-1 pages: ",
+    "1-2 pages: ",
+    "2-4 pages: ",
+    "4-8 pages: ",
+    "8-16 pages: ",
+    "16-32 pages: ",
+    "32-64 pages: ",
+    "64-128 pages: ",
+    "128-256 pages: ",
+    "Longer: ",
 ];
+
+/// The lengths SDS 14's statistics keep apart; Show Message Lengths puts
+/// the last seven together.
+pub const LENGTH_ROWS: usize = 16;
+
+/// `n` of `total` in percent, rounded (`MSStatsImpl.LongPercent`).
+pub fn percent(n: u64, total: u64) -> u64 {
+    (n * 100 + total / 2).checked_div(total).unwrap_or(0)
+}
 
 /// The current, smallest and largest value of a queue since boot.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -99,10 +80,10 @@ impl Queue {
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Counts {
-    pub ops: [u64; OPS.len()],
     /// [fate][row].
     pub delays: [[u64; DELAYS.len()]; FATES.len()],
-    pub lengths: [u64; LENGTHS.len()],
+    /// Messages of up to 1, 2, 4, ... pages; the last row takes the rest.
+    pub lengths: [u64; LENGTH_ROWS],
     pub received: u64,
     pub local_deliveries: u64,
     pub input: Queue,
@@ -110,31 +91,34 @@ pub struct Counts {
     pub pending: Queue,
 }
 
-/// An open mailing session, as Show Activity lists it.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Active {
-    pub kind: &'static str,
-    pub mailbox: String,
-    pub since: i64,
-}
-
 #[derive(Default)]
-pub struct Stats(Mutex<Counts>, Mutex<std::collections::BTreeMap<u32, Active>>);
+pub struct Stats(Mutex<Counts>);
 
-impl Stats {
-    pub fn count(&self, op: Op) {
-        let mut c = self.0.lock().unwrap_or_else(|p| p.into_inner());
-        let i = OPS.iter().position(|o| *o == op).unwrap_or(0);
-        c.ops[i] += 1;
+impl Counts {
+    /// Show Delays' figures: of the messages delivered, read and deleted,
+    /// the percent that waited as long as each row says.
+    pub fn delay_percents(&self) -> [[u64; FATES.len()]; DELAYS.len()] {
+        let totals = self.delays.map(|f| f.iter().sum::<u64>());
+        std::array::from_fn(|row| std::array::from_fn(|f| percent(self.delays[f][row], totals[f])))
     }
 
+    /// Show Message Lengths' figures: the percent of messages in each row.
+    pub fn length_percents(&self) -> [u64; LENGTHS.len()] {
+        let total = self.lengths.iter().sum();
+        let (short, long) = self.lengths.split_at(LENGTHS.len() - 1);
+        std::array::from_fn(|row| percent(short.get(row).copied().unwrap_or_else(|| long.iter().sum()), total))
+    }
+}
+
+impl Stats {
     /// A message `bytes` long was received for `deliveries` local mailboxes.
     pub fn received(&self, bytes: usize, deliveries: usize) {
         let mut c = self.0.lock().unwrap_or_else(|p| p.into_inner());
         c.received += 1;
         c.local_deliveries += deliveries as u64;
-        let pages = (bytes as u64).div_ceil(512);
-        let row = LENGTHS.iter().position(|(limit, _)| pages <= *limit).unwrap_or(LENGTHS.len() - 1);
+        // Whole pages: SDS 14's MSStatsImpl drops the part page.
+        let pages = bytes / 512;
+        let row = (0..LENGTH_ROWS - 1).find(|r| pages <= 1 << r).unwrap_or(LENGTH_ROWS - 1);
         c.lengths[row] += 1;
     }
 
@@ -142,7 +126,7 @@ impl Stats {
     pub fn waited(&self, fate: Fate, waited: i64) {
         let mut c = self.0.lock().unwrap_or_else(|p| p.into_inner());
         let f = FATES.iter().position(|x| *x == fate).unwrap_or(0);
-        let row = DELAYS.iter().position(|(limit, _)| waited.max(0) < *limit).unwrap_or(DELAYS.len() - 1);
+        let row = DELAYS.iter().position(|(limit, _)| waited.max(0) <= *limit).unwrap_or(DELAYS.len() - 1);
         c.delays[f][row] += 1;
     }
 
@@ -153,20 +137,28 @@ impl Stats {
         c.pending.set(pending);
     }
 
-    pub fn opened(&self, token: u32, kind: &'static str, mailbox: &str) {
-        let mut a = self.1.lock().unwrap_or_else(|p| p.into_inner());
-        a.insert(token, Active { kind, mailbox: mailbox.to_string(), since: crate::store::now_unix() });
-    }
-
-    pub fn closed(&self, token: u32) {
-        self.1.lock().unwrap_or_else(|p| p.into_inner()).remove(&token);
-    }
-
-    pub fn active(&self) -> Vec<Active> {
-        self.1.lock().unwrap_or_else(|p| p.into_inner()).values().cloned().collect()
-    }
-
     pub fn snapshot(&self) -> Counts {
         self.0.lock().unwrap_or_else(|p| p.into_inner()).clone()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rows_take_their_upper_bound_and_are_given_in_percent() {
+        let s = Stats::default();
+        s.waited(Fate::Read, 120);
+        s.waited(Fate::Read, 121);
+        s.waited(Fate::Read, 121);
+        let d = s.snapshot().delay_percents();
+        assert_eq!((d[0], d[1]), ([0, 33, 0], [0, 67, 0]), "two minutes is still the first row");
+        s.received(1023, 1);
+        s.received(1024, 1);
+        s.received(2048, 1);
+        s.received(300 * 512, 1);
+        let l = s.snapshot().length_percents();
+        assert_eq!((l[0], l[1], l[2], l[9]), (25, 25, 25, 25), "part pages are dropped");
     }
 }

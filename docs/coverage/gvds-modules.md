@@ -90,16 +90,16 @@ Status: **open** (not yet read), **read** (read, behaviour noted in COVERAGE.md)
 | MSLookupsImpl | 51 | read (Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)) |
 | MSMessageMgtImpl | 39 | read (postmark, message ID, delivery and non-delivery reports, remail; Drongo reports only at Post) |
 | MSMsgsImpl | 9 | n/a (loads the external Mail Service message files 1-4) |
-| MSNetMgtCourierImpl | 75 | read (program 135 v2 layouts recorded (SDS 14 GVDS); not served (no client)) |
-| MSPolicyImpl | 53 | checked (willingness formula (Drongo at no load)) |
+| MSNetMgtCourierImpl | 75 | checked (program 135 v2 (src/xns/mail/netmgt.rs); not exported yet) |
+| MSPolicyImpl | 53 | checked (operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)) |
 | MSQueueImpl | 37 | n/a (input, pending and forward queue files) |
 | MSQueueReaderImpl | 41 | read (delivery by site kind, DL expansion, moderated lists, timeouts, forwarding (see Mail Service; Drongo delivers locally only)) |
 | MSRestartImpl | 77 | read (start, profile, self-registration, degenerate (no local mailboxes) Mail Service, expunge) |
 | MSScavengeImpl | 6 | n/a (Mail Service file check and rebuild) |
-| MSServerCacheImpl | 15 | read (other Mail Services' up/down cache (Show Other Servers)) |
+| MSServerCacheImpl | 15 | checked (other Mail Services' up/down cache (Show Other Servers)) |
 | MSSiteCacheImpl | 30 | read (recipient site cache (local, forward, gateway, pending, bad) and cache flush) |
 | MSSiteCacheInternalImpl | 0 | n/a (site cache storage (within MSSiteCacheImpl)) |
-| MSStatsImpl | 7 | read (delay and message-length statistics (Drongo: src/mail/stats.rs)) |
+| MSStatsImpl | 7 | checked (delay and message-length statistics (src/mail/stats.rs)) |
 | MTBCImpl | 22 | checked (MailTransport 4 served (src/xns/mail/old.rs)) |
 | MailCommonCourierImpl | 31 | read (mail socket 26 (GetSocket), mailbox property description, shared descriptions) |
 | MailErrorsForBCImpl | 192 | read (new-to-old error and reason mapping for MailTransport 4 and Inbasket 1 (old.rs keeps version 5's numbers, as GetErrorInfo)) |

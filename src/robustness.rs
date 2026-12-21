@@ -197,6 +197,7 @@ fn courier_calls_from_a_client_are_refused_or_answered_never_a_panic() {
     let mail_store = Arc::new(crate::mail::Store::open(&dir.join("mail")).unwrap());
     let _ = mail_store.add_mailbox("U:Dunnock:Xerox");
     let mail = Arc::new(crate::xns::mail::Service::new(mail_store, ch.clone()));
+    let manager = crate::xns::authentication::own_credentials(&ch.db, &Name::new("U", "Dunnock", "Xerox"), &ch.server, ch.address.host, ch.clock_offset).unwrap();
     let lib_store = Arc::new(crate::librarian::Store::open(&dir.join("lib")).unwrap());
     lib_store.create("Tools").unwrap();
     let lib = crate::xns::librarian::Service::new(lib_store, ch.clone());
@@ -226,6 +227,9 @@ fn courier_calls_from_a_client_are_refused_or_answered_never_a_panic() {
         let _ = crate::xns::gap::call(&ch, None, 2 + version % 2, procedure, &args);
         finish(mail.call_transport(4 + version % 2, procedure, &args), &mut random);
         finish(mail.call_inbasket(1 + version % 2, procedure, &args), &mut random);
+        // Half the network management calls come from the administrator.
+        let managed = if round % 2 == 0 { [manager.as_slice(), &args].concat() } else { args.clone() };
+        let _ = mail.call_netmgt(2, procedure % 14, &managed);
         // Half the Librarian calls start with a valid session.
         let lib_args = if round % 2 == 0 { [lib_session.as_slice(), &args].concat() } else { args.clone() };
         let _ = lib.call(1 + version % 2, procedure % 14, &lib_args);

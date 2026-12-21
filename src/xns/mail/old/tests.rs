@@ -67,7 +67,7 @@ fn lafite_posts_with_mailtransport_4_and_reads_with_inbasket_1() {
     let ib = logon1(&s);
     // MailCheck: last index 1, new count 0 (as SDS), primary and up, then
     // the continuance.
-    assert_eq!(returned(call1(&s, 6, &ib, &[])), [0, 1, 0, 0, 0, 1, 0, 1, 0x0b, 0xb8]);
+    assert_eq!(returned(call1(&s, 6, &ib, &[])), [0, 1, 0, 0, 0, 1, 0, 1, 0x01, 0x2c]);
     // Locate NEW finds message 1.
     assert_eq!(returned(call1(&s, 3, &ib, &[0, 0])), [0, 1]);
     // List 1..1 with BodyType: one element, then the last segment.

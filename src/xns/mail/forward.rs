@@ -10,8 +10,9 @@ use super::super::client::{clearinghouse, Courier, Reply};
 use super::super::courier::{Reader, Writer};
 use super::interserver::{ACCEPTED, PROGRAM};
 use crate::chs::Name;
-use crate::mail::forward::Waiting;
+use crate::mail::forward::{Contact, Waiting};
 use crate::mail::old;
+use crate::mail::policy::Op;
 use crate::server::Server;
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
@@ -55,6 +56,8 @@ pub fn send_due(server: &Arc<Server>, now: i64) {
 fn send(server: &Server, due: &[Waiting], now: i64) {
     let mut unreachable: Option<&str> = None;
     for w in due {
+        // Closed or full (network management's SetPolicy): it stays due.
+        let Ok(_running) = server.mail.policy.begin(Op::ReadForward) else { return };
         if unreachable.is_some_and(|s| s.eq_ignore_ascii_case(&w.server)) {
             let _ = server.mail.forward_later(w, now);
             continue;
@@ -69,6 +72,7 @@ fn send(server: &Server, due: &[Waiting], now: i64) {
                 let why = match f {
                     Failure::Unreachable(why) => {
                         unreachable = Some(&w.server);
+                        server.mail.heard_from(&w.server, Contact::Down);
                         why
                     }
                     Failure::Refused(why) => why,

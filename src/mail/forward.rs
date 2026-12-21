@@ -42,8 +42,15 @@ pub fn read_target(to: &str) -> Option<(&str, &str)> {
 pub struct Runtime {
     /// Whether a sender is at work: one at a time.
     pub sending: AtomicBool,
-    /// The Mail Services that took mail since boot.
-    contacted: Mutex<Vec<String>>,
+    /// The Mail Services spoken to since boot, and how it went last.
+    contacted: Mutex<Vec<(String, Contact)>>,
+}
+
+/// How another Mail Service last answered (`MSServerCache`'s status).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Contact {
+    Up = 0,
+    Down = 1,
 }
 
 /// A message to forward to one server.
@@ -95,12 +102,7 @@ impl Store {
     /// nothing else here holds it.
     pub fn forwarded(&self, w: &Waiting) -> Result<()> {
         self.db.lock().execute("DELETE FROM forward_queue WHERE message = ?1 AND server = ?2", params![w.message.id, w.server])?;
-        {
-            let mut c = self.forward.contacted.lock().unwrap_or_else(|p| p.into_inner());
-            if !c.iter().any(|s| s.eq_ignore_ascii_case(&w.server)) {
-                c.push(w.server.clone());
-            }
-        }
+        self.heard_from(&w.server, Contact::Up);
         self.count_forward_queue();
         self.collect(w.message.id)
     }
@@ -114,8 +116,24 @@ impl Store {
         Ok(())
     }
 
-    /// The Mail Services that took mail from this one since boot.
-    pub fn contacted(&self) -> Vec<String> {
+    /// Send what waits on the queue at the next chance, not when its wait
+    /// is over.
+    pub fn forward_now(&self) -> Result<()> {
+        self.db.lock().execute("UPDATE forward_queue SET due = 0", [])?;
+        Ok(())
+    }
+
+    /// Note how a call to another Mail Service went.
+    pub fn heard_from(&self, server: &str, how: Contact) {
+        let mut c = self.forward.contacted.lock().unwrap_or_else(|p| p.into_inner());
+        match c.iter_mut().find(|(s, _)| s.eq_ignore_ascii_case(server)) {
+            Some((_, was)) => *was = how,
+            None => c.push((server.to_string(), how)),
+        }
+    }
+
+    /// The other Mail Services this one has called since boot.
+    pub fn contacted(&self) -> Vec<(String, Contact)> {
         self.forward.contacted.lock().unwrap_or_else(|p| p.into_inner()).clone()
     }
 }
@@ -145,6 +163,6 @@ mod tests {
         assert_eq!(s.forward_queue_length(), 1, "the queue is kept across a restart");
         s.forwarded(&s.due_to_forward(1180).unwrap()[0]).unwrap();
         assert_eq!((s.forward_queue_length(), s.message(id).unwrap()), (0, None), "taken: nothing here holds it");
-        assert_eq!(s.contacted(), ["B:Dunnock:Xerox"]);
+        assert_eq!(s.contacted(), [("B:Dunnock:Xerox".to_string(), Contact::Up)]);
     }
 }

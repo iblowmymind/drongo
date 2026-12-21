@@ -14,14 +14,15 @@ use std::sync::Arc;
 use super::Service;
 use crate::chs::{property, Name};
 use crate::mail::old;
+use crate::mail::policy::{Op, Refusal, Running};
 
 pub const PROGRAM: u32 = 126;
 
-/// `DoForwardMessage`'s answers: a first name that is not this server,
-/// and the policy's refusal for a server that takes no forwarded mail
-/// (`MSPolicy.ReadOperationControl` answer 3).
+/// `DoForwardMessage`'s answers: a first name that is not this server, and
+/// the policy's refusals, closed and too busy.
 pub const NOT_THIS_SERVER: u16 = 10;
 pub const REFUSED: u16 = 2;
+pub const TOO_BUSY: u16 = 3;
 /// Taken; and a length hint past the policy's limit
 /// (`MSPolicy.CheckLengthHint`'s first refusal).
 pub const ACCEPTED: u16 = 0;
@@ -93,16 +94,25 @@ impl Service {
         result.unwrap_or(Outcome::Reject(Reject::InvalidArguments))
     }
 
+    /// Start taking a forwarded message, or `DoForwardMessage`'s answer
+    /// when the policy refuses it.
+    fn take_forwarded(&self) -> Result<Running, u16> {
+        self.store.policy.begin(Op::ServerInput).map_err(|why| match why {
+            Refusal::Busy => TOO_BUSY,
+            Refusal::Closed => REFUSED,
+        })
+    }
+
     /// QueryUp: version 3 [server, asker, BOOLEAN], version 2 [server];
-    /// TRUE when the server named is this one (`DoQueryUp`).  SDS also
-    /// answers FALSE when its heap is short; Drongo has no such limit.
+    /// TRUE when the server named is this one and it could take forwarded
+    /// mail now (`DoQueryUp`).
     fn query_up(&self, r: &mut Reader, v3: bool) -> Result<Outcome, Malformed> {
         let server = Name::read(r)?;
         if v3 {
             Name::read(r)?;
             r.bool()?;
         }
-        Ok(Outcome::Return(Writer::default().bool(self.is_this_server(&server)).done()))
+        Ok(Outcome::Return(Writer::default().bool(self.is_this_server(&server) && self.store.policy.would_allow(Op::ServerInput).is_ok()).done()))
     }
 
     /// ForwardMessage, version 3: [server, SLInfo, AuthPair, source]
@@ -115,6 +125,7 @@ impl Service {
     /// one), the message's encoded envelope and its content as posted
     /// (`ReceiveForwardedMsg`, `CopyStream`), delivered here.
     fn forward3(self: &Arc<Self>, r: &mut Reader) -> Result<Outcome, Malformed> {
+        let running = self.take_forwarded();
         let server = Name::read(r)?;
         Name::read(r)?;
         let hint = r.long()?;
@@ -129,6 +140,10 @@ impl Service {
         let caller = self.credentials(r)?;
         let source = r.bulk()?;
         let answer = |c: u16| Outcome::Return(Writer::default().word(c).done());
+        let running = match running {
+            Ok(r) => r,
+            Err(c) => return Ok(answer(c)),
+        };
         if !self.is_this_server(&server) {
             return Ok(answer(NOT_THIS_SERVER));
         }
@@ -139,9 +154,9 @@ impl Service {
             return Ok(answer(REFUSED));
         }
         let me = self.clone();
-        Ok(Finish::outcome(move |got| match got {
-            Ok(data) => answer(if me.accept_forwarded(&data).is_ok() { ACCEPTED } else { REFUSED }),
-            Err(_) => answer(REFUSED),
+        Ok(Finish::outcome(move |got| {
+            let _running = running;
+            answer(if got.is_ok_and(|data| me.accept_forwarded(&data).is_ok()) { ACCEPTED } else { REFUSED })
         }))
     }
 
@@ -226,7 +241,6 @@ impl Service {
         if to.is_empty() {
             return Err(Malformed);
         }
-        self.store.stats.count(crate::mail::stats::Op::InterserverForward);
         self.store.post(originator, contents_type, optional, parts, &to).map_err(|_| Malformed)
     }
 
@@ -239,6 +253,7 @@ impl Service {
     /// length hint past the limit, as version 3 does, and otherwise takes
     /// the stream (`accept_forwarded_old`).
     fn forward2(self: &Arc<Self>, r: &mut Reader) -> Result<Outcome, Malformed> {
+        let running = self.take_forwarded();
         let caller = self.credentials(r)?;
         Name::read(r)?;
         let server = Name::read(r)?;
@@ -251,6 +266,10 @@ impl Service {
         read_old_envelope(r)?;
         let source = r.bulk()?;
         let answer = |c: u16| Outcome::Return(Writer::default().word(c).done());
+        let running = match running {
+            Ok(r) => r,
+            Err(c) => return Ok(answer(c)),
+        };
         if !self.is_this_server(&server) {
             return Ok(answer(NOT_THIS_SERVER));
         }
@@ -261,9 +280,9 @@ impl Service {
             return Ok(answer(REFUSED));
         }
         let me = self.clone();
-        Ok(Finish::outcome(move |got| match got {
-            Ok(data) => answer(if me.accept_forwarded_old(&data).is_ok() { ACCEPTED } else { REFUSED }),
-            Err(_) => answer(REFUSED),
+        Ok(Finish::outcome(move |got| {
+            let _running = running;
+            answer(if got.is_ok_and(|data| me.accept_forwarded_old(&data).is_ok()) { ACCEPTED } else { REFUSED })
         }))
     }
 
@@ -328,6 +347,7 @@ impl Service {
         }
         let caller = self.credentials(r)?;
         let answer = |c: u16| Ok(Outcome::Return(Writer::default().word(c).done()));
+        let Ok(_running) = self.store.policy.begin(Op::ServerInput) else { return answer(NOT_CREATED) };
         if caller.is_err() {
             return answer(NOT_CREATED);
         }

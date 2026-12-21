@@ -132,7 +132,7 @@ pub fn server_metrics(c: &Call) -> Result<Value, Fault> {
             "sessionsOpen": s.filing_activity.connections().len(), "connections": fs.connections, "opens": fs.opens, "deletes": fs.deletes,
             "stores": fs.stores, "retrieves": fs.retrieves, "lists": fs.lists, "since": fs.since,
         },
-        "mail": {"received": mail.received, "localDeliveries": mail.local_deliveries, "messages": s.mail.messages(), "pages": s.mail.pages(), "sessionsOpen": s.mail.stats.active().len()},
+        "mail": {"received": mail.received, "localDeliveries": mail.local_deliveries, "messages": s.mail.messages(), "pages": s.mail.pages(), "sessionsOpen": s.mail.sessions.active().len()},
         "print": Value::Object(print),
         "boot": {"bootRequested": b.boot_requested.load(Relaxed), "bootSent": b.boot_sent.load(Relaxed), "microcodeRequested": b.microcode_requested.load(Relaxed), "microcodeSent": b.microcode_sent.load(Relaxed)},
         "ethernet": {"bytesReceived": ethernet.words_received * 2, "bytesSent": ethernet.words_sent * 2},
@@ -150,7 +150,7 @@ pub fn server_sessions(c: &Call) -> Result<Value, Fault> {
         .into_iter()
         .map(|x| json!({"service": "File Service", "protocol": "Filing", "user": x.user, "peer": x.volume, "since": x.start, "lastActivity": x.last}))
         .collect();
-    for a in s.mail.stats.active() {
+    for a in s.mail.sessions.active() {
         v.push(json!({"service": "Mail Service", "protocol": a.kind, "user": a.mailbox, "peer": Value::Null, "since": a.since, "lastActivity": Value::Null}));
     }
     for e in s.executives() {

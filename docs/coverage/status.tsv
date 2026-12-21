@@ -66,7 +66,7 @@ InbasketOldServerImpl	checked	Inbasket 1 served (src/xns/mail/old.rs)
 InbasketOldCourierImpl	checked	Inbasket 1 layouts, List stream
 MSFormatConversionImplA	read	old message to new (crate::mail::old::to_new)
 MSFormatConversionImplB	read	new message to old; forwarded headings and report texts not done
-MSPolicyImpl	checked	willingness formula (Drongo at no load)
+MSPolicyImpl	checked	operations, limits, session timers (src/mail/policy.rs, sessions.rs); willingness formula (Drongo at no load)
 MailboxMgrImpl	checked	ActOnACL: owner, alias, group members
 OldCHEntriesImpl	checked	UserDescribe and service layouts used by RetrieveItem; RS232C/CIU/IBM host layouts open
 ServerMonitorImpl	checked	poll by Network Management procedure 1; poll states (entry 23); Last restart
@@ -79,7 +79,7 @@ ServerLogImpl	read	log file format, logging on/off, observers and start pages (L
 ServerLogWatchImpl	read	activity-character watchers (LogWatch kind 1; Drongo writes none)
 LogDisplayImpl	read	log by name and LogWatch export (entries 2-4 only)
 CHNetMgtServerImpl	read	program 142: CHPolicy remote control; not served (no CHPolicy, no client)
-MSNetMgtCourierImpl	read	program 135 v2 layouts recorded (SDS 14 GVDS); not served (no client)
+MSNetMgtCourierImpl	checked	program 135 v2 (src/xns/mail/netmgt.rs); not exported yet
 TomPImpl	read	program 35 decoded; not served (no client)
 TimerTomP	read	the one TomP object, "Timer"
 ESRImpl	checked	recipient store limits and keys (src/esr.rs tests)
@@ -1405,7 +1405,7 @@ MSBackupImpl	read	backup to a File Service: parameters, force, auto, restore (Dr
 MSExtInterfaceImpl	read	SDS Mail Service commands (Add/Delete/List Mailboxes with primary and secondary mailboxes and moving, Show Delays/Message Lengths/Other Servers/Protocol Usage/History/Session Activity/Status, Shutdown); texts external, Drongo follows Services 11.2's command set
 MSHelpImpl	read	help for the 21 SDS Mail Service commands (texts external)
 MSCommandExtrasImpl	read	Set/Show Parameters: read-mail wait, 300-3000, 1-500, 1-7, 1-4 (meanings in external texts); not in Drongo
-MSStatsImpl	read	delay and message-length statistics (Drongo: src/mail/stats.rs)
+MSStatsImpl	checked	delay and message-length statistics (src/mail/stats.rs)
 MSBackDoorImpl	read	internal PostMail/ReadMail for the server's own mail (CH mailer)
 MSHeapScavenger	n/a	Mail Service heap file repair
 MSScavengeImpl	n/a	Mail Service file check and rebuild
@@ -1416,7 +1416,7 @@ MSMessageMgtImpl	read	postmark, message ID, delivery and non-delivery reports, r
 MSQueueImpl	n/a	input, pending and forward queue files
 MSQueueReaderImpl	read	delivery by site kind, DL expansion, moderated lists, timeouts, forwarding (see Mail Service; Drongo delivers locally only)
 MSBucketsImpl	n/a	per-server delivery buckets for forwarding
-MSServerCacheImpl	read	other Mail Services' up/down cache (Show Other Servers)
+MSServerCacheImpl	checked	other Mail Services' up/down cache (Show Other Servers)
 MSSiteCacheImpl	read	recipient site cache (local, forward, gateway, pending, bad) and cache flush
 MSSiteCacheInternalImpl	n/a	site cache storage (within MSSiteCacheImpl)
 MSInterserverImpl	read	program 126 v3 (see Courier programs, 126)

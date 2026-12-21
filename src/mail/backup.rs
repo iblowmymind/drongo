@@ -71,8 +71,12 @@ impl Store {
         Status { last_success: t("last_success"), last_attempt: t("last_attempt"), failure: self.get("failure") }
     }
 
-    /// Whether an automatic backup is due at `now` (local hour `hour`).
+    /// Whether an automatic backup is due at `now` (local hour `hour`), or
+    /// network management asked for one.
     pub fn backup_due(&self, now: i64, hour: u8) -> bool {
+        if self.asked.backup.swap(false, std::sync::atomic::Ordering::AcqRel) {
+            return true;
+        }
         let Some(Parameters { automatic: Some((days, at)), .. }) = self.backup_parameters() else { return false };
         if hour != at {
             return false;
