@@ -1,4 +1,4 @@
-use super::super::tests::service;
+use super::super::tests::{arrival, service, Lines};
 use super::*;
 use crate::chs::{AccessList, Scope};
 use crate::xns::courier::{Outcome, Writer};
@@ -296,7 +296,7 @@ fn forwarded_mail_for_nobody_here_is_reported_to_its_sender() {
     let id = send(&s, &[], &[to("John Smith", Report::Never)]);
     let m = s.store.message(id).unwrap().unwrap();
     let content: Vec<u8> = PARTS.iter().flat_map(|(_, b)| b.to_vec()).collect();
-    s.accept_forwarded(&super::super::forward::stream(&me, &m, &[to("Ghost", Report::NonDelivery)], &content)).unwrap();
+    s.accept_forwarded(&arrival(), &super::super::forward::stream(&me, &m, &[to("Ghost", Report::NonDelivery)], &content)).unwrap();
     let got = mail_of(&s, "Tom Sawyer");
     assert_eq!(read_report(&got[0]).1, Kind::Other { good: Vec::new(), bad: vec![(name("Ghost"), 5, 0)] });
 }
@@ -416,15 +416,15 @@ fn forwarded_mail_keeps_its_postmark_and_message_id() {
     m.id = 0x1234;
     let content: Vec<u8> = PARTS.iter().flat_map(|(_, b)| b.to_vec()).collect();
     let sent = super::super::envelope_items(&there, &m);
-    s.accept_forwarded(&super::super::forward::stream(&there, &m, &[to("John Smith", Report::NonDelivery)], &content)).unwrap();
+    s.accept_forwarded(&arrival(), &super::super::forward::stream(&there, &m, &[to("John Smith", Report::NonDelivery)], &content)).unwrap();
     // Sent again, as when its answer was lost, it is not put in twice.
-    s.accept_forwarded(&super::super::forward::stream(&there, &m, &[to("John Smith", Report::NonDelivery)], &content)).unwrap();
+    s.accept_forwarded(&arrival(), &super::super::forward::stream(&there, &m, &[to("John Smith", Report::NonDelivery)], &content)).unwrap();
     assert_eq!(mail_of(&s, "John Smith").len(), 2);
     assert_eq!(super::super::envelope_items(&s.dir.server, &mail_of(&s, "John Smith")[1])[..2], sent[..2]);
     m.id = 0x1235;
     let sent = super::super::envelope_items(&there, &m);
     let old = super::super::old::content(&s.dir.db, &m, PARTS.iter().map(|(_, b)| b.to_vec()).collect()).0;
-    s.accept_forwarded_old(&super::super::forward::old_stream(&there, &m, &[to("John Smith", Report::NonDelivery)], &old)).unwrap();
+    s.accept_forwarded_old(&arrival(), &super::super::forward::old_stream(&there, &m, &[to("John Smith", Report::NonDelivery)], &old)).unwrap();
     let got = mail_of(&s, "John Smith");
     assert_eq!(got.len(), 3);
     assert_eq!(super::super::envelope_items(&s.dir.server, &got[2])[..2], sent[..2]);
@@ -439,7 +439,7 @@ fn an_old_mail_services_problem_arrives_as_a_report() {
     let m = mail_of(&s, "Tom Sawyer").remove(0);
     let parts = (0..m.parts.len()).map(|n| s.store.part(&m, n).unwrap()).collect();
     let stream = super::super::forward::old_stream(&s.dir.server, &m, &[to("John Smith", Report::Never)], &super::super::old::content(&s.dir.db, &m, parts).0);
-    s.accept_forwarded_old(&stream).unwrap();
+    s.accept_forwarded_old(&arrival(), &stream).unwrap();
     let got = mail_of(&s, "John Smith").remove(0);
     assert_eq!(read_report(&got).1, Kind::Other { good: Vec::new(), bad: vec![(name("Ghost"), 0, 0)] });
     assert_eq!(return_to(&got), return_to(&m));
@@ -449,7 +449,81 @@ fn an_old_mail_services_problem_arrives_as_a_report() {
     let id = send(&s, &[], &[to("John Smith", Report::Never)]);
     let m = s.store.message(id).unwrap().unwrap();
     let old = super::super::old::content(&s.dir.db, &m, PARTS.iter().map(|(_, b)| b.to_vec()).collect()).0;
-    s.accept_forwarded_old(&super::super::forward::old_stream(&s.dir.server, &m, &[to("John Smith", Report::Never)], &old)).unwrap();
+    s.accept_forwarded_old(&arrival(), &super::super::forward::old_stream(&s.dir.server, &m, &[to("John Smith", Report::Never)], &old)).unwrap();
     let got = mail_of(&s, "John Smith").pop().unwrap();
     assert_eq!((got.contents_type, optional_item(&got.optional, report::TRANSPORT_OPTIONS)), (heading::STANDARD_MESSAGE, Some(vec![0, 1, 0, 1])));
+}
+
+/// A message's ID as the log has it.
+fn id_of(s: &Service, m: &crate::mail::Message) -> String {
+    log::id(&super::super::envelope_items(&s.dir.server, m)[1].1)
+}
+
+/// `LogInputProcessed`, `LogReturn`, `LogTimeout`: each message's way is in
+/// the log by its message ID, while the service is logging.
+#[test]
+fn the_log_says_what_became_of_each_message() {
+    let s = service("route-log");
+    let lines = Lines::of(&s);
+    let tom = name("Tom Sawyer");
+    let mail = Mail { originator: Some(&tom), return_to: Some(&tom), contents_type: heading::STANDARD_MESSAGE, optional: &[], parts: &[(0, vec![0, 0])] };
+    let id = s.router().post(mail, &[to("John Smith", Report::NonDelivery), to("Ghost", Report::NonDelivery)]).unwrap();
+    let id = id_of(&s, &s.store.message(id).unwrap().unwrap());
+    assert_eq!(id.split('-').count(), 5, "five words: {id}");
+    let report = id_of(&s, &mail_of(&s, "Tom Sawyer")[0]);
+    assert_eq!(
+        lines.take(),
+        [
+            format!("Received  {id} sender: {tom}, 2 recipients, 2 bytes, priority: unspecified."),
+            format!("Delivered {id} - 1 local, 1 bad"),
+            format!("Returned {id} to {tom}: 0 good, 1 bad"),
+            format!("Delivered {report} - 1 local"),
+        ]
+    );
+    s.router().send(Mail { return_to: None, ..mail }, &[to("Ghost", Report::NonDelivery)]).unwrap();
+    assert_eq!(lines.take()[1..], ["Deleted a bad piece of Returned Mail"]);
+
+    let far = Recipient { name: Name::new("Jim", "Far", "Away"), id: 9, report: Report::Never };
+    let id = send(&s, &[], std::slice::from_ref(&far));
+    let id = id_of(&s, &s.store.message(id).unwrap().unwrap());
+    let later = crate::store::now_unix() + 97 * 3600;
+    s.router().retry(&s.store.due_pending(later).unwrap()[0], later).unwrap();
+    assert_eq!(lines.take(), [format!("Delivered {id} - 1 pending"), format!("Timeout on {id}, priority: unspecified")]);
+
+    s.store.log.set_logging(false);
+    send(&s, &[], &[to("John Smith", Report::Never)]);
+    assert!(lines.take().is_empty(), "nothing while it is not logging");
+}
+
+/// `LogReceivedInternal`, `LogBad`: mail from another server is logged by
+/// what its ForwardMessage said of it.
+#[test]
+fn the_log_says_what_other_mail_services_forward() {
+    let s = service("route-log-in");
+    let id = send(&s, &[], &[to("John Smith", Report::Never)]);
+    let m = s.store.message(id).unwrap().unwrap();
+    let content = PARTS.map(|(_, b)| b).concat();
+    let stream = super::super::forward::stream(&name("Elsewhere"), &m, &[to("John Smith", Report::NonDelivery)], &content);
+    let lines = Lines::of(&s);
+    s.accept_forwarded(&arrival(), &stream).unwrap();
+    assert_eq!(lines.take()[0], "Received 10-1-2-3-4 from Elsewhere:Dunnock:Xerox: 6 bytes, priority: urgent");
+    assert_eq!(s.accept_forwarded(&arrival(), &stream[..9]), Err(20));
+    assert_eq!(lines.take(), ["Illegal mail input request from host Elsewhere:Dunnock:Xerox"]);
+}
+
+/// `CheckForDeliveryReport`, `GenerateReportForTooComplex`: an old Mail
+/// Service is not sent a report of deliveries, and whoever sent a message
+/// it can't be given hears reason 8.
+#[test]
+fn what_an_old_mail_service_has_no_form_for_goes_back_to_its_sender() {
+    let s = service("route-complex");
+    send(&s, &transport_options(true, true), &[to("John Smith", Report::All), to("Ghost", Report::NonDelivery)]);
+    let reports = mail_of(&s, "Tom Sawyer");
+    let old = super::super::old::reports_deliveries;
+    assert_eq!((old(&reports[0]), old(&reports[1])), (true, false), "of John's delivery, and of the ghost");
+    let m = &mail_of(&s, "John Smith")[0];
+    assert!(!old(m));
+    s.router().give_up(m, &[to("John Smith", Report::NonDelivery)], Reason::TooComplex).unwrap();
+    let got = mail_of(&s, "Tom Sawyer").pop().unwrap();
+    assert_eq!(read_report(&got).1, Kind::Other { good: Vec::new(), bad: vec![(name("John Smith"), 5, 8)] });
 }

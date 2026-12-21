@@ -296,6 +296,7 @@ impl Server {
             stop: Mutex::default(),
         });
         s.cms.attach(Arc::downgrade(&s));
+        s.mail.log.attach(MailLog(Arc::downgrade(&s)));
         let me = Arc::downgrade(&s);
         s.directory_counters.refusals.set(Arc::new(move |m: &str| {
             if let Some(s) = me.upgrade() {
@@ -1259,6 +1260,31 @@ impl crate::xns::Events for Events {
 
     fn event_notice(&self, from: Option<crate::xns::idp::Addr>, source: &Name, line: &str, short: &str) -> bool {
         self.0.upgrade().is_some_and(|s| s.notify_monitor_event(from, source, line, short))
+    }
+}
+
+/// The Mail Service's lines in the server log.
+struct MailLog(Weak<Server>);
+
+impl MailLog {
+    const SOURCE: &str = "Mail Service";
+}
+
+impl crate::mail::log::Sink for MailLog {
+    fn logging(&self) -> bool {
+        self.0.upgrade().is_some_and(|s| s.logwatch.keeps(Self::SOURCE))
+    }
+
+    fn set_logging(&self, on: bool) {
+        if let Some(s) = self.0.upgrade() {
+            s.logwatch.set_logging(Self::SOURCE, on);
+        }
+    }
+
+    fn write(&self, line: &str) {
+        if let Some(s) = self.0.upgrade() {
+            s.log(Self::SOURCE, line);
+        }
     }
 }
 

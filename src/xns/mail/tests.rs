@@ -2,6 +2,41 @@ use super::*;
 use crate::xns::clearinghouse::tests::{agent, directory_with};
 use crate::xns::Offered;
 
+/// What a ForwardMessage call from another Mail Service says.
+pub(super) fn arrival() -> interserver::Arrival {
+    interserver::Arrival { from: Name::new("Elsewhere", "Dunnock", "Xerox"), id: vec![0, 8, 0, 1, 0, 2, 0, 3, 0, 4], priority: crate::mail::routing::Priority::Urgent }
+}
+
+/// Log a Mail Service's lines, from now on.
+#[derive(Clone, Default)]
+pub(super) struct Lines(Arc<std::sync::Mutex<(bool, Vec<String>)>>);
+
+impl crate::mail::log::Sink for Lines {
+    fn logging(&self) -> bool {
+        self.0.lock().unwrap().0
+    }
+    fn set_logging(&self, on: bool) {
+        self.0.lock().unwrap().0 = on;
+    }
+    fn write(&self, line: &str) {
+        self.0.lock().unwrap().1.push(line.into());
+    }
+}
+
+impl Lines {
+    pub fn of(s: &Service) -> Lines {
+        let l = Lines::default();
+        s.store.log.attach(l.clone());
+        s.store.log.set_logging(true);
+        l
+    }
+
+    /// The lines since last asked.
+    pub fn take(&self) -> Vec<String> {
+        std::mem::take(&mut self.0.lock().unwrap().1)
+    }
+}
+
 pub(super) fn service(tag: &str) -> Arc<Service> {
     let d = std::env::temp_dir().join(format!("drongo-xmail-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
@@ -496,6 +531,37 @@ fn interserver_version_2_forward_message_answers_a_wrong_server_and_a_long_messa
     assert_eq!(s.call_interserver(2, 2, &forward2_args(&me, 100, false)), Outcome::Reject(Reject::InvalidArguments));
 }
 
+/// The ENABLE clauses of `DoForwardMessage`: what went wrong has its own
+/// answer, so the sender's log can say it.
+#[test]
+fn forward_message_says_what_went_wrong() {
+    let s = service("iswrong");
+    let me = s.dir.server.clone();
+    let start = |password: &str| {
+        let mut w = Writer::default();
+        agent(&mut w, "Tom Sawyer", password);
+        w.bytes(&forward2_args(&me, 100, true)[{
+            let mut own = Writer::default();
+            agent(&mut own, "Tom Sawyer", "fence");
+            own.done().len()
+        }..]);
+        s.call_interserver(2, 2, &w.done())
+    };
+    let bad = returned(start("wrong"));
+    assert!(bad == [0, 11] || bad == [0, 30], "{bad:?}");
+    let Outcome::ReceiveBulk(f) = start("fence") else { panic!("ForwardMessage takes the stream") };
+    assert_eq!(returned((f.0)(Err(crate::xns::courier::Aborted))), [0, 1], "the sender stopped");
+}
+
+/// An Inbasket logon is in the log.
+#[test]
+fn the_log_says_who_is_retrieving() {
+    let s = service("retrieving");
+    let lines = Lines::of(&s);
+    returned(logon(&s, "John Smith", "secret"));
+    assert_eq!(lines.take(), ["John Smith:Dunnock:Xerox is retrieving."]);
+}
+
 /// Version 2's stream (`MSInterserverBC.SendData`, `CopyData`): the
 /// recipients' names cut into segments, each after its length (a segment
 /// may end inside a name), a length of 0, the old envelope and the old
@@ -538,7 +604,7 @@ fn interserver_version_2_forward_message_delivers_the_counted_names_and_the_old_
         let heading = s.store.part(m, 0).unwrap();
         assert!(heading.windows(4).any(|w| w == b"Raft"), "the subject is in the new heading");
     }
-    assert_eq!(send(vec![0, 200, 1, 2]), [0, 2], "a segment that stops short is refused");
+    assert_eq!(send(vec![0, 200, 1, 2]), [0, 20], "a segment that stops short is damage");
 }
 
 /// A user whose mailboxes property names another Mail Service gets their
@@ -561,7 +627,9 @@ fn mail_for_a_mailbox_elsewhere_waits_on_the_forward_queue_and_is_not_passed_bac
     assert_eq!((due[0].server.as_str(), due[0].recipients.as_slice()), ("Other Mail:Dunnock:Xerox", &[wants(&bob, 1, Report::Never)][..]));
 
     let Outcome::ReceiveBulk(f) = s.call_interserver(3, 2, &forward_args(&s.dir.server.clone(), 100)) else { panic!("ForwardMessage takes the stream") };
-    let stream = super::forward::stream(&other, &due[0].message, &[wants(&bob, 1, Report::Never)], &[]);
+    let m = &due[0].message;
+    let content: Vec<u8> = (0..m.parts.len()).flat_map(|n| s.store.part(m, n).unwrap()).collect();
+    let stream = super::forward::stream(&other, m, &[wants(&bob, 1, Report::Never)], &content);
     assert_eq!(returned((f.0)(Ok(stream))), [0, 2]);
     assert_eq!(s.store.forward_queue_length(), 1, "nothing was added");
 }
@@ -591,8 +659,8 @@ fn a_damaged_forwarded_stream_is_refused_without_a_panic() {
                 if n & 0x300 == 0 { (n >> 24) as u8 } else { (n >> 29) as u8 }
             })
             .collect();
-        let _ = s.accept_forwarded(&data);
-        let _ = s.accept_forwarded_old(&data);
+        let _ = s.accept_forwarded(&arrival(), &data);
+        let _ = s.accept_forwarded_old(&arrival(), &data);
     }
 }
 

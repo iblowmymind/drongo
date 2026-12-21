@@ -11,7 +11,10 @@
 use super::super::client::{clearinghouse, Courier, Reply};
 use super::super::courier::{Reader, Writer};
 use super::super::idp::Addr;
-use super::interserver::{ACCEPTED, NO_ROOM, PROGRAM, TOO_BUSY, TOO_LONG};
+use super::interserver::{ACCEPTED, HEAP_SHORT, NO_ROOM, PROGRAM, TOO_BUSY, TOO_LONG};
+use super::log::{self, Forwarding};
+use super::report::Reason;
+use super::routing::Router;
 use crate::chs::Name;
 use crate::mail::forward::{Contact, Waiting};
 use crate::mail::policy::Op;
@@ -40,8 +43,14 @@ enum Failure {
     Down(String),
     /// It is up and takes no more now: the message stays on the queue.
     Busy,
-    /// It is up and did not take this message, which is pending.
+    /// It has no heap to spare, which counts as down.
+    Rejected,
+    /// It has no room for a message that long, which is pending.
+    Overshot,
+    /// This message could not be sent, and is pending.
     Refused(String),
+    /// It takes only old messages, and there is no old form of this one.
+    TooComplex,
 }
 
 /// Send what is due on the forward queue, one sender at a time.
@@ -58,6 +67,7 @@ pub fn send_due(server: &Arc<Server>, now: i64) {
 }
 
 fn send(server: &Server, due: &[Waiting], now: i64) {
+    let me = Name::parse(&server.name(), &Name::default());
     for w in due {
         // Closed or full (network management's SetPolicy): it stays due.
         let Ok(_running) = server.mail.policy.begin(Op::ReadForward) else { return };
@@ -65,27 +75,43 @@ fn send(server: &Server, due: &[Waiting], now: i64) {
             let _ = server.mail.forward_to_pending(w, now);
             continue;
         }
-        let words = match send_one(server, w) {
+        let sent = send_one(server, w);
+        let how = match &sent {
             Ok(()) => {
                 let _ = server.mail.forwarded(w);
-                format!("Mail from {} forwarded to {}.", w.message.originator, w.server)
+                Forwarding::Forwarded
             }
             Err(Failure::Busy) => {
                 let _ = server.mail.forward_later(w, now);
-                format!("{} is too busy for mail from {}, which will be tried again.", w.server, w.message.originator)
+                Forwarding::TryingAgain
+            }
+            Err(Failure::Overshot) => {
+                let _ = server.mail.forward_to_pending(w, now);
+                Forwarding::Overshot
             }
             Err(Failure::Refused(why)) => {
                 let _ = server.mail.forward_to_pending(w, now);
-                format!("Mail from {} could not be forwarded to {} and is pending: {why}.", w.message.originator, w.server)
+                Forwarding::Failed(why)
             }
-            Err(Failure::Down(why)) => {
+            Err(Failure::TooComplex) => {
+                let _ = too_complex(server, &me, w).and_then(|()| server.mail.forwarded(w));
+                Forwarding::TooComplex
+            }
+            Err(f @ (Failure::Rejected | Failure::Down(_))) => {
                 server.mail.heard_from(&w.server, Contact::Down);
                 let _ = server.mail.forward_to_pending(w, now);
-                format!("Mail from {} could not be forwarded to {} and is pending: {why}.", w.message.originator, w.server)
+                if let Failure::Down(why) = f { Forwarding::Failed(why) } else { Forwarding::Rejected }
             }
         };
-        server.log("Mail Service", &words);
+        server.mail.log.write(|| log::forwarding(&me, &w.message, &w.server, how));
     }
+}
+
+/// Tell the sender of a message that an old Mail Service can't be given it
+/// (`GenerateReportForTooComplex`).
+fn too_complex(server: &Server, me: &Name, w: &Waiting) -> Result<(), crate::prefix::Error> {
+    let router = Router { store: &server.mail, db: &server.chs, here: me, network: Some(&server.client) };
+    router.give_up(&w.message, &w.recipients, Reason::TooComplex)
 }
 
 /// Ask the Mail Services spoken to since boot if they are up, when it is
@@ -166,9 +192,10 @@ pub enum NotOffloaded {
 impl From<Failure> for NotOffloaded {
     fn from(f: Failure) -> NotOffloaded {
         match f {
-            Failure::Down(_) => NotOffloaded::Unavailable,
+            Failure::Down(_) | Failure::Rejected => NotOffloaded::Unavailable,
             Failure::Busy => NotOffloaded::Busy,
-            Failure::Refused(_) => NotOffloaded::NoRoom,
+            Failure::Overshot => NotOffloaded::NoRoom,
+            Failure::Refused(_) | Failure::TooComplex => NotOffloaded::Trouble,
         }
     }
 }
@@ -178,17 +205,22 @@ impl From<Failure> for NotOffloaded {
 /// also when it does not take them all.
 pub fn offload(server: &Server, to: &Name) -> Result<(), NotOffloaded> {
     let trouble = |_| NotOffloaded::Trouble;
+    let me = Name::parse(&server.name(), &Name::default());
+    let send = |w: &Waiting| match send_one(server, w) {
+        Err(Failure::TooComplex) => too_complex(server, &me, w).map_err(trouble),
+        sent => sent.map_err(NotOffloaded::from),
+    };
     let to = to.to_string();
     if !is_up(server, &to) {
         return Err(NotOffloaded::Unavailable);
     }
     for w in server.mail.due_to_forward(i64::MAX).map_err(trouble)? {
-        send_one(server, &Waiting { server: to.clone(), ..w.clone() })?;
+        send(&Waiting { server: to.clone(), ..w.clone() })?;
         server.mail.off_forward_queue(&w).map_err(trouble)?;
         server.mail.collect(w.message.id).map_err(trouble)?;
     }
     for p in server.mail.due_pending(i64::MAX).map_err(trouble)? {
-        send_one(server, &Waiting { server: to.clone(), message: p.message.clone(), recipients: p.recipients.clone(), since: p.since })?;
+        send(&Waiting { server: to.clone(), message: p.message.clone(), recipients: p.recipients.clone(), since: p.since })?;
         for r in &p.recipients {
             server.mail.off_pending_queue(p.message.id, r).map_err(trouble)?;
         }
@@ -207,6 +239,10 @@ fn send_one(server: &Server, w: &Waiting) -> Result<(), Failure> {
     let args = arguments(&me, &them, m, content.len(), &credentials);
     let mut reply = line.call(PROGRAM, 3, FORWARD_MESSAGE, &args, Some(&stream(&me, m, &w.recipients, &content)));
     if matches!(&reply, Ok(Reply::Reject { reason: NO_SUCH_VERSION, args }) if wants_old_version(args)) {
+        if super::old::reports_deliveries(m) {
+            line.close();
+            return Err(Failure::TooComplex);
+        }
         let content = super::old::content(&server.chs, m, parts).0;
         let args = old_arguments(&me, &them, m, content.len(), &credentials);
         reply = line.call(PROGRAM, 2, FORWARD_MESSAGE, &args, Some(&old_stream(&me, m, &w.recipients, &content)));
@@ -216,7 +252,8 @@ fn send_one(server: &Server, w: &Waiting) -> Result<(), Failure> {
         Ok(Reply::Return { results, .. }) => match Reader::new(&results).word() {
             Ok(ACCEPTED) => Ok(()),
             Ok(TOO_BUSY) => Err(Failure::Busy),
-            Ok(n @ (NO_ROOM | TOO_LONG)) => Err(Failure::Refused(format!("it answered {n}"))),
+            Ok(HEAP_SHORT) => Err(Failure::Rejected),
+            Ok(NO_ROOM | TOO_LONG) => Err(Failure::Overshot),
             Ok(n) => Err(Failure::Down(format!("it answered {n}"))),
             Err(_) => Err(Failure::Down("its answer was cut short".into())),
         },

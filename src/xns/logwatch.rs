@@ -199,6 +199,13 @@ impl Watchers {
         log_of(source).is_none_or(|n| !off[usize::from(n)])
     }
 
+    /// Keep a source's lines, or not.
+    pub fn set_logging(&self, source: &str, on: bool) {
+        if let Some(n) = log_of(source) {
+            self.lock().off[usize::from(n)] = !on;
+        }
+    }
+
     /// The log was written: text watchers look at it.
     pub fn written(&self) {
         self.lock().writes += 1;

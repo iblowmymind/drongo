@@ -26,6 +26,8 @@ pub enum Reason {
     NoMailbox = 1,
     IllegalName = 2,
     Timeout = 3,
+    /// An old Mail Service has no form for it.
+    TooComplex = 8,
     TooManyRecipients = 12,
 }
 

@@ -152,6 +152,13 @@ pub(super) fn content(db: &crate::chs::Database, m: &crate::mail::Message, parts
     old::to_old(&old::NewMessage { parts: &parts, originator: &m.originator, report: report.as_deref(), owners: &|list| routing::owners(db, list) })
 }
 
+/// A report of deliveries, which an old Mail Service has no form for: it
+/// is not sent to one (`MSInterserverBCImpl.CheckForDeliveryReport`).
+pub(super) fn reports_deliveries(m: &crate::mail::Message) -> bool {
+    let report = optional_item(&m.optional, report::ITEM).filter(|_| m.contents_type == crate::mail::heading::REPORT);
+    report.as_deref().and_then(report::Report::read).is_some_and(|r| matches!(r.about(), Ok(report::About::Recipients { delivered: 1.., .. })))
+}
+
 impl Service {
     /// The message as an old client sees it.
     fn old_content(&self, d: &Delivery) -> (Vec<u8>, Vec<old::Attribute>) {
@@ -241,7 +248,7 @@ impl Service {
                     } else {
                         vec![(0, data)]
                     };
-                    match me.router().send(Mail { originator: Some(&who), return_to: Some(&who), contents_type, optional: &optional, parts: &parts }, &to) {
+                    match me.router().post(Mail { originator: Some(&who), return_to: Some(&who), contents_type, optional: &optional, parts: &parts }, &to) {
                         Ok(id) => {
                             let mut w = Writer::default();
                             w.bytes(&list);
@@ -389,10 +396,11 @@ impl Service {
                 if procedure == 7 {
                     return Ok(Outcome::Return(self.old_state(&mailbox)));
                 }
-                let session = Session::Inbasket { mailbox, deleted: std::collections::BTreeSet::new() };
+                let session = Session::Inbasket { mailbox: mailbox.clone(), deleted: std::collections::BTreeSet::new() };
                 let Some(t) = running.take().and_then(|r| self.store.sessions.open(session, who, r)) else {
                     return Ok(refused(SERVICE, Refusal::Busy));
                 };
+                self.store.log.write(|| log::retrieving(&mailbox));
                 let mut w = Writer::default();
                 Self::write_session(&mut w, t);
                 // cacheStatus: SDS answers 2 whatever the cache verifier.

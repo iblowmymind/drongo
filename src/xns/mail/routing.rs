@@ -6,6 +6,7 @@
 //! `ExpandWildcards`, `MakeBad`, `MakeGood`).
 
 use super::report::{self, Delivered, NonDelivered, Reason};
+use super::log::{self, Tally};
 use super::{write_rname, Invalid, Service};
 use crate::chs::{self, property, Database, Name};
 use crate::mail::registration::{read_servers, MAILBOX_UPDATE};
@@ -354,12 +355,27 @@ impl Router<'_> {
         self.send_routed(mail, &self.routes(mail.return_to, to))
     }
 
+    /// Send a message a client posted here.
+    pub fn post(&self, mail: Mail, to: &[Recipient]) -> Result<i64, Error> {
+        let m = self.create(mail)?;
+        self.store.log.write(|| log::posted(self.here, &m, to.len()));
+        self.deliver(&m, &self.routes(mail.return_to, to))
+    }
+
     pub fn send_routed(&self, mail: Mail, routes: &Routes) -> Result<i64, Error> {
+        self.deliver(&self.create(mail)?, routes)
+    }
+
+    fn create(&self, mail: Mail) -> Result<crate::mail::Message, Error> {
         let originator = mail.originator.map(Name::to_string).unwrap_or_default();
         let optional = with_return_to(mail.optional, mail.return_to);
-        let m = self.store.create(&originator, mail.contents_type, &optional, mail.parts)?;
-        self.store.place(&m, &routes.to)?;
-        self.report(&m, routes)?;
+        self.store.create(&originator, mail.contents_type, &optional, mail.parts)
+    }
+
+    fn deliver(&self, m: &crate::mail::Message, routes: &Routes) -> Result<i64, Error> {
+        self.store.place(m, &routes.to)?;
+        self.store.log.write(|| log::delivered(self.here, m, [routes].into_iter().collect()));
+        self.report(m, routes)?;
         self.store.collect(m.id)?;
         Ok(m.id)
     }
@@ -381,7 +397,11 @@ impl Router<'_> {
         if routes.bad.is_empty() && routes.good.is_empty() {
             return Ok(());
         }
-        let Some(sender) = sender else { return Ok(()) };
+        let Some(sender) = sender else {
+            self.store.log.write(|| log::DELETED.into());
+            return Ok(());
+        };
+        self.store.log.write(|| log::returned(self.here, m, &sender, routes.good.len(), routes.bad.len()));
         if optional_item(&m.optional, report::ITEM).is_some() {
             // A report that can't be delivered comes back to the dead
             // letter box, and ends there.
@@ -480,13 +500,15 @@ pub fn retry_pending(server: &Arc<Server>, now: i64) {
 impl Router<'_> {
     pub fn retry(&self, Pending { message: m, recipients, since }: &Pending, now: i64) -> Result<(), Error> {
         if self.store.timed_out(m, *since, now) {
-            self.give_up(m, recipients)?;
+            self.store.log.write(|| log::timeout(self.here, m));
+            self.give_up(m, recipients, Reason::Timeout)?;
             for r in recipients {
                 self.store.off_pending_queue(m.id, r)?;
             }
             return self.store.collect(m.id);
         }
         let sender = return_to(m);
+        let mut tally = Tally::default();
         for r in recipients {
             // What one Mail Service tells another is addressed to the server.
             let mut routes = match self.elsewhere(std::slice::from_ref(&r.name), r.clone()) {
@@ -494,6 +516,7 @@ impl Router<'_> {
                 Some(_) | None => self.routes(sender.as_ref(), std::slice::from_ref(r)),
             };
             let still = |d: &Destination| matches!(d, Destination::Pending(p) if p.name.same(&r.name) || self.db.distinguished(&r.name).is_some_and(|n| n.same(&p.name)));
+            tally.add(&routes);
             if routes.to.iter().any(still) {
                 self.store.pend_longer(m.id, r, now)?;
                 routes.to.retain(|d| !still(d));
@@ -503,12 +526,13 @@ impl Router<'_> {
             self.store.place_from(m, *since, &routes.to)?;
             self.report(m, &routes)?;
         }
+        self.store.log.write(|| log::delivered(self.here, m, tally));
         self.store.collect(m.id)
     }
 
-    /// Tell the sender a message's time ran out for these recipients.
-    pub fn give_up(&self, m: &crate::mail::Message, recipients: &[Recipient]) -> Result<(), Error> {
-        let bad = recipients.iter().filter(|r| r.report != Report::Never).map(|r| NonDelivered { recipient: r.clone(), reason: Reason::Timeout }).collect();
+    /// Tell the sender why a message is given up for these recipients.
+    pub fn give_up(&self, m: &crate::mail::Message, recipients: &[Recipient], reason: Reason) -> Result<(), Error> {
+        let bad = recipients.iter().filter(|r| r.report != Report::Never).map(|r| NonDelivered { recipient: r.clone(), reason }).collect();
         self.report(m, &Routes { bad, ..Routes::default() })
     }
 }

@@ -93,7 +93,7 @@ pub fn moved(store: &Store, db: &Database, here: &Name, user: &Name, was: &[Name
     let now = servers_of(db, user);
     for old in was.iter().filter(|o| !now.iter().any(|n| same_server(db, o, n))) {
         if same_server(db, old, here) {
-            empty(store, user, &left(db, here, user))?;
+            empty(store, here, user, &left(db, here, user))?;
         } else {
             tell(store, here, &db.complete(old), user)?;
         }
@@ -159,7 +159,7 @@ pub fn keep(store: &Store, db: &Database, here: &Name, user: &Name, was: &[Name]
 
 /// Remove a mailbox, its messages first sent on if they are to be
 /// (`ReapMailbox`, `Remail`).
-pub fn empty(store: &Store, user: &Name, left: &Left) -> super::Result<()> {
+pub fn empty(store: &Store, here: &Name, user: &Name, left: &Left) -> super::Result<()> {
     let mailbox = user.to_string();
     if let Left::Forwarded(server) = left {
         // Its time runs from now, not from when it was posted: a message
@@ -169,6 +169,7 @@ pub fn empty(store: &Store, user: &Name, left: &Left) -> super::Result<()> {
         let to = Recipient { name: user.clone(), id: 0, report: Report::NonDelivery };
         for d in store.deliveries(&mailbox)? {
             store.queue_to_forward(d.message.id, now, &server.to_string(), &to)?;
+            store.log.write(|| crate::xns::mail::log::remailed(here, &d.message, user));
         }
     }
     store.delete_mailbox(&mailbox)

@@ -457,58 +457,58 @@ MSHeapScavenger.ReconstructHeap	sds14	todo	module n/a: Mail Service heap file re
 MSHeapScavenger.ShowSpaceUsage	sds14	todo	module n/a: Mail Service heap file repair
 MSHeapScavenger.SpaceError	sds14,sds12~	todo	module n/a: Mail Service heap file repair
 MSHeapScavenger.ScavengeDatabase	sds14,sds12~	todo	module n/a: Mail Service heap file repair
-MSLookupsImpl.MSLookupsImpl	sds14,sds12~	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.GetMSData	sds14,sds12	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.Init	sds14,sds12~	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.SetCoresidentCH	sds14,sds12~	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.SetMSName	sds14,sds12~	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.SetDeadLetterBox	sds14,sds12~	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.SetMSParameters	sds14,sds12	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.Create	sds14,sds12~	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.CreateIt	sds14,sds12~	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.Delete	sds14,sds12~	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.DeleteIt	sds14,sds12~	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.GetDistinguishedName	sds14,sds12~	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.GetIt	sds14,sds12~	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.IsRegisteredMS	sds14	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.GetNA	sds14,sds12~	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.GetNAProc	sds14,sds12~	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.GetName	sds14,sds12~	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.GetNameProc	sds14,sds12~	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.SetName	sds14,sds12~	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.GetMailboxes	sds14	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.GetIt#2	sds14,sds12~	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.SetMailboxes	sds14	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.RemoveMailboxes	sds14,sds12~	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.GetString	sds14,sds12~	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.GetStringProc	sds14,sds12~	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.SetString	sds14,sds12~	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.DeleteProperty	sds14,sds12~	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.DeleteProp	sds14,sds12~	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.GetProperties	sds14,sds12~	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.GetProp	sds14,sds12~	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.HasProperty	sds14	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.AddMSAccess	sds14,sds12	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.AddMember	sds14,sds12~	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.Add	sds14	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.Enum	sds14,sds12~	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.DeleteMember	sds14,sds12~	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.Delete#2	sds14,sds12~	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.IsMember	sds14,sds12~	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.IsIn	sds14,sds12~	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.IsMemberClosure	sds14,sds12~	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.IsIn#2	sds14,sds12~	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.Enumerate	sds14,sds12~	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.Enum#2	sds14,sds12~	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.EnumWork	sds14,sds12~	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.Expand	sds14,sds12~	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.Exp	sds14,sds12~	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.ExpandWork	sds14,sds12~	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.Operate	sds14,sds12~	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.OperateWithIdentity	sds14,sds12~	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.MyCode	sds14,sds12~	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.SetRHs	sds14,sds12~	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
-MSLookupsImpl.Add#2	sds14	todo	module read: Clearinghouse lookups for the Mail Service (mailboxes 31, access lists, membership closure)
+MSLookupsImpl.MSLookupsImpl	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
+MSLookupsImpl.GetMSData	sds14,sds12	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
+MSLookupsImpl.Init	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
+MSLookupsImpl.SetCoresidentCH	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
+MSLookupsImpl.SetMSName	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
+MSLookupsImpl.SetDeadLetterBox	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
+MSLookupsImpl.SetMSParameters	sds14,sds12	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
+MSLookupsImpl.Create	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
+MSLookupsImpl.CreateIt	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
+MSLookupsImpl.Delete	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
+MSLookupsImpl.DeleteIt	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
+MSLookupsImpl.GetDistinguishedName	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
+MSLookupsImpl.GetIt	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
+MSLookupsImpl.IsRegisteredMS	sds14	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
+MSLookupsImpl.GetNA	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
+MSLookupsImpl.GetNAProc	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
+MSLookupsImpl.GetName	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
+MSLookupsImpl.GetNameProc	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
+MSLookupsImpl.SetName	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
+MSLookupsImpl.GetMailboxes	sds14	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
+MSLookupsImpl.GetIt#2	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
+MSLookupsImpl.SetMailboxes	sds14	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
+MSLookupsImpl.RemoveMailboxes	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
+MSLookupsImpl.GetString	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
+MSLookupsImpl.GetStringProc	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
+MSLookupsImpl.SetString	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
+MSLookupsImpl.DeleteProperty	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
+MSLookupsImpl.DeleteProp	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
+MSLookupsImpl.GetProperties	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
+MSLookupsImpl.GetProp	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
+MSLookupsImpl.HasProperty	sds14	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
+MSLookupsImpl.AddMSAccess	sds14,sds12	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
+MSLookupsImpl.AddMember	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
+MSLookupsImpl.Add	sds14	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
+MSLookupsImpl.Enum	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
+MSLookupsImpl.DeleteMember	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
+MSLookupsImpl.Delete#2	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
+MSLookupsImpl.IsMember	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
+MSLookupsImpl.IsIn	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
+MSLookupsImpl.IsMemberClosure	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
+MSLookupsImpl.IsIn#2	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
+MSLookupsImpl.Enumerate	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
+MSLookupsImpl.Enum#2	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
+MSLookupsImpl.EnumWork	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
+MSLookupsImpl.Expand	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
+MSLookupsImpl.Exp	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
+MSLookupsImpl.ExpandWork	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
+MSLookupsImpl.Operate	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
+MSLookupsImpl.OperateWithIdentity	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
+MSLookupsImpl.MyCode	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
+MSLookupsImpl.SetRHs	sds14,sds12~	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
+MSLookupsImpl.Add#2	sds14	match	Clearinghouse calls of the Mail Service: src/xns/mail/router.rs, src/mail/registration.rs, src/chs; the dead letter box is src/xns/mail/routing.rs
 MSNetMgtCourierImpl.MSNetMgtCourierImpl	sds14,sds12~	match	src/xns/mail/netmgt.rs
 MSNetMgtCourierImpl.CreateMailbox	sds14	match	src/xns/mail/netmgt.rs
 MSNetMgtCourierImpl.DeleteMailbox	sds14,sds12~	match	src/xns/mail/netmgt.rs
@@ -531,8 +531,8 @@ MSNetMgtCourierImpl.GetStatistics	sds14	match	src/xns/mail/netmgt.rs
 MSNetMgtCourierImpl.GetStatisticsNew	sds14,sds12~	match	src/xns/mail/netmgt.rs
 MSNetMgtCourierImpl.GetStatisticsOld	sds14,sds12~	match	src/xns/mail/netmgt.rs
 MSNetMgtCourierImpl.SetPolicy	sds14,sds12~	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.SetLogging	sds14,sds12~	match	src/xns/mail/netmgt.rs
-MSNetMgtCourierImpl.GetLogging	sds14,sds12~	match	src/xns/mail/netmgt.rs
+MSNetMgtCourierImpl.SetLogging	sds14,sds12~	fixed	the log's own setting, shared with LogWatch (src/mail/log.rs)
+MSNetMgtCourierImpl.GetLogging	sds14,sds12~	fixed	the log's own setting, shared with LogWatch (src/mail/log.rs)
 MSNetMgtCourierImpl.ExportMSNetMgtProgram	sds14,sds12~	match	src/xns/mail/netmgt.rs
 MSNetMgtCourierImpl.UnexportMSNetMgtProgram	sds14,sds12~	match	src/xns/mail/netmgt.rs
 MSNetMgtCourierImpl.Call	sds14	match	src/xns/mail/netmgt.rs
@@ -659,9 +659,9 @@ MSRestartImpl.ReadMSObject	sds14,sds12~	glue	start-up, profile file and heap plu
 MSRestartImpl.FreeMSObject	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
 MSRestartImpl.DescribeNewMSObject	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
 MSRestartImpl.GetValue	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
-MSRestartImpl.EnableLogging	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
-MSRestartImpl.DisableLogging	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
-MSRestartImpl.LoggingEnabled	sds14,sds12~	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
+MSRestartImpl.EnableLogging	sds14,sds12~	fixed	src/mail/log.rs
+MSRestartImpl.DisableLogging	sds14,sds12~	fixed	src/mail/log.rs
+MSRestartImpl.LoggingEnabled	sds14,sds12~	fixed	src/mail/log.rs
 MSRestartImpl.StartTrap	sds14	glue	start-up, profile file and heap plumbing; Drongo keeps these settings in mail/config.db (src/exec/ms.rs, src/mail.rs)
 MSScavengeImpl.MSScavengeImpl	sds14	differs	sizes and rebuilds the storage files; SQLite has no counterpart to scavenge
 MSScavengeImpl.Init	sds14,sds12~	differs	sizes and rebuilds the storage files; SQLite has no counterpart to scavenge
@@ -857,7 +857,7 @@ MSMessageMgtImpl.Init	sds14,sds12~	match	start-up, transfer buffers and storage 
 MSMessageMgtImpl.GetBuffer	sds14	match	start-up, transfer buffers and storage freed; Drongo has no need of them
 MSMessageMgtImpl.FreeBuffer	sds14	match	start-up, transfer buffers and storage freed; Drongo has no need of them
 MSMessageMgtImpl.AppendPostmark	sds14	match	log and report texts only
-MSMessageMgtImpl.AppendMsgID	sds14	match	log and report texts only
+MSMessageMgtImpl.AppendMsgID	sds14	fixed	src/xns/mail/log.rs
 MSMessageMgtImpl.GenerateReport	sds14,sds12~	match	src/xns/mail/routing.rs report, owners, send_report and src/mail.rs create, place
 MSMessageMgtImpl.Cleanup	sds14	match	start-up, transfer buffers and storage freed; Drongo has no need of them
 MSMessageMgtImpl.BadGroup	sds14	fixed	src/xns/mail/report.rs of_list, of_message, contents, options: tests in src/xns/mail/routing/tests.rs
@@ -890,8 +890,8 @@ MSMessageMgtImpl.WriteReport	sds14	fixed	src/xns/mail/report.rs of_list, of_mess
 MSMessageMgtImpl.Cleanup#3	sds14,sds12~	match	start-up, transfer buffers and storage freed; Drongo has no need of them
 MSMessageMgtImpl.GetPriority	sds14	fixed	none given is unspecified, 48 hours: test a_message_is_given_up_after_its_prioritys_time_and_later_over_a_weekend
 MSMessageMgtImpl.GetTransportOptions	sds14	fixed	src/xns/mail/report.rs of_list, of_message, contents, options: tests in src/xns/mail/routing/tests.rs
-MSMessageMgtImpl.LogRemail	sds14,sds12~	match	src/xns/mail/moving.rs
-MSMessageMgtImpl.LogReturn	sds14	match	log and report texts only
+MSMessageMgtImpl.LogRemail	sds14,sds12~	fixed	src/xns/mail/log.rs
+MSMessageMgtImpl.LogReturn	sds14	fixed	src/xns/mail/log.rs
 MSPolicyImpl.MSPolicyImpl	sds14	match	operations, limits and counts as src/mail/policy.rs; the rest is process waits and condition variables
 MSPolicyImpl.Activate	sds14,sds12~	fixed	150 and 45 minute waits, woken early: src/mail/routing.rs, src/xns/mail/forward.rs; no profile entries to change them
 MSPolicyImpl.RunPeriodic	sds14,sds12~	fixed	150 and 45 minute waits, woken early: src/mail/routing.rs, src/xns/mail/forward.rs; no profile entries to change them
@@ -997,7 +997,7 @@ MSQueueReaderImpl.IncrMsgStats	sds14	match	counts and log lines
 MSQueueReaderImpl.ExpandWildcards	sds14	fixed	src/xns/mail/routing.rs routes and src/mail/routing.rs: tests in src/xns/mail/routing/tests.rs
 MSQueueReaderImpl.AppendToInvalidRecipientList	sds14	fixed	src/xns/mail/routing.rs routes and src/mail/routing.rs: tests in src/xns/mail/routing/tests.rs
 MSQueueReaderImpl.FreeInvalidRecipientList	sds14	match	queue reader processes; Drongo delivers as it posts and looks at the pending and forward queues every 15 seconds
-MSQueueReaderImpl.GenerateReportForTooComplex	sds14,sds12~	differs	the reason sent is tooManyRecipients (12); SDS sends its reason 8
+MSQueueReaderImpl.GenerateReportForTooComplex	sds14,sds12~	fixed	src/xns/mail/forward.rs too_complex: reason 8
 MSQueueReaderImpl.Cleanup	sds14,sds12~	fixed	retry waits, answers and offloading: src/xns/mail/forward.rs
 MSQueueReaderImpl.MakeBad	sds14,sds12~	fixed	src/xns/mail/routing.rs routes and src/mail/routing.rs: tests in src/xns/mail/routing/tests.rs
 MSQueueReaderImpl.MakeGood	sds14,sds12~	fixed	src/xns/mail/routing.rs routes and src/mail/routing.rs: tests in src/xns/mail/routing/tests.rs
@@ -1018,11 +1018,11 @@ MSQueueReaderImpl.CheckSLName	sds14	fixed	src/xns/mail/routing.rs routes and src
 MSQueueReaderImpl.ForwardMessage	sds14	fixed	retry waits, answers and offloading: src/xns/mail/forward.rs
 MSQueueReaderImpl.Cleanup#3	sds14	match	queue reader processes; Drongo delivers as it posts and looks at the pending and forward queues every 15 seconds
 MSQueueReaderImpl.OffloadTheMessages	sds14	fixed	retry waits, answers and offloading: src/xns/mail/forward.rs
-MSQueueReaderImpl.LogInputProcessed	sds14,sds12~	match	counts and log lines
-MSQueueReaderImpl.Add	sds14	match	counts and log lines
-MSQueueReaderImpl.LogForward	sds14,sds12~	match	counts and log lines
-MSQueueReaderImpl.LogTimeout	sds14,sds12~	match	counts and log lines
-MSQueueReaderImpl.StartLog	sds14	match	counts and log lines
+MSQueueReaderImpl.LogInputProcessed	sds14,sds12~	fixed	src/xns/mail/log.rs; SDS's misspelt 'faild' written failed, and why a call failed added
+MSQueueReaderImpl.Add	sds14	fixed	src/xns/mail/log.rs; SDS's misspelt 'faild' written failed, and why a call failed added
+MSQueueReaderImpl.LogForward	sds14,sds12~	fixed	src/xns/mail/log.rs; SDS's misspelt 'faild' written failed, and why a call failed added
+MSQueueReaderImpl.LogTimeout	sds14,sds12~	fixed	src/xns/mail/log.rs; SDS's misspelt 'faild' written failed, and why a call failed added
+MSQueueReaderImpl.StartLog	sds14	fixed	src/xns/mail/log.rs; SDS's misspelt 'faild' written failed, and why a call failed added
 MSQueueReaderImpl.Flush	sds14	match	counts and log lines
 MSQueueReaderImpl.SetMessageTimeouts	sds14,sds12~	differs	the time limits are SDS's defaults, not settable
 MSQueueReaderImpl.GetMessageTimeouts	sds14	differs	the time limits are SDS's defaults, not settable
@@ -1181,45 +1181,45 @@ MailTransportServerImpl.HasWildcard	sds14	match	src/xns/mail.rs transport and it
 MailTransportServerImpl.ExportMailTransport	sds14,sds12~	match	src/xns/mail.rs transport and its tests
 MailTransportServerImpl.IncStats	sds14	match	src/xns/mail.rs transport and its tests
 MailTransportServerImpl.StartTrap	sds14	match	src/xns/mail.rs transport and its tests
-MSInterserverImpl.MSInterserverImpl	sds14	todo	module read: program 126 v3 (see Courier programs, 126)
-MSInterserverImpl.ForwardMsg	sds14	todo	module read: program 126 v3 (see Courier programs, 126)
-MSInterserverImpl.SendData	sds14	todo	module read: program 126 v3 (see Courier programs, 126)
-MSInterserverImpl.SendObject	sds14,sds12~	todo	module read: program 126 v3 (see Courier programs, 126)
-MSInterserverImpl.Cleanup	sds14,sds12~	todo	module read: program 126 v3 (see Courier programs, 126)
-MSInterserverImpl.CleanupLocals	sds14,sds12~	todo	module read: program 126 v3 (see Courier programs, 126)
-MSInterserverImpl.QueryUp	sds14,sds12~	todo	module read: program 126 v3 (see Courier programs, 126)
-MSInterserverImpl.SendCacheFlush	sds14	todo	module read: program 126 v3 (see Courier programs, 126)
-MSInterserverImpl.RemoteCreateMailbox	sds14,sds12~	todo	module read: program 126 v3 (see Courier programs, 126)
-MSInterserverImpl.IncStat	sds14,sds12~	todo	module read: program 126 v3 (see Courier programs, 126)
-MSInterserverImpl.LogBad	sds14,sds12~	todo	module read: program 126 v3 (see Courier programs, 126)
-MSInterserverImpl.LogReceived	sds14,sds12~	todo	module read: program 126 v3 (see Courier programs, 126)
-MSInterserverImpl.LogReceivedInternal	sds14	todo	module read: program 126 v3 (see Courier programs, 126)
-MSInterserverImpl.Call	sds14	todo	module read: program 126 v3 (see Courier programs, 126)
-MSInterserverImpl.DoesRemoteWantOldVersion	sds14,sds12~	todo	module read: program 126 v3 (see Courier programs, 126)
-MSInterserverImpl.NewVerifier	sds14,sds12~	todo	module read: program 126 v3 (see Courier programs, 126)
-MSInterserverImpl.Dispatcher	sds14,sds12~	todo	module read: program 126 v3 (see Courier programs, 126)
-MSInterserverImpl.ExpeditedDispatcher	sds14,sds12~	todo	module read: program 126 v3 (see Courier programs, 126)
-MSInterserverImpl.Arguments	sds14,sds12~	todo	module read: program 126 v3 (see Courier programs, 126)
-MSInterserverImpl.Results	sds14,sds12~	todo	module read: program 126 v3 (see Courier programs, 126)
-MSInterserverImpl.ExpeditedCheck	sds14	todo	module read: program 126 v3 (see Courier programs, 126)
-MSInterserverImpl.DoQueryUp	sds14,sds12~	todo	module read: program 126 v3 (see Courier programs, 126)
-MSInterserverImpl.DoSendCacheFlush	sds14,sds12~	todo	module read: program 126 v3 (see Courier programs, 126)
-MSInterserverImpl.DoRemoteCreateMailbox	sds14	todo	module read: program 126 v3 (see Courier programs, 126)
-MSInterserverImpl.Cleanup#2	sds14,sds12~	todo	module read: program 126 v3 (see Courier programs, 126)
-MSInterserverImpl.DoForwardMessage	sds14,sds12~	todo	module read: program 126 v3 (see Courier programs, 126)
-MSInterserverImpl.Cleanup#3	sds14,sds12~	todo	module read: program 126 v3 (see Courier programs, 126)
-MSInterserverImpl.DoForward	sds14	todo	module read: program 126 v3 (see Courier programs, 126)
-MSInterserverImpl.ReceiveForwardedMsg	sds14	todo	module read: program 126 v3 (see Courier programs, 126)
-MSInterserverImpl.Accept	sds14	todo	module read: program 126 v3 (see Courier programs, 126)
-MSInterserverImpl.CopyStream	sds14	todo	module read: program 126 v3 (see Courier programs, 126)
-MSInterserverImpl.Cleanup#4	sds14,sds12~	todo	module read: program 126 v3 (see Courier programs, 126)
-MSInterserverImpl.SetOldParamRecord	sds14,sds12~	todo	module read: program 126 v3 (see Courier programs, 126)
-MSInterserverImpl.SetInterserverQUsage	sds14	todo	module read: program 126 v3 (see Courier programs, 126)
-MSInterserverImpl.GetInterserverQUsage	sds14	todo	module read: program 126 v3 (see Courier programs, 126)
-MSInterserverImpl.ExportMSInterServer	sds14,sds12~	todo	module read: program 126 v3 (see Courier programs, 126)
-MSInterserverImpl.GetValue	sds14	todo	module read: program 126 v3 (see Courier programs, 126)
-MSInterserverImpl.StartTrap	sds14	todo	module read: program 126 v3 (see Courier programs, 126)
-MSInterserverImpl.ValidProcedureNumber	sds14	todo	module read: program 126 v3 (see Courier programs, 126)
+MSInterserverImpl.MSInterserverImpl	sds14	glue	module start, statistics registration and clean-up
+MSInterserverImpl.ForwardMsg	sds14	fixed	src/xns/mail/{interserver,forward,log}.rs: each failure its own answer (1, 11, 12, 20, 22, 30), answers 21-23 told apart, log lines; Drongo still answers 2 to mail for nobody here
+MSInterserverImpl.SendData	sds14	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
+MSInterserverImpl.SendObject	sds14,sds12~	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
+MSInterserverImpl.Cleanup	sds14,sds12~	glue	module start, statistics registration and clean-up
+MSInterserverImpl.CleanupLocals	sds14,sds12~	glue	module start, statistics registration and clean-up
+MSInterserverImpl.QueryUp	sds14,sds12~	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
+MSInterserverImpl.SendCacheFlush	sds14	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
+MSInterserverImpl.RemoteCreateMailbox	sds14,sds12~	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
+MSInterserverImpl.IncStat	sds14,sds12~	glue	module start, statistics registration and clean-up
+MSInterserverImpl.LogBad	sds14,sds12~	fixed	src/xns/mail/{interserver,forward,log}.rs: each failure its own answer (1, 11, 12, 20, 22, 30), answers 21-23 told apart, log lines; Drongo still answers 2 to mail for nobody here
+MSInterserverImpl.LogReceived	sds14,sds12~	fixed	src/xns/mail/{interserver,forward,log}.rs: each failure its own answer (1, 11, 12, 20, 22, 30), answers 21-23 told apart, log lines; Drongo still answers 2 to mail for nobody here
+MSInterserverImpl.LogReceivedInternal	sds14	fixed	src/xns/mail/{interserver,forward,log}.rs: each failure its own answer (1, 11, 12, 20, 22, 30), answers 21-23 told apart, log lines; Drongo still answers 2 to mail for nobody here
+MSInterserverImpl.Call	sds14	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
+MSInterserverImpl.DoesRemoteWantOldVersion	sds14,sds12~	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
+MSInterserverImpl.NewVerifier	sds14,sds12~	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
+MSInterserverImpl.Dispatcher	sds14,sds12~	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
+MSInterserverImpl.ExpeditedDispatcher	sds14,sds12~	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
+MSInterserverImpl.Arguments	sds14,sds12~	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
+MSInterserverImpl.Results	sds14,sds12~	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
+MSInterserverImpl.ExpeditedCheck	sds14	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
+MSInterserverImpl.DoQueryUp	sds14,sds12~	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
+MSInterserverImpl.DoSendCacheFlush	sds14,sds12~	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
+MSInterserverImpl.DoRemoteCreateMailbox	sds14	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
+MSInterserverImpl.Cleanup#2	sds14,sds12~	glue	module start, statistics registration and clean-up
+MSInterserverImpl.DoForwardMessage	sds14,sds12~	fixed	src/xns/mail/{interserver,forward,log}.rs: each failure its own answer (1, 11, 12, 20, 22, 30), answers 21-23 told apart, log lines; Drongo still answers 2 to mail for nobody here
+MSInterserverImpl.Cleanup#3	sds14,sds12~	glue	module start, statistics registration and clean-up
+MSInterserverImpl.DoForward	sds14	fixed	src/xns/mail/{interserver,forward,log}.rs: each failure its own answer (1, 11, 12, 20, 22, 30), answers 21-23 told apart, log lines; Drongo still answers 2 to mail for nobody here
+MSInterserverImpl.ReceiveForwardedMsg	sds14	fixed	src/xns/mail/{interserver,forward,log}.rs: each failure its own answer (1, 11, 12, 20, 22, 30), answers 21-23 told apart, log lines; Drongo still answers 2 to mail for nobody here
+MSInterserverImpl.Accept	sds14	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
+MSInterserverImpl.CopyStream	sds14	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
+MSInterserverImpl.Cleanup#4	sds14,sds12~	glue	module start, statistics registration and clean-up
+MSInterserverImpl.SetOldParamRecord	sds14,sds12~	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
+MSInterserverImpl.SetInterserverQUsage	sds14	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
+MSInterserverImpl.GetInterserverQUsage	sds14	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
+MSInterserverImpl.ExportMSInterServer	sds14,sds12~	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
+MSInterserverImpl.GetValue	sds14	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
+MSInterserverImpl.StartTrap	sds14	glue	module start, statistics registration and clean-up
+MSInterserverImpl.ValidProcedureNumber	sds14	match	src/xns/mail/interserver.rs, forward.rs, moving.rs
 MSInterserverCourierImpl.MSInterserverCourierImpl	sds14,sds12	match	descriptions of program 126 arguments and results
 MSInterserverCourierImpl.DescribeArguments	sds14	match	descriptions of program 126 arguments and results
 MSInterserverCourierImpl.DescribeResults	sds14,sds12	match	descriptions of program 126 arguments and results
@@ -1495,41 +1495,41 @@ MSFormatConversionImplD.EachOwner	sds14	fixed	src/mail/old/from_new.rs new_heade
 MSFormatConversionImplD.MakeOldReportAttributes	sds14	differs	built, but the body type of a report on a message is empty (4) where SDS leaves 0 with no body, and its subject (key 0x160, newer than the message file at hand) is Undeliverable Mail
 MSFormatConversionImplD.GetBadGroupText	sds14	fixed	src/mail/old/from_new.rs new_header_lines, report_heading
 MSFormatConversionImplD.MakeRecipientInfoNote	sds14,sds12	fixed	src/mail/old/from_new.rs new_header_lines, report_heading
-MSInterserverBCImpl.MSInterserverBCImpl	sds14	todo	module checked: program 126 v2 served, ForwardMessage's stream too (interserver_version_2_forward_message_delivers_the_counted_names_and_the_old_message); its sending side read
-MSInterserverBCImpl.DoForwardMessage	sds14	todo	module checked: program 126 v2 served, ForwardMessage's stream too (interserver_version_2_forward_message_delivers_the_counted_names_and_the_old_message); its sending side read
-MSInterserverBCImpl.DoSendCacheFlush	sds14,sds12~	todo	module checked: program 126 v2 served, ForwardMessage's stream too (interserver_version_2_forward_message_delivers_the_counted_names_and_the_old_message); its sending side read
-MSInterserverBCImpl.DoQueryUp	sds14	todo	module checked: program 126 v2 served, ForwardMessage's stream too (interserver_version_2_forward_message_delivers_the_counted_names_and_the_old_message); its sending side read
-MSInterserverBCImpl.ForwardMsgToOldServer	sds14	todo	module checked: program 126 v2 served, ForwardMessage's stream too (interserver_version_2_forward_message_delivers_the_counted_names_and_the_old_message); its sending side read
-MSInterserverBCImpl.CleanUp	sds14,sds12~	todo	module checked: program 126 v2 served, ForwardMessage's stream too (interserver_version_2_forward_message_delivers_the_counted_names_and_the_old_message); its sending side read
-MSInterserverBCImpl.SendData	sds14	todo	module checked: program 126 v2 served, ForwardMessage's stream too (interserver_version_2_forward_message_delivers_the_counted_names_and_the_old_message); its sending side read
-MSInterserverBCImpl.EachName	sds14,sds12~	todo	module checked: program 126 v2 served, ForwardMessage's stream too (interserver_version_2_forward_message_delivers_the_counted_names_and_the_old_message); its sending side read
-MSInterserverBCImpl.Cleanup	sds14,sds12~	todo	module checked: program 126 v2 served, ForwardMessage's stream too (interserver_version_2_forward_message_delivers_the_counted_names_and_the_old_message); its sending side read
-MSInterserverBCImpl.CleanupLocals	sds14,sds12~	todo	module checked: program 126 v2 served, ForwardMessage's stream too (interserver_version_2_forward_message_delivers_the_counted_names_and_the_old_message); its sending side read
-MSInterserverBCImpl.QueryUpOldServer	sds14,sds12~	todo	module checked: program 126 v2 served, ForwardMessage's stream too (interserver_version_2_forward_message_delivers_the_counted_names_and_the_old_message); its sending side read
-MSInterserverBCImpl.DescribeArguments	sds14	todo	module checked: program 126 v2 served, ForwardMessage's stream too (interserver_version_2_forward_message_delivers_the_counted_names_and_the_old_message); its sending side read
-MSInterserverBCImpl.DescribeResults	sds14,sds12~	todo	module checked: program 126 v2 served, ForwardMessage's stream too (interserver_version_2_forward_message_delivers_the_counted_names_and_the_old_message); its sending side read
-MSInterserverBCImpl.Call	sds14	todo	module checked: program 126 v2 served, ForwardMessage's stream too (interserver_version_2_forward_message_delivers_the_counted_names_and_the_old_message); its sending side read
-MSInterserverBCImpl.ReceiveForwardedMsg	sds14	todo	module checked: program 126 v2 served, ForwardMessage's stream too (interserver_version_2_forward_message_delivers_the_counted_names_and_the_old_message); its sending side read
-MSInterserverBCImpl.Accept	sds14	todo	module checked: program 126 v2 served, ForwardMessage's stream too (interserver_version_2_forward_message_delivers_the_counted_names_and_the_old_message); its sending side read
-MSInterserverBCImpl.CalculateNumberOfBodyParts	sds14	todo	module checked: program 126 v2 served, ForwardMessage's stream too (interserver_version_2_forward_message_delivers_the_counted_names_and_the_old_message); its sending side read
-MSInterserverBCImpl.CopyStream	sds14	todo	module checked: program 126 v2 served, ForwardMessage's stream too (interserver_version_2_forward_message_delivers_the_counted_names_and_the_old_message); its sending side read
-MSInterserverBCImpl.Cleanup#2	sds14,sds12~	todo	module checked: program 126 v2 served, ForwardMessage's stream too (interserver_version_2_forward_message_delivers_the_counted_names_and_the_old_message); its sending side read
-MSInterserverBCImpl.NewVerifier	sds14,sds12~	todo	module checked: program 126 v2 served, ForwardMessage's stream too (interserver_version_2_forward_message_delivers_the_counted_names_and_the_old_message); its sending side read
-MSInterserverBCImpl.CopyTOC	sds14	todo	module checked: program 126 v2 served, ForwardMessage's stream too (interserver_version_2_forward_message_delivers_the_counted_names_and_the_old_message); its sending side read
-MSInterserverBCImpl.CheckForDeliveryReport	sds14	todo	module checked: program 126 v2 served, ForwardMessage's stream too (interserver_version_2_forward_message_delivers_the_counted_names_and_the_old_message); its sending side read
-MSInterserverBCImpl.CheckOutTOC	sds14	todo	module checked: program 126 v2 served, ForwardMessage's stream too (interserver_version_2_forward_message_delivers_the_counted_names_and_the_old_message); its sending side read
-MSInterserverBCImpl.DescribeOldEncodedList	sds14,sds12~	todo	module checked: program 126 v2 served, ForwardMessage's stream too (interserver_version_2_forward_message_delivers_the_counted_names_and_the_old_message); its sending side read
-MSInterserverBCImpl.DescribeEncodedAttribute	sds14	todo	module checked: program 126 v2 served, ForwardMessage's stream too (interserver_version_2_forward_message_delivers_the_counted_names_and_the_old_message); its sending side read
-MSInterserverBCImpl.DescribeWords	sds14,sds12~	todo	module checked: program 126 v2 served, ForwardMessage's stream too (interserver_version_2_forward_message_delivers_the_counted_names_and_the_old_message); its sending side read
-MSInterserverBCImpl.ConstructInbasketEnv	sds14	todo	module checked: program 126 v2 served, ForwardMessage's stream too (interserver_version_2_forward_message_delivers_the_counted_names_and_the_old_message); its sending side read
-MSInterserverBCImpl.FreeInbasketEnv	sds14	todo	module checked: program 126 v2 served, ForwardMessage's stream too (interserver_version_2_forward_message_delivers_the_counted_names_and_the_old_message); its sending side read
-MSInterserverBCImpl.DescribeBulkData	sds14	todo	module checked: program 126 v2 served, ForwardMessage's stream too (interserver_version_2_forward_message_delivers_the_counted_names_and_the_old_message); its sending side read
-MSInterserverBCImpl.DescribeSource	sds14,sds12~	todo	module checked: program 126 v2 served, ForwardMessage's stream too (interserver_version_2_forward_message_delivers_the_counted_names_and_the_old_message); its sending side read
-MSInterserverBCImpl.DescribeSink	sds14,sds12~	todo	module checked: program 126 v2 served, ForwardMessage's stream too (interserver_version_2_forward_message_delivers_the_counted_names_and_the_old_message); its sending side read
-MSInterserverBCImpl.CopyData	sds14	todo	module checked: program 126 v2 served, ForwardMessage's stream too (interserver_version_2_forward_message_delivers_the_counted_names_and_the_old_message); its sending side read
-MSInterserverBCImpl.IsNote	sds14,sds12~	todo	module checked: program 126 v2 served, ForwardMessage's stream too (interserver_version_2_forward_message_delivers_the_counted_names_and_the_old_message); its sending side read
-MSInterserverBCImpl.IsNSFile	sds14	todo	module checked: program 126 v2 served, ForwardMessage's stream too (interserver_version_2_forward_message_delivers_the_counted_names_and_the_old_message); its sending side read
-MSInterserverBCImpl.StartTrap	sds14	todo	module checked: program 126 v2 served, ForwardMessage's stream too (interserver_version_2_forward_message_delivers_the_counted_names_and_the_old_message); its sending side read
+MSInterserverBCImpl.MSInterserverBCImpl	sds14	glue	module start and clean-up
+MSInterserverBCImpl.DoForwardMessage	sds14	fixed	src/xns/mail/{interserver,forward}.rs: a report of deliveries is not sent to an old server but answered with reason 8; each failure its own answer
+MSInterserverBCImpl.DoSendCacheFlush	sds14,sds12~	match	src/xns/mail/interserver.rs forward2, forward.rs old_arguments and old_stream
+MSInterserverBCImpl.DoQueryUp	sds14	match	src/xns/mail/interserver.rs forward2, forward.rs old_arguments and old_stream
+MSInterserverBCImpl.ForwardMsgToOldServer	sds14	fixed	src/xns/mail/{interserver,forward}.rs: a report of deliveries is not sent to an old server but answered with reason 8; each failure its own answer
+MSInterserverBCImpl.CleanUp	sds14,sds12~	glue	module start and clean-up
+MSInterserverBCImpl.SendData	sds14	match	src/xns/mail/interserver.rs forward2, forward.rs old_arguments and old_stream
+MSInterserverBCImpl.EachName	sds14,sds12~	match	src/xns/mail/interserver.rs forward2, forward.rs old_arguments and old_stream
+MSInterserverBCImpl.Cleanup	sds14,sds12~	glue	module start and clean-up
+MSInterserverBCImpl.CleanupLocals	sds14,sds12~	glue	module start and clean-up
+MSInterserverBCImpl.QueryUpOldServer	sds14,sds12~	match	src/xns/mail/interserver.rs forward2, forward.rs old_arguments and old_stream
+MSInterserverBCImpl.DescribeArguments	sds14	match	src/xns/mail/interserver.rs forward2, forward.rs old_arguments and old_stream
+MSInterserverBCImpl.DescribeResults	sds14,sds12~	match	src/xns/mail/interserver.rs forward2, forward.rs old_arguments and old_stream
+MSInterserverBCImpl.Call	sds14	match	src/xns/mail/interserver.rs forward2, forward.rs old_arguments and old_stream
+MSInterserverBCImpl.ReceiveForwardedMsg	sds14	fixed	src/xns/mail/{interserver,forward}.rs: a report of deliveries is not sent to an old server but answered with reason 8; each failure its own answer
+MSInterserverBCImpl.Accept	sds14	match	src/xns/mail/interserver.rs forward2, forward.rs old_arguments and old_stream
+MSInterserverBCImpl.CalculateNumberOfBodyParts	sds14	match	src/xns/mail/interserver.rs forward2, forward.rs old_arguments and old_stream
+MSInterserverBCImpl.CopyStream	sds14	match	src/xns/mail/interserver.rs forward2, forward.rs old_arguments and old_stream
+MSInterserverBCImpl.Cleanup#2	sds14,sds12~	glue	module start and clean-up
+MSInterserverBCImpl.NewVerifier	sds14,sds12~	match	src/xns/mail/interserver.rs forward2, forward.rs old_arguments and old_stream
+MSInterserverBCImpl.CopyTOC	sds14	match	src/xns/mail/interserver.rs forward2, forward.rs old_arguments and old_stream
+MSInterserverBCImpl.CheckForDeliveryReport	sds14	fixed	src/xns/mail/{interserver,forward}.rs: a report of deliveries is not sent to an old server but answered with reason 8; each failure its own answer
+MSInterserverBCImpl.CheckOutTOC	sds14	glue	no caller in the object
+MSInterserverBCImpl.DescribeOldEncodedList	sds14,sds12~	match	src/xns/mail/interserver.rs forward2, forward.rs old_arguments and old_stream
+MSInterserverBCImpl.DescribeEncodedAttribute	sds14	match	src/xns/mail/interserver.rs forward2, forward.rs old_arguments and old_stream
+MSInterserverBCImpl.DescribeWords	sds14,sds12~	match	src/xns/mail/interserver.rs forward2, forward.rs old_arguments and old_stream
+MSInterserverBCImpl.ConstructInbasketEnv	sds14	match	src/xns/mail/interserver.rs forward2, forward.rs old_arguments and old_stream
+MSInterserverBCImpl.FreeInbasketEnv	sds14	match	src/xns/mail/interserver.rs forward2, forward.rs old_arguments and old_stream
+MSInterserverBCImpl.DescribeBulkData	sds14	match	src/xns/mail/interserver.rs forward2, forward.rs old_arguments and old_stream
+MSInterserverBCImpl.DescribeSource	sds14,sds12~	match	src/xns/mail/interserver.rs forward2, forward.rs old_arguments and old_stream
+MSInterserverBCImpl.DescribeSink	sds14,sds12~	match	src/xns/mail/interserver.rs forward2, forward.rs old_arguments and old_stream
+MSInterserverBCImpl.CopyData	sds14	match	src/xns/mail/interserver.rs forward2, forward.rs old_arguments and old_stream
+MSInterserverBCImpl.IsNote	sds14,sds12~	glue	no caller in the object
+MSInterserverBCImpl.IsNSFile	sds14	glue	no caller in the object
+MSInterserverBCImpl.StartTrap	sds14	glue	module start and clean-up
 MTBCImpl.MTBCImpl	sds14,sds12~	todo	module checked: MailTransport 4 served (src/xns/mail/old.rs)
 MTBCImpl.DescribeArguments	sds14	todo	module checked: MailTransport 4 served (src/xns/mail/old.rs)
 MTBCImpl.DescribeNameArray	sds14	todo	module checked: MailTransport 4 served (src/xns/mail/old.rs)

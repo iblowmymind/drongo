@@ -75,6 +75,17 @@ pub enum Priority {
     Unspecified = 0xffff,
 }
 
+impl Priority {
+    pub fn from_word(w: u16) -> Priority {
+        match w {
+            0 => Priority::NonUrgent,
+            1 => Priority::Normal,
+            2 => Priority::Urgent,
+            _ => Priority::Unspecified,
+        }
+    }
+}
+
 const PRIORITY: u32 = 14;
 const HOUR: i64 = 60 * 60;
 const DAY: i64 = 24 * HOUR;
@@ -108,12 +119,7 @@ impl Message {
     }
 
     pub fn priority(&self) -> Priority {
-        match optional_item(&self.optional, PRIORITY).and_then(|v| Reader::new(&v).word().ok()) {
-            Some(0) => Priority::NonUrgent,
-            Some(2) => Priority::Urgent,
-            Some(1) => Priority::Normal,
-            Some(_) | None => Priority::Unspecified,
-        }
+        optional_item(&self.optional, PRIORITY).and_then(|v| Reader::new(&v).word().ok()).map_or(Priority::Unspecified, Priority::from_word)
     }
 
     /// When the Mail Service gives up delivering a message it has had to

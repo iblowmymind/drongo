@@ -2,7 +2,7 @@ use super::*;
 use crate::mail::forward::Contact;
 use crate::mail::policy::Refusal;
 use crate::mail::sessions::Session;
-use crate::xns::mail::tests::{returned, service};
+use crate::xns::mail::tests::{returned, service, Lines};
 use std::sync::Arc;
 
 /// A call by `user` with strong credentials to this server, as a tool
@@ -29,6 +29,8 @@ const JOHN: &str = "John Smith:Dunnock:Xerox";
 #[test]
 fn only_an_administrator_with_strong_credentials_manages_the_mail_service() {
     let s = service("netmgt-who");
+    Lines::of(&s);
+    s.store.log.set_logging(false);
     let mut w = Writer::default();
     crate::xns::clearinghouse::tests::agent(&mut w, "Tom Sawyer", "fence");
     assert_eq!(s.call_netmgt(2, 10, &w.done()), fail(9), "simple credentials");
@@ -167,6 +169,8 @@ fn a_mailbox_in_use_gives_no_size() {
 #[test]
 fn the_other_servers_the_statistics_and_the_processes_are_told() {
     let s = service("netmgt-rest");
+    Lines::of(&s);
+    s.store.log.set_logging(false);
     s.store.heard_from("There:Dunnock:Xerox", Contact::Down);
     let b = tom(&s, 3, |_| ());
     assert_eq!((&b[..2], &b[b.len() - 2..]), (&[0u8, 1][..], &[0u8, 1][..]), "one, down");

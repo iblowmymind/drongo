@@ -511,7 +511,7 @@ impl Service {
                     if p.size.is_some_and(|n| !(n as usize..=n as usize + SIZE_ERROR).contains(&sent)) {
                         return Ok(abort(OTHER, &[INCORRECT_SIZE]));
                     }
-                    match self.router().send(Mail { originator: Some(user), return_to: Some(user), contents_type: p.contents_type, optional: &p.optional, parts: &p.parts }, &p.to) {
+                    match self.router().post(Mail { originator: Some(user), return_to: Some(user), contents_type: p.contents_type, optional: &p.optional, parts: &p.parts }, &p.to) {
                         Ok(id) => id,
                         Err(_) => return Ok(abort(SERVICE, &[MEDIUM_FULL])),
                     }
@@ -655,6 +655,7 @@ impl Service {
                         let Some(t) = running.take().and_then(|r| self.store.sessions.open(session, who, r)) else {
                             return Ok(refused(SERVICE, Refusal::Busy));
                         };
+                        self.store.log.write(|| log::retrieving(&mailbox));
                         Self::write_session(&mut w, t);
                         state(&mut w, self.state(&mailbox));
                         w.bytes(&self.anchor(&mailbox));
@@ -802,6 +803,7 @@ impl Service {
 pub mod backup;
 pub mod forward;
 pub mod interserver;
+pub(crate) mod log;
 pub mod moving;
 pub mod netmgt;
 mod old;

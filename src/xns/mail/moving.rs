@@ -53,13 +53,13 @@ impl Router<'_> {
         }
         if let Some(server) = servers.first() {
             let server = self.db.complete(server);
-            registration::empty(self.store, &name, &Left::Forwarded(server.clone()))?;
+            registration::empty(self.store, self.here, &name, &Left::Forwarded(server.clone()))?;
             return Ok(Checked::Remailed(server));
         }
         if !self.store.deliveries(mailbox)?.is_empty() {
             return Ok(Checked::Stays);
         }
-        registration::empty(self.store, &name, &Left::Lost)?;
+        registration::empty(self.store, self.here, &name, &Left::Lost)?;
         Ok(Checked::Removed)
     }
 }

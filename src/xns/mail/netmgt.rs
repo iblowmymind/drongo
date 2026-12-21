@@ -238,9 +238,9 @@ impl Service {
                 };
                 w.bool(woken);
             }
-            9 => self.store.asked.logging.store(r.bool()?, Ordering::Relaxed),
+            9 => self.store.log.set_logging(r.bool()?),
             10 => {
-                w.bool(self.store.asked.logging.load(Ordering::Relaxed));
+                w.bool(self.store.log.logging());
             }
             // SetPolicy [key, allowed, limit, and GetPolicyControls' four
             // counts, not used].  SDS finds the operation by moving 407-425

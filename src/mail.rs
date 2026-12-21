@@ -17,6 +17,7 @@ pub mod backup;
 pub mod format;
 pub mod forward;
 pub mod gateway;
+pub mod log;
 pub mod old;
 pub mod policy;
 pub mod rname;
@@ -138,6 +139,7 @@ pub struct Store {
     pub backup: backup::Runtime,
     /// The External Mail Gateway's line and counts.
     pub gateway: gateway::Runtime,
+    pub log: log::Log,
     /// The forward queue's sender.
     pub forward: forward::Runtime,
     /// The last messages each mailbox took since the server started, by
@@ -154,9 +156,6 @@ pub struct Store {
 pub struct Asked {
     /// A backup now, whatever the hour.
     pub backup: AtomicBool,
-    /// The setting SetLogging keeps and GetLogging answers.  Drongo's
-    /// Mail Service logs the same either way.
-    pub logging: AtomicBool,
 }
 
 fn parts_text(p: &[(u32, u32)]) -> String {
@@ -172,7 +171,7 @@ impl Store {
     pub fn open(root: &Path) -> Result<Store> {
         std::fs::create_dir_all(root.join("msg"))?;
         let db = Db::open(&root.join("config.db"), &format!("{SCHEMA}{}{}{}{}", backup::SCHEMA, gateway::SCHEMA, forward::SCHEMA, routing::SCHEMA))?;
-        Ok(Store { db, root: root.to_path_buf(), stats: stats::Stats::default(), opened: crate::store::now_unix(), policy: Arc::default(), sessions: Arc::default(), asked: Asked::default(), backup: backup::Runtime::default(), gateway: gateway::Runtime::default(), forward: forward::Runtime::default(), retrying: AtomicBool::new(false), taken: Mutex::default(), check_due: AtomicI64::new(0) })
+        Ok(Store { db, root: root.to_path_buf(), stats: stats::Stats::default(), opened: crate::store::now_unix(), policy: Arc::default(), sessions: Arc::default(), asked: Asked::default(), log: log::Log::default(), backup: backup::Runtime::default(), gateway: gateway::Runtime::default(), forward: forward::Runtime::default(), retrying: AtomicBool::new(false), taken: Mutex::default(), check_due: AtomicI64::new(0) })
     }
 
     pub fn mailboxes(&self) -> Result<Vec<String>> {

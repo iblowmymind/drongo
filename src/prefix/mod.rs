@@ -44,6 +44,18 @@ pub enum Error {
     NotSetUp,
 }
 
+impl Error {
+    /// Whether the disk has no room for it.
+    pub fn is_full(&self) -> bool {
+        use std::io::ErrorKind;
+        match self {
+            Error::Io(e) => matches!(e.kind(), ErrorKind::StorageFull | ErrorKind::QuotaExceeded),
+            Error::Db(e) => e.sqlite_error_code() == Some(rusqlite::ErrorCode::DiskFull),
+            Error::Newer(_) | Error::Key(_) | Error::NotSetUp => false,
+        }
+    }
+}
+
 impl std::fmt::Display for Error {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {

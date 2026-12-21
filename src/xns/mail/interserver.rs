@@ -11,6 +11,7 @@
 
 use super::super::courier::{Bulk, Finish, Malformed, Outcome, Reader, Reject, Writer};
 use std::sync::Arc;
+use super::log;
 use super::report::{self, NonDelivered, Reason};
 use super::{Mail, Service};
 use crate::chs::{property, Name};
@@ -18,7 +19,9 @@ use crate::mail::old;
 use crate::mail::registration;
 use crate::mail::rname::RName;
 use crate::mail::policy::{Op, Refusal, Running};
-use crate::mail::routing::{Destination, Recipient, Report};
+use crate::mail::routing::{Destination, Priority, Recipient, Report};
+use crate::xns::authentication;
+use crate::xns::courier::Aborted;
 
 pub const PROGRAM: u32 = 126;
 
@@ -30,6 +33,17 @@ pub const TOO_BUSY: u16 = 3;
 /// Taken; no room now for a message that long; and one longer than is ever
 /// taken (`MSPolicy.CheckLengthHint`'s 1 and 2).
 pub const ACCEPTED: u16 = 0;
+/// What a remote server short of heap answers; Drongo's never is.
+pub const HEAP_SHORT: u16 = 21;
+/// What went wrong with a message on its way in (the ENABLE clauses of
+/// `MSInterserverImpl.DoForwardMessage`): the sender stopped, bad
+/// credentials, an expired verifier, a stream that can't be read, and
+/// anything else.
+pub const STOPPED: u16 = 1;
+pub const BAD_CREDENTIALS: u16 = 11;
+pub const VERIFIER_EXPIRED: u16 = 12;
+pub const DAMAGED: u16 = 20;
+pub const TROUBLE: u16 = 30;
 pub const NO_ROOM: u16 = 22;
 pub const TOO_LONG: u16 = 23;
 /// `DoRemoteCreateMailbox`'s answers, `Mailbox.RemoteCreateMailbox`'s
@@ -68,6 +82,161 @@ fn read_old_envelope(r: &mut Reader) -> Result<Vec<(u32, Vec<u8>)>, Malformed> {
 /// versions).
 pub fn expedited(version: u16, procedure: u16) -> bool {
     matches!((version, procedure), (2 | 3, 0 | 1))
+}
+
+/// `DoForwardMessage`'s answer for credentials that are refused.
+fn refused_credentials(p: authentication::Problem) -> u16 {
+    use authentication::Problem::*;
+    match p {
+        CredentialsInvalid => BAD_CREDENTIALS,
+        VerifierExpired => VERIFIER_EXPIRED,
+        VerifierInvalid | VerifierReused | CredentialsExpired | InappropriateCredentials => TROUBLE,
+    }
+}
+
+fn read_message_id(r: &mut Reader) -> Result<Vec<u8>, Malformed> {
+    Ok((0..MESSAGE_ID_WORDS).map(|_| r.word()).collect::<Result<Vec<_>, _>>()?.into_iter().flat_map(u16::to_be_bytes).collect())
+}
+
+/// What a ForwardMessage call says of the message it brings.
+pub(super) struct Arrival {
+    pub from: Name,
+    pub id: Vec<u8>,
+    pub priority: Priority,
+}
+
+/// A forwarded message as read from its stream.
+struct Forwarded {
+    to: Vec<Recipient>,
+    originator: Option<Name>,
+    return_to: Option<Name>,
+    contents_type: u32,
+    optional: Vec<u8>,
+    parts: Vec<(u32, Vec<u8>)>,
+}
+
+/// Read version 3's stream: `SLName`s ([tag, Recipient, then by the tag an
+/// RName, a LONG or an enumeration]) up to one whose recipient's name is
+/// empty, then the encoded envelope (MailTransport's [type, value] items,
+/// `EncodeVariantEnvelope`), then the content, which the envelope's table
+/// of contents cuts into body parts.
+fn read_forwarded(data: &[u8]) -> Result<Forwarded, Malformed> {
+    let r = &mut Reader::new(data);
+    let mut names = Vec::new();
+    loop {
+        let tag = r.word()?;
+        let who = RName::read(r)?.addressee();
+        let (id, report) = (r.word()?, Report::from_word(r.word()?));
+        match tag {
+            0 => {
+                super::read_rname(r)?;
+            }
+            1 => {
+                r.long()?;
+            }
+            2 => {
+                r.word()?;
+            }
+            _ => return Err(Malformed),
+        }
+        match who {
+            Some(n) if n.object.is_empty() && n.domain.is_empty() && n.organization.is_empty() => break,
+            Some(name) => names.push(Recipient { name, id, report }),
+            None => {}
+        }
+        if names.len() > crate::mail::MAX_MAILBOXES {
+            return Err(Malformed);
+        }
+    }
+    let (mut originator, mut return_to, mut contents_type, mut toc, mut optional) = (None, None, crate::mail::heading::STANDARD_MESSAGE, Vec::new(), Vec::new());
+    for _ in 0..r.word()?.min(100) {
+        let (kind, v) = (r.long()?, r.words()?);
+        let v: Vec<u8> = v.iter().flat_map(|w| w.to_be_bytes()).collect();
+        let mut vr = Reader::new(&v);
+        match kind {
+            4 => {}
+            2 => contents_type = vr.long()?,
+            3 => {
+                for _ in 0..vr.word()?.min(crate::mail::MAX_PARTS as u16) {
+                    toc.push((vr.long()?, vr.long()? as usize));
+                }
+            }
+            5 => originator = super::read_rname(&mut vr)?,
+            super::routing::RETURN_TO => return_to = super::read_rname(&mut vr)?,
+            _ => optional.push((kind, v)),
+        }
+    }
+    let content = r.rest();
+    // What another Mail Service tells this one is no body parts.
+    if contents_type == registration::MAILBOX_UPDATE && toc.is_empty() {
+        toc.push((0, content.len()));
+    }
+    let mut parts = Vec::new();
+    let mut at: usize = 0;
+    for (t, n) in toc {
+        let end = at.checked_add(n).filter(|e| *e <= content.len()).ok_or(Malformed)?;
+        parts.push((t, content[at..end].to_vec()));
+        at = end;
+    }
+    Ok(Forwarded { to: names, originator, return_to, contents_type, optional: super::sequence(&optional), parts })
+}
+
+/// Read version 2's stream (`MSInterserverBC`'s `SendData` and `CopyData`):
+/// the recipients' plain names in segments, each after its length in bytes
+/// (`Stream`'s putWord, 16 bits) and a length of 0 after the last; the old
+/// envelope; the content as MailTransport 4 posts it
+/// (`OldEnvelopeAndContentsToNew`).
+fn read_forwarded_old(data: &[u8]) -> Result<Forwarded, Malformed> {
+    let mut rest = data;
+    let mut serialized = Vec::new();
+    loop {
+        let (n, after) = rest.split_first_chunk::<2>().ok_or(Malformed)?;
+        let n = usize::from(u16::from_be_bytes(*n));
+        if n == 0 {
+            rest = after;
+            break;
+        }
+        let (segment, after) = after.split_at_checked(n).ok_or(Malformed)?;
+        serialized.extend_from_slice(segment);
+        rest = after;
+    }
+    let r = &mut Reader::new(rest);
+    let mut names = Vec::new();
+    let nr = &mut Reader::new(&serialized);
+    while !nr.rest().is_empty() {
+        if names.len() >= crate::mail::MAX_MAILBOXES {
+            return Err(Malformed);
+        }
+        names.push(Recipient { name: Name::read(nr)?, id: names.len() as u16, report: Report::NonDelivery });
+    }
+    let (mut originator, mut return_to, mut contents_type) = (Name::default(), None, old::OLD_STANDARD_MESSAGE);
+    let mut optional = Vec::new();
+    for (kind, v) in read_old_envelope(r)? {
+        let mut vr = Reader::new(&v);
+        match kind {
+            OLD_CONTENTS_TYPE => contents_type = vr.long()?,
+            OLD_ORIGINATOR => originator = Name::read(&mut vr)?,
+            super::routing::RETURN_TO => return_to = Some(Name::read(&mut vr)?),
+            super::POSTMARK => optional.push((kind, super::as_rname(&v))),
+            super::MESSAGE_ID => optional.push((kind, v)),
+            report::ITEM => optional.push((kind, report::from_problem(&mut vr)?)),
+            _ => {}
+        }
+    }
+    // `FillInNewEnvelopeFields`: a problem makes the message a report;
+    // any other lets its contents come back whole.
+    let is_report = optional.iter().any(|(kind, _)| *kind == report::ITEM);
+    if !is_report {
+        optional.push((report::TRANSPORT_OPTIONS, Writer::default().bool(true).bool(true).done()));
+    }
+    let content = r.rest();
+    let contents_type = old::new_contents_type(contents_type);
+    let parts = if contents_type == crate::mail::heading::STANDARD_MESSAGE {
+        old::to_new(content, &originator.to_string(), &format!("{:x}", crate::store::now_unix()), if is_report { "Undeliverable Mail" } else { "" })?
+    } else {
+        vec![(0, content.to_vec())]
+    };
+    Ok(Forwarded { to: names, originator: Some(originator), return_to, contents_type: if is_report { crate::mail::heading::REPORT } else { contents_type }, optional: super::sequence(&optional), parts })
 }
 
 impl Service {
@@ -132,16 +301,15 @@ impl Service {
     fn forward3(self: &Arc<Self>, r: &mut Reader) -> Result<Outcome, Malformed> {
         let running = self.take_forwarded();
         let server = Name::read(r)?;
-        Name::read(r)?;
+        let from = Name::read(r)?;
         let hint = r.long()?;
         super::read_rname(r)?;
         r.long()?;
-        for _ in 0..MESSAGE_ID_WORDS {
-            r.word()?;
-        }
+        let id = read_message_id(r)?;
         r.word()?;
-        r.word()?;
+        let priority = Priority::from_word(r.word()?);
         r.bool()?;
+        let arrival = Arrival { from, id, priority };
         let caller = self.credentials(r)?;
         let source = r.bulk()?;
         let answer = |c: u16| Outcome::Return(Writer::default().word(c).done());
@@ -155,79 +323,48 @@ impl Service {
         if hint as usize > crate::mail::MAX_MESSAGE {
             return Ok(answer(TOO_LONG));
         }
-        if caller.is_err() || source != Bulk::Immediate {
-            return Ok(answer(REFUSED));
+        if let Err(p) = caller {
+            return Ok(answer(refused_credentials(p)));
         }
-        let me = self.clone();
-        Ok(Finish::outcome(move |got| {
-            let _running = running;
-            answer(if got.is_ok_and(|data| me.accept_forwarded(&data).is_ok()) { ACCEPTED } else { REFUSED })
-        }))
+        if source != Bulk::Immediate {
+            return Ok(answer(TROUBLE));
+        }
+        Ok(self.finish_forwarded(running, arrival, Service::accept_forwarded))
     }
 
-    /// Deliver a forwarded stream: `SLName`s ([tag, Recipient, then by the
-    /// tag an RName, a LONG or an enumeration]) up to one whose recipient's
-    /// name is empty, then the encoded envelope (MailTransport's
-    /// [type, value] items, `EncodeVariantEnvelope`), then the content,
-    /// which the envelope's table of contents cuts into body parts.
-    pub(super) fn accept_forwarded(&self, data: &[u8]) -> Result<(), Malformed> {
-        let r = &mut Reader::new(data);
-        let mut names = Vec::new();
-        loop {
-            let tag = r.word()?;
-            let who = RName::read(r)?.addressee();
-            let (id, report) = (r.word()?, Report::from_word(r.word()?));
-            match tag {
-                0 => {
-                    super::read_rname(r)?;
-                }
-                1 => {
-                    r.long()?;
-                }
-                2 => {
-                    r.word()?;
-                }
-                _ => return Err(Malformed),
-            }
-            match who {
-                Some(n) if n.object.is_empty() && n.domain.is_empty() && n.organization.is_empty() => break,
-                Some(name) => names.push(Recipient { name, id, report }),
-                None => {}
-            }
-            if names.len() > crate::mail::MAX_MAILBOXES {
-                return Err(Malformed);
-            }
+    /// Take a message another Mail Service forwarded, from its stream as
+    /// `read` reads it: `DoForwardMessage`'s answer when it can't be had.
+    fn take(&self, arrival: &Arrival, data: &[u8], read: fn(&[u8]) -> Result<Forwarded, Malformed>) -> Result<(), u16> {
+        let f = read(data).map_err(|Malformed| {
+            self.store.log.write(|| log::illegal(&arrival.from));
+            DAMAGED
+        })?;
+        self.store.log.write(|| log::received(&arrival.id, &arrival.from, f.parts.iter().map(|p| p.1.len()).sum(), arrival.priority));
+        if f.contents_type == registration::MAILBOX_UPDATE && !f.to.is_empty() && f.to.iter().all(|n| self.is_this_server(&n.name)) {
+            let content: Vec<u8> = f.parts.into_iter().flat_map(|p| p.1).collect();
+            return self.mailbox_moved(&content).map_err(|Malformed| DAMAGED);
         }
-        let (mut originator, mut return_to, mut contents_type, mut toc, mut optional) = (None, None, crate::mail::heading::STANDARD_MESSAGE, Vec::new(), Vec::new());
-        for _ in 0..r.word()?.min(100) {
-            let (kind, v) = (r.long()?, r.words()?);
-            let v: Vec<u8> = v.iter().flat_map(|w| w.to_be_bytes()).collect();
-            let mut vr = Reader::new(&v);
-            match kind {
-                4 => {}
-                2 => contents_type = vr.long()?,
-                3 => {
-                    for _ in 0..vr.word()?.min(crate::mail::MAX_PARTS as u16) {
-                        toc.push((vr.long()?, vr.long()? as usize));
-                    }
-                }
-                5 => originator = super::read_rname(&mut vr)?,
-                super::routing::RETURN_TO => return_to = super::read_rname(&mut vr)?,
-                _ => optional.push((kind, v)),
-            }
-        }
-        let content = r.rest();
-        if contents_type == registration::MAILBOX_UPDATE && !names.is_empty() && names.iter().all(|n| self.is_this_server(&n.name)) {
-            return self.mailbox_moved(content);
-        }
-        let mut parts = Vec::new();
-        let mut at: usize = 0;
-        for (t, n) in toc {
-            let end = at.checked_add(n).filter(|e| *e <= content.len()).ok_or(Malformed)?;
-            parts.push((t, content[at..end].to_vec()));
-            at = end;
-        }
-        self.deliver_forwarded(&names, Mail { originator: originator.as_ref(), return_to: return_to.as_ref(), contents_type, optional: &super::sequence(&optional), parts: &parts }).map(|_| ())
+        self.deliver_forwarded(&f)
+    }
+
+    /// Take version 3's stream.
+    pub(super) fn accept_forwarded(&self, arrival: &Arrival, data: &[u8]) -> Result<(), u16> {
+        self.take(arrival, data, read_forwarded)
+    }
+
+    /// Take version 2's stream.
+    pub(super) fn accept_forwarded_old(&self, arrival: &Arrival, data: &[u8]) -> Result<(), u16> {
+        self.take(arrival, data, read_forwarded_old)
+    }
+
+    /// Take a ForwardMessage's stream once it is all there.
+    fn finish_forwarded(self: &Arc<Self>, running: Running, arrival: Arrival, accept: fn(&Service, &Arrival, &[u8]) -> Result<(), u16>) -> Outcome {
+        let me = self.clone();
+        Finish::outcome(move |got| {
+            let _running = running;
+            let taken = got.map_err(|Aborted| STOPPED).and_then(|data| accept(&me, &arrival, &data));
+            Outcome::Return(Writer::default().word(taken.err().unwrap_or(ACCEPTED)).done())
+        })
     }
 
     /// Deliver a forwarded message to the recipients here, its sender
@@ -235,12 +372,12 @@ impl Service {
     /// forward too is not sent on: two servers that each name the other
     /// would pass it back and forth.  A message for nobody else is not
     /// taken, so the other server keeps it.
-    fn deliver_forwarded(&self, to: &[Recipient], mail: Mail) -> Result<i64, Malformed> {
+    fn deliver_forwarded(&self, f: &Forwarded) -> Result<(), u16> {
         let router = self.router();
-        let mut routes = router.routes(mail.return_to, to);
+        let mut routes = router.routes(f.return_to.as_ref(), &f.to);
         let (elsewhere, here): (Vec<_>, Vec<_>) = routes.to.into_iter().partition(|d| matches!(d, Destination::Elsewhere { .. }));
-        if to.is_empty() || (here.is_empty() && !elsewhere.is_empty()) {
-            return Err(Malformed);
+        if f.to.is_empty() || (here.is_empty() && !elsewhere.is_empty()) {
+            return Err(REFUSED);
         }
         routes.to = here;
         for d in elsewhere {
@@ -250,7 +387,8 @@ impl Service {
                 }
             }
         }
-        router.send_routed(mail, &routes).map_err(|_| Malformed)
+        let mail = Mail { originator: f.originator.as_ref(), return_to: f.return_to.as_ref(), contents_type: f.contents_type, optional: &f.optional, parts: &f.parts };
+        router.send_routed(mail, &routes).map(|_| ()).map_err(|e| if e.is_full() { NO_ROOM } else { TROUBLE })
     }
 
     /// ForwardMessage, version 2 (`MSInterserverBC.DescribeArguments`
@@ -264,15 +402,15 @@ impl Service {
     fn forward2(self: &Arc<Self>, r: &mut Reader) -> Result<Outcome, Malformed> {
         let running = self.take_forwarded();
         let caller = self.credentials(r)?;
-        Name::read(r)?;
+        let from = Name::read(r)?;
         let server = Name::read(r)?;
         let hint = r.long()?;
         Name::read(r)?;
         r.long()?;
-        for _ in 0..MESSAGE_ID_WORDS {
-            r.word()?;
-        }
+        let id = read_message_id(r)?;
         read_old_envelope(r)?;
+        // Version 2 has no priority to say.
+        let arrival = Arrival { from, id, priority: Priority::Unspecified };
         let source = r.bulk()?;
         let answer = |c: u16| Outcome::Return(Writer::default().word(c).done());
         let running = match running {
@@ -285,72 +423,13 @@ impl Service {
         if hint as usize > crate::mail::MAX_MESSAGE {
             return Ok(answer(TOO_LONG));
         }
-        if caller.is_err() || source != Bulk::Immediate {
-            return Ok(answer(REFUSED));
+        if let Err(p) = caller {
+            return Ok(answer(refused_credentials(p)));
         }
-        let me = self.clone();
-        Ok(Finish::outcome(move |got| {
-            let _running = running;
-            answer(if got.is_ok_and(|data| me.accept_forwarded_old(&data).is_ok()) { ACCEPTED } else { REFUSED })
-        }))
-    }
-
-    /// Deliver version 2's forwarded stream (`MSInterserverBC`'s `SendData`
-    /// and `CopyData`): the recipients' plain names in segments, each after
-    /// its length in bytes (`Stream`'s putWord, 16 bits) and a length of 0
-    /// after the last; the old envelope; the content as MailTransport 4
-    /// posts it (`OldEnvelopeAndContentsToNew`).
-    pub(super) fn accept_forwarded_old(&self, data: &[u8]) -> Result<i64, Malformed> {
-        let mut rest = data;
-        let mut serialized = Vec::new();
-        loop {
-            let (n, after) = rest.split_first_chunk::<2>().ok_or(Malformed)?;
-            let n = usize::from(u16::from_be_bytes(*n));
-            if n == 0 {
-                rest = after;
-                break;
-            }
-            let (segment, after) = after.split_at_checked(n).ok_or(Malformed)?;
-            serialized.extend_from_slice(segment);
-            rest = after;
+        if source != Bulk::Immediate {
+            return Ok(answer(TROUBLE));
         }
-        let r = &mut Reader::new(rest);
-        let mut names = Vec::new();
-        let nr = &mut Reader::new(&serialized);
-        while !nr.rest().is_empty() {
-            if names.len() >= crate::mail::MAX_MAILBOXES {
-                return Err(Malformed);
-            }
-            names.push(Recipient { name: Name::read(nr)?, id: names.len() as u16, report: Report::NonDelivery });
-        }
-        let (mut originator, mut return_to, mut contents_type) = (Name::default(), None, old::OLD_STANDARD_MESSAGE);
-        let mut optional = Vec::new();
-        for (kind, v) in read_old_envelope(r)? {
-            let mut vr = Reader::new(&v);
-            match kind {
-                OLD_CONTENTS_TYPE => contents_type = vr.long()?,
-                OLD_ORIGINATOR => originator = Name::read(&mut vr)?,
-                super::routing::RETURN_TO => return_to = Some(Name::read(&mut vr)?),
-                super::POSTMARK => optional.push((kind, super::as_rname(&v))),
-                super::MESSAGE_ID => optional.push((kind, v)),
-                report::ITEM => optional.push((kind, report::from_problem(&mut vr)?)),
-                _ => {}
-            }
-        }
-        // `FillInNewEnvelopeFields`: a problem makes the message a report;
-        // any other lets its contents come back whole.
-        let is_report = optional.iter().any(|(kind, _)| *kind == report::ITEM);
-        if !is_report {
-            optional.push((report::TRANSPORT_OPTIONS, Writer::default().bool(true).bool(true).done()));
-        }
-        let content = r.rest();
-        let contents_type = old::new_contents_type(contents_type);
-        let parts = if contents_type == crate::mail::heading::STANDARD_MESSAGE {
-            old::to_new(content, &originator.to_string(), &format!("{:x}", crate::store::now_unix()), if is_report { "Undeliverable Mail" } else { "" })?
-        } else {
-            vec![(0, content.to_vec())]
-        };
-        self.deliver_forwarded(&names, Mail { originator: Some(&originator), return_to: return_to.as_ref(), contents_type: if is_report { crate::mail::heading::REPORT } else { contents_type }, optional: &super::sequence(&optional), parts: &parts })
+        Ok(self.finish_forwarded(running, arrival, Service::accept_forwarded_old))
     }
 
     /// RemoteCreateMailbox [name, NetworkAddress, AuthPair]
