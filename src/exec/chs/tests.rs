@@ -210,3 +210,15 @@ fn a_name_with_a_refused_character_is_asked_for_again() {
     assert!(super::legal_name("T*m:Drongo", super::Typed::Pattern));
     assert!(!super::legal_name("Tom\u{7}", super::Typed::Pattern));
 }
+
+#[test]
+fn change_workstation_keeps_its_processor_number_and_workarounds() {
+    let srv = server("workstation");
+    session(&srv, GENESIS);
+    crate::xns::add_workstation(&srv.chs, &crate::chs::Name::parse("Dolphin", &srv.chs.default), "Lab 1100").unwrap();
+    let on = "logon\rTom Sawyer\rfence\renable\rclearinghouse\r";
+    let out = session(&srv, &format!("{on}change workstation\rDolphin\r20605\ry\rshow workstation\rDolphin\r"));
+    assert!(out.contains("Done.  Dolphin:Drongo:Xerox (Workstation) changed."), "{out}");
+    let shown = out.rsplit("Full Name: ").next().unwrap();
+    assert!(shown.contains("Lab 1100") && shown.contains(&format!("Processor Number: {}", crate::exec::format::processor([0, 0, 0, 0, 0x50, 0x7d]))) && shown.contains("Workaround: Hide Clearinghouse"), "{out}");
+}

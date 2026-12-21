@@ -30,11 +30,12 @@ pub mod spp;
 pub mod spool;
 
 use super::{services::Services, PupNet, ET_XNS};
+use crate::chs::workstation::Workaround;
 use crate::chs::{self, property, Name};
 use courier::{Call, Dispatch, Finish, Outcome, Reject, Session, SpoolFinish, Writer};
 use idp::{Addr, Packet};
 use std::collections::hash_map::Entry;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -559,6 +560,8 @@ pub struct Xns {
     /// Open connections, by the workstation's address and connection ID.
     conns: Mutex<HashMap<(Addr, u16), spp::Connection<Courier>>>,
     next_id: Mutex<u16>,
+    /// Machines the Clearinghouse is hidden from, once the log says so.
+    hidden: Mutex<HashSet<[u8; 6]>>,
 }
 
 impl Xns {
@@ -640,7 +643,7 @@ impl Xns {
         let mail = s.mail.clone().map(|store| Arc::new(mail::Service::new(store, dir.clone())));
         let librarian = s.librarian.clone().map(|store| Arc::new(librarian::Service::new(store, dir.clone())));
         let adobe = s.adobe.clone().map(|store| Arc::new(adobe::Service::new(store)));
-        Some(Xns { programs: Arc::new(Programs { dir, filing, printing, mail, gateway: s.gateway.clone(), librarian, adobe, started: s.started, traces: s.traces.clone(), events: s.events.clone(), esr: s.esr.clone(), netmgt: s.netmgt.clone(), logwatch: s.logwatch.clone() }), conns: Mutex::new(HashMap::new()), next_id: Mutex::new((super::store::now_unix() as u16) | 1) })
+        Some(Xns { programs: Arc::new(Programs { dir, filing, printing, mail, gateway: s.gateway.clone(), librarian, adobe, started: s.started, traces: s.traces.clone(), events: s.events.clone(), esr: s.esr.clone(), netmgt: s.netmgt.clone(), logwatch: s.logwatch.clone() }), conns: Mutex::new(HashMap::new()), next_id: Mutex::new((super::store::now_unix() as u16) | 1), hidden: Mutex::default() })
     }
 
     /// An XNS frame for these services: answer it and say so.
@@ -648,6 +651,7 @@ impl Xns {
         let Some(p) = f.get(14..).and_then(Packet::parse) else { return false };
         let Ok(mac) = <[u8; 6]>::try_from(&f[6..12]) else { return false };
         match (p.ptype, p.dst.socket) {
+            (idp::PEX, CLEARINGHOUSE_SOCKET | AUTHENTICATION_SOCKET) if self.hidden_from(net, p.src.host) => true,
             (idp::PEX, CLEARINGHOUSE_SOCKET | AUTHENTICATION_SOCKET | MAIL_SOCKET) => {
                 if let Some(body) = self.expedited(p.dst.socket, p.src, p.data) {
                     net.log(format!("xns: expedited call answered on socket {}", p.dst.socket));
@@ -677,6 +681,17 @@ impl Xns {
             }
             _ => false,
         }
+    }
+
+    /// Whether the machine's entry says to leave its searches for a
+    /// Clearinghouse unanswered (`Workaround::HideClearinghouse`).
+    fn hidden_from(&self, net: &PupNet, host: [u8; 6]) -> bool {
+        let hidden = self.programs.dir.db.needs(host, Workaround::HideClearinghouse).unwrap_or(false);
+        if hidden && self.hidden.lock().unwrap().insert(host) {
+            let processor = crate::exec::format::processor(host);
+            net.log(format!("xns: Clearinghouse searches from {processor} go unanswered: its entry has {}", Workaround::HideClearinghouse.name()));
+        }
+        hidden
     }
 
     /// An Error packet: a workstation without the socket a connection of

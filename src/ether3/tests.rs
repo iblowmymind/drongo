@@ -1,5 +1,6 @@
 use super::*;
 use crate::catalog::Service;
+use crate::chs::workstation::{Workaround, Workstation as Entry};
 use crate::chs::Name;
 use crate::net::Station;
 use crate::server::Server;
@@ -145,3 +146,22 @@ fn xns_services_are_found_and_reached_from_the_three_megabit_ethernet() {
 /// Expedited Courier, version 3: call 0 of the Clearinghouse (program 2)
 /// version 3, RetrieveAddresses.
 const FIND_CLEARINGHOUSE: [u8; 22] = [0, 9, 0, 9, 0, 2, 0, 3, 0, 3, 0, 0, 0, 0, 0, 0, 0, 2, 0, 3, 0, 0];
+
+#[test]
+fn a_workstation_whose_entry_hides_the_clearinghouse_does_not_find_it() {
+    let (srv, mut w) = network("hidden", &[Service::Clearinghouse]);
+    let dolphin = [0, 0, 0, 0, 0x50, 0x7d];
+    let name = Name::parse("Dolphin", &srv.chs.default);
+    crate::xns::add_workstation(&srv.chs, &name, "").unwrap();
+    let needs = Entry { processor: Some(dolphin), workarounds: vec![Workaround::HideClearinghouse] };
+    srv.chs.set_workstation(&name, srv.here().net, &needs).unwrap();
+    let mut finds = |host, socket| {
+        let all = Addr { net: [0; 4], host: [0xff; 6], socket };
+        w.xns(0, &idp::build(idp::PEX, all, Addr { net: [0; 4], host, socket: 3000 }, &FIND_CLEARINGHOUSE)).is_some()
+    };
+    assert!(!finds(dolphin, 20) && !finds(dolphin, 21));
+    assert!(finds([0, 0, 0, 0, 0x50, 0x7e], 20), "everyone else does");
+    let c = srv.prefix.config.lock();
+    let logged: i64 = c.query_row("SELECT count(*) FROM log WHERE message LIKE '%Hide Clearinghouse%'", [], |r| r.get(0)).unwrap();
+    assert_eq!(logged, 1, "said once");
+}

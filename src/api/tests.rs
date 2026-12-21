@@ -98,6 +98,25 @@ fn clearinghouse_objects_are_made_read_and_given_passwords_through_the_api() {
 }
 
 #[test]
+fn a_workstation_has_a_processor_number_and_workarounds() {
+    let s = server("workstation");
+    let admin = token(&s, "Admin", Scope::Admin);
+    let get = || call(&s, &admin, "chs.workstation", json!({"name": "Dolphin"}))["result"].clone();
+    call(&s, &admin, "chs.workstation.add", json!({"name": "Dolphin", "description": "Lab 1100"}));
+    assert_eq!(get(), json!({"processor": null, "workarounds": []}));
+    let set = |v: Value| call(&s, &admin, "chs.workstation.set", v);
+    assert!(set(json!({"name": "Dolphin", "workarounds": ["Hide Clearinghouse"]})).get("error").is_some(), "nothing says which machine");
+    let r = set(json!({"name": "Dolphin", "processor": "00-00-00-00-50-7D", "workarounds": ["Hide Clearinghouse"]}));
+    assert!(r.get("error").is_none(), "{r}");
+    assert_eq!(get(), json!({"processor": "00-00-00-00-50-7D", "workarounds": ["Hide Clearinghouse"]}));
+    assert!(set(json!({"name": "Dolphin", "workarounds": ["Fly"]})).get("error").is_some());
+    set(json!({"name": "Dolphin", "workarounds": []}));
+    assert_eq!(get(), json!({"processor": "00-00-00-00-50-7D", "workarounds": []}));
+    call(&s, &admin, "chs.user.add", json!({"name": "Ada", "password": "engine"}));
+    assert!(set(json!({"name": "Ada", "processor": "1"})).get("error").is_some(), "only a workstation has them");
+}
+
+#[test]
 fn clearinghouse_objects_are_added_by_kind_and_read_back_as_descriptions_homes_and_groups() {
     let s = server("chskinds");
     let admin = token(&s, "Admin", Scope::Admin);

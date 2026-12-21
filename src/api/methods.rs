@@ -3,6 +3,7 @@
 
 use super::tokens::{self, Scope, Token};
 use crate::catalog::Service;
+use crate::chs::workstation::Workaround;
 use crate::chs::{self, property, Name};
 use crate::exec::format;
 use crate::prefix::profile::{self, Kind};
@@ -229,6 +230,9 @@ pub static METHODS: &[Method] = &[
     m("sms.server.remove", Scope::Admin, "Stop monitoring a server, as Remove Monitored Server {name} -> {warning}.", sms::sms_server_remove),
     m("sms.server.rate", Scope::Admin, "Change a monitored server's sampling rate {name, rate (minutes, 1-1440)}.", sms::sms_server_rate),
     m("sms.server.verify", Scope::Operate, "Poll a monitored server now and register with it again, or every one with no name, while the Server Monitor is started {name?} -> [{name, result}].", sms::sms_server_verify),
+    m("chs.workstation", Scope::Read, "A workstation's processor number and workarounds {name}.", chs_workstation),
+    m("chs.workstation.set", Scope::Admin, "Set a workstation's processor number and workarounds {name, processor?, workarounds?: [name]}; one left out stays, a null processor removes it.", chs_workstation_set),
+    m("chs.workarounds", Scope::Read, "The names of the workarounds a workstation can have.", chs_workarounds),
     m("sms.notification.add", Scope::Admin, "Tell a user when a monitored server goes up or down {server, user, workstation?}.", sms::sms_notification_add),
     m("sms.notification.remove", Scope::Admin, "Stop telling a user about a monitored server {server, user}.", sms::sms_notification_remove),
     m("esr.recipients", Scope::Read, "The event recipients this server's Event Site Registration keeps, by client entity.", sms::esr_recipients),
@@ -685,6 +689,37 @@ fn chs_group_add(c: &Call) -> Result<Value, Fault> {
 
 fn chs_workstation_add(c: &Call) -> Result<Value, Fault> {
     done(crate::xns::add_workstation(&c.server.chs, &c.name("name")?, c.text_or("description", "")?))
+}
+
+fn chs_workarounds(_: &Call) -> Result<Value, Fault> {
+    Ok(json!(Workaround::ALL.iter().map(|w| w.name()).collect::<Vec<_>>()))
+}
+
+fn chs_workstation(c: &Call) -> Result<Value, Fault> {
+    let w = c.server.chs.workstation(&c.name("name")?).map_err(|e| ch(&e))?;
+    Ok(json!({
+        "processor": w.processor.map(crate::prefix::profile::format_processor),
+        "workarounds": w.workarounds.iter().map(|w| w.name()).collect::<Vec<_>>(),
+    }))
+}
+
+fn chs_workstation_set(c: &Call) -> Result<Value, Fault> {
+    let n = c.name("name")?;
+    let db = &c.server.chs;
+    let mut w = db.workstation(&n).map_err(|e| ch(&e))?;
+    match c.params.get("processor") {
+        None => {}
+        Some(Value::Null) => w.processor = None,
+        Some(_) => w.processor = Some(crate::prefix::profile::parse_processor(c.text("processor")?).ok_or_else(|| bad("That is not a processor number."))?),
+    }
+    if let Some(names) = c.params.get("workarounds") {
+        let names = names.as_array().ok_or_else(|| bad("\"workarounds\" must be a list of names"))?;
+        w.workarounds = names.iter().map(|v| v.as_str().and_then(Workaround::parse).ok_or_else(|| bad(format!("There is no workaround {v}.")))).collect::<Result<_, _>>()?;
+    }
+    if w.processor.is_none() && !w.workarounds.is_empty() {
+        return Err(bad("A workstation with workarounds needs its processor number."));
+    }
+    done(db.set_workstation(&n, c.server.here().net, &w))
 }
 
 fn chs_print_service_add(c: &Call) -> Result<Value, Fault> {

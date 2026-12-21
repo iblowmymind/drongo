@@ -207,6 +207,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Change Univac 50 Host |  | yes |  | done (Services 11.2 ECServiceConfig read: the host is chosen from "Possible ... Hosts are" and keeps its name; the Add prompts follow with the old answers; No to the confirmation starts over at the list) |
 | Change User | yes |  |  | done |
 | Change Volume | yes | yes |  | done |
+| Change Workstation | | | | done (Drongo's own: the processor number, and the workarounds the services make for that machine, kept in property 0x44520001 of its entry) |
 | Change X.25 Network | yes |  |  | done (Internetwork Routing Service booklet's Form IRS1 screen, manual-sourced: no IRS code exists) |
 | Checkin Libject |  | yes |  | done (Services 11.2 LibrarianService.messages words; texts per command read from LibServControl) |
 | CIU | yes | yes |  | done (Test: waits for an 873 boot request; Drongo emulates no CIU) |
@@ -441,6 +442,7 @@ Every command named by the Services 10 manuals (cumulative index), the Services 
 | Show Time | yes | yes | yes | done |
 | Show Usage | yes |  |  | done |
 | Show User | yes |  |  | done |
+| Show Workstation | | | | done (Drongo's own) |
 | Shutdown Mail Service | yes |  |  | done |
 | Shutdown Printer | yes |  |  | done |
 | Start | yes |  |  | done |

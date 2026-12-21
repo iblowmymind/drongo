@@ -4,6 +4,7 @@
 use super::{Access, Command, Echo, Outcome, Session, Stop};
 use crate::catalog::Service;
 use crate::chs::{self, property, AccessList, ArgumentProblem, Error, Name, Scope, UpdateProblem};
+use crate::chs::workstation::{Workaround, Workstation};
 use crate::xns;
 
 const fn cmd(words: &'static str, access: Access, when: fn(&Session) -> bool, run: fn(&mut Session) -> Outcome) -> Command {
@@ -38,6 +39,7 @@ pub static COMMANDS: &[Command] = &[
     cmd("Change Password", Access::LoggedOn, any, change_password),
     cmd("Change Print Service", Access::Enabled, manual, change_print_service),
     cmd("Change User", Access::Enabled, any, change_user),
+    cmd("Change Workstation", Access::Enabled, any, change_workstation),
     cmd("Delete", Access::Enabled, any, delete),
     cmd("Delete Alias", Access::Enabled, any, delete_alias),
     cmd("Delete Domain", Access::Enabled, any, delete_domain),
@@ -65,6 +67,7 @@ pub static COMMANDS: &[Command] = &[
     cmd("Show Organization", Access::LoggedOn, any, show_organization),
     cmd("Show Status", Access::Anyone, any, show_status),
     cmd("Show User", Access::LoggedOn, any, show_user),
+    cmd("Show Workstation", Access::LoggedOn, any, show_workstation),
     cmd("Show File Service", Access::LoggedOn, any, show_file_service),
     cmd("Show Print Service", Access::LoggedOn, any, show_print_service),
     cmd("Show Mail Service", Access::LoggedOn, any, show_mail_service),
@@ -501,6 +504,59 @@ fn add_workstation(s: &mut Session) -> Outcome {
         Ok(_) => s.say(&format!("Done.  {n} (Workstation) added.")).map_err(Stop::from),
         Err(e) => say_problem(s, &e),
     }
+}
+
+/// Change Workstation (Drongo's own): the machine's processor number,
+/// which services know it by, and each workaround it may need.
+fn change_workstation(s: &mut Session) -> Outcome {
+    let Some(n) = ask_object(s, "Name")? else { return Ok(()) };
+    if !may(s, &n.organization, &n.domain) {
+        return denied(s);
+    }
+    let db = s.server.chs.clone();
+    let Ok(old) = db.workstation(&n) else { return not_a_workstation(s, &n) };
+    let shown = old.processor.map(super::format::processor).unwrap_or_default();
+    let processor = loop {
+        let typed = s.ask_default("Processor Number", &shown)?;
+        if typed.trim().is_empty() {
+            break None;
+        }
+        match crate::prefix::profile::parse_processor(&typed) {
+            Some(p) => break Some(p),
+            None => s.say("Invalid processor number.")?,
+        }
+    };
+    let mut workarounds = Vec::new();
+    if processor.is_some() {
+        for &w in Workaround::ALL {
+            if s.confirm_default(&format!("{}?", w.name()), old.workarounds.contains(&w))? {
+                workarounds.push(w);
+            }
+        }
+    }
+    match db.set_workstation(&n, s.server.here().net, &Workstation { processor, workarounds }) {
+        Ok(_) => s.say(&format!("Done.  {n} (Workstation) changed.")).map_err(Stop::from),
+        Err(e) => say_problem(s, &e),
+    }
+}
+
+/// Show Workstation (Drongo's own).
+fn show_workstation(s: &mut Session) -> Outcome {
+    let Some(n) = ask_object(s, "Name")? else { return Ok(()) };
+    let db = s.server.chs.clone();
+    let (Ok(w), Ok((_, d))) = (db.workstation(&n), db.retrieve_item(&n, property::WORKSTATION)) else { return not_a_workstation(s, &n) };
+    let mut out = format!("Full Name: {n}\nDescription: {}\n", chs::item_string(&d).unwrap_or_default());
+    if let Some(p) = w.processor {
+        out.push_str(&format!("Processor Number: {}\n", super::format::processor(p)));
+    }
+    for w in w.workarounds {
+        out.push_str(&format!("Workaround: {}\n", w.name()));
+    }
+    s.term.put(&out).map_err(Stop::from)
+}
+
+fn not_a_workstation(s: &mut Session, n: &Name) -> Outcome {
+    s.say(&format!("Warning:  No Workstation named {n} is registered.")).map_err(Stop::from)
 }
 
 // --- Aliases and deletion ---

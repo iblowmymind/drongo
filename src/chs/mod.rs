@@ -18,6 +18,7 @@
 pub mod compare;
 pub mod crypto;
 pub mod search;
+pub mod workstation;
 
 use crate::prefix::secret::Sealer;
 use crate::prefix::Db;
@@ -102,6 +103,10 @@ pub mod property {
     /// Drongo's number for the Communications Monitoring Service, which
     /// Services 11 names but no CHEntries list numbers.
     pub const COMMUNICATIONS_MONITORING_SERVICE: u32 = 10026;
+    /// The workarounds a machine needs (`workstation::Workaround`): a
+    /// sequence of names.  Drongo's own, far from every number Xerox gave
+    /// out, so that clients pass over it as any they don't know.
+    pub const WORKAROUNDS: u32 = 0x4452_0001;
 
     /// The number a property had before Services 10 renumbered the
     /// service types, as the new number.  A Services Clearinghouse still
