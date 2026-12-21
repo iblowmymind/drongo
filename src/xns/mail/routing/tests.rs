@@ -98,7 +98,9 @@ fn a_lists_owners_are_told_of_its_bad_members_and_the_others_get_the_mail() {
     assert_eq!(got[0].originator, s.dir.server.to_string(), "from the Mail Service");
     assert_eq!(return_to(&got[0]), Some(s.router().postmaster()));
     let shown = items(&super::super::envelope(&s.dir.server, &got[0]));
-    assert!(shown.iter().all(|(kind, _)| *kind != RETURN_TO), "only Mail Services see where it returns to");
+    assert!(shown.iter().any(|(kind, _)| *kind == RETURN_TO), "readers see where it returns to");
+    let about = optional_item(&got[0].optional, report::ITEM).unwrap();
+    assert!(items(&about).iter().all(|(kind, _)| *kind != RETURN_TO), "a report's quoted envelope does not say");
     assert!(got[0].parts.is_empty(), "the owners do not see the message");
     let mut bad = vec![(name("Ghost"), 0), (name("Nobody Home"), 1)];
     let (fate, Kind::List(list, mut members)) = read_report(&got[0]) else { panic!("a list's report") };
@@ -199,6 +201,7 @@ fn the_sender_hears_of_deliveries_and_failures_as_asked() {
     assert_eq!(got.len(), 3, "two more");
     assert_eq!(read_report(&got[1]).1, Kind::Other { good, bad: Vec::new() });
     assert_eq!(read_report(&got[2]).1, Kind::Other { good: Vec::new(), bad });
+    assert_eq!(got[2].parts, [(0, 2)], "someone has the message");
     send(&s, &transport_options(true, true), &everyone[1..]);
     let got = mail_of(&s, "Tom Sawyer");
     assert_eq!((got.len(), got[3].parts.as_slice()), (4, &[(0, 2), (5, 4)][..]), "the whole message");
@@ -220,6 +223,7 @@ fn a_report_that_cannot_be_delivered_ends_in_the_dead_letter_box() {
     assert_eq!(got.len(), 1);
     let (fate, kind) = read_report(&got[0].message);
     assert_eq!((fate[0], fate[1]), (1, 0), "not delivered: no such recipient");
+    assert!(got[0].message.parts.is_empty(), "without what the report brought");
     assert_eq!(kind, Kind::Other { good: Vec::new(), bad: vec![(name("Ghost"), 5, 0)] });
     s.store.delete_mailbox(&postmaster.to_string()).unwrap();
     s.router().send(mail, &[to("Ghost", Report::NonDelivery)]).unwrap();
@@ -238,7 +242,7 @@ fn a_recipient_nobody_can_be_asked_about_waits_and_is_reported_when_its_time_is_
     assert_eq!((due.len(), due[0].message.id, due[0].recipients.as_slice()), (1, id, std::slice::from_ref(&far)));
     s.router().retry(&due[0].message, &due[0].recipients, now).unwrap();
     assert!(s.store.due_pending(now).unwrap().is_empty(), "tried again later");
-    let later = now + 25 * 3600;
+    let later = now + 97 * 3600;
     let due = s.store.due_pending(later).unwrap();
     s.router().retry(&due[0].message, &due[0].recipients, later).unwrap();
     assert_eq!((s.store.pending_queue_length(), s.store.message(id).unwrap()), (0, None));
@@ -330,7 +334,58 @@ fn a_post_may_not_give_the_mail_services_own_envelope_items() {
     }
 }
 
-/// A damaged report item is sent back as it was.
+/// `HandleOldReport`'s fates: one not delivered already stays as it is,
+/// and one that brought contents the sender asked for says they are gone.
+#[test]
+fn a_returned_reports_fate_says_whether_it_or_only_its_contents_were_lost() {
+    let here = name("Mail");
+    let report = |contents: bool, fate: &[u16]| {
+        let mut w = Writer::default();
+        w.bytes(&super::super::sequence(&[(11, Writer::default().bool(contents).bool(true).done())]));
+        for x in fate {
+            w.word(*x);
+        }
+        if fate[0] == 1 {
+            super::super::write_rname(&mut w, &here);
+            w.long(7);
+        }
+        w.word(1).word(0).word(0).done()
+    };
+    let fate_of = |report: Vec<u8>| {
+        let m = crate::mail::Message { id: 1, posted: 0, originator: here.to_string(), contents_type: heading::REPORT, optional: super::super::sequence(&[(report::ITEM, report)]), parts: Vec::new() };
+        let new = report::returned(&here, &m, Reason::NoMailbox);
+        let item = optional_item(&new.optional, report::ITEM).unwrap();
+        // Past the one item, [count, type, length, two words].
+        (u16::from_be_bytes([item[12], item[13]]), u16::from_be_bytes([item[14], item[15]]))
+    };
+    assert_eq!(fate_of(report(false, &[0, 1])), (1, 1), "not delivered: no mailbox");
+    assert_eq!(fate_of(report(true, &[0, 1])), (0, 0), "contents truncated");
+    assert_eq!(fate_of(report(true, &[0, 0])), (1, 1));
+    assert_eq!(fate_of(report(false, &[1, 0])), (1, 0), "as it was");
+}
+
+/// `ConvertReportToProblem`: MailTransport 4 and Inbasket 1 have no
+/// reports, but a TransportProblem in the envelope.
+#[test]
+fn an_old_client_sees_a_report_as_a_problem_with_the_messages_old_envelope() {
+    let s = service("route-old-problem");
+    s.dir.db.create_object(&name("No Box")).unwrap();
+    let id = send(&s, &[], &[to("No Box", Report::NonDelivery)]);
+    let m = &mail_of(&s, "Tom Sawyer")[0];
+    let old = items(&super::super::old::envelope(&s.dir.server, m, 0));
+    assert_eq!(old.iter().map(|(k, _)| *k).collect::<Vec<_>>(), [0, 1, 2, 3, 4, 6, 7]);
+    assert_eq!(old[2].1, [0, 0, 0, 0], "the contents type of the message it is about, a standard one");
+    let mut r = Reader::new(&old[5].1);
+    assert_eq!((r.word().unwrap(), r.word().unwrap(), Name::read(&mut r).unwrap()), (1, 0, name("No Box")), "no mailbox is no such recipient");
+    let about = items(r.rest());
+    assert_eq!(about.iter().map(|(k, _)| *k).collect::<Vec<_>>(), [0, 1, 2, 3, 4]);
+    let words = super::super::message_id(id);
+    assert_eq!(about[1].1, words.iter().flat_map(|w| w.to_be_bytes()).collect::<Vec<_>>());
+    assert_eq!(Name::read(&mut Reader::new(&about[4].1)).unwrap(), name("Tom Sawyer"));
+}
+
+/// A damaged report item is sent back as it was, and shown to an old client
+/// without a problem.
 #[test]
 fn a_report_with_a_damaged_item_is_returned_without_a_panic() {
     let s = service("route-fuzz");
@@ -342,6 +397,55 @@ fn a_report_with_a_damaged_item_is_returned_without_a_panic() {
             n = n.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
             w.word((n >> 28) as u16);
         }
-        send(&s, &w.done(), &[to("Ghost", Report::NonDelivery)]);
+        let id = send(&s, &w.done(), &[to("Ghost", Report::NonDelivery), to("John Smith", Report::Never)]);
+        let mut m = s.store.message(id).unwrap().unwrap();
+        m.contents_type = heading::REPORT;
+        super::super::old::envelope(&s.dir.server, &m, 0);
     }
+}
+
+/// Mail another Mail Service forwards keeps the postmark and message ID it
+/// was posted with, for its readers and for the next server.
+#[test]
+fn forwarded_mail_keeps_its_postmark_and_message_id() {
+    let s = service("route-origin");
+    let there = name("Other Mail");
+    let id = send(&s, &[], &[to("Ghost", Report::Never), to("John Smith", Report::Never)]);
+    let mut m = s.store.message(id).unwrap().unwrap();
+    m.posted -= 1000;
+    m.id = 0x1234;
+    let content: Vec<u8> = PARTS.iter().flat_map(|(_, b)| b.to_vec()).collect();
+    let sent = super::super::envelope_items(&there, &m);
+    s.accept_forwarded(&super::super::forward::stream(&there, &m, &[to("John Smith", Report::NonDelivery)], &content)).unwrap();
+    let old = super::super::forward::old_content(&m, PARTS.iter().map(|(_, b)| b.to_vec()).collect());
+    s.accept_forwarded_old(&super::super::forward::old_stream(&there, &m, &[to("John Smith", Report::NonDelivery)], &old)).unwrap();
+    let got = mail_of(&s, "John Smith");
+    assert_eq!(got.len(), 3);
+    for m in &got[1..] {
+        assert_eq!(super::super::envelope_items(&s.dir.server, m)[..2], sent[..2]);
+    }
+}
+
+/// `FillInNewEnvelopeFields`: an old Mail Service's report is a message
+/// with a TransportProblem; its other mail lets the contents come back.
+#[test]
+fn an_old_mail_services_problem_arrives_as_a_report() {
+    let s = service("route-old-report");
+    send(&s, &[], &[to("Ghost", Report::NonDelivery)]);
+    let m = mail_of(&s, "Tom Sawyer").remove(0);
+    let parts = (0..m.parts.len()).map(|n| s.store.part(&m, n).unwrap()).collect();
+    let stream = super::super::forward::old_stream(&s.dir.server, &m, &[to("John Smith", Report::Never)], &super::super::forward::old_content(&m, parts));
+    s.accept_forwarded_old(&stream).unwrap();
+    let got = mail_of(&s, "John Smith").remove(0);
+    assert_eq!(read_report(&got).1, Kind::Other { good: Vec::new(), bad: vec![(name("Ghost"), 0, 0)] });
+    assert_eq!(return_to(&got), return_to(&m));
+    let heading = crate::mail::format::Heading::decode(&s.store.part(&got, 0).unwrap());
+    assert_eq!(heading.subject, "Undeliverable Mail");
+
+    let id = send(&s, &[], &[to("John Smith", Report::Never)]);
+    let m = s.store.message(id).unwrap().unwrap();
+    let old = super::super::forward::old_content(&m, PARTS.iter().map(|(_, b)| b.to_vec()).collect());
+    s.accept_forwarded_old(&super::super::forward::old_stream(&s.dir.server, &m, &[to("John Smith", Report::Never)], &old)).unwrap();
+    let got = mail_of(&s, "John Smith").pop().unwrap();
+    assert_eq!((got.contents_type, optional_item(&got.optional, report::TRANSPORT_OPTIONS)), (heading::STANDARD_MESSAGE, Some(vec![0, 1, 0, 1])));
 }

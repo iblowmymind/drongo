@@ -39,6 +39,29 @@ fn begin_post(s: &Arc<Service>, to: &[&str], post_anyway: bool) -> Outcome {
     s.call_transport(5, 1, &w.done())
 }
 
+/// PostOneBodyPart.
+fn post_part(s: &Arc<Service>, sess: &[u8], kind: u32, data: &[u8]) -> Outcome {
+    let mut w = Writer::default();
+    w.bytes(sess).long(kind).word(1);
+    match s.call_transport(5, 8, &w.done()) {
+        Outcome::ReceiveBulk(f) => (f.0)(Ok(data.to_vec())),
+        o => o,
+    }
+}
+
+fn end_post(s: &Arc<Service>, sess: &[u8], abort: bool) -> Outcome {
+    let mut w = Writer::default();
+    w.bytes(sess).bool(abort);
+    s.call_transport(5, 9, &w.done())
+}
+
+/// Tom posts "Hello" to `to`.
+fn post_hello(s: &Arc<Service>, to: &[&str]) {
+    let sess = session_of(&returned(begin_post(s, to, false)));
+    returned(post_part(s, &sess, 1, b"Hello"));
+    returned(end_post(s, &sess, false));
+}
+
 fn session_of(b: &[u8]) -> Vec<u8> {
     let mut w = Writer::default();
     w.bytes(&b[..4]).word(0);
@@ -94,15 +117,7 @@ fn a_posted_message_reaches_the_inbasket_with_its_envelope_and_body() {
 #[test]
 fn get_size_answers_as_procedure_9_and_10() {
     let s = service("getsize");
-    let b = returned(begin_post(&s, &["John Smith"], false));
-    let sess = session_of(&b);
-    let mut w = Writer::default();
-    w.bytes(&sess).long(1).word(1);
-    let Outcome::ReceiveBulk(f) = s.call_transport(5, 8, &w.done()) else { panic!("body part takes bulk") };
-    returned((f.0)(Ok(b"Hello".to_vec())));
-    let mut w = Writer::default();
-    w.bytes(&sess).bool(false);
-    returned(s.call_transport(5, 9, &w.done()));
+    post_hello(&s, &["John Smith"]);
     for procedure in [9, 10] {
         let mut w = Writer::default();
         Name::new("John Smith", "Dunnock", "Xerox").write(&mut w);
@@ -118,15 +133,7 @@ fn get_size_answers_as_procedure_9_and_10() {
 #[test]
 fn retrieved_mail_leaves_the_mailbox_when_its_body_parts_are_deleted_and_the_end_is_an_empty_envelope() {
     let s = service("retrieve");
-    let b = returned(begin_post(&s, &["John Smith"], false));
-    let sess = session_of(&b);
-    let mut w = Writer::default();
-    w.bytes(&sess).long(1).word(1);
-    let Outcome::ReceiveBulk(f) = s.call_transport(5, 8, &w.done()) else { panic!("body part takes bulk") };
-    returned((f.0)(Ok(b"Hello".to_vec())));
-    let mut w = Writer::default();
-    w.bytes(&sess).bool(false);
-    returned(s.call_transport(5, 9, &w.done()));
+    post_hello(&s, &["John Smith"]);
 
     let mut w = Writer::default();
     Name::new("John Smith", "Dunnock", "Xerox").write(&mut w);
@@ -213,15 +220,7 @@ fn a_body_part_deleted_while_another_is_kept_is_remembered_and_counts_at_the_nex
 fn deleted_messages_leave_the_mailbox_at_logoff() {
     let s = service("permanent");
     for _ in 0..2 {
-        let b = returned(begin_post(&s, &["John Smith"], false));
-        let sess = session_of(&b);
-        let mut w = Writer::default();
-        w.bytes(&sess).long(1).word(1);
-        let Outcome::ReceiveBulk(f) = s.call_transport(5, 8, &w.done()) else { panic!("body part takes bulk") };
-        returned((f.0)(Ok(b"Hi".to_vec())));
-        let mut w = Writer::default();
-        w.bytes(&sess).bool(false);
-        returned(s.call_transport(5, 9, &w.done()));
+        post_hello(&s, &["John Smith"]);
     }
     let mut w = Writer::default();
     Name::new("John Smith", "Dunnock", "Xerox").write(&mut w);
@@ -246,10 +245,7 @@ fn deleted_messages_leave_the_mailbox_at_logoff() {
 #[test]
 fn procedure_9_with_a_session_is_refused_and_makes_no_deletion_permanent() {
     let s = service("no-make-permanent");
-    let sess = session_of(&returned(begin_post(&s, &["John Smith"], false)));
-    let mut w = Writer::default();
-    w.bytes(&sess).bool(false);
-    returned(s.call_transport(5, 9, &w.done()));
+    post_hello(&s, &["John Smith"]);
     let ib = session_of(&returned(logon(&s, "John Smith", "secret")));
     let mut w = Writer::default();
     w.long(1).long(1).bytes(&ib);
@@ -309,9 +305,8 @@ fn a_recipient_in_a_foreign_domain_is_accepted_and_put_on_the_gateway_queue() {
     agent(&mut w, "Tom Sawyer", "fence");
     let b = returned(s.call_transport(5, 1, &w.done()));
     assert_eq!(&b[6..], &[0, 0], "no invalid recipients");
-    let mut w = Writer::default();
-    w.bytes(&session_of(&b)).bool(false);
-    returned(s.call_transport(5, 9, &w.done()));
+    returned(post_part(&s, &session_of(&b), 1, b"Hello"));
+    returned(end_post(&s, &session_of(&b), false));
     assert_eq!(s.store.gateway_queue_length(), 1);
 }
 
@@ -559,10 +554,7 @@ fn mail_for_a_mailbox_elsewhere_waits_on_the_forward_queue_and_is_not_passed_bac
     other.write(&mut w);
     let item: Vec<u16> = w.done().chunks(2).map(|c| u16::from_be_bytes([c[0], c[1]])).collect();
     s.dir.db.set_item(&bob, crate::chs::property::MAILBOXES, &item).unwrap();
-    let sess = session_of(&returned(begin_post(&s, &["Bob"], false)));
-    let mut w = Writer::default();
-    w.bytes(&sess).bool(false);
-    returned(s.call_transport(5, 9, &w.done()));
+    post_hello(&s, &["Bob"]);
     let due = s.store.due_to_forward(0).unwrap();
     assert_eq!(due.len(), 1);
     assert_eq!((due[0].server.as_str(), due[0].recipients.as_slice()), ("Other Mail:Dunnock:Xerox", &[wants(&bob, 1, Report::Never)][..]));
@@ -673,7 +665,7 @@ fn a_second_logon_to_a_mailbox_in_use_is_inbasket_in_use_with_the_holder() {
     assert!(matches!(logon(&s), Outcome::Abort { error: 10, .. }), "a retrieval holds it too");
     let mut w = Writer::default();
     w.bytes(&mt);
-    returned(s.call_transport(5, 3, &w.done()));
+    returned(s.call_transport(5, 6, &w.done()));
     returned(logon(&s));
 }
 
@@ -730,4 +722,86 @@ fn a_session_of_another_kind_is_left_as_it_is() {
     w.bytes(&ib).bool(false);
     assert_eq!(s.call_transport(5, 9, &w.done()), abort(transport::SESSION, &[0]));
     returned(s.call_inbasket(2, 6, &ib));
+}
+
+fn aborts(o: Outcome, error: u16, problem: u16) {
+    assert!(matches!(&o, Outcome::Abort { error: e, args } if *e == error && args[..] == problem.to_be_bytes()), "{o:?} is not error {error}, problem {problem}");
+}
+
+/// BeginPost's own checks: nobody to send to, and more than the medium
+/// holds.
+#[test]
+fn a_post_to_nobody_is_malformed_and_one_too_large_finds_the_medium_full() {
+    let s = service("begin-checks");
+    aborts(begin_post(&s, &[], false), transport::OTHER, MALFORMED);
+    let post = |size: u32| {
+        let mut w = Writer::default();
+        w.word(1).word(0);
+        Name::new("John Smith", "Dunnock", "Xerox").write(&mut w);
+        w.word(1).word(0).long(4).long(size).word(0).bool(false).bool(true).word(0);
+        agent(&mut w, "Tom Sawyer", "fence");
+        s.call_transport(5, 1, &w.done())
+    };
+    aborts(post(crate::mail::MAX_MESSAGE as u32 + 1), transport::SERVICE, MEDIUM_FULL);
+    returned(post(u32::MAX));
+}
+
+/// `PostOneBodyPart` and `EndPost` hold a post to the types and the size
+/// that BeginPost declared.
+#[test]
+fn a_post_must_bring_the_body_parts_and_the_size_it_declared() {
+    let s = service("declared");
+    let begin = || session_of(&returned(begin_post(&s, &["John Smith"], false)));
+    let sess = begin();
+    aborts(post_part(&s, &sess, 2, b"Hello"), transport::OTHER, MALFORMED);
+    aborts(post_part(&s, &sess, 1, b""), transport::OTHER, MALFORMED);
+    returned(post_part(&s, &sess, 1, b"Hello"));
+    aborts(post_part(&s, &sess, 1, b"Hello"), transport::OTHER, MALFORMED);
+    returned(end_post(&s, &sess, false));
+
+    for (length, taken) in [(4, false), (5, true), (5 + SIZE_ERROR, true), (6 + SIZE_ERROR, false)] {
+        let sess = begin();
+        returned(post_part(&s, &sess, 1, &vec![b'x'; length]));
+        let o = end_post(&s, &sess, false);
+        if taken {
+            returned(o);
+        } else {
+            aborts(o, transport::OTHER, INCORRECT_SIZE);
+        }
+    }
+    returned(end_post(&s, &begin(), true));
+    assert_eq!(s.store.deliveries("John Smith:Dunnock:Xerox").unwrap().len(), 3);
+}
+
+/// A MailTransport retrieval session holds one message at a time
+/// (`MailTransportServerImpl`): it leaves the mailbox when the next one is
+/// asked for or the session ends, and AbortRetrieval lets go of it.
+#[test]
+fn a_retrieved_message_leaves_when_the_next_is_asked_for_and_stays_after_an_abort() {
+    let s = service("retrieval");
+    for _ in 0..3 {
+        post_hello(&s, &["John Smith"]);
+    }
+    let left = || s.store.deliveries("John Smith:Dunnock:Xerox").unwrap().iter().map(|d| d.index).collect::<Vec<_>>();
+    let mut w = Writer::default();
+    Name::new("John Smith", "Dunnock", "Xerox").write(&mut w);
+    agent(&mut w, "John Smith", "secret");
+    let sess = session_of(&returned(s.call_transport(5, 2, &w.done())));
+    let content = || {
+        let mut w = Writer::default();
+        w.word(1).bytes(&sess);
+        s.call_transport(5, 4, &w.done())
+    };
+    aborts(content(), transport::SESSION, 1);
+    let first = returned(s.call_transport(5, 5, &sess));
+    assert!(matches!(content(), Outcome::ReturnWithBulk { .. }));
+    returned(s.call_transport(5, 3, &sess));
+    assert_eq!(left(), [1, 2, 3], "let go of");
+    aborts(content(), transport::SESSION, 1);
+    assert_eq!(returned(s.call_transport(5, 5, &sess)), first, "the same one again");
+    assert_ne!(returned(s.call_transport(5, 5, &sess)), first);
+    assert_eq!(left(), [2, 3], "the first has been retrieved");
+    returned(s.call_transport(5, 6, &sess));
+    assert_eq!(left(), [3]);
+    aborts(s.call_transport(5, 5, &sess), transport::SESSION, 0);
 }

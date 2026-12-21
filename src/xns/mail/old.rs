@@ -7,6 +7,7 @@
 
 use super::*;
 use crate::mail::old;
+use crate::mail::routing::optional_item;
 use crate::mail::sessions::INBASKET_IDLE;
 
 /// Inbasket 1's remote errors.
@@ -73,27 +74,81 @@ fn old_item(w: &mut Writer, kind: u32, value: &[u8]) {
     item(w, kind, value);
 }
 
-/// The old transport envelope (`NewListToOldEnvelope`): postmark,
-/// message ID, contents type, contents size, originator as a plain
-/// name.
-pub(super) fn envelope(server: &Name, m: &crate::mail::Message, size: usize) -> Vec<u8> {
-    let mut w = Writer::default();
-    w.word(5);
-    let mut v = Writer::default();
-    server.write(&mut v);
-    v.long((m.posted + crate::xns::filing::tree::XEROX_EPOCH) as u32);
-    old_item(&mut w, 0, &v.done());
-    let mut v = Writer::default();
-    for x in message_id(m.id) {
-        v.word(x);
+/// The contents type an old client is told (`NewToOldTransportEnvelope`): a
+/// report's is that of the message it is about, as its contents are.
+pub(super) fn contents_type(m: &crate::mail::Message) -> u32 {
+    if m.contents_type != crate::mail::heading::REPORT {
+        return m.contents_type;
     }
-    old_item(&mut w, 1, &v.done());
-    old_item(&mut w, 2, &Writer::default().long(old::old_contents_type(m.contents_type)).done());
-    old_item(&mut w, 3, &Writer::default().long(size as u32).done());
-    let mut v = Writer::default();
-    Name::parse(&m.originator, server).write(&mut v);
-    old_item(&mut w, 4, &v.done());
-    w.done()
+    let report = optional_item(&m.optional, report::ITEM).unwrap_or_default();
+    report::Report::read(&report).and_then(|r| Reader::new(&optional_item(r.original, 2)?).long().ok()).unwrap_or(crate::mail::heading::STANDARD_MESSAGE)
+}
+
+/// The old transport envelope (`NewListToOldEnvelope`): postmark, message
+/// ID, contents type, contents size, originator, for a report of failures
+/// its TransportProblem, and the name it returns to.
+pub(super) fn envelope(server: &Name, m: &crate::mail::Message, size: usize) -> Vec<u8> {
+    let mut items = old_items(&envelope_items(server, m), contents_type(m));
+    for (kind, v) in &mut items {
+        if *kind == 3 {
+            *v = Writer::default().long(size as u32).done();
+        }
+    }
+    let report = optional_item(&m.optional, report::ITEM).filter(|_| m.contents_type == crate::mail::heading::REPORT);
+    items.extend(report.as_deref().and_then(report::Report::read).and_then(|r| problem(&r)).map(|p| (6, p)));
+    items.extend(routing::return_to(m).map(|n| {
+        let mut w = Writer::default();
+        n.write(&mut w);
+        (routing::RETURN_TO, w.done())
+    }));
+    sequence(&items)
+}
+
+/// The items an old envelope has of a new one's, with its contents type as
+/// given (`FillInCommonEnvelopeFields`): RNames lose the word that says
+/// they are XNS names, and a gateway's name is left out.
+fn old_items(new: &[(u32, Vec<u8>)], contents_type: u32) -> Vec<(u32, Vec<u8>)> {
+    let value = |kind: u32| new.iter().find(|(k, _)| *k == kind).map(|(_, v)| v.clone());
+    let plain = |v: Vec<u8>| v.strip_prefix(&[0, 0]).map(<[u8]>::to_vec);
+    let items = [
+        (0, value(0).and_then(plain)),
+        (1, value(1)),
+        (2, Some(Writer::default().long(old::old_contents_type(contents_type)).done())),
+        (3, value(4)),
+        (4, value(5).and_then(plain)),
+    ];
+    items.into_iter().filter_map(|(kind, v)| Some((kind, v?))).collect()
+}
+
+/// The TransportProblem of a report of failures (`ConvertReportToProblem`):
+/// the recipients without the message, each after its reason, then the
+/// message's own old envelope.
+fn problem(report: &report::Report) -> Option<Vec<u8>> {
+    let failed = report.failed();
+    if failed.is_empty() {
+        return None;
+    }
+    let mut w = Writer::default();
+    w.word(failed.len() as u16);
+    for (who, reason) in &failed {
+        w.word(old_report_reason(*reason));
+        who.clone().unwrap_or_default().write(&mut w);
+    }
+    let original = crate::mail::routing::items(report.original);
+    let contents_type = optional_item(report.original, 2).and_then(|v| Reader::new(&v).long().ok()).unwrap_or(crate::mail::heading::STANDARD_MESSAGE);
+    w.bytes(&sequence(&old_items(&original, contents_type)));
+    Some(w.done())
+}
+
+/// A report's Reason as an old client knows it (`MapNewToOldReason`).
+fn old_report_reason(new: u16) -> u16 {
+    match new {
+        0 | 1 | 6 => 0,
+        2 => 2,
+        3 | 10 => 5,
+        5 | 12 => 7,
+        _ => 8,
+    }
 }
 
 impl Service {
@@ -101,7 +156,7 @@ impl Service {
     /// attributes; a message that is not a standard one goes as it is.
     fn old_content(&self, d: &Delivery) -> (Vec<u8>, Vec<old::Attribute>) {
         let m = &d.message;
-        if m.contents_type != crate::mail::heading::STANDARD_MESSAGE {
+        if contents_type(m) != crate::mail::heading::STANDARD_MESSAGE {
             return (self.store.content(m, &[]).unwrap_or_default(), Vec::new());
         }
         let parts: Vec<(u32, Vec<u8>)> = m.parts.iter().enumerate().map(|(n, (t, _))| (*t, self.store.part(m, n).unwrap_or_default())).collect();
@@ -144,11 +199,13 @@ impl Service {
                 let recipients: Vec<Name> = (0..n.min(500)).map(|_| Name::read(r)).collect::<Result<_, _>>()?;
                 let (post_anyway, lists) = (r.bool()?, r.bool()?);
                 let contents_type = old::new_contents_type(r.long()?);
-                let k = r.word()?;
-                for _ in 0..k.min(100) {
-                    r.long()?;
-                    r.words()?;
+                let mut optional = Writer::default();
+                let k = r.word()?.min(100);
+                optional.word(k);
+                for _ in 0..k {
+                    optional.long(r.long()?).words(&r.words()?);
                 }
+                let optional = optional.done();
                 let source = r.bulk()?;
                 let who = match who {
                     Ok(n) => n,
@@ -173,25 +230,22 @@ impl Service {
                 if count > 0 && !post_anyway {
                     return Ok(Outcome::Abort { error: INVALID_RECIPIENTS, args: list });
                 }
-                if to.is_empty() {
-                    return Ok(abort(OTHER, &[1]));
+                if to.is_empty() || !routing::options_allowed(&optional) {
+                    return Ok(abort(OTHER, &[MALFORMED]));
                 }
                 let me = self.clone();
                 let post = move |data: Vec<u8>| -> Outcome {
                     let _running = running;
                     let poster = who.to_string();
                     let parts = if contents_type == crate::mail::heading::STANDARD_MESSAGE {
-                        // The unique string is the date and time, as a workstation
-                        // writes its own; it shows it in a reply.
-                        let now = crate::time::DateTime::from_unix(crate::store::now_unix() + me.dir.clock_offset);
-                        match old::to_new(&data, &poster, &format!("{} GMT", crate::exec::format::date(now))) {
+                        match old::to_new(&data, &poster, &format!("{:x}", crate::store::now_unix()), "") {
                             Ok(p) => p,
                             Err(Malformed) => return abort(TRANSFER, &[0]),
                         }
                     } else {
                         vec![(0, data)]
                     };
-                    match me.router().send(Mail { originator: Some(&who), return_to: Some(&who), contents_type, optional: &[], parts: &parts }, &to) {
+                    match me.router().send(Mail { originator: Some(&who), return_to: Some(&who), contents_type, optional: &optional, parts: &parts }, &to) {
                         Ok(id) => {
                             let mut w = Writer::default();
                             w.bytes(&list);
@@ -238,7 +292,7 @@ impl Service {
             // RetrieveEnvelope [session] -> [empty, old envelope].
             5 => {
                 let t = Self::read_session(r)?;
-                let Some(next) = self.next_to_hand_out(t) else { return Ok(abort(SESSION, &[0])) };
+                let Some(next) = self.next_to_retrieve(t) else { return Ok(abort(SESSION, &[0])) };
                 let mut w = Writer::default();
                 match next {
                     None => {
@@ -256,7 +310,7 @@ impl Service {
             4 => {
                 let t = Self::read_session(r)?;
                 let sink = r.bulk()?;
-                let d = match self.last_handed_out(t) {
+                let d = match self.being_retrieved(t) {
                     Ok(d) => d,
                     Err(p) => return Ok(abort(SESSION, &[p])),
                 };
@@ -273,7 +327,7 @@ impl Service {
                 if procedure == 3 {
                     r.word()?;
                 }
-                if !self.end_retrieval(t, procedure == 6) {
+                if !(if procedure == 6 { self.end_retrieval(t) } else { self.abort_retrieval(t) }) {
                     return Ok(abort(SESSION, &[0]));
                 }
                 Outcome::Return(Vec::new())
@@ -446,7 +500,7 @@ impl Service {
                 let asked = r.long()?;
                 let sink = r.bulk()?;
                 let Some(d) = self.store.deliveries(&m).unwrap_or_default().into_iter().find(|d| d.index == index) else { return Ok(abort(INVALID_INDEX, &[index as u16])) };
-                let kind = old::old_contents_type(d.message.contents_type);
+                let kind = old::old_contents_type(contents_type(&d.message));
                 if asked != kind {
                     let mut w = Writer::default();
                     w.long(kind);

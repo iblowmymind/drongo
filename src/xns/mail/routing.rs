@@ -391,12 +391,12 @@ impl Router<'_> {
             // A report that can't be delivered comes back to the dead
             // letter box, and ends there.
             if let Some(bad) = routes.bad.first() {
-                self.send_report(std::slice::from_ref(&sender), report::returned(self.here, m, bad.reason, part)?)?;
+                self.send_report(std::slice::from_ref(&sender), report::returned(self.here, m, bad.reason))?;
             }
             return Ok(());
         }
-        for (good, bad) in report::halves(m, &routes.good, &routes.bad) {
-            self.send_report(std::slice::from_ref(&sender), report::of_message(self.here, m, good, bad, part)?)?;
+        for r in report::of_message(self.here, m, &routes.good, &routes.bad, part)? {
+            self.send_report(std::slice::from_ref(&sender), r)?;
         }
         Ok(())
     }
@@ -435,7 +435,7 @@ fn with_return_to(optional: &[u8], name: Option<&Name>) -> Vec<u8> {
 }
 
 /// Who hears what became of a message.
-fn return_to(m: &crate::mail::Message) -> Option<Name> {
+pub(super) fn return_to(m: &crate::mail::Message) -> Option<Name> {
     let value = optional_item(&m.optional, RETURN_TO)?;
     super::read_rname(&mut Reader::new(&value)).ok().flatten()
 }

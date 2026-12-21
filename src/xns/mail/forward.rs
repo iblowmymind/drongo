@@ -20,10 +20,6 @@ use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
 const FORWARD_MESSAGE: u16 = 2;
-/// The CARDINAL near the end of SLInfo as `MSInterserverBC.
-/// ReceiveForwardedMsg` writes it (what it means was not read); the
-/// message's priority follows it (`HasTimedOut` reads it there).
-const SL_CARDINAL: u16 = 0xffff;
 /// The old inbasket envelope version 2's arguments carry
 /// (`ConstructInbasketEnv`): one item, type 1000, one word 0.
 const OLD_STATUS: u32 = 1000;
@@ -162,24 +158,24 @@ fn wants_old_version(range: &[u8]) -> bool {
     matches!((r.word(), r.word()), (Ok(low), Ok(high)) if low > 1 && high < 3)
 }
 
-fn posted(m: &crate::mail::Message) -> u32 {
-    (m.posted + crate::xns::filing::tree::XEROX_EPOCH) as u32
+/// A message's postmark and ID, as its envelope gives them.
+fn origin(me: &Name, m: &crate::mail::Message) -> (Vec<u8>, Vec<u8>) {
+    let mut items = super::envelope_items(me, m).into_iter().map(|(_, v)| v);
+    (items.next().unwrap_or_default(), items.next().unwrap_or_default())
 }
 
 /// Version 3's arguments: [server, SLInfo [Name, length hint, Postmark
-/// [RName, Time], MessageID, CARDINAL, enumeration, BOOLEAN], AuthPair,
+/// [RName, Time], MessageID, how many body
+/// parts, priority, BOOLEAN], AuthPair,
 /// immediate source].
 fn arguments(me: &Name, them: &Name, m: &crate::mail::Message, size: usize, credentials: &[u8]) -> Vec<u8> {
     let mut w = Writer::default();
     them.write(&mut w);
     me.write(&mut w);
     w.long(size as u32);
-    super::write_rname(&mut w, me);
-    w.long(posted(m));
-    for x in super::message_id(m.id) {
-        w.word(x);
-    }
-    w.word(SL_CARDINAL).word(m.priority() as u16).bool(false).bytes(credentials).word(1);
+    let (postmark, id) = origin(me, m);
+    w.bytes(&postmark).bytes(&id);
+    w.word(m.parts.len() as u16).word(m.priority() as u16).bool(false).bytes(credentials).word(1);
     w.done()
 }
 
@@ -195,7 +191,7 @@ pub(super) fn stream(me: &Name, m: &crate::mail::Message, to: &[Recipient], cont
         w.word(r.id).word(r.report as u16);
         super::write_rname(&mut w, &nobody.name);
     }
-    w.bytes(&super::sequence(&super::envelope_items(me, m))).bytes(content);
+    w.bytes(&super::envelope(me, m)).bytes(content);
     w.done()
 }
 
@@ -208,11 +204,16 @@ fn old_arguments(me: &Name, them: &Name, m: &crate::mail::Message, size: usize, 
     me.write(&mut w);
     them.write(&mut w);
     w.long(size as u32);
-    me.write(&mut w);
-    w.long(posted(m));
-    for x in super::message_id(m.id) {
-        w.word(x);
-    }
+    let (postmark, id) = origin(me, m);
+    match postmark.strip_prefix(&[0, 0]) {
+        Some(plain) => w.bytes(plain),
+        // An old server knows no gateway names.
+        None => {
+            me.write(&mut w);
+            w.long((m.posted + crate::xns::filing::tree::XEROX_EPOCH) as u32)
+        }
+    };
+    w.bytes(&id);
     w.word(1).long(OLD_STATUS).word(1).word(0).word(1);
     w.done()
 }
@@ -220,7 +221,7 @@ fn old_arguments(me: &Name, them: &Name, m: &crate::mail::Message, size: usize, 
 /// The content an older Mail Service takes: a standard message as the old
 /// serialized file, any other as it is.
 pub(super) fn old_content(m: &crate::mail::Message, parts: Vec<Vec<u8>>) -> Vec<u8> {
-    if m.contents_type != crate::mail::heading::STANDARD_MESSAGE {
+    if super::old::contents_type(m) != crate::mail::heading::STANDARD_MESSAGE {
         return parts.concat();
     }
     let parts: Vec<(u32, Vec<u8>)> = m.parts.iter().map(|p| p.0).zip(parts).collect();

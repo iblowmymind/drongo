@@ -100,8 +100,8 @@ impl Message {
         match optional_item(&self.optional, PRIORITY).and_then(|v| Reader::new(&v).word().ok()) {
             Some(0) => Priority::NonUrgent,
             Some(2) => Priority::Urgent,
-            Some(1) | None => Priority::Normal,
-            Some(_) => Priority::Unspecified,
+            Some(1) => Priority::Normal,
+            Some(_) | None => Priority::Unspecified,
         }
     }
 
@@ -213,7 +213,8 @@ mod tests {
         // Monday 1997-12-01, 12:00.
         let monday = 880_977_600;
         let hours = |p: Option<Priority>, from: i64| (message(from, p).deadline() - from) / HOUR;
-        assert_eq!(hours(None, monday), 24, "none given is normal");
+        assert_eq!(hours(None, monday), 48, "none given is unspecified");
+        assert_eq!(hours(Some(Priority::Normal), monday), 24);
         assert_eq!(hours(Some(Priority::NonUrgent), monday), 36);
         assert_eq!(hours(Some(Priority::Urgent), monday), 4);
         assert_eq!(hours(Some(Priority::Unspecified), monday), 48);
@@ -228,8 +229,8 @@ mod tests {
         let _ = std::fs::remove_dir_all(&d);
         let s = Store::open(&d).unwrap();
         let now = s.opened + HOUR;
-        assert!(!s.timed_out(&message(now - 3 * DAY, None), now));
+        assert!(!s.timed_out(&message(now - 5 * DAY, None), now));
         assert!(s.timed_out(&message(now - 3 * DAY, Some(Priority::Urgent)), now));
-        assert!(s.timed_out(&message(now - 3 * DAY, None), now + SETTLING));
+        assert!(s.timed_out(&message(now - 5 * DAY, None), now + SETTLING));
     }
 }

@@ -12,6 +12,11 @@ use std::time::{Duration, Instant};
 pub struct Posting {
     pub to: Vec<Recipient>,
     pub contents_type: u32,
+    /// The size BeginPost gave for the contents; None when it said it does
+    /// not know.
+    pub size: Option<u32>,
+    /// The types of the body parts it said would come, in order.
+    pub kinds: Vec<u32>,
     pub optional: Vec<u8>,
     pub parts: Vec<(u32, Vec<u8>)>,
 }
@@ -19,8 +24,8 @@ pub struct Posting {
 pub enum Session {
     Post(Posting),
     /// MailTransport retrieval: the mailbox, which it holds as an Inbasket
-    /// session does, and the messages handed out.
-    Retrieve { mailbox: String, taken: Vec<u32> },
+    /// session does, and the message being retrieved.
+    Retrieve { mailbox: String, held: Option<u32> },
     /// An Inbasket session: the mailbox, which it holds (InbasketInUse),
     /// and the messages deleted in it (Delete and ChangeBodyPartsStatus
     /// take effect at Logoff; a session that is dropped keeps none of them).

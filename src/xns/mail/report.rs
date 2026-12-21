@@ -4,18 +4,18 @@
 //! envelope and what became of it, laid out as EnvelopeFormat1's Report.
 
 use super::routing::BadList;
-use super::{envelope, sequence, write_rname};
+use super::{quoted_envelope, sequence, write_rname};
 use crate::chs::Name;
 use crate::mail::routing::{optional_item, Recipient};
 use crate::mail::{heading, Message};
 use crate::prefix::Error;
-use crate::xns::courier::{Reader, Writer};
+use crate::xns::courier::{Malformed, Reader, Writer};
 use crate::xns::filing::tree::XEROX_EPOCH;
 
 /// The report's envelope item, and the one with the sender's transport
 /// options.
 pub const ITEM: u32 = 6;
-const TRANSPORT_OPTIONS: u32 = 11;
+pub const TRANSPORT_OPTIONS: u32 = 11;
 
 /// Why a recipient could not be given a message (EnvelopeFormat's Reason;
 /// those the Mail Service gives).
@@ -66,8 +66,8 @@ struct Options {
 /// What the sender's transport options say; without them the contents are
 /// not returned and an alternate recipient is allowed
 /// (`GetTransportOptions`, which is not the protocol's "default all TRUE").
-fn options(m: &Message) -> Options {
-    let v = optional_item(&m.optional, TRANSPORT_OPTIONS).unwrap_or_default();
+fn options(envelope: &[u8]) -> Options {
+    let v = optional_item(envelope, TRANSPORT_OPTIONS).unwrap_or_default();
     let mut r = Reader::new(&v);
     match (r.bool(), r.bool()) {
         (Ok(contents), Ok(alternate)) => Options { contents, alternate },
@@ -147,22 +147,24 @@ fn contents(m: &Message, all: bool, part: impl Fn(usize) -> Result<Vec<u8>, Erro
     Ok(parts)
 }
 
-/// The reports a message's own recipients make: one, or for a sender who
-/// wants the contents back one of those delivered and one of those not.
-pub fn halves<'a>(m: &Message, good: &'a [Delivered], bad: &'a [NonDelivered]) -> Vec<(&'a [Delivered], &'a [NonDelivered])> {
-    if options(m).contents && !good.is_empty() && !bad.is_empty() {
-        vec![(good, &bad[..0]), (&good[..0], bad)]
+/// `SendNewReport`: the reports a message's own recipients make, one, or
+/// for a sender who wants the contents back one of those delivered and one
+/// of those not.  The contents come back whole only when the sender asked
+/// for them and nothing was delivered.
+pub fn of_message(here: &Name, m: &Message, good: &[Delivered], bad: &[NonDelivered], part: impl Fn(usize) -> Result<Vec<u8>, Error>) -> Result<Vec<Written>, Error> {
+    let o = options(&m.optional);
+    let whole = o.contents && good.is_empty();
+    if o.contents && !good.is_empty() && !bad.is_empty() {
+        Ok(vec![of_recipients(here, m, good, &[], whole, &part)?, of_recipients(here, m, &[], bad, whole, &part)?])
     } else {
-        vec![(good, bad)]
+        Ok(vec![of_recipients(here, m, good, bad, whole, &part)?])
     }
 }
 
-/// `SendNewReport`: the contents come back whole only when the sender
-/// asked for them and nothing was delivered.
-pub fn of_message(here: &Name, m: &Message, good: &[Delivered], bad: &[NonDelivered], part: impl Fn(usize) -> Result<Vec<u8>, Error>) -> Result<Written, Error> {
-    let o = options(m);
+fn of_recipients(here: &Name, m: &Message, good: &[Delivered], bad: &[NonDelivered], whole: bool, part: impl Fn(usize) -> Result<Vec<u8>, Error>) -> Result<Written, Error> {
+    let o = options(&m.optional);
     let mut w = Writer::default();
-    w.bytes(&envelope(here, m));
+    w.bytes(&quoted_envelope(here, m));
     fate(&mut w, here, &Fate::NoProblem);
     w.word(1).word(good.len() as u16);
     for g in good {
@@ -170,15 +172,14 @@ pub fn of_message(here: &Name, m: &Message, good: &[Delivered], bad: &[NonDelive
         w.long((g.at + XEROX_EPOCH) as u32);
     }
     non_delivered(&mut w, bad);
-    let whole = o.contents && good.is_empty();
     Ok(Written { optional: items(&w.done()), parts: contents(m, whole, part)?, returns_to_postmaster: o.alternate || whole, answerable: o.alternate })
 }
 
 /// `BadGroup`: the heading goes only to the message's own sender.
 pub fn of_list(here: &Name, m: &Message, list: &BadList, to_sender: bool, part: impl Fn(usize) -> Result<Vec<u8>, Error>) -> Result<Written, Error> {
-    let o = options(m);
+    let o = options(&m.optional);
     let mut w = Writer::default();
-    w.bytes(&envelope(here, m));
+    w.bytes(&quoted_envelope(here, m));
     fate(&mut w, here, if o.contents { &Fate::ContentsTruncated } else { &Fate::NoProblem });
     w.word(0);
     write_rname(&mut w, &list.name);
@@ -188,35 +189,122 @@ pub fn of_list(here: &Name, m: &Message, list: &BadList, to_sender: bool, part: 
 }
 
 /// `HandleOldReport`: a report that could not be delivered, with its own
-/// fate changed to say so.
-pub fn returned(here: &Name, m: &Message, why: Reason, part: impl Fn(usize) -> Result<Vec<u8>, Error>) -> Result<Written, Error> {
+/// fate changed to say so, and without the contents it brought.
+pub fn returned(here: &Name, m: &Message, why: Reason) -> Written {
     let old = optional_item(&m.optional, ITEM).unwrap_or_default();
     let optional = items(&with_fate(&old, here, why).unwrap_or(old));
-    Ok(Written { optional, parts: contents(m, true, part)?, returns_to_postmaster: false, answerable: false })
+    Written { optional, parts: Vec::new(), returns_to_postmaster: false, answerable: false }
 }
 
-/// A report with its fate replaced; None if it can't be read.
+/// A report whose fate is now that it was not delivered.  One that already
+/// says so keeps its fate; one that carried contents the sender had asked
+/// for says that they are gone.  None if it can't be read.
 fn with_fate(report: &[u8], here: &Name, why: Reason) -> Option<Vec<u8>> {
-    let mut r = Reader::new(report);
-    for _ in 0..r.word().ok()? {
-        r.long().ok()?;
-        r.words().ok()?;
-    }
-    let original = &report[..report.len() - r.rest().len()];
-    match r.word().ok()? {
-        0 => {
-            r.word().ok()?;
-        }
-        1 => {
-            r.word().ok()?;
-            super::read_rname(&mut r).ok()?;
-            r.long().ok()?;
-        }
-        _ => return None,
-    }
+    let r = Report::read(report)?;
+    let new = match r.fate {
+        ReadFate::NotDelivered => return None,
+        ReadFate::NoProblem if options(r.original).contents => Fate::ContentsTruncated,
+        ReadFate::NoProblem | ReadFate::ContentsTruncated => Fate::NotDelivered(why),
+    };
     let mut w = Writer::default();
-    w.bytes(original);
-    fate(&mut w, here, &Fate::NotDelivered(why));
-    w.bytes(r.rest());
+    w.bytes(r.original);
+    fate(&mut w, here, &new);
+    w.bytes(r.kind);
     Some(w.done())
+}
+
+/// What a report says became of it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum ReadFate {
+    ContentsTruncated,
+    NoProblem,
+    NotDelivered,
+}
+
+/// The report item an old Mail Service's TransportProblem stands for
+/// (`FillInNewEnvelopeFields`): delivered, about the recipients it lists.
+pub fn from_problem(r: &mut Reader) -> Result<Vec<u8>, Malformed> {
+    let failed = (0..r.word()?).map(|_| Ok((r.word()?, Name::read(r)?))).collect::<Result<Vec<_>, Malformed>>()?;
+    // The old envelope has no table of contents.
+    let mut original = vec![(3, vec![0, 0])];
+    for _ in 0..r.word()? {
+        let (kind, v) = (r.long()?, r.words()?);
+        let v: Vec<u8> = v.iter().flat_map(|w| w.to_be_bytes()).collect();
+        original.push(match kind {
+            0 => (0, super::as_rname(&v)),
+            2 => (2, Writer::default().long(crate::mail::old::new_contents_type(Reader::new(&v).long()?)).done()),
+            3 => (4, v),
+            4 => (5, super::as_rname(&v)),
+            _ => (kind, v),
+        });
+    }
+    original.sort_by_key(|(kind, _)| *kind);
+    let mut w = Writer::default();
+    w.bytes(&sequence(&original)).word(0).word(1).word(1).word(0).word(failed.len() as u16);
+    for (id, (old, name)) in (0u16..).zip(failed) {
+        write_rname(&mut w, &name);
+        // MapOldToNewReason.
+        w.word(id).word(0).word(match old {
+            0 | 2 => old,
+            5 => 3,
+            7 => 5,
+            _ => 16,
+        });
+    }
+    Ok(w.done())
+}
+
+/// A report item, read as far as its report type.
+pub struct Report<'a> {
+    /// The envelope of the message it is about, a sequence of items.
+    pub original: &'a [u8],
+    fate: ReadFate,
+    /// The report type and what it holds.
+    kind: &'a [u8],
+}
+
+impl<'a> Report<'a> {
+    pub fn read(report: &'a [u8]) -> Option<Report<'a>> {
+        let mut r = Reader::new(report);
+        for _ in 0..r.word().ok()? {
+            r.long().ok()?;
+            r.words().ok()?;
+        }
+        let original = &report[..report.len() - r.rest().len()];
+        let fate = match (r.word().ok()?, r.word().ok()?) {
+            (0, 0) => ReadFate::ContentsTruncated,
+            (0, 1) => ReadFate::NoProblem,
+            (1, _) => {
+                super::read_rname(&mut r).ok()?;
+                r.long().ok()?;
+                ReadFate::NotDelivered
+            }
+            _ => return None,
+        };
+        Some(Report { original, fate, kind: &report[report.len() - r.rest().len()..] })
+    }
+
+    /// The message's recipients who did not get it, and the reasons, unless
+    /// the report is about a list's members.
+    pub fn failed(&self) -> Vec<(Option<Name>, u16)> {
+        let mut r = Reader::new(self.kind);
+        let mut read = || {
+            if r.word()? != 1 {
+                return Ok(Vec::new());
+            }
+            for _ in 0..r.word()? {
+                super::read_rname(&mut r)?;
+                r.long()?;
+                r.long()?;
+            }
+            (0..r.word()?)
+                .map(|_| {
+                    let who = super::read_rname(&mut r)?;
+                    r.long()?;
+                    Ok((who, r.word()?))
+                })
+                .collect::<Result<Vec<_>, Malformed>>()
+        };
+        read().unwrap_or_default()
+    }
 }

@@ -11,7 +11,7 @@
 
 use super::super::courier::{Bulk, Finish, Malformed, Outcome, Reader, Reject, Writer};
 use std::sync::Arc;
-use super::report::{NonDelivered, Reason};
+use super::report::{self, NonDelivered, Reason};
 use super::{Mail, Service};
 use crate::chs::{property, Name};
 use crate::mail::old;
@@ -201,7 +201,7 @@ impl Service {
             let v: Vec<u8> = v.iter().flat_map(|w| w.to_be_bytes()).collect();
             let mut vr = Reader::new(&v);
             match kind {
-                0 | 1 | 4 => {}
+                4 => {}
                 2 => contents_type = vr.long()?,
                 3 => {
                     for _ in 0..vr.word()?.min(crate::mail::MAX_PARTS as u16) {
@@ -317,23 +317,34 @@ impl Service {
             }
             names.push(Recipient { name: Name::read(nr)?, id: names.len() as u16, report: Report::NonDelivery });
         }
-        let (mut originator, mut contents_type) = (Name::default(), old::OLD_STANDARD_MESSAGE);
+        let (mut originator, mut return_to, mut contents_type) = (Name::default(), None, old::OLD_STANDARD_MESSAGE);
+        let mut optional = Vec::new();
         for (kind, v) in read_old_envelope(r)? {
             let mut vr = Reader::new(&v);
             match kind {
                 OLD_CONTENTS_TYPE => contents_type = vr.long()?,
                 OLD_ORIGINATOR => originator = Name::read(&mut vr)?,
+                super::routing::RETURN_TO => return_to = Some(Name::read(&mut vr)?),
+                super::POSTMARK => optional.push((kind, super::as_rname(&v))),
+                super::MESSAGE_ID => optional.push((kind, v)),
+                report::ITEM => optional.push((kind, report::from_problem(&mut vr)?)),
                 _ => {}
             }
+        }
+        // `FillInNewEnvelopeFields`: a problem makes the message a report;
+        // any other lets its contents come back whole.
+        let is_report = optional.iter().any(|(kind, _)| *kind == report::ITEM);
+        if !is_report {
+            optional.push((report::TRANSPORT_OPTIONS, Writer::default().bool(true).bool(true).done()));
         }
         let content = r.rest();
         let contents_type = old::new_contents_type(contents_type);
         let parts = if contents_type == crate::mail::heading::STANDARD_MESSAGE {
-            old::to_new(content, &originator.to_string(), &format!("{:x}", crate::store::now_unix()))?
+            old::to_new(content, &originator.to_string(), &format!("{:x}", crate::store::now_unix()), if is_report { "Undeliverable Mail" } else { "" })?
         } else {
             vec![(0, content.to_vec())]
         };
-        self.deliver_forwarded(&names, Mail { originator: Some(&originator), return_to: Some(&originator), contents_type, optional: &[], parts: &parts })
+        self.deliver_forwarded(&names, Mail { originator: Some(&originator), return_to: return_to.as_ref(), contents_type: if is_report { crate::mail::heading::REPORT } else { contents_type }, optional: &super::sequence(&optional), parts: &parts })
     }
 
     /// RemoteCreateMailbox [name, NetworkAddress, AuthPair]

@@ -35,6 +35,20 @@ mod transport {
     pub const SESSION: u16 = 7;
 }
 
+/// ServiceError's mediumFull.
+const MEDIUM_FULL: u16 = 3;
+
+/// OtherError's malformedMessage and incorrectContentsSize.
+const MALFORMED: u16 = 1;
+const INCORRECT_SIZE: u16 = 2;
+
+/// Envelope items: where and when a message was posted, and its ID.
+const POSTMARK: u32 = 0;
+const MESSAGE_ID: u32 = 1;
+
+/// How much more than its declared size a message may hold (`EndPost`).
+const SIZE_ERROR: usize = 5000;
+
 /// Inbasket's remote errors.
 mod inbasket {
     pub const ACCESS: u16 = 0;
@@ -118,6 +132,11 @@ fn write_rname(w: &mut Writer, n: &Name) {
     n.write(w);
 }
 
+/// A value that starts with a plain name, with the name as an RName.
+fn as_rname(value: &[u8]) -> Vec<u8> {
+    [&[0, 0], value].concat()
+}
+
 fn message_id(id: i64) -> [u16; 5] {
     [0x4D53, 0, 0, (id >> 16) as u16, id as u16]
 }
@@ -140,27 +159,32 @@ fn sequence(items: &[(u32, Vec<u8>)]) -> Vec<u8> {
     w.done()
 }
 
-/// The envelope the service `server` gives a message, for its readers:
-/// without the name it returns to, which only Mail Services see
-/// (`DecodeVariantEnvelope`'s internal items).
+/// The envelope the service `server` gives a message, as its readers and
+/// other Mail Services get it.
 fn envelope(server: &Name, m: &crate::mail::Message) -> Vec<u8> {
+    sequence(&envelope_items(server, m))
+}
+
+/// The envelope a report quotes: without the Mail Services' own items, as
+/// `EncodeReport` leaves them out.
+fn quoted_envelope(server: &Name, m: &crate::mail::Message) -> Vec<u8> {
     let mut items = envelope_items(server, m);
     items.retain(|(kind, _)| *kind != routing::RETURN_TO);
     sequence(&items)
 }
 
-/// A message's whole envelope.
 fn envelope_items(server: &Name, m: &crate::mail::Message) -> Vec<(u32, Vec<u8>)> {
+    let optional = crate::mail::routing::items(&m.optional);
+    // Mail another Mail Service forwarded keeps the postmark and the
+    // message ID it came with.
+    let given = |kind: u32| optional.iter().find(|(k, _)| *k == kind).map(|(_, v)| v.clone());
     let mut items: Vec<(u32, Vec<u8>)> = Vec::new();
-    let mut w = Writer::default();
-    write_rname(&mut w, server);
-    w.long((m.posted + super::filing::tree::XEROX_EPOCH) as u32);
-    items.push((0, w.done()));
-    let mut w = Writer::default();
-    for x in message_id(m.id) {
-        w.word(x);
-    }
-    items.push((1, w.done()));
+    items.push((POSTMARK, given(POSTMARK).unwrap_or_else(|| {
+        let mut w = Writer::default();
+        write_rname(&mut w, server);
+        w.long((m.posted + super::filing::tree::XEROX_EPOCH) as u32).done()
+    })));
+    items.push((MESSAGE_ID, given(MESSAGE_ID).unwrap_or_else(|| message_id(m.id).iter().flat_map(|w| w.to_be_bytes()).collect())));
     items.push((2, Writer::default().long(m.contents_type).done()));
     let mut w = Writer::default();
     w.word(m.parts.len() as u16);
@@ -173,7 +197,7 @@ fn envelope_items(server: &Name, m: &crate::mail::Message) -> Vec<(u32, Vec<u8>)
     write_rname(&mut w, &Name::parse(&m.originator, server));
     items.push((5, w.done()));
     // The poster's optional items, as they were given.
-    items.extend(crate::mail::routing::items(&m.optional).into_iter().take(100));
+    items.extend(optional.into_iter().filter(|(k, _)| !matches!(*k, POSTMARK | MESSAGE_ID)).take(100));
     items
 }
 
@@ -195,15 +219,21 @@ impl Service {
         true
     }
 
-    /// End a MailTransport retrieval: the messages stay, or those handed
-    /// out go.  False if there is no such session.
-    fn end_retrieval(&self, t: u32, delete: bool) -> bool {
+    /// EndRetrieval: the message being retrieved leaves the mailbox, and
+    /// the session ends (`Logoff`).  False if there is no such session.
+    fn end_retrieval(&self, t: u32) -> bool {
         let ended = self.store.sessions.end(t, |s| matches!(s, Session::Retrieve { .. }));
-        let Some(Ended { session: Session::Retrieve { mailbox, taken }, .. }) = &ended else { return false };
-        for &i in taken.iter().filter(|_| delete) {
+        let Some(Ended { session: Session::Retrieve { mailbox, held }, .. }) = &ended else { return false };
+        if let Some(i) = *held {
             let _ = self.store.delete(mailbox, i, i);
         }
         true
+    }
+
+    /// AbortRetrieval: the message being retrieved stays, to be the next
+    /// one again.  False if there is no such session.
+    fn abort_retrieval(&self, t: u32) -> bool {
+        self.in_retrieval(t, |_, held| *held = None).is_some()
     }
 
     /// Use an Inbasket session: its mailbox and deletions.
@@ -214,32 +244,34 @@ impl Service {
         })
     }
 
-    /// Use a MailTransport retrieval session: its mailbox and the messages
-    /// handed out.
-    fn in_retrieval<T>(&self, t: u32, f: impl FnOnce(&String, &mut Vec<u32>) -> T) -> Option<T> {
+    /// Use a MailTransport retrieval session: its mailbox and the message
+    /// being retrieved.
+    fn in_retrieval<T>(&self, t: u32, f: impl FnOnce(&String, &mut Option<u32>) -> T) -> Option<T> {
         self.store.sessions.with(t, |s| match s {
-            Session::Retrieve { mailbox, taken } => Some(f(mailbox, taken)),
+            Session::Retrieve { mailbox, held } => Some(f(mailbox, held)),
             Session::Post(_) | Session::Inbasket { .. } => None,
         })
     }
 
-    /// The next message a retrieval session has not handed out, which it
-    /// now has; the outer None when there is no such session.
-    fn next_to_hand_out(&self, t: u32) -> Option<Option<Delivery>> {
-        let (mailbox, taken) = self.in_retrieval(t, |m, taken| (m.clone(), taken.clone()))?;
-        let next = self.store.deliveries(&mailbox).unwrap_or_default().into_iter().find(|d| !taken.contains(&d.index));
-        if let Some(d) = &next {
-            self.in_retrieval(t, |_, taken| taken.push(d.index))?;
+    /// RetrieveEnvelope: the message at the head of the mailbox, once the
+    /// one retrieved before it has left; the outer None when there is no
+    /// such session.
+    fn next_to_retrieve(&self, t: u32) -> Option<Option<Delivery>> {
+        let (mailbox, held) = self.in_retrieval(t, |m, held| (m.clone(), held.take()))?;
+        if let Some(i) = held {
+            let _ = self.store.delete(&mailbox, i, i);
         }
+        let next = self.store.deliveries(&mailbox).unwrap_or_default().into_iter().next();
+        self.in_retrieval(t, |_, held| *held = next.as_ref().map(|d| d.index))?;
         Some(next)
     }
 
-    /// The message a retrieval session handed out last, or SessionError's
-    /// problem.
-    fn last_handed_out(&self, t: u32) -> Result<Option<Delivery>, u16> {
-        let (mailbox, last) = self.in_retrieval(t, |m, taken| (m.clone(), taken.last().copied())).ok_or(0u16)?;
-        let last = last.ok_or(1u16)?;
-        Ok(self.store.deliveries(&mailbox).unwrap_or_default().into_iter().find(|d| d.index == last))
+    /// The message being retrieved, or SessionError's problem: wrongState
+    /// (1) without one.
+    fn being_retrieved(&self, t: u32) -> Result<Option<Delivery>, u16> {
+        let (mailbox, held) = self.in_retrieval(t, |m, held| (m.clone(), *held)).ok_or(0u16)?;
+        let held = held.ok_or(1u16)?;
+        Ok(self.store.deliveries(&mailbox).unwrap_or_default().into_iter().find(|d| d.index == held))
     }
 
     /// BeginRetrieval, in both versions: the mailbox is checked out, so
@@ -254,7 +286,7 @@ impl Service {
         if self.store.sessions.holder(&mailbox).is_some() {
             return abort(ACCESS, &[2]);
         }
-        let Some(t) = self.store.sessions.open(Session::Retrieve { mailbox, taken: Vec::new() }, who, running) else {
+        let Some(t) = self.store.sessions.open(Session::Retrieve { mailbox, held: None }, who, running) else {
             return refused(SERVICE, Refusal::Busy);
         };
         let mut w = Writer::default();
@@ -357,10 +389,6 @@ impl Service {
             // BeginPost [envelopeData, postIfInvalidNames, allowDLRecipients,
             // optionalEnvelopeData, credentials, verifier] -> [session, invalidNames].
             1 => {
-                let running = match self.store.policy.begin(Op::ClientInput) {
-                    Ok(r) => r,
-                    Err(why) => return Ok(refused(SERVICE, why)),
-                };
                 let n = r.word()?;
                 let mut recipients = Vec::new();
                 for _ in 0..n.min(2000) {
@@ -370,11 +398,8 @@ impl Service {
                     recipients.push((name, id, report));
                 }
                 let contents_type = r.long()?;
-                r.long()?;
-                let bp = r.word()?;
-                for _ in 0..bp.min(500) {
-                    r.long()?;
-                }
+                let size = Some(r.long()?).filter(|n| *n != u32::MAX);
+                let kinds = (0..r.word()?.min(500)).map(|_| r.long()).collect::<Result<Vec<_>, _>>()?;
                 let (post_anyway, lists) = (r.bool()?, r.bool()?);
                 let start = r.rest();
                 let k = r.word()?;
@@ -383,10 +408,21 @@ impl Service {
                     r.words()?;
                 }
                 let optional = start[..start.len() - r.rest().len()].to_vec();
-                let who = match self.credentials(r)? {
+                let who = self.credentials(r)?;
+                if n == 0 {
+                    return Ok(abort(OTHER, &[MALFORMED]));
+                }
+                let running = match self.store.policy.begin(Op::ClientInput) {
+                    Ok(r) => r,
+                    Err(why) => return Ok(refused(SERVICE, why)),
+                };
+                let who = match who {
                     Ok(n) => n,
                     Err(p) => return Ok(abort(AUTHENTICATION, &[p as u16])),
                 };
+                if size.is_some_and(|n| n as usize > crate::mail::MAX_MESSAGE) {
+                    return Ok(abort(SERVICE, &[MEDIUM_FULL]));
+                }
                 let mut to = Vec::new();
                 let mut invalid = Vec::new();
                 for (name, id, report) in recipients {
@@ -410,9 +446,9 @@ impl Service {
                 // OtherError malformedMessage when nobody is left to have it,
                 // or for optional items that are not the poster's to give.
                 if to.is_empty() || !routing::options_allowed(&optional) {
-                    return Ok(abort(OTHER, &[1]));
+                    return Ok(abort(OTHER, &[MALFORMED]));
                 }
-                let posting = Posting { to, contents_type, optional, parts: Vec::new() };
+                let posting = Posting { to, contents_type, size, kinds, optional, parts: Vec::new() };
                 let Some(t) = self.store.sessions.open(Session::Post(posting), who, running) else {
                     return Ok(refused(SERVICE, Refusal::Busy));
                 };
@@ -426,13 +462,22 @@ impl Service {
                 let t = Self::read_session(r)?;
                 let kind = r.long()?;
                 let source = r.bulk()?;
-                let posting = |s: &mut Session| matches!(s, Session::Post(_)).then_some(());
-                if self.store.sessions.with(t, posting).is_none() {
-                    return Ok(abort(SESSION, &[0]));
+                // The parts come in the order BeginPost gave their types.
+                let expected = |s: &mut Session| match s {
+                    Session::Post(p) => Some(p.kinds.get(p.parts.len()) == Some(&kind)),
+                    Session::Retrieve { .. } | Session::Inbasket { .. } => None,
+                };
+                match self.store.sessions.with(t, expected) {
+                    Some(true) => {}
+                    Some(false) => return Ok(abort(OTHER, &[MALFORMED])),
+                    None => return Ok(abort(SESSION, &[0])),
                 }
                 // The session is not idle while the contents come.
                 let in_call = self.store.sessions.in_call(t);
                 let add = move |sessions: &Sessions, data: Vec<u8>| -> Outcome {
+                    if data.is_empty() {
+                        return abort(OTHER, &[MALFORMED]);
+                    }
                     let added = sessions.with(t, |s| match s {
                         Session::Post(p) => {
                             let fits = p.parts.len() < crate::mail::MAX_PARTS && p.parts.iter().map(|x| x.1.len()).sum::<usize>() + data.len() <= crate::mail::MAX_MESSAGE;
@@ -445,7 +490,7 @@ impl Service {
                     });
                     match added {
                         Some(true) => Outcome::Return(Vec::new()),
-                        Some(false) => abort(SERVICE, &[3]),
+                        Some(false) => abort(SERVICE, &[MEDIUM_FULL]),
                         None => abort(SESSION, &[0]),
                     }
                 };
@@ -471,9 +516,13 @@ impl Service {
                 let id = if abort_post {
                     0
                 } else {
+                    let sent: usize = p.parts.iter().map(|(_, b)| b.len()).sum();
+                    if p.size.is_some_and(|n| !(n as usize..=n as usize + SIZE_ERROR).contains(&sent)) {
+                        return Ok(abort(OTHER, &[INCORRECT_SIZE]));
+                    }
                     match self.router().send(Mail { originator: Some(user), return_to: Some(user), contents_type: p.contents_type, optional: &p.optional, parts: &p.parts }, &p.to) {
                         Ok(id) => id,
-                        Err(_) => return Ok(abort(SERVICE, &[3])),
+                        Err(_) => return Ok(abort(SERVICE, &[MEDIUM_FULL])),
                     }
                 };
                 let mut w = Writer::default();
@@ -508,7 +557,7 @@ impl Service {
             // RetrieveEnvelope [session] -> [empty, envelope].
             5 => {
                 let t = Self::read_session(r)?;
-                let Some(next) = self.next_to_hand_out(t) else { return Ok(abort(SESSION, &[0])) };
+                let Some(next) = self.next_to_retrieve(t) else { return Ok(abort(SESSION, &[0])) };
                 let mut w = Writer::default();
                 match next {
                     None => {
@@ -524,7 +573,7 @@ impl Service {
             4 => {
                 let sink = r.bulk()?;
                 let t = Self::read_session(r)?;
-                let d = match self.last_handed_out(t) {
+                let d = match self.being_retrieved(t) {
                     Ok(d) => d,
                     Err(p) => return Ok(abort(SESSION, &[p])),
                 };
@@ -535,10 +584,10 @@ impl Service {
                     Bulk::Elsewhere => abort(OTHER, &[0]),
                 }
             }
-            // AbortRetrieval [session]: the messages stay; EndRetrieval: they go.
+            // AbortRetrieval, EndRetrieval [session].
             3 | 6 => {
                 let t = Self::read_session(r)?;
-                if !self.end_retrieval(t, procedure == 6) {
+                if !(if procedure == 6 { self.end_retrieval(t) } else { self.abort_retrieval(t) }) {
                     return Ok(abort(SESSION, &[0]));
                 }
                 Outcome::Return(Vec::new())

@@ -27,7 +27,7 @@ pub fn lafite_note(to: &str, subject: &str, note: &str) -> Vec<u8> {
 
 #[test]
 fn an_old_note_becomes_a_heading_and_a_multinational_note() {
-    let parts = to_new(&lafite_note("John Smith:Dunnock:Xerox", "Fence", "Paint it."), "Tom Sawyer:Dunnock:Xerox", "7").unwrap();
+    let parts = to_new(&lafite_note("John Smith:Dunnock:Xerox", "Fence", "Paint it."), "Tom Sawyer:Dunnock:Xerox", "7", "").unwrap();
     assert_eq!(parts.iter().map(|p| p.0).collect::<Vec<_>>(), [HEADING_PART, MULTINATIONAL_NOTE]);
     let h = crate::mail::format::Heading::decode(&parts[0].1);
     assert_eq!(h.originator.as_deref(), Some("Tom Sawyer:Dunnock:Xerox"));
@@ -38,7 +38,7 @@ fn an_old_note_becomes_a_heading_and_a_multinational_note() {
 
 #[test]
 fn a_new_note_reads_back_as_the_old_attributes_lafite_wrote() {
-    let parts = to_new(&lafite_note("John Smith:Dunnock:Xerox", "Fence", "Paint it."), "Tom Sawyer:Dunnock:Xerox", "7").unwrap();
+    let parts = to_new(&lafite_note("John Smith:Dunnock:Xerox", "Fence", "Paint it."), "Tom Sawyer:Dunnock:Xerox", "7", "").unwrap();
     let (file, attributes) = to_old(&parts, "Tom Sawyer:Dunnock:Xerox");
     let tree = read_file(&file).unwrap();
     assert_eq!(tree.attributes, attributes);
@@ -62,7 +62,7 @@ fn an_old_body_keeps_its_own_attributes_and_content_in_a_file_body_part() {
     });
     w.long(4).word(2).long(0x1234_5678);
     w.word(1).word(2).bytes(b"abc\0").bool(false).word(0);
-    let parts = to_new(&w.done(), "Tom Sawyer:Dunnock:Xerox", "8").unwrap();
+    let parts = to_new(&w.done(), "Tom Sawyer:Dunnock:Xerox", "8", "").unwrap();
     assert_eq!(parts.iter().map(|p| p.0).collect::<Vec<_>>(), [HEADING_PART, 2]);
     let body = read_file(&parts[1].1).unwrap();
     assert_eq!((body.data.as_slice(), body.attributes.len()), (&b"abc"[..], 1));

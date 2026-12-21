@@ -302,8 +302,9 @@ fn message_id(originator: &str, unique: &str) -> Vec<u8> {
 }
 
 /// Convert an old standard message posted by `poster` into MailFormat 3
-/// body parts; `id` makes the heading's unique message ID.
-pub fn to_new(content: &[u8], poster: &str, id: &str) -> Result<Vec<(u32, Vec<u8>)>, Malformed> {
+/// body parts; `id` makes the heading's unique message ID, and `untitled`
+/// is the subject of one without.
+pub fn to_new(content: &[u8], poster: &str, id: &str, untitled: &str) -> Result<Vec<(u32, Vec<u8>)>, Malformed> {
     let tree = read_file(content)?;
     let (h, rest) = decode(tree.attributes);
     let mut heading: Vec<Attribute> = vec![(new::MESSAGE_ID, message_id(poster, id)), (new::ORIGINATOR, {
@@ -319,8 +320,9 @@ pub fn to_new(content: &[u8], poster: &str, id: &str) -> Result<Vec<(u32, Vec<u8
     if !h.in_reply_to.is_empty() {
         heading.push((new::IN_REPLY_TO, message_id("", &h.in_reply_to)));
     }
-    if !h.subject.is_empty() {
-        heading.push((new::SUBJECT, string(&h.subject)));
+    let subject = if h.subject.is_empty() { untitled } else { &h.subject };
+    if !subject.is_empty() {
+        heading.push((new::SUBJECT, string(subject)));
     }
     if !h.reply_to.is_empty() {
         heading.push((new::REPLY_TO_USERS, rname_list(&h.reply_to)));
