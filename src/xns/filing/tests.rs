@@ -1,4 +1,6 @@
 //! The file service through its Courier calls, on a folder of the host.
+
+mod drawers;
 use crate::xns::courier::{give_bulk, MAX_BULK};
 
 use super::*;
@@ -27,9 +29,13 @@ fn name_value(object: &str) -> Vec<u16> {
 
 /// Logon, as version `v` carries credentials; the session record's words.
 fn logon(s: &Arc<Service>, v: u16, password: &str) -> Outcome {
+    logon_as(s, v, "John Smith", password)
+}
+
+fn logon_as(s: &Arc<Service>, v: u16, user: &str, password: &str) -> Outcome {
     let mut w = Writer::default();
     Name::new("Dunnock", "Dunnock", "Xerox").write(&mut w);
-    w.word(0).words(&name_value("John Smith"));
+    w.word(0).words(&name_value(user));
     if v >= 6 {
         w.word(0);
     }
@@ -479,7 +485,7 @@ fn a_volume_with_no_drawers_is_still_a_file_service_to_log_on_to() {
 fn service_with_policy(tag: &str, access: &[(&str, u8)], page_limit: u32) -> Arc<Service> {
     let (s, dir) = service(tag);
     let policy = crate::services::DrawerPolicy { dir: dir.clone(), access: access.iter().map(|(m, r)| (m.to_string(), *r)).collect(), page_limit, owner: access.first().map_or_else(String::new, |(m, _)| m.to_string()) };
-    let tree = Tree::new(s.tree.shares.clone()).with_policy(&[policy]);
+    let tree = Tree::new(s.tree().shares.clone()).with_policy(&[policy]);
     // The first user administers the domain; John Smith does not.
     let ch = crate::xns::clearinghouse::tests::directory_with(&[("Ann Admin", "boss"), ("John Smith", "secret")], Offered { filing: true, ..Offered::default() });
     Arc::new(Service::new(tree, ch))
@@ -877,7 +883,7 @@ fn a_drawer_gives_its_owner_as_attribute_4351_and_a_folder_inside_does_not() {
     let listed = list(&s, 5, &sess, 0, &[NAME, DRAWER_OWNER]);
     assert_eq!(value(&listed[0], DRAWER_OWNER), string_value(b"John Smith:Dunnock:Xerox"));
     let d = drawer(&s, 5, &sess);
-    std::fs::create_dir_all(s.tree.shares[0].dir.join("Inner")).unwrap();
+    std::fs::create_dir_all(s.tree().shares[0].dir.join("Inner")).unwrap();
     let inner = list(&s, 5, &sess, d, &[NAME, DRAWER_OWNER]);
     assert_eq!(inner.len(), 1);
     assert_eq!(value(&inner[0], DRAWER_OWNER), Vec::<u16>::new(), "asked for, so answered, with no value");
@@ -1246,7 +1252,7 @@ fn changing_only_an_access_list_still_needs_write_on_the_file() {
 #[test]
 fn deleting_a_folder_removes_what_the_caller_may_write_and_keeps_the_rest_with_the_folder() {
     let s = service_with_policy("deletefolder", &[("*:Dunnock:Xerox", crate::volumes::rights::ALL)], 0);
-    let dir = s.tree.shares[0].dir.clone();
+    let dir = s.tree().shares[0].dir.clone();
     std::fs::create_dir(dir.join("Box")).unwrap();
     std::fs::write(dir.join("Box/mine"), b"m").unwrap();
     std::fs::write(dir.join("Box/theirs"), b"t").unwrap();
@@ -1403,10 +1409,10 @@ fn a_file_that_finds_no_room_at_the_end_of_a_folder_has_the_positions_spread_ane
     let mut last = vec![0xffff; position::MAX_WORDS];
     last[0] = 0xfffe;
     std::fs::write(dir.join("Many/last"), b"x").unwrap();
-    let n = s.tree.child_node(&node, "last").unwrap();
-    let mut meta = s.tree.meta(&n);
+    let n = s.tree().child_node(&node, "last").unwrap();
+    let mut meta = s.tree().meta(&n);
     meta.stand(Some(position::value(&last)));
-    s.tree.set_meta(&n, meta).unwrap();
+    s.tree().set_meta(&n, meta).unwrap();
     store(&s, 5, &sess, f, &[attr(NAME, string_value(b"a new one"))], b"x");
     let now = standing(&s, &sess, f);
     assert_eq!(names(&now), ["last", "a new one"]);
@@ -1434,7 +1440,7 @@ fn opening_past_the_last_handle_is_an_undefined_error_and_leaves_the_others_open
         }
     };
     assert_eq!(refused, (15, vec![3, 0]), "UndefinedError [1400B]");
-    assert_eq!(s.state.lock().unwrap().handles.len(), MAX_HANDLES);
+    assert_eq!(s.activity.state.lock().unwrap().handles.len(), MAX_HANDLES);
     get_attributes(&s, 5, &sess, first, &[NAME]);
 }
 
@@ -1454,9 +1460,9 @@ fn unifying_access_lists_marks_each_file_that_had_its_own_as_modified() {
     returned(s.call(5, 9, &w.done()));
     // Back-date its modification, as if long ago.
     let node = s.handle(f, Reader::new(&sess).long().unwrap(), false).unwrap();
-    let mut meta = s.tree.meta(&node);
+    let mut meta = s.tree().meta(&node);
     meta.modified_on = Some(5);
-    s.tree.set_meta(&node, meta).unwrap();
+    s.tree().set_meta(&node, meta).unwrap();
     let mut w = Writer::default();
     w.long(b).bytes(&sess);
     returned(s.call(5, 20, &w.done()));

@@ -9,9 +9,9 @@ fn volumes(tag: &str) -> Volumes {
 #[test]
 fn a_drawer_is_a_folder_on_its_volume_with_its_owner_granted_full_access() {
     let v = volumes("drawer");
-    assert!(v.create("Finance:Unit 3:Acme").unwrap());
-    assert!(!v.create("finance:unit 3:acme").unwrap());
-    assert!(v.add_drawer("Finance:Unit 3:Acme", "Jansen", "Debbie M. Jansen:Unit 3:Acme", 0).unwrap());
+    assert_eq!(v.create("Finance:Unit 3:Acme").unwrap(), Added::Yes);
+    assert_eq!(v.create("finance:unit 3:acme").unwrap(), Added::Exists);
+    assert_eq!(v.add_drawer("Finance:Unit 3:Acme", "Jansen", "Debbie M. Jansen:Unit 3:Acme", 0).unwrap(), Added::Yes);
     assert!(v.drawer_dir("Finance:Unit 3:Acme", "Jansen").is_dir());
     // ':' can't be in a host name: it is escaped.
     assert!(v.dir("Finance:Unit 3:Acme").ends_with("Finance%3AUnit 3%3AAcme"));
@@ -31,7 +31,8 @@ fn renaming_a_drawer_moves_its_folder_and_keeps_its_access_list() {
     v.add_drawer("F:D:O", "Documentation 1987", "Jim:D:O", 0).unwrap();
     v.set_access("F:D:O", "Documentation 1987", "*:D:O", rights::READ).unwrap();
     std::fs::write(v.drawer_dir("F:D:O", "Documentation 1987").join("a"), [0; 600]).unwrap();
-    v.change_drawer("F:D:O", "Documentation 1987", "Documentation 1988", "Jim:D:O", 100).unwrap();
+    let old = v.drawer("F:D:O", "Documentation 1987").unwrap().unwrap();
+    assert!(v.change_drawer("F:D:O", "Documentation 1987", &Drawer { name: "Documentation 1988".into(), owner: "Jim:D:O".into(), page_limit: 100, ..old }).unwrap());
     let d = v.drawer("F:D:O", "Documentation 1988").unwrap().unwrap();
     assert_eq!((d.page_limit, d.access.len()), (100, 2));
     assert_eq!(v.pages("F:D:O", "Documentation 1988"), 2);
@@ -47,12 +48,13 @@ fn a_host_drawer_serves_an_outside_folder_in_place_and_deleting_it_leaves_the_fo
     std::fs::write(outside.join("Cedar").join("Readme.tioga"), b"hi").unwrap();
     v.create("Indigo:PARC:Xerox").unwrap();
     v.set_state("Indigo:PARC:Xerox", State::Online).unwrap();
-    assert!(v.add_host_drawer("Indigo:PARC:Xerox", "Cedar", "Smith:PARC:Xerox", &outside.join("Cedar")).unwrap());
+    assert_eq!(v.add_host_drawer("Indigo:PARC:Xerox", "Cedar", "Smith:PARC:Xerox", &outside.join("Cedar")).unwrap(), Added::Yes);
     assert!(v.add_host_drawer("Indigo:PARC:Xerox", "Nowhere", "Smith:PARC:Xerox", &outside.join("missing")).is_err());
     let share = v.shares().into_iter().find(|s| s.volume == "Cedar").unwrap();
     assert!(share.dir.join("Readme.tioga").is_file());
     assert_eq!(v.drawer("Indigo:PARC:Xerox", "Cedar").unwrap().unwrap().host, Some(outside.join("Cedar").canonicalize().unwrap()));
-    v.change_drawer("Indigo:PARC:Xerox", "Cedar", "Cedar 5.3", "Smith:PARC:Xerox", 0).unwrap();
+    let old = v.drawer("Indigo:PARC:Xerox", "Cedar").unwrap().unwrap();
+    assert!(v.change_drawer("Indigo:PARC:Xerox", "Cedar", &Drawer { name: "Cedar 5.3".into(), ..old }).unwrap());
     assert!(outside.join("Cedar").join("Readme.tioga").is_file());
     v.delete_drawer("Indigo:PARC:Xerox", "Cedar 5.3").unwrap();
     assert!(outside.join("Cedar").join("Readme.tioga").is_file());
@@ -75,4 +77,40 @@ fn every_volume_has_a_desktop_directory_anyone_may_add_to_and_renaming_or_deleti
     assert!(v.volume("F:D:O").unwrap().is_none());
     v.delete("G:D:O").unwrap();
     assert!(v.volumes().unwrap().is_empty() && !v.dir("G:D:O").exists());
+}
+
+#[test]
+fn a_drawer_given_anothers_name_is_left_as_it_was() {
+    let v = volumes("rename-taken");
+    v.create("F:D:O").unwrap();
+    for d in ["Plans", "Notes"] {
+        v.add_drawer("F:D:O", d, "Jim:D:O", 0).unwrap();
+        std::fs::write(v.drawer_dir("F:D:O", d).join(d), b"x").unwrap();
+    }
+    let old = v.drawer("F:D:O", "Plans").unwrap().unwrap();
+    assert!(!v.change_drawer("F:D:O", "Plans", &Drawer { name: "notes".into(), owner: "Tom:D:O".into(), ..old.clone() }).unwrap());
+    assert_eq!(v.drawer("F:D:O", "Plans").unwrap(), Some(old));
+    assert!(v.drawer_dir("F:D:O", "Plans").join("Plans").is_file() && v.drawer_dir("F:D:O", "Notes").join("Notes").is_file());
+}
+
+#[test]
+fn a_volume_name_is_checked_as_the_sds_administration_commands_check_it() {
+    assert_eq!(volume_name_problem("Finance:Unit 3:Acme"), None);
+    for (bad, why) in [
+        ("Fin*ance:D:O", "Illegal character."),
+        ("Fin\u{e9}:D:O", "Volume names must only contain printable ASCII text characters."),
+        (":D:O", "Minimum number of characters is 1"),
+    ] {
+        assert_eq!(volume_name_problem(bad).as_deref(), Some(why), "{bad}");
+    }
+    assert!(volume_name_problem(&format!("{}:D:O", "x".repeat(41))).is_some_and(|w| w.ends_with("40")));
+}
+
+#[test]
+fn a_volume_past_the_most_there_can_be_is_refused_as_that_not_as_a_name_taken() {
+    let v = volumes("full");
+    for i in 0..MAX_VOLUMES {
+        assert_eq!(v.create(&format!("V{i}:D:O")).unwrap(), Added::Yes);
+    }
+    assert_eq!(v.create("One More:D:O").unwrap(), Added::Full);
 }

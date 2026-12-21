@@ -9,6 +9,7 @@ use crate::prefix::{Db, Error};
 use crate::xns::filing::tree::host_name;
 use rusqlite::{params, OptionalExtension};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 
 mod backup;
 mod listing;
@@ -86,6 +87,27 @@ pub struct Drawer {
     pub host: Option<PathBuf>,
 }
 
+/// What came of adding a volume, or a drawer to one.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Added {
+    Yes,
+    /// There is one by that name.
+    Exists,
+    /// There are as many as the prefix (or the volume) holds.
+    Full,
+}
+
+/// A drawer of an online volume as the Filing service serves it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Served {
+    /// The same for as long as the drawer is there, whatever its name.
+    pub id: i64,
+    /// The name it was made with, which its files' IDs come from.
+    pub first_name: String,
+    pub share: crate::store::Share,
+    pub policy: crate::services::DrawerPolicy,
+}
+
 const SCHEMA: &str = "
 CREATE TABLE IF NOT EXISTS volumes (
     name TEXT PRIMARY KEY COLLATE NOCASE,
@@ -117,6 +139,31 @@ pub const DESKTOPS: &str = "Desktops";
 pub const DESKTOPS_OWNER: &str = "Administrator:System Dom:System Org";
 pub const DESKTOPS_RIGHTS: u8 = rights::READ | rights::ADD | rights::REMOVE;
 
+/// A volume name part's longest (SDS 14 fsadm5 GetNewVolumeName: GetText
+/// of 1 to 40 characters).
+pub const MAX_VOLUME_NAME: usize = 40;
+
+/// The characters SDS 14 fsadm5's IsIllegalChar names, which no volume
+/// or new drawer has in its name.
+const ILLEGAL: &str = "#:;<'>[*],";
+
+/// What is wrong with a new volume's name ("object:domain:organization"),
+/// in SDS 14 fsadm5's words (GetNewVolumeName), or none.
+pub fn volume_name_problem(name: &str) -> Option<String> {
+    let parts: Vec<&str> = name.split(':').collect();
+    if parts.len() > 3 || parts.iter().any(|p| p.contains(|c| ILLEGAL.contains(c))) {
+        Some("Illegal character.".into())
+    } else if parts.iter().any(|p| !p.chars().all(|c| c == ' ' || c.is_ascii_graphic())) {
+        Some("Volume names must only contain printable ASCII text characters.".into())
+    } else if parts.iter().any(|p| p.trim().is_empty()) {
+        Some("Minimum number of characters is 1".into())
+    } else if parts.iter().any(|p| p.len() > MAX_VOLUME_NAME) {
+        Some(format!("Maximum number of characters is {MAX_VOLUME_NAME}"))
+    } else {
+        None
+    }
+}
+
 /// The most volumes, and drawers on one, a prefix holds.
 pub const MAX_VOLUMES: usize = 1000;
 pub const MAX_DRAWERS: usize = 10_000;
@@ -131,7 +178,7 @@ pub const MAX_DRAWER_NAME: usize = 100;
 /// as well (SDS allows `/` there), since a drawer is a host folder and
 /// `/` parts a Filing pathname.
 pub fn drawer_name_problem(name: &str) -> Option<String> {
-    if name.chars().any(|c| "#:;<'>[*],/\\".contains(c)) {
+    if name.chars().any(|c| ILLEGAL.contains(c) || matches!(c, '/' | '\\')) {
         Some("Illegal character.".into())
     } else if name.chars().count() > MAX_DRAWER_NAME {
         Some(format!("Maximum number of characters is {MAX_DRAWER_NAME}"))
@@ -144,6 +191,8 @@ pub struct Volumes {
     db: Db,
     root: PathBuf,
     counted: std::sync::Mutex<listing::Counted>,
+    /// Counts the changes made, so the Filing service sees each one.
+    changes: AtomicU64,
 }
 
 impl Volumes {
@@ -158,9 +207,14 @@ impl Volumes {
             if !has {
                 c.execute("ALTER TABLE drawers ADD COLUMN host TEXT", [])?;
             }
+            // The name a renamed drawer was made with.
+            let has: bool = c.prepare("SELECT 1 FROM pragma_table_info('drawers') WHERE name = 'first_name'")?.exists([])?;
+            if !has {
+                c.execute("ALTER TABLE drawers ADD COLUMN first_name TEXT", [])?;
+            }
             c.execute_batch(backup::SCHEMA)?;
         }
-        let v = Volumes { db, root: root.to_path_buf(), counted: Default::default() };
+        let v = Volumes { db, root: root.to_path_buf(), counted: Default::default(), changes: AtomicU64::new(0) };
         // Volumes made before the desktop directory have none.
         for vol in v.volumes()? {
             v.ensure_desktops(&vol.name)?;
@@ -168,9 +222,18 @@ impl Volumes {
         Ok(v)
     }
 
+    /// How many changes have been made to the volumes and drawers.
+    pub fn changes(&self) -> u64 {
+        self.changes.load(Ordering::Acquire)
+    }
+
+    fn changed(&self) {
+        self.changes.fetch_add(1, Ordering::Release);
+    }
+
     /// Give a volume its desktop directory if it has none.
     pub fn ensure_desktops(&self, volume: &str) -> Result<()> {
-        if self.drawer(volume, DESKTOPS)?.is_none() && self.add_drawer(volume, DESKTOPS, DESKTOPS_OWNER, 0)? {
+        if self.drawer(volume, DESKTOPS)?.is_none() && self.add_drawer(volume, DESKTOPS, DESKTOPS_OWNER, 0)? == Added::Yes {
             self.set_access(volume, DESKTOPS, "*:*:*", DESKTOPS_RIGHTS)?;
         }
         Ok(())
@@ -188,6 +251,8 @@ impl Volumes {
         let c = self.db.lock();
         c.execute("UPDATE volumes SET name = ?2 WHERE name = ?1", params![name, new_name])?;
         Volumes::rename_backups(&c, name, new_name)?;
+        drop(c);
+        self.changed();
         Ok(true)
     }
 
@@ -199,6 +264,7 @@ impl Volumes {
             std::fs::remove_dir_all(d)?;
         }
         self.db.lock().execute("DELETE FROM volumes WHERE name = ?1", [name])?;
+        self.changed();
         Ok(())
     }
 
@@ -239,19 +305,24 @@ impl Volumes {
         Ok(c.query_row("SELECT name, state FROM volumes WHERE name = ?1", [name], |r| Ok(Volume { name: r.get(0)?, state: State::parse(&r.get::<_, String>(1)?) })).optional()?)
     }
 
-    /// Make a volume (open, with no drawers); false if there is one by that name.
-    pub fn create(&self, name: &str) -> Result<bool> {
-        if self.volume(name)?.is_some() || self.volumes()?.len() >= MAX_VOLUMES {
-            return Ok(false);
+    /// Make a volume (open, with no drawers).
+    pub fn create(&self, name: &str) -> Result<Added> {
+        if self.volume(name)?.is_some() {
+            return Ok(Added::Exists);
+        }
+        if self.volumes()?.len() >= MAX_VOLUMES {
+            return Ok(Added::Full);
         }
         std::fs::create_dir_all(self.dir(name))?;
         self.db.lock().execute("INSERT INTO volumes (name, state) VALUES (?1, ?2)", params![name, State::Open.text()])?;
         self.ensure_desktops(name)?;
-        Ok(true)
+        self.changed();
+        Ok(Added::Yes)
     }
 
     pub fn set_state(&self, name: &str, state: State) -> Result<()> {
         self.db.lock().execute("UPDATE volumes SET state = ?2 WHERE name = ?1", params![name, state.text()])?;
+        self.changed();
         Ok(())
     }
 
@@ -279,45 +350,77 @@ impl Volumes {
         Ok(self.read_drawers(volume, Some(name))?.into_iter().next())
     }
 
-    /// Add a drawer, its owner granted full access; false if it exists.
-    pub fn add_drawer(&self, volume: &str, name: &str, owner: &str, page_limit: u32) -> Result<bool> {
-        if self.drawer(volume, name)?.is_some() || self.drawers(volume)?.len() >= MAX_DRAWERS {
-            return Ok(false);
+    /// Whether a drawer named `name` can be added to a volume.
+    fn addable(&self, volume: &str, name: &str) -> Result<Added> {
+        let drawers = self.drawers(volume)?;
+        Ok(if drawers.iter().any(|d| d.name.eq_ignore_ascii_case(name)) {
+            Added::Exists
+        } else if drawers.len() >= MAX_DRAWERS {
+            Added::Full
+        } else {
+            Added::Yes
+        })
+    }
+
+    /// Add a drawer, its owner granted full access.
+    pub fn add_drawer(&self, volume: &str, name: &str, owner: &str, page_limit: u32) -> Result<Added> {
+        let can = self.addable(volume, name)?;
+        if can != Added::Yes {
+            return Ok(can);
         }
         std::fs::create_dir_all(self.drawer_dir(volume, name))?;
         let c = self.db.lock();
         c.execute("INSERT INTO drawers (volume, name, owner, page_limit) VALUES (?1, ?2, ?3, ?4)", params![volume, name, owner, page_limit])?;
         c.execute("INSERT INTO access (volume, drawer, member, rights) VALUES (?1, ?2, ?3, ?4)", params![volume, name, owner, rights::ALL])?;
-        Ok(true)
+        self.changed();
+        Ok(Added::Yes)
     }
 
-    /// Add a drawer that serves the existing host folder `folder` in place;
-    /// false if the drawer exists.
-    pub fn add_host_drawer(&self, volume: &str, name: &str, owner: &str, folder: &Path) -> Result<bool> {
+    /// Add a drawer that serves the existing host folder `folder` in place.
+    pub fn add_host_drawer(&self, volume: &str, name: &str, owner: &str, folder: &Path) -> Result<Added> {
         if !folder.is_dir() {
             return Err(Error::Io(std::io::Error::new(std::io::ErrorKind::NotFound, "no such host folder")));
         }
-        if self.drawer(volume, name)?.is_some() || self.drawers(volume)?.len() >= MAX_DRAWERS {
-            return Ok(false);
+        let can = self.addable(volume, name)?;
+        if can != Added::Yes {
+            return Ok(can);
         }
         let folder = folder.canonicalize()?;
         let c = self.db.lock();
         c.execute("INSERT INTO drawers (volume, name, owner, page_limit, host) VALUES (?1, ?2, ?3, 0, ?4)", params![volume, name, owner, folder.to_string_lossy()])?;
         c.execute("INSERT INTO access (volume, drawer, member, rights) VALUES (?1, ?2, ?3, ?4)", params![volume, name, owner, rights::ALL])?;
-        Ok(true)
+        self.changed();
+        Ok(Added::Yes)
     }
 
-    /// Rename a drawer (its folder too) and set its owner and page limit.
-    pub fn change_drawer(&self, volume: &str, name: &str, new_name: &str, owner: &str, page_limit: u32) -> Result<()> {
-        let own = self.host_folder(volume, name).is_none();
-        if own && (!new_name.eq_ignore_ascii_case(name) || host_name(new_name.as_bytes()) != host_name(name.as_bytes())) {
-            std::fs::rename(self.own_dir(volume, name), self.own_dir(volume, new_name))?;
+    /// Give a drawer another name (its folder too), owner, page limit and
+    /// access list, all at once; its host folder stays.  False, with
+    /// nothing changed, if there is no such drawer or another has the new
+    /// name.
+    pub fn change_drawer(&self, volume: &str, name: &str, new: &Drawer) -> Result<bool> {
+        let drawers = self.drawers(volume)?;
+        let Some(old) = drawers.iter().find(|d| d.name.eq_ignore_ascii_case(name)) else { return Ok(false) };
+        if drawers.iter().any(|d| d.name != old.name && d.name.eq_ignore_ascii_case(&new.name)) {
+            return Ok(false);
         }
-        self.db.lock().execute(
-            "UPDATE drawers SET name = ?3, owner = ?4, page_limit = ?5 WHERE volume = ?1 AND name = ?2",
-            params![volume, name, new_name, owner, page_limit],
+        let (from, to) = (self.own_dir(volume, &old.name), self.own_dir(volume, &new.name));
+        if old.host.is_none() && from != to {
+            std::fs::rename(from, to)?;
+        }
+        let mut c = self.db.lock();
+        let t = c.transaction()?;
+        t.execute(
+            "UPDATE drawers SET first_name = COALESCE(first_name, name), name = ?3, owner = ?4, page_limit = ?5 WHERE volume = ?1 AND name = ?2",
+            params![volume, old.name, new.name, new.owner, new.page_limit],
         )?;
-        Ok(())
+        t.execute("DELETE FROM access WHERE volume = ?1 AND drawer = ?2", params![volume, new.name])?;
+        for (member, r) in new.access.iter().filter(|(_, r)| *r != 0) {
+            t.execute("INSERT OR REPLACE INTO access (volume, drawer, member, rights) VALUES (?1, ?2, ?3, ?4)", params![volume, new.name, member, r])?;
+        }
+        t.commit()?;
+        drop(c);
+        self.changed();
+        Ok(true)
     }
 
     /// Give `member` `rights` to a drawer (none: take it off the list).
@@ -331,6 +434,7 @@ impl Volumes {
                 params![volume, drawer, member, r],
             )?;
         }
+        self.changed();
         Ok(())
     }
 
@@ -342,6 +446,7 @@ impl Volumes {
             std::fs::remove_dir_all(d)?;
         }
         self.db.lock().execute("DELETE FROM drawers WHERE volume = ?1 AND name = ?2", params![volume, name])?;
+        self.changed();
         Ok(())
     }
 
@@ -363,12 +468,42 @@ impl Volumes {
                 db.execute("INSERT OR REPLACE INTO access (volume, drawer, member, rights) VALUES (?1, ?2, ?3, ?4)", params![to, d.name, member, r])?;
             }
         }
+        self.changed();
         Ok(total)
     }
 
     /// Disk pages (512 bytes) a drawer's files take.
     pub fn pages(&self, volume: &str, drawer: &str) -> u64 {
         pages_under(&self.drawer_dir(volume, drawer))
+    }
+
+    /// The drawers of the online volumes, for the running Filing service.
+    pub fn served(&self) -> Result<Vec<Served>> {
+        let mut v = Vec::new();
+        for vol in self.volumes()?.into_iter().filter(|v| v.state == State::Online) {
+            let drawers = self.drawers(&vol.name)?;
+            let c = self.db.lock();
+            let mut q = c.prepare("SELECT rowid, name, COALESCE(first_name, name) FROM drawers WHERE volume = ?1 ORDER BY name LIMIT ?2")?;
+            let ids: Vec<(i64, String, String)> = q.query_map(params![vol.name, MAX_DRAWERS as i64], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?.collect::<std::result::Result<_, _>>()?;
+            drop(q);
+            drop(c);
+            for d in drawers {
+                let Some((id, _, first_name)) = ids.iter().find(|(_, n, _)| *n == d.name).cloned() else { continue };
+                let dir = d.host.clone().unwrap_or_else(|| self.own_dir(&vol.name, &d.name));
+                v.push(Served {
+                    id,
+                    first_name,
+                    share: crate::store::Share { server: vol.name.clone(), volume: d.name, dir: dir.clone() },
+                    policy: crate::services::DrawerPolicy { dir, access: d.access, page_limit: d.page_limit, owner: d.owner },
+                });
+            }
+        }
+        Ok(v)
+    }
+
+    /// The names of the online volumes.
+    pub fn online(&self) -> Vec<String> {
+        self.volumes().unwrap_or_default().into_iter().filter(|v| v.state == State::Online).map(|v| v.name).collect()
     }
 
     /// What each drawer of the online volumes allows.

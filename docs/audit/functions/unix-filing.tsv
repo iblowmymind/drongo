@@ -286,7 +286,7 @@ GetDataFile	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	mat
 get_unix_pathname	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	differs	UNIX file names, which lose what UNIX cannot hold; Drongo escapes it and keeps the name (tree.rs host_name)
 get_is_directory	p10.v5,p10.v4,fsadm5,sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5~	match	numberOfChildren, isDirectory, parentID, ordering attributes (Service::attribute)
 attribute_file_p	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	differs	SDS keeps a file's attributes in .XNSresources; Drongo in the directory's one attribute file (filing/tree.rs)
-ch_name_from_strings	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
+ch_name_from_strings	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	match	the same password hash, key, DES and time arithmetic as Drongo's authentication and tree
 fs_malloc	p10.v5,p10.v4,fsadm5	glue	allocation, UNIX error tests and debug text
 fs_malloc_buf	p10.v5,p10.v4,fsadm5	glue	allocation, UNIX error tests and debug text
 alloc_bug	p10.v5,p10.v4,fsadm5,sds12:p10.v5,sds12:p10.v4	glue	allocation, UNIX error tests and debug text
@@ -373,15 +373,15 @@ GetFilterAttributes	p10.v5,p10.v4	match	filters (filing::attributes::Filter, lea
 PassFilter	p10.v5,p10.v4,sds12:p10.v5~,sds12:p10.v4~	match	filters (filing::attributes::Filter, leaf, matches; tests in attributes.rs); filter none TRUE not copied
 hex_digit	p10.v5,p10.v4~,fsadm5~,sds12:p10.v5~,sds12:p10.v4~	glue	allocation, UNIX error tests and debug text
 hex_val	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	glue	C library and string helpers
-nd_get	p10.v5,p10.v4,fsadm5	todo	
+nd_get	p10.v5,p10.v4,fsadm5	glue	buffers, printing and prompts in C
 str_to_bin	p10.v5,p10.v4,fsadm5	glue	C library and string helpers
-find_address	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-display_nd_vars	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	todo	
-remote_address	p10.v5,p10.v4,fsadm5	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-local_address	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-local_address_with_net	p10.v5,p10.v4,fsadm5	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-new_local_address	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-MakeLocalAddressString	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+find_address	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	glue	buffers, printing and prompts in C
+display_nd_vars	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	glue	buffers, printing and prompts in C
+remote_address	p10.v5,p10.v4,fsadm5	match	in process in Drongo: the server's own address, Clearinghouse, session user and time, compared in their own services
+local_address	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	match	in process in Drongo: the server's own address, Clearinghouse, session user and time, compared in their own services
+local_address_with_net	p10.v5,p10.v4,fsadm5	match	in process in Drongo: the server's own address, Clearinghouse, session user and time, compared in their own services
+new_local_address	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	match	in process in Drongo: the server's own address, Clearinghouse, session user and time, compared in their own services
+MakeLocalAddressString	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	glue	buffers, printing and prompts in C
 CheckMembershipCache	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	differs	positive group answers kept 12 hours; Drongo asks its Clearinghouse each time
 UpdateMembershipCache	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	differs	positive group answers kept 12 hours; Drongo asks its Clearinghouse each time
 MembershipCacheMaint	p10.v5,p10.v4,fsadm5	differs	positive group answers kept 12 hours; Drongo asks its Clearinghouse each time
@@ -393,7 +393,7 @@ VerifyLicence	p10.v5,p10.v4,fsadm5	differs	software licensing, out of scope by t
 CheckGracePeriod	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	differs	software licensing, out of scope by the owner's decision
 CheckoutLicense	p10.v5,p10.v4,fsadm5	differs	software licensing, out of scope by the owner's decision
 hashpass	p10.v5,p10.v4,fsadm5	match	Drongo's Service sessions, handles and volume lookup in src/xns/filing/mod.rs do the same (600 s, serviceFull, timeout 20, all access)
-MakeSimpleCredsAndVerifier	p10.v5,p10.v4,fsadm5	todo	was n/a: Authentication client stubs; Drongo checks credentials in-process (xns::authentication)
+MakeSimpleCredsAndVerifier	p10.v5,p10.v4,fsadm5	match	the same password hash, key, DES and time arithmetic as Drongo's authentication and tree
 CheckSimpleCredsWithAuthServer	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	fixed	a user with no simple key is ServiceError 0, a wrong password AuthenticationError 0; Drongo said verifierInvalid
 strong_key_does_not_exists	p10.v5,p10.v4,fsadm5	glue	attribute lists and error records in C
 get_auth_err_msg	p10.v5,p10.v4~,fsadm5~	glue	allocation, UNIX error tests and debug text
@@ -433,7 +433,7 @@ CheckXNSAccessRights	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsad
 CheckAccessList	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	match	administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)
 CheckAccessListNames	p10.v5,p10.v4,fsadm5	match	administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)
 CheckAccessListGroups	p10.v5,p10.v4~,fsadm5~	match	administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)
-CheckAccessListAliases	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	todo	was n/a: not called (aliases resolved by IsMemberOfGroup)
+CheckAccessListAliases	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	fixed	tests an_access_list_is_changed_only_once_confirmed_and_a_deleted_users_entry_can_go, a_drawer_renamed_to_anothers_name_is_asked_again_and_nothing_changed_is_said, an_administrator_makes_renames_and_deletes_a_drawer_from_a_workstation_and_no_one_else_may
 GetAccessType	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~	match	administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)
 SetAccessType	p10.v5,p10.v4,fsadm5,sds12:p10.v5,sds12:p10.v4	match	administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)
 IsAccessTypeKnown	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	match	administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)
@@ -445,7 +445,7 @@ UpdateAccessFromEntry	p10.v5,fsadm5,sds12:p10.v5~,sds12:fsadmin5~	match	administ
 IsMemberOfGroup	p10.v5,p10.v4~,fsadm5~,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	match	administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)
 IsExplicitName	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	match	Open by fileID, name and version, pathname (Service::identify, parse_pathname; test open_in_a_directory_needs_a_name_pathname_or_file_id_and_passes_over_other_attributes, a_file_id_opens_its_file_whatever_parent_id_comes_with_it)
 GetExplicitAccessList	p10.v5,p10.v4~,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	match	defaulted lists shown expanded and marked (test a_file_access_list_decides_and_one_without_takes_its_directorys_default, unifying_access_lists_marks_each_file_that_had_its_own_as_modified)
-GetCurrentUser	p10.v5,p10.v4~,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	todo	was n/a: host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)
+GetCurrentUser	p10.v5,p10.v4~,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	match	in process in Drongo: the server's own address, Clearinghouse, session user and time, compared in their own services
 get_version	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	match	versions: next is highest+1, a given one that exists InsertionError [fileNotUnique], +/- in pathnames (filing::create, pick; test a_name_the_host_cannot_hold_keeps_its_xerox_name_and_a_second_store_is_version_two)
 get_name	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	match	Open by fileID, name and version, pathname (Service::identify, parse_pathname; test open_in_a_directory_needs_a_name_pathname_or_file_id_and_passes_over_other_attributes, a_file_id_opens_its_file_whatever_parent_id_comes_with_it)
 FileDate	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	differs	SDS keeps a file's attributes in .XNSresources; Drongo in the directory's one attribute file (filing/tree.rs)
@@ -467,7 +467,7 @@ GetAttrInSequence	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin
 ChangeAttrInSequence	p10.v5,p10.v4,fsadm5	glue	attribute lists and error records in C
 RemoveAttributeFromSequence	p10.v5,p10.v4,fsadm5	glue	attribute lists and error records in C
 ExtractAttributeFromSequence	p10.v5,p10.v4,fsadm5	glue	attribute lists and error records in C
-RemoveNullAttributesFromSequence	p10.v5,p10.v4,fsadm5	todo	was n/a: attribute sequence and status helpers
+RemoveNullAttributesFromSequence	p10.v5,p10.v4,fsadm5	glue	buffers, printing and prompts in C
 AddAttrInSequence	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	glue	attribute lists and error records in C
 MergeAttributeSequences	p10.v5,p10.v4,fsadm5	match	client attributes over defaults (tests files_made_get_filed_by_and_on_and_a_carried_checksum_is_not_kept, files_inside_a_deserialized_tree_take_their_places_and_a_data_file_makes_no_children)
 MergeAttrSeqsAndClear	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	match	client attributes over defaults (tests files_made_get_filed_by_and_on_and_a_carried_checksum_is_not_kept, files_inside_a_deserialized_tree_take_their_places_and_a_data_file_makes_no_children)
@@ -577,7 +577,7 @@ PurgeAccelTable	p10.v5,p10.v4,fsadm5	differs	the .XNSDirAccel table that speeds 
 GetEntryPosition	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~	fixed	positions grow in the order a directory lists its children and give way only to a file put between (filing/position.rs); Drongo gave creation numbers and listed a folder ordered by position by name. Where SDS finds no room Drongo spreads them anew
 UpdateEntryPosition	p10.v5,p10.v4,fsadm5,sds12:p10.v5,sds12:p10.v4	fixed	positions grow in the order a directory lists its children and give way only to a file put between (filing/position.rs); Drongo gave creation numbers and listed a folder ordered by position by name. Where SDS finds no room Drongo spreads them anew
 DuplicatePosition	p10.v5,p10.v4,fsadm5	fixed	positions grow in the order a directory lists its children and give way only to a file put between (filing/position.rs); Drongo gave creation numbers and listed a folder ordered by position by name. Where SDS finds no room Drongo spreads them anew
-DeleteFileInAccFile	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	todo	was n/a: SDS per-directory accelerator index file; Drongo reads the host directory and its .xns-attributes
+DeleteFileInAccFile	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	differs	SDS keeps file IDs, attributes, the operation log and volume places in UNIX files; Drongo's are a sidecar per folder and fs/config.db
 NewPositionForEntry	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	fixed	positions grow in the order a directory lists its children and give way only to a file put between (filing/position.rs); Drongo gave creation numbers and listed a folder ordered by position by name. Where SDS finds no room Drongo spreads them anew
 CheckEntryPosition	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	fixed	positions grow in the order a directory lists its children and give way only to a file put between (filing/position.rs); Drongo gave creation numbers and listed a folder ordered by position by name. Where SDS finds no room Drongo spreads them anew
 MakeEntryFromAttributes	p10.v5,p10.v4,fsadm5	differs	the .XNSDirAccel table that speeds SDS up; Drongo reads a directory and its attribute file each time
@@ -1569,13 +1569,13 @@ cour_unblock_stream	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadm
 open_til_equal	p10.v5,p10.v4,fsadm5,sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5~	glue	XNS Courier library over the SunOS SPP driver
 read_msg	p10.v5,p10.v4~,fsadm5~	glue	XNS Courier library over the SunOS SPP driver
 write_msg	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~	glue	XNS Courier library over the SunOS SPP driver
-RejectErrorToString	p10.v5,p10.v4,fsadm5	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+RejectErrorToString	p10.v5,p10.v4,fsadm5	glue	buffers, printing and prompts in C
 bdt_error	p10.v5,p10.v4,fsadm5,sds12:p10.v5,sds12:p10.v4	glue	XNS Courier library over the SunOS SPP driver
-our_bdt_read_init	p10.v5,p10.v4,fsadm5	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-our_bdt_read_end	p10.v5,p10.v4,fsadm5	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-our_bdt_read_abort	p10.v5,p10.v4,fsadm5	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-our_cour_bdt_read	p10.v5,p10.v4,fsadm5	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-our_bdt_read_fill_buffer	p10.v5,p10.v4,fsadm5	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+our_bdt_read_init	p10.v5,p10.v4,fsadm5	glue	buffers, printing and prompts in C
+our_bdt_read_end	p10.v5,p10.v4,fsadm5	glue	buffers, printing and prompts in C
+our_bdt_read_abort	p10.v5,p10.v4,fsadm5	glue	buffers, printing and prompts in C
+our_cour_bdt_read	p10.v5,p10.v4,fsadm5	glue	buffers, printing and prompts in C
+our_bdt_read_fill_buffer	p10.v5,p10.v4,fsadm5	glue	buffers, printing and prompts in C
 BDTread_Boolean	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~	glue	Courier run-time: one basic value, the standard representation
 BDTread_Cardinal	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~	glue	Courier run-time: one basic value, the standard representation
 BDTread_LongCardinal	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~	glue	Courier run-time: one basic value, the standard representation
@@ -1590,11 +1590,11 @@ BDTread_long_enumeration	p10.v5,p10.v4,fsadm5	glue	Courier run-time: one basic v
 BDTread_char	p10.v5,p10.v4,fsadm5,sds12:p10.v5,sds12:p10.v4	glue	Courier run-time: one basic value, the standard representation
 BDTread_String	p10.v5,p10.v4,fsadm5	glue	Courier run-time: one basic value, the standard representation
 BDTread_SequenceOfUnspecified	p10.v5,p10.v4,fsadm5	glue	Courier run-time: one basic value, the standard representation
-our_bdt_write_init	p10.v5,p10.v4,fsadm5	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-our_bdt_write_end	p10.v5,p10.v4,fsadm5	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-our_bdt_write_abort	p10.v5,p10.v4,fsadm5	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-our_cour_bdt_write	p10.v5,p10.v4,fsadm5	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-our_bdt_write_flush_buffer	p10.v5,p10.v4,fsadm5	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+our_bdt_write_init	p10.v5,p10.v4,fsadm5	glue	buffers, printing and prompts in C
+our_bdt_write_end	p10.v5,p10.v4,fsadm5	glue	buffers, printing and prompts in C
+our_bdt_write_abort	p10.v5,p10.v4,fsadm5	glue	buffers, printing and prompts in C
+our_cour_bdt_write	p10.v5,p10.v4,fsadm5	glue	buffers, printing and prompts in C
+our_bdt_write_flush_buffer	p10.v5,p10.v4,fsadm5	glue	buffers, printing and prompts in C
 BDTwrite_char	p10.v5,p10.v4,fsadm5,sds12:p10.v5,sds12:p10.v4	glue	Courier run-time: one basic value, the standard representation
 BDTwrite_Boolean	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~	glue	Courier run-time: one basic value, the standard representation
 BDTwrite_Cardinal	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~	glue	Courier run-time: one basic value, the standard representation
@@ -1859,111 +1859,111 @@ GC_check_heap_block	p10.v5,p10.v4,fsadm5	glue	garbage collector
 GC_check_heap	p10.v5,p10.v4,fsadm5	glue	garbage collector
 GC_make_closure	p10.v5,p10.v4,fsadm5	glue	garbage collector
 GC_debug_invoke_finalizer	p10.v5,p10.v4,fsadm5	glue	garbage collector
-CHCS_AddSecondProperty	p10.v5,p10.v4	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-Add_SecondaryProperty	p10.v5,p10.v4	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
+CHCS_AddSecondProperty	p10.v5,p10.v4	match	a Clearinghouse 3 client: the calls it makes (addresses in property 4, authentication level 8, members 3, referral on WrongServer) are ones Drongo's Clearinghouse answers
+Add_SecondaryProperty	p10.v5,p10.v4	match	a Clearinghouse 3 client: the calls it makes (addresses in property 4, authentication level 8, members 3, referral on WrongServer) are ones Drongo's Clearinghouse answers
 Set_String_To_Lowercase	p10.v5,p10.v4,fsadm5	glue	C library and string helpers
-Cache_Online_CHS_Addresses	p10.v5,p10.v4,fsadm5	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-Is_Member	p10.v5,p10.v4,fsadm5	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-Compare_Server_With_Service	p10.v5,p10.v4,fsadm5	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-Caching_Servers	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-Find_Server_CB_From_Name	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-Find_Server_CB_From_NSAddress	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-Allocate_Server_Context	p10.v5,p10.v4,fsadm5	todo	
-Init_Servers	p10.v5,p10.v4,fsadm5	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-Free_Server_CB	p10.v5,p10.v4,fsadm5	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-ConnectToNextCHS	p10.v5,p10.v4,fsadm5	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-Lookup_WellKnown_CHServers	p10.v5,p10.v4,fsadm5	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-CHServers_To_Address	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-Lookup_CHServers_Address	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-ConnectToNextCHServers	p10.v5,p10.v4,fsadm5	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-PrintStringName	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-PrintProperties	p10.v5,p10.v4~,fsadm5~	todo	was n/a: debug and console printing
-Expand_Name	p10.v5,p10.v4,fsadm5	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-Expand_DomainName	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-NameFromString	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-MemberFromString	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-DomainNameFromString	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-StringFromName	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-StringToItem	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-ItemToString	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-rpc_Timeout	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+Cache_Online_CHS_Addresses	p10.v5,p10.v4,fsadm5	differs	keeps what a remote Clearinghouse answered; Drongo's File Service has the Clearinghouse in its own process
+Is_Member	p10.v5,p10.v4,fsadm5	match	a Clearinghouse 3 client: the calls it makes (addresses in property 4, authentication level 8, members 3, referral on WrongServer) are ones Drongo's Clearinghouse answers
+Compare_Server_With_Service	p10.v5,p10.v4,fsadm5	differs	keeps what a remote Clearinghouse answered; Drongo's File Service has the Clearinghouse in its own process
+Caching_Servers	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	differs	keeps what a remote Clearinghouse answered; Drongo's File Service has the Clearinghouse in its own process
+Find_Server_CB_From_Name	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	differs	keeps what a remote Clearinghouse answered; Drongo's File Service has the Clearinghouse in its own process
+Find_Server_CB_From_NSAddress	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	differs	keeps what a remote Clearinghouse answered; Drongo's File Service has the Clearinghouse in its own process
+Allocate_Server_Context	p10.v5,p10.v4,fsadm5	differs	keeps what a remote Clearinghouse answered; Drongo's File Service has the Clearinghouse in its own process
+Init_Servers	p10.v5,p10.v4,fsadm5	differs	keeps what a remote Clearinghouse answered; Drongo's File Service has the Clearinghouse in its own process
+Free_Server_CB	p10.v5,p10.v4,fsadm5	differs	keeps what a remote Clearinghouse answered; Drongo's File Service has the Clearinghouse in its own process
+ConnectToNextCHS	p10.v5,p10.v4,fsadm5	match	a Clearinghouse 3 client: the calls it makes (addresses in property 4, authentication level 8, members 3, referral on WrongServer) are ones Drongo's Clearinghouse answers
+Lookup_WellKnown_CHServers	p10.v5,p10.v4,fsadm5	match	a Clearinghouse 3 client: the calls it makes (addresses in property 4, authentication level 8, members 3, referral on WrongServer) are ones Drongo's Clearinghouse answers
+CHServers_To_Address	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	match	a Clearinghouse 3 client: the calls it makes (addresses in property 4, authentication level 8, members 3, referral on WrongServer) are ones Drongo's Clearinghouse answers
+Lookup_CHServers_Address	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	match	a Clearinghouse 3 client: the calls it makes (addresses in property 4, authentication level 8, members 3, referral on WrongServer) are ones Drongo's Clearinghouse answers
+ConnectToNextCHServers	p10.v5,p10.v4,fsadm5	match	a Clearinghouse 3 client: the calls it makes (addresses in property 4, authentication level 8, members 3, referral on WrongServer) are ones Drongo's Clearinghouse answers
+PrintStringName	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	glue	buffers, printing and prompts in C
+PrintProperties	p10.v5,p10.v4~,fsadm5~	glue	buffers, printing and prompts in C
+Expand_Name	p10.v5,p10.v4,fsadm5	match	a Clearinghouse 3 client: the calls it makes (addresses in property 4, authentication level 8, members 3, referral on WrongServer) are ones Drongo's Clearinghouse answers
+Expand_DomainName	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	match	a Clearinghouse 3 client: the calls it makes (addresses in property 4, authentication level 8, members 3, referral on WrongServer) are ones Drongo's Clearinghouse answers
+NameFromString	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~	match	a Clearinghouse 3 client: the calls it makes (addresses in property 4, authentication level 8, members 3, referral on WrongServer) are ones Drongo's Clearinghouse answers
+MemberFromString	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~	match	in process in Drongo: the server's own address, Clearinghouse, session user and time, compared in their own services
+DomainNameFromString	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	match	a Clearinghouse 3 client: the calls it makes (addresses in property 4, authentication level 8, members 3, referral on WrongServer) are ones Drongo's Clearinghouse answers
+StringFromName	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	match	a Clearinghouse 3 client: the calls it makes (addresses in property 4, authentication level 8, members 3, referral on WrongServer) are ones Drongo's Clearinghouse answers
+StringToItem	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	match	a Clearinghouse 3 client: the calls it makes (addresses in property 4, authentication level 8, members 3, referral on WrongServer) are ones Drongo's Clearinghouse answers
+ItemToString	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	match	a Clearinghouse 3 client: the calls it makes (addresses in property 4, authentication level 8, members 3, referral on WrongServer) are ones Drongo's Clearinghouse answers
+rpc_Timeout	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~	glue	buffers, printing and prompts in C
 copy_string	p10.v5,p10.v4,fsadm5	glue	C library and string helpers
-string_to_property	p10.v5,p10.v4,fsadm5	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
+string_to_property	p10.v5,p10.v4,fsadm5	match	a Clearinghouse 3 client: the calls it makes (addresses in property 4, authentication level 8, members 3, referral on WrongServer) are ones Drongo's Clearinghouse answers
 ASCIItoInteger	p10.v5,p10.v4,fsadm5	glue	C library and string helpers
-IsMember	p10.v5,p10.v4,fsadm5	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-IsMember_NoAlias	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-FillupStrWithChsName	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-Process_Clr3_ErrorCodes	p10.v5,p10.v4~,fsadm5~,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
+IsMember	p10.v5,p10.v4,fsadm5	match	a Clearinghouse 3 client: the calls it makes (addresses in property 4, authentication level 8, members 3, referral on WrongServer) are ones Drongo's Clearinghouse answers
+IsMember_NoAlias	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	match	a Clearinghouse 3 client: the calls it makes (addresses in property 4, authentication level 8, members 3, referral on WrongServer) are ones Drongo's Clearinghouse answers
+FillupStrWithChsName	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	match	a Clearinghouse 3 client: the calls it makes (addresses in property 4, authentication level 8, members 3, referral on WrongServer) are ones Drongo's Clearinghouse answers
+Process_Clr3_ErrorCodes	p10.v5,p10.v4~,fsadm5~,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	match	a Clearinghouse 3 client: the calls it makes (addresses in property 4, authentication level 8, members 3, referral on WrongServer) are ones Drongo's Clearinghouse answers
 Compare_Upper_String	p10.v5,p10.v4,fsadm5	glue	C library and string helpers
 Compare_Lower_String	p10.v5,p10.v4,fsadm5	glue	C library and string helpers
-Compare_NSAddresses	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-Cache_Sink_Members	p10.v5,p10.v4,fsadm5	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-Cache_Sink_Orgs	p10.v5,p10.v4,fsadm5	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-Cache_Sink_Doms	p10.v5,p10.v4,fsadm5	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-Cache_Sink_Objects	p10.v5,p10.v4,fsadm5	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-GetNetworkAddress	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-Caching_Objects	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-Caching_Services	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-ReturnArgumentError	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	todo	was n/a: not called
-Caching_Organizations	p10.v5,p10.v4,fsadm5	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-Caching_Domains	p10.v5,p10.v4,fsadm5	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-Caching_Members	p10.v5,p10.v4,fsadm5	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-Caching_CHSMembers	p10.v5,p10.v4,fsadm5	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-TPN_equal	p10.v5,p10.v4,fsadm5	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-Search_For_Member	p10.v5,p10.v4,fsadm5	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-CompareMemberShip	p10.v5,p10.v4,fsadm5	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-Get_CHS_Members	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-Find_Organization_CB	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-Allocate_Org_Context	p10.v5,p10.v4,fsadm5	todo	
-Init_Organizations	p10.v5,p10.v4,fsadm5	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-Free_Organization_CB	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-Find_Domain_CB	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-Allocate_Dom_Context	p10.v5,p10.v4,fsadm5	todo	
-Init_Domains	p10.v5,p10.v4,fsadm5	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-Free_Domain_CB	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-Find_CHServer_CB_From_Name	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-Find_CHS_CB_From_NSAddress	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-Allocate_CHServer_Context	p10.v5,p10.v4,fsadm5	todo	
-Init_CHServers	p10.v5,p10.v4,fsadm5	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-Free_CHServer_CB	p10.v5,p10.v4,fsadm5	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-Find_Service_CB_From_Name	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-Find_Service_CB_From_NSAddress	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-Allocate_Service_Context	p10.v5,p10.v4,fsadm5	todo	
-Init_Services	p10.v5,p10.v4,fsadm5	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-Free_Service_CB	p10.v5,p10.v4,fsadm5	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-bdt_sink_servers	p10.v5,p10.v4,fsadm5	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-bdt_source_group_propid	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-BroadcastForServers	p10.v5,p10.v4,fsadm5	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-Cour_Retrieve_Item	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-Set_CHS_Address	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-LookupDistinguishedName	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	todo	was read: simple credentials checked with the Authentication Service, distinguished name from the Clearinghouse; Drongo checks in-process (ProcessSimpleAuth)
-AddGroupPropertyID	p10.v5,p10.v4,fsadm5	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-ShowService	p10.v5,p10.v4,fsadm5	todo	was n/a: debug and console printing
-DeleteMember	p10.v5,p10.v4,fsadm5	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-AddMember	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-CreateUserGroup	p10.v5,p10.v4,fsadm5	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-ShowHostAddress	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	todo	was n/a: debug and console printing
-Add_DBS_SecondaryProperty	p10.v5,p10.v4,fsadm5	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-ChangeValue	p10.v5,p10.v4,fsadm5	todo	was n/a: not called or log plumbing
-expand_name	p10.v5,p10.v4,fsadm5	todo	
-getXNSuser	p10.v5,p10.v4,fsadm5	todo	was n/a: host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)
-Get_XNS_User	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	todo	was n/a: host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)
+Compare_NSAddresses	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	match	a Clearinghouse 3 client: the calls it makes (addresses in property 4, authentication level 8, members 3, referral on WrongServer) are ones Drongo's Clearinghouse answers
+Cache_Sink_Members	p10.v5,p10.v4,fsadm5	differs	keeps what a remote Clearinghouse answered; Drongo's File Service has the Clearinghouse in its own process
+Cache_Sink_Orgs	p10.v5,p10.v4,fsadm5	differs	keeps what a remote Clearinghouse answered; Drongo's File Service has the Clearinghouse in its own process
+Cache_Sink_Doms	p10.v5,p10.v4,fsadm5	differs	keeps what a remote Clearinghouse answered; Drongo's File Service has the Clearinghouse in its own process
+Cache_Sink_Objects	p10.v5,p10.v4,fsadm5	differs	keeps what a remote Clearinghouse answered; Drongo's File Service has the Clearinghouse in its own process
+GetNetworkAddress	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	match	a Clearinghouse 3 client: the calls it makes (addresses in property 4, authentication level 8, members 3, referral on WrongServer) are ones Drongo's Clearinghouse answers
+Caching_Objects	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	differs	keeps what a remote Clearinghouse answered; Drongo's File Service has the Clearinghouse in its own process
+Caching_Services	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	differs	keeps what a remote Clearinghouse answered; Drongo's File Service has the Clearinghouse in its own process
+ReturnArgumentError	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	match	a Clearinghouse 3 client: the calls it makes (addresses in property 4, authentication level 8, members 3, referral on WrongServer) are ones Drongo's Clearinghouse answers
+Caching_Organizations	p10.v5,p10.v4,fsadm5	differs	keeps what a remote Clearinghouse answered; Drongo's File Service has the Clearinghouse in its own process
+Caching_Domains	p10.v5,p10.v4,fsadm5	differs	keeps what a remote Clearinghouse answered; Drongo's File Service has the Clearinghouse in its own process
+Caching_Members	p10.v5,p10.v4,fsadm5	differs	keeps what a remote Clearinghouse answered; Drongo's File Service has the Clearinghouse in its own process
+Caching_CHSMembers	p10.v5,p10.v4,fsadm5	differs	keeps what a remote Clearinghouse answered; Drongo's File Service has the Clearinghouse in its own process
+TPN_equal	p10.v5,p10.v4,fsadm5	match	a Clearinghouse 3 client: the calls it makes (addresses in property 4, authentication level 8, members 3, referral on WrongServer) are ones Drongo's Clearinghouse answers
+Search_For_Member	p10.v5,p10.v4,fsadm5	match	a Clearinghouse 3 client: the calls it makes (addresses in property 4, authentication level 8, members 3, referral on WrongServer) are ones Drongo's Clearinghouse answers
+CompareMemberShip	p10.v5,p10.v4,fsadm5	match	a Clearinghouse 3 client: the calls it makes (addresses in property 4, authentication level 8, members 3, referral on WrongServer) are ones Drongo's Clearinghouse answers
+Get_CHS_Members	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~	match	a Clearinghouse 3 client: the calls it makes (addresses in property 4, authentication level 8, members 3, referral on WrongServer) are ones Drongo's Clearinghouse answers
+Find_Organization_CB	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	differs	keeps what a remote Clearinghouse answered; Drongo's File Service has the Clearinghouse in its own process
+Allocate_Org_Context	p10.v5,p10.v4,fsadm5	differs	keeps what a remote Clearinghouse answered; Drongo's File Service has the Clearinghouse in its own process
+Init_Organizations	p10.v5,p10.v4,fsadm5	differs	keeps what a remote Clearinghouse answered; Drongo's File Service has the Clearinghouse in its own process
+Free_Organization_CB	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	differs	keeps what a remote Clearinghouse answered; Drongo's File Service has the Clearinghouse in its own process
+Find_Domain_CB	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	differs	keeps what a remote Clearinghouse answered; Drongo's File Service has the Clearinghouse in its own process
+Allocate_Dom_Context	p10.v5,p10.v4,fsadm5	differs	keeps what a remote Clearinghouse answered; Drongo's File Service has the Clearinghouse in its own process
+Init_Domains	p10.v5,p10.v4,fsadm5	differs	keeps what a remote Clearinghouse answered; Drongo's File Service has the Clearinghouse in its own process
+Free_Domain_CB	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	differs	keeps what a remote Clearinghouse answered; Drongo's File Service has the Clearinghouse in its own process
+Find_CHServer_CB_From_Name	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	differs	keeps what a remote Clearinghouse answered; Drongo's File Service has the Clearinghouse in its own process
+Find_CHS_CB_From_NSAddress	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	differs	keeps what a remote Clearinghouse answered; Drongo's File Service has the Clearinghouse in its own process
+Allocate_CHServer_Context	p10.v5,p10.v4,fsadm5	differs	keeps what a remote Clearinghouse answered; Drongo's File Service has the Clearinghouse in its own process
+Init_CHServers	p10.v5,p10.v4,fsadm5	differs	keeps what a remote Clearinghouse answered; Drongo's File Service has the Clearinghouse in its own process
+Free_CHServer_CB	p10.v5,p10.v4,fsadm5	differs	keeps what a remote Clearinghouse answered; Drongo's File Service has the Clearinghouse in its own process
+Find_Service_CB_From_Name	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	differs	keeps what a remote Clearinghouse answered; Drongo's File Service has the Clearinghouse in its own process
+Find_Service_CB_From_NSAddress	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	differs	keeps what a remote Clearinghouse answered; Drongo's File Service has the Clearinghouse in its own process
+Allocate_Service_Context	p10.v5,p10.v4,fsadm5	differs	keeps what a remote Clearinghouse answered; Drongo's File Service has the Clearinghouse in its own process
+Init_Services	p10.v5,p10.v4,fsadm5	differs	keeps what a remote Clearinghouse answered; Drongo's File Service has the Clearinghouse in its own process
+Free_Service_CB	p10.v5,p10.v4,fsadm5	differs	keeps what a remote Clearinghouse answered; Drongo's File Service has the Clearinghouse in its own process
+bdt_sink_servers	p10.v5,p10.v4,fsadm5	match	a Clearinghouse 3 client: the calls it makes (addresses in property 4, authentication level 8, members 3, referral on WrongServer) are ones Drongo's Clearinghouse answers
+bdt_source_group_propid	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	match	a Clearinghouse 3 client: the calls it makes (addresses in property 4, authentication level 8, members 3, referral on WrongServer) are ones Drongo's Clearinghouse answers
+BroadcastForServers	p10.v5,p10.v4,fsadm5	match	a Clearinghouse 3 client: the calls it makes (addresses in property 4, authentication level 8, members 3, referral on WrongServer) are ones Drongo's Clearinghouse answers
+Cour_Retrieve_Item	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	match	a Clearinghouse 3 client: the calls it makes (addresses in property 4, authentication level 8, members 3, referral on WrongServer) are ones Drongo's Clearinghouse answers
+Set_CHS_Address	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	match	a Clearinghouse 3 client: the calls it makes (addresses in property 4, authentication level 8, members 3, referral on WrongServer) are ones Drongo's Clearinghouse answers
+LookupDistinguishedName	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	match	a Clearinghouse 3 client: the calls it makes (addresses in property 4, authentication level 8, members 3, referral on WrongServer) are ones Drongo's Clearinghouse answers
+AddGroupPropertyID	p10.v5,p10.v4,fsadm5	match	a Clearinghouse 3 client: the calls it makes (addresses in property 4, authentication level 8, members 3, referral on WrongServer) are ones Drongo's Clearinghouse answers
+ShowService	p10.v5,p10.v4,fsadm5	match	a Clearinghouse 3 client: the calls it makes (addresses in property 4, authentication level 8, members 3, referral on WrongServer) are ones Drongo's Clearinghouse answers
+DeleteMember	p10.v5,p10.v4,fsadm5	match	a Clearinghouse 3 client: the calls it makes (addresses in property 4, authentication level 8, members 3, referral on WrongServer) are ones Drongo's Clearinghouse answers
+AddMember	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~	match	a Clearinghouse 3 client: the calls it makes (addresses in property 4, authentication level 8, members 3, referral on WrongServer) are ones Drongo's Clearinghouse answers
+CreateUserGroup	p10.v5,p10.v4,fsadm5	match	a Clearinghouse 3 client: the calls it makes (addresses in property 4, authentication level 8, members 3, referral on WrongServer) are ones Drongo's Clearinghouse answers
+ShowHostAddress	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	match	a Clearinghouse 3 client: the calls it makes (addresses in property 4, authentication level 8, members 3, referral on WrongServer) are ones Drongo's Clearinghouse answers
+Add_DBS_SecondaryProperty	p10.v5,p10.v4,fsadm5	match	a Clearinghouse 3 client: the calls it makes (addresses in property 4, authentication level 8, members 3, referral on WrongServer) are ones Drongo's Clearinghouse answers
+ChangeValue	p10.v5,p10.v4,fsadm5	match	a Clearinghouse 3 client: the calls it makes (addresses in property 4, authentication level 8, members 3, referral on WrongServer) are ones Drongo's Clearinghouse answers
+expand_name	p10.v5,p10.v4,fsadm5	match	a Clearinghouse 3 client: the calls it makes (addresses in property 4, authentication level 8, members 3, referral on WrongServer) are ones Drongo's Clearinghouse answers
+getXNSuser	p10.v5,p10.v4,fsadm5	match	the same password hash, key, DES and time arithmetic as Drongo's authentication and tree
+Get_XNS_User	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	match	the same password hash, key, DES and time arithmetic as Drongo's authentication and tree
 hashpass#2	p10.v5,p10.v4,fsadm5	match	Drongo's Service sessions, handles and volume lookup in src/xns/filing/mod.rs do the same (600 s, serviceFull, timeout 20, all access)
-MakeAuth1SimCredsVer	p10.v5,p10.v4,fsadm5	todo	was n/a: Authentication client stubs; Drongo checks credentials in-process (xns::authentication)
-MakeSimCredsAndVer	p10.v5,p10.v4,fsadm5	todo	was n/a: Authentication client stubs; Drongo checks credentials in-process (xns::authentication)
-MakeSimCredsVer	p10.v5,p10.v4,fsadm5	todo	was n/a: Authentication client stubs; Drongo checks credentials in-process (xns::authentication)
-password_prompt	p10.v5,p10.v4,fsadm5	todo	was n/a: debug and console printing
-str_to_chname	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	todo	
-user_prompt	p10.v5,p10.v4,fsadm5	todo	was n/a: debug and console printing
+MakeAuth1SimCredsVer	p10.v5,p10.v4,fsadm5	match	the same password hash, key, DES and time arithmetic as Drongo's authentication and tree
+MakeSimCredsAndVer	p10.v5,p10.v4,fsadm5	match	the same password hash, key, DES and time arithmetic as Drongo's authentication and tree
+MakeSimCredsVer	p10.v5,p10.v4,fsadm5	match	the same password hash, key, DES and time arithmetic as Drongo's authentication and tree
+password_prompt	p10.v5,p10.v4,fsadm5	glue	buffers, printing and prompts in C
+str_to_chname	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	match	the same password hash, key, DES and time arithmetic as Drongo's authentication and tree
+user_prompt	p10.v5,p10.v4,fsadm5	glue	buffers, printing and prompts in C
 CH_NameToString	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~	match	value encodings (filing::attributes; tests each_attribute_globalview_lists_decodes_as_exactly_its_filing_type, access_list_entries_go_on_the_wire_organization_first_and_are_read_that_way)
-CH_StringToName	p10.v5,p10.v4,fsadm5	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-copy	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~	todo	
-get_tty	p10.v5,p10.v4,fsadm5	todo	was n/a: debug and console printing
-termset	p10.v5,p10.v4~,fsadm5~,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-unix_to_xnstime	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~	todo	was n/a: host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)
-xns_to_unixtime	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~	todo	was n/a: host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)
-set_filedate_from_xns	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~	todo	was n/a: host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)
-xns_ctime	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~	todo	was n/a: host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)
+CH_StringToName	p10.v5,p10.v4,fsadm5	match	the same password hash, key, DES and time arithmetic as Drongo's authentication and tree
+copy	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~	glue	buffers, printing and prompts in C
+get_tty	p10.v5,p10.v4,fsadm5	glue	buffers, printing and prompts in C
+termset	p10.v5,p10.v4~,fsadm5~,sds12:p10.v5~,sds12:p10.v4~,sds12:fsadmin5~	glue	buffers, printing and prompts in C
+unix_to_xnstime	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~	match	the same password hash, key, DES and time arithmetic as Drongo's authentication and tree
+xns_to_unixtime	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~	match	the same password hash, key, DES and time arithmetic as Drongo's authentication and tree
+set_filedate_from_xns	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~	match	the same password hash, key, DES and time arithmetic as Drongo's authentication and tree
+xns_ctime	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~	match	the same password hash, key, DES and time arithmetic as Drongo's authentication and tree
 cour_raise	p10.v5,p10.v4,fsadm5	glue	XNS Courier library over the SunOS SPP driver (spp and courier.rs are Drongo's own)
 clear_Authentication1_Credentials	p10.v5,p10.v4,fsadm5	glue	generated by the Courier compiler: frees or measures a value in memory
 externalize_Authentication1_Credentials	p10.v5,p10.v4,fsadm5	match	layout compared field by field with xns/authentication.rs: the same
@@ -2576,24 +2576,24 @@ l_allfeat	p10.v5,p10.v4,fsadm5,sds12:p10.v5~,sds12:p10.v4~	differs	FlexLM licens
 l_parse_feature_line	p10.v5,p10.v4,fsadm5	differs	FlexLM license manager: licensing is out of scope (owner)
 l_get_id	p10.v5,p10.v4,fsadm5	differs	FlexLM license manager: licensing is out of scope (owner)
 l_get_lfile	p10.v5,p10.v4,fsadm5	differs	FlexLM license manager: licensing is out of scope (owner)
-ATH_BUILD_KEY	p10.v5,p10.v4,fsadm5	todo	was n/a: DES and password hashing primitives; Drongo has its own in xns::authentication
-ATH_ENCRYPT_ECB	p10.v5,p10.v4,fsadm5	todo	was n/a: DES and password hashing primitives; Drongo has its own in xns::authentication
-ATH_DECRYPT_CBCC	p10.v5,p10.v4,fsadm5	todo	was n/a: DES and password hashing primitives; Drongo has its own in xns::authentication
-ATH_ENCRYPT_CBCC	p10.v5,p10.v4,fsadm5	todo	was n/a: DES and password hashing primitives; Drongo has its own in xns::authentication
-ATH_SET_ODD_PARITY	p10.v5,p10.v4,fsadm5	todo	was n/a: DES and password hashing primitives; Drongo has its own in xns::authentication
-Hash_Pas	p10.v5,p10.v4,fsadm5	todo	was n/a: DES and password hashing primitives; Drongo has its own in xns::authentication
-Convert_ASCII_TO_XCC	p10.v5,p10.v4,fsadm5,sds12:fsadmin5~	todo	was n/a: password hashing helper
-Create_Strong_Key_From_Pas	p10.v5,p10.v4,fsadm5,sds12:fsadmin5~	todo	was n/a: DES and password hashing primitives; Drongo has its own in xns::authentication
-Convert_String_Pas_To_Blocks	p10.v5,p10.v4,fsadm5	todo	was n/a: DES and password hashing primitives; Drongo has its own in xns::authentication
-Create_Strong_Service_Pas	p10.v5,p10.v4,fsadm5,sds12:fsadmin5~	todo	was n/a: DES and password hashing primitives; Drongo has its own in xns::authentication
-XOR_64_Bit	p10.v5,p10.v4,fsadm5	todo	was n/a: DES and password hashing primitives; Drongo has its own in xns::authentication
+ATH_BUILD_KEY	p10.v5,p10.v4,fsadm5	match	the same password hash, key, DES and time arithmetic as Drongo's authentication and tree
+ATH_ENCRYPT_ECB	p10.v5,p10.v4,fsadm5	match	the same password hash, key, DES and time arithmetic as Drongo's authentication and tree
+ATH_DECRYPT_CBCC	p10.v5,p10.v4,fsadm5	match	the same password hash, key, DES and time arithmetic as Drongo's authentication and tree
+ATH_ENCRYPT_CBCC	p10.v5,p10.v4,fsadm5	match	the same password hash, key, DES and time arithmetic as Drongo's authentication and tree
+ATH_SET_ODD_PARITY	p10.v5,p10.v4,fsadm5	match	the same password hash, key, DES and time arithmetic as Drongo's authentication and tree
+Hash_Pas	p10.v5,p10.v4,fsadm5	match	the same password hash, key, DES and time arithmetic as Drongo's authentication and tree
+Convert_ASCII_TO_XCC	p10.v5,p10.v4,fsadm5,sds12:fsadmin5~	match	the same password hash, key, DES and time arithmetic as Drongo's authentication and tree
+Create_Strong_Key_From_Pas	p10.v5,p10.v4,fsadm5,sds12:fsadmin5~	match	the same password hash, key, DES and time arithmetic as Drongo's authentication and tree
+Convert_String_Pas_To_Blocks	p10.v5,p10.v4,fsadm5	match	the same password hash, key, DES and time arithmetic as Drongo's authentication and tree
+Create_Strong_Service_Pas	p10.v5,p10.v4,fsadm5,sds12:fsadmin5~	differs	a password made up from the service's name, for registering itself; Drongo registers in its own process
+XOR_64_Bit	p10.v5,p10.v4,fsadm5	match	the same password hash, key, DES and time arithmetic as Drongo's authentication and tree
 Bytes_Copy	p10.v5,p10.v4,fsadm5	glue	C library and string helpers
 Clear_Bytes	p10.v5,p10.v4,fsadm5	glue	C library and string helpers
 ToLower	p10.v5,p10.v4,fsadm5	glue	C library and string helpers
-Print_Bytes_Bit	p10.v5,p10.v4,fsadm5	todo	was n/a: debug and console printing
-Print_Bytes	p10.v5,p10.v4,fsadm5	todo	was n/a: debug and console printing
-Print_Bytes_Octal	p10.v5,p10.v4,fsadm5	todo	was n/a: debug and console printing
-Print_Bytes_Decimal	p10.v5,p10.v4,fsadm5	todo	was n/a: debug and console printing
+Print_Bytes_Bit	p10.v5,p10.v4,fsadm5	glue	buffers, printing and prompts in C
+Print_Bytes	p10.v5,p10.v4,fsadm5	glue	buffers, printing and prompts in C
+Print_Bytes_Octal	p10.v5,p10.v4,fsadm5	glue	buffers, printing and prompts in C
+Print_Bytes_Decimal	p10.v5,p10.v4,fsadm5	glue	buffers, printing and prompts in C
 atoib	p10.v5,p10.v4,fsadm5	glue	C library and string helpers
 Filing4_Logon_Stub	p10.v4	match	argument and result order as each procedure's in xns/filing/mod.rs serve; the stub calls the FS_ procedure and cleans up
 Filing4_Logoff_Stub	p10.v4	match	argument and result order as each procedure's in xns/filing/mod.rs serve; the stub calls the FS_ procedure and cleans up
@@ -2627,10 +2627,10 @@ FS_Serialize@p10.v4	p10.v4,sds12:p10.v4~	match	subtree read first, null sink ret
 serialize_file@p10.v4	p10.v4,sds12:p10.v4~	match	attributes, content (dir: .XNSDirContent or null), children count; read marked
 UpdateAccessFromEntry@p10.v4	p10.v4,sds12:p10.v4~	match	administrator has all; own list else inherited up to the drawer; names then groups, rights granted by any matching entry (Service::rights; test a_file_access_list_decides_and_one_without_takes_its_directorys_default)
 DisplayAccessEntry@p10.v4	p10.v4,sds12:p10.v4~	glue	allocation, UNIX error tests and debug text
-SaveExtAttributes@p10.v4	p10.v4,sds12:p10.v4~	todo	was n/a: host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)
-GetExtAttribute@p10.v4	p10.v4	todo	was n/a: host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)
-GetAllExtAttributes@p10.v4	p10.v4	todo	was n/a: host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)
-UpdateAttributeFile@p10.v4	p10.v4	todo	was n/a: host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)
+SaveExtAttributes@p10.v4	p10.v4,sds12:p10.v4~	differs	SDS keeps file IDs, attributes, the operation log and volume places in UNIX files; Drongo's are a sidecar per folder and fs/config.db
+GetExtAttribute@p10.v4	p10.v4	differs	SDS keeps file IDs, attributes, the operation log and volume places in UNIX files; Drongo's are a sidecar per folder and fs/config.db
+GetAllExtAttributes@p10.v4	p10.v4	differs	SDS keeps file IDs, attributes, the operation log and volume places in UNIX files; Drongo's are a sidecar per folder and fs/config.db
+UpdateAttributeFile@p10.v4	p10.v4	differs	SDS keeps file IDs, attributes, the operation log and volume places in UNIX files; Drongo's are a sidecar per folder and fs/config.db
 BDTread_Filing4_AttributeTypeSequence	p10.v4	match	layout compared field by field with xns/filing (attributes, mod, serial): the same
 BDTread_Filing4_Attribute	p10.v4,sds12:p10.v4	match	layout compared field by field with xns/filing (attributes, mod, serial): the same
 BDTread_Filing4_T_c10_4_37	p10.v4	match	layout compared field by field with xns/filing (attributes, mod, serial): the same
@@ -2776,297 +2776,297 @@ Process_Filing4_Errors	p10.v4,sds12:p10.v4~	match	error numbers 0-16 and their a
 server_Filing4_establish_another	p10.v4,sds12:p10.v4~	glue	registers the program with the UNIX Courier daemon and waits; Drongo's Programs::call dispatches
 Filing4_Server	p10.v4	glue	registers the program with the UNIX Courier daemon and waits; Drongo's Programs::call dispatches
 init_multi_calls@fsadm5	fsadm5	glue	registers the program with the UNIX Courier daemon and waits; Drongo's Programs::call dispatches
-main@fsadm5	fsadm5,sds12:fsadmin5~	todo	
-Filing5_Logon	fsadm5,sds12:fsadmin5~	todo	was n/a: Filing client stubs linked in, not called by the server
-Filing5_Logoff	fsadm5,sds12:fsadmin5~	todo	was n/a: Filing client stubs linked in, not called by the server
-Filing5_Continue	fsadm5,sds12:fsadmin5~	todo	was n/a: Filing client stubs linked in, not called by the server
-Filing5_Open	fsadm5,sds12:fsadmin5~	todo	was n/a: Filing client stubs linked in, not called by the server
-Filing5_Close	fsadm5,sds12:fsadmin5~	todo	was n/a: Filing client stubs linked in, not called by the server
-Filing5_Create	fsadm5,sds12:fsadmin5~	todo	was n/a: Filing client stubs linked in, not called by the server
-Filing5_Delete	fsadm5,sds12:fsadmin5~	todo	was n/a: Filing client stubs linked in, not called by the server
-Filing5_GetControls	fsadm5,sds12:fsadmin5~	todo	was n/a: Filing client stubs linked in, not called by the server
-Filing5_ChangeControls	fsadm5,sds12:fsadmin5~	todo	was n/a: Filing client stubs linked in, not called by the server
-Filing5_GetAttributes	fsadm5,sds12:fsadmin5~	todo	was n/a: Filing client stubs linked in, not called by the server
-Filing5_ChangeAttributes	fsadm5,sds12:fsadmin5~	todo	was n/a: Filing client stubs linked in, not called by the server
-Filing5_UnifyAccessLists	fsadm5,sds12:fsadmin5~	todo	was n/a: Filing client stubs linked in, not called by the server
-Filing5_Copy	fsadm5,sds12:fsadmin5~	todo	was n/a: Filing client stubs linked in, not called by the server
-Filing5_Move	fsadm5,sds12:fsadmin5~	todo	was n/a: Filing client stubs linked in, not called by the server
-Filing5_Store	fsadm5,sds12:fsadmin5~	todo	was n/a: Filing client stubs linked in, not called by the server
-Filing5_Retrieve	fsadm5,sds12:fsadmin5~	todo	was n/a: Filing client stubs linked in, not called by the server
-Filing5_Replace	fsadm5,sds12:fsadmin5~	todo	was n/a: Filing client stubs linked in, not called by the server
-Filing5_Serialize	fsadm5,sds12:fsadmin5~	todo	was n/a: Filing client stubs linked in, not called by the server
-Filing5_Deserialize	fsadm5,sds12:fsadmin5~	todo	was n/a: Filing client stubs linked in, not called by the server
-Filing5_RetrieveBytes	fsadm5,sds12:fsadmin5~	todo	was n/a: Filing client stubs linked in, not called by the server
-Filing5_ReplaceBytes	fsadm5,sds12:fsadmin5~	todo	was n/a: Filing client stubs linked in, not called by the server
-Filing5_Find	fsadm5,sds12:fsadmin5~	todo	was n/a: Filing client stubs linked in, not called by the server
-Filing5_List	fsadm5,sds12:fsadmin5~	todo	was n/a: Filing client stubs linked in, not called by the server
-CreateVolume	fsadm5,sds12:fsadmin5~	todo	
-GetVolumePath	fsadm5	todo	
-NewVolumePath	fsadm5	todo	
-CreateEmptyOplog	fsadm5	todo	
-DeleteOpLog	fsadm5	todo	
-CreateFidTable	fsadm5	todo	
-CreateVolumeAttributes	fsadm5,sds12:fsadmin5~	todo	
-CreateDesktopsDirAttributes	fsadm5,sds12:fsadmin5~	todo	
-DeleteVolume	fsadm5,sds12:fsadmin5~	todo	
-DeleteFidTable	fsadm5	todo	
-DeleteFileTree	fsadm5	todo	
-ChangeVolumeName	fsadm5,sds12:fsadmin5~	todo	
-GetNumberOfVolumeSessions	fsadm5	todo	
-TerminateVolumeSessions	fsadm5	todo	
-CheckVolumeRegistration	fsadm5,sds12:fsadmin5~	todo	
-RegisterVolume	fsadm5,sds12:fsadmin5~	todo	
-OnlineVolume	fsadm5	todo	
-ChangeVolumeState	fsadm5,sds12:fsadmin5~	todo	
-OffLineVolume	fsadm5	todo	
-ListVolumes	fsadm5	todo	
-AddVolumeInSequence	fsadm5	todo	
-GetVolumeAttributes	fsadm5,sds12:fsadmin5~	todo	
-IsFidTableConsistent	fsadm5	todo	
-RenameFidTable	fsadm5	todo	
-RenameOpLog	fsadm5	todo	
-EmptyOperationLog	fsadm5	todo	
-RaiseScsxErrors	fsadm5	todo	
-XNSVolumeLocation	fsadm5	todo	
-LockXNSVolumeLocation	fsadm5	todo	
-UnlockXNSVolumeLocation	fsadm5	todo	
-CmpNsAddr	fsadm5	todo	
-GetDistNameStr_SmsStub	fsadm5	todo	
-GetDistNameStr	fsadm5,sds12:fsadmin5~	todo	
-IsDirectory	fsadm5	todo	
-Check_deb_out	fsadm5	todo	
-FreeVolumeInfoSequence	fsadm5	todo	
-PrintVolumeInfoSequence	fsadm5	todo	
-CheckForEmptyVolume	fsadm5,sds12:fsadmin5~	todo	
-RebuildVolumeFidTable	fsadm5	todo	
-RebuildFidTable	fsadm5	todo	
-RecursiveFidUpdate	fsadm5	todo	
-IsDeviceFull	fsadm5,sds12:fsadmin5~	todo	
-SetXNSDefaultsFromEnv	fsadm5	todo	
-UnsetXNSDefaultsFromEnv	fsadm5	todo	
-CompactVolFidTable	fsadm5	todo	
-CompactFidTable	fsadm5	todo	
-GetTmpDbmPath	fsadm5	todo	
-OpenDbm	fsadm5	todo	
-ctrlcHandler	fsadm5	todo	
-fileExists	fsadm5	todo	
-CountEntries	fsadm5	todo	
-GetDummyVolInfo	fsadm5	todo	
-FSAddFileDrawer	fsadm5,sds12:fsadmin5~	todo	
-FSChangeFileDrawer	fsadm5	todo	
-FindAccess	fsadm5	todo	
-ExtractNames	fsadm5	todo	
-FindName	fsadm5	todo	
-AddName	fsadm5	todo	
-ClearChNameList	fsadm5	todo	
-AddAccessEntry	fsadm5	todo	
-FindAccessListName	fsadm5	todo	
-SetAccess	fsadm5	todo	
-FSDeleteFileDrawer	fsadm5,sds12:fsadmin5~	todo	
-FSListFileDrawers	fsadm5	todo	
-AssemblePermissionString	fsadm5,sds12:fsadmin5~	todo	
-GetDrawerName	fsadm5,sds12:fsadmin5~	todo	
-GetValidChsName	fsadm5	todo	
-WildCardInName	fsadm5,sds12:fsadmin5~	todo	
-CheckWildcardValidity	fsadm5	todo	
-strcount	fsadm5	todo	
-IsCurrentLoggedInUser	fsadm5,sds12:fsadmin5~	todo	
-IsIllegalChar	fsadm5	todo	
-FSShowActivity	fsadm5	todo	
+main@fsadm5	fsadm5,sds12:fsadmin5~	glue	C, UNIX or error test helper with no behaviour of its own
+Filing5_Logon	fsadm5,sds12:fsadmin5~	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+Filing5_Logoff	fsadm5,sds12:fsadmin5~	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+Filing5_Continue	fsadm5,sds12:fsadmin5~	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+Filing5_Open	fsadm5,sds12:fsadmin5~	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+Filing5_Close	fsadm5,sds12:fsadmin5~	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+Filing5_Create	fsadm5,sds12:fsadmin5~	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+Filing5_Delete	fsadm5,sds12:fsadmin5~	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+Filing5_GetControls	fsadm5,sds12:fsadmin5~	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+Filing5_ChangeControls	fsadm5,sds12:fsadmin5~	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+Filing5_GetAttributes	fsadm5,sds12:fsadmin5~	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+Filing5_ChangeAttributes	fsadm5,sds12:fsadmin5~	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+Filing5_UnifyAccessLists	fsadm5,sds12:fsadmin5~	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+Filing5_Copy	fsadm5,sds12:fsadmin5~	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+Filing5_Move	fsadm5,sds12:fsadmin5~	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+Filing5_Store	fsadm5,sds12:fsadmin5~	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+Filing5_Retrieve	fsadm5,sds12:fsadmin5~	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+Filing5_Replace	fsadm5,sds12:fsadmin5~	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+Filing5_Serialize	fsadm5,sds12:fsadmin5~	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+Filing5_Deserialize	fsadm5,sds12:fsadmin5~	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+Filing5_RetrieveBytes	fsadm5,sds12:fsadmin5~	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+Filing5_ReplaceBytes	fsadm5,sds12:fsadmin5~	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+Filing5_Find	fsadm5,sds12:fsadmin5~	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+Filing5_List	fsadm5,sds12:fsadmin5~	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+CreateVolume	fsadm5,sds12:fsadmin5~	fixed	tests a_volume_name_is_checked_as_the_sds_administration_commands_check_it, a_volume_past_the_most_there_can_be_is_refused_as_that_not_as_a_name_taken, drawer_commands_look_only_at_open_and_online_volumes
+GetVolumePath	fsadm5	differs	SDS keeps file IDs, attributes, the operation log and volume places in UNIX files; Drongo's are a sidecar per folder and fs/config.db
+NewVolumePath	fsadm5	differs	SDS keeps file IDs, attributes, the operation log and volume places in UNIX files; Drongo's are a sidecar per folder and fs/config.db
+CreateEmptyOplog	fsadm5	differs	SDS keeps file IDs, attributes, the operation log and volume places in UNIX files; Drongo's are a sidecar per folder and fs/config.db
+DeleteOpLog	fsadm5	differs	SDS keeps file IDs, attributes, the operation log and volume places in UNIX files; Drongo's are a sidecar per folder and fs/config.db
+CreateFidTable	fsadm5	differs	SDS keeps file IDs, attributes, the operation log and volume places in UNIX files; Drongo's are a sidecar per folder and fs/config.db
+CreateVolumeAttributes	fsadm5,sds12:fsadmin5~	match	same checks and attributes (List Volumes is laid out as Services 11.2's)
+CreateDesktopsDirAttributes	fsadm5,sds12:fsadmin5~	fixed	tests a_desktop_pattern_asks_for_each_desktop_and_a_user_may_delete_only_their_own, a_volume_keeps_one_desktop_of_a_name_and_its_user_may_change_and_delete_it (default access list: SDS read and write, Drongo add and remove too)
+DeleteVolume	fsadm5,sds12:fsadmin5~	fixed	tests a_volume_name_is_checked_as_the_sds_administration_commands_check_it, a_volume_past_the_most_there_can_be_is_refused_as_that_not_as_a_name_taken, drawer_commands_look_only_at_open_and_online_volumes
+DeleteFidTable	fsadm5	differs	SDS keeps file IDs, attributes, the operation log and volume places in UNIX files; Drongo's are a sidecar per folder and fs/config.db
+DeleteFileTree	fsadm5	differs	SDS keeps file IDs, attributes, the operation log and volume places in UNIX files; Drongo's are a sidecar per folder and fs/config.db
+ChangeVolumeName	fsadm5,sds12:fsadmin5~	fixed	tests a_volume_name_is_checked_as_the_sds_administration_commands_check_it, a_volume_past_the_most_there_can_be_is_refused_as_that_not_as_a_name_taken, drawer_commands_look_only_at_open_and_online_volumes
+GetNumberOfVolumeSessions	fsadm5	fixed	tests offline_volume_lists_its_users_and_disconnects_them_only_when_told_to, taking_a_volume_offline_ends_its_sessions_and_refuses_a_logon
+TerminateVolumeSessions	fsadm5	fixed	tests offline_volume_lists_its_users_and_disconnects_them_only_when_told_to, taking_a_volume_offline_ends_its_sessions_and_refuses_a_logon
+CheckVolumeRegistration	fsadm5,sds12:fsadmin5~	differs	a volume is registered at this address by itself as it comes online, with no question or second logon; a name of another kind of object is refused as SDS does (test a_renamed_volumes_old_clearinghouse_entry_goes_and_another_objects_name_is_no_volume)
+RegisterVolume	fsadm5,sds12:fsadmin5~	differs	a volume is registered at this address by itself as it comes online, with no question or second logon; a name of another kind of object is refused as SDS does (test a_renamed_volumes_old_clearinghouse_entry_goes_and_another_objects_name_is_no_volume)
+OnlineVolume	fsadm5	differs	a volume is registered at this address by itself as it comes online, with no question or second logon; a name of another kind of object is refused as SDS does (test a_renamed_volumes_old_clearinghouse_entry_goes_and_another_objects_name_is_no_volume)
+ChangeVolumeState	fsadm5,sds12:fsadmin5~	fixed	tests offline_volume_lists_its_users_and_disconnects_them_only_when_told_to, taking_a_volume_offline_ends_its_sessions_and_refuses_a_logon
+OffLineVolume	fsadm5	fixed	tests offline_volume_lists_its_users_and_disconnects_them_only_when_told_to, taking_a_volume_offline_ends_its_sessions_and_refuses_a_logon
+ListVolumes	fsadm5	match	same checks and attributes (List Volumes is laid out as Services 11.2's)
+AddVolumeInSequence	fsadm5	match	same checks and attributes (List Volumes is laid out as Services 11.2's)
+GetVolumeAttributes	fsadm5,sds12:fsadmin5~	match	same checks and attributes (List Volumes is laid out as Services 11.2's)
+IsFidTableConsistent	fsadm5	differs	SDS keeps file IDs, attributes, the operation log and volume places in UNIX files; Drongo's are a sidecar per folder and fs/config.db
+RenameFidTable	fsadm5	differs	SDS keeps file IDs, attributes, the operation log and volume places in UNIX files; Drongo's are a sidecar per folder and fs/config.db
+RenameOpLog	fsadm5	differs	SDS keeps file IDs, attributes, the operation log and volume places in UNIX files; Drongo's are a sidecar per folder and fs/config.db
+EmptyOperationLog	fsadm5	differs	SDS keeps file IDs, attributes, the operation log and volume places in UNIX files; Drongo's are a sidecar per folder and fs/config.db
+RaiseScsxErrors	fsadm5	glue	C, UNIX or error test helper with no behaviour of its own
+XNSVolumeLocation	fsadm5	differs	SDS keeps file IDs, attributes, the operation log and volume places in UNIX files; Drongo's are a sidecar per folder and fs/config.db
+LockXNSVolumeLocation	fsadm5	differs	SDS keeps file IDs, attributes, the operation log and volume places in UNIX files; Drongo's are a sidecar per folder and fs/config.db
+UnlockXNSVolumeLocation	fsadm5	differs	SDS keeps file IDs, attributes, the operation log and volume places in UNIX files; Drongo's are a sidecar per folder and fs/config.db
+CmpNsAddr	fsadm5	glue	C, UNIX or error test helper with no behaviour of its own
+GetDistNameStr_SmsStub	fsadm5	match	in process in Drongo: the server's own address, Clearinghouse, session user and time, compared in their own services
+GetDistNameStr	fsadm5,sds12:fsadmin5~	match	in process in Drongo: the server's own address, Clearinghouse, session user and time, compared in their own services
+IsDirectory	fsadm5	glue	C, UNIX or error test helper with no behaviour of its own
+Check_deb_out	fsadm5	glue	C, UNIX or error test helper with no behaviour of its own
+FreeVolumeInfoSequence	fsadm5	glue	marshalling, freeing or debug printing of a C structure
+PrintVolumeInfoSequence	fsadm5	glue	marshalling, freeing or debug printing of a C structure
+CheckForEmptyVolume	fsadm5,sds12:fsadmin5~	fixed	tests a_volume_name_is_checked_as_the_sds_administration_commands_check_it, a_volume_past_the_most_there_can_be_is_refused_as_that_not_as_a_name_taken, drawer_commands_look_only_at_open_and_online_volumes
+RebuildVolumeFidTable	fsadm5	differs	SDS keeps file IDs, attributes, the operation log and volume places in UNIX files; Drongo's are a sidecar per folder and fs/config.db
+RebuildFidTable	fsadm5	differs	SDS keeps file IDs, attributes, the operation log and volume places in UNIX files; Drongo's are a sidecar per folder and fs/config.db
+RecursiveFidUpdate	fsadm5	differs	SDS keeps file IDs, attributes, the operation log and volume places in UNIX files; Drongo's are a sidecar per folder and fs/config.db
+IsDeviceFull	fsadm5,sds12:fsadmin5~	differs	SDS keeps file IDs, attributes, the operation log and volume places in UNIX files; Drongo's are a sidecar per folder and fs/config.db
+SetXNSDefaultsFromEnv	fsadm5	glue	C, UNIX or error test helper with no behaviour of its own
+UnsetXNSDefaultsFromEnv	fsadm5	glue	C, UNIX or error test helper with no behaviour of its own
+CompactVolFidTable	fsadm5	differs	SDS keeps file IDs, attributes, the operation log and volume places in UNIX files; Drongo's are a sidecar per folder and fs/config.db
+CompactFidTable	fsadm5	differs	SDS keeps file IDs, attributes, the operation log and volume places in UNIX files; Drongo's are a sidecar per folder and fs/config.db
+GetTmpDbmPath	fsadm5	glue	C, UNIX or error test helper with no behaviour of its own
+OpenDbm	fsadm5	glue	C, UNIX or error test helper with no behaviour of its own
+ctrlcHandler	fsadm5	glue	C, UNIX or error test helper with no behaviour of its own
+fileExists	fsadm5	glue	C, UNIX or error test helper with no behaviour of its own
+CountEntries	fsadm5	differs	SDS keeps file IDs, attributes, the operation log and volume places in UNIX files; Drongo's are a sidecar per folder and fs/config.db
+GetDummyVolInfo	fsadm5	differs	SDS keeps file IDs, attributes, the operation log and volume places in UNIX files; Drongo's are a sidecar per folder and fs/config.db
+FSAddFileDrawer	fsadm5,sds12:fsadmin5~	match	same checks and attributes (List Volumes is laid out as Services 11.2's)
+FSChangeFileDrawer	fsadm5	fixed	tests an_access_list_is_changed_only_once_confirmed_and_a_deleted_users_entry_can_go, a_drawer_renamed_to_anothers_name_is_asked_again_and_nothing_changed_is_said, an_administrator_makes_renames_and_deletes_a_drawer_from_a_workstation_and_no_one_else_may
+FindAccess	fsadm5	fixed	tests an_access_list_is_changed_only_once_confirmed_and_a_deleted_users_entry_can_go, a_drawer_renamed_to_anothers_name_is_asked_again_and_nothing_changed_is_said, an_administrator_makes_renames_and_deletes_a_drawer_from_a_workstation_and_no_one_else_may
+ExtractNames	fsadm5	fixed	tests an_access_list_is_changed_only_once_confirmed_and_a_deleted_users_entry_can_go, a_drawer_renamed_to_anothers_name_is_asked_again_and_nothing_changed_is_said, an_administrator_makes_renames_and_deletes_a_drawer_from_a_workstation_and_no_one_else_may
+FindName	fsadm5	fixed	tests an_access_list_is_changed_only_once_confirmed_and_a_deleted_users_entry_can_go, a_drawer_renamed_to_anothers_name_is_asked_again_and_nothing_changed_is_said, an_administrator_makes_renames_and_deletes_a_drawer_from_a_workstation_and_no_one_else_may
+AddName	fsadm5	fixed	tests an_access_list_is_changed_only_once_confirmed_and_a_deleted_users_entry_can_go, a_drawer_renamed_to_anothers_name_is_asked_again_and_nothing_changed_is_said, an_administrator_makes_renames_and_deletes_a_drawer_from_a_workstation_and_no_one_else_may
+ClearChNameList	fsadm5	fixed	tests an_access_list_is_changed_only_once_confirmed_and_a_deleted_users_entry_can_go, a_drawer_renamed_to_anothers_name_is_asked_again_and_nothing_changed_is_said, an_administrator_makes_renames_and_deletes_a_drawer_from_a_workstation_and_no_one_else_may
+AddAccessEntry	fsadm5	fixed	tests an_access_list_is_changed_only_once_confirmed_and_a_deleted_users_entry_can_go, a_drawer_renamed_to_anothers_name_is_asked_again_and_nothing_changed_is_said, an_administrator_makes_renames_and_deletes_a_drawer_from_a_workstation_and_no_one_else_may
+FindAccessListName	fsadm5	fixed	tests an_access_list_is_changed_only_once_confirmed_and_a_deleted_users_entry_can_go, a_drawer_renamed_to_anothers_name_is_asked_again_and_nothing_changed_is_said, an_administrator_makes_renames_and_deletes_a_drawer_from_a_workstation_and_no_one_else_may
+SetAccess	fsadm5	fixed	tests an_access_list_is_changed_only_once_confirmed_and_a_deleted_users_entry_can_go, a_drawer_renamed_to_anothers_name_is_asked_again_and_nothing_changed_is_said, an_administrator_makes_renames_and_deletes_a_drawer_from_a_workstation_and_no_one_else_may
+FSDeleteFileDrawer	fsadm5,sds12:fsadmin5~	fixed	tests an_access_list_is_changed_only_once_confirmed_and_a_deleted_users_entry_can_go, a_drawer_renamed_to_anothers_name_is_asked_again_and_nothing_changed_is_said, an_administrator_makes_renames_and_deletes_a_drawer_from_a_workstation_and_no_one_else_may
+FSListFileDrawers	fsadm5	fixed	the page limit and the total are listed as SDS and the Services Maintenance Guide do; layout is the Guide's
+AssemblePermissionString	fsadm5,sds12:fsadmin5~	fixed	the page limit and the total are listed as SDS and the Services Maintenance Guide do; layout is the Guide's
+GetDrawerName	fsadm5,sds12:fsadmin5~	match	same checks and attributes (List Volumes is laid out as Services 11.2's)
+GetValidChsName	fsadm5	match	same checks and attributes (List Volumes is laid out as Services 11.2's)
+WildCardInName	fsadm5,sds12:fsadmin5~	match	same checks and attributes (List Volumes is laid out as Services 11.2's)
+CheckWildcardValidity	fsadm5	match	same checks and attributes (List Volumes is laid out as Services 11.2's)
+strcount	fsadm5	glue	C, UNIX or error test helper with no behaviour of its own
+IsCurrentLoggedInUser	fsadm5,sds12:fsadmin5~	match	in process in Drongo: the server's own address, Clearinghouse, session user and time, compared in their own services
+IsIllegalChar	fsadm5	fixed	tests a_volume_name_is_checked_as_the_sds_administration_commands_check_it, a_volume_past_the_most_there_can_be_is_refused_as_that_not_as_a_name_taken, drawer_commands_look_only_at_open_and_online_volumes
+FSShowActivity	fsadm5	fixed	tests offline_volume_lists_its_users_and_disconnects_them_only_when_told_to, taking_a_volume_offline_ends_its_sessions_and_refuses_a_logon
 DisplayActivity	fsadm5	glue	allocation, UNIX error tests and debug text
-FSStopService	fsadm5,sds12:fsadmin5~	todo	
-RenameDaemons	fsadm5,sds12:fsadmin5~	todo	
-FSChangeVolume	fsadm5	todo	
-FSCreateVolume	fsadm5	todo	
-FSDeleteVolume	fsadm5	todo	
-FSListVolumes	fsadm5	todo	
+FSStopService	fsadm5,sds12:fsadmin5~	differs	UNIX processes; Drongo's Stop Service follows Services 11.2 and ends the sessions
+RenameDaemons	fsadm5,sds12:fsadmin5~	differs	UNIX processes; Drongo's Stop Service follows Services 11.2 and ends the sessions
+FSChangeVolume	fsadm5	fixed	tests a_volume_name_is_checked_as_the_sds_administration_commands_check_it, a_volume_past_the_most_there_can_be_is_refused_as_that_not_as_a_name_taken, drawer_commands_look_only_at_open_and_online_volumes
+FSCreateVolume	fsadm5	fixed	tests a_volume_name_is_checked_as_the_sds_administration_commands_check_it, a_volume_past_the_most_there_can_be_is_refused_as_that_not_as_a_name_taken, drawer_commands_look_only_at_open_and_online_volumes
+FSDeleteVolume	fsadm5	fixed	tests a_volume_name_is_checked_as_the_sds_administration_commands_check_it, a_volume_past_the_most_there_can_be_is_refused_as_that_not_as_a_name_taken, drawer_commands_look_only_at_open_and_online_volumes
+FSListVolumes	fsadm5	match	same checks and attributes (List Volumes is laid out as Services 11.2's)
 DisplayVolumeInfo	fsadm5	glue	allocation, UNIX error tests and debug text
-FSOfflineVolume	fsadm5	todo	
-FSOnlineVolume	fsadm5	todo	
-CheckScavenge	fsadm5,sds12:fsadmin5~	todo	
-GetNewVolumeName	fsadm5	todo	
-GetVolumeName	fsadm5	todo	
-MakeChoiceList	fsadm5	todo	
-MakeSpaceString	fsadm5	todo	
-TranslateIndex	fsadm5	todo	
-IsAsciiStr	fsadm5	todo	
-PrintPercentDone	fsadm5	todo	
-FSListDesktops	fsadm5	todo	
+FSOfflineVolume	fsadm5	fixed	tests offline_volume_lists_its_users_and_disconnects_them_only_when_told_to, taking_a_volume_offline_ends_its_sessions_and_refuses_a_logon
+FSOnlineVolume	fsadm5	differs	a volume is registered at this address by itself as it comes online, with no question or second logon; a name of another kind of object is refused as SDS does (test a_renamed_volumes_old_clearinghouse_entry_goes_and_another_objects_name_is_no_volume)
+CheckScavenge	fsadm5,sds12:fsadmin5~	differs	SDS repairs its own UNIX attribute files; Drongo's scavenge follows Services 11.2 commands and texts
+GetNewVolumeName	fsadm5	fixed	tests a_volume_name_is_checked_as_the_sds_administration_commands_check_it, a_volume_past_the_most_there_can_be_is_refused_as_that_not_as_a_name_taken, drawer_commands_look_only_at_open_and_online_volumes
+GetVolumeName	fsadm5	fixed	tests a_volume_name_is_checked_as_the_sds_administration_commands_check_it, a_volume_past_the_most_there_can_be_is_refused_as_that_not_as_a_name_taken, drawer_commands_look_only_at_open_and_online_volumes
+MakeChoiceList	fsadm5	glue	C, UNIX or error test helper with no behaviour of its own
+MakeSpaceString	fsadm5	glue	C, UNIX or error test helper with no behaviour of its own
+TranslateIndex	fsadm5	glue	C, UNIX or error test helper with no behaviour of its own
+IsAsciiStr	fsadm5	fixed	tests a_volume_name_is_checked_as_the_sds_administration_commands_check_it, a_volume_past_the_most_there_can_be_is_refused_as_that_not_as_a_name_taken, drawer_commands_look_only_at_open_and_online_volumes
+PrintPercentDone	fsadm5	glue	C, UNIX or error test helper with no behaviour of its own
+FSListDesktops	fsadm5	fixed	tests a_desktop_pattern_asks_for_each_desktop_and_a_user_may_delete_only_their_own, a_volume_keeps_one_desktop_of_a_name_and_its_user_may_change_and_delete_it (default access list: SDS read and write, Drongo add and remove too)
 DisplayDesktopInfo	fsadm5	glue	allocation, UNIX error tests and debug text
-FSDeleteDesktop	fsadm5	todo	
-InitializeProfileData	fsadm5,sds12:fsadmin5~	todo	
-WriteProfile	fsadm5	todo	
-ReadProfile	fsadm5	todo	
-FSShowProfile	fsadm5,sds12:fsadmin5~	todo	
-FSChangeProfile	fsadm5	todo	
-FSScavengeVolume	fsadm5	todo	
-FSShowScavengerLog	fsadm5	todo	
-FSResetScavengerLog	fsadm5	todo	
-RaiseFsAdminError	fsadm5,sds12:fsadmin5~	todo	
-AttachContextArea	fsadm5,sds12:fsadmin5~	todo	
-StopService	fsadm5	todo	
-KillAllChildrenProcesses	fsadm5	todo	
-StopFileServerProcess	fsadm5	todo	
-DestroyContextArea	fsadm5	todo	
-ReportSessionInfos	fsadm5	todo	
-freeSessionInfoSequence	fsadm5	todo	
-PrintSessionInfoSequence	fsadm5	todo	
-CpySessionStruct	fsadm5	todo	
-printSessionInfoStruct	fsadm5	todo	
-StopServiceCmd	fsadm5	todo	
-RegStopServiceCmd	fsadm5	todo	
-EmStopServiceCmd	fsadm5	todo	
-ShowActivityCmd	fsadm5	todo	
-excmd_service	fsadm5	todo	
-PseudoMain	fsadm5	todo	
-ChangeAdministratorPrivileges	fsadm5	todo	
-getCurrentLoggedInUserName	fsadm5,sds12:fsadmin5~	todo	
-getCurrentLoggedInUserPasswd	fsadm5,sds12:fsadmin5~	todo	
-FsAdminSessionttyName	fsadm5	todo	
-OpenFilingSession	fsadm5	todo	
-CloseFilingSession	fsadm5	todo	
-GetCachedFilingSession	fsadm5	todo	
-SendContinue	fsadm5	todo	
-SetCachedFilingSession	fsadm5	todo	
-OpenCourierStream	fsadm5,sds12:fsadmin5~	todo	
-ListFileDrawers	fsadm5	todo	
-GetAttributeSequences	fsadm5	todo	
-AddFileDrawerInSequence	fsadm5	todo	
-CreateFileDrawer	fsadm5,sds12:fsadmin5~	todo	
-ChangeFileDrawer	fsadm5	todo	
-DeleteFile	fsadm5	todo	
-DeleteFileDrawer	fsadm5	todo	
-OpenRoot	fsadm5	todo	
+FSDeleteDesktop	fsadm5	fixed	tests a_desktop_pattern_asks_for_each_desktop_and_a_user_may_delete_only_their_own, a_volume_keeps_one_desktop_of_a_name_and_its_user_may_change_and_delete_it (default access list: SDS read and write, Drongo add and remove too)
+InitializeProfileData	fsadm5,sds12:fsadmin5~	differs	the profile holds only SDS debug settings
+WriteProfile	fsadm5	differs	the profile holds only SDS debug settings
+ReadProfile	fsadm5	differs	the profile holds only SDS debug settings
+FSShowProfile	fsadm5,sds12:fsadmin5~	differs	the profile holds only SDS debug settings
+FSChangeProfile	fsadm5	differs	the profile holds only SDS debug settings
+FSScavengeVolume	fsadm5	differs	SDS repairs its own UNIX attribute files; Drongo's scavenge follows Services 11.2 commands and texts
+FSShowScavengerLog	fsadm5	differs	SDS repairs its own UNIX attribute files; Drongo's scavenge follows Services 11.2 commands and texts
+FSResetScavengerLog	fsadm5	differs	SDS repairs its own UNIX attribute files; Drongo's scavenge follows Services 11.2 commands and texts
+RaiseFsAdminError	fsadm5,sds12:fsadmin5~	glue	C, UNIX or error test helper with no behaviour of its own
+AttachContextArea	fsadm5,sds12:fsadmin5~	glue	C, UNIX or error test helper with no behaviour of its own
+StopService	fsadm5	differs	UNIX processes; Drongo's Stop Service follows Services 11.2 and ends the sessions
+KillAllChildrenProcesses	fsadm5	differs	UNIX processes; Drongo's Stop Service follows Services 11.2 and ends the sessions
+StopFileServerProcess	fsadm5	differs	UNIX processes; Drongo's Stop Service follows Services 11.2 and ends the sessions
+DestroyContextArea	fsadm5	glue	C, UNIX or error test helper with no behaviour of its own
+ReportSessionInfos	fsadm5	fixed	tests offline_volume_lists_its_users_and_disconnects_them_only_when_told_to, taking_a_volume_offline_ends_its_sessions_and_refuses_a_logon
+freeSessionInfoSequence	fsadm5	glue	marshalling, freeing or debug printing of a C structure
+PrintSessionInfoSequence	fsadm5	glue	marshalling, freeing or debug printing of a C structure
+CpySessionStruct	fsadm5	glue	marshalling, freeing or debug printing of a C structure
+printSessionInfoStruct	fsadm5	glue	marshalling, freeing or debug printing of a C structure
+StopServiceCmd	fsadm5	differs	UNIX processes; Drongo's Stop Service follows Services 11.2 and ends the sessions
+RegStopServiceCmd	fsadm5	differs	UNIX processes; Drongo's Stop Service follows Services 11.2 and ends the sessions
+EmStopServiceCmd	fsadm5	differs	UNIX processes; Drongo's Stop Service follows Services 11.2 and ends the sessions
+ShowActivityCmd	fsadm5	fixed	tests offline_volume_lists_its_users_and_disconnects_them_only_when_told_to, taking_a_volume_offline_ends_its_sessions_and_refuses_a_logon
+excmd_service	fsadm5	glue	C, UNIX or error test helper with no behaviour of its own
+PseudoMain	fsadm5	glue	C, UNIX or error test helper with no behaviour of its own
+ChangeAdministratorPrivileges	fsadm5	match	in process in Drongo: the server's own address, Clearinghouse, session user and time, compared in their own services
+getCurrentLoggedInUserName	fsadm5,sds12:fsadmin5~	match	in process in Drongo: the server's own address, Clearinghouse, session user and time, compared in their own services
+getCurrentLoggedInUserPasswd	fsadm5,sds12:fsadmin5~	match	in process in Drongo: the server's own address, Clearinghouse, session user and time, compared in their own services
+FsAdminSessionttyName	fsadm5	glue	C, UNIX or error test helper with no behaviour of its own
+OpenFilingSession	fsadm5	differs	SDS's commands are Filing clients of its own server; Drongo's work on the volumes directly
+CloseFilingSession	fsadm5	differs	SDS's commands are Filing clients of its own server; Drongo's work on the volumes directly
+GetCachedFilingSession	fsadm5	differs	SDS's commands are Filing clients of its own server; Drongo's work on the volumes directly
+SendContinue	fsadm5	differs	SDS's commands are Filing clients of its own server; Drongo's work on the volumes directly
+SetCachedFilingSession	fsadm5	differs	SDS's commands are Filing clients of its own server; Drongo's work on the volumes directly
+OpenCourierStream	fsadm5,sds12:fsadmin5~	glue	C, UNIX or error test helper with no behaviour of its own
+ListFileDrawers	fsadm5	fixed	the page limit and the total are listed as SDS and the Services Maintenance Guide do; layout is the Guide's
+GetAttributeSequences	fsadm5	glue	marshalling, freeing or debug printing of a C structure
+AddFileDrawerInSequence	fsadm5	fixed	the page limit and the total are listed as SDS and the Services Maintenance Guide do; layout is the Guide's
+CreateFileDrawer	fsadm5,sds12:fsadmin5~	fixed	tests an_access_list_is_changed_only_once_confirmed_and_a_deleted_users_entry_can_go, a_drawer_renamed_to_anothers_name_is_asked_again_and_nothing_changed_is_said, an_administrator_makes_renames_and_deletes_a_drawer_from_a_workstation_and_no_one_else_may
+ChangeFileDrawer	fsadm5	fixed	tests an_access_list_is_changed_only_once_confirmed_and_a_deleted_users_entry_can_go, a_drawer_renamed_to_anothers_name_is_asked_again_and_nothing_changed_is_said, an_administrator_makes_renames_and_deletes_a_drawer_from_a_workstation_and_no_one_else_may
+DeleteFile	fsadm5	fixed	tests an_access_list_is_changed_only_once_confirmed_and_a_deleted_users_entry_can_go, a_drawer_renamed_to_anothers_name_is_asked_again_and_nothing_changed_is_said, an_administrator_makes_renames_and_deletes_a_drawer_from_a_workstation_and_no_one_else_may
+DeleteFileDrawer	fsadm5	fixed	tests an_access_list_is_changed_only_once_confirmed_and_a_deleted_users_entry_can_go, a_drawer_renamed_to_anothers_name_is_asked_again_and_nothing_changed_is_said, an_administrator_makes_renames_and_deletes_a_drawer_from_a_workstation_and_no_one_else_may
+OpenRoot	fsadm5	differs	SDS's commands are Filing clients of its own server; Drongo's work on the volumes directly
 OpenByFID	fsadm5	differs	a dbm table from file ID to path; Drongo keeps the ID with the file and searches for it (tree.rs file_id)
-CloseFileHandle	fsadm5	todo	
-ConvAccessListToInt	fsadm5	todo	
-ConvAccessListToExt	fsadm5	todo	
-NoAccess	fsadm5	todo	
-UpdateEntryFromAccess	fsadm5	todo	
-FreeFileDrawerInfoSequence	fsadm5	todo	
-FreeIntAccessList	fsadm5	todo	
-PrintIntAccessList	fsadm5	todo	
-PrintFileDrawerInfoSequence	fsadm5	todo	
-FS_internalize_SegmentOfAttributeSequence	fsadm5	todo	
-FS_internalize_StreamOfAttributeSequence	fsadm5	todo	
-NoSuchObject	fsadm5	todo	
-NoSuchProperty	fsadm5	todo	
-FileNotFound	fsadm5	todo	
-AccessRightsInsufficient	fsadm5	todo	
-AccessRightsIndeterminate	fsadm5	todo	
-FileInUse	fsadm5	todo	
-NetAccessError	fsadm5	todo	
-InterpretFilingError	fsadm5,sds12:fsadmin5~	todo	
-InterpretClearinghouseError	fsadm5	todo	
-InterpretAuthenticationError	fsadm5	todo	
-InterpretAnyError	fsadm5	todo	
-ListDesktops	fsadm5	todo	
-AddDesktopInSequence	fsadm5	todo	
-FreeDesktopInfoSequence	fsadm5	todo	
-PrintDesktopInfoSequence	fsadm5	todo	
-DeleteDesktop	fsadm5	todo	
-OpenDesktopDir	fsadm5	todo	
-LookupObjectAndCHAddress	fsadm5	todo	
-SelfRegister	fsadm5	todo	
-SelfRegister0	fsadm5	todo	
-make01YN	fsadm5	todo	
-makeYN01	fsadm5	todo	
-isYNdefault	fsadm5	todo	
-isValidChar	fsadm5,sds12:fsadmin5~	todo	
-DelChar	fsadm5,sds12:fsadmin5~	todo	
-MesMore	fsadm5	todo	
-MesParReq	fsadm5	todo	
-MesSiChar	fsadm5	todo	
-MesMustSp	fsadm5	todo	
-MesEntCom	fsadm5	todo	
-MesMinLen	fsadm5	todo	
-MesMaxLen	fsadm5	todo	
-MesDecRan	fsadm5	todo	
-MesInvCho	fsadm5	todo	
-MesOutRan	fsadm5	todo	
-MesStrLong	fsadm5	todo	
-nop	fsadm5	todo	
-ErrorInd	fsadm5	todo	
-reverse	fsadm5	todo	
-itoa	fsadm5	todo	
-getLength	fsadm5	todo	
-displayChoices	fsadm5,sds12:fsadmin5~	todo	
-MoreText	fsadm5	todo	
-TranslatePrompt	fsadm5	todo	
-examDefault	fsadm5	todo	
-removeBlanks	fsadm5	todo	
-isEmpty	fsadm5	todo	
-isNSNdefault	fsadm5	todo	
-is3PartName	fsadm5,sds12:fsadmin5~	todo	
-isDefFields	fsadm5	todo	
-mkStr	fsadm5,sds12:fsadmin5~	todo	
-isFullQual	fsadm5	todo	
-TIisprint	fsadm5	todo	
-GetChoice	fsadm5,sds12:fsadmin5~	todo	
-GetDecimal	fsadm5	todo	
-GetText	fsadm5	todo	
-GetYesNo	fsadm5,sds12:fsadmin5~	todo	
-ConvertTime	fsadm5	todo	
-ComputeGMTOffset	fsadm5	todo	
-XNSFormatTime	fsadm5	todo	
-CharTranslation_Iso_To_Xerox	fsadm5	todo	
-CharTranslation_Xerox_To_Iso	fsadm5	todo	
-XNSMatch	fsadm5	todo	
-Process_Aut2_ErrorCodes	fsadm5	todo	
-GetCHSAddress	fsadm5	todo	
-CreateClientStrongKey	fsadm5	todo	
-Retrieve_Chs_Data	fsadm5	todo	
-DeleteObject	fsadm5,sds12:fsadmin5~	todo	
-get_home_address	fsadm5	todo	
-set_home_address	fsadm5,sds12:fsadmin5~	todo	
-string_to_hexa	fsadm5	todo	
-GetHomeAddress	fsadm5	todo	
-LookupObject	fsadm5,sds12:fsadmin5~	todo	
-SetScavengerVolume	fsadm5	todo	
-PostTime	fsadm5	todo	
-GetScavengeStatus	fsadm5	todo	
-Scavenge	fsadm5	todo	
-DeleteAttrFiles	fsadm5	todo	
-DeleteExtraAttrFiles	fsadm5	todo	
-CheckAndDeleteAttrFiles	fsadm5	todo	
-AttrDirExists	fsadm5	todo	
-ResolveEntry	fsadm5,sds12:fsadmin5~	todo	
-RebuildPath	fsadm5	todo	
+CloseFileHandle	fsadm5	differs	SDS's commands are Filing clients of its own server; Drongo's work on the volumes directly
+ConvAccessListToInt	fsadm5	fixed	tests an_access_list_is_changed_only_once_confirmed_and_a_deleted_users_entry_can_go, a_drawer_renamed_to_anothers_name_is_asked_again_and_nothing_changed_is_said, an_administrator_makes_renames_and_deletes_a_drawer_from_a_workstation_and_no_one_else_may
+ConvAccessListToExt	fsadm5	fixed	tests an_access_list_is_changed_only_once_confirmed_and_a_deleted_users_entry_can_go, a_drawer_renamed_to_anothers_name_is_asked_again_and_nothing_changed_is_said, an_administrator_makes_renames_and_deletes_a_drawer_from_a_workstation_and_no_one_else_may
+NoAccess	fsadm5	fixed	tests an_access_list_is_changed_only_once_confirmed_and_a_deleted_users_entry_can_go, a_drawer_renamed_to_anothers_name_is_asked_again_and_nothing_changed_is_said, an_administrator_makes_renames_and_deletes_a_drawer_from_a_workstation_and_no_one_else_may
+UpdateEntryFromAccess	fsadm5	fixed	tests an_access_list_is_changed_only_once_confirmed_and_a_deleted_users_entry_can_go, a_drawer_renamed_to_anothers_name_is_asked_again_and_nothing_changed_is_said, an_administrator_makes_renames_and_deletes_a_drawer_from_a_workstation_and_no_one_else_may
+FreeFileDrawerInfoSequence	fsadm5	glue	marshalling, freeing or debug printing of a C structure
+FreeIntAccessList	fsadm5	glue	marshalling, freeing or debug printing of a C structure
+PrintIntAccessList	fsadm5	glue	marshalling, freeing or debug printing of a C structure
+PrintFileDrawerInfoSequence	fsadm5	glue	marshalling, freeing or debug printing of a C structure
+FS_internalize_SegmentOfAttributeSequence	fsadm5	glue	marshalling, freeing or debug printing of a C structure
+FS_internalize_StreamOfAttributeSequence	fsadm5	glue	marshalling, freeing or debug printing of a C structure
+NoSuchObject	fsadm5	glue	C, UNIX or error test helper with no behaviour of its own
+NoSuchProperty	fsadm5	glue	C, UNIX or error test helper with no behaviour of its own
+FileNotFound	fsadm5	glue	C, UNIX or error test helper with no behaviour of its own
+AccessRightsInsufficient	fsadm5	glue	C, UNIX or error test helper with no behaviour of its own
+AccessRightsIndeterminate	fsadm5	glue	C, UNIX or error test helper with no behaviour of its own
+FileInUse	fsadm5	glue	C, UNIX or error test helper with no behaviour of its own
+NetAccessError	fsadm5	glue	C, UNIX or error test helper with no behaviour of its own
+InterpretFilingError	fsadm5,sds12:fsadmin5~	differs	SDS turns the remote errors of its own Courier calls into text; Drongo's commands act in process and say each refusal themselves
+InterpretClearinghouseError	fsadm5	differs	SDS turns the remote errors of its own Courier calls into text; Drongo's commands act in process and say each refusal themselves
+InterpretAuthenticationError	fsadm5	differs	SDS turns the remote errors of its own Courier calls into text; Drongo's commands act in process and say each refusal themselves
+InterpretAnyError	fsadm5	differs	SDS turns the remote errors of its own Courier calls into text; Drongo's commands act in process and say each refusal themselves
+ListDesktops	fsadm5	fixed	tests a_desktop_pattern_asks_for_each_desktop_and_a_user_may_delete_only_their_own, a_volume_keeps_one_desktop_of_a_name_and_its_user_may_change_and_delete_it (default access list: SDS read and write, Drongo add and remove too)
+AddDesktopInSequence	fsadm5	fixed	tests a_desktop_pattern_asks_for_each_desktop_and_a_user_may_delete_only_their_own, a_volume_keeps_one_desktop_of_a_name_and_its_user_may_change_and_delete_it (default access list: SDS read and write, Drongo add and remove too)
+FreeDesktopInfoSequence	fsadm5	glue	marshalling, freeing or debug printing of a C structure
+PrintDesktopInfoSequence	fsadm5	glue	marshalling, freeing or debug printing of a C structure
+DeleteDesktop	fsadm5	fixed	tests a_desktop_pattern_asks_for_each_desktop_and_a_user_may_delete_only_their_own, a_volume_keeps_one_desktop_of_a_name_and_its_user_may_change_and_delete_it (default access list: SDS read and write, Drongo add and remove too)
+OpenDesktopDir	fsadm5	differs	SDS's commands are Filing clients of its own server; Drongo's work on the volumes directly
+LookupObjectAndCHAddress	fsadm5	match	a Clearinghouse 3 client: the calls it makes (addresses in property 4, authentication level 8, members 3, referral on WrongServer) are ones Drongo's Clearinghouse answers
+SelfRegister	fsadm5	differs	a volume is registered at this address by itself as it comes online, with no question or second logon; a name of another kind of object is refused as SDS does (test a_renamed_volumes_old_clearinghouse_entry_goes_and_another_objects_name_is_no_volume)
+SelfRegister0	fsadm5	differs	a volume is registered at this address by itself as it comes online, with no question or second logon; a name of another kind of object is refused as SDS does (test a_renamed_volumes_old_clearinghouse_entry_goes_and_another_objects_name_is_no_volume)
+make01YN	fsadm5	differs	the Executive's prompts follow Services 11.2 TextInput (src/exec/mod.rs), compared with that; SDS's is a UNIX terminal version of it
+makeYN01	fsadm5	differs	the Executive's prompts follow Services 11.2 TextInput (src/exec/mod.rs), compared with that; SDS's is a UNIX terminal version of it
+isYNdefault	fsadm5	differs	the Executive's prompts follow Services 11.2 TextInput (src/exec/mod.rs), compared with that; SDS's is a UNIX terminal version of it
+isValidChar	fsadm5,sds12:fsadmin5~	differs	the Executive's prompts follow Services 11.2 TextInput (src/exec/mod.rs), compared with that; SDS's is a UNIX terminal version of it
+DelChar	fsadm5,sds12:fsadmin5~	differs	the Executive's prompts follow Services 11.2 TextInput (src/exec/mod.rs), compared with that; SDS's is a UNIX terminal version of it
+MesMore	fsadm5	differs	the Executive's prompts follow Services 11.2 TextInput (src/exec/mod.rs), compared with that; SDS's is a UNIX terminal version of it
+MesParReq	fsadm5	differs	the Executive's prompts follow Services 11.2 TextInput (src/exec/mod.rs), compared with that; SDS's is a UNIX terminal version of it
+MesSiChar	fsadm5	differs	the Executive's prompts follow Services 11.2 TextInput (src/exec/mod.rs), compared with that; SDS's is a UNIX terminal version of it
+MesMustSp	fsadm5	differs	the Executive's prompts follow Services 11.2 TextInput (src/exec/mod.rs), compared with that; SDS's is a UNIX terminal version of it
+MesEntCom	fsadm5	differs	the Executive's prompts follow Services 11.2 TextInput (src/exec/mod.rs), compared with that; SDS's is a UNIX terminal version of it
+MesMinLen	fsadm5	differs	the Executive's prompts follow Services 11.2 TextInput (src/exec/mod.rs), compared with that; SDS's is a UNIX terminal version of it
+MesMaxLen	fsadm5	differs	the Executive's prompts follow Services 11.2 TextInput (src/exec/mod.rs), compared with that; SDS's is a UNIX terminal version of it
+MesDecRan	fsadm5	differs	the Executive's prompts follow Services 11.2 TextInput (src/exec/mod.rs), compared with that; SDS's is a UNIX terminal version of it
+MesInvCho	fsadm5	differs	the Executive's prompts follow Services 11.2 TextInput (src/exec/mod.rs), compared with that; SDS's is a UNIX terminal version of it
+MesOutRan	fsadm5	differs	the Executive's prompts follow Services 11.2 TextInput (src/exec/mod.rs), compared with that; SDS's is a UNIX terminal version of it
+MesStrLong	fsadm5	differs	the Executive's prompts follow Services 11.2 TextInput (src/exec/mod.rs), compared with that; SDS's is a UNIX terminal version of it
+nop	fsadm5	glue	C, UNIX or error test helper with no behaviour of its own
+ErrorInd	fsadm5	differs	the Executive's prompts follow Services 11.2 TextInput (src/exec/mod.rs), compared with that; SDS's is a UNIX terminal version of it
+reverse	fsadm5	glue	C, UNIX or error test helper with no behaviour of its own
+itoa	fsadm5	glue	C, UNIX or error test helper with no behaviour of its own
+getLength	fsadm5	glue	C, UNIX or error test helper with no behaviour of its own
+displayChoices	fsadm5,sds12:fsadmin5~	differs	the Executive's prompts follow Services 11.2 TextInput (src/exec/mod.rs), compared with that; SDS's is a UNIX terminal version of it
+MoreText	fsadm5	differs	the Executive's prompts follow Services 11.2 TextInput (src/exec/mod.rs), compared with that; SDS's is a UNIX terminal version of it
+TranslatePrompt	fsadm5	differs	the Executive's prompts follow Services 11.2 TextInput (src/exec/mod.rs), compared with that; SDS's is a UNIX terminal version of it
+examDefault	fsadm5	differs	the Executive's prompts follow Services 11.2 TextInput (src/exec/mod.rs), compared with that; SDS's is a UNIX terminal version of it
+removeBlanks	fsadm5	differs	the Executive's prompts follow Services 11.2 TextInput (src/exec/mod.rs), compared with that; SDS's is a UNIX terminal version of it
+isEmpty	fsadm5	differs	the Executive's prompts follow Services 11.2 TextInput (src/exec/mod.rs), compared with that; SDS's is a UNIX terminal version of it
+isNSNdefault	fsadm5	differs	the Executive's prompts follow Services 11.2 TextInput (src/exec/mod.rs), compared with that; SDS's is a UNIX terminal version of it
+is3PartName	fsadm5,sds12:fsadmin5~	differs	the Executive's prompts follow Services 11.2 TextInput (src/exec/mod.rs), compared with that; SDS's is a UNIX terminal version of it
+isDefFields	fsadm5	differs	the Executive's prompts follow Services 11.2 TextInput (src/exec/mod.rs), compared with that; SDS's is a UNIX terminal version of it
+mkStr	fsadm5,sds12:fsadmin5~	glue	C, UNIX or error test helper with no behaviour of its own
+isFullQual	fsadm5	differs	the Executive's prompts follow Services 11.2 TextInput (src/exec/mod.rs), compared with that; SDS's is a UNIX terminal version of it
+TIisprint	fsadm5	differs	the Executive's prompts follow Services 11.2 TextInput (src/exec/mod.rs), compared with that; SDS's is a UNIX terminal version of it
+GetChoice	fsadm5,sds12:fsadmin5~	differs	the Executive's prompts follow Services 11.2 TextInput (src/exec/mod.rs), compared with that; SDS's is a UNIX terminal version of it
+GetDecimal	fsadm5	differs	the Executive's prompts follow Services 11.2 TextInput (src/exec/mod.rs), compared with that; SDS's is a UNIX terminal version of it
+GetText	fsadm5	differs	the Executive's prompts follow Services 11.2 TextInput (src/exec/mod.rs), compared with that; SDS's is a UNIX terminal version of it
+GetYesNo	fsadm5,sds12:fsadmin5~	differs	the Executive's prompts follow Services 11.2 TextInput (src/exec/mod.rs), compared with that; SDS's is a UNIX terminal version of it
+ConvertTime	fsadm5	match	in process in Drongo: the server's own address, Clearinghouse, session user and time, compared in their own services
+ComputeGMTOffset	fsadm5	match	in process in Drongo: the server's own address, Clearinghouse, session user and time, compared in their own services
+XNSFormatTime	fsadm5	match	in process in Drongo: the server's own address, Clearinghouse, session user and time, compared in their own services
+CharTranslation_Iso_To_Xerox	fsadm5	differs	the Executive's prompts follow Services 11.2 TextInput (src/exec/mod.rs), compared with that; SDS's is a UNIX terminal version of it
+CharTranslation_Xerox_To_Iso	fsadm5	differs	the Executive's prompts follow Services 11.2 TextInput (src/exec/mod.rs), compared with that; SDS's is a UNIX terminal version of it
+XNSMatch	fsadm5	match	in process in Drongo: the server's own address, Clearinghouse, session user and time, compared in their own services
+Process_Aut2_ErrorCodes	fsadm5	differs	SDS turns the remote errors of its own Courier calls into text; Drongo's commands act in process and say each refusal themselves
+GetCHSAddress	fsadm5	match	in process in Drongo: the server's own address, Clearinghouse, session user and time, compared in their own services
+CreateClientStrongKey	fsadm5	differs	a volume is registered at this address by itself as it comes online, with no question or second logon; a name of another kind of object is refused as SDS does (test a_renamed_volumes_old_clearinghouse_entry_goes_and_another_objects_name_is_no_volume)
+Retrieve_Chs_Data	fsadm5	match	in process in Drongo: the server's own address, Clearinghouse, session user and time, compared in their own services
+DeleteObject	fsadm5,sds12:fsadmin5~	match	in process in Drongo: the server's own address, Clearinghouse, session user and time, compared in their own services
+get_home_address	fsadm5	match	in process in Drongo: the server's own address, Clearinghouse, session user and time, compared in their own services
+set_home_address	fsadm5,sds12:fsadmin5~	match	in process in Drongo: the server's own address, Clearinghouse, session user and time, compared in their own services
+string_to_hexa	fsadm5	glue	C, UNIX or error test helper with no behaviour of its own
+GetHomeAddress	fsadm5	match	in process in Drongo: the server's own address, Clearinghouse, session user and time, compared in their own services
+LookupObject	fsadm5,sds12:fsadmin5~	match	a Clearinghouse 3 client: the calls it makes (addresses in property 4, authentication level 8, members 3, referral on WrongServer) are ones Drongo's Clearinghouse answers
+SetScavengerVolume	fsadm5	differs	SDS repairs its own UNIX attribute files; Drongo's scavenge follows Services 11.2 commands and texts
+PostTime	fsadm5	glue	C, UNIX or error test helper with no behaviour of its own
+GetScavengeStatus	fsadm5	differs	SDS repairs its own UNIX attribute files; Drongo's scavenge follows Services 11.2 commands and texts
+Scavenge	fsadm5	differs	SDS repairs its own UNIX attribute files; Drongo's scavenge follows Services 11.2 commands and texts
+DeleteAttrFiles	fsadm5	differs	SDS repairs its own UNIX attribute files; Drongo's scavenge follows Services 11.2 commands and texts
+DeleteExtraAttrFiles	fsadm5	differs	SDS repairs its own UNIX attribute files; Drongo's scavenge follows Services 11.2 commands and texts
+CheckAndDeleteAttrFiles	fsadm5	differs	SDS repairs its own UNIX attribute files; Drongo's scavenge follows Services 11.2 commands and texts
+AttrDirExists	fsadm5	differs	SDS repairs its own UNIX attribute files; Drongo's scavenge follows Services 11.2 commands and texts
+ResolveEntry	fsadm5,sds12:fsadmin5~	differs	SDS repairs its own UNIX attribute files; Drongo's scavenge follows Services 11.2 commands and texts
+RebuildPath	fsadm5	differs	SDS repairs its own UNIX attribute files; Drongo's scavenge follows Services 11.2 commands and texts
 RebuildFID	fsadm5	differs	a dbm table from file ID to path; Drongo keeps the ID with the file and searches for it (tree.rs file_id)
-WriteResultToLog	fsadm5	todo	
-FileExists	fsadm5	todo	
-MoveFile	fsadm5	todo	
-RebuildSubTreeSize	fsadm5	todo	
-ScavCheckAttribute	fsadm5	todo	
-ParentPathName	fsadm5	todo	
-IsSymbolicLink	fsadm5	todo	
-ShowScavengerLog	fsadm5	todo	
-vcsc	fsadm5	todo	
-get_o_veri	fsadm5	todo	
-openmsgfile	fsadm5	todo	
-server_Filing5_Logon	sds12:p10.v5	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-server_Filing5_Logoff	sds12:p10.v5	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-server_Filing5_Continue	sds12:p10.v5	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-server_Filing5_Open	sds12:p10.v5	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-server_Filing5_Close	sds12:p10.v5	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-server_Filing5_Create	sds12:p10.v5	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-server_Filing5_Delete	sds12:p10.v5	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-server_Filing5_GetControls	sds12:p10.v5	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-server_Filing5_ChangeControls	sds12:p10.v5	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-server_Filing5_GetAttributes	sds12:p10.v5	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-server_Filing5_ChangeAttributes	sds12:p10.v5	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-server_Filing5_UnifyAccessLists	sds12:p10.v5	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-server_Filing5_Copy	sds12:p10.v5	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-server_Filing5_Move	sds12:p10.v5	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-server_Filing5_Store	sds12:p10.v5	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-server_Filing5_Retrieve	sds12:p10.v5	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-server_Filing5_Replace	sds12:p10.v5	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-server_Filing5_Serialize	sds12:p10.v5	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-server_Filing5_Deserialize	sds12:p10.v5	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-server_Filing5_RetrieveBytes	sds12:p10.v5	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-server_Filing5_ReplaceBytes	sds12:p10.v5	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-server_Filing5_Find	sds12:p10.v5	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-server_Filing5_List	sds12:p10.v5	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+WriteResultToLog	fsadm5	differs	SDS repairs its own UNIX attribute files; Drongo's scavenge follows Services 11.2 commands and texts
+FileExists	fsadm5	glue	C, UNIX or error test helper with no behaviour of its own
+MoveFile	fsadm5	glue	C, UNIX or error test helper with no behaviour of its own
+RebuildSubTreeSize	fsadm5	differs	SDS repairs its own UNIX attribute files; Drongo's scavenge follows Services 11.2 commands and texts
+ScavCheckAttribute	fsadm5	differs	SDS repairs its own UNIX attribute files; Drongo's scavenge follows Services 11.2 commands and texts
+ParentPathName	fsadm5	glue	C, UNIX or error test helper with no behaviour of its own
+IsSymbolicLink	fsadm5	glue	C, UNIX or error test helper with no behaviour of its own
+ShowScavengerLog	fsadm5	differs	SDS repairs its own UNIX attribute files; Drongo's scavenge follows Services 11.2 commands and texts
+vcsc	fsadm5	glue	C, UNIX or error test helper with no behaviour of its own
+get_o_veri	fsadm5	glue	C, UNIX or error test helper with no behaviour of its own
+openmsgfile	fsadm5	glue	C, UNIX or error test helper with no behaviour of its own
+server_Filing5_Logon	sds12:p10.v5	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+server_Filing5_Logoff	sds12:p10.v5	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+server_Filing5_Continue	sds12:p10.v5	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+server_Filing5_Open	sds12:p10.v5	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+server_Filing5_Close	sds12:p10.v5	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+server_Filing5_Create	sds12:p10.v5	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+server_Filing5_Delete	sds12:p10.v5	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+server_Filing5_GetControls	sds12:p10.v5	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+server_Filing5_ChangeControls	sds12:p10.v5	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+server_Filing5_GetAttributes	sds12:p10.v5	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+server_Filing5_ChangeAttributes	sds12:p10.v5	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+server_Filing5_UnifyAccessLists	sds12:p10.v5	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+server_Filing5_Copy	sds12:p10.v5	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+server_Filing5_Move	sds12:p10.v5	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+server_Filing5_Store	sds12:p10.v5	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+server_Filing5_Retrieve	sds12:p10.v5	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+server_Filing5_Replace	sds12:p10.v5	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+server_Filing5_Serialize	sds12:p10.v5	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+server_Filing5_Deserialize	sds12:p10.v5	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+server_Filing5_RetrieveBytes	sds12:p10.v5	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+server_Filing5_ReplaceBytes	sds12:p10.v5	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+server_Filing5_Find	sds12:p10.v5	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+server_Filing5_List	sds12:p10.v5	glue	generated Courier stub of the C runtime; the procedures themselves are compared
 main@sds12:p10.v5	sds12:p10.v5	todo	
 cour_bdt_finish@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
 cour_enter_service@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
@@ -3074,7 +3074,7 @@ cour_get_ret@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5~	todo	was n/a
 cour_handoff_fork@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
 cour_poll_service@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
 cour_timer@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-srv_read_msg	sds12:p10.v5,sds12:p10.v4	todo	
+srv_read_msg	sds12:p10.v5,sds12:p10.v4	glue	buffers, printing and prompts in C
 read_msg@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4	todo	
 clear_Sequence_of_Unspecified	sds12:p10.v5,sds12:p10.v4	glue	generated by the Courier compiler: frees or measures a value in memory
 externalize_Sequence_of_Unspecified	sds12:p10.v5,sds12:p10.v4	glue	Courier run-time: one basic value
@@ -3200,22 +3200,22 @@ BuildFilterTree@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4~	match	filters (filing::a
 GetFilterAttributeTypes@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4~	match	filters (filing::attributes::Filter, leaf, matches; tests in attributes.rs); filter none TRUE not copied
 EvaluateFilter@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4~	match	filters (filing::attributes::Filter, leaf, matches; tests in attributes.rs); filter none TRUE not copied
 GetFilterAttributes@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4	match	filters (filing::attributes::Filter, leaf, matches; tests in attributes.rs); filter none TRUE not copied
-set_key	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5~	todo	was n/a: DES and password hashing primitives; Drongo has its own in xns::authentication
-ecb_encrypt	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5~	todo	was n/a: DES and password hashing primitives; Drongo has its own in xns::authentication
-ecb_decrypt	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5~	todo	was n/a: DES and password hashing primitives; Drongo has its own in xns::authentication
-set_des_password	sds12:p10.v5,sds12:p10.v4~,sds12:fsadmin5~	todo	was n/a: DES and password hashing primitives; Drongo has its own in xns::authentication
-set_des_key_block	sds12:p10.v5,sds12:p10.v4	todo	was n/a: DES and password hashing primitives; Drongo has its own in xns::authentication
-get_des_key_block	sds12:p10.v5,sds12:p10.v4	todo	was n/a: DES and password hashing primitives; Drongo has its own in xns::authentication
-correct_key_parity	sds12:p10.v5,sds12:p10.v4	todo	was n/a: DES and password hashing primitives; Drongo has its own in xns::authentication
-affiche	sds12:p10.v5,sds12:p10.v4	todo	was n/a: debug and console printing
-encrypt_block	sds12:p10.v5,sds12:p10.v4	todo	was n/a: DES and password hashing primitives; Drongo has its own in xns::authentication
-decrypt_block	sds12:p10.v5,sds12:p10.v4	todo	was n/a: DES and password hashing primitives; Drongo has its own in xns::authentication
-ecb_decrypt_sequence	sds12:p10.v5,sds12:p10.v4	todo	was n/a: DES and password hashing primitives; Drongo has its own in xns::authentication
-ecb_encrypt_sequence	sds12:p10.v5,sds12:p10.v4	todo	was n/a: DES and password hashing primitives; Drongo has its own in xns::authentication
-xor_block	sds12:p10.v5,sds12:p10.v4	todo	was n/a: DES and password hashing primitives; Drongo has its own in xns::authentication
-cbcc_decrypt	sds12:p10.v5,sds12:p10.v4	todo	was n/a: DES and password hashing primitives; Drongo has its own in xns::authentication
-copy_block	sds12:p10.v5,sds12:p10.v4	todo	was n/a: DES and password hashing primitives; Drongo has its own in xns::authentication
-cbcc_encrypt	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5~	todo	was n/a: DES and password hashing primitives; Drongo has its own in xns::authentication
+set_key	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5~	match	the same password hash, key, DES and time arithmetic as Drongo's authentication and tree
+ecb_encrypt	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5~	match	the same password hash, key, DES and time arithmetic as Drongo's authentication and tree
+ecb_decrypt	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5~	match	the same password hash, key, DES and time arithmetic as Drongo's authentication and tree
+set_des_password	sds12:p10.v5,sds12:p10.v4~,sds12:fsadmin5~	match	the same password hash, key, DES and time arithmetic as Drongo's authentication and tree
+set_des_key_block	sds12:p10.v5,sds12:p10.v4	match	the same password hash, key, DES and time arithmetic as Drongo's authentication and tree
+get_des_key_block	sds12:p10.v5,sds12:p10.v4	match	the same password hash, key, DES and time arithmetic as Drongo's authentication and tree
+correct_key_parity	sds12:p10.v5,sds12:p10.v4	match	the same password hash, key, DES and time arithmetic as Drongo's authentication and tree
+affiche	sds12:p10.v5,sds12:p10.v4	glue	buffers, printing and prompts in C
+encrypt_block	sds12:p10.v5,sds12:p10.v4	match	the same password hash, key, DES and time arithmetic as Drongo's authentication and tree
+decrypt_block	sds12:p10.v5,sds12:p10.v4	match	the same password hash, key, DES and time arithmetic as Drongo's authentication and tree
+ecb_decrypt_sequence	sds12:p10.v5,sds12:p10.v4	match	the same password hash, key, DES and time arithmetic as Drongo's authentication and tree
+ecb_encrypt_sequence	sds12:p10.v5,sds12:p10.v4	match	the same password hash, key, DES and time arithmetic as Drongo's authentication and tree
+xor_block	sds12:p10.v5,sds12:p10.v4	match	the same password hash, key, DES and time arithmetic as Drongo's authentication and tree
+cbcc_decrypt	sds12:p10.v5,sds12:p10.v4	match	the same password hash, key, DES and time arithmetic as Drongo's authentication and tree
+copy_block	sds12:p10.v5,sds12:p10.v4	match	the same password hash, key, DES and time arithmetic as Drongo's authentication and tree
+cbcc_encrypt	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5~	match	the same password hash, key, DES and time arithmetic as Drongo's authentication and tree
 ProcessStrongAuth@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4	match	credentialsExpired, verifierExpired past-only, reply verifier
 ChekKeyParityBits@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4	todo	was n/a: DES and password hashing primitives; Drongo has its own in xns::authentication
 DummyLinkerFooler@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4	todo	was n/a: memory allocator and garbage collector
@@ -3224,9 +3224,9 @@ equal_fid@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4	glue	C library and string helpe
 interprete_controls@sds12:p10.v5	sds12:p10.v5	match	defaults lock none, timeout 20, all access; invalid lock or access type ControlValueError [illegal, type]
 hashpass@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4	todo	was n/a: DES and password hashing primitives; Drongo has its own in xns::authentication
 MakeSimpleCredsAndVerifier@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5~	todo	was n/a: Authentication client stubs; Drongo checks credentials in-process (xns::authentication)
-is_correct_login	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5~	todo	was n/a: not called or log plumbing
+is_correct_login	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5~	differs	a volume is registered at this address by itself as it comes online, with no question or second logon; a name of another kind of object is refused as SDS does (test a_renamed_volumes_old_clearinghouse_entry_goes_and_another_objects_name_is_no_volume)
 get_strong_verifier	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5~	match	strong verifier kept per session, never refused after Logon (test a_session_is_known_by_its_token_whatever_verifier_comes_with_it)
-MakeStrongCredsAndVerifier	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5~	todo	was n/a: Authentication client stubs; Drongo checks credentials in-process (xns::authentication)
+MakeStrongCredsAndVerifier	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5~	differs	a volume is registered at this address by itself as it comes online, with no question or second logon; a name of another kind of object is refused as SDS does (test a_renamed_volumes_old_clearinghouse_entry_goes_and_another_objects_name_is_no_volume)
 strong_key_does_not_exists@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5~	todo	was n/a: Authentication client stubs; Drongo checks credentials in-process (xns::authentication)
 get_auth_err_msg@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4~,sds12:fsadmin5~	todo	was n/a: Authentication client stubs; Drongo checks credentials in-process (xns::authentication)
 FS_ReplaceBytes@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4~	match	null and not-immediate source before the handle; write; Filing 4 end of file 0x1FFFFFFF
@@ -3321,16 +3321,16 @@ nd_get@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5~	todo
 str_to_bin@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5~	glue	C library and string helpers
 remote_address@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
 local_address_with_net@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-fs_bdt_read_init	sds12:p10.v5,sds12:p10.v4	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-fs_bdt_read_end	sds12:p10.v5,sds12:p10.v4	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-fs_cour_bdt_read	sds12:p10.v5,sds12:p10.v4	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-fs_bdt_read_fill_buffer	sds12:p10.v5,sds12:p10.v4	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+fs_bdt_read_init	sds12:p10.v5,sds12:p10.v4	glue	buffers, printing and prompts in C
+fs_bdt_read_end	sds12:p10.v5,sds12:p10.v4	glue	buffers, printing and prompts in C
+fs_cour_bdt_read	sds12:p10.v5,sds12:p10.v4	glue	buffers, printing and prompts in C
+fs_bdt_read_fill_buffer	sds12:p10.v5,sds12:p10.v4	glue	buffers, printing and prompts in C
 BDTread_String@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4	todo	
 BDTread_Sequence_of_Unspecified	sds12:p10.v5,sds12:p10.v4	glue	Courier run-time: one basic value
-fs_bdt_write_init	sds12:p10.v5,sds12:p10.v4	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-fs_bdt_write_end	sds12:p10.v5,sds12:p10.v4	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-fs_cour_bdt_write	sds12:p10.v5,sds12:p10.v4	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
-fs_bdt_write_flush_buffer	sds12:p10.v5,sds12:p10.v4	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+fs_bdt_write_init	sds12:p10.v5,sds12:p10.v4	glue	buffers, printing and prompts in C
+fs_bdt_write_end	sds12:p10.v5,sds12:p10.v4	glue	buffers, printing and prompts in C
+fs_cour_bdt_write	sds12:p10.v5,sds12:p10.v4	glue	buffers, printing and prompts in C
+fs_bdt_write_flush_buffer	sds12:p10.v5,sds12:p10.v4	glue	buffers, printing and prompts in C
 BDTwrite_String@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4	todo	
 BDTwrite_Sequence_of_Unspecified	sds12:p10.v5,sds12:p10.v4	glue	Courier run-time: one basic value
 GetNameVersion@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5~	match	Open by fileID, name and version, pathname (Service::identify, parse_pathname; test open_in_a_directory_needs_a_name_pathname_or_file_id_and_passes_over_other_attributes, a_file_id_opens_its_file_whatever_parent_id_comes_with_it)
@@ -3919,7 +3919,7 @@ Set_String_To_Lowercase@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5~	g
 Cache_Online_CHS_Addresses@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5~	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
 Is_Member@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5~	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
 Compare_Server_With_Service@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5~	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-Cache_Sink_Servers	sds12:p10.v5,sds12:p10.v4	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
+Cache_Sink_Servers	sds12:p10.v5,sds12:p10.v4	differs	keeps what a remote Clearinghouse answered; Drongo's File Service has the Clearinghouse in its own process
 Allocate_Server_Context@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5~	todo	
 Init_Servers@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5~	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
 Free_Server_CB@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5~	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
@@ -3931,14 +3931,14 @@ string_to_property@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5~	todo	w
 ASCIItoInteger@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5~	glue	C library and string helpers
 Compare_Upper_String@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4	glue	C library and string helpers
 Compare_Lower_String@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4	glue	C library and string helpers
-Cache_Sink_CHSMembers	sds12:p10.v5,sds12:p10.v4	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
+Cache_Sink_CHSMembers	sds12:p10.v5,sds12:p10.v4	differs	keeps what a remote Clearinghouse answered; Drongo's File Service has the Clearinghouse in its own process
 Cache_Sink_Orgs@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
 Cache_Sink_Doms@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
 Cache_Sink_Objects@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5~	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-Cache_Sink_Services	sds12:p10.v5,sds12:p10.v4	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
+Cache_Sink_Services	sds12:p10.v5,sds12:p10.v4	differs	keeps what a remote Clearinghouse answered; Drongo's File Service has the Clearinghouse in its own process
 Cache_Sink_Members@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-Cache_Search_Member	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5~	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-Cache_Get_Members	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5~	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
+Cache_Search_Member	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5~	differs	keeps what a remote Clearinghouse answered; Drongo's File Service has the Clearinghouse in its own process
+Cache_Get_Members	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5~	differs	keeps what a remote Clearinghouse answered; Drongo's File Service has the Clearinghouse in its own process
 Caching_Organizations@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5~	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
 Caching_Domains@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5~	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
 Caching_Members@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
@@ -3962,7 +3962,7 @@ DeleteMember@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4	todo	was n/a: Clearinghouse 
 CreateUserGroup@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5~	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
 Add_DBS_SecondaryProperty@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5~	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
 ChangeValue@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4	todo	was n/a: not called or log plumbing
-bdt_sink_chservers	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5~	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+bdt_sink_chservers	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5~	match	a Clearinghouse 3 client: the calls it makes (addresses in property 4, authentication level 8, members 3, referral on WrongServer) are ones Drongo's Clearinghouse answers
 ConnectToNextCHS@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5~	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
 Lookup_WellKnown_CHServers@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5~	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
 ConnectToNextCHServers@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5~	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
@@ -4050,18 +4050,18 @@ clear_Clearinghouse3_Item	sds12:p10.v5,sds12:p10.v4	glue	generated by the Courie
 externalize_Clearinghouse3_Item	sds12:p10.v5,sds12:p10.v4	match	the same layouts as version 2 with Authentication 3 credentials, which have version 2's form
 externalize_Clearinghouse3_T_r2_3_30	sds12:p10.v5,sds12:p10.v4	match	the same layouts as version 2 with Authentication 3 credentials, which have version 2's form
 externalize_Clearinghouse3_T_r2_3_31	sds12:p10.v5,sds12:p10.v4	match	the same layouts as version 2 with Authentication 3 credentials, which have version 2's form
-externalize_T_cn2_3_32	sds12:p10.v5,sds12:p10.v4	todo	
-externalize_T_cn2_3_33	sds12:p10.v5,sds12:p10.v4	todo	
-externalize_T_cn2_3_34	sds12:p10.v5,sds12:p10.v4	todo	
+externalize_T_cn2_3_32	sds12:p10.v5,sds12:p10.v4	glue	marshalling, freeing or debug printing of a C structure
+externalize_T_cn2_3_33	sds12:p10.v5,sds12:p10.v4	glue	marshalling, freeing or debug printing of a C structure
+externalize_T_cn2_3_34	sds12:p10.v5,sds12:p10.v4	glue	marshalling, freeing or debug printing of a C structure
 sizeof_T_cn2_3_35	sds12:p10.v5,sds12:p10.v4	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_T_cn2_3_35	sds12:p10.v5,sds12:p10.v4	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_T_cn2_3_35	sds12:p10.v5,sds12:p10.v4	todo	
+externalize_T_cn2_3_35	sds12:p10.v5,sds12:p10.v4	glue	marshalling, freeing or debug printing of a C structure
 sizeof_T_cn2_3_36	sds12:p10.v5,sds12:p10.v4	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_T_cn2_3_36	sds12:p10.v5,sds12:p10.v4	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_T_cn2_3_36	sds12:p10.v5,sds12:p10.v4	todo	
+externalize_T_cn2_3_36	sds12:p10.v5,sds12:p10.v4	glue	marshalling, freeing or debug printing of a C structure
 sizeof_T_cn2_3_37	sds12:p10.v5,sds12:p10.v4	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_T_cn2_3_37	sds12:p10.v5,sds12:p10.v4	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_T_cn2_3_37	sds12:p10.v5,sds12:p10.v4	todo	
+externalize_T_cn2_3_37	sds12:p10.v5,sds12:p10.v4	glue	marshalling, freeing or debug printing of a C structure
 internalize_Clearinghouse3_T_r2_3_13	sds12:p10.v5,sds12:p10.v4	match	the same layouts as version 2 with Authentication 3 credentials, which have version 2's form
 internalize_Clearinghouse3_T_c2_3_12	sds12:p10.v5,sds12:p10.v4	match	the same layouts as version 2 with Authentication 3 credentials, which have version 2's form
 internalize_Clearinghouse3_T_c2_3_14	sds12:p10.v5,sds12:p10.v4	match	the same layouts as version 2 with Authentication 3 credentials, which have version 2's form
@@ -4083,12 +4083,12 @@ internalize_Clearinghouse3_T_c2_3_29	sds12:p10.v5,sds12:p10.v4	match	the same la
 internalize_Clearinghouse3_Item	sds12:p10.v5,sds12:p10.v4	match	the same layouts as version 2 with Authentication 3 credentials, which have version 2's form
 internalize_Clearinghouse3_T_r2_3_30	sds12:p10.v5,sds12:p10.v4	match	the same layouts as version 2 with Authentication 3 credentials, which have version 2's form
 internalize_Clearinghouse3_T_r2_3_31	sds12:p10.v5,sds12:p10.v4	match	the same layouts as version 2 with Authentication 3 credentials, which have version 2's form
-internalize_T_cn2_3_32	sds12:p10.v5,sds12:p10.v4	todo	
-internalize_T_cn2_3_33	sds12:p10.v5,sds12:p10.v4	todo	
-internalize_T_cn2_3_34	sds12:p10.v5,sds12:p10.v4	todo	
-internalize_T_cn2_3_35	sds12:p10.v5,sds12:p10.v4	todo	
-internalize_T_cn2_3_36	sds12:p10.v5,sds12:p10.v4	todo	
-internalize_T_cn2_3_37	sds12:p10.v5,sds12:p10.v4	todo	
+internalize_T_cn2_3_32	sds12:p10.v5,sds12:p10.v4	glue	marshalling, freeing or debug printing of a C structure
+internalize_T_cn2_3_33	sds12:p10.v5,sds12:p10.v4	glue	marshalling, freeing or debug printing of a C structure
+internalize_T_cn2_3_34	sds12:p10.v5,sds12:p10.v4	glue	marshalling, freeing or debug printing of a C structure
+internalize_T_cn2_3_35	sds12:p10.v5,sds12:p10.v4	glue	marshalling, freeing or debug printing of a C structure
+internalize_T_cn2_3_36	sds12:p10.v5,sds12:p10.v4	glue	marshalling, freeing or debug printing of a C structure
+internalize_T_cn2_3_37	sds12:p10.v5,sds12:p10.v4	glue	marshalling, freeing or debug printing of a C structure
 Clearinghouse3_CreateObject@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
 Clearinghouse3_DeleteObject@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
 Clearinghouse3_LookupObject@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
@@ -4113,42 +4113,42 @@ Clearinghouse3_DeleteSelf@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4	todo	was n/a: C
 Clearinghouse3_IsMember@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
 Clearinghouse3_RetrieveAddresses@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
 Clearinghouse3_ListDomainServed	sds12:p10.v5,sds12:p10.v4	match	client calls; the arguments they send are those Drongo's servers and client (src/xns/client) take
-Auth_CredCheck	sds12:p10.v5,sds12:p10.v4	todo	was n/a: Authentication client stubs; Drongo checks credentials in-process (xns::authentication)
-CH_ExpandName	sds12:p10.v5,sds12:p10.v4	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
+Auth_CredCheck	sds12:p10.v5,sds12:p10.v4	differs	a volume is registered at this address by itself as it comes online, with no question or second logon; a name of another kind of object is refused as SDS does (test a_renamed_volumes_old_clearinghouse_entry_goes_and_another_objects_name_is_no_volume)
+CH_ExpandName	sds12:p10.v5,sds12:p10.v4	match	in process in Drongo: the server's own address, Clearinghouse, session user and time, compared in their own services
 CH_StringToName@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4	todo	was n/a: Clearinghouse client and its caches; Drongo asks its own Clearinghouse in-process
-raise	sds12:p10.v5,sds12:p10.v4	todo	was n/a: Courier runtime, bulk data plumbing and dispatch (Drongo: xns::courier)
+raise	sds12:p10.v5,sds12:p10.v4	glue	buffers, printing and prompts in C
 sizeof_Authentication3_ThreePartName	sds12:p10.v5,sds12:p10.v4	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_Authentication3_ThreePartName	sds12:p10.v5,sds12:p10.v4	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Authentication3_ThreePartName	sds12:p10.v5,sds12:p10.v4	todo	
+externalize_Authentication3_ThreePartName	sds12:p10.v5,sds12:p10.v4	glue	marshalling, freeing or debug printing of a C structure
 externalize_Authentication3_Key@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4	todo	
 externalize_Authentication3_Block@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4	todo	
 clear_Authentication3_T_r14_3_1	sds12:p10.v5,sds12:p10.v4	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Authentication3_T_r14_3_1	sds12:p10.v5,sds12:p10.v4	todo	
+externalize_Authentication3_T_r14_3_1	sds12:p10.v5,sds12:p10.v4	glue	marshalling, freeing or debug printing of a C structure
 sizeof_Authentication3_CredentialsPackage@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4	glue	generated by the Courier compiler: frees or measures a value in memory
 sizeof_Authentication3_StrongCredentials@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4	glue	generated by the Courier compiler: frees or measures a value in memory
 clear_Authentication3_Verifier	sds12:p10.v5,sds12:p10.v4	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Authentication3_Verifier	sds12:p10.v5,sds12:p10.v4	todo	
+externalize_Authentication3_Verifier	sds12:p10.v5,sds12:p10.v4	glue	marshalling, freeing or debug printing of a C structure
 externalize_Authentication3_StrongVerifier@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4	todo	
 clear_Authentication3_Proxy	sds12:p10.v5,sds12:p10.v4	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Authentication3_Proxy	sds12:p10.v5,sds12:p10.v4	todo	
+externalize_Authentication3_Proxy	sds12:p10.v5,sds12:p10.v4	glue	marshalling, freeing or debug printing of a C structure
 sizeof_Authentication3_StrongProxy@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_T_cn14_3_2	sds12:p10.v5,sds12:p10.v4	todo	
-externalize_T_cn14_3_3	sds12:p10.v5,sds12:p10.v4	todo	
+externalize_T_cn14_3_2	sds12:p10.v5,sds12:p10.v4	glue	marshalling, freeing or debug printing of a C structure
+externalize_T_cn14_3_3	sds12:p10.v5,sds12:p10.v4	glue	marshalling, freeing or debug printing of a C structure
 clear_Authentication3_T_r14_3_5	sds12:p10.v5,sds12:p10.v4	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Authentication3_T_r14_3_5	sds12:p10.v5,sds12:p10.v4	todo	
+externalize_Authentication3_T_r14_3_5	sds12:p10.v5,sds12:p10.v4	glue	marshalling, freeing or debug printing of a C structure
 clear_Authentication3_T_r14_3_7	sds12:p10.v5,sds12:p10.v4	glue	generated by the Courier compiler: frees or measures a value in memory
-externalize_Authentication3_T_r14_3_7	sds12:p10.v5,sds12:p10.v4	todo	
-internalize_Authentication3_ThreePartName	sds12:p10.v5,sds12:p10.v4	todo	
+externalize_Authentication3_T_r14_3_7	sds12:p10.v5,sds12:p10.v4	glue	marshalling, freeing or debug printing of a C structure
+internalize_Authentication3_ThreePartName	sds12:p10.v5,sds12:p10.v4	glue	marshalling, freeing or debug printing of a C structure
 internalize_Authentication3_Key@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4	todo	
 internalize_Authentication3_Block@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4	todo	
-internalize_Authentication3_T_r14_3_1	sds12:p10.v5,sds12:p10.v4	todo	
-internalize_Authentication3_Verifier	sds12:p10.v5,sds12:p10.v4	todo	
+internalize_Authentication3_T_r14_3_1	sds12:p10.v5,sds12:p10.v4	glue	marshalling, freeing or debug printing of a C structure
+internalize_Authentication3_Verifier	sds12:p10.v5,sds12:p10.v4	glue	marshalling, freeing or debug printing of a C structure
 internalize_Authentication3_StrongVerifier@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4	todo	
-internalize_Authentication3_Proxy	sds12:p10.v5,sds12:p10.v4	todo	
-internalize_T_cn14_3_2	sds12:p10.v5,sds12:p10.v4	todo	
-internalize_T_cn14_3_3	sds12:p10.v5,sds12:p10.v4	todo	
-internalize_Authentication3_T_r14_3_5	sds12:p10.v5,sds12:p10.v4	todo	
-internalize_Authentication3_T_r14_3_7	sds12:p10.v5,sds12:p10.v4	todo	
+internalize_Authentication3_Proxy	sds12:p10.v5,sds12:p10.v4	glue	marshalling, freeing or debug printing of a C structure
+internalize_T_cn14_3_2	sds12:p10.v5,sds12:p10.v4	glue	marshalling, freeing or debug printing of a C structure
+internalize_T_cn14_3_3	sds12:p10.v5,sds12:p10.v4	glue	marshalling, freeing or debug printing of a C structure
+internalize_Authentication3_T_r14_3_5	sds12:p10.v5,sds12:p10.v4	glue	marshalling, freeing or debug printing of a C structure
+internalize_Authentication3_T_r14_3_7	sds12:p10.v5,sds12:p10.v4	glue	marshalling, freeing or debug printing of a C structure
 init_size_map	sds12:p10.v5,sds12:p10.v4	glue	the garbage collector of the C run-time
 gc_malloc_atomic	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5~	glue	garbage collector
 gc_malloc	sds12:p10.v5,sds12:p10.v4,sds12:fsadmin5~	glue	garbage collector
@@ -4199,7 +4199,7 @@ l_reconnect@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4	differs	FlexLM license manage
 more_fd@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4	todo	
 init_feat@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4	todo	
 l_connect@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4	differs	FlexLM license manager: licensing is out of scope (owner)
-get_port	sds12:p10.v5,sds12:p10.v4	todo	
+get_port	sds12:p10.v5,sds12:p10.v4	glue	buffers, printing and prompts in C
 l_crypt@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4	differs	FlexLM license manager: licensing is out of scope (owner)
 l_string_key@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4	differs	FlexLM license manager: licensing is out of scope (owner)
 shuffle@sds12:p10.v5	sds12:p10.v5,sds12:p10.v4	todo	
@@ -4247,53 +4247,53 @@ iscntrl	sds12:p10.v5,sds12:p10.v4	glue	C library and string helpers
 isascii	sds12:p10.v5,sds12:p10.v4	glue	C library and string helpers
 toascii	sds12:p10.v5	glue	C library and string helpers
 etext	sds12:p10.v5,sds12:p10.v4~	glue	the garbage collector of the C run-time
-server_Filing4_Logon	sds12:p10.v4	todo	was n/a: Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
-server_Filing4_Logoff	sds12:p10.v4	todo	was n/a: Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
-server_Filing4_Continue	sds12:p10.v4	todo	was n/a: Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
-server_Filing4_Open	sds12:p10.v4	todo	was n/a: Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
-server_Filing4_Close	sds12:p10.v4	todo	was n/a: Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
-server_Filing4_Create	sds12:p10.v4	todo	was n/a: Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
-server_Filing4_Delete	sds12:p10.v4	todo	was n/a: Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
-server_Filing4_GetControls	sds12:p10.v4	todo	was n/a: Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
-server_Filing4_ChangeControls	sds12:p10.v4	todo	was n/a: Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
-server_Filing4_GetAttributes	sds12:p10.v4	todo	was n/a: Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
-server_Filing4_ChangeAttributes	sds12:p10.v4	todo	was n/a: Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
-server_Filing4_UnifyAccessLists	sds12:p10.v4	todo	was n/a: Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
-server_Filing4_Copy	sds12:p10.v4	todo	was n/a: Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
-server_Filing4_Move	sds12:p10.v4	todo	was n/a: Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
-server_Filing4_Store	sds12:p10.v4	todo	was n/a: Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
-server_Filing4_Retrieve	sds12:p10.v4	todo	was n/a: Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
-server_Filing4_Replace	sds12:p10.v4	todo	was n/a: Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
-server_Filing4_Serialize	sds12:p10.v4	todo	was n/a: Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
-server_Filing4_Deserialize	sds12:p10.v4	todo	was n/a: Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
-server_Filing4_RetrieveBytes	sds12:p10.v4	todo	was n/a: Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
-server_Filing4_ReplaceBytes	sds12:p10.v4	todo	was n/a: Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
-server_Filing4_Find	sds12:p10.v4	todo	was n/a: Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
-server_Filing4_List	sds12:p10.v4	todo	was n/a: Courier server stubs and dispatch (Drongo: xns::courier, filing::serve)
+server_Filing4_Logon	sds12:p10.v4	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+server_Filing4_Logoff	sds12:p10.v4	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+server_Filing4_Continue	sds12:p10.v4	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+server_Filing4_Open	sds12:p10.v4	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+server_Filing4_Close	sds12:p10.v4	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+server_Filing4_Create	sds12:p10.v4	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+server_Filing4_Delete	sds12:p10.v4	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+server_Filing4_GetControls	sds12:p10.v4	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+server_Filing4_ChangeControls	sds12:p10.v4	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+server_Filing4_GetAttributes	sds12:p10.v4	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+server_Filing4_ChangeAttributes	sds12:p10.v4	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+server_Filing4_UnifyAccessLists	sds12:p10.v4	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+server_Filing4_Copy	sds12:p10.v4	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+server_Filing4_Move	sds12:p10.v4	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+server_Filing4_Store	sds12:p10.v4	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+server_Filing4_Retrieve	sds12:p10.v4	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+server_Filing4_Replace	sds12:p10.v4	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+server_Filing4_Serialize	sds12:p10.v4	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+server_Filing4_Deserialize	sds12:p10.v4	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+server_Filing4_RetrieveBytes	sds12:p10.v4	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+server_Filing4_ReplaceBytes	sds12:p10.v4	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+server_Filing4_Find	sds12:p10.v4	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+server_Filing4_List	sds12:p10.v4	glue	generated Courier stub of the C runtime; the procedures themselves are compared
 main@sds12:p10.v4	sds12:p10.v4	todo	
-Filing4_Logon	sds12:p10.v4	todo	was n/a: Filing client stubs linked in, not called by the server
-Filing4_Logoff	sds12:p10.v4	todo	was n/a: Filing client stubs linked in, not called by the server
-Filing4_Continue	sds12:p10.v4	todo	was n/a: Filing client stubs linked in, not called by the server
-Filing4_Open	sds12:p10.v4	todo	was n/a: Filing client stubs linked in, not called by the server
-Filing4_Close	sds12:p10.v4	todo	was n/a: Filing client stubs linked in, not called by the server
-Filing4_Create	sds12:p10.v4	todo	was n/a: Filing client stubs linked in, not called by the server
-Filing4_Delete	sds12:p10.v4	todo	was n/a: Filing client stubs linked in, not called by the server
-Filing4_GetControls	sds12:p10.v4	todo	was n/a: Filing client stubs linked in, not called by the server
-Filing4_ChangeControls	sds12:p10.v4	todo	was n/a: Filing client stubs linked in, not called by the server
-Filing4_GetAttributes	sds12:p10.v4	todo	was n/a: Filing client stubs linked in, not called by the server
-Filing4_ChangeAttributes	sds12:p10.v4	todo	was n/a: Filing client stubs linked in, not called by the server
-Filing4_UnifyAccessLists	sds12:p10.v4	todo	was n/a: Filing client stubs linked in, not called by the server
-Filing4_Copy	sds12:p10.v4	todo	was n/a: Filing client stubs linked in, not called by the server
-Filing4_Move	sds12:p10.v4	todo	was n/a: Filing client stubs linked in, not called by the server
-Filing4_Store	sds12:p10.v4	todo	was n/a: Filing client stubs linked in, not called by the server
-Filing4_Retrieve	sds12:p10.v4	todo	was n/a: Filing client stubs linked in, not called by the server
-Filing4_Replace	sds12:p10.v4	todo	was n/a: Filing client stubs linked in, not called by the server
-Filing4_Serialize	sds12:p10.v4	todo	was n/a: Filing client stubs linked in, not called by the server
-Filing4_Deserialize	sds12:p10.v4	todo	was n/a: Filing client stubs linked in, not called by the server
-Filing4_RetrieveBytes	sds12:p10.v4	todo	was n/a: Filing client stubs linked in, not called by the server
-Filing4_ReplaceBytes	sds12:p10.v4	todo	was n/a: Filing client stubs linked in, not called by the server
-Filing4_Find	sds12:p10.v4	todo	was n/a: Filing client stubs linked in, not called by the server
-Filing4_List	sds12:p10.v4	todo	was n/a: Filing client stubs linked in, not called by the server
+Filing4_Logon	sds12:p10.v4	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+Filing4_Logoff	sds12:p10.v4	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+Filing4_Continue	sds12:p10.v4	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+Filing4_Open	sds12:p10.v4	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+Filing4_Close	sds12:p10.v4	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+Filing4_Create	sds12:p10.v4	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+Filing4_Delete	sds12:p10.v4	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+Filing4_GetControls	sds12:p10.v4	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+Filing4_ChangeControls	sds12:p10.v4	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+Filing4_GetAttributes	sds12:p10.v4	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+Filing4_ChangeAttributes	sds12:p10.v4	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+Filing4_UnifyAccessLists	sds12:p10.v4	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+Filing4_Copy	sds12:p10.v4	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+Filing4_Move	sds12:p10.v4	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+Filing4_Store	sds12:p10.v4	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+Filing4_Retrieve	sds12:p10.v4	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+Filing4_Replace	sds12:p10.v4	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+Filing4_Serialize	sds12:p10.v4	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+Filing4_Deserialize	sds12:p10.v4	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+Filing4_RetrieveBytes	sds12:p10.v4	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+Filing4_ReplaceBytes	sds12:p10.v4	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+Filing4_Find	sds12:p10.v4	glue	generated Courier stub of the C runtime; the procedures themselves are compared
+Filing4_List	sds12:p10.v4	glue	generated Courier stub of the C runtime; the procedures themselves are compared
 GetExtAttribute@sds12:p10.v4	sds12:p10.v4	todo	was n/a: host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)
 GetAllExtAttributes@sds12:p10.v4	sds12:p10.v4	todo	was n/a: host storage of files and attributes (SDS attribute files, file-ID table, UNIX names and modes); Drongo keeps files on the host with .xns-attributes (filing::tree)
 FS_GetControls@sds12:p10.v4	sds12:p10.v4	match	access control = caller's rights

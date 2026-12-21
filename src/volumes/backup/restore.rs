@@ -1,7 +1,7 @@
 //! Putting files back from backups: each file into its file drawer and
 //! folder, made again if they are gone, with its Filing attributes.
 
-use super::super::Volumes;
+use super::super::{Added, Volumes};
 use super::store::{self, each, Entry, Manifest, Next, Place};
 use super::{Progress, Stopped};
 use crate::store::Share;
@@ -180,7 +180,7 @@ impl<'a> Restore<'a> {
     /// A tree of the one directory `parent`, for its children's names.
     fn tree(&self, dir: &[String], parent: &Path) -> (Tree, Node) {
         let share = Share { server: self.volume.to_string(), volume: dir.join("/"), dir: parent.to_path_buf() };
-        (Tree { volumes: vec![self.volume.to_string()], policy: vec![None], shares: vec![share], clock_offset: 0 }, Node::In { share: 0, rel: PathBuf::new() })
+        (Tree::of(share), Node::In { share: 0, rel: PathBuf::new() })
     }
 
     /// The drawer whose folder in a backup is `folder`, by name.
@@ -210,7 +210,7 @@ impl<'a> Restore<'a> {
             let name = self.drawer_name(m, last);
             if self.volumes.drawer(self.volume, &name)?.is_none() {
                 let was = m.and_then(|m| m.drawer(last));
-                if !self.volumes.add_drawer(self.volume, &name, was.map_or("", |d| d.owner.as_str()), was.map_or(0, |d| d.page_limit))? {
+                if self.volumes.add_drawer(self.volume, &name, was.map_or("", |d| d.owner.as_str()), was.map_or(0, |d| d.page_limit))? != Added::Yes {
                     return Err(Stopped::Failed(format!("file drawer {name} cannot be added")));
                 }
                 for (member, rights) in was.into_iter().flat_map(|d| &d.access) {

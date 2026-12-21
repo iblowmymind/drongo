@@ -128,12 +128,12 @@ fn tree(me: &Service, n: &Node, out: &mut dyn Write, depth: usize, session: Opti
     if let Some(s) = session {
         me.implicit(&[Some(n)], s, false)?;
     }
-    let is_dir = me.tree.is_dir(n);
+    let is_dir = me.tree().is_dir(n);
     let mut kinds = version.kept().to_vec();
     if is_dir {
         kinds.extend(KEPT_DIR);
     }
-    kinds.extend(me.tree.meta(n).extra.keys().copied().filter(|k| !interpreted(*k) && !DROPPED.contains(k)));
+    kinds.extend(me.tree().meta(n).extra.keys().copied().filter(|k| !interpreted(*k) && !DROPPED.contains(k)));
     let attrs: Vec<Attribute> = me.present(n, &kinds).into_iter().map(|a| carried(a, version)).collect();
     let attrs: Vec<Attribute> = match version {
         Version::Two => attrs.into_iter().map(to_v4).collect(),
@@ -144,7 +144,7 @@ fn tree(me: &Service, n: &Node, out: &mut dyn Write, depth: usize, session: Opti
     out.write_all(&w.done())?;
     // A directory sends its content file's, or nothing when it has none
     // (SDS serialize_file: `.XNSDirContent`, else put_null_contents).
-    let len = if is_dir && !me.tree.data_path(n).is_some_and(|p| p.exists()) {
+    let len = if is_dir && !me.tree().data_path(n).is_some_and(|p| p.exists()) {
         write_empty_stream(out)?;
         0
     } else {
@@ -157,7 +157,7 @@ fn tree(me: &Service, n: &Node, out: &mut dyn Write, depth: usize, session: Opti
         me.mark_read(n, s);
     }
     out.write_all(&u16::from(len % 2 == 0).to_be_bytes())?;
-    let kids: Vec<Node> = if is_dir { me.tree.children(n).iter().filter_map(|c| me.tree.child_node(n, &c.host)).collect() } else { Vec::new() };
+    let kids: Vec<Node> = if is_dir { me.tree().children(n).iter().filter_map(|c| me.tree().child_node(n, &c.host)).collect() } else { Vec::new() };
     out.write_all(&(kids.len().min(0xffff) as u16).to_be_bytes())?;
     for k in kids.iter().take(0xffff) {
         tree(me, k, out, depth + 1, session, version)?;
@@ -354,7 +354,7 @@ fn make(me: &Service, dir: &Node, i: &mut In, over: &[Attribute], session: u32, 
         }
     }
     // The content goes to a spool in the directory it lands in.
-    let host = me.tree.path(dir).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient))?;
+    let host = me.tree().path(dir).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient))?;
     let mut spool = Spool::create(&host)?;
     let held = i.content(&mut |b| Ok(spool.write(b)?))?;
     let significant = i.word().map_err(bad)? != 0;
@@ -364,11 +364,11 @@ fn make(me: &Service, dir: &Node, i: &mut In, over: &[Attribute], session: u32, 
     let node = me.create(dir, &attrs, session, None)?;
     // A directory's content goes to its content file (SDS
     // deserialize_directory: `.XNSDirContent`).
-    if !me.tree.is_dir(&node) || !spool.is_empty() {
-        spool.keep(&me.tree.data_path(&node).ok_or(Fail::Access(AccessProblem::FileNotFound))?)?;
+    if !me.tree().is_dir(&node) || !spool.is_empty() {
+        spool.keep(&me.tree().data_path(&node).ok_or(Fail::Access(AccessProblem::FileNotFound))?)?;
     }
     let n = i.word().map_err(bad)?;
-    let is_dir = me.tree.is_dir(&node);
+    let is_dir = me.tree().is_dir(&node);
     for k in 0..n {
         if is_dir {
             make(me, &node, i, &[], session, depth + 1, form, Some(k))?;

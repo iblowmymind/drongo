@@ -933,6 +933,19 @@ impl Database {
         Ok((is, f.name))
     }
 
+    /// The rights an access list's `entries` give `who`: those of the
+    /// entries naming them, then of the groups they are in (SDS 14
+    /// p10.v5 CheckAccessListNames, CheckAccessListGroups).
+    pub fn granted(&self, entries: &[(Name, u8)], who: &Name) -> u8 {
+        let all = entries.iter().fold(0, |h, (_, r)| h | r);
+        let named = entries.iter().filter(|(m, _)| covers(m, who)).fold(0, |h, (_, r)| h | r);
+        if named == all {
+            return named;
+        }
+        let member = |m: &Name| !m.object.contains('*') && self.is_member(m, property::MEMBERS, property::MEMBERS, who).is_ok_and(|(y, _)| y);
+        entries.iter().filter(|(m, _)| member(m)).fold(named, |h, (_, r)| h | r)
+    }
+
     /// SDS 14 GVDS `CHIsMemberClosureImpl`: breadth first, each member
     /// matched as a pattern (`ProcessChild`), then each member with no
     /// wildcard in any part (`ThereAreWildcardsIn`) looked into once

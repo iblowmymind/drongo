@@ -110,6 +110,13 @@ impl Volumes {
         v
     }
 
+    /// Where the desktop named `name` is on the host, under the Desktops
+    /// directory.
+    pub fn desktop_host_name(&self, volume: &str, name: &str) -> Option<String> {
+        let t = tree(&self.drawer_dir(volume, DESKTOPS));
+        t.children(&Node::In { share: 0, rel: PathBuf::new() }).into_iter().find(|c| c.name().eq_ignore_ascii_case(name.as_bytes())).map(|c| c.host)
+    }
+
     /// Delete the desktop named `name` on a volume; false if there is none.
     pub fn delete_desktop(&self, volume: &str, name: &str) -> std::io::Result<bool> {
         let dir = self.drawer_dir(volume, DESKTOPS);

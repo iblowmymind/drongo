@@ -62,6 +62,7 @@ fn a_file_drawer_is_added_with_an_access_list_and_listed_as_the_guide_shows() {
     );
     assert!(out.contains("Owner's name:  Debbie M. Jansen\nPage limit (type 0 for no limit) (0 .. 2147483647):  0\nDebbie M. Jansen:Drongo:Xerox is granted full access."), "{out}");
     assert!(out.contains("Enter User, Alias, or Group Name:  *\nAdding new name to access list"), "{out}");
+    assert!(out.contains("Total space used by listed file drawers: 0 disk pages\n"), "{out}");
     assert!(out.contains("Documentation\n   owner: Debbie M. Jansen:Drongo:Xerox\n   size:        0 disk pages\n   access list:\n        Debbie M. Jansen:Drongo:Xerox\n             permission to read, write, add, remove, change access\n        *:Drongo:Xerox\n             permission to read, write, add, remove\n"), "{out}");
     // The drawer is a folder the Filing service now serves, beside the
     // volume's desktop directory.
@@ -73,7 +74,7 @@ fn a_volume_taken_offline_serves_no_drawers_until_online_again() {
     let srv = server("offline");
     session(&srv, "file\radd file drawer\rPlans\rTom\r\rn\r");
     let out = session(&srv, "file\roffline volume\r");
-    assert!(out.contains("Volume offline."), "{out}");
+    assert!(out.contains("No active users.\nDone\n"), "{out}");
     assert!(srv.fs.shares().is_empty());
     let out = session(&srv, "file\ronline volume\r");
     assert!(out.contains("Bringing volume online ...\n    Validating Clearinghouse entry for\n    Drongo:Drongo:Xerox\n    Done\nVolume online."), "{out}");
@@ -89,8 +90,8 @@ fn desktops_are_listed_and_deleted_and_their_directory_cannot_be() {
     std::fs::create_dir_all(&d).unwrap();
     std::fs::write(d.join("x"), [0; 700]).unwrap();
     let out = session(&srv, "file\rlist desktops\rdelete desktop\rNobody\rdelete desktop\rtom sawyer\ry\rlist desktops\r");
-    assert!(out.contains("Tom Sawyer") && out.contains("Total space used by listed desktops: 2 disk pages"), "{out}");
-    assert!(out.contains("The specified desktop name was not found.") && out.contains("Delete Tom Sawyer? (Y/N):  y\nDone."), "{out}");
+    assert!(out.contains("Tom Sawyer") && out.contains("Total space used by listed desktops: 2 disk pages.\n"), "{out}");
+    assert!(out.contains("The specified desktop name was not found.") && out.contains("Desktop Name:  tom sawyer\nConfirm (Y/N):  y\nDone\n"), "{out}");
     assert!(!d.exists());
 }
 
@@ -101,10 +102,11 @@ fn activity_and_statistics_show_the_file_service_connections_and_counts() {
     srv.filing_activity.opened(1, "Tom Sawyer:Drongo:Xerox".into(), "Drongo:Drongo:Xerox".into());
     srv.filing_activity.called(1, 18);
     let out = session(&srv, "file\rshow activity\rshow statistics\r");
-    assert!(out.contains("User Name") && out.contains("Tom Sawyer:Drongo:Xerox  Drongo:Drongo:Xerox"), "{out}");
-    assert!(out.contains("Total number of connections: 1\n") && out.contains("Number of List operations: 1\n"), "{out}");
-    let out = session(&srv, "file\rreset statistics\ry\rshow statistics\r");
-    assert!(out.contains("Number of List operations: 0\n"), "{out}");
+    assert!(out.contains("User Name") && out.contains("Tom Sawyer:Drongo:Xerox  Drongo     "), "{out}");
+    assert!(out.contains("File Service statistics since reset "), "{out}");
+    assert!(out.contains("           1    Total connections\n") && out.contains("           1    Total List operations\n"), "{out}");
+    let out = session(&srv, "file\rreset statistics\rshow statistics\r");
+    assert!(out.contains("Done\n") && out.contains("           0    Total List operations\n"), "{out}");
 }
 
 #[test]
@@ -240,4 +242,109 @@ fn owners_and_access_list_names_are_checked_in_the_clearinghouse_as_fsadm5_does(
     assert_eq!(d.owner, "Tom:Drongo:Xerox");
     let members: Vec<&str> = d.access.iter().map(|(m, _)| m.as_str()).collect();
     assert_eq!(members, ["Tom:Drongo:Xerox", "*:*:Xerox", "*:Drongo:Xerox"], "{out}");
+}
+
+const VOLUME: &str = "Drongo:Drongo:Xerox";
+
+/// A session of a user who is logged on but not enabled.
+fn logged_on(srv: &Arc<Server>, user: &str, keys: &str) -> String {
+    let domain = crate::chs::Scope::Domain("Xerox".into(), "Drongo".into());
+    srv.chs.set_acl(&domain, crate::chs::AccessList::Administrators, &crate::chs::Name::new("Debbie M. Jansen", "Drongo", "Xerox"), true).unwrap();
+    let mut t = Script::typing(keys);
+    {
+        let mut s = Session::new(srv.clone(), &mut t, "test".into(), true);
+        s.logon = super::super::Logon::On(super::super::User { name: user.into(), admin: false, key: None });
+        s.run();
+    }
+    t.out.replace('\x07', "")
+}
+
+#[test]
+fn drawer_commands_look_only_at_open_and_online_volumes() {
+    let srv = server("closed");
+    session(&srv, "file\roffline volume\rclose volume\r");
+    let out = session(&srv, "file\rlist file drawers\roffline volume\ronline volume\r");
+    assert!(out.contains("No open or online volumes.") && out.contains("No online volumes.") && out.contains("No open volumes."), "{out}");
+}
+
+#[test]
+fn offline_volume_lists_its_users_and_disconnects_them_only_when_told_to() {
+    let srv = server("disconnect");
+    srv.filing_activity.opened(1, "Tom:Drongo:Xerox".into(), VOLUME.into());
+    let out = session(&srv, "file\roffline volume\r\r");
+    assert!(out.contains("Tom:Drongo:Xerox  Drongo") && out.contains("Disconnect active users? (Y/N):  N\nThe volume remains online."), "{out}");
+    assert_eq!((srv.fs.shares().len(), srv.filing_activity.connections().len()), (1, 1));
+    let out = session(&srv, "file\roffline volume\ry\r");
+    assert!(out.ends_with("Done\nFS>") || out.contains("y\nDone\n"), "{out}");
+    assert!(srv.fs.shares().is_empty() && srv.filing_activity.connections().is_empty());
+}
+
+#[test]
+fn a_drawer_renamed_to_anothers_name_is_asked_again_and_nothing_changed_is_said() {
+    let srv = server("rename");
+    session(&srv, "file\radd file drawer\rPlans\rTom\r0\rn\radd file drawer\rNotes\rTom\r0\rn\r");
+    let out = session(&srv, "file\rchange file drawer\rPlans\rNotes\rSchemes\r\r\rn\ry\r");
+    assert!(out.contains("The specified file drawer already exists.\nNew file drawer name:") && out.contains("New owner's name:  Tom:Drongo:Xerox\n"), "{out}");
+    assert!(srv.fs.drawer(VOLUME, "Schemes").unwrap().is_some() && srv.fs.drawer(VOLUME, "Notes").unwrap().is_some());
+    let out = session(&srv, "file\rchange file drawer\rNotes\r\r\r\rn\r");
+    assert!(out.contains("No changes made."), "{out}");
+    let out = session(&srv, "file\rchange file drawer\rDesktops\r");
+    assert!(out.contains("The specified file drawer was not found."), "{out}");
+}
+
+#[test]
+fn an_access_list_is_changed_only_once_confirmed_and_a_deleted_users_entry_can_go() {
+    let srv = server("accesscopy");
+    srv.fs.add_drawer(VOLUME, "Plans", "Tom:Drongo:Xerox", 0).unwrap();
+    srv.fs.set_access(VOLUME, "Plans", "Gone:Drongo:Xerox", crate::volumes::rights::READ).unwrap();
+    let keys = |confirm: &str| format!("file\rchange file drawer\rPlans\r\r\r\ry\rGone\rn\r\r\r\r\rn\r{confirm}\r");
+    let out = session(&srv, &keys("n"));
+    assert!(out.contains("Permission to read? (Y/N):  Y") && out.contains("Permission to write? (Y/N):  N\n") && out.contains("Deleting name from access list...") && out.contains("No changes made."), "{out}");
+    assert_eq!(srv.fs.drawer(VOLUME, "Plans").unwrap().unwrap().access.len(), 2);
+    session(&srv, &keys("y"));
+    assert_eq!(srv.fs.drawer(VOLUME, "Plans").unwrap().unwrap().access, [("Tom:Drongo:Xerox".to_string(), crate::volumes::rights::ALL)]);
+}
+
+#[test]
+fn a_logged_on_user_changes_only_the_access_list_of_a_drawer_that_lets_them() {
+    let srv = server("loggedon");
+    srv.fs.add_drawer(VOLUME, "Plans", "Tom:Drongo:Xerox", 0).unwrap();
+    let out = logged_on(&srv, "Baker:Drongo:Xerox", "file\rchange file drawer\rPlans\r");
+    assert!(out.contains("Insufficient access rights."), "{out}");
+    let out = logged_on(&srv, "Tom:Drongo:Xerox", "file\rchange file drawer\rPlans\ry\rBaker\ry\rn\rn\rn\rn\rn\ry\r");
+    assert!(!out.contains("New file drawer name") && out.contains("Done"), "{out}");
+    assert!(srv.fs.drawer(VOLUME, "Plans").unwrap().unwrap().access.contains(&("Baker:Drongo:Xerox".to_string(), crate::volumes::rights::READ)));
+    // Baker may read, not remove: the old versions are not theirs to delete.
+    let out = logged_on(&srv, "Baker:Drongo:Xerox", "file\rdelete old versions\rPlans\r\r1\rn\rn\r");
+    assert!(out.contains("Insufficient access rights."), "{out}");
+}
+
+#[test]
+fn a_desktop_pattern_asks_for_each_desktop_and_a_user_may_delete_only_their_own() {
+    let srv = server("patterns");
+    let dir = srv.fs.drawer_dir(VOLUME, crate::volumes::DESKTOPS);
+    let add = |n: &str| std::fs::create_dir_all(dir.join(crate::xns::filing::tree::host_name(n.as_bytes()))).unwrap();
+    for n in ["Tom Drongo Xerox", "Baker Drongo Xerox"] {
+        add(n);
+    }
+    let out = logged_on(&srv, "Tom Drongo Xerox:Drongo:Xerox", "file\rdelete desktop\r*\ry\ry\r");
+    assert!(out.contains("Delete Baker Drongo Xerox? (Y/N):  y\nInsufficient access rights.\nDelete Tom Drongo Xerox? (Y/N):  y\nDone"), "{out}");
+    assert_eq!(srv.fs.desktops(VOLUME).iter().map(|d| d.name.as_str()).collect::<Vec<_>>(), ["Baker Drongo Xerox"]);
+}
+
+#[test]
+fn a_renamed_volumes_old_clearinghouse_entry_goes_and_another_objects_name_is_no_volume() {
+    let srv = server("registration");
+    let name = |n: &str| crate::chs::Name::new(n, "Drongo", "Xerox");
+    session(&srv, "file\rcreate volume\rSpare\ronline volume\roffline volume\r2\r");
+    assert!(srv.chs.retrieve_item(&name("Spare"), crate::chs::property::FILE_SERVICE).is_ok());
+    session(&srv, "file\rchange volume\rTom\ry\r");
+    assert!(srv.chs.distinguished(&name("Spare")).is_none());
+    let out = session(&srv, "file\ronline volume\r");
+    assert!(out.contains("The specified volume name is not a file service.  Please change the volume name."), "{out}");
+    assert!(srv.chs.retrieve_item(&name("Tom"), crate::chs::property::FILE_SERVICE).is_err());
+    let out = session(&srv, "file\rchange volume\rtom\r");
+    assert!(out.contains("No changes made."), "{out}");
+    let out = session(&srv, "file\rcreate volume\rBad*Name\rDrongo\r");
+    assert!(out.contains("Illegal character.") && out.contains("The specified volume already exists."), "{out}");
 }

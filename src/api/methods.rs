@@ -8,6 +8,7 @@ use crate::chs::{self, property, Name};
 use crate::exec::format;
 use crate::prefix::profile::{self, Kind};
 use crate::server::{Refused, Run, Server};
+use crate::volumes::Added;
 use serde_json::{json, Map, Value};
 use std::sync::Arc;
 
@@ -750,21 +751,28 @@ fn chs_home_set(c: &Call) -> Result<Value, Fault> {
 
 fn fs_volume_create(c: &Call) -> Result<Value, Fault> {
     let n = c.name("name")?.to_string();
-    if !c.server.fs.create(&n).map_err(|e| refused(e.to_string()))? {
-        return Err(refused(format!("Volume {n} already exists.")));
+    if let Some(why) = crate::volumes::volume_name_problem(&n) {
+        return Err(bad(why));
     }
-    c.server.refresh_services();
+    match c.server.fs.create(&n).map_err(|e| refused(e.to_string()))? {
+        Added::Yes => {}
+        Added::Exists => return Err(refused(format!("Volume {n} already exists."))),
+        Added::Full => return Err(refused("Volume limit exceeded.")),
+    }
     Ok(Value::String(n))
 }
 
 fn fs_volume_state(c: &Call) -> Result<Value, Fault> {
     let n = c.name("name")?.to_string();
-    let to = crate::volumes::State::named(c.text("state")?).ok_or_else(|| bad("\"state\" is closed, open or online"))?;
+    use crate::volumes::State;
+    let to = State::named(c.text("state")?).ok_or_else(|| bad("\"state\" is closed, open or online"))?;
     if c.server.fs.volume(&n).map_err(|e| refused(e.to_string()))?.is_none() {
         return Err(refused(format!("No volume {n}.")));
     }
-    c.server.fs.set_state(&n, to).map_err(|e| refused(e.to_string()))?;
-    c.server.refresh_services();
+    match to {
+        State::Online => c.server.volume_online(&n).map_err(|e| refused(e.to_string()))?,
+        State::Open | State::Closed => c.server.volume_offline(&n, to).map_err(|e| refused(e.to_string()))?,
+    }
     Ok(Value::Null)
 }
 
@@ -781,17 +789,22 @@ fn fs_drawer_add(c: &Call) -> Result<Value, Fault> {
     }
     let path = c.text_or("path", "")?;
     let added = if path.is_empty() { c.server.fs.add_drawer(&volume, name.trim(), &owner, limit) } else { c.server.fs.add_host_drawer(&volume, name.trim(), &owner, std::path::Path::new(path)) };
-    if !added.map_err(|e| refused(e.to_string()))? {
-        return Err(refused(format!("Drawer {name} already exists.")));
+    match added.map_err(|e| refused(e.to_string()))? {
+        Added::Yes => {}
+        Added::Exists => return Err(refused(format!("Drawer {name} already exists."))),
+        Added::Full => return Err(refused("The volume holds no more file drawers.")),
     }
-    c.server.refresh_services();
+    c.server.volumes_changed();
     Ok(Value::Null)
 }
 
 fn fs_drawer_delete(c: &Call) -> Result<Value, Fault> {
-    let volume = c.name("volume")?.to_string();
-    c.server.fs.delete_drawer(&volume, c.text("name")?).map_err(|e| refused(e.to_string()))?;
-    c.server.refresh_services();
+    let (volume, name) = (c.name("volume")?.to_string(), c.text("name")?);
+    if c.server.filing_activity.in_use(&volume, name, std::path::Path::new("")) {
+        return Err(refused("That file drawer is in use.  Please try again later."));
+    }
+    c.server.fs.delete_drawer(&volume, name).map_err(|e| refused(e.to_string()))?;
+    c.server.volumes_changed();
     Ok(Value::Null)
 }
 

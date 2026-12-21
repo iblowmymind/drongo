@@ -30,7 +30,7 @@ FUNCTION... -- NOTE` records them, `count` rewrites the table below. The order o
 Clearinghouse and Authentication, Filing, Print, GAP, then the rest.
 
 <!-- count -->
-**10371 of 31804 functions done, 21433 left.**
+**10910 of 31804 functions done, 20894 left.**
 
 | Ledger | Functions | Left | Match | Fixed | Differs | Glue |
 |---|---|---|---|---|---|---|
@@ -62,11 +62,11 @@ Clearinghouse and Authentication, Filing, Print, GAP, then the rest.
 | [services11-time](services11-time.tsv) | 61 | 61 | 0 | 0 | 0 | 0 |
 | [unix-clearinghouse-client](unix-clearinghouse-client.tsv) | 2138 | 1469 | 3 | 0 | 0 | 666 |
 | [unix-executive](unix-executive.tsv) | 1353 | 884 | 14 | 0 | 0 | 455 |
-| [unix-filing](unix-filing.tsv) | 5261 | 1842 | 1979 | 54 | 392 | 994 |
+| [unix-filing](unix-filing.tsv) | 5261 | 1303 | 2095 | 102 | 548 | 1213 |
 | [unix-gap](unix-gap.tsv) | 206 | 165 | 8 | 0 | 0 | 33 |
 | [unix-genesis](unix-genesis.tsv) | 66 | 50 | 0 | 0 | 0 | 16 |
 | [unix-logwatch](unix-logwatch.tsv) | 283 | 262 | 0 | 0 | 0 | 21 |
 | [unix-mail](unix-mail.tsv) | 189 | 173 | 0 | 0 | 0 | 16 |
 | [unix-time](unix-time.tsv) | 54 | 38 | 0 | 0 | 0 | 16 |
 | [unix-transport](unix-transport.tsv) | 1577 | 1200 | 1 | 0 | 0 | 376 |
-| Total | 31804 | 21433 | 3195 | 562 | 1859 | 4755 |
+| Total | 31804 | 20894 | 3311 | 610 | 2015 | 4974 |

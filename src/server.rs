@@ -267,6 +267,7 @@ impl Server {
         let s = Arc::new_cyclic(|me| Server {
             prefix,
             chs,
+            filing_activity: Arc::new(crate::xns::filing::activity::Activity::following(fs.clone())),
             fs,
             spool,
             mail,
@@ -282,7 +283,6 @@ impl Server {
             librarian,
             adobe,
             traces,
-            filing_activity: Arc::default(),
             directory_counters: Arc::default(),
             ethernet: Arc::default(),
             client: Arc::default(),
@@ -781,6 +781,9 @@ impl Server {
     fn stopping(&self, s: Service) {
         if s == Service::InternetworkRouting {
             self.irs.stop_service();
+        }
+        if s == Service::File {
+            self.filing_activity.disconnect(None);
         }
         if s == Service::InteractiveTerminal {
             self.its.end_all();
@@ -1500,6 +1503,8 @@ pub const LOCAL: &str = "Local";
 pub fn version() -> String {
     format!("Drongo Network Services. Version {}", env!("CARGO_PKG_VERSION"))
 }
+
+mod volumes;
 
 #[cfg(test)]
 mod tests;

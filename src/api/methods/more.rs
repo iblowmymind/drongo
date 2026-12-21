@@ -228,7 +228,7 @@ pub fn fs_drawer_access_set(c: &Call) -> Result<Value, Fault> {
         };
     }
     c.server.fs.set_access(&volume, &d.name, &member, r).map_err(|e| refused(e.to_string()))?;
-    c.server.refresh_services();
+    c.server.volumes_changed();
     Ok(Value::Null)
 }
 
@@ -250,8 +250,14 @@ pub fn fs_drawer_set(c: &Call) -> Result<Value, Fault> {
         None => d.page_limit,
         Some(n) => u32::try_from(n).ok().filter(|&n| n <= 2_147_483_647).ok_or_else(|| bad("\"pageLimit\" is 0 to 2147483647"))?,
     };
-    c.server.fs.change_drawer(&volume, &d.name, &name, &owner, limit).map_err(|e| refused(e.to_string()))?;
-    c.server.refresh_services();
+    if name != d.name && c.server.filing_activity.in_use(&volume, &d.name, std::path::Path::new("")) {
+        return Err(refused("That file drawer is in use.  Please try again later."));
+    }
+    let new = crate::volumes::Drawer { name, owner, page_limit: limit, ..d.clone() };
+    if !c.server.fs.change_drawer(&volume, &d.name, &new).map_err(|e| refused(e.to_string()))? {
+        return Err(refused(format!("Drawer {} already exists.", new.name)));
+    }
+    c.server.volumes_changed();
     Ok(Value::Null)
 }
 
@@ -264,8 +270,7 @@ pub fn fs_volume_delete(c: &Call) -> Result<Value, Fault> {
     if !c.server.fs.is_empty(&name) && !c.flag("force")?.unwrap_or(false) {
         return Err(refused("Volume is not empty; give force: true to delete it anyway."));
     }
-    c.server.fs.delete(&name).map_err(|e| refused(e.to_string()))?;
-    c.server.refresh_services();
+    c.server.delete_volume(&name).map_err(|e| refused(e.to_string()))?;
     Ok(Value::Null)
 }
 

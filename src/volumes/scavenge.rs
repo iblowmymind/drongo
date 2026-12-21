@@ -156,7 +156,7 @@ impl Volumes {
             .collect();
         if !orphans.is_empty() {
             let name = format!("Scavenge of {}", date(started));
-            if self.add_drawer(volume, &name, "", 0)? {
+            if self.add_drawer(volume, &name, "", 0)? == super::Added::Yes {
                 r.problems.push(Problem { name: name.clone(), kind: "fileDrawer", faults: vec![Fault::OrphanDirectoryCreated] });
             }
             let into = self.drawer_dir(volume, &name);

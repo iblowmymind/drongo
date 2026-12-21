@@ -38,7 +38,10 @@ Rows that are not done or checked:
 | Executive help for each command (`MSHelpImpl` and the other services' help files) | not served |
 | Executive broadcasts ("MS: Backup started") | not served |
 | Authentication 3 CheckSimpleCredentials | SDS answers the name beside the yes or no (`Authentication3_CheckSimpleCredentials` results); Drongo answers version 3 as version 2 |
-| A drawer's access list changed over Filing | kept apart from the one the Executive shows and changes |
+| Drawer and volume changes while the Pup services run | the Pup file servers read their folders as they start, so the services go back on the network and open transport connections drop (Filing sessions and open files stay); without Pup nothing drops |
+| Validate Desktops (Services 11.2 profile entry; "Validating User Desktops ..." at Online Volume) | not served |
+| Printers added or deleted, the ITS address and the boot profile changed | the services go back on the network, dropping open connections |
+| A name of another object as an online volume's when the server starts | registered as a file service with no refusal (`xns::Xns::new`); Online Volume refuses it |
 | SDS 14 Executive differences | not followed, deliberately |
 | Copy Container, Deactivate, Display Bad Page Table, Retrieve Remote Files, Scavenge Volume | n/a |
 | List/Set/Show Software Options | out of scope (owner) |

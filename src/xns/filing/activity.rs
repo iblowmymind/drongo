@@ -1,10 +1,18 @@
-//! What the File Service's activity commands show: the remote
-//! connections open now (Show Activity) and the statistics since the last
-//! reset or start (Show Statistics, Reset Statistics), cumulative for
-//! every volume, as the File Service 10.0 booklet describes them.
+//! The File Service as it runs: its sessions with their open files, the
+//! volumes and drawers it serves, and what the activity commands show.
+//! The server keeps it, so putting the services back on the network ends
+//! no session, and a drawer added or changed is served at once.
+//!
+//! The connections open now (Show Activity) and the statistics since the
+//! last reset or start (Show Statistics, Reset Statistics) are cumulative
+//! for every volume, as the File Service 10.0 booklet describes them.
 
+use super::tree::{Node, Tree};
+use super::State;
+use crate::volumes::Volumes;
 use std::collections::BTreeMap;
-use std::sync::Mutex;
+use std::path::Path;
+use std::sync::{Arc, Mutex, PoisonError};
 
 /// The Filing procedures the statistics count.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -63,19 +71,94 @@ impl Statistics {
     }
 }
 
-#[derive(Debug)]
+/// The server's volumes, and the tree of them last made.
+struct Following {
+    volumes: Arc<Volumes>,
+    /// The volumes' change count the tree was made at.
+    tree: Mutex<Option<(u64, Arc<Tree>)>>,
+}
+
 pub struct Activity {
+    pub(super) state: Mutex<State>,
+    following: Option<Following>,
     open: Mutex<BTreeMap<u32, Connection>>,
     stats: Mutex<Statistics>,
 }
 
 impl Default for Activity {
     fn default() -> Self {
-        Activity { open: Mutex::new(BTreeMap::new()), stats: Mutex::new(Statistics { since: crate::store::now_unix(), ..Statistics::default() }) }
+        Activity {
+            state: Mutex::default(),
+            following: None,
+            open: Mutex::new(BTreeMap::new()),
+            stats: Mutex::new(Statistics { since: crate::store::now_unix(), ..Statistics::default() }),
+        }
     }
 }
 
 impl Activity {
+    /// The activity of a service that serves `volumes` as they change.
+    pub fn following(volumes: Arc<Volumes>) -> Activity {
+        Activity { following: Some(Following { volumes, tree: Mutex::new(None) }), ..Activity::default() }
+    }
+
+    pub(super) fn volumes(&self) -> Option<&Volumes> {
+        self.following.as_ref().map(|f| &*f.volumes)
+    }
+
+    /// The server's drawers as they are now, if it follows them.
+    pub(super) fn drawers(&self) -> Option<Arc<Tree>> {
+        let f = self.following.as_ref()?;
+        let mut last = f.tree.lock().unwrap_or_else(PoisonError::into_inner);
+        let changes = f.volumes.changes();
+        if let Some((at, tree)) = &*last {
+            if *at == changes {
+                return Some(tree.clone());
+            }
+        }
+        let before = last.as_ref().map(|(_, t)| t.clone());
+        let tree = match f.volumes.served() {
+            Ok(served) => Arc::new(before.unwrap_or_else(|| Arc::new(Tree::new(Vec::new()))).following(served, &f.volumes.online())),
+            // The database cannot be read: what was served still is.
+            Err(_) => before?,
+        };
+        *last = Some((changes, tree.clone()));
+        Some(tree)
+    }
+
+    /// Whether a session has a file open in a drawer of a volume, at or
+    /// under `path` (a host path; empty for any).
+    pub fn in_use(&self, volume: &str, drawer: &str, path: &Path) -> bool {
+        let Some(tree) = self.drawers() else { return false };
+        let st = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+        st.handles.values().any(|h| match &h.node {
+            Node::In { share, rel } => {
+                rel.starts_with(path) && tree.shares.get(*share).is_some_and(|s| s.server.eq_ignore_ascii_case(volume) && s.volume.eq_ignore_ascii_case(drawer))
+            }
+            Node::Root(_) => false,
+        })
+    }
+
+    /// End the sessions on a volume (Offline Volume's "Disconnect active
+    /// users?"), or every session (the File Service stops).
+    pub fn disconnect(&self, volume: Option<&str>) {
+        let ended: Vec<u32> = self.open.lock().unwrap().iter().filter(|(_, c)| volume.is_none_or(|v| c.volume.eq_ignore_ascii_case(v))).map(|(k, _)| *k).collect();
+        let mut st = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+        for k in &ended {
+            st.sessions.remove(k);
+        }
+        st.handles.retain(|_, h| !ended.contains(&h.session));
+        drop(st);
+        for k in ended {
+            self.closed(k);
+        }
+    }
+
+    /// The connections to a volume.
+    pub fn on_volume(&self, volume: &str) -> Vec<Connection> {
+        self.connections().into_iter().filter(|c| c.volume.eq_ignore_ascii_case(volume)).collect()
+    }
+
     pub fn opened(&self, session: u32, user: String, volume: String) {
         let now = crate::store::now_unix();
         self.open.lock().unwrap().insert(session, Connection { user, volume, start: now, last: now });

@@ -16,13 +16,14 @@ pub mod tree;
 use super::authentication::{self, Credentials};
 use super::Directory;
 use crate::chs::Name;
+use crate::volumes::{Added, Drawer};
 use super::courier::{Aborted, Bulk, FileSource, Malformed, Outcome, Reader, Reject, SpoolFinish, Writer};
 use super::spool::Spool;
 use attributes::*;
 use std::collections::HashMap;
 use std::io;
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 use tree::{Child, FileId, Meta, Node, Tree, User, NULL_ID};
 
 pub const PROGRAM: u32 = 10;
@@ -299,13 +300,18 @@ struct Handle {
     temporary: bool,
 }
 
-#[derive(Default)]
 struct State {
     sessions: HashMap<u32, Session>,
     handles: HashMap<u32, Handle>,
     next: u32,
     /// File IDs seen, where they were.
     ids: HashMap<FileId, Node>,
+}
+
+impl Default for State {
+    fn default() -> State {
+        State { sessions: HashMap::new(), handles: HashMap::new(), next: (crate::store::now_unix() as u32) << 8, ids: HashMap::new() }
+    }
 }
 
 impl State {
@@ -319,12 +325,20 @@ impl State {
     }
 }
 
+/// What `*:*:*` may do to a desktop stored with no access list of its
+/// own.  SDS 14 gives read and write; Drongo adds add and remove, so an
+/// older workstation that gives its desktop no list can still fill it.
+const DESKTOP_RIGHTS: u8 = {
+    use crate::volumes::rights::{ADD, READ, REMOVE, WRITE};
+    READ | WRITE | ADD | REMOVE
+};
+
 /// The file service.
 pub struct Service {
-    pub tree: Tree,
+    /// The drawers it serves, unless `activity` follows the server's volumes.
+    fixed: Arc<Tree>,
     dir: Arc<Directory>,
-    state: Mutex<State>,
-    /// The connections and statistics the activity commands show; the
+    /// The sessions, handles and statistics, and the volumes served; the
     /// server's, kept while the service is put back on the network.
     pub activity: Arc<activity::Activity>,
 }
@@ -569,10 +583,48 @@ fn host_times(path: &Path, mtime: u32) -> (u32, u32) {
     (changed, accessed)
 }
 
+/// Take the attributes a volume keeps for its drawers (name, owner, page
+/// limit, access list) into `d`; the others.
+fn drawer_changes(d: &mut Drawer, attrs: &[Attribute]) -> Result<Vec<Attribute>> {
+    let mut rest = Vec::new();
+    for a in attrs {
+        let bad = || Fail::AttributeValue(if a.value.is_empty() { Problem::Disallowed } else { Problem::Illegal }, a.kind);
+        match a.kind {
+            NAME => {
+                let name = read_string(&a.value).ok().and_then(|n| String::from_utf8(n).ok()).ok_or_else(bad)?;
+                if name.trim().is_empty() || (name != d.name && crate::volumes::drawer_name_problem(&name).is_some()) {
+                    return Err(bad());
+                }
+                d.name = name;
+            }
+            DRAWER_OWNER => d.owner = read_string(&a.value).ok().and_then(|n| String::from_utf8(n).ok()).ok_or_else(bad)?,
+            SUBTREE_SIZE_LIMIT => {
+                let bytes = read_long(&a.value).map_err(|_| bad())?;
+                d.page_limit = if bytes == u32::MAX { 0 } else { bytes.div_ceil(512).max(1) };
+            }
+            ACCESS_LIST => {
+                // A defaulted list leaves the drawer the one it has.
+                let (entries, defaulted) = read_access_list(&a.value).map_err(|_| bad())?;
+                if !defaulted {
+                    d.access = entries.into_iter().map(|([object, domain, organization], r)| (Name::new(&object, &domain, &organization).to_string(), r)).collect();
+                }
+            }
+            // A drawer has one version.
+            VERSION => {}
+            _ => rest.push(a.clone()),
+        }
+    }
+    Ok(rest)
+}
+
 impl Service {
     pub fn new(tree: Tree, dir: Arc<Directory>) -> Service {
-        let tree = tree.with_clock(dir.clock_offset);
-        Service { tree, dir, state: Mutex::new(State { next: (crate::store::now_unix() as u32) << 8, ..State::default() }), activity: Arc::default() }
+        Service { fixed: Arc::new(tree), dir, activity: Arc::default() }
+    }
+
+    /// The drawers and volumes as they are now.
+    pub fn tree(&self) -> Arc<Tree> {
+        self.activity.drawers().unwrap_or_else(|| self.fixed.clone())
     }
 
     pub fn with_activity(mut self, activity: Arc<activity::Activity>) -> Service {
@@ -624,7 +676,7 @@ impl Service {
     fn session(&self, r: &mut Reader) -> Result<Result<u32>, Malformed> {
         let token = r.long()?;
         r.words()?;
-        let mut st = self.state.lock().unwrap();
+        let mut st = self.activity.state.lock().unwrap();
         let now = std::time::Instant::now();
         let gone: Vec<u32> = st.sessions.iter().filter(|(_, s)| now.duration_since(s.last) > SESSION_IDLE).map(|(k, _)| *k).collect();
         for k in gone {
@@ -644,7 +696,7 @@ impl Service {
     /// The entries of a drawer's own access list (from its policy;
     /// without one, everyone has every right).
     fn drawer_entries(&self, share: usize) -> attributes::Entries {
-        match self.tree.policy.get(share) {
+        match self.tree().policy.get(share) {
             Some(Some(p)) => p
                 .access
                 .iter()
@@ -658,13 +710,24 @@ impl Service {
     }
 
     /// A list attribute (access or default access) as stored, if it is
-    /// given explicitly (not defaulted).
+    /// given explicitly (not defaulted); a volume's drawer has the list
+    /// kept with the volume, which the Executive shows and changes too.
     fn explicit(&self, n: &Node, kind: u32) -> Option<attributes::Entries> {
-        let v = self.tree.meta(n).extra.get(&kind).cloned()?;
+        if let (ACCESS_LIST, Node::In { share, .. }, Some(_)) = (kind, n, self.tree().drawer(n)) {
+            return Some(self.drawer_entries(*share));
+        }
+        let v = self.tree().meta(n).extra.get(&kind).cloned()?;
         match attributes::read_access_list(&v) {
             Ok((e, false)) => Some(e),
             _ => None,
         }
+    }
+
+    /// Whether a node is a volume's Desktops directory.  SDS 14 fsadm5
+    /// makes it with its children uniquely named (one desktop a user) and
+    /// a default access list of its own (CreateDesktopsDirAttributes).
+    fn is_desktops(&self, n: &Node) -> bool {
+        self.tree().drawer(n).is_some_and(|(s, _)| s.volume.eq_ignore_ascii_case(crate::volumes::DESKTOPS))
     }
 
     /// The default access list a directory gives what is made in it: its
@@ -676,10 +739,13 @@ impl Service {
             if let Some(e) = self.explicit(&at, DEFAULT_ACCESS_LIST) {
                 return e;
             }
+            if self.is_desktops(&at) {
+                return vec![(["*".into(), "*".into(), "*".into()], DESKTOP_RIGHTS)];
+            }
             if rel.as_os_str().is_empty() {
                 return self.explicit(&at, ACCESS_LIST).unwrap_or_else(|| self.drawer_entries(*share));
             }
-            match self.tree.parent(&at) {
+            match self.tree().parent(&at) {
                 Some(p) => at = p,
                 None => return self.drawer_entries(*share),
             }
@@ -692,7 +758,7 @@ impl Service {
         if let Some(e) = self.explicit(n, ACCESS_LIST) {
             return (e, false);
         }
-        match (n, self.tree.parent(n)) {
+        match (n, self.tree().parent(n)) {
             (Node::In { share, rel }, _) if rel.as_os_str().is_empty() => (self.drawer_entries(*share), true),
             (_, Some(p)) => (self.default_entries(&p), true),
             _ => (self.drawer_entries(0), true),
@@ -717,15 +783,7 @@ impl Service {
         };
         let (entries, _) = self.access_entries(n);
         let names: Vec<(Name, u8)> = entries.into_iter().map(|([o, d, g], r)| (Name::new(&o, &d, &g), r)).collect();
-        let mut have = names.iter().filter(|(m, _)| crate::chs::covers(m, who)).fold(0, |h, (_, r)| h | r);
-        if have != all {
-            for (m, r) in &names {
-                if !m.object.contains('*') && db.is_member(m, crate::chs::property::MEMBERS, crate::chs::property::MEMBERS, who).is_ok_and(|(y, _)| y) {
-                    have |= r;
-                }
-            }
-        }
-        have
+        db.granted(&names, who)
     }
 
     fn who(&self, session: u32) -> Name {
@@ -744,7 +802,7 @@ impl Service {
     /// [accessRightsInsufficient] for one it was opened without). The
     /// null handle may use every right.
     fn effective(&self, h: u32, n: &Node, session: u32, need: u8) -> Result<()> {
-        let allowed = if h == 0 { crate::volumes::rights::ALL } else { self.state.lock().unwrap().handles.get(&h).map_or(crate::volumes::rights::ALL, |o| o.controls.access) };
+        let allowed = if h == 0 { crate::volumes::rights::ALL } else { self.activity.state.lock().unwrap().handles.get(&h).map_or(crate::volumes::rights::ALL, |o| o.controls.access) };
         if allowed & need != need {
             return Err(Fail::Access(AccessProblem::AccessRightsInsufficient));
         }
@@ -756,7 +814,7 @@ impl Service {
     /// exclusive lock does) or changes them (any lock does): the SDS File
     /// Service takes implicit locks for each call (Acquire*ImplicitLock).
     fn implicit(&self, nodes: &[Option<&Node>], session: u32, exclusive: bool) -> Result<()> {
-        let st = self.state.lock().unwrap();
+        let st = self.activity.state.lock().unwrap();
         let blocked = st.handles.values().any(|h| h.session != session && h.controls.lock != 0 && (exclusive || h.controls.lock == 2) && nodes.contains(&Some(&h.node)));
         if blocked { Err(Fail::Access(AccessProblem::FileInUse)) } else { Ok(()) }
     }
@@ -768,12 +826,12 @@ impl Service {
         let mut stack = vec![n.clone()];
         let mut seen = 0;
         while let Some(d) = stack.pop() {
-            for c in self.tree.children(&d) {
+            for c in self.tree().children(&d) {
                 seen += 1;
                 if seen > MAX_SEARCH {
                     return Err(Fail::Access(AccessProblem::FileDamaged));
                 }
-                let Some(k) = self.tree.child_node(&d, &c.host) else { continue };
+                let Some(k) = self.tree().child_node(&d, &c.host) else { continue };
                 self.require(&k, session, need)?;
                 if c.is_dir {
                     stack.push(k);
@@ -787,7 +845,7 @@ impl Service {
     /// GetNbOfUses and GetNbOfSubFilesUsed, which count other sessions'
     /// handles: AccessError [fileInUse] for Delete, Move and renames).
     fn in_use(&self, n: &Node, session: u32) -> bool {
-        let st = self.state.lock().unwrap();
+        let st = self.activity.state.lock().unwrap();
         st.handles.values().any(|h| {
             h.session != session
                 && match (&h.node, n) {
@@ -800,7 +858,8 @@ impl Service {
     /// Fail if `more` bytes would take a drawer past its page limit.
     fn room(&self, n: &Node, more: usize) -> Result<()> {
         let Node::In { share, .. } = n else { return Ok(()) };
-        let Some(Some(p)) = self.tree.policy.get(*share) else { return Ok(()) };
+        let tree = self.tree();
+        let Some(Some(p)) = tree.policy.get(*share) else { return Ok(()) };
         if p.page_limit == 0 {
             return Ok(());
         }
@@ -817,11 +876,15 @@ impl Service {
     fn subtree_room(&self, n: &Node, more: usize) -> Result<()> {
         let Node::In { share, .. } = n else { return Ok(()) };
         let drawer = Node::In { share: *share, rel: PathBuf::new() };
-        let limit = self.tree.meta(&drawer).extra.get(&SUBTREE_SIZE_LIMIT).and_then(|v| read_long(v).ok()).unwrap_or(u32::MAX);
+        if self.tree().drawer(&drawer).is_some() {
+            // Its page limit is looked at (`room`).
+            return Ok(());
+        }
+        let limit = self.tree().meta(&drawer).extra.get(&SUBTREE_SIZE_LIMIT).and_then(|v| read_long(v).ok()).unwrap_or(u32::MAX);
         if limit == u32::MAX {
             return Ok(());
         }
-        let used = self.tree.path(&drawer).map_or(0, |p| subtree_bytes(&p));
+        let used = self.tree().path(&drawer).map_or(0, |p| subtree_bytes(&p));
         if used + (more as u64).div_ceil(512) * 512 > u64::from(limit) {
             return Err(Fail::Space(SpaceProblem::AllocationExceeded));
         }
@@ -829,16 +892,16 @@ impl Service {
     }
 
     fn user(&self, session: u32) -> User {
-        self.state.lock().unwrap().sessions.get(&session).map(|s| s.user.clone()).unwrap_or_default()
+        self.activity.state.lock().unwrap().sessions.get(&session).map(|s| s.user.clone()).unwrap_or_default()
     }
 
     /// The file a handle names (the null handle: the root, if allowed).
     fn handle(&self, h: u32, session: u32, null_ok: bool) -> Result<Node> {
         if h == 0 {
-            let volume = self.state.lock().unwrap().sessions.get(&session).map_or(0, |s| s.volume);
+            let volume = self.activity.state.lock().unwrap().sessions.get(&session).map_or(0, |s| s.volume);
             return if null_ok { Ok(Node::Root(volume)) } else { Err(Fail::Handle(HandleProblem::NullDisallowed)) };
         }
-        let st = self.state.lock().unwrap();
+        let st = self.activity.state.lock().unwrap();
         match st.handles.get(&h) {
             Some(o) if o.session == session => Ok(o.node.clone()),
             _ => Err(Fail::Handle(HandleProblem::Invalid)),
@@ -847,14 +910,14 @@ impl Service {
 
     fn directory(&self, h: u32, session: u32) -> Result<Node> {
         let n = self.handle(h, session, true)?;
-        if self.tree.is_dir(&n) { Ok(n) } else { Err(Fail::Handle(HandleProblem::DirectoryRequired)) }
+        if self.tree().is_dir(&n) { Ok(n) } else { Err(Fail::Handle(HandleProblem::DirectoryRequired)) }
     }
 
     /// Whether a session may hold `lock` (0 none, 1 share, 2 exclusive)
     /// on `n` beside other sessions' handles on it (SDS ChangeLock: a
     /// session's own locks never conflict).
     fn lockable(&self, n: &Node, lock: u16, session: u32) -> bool {
-        lock == 0 || !self.state.lock().unwrap().handles.values().any(|h| h.session != session && &h.node == n && h.controls.lock != 0 && (lock == 2 || h.controls.lock == 2))
+        lock == 0 || !self.activity.state.lock().unwrap().handles.values().any(|h| h.session != session && &h.node == n && h.controls.lock != 0 && (lock == 2 || h.controls.lock == 2))
     }
 
     fn open_handle(&self, node: Node, session: u32, controls: Controls) -> Result<Vec<u8>> {
@@ -863,7 +926,7 @@ impl Service {
 
     /// The handle Create or Store gives for the file it made.
     fn created_handle(&self, node: Node, session: u32, controls: Controls) -> Result<Vec<u8>> {
-        let temporary = self.tree.meta(&node).temporary;
+        let temporary = self.tree().meta(&node).temporary;
         self.new_handle(node, session, controls, temporary)
     }
 
@@ -871,12 +934,12 @@ impl Service {
         if !self.lockable(&node, controls.lock, session) {
             return Err(Fail::Access(AccessProblem::FileInUse));
         }
-        let mut st = self.state.lock().unwrap();
+        let mut st = self.activity.state.lock().unwrap();
         if st.handles.len() >= MAX_HANDLES {
             return Err(Fail::Undefined(OUT_OF_HANDLES));
         }
         let h = st.fresh();
-        let id = self.tree.file_id(&node);
+        let id = self.tree().file_id(&node);
         st.ids.insert(id, node.clone());
         st.handles.insert(h, Handle { node, session, controls, temporary });
         let v = handle_value(h);
@@ -886,7 +949,7 @@ impl Service {
     /// Point open handles at a file's new place (after a move or rename),
     /// and forget handles on what was deleted.
     fn moved(&self, from: &Node, to: Option<&Node>) {
-        let mut st = self.state.lock().unwrap();
+        let mut st = self.activity.state.lock().unwrap();
         let under = |n: &Node| match (n, from) {
             (Node::In { share: a, rel: r }, Node::In { share: b, rel: f }) => a == b && r.starts_with(f),
             _ => false,
@@ -917,26 +980,26 @@ impl Service {
 
     /// Find a file by its ID: those seen first, then a search.
     fn by_id(&self, id: FileId) -> Option<Node> {
-        if let Some(n) = self.state.lock().unwrap().ids.get(&id).cloned() {
-            if self.tree.path(&n).is_some_and(|p| p.exists()) && self.tree.file_id(&n) == id {
+        if let Some(n) = self.activity.state.lock().unwrap().ids.get(&id).cloned() {
+            if self.tree().path(&n).is_some_and(|p| p.exists()) && self.tree().file_id(&n) == id {
                 return Some(n);
             }
         }
-        if let Some(root) = self.tree.roots().find(|r| self.tree.file_id(r) == id) {
+        if let Some(root) = self.tree().roots().find(|r| self.tree().file_id(r) == id) {
             return Some(root);
         }
-        let mut stack: Vec<Node> = self.tree.roots().collect();
+        let mut stack: Vec<Node> = self.tree().roots().collect();
         let mut seen = 0;
         while let Some(dir) = stack.pop() {
-            for c in self.tree.children(&dir) {
+            for c in self.tree().children(&dir) {
                 seen += 1;
                 if seen > MAX_SEARCH {
                     return None;
                 }
-                let Some(n) = self.tree.child_node(&dir, &c.host) else { continue };
-                let cid = c.meta.id.unwrap_or_else(|| self.tree.file_id(&n));
+                let Some(n) = self.tree().child_node(&dir, &c.host) else { continue };
+                let cid = c.meta.id.unwrap_or_else(|| self.tree().file_id(&n));
                 if cid == id {
-                    self.state.lock().unwrap().ids.insert(id, n.clone());
+                    self.activity.state.lock().unwrap().ids.insert(id, n.clone());
                     return Some(n);
                 }
                 if c.is_dir {
@@ -948,15 +1011,15 @@ impl Service {
     }
 
     fn child(&self, dir: &Node, name: &[u8], version: u16) -> Option<(Node, Child)> {
-        let c = pick(self.tree.children(dir), name, version)?;
-        Some((self.tree.child_node(dir, &c.host)?, c))
+        let c = pick(self.tree().children(dir), name, version)?;
+        Some((self.tree().child_node(dir, &c.host)?, c))
     }
 
     fn walk(&self, from: &Node, path: &[u8]) -> Result<Node> {
         let parts = parse_pathname(path).ok_or(Fail::AttributeValue(Problem::Illegal, PATHNAME))?;
         let mut at = from.clone();
         for (name, version) in parts {
-            if !self.tree.is_dir(&at) {
+            if !self.tree().is_dir(&at) {
                 return Err(Fail::Access(AccessProblem::FileNotFound));
             }
             at = self.child(&at, &name, version).ok_or(Fail::Access(AccessProblem::FileNotFound))?.0;
@@ -998,14 +1061,14 @@ impl Service {
             // opens the volume's root (a parentID notwithstanding).
             return if dir == 0 { Ok(base.clone()) } else { Err(Fail::AttributeType(Problem::Missing, FILE_ID)) };
         }
-        if dir != 0 && !self.tree.is_dir(base) {
+        if dir != 0 && !self.tree().is_dir(base) {
             return Err(Fail::Handle(HandleProblem::DirectoryRequired));
         }
         let parent_node = match parent {
             Some(NULL_ID) | None => None,
             Some(p) => {
                 let n = self.by_id(p).ok_or(Fail::Access(AccessProblem::FileNotFound))?;
-                if !self.tree.is_dir(&n) {
+                if !self.tree().is_dir(&n) {
                     return Err(Fail::Handle(HandleProblem::DirectoryRequired));
                 }
                 Some(n)
@@ -1027,13 +1090,13 @@ impl Service {
     fn pathname(&self, n: &Node) -> Vec<u8> {
         let mut parts = Vec::new();
         let mut at = n.clone();
-        while let Some(p) = self.tree.parent(&at) {
+        while let Some(p) = self.tree().parent(&at) {
             let host = match &at {
-                Node::In { rel, .. } if rel.as_os_str().is_empty() => self.tree.volume(&at).unwrap_or("").to_string(),
+                Node::In { rel, .. } if rel.as_os_str().is_empty() => self.tree().volume(&at).unwrap_or("").to_string(),
                 Node::In { rel, .. } => rel.file_name().map(|f| f.to_string_lossy().into_owned()).unwrap_or_default(),
                 Node::Root(_) => break,
             };
-            let meta = if matches!(p, Node::Root(_)) { Meta::default() } else { self.tree.meta(&at) };
+            let meta = if matches!(p, Node::Root(_)) { Meta::default() } else { self.tree().meta(&at) };
             parts.push((meta.name.clone().unwrap_or_else(|| host.into_bytes()), meta.version.unwrap_or(1)));
             at = p;
         }
@@ -1055,16 +1118,16 @@ impl Service {
             (Some(c), _) => Some(c),
             (None, Node::Root(_)) => None,
             (None, Node::In { rel, .. }) => {
-                let path = self.tree.path(n)?;
+                let path = self.tree().path(n)?;
                 let md = std::fs::metadata(&path).ok()?;
-                let host = if rel.as_os_str().is_empty() { self.tree.volume(n)?.to_string() } else { rel.file_name()?.to_string_lossy().into_owned() };
+                let host = if rel.as_os_str().is_empty() { self.tree().volume(n)?.to_string() } else { rel.file_name()?.to_string_lossy().into_owned() };
                 owned = Child {
                     host,
                     path,
                     is_dir: md.is_dir(),
                     size: md.len(),
                     mtime: md.modified().map_or(0, |t| (t.duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64) + tree::XEROX_EPOCH) as u32),
-                    meta: self.tree.meta(n),
+                    meta: self.tree().meta(n),
                 };
                 Some(&owned)
             }
@@ -1081,7 +1144,7 @@ impl Service {
             CHECKSUM => vec![0xffff],
             CHILDREN_UNIQUELY_NAMED => match n {
                 Node::Root(_) => bool_value(true),
-                Node::In { .. } => m.and_then(|m| m.extra.get(&CHILDREN_UNIQUELY_NAMED).cloned()).unwrap_or_else(|| bool_value(false)),
+                Node::In { .. } => m.and_then(|m| m.extra.get(&CHILDREN_UNIQUELY_NAMED).cloned()).unwrap_or_else(|| bool_value(self.is_desktops(n))),
             },
             CREATED_BY => user_value(&m.and_then(|m| m.created_by.clone()).unwrap_or_else(host_user)),
             MODIFIED_BY => user_value(&m.and_then(|m| m.modified_by.clone()).unwrap_or_else(host_user)),
@@ -1089,14 +1152,14 @@ impl Service {
             CREATED_ON => long_value(m.and_then(|m| m.created_on).unwrap_or_else(|| times().0)),
             MODIFIED_ON => long_value(m.and_then(|m| m.modified_on).unwrap_or(c.map_or(0, |c| c.mtime))),
             READ_ON => long_value(m.and_then(|m| m.read_on).unwrap_or_else(|| times().1)),
-            FILE_ID => self.tree.file_id(n).to_vec(),
+            FILE_ID => self.tree().file_id(n).to_vec(),
             IS_DIRECTORY => bool_value(is_dir),
             IS_TEMPORARY => bool_value(m.is_some_and(|m| m.temporary)),
             NAME => string_value(&c.map_or_else(Vec::new, Child::name)),
-            NUMBER_OF_CHILDREN => vec![if is_dir { self.tree.children(n).len().min(0xffff) as u16 } else { 0 }],
+            NUMBER_OF_CHILDREN => vec![if is_dir { self.tree().children(n).len().min(0xffff) as u16 } else { 0 }],
             ORDERING if is_dir => m.and_then(|m| m.extra.get(&ORDERING).cloned()).unwrap_or_else(|| Order::default().value()),
-            PARENT_ID => self.tree.parent(n).map_or(NULL_ID, |p| self.tree.file_id(&p)).to_vec(),
-            POSITION => match (m.and_then(|m| m.extra.get(&POSITION)), self.tree.parent(n)) {
+            PARENT_ID => self.tree().parent(n).map_or(NULL_ID, |p| self.tree().file_id(&p)).to_vec(),
+            POSITION => match (m.and_then(|m| m.extra.get(&POSITION)), self.tree().parent(n)) {
                 (Some(v), _) => v.clone(),
                 (None, Some(dir)) => {
                     let (_, c) = self.family(&dir).into_iter().find(|(k, _)| k == n)?;
@@ -1111,7 +1174,11 @@ impl Service {
                 Some(c) => (c.size.div_ceil(512) * 512).min(u64::from(u32::MAX)) as u32,
                 None => 0,
             }),
-            SUBTREE_SIZE_LIMIT => m.and_then(|m| m.extra.get(&SUBTREE_SIZE_LIMIT).cloned()).unwrap_or_else(|| long_value(u32::MAX)),
+            // A drawer's is its page limit.
+            SUBTREE_SIZE_LIMIT => match self.tree().drawer(n) {
+                Some((_, p)) => long_value(if p.page_limit == 0 { u32::MAX } else { p.page_limit.saturating_mul(512) }),
+                None => m.and_then(|m| m.extra.get(&SUBTREE_SIZE_LIMIT).cloned()).unwrap_or_else(|| long_value(u32::MAX)),
+            },
             TYPE => long_value(m.and_then(|m| m.file_type).unwrap_or(match (n, c) {
                 (Node::In { rel, .. }, Some(c)) if rel.as_os_str().is_empty() && c.name().eq_ignore_ascii_case(crate::volumes::DESKTOPS.as_bytes()) => T_DESKTOPS,
                 (Node::In { rel, .. }, _) if rel.as_os_str().is_empty() => T_FILE_DRAWER,
@@ -1131,9 +1198,9 @@ impl Service {
                 None => access_list_value(&self.default_entries(n), true),
             },
             PATHNAME => string_value(&self.pathname(n)),
-            DRAWER_OWNER => match (n, m.and_then(|m| m.extra.get(&DRAWER_OWNER))) {
+            DRAWER_OWNER => match (n, m.and_then(|m| m.extra.get(&DRAWER_OWNER)).filter(|_| self.tree().drawer(n).is_none())) {
                 (_, Some(v)) => v.clone(),
-                (Node::In { share, rel }, None) if rel.as_os_str().is_empty() => match self.tree.policy.get(*share) {
+                (Node::In { share, rel }, None) if rel.as_os_str().is_empty() => match self.tree().policy.get(*share) {
                     Some(Some(p)) if !p.owner.is_empty() => string_value(p.owner.as_bytes()),
                     _ => return None,
                 },
@@ -1157,11 +1224,11 @@ impl Service {
         if types != [ALL] {
             return types.iter().map(|&k| Attribute { kind: k, value: self.attribute(n, k, child).unwrap_or_default() }).collect();
         }
-        let is_dir = child.map_or_else(|| self.tree.is_dir(n), |c| c.is_dir);
+        let is_dir = child.map_or_else(|| self.tree().is_dir(n), |c| c.is_dir);
         let mut kinds: Vec<u32> = INTERPRETED.iter().copied().filter(|k| is_dir || !matches!(*k, SUBTREE_SIZE_LIMIT | CHILDREN_UNIQUELY_NAMED | ORDERING | DEFAULT_ACCESS_LIST)).collect();
         let extra = match child {
             Some(c) => c.meta.extra.keys().copied().collect::<Vec<_>>(),
-            None => self.tree.meta(n).extra.keys().copied().collect(),
+            None => self.tree().meta(n).extra.keys().copied().collect(),
         };
         kinds.extend(extra.into_iter().filter(|k| !interpreted(*k)));
         if !kinds.contains(&DRAWER_OWNER) {
@@ -1227,8 +1294,8 @@ impl Service {
 
     /// Make a file or directory in `dir` from attributes; its node.
     fn create(&self, dir: &Node, attrs: &[Attribute], session: u32, content: Option<&[u8]>) -> Result<Node> {
-        if matches!(dir, Node::Root(_)) {
-            return Err(Fail::Access(AccessProblem::AccessRightsInsufficient));
+        if let Node::Root(volume) = dir {
+            return self.create_drawer(*volume, attrs, session);
         }
         // isDirectory alone decides (SDS FS_Create); the type is a type.
         let is_dir = attrs.iter().find(|a| a.kind == IS_DIRECTORY).is_some_and(|a| a.value.first().is_some_and(|w| *w != 0));
@@ -1257,7 +1324,7 @@ impl Service {
             .collect();
         self.apply(&mut meta, &filed, Applied::WithContent)?;
         let name = meta.name.clone().ok_or(Fail::AttributeType(Problem::Missing, NAME))?;
-        let siblings = self.tree.children(dir);
+        let siblings = self.tree().children(dir);
         let same: Vec<u16> = siblings.iter().filter(|c| c.name().eq_ignore_ascii_case(&name)).map(Child::version).collect();
         // A directory whose children are uniquely named takes no second
         // file of a name (SDS interprete_file_attributes_for_store, FileUnique).
@@ -1273,9 +1340,9 @@ impl Service {
         meta.version = Some(version);
         let place = self.place(dir, meta.extra.get(&POSITION).map(Vec::as_slice), None);
         meta.stand(place);
-        let host = self.tree.new_host_name(dir, &name, version).ok_or(Fail::Insertion(InsertionProblem::FileNotUnique))?;
-        let node = self.tree.child_node(dir, &host).ok_or(Fail::Access(AccessProblem::FileNotFound))?;
-        let path = self.tree.path(&node).ok_or(Fail::Access(AccessProblem::FileNotFound))?;
+        let host = self.tree().new_host_name(dir, &name, version).ok_or(Fail::Insertion(InsertionProblem::FileNotUnique))?;
+        let node = self.tree().child_node(dir, &host).ok_or(Fail::Access(AccessProblem::FileNotFound))?;
+        let path = self.tree().path(&node).ok_or(Fail::Access(AccessProblem::FileNotFound))?;
         if is_dir {
             std::fs::create_dir(&path)?;
         } else {
@@ -1290,11 +1357,10 @@ impl Service {
         if is_dir && meta.file_type == Some(T_DIRECTORY) {
             meta.file_type = None;
         }
-        let rel = self.tree.rel(&node).map(Path::to_path_buf).unwrap_or_default();
-        let id = tree::hashed_id(self.tree.volume(&node).unwrap_or(""), &rel);
+        let id = self.tree().first_id(&node);
         meta.id = Some(id);
-        self.tree.set_meta(&node, meta)?;
-        self.state.lock().unwrap().ids.insert(id, node.clone());
+        self.tree().set_meta(&node, meta)?;
+        self.activity.state.lock().unwrap().ids.insert(id, node.clone());
         Ok(node)
     }
 
@@ -1308,27 +1374,27 @@ impl Service {
     /// convert_buffer_to_cr); a file stored through Filing has a type of
     /// its own and goes as it was stored.
     fn content_source(&self, n: &Node) -> Result<FileSource> {
-        let path = self.tree.data_path(n).ok_or(Fail::Access(AccessProblem::FileNotFound))?;
+        let path = self.tree().data_path(n).ok_or(Fail::Access(AccessProblem::FileNotFound))?;
         // A directory with no content yet has none (an empty content file).
-        if self.tree.is_dir(n) && !path.exists() {
+        if self.tree().is_dir(n) && !path.exists() {
             std::fs::File::create(&path)?;
         }
-        let text = !self.tree.is_dir(n) && self.tree.meta(n).file_type.is_none() && sniff_type(&path) == T_TEXT;
+        let text = !self.tree().is_dir(n) && self.tree().meta(n).file_type.is_none() && sniff_type(&path) == T_TEXT;
         Ok(FileSource::open(&path, text)?)
     }
 
     /// The size of a directory's own content (SDS GetMultiUnixFileAttributes
     /// reads dataSize from `.XNSDirContent`).
     fn dir_content_len(&self, n: &Node) -> u64 {
-        self.tree.data_path(n).and_then(|p| p.metadata().ok()).map_or(0, |m| m.len())
+        self.tree().data_path(n).and_then(|p| p.metadata().ok()).map_or(0, |m| m.len())
     }
 
     /// The file was read now by the caller (SDS get_read_attributes).
     fn mark_read(&self, n: &Node, session: u32) {
-        let mut meta = self.tree.meta(n);
-        meta.read_on = Some(self.tree.now());
+        let mut meta = self.tree().meta(n);
+        meta.read_on = Some(tree::now());
         meta.read_by = Some(self.user(session));
-        let _ = self.tree.set_meta(n, meta);
+        let _ = self.tree().set_meta(n, meta);
     }
 
     fn touch_content(&self, meta: &mut Meta, session: u32) {
@@ -1339,6 +1405,56 @@ impl Service {
         meta.modified_by = Some(user);
     }
 
+    /// Make a file drawer: what SDS 14 fsadm5's CreateFileDrawer does, a
+    /// Create in the volume's root with the drawer's name, owner, page
+    /// limit and access list, which an administrator's workstation can
+    /// call as well.  Drongo's volumes hold drawers alone: a file that is
+    /// no directory is refused.
+    fn create_drawer(&self, volume: u16, attrs: &[Attribute], session: u32) -> Result<Node> {
+        let denied = || Fail::Access(AccessProblem::AccessRightsInsufficient);
+        let volumes = self.activity.volumes().ok_or_else(denied)?;
+        let is_dir = attrs.iter().find(|a| a.kind == IS_DIRECTORY).is_some_and(|a| a.value.first().is_some_and(|w| *w != 0));
+        if !is_dir {
+            return Err(denied());
+        }
+        let on = self.tree().volumes.get(usize::from(volume)).cloned().ok_or_else(denied)?;
+        let owner = self.who(session).to_string();
+        let mut new = Drawer { name: String::new(), access: vec![(owner.clone(), crate::volumes::rights::ALL)], owner, page_limit: 0, host: None };
+        let rest = drawer_changes(&mut new, attrs)?;
+        if new.name.is_empty() {
+            return Err(Fail::AttributeType(Problem::Missing, NAME));
+        }
+        let now = tree::now();
+        let user = self.user(session);
+        let mut meta = Meta { created_on: Some(now), modified_on: Some(now), created_by: Some(user.clone()), modified_by: Some(user), ..Meta::default() };
+        self.apply(&mut meta, &rest, Applied::WithContent)?;
+        let kept = |e: crate::prefix::Error| if e.is_full() { Fail::Space(SpaceProblem::MediumFull) } else { Fail::Access(AccessProblem::FileDamaged) };
+        match volumes.add_drawer(&on, &new.name, &new.owner, new.page_limit).map_err(kept)? {
+            Added::Yes => {}
+            Added::Exists => return Err(Fail::Insertion(InsertionProblem::FileNotUnique)),
+            Added::Full => return Err(Fail::Space(SpaceProblem::AllocationExceeded)),
+        }
+        volumes.change_drawer(&on, &new.name, &new).map_err(kept)?;
+        let node = self.tree().child_node(&Node::Root(volume), &new.name).ok_or(Fail::Access(AccessProblem::FileNotFound))?;
+        self.tree().set_meta(&node, meta)?;
+        Ok(node)
+    }
+
+    /// Change a volume's drawer: its name, owner, page limit and access
+    /// list are the volume's, as the Executive has them; the attributes
+    /// left are the drawer's own.
+    fn change_drawer(&self, n: &Node, attrs: Vec<Attribute>) -> Result<Vec<Attribute>> {
+        let tree = self.tree();
+        let (Some((share, policy)), Some(volumes)) = (tree.drawer(n), self.activity.volumes()) else { return Ok(attrs) };
+        let old = Drawer { name: share.volume.clone(), owner: policy.owner.clone(), page_limit: policy.page_limit, access: policy.access.clone(), host: None };
+        let mut new = old.clone();
+        let rest = drawer_changes(&mut new, &attrs)?;
+        if new != old && !volumes.change_drawer(&share.server, &share.volume, &new).map_err(|_| Fail::Access(AccessProblem::FileDamaged))? {
+            return Err(Fail::AttributeType(Problem::Unreasonable, CHILDREN_UNIQUELY_NAMED));
+        }
+        Ok(rest)
+    }
+
     /// ChangeAttributes (SDS FS_ChangeAttributes): a name or version the
     /// file already has is no change; the rights each change needs; a
     /// rename of what is open elsewhere is AccessError [fileInUse].
@@ -1346,7 +1462,7 @@ impl Service {
         use crate::volumes::rights::{OWNER, WRITE};
         let current = |k| self.attribute(n, k, None);
         attrs.retain(|a| !matches!(a.kind, NAME | VERSION) || current(a.kind).as_ref() != Some(&a.value));
-        let parent = self.tree.parent(n);
+        let parent = self.tree().parent(n);
         let on_parent = |need| parent.as_ref().ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient)).and_then(|p| self.require(p, s, need));
         // Write on the file always, even for its access lists alone.
         self.effective(h, n, s, WRITE)?;
@@ -1358,24 +1474,27 @@ impl Service {
         }
         let unique = |d: &Node| self.attribute(d, CHILDREN_UNIQUELY_NAMED, None).is_some_and(|v| v.first().is_some_and(|w| *w != 0));
         let duplicates = |d: &Node| {
-            let mut names: Vec<Vec<u8>> = self.tree.children(d).iter().map(|c| c.name().to_ascii_lowercase()).collect();
+            let mut names: Vec<Vec<u8>> = self.tree().children(d).iter().map(|c| c.name().to_ascii_lowercase()).collect();
             names.sort();
             names.windows(2).any(|w| w[0] == w[1])
         };
         if let Some(a) = attrs.iter().find(|a| a.kind == CHILDREN_UNIQUELY_NAMED) {
-            if a.value.first().is_some_and(|w| *w != 0) && self.tree.is_dir(n) && duplicates(n) {
+            if a.value.first().is_some_and(|w| *w != 0) && self.tree().is_dir(n) && duplicates(n) {
                 return Err(Fail::AttributeType(Problem::Unreasonable, CHILDREN_UNIQUELY_NAMED));
             }
         }
         let renames = attrs.iter().any(|a| a.kind == NAME || a.kind == VERSION);
-        if renames {
-            if self.in_use(n, s) {
-                return Err(Fail::Access(AccessProblem::FileInUse));
-            }
+        if renames && self.in_use(n, s) {
+            return Err(Fail::Access(AccessProblem::FileInUse));
+        }
+        // A drawer's new name goes with its other attributes.
+        let is_drawer = self.tree().drawer(n).is_some();
+        let attrs = self.change_drawer(n, attrs)?;
+        if renames && !is_drawer {
             let parent = parent.clone().ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient))?;
             if let Some(name) = attrs.iter().find(|a| a.kind == NAME).and_then(|a| read_string(&a.value).ok()) {
                 // SDS FileUnique2: any other file of the name.
-                let clash = self.tree.children(&parent).iter().any(|c| c.name().eq_ignore_ascii_case(&name) && self.tree.child_node(&parent, &c.host).as_ref() != Some(n));
+                let clash = self.tree().children(&parent).iter().any(|c| c.name().eq_ignore_ascii_case(&name) && self.tree().child_node(&parent, &c.host).as_ref() != Some(n));
                 if clash && unique(&parent) {
                     return Err(Fail::AttributeType(Problem::Unreasonable, CHILDREN_UNIQUELY_NAMED));
                 }
@@ -1384,17 +1503,17 @@ impl Service {
         } else {
             // The children stay in the order they had when the order
             // becomes the one by position.
-            if attrs.iter().any(|a| a.kind == ORDERING) && self.tree.is_dir(n) {
+            if attrs.iter().any(|a| a.kind == ORDERING) && self.tree().is_dir(n) {
                 self.family(n);
             }
-            let mut meta = self.tree.meta(n);
+            let mut meta = self.tree().meta(n);
             self.apply(&mut meta, &attrs, Applied::Change)?;
             if let (Some(a), Some(p)) = (attrs.iter().find(|a| a.kind == POSITION), &parent) {
                 meta.stand(self.place(p, Some(&a.value), Some(n)));
             }
             meta.modified_on = Some(tree::now());
             meta.modified_by = Some(self.user(s));
-            self.tree.set_meta(n, meta)?;
+            self.tree().set_meta(n, meta)?;
         }
         Ok(())
     }
@@ -1406,17 +1525,17 @@ impl Service {
         let mut stack = vec![dir.clone()];
         let mut seen = 0;
         while let Some(d) = stack.pop() {
-            for c in self.tree.children(&d) {
+            for c in self.tree().children(&d) {
                 seen += 1;
                 if seen > MAX_SEARCH {
                     return Ok(());
                 }
-                let Some(k) = self.tree.child_node(&d, &c.host) else { continue };
+                let Some(k) = self.tree().child_node(&d, &c.host) else { continue };
                 let mut meta = c.meta.clone();
                 if meta.extra.remove(&ACCESS_LIST).is_some() {
                     meta.modified_on = Some(self.tree.now());
                     meta.modified_by = Some(self.user(session));
-                    self.tree.set_meta(&k, meta)?;
+                    self.tree().set_meta(&k, meta)?;
                 }
                 if c.is_dir {
                     stack.push(k);
@@ -1431,16 +1550,28 @@ impl Service {
     /// the rest go, and then the call fails with AccessError
     /// [accessRightsInsufficient] (SDS delete_file1).
     fn delete(&self, n: &Node, session: u32) -> Result<()> {
-        let path = self.tree.path(n).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient))?;
-        if matches!(self.tree.parent(n), Some(Node::Root(_))) {
-            // A drawer is the user's folder on the host: never removed.
-            return Err(Fail::Access(AccessProblem::AccessRightsInsufficient));
+        let path = self.tree().path(n).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient))?;
+        if matches!(self.tree().parent(n), Some(Node::Root(_))) {
+            return self.delete_drawer(n);
         }
         if path.is_dir() && !self.delete_contents(n, session, 0)? {
             return Err(Fail::Access(AccessProblem::AccessRightsInsufficient));
         }
         if path.is_dir() { std::fs::remove_dir_all(&path)? } else { std::fs::remove_file(&path)? }
-        self.tree.set_meta(n, Meta::default())?;
+        self.tree().set_meta(n, Meta::default())?;
+        self.moved(n, None);
+        Ok(())
+    }
+
+    /// Delete a volume's drawer, which only an administrator may (SDS 14
+    /// fsadm5 DeleteFileDrawer: a Delete of the drawer).  The Desktops
+    /// directory stays, and so does the host folder of a host drawer or
+    /// of one that is no volume's.
+    fn delete_drawer(&self, n: &Node) -> Result<()> {
+        let denied = || Fail::Access(AccessProblem::AccessRightsInsufficient);
+        let tree = self.tree();
+        let (share, _) = tree.drawer(n).filter(|(s, _)| !s.volume.eq_ignore_ascii_case(crate::volumes::DESKTOPS)).ok_or_else(denied)?;
+        self.activity.volumes().ok_or_else(denied)?.delete_drawer(&share.server, &share.volume).map_err(|_| Fail::Access(AccessProblem::FileDamaged))?;
         self.moved(n, None);
         Ok(())
     }
@@ -1451,12 +1582,12 @@ impl Service {
             return Ok(false);
         }
         let mut all = true;
-        for c in self.tree.children(dir) {
-            let Some(k) = self.tree.child_node(dir, &c.host) else { continue };
+        for c in self.tree().children(dir) {
+            let Some(k) = self.tree().child_node(dir, &c.host) else { continue };
             let emptied = !c.is_dir || self.delete_contents(&k, session, depth + 1)?;
             if emptied && self.require(&k, session, crate::volumes::rights::WRITE).is_ok() {
                 if c.is_dir { std::fs::remove_dir_all(&c.path)? } else { std::fs::remove_file(&c.path)? }
-                self.tree.set_meta(&k, Meta::default())?;
+                self.tree().set_meta(&k, Meta::default())?;
                 self.moved(&k, None);
             } else {
                 all = false;
@@ -1468,7 +1599,7 @@ impl Service {
     /// Move or copy `n` into `dir`, with attributes changed; the new node.
     pub(crate) fn relocate(&self, n: &Node, dir: &Node, attrs: &[Attribute], how: Relocation, session: u32) -> Result<Node> {
         let copy = how == Relocation::Copy;
-        if matches!(dir, Node::Root(_)) || matches!(self.tree.parent(n), Some(Node::Root(_)) | None) {
+        if matches!(dir, Node::Root(_)) || matches!(self.tree().parent(n), Some(Node::Root(_)) | None) {
             return Err(Fail::Access(AccessProblem::AccessRightsInsufficient));
         }
         if let (Node::In { share: a, rel: r }, Node::In { share: b, rel: d }) = (n, dir) {
@@ -1476,8 +1607,8 @@ impl Service {
                 return Err(Fail::Insertion(InsertionProblem::LoopInHierarchy));
             }
         }
-        let mut meta = self.tree.meta(n);
-        let host_now = self.tree.rel(n).and_then(Path::file_name).map(|h| h.to_string_lossy().into_owned()).unwrap_or_default();
+        let mut meta = self.tree().meta(n);
+        let host_now = self.tree().rel(n).and_then(Path::file_name).map(|h| h.to_string_lossy().into_owned()).unwrap_or_default();
         let old_name = meta.name.clone().unwrap_or_else(|| host_now.clone().into_bytes());
         meta.name = Some(old_name.clone());
         let old_version = *meta.version.get_or_insert(1);
@@ -1507,7 +1638,7 @@ impl Service {
         // The other files of the name where it goes; a directory whose
         // children are uniquely named takes none beside it (Copy, Move:
         // InsertionError [fileNotUnique]).
-        let same: Vec<u16> = self.tree.children(dir).iter().filter(|c| c.name().eq_ignore_ascii_case(&name) && (copy || self.tree.child_node(dir, &c.host).as_ref() != Some(n))).map(Child::version).collect();
+        let same: Vec<u16> = self.tree().children(dir).iter().filter(|c| c.name().eq_ignore_ascii_case(&name) && (copy || self.tree().child_node(dir, &c.host).as_ref() != Some(n))).map(Child::version).collect();
         let unique = self.attribute(dir, CHILDREN_UNIQUELY_NAMED, None).is_some_and(|v| v.first().is_some_and(|w| *w != 0));
         if how != Relocation::Rename && unique && !same.is_empty() {
             return Err(Fail::Insertion(InsertionProblem::FileNotUnique));
@@ -1523,21 +1654,20 @@ impl Service {
             None => same.iter().max().map_or(1, |v| v.saturating_add(1)),
         };
         meta.version = Some(version);
-        let host = self.tree.new_host_name(dir, &name, version).ok_or(Fail::Insertion(InsertionProblem::FileNotUnique))?;
-        let to = self.tree.child_node(dir, &host).ok_or(Fail::Access(AccessProblem::FileNotFound))?;
-        let (from_path, to_path) = (self.tree.path(n).unwrap_or_default(), self.tree.path(&to).unwrap_or_default());
+        let host = self.tree().new_host_name(dir, &name, version).ok_or(Fail::Insertion(InsertionProblem::FileNotUnique))?;
+        let to = self.tree().child_node(dir, &host).ok_or(Fail::Access(AccessProblem::FileNotFound))?;
+        let (from_path, to_path) = (self.tree().path(n).unwrap_or_default(), self.tree().path(&to).unwrap_or_default());
         if copy {
             crate::fs::copy_tree(&from_path, &to_path)?;
-            let rel = self.tree.rel(&to).map(Path::to_path_buf).unwrap_or_default();
-            meta.id = Some(tree::hashed_id(self.tree.volume(&to).unwrap_or(""), &rel));
+            meta.id = Some(self.tree().first_id(&to));
         } else {
             if std::fs::rename(&from_path, &to_path).is_err() {
                 // Across drawers on different host volumes.
                 crate::fs::copy_tree(&from_path, &to_path)?;
                 if from_path.is_dir() { std::fs::remove_dir_all(&from_path)? } else { std::fs::remove_file(&from_path)? }
             }
-            meta.id = Some(self.tree.file_id(n));
-            self.tree.set_meta(n, Meta::default())?;
+            meta.id = Some(self.tree().file_id(n));
+            self.tree().set_meta(n, Meta::default())?;
             self.moved(n, Some(&to));
         }
         if meta.name.as_deref() == Some(host.as_bytes()) {
@@ -1546,7 +1676,7 @@ impl Service {
         if meta.version == Some(1) {
             meta.version = None;
         }
-        self.tree.set_meta(&to, meta)?;
+        self.tree().set_meta(&to, meta)?;
         Ok(to)
     }
 
@@ -1595,7 +1725,7 @@ impl Service {
 
     /// A directory's children, unordered.
     fn kids(&self, dir: &Node) -> Vec<(Node, Child)> {
-        self.tree.children(dir).into_iter().filter_map(|c| Some((self.tree.child_node(dir, &c.host)?, c))).collect()
+        self.tree().children(dir).into_iter().filter_map(|c| Some((self.tree().child_node(dir, &c.host)?, c))).collect()
     }
 
     /// A directory's children in its own order, every one with a position
@@ -1624,12 +1754,12 @@ impl Service {
         // their directory's.
         if matches!(dir, Node::Root(_)) {
             for (n, _, meta) in changed {
-                let _ = self.tree.set_meta(&n, meta);
+                let _ = self.tree().set_meta(&n, meta);
             }
         } else {
-            let mut side = self.tree.sidecar(dir);
+            let mut side = self.tree().sidecar(dir);
             side.extend(changed.into_iter().map(|(_, host, meta)| (host, meta)));
-            let _ = self.tree.write_sidecar(dir, &side);
+            let _ = self.tree().write_sidecar(dir, &side);
         }
     }
 
@@ -1770,12 +1900,10 @@ impl Service {
                 // The volume named; with one volume, whatever name a client
                 // gives. An unknown one is ServiceError [serviceUnavailable]
                 // in every version (SDS FS_Logon: "Volume Unknown").
-                let volume = match self.tree.volume_index(&service.object) {
-                    Some(v) => v,
-                    None if self.tree.volumes.len() <= 1 => 0,
-                    None => return Ok(Err(Fail::Service(ServiceProblem::ServiceUnavailable))),
+                let Some(volume) = self.tree().volume_named(&service.object) else {
+                    return Ok(Err(Fail::Service(ServiceProblem::ServiceUnavailable)));
                 };
-                let recipient = self.tree.volumes.get(usize::from(volume)).map_or_else(|| self.dir.server.clone(), |v| Name::parse(v, &self.dir.server));
+                let recipient = self.tree().volumes.get(usize::from(volume)).map_or_else(|| self.dir.server.clone(), |v| Name::parse(v, &self.dir.server));
                 let fresh = authentication::Freshness::NotOlderThan(VERIFIER_AGE);
                 // SDS FS_Logon refuses nobody (simple credentials with an
                 // empty name) and a conversation key whose first four bytes
@@ -1798,7 +1926,7 @@ impl Service {
                 let reply = agent.reply_verifier(&self.dir).unwrap_or(verifier);
                 let who = agent.name.unwrap_or_else(|| self.dir.db.complete(&Name::default()));
                 let user = [who.organization, who.domain, who.object];
-                let mut st = self.state.lock().unwrap();
+                let mut st = self.activity.state.lock().unwrap();
                 if st.sessions.len() >= MAX_SESSIONS {
                     // SDS GarbageCollectSessions: sessions idle past 600 s
                     // go; if none did, ServiceError [serviceFull].
@@ -1814,7 +1942,7 @@ impl Service {
                 }
                 let token = st.fresh();
                 let shown = format!("{}:{}:{}", user[2], user[1], user[0]);
-                let volume_name = self.tree.volumes.get(usize::from(volume)).cloned().unwrap_or_default();
+                let volume_name = self.tree().volumes.get(usize::from(volume)).cloned().unwrap_or_default();
                 st.sessions.insert(token, Session { user, volume, last: std::time::Instant::now() });
                 self.activity.opened(token, shown, volume_name);
                 let mut w = Writer::default();
@@ -1824,7 +1952,7 @@ impl Service {
             // Logoff [session].
             1 => {
                 let s = session!();
-                let mut st = self.state.lock().unwrap();
+                let mut st = self.activity.state.lock().unwrap();
                 st.sessions.remove(&s);
                 st.handles.retain(|_, h| h.session != s);
                 self.activity.closed(s);
@@ -1846,7 +1974,7 @@ impl Service {
                 let h = read_handle(r)?;
                 let s = session!();
                 let n = try_!(self.handle(h, s, false));
-                let temporary = self.state.lock().unwrap().handles.remove(&h).is_some_and(|o| o.temporary);
+                let temporary = self.activity.state.lock().unwrap().handles.remove(&h).is_some_and(|o| o.temporary);
                 if temporary && matches!(n, Node::In { .. }) && !self.in_use(&n, s) {
                     let _ = self.delete(&n, s);
                 }
@@ -1868,7 +1996,7 @@ impl Service {
                 }
                 let d = try_!(self.handle(dir, s, false));
                 try_!(self.effective(dir, &d, s, crate::volumes::rights::ADD));
-                if !self.tree.is_dir(&d) {
+                if !self.tree().is_dir(&d) {
                     return Ok(Err(Fail::Handle(HandleProblem::DirectoryRequired)));
                 }
                 try_!(self.implicit(&[Some(&d)], s, true));
@@ -1889,7 +2017,7 @@ impl Service {
                 let s = session!();
                 let n = try_!(self.handle(h, s, false));
                 try_!(self.effective(h, &n, s, crate::volumes::rights::WRITE));
-                if let Some(p) = self.tree.parent(&n) {
+                if let Some(p) = self.tree().parent(&n) {
                     try_!(self.require(&p, s, crate::volumes::rights::REMOVE));
                 }
                 if self.in_use(&n, s) {
@@ -1906,7 +2034,7 @@ impl Service {
                 let types: Vec<u16> = (0..n).map(|_| r.word()).collect::<Result<_, _>>()?;
                 let s = session!();
                 let node = try_!(self.handle(h, s, false));
-                let c = self.state.lock().unwrap().handles.get(&h).map(|h| h.controls).unwrap_or_default();
+                let c = self.activity.state.lock().unwrap().handles.get(&h).map(|h| h.controls).unwrap_or_default();
                 let mut w = Writer::default();
                 w.word(types.len() as u16);
                 for t in types {
@@ -1942,7 +2070,7 @@ impl Service {
                 // Only the controls the call names change (SDS
                 // FS_ChangeControls walks the given sequence): a timeout
                 // alone keeps the lock, a lock alone keeps the timeout.
-                let mut controls = self.state.lock().unwrap().handles.get(&h).map(|o| o.controls).unwrap_or_default();
+                let mut controls = self.activity.state.lock().unwrap().handles.get(&h).map(|o| o.controls).unwrap_or_default();
                 if named & 1 != 0 {
                     controls.lock = given.lock;
                 }
@@ -1954,7 +2082,7 @@ impl Service {
                 }
                 // SDS FS_ChangeControls changes the lock and the timeout;
                 // a handle's access stays what it was opened with.
-                if let Some(o) = self.state.lock().unwrap().handles.get_mut(&h) {
+                if let Some(o) = self.activity.state.lock().unwrap().handles.get_mut(&h) {
                     o.controls = Controls { access: o.controls.access, ..controls };
                 }
                 Done::Return(empty())
@@ -1968,9 +2096,9 @@ impl Service {
                 let n = try_!(self.handle(h, s, false));
                 let read = crate::volumes::rights::READ;
                 if self.effective(h, &n, s, read).is_err() {
-                    try_!(self.tree.parent(&n).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient)).and_then(|p| self.require(&p, s, read)));
+                    try_!(self.tree().parent(&n).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient)).and_then(|p| self.require(&p, s, read)));
                 }
-                try_!(self.implicit(&[Some(&n), self.tree.parent(&n).as_ref()], s, false));
+                try_!(self.implicit(&[Some(&n), self.tree().parent(&n).as_ref()], s, false));
                 let mut w = Writer::default();
                 write_sequence(&mut w, &attrs_out(version, self.attributes(&n, &types, None)));
                 Done::Return(w.done())
@@ -1982,7 +2110,7 @@ impl Service {
                 let s = session!();
                 try_!(forbidden::check(forbidden::CHANGE, &attrs));
                 let n = try_!(self.handle(h, s, false));
-                try_!(self.implicit(&[Some(&n), self.tree.parent(&n).as_ref()], s, true));
+                try_!(self.implicit(&[Some(&n), self.tree().parent(&n).as_ref()], s, true));
                 try_!(self.change_attributes(&n, h, attrs, s));
                 Done::Return(empty())
             }
@@ -1999,7 +2127,7 @@ impl Service {
                 // SDS FS_Copy: a null destination is HandleError
                 // [nullDisallowed] too (check_against_null_handle).
                 let d = try_!(self.handle(dest, s, false));
-                if !self.tree.is_dir(&d) {
+                if !self.tree().is_dir(&d) {
                     return Ok(Err(Fail::Handle(HandleProblem::DirectoryRequired)));
                 }
                 try_!(self.effective(dest, &d, s, crate::volumes::rights::ADD));
@@ -2025,10 +2153,10 @@ impl Service {
                 }
                 try_!(self.effective(dest, &d, s, crate::volumes::rights::ADD));
                 try_!(self.effective(h, &n, s, crate::volumes::rights::READ | crate::volumes::rights::WRITE));
-                if let Some(p) = self.tree.parent(&n) {
+                if let Some(p) = self.tree().parent(&n) {
                     try_!(self.require(&p, s, crate::volumes::rights::REMOVE));
                 }
-                try_!(self.implicit(&[Some(&n), self.tree.parent(&n).as_ref(), Some(&d)], s, true));
+                try_!(self.implicit(&[Some(&n), self.tree().parent(&n).as_ref(), Some(&d)], s, true));
                 try_!(self.relocate(&n, &d, &attrs, Relocation::Move, s));
                 Done::Return(empty())
             }
@@ -2054,7 +2182,7 @@ impl Service {
                 try_!(self.implicit(&[Some(&d)], s, true));
                 // SDS FS_Store writes the stream to disk as it comes, with
                 // no limit; space is looked at once it has all landed.
-                let spool = try_!(self.tree.path(&d).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient)).and_then(|p| Ok(Spool::create(&p)?)));
+                let spool = try_!(self.tree().path(&d).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient)).and_then(|p| Ok(Spool::create(&p)?)));
                 Done::Spool(spool, Box::new(move |me: &Service, mut spool: Spool| -> Result<Vec<u8>> {
                     let len = usize::try_from(spool.len()).unwrap_or(usize::MAX);
                     me.room(&d, len)?;
@@ -2068,8 +2196,8 @@ impl Service {
                         let n = me.create(&d, &attrs, s, None)?;
                         // A directory's content goes in its content file
                         // (SDS FS_Store writes to get_data_filename).
-                        if !me.tree.is_dir(&n) || !spool.is_empty() {
-                            spool.keep(&me.tree.data_path(&n).ok_or(Fail::Access(AccessProblem::FileNotFound))?)?;
+                        if !me.tree().is_dir(&n) || !spool.is_empty() {
+                            spool.keep(&me.tree().data_path(&n).ok_or(Fail::Access(AccessProblem::FileNotFound))?)?;
                         }
                         me.created_handle(n, s, controls)
                     }
@@ -2099,7 +2227,7 @@ impl Service {
                 if procedure == 15 {
                     // Written to a spool beside it as it is read, then sent
                     // from there: a tree of any size.
-                    let at = try_!(self.tree.path(&n).and_then(|p| p.parent().map(Path::to_path_buf)).ok_or(Fail::Access(AccessProblem::FileNotFound)));
+                    let at = try_!(self.tree().path(&n).and_then(|p| p.parent().map(Path::to_path_buf)).ok_or(Fail::Access(AccessProblem::FileNotFound)));
                     let mut spool = try_!(Spool::create(&at).map_err(Fail::from));
                     try_!(serial::serialize_to(self, &n, Some(s), serial::Version::for_filing(version), &mut spool));
                     Done::File(try_!(FileSource::from_spool(spool).map_err(Fail::from)))
@@ -2129,12 +2257,12 @@ impl Service {
                 try_!(immediate(source));
                 let n = try_!(self.handle(h, s, false));
                 try_!(self.effective(h, &n, s, crate::volumes::rights::WRITE));
-                try_!(self.implicit(&[Some(&n), self.tree.parent(&n).as_ref()], s, true));
-                let spool = try_!(self.tree.path(&n).and_then(|p| p.parent().map(Path::to_path_buf)).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient)).and_then(|p| Ok(Spool::create(&p)?)));
+                try_!(self.implicit(&[Some(&n), self.tree().parent(&n).as_ref()], s, true));
+                let spool = try_!(self.tree().path(&n).and_then(|p| p.parent().map(Path::to_path_buf)).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient)).and_then(|p| Ok(Spool::create(&p)?)));
                 Done::Spool(spool, Box::new(move |me: &Service, spool: Spool| -> Result<Vec<u8>> {
                     // A directory's content is its content file (SDS
                     // FS_Replace: get_data_filename).
-                    let path = me.tree.data_path(&n).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient))?;
+                    let path = me.tree().data_path(&n).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient))?;
                     let len = usize::try_from(spool.len()).unwrap_or(usize::MAX);
                     let growth = len.saturating_sub(path.metadata().map_or(0, |m| m.len() as usize));
                     me.room(&n, growth)?;
@@ -2142,11 +2270,11 @@ impl Service {
                     // Created and modified are now and the caller unless
                     // the client gives them (SDS merges its defaults under
                     // the client's attributes).
-                    let mut meta = me.tree.meta(&n);
+                    let mut meta = me.tree().meta(&n);
                     me.touch_content(&mut meta, s);
                     me.apply(&mut meta, &attrs, Applied::WithContent)?;
                     spool.keep(&path)?;
-                    me.tree.set_meta(&n, meta)?;
+                    me.tree().set_meta(&n, meta)?;
                     Ok(Vec::new())
                 }))
             }
@@ -2160,7 +2288,7 @@ impl Service {
                 // SDS FS_Find: read access, then a directory, then the scope.
                 let d = try_!(self.handle(dir, s, true));
                 try_!(self.effective(dir, &d, s, crate::volumes::rights::READ));
-                if !self.tree.is_dir(&d) {
+                if !self.tree().is_dir(&d) {
                     return Ok(Err(Fail::Handle(HandleProblem::DirectoryRequired)));
                 }
                 let scope = try_!(scope.map_err(scope_fail));
@@ -2183,16 +2311,16 @@ impl Service {
                     return Ok(Ok(Done::Return(empty())));
                 }
                 try_!(immediate(sink));
-                if !self.tree.is_dir(&d) {
+                if !self.tree().is_dir(&d) {
                     return Ok(Err(Fail::Handle(HandleProblem::DirectoryRequired)));
                 }
                 let scope = try_!(scope.map_err(scope_fail));
                 let mut w = Writer::default();
                 let hits = try_!(self.select(&d, &scope, s, &types, scope.limit()));
                 {
-                    let mut st = self.state.lock().unwrap();
+                    let mut st = self.activity.state.lock().unwrap();
                     for (n, c) in &hits {
-                        let id = c.meta.id.unwrap_or_else(|| self.tree.file_id(n));
+                        let id = c.meta.id.unwrap_or_else(|| self.tree().file_id(n));
                         st.ids.insert(id, n.clone());
                     }
                 }
@@ -2216,7 +2344,7 @@ impl Service {
                 let dir = read_handle(r)?;
                 let s = session!();
                 let d = try_!(self.handle(dir, s, false));
-                if !self.tree.is_dir(&d) {
+                if !self.tree().is_dir(&d) {
                     return Ok(Err(Fail::Handle(HandleProblem::DirectoryRequired)));
                 }
                 try_!(self.effective(dir, &d, s, crate::volumes::rights::WRITE));
@@ -2227,12 +2355,10 @@ impl Service {
             21 if version == 4 => {
                 let service = Name::read(r)?;
                 let s = session!();
-                let volume = match self.tree.volume_index(&service.object) {
-                    Some(v) => v,
-                    None if self.tree.volumes.len() <= 1 => 0,
-                    None => return Ok(Err(Fail::Service(ServiceProblem::ServiceUnavailable))),
+                let Some(volume) = self.tree().volume_named(&service.object) else {
+                    return Ok(Err(Fail::Service(ServiceProblem::ServiceUnavailable)));
                 };
-                if let Some(sess) = self.state.lock().unwrap().sessions.get_mut(&s) {
+                if let Some(sess) = self.activity.state.lock().unwrap().sessions.get_mut(&s) {
                     sess.volume = volume;
                 }
                 Done::Return(empty())
@@ -2253,11 +2379,11 @@ impl Service {
                 try_!(immediate(sink));
                 try_!(self.effective(h, &n, s, crate::volumes::rights::READ));
                 try_!(self.implicit(&[Some(&n)], s, false));
-                let path = try_!(self.tree.path(&n).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient)));
+                let path = try_!(self.tree().path(&n).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient)));
                 if path.symlink_metadata().is_ok_and(|m| m.file_type().is_symlink()) {
                     return Ok(Err(Fail::Range(Problem::Unreasonable)));
                 }
-                let path = try_!(self.tree.data_path(&n).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient)));
+                let path = try_!(self.tree().data_path(&n).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient)));
                 let damaged = |f: Fail| if f == Fail::Access(AccessProblem::FileNotFound) { f } else { Fail::Access(AccessProblem::FileDamaged) };
                 let whole = try_!(self.content_source(&n).map_err(damaged));
                 // SDS FS_RetrieveBytes: the first byte must be in the file.
@@ -2266,7 +2392,7 @@ impl Service {
                     return Ok(Err(Fail::Range(Problem::Unreasonable)));
                 }
                 let count = if count == end_of_file(version) { u64::MAX } else { u64::from(count) };
-                let text = !self.tree.is_dir(&n) && self.tree.meta(&n).file_type.is_none() && sniff_type(&path) == T_TEXT;
+                let text = !self.tree().is_dir(&n) && self.tree().meta(&n).file_type.is_none() && sniff_type(&path) == T_TEXT;
                 let part = try_!(FileSource::open_range(&path, start, count, text).map_err(|e| damaged(Fail::from(e))));
                 self.mark_read(&n, s);
                 Done::File(part)
@@ -2289,11 +2415,11 @@ impl Service {
                 try_!(self.implicit(&[Some(&n)], s, false));
                 // The bytes go to a spool as they come, then into the file
                 // in place: no limit but the disk's.
-                let spool = try_!(self.tree.path(&n).and_then(|p| p.parent().map(Path::to_path_buf)).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient)).and_then(|p| Ok(Spool::create(&p)?)));
+                let spool = try_!(self.tree().path(&n).and_then(|p| p.parent().map(Path::to_path_buf)).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient)).and_then(|p| Ok(Spool::create(&p)?)));
                 Done::Spool(spool, Box::new(move |me: &Service, mut spool: Spool| -> Result<Vec<u8>> {
                     use std::io::{Seek, SeekFrom};
-                    let path = me.tree.data_path(&n).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient))?;
-                    if me.tree.is_dir(&n) && !path.exists() {
+                    let path = me.tree().data_path(&n).ok_or(Fail::Access(AccessProblem::AccessRightsInsufficient))?;
+                    if me.tree().is_dir(&n) && !path.exists() {
                         std::fs::File::create(&path)?;
                     }
                     let had = path.metadata()?.len();
@@ -2312,9 +2438,9 @@ impl Service {
                     to.seek(SeekFrom::Start(start))?;
                     std::io::copy(&mut from, &mut to)?;
                     to.sync_all()?;
-                    let mut meta = me.tree.meta(&n);
+                    let mut meta = me.tree().meta(&n);
                     me.touch_content(&mut meta, s);
-                    me.tree.set_meta(&n, meta)?;
+                    me.tree().set_meta(&n, meta)?;
                     Ok(Vec::new())
                 }))
             }
@@ -2324,7 +2450,7 @@ impl Service {
 
     /// The host path of a node, for tests and serialization.
     pub fn host_path(&self, n: &Node) -> Option<PathBuf> {
-        self.tree.path(n)
+        self.tree().path(n)
     }
 }
 

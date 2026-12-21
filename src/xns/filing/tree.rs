@@ -38,7 +38,7 @@ pub const XEROX_EPOCH: i64 = 2_177_452_800;
 /// handle's words by accident), the rest a hash or a counter.
 pub type FileId = [u16; 5];
 pub const NULL_ID: FileId = [0; 5];
-const ROOT_ID: FileId = [0, 0, 0, 0, 1];
+pub const ROOT_ID: FileId = [0, 0, 0, 0, 1];
 
 /// A user's name as the service records it: organization, domain, object.
 pub type User = [String; 3];
@@ -305,15 +305,28 @@ pub fn hashed_id(volume: &str, rel: &Path) -> FileId {
     [0, 0, w(2) | 0x8000, w(1), w(0)]
 }
 
+/// What a drawer of a server's volumes is known by while the service runs.
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct Known {
+    /// Its number in the server's volumes; None once it is deleted or its
+    /// volume is off-line, when nothing finds it.
+    id: Option<i64>,
+    first_name: String,
+}
+
 /// The tree: the drawers' folders.
+#[derive(Clone)]
 pub struct Tree {
     pub shares: Vec<Share>,
     /// The volumes (file services), by name: the shares' servers.
     pub volumes: Vec<String>,
     /// Each share's policy, if it has one.
     pub policy: Vec<Option<crate::services::DrawerPolicy>>,
-    /// Seconds the server's clock is ahead of the host's.
-    pub clock_offset: i64,
+    /// Which drawer each share is, in a tree that follows the server's
+    /// volumes; None in one of fixed folders.
+    known: Option<Vec<Known>>,
+    /// The volumes that are off-line now, their places kept.
+    offline: Vec<String>,
 }
 
 impl Tree {
@@ -328,19 +341,12 @@ impl Tree {
             }
         }
         let policy = vec![None; shares.len()];
-        Tree { shares, volumes, policy, clock_offset: 0 }
+        Tree { shares, volumes, policy, known: None, offline: Vec::new() }
     }
 
-    /// The tree dating what is put in it by a clock this far ahead of the
-    /// host's.
-    pub fn with_clock(mut self, clock_offset: i64) -> Tree {
-        self.clock_offset = clock_offset;
-        self
-    }
-
-    /// The time files are dated by now.
-    pub fn now(&self) -> u32 {
-        now(self.clock_offset)
+    /// The tree of one folder, whatever is in it.
+    pub(crate) fn of(share: Share) -> Tree {
+        Tree { volumes: vec![share.server.clone()], policy: vec![None], shares: vec![share], known: None, offline: Vec::new() }
     }
 
     /// The tree with these volumes too, drawers or not: an empty volume
@@ -360,9 +366,70 @@ impl Tree {
         self
     }
 
+    /// The tree with the server's volumes as they are now.  Every drawer
+    /// and volume keeps its place, renamed or not, so the nodes of open
+    /// handles stay right; one that is gone keeps an empty place.
+    pub fn following(&self, served: Vec<crate::volumes::Served>, online: &[String]) -> Tree {
+        let mut t = if self.known.is_some() { self.clone() } else { Tree::new(Vec::new()) };
+        let mut known = t.known.take().unwrap_or_default();
+        for (k, policy) in known.iter_mut().zip(&mut t.policy) {
+            if !k.id.is_some_and(|id| served.iter().any(|s| s.id == id)) {
+                (k.id, *policy) = (None, None);
+            }
+        }
+        for s in served.into_iter().filter(|s| !s.share.dir.join("MANIFEST.tsv").is_file()) {
+            let drawer = Known { id: Some(s.id), first_name: s.first_name };
+            match known.iter().position(|k| k.id == drawer.id) {
+                Some(i) => (t.shares[i], t.policy[i], known[i]) = (s.share, Some(s.policy), drawer),
+                None => {
+                    t.shares.push(s.share);
+                    t.policy.push(Some(s.policy));
+                    known.push(drawer);
+                }
+            }
+        }
+        t.known = Some(known);
+        t = t.with_volumes(online);
+        t.offline = t.volumes.iter().filter(|v| !online.iter().any(|o| o.eq_ignore_ascii_case(v))).cloned().collect();
+        t
+    }
+
+    fn known(&self, share: usize) -> Option<&Known> {
+        self.known.as_ref()?.get(share)
+    }
+
+    /// Whether the drawer `share` is served.
+    fn there(&self, share: usize) -> bool {
+        self.known(share).is_none_or(|k| k.id.is_some())
+    }
+
+    /// The volume's drawer a node is, with what it allows, in a tree that
+    /// follows the server's volumes.
+    pub fn drawer(&self, n: &Node) -> Option<(&Share, &crate::services::DrawerPolicy)> {
+        let Node::In { share, rel } = n else { return None };
+        if !rel.as_os_str().is_empty() || self.known(*share)?.id.is_none() {
+            return None;
+        }
+        Some((self.shares.get(*share)?, self.policy.get(*share)?.as_ref()?))
+    }
+
+    /// The volumes that can be logged on to.
+    pub fn online(&self) -> Vec<u16> {
+        (0..self.volumes.len()).filter(|&i| !self.offline.contains(&self.volumes[i])).filter_map(|i| u16::try_from(i).ok()).collect()
+    }
+
+    /// The volume a client names; with one volume, whatever name it gives.
+    pub fn volume_named(&self, name: &str) -> Option<u16> {
+        self.volume_index(name).or_else(|| match self.online()[..] {
+            [one] => Some(one),
+            [] if self.known.is_none() => Some(0),
+            _ => None,
+        })
+    }
+
     /// The volume whose object name is `name`.
     pub fn volume_index(&self, name: &str) -> Option<u16> {
-        self.volumes.iter().position(|v| v.split(':').next().unwrap_or("").eq_ignore_ascii_case(name)).and_then(|i| u16::try_from(i).ok())
+        self.online().into_iter().find(|&i| self.volumes[usize::from(i)].split(':').next().unwrap_or("").eq_ignore_ascii_case(name))
     }
 
     /// The volume a drawer is on.
@@ -379,7 +446,7 @@ impl Tree {
     pub fn path(&self, n: &Node) -> Option<PathBuf> {
         match n {
             Node::Root(_) => None,
-            Node::In { share, rel } => Some(self.shares.get(*share)?.dir.join(rel)),
+            Node::In { share, rel } => self.there(*share).then(|| self.shares.get(*share).map(|s| s.dir.join(rel))).flatten(),
         }
     }
 
@@ -408,7 +475,7 @@ impl Tree {
     pub fn child_node(&self, dir: &Node, host: &str) -> Option<Node> {
         match dir {
             Node::Root(v) => (0..self.shares.len())
-                .find(|&i| self.shares[i].volume == host && self.volume_of(i) == *v)
+                .find(|&i| self.there(i) && self.shares[i].volume == host && self.volume_of(i) == *v)
                 .map(|share| Node::In { share, rel: PathBuf::new() }),
             Node::In { share, rel } => Some(Node::In { share: *share, rel: rel.join(host) }),
         }
@@ -470,7 +537,19 @@ impl Tree {
         match n {
             Node::Root(0) => ROOT_ID,
             Node::Root(v) => [0, 0, 0, *v, 1],
-            Node::In { share, rel } => self.meta(n).id.unwrap_or_else(|| hashed_id(&self.shares[*share].volume, rel)),
+            Node::In { .. } => self.meta(n).id.unwrap_or_else(|| self.first_id(n)),
+        }
+    }
+
+    /// The ID a file gets where it is made: from the name its drawer was
+    /// made with, so renaming the drawer changes no file's ID.
+    pub fn first_id(&self, n: &Node) -> FileId {
+        match n {
+            Node::Root(_) => self.file_id(n),
+            Node::In { share, rel } => {
+                let drawer = self.known(*share).map(|k| k.first_name.as_str()).or_else(|| self.volume(n));
+                hashed_id(drawer.unwrap_or(""), rel)
+            }
         }
     }
 
@@ -481,7 +560,7 @@ impl Tree {
                 .shares
                 .iter()
                 .enumerate()
-                .filter(|(i, _)| self.volume_of(*i) == *v)
+                .filter(|(i, _)| self.there(*i) && self.volume_of(*i) == *v)
                 .map(|(i, s)| Child {
                     host: s.volume.clone(),
                     path: s.dir.clone(),
