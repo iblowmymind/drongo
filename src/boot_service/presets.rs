@@ -5,11 +5,13 @@
 //! into the Boot Service profile as `Key:` entries.
 //!
 //! The catalogue is blocks separated by a blank line: `id label`, then a
-//! row per file, `pup <octal> FILE` or `xns <hex> FILE`.  FILE is a
-//! file of the File Service, `[Volume]<Drawer>Dir>Name`, or `<Boot>Name`,
-//! one to be supplied, in the drawer Boot of a volume chosen when the
-//! preset is added.
+//! row per file, `pup <octal> FILE` or `xns <hex> FILE`.  FILE is
+//! `[Volume]<Drawer>Dir>Name`, where PARC kept it and its archive has it,
+//! or `<Boot>Name`, one to be supplied; a row `from URL` says where those
+//! can be had.  A preset is added with its files on the volumes named, or
+//! all on one volume.
 
+use super::{Entry, FileType};
 use crate::BootFile;
 
 const CATALOGUE: &str = include_str!("../../presets/boot-presets.txt");
@@ -19,7 +21,18 @@ pub struct Preset {
     pub id: &'static str,
     pub label: &'static str,
     pub files: Vec<BootFile>,
+    /// Where the files to be supplied can be had, if anywhere.
+    pub from: Option<&'static str>,
 }
+
+/// Where a preset's file can be had: its folder there, and the address.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Source {
+    pub place: String,
+    pub url: String,
+}
+
+const PARC: &str = "https://xeroxparcarchive.computerhistory.org";
 
 /// Every preset in the catalogue.
 pub fn all() -> Vec<Preset> {
@@ -28,7 +41,9 @@ pub fn all() -> Vec<Preset> {
         .filter_map(|block| {
             let mut lines = block.lines().filter(|l| !l.trim().is_empty());
             let (id, label) = lines.next()?.trim().split_once(' ')?;
-            Some(Preset { id, label: label.trim(), files: lines.filter_map(BootFile::parse).collect() })
+            let rows: Vec<&str> = lines.collect();
+            let from = rows.iter().find_map(|l| l.strip_prefix("from "));
+            Some(Preset { id, label: label.trim(), files: rows.iter().filter_map(|l| BootFile::parse(l)).collect(), from })
         })
         .collect()
 }
@@ -40,47 +55,71 @@ pub fn find(id: &str) -> Option<Preset> {
 impl Preset {
     /// The profile's type of hardware for this preset's machine.
     pub fn hardware(&self) -> &'static str {
-        let id = self.id.to_ascii_lowercase();
-        if id.starts_with("alto") {
-            "Alto"
-        } else if id.starts_with("1100") {
-            "Dolphin"
-        } else if id.starts_with("1132") {
-            "Dorado"
-        } else if id.starts_with("8010") {
-            "DLion"
-        } else if id.starts_with("viewboard") {
-            "Bounty"
-        } else {
-            "Dove"
+        match self.machine() {
+            "Alto" => "Alto",
+            "1100" => "Dolphin",
+            "1132" => "Dorado",
+            "8010" => "DLion",
+            "6085" => "Dove",
+            "6085-II" => "Duke",
+            _ => "Bounty",
         }
     }
 
-    /// Whether some of its files are to be supplied, in a drawer Boot.
+    /// The machine, as its users call it.
+    pub fn machine(&self) -> &'static str {
+        const MACHINES: [(&str, &str); 9] = [
+            ("alto-", "Alto"),
+            ("1100-", "1100"),
+            ("1132-", "1132"),
+            ("8010-", "8010"),
+            ("6085-II-", "6085-II"),
+            ("6085-", "6085"),
+            ("viewboard1-", "ViewBoard I"),
+            ("viewboard2-", "ViewBoard II"),
+            ("viewboard3-", "ViewBoard III"),
+        ];
+        MACHINES.iter().find(|(prefix, _)| self.id.starts_with(prefix)).map_or(self.id, |(_, name)| name)
+    }
+
+    /// Whether some of its files name no volume, so one must be chosen.
     pub fn needs_volume(&self) -> bool {
         self.files.iter().any(|f| f.file.starts_with('<'))
     }
 
-    /// The preset's files as `Key:` entries of a Boot Service profile;
-    /// `volume` holds the drawer Boot of those to be supplied.
-    pub fn profile_entries(&self, volume: &str) -> Vec<String> {
+    /// The preset's files as entries of a Boot Service profile, on the
+    /// volume given, or else on those the catalogue names.
+    pub fn entries(&self, volume: Option<&str>) -> Vec<Entry> {
+        let volume = volume.map(|v| v.split(':').next().unwrap_or(v).trim());
         self.files
             .iter()
             .map(|f| {
                 let lower = f.file.to_ascii_lowercase();
-                let kind = if [".db", ".eb", ".mb"].iter().any(|e| lower.ends_with(e)) {
-                    "Microcode"
+                let file_type = if [".db", ".eb", ".mb"].iter().any(|e| lower.ends_with(e)) {
+                    FileType::Microcode
                 } else if [".germ", ".eg"].iter().any(|e| lower.ends_with(e)) {
-                    "Germ"
+                    FileType::Germ
                 } else {
-                    "Boot"
+                    FileType::Boot
                 };
                 // A Pup file of a Pilot machine's preset is still a Pup entry.
                 let hardware = if f.xns == matches!(self.hardware(), "Alto" | "Dolphin" | "Dorado") { if f.xns { "DLion" } else { "Dolphin" } } else { self.hardware() };
-                let name = if f.file.starts_with('<') { format!("[{volume}]{}", f.file) } else { f.file.clone() };
-                format!("Key: {hardware} {kind} {:o} {name}", f.number)
+                let path = f.file.split_once(']').map_or(f.file.as_str(), |(_, path)| path);
+                let name = volume.map_or_else(|| f.file.clone(), |v| format!("[{v}]{path}"));
+                Entry { hardware: hardware.into(), file_type, xns: f.xns, number: f.number, name }
             })
             .collect()
+    }
+
+    /// Where the file `n` of the preset can be had.
+    pub fn source(&self, n: usize) -> Option<Source> {
+        let file = &self.files.get(n)?.file;
+        let Some((server, path)) = file.strip_prefix('[').and_then(|f| f.split_once("]<")) else {
+            return self.from.map(|url| Source { place: "Standard Etherboot Files".into(), url: url.into() });
+        };
+        let (dirs, _) = path.rsplit_once('>')?;
+        let url = format!("{PARC}/{server}/{}/.index.html", dirs.replace('>', "/")).to_ascii_lowercase();
+        Some(Source { place: format!("PARC archive, [{server}]<{dirs}>"), url })
     }
 }
 
@@ -95,11 +134,11 @@ mod tests {
         assert!(presets.len() > 20, "{}", presets.len());
         for p in &presets {
             assert!(!p.files.is_empty(), "{} has no files", p.id);
-            let text = p.profile_entries("Cyan").join("\n");
-            let (entries, problems) = parse_profile(&text);
-            assert!(problems.is_empty(), "{}: {problems:?}", p.id);
+            let entries = p.entries(Some("Cyan:Home:Xerox"));
+            let text: Vec<String> = entries.iter().map(Entry::line).collect();
+            assert_eq!(parse_profile(&text.join("\n")), (entries.clone(), Vec::new()), "{}", p.id);
             assert_eq!(entries.len(), p.files.len(), "{}", p.id);
-            assert!(entries.iter().all(|e| e.name.starts_with('[')), "{}: every file is a File Service path", p.id);
+            assert!(entries.iter().all(|e| e.name.starts_with("[Cyan]<")), "{}: every file is on the volume chosen", p.id);
         }
     }
 
@@ -107,9 +146,19 @@ mod tests {
     fn a_dorado_cedar_preset_numbers_its_files_in_octal_on_their_volumes() {
         let p = find("1132-cedar61").unwrap();
         assert_eq!(p.hardware(), "Dorado");
-        let e = p.profile_entries("Cyan");
-        assert!(e.iter().any(|l| l == "Key: Dorado Boot 10 [IO]<Murray>NetExec.boot"), "{e:?}");
-        let n = find("8010-netexec").unwrap().profile_entries("Cyan");
-        assert!(n.iter().any(|l| l == "Key: DLion Microcode 25200000000 [Cyan]<Boot>EtherInitial.db"), "{n:?}");
+        let e = p.entries(None);
+        assert!(e.iter().any(|l| l.line() == "Key: Dorado Boot 10 [IO]<Murray>NetExec.boot"), "{e:?}");
+        let n = find("8010-netexec").unwrap().entries(Some("Cyan"));
+        assert!(n.iter().any(|l| l.line() == "Key: DLion Microcode 25200000000 [Cyan]<Boot>EtherInitial.db"), "{n:?}");
+        assert_eq!(find("6085-II-diag").unwrap().hardware(), "Duke");
+    }
+
+    #[test]
+    fn a_preset_says_where_its_files_can_be_had() {
+        let p = find("1100-pilot").unwrap();
+        let klamath = p.source(4).unwrap();
+        assert_eq!((klamath.place.as_str(), klamath.url.as_str()), ("PARC archive, [_CD8_]<portola>Klamath>", "https://xeroxparcarchive.computerhistory.org/_cd8_/portola/klamath/.index.html"));
+        assert!(find("8010-netexec").unwrap().source(0).unwrap().url.contains("Standard_Etherboot_Files"));
+        assert_eq!(find("6085-pilot").unwrap().source(0), None);
     }
 }

@@ -763,7 +763,8 @@ impl Server {
     fn starting(&self, s: Service) {
         match s {
             Service::Boot => {
-                self.activate_boot_profile();
+                let profile = crate::boot_service::PROFILE_FILE;
+                self.boot.activate(profile, &|m| self.log("Boot Service", m));
             }
             Service::InternetworkRouting => {
                 self.irs.set_here(self.here(), &self.name());
@@ -925,20 +926,12 @@ impl Server {
         Ok(())
     }
 
-    /// Read the Boot Service's profile, after giving entries from before
-    /// boot files were on the File Service their paths there.
-    fn activate_boot_profile(&self) {
-        let profile = crate::boot_service::PROFILE_FILE;
-        let log = |m: &str| self.log("Boot Service", m);
-        self.boot.find_old_names(profile, &self.fs.shares(), &log);
-        self.boot.activate(profile, &log);
-    }
-
     /// Read the Boot Service's profile again, if the service runs, so a
     /// changed profile or new boot file is served at once.
     pub fn reload_boot_profile(&self) {
         if self.state(Service::Boot) == Some(Run::Started) {
-            self.activate_boot_profile();
+            let profile = crate::boot_service::PROFILE_FILE;
+            self.boot.activate(profile, &|m| self.log("Boot Service", m));
             self.refresh_services();
         }
     }

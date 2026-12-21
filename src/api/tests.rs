@@ -597,32 +597,31 @@ fn boot_mappings_require_file_service_paths_and_report_presence() {
 }
 
 #[test]
-fn old_boot_files_are_copied_to_the_drawer_chosen_and_their_mappings_follow() {
-    let s = server("boot-old");
+fn a_boot_preset_shows_which_files_are_missing_and_maps_them_all_to_the_volume_chosen() {
+    let s = server("boot-preset");
     let admin = token(&s, "Admin", Scope::Admin);
     call(&s, &admin, "fs.volume.create", json!({"name": "Cyan"}));
     call(&s, &admin, "fs.volume.state", json!({"name": "Cyan", "state": "Online"}));
-    call(&s, &admin, "fs.drawer.add", json!({"volume": "Cyan", "name": "Boot Files", "owner": "Drongo"}));
-    for (name, data) in [("Dove.germ", "germ"), ("NetExec.boot", "new"), ("NetExec.boot!1", "old")] {
-        s.boot.put(name, data.as_bytes()).unwrap();
-    }
-    s.boot
-        .put(crate::boot_service::PROFILE_FILE, b"-- 6085\nKey: Dove Germ 1 Dove.germ\nKey: Dove Germ 2 Dove.germ\nKey: Alto Boot 10 NetExec.boot\nKey: Alto Boot 11 NetExec.boot!1\nKey: Alto Boot 12 Gone.boot\n")
-        .unwrap();
-    let files = call(&s, &admin, "boot.files", Value::Null);
-    let old: Vec<_> = files["result"]["profile"].as_array().unwrap().iter().map(|e| e["oldFile"].clone()).collect();
-    assert_eq!(old, [true, true, true, true, false], "{files}");
+    call(&s, &admin, "fs.drawer.add", json!({"volume": "Cyan", "name": "Murray", "owner": "Drongo"}));
+    call(&s, &admin, "fs.file.put", json!({"volume": "Cyan", "path": "Murray", "name": "NetExec.boot", "data": methods::base64(b"net")}));
+    call(&s, &admin, "boot.number.set", json!({"hardware": "Alto", "type": "Boot", "number": 8, "file": "[Cyan]<Murray>Old.boot"}));
+    let presets = call(&s, &admin, "boot.presets", Value::Null);
+    let mesa = presets["result"].as_array().unwrap().iter().find(|p| p["id"] == "alto-mesa").unwrap();
+    assert_eq!((mesa["machine"].as_str(), mesa["needsVolume"].as_bool()), (Some("Alto"), Some(false)));
 
-    let r = call(&s, &admin, "boot.files.copy", json!({"volume": "Cyan", "path": "Boot Files"}));
-    assert_eq!(r["result"]["files"], 3, "{r}");
-    let files = call(&s, &admin, "boot.files", Value::Null);
-    let now: Vec<_> = files["result"]["profile"].as_array().unwrap().iter().map(|e| (e["name"].as_str().unwrap(), e["here"].as_bool().unwrap(), e["size"].as_u64())).collect();
-    let germ = "[Cyan]<Boot Files>Dove.germ";
-    let first = "[Cyan]<Boot Files>NetExec.boot!1";
-    assert_eq!(now, [(germ, true, Some(4)), (germ, true, Some(4)), (first, true, Some(3)), ("[Cyan]<Boot Files>NetExec.boot", true, Some(3)), ("Gone.boot", false, None)]);
-    let store = crate::store::FileStore::new(s.fs.shares());
-    assert_eq!(std::fs::read(crate::BootFile::resolve(first, &store).unwrap()).unwrap(), b"new");
-    assert!(s.boot.find("Dove.germ").is_some() && s.boot.find("NetExec.boot!1").is_some(), "the old files stay");
+    let files = call(&s, &admin, "boot.preset.files", json!({"id": "alto-mesa", "volume": "Cyan"}));
+    let f = files["result"].as_array().unwrap();
+    assert_eq!((f[0]["name"].as_str(), f[0]["here"].as_bool(), f[0]["now"].as_str()), (Some("[Cyan]<Murray>NetExec.boot"), Some(true), Some("[Cyan]<Murray>Old.boot")), "{files}");
+    assert_eq!((f[1]["here"].as_bool(), f[1]["now"].as_str(), f[1]["from"]["place"].as_str()), (Some(false), None, Some("PARC archive, [IO]<Murray>")), "{files}");
+    let own = call(&s, &admin, "boot.preset.files", json!({"id": "alto-mesa"}));
+    assert_eq!(own["result"][0]["name"], "[IO]<Murray>NetExec.boot");
+    let none = call(&s, &admin, "boot.preset.add", json!({"id": "8010-netexec"}));
+    assert_eq!(none["error"]["code"], methods::INVALID_PARAMS, "{none}");
+
+    let r = call(&s, &admin, "boot.preset.add", json!({"id": "alto-mesa", "volume": "Cyan"}));
+    assert_eq!(r["result"]["mappings"], 2, "{r}");
+    let names: Vec<String> = call(&s, &admin, "boot.files", Value::Null)["result"]["profile"].as_array().unwrap().iter().filter_map(|e| Some(e["name"].as_str()?.to_string())).collect();
+    assert_eq!(names, ["[Cyan]<Murray>NetExec.boot", "[Cyan]<Murray>MesaNetExec.boot"]);
 }
 
 #[test]

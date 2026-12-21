@@ -440,10 +440,6 @@ pub struct BootEntry {
     /// File size in bytes when found on the File Service.
     #[serde(default)]
     pub size: Option<u64>,
-    /// It names a file from before boot files were on the File Service,
-    /// and the server still has that file.
-    #[serde(default, rename = "oldFile")]
-    pub old_file: bool,
 }
 
 fn yes() -> bool {
@@ -454,6 +450,44 @@ fn yes() -> bool {
 #[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
 pub struct BootFiles {
     pub profile: Vec<BootEntry>,
+}
+
+/// A boot preset: the set of boot files a kind of machine needs.
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BootPreset {
+    pub id: String,
+    pub machine: String,
+    pub label: String,
+    /// Its files name no volume of their own.
+    pub needs_volume: bool,
+}
+
+/// A mapping of a preset.
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+pub struct PresetFile {
+    #[serde(flatten)]
+    pub entry: BootEntry,
+    /// The file its number is mapped to now.
+    #[serde(default)]
+    pub now: Option<String>,
+    #[serde(default)]
+    pub from: Option<PresetSource>,
+}
+
+impl PresetFile {
+    /// Another file its number is mapped to, which adding the preset
+    /// replaces.
+    pub fn replaced(&self) -> Option<&str> {
+        self.now.as_deref().filter(|n| *n != self.entry.name)
+    }
+}
+
+/// Where a preset's file can be had.
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+pub struct PresetSource {
+    pub place: String,
+    pub url: String,
 }
 
 /// `boot.statistics`.

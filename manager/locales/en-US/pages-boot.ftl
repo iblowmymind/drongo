@@ -54,13 +54,24 @@ boot-remove-button = Remove
 boot-removed-entry = Removed { $entry }
 boot-entry-name = { $machine } { $kind } { $number }
 
-## Mappings from before boot files were on the File Service.
-boot-old-files = { $count ->
-    [one] { $count } mapping names a file that is not on the File Service, so it cannot be booted
-   *[other] { $count } mappings name files that are not on the File Service, so they cannot be booted
+## Adding a preset, the set of mappings a machine needs.
+boot-add-file = One File
+boot-add-preset = Preset
+boot-preset = Preset
+boot-preset-volume = Files are on
+boot-preset-volume-named = The volumes in the paths
+boot-preset-replaces = Now { $file }
+boot-preset-replaced = { $count ->
+    [one] { $count } number is mapped to another file now and will change
+   *[other] { $count } numbers are mapped to other files now and will change
 }
-boot-old-copy = Copy to File Service…
-boot-old-copy-title = Copy Boot Files to File Service
-boot-old-drawer = File drawer
-boot-old-copy-button = Copy
-boot-old-copied = Boot files copied to { $drawer }
+boot-preset-import = Import the missing files into the drawers above with the File Manager:
+boot-preset-from = { $count ->
+    [one] { $count } file from
+   *[other] { $count } files from
+}
+boot-preset-own = { $count ->
+    [one] { $count } file from your own disks
+   *[other] { $count } files from your own disks
+}
+boot-preset-added = Added { $preset }

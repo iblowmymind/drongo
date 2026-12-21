@@ -201,7 +201,9 @@ pub static METHODS: &[Method] = &[
     m("irs.circuit.stop", Scope::Operate, "Stop a circuit {id}.", irs_circuit_stop),
     m("boot.files", Scope::Read, "Boot mappings from the profile, resolved against the File Service.", boot_files),
     m("boot.statistics", Scope::Read, "Boot and microcode requests.", boot_statistics),
-    m("boot.files.copy", Scope::Admin, "Copy the files of mappings from before boot files were on the File Service to a folder of it, and map them there {volume, path}.", files::boot_files_copy),
+    m("boot.presets", Scope::Read, "The boot presets: the sets of boot files each kind of machine needs.", boot_presets),
+    m("boot.preset.files", Scope::Read, "A preset's mappings {id, volume?} (its files on that volume, or on those it names): whether each file is on the File Service, what its number is mapped to now, and where the file can be had.", boot_preset_files),
+    m("boot.preset.add", Scope::Admin, "Add a preset's mappings {id, volume?}, replacing those with the same numbers.", boot_preset_add),
     m("boot.number.set", Scope::Admin, "Map a File Service path ([Volume]<Drawer>File) to a boot file number {hardware, type, number, file, replaces?: {number, xns}}.", more::boot_number_set),
     m("boot.number.delete", Scope::Admin, "Take a boot file number out of the profile {number, xns? (true; false for a Pup number)}.", more::boot_number_delete),
     m("sms.servers", Scope::Read, "The servers the Server Monitor watches: address, sampling rate, health, up and down times, and the users told of each.", sms::sms_servers),
@@ -1083,21 +1085,58 @@ fn irs_circuit_stop(c: &Call) -> Result<Value, Fault> {
 
 // --- Boot Service ---
 
+/// A boot mapping, with whether its file is on the File Service.
+fn boot_entry_json(e: &crate::boot_service::Entry, store: &crate::store::FileStore) -> Value {
+    let file = e.name.starts_with(['[', '<']).then(|| crate::BootFile::resolve(&e.name, store)).flatten();
+    let size = file.as_ref().and_then(|p| std::fs::metadata(p).ok()).map(|m| m.len());
+    json!({"number": e.number, "xns": e.xns, "name": e.name, "hardware": e.hardware, "type": e.line().split_whitespace().nth(2), "here": file.is_some(), "size": size})
+}
+
+/// The Boot Service profile's entries.
+fn boot_profile(c: &Call) -> Vec<crate::boot_service::Entry> {
+    let text = c.server.boot.find(crate::boot_service::PROFILE_FILE).and_then(|p| std::fs::read(p).ok()).unwrap_or_default();
+    crate::boot_service::parse_profile(&String::from_utf8_lossy(&text)).0
+}
+
 fn boot_files(c: &Call) -> Result<Value, Fault> {
-    let b = &c.server.boot;
     let store = crate::store::FileStore::new(c.server.fs.shares());
-    let name = crate::boot_service::PROFILE_FILE;
-    let text = b.find(name).and_then(|p| std::fs::read(p).ok()).map(|t| String::from_utf8_lossy(&t).into_owned()).unwrap_or_default();
-    let profile: Vec<Value> = crate::boot_service::parse_profile(&text)
-        .0
-        .iter()
-        .map(|e| {
-            let resolved = e.name.starts_with(['[', '<']).then(|| crate::BootFile::resolve(&e.name, &store)).flatten();
-            let size = resolved.as_ref().and_then(|p| std::fs::metadata(p).ok()).map(|m| m.len());
-            json!({"number": e.number, "xns": e.xns, "name": e.name, "hardware": e.hardware, "type": e.line().split_whitespace().nth(2), "here": resolved.is_some(), "size": size, "oldFile": !e.name.starts_with(['[', '<']) && b.find(&e.name).is_some()})
-        })
-        .collect();
-    Ok(json!({"profile": profile}))
+    Ok(json!({"profile": boot_profile(c).iter().map(|e| boot_entry_json(e, &store)).collect::<Vec<_>>()}))
+}
+
+fn boot_presets(_: &Call) -> Result<Value, Fault> {
+    Ok(crate::boot_service::presets::all().iter().map(|p| json!({"id": p.id, "machine": p.machine(), "label": p.label, "needsVolume": p.needs_volume()})).collect())
+}
+
+/// The preset `id` names, and its entries on `volume` if it is given.
+fn boot_preset(c: &Call) -> Result<(crate::boot_service::presets::Preset, Vec<crate::boot_service::Entry>), Fault> {
+    let p = crate::boot_service::presets::find(c.text("id")?).ok_or_else(|| refused("There is no such boot preset."))?;
+    let volume = c.text_or("volume", "")?;
+    if p.needs_volume() && volume.is_empty() {
+        return Err(bad("This preset needs a \"volume\" for its files."));
+    }
+    let entries = p.entries(Some(volume).filter(|v| !v.is_empty()));
+    Ok((p, entries))
+}
+
+fn boot_preset_files(c: &Call) -> Result<Value, Fault> {
+    let (p, entries) = boot_preset(c)?;
+    let store = crate::store::FileStore::new(c.server.fs.shares());
+    let profile = boot_profile(c);
+    let files = entries.iter().enumerate().map(|(n, e)| {
+        let mut v = boot_entry_json(e, &store);
+        v["now"] = json!(profile.iter().find(|x| (x.number, x.xns) == (e.number, e.xns)).map(|x| &x.name));
+        v["from"] = json!(p.source(n).map(|s| json!({"place": s.place, "url": s.url})));
+        v
+    });
+    Ok(files.collect())
+}
+
+fn boot_preset_add(c: &Call) -> Result<Value, Fault> {
+    let (p, entries) = boot_preset(c)?;
+    let lines: Vec<String> = entries.iter().map(crate::boot_service::Entry::line).collect();
+    c.server.boot.merge_entries(crate::boot_service::PROFILE_FILE, &lines, Some(&format!("{} ({})", p.id, p.label))).map_err(refused)?;
+    c.server.reload_boot_profile();
+    Ok(json!({"mappings": lines.len()}))
 }
 
 fn boot_statistics(c: &Call) -> Result<Value, Fault> {

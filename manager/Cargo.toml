@@ -21,7 +21,7 @@ name = "drongo-manager"
 path = "src/main.rs"
 
 [dependencies]
-eframe = { version = "0.37", default-features = false, features = ["glow", "default_fonts", "clipboard", "x11", "wayland"] }
+eframe = { version = "0.37", default-features = false, features = ["glow", "default_fonts", "clipboard", "links", "x11", "wayland"] }
 # The clipboard for the Edit menu's Paste: eframe reads it only for a key
 # press it sees, and on macOS Cmd-V belongs to the system menu bar.
 arboard = { version = "3.6", default-features = false, features = ["wayland-data-control"] }

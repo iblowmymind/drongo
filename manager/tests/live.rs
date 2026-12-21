@@ -245,6 +245,15 @@ fn the_api_2_reads_parse_and_its_changes_take_the_managers_parameters() {
     let files = model::parse::<model::BootFiles>("boot.files", call(&mut c, "boot.files", json!({}))).unwrap();
     assert!(!files.profile.iter().any(|e| e.name == path));
 
+    // A preset's files on the volume chosen, and the preset added.
+    let presets = model::parse::<Vec<model::BootPreset>>("boot.presets", call(&mut c, "boot.presets", json!({}))).unwrap();
+    let preset = json!({"id": presets.iter().find(|p| p.machine == "8010" && p.needs_volume).unwrap().id, "volume": vol});
+    let files = model::parse::<Vec<model::PresetFile>>("boot.preset.files", call(&mut c, "boot.preset.files", preset.clone())).unwrap();
+    assert!(files.iter().all(|f| !f.entry.here && f.from.is_some() && f.replaced().is_none()), "{files:?}");
+    call(&mut c, "boot.preset.add", preset);
+    let added = model::parse::<model::BootFiles>("boot.files", call(&mut c, "boot.files", json!({}))).unwrap();
+    assert!(files.iter().all(|f| added.profile.iter().any(|e| e.name == f.entry.name)));
+
     // Mailboxes, for registered users only.
     call(&mut c, "chs.user.add", json!({"name": "Alice Ames", "password": "secret"}));
     call(&mut c, "mail.mailbox.add", json!({"name": "Alice Ames"}));

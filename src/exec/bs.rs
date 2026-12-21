@@ -76,15 +76,19 @@ fn add_boot_preset(s: &mut Session) -> Outcome {
     let Some(p) = crate::boot_service::presets::find(&id) else {
         return s.say(&format!("No boot preset {id}.  Use List Boot Presets.")).map_err(super::Stop::from);
     };
-    let volume = if p.needs_volume() { s.ask("Volume with the file drawer Boot")? } else { String::new() };
+    let prompt = if p.needs_volume() { "Volume" } else { "Volume (RETURN for the volumes the preset names)" };
+    let volume = s.ask(prompt)?;
     if p.needs_volume() && volume.is_empty() {
         return Ok(());
     }
-    let entries = p.profile_entries(volume.split(':').next().unwrap_or_default().trim());
+    let entries = p.entries(Some(volume.as_str()).filter(|v| !v.is_empty()));
+    let store = crate::store::FileStore::new(s.server.fs.shares());
     s.say(&format!("{} ({}):", p.id, p.label))?;
     for e in &entries {
-        s.say(&format!("  {e}"))?;
+        let here = if crate::BootFile::resolve(&e.name, &store).is_some() { "" } else { "  (not on File Service)" };
+        s.say(&format!("  {}{here}", e.line()))?;
     }
+    let entries: Vec<String> = entries.iter().map(crate::boot_service::Entry::line).collect();
     if !s.confirm("Add these entries to the profile?")? {
         return Ok(());
     }

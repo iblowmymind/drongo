@@ -70,7 +70,7 @@ fn add_boot_preset_writes_the_presets_keys_into_the_profile_and_replaces_same_nu
     let _ = srv.start_service(Service::Boot);
     let profile = srv.boot.dir().join("BootService.profile");
     std::fs::write(&profile, "-- mine\nKey: Dorado Boot 10 Old.boot\nKey: Alto Boot 777 Keep.boot\n").unwrap();
-    let mut t = Script::typing("boot service\rlist boot presets\radd boot preset\r1132-cedar61\ry\r");
+    let mut t = Script::typing("boot service\rlist boot presets\radd boot preset\r1132-cedar61\r\ry\r");
     {
         let mut s = Session::new(srv.clone(), &mut t, "test".into(), true);
         s.run();
@@ -81,7 +81,7 @@ fn add_boot_preset_writes_the_presets_keys_into_the_profile_and_replaces_same_nu
     assert!(!text.contains("Old.boot"), "{text}");
     assert!(text.contains("Key: Dorado Boot 10 [IO]<Murray>NetExec.boot"), "{text}");
     assert!(srv.boot.files().iter().any(|f| !f.xns && f.number == 0o10 && f.file == "[IO]<Murray>NetExec.boot"), "{:?}", srv.boot.files());
-    // Files to be supplied are taken from the drawer Boot of a volume asked for.
+    // Files that name no volume are on the one asked for.
     let mut t = Script::typing("boot service\radd boot preset\r8010-netexec\rCyan\ry\r");
     {
         let mut s = Session::new(srv.clone(), &mut t, "test".into(), true);

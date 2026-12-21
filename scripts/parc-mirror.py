@@ -338,7 +338,7 @@ def preset_files(preset):
     blocks = {block.split()[0]: block.splitlines()[1:] for block in catalogue.strip().split("\n\n")}
     if preset not in blocks:
         raise ValueError("Choose a preset from " + ", ".join(blocks))
-    files = [line.split(maxsplit=2)[2] for line in blocks[preset]]
+    files = [line.split(maxsplit=2)[2] for line in blocks[preset] if not line.startswith("from ")]
     if preset in ("1132-lisp", "1100-alto"):
         # NewOs.boot and NewUserDisk.cm fetch Alto OS and disk tools over Pup FTP.
         files.extend("[_CD8_]<alto>" + name for name in

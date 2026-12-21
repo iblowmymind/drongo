@@ -262,7 +262,7 @@ impl Child {
     }
 }
 
-pub(crate) fn xerox_time(t: std::time::SystemTime) -> u32 {
+fn xerox_time(t: std::time::SystemTime) -> u32 {
     let unix = t.duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64);
     (unix + XEROX_EPOCH).clamp(0, u32::MAX as i64) as u32
 }

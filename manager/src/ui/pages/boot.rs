@@ -4,7 +4,7 @@
 
 use super::super::kit::{self, Fetch, Here, Sort};
 use super::super::{icons, style, widgets};
-use crate::model::{BootEntry, BootFiles, FileEntry, VolumeState};
+use crate::model::{BootEntry, BootFiles, FileEntry};
 use eframe::egui::{self, RichText};
 use serde_json::{json, Value};
 use std::time::Duration;
@@ -19,7 +19,7 @@ fn is_xns_hardware(hw: &str) -> bool {
 }
 
 /// A boot file kind's label; the kind sent to the server stays English.
-fn kind_label(kind: &str) -> String {
+pub(super) fn kind_label(kind: &str) -> String {
     match kind {
         "Boot" => t!("boot-kind-boot"),
         "Germ" => t!("boot-kind-germ"),
@@ -29,13 +29,13 @@ fn kind_label(kind: &str) -> String {
 }
 
 /// A menu's text: what is chosen, or a prompt while nothing is.
-fn chosen_or_prompt(value: &str, label: String) -> String {
+pub(super) fn chosen_or_prompt(value: &str, label: String) -> String {
     if value.is_empty() { t!("boot-choose") } else { label }
 }
 
 /// A boot file number as the mapping shows it: XNS in hexadecimal and
 /// octal, Pup in octal.
-fn number_text(e: &BootEntry) -> String {
+pub(super) fn number_text(e: &BootEntry) -> String {
     if e.xns { kit::boot_number(e.number) } else { format!("{:o}B", e.number) }
 }
 
@@ -142,6 +142,22 @@ struct FsPicker {
     asked: Option<(String, Vec<String>)>,
 }
 
+/// What Add Mapping adds.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+enum Adds {
+    #[default]
+    File,
+    Preset,
+}
+
+/// The Add Mapping dialog.
+#[derive(Default)]
+struct Adding {
+    adds: Adds,
+    file: MappingForm,
+    preset: super::boot_presets::Form,
+}
+
 #[derive(Default)]
 pub struct State {
     files: Fetch<BootFiles>,
@@ -156,9 +172,7 @@ pub struct State {
     edit_key: Option<(u64, bool)>,
     edit: MappingForm,
     /// Add Mapping dialog state.
-    adding: Option<MappingForm>,
-    /// Copy to File Service dialog: the drawer chosen, a volume and a name.
-    copying: Option<Option<(String, String)>>,
+    adding: Option<Adding>,
     /// File Service picker modal state.
     picker: Option<FsPicker>,
     /// Re-read `boot.files` once pending changes settle.
@@ -188,7 +202,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         open_add = here.primary(ui, "boot.number.set", &t!("boot-add-mapping"), false);
     });
     if open_add {
-        st.adding = Some(MappingForm::default());
+        st.adding = Some(Adding::default());
     }
     let Some(files) = st.files.show(ui).cloned() else { return };
     if files.profile.is_empty() {
@@ -196,19 +210,6 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
             widgets::card(ui, "", |ui| widgets::quiet(ui, t!("boot-empty-title")));
         });
     } else {
-        let old = files.profile.iter().filter(|e| e.old_file).count();
-        if old > 0 {
-            widgets::card(ui, "", |ui| {
-                ui.horizontal(|ui| {
-                    kit::state(ui, Some(style::amber(ui.visuals())), &t!("boot-old-files", count = old));
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        if here.button(ui, "boot.files.copy", &t!("boot-old-copy")) {
-                            st.copying = Some(None);
-                        }
-                    });
-                });
-            });
-        }
         let mut rows: Vec<&BootEntry> = files
             .profile
             .iter()
@@ -235,8 +236,8 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
             0 => kit::SortKey::Number(rank(HARDWARE, &e.hardware) * 10. + rank(KINDS, &e.kind)),
             1 => kit::SortKey::Number(rank(KINDS, &e.kind)),
             2 => kit::SortKey::Number(e.number as f64),
-            3 => kit::text_key(&e.name),
-            _ => kit::SortKey::Number(if e.here { 0. } else { 1. }),
+            3 => kit::SortKey::Number(if e.here { 0. } else { 1. }),
+            _ => kit::text_key(&e.name),
         });
         if st.entry.is_none_or(|k| !rows.iter().any(|e| (e.number, e.xns) == k)) {
             st.entry = rows.first().map(|e| (e.number, e.xns));
@@ -252,44 +253,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         });
     }
     add_dialog(ui.ctx(), here, st);
-    copy_dialog(ui.ctx(), here, st);
     fs_picker_dialog(ui.ctx(), here, st);
-}
-
-/// Asks for the drawer that files from before boot files were on the File
-/// Service are copied to.
-fn copy_dialog(ctx: &egui::Context, here: &mut Here, st: &mut State) {
-    let Some(chosen) = &mut st.copying else { return };
-    let name = |volume: &str, drawer: &str| format!("[{}]<{drawer}>", volume.split(':').next().unwrap_or(volume));
-    let volumes = here.snap.volumes.clone().unwrap_or_default();
-    let mut open = true;
-    let mut decision = None;
-    widgets::dialog(&t!("boot-old-copy-title"), &mut open).default_width(420.).show(ctx, |ui| {
-        widgets::form(ui, "boot-copy-form", |ui| {
-            widgets::row(ui, &t!("boot-old-drawer"), |ui| {
-                let shown = chosen.as_ref().map_or_else(|| t!("boot-choose"), |(v, d)| name(v, d));
-                egui::ComboBox::from_id_salt("boot-copy-drawer").width(280.).selected_text(shown).show_ui(ui, |ui| {
-                    for v in volumes.iter().filter(|v| v.state == VolumeState::Online) {
-                        for d in &v.drawers {
-                            ui.selectable_value(chosen, Some((v.name.clone(), d.name.clone())), name(&v.name, &d.name));
-                        }
-                    }
-                });
-            });
-        });
-        ui.add_space(style::GAP);
-        decision = widgets::dialog_buttons(ui, &t!("boot-old-copy-button"), chosen.is_some(), false);
-    });
-    match (decision, chosen.take()) {
-        (Some(true), Some((volume, drawer))) => {
-            here.change(t!("boot-old-copied", drawer = name(&volume, &drawer)), "boot.files.copy", json!({"volume": volume, "path": drawer}));
-            st.edit_key = None;
-            st.reread = true;
-            st.copying = None;
-        }
-        (Some(_), _) => st.copying = None,
-        (None, kept) => st.copying = open.then_some(kept),
-    }
 }
 
 fn mappings_table(ui: &mut egui::Ui, st: &mut State, rows: &[&BootEntry]) {
@@ -326,7 +290,7 @@ fn mappings_table(ui: &mut egui::Ui, st: &mut State, rows: &[&BootEntry]) {
         });
         ui.add_space(4.);
         let selected = rows.iter().position(|e| st.entry == Some((e.number, e.xns)));
-        let headers = [t!("boot-col-machine"), t!("boot-col-kind"), t!("boot-col-number"), t!("boot-col-file"), t!("boot-col-status")];
+        let headers = [t!("boot-col-machine"), t!("boot-col-kind"), t!("boot-col-number"), t!("boot-col-status"), t!("boot-col-file")];
         let headers: Vec<&str> = headers.iter().map(String::as_str).collect();
         let height = (ui.available_height() - 16.).max(200.);
         let clicked = kit::table(ui, "boot-profile", &headers, Some(&mut st.map_sort), rows.len(), selected, height, |r, c, ui| {
@@ -335,9 +299,9 @@ fn mappings_table(ui: &mut egui::Ui, st: &mut State, rows: &[&BootEntry]) {
                 0 => drop(ui.label(widgets::strong(ui, &e.hardware))),
                 1 => drop(ui.label(kind_label(&e.kind))),
                 2 => drop(ui.label(RichText::new(number_text(e)).monospace())),
-                3 => drop(ui.add(egui::Label::new(RichText::new(&e.name).monospace()).truncate())),
-                _ if e.here => kit::state(ui, Some(style::ok(ui.visuals())), &t!("boot-status-ready")),
-                _ => kit::state(ui, Some(style::error(ui.visuals())), &t!("boot-status-missing")),
+                3 if e.here => kit::state(ui, Some(style::ok(ui.visuals())), &t!("boot-status-ready")),
+                3 => kit::state(ui, Some(style::error(ui.visuals())), &t!("boot-status-missing")),
+                _ => drop(ui.add(egui::Label::new(RichText::new(&e.name).monospace()).truncate())),
             }
         });
         if let Some(e) = clicked.and_then(|r| rows.get(r)) {
@@ -452,62 +416,85 @@ fn open_fs_picker(here: &Here, st: &mut State, target: PickerTarget) {
 }
 
 fn add_dialog(ctx: &egui::Context, here: &mut Here, st: &mut State) {
-    let Some(form) = &mut st.adding else { return };
+    let Some(adding) = &mut st.adding else { return };
     let mut open = true;
-    let mut close = false;
     let mut open_picker = false;
-    let mut submit = false;
-    widgets::dialog(&t!("boot-add-mapping-title"), &mut open).default_width(480.).show(ctx, |ui| {
-        widgets::form(ui, "boot-add-form", |ui| {
-            widgets::row(ui, &t!("boot-col-machine"), |ui| {
-                egui::ComboBox::from_id_salt("boot-add-hw").selected_text(chosen_or_prompt(&form.hardware, form.hardware.clone())).show_ui(ui, |ui| {
-                    for h in HARDWARE {
-                        ui.selectable_value(&mut form.hardware, (*h).to_string(), *h);
-                    }
-                });
-            });
-            widgets::row(ui, &t!("boot-col-kind"), |ui| {
-                egui::ComboBox::from_id_salt("boot-add-kind").selected_text(chosen_or_prompt(&form.kind, kind_label(&form.kind))).show_ui(ui, |ui| {
-                    for k in KINDS {
-                        ui.selectable_value(&mut form.kind, (*k).to_string(), kind_label(k));
-                    }
-                });
-            });
-            widgets::row(ui, &t!("boot-col-number"), |ui| {
-                let hint = if is_xns_hardware(&form.hardware) { "AA000200H" } else { "3110B" };
-                ui.add(widgets::text_edit(&mut form.number).desired_width(180.).hint_text(hint));
-                if let Ok(n) = kit::parse_boot_number(&form.number) {
-                    let shown = if is_xns_hardware(&form.hardware) { kit::boot_number(n) } else { format!("{n:o}B") };
-                    widgets::quiet(ui, RichText::new(shown).monospace());
-                }
-            });
-            widgets::row(ui, &t!("boot-col-file"), |ui| {
-                ui.add(widgets::text_edit(&mut form.path).desired_width(260.).hint_text("[Cyan]<Top>AltoMesaDorado.eb"));
-                if ui.button(t!("boot-browse-fs")).clicked() {
-                    open_picker = true;
-                }
-            });
-        });
-        form.warnings(ui);
-        match widgets::dialog_buttons(ui, &t!("boot-add-button"), form.ready().is_some(), false) {
-            Some(true) => submit = true,
-            Some(false) => close = true,
-            None => {}
-        }
+    let mut decision = None;
+    widgets::dialog(&t!("boot-add-mapping-title"), &mut open).default_width(640.).show(ctx, |ui| {
+        kit::segmented(ui, &[(Adds::File, t!("boot-add-file")), (Adds::Preset, t!("boot-add-preset"))], &mut adding.adds, true);
+        ui.add_space(style::GAP);
+        let ready = match adding.adds {
+            Adds::File => {
+                open_picker = mapping_form(ui, &mut adding.file);
+                adding.file.ready().is_some()
+            }
+            Adds::Preset => {
+                adding.preset.show(ui, here);
+                adding.preset.ready().is_some()
+            }
+        };
+        ui.add_space(style::GAP);
+        decision = widgets::dialog_buttons(ui, &t!("boot-add-button"), ready, false);
     });
-    if let Some(number) = form.ready().filter(|_| submit) {
-        here.change(t!("boot-mapped-file", file = form.path.trim()), "boot.number.set", form.params(number));
-        st.entry = Some((number, is_xns_hardware(&form.hardware)));
+    if decision == Some(true) {
+        match adding.adds {
+            Adds::File => {
+                let form = &adding.file;
+                if let Some(number) = form.ready() {
+                    here.change(t!("boot-mapped-file", file = form.path.trim()), "boot.number.set", form.params(number));
+                    st.entry = Some((number, is_xns_hardware(&form.hardware)));
+                }
+            }
+            Adds::Preset => {
+                if let Some((name, params)) = adding.preset.ready() {
+                    here.change(t!("boot-preset-added", preset = name), "boot.preset.add", params);
+                }
+            }
+        }
         st.edit_key = None;
         st.reread = true;
-        close = true;
     }
     if open_picker {
         open_fs_picker(here, st, PickerTarget::AddModal);
     }
-    if close || !open {
+    if decision.is_some() || !open {
         st.adding = None;
     }
+}
+
+/// The form of one mapping; true when Browse is pressed.
+fn mapping_form(ui: &mut egui::Ui, form: &mut MappingForm) -> bool {
+    let mut browse = false;
+    widgets::form(ui, "boot-add-form", |ui| {
+        widgets::row(ui, &t!("boot-col-machine"), |ui| {
+            egui::ComboBox::from_id_salt("boot-add-hw").selected_text(chosen_or_prompt(&form.hardware, form.hardware.clone())).show_ui(ui, |ui| {
+                for h in HARDWARE {
+                    ui.selectable_value(&mut form.hardware, (*h).to_string(), *h);
+                }
+            });
+        });
+        widgets::row(ui, &t!("boot-col-kind"), |ui| {
+            egui::ComboBox::from_id_salt("boot-add-kind").selected_text(chosen_or_prompt(&form.kind, kind_label(&form.kind))).show_ui(ui, |ui| {
+                for k in KINDS {
+                    ui.selectable_value(&mut form.kind, (*k).to_string(), kind_label(k));
+                }
+            });
+        });
+        widgets::row(ui, &t!("boot-col-number"), |ui| {
+            let hint = if is_xns_hardware(&form.hardware) { "AA000200H" } else { "3110B" };
+            ui.add(widgets::text_edit(&mut form.number).desired_width(180.).hint_text(hint));
+            if let Ok(n) = kit::parse_boot_number(&form.number) {
+                let shown = if is_xns_hardware(&form.hardware) { kit::boot_number(n) } else { format!("{n:o}B") };
+                widgets::quiet(ui, RichText::new(shown).monospace());
+            }
+        });
+        widgets::row(ui, &t!("boot-col-file"), |ui| {
+            ui.add(widgets::text_edit(&mut form.path).desired_width(260.).hint_text("[Cyan]<Top>AltoMesaDorado.eb"));
+            browse = ui.button(t!("boot-browse-fs")).clicked();
+        });
+    });
+    form.warnings(ui);
+    browse
 }
 
 fn fs_picker_dialog(ctx: &egui::Context, here: &mut Here, st: &mut State) {
@@ -585,7 +572,7 @@ fn fs_picker_dialog(ctx: &egui::Context, here: &mut Here, st: &mut State) {
         let target = st.picker.as_ref().and_then(|p| p.target);
         match target {
             Some(PickerTarget::AddModal) => {
-                if let Some(form) = &mut st.adding {
+                if let Some(Adding { file: form, .. }) = &mut st.adding {
                     form.path = path;
                 }
             }

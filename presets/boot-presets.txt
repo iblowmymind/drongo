@@ -119,6 +119,7 @@ xns AA000018 [IO]<Murray>DLion.germ
 xns AA000020 [IO]<Murray>OthelloDLion.boot
 
 8010-netexec Network Executive and Installer (Standard Etherboot floppies)
+from https://ftp.mirrorservice.org/sites/www.bitsavers.org/bits/Xerox/Services/Standard_Etherboot_Files_1.1.2_2.0_Network_Services_11.1.3_1Q91.zip
 xns AA000000 <Boot>EtherInitial.db
 xns AA000010 <Boot>Mesa.db
 xns AA000018 <Boot>DLion.germ
@@ -137,6 +138,7 @@ xns AA000818 <Boot>Dove.germ
 xns AA000820 <Boot>OthelloDove.boot
 
 6085-netexec Network Executive, Installer and diagnostics (Standard Etherboot floppies)
+from https://ftp.mirrorservice.org/sites/www.bitsavers.org/bits/Xerox/Services/Standard_Etherboot_Files_1.1.2_2.0_Network_Services_11.1.3_1Q91.zip
 xns AA000800 <Boot>EtherInitialDove.db
 xns AA000810 <Boot>MesaDaybreak.db
 xns AA000818 <Boot>Dove.germ
@@ -163,6 +165,7 @@ xns AA000918 <Boot>Duke.germ
 xns AA000920 <Boot>OthelloDuke.boot
 
 6085-II-netexec Network Executive, Installer and diagnostics (Standard Etherboot floppies)
+from https://ftp.mirrorservice.org/sites/www.bitsavers.org/bits/Xerox/Services/Standard_Etherboot_Files_1.1.2_2.0_Network_Services_11.1.3_1Q91.zip
 xns AA000900 <Boot>EtherInitialDuke.db
 xns AA000910 <Boot>MesaDuke12k.db
 xns AA000918 <Boot>Duke.germ
