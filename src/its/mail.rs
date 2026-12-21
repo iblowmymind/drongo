@@ -500,7 +500,7 @@ fn send(its: &mut Its, d: &Draft) -> Outcome {
     let kind = its.choose("Send as", SEND_AS, "Text")?;
     let me = its.who.as_ref().map(|w| w.user.name.clone()).unwrap_or_default();
     its.put("Parsing... sending...")?;
-    let h = Heading { originator: Some(me.clone()), to: d.to.clone(), copies: d.copies.clone(), reply_to: d.reply_to.clone(), subject: d.subject.clone(), in_reply_to: None };
+    let h = Heading { originator: Some(me.clone()), to: d.to.clone(), copies: d.copies.clone(), reply_to: d.reply_to.clone(), subject: d.subject.clone() };
     let mut all: Vec<String> = d.to.iter().chain(&d.copies).cloned().collect();
     all.dedup_by(|a, b| a.eq_ignore_ascii_case(b));
     let body_kind = if kind == "Mail Note" { MULTINATIONAL_NOTE } else { IA5_NOTE };

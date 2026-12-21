@@ -155,12 +155,11 @@ fn a_3270_device_session_reaches_the_hosts_tn3270_server_while_emulation_runs() 
     let out = run(&srv, "external communication service\rstop ibm 3270 emulation\ry\r");
     assert!(out.contains("IBM 3270 Emulation is stopped."), "{out}");
     while t.output.recv_timeout(Duration::from_secs(3)).is_ok() {}
-    let sessions = srv.ecs.sessions(Family::Ibm3270);
-    for _ in 0..300 {
-        if !(0..2).any(|n| sessions.in_use("Development:Drongo:Xerox", n)) {
-            break;
-        }
-        std::thread::sleep(Duration::from_millis(10));
+    // Hosts can be deleted once the last session has gone, which is just
+    // after its output ends.
+    let gone = std::time::Instant::now() + Duration::from_secs(5);
+    while srv.ecs.sessions(Family::Ibm3270).active() > 0 && std::time::Instant::now() < gone {
+        std::thread::sleep(Duration::from_millis(5));
     }
     assert!(matches!(gw.open(dev(1), "WS"), Err(Refusal::TransmissionMediumUnavailable)));
 

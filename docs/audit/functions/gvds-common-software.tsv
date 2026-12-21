@@ -46,244 +46,244 @@ RNameImpl.DescribePersonalRecord	sds14	match	src/mail/rname.rs
 RNameImpl.DescribeOrgUnits	sds14,sds12~	match	src/mail/rname.rs
 RNameImpl.DescribeOrgUnitsArray	sds14,sds12~	match	src/mail/rname.rs
 RNameImpl.NullDesc	sds14,sds12~	glue	allocation, copying and clean-up of records
-MailTransportImpl.MailTransportImpl	sds14	todo	module read: client stub: Post, retrieval, ServerPoll broadcast and direct poll, GetLocations (see Mail Service)
-MailTransportImpl.Post	sds14	todo	module read: client stub: Post, retrieval, ServerPoll broadcast and direct poll, GetLocations (see Mail Service)
-MailTransportImpl.CleanUp	sds14,sds12~	todo	module read: client stub: Post, retrieval, ServerPoll broadcast and direct poll, GetLocations (see Mail Service)
-MailTransportImpl.myProc	sds14,sds12~	todo	module read: client stub: Post, retrieval, ServerPoll broadcast and direct poll, GetLocations (see Mail Service)
-MailTransportImpl.GetServer	sds14	todo	module read: client stub: Post, retrieval, ServerPoll broadcast and direct poll, GetLocations (see Mail Service)
-MailTransportImpl.Logon	sds14,sds12~	todo	module read: client stub: Post, retrieval, ServerPoll broadcast and direct poll, GetLocations (see Mail Service)
-MailTransportImpl.RetrieveEnvelope	sds14,sds12~	todo	module read: client stub: Post, retrieval, ServerPoll broadcast and direct poll, GetLocations (see Mail Service)
-MailTransportImpl.RetrieveContent	sds14,sds12~	todo	module read: client stub: Post, retrieval, ServerPoll broadcast and direct poll, GetLocations (see Mail Service)
-MailTransportImpl.myProc#2	sds14,sds12~	todo	module read: client stub: Post, retrieval, ServerPoll broadcast and direct poll, GetLocations (see Mail Service)
-MailTransportImpl.AbortRetrieval	sds14,sds12~	todo	module read: client stub: Post, retrieval, ServerPoll broadcast and direct poll, GetLocations (see Mail Service)
-MailTransportImpl.Logoff	sds14,sds12~	todo	module read: client stub: Post, retrieval, ServerPoll broadcast and direct poll, GetLocations (see Mail Service)
-MailTransportImpl.MailPoll	sds14,sds12~	todo	module read: client stub: Post, retrieval, ServerPoll broadcast and direct poll, GetLocations (see Mail Service)
-MailTransportImpl.ClearEnvelope	sds14	todo	module read: client stub: Post, retrieval, ServerPoll broadcast and direct poll, GetLocations (see Mail Service)
-MailTransportImpl.ClearInvalidNameList	sds14,sds12~	todo	module read: client stub: Post, retrieval, ServerPoll broadcast and direct poll, GetLocations (see Mail Service)
-MailTransportImpl.CopyInvalidNameList	sds14,sds12~	todo	module read: client stub: Post, retrieval, ServerPoll broadcast and direct poll, GetLocations (see Mail Service)
-MailTransportImpl.FreeRecipientList	sds14,sds12~	todo	module read: client stub: Post, retrieval, ServerPoll broadcast and direct poll, GetLocations (see Mail Service)
-MailTransportImpl.FreeLocations	sds14,sds12~	todo	module read: client stub: Post, retrieval, ServerPoll broadcast and direct poll, GetLocations (see Mail Service)
-MailTransportImpl.GetLocations	sds14	todo	module read: client stub: Post, retrieval, ServerPoll broadcast and direct poll, GetLocations (see Mail Service)
-MailTransportImpl.GetPostingSlot	sds14,sds12~	todo	module read: client stub: Post, retrieval, ServerPoll broadcast and direct poll, GetLocations (see Mail Service)
-MailTransportImpl.SetPostingSlot	sds14,sds12~	todo	module read: client stub: Post, retrieval, ServerPoll broadcast and direct poll, GetLocations (see Mail Service)
-MailTransportImpl.ServerPollBroadcast	sds14,sds12~	todo	module read: client stub: Post, retrieval, ServerPoll broadcast and direct poll, GetLocations (see Mail Service)
-MailTransportImpl.NextRing	sds14,sds12	todo	module read: client stub: Post, retrieval, ServerPoll broadcast and direct poll, GetLocations (see Mail Service)
-MailTransportImpl.ResponseProc	sds14,sds12~	todo	module read: client stub: Post, retrieval, ServerPoll broadcast and direct poll, GetLocations (see Mail Service)
-MailTransportImpl.DoServerPollBroadcast	sds14,sds12~	todo	module read: client stub: Post, retrieval, ServerPoll broadcast and direct poll, GetLocations (see Mail Service)
-MailTransportImpl.DoDirectServerPoll	sds14,sds12~	todo	module read: client stub: Post, retrieval, ServerPoll broadcast and direct poll, GetLocations (see Mail Service)
-MailTransportImpl.InspectPollResponse	sds14,sds12~	todo	module read: client stub: Post, retrieval, ServerPoll broadcast and direct poll, GetLocations (see Mail Service)
-MailTransportImpl.DirectServerPoll	sds14,sds12~	todo	module read: client stub: Post, retrieval, ServerPoll broadcast and direct poll, GetLocations (see Mail Service)
-MailTransportImpl.GetServerCache	sds14	todo	module read: client stub: Post, retrieval, ServerPoll broadcast and direct poll, GetLocations (see Mail Service)
-MailTransportImpl.SetServerCache	sds14	todo	module read: client stub: Post, retrieval, ServerPoll broadcast and direct poll, GetLocations (see Mail Service)
-MailTransportImpl.Call	sds14	todo	module read: client stub: Post, retrieval, ServerPoll broadcast and direct poll, GetLocations (see Mail Service)
-MailTransportImpl.EncodeList	sds14,sds12~	todo	module read: client stub: Post, retrieval, ServerPoll broadcast and direct poll, GetLocations (see Mail Service)
-MailTransportImpl.IsOld	sds14,sds12~	todo	module read: client stub: Post, retrieval, ServerPoll broadcast and direct poll, GetLocations (see Mail Service)
-MailTransportImpl.RefreshCache	sds14,sds12~	todo	module read: client stub: Post, retrieval, ServerPoll broadcast and direct poll, GetLocations (see Mail Service)
-MailTransportImpl.InspectPollResponse#2	sds14	todo	module read: client stub: Post, retrieval, ServerPoll broadcast and direct poll, GetLocations (see Mail Service)
-MailTransportImpl.ComputeIndex	sds14,sds12~	todo	module read: client stub: Post, retrieval, ServerPoll broadcast and direct poll, GetLocations (see Mail Service)
-MailTransportImpl.FreeReport	sds14,sds12~	todo	module read: client stub: Post, retrieval, ServerPoll broadcast and direct poll, GetLocations (see Mail Service)
-MailTransportImpl.GetToken	sds14,sds12~	todo	module read: client stub: Post, retrieval, ServerPoll broadcast and direct poll, GetLocations (see Mail Service)
-MailTransportImpl.NewVerifier	sds14	todo	module read: client stub: Post, retrieval, ServerPoll broadcast and direct poll, GetLocations (see Mail Service)
-MailTransportImpl.ShouldIDoRefresh	sds14,sds12~	todo	module read: client stub: Post, retrieval, ServerPoll broadcast and direct poll, GetLocations (see Mail Service)
-MailTransportImpl.RefreshCompleted	sds14,sds12~	todo	module read: client stub: Post, retrieval, ServerPoll broadcast and direct poll, GetLocations (see Mail Service)
-MailTransportImpl.WaitForRefresh	sds14,sds12~	todo	module read: client stub: Post, retrieval, ServerPoll broadcast and direct poll, GetLocations (see Mail Service)
-MailTransportImpl.PurgeCache	sds14,sds12~	todo	module read: client stub: Post, retrieval, ServerPoll broadcast and direct poll, GetLocations (see Mail Service)
-MailTransportImpl.GetCacheEntry	sds14,sds12~	todo	module read: client stub: Post, retrieval, ServerPoll broadcast and direct poll, GetLocations (see Mail Service)
-MailTransportImpl.IsEqual	sds14,sds12~	todo	module read: client stub: Post, retrieval, ServerPoll broadcast and direct poll, GetLocations (see Mail Service)
-InbasketImpl.InbasketImpl	sds14,sds12~	todo	module read: client stub; calls GetSize as procedure 9 (see InbasketServerImpl)
-InbasketImpl.Logon	sds14,sds12~	todo	module read: client stub; calls GetSize as procedure 9 (see InbasketServerImpl)
-InbasketImpl.MailPoll	sds14,sds12~	todo	module read: client stub; calls GetSize as procedure 9 (see InbasketServerImpl)
-InbasketImpl.GetSize	sds14,sds12~	todo	module read: client stub; calls GetSize as procedure 9 (see InbasketServerImpl)
-InbasketImpl.Logoff	sds14,sds12~	todo	module read: client stub; calls GetSize as procedure 9 (see InbasketServerImpl)
-InbasketImpl.MailCheck	sds14,sds12~	todo	module read: client stub; calls GetSize as procedure 9 (see InbasketServerImpl)
-InbasketImpl.RetrieveEnvelope	sds14	todo	module read: client stub; calls GetSize as procedure 9 (see InbasketServerImpl)
-InbasketImpl.RetrieveBodyParts	sds14	todo	module read: client stub; calls GetSize as procedure 9 (see InbasketServerImpl)
-InbasketImpl.myProc	sds14,sds12~	todo	module read: client stub; calls GetSize as procedure 9 (see InbasketServerImpl)
-InbasketImpl.ChangeMessageStatus	sds14,sds12~	todo	module read: client stub; calls GetSize as procedure 9 (see InbasketServerImpl)
-InbasketImpl.ChangeBodyPartsStatus	sds14,sds12~	todo	module read: client stub; calls GetSize as procedure 9 (see InbasketServerImpl)
-InbasketImpl.Delete	sds14,sds12~	todo	module read: client stub; calls GetSize as procedure 9 (see InbasketServerImpl)
-InbasketImpl.FreeInbasketEnvelope	sds14,sds12~	todo	module read: client stub; calls GetSize as procedure 9 (see InbasketServerImpl)
-InbasketImpl.Call	sds14	todo	module read: client stub; calls GetSize as procedure 9 (see InbasketServerImpl)
-InbasketImpl.GetToken	sds14,sds12~	todo	module read: client stub; calls GetSize as procedure 9 (see InbasketServerImpl)
-InbasketImpl.NewVerifier	sds14	todo	module read: client stub; calls GetSize as procedure 9 (see InbasketServerImpl)
-MailFormatImpl.MailFormatImpl	sds14,sds12	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.Decode	sds14,sds12~	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.Encode	sds14,sds12~	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.FreeAttributes	sds14,sds12~	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.CreateOtherDefinedAttributes	sds14,sds12~	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.CreateUserDefinedAttributes	sds14,sds12~	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.DescribeAttribute	sds14,sds12~	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.DescribeValueArrayProc	sds14,sds12~	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.DescribeBoolean	sds14,sds12~	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.DescribeImportance	sds14,sds12~	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.DescribeImmutable	sds14,sds12~	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.DescribeImmutArray	sds14,sds12~	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.DescribeSensitivity	sds14,sds12~	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.DescribeTime	sds14,sds12~	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.DescribeUniqueMessageID	sds14,sds12~	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.DescribeUniqueMessageIDList	sds14,sds12~	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.DescrUMIListArray	sds14,sds12~	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.ShrinkOtherDefinedAttributes	sds14,sds12~	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.ShrinkUserDefinedAttributes	sds14,sds12~	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.AllocateHeadings	sds14,sds12~	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.AllocateScratchMap	sds14,sds12~	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.CalculateNumberOfAtt	sds14	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.DecodeInternal	sds14,sds12~	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.DescribeAssociatedBodyParts	sds14,sds12~	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.DescribeBPIArray	sds14,sds12~	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.DescribeIndexOfParentHeading	sds14,sds12~	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.DescribeLC	sds14,sds12~	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.DeserializeDefinedAttribute	sds14,sds12~	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.DeserializePrimaryAttribute	sds14	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.DeserializeUserDefinedAttribute	sds14,sds12~	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.EncodeInternal	sds14,sds12~	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.FreeDefinedAttribute	sds14,sds12~	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.FreeDefinedAttributes	sds14,sds12~	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.FreeEncodedAttribute	sds14,sds12~	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.FreePrimaryAttributes	sds14,sds12~	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.FreeScratchMap	sds14,sds12~	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.FreeUniqueMessageID	sds14,sds12~	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.FreeUniqueMessageIDList	sds14,sds12~	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.FreeUserDefinedAttributes	sds14,sds12~	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.GetEncodedAttribute	sds14,sds12~	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.GetDefinedAttributeRecord	sds14,sds12~	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.GetDefinedType	sds14,sds12~	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.GetPrimaryType	sds14,sds12~	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.InputForwardedHeadings	sds14	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.DecodeEnvelope	sds14,sds12~	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.OutputForwardedHeadings	sds14,sds12~	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.EncodeEnvelope	sds14,sds12~	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.OutputAttribute	sds14,sds12~	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.RealOutputOfForwardedHeadings	sds14,sds12~	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.ReplaceWithNullPrimaryValue	sds14,sds12~	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.SelectAttGroup	sds14,sds12~	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.SelectParameters	sds14	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.SerializeDefinedAttributes	sds14	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.SerializePrimaryAttributes	sds14	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
-MailFormatImpl.SerializeUserDefinedAttributes	sds14,sds12~	todo	module read: heading attributes 1 messageID, 2 originator, 3 authorizing, 4 to, 5 cc, 7 inReplyTo, 10 subject, 13 replyTo, lists <=500: src/mail heading the same
+MailTransportImpl.MailTransportImpl	sds14	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
+MailTransportImpl.Post	sds14	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
+MailTransportImpl.CleanUp	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
+MailTransportImpl.myProc	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
+MailTransportImpl.GetServer	sds14	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
+MailTransportImpl.Logon	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
+MailTransportImpl.RetrieveEnvelope	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
+MailTransportImpl.RetrieveContent	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
+MailTransportImpl.myProc#2	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
+MailTransportImpl.AbortRetrieval	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
+MailTransportImpl.Logoff	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
+MailTransportImpl.MailPoll	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
+MailTransportImpl.ClearEnvelope	sds14	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
+MailTransportImpl.ClearInvalidNameList	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
+MailTransportImpl.CopyInvalidNameList	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
+MailTransportImpl.FreeRecipientList	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
+MailTransportImpl.FreeLocations	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
+MailTransportImpl.GetLocations	sds14	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
+MailTransportImpl.GetPostingSlot	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
+MailTransportImpl.SetPostingSlot	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
+MailTransportImpl.ServerPollBroadcast	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
+MailTransportImpl.NextRing	sds14,sds12	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
+MailTransportImpl.ResponseProc	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
+MailTransportImpl.DoServerPollBroadcast	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
+MailTransportImpl.DoDirectServerPoll	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
+MailTransportImpl.InspectPollResponse	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
+MailTransportImpl.DirectServerPoll	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
+MailTransportImpl.GetServerCache	sds14	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
+MailTransportImpl.SetServerCache	sds14	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
+MailTransportImpl.Call	sds14	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
+MailTransportImpl.EncodeList	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
+MailTransportImpl.IsOld	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
+MailTransportImpl.RefreshCache	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
+MailTransportImpl.InspectPollResponse#2	sds14	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
+MailTransportImpl.ComputeIndex	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
+MailTransportImpl.FreeReport	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
+MailTransportImpl.GetToken	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
+MailTransportImpl.NewVerifier	sds14	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
+MailTransportImpl.ShouldIDoRefresh	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
+MailTransportImpl.RefreshCompleted	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
+MailTransportImpl.WaitForRefresh	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
+MailTransportImpl.PurgeCache	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
+MailTransportImpl.GetCacheEntry	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
+MailTransportImpl.IsEqual	sds14,sds12~	match	client stub: what it expects of a server holds: 12 willingness words of 10 (index = octal digits of the size), ServiceError and a refused Courier call make it try another server, program 17 v5 arguments and results in order (src/xns/mail.rs)
+InbasketImpl.InbasketImpl	sds14,sds12~	match	client stub: procedures 0-9 (9 = GetSize), error numbers 0,1,5-10, empty envelope with index 0 ends retrieval (src/xns/mail.rs inbasket)
+InbasketImpl.Logon	sds14,sds12~	match	client stub: procedures 0-9 (9 = GetSize), error numbers 0,1,5-10, empty envelope with index 0 ends retrieval (src/xns/mail.rs inbasket)
+InbasketImpl.MailPoll	sds14,sds12~	match	client stub: procedures 0-9 (9 = GetSize), error numbers 0,1,5-10, empty envelope with index 0 ends retrieval (src/xns/mail.rs inbasket)
+InbasketImpl.GetSize	sds14,sds12~	match	client stub: procedures 0-9 (9 = GetSize), error numbers 0,1,5-10, empty envelope with index 0 ends retrieval (src/xns/mail.rs inbasket)
+InbasketImpl.Logoff	sds14,sds12~	match	client stub: procedures 0-9 (9 = GetSize), error numbers 0,1,5-10, empty envelope with index 0 ends retrieval (src/xns/mail.rs inbasket)
+InbasketImpl.MailCheck	sds14,sds12~	match	client stub: procedures 0-9 (9 = GetSize), error numbers 0,1,5-10, empty envelope with index 0 ends retrieval (src/xns/mail.rs inbasket)
+InbasketImpl.RetrieveEnvelope	sds14	match	client stub: procedures 0-9 (9 = GetSize), error numbers 0,1,5-10, empty envelope with index 0 ends retrieval (src/xns/mail.rs inbasket)
+InbasketImpl.RetrieveBodyParts	sds14	match	client stub: procedures 0-9 (9 = GetSize), error numbers 0,1,5-10, empty envelope with index 0 ends retrieval (src/xns/mail.rs inbasket)
+InbasketImpl.myProc	sds14,sds12~	match	client stub: procedures 0-9 (9 = GetSize), error numbers 0,1,5-10, empty envelope with index 0 ends retrieval (src/xns/mail.rs inbasket)
+InbasketImpl.ChangeMessageStatus	sds14,sds12~	match	client stub: procedures 0-9 (9 = GetSize), error numbers 0,1,5-10, empty envelope with index 0 ends retrieval (src/xns/mail.rs inbasket)
+InbasketImpl.ChangeBodyPartsStatus	sds14,sds12~	match	client stub: procedures 0-9 (9 = GetSize), error numbers 0,1,5-10, empty envelope with index 0 ends retrieval (src/xns/mail.rs inbasket)
+InbasketImpl.Delete	sds14,sds12~	match	client stub: procedures 0-9 (9 = GetSize), error numbers 0,1,5-10, empty envelope with index 0 ends retrieval (src/xns/mail.rs inbasket)
+InbasketImpl.FreeInbasketEnvelope	sds14,sds12~	match	client stub: procedures 0-9 (9 = GetSize), error numbers 0,1,5-10, empty envelope with index 0 ends retrieval (src/xns/mail.rs inbasket)
+InbasketImpl.Call	sds14	match	client stub: procedures 0-9 (9 = GetSize), error numbers 0,1,5-10, empty envelope with index 0 ends retrieval (src/xns/mail.rs inbasket)
+InbasketImpl.GetToken	sds14,sds12~	match	client stub: procedures 0-9 (9 = GetSize), error numbers 0,1,5-10, empty envelope with index 0 ends retrieval (src/xns/mail.rs inbasket)
+InbasketImpl.NewVerifier	sds14	match	client stub: procedures 0-9 (9 = GetSize), error numbers 0,1,5-10, empty envelope with index 0 ends retrieval (src/xns/mail.rs inbasket)
+MailFormatImpl.MailFormatImpl	sds14,sds12	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.Decode	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.Encode	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.FreeAttributes	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.CreateOtherDefinedAttributes	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.CreateUserDefinedAttributes	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.DescribeAttribute	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.DescribeValueArrayProc	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.DescribeBoolean	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.DescribeImportance	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.DescribeImmutable	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.DescribeImmutArray	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.DescribeSensitivity	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.DescribeTime	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.DescribeUniqueMessageID	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.DescribeUniqueMessageIDList	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.DescrUMIListArray	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.ShrinkOtherDefinedAttributes	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.ShrinkUserDefinedAttributes	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.AllocateHeadings	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.AllocateScratchMap	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.CalculateNumberOfAtt	sds14	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.DecodeInternal	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.DescribeAssociatedBodyParts	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.DescribeBPIArray	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.DescribeIndexOfParentHeading	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.DescribeLC	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.DeserializeDefinedAttribute	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.DeserializePrimaryAttribute	sds14	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.DeserializeUserDefinedAttribute	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.EncodeInternal	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.FreeDefinedAttribute	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.FreeDefinedAttributes	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.FreeEncodedAttribute	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.FreePrimaryAttributes	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.FreeScratchMap	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.FreeUniqueMessageID	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.FreeUniqueMessageIDList	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.FreeUserDefinedAttributes	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.GetEncodedAttribute	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.GetDefinedAttributeRecord	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.GetDefinedType	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.GetPrimaryType	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.InputForwardedHeadings	sds14	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.DecodeEnvelope	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.OutputForwardedHeadings	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.EncodeEnvelope	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.OutputAttribute	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.RealOutputOfForwardedHeadings	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.ReplaceWithNullPrimaryValue	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.SelectAttGroup	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.SelectParameters	sds14	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.SerializeDefinedAttributes	sds14	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.SerializePrimaryAttributes	sds14	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
+MailFormatImpl.SerializeUserDefinedAttributes	sds14,sds12~	fixed	client heading codec: order, empty attributes left out, gateway names read (src/mail/format.rs); forwarded headings in src/mail/old
 XPatternsImpl.XPatternsImpl	sds14,sds12	todo	module read: wildcard matching of strings and names (Drongo: chs patterns)
 XPatternsImpl.MatchPatternAndLiteralStrings	sds14,sds12~	todo	module read: wildcard matching of strings and names (Drongo: chs patterns)
 XPatternsImpl.MatchPart	sds14,sds12~	todo	module read: wildcard matching of strings and names (Drongo: chs patterns)
 XPatternsImpl.GetChar	sds14,sds12~	todo	module read: wildcard matching of strings and names (Drongo: chs patterns)
 XPatternsImpl.MatchPatternAndLiteralNames	sds14,sds12~	todo	module read: wildcard matching of strings and names (Drongo: chs patterns)
-MailCommonCourierImpl.MailCommonCourierImpl	sds14,sds12~	todo	module read: mail socket 26 (GetSocket), mailbox property description, shared descriptions
-MailCommonCourierImpl.GetSocket	sds14,sds12	todo	module read: mail socket 26 (GetSocket), mailbox property description, shared descriptions
-MailCommonCourierImpl.DescribeAuthPair	sds14,sds12~	todo	module read: mail socket 26 (GetSocket), mailbox property description, shared descriptions
-MailCommonCourierImpl.DescribeMbxAndCreds	sds14,sds12~	todo	module read: mail socket 26 (GetSocket), mailbox property description, shared descriptions
-MailCommonCourierImpl.DescribeProtocolSession	sds14,sds12~	todo	module read: mail socket 26 (GetSocket), mailbox property description, shared descriptions
-MailCommonCourierImpl.DescribeWord16	sds14,sds12~	todo	module read: mail socket 26 (GetSocket), mailbox property description, shared descriptions
-MailCommonCourierImpl.MailboxPropertyDescription	sds14,sds12~	todo	module read: mail socket 26 (GetSocket), mailbox property description, shared descriptions
-MailCommonCourierImpl.DescribeServersArray	sds14	todo	module read: mail socket 26 (GetSocket), mailbox property description, shared descriptions
-MailCommonCourierImpl.StartTrap	sds14	todo	module read: mail socket 26 (GetSocket), mailbox property description, shared descriptions
-MailTransportCourierImpl.MailTransportCourierImpl	sds14,sds12	todo	module read: MailTransport 5 descriptions and GetError (within MailCommonCourierImpl's frame)
-MailTransportCourierImpl.DescribeArguments	sds14	todo	module read: MailTransport 5 descriptions and GetError (within MailCommonCourierImpl's frame)
-MailTransportCourierImpl.DescribeResults	sds14	todo	module read: MailTransport 5 descriptions and GetError (within MailCommonCourierImpl's frame)
-MailTransportCourierImpl.GetError	sds14,sds12~	todo	module read: MailTransport 5 descriptions and GetError (within MailCommonCourierImpl's frame)
-MailTransportCourierImpl.DescribeEncodedList	sds14,sds12~	todo	module read: MailTransport 5 descriptions and GetError (within MailCommonCourierImpl's frame)
-MailTransportCourierImpl.DescribeEnvItemArray	sds14,sds12~	todo	module read: MailTransport 5 descriptions and GetError (within MailCommonCourierImpl's frame)
-MailTransportCourierImpl.DescribeEnvValueArray	sds14,sds12~	todo	module read: MailTransport 5 descriptions and GetError (within MailCommonCourierImpl's frame)
-MailTransportCourierImpl.DescribeMessageID	sds14,sds12~	todo	module read: MailTransport 5 descriptions and GetError (within MailCommonCourierImpl's frame)
-MailTransportCourierImpl.DescribeRecipient	sds14,sds12~	todo	module read: MailTransport 5 descriptions and GetError (within MailCommonCourierImpl's frame)
-MailTransportCourierImpl.DescribeRecipientList	sds14,sds12~	todo	module read: MailTransport 5 descriptions and GetError (within MailCommonCourierImpl's frame)
-MailTransportCourierImpl.DescribeRecipArray	sds14,sds12~	todo	module read: MailTransport 5 descriptions and GetError (within MailCommonCourierImpl's frame)
-MailTransportCourierImpl.DescribeBeginPostRes	sds14,sds12~	todo	module read: MailTransport 5 descriptions and GetError (within MailCommonCourierImpl's frame)
-MailTransportCourierImpl.DescribeRetrieveContentArgs	sds14,sds12~	todo	module read: MailTransport 5 descriptions and GetError (within MailCommonCourierImpl's frame)
-MailTransportCourierImpl.DescribeEndPostArgs	sds14,sds12~	todo	module read: MailTransport 5 descriptions and GetError (within MailCommonCourierImpl's frame)
-MailTransportCourierImpl.DescribeRetrieveEnvelopeRes	sds14,sds12~	todo	module read: MailTransport 5 descriptions and GetError (within MailCommonCourierImpl's frame)
-MailTransportCourierImpl.DescribeInvalidNameList	sds14,sds12~	todo	module read: MailTransport 5 descriptions and GetError (within MailCommonCourierImpl's frame)
-MailTransportCourierImpl.DescribeInvalidNameArray	sds14,sds12~	todo	module read: MailTransport 5 descriptions and GetError (within MailCommonCourierImpl's frame)
-MailTransportCourierImpl.DescribePostArgs	sds14,sds12~	todo	module read: MailTransport 5 descriptions and GetError (within MailCommonCourierImpl's frame)
-MailTransportCourierImpl.DescribePostingData	sds14,sds12~	todo	module read: MailTransport 5 descriptions and GetError (within MailCommonCourierImpl's frame)
-MailTransportCourierImpl.DescribeBodyPartArray	sds14,sds12~	todo	module read: MailTransport 5 descriptions and GetError (within MailCommonCourierImpl's frame)
-MailTransportCourierImpl.DescribePostOneBodyPartArgs	sds14,sds12~	todo	module read: MailTransport 5 descriptions and GetError (within MailCommonCourierImpl's frame)
-MailTransportCourierImpl.DescribeServerPollRes	sds14,sds12~	todo	module read: MailTransport 5 descriptions and GetError (within MailCommonCourierImpl's frame)
-MailTransportCourierImpl.DescribeWillingnessArray	sds14,sds12~	todo	module read: MailTransport 5 descriptions and GetError (within MailCommonCourierImpl's frame)
-InbasketCourierImpl.InbasketCourierImpl	sds14,sds12	todo	module checked: Inbasket 2 argument descriptions by procedure (GetSize at 9 with Logon's arguments)
-InbasketCourierImpl.DescribeArguments	sds14	todo	module checked: Inbasket 2 argument descriptions by procedure (GetSize at 9 with Logon's arguments)
-InbasketCourierImpl.DescribeResults	sds14	todo	module checked: Inbasket 2 argument descriptions by procedure (GetSize at 9 with Logon's arguments)
-InbasketCourierImpl.GetError	sds14,sds12~	todo	module checked: Inbasket 2 argument descriptions by procedure (GetSize at 9 with Logon's arguments)
-InbasketCourierImpl.EncodeInbasketEnvelope	sds14	todo	module checked: Inbasket 2 argument descriptions by procedure (GetSize at 9 with Logon's arguments)
-InbasketCourierImpl.DecodeInbasketEnvelope	sds14	todo	module checked: Inbasket 2 argument descriptions by procedure (GetSize at 9 with Logon's arguments)
-InbasketCourierImpl.DescribeChangeMessageStatusArgs	sds14,sds12~	todo	module checked: Inbasket 2 argument descriptions by procedure (GetSize at 9 with Logon's arguments)
-InbasketCourierImpl.DescribeDeleteArgs	sds14,sds12~	todo	module checked: Inbasket 2 argument descriptions by procedure (GetSize at 9 with Logon's arguments)
-InbasketCourierImpl.DescribeRetrieveEnvelopeArgs	sds14,sds12~	todo	module checked: Inbasket 2 argument descriptions by procedure (GetSize at 9 with Logon's arguments)
-InbasketCourierImpl.DescribeChangeBodyPartsStatusArgs	sds14,sds12~	todo	module checked: Inbasket 2 argument descriptions by procedure (GetSize at 9 with Logon's arguments)
-InbasketCourierImpl.DescribeBPSCArray	sds14,sds12~	todo	module checked: Inbasket 2 argument descriptions by procedure (GetSize at 9 with Logon's arguments)
-InbasketCourierImpl.DescribeRetrieveBodyPartsArgs	sds14,sds12~	todo	module checked: Inbasket 2 argument descriptions by procedure (GetSize at 9 with Logon's arguments)
-InbasketCourierImpl.DescribeBPIArray	sds14,sds12~	todo	module checked: Inbasket 2 argument descriptions by procedure (GetSize at 9 with Logon's arguments)
-InbasketCourierImpl.DescribeRetrieveEnvelopeRes	sds14,sds12~	todo	module checked: Inbasket 2 argument descriptions by procedure (GetSize at 9 with Logon's arguments)
-InbasketCourierImpl.DescribeMessageStatus	sds14,sds12~	todo	module checked: Inbasket 2 argument descriptions by procedure (GetSize at 9 with Logon's arguments)
-InbasketCourierImpl.DescribeLogonRes	sds14,sds12~	todo	module checked: Inbasket 2 argument descriptions by procedure (GetSize at 9 with Logon's arguments)
-InbasketCourierImpl.DescribeAnchor	sds14,sds12~	todo	module checked: Inbasket 2 argument descriptions by procedure (GetSize at 9 with Logon's arguments)
-InbasketCourierImpl.DescribeXName	sds14,sds12~	todo	module checked: Inbasket 2 argument descriptions by procedure (GetSize at 9 with Logon's arguments)
-InbasketCourierImpl.DescribeState	sds14,sds12~	todo	module checked: Inbasket 2 argument descriptions by procedure (GetSize at 9 with Logon's arguments)
-InbasketCourierImpl.DescribeBoolList	sds14,sds12~	todo	module checked: Inbasket 2 argument descriptions by procedure (GetSize at 9 with Logon's arguments)
-InbasketCourierImpl.DescribeBooleanArray	sds14,sds12~	todo	module checked: Inbasket 2 argument descriptions by procedure (GetSize at 9 with Logon's arguments)
-MailTransportEnvelopeFormatImpl.MailTransportEnvelopeFormatImpl	sds14,sds12	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.DecodeReport	sds14,sds12~	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.DecodeVariantEnvelope	sds14,sds12~	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.EncodeReport	sds14,sds12~	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.EncodeVariantEnvelope	sds14,sds12~	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.EncodeOtherDefinedItems	sds14,sds12~	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.EncodeUserDefinedItems	sds14	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.FreeEncodedList	sds14,sds12~	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.FreeVariantEnvelope	sds14,sds12~	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.SizeOfVariantEnvelope	sds14	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.CreateOtherDefinedItems	sds14,sds12~	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.DescribeConverted	sds14,sds12~	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.DescribeConvertItemArray	sds14,sds12~	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.DescribePostmark	sds14,sds12~	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.DescribePriority	sds14,sds12~	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.DescribeTableOfContents	sds14,sds12~	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.DescribeTOCArray	sds14,sds12~	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.DescribeTransportOptions	sds14,sds12~	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.DescribeX400SpecificReportInformation	sds14,sds12~	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.DescribeX400InfoArray	sds14,sds12~	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.GetX400SpecificInfo	sds14	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.FreeX400Info	sds14,sds12~	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.CreateUserDefinedItems	sds14,sds12~	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.DecodeUserDefinedItem	sds14	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.LookupInternalItem	sds14,sds12~	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.LookupOtherDefinedItem	sds14	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.LookupPrimaryItem	sds14,sds12~	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.MakeDefinedItemRecord	sds14,sds12~	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.SelectItemGroup	sds14,sds12~	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.ShrinkOtherDefinedItems	sds14,sds12~	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.ShrinkUserDefinedItems	sds14,sds12~	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.CalculateNumberOfItems	sds14	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.EncodeInternalItems	sds14,sds12~	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.EncodePrimaryItems	sds14,sds12~	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.GetDefinedItemType	sds14,sds12~	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.GetTransportEnvelope	sds14,sds12	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.SizeOfReport	sds14,sds12~	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.DescribeDeliveredRecipientList	sds14,sds12~	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.DescribeDelRecipArray	sds14,sds12~	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.DescribeDeliveryReport	sds14	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.DescribeFate	sds14	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.DescribeInternalReport	sds14,sds12~	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.DescribeLongCardinal	sds14,sds12~	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.DescribeNonDeliveredRecipientList	sds14,sds12~	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.DescribeNonDelRecArray	sds14,sds12~	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.DescribeTableOfContentsEntry	sds14,sds12~	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.DescribeX400ReportItem	sds14,sds12~	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailTransportEnvelopeFormatImpl.DescribeX400RIArray	sds14,sds12~	todo	module read: envelope and report encoding (X.400 report items read past by Drongo)
-MailStubDispatcherImpl.MailStubDispatcherImpl	sds14,sds12~	todo	module read: client calls with and without a session, expedited calls, local short-cut
-MailStubDispatcherImpl.CallWithSession	sds14,sds12~	todo	module read: client calls with and without a session, expedited calls, local short-cut
-MailStubDispatcherImpl.CallWithoutSession	sds14,sds12~	todo	module read: client calls with and without a session, expedited calls, local short-cut
-MailStubDispatcherImpl.ExpediteCall	sds14,sds12~	todo	module read: client calls with and without a session, expedited calls, local short-cut
-MailStubDispatcherImpl.ExpeditedReponseProc	sds14,sds12~	todo	module read: client calls with and without a session, expedited calls, local short-cut
-MailStubDispatcherImpl.ProvideErrorArgs	sds14,sds12~	todo	module read: client calls with and without a session, expedited calls, local short-cut
-MailStubDispatcherImpl.DeleteSession	sds14,sds12~	todo	module read: client calls with and without a session, expedited calls, local short-cut
-MailStubDispatcherImpl.LocalPostingSlot	sds14,sds12~	todo	module read: client calls with and without a session, expedited calls, local short-cut
-MailStubDispatcherImpl.MakeConversation	sds14,sds12~	todo	module read: client calls with and without a session, expedited calls, local short-cut
-MailStubDispatcherImpl.LocalCalls	sds14,sds12~	todo	module read: client calls with and without a session, expedited calls, local short-cut
-MailStubDispatcherImpl.AllowLocalCalls	sds14,sds12~	todo	module read: client calls with and without a session, expedited calls, local short-cut
-MailStubDispatcherImpl.DisallowLocalCalls	sds14,sds12	todo	module read: client calls with and without a session, expedited calls, local short-cut
-MailStubDispatcherImpl.RegisterLocalDispatcher	sds14,sds12~	todo	module read: client calls with and without a session, expedited calls, local short-cut
-MailStubDispatcherImpl.GetLocalDispatcher	sds14	todo	module read: client calls with and without a session, expedited calls, local short-cut
-MailStubDispatcherImpl.MapAuthError	sds14,sds12~	todo	module read: client calls with and without a session, expedited calls, local short-cut
-MailStubDispatcherImpl.AcquireSession	sds14,sds12~	todo	module read: client calls with and without a session, expedited calls, local short-cut
-MailStubDispatcherImpl.ReleaseSession	sds14,sds12~	todo	module read: client calls with and without a session, expedited calls, local short-cut
+MailCommonCourierImpl.MailCommonCourierImpl	sds14,sds12~	match	auth pair, mailbox+credentials, session [token, verifier], mailbox property [time, up to 5 servers], socket 26
+MailCommonCourierImpl.GetSocket	sds14,sds12	match	auth pair, mailbox+credentials, session [token, verifier], mailbox property [time, up to 5 servers], socket 26
+MailCommonCourierImpl.DescribeAuthPair	sds14,sds12~	match	auth pair, mailbox+credentials, session [token, verifier], mailbox property [time, up to 5 servers], socket 26
+MailCommonCourierImpl.DescribeMbxAndCreds	sds14,sds12~	match	auth pair, mailbox+credentials, session [token, verifier], mailbox property [time, up to 5 servers], socket 26
+MailCommonCourierImpl.DescribeProtocolSession	sds14,sds12~	match	auth pair, mailbox+credentials, session [token, verifier], mailbox property [time, up to 5 servers], socket 26
+MailCommonCourierImpl.DescribeWord16	sds14,sds12~	match	auth pair, mailbox+credentials, session [token, verifier], mailbox property [time, up to 5 servers], socket 26
+MailCommonCourierImpl.MailboxPropertyDescription	sds14,sds12~	match	auth pair, mailbox+credentials, session [token, verifier], mailbox property [time, up to 5 servers], socket 26
+MailCommonCourierImpl.DescribeServersArray	sds14	match	auth pair, mailbox+credentials, session [token, verifier], mailbox property [time, up to 5 servers], socket 26
+MailCommonCourierImpl.StartTrap	sds14	match	auth pair, mailbox+credentials, session [token, verifier], mailbox property [time, up to 5 servers], socket 26
+MailTransportCourierImpl.MailTransportCourierImpl	sds14,sds12	match	MailTransport 5 wire layouts and limits: 100 items, 500 body parts, willingness up to 12, error 3 = invalid name list (src/xns/mail.rs)
+MailTransportCourierImpl.DescribeArguments	sds14	match	MailTransport 5 wire layouts and limits: 100 items, 500 body parts, willingness up to 12, error 3 = invalid name list (src/xns/mail.rs)
+MailTransportCourierImpl.DescribeResults	sds14	match	MailTransport 5 wire layouts and limits: 100 items, 500 body parts, willingness up to 12, error 3 = invalid name list (src/xns/mail.rs)
+MailTransportCourierImpl.GetError	sds14,sds12~	match	MailTransport 5 wire layouts and limits: 100 items, 500 body parts, willingness up to 12, error 3 = invalid name list (src/xns/mail.rs)
+MailTransportCourierImpl.DescribeEncodedList	sds14,sds12~	match	MailTransport 5 wire layouts and limits: 100 items, 500 body parts, willingness up to 12, error 3 = invalid name list (src/xns/mail.rs)
+MailTransportCourierImpl.DescribeEnvItemArray	sds14,sds12~	match	MailTransport 5 wire layouts and limits: 100 items, 500 body parts, willingness up to 12, error 3 = invalid name list (src/xns/mail.rs)
+MailTransportCourierImpl.DescribeEnvValueArray	sds14,sds12~	match	MailTransport 5 wire layouts and limits: 100 items, 500 body parts, willingness up to 12, error 3 = invalid name list (src/xns/mail.rs)
+MailTransportCourierImpl.DescribeMessageID	sds14,sds12~	match	MailTransport 5 wire layouts and limits: 100 items, 500 body parts, willingness up to 12, error 3 = invalid name list (src/xns/mail.rs)
+MailTransportCourierImpl.DescribeRecipient	sds14,sds12~	match	MailTransport 5 wire layouts and limits: 100 items, 500 body parts, willingness up to 12, error 3 = invalid name list (src/xns/mail.rs)
+MailTransportCourierImpl.DescribeRecipientList	sds14,sds12~	match	MailTransport 5 wire layouts and limits: 100 items, 500 body parts, willingness up to 12, error 3 = invalid name list (src/xns/mail.rs)
+MailTransportCourierImpl.DescribeRecipArray	sds14,sds12~	match	MailTransport 5 wire layouts and limits: 100 items, 500 body parts, willingness up to 12, error 3 = invalid name list (src/xns/mail.rs)
+MailTransportCourierImpl.DescribeBeginPostRes	sds14,sds12~	match	MailTransport 5 wire layouts and limits: 100 items, 500 body parts, willingness up to 12, error 3 = invalid name list (src/xns/mail.rs)
+MailTransportCourierImpl.DescribeRetrieveContentArgs	sds14,sds12~	match	MailTransport 5 wire layouts and limits: 100 items, 500 body parts, willingness up to 12, error 3 = invalid name list (src/xns/mail.rs)
+MailTransportCourierImpl.DescribeEndPostArgs	sds14,sds12~	match	MailTransport 5 wire layouts and limits: 100 items, 500 body parts, willingness up to 12, error 3 = invalid name list (src/xns/mail.rs)
+MailTransportCourierImpl.DescribeRetrieveEnvelopeRes	sds14,sds12~	match	MailTransport 5 wire layouts and limits: 100 items, 500 body parts, willingness up to 12, error 3 = invalid name list (src/xns/mail.rs)
+MailTransportCourierImpl.DescribeInvalidNameList	sds14,sds12~	match	MailTransport 5 wire layouts and limits: 100 items, 500 body parts, willingness up to 12, error 3 = invalid name list (src/xns/mail.rs)
+MailTransportCourierImpl.DescribeInvalidNameArray	sds14,sds12~	match	MailTransport 5 wire layouts and limits: 100 items, 500 body parts, willingness up to 12, error 3 = invalid name list (src/xns/mail.rs)
+MailTransportCourierImpl.DescribePostArgs	sds14,sds12~	match	MailTransport 5 wire layouts and limits: 100 items, 500 body parts, willingness up to 12, error 3 = invalid name list (src/xns/mail.rs)
+MailTransportCourierImpl.DescribePostingData	sds14,sds12~	match	MailTransport 5 wire layouts and limits: 100 items, 500 body parts, willingness up to 12, error 3 = invalid name list (src/xns/mail.rs)
+MailTransportCourierImpl.DescribeBodyPartArray	sds14,sds12~	match	MailTransport 5 wire layouts and limits: 100 items, 500 body parts, willingness up to 12, error 3 = invalid name list (src/xns/mail.rs)
+MailTransportCourierImpl.DescribePostOneBodyPartArgs	sds14,sds12~	match	MailTransport 5 wire layouts and limits: 100 items, 500 body parts, willingness up to 12, error 3 = invalid name list (src/xns/mail.rs)
+MailTransportCourierImpl.DescribeServerPollRes	sds14,sds12~	match	MailTransport 5 wire layouts and limits: 100 items, 500 body parts, willingness up to 12, error 3 = invalid name list (src/xns/mail.rs)
+MailTransportCourierImpl.DescribeWillingnessArray	sds14,sds12~	match	MailTransport 5 wire layouts and limits: 100 items, 500 body parts, willingness up to 12, error 3 = invalid name list (src/xns/mail.rs)
+InbasketCourierImpl.InbasketCourierImpl	sds14,sds12	match	Inbasket 2 wire layouts: argument order, 500 parts, anchor 5 words, error 10 = InbasketInUse [user] (src/xns/mail.rs inbasket)
+InbasketCourierImpl.DescribeArguments	sds14	match	Inbasket 2 wire layouts: argument order, 500 parts, anchor 5 words, error 10 = InbasketInUse [user] (src/xns/mail.rs inbasket)
+InbasketCourierImpl.DescribeResults	sds14	match	Inbasket 2 wire layouts: argument order, 500 parts, anchor 5 words, error 10 = InbasketInUse [user] (src/xns/mail.rs inbasket)
+InbasketCourierImpl.GetError	sds14,sds12~	match	Inbasket 2 wire layouts: argument order, 500 parts, anchor 5 words, error 10 = InbasketInUse [user] (src/xns/mail.rs inbasket)
+InbasketCourierImpl.EncodeInbasketEnvelope	sds14	match	Inbasket 2 wire layouts: argument order, 500 parts, anchor 5 words, error 10 = InbasketInUse [user] (src/xns/mail.rs inbasket)
+InbasketCourierImpl.DecodeInbasketEnvelope	sds14	match	Inbasket 2 wire layouts: argument order, 500 parts, anchor 5 words, error 10 = InbasketInUse [user] (src/xns/mail.rs inbasket)
+InbasketCourierImpl.DescribeChangeMessageStatusArgs	sds14,sds12~	match	Inbasket 2 wire layouts: argument order, 500 parts, anchor 5 words, error 10 = InbasketInUse [user] (src/xns/mail.rs inbasket)
+InbasketCourierImpl.DescribeDeleteArgs	sds14,sds12~	match	Inbasket 2 wire layouts: argument order, 500 parts, anchor 5 words, error 10 = InbasketInUse [user] (src/xns/mail.rs inbasket)
+InbasketCourierImpl.DescribeRetrieveEnvelopeArgs	sds14,sds12~	match	Inbasket 2 wire layouts: argument order, 500 parts, anchor 5 words, error 10 = InbasketInUse [user] (src/xns/mail.rs inbasket)
+InbasketCourierImpl.DescribeChangeBodyPartsStatusArgs	sds14,sds12~	match	Inbasket 2 wire layouts: argument order, 500 parts, anchor 5 words, error 10 = InbasketInUse [user] (src/xns/mail.rs inbasket)
+InbasketCourierImpl.DescribeBPSCArray	sds14,sds12~	match	Inbasket 2 wire layouts: argument order, 500 parts, anchor 5 words, error 10 = InbasketInUse [user] (src/xns/mail.rs inbasket)
+InbasketCourierImpl.DescribeRetrieveBodyPartsArgs	sds14,sds12~	match	Inbasket 2 wire layouts: argument order, 500 parts, anchor 5 words, error 10 = InbasketInUse [user] (src/xns/mail.rs inbasket)
+InbasketCourierImpl.DescribeBPIArray	sds14,sds12~	match	Inbasket 2 wire layouts: argument order, 500 parts, anchor 5 words, error 10 = InbasketInUse [user] (src/xns/mail.rs inbasket)
+InbasketCourierImpl.DescribeRetrieveEnvelopeRes	sds14,sds12~	match	Inbasket 2 wire layouts: argument order, 500 parts, anchor 5 words, error 10 = InbasketInUse [user] (src/xns/mail.rs inbasket)
+InbasketCourierImpl.DescribeMessageStatus	sds14,sds12~	match	Inbasket 2 wire layouts: argument order, 500 parts, anchor 5 words, error 10 = InbasketInUse [user] (src/xns/mail.rs inbasket)
+InbasketCourierImpl.DescribeLogonRes	sds14,sds12~	match	Inbasket 2 wire layouts: argument order, 500 parts, anchor 5 words, error 10 = InbasketInUse [user] (src/xns/mail.rs inbasket)
+InbasketCourierImpl.DescribeAnchor	sds14,sds12~	match	Inbasket 2 wire layouts: argument order, 500 parts, anchor 5 words, error 10 = InbasketInUse [user] (src/xns/mail.rs inbasket)
+InbasketCourierImpl.DescribeXName	sds14,sds12~	match	Inbasket 2 wire layouts: argument order, 500 parts, anchor 5 words, error 10 = InbasketInUse [user] (src/xns/mail.rs inbasket)
+InbasketCourierImpl.DescribeState	sds14,sds12~	match	Inbasket 2 wire layouts: argument order, 500 parts, anchor 5 words, error 10 = InbasketInUse [user] (src/xns/mail.rs inbasket)
+InbasketCourierImpl.DescribeBoolList	sds14,sds12~	match	Inbasket 2 wire layouts: argument order, 500 parts, anchor 5 words, error 10 = InbasketInUse [user] (src/xns/mail.rs inbasket)
+InbasketCourierImpl.DescribeBooleanArray	sds14,sds12~	match	Inbasket 2 wire layouts: argument order, 500 parts, anchor 5 words, error 10 = InbasketInUse [user] (src/xns/mail.rs inbasket)
+MailTransportEnvelopeFormatImpl.MailTransportEnvelopeFormatImpl	sds14,sds12	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
+MailTransportEnvelopeFormatImpl.DecodeReport	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
+MailTransportEnvelopeFormatImpl.DecodeVariantEnvelope	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
+MailTransportEnvelopeFormatImpl.EncodeReport	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
+MailTransportEnvelopeFormatImpl.EncodeVariantEnvelope	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
+MailTransportEnvelopeFormatImpl.EncodeOtherDefinedItems	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
+MailTransportEnvelopeFormatImpl.EncodeUserDefinedItems	sds14	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
+MailTransportEnvelopeFormatImpl.FreeEncodedList	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
+MailTransportEnvelopeFormatImpl.FreeVariantEnvelope	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
+MailTransportEnvelopeFormatImpl.SizeOfVariantEnvelope	sds14	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
+MailTransportEnvelopeFormatImpl.CreateOtherDefinedItems	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
+MailTransportEnvelopeFormatImpl.DescribeConverted	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
+MailTransportEnvelopeFormatImpl.DescribeConvertItemArray	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
+MailTransportEnvelopeFormatImpl.DescribePostmark	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
+MailTransportEnvelopeFormatImpl.DescribePriority	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
+MailTransportEnvelopeFormatImpl.DescribeTableOfContents	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
+MailTransportEnvelopeFormatImpl.DescribeTOCArray	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
+MailTransportEnvelopeFormatImpl.DescribeTransportOptions	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
+MailTransportEnvelopeFormatImpl.DescribeX400SpecificReportInformation	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
+MailTransportEnvelopeFormatImpl.DescribeX400InfoArray	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
+MailTransportEnvelopeFormatImpl.GetX400SpecificInfo	sds14	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
+MailTransportEnvelopeFormatImpl.FreeX400Info	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
+MailTransportEnvelopeFormatImpl.CreateUserDefinedItems	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
+MailTransportEnvelopeFormatImpl.DecodeUserDefinedItem	sds14	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
+MailTransportEnvelopeFormatImpl.LookupInternalItem	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
+MailTransportEnvelopeFormatImpl.LookupOtherDefinedItem	sds14	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
+MailTransportEnvelopeFormatImpl.LookupPrimaryItem	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
+MailTransportEnvelopeFormatImpl.MakeDefinedItemRecord	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
+MailTransportEnvelopeFormatImpl.SelectItemGroup	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
+MailTransportEnvelopeFormatImpl.ShrinkOtherDefinedItems	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
+MailTransportEnvelopeFormatImpl.ShrinkUserDefinedItems	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
+MailTransportEnvelopeFormatImpl.CalculateNumberOfItems	sds14	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
+MailTransportEnvelopeFormatImpl.EncodeInternalItems	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
+MailTransportEnvelopeFormatImpl.EncodePrimaryItems	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
+MailTransportEnvelopeFormatImpl.GetDefinedItemType	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
+MailTransportEnvelopeFormatImpl.GetTransportEnvelope	sds14,sds12	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
+MailTransportEnvelopeFormatImpl.SizeOfReport	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
+MailTransportEnvelopeFormatImpl.DescribeDeliveredRecipientList	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
+MailTransportEnvelopeFormatImpl.DescribeDelRecipArray	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
+MailTransportEnvelopeFormatImpl.DescribeDeliveryReport	sds14	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
+MailTransportEnvelopeFormatImpl.DescribeFate	sds14	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
+MailTransportEnvelopeFormatImpl.DescribeInternalReport	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
+MailTransportEnvelopeFormatImpl.DescribeLongCardinal	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
+MailTransportEnvelopeFormatImpl.DescribeNonDeliveredRecipientList	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
+MailTransportEnvelopeFormatImpl.DescribeNonDelRecArray	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
+MailTransportEnvelopeFormatImpl.DescribeTableOfContentsEntry	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
+MailTransportEnvelopeFormatImpl.DescribeX400ReportItem	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
+MailTransportEnvelopeFormatImpl.DescribeX400RIArray	sds14,sds12~	match	envelope items: 0-5 always, 6 report, 7/8/12 internal, 9-11 and 13-16 others, the rest user defined (src/xns/mail.rs envelope, report.rs)
+MailStubDispatcherImpl.MailStubDispatcherImpl	sds14,sds12~	match	client side: MailPoll and MailCheck go expedited to socket 26, everything else over Courier (src/xns/mod.rs MailPolls)
+MailStubDispatcherImpl.CallWithSession	sds14,sds12~	match	client side: MailPoll and MailCheck go expedited to socket 26, everything else over Courier (src/xns/mod.rs MailPolls)
+MailStubDispatcherImpl.CallWithoutSession	sds14,sds12~	match	client side: MailPoll and MailCheck go expedited to socket 26, everything else over Courier (src/xns/mod.rs MailPolls)
+MailStubDispatcherImpl.ExpediteCall	sds14,sds12~	match	client side: MailPoll and MailCheck go expedited to socket 26, everything else over Courier (src/xns/mod.rs MailPolls)
+MailStubDispatcherImpl.ExpeditedReponseProc	sds14,sds12~	match	client side: MailPoll and MailCheck go expedited to socket 26, everything else over Courier (src/xns/mod.rs MailPolls)
+MailStubDispatcherImpl.ProvideErrorArgs	sds14,sds12~	match	client side: MailPoll and MailCheck go expedited to socket 26, everything else over Courier (src/xns/mod.rs MailPolls)
+MailStubDispatcherImpl.DeleteSession	sds14,sds12~	match	client side: MailPoll and MailCheck go expedited to socket 26, everything else over Courier (src/xns/mod.rs MailPolls)
+MailStubDispatcherImpl.LocalPostingSlot	sds14,sds12~	match	client side: MailPoll and MailCheck go expedited to socket 26, everything else over Courier (src/xns/mod.rs MailPolls)
+MailStubDispatcherImpl.MakeConversation	sds14,sds12~	match	client side: MailPoll and MailCheck go expedited to socket 26, everything else over Courier (src/xns/mod.rs MailPolls)
+MailStubDispatcherImpl.LocalCalls	sds14,sds12~	match	client side: MailPoll and MailCheck go expedited to socket 26, everything else over Courier (src/xns/mod.rs MailPolls)
+MailStubDispatcherImpl.AllowLocalCalls	sds14,sds12~	match	client side: MailPoll and MailCheck go expedited to socket 26, everything else over Courier (src/xns/mod.rs MailPolls)
+MailStubDispatcherImpl.DisallowLocalCalls	sds14,sds12	match	client side: MailPoll and MailCheck go expedited to socket 26, everything else over Courier (src/xns/mod.rs MailPolls)
+MailStubDispatcherImpl.RegisterLocalDispatcher	sds14,sds12~	match	client side: MailPoll and MailCheck go expedited to socket 26, everything else over Courier (src/xns/mod.rs MailPolls)
+MailStubDispatcherImpl.GetLocalDispatcher	sds14	match	client side: MailPoll and MailCheck go expedited to socket 26, everything else over Courier (src/xns/mod.rs MailPolls)
+MailStubDispatcherImpl.MapAuthError	sds14,sds12~	match	client side: MailPoll and MailCheck go expedited to socket 26, everything else over Courier (src/xns/mod.rs MailPolls)
+MailStubDispatcherImpl.AcquireSession	sds14,sds12~	match	client side: MailPoll and MailCheck go expedited to socket 26, everything else over Courier (src/xns/mod.rs MailPolls)
+MailStubDispatcherImpl.ReleaseSession	sds14,sds12~	match	client side: MailPoll and MailCheck go expedited to socket 26, everything else over Courier (src/xns/mod.rs MailPolls)
 MSMsgsImpl.MSMsgsImpl	sds14,sds12~	todo	module n/a: loads the external Mail Service message files 1-4
 MSMsgsImpl.DeleteMessages	sds14,sds12	todo	module n/a: loads the external Mail Service message files 1-4
 MSMsgsImpl.InitMSMessages	sds14,sds12~	todo	module n/a: loads the external Mail Service message files 1-4

@@ -4,6 +4,7 @@
 //! note is a multinational or IA5 note, each a STRING.
 
 use super::heading::*;
+use super::rname::RName;
 use crate::xns::courier::{Reader, Writer};
 
 /// The most attributes a heading holds.
@@ -20,8 +21,6 @@ pub struct Heading {
     pub copies: Vec<String>,
     pub reply_to: Vec<String>,
     pub subject: String,
-    /// Whom an answer went back to: the answered message's ID's text.
-    pub in_reply_to: Option<String>,
 }
 
 /// An RName: CHOICE xns(0) of a Clearinghouse Name, whose record is
@@ -32,30 +31,20 @@ fn rname(w: &mut Writer, n: &str) {
     w.word(0).string(g).string(d).string(o);
 }
 
-fn read_rname(r: &mut Reader) -> Option<String> {
-    // RName = CHOICE { xns(0) => Name }; other choices (X.400) are not
-    // names a terminal can use.
-    (r.word().ok()? == 0).then_some(())?;
-    let (g, d, o) = (r.string().ok()?, r.string().ok()?, r.string().ok()?);
-    Some(format!("{o}:{d}:{g}"))
-}
-
 fn read_names(v: &[u8]) -> Vec<String> {
     let mut r = Reader::new(v);
     let n = r.word().map_or(0, usize::from).min(MAX_NAMES);
-    (0..n).map_while(|_| read_rname(&mut r)).collect()
+    (0..n).map_while(|_| RName::read(&mut r).ok()).map(|n| n.to_string()).collect()
 }
 
 impl Heading {
+    /// The attributes in the order SDS 14's `SerializePrimaryAttributes`
+    /// writes them; one with nothing in it is left out.
     pub fn encode(&self) -> Vec<u8> {
         let mut attrs: Vec<(u32, Vec<u8>)> = Vec::new();
         let mut v = Writer::default();
-        if let Some(o) = &self.originator {
-            rname(&mut v, o);
-            attrs.push((ORIGINATOR, v.done()));
-        }
-        for (kind, names) in [(PRIMARY_RECIPIENTS, &self.to), (COPY_RECIPIENTS, &self.copies), (REPLY_TO_USERS, &self.reply_to)] {
-            if names.is_empty() && kind != PRIMARY_RECIPIENTS {
+        for (kind, names) in [(REPLY_TO_USERS, &self.reply_to), (COPY_RECIPIENTS, &self.copies), (PRIMARY_RECIPIENTS, &self.to)] {
+            if names.is_empty() {
                 continue;
             }
             v.word(names.len() as u16);
@@ -64,8 +53,14 @@ impl Heading {
             }
             attrs.push((kind, v.done()));
         }
-        v.string(&self.subject);
-        attrs.push((SUBJECT, v.done()));
+        if let Some(o) = &self.originator {
+            rname(&mut v, o);
+            attrs.push((ORIGINATOR, v.done()));
+        }
+        if !self.subject.is_empty() {
+            v.string(&self.subject);
+            attrs.push((SUBJECT, v.done()));
+        }
         let mut h = Writer::default();
         h.word(attrs.len() as u16);
         for (kind, value) in attrs {
@@ -87,7 +82,7 @@ impl Heading {
             let value = &rest[..take];
             r = Reader::new(&rest[take..]);
             match kind {
-                ORIGINATOR => h.originator = read_rname(&mut Reader::new(value)),
+                ORIGINATOR => h.originator = RName::read(&mut Reader::new(value)).ok().map(|n| n.to_string()),
                 PRIMARY_RECIPIENTS => h.to = read_names(value),
                 COPY_RECIPIENTS => h.copies = read_names(value),
                 REPLY_TO_USERS => h.reply_to = read_names(value),
@@ -108,4 +103,40 @@ pub fn note_text(b: &[u8]) -> String {
 pub fn note(text: &str) -> Vec<u8> {
     let t: String = text.chars().take(u16::MAX as usize).collect();
     Writer::default().string(&t).done()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_heading_leaves_out_what_is_empty_and_lists_replies_first_as_sds_does() {
+        let h = Heading { originator: Some("Ann:D:O".into()), to: vec!["Tom:D:O".into()], reply_to: vec!["Bea:D:O".into()], ..Heading::default() };
+        let b = h.encode();
+        let mut r = Reader::new(&b);
+        let kinds: Vec<u32> = (0..r.word().unwrap())
+            .map(|_| {
+                let kind = r.long().unwrap();
+                for _ in 0..r.word().unwrap() {
+                    r.word().unwrap();
+                }
+                kind
+            })
+            .collect();
+        assert_eq!(kinds, [REPLY_TO_USERS, PRIMARY_RECIPIENTS, ORIGINATOR]);
+        assert_eq!(Heading::decode(&b), h);
+    }
+
+    #[test]
+    fn a_heading_shows_the_names_that_came_through_a_gateway() {
+        let mut names = Writer::default();
+        names.word(2);
+        crate::mail::rname::tests::write_gateway(&mut names);
+        rname(&mut names, "Tom:D:O");
+        let names = names.done();
+        let mut w = Writer::default();
+        w.word(1).long(PRIMARY_RECIPIENTS).word((names.len() / 2) as u16).bytes(&names);
+        let to = Heading::decode(&w.done()).to;
+        assert_eq!(to, ["US:ATT::Acme:R':D:Lee;Ann;;;TTY;7", "Tom:D:O"]);
+    }
 }

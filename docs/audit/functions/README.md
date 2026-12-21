@@ -26,12 +26,12 @@ FUNCTION... -- NOTE` records them, `count` rewrites the table below. The order o
 Clearinghouse and Authentication, Filing, Print, GAP, then the rest.
 
 <!-- count -->
-**5381 of 31804 functions done, 26423 left.**
+**5614 of 31804 functions done, 26190 left.**
 
 | Ledger | Functions | Left | Match | Fixed | Differs | Glue |
 |---|---|---|---|---|---|---|
 | [gvds-clearinghouse-service](gvds-clearinghouse-service.tsv) | 1391 | 1391 | 0 | 0 | 0 | 0 |
-| [gvds-common-software](gvds-common-software.tsv) | 2807 | 2481 | 154 | 78 | 17 | 77 |
+| [gvds-common-software](gvds-common-software.tsv) | 2807 | 2248 | 332 | 133 | 17 | 77 |
 | [gvds-mail-service](gvds-mail-service.tsv) | 1 | 1 | 0 | 0 | 0 | 0 |
 | [gvds-network-initialization-utility](gvds-network-initialization-utility.tsv) | 41 | 41 | 0 | 0 | 0 | 0 |
 | [gvds-print-service](gvds-print-service.tsv) | 715 | 715 | 0 | 0 | 0 | 0 |
@@ -65,4 +65,4 @@ Clearinghouse and Authentication, Filing, Print, GAP, then the rest.
 | [unix-mail](unix-mail.tsv) | 189 | 173 | 0 | 0 | 0 | 16 |
 | [unix-time](unix-time.tsv) | 54 | 38 | 0 | 0 | 0 | 16 |
 | [unix-transport](unix-transport.tsv) | 1577 | 1200 | 1 | 0 | 0 | 376 |
-| Total | 31804 | 26423 | 525 | 78 | 298 | 4480 |
+| Total | 31804 | 26190 | 703 | 133 | 298 | 4480 |
