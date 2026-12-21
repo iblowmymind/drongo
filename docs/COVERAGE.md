@@ -90,6 +90,7 @@ What each reading found, and what Drongo changed for it, is written under the se
 | Authentication (14) | 1, 2, 3 | 0, 1 GetStrongCredentials … 8 DeleteSimpleKey | all 9 | `Authentication3_*` | done; version 3 differences to check |
 | Filing (10) | 4, 5 | 0 Logon … 23 ReplaceBytes (24); 21 SetService v4 only | all; SetService on v4 only, as SDS p10.v5 has none | `FS_*`, `Filing5_*_Server` | checked procedure by procedure against `p10.v5` and `p10.v4` (2026-12-20; see File Service) |
 | Filing (10) | 6 | | not served | none in SDS 14 | n/a until a client needs it |
+| FilingSubset (1500) | 1 | Filing 6's 0-20, 22, 23 | all, in `Service::call_subset`; **not exported yet** (one line each in `Programs::answer` and `exported`, when src/xns/mod.rs is free) | Services 11.2 `NSFileCourierServerImpl` 5 and 16; none in SDS 14 | test `filing_subset_is_filing_six_under_its_own_program_and_version` |
 | Printing (4) | 3 | 0 Print … 3 GetPrinterStatus | all 4 | GVDS Print Service `NSPrintCourierServerImpl`, `NSPrintImpl` | done, see Print Service |
 | MailTransport (17) | 4, 5 | 0 ServerPoll … 9 EndPost (5); 0 … 7 (4) | all | GVDS Common Software `MailTransportServerImpl`, `MTBCImpl` (4) | done, see Mail Service |
 | Inbasket (18) | 1, 2 | 0 ChangeMessageStatus … 10 GetSize (2); 0 ChangeStatus … 8 Retrieve (1) | all; GetSize answers as 9 (Services 11.2, SDS 14, GlobalView) and 10 (Inbasket2.cr); no MakePermanent (see Mail Service) | GVDS Common Software `InbasketServerImpl`, `InbasketOld*` (1) | done, see Mail Service |

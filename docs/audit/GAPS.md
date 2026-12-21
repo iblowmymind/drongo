@@ -81,6 +81,9 @@ IRS (140) reports, LogWatch as SDS serves it
 natively (p32.v1, in no archive here), ECS port types for the later host families, the Mail Service's
 message file words.
 
+FilingSubset (Courier program 1500 version 1) is built and tested (`filing::Service::call_subset`) but not
+exported: src/xns/mod.rs is being changed elsewhere.
+
 ## 4. Known differences that are not deliberate
 
 Everything in section 3, plus whatever the open modules above hold: until a module is read, Drongo is not

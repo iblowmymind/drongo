@@ -108,20 +108,20 @@ NSFilingControlBImpl.22	ServicesBaseConfig	todo	module read: Filing session tabl
 NSFilingControlBImpl.9	ServicesBaseConfig	todo	module read: Filing session table and timeouts (sessions end after inactivity; Drongo 3000 s, as SDS)
 NSFilingControlBImpl.0	ServicesBaseConfig	todo	module read: Filing session table and timeouts (sessions end after inactivity; Drongo 3000 s, as SDS)
 NSFilingControlBImpl.14	ServicesBaseConfig	todo	module read: Filing session table and timeouts (sessions end after inactivity; Drongo 3000 s, as SDS)
-HandleManagerImpl.6	ServicesBaseConfig	todo	module n/a: client and server handle tables (Drongo keeps handles per session)
-HandleManagerImpl.10	ServicesBaseConfig	todo	module n/a: client and server handle tables (Drongo keeps handles per session)
-HandleManagerImpl.12	ServicesBaseConfig	todo	module n/a: client and server handle tables (Drongo keeps handles per session)
-HandleManagerImpl.1	ServicesBaseConfig	todo	module n/a: client and server handle tables (Drongo keeps handles per session)
-HandleManagerImpl.13	ServicesBaseConfig	todo	module n/a: client and server handle tables (Drongo keeps handles per session)
-HandleManagerImpl.9	ServicesBaseConfig	todo	module n/a: client and server handle tables (Drongo keeps handles per session)
-HandleManagerImpl.5	ServicesBaseConfig	todo	module n/a: client and server handle tables (Drongo keeps handles per session)
-HandleManagerImpl.2	ServicesBaseConfig	todo	module n/a: client and server handle tables (Drongo keeps handles per session)
-HandleManagerImpl.11	ServicesBaseConfig	todo	module n/a: client and server handle tables (Drongo keeps handles per session)
-HandleManagerImpl.4	ServicesBaseConfig	todo	module n/a: client and server handle tables (Drongo keeps handles per session)
-HandleManagerImpl.3	ServicesBaseConfig	todo	module n/a: client and server handle tables (Drongo keeps handles per session)
-HandleManagerImpl.7	ServicesBaseConfig	todo	module n/a: client and server handle tables (Drongo keeps handles per session)
-HandleManagerImpl.8	ServicesBaseConfig	todo	module n/a: client and server handle tables (Drongo keeps handles per session)
-HandleManagerImpl.0	ServicesBaseConfig	todo	module n/a: client and server handle tables (Drongo keeps handles per session)
+HandleManagerImpl.6	ServicesBaseConfig	differs	clears a manager, refusing while handles exist if asked to; Activity::disconnect drops every session's handles
+HandleManagerImpl.10	ServicesBaseConfig	glue	the manager's heap zone
+HandleManagerImpl.12	ServicesBaseConfig	match	DestroyHandle, invalidHandle for one unknown: Close looks the handle up first and then removes it
+HandleManagerImpl.1	ServicesBaseConfig	match	ValidateHandle: index in range, in use, same stamp, else invalidHandle: Service::handle looks the number up in State.handles, HandleError [invalid]
+HandleManagerImpl.13	ServicesBaseConfig	match	the data of a handle, invalidHandle for one unknown: the Handle record from State.handles
+HandleManagerImpl.9	ServicesBaseConfig	differs	goes through the handles, stopping when told to; Drongo iterates State.handles under its lock
+HandleManagerImpl.5	ServicesBaseConfig	differs	makes a manager with a first size and a step; State is made empty
+HandleManagerImpl.2	ServicesBaseConfig	differs	grows the vector of handles by a fixed step, up to 65535; Drongo's HashMap grows by itself up to MAX_HANDLES
+HandleManagerImpl.11	ServicesBaseConfig	match	a new handle with room for the client's data: State::fresh and an insert into sessions or handles
+HandleManagerImpl.4	ServicesBaseConfig	differs	the first free index in the vector; State::fresh gives a number not in use, there is no index
+HandleManagerImpl.3	ServicesBaseConfig	match	NextStamp, never 0: State::fresh skips 0 and numbers in use
+HandleManagerImpl.7	ServicesBaseConfig	differs	debug data (program and key) put on a handle; Drongo has none
+HandleManagerImpl.8	ServicesBaseConfig	differs	debug data read back from a handle; Drongo has none
+HandleManagerImpl.0	ServicesBaseConfig	match	the stamp starts from the time of day so old handles are not good after a restart: State::default starts next from the clock
 MacroOpsImpl.10	ServicesBaseConfig	todo	module n/a: compound NSFile operations for local callers (Executive)
 MacroOpsImpl.2	ServicesBaseConfig	todo	module n/a: compound NSFile operations for local callers (Executive)
 MacroOpsImpl.3	ServicesBaseConfig	todo	module n/a: compound NSFile operations for local callers (Executive)
@@ -384,31 +384,31 @@ NSFileCourierClientImpl.30	ServicesBaseConfig	todo	module read: Filing client (t
 NSFileCourierClientImpl.31	ServicesBaseConfig	todo	module read: Filing client (the same module as GlobalView 2.3's NSFileCourierClientImpl, read from its sources: COVERAGE File Service); Drongo's client (xns/client/filing) logs on with simple credentials, Filing 5 or 4
 NSFileCourierClientImpl.0	ServicesBaseConfig	todo	module read: Filing client (the same module as GlobalView 2.3's NSFileCourierClientImpl, read from its sources: COVERAGE File Service); Drongo's client (xns/client/filing) logs on with simple credentials, Filing 5 or 4
 NSFileCourierClientImpl.15	ServicesBaseConfig	todo	module read: Filing client (the same module as GlobalView 2.3's NSFileCourierClientImpl, read from its sources: COVERAGE File Service); Drongo's client (xns/client/filing) logs on with simple credentials, Filing 5 or 4
-NSFileCourierServerImpl.20	ServicesBaseConfig	todo	module read: Filing (program 10) server dispatch, procedures 0-23, and the version table the older dispatchers register in (entry 13 takes versions below 5); Drongo's Filing 4/5 checked against SDS p10.v4/p10.v5
-NSFileCourierServerImpl.5	ServicesBaseConfig	todo	module read: Filing (program 10) server dispatch, procedures 0-23, and the version table the older dispatchers register in (entry 13 takes versions below 5); Drongo's Filing 4/5 checked against SDS p10.v4/p10.v5
-NSFileCourierServerImpl.23	ServicesBaseConfig	todo	module read: Filing (program 10) server dispatch, procedures 0-23, and the version table the older dispatchers register in (entry 13 takes versions below 5); Drongo's Filing 4/5 checked against SDS p10.v4/p10.v5
-NSFileCourierServerImpl.24	ServicesBaseConfig	todo	module read: Filing (program 10) server dispatch, procedures 0-23, and the version table the older dispatchers register in (entry 13 takes versions below 5); Drongo's Filing 4/5 checked against SDS p10.v4/p10.v5
-NSFileCourierServerImpl.22	ServicesBaseConfig	todo	module read: Filing (program 10) server dispatch, procedures 0-23, and the version table the older dispatchers register in (entry 13 takes versions below 5); Drongo's Filing 4/5 checked against SDS p10.v4/p10.v5
-NSFileCourierServerImpl.21	ServicesBaseConfig	todo	module read: Filing (program 10) server dispatch, procedures 0-23, and the version table the older dispatchers register in (entry 13 takes versions below 5); Drongo's Filing 4/5 checked against SDS p10.v4/p10.v5
-NSFileCourierServerImpl.3	ServicesBaseConfig	todo	module read: Filing (program 10) server dispatch, procedures 0-23, and the version table the older dispatchers register in (entry 13 takes versions below 5); Drongo's Filing 4/5 checked against SDS p10.v4/p10.v5
-NSFileCourierServerImpl.4	ServicesBaseConfig	todo	module read: Filing (program 10) server dispatch, procedures 0-23, and the version table the older dispatchers register in (entry 13 takes versions below 5); Drongo's Filing 4/5 checked against SDS p10.v4/p10.v5
-NSFileCourierServerImpl.16	ServicesBaseConfig	todo	module read: Filing (program 10) server dispatch, procedures 0-23, and the version table the older dispatchers register in (entry 13 takes versions below 5); Drongo's Filing 4/5 checked against SDS p10.v4/p10.v5
-NSFileCourierServerImpl.17	ServicesBaseConfig	todo	module read: Filing (program 10) server dispatch, procedures 0-23, and the version table the older dispatchers register in (entry 13 takes versions below 5); Drongo's Filing 4/5 checked against SDS p10.v4/p10.v5
-NSFileCourierServerImpl.12	ServicesBaseConfig	todo	module read: Filing (program 10) server dispatch, procedures 0-23, and the version table the older dispatchers register in (entry 13 takes versions below 5); Drongo's Filing 4/5 checked against SDS p10.v4/p10.v5
-NSFileCourierServerImpl.13	ServicesBaseConfig	todo	module read: Filing (program 10) server dispatch, procedures 0-23, and the version table the older dispatchers register in (entry 13 takes versions below 5); Drongo's Filing 4/5 checked against SDS p10.v4/p10.v5
-NSFileCourierServerImpl.14	ServicesBaseConfig	todo	module read: Filing (program 10) server dispatch, procedures 0-23, and the version table the older dispatchers register in (entry 13 takes versions below 5); Drongo's Filing 4/5 checked against SDS p10.v4/p10.v5
-NSFileCourierServerImpl.15	ServicesBaseConfig	todo	module read: Filing (program 10) server dispatch, procedures 0-23, and the version table the older dispatchers register in (entry 13 takes versions below 5); Drongo's Filing 4/5 checked against SDS p10.v4/p10.v5
-NSFileCourierServerImpl.19	ServicesBaseConfig	todo	module read: Filing (program 10) server dispatch, procedures 0-23, and the version table the older dispatchers register in (entry 13 takes versions below 5); Drongo's Filing 4/5 checked against SDS p10.v4/p10.v5
-NSFileCourierServerImpl.8	ServicesBaseConfig	todo	module read: Filing (program 10) server dispatch, procedures 0-23, and the version table the older dispatchers register in (entry 13 takes versions below 5); Drongo's Filing 4/5 checked against SDS p10.v4/p10.v5
-NSFileCourierServerImpl.18	ServicesBaseConfig	todo	module read: Filing (program 10) server dispatch, procedures 0-23, and the version table the older dispatchers register in (entry 13 takes versions below 5); Drongo's Filing 4/5 checked against SDS p10.v4/p10.v5
-NSFileCourierServerImpl.7	ServicesBaseConfig	todo	module read: Filing (program 10) server dispatch, procedures 0-23, and the version table the older dispatchers register in (entry 13 takes versions below 5); Drongo's Filing 4/5 checked against SDS p10.v4/p10.v5
-NSFileCourierServerImpl.2	ServicesBaseConfig	todo	module read: Filing (program 10) server dispatch, procedures 0-23, and the version table the older dispatchers register in (entry 13 takes versions below 5); Drongo's Filing 4/5 checked against SDS p10.v4/p10.v5
-NSFileCourierServerImpl.9	ServicesBaseConfig	todo	module read: Filing (program 10) server dispatch, procedures 0-23, and the version table the older dispatchers register in (entry 13 takes versions below 5); Drongo's Filing 4/5 checked against SDS p10.v4/p10.v5
-NSFileCourierServerImpl.10	ServicesBaseConfig	todo	module read: Filing (program 10) server dispatch, procedures 0-23, and the version table the older dispatchers register in (entry 13 takes versions below 5); Drongo's Filing 4/5 checked against SDS p10.v4/p10.v5
-NSFileCourierServerImpl.1	ServicesBaseConfig	todo	module read: Filing (program 10) server dispatch, procedures 0-23, and the version table the older dispatchers register in (entry 13 takes versions below 5); Drongo's Filing 4/5 checked against SDS p10.v4/p10.v5
-NSFileCourierServerImpl.11	ServicesBaseConfig	todo	module read: Filing (program 10) server dispatch, procedures 0-23, and the version table the older dispatchers register in (entry 13 takes versions below 5); Drongo's Filing 4/5 checked against SDS p10.v4/p10.v5
-NSFileCourierServerImpl.0	ServicesBaseConfig	todo	module read: Filing (program 10) server dispatch, procedures 0-23, and the version table the older dispatchers register in (entry 13 takes versions below 5); Drongo's Filing 4/5 checked against SDS p10.v4/p10.v5
-NSFileCourierServerImpl.6	ServicesBaseConfig	todo	module read: Filing (program 10) server dispatch, procedures 0-23, and the version table the older dispatchers register in (entry 13 takes versions below 5); Drongo's Filing 4/5 checked against SDS p10.v4/p10.v5
+NSFileCourierServerImpl.20	ServicesBaseConfig	match	DefaultAuthenticateProc: ServiceError [cannotAuthenticate] when nobody can check; Logon gives it for a user the Authentication Service has no key for
+NSFileCourierServerImpl.5	ServicesBaseConfig	fixed	the dispatcher, procedures 0-20, 22 and 23 (21 is none) and every error's number and arguments as Service::serve and Fail::outcome (RangeError 16, version 6's secondary type); program 1500 version 1 is version 6: call_subset, test filing_subset_is_filing_six_under_its_own_program_and_version (its export waits for src/xns/mod.rs)
+NSFileCourierServerImpl.23	ServicesBaseConfig	glue	frees the arguments and the argument record
+NSFileCourierServerImpl.24	ServicesBaseConfig	fixed	Logon: a null service is the system volume's (Tree::volume_named, test a_logon_that_names_no_volume_gets_the_first_one); an unknown volume is serviceUnknown here and serviceUnavailable in SDS, which Drongo follows; a volume not on line serviceUnavailable in both
+NSFileCourierServerImpl.22	ServicesBaseConfig	differs	List's end: the last segment, or the transfer aborted if List failed half way; Drongo makes the whole list before it sends any, so a failure comes with no bulk data
+NSFileCourierServerImpl.21	ServicesBaseConfig	match	List's procedure for one file: a next segment with one attribute sequence, and it stops when the client has given up; procedure 18 in Service::serve writes the same segments
+NSFileCourierServerImpl.3	ServicesBaseConfig	differs	hands a call to the dispatcher registered last (.17); Drongo has the one, Service::call
+NSFileCourierServerImpl.4	ServicesBaseConfig	differs	Authenticate through the registered procedure, AuthenticationError or ServiceError from it; Drongo calls authentication::check_for at Logon
+NSFileCourierServerImpl.16	ServicesBaseConfig	fixed	ExportProtocol of each registered version as "Filing", and "FilingSubset" 1500 version 1, which Drongo lacked: SUBSET_PROGRAM, SUBSET_VERSIONS (its export waits for src/xns/mod.rs)
+NSFileCourierServerImpl.17	ServicesBaseConfig	differs	RegisterAlternateDispatcher swaps the dispatcher and returns the old one, for the Filing debugger; Drongo traces in src/xns/mod.rs
+NSFileCourierServerImpl.12	ServicesBaseConfig	differs	RegisterAuthenticationProc, another service's way to put its own check in; nothing in Drongo needs to
+NSFileCourierServerImpl.13	ServicesBaseConfig	differs	RegisterDispatcher takes at most five versions and keeps the lowest and highest for the export; Drongo has the constant VERSIONS (4, 6), and does not serve 2 and 3
+NSFileCourierServerImpl.14	ServicesBaseConfig	differs	UnexportProtocol of each version, Error [noSuchExport]; Drongo's Programs::exported leaves Filing out when the File Service is off
+NSFileCourierServerImpl.15	ServicesBaseConfig	differs	statistics On; Drongo's are always kept
+NSFileCourierServerImpl.19	ServicesBaseConfig	differs	statistics Off, the counts kept; Drongo's are always kept, so there is no command for it
+NSFileCourierServerImpl.8	ServicesBaseConfig	match	Reset of the operation and session statistics: Activity::reset
+NSFileCourierServerImpl.18	ServicesBaseConfig	differs	AddToOperationCount, a count for each of the 24 procedures; Activity::called counts the five that Show Statistics shows
+NSFileCourierServerImpl.7	ServicesBaseConfig	match	AddToSessionCount, a session's length into shortest, longest, count and average: Activity::closed and Statistics::average; a length of 0 is a shortest in Drongo, no value here
+NSFileCourierServerImpl.2	ServicesBaseConfig	differs	deletes an opened bulk data source or sink when a call is given up; a transfer's spool is dropped with its Done::Spool or SpoolFinish
+NSFileCourierServerImpl.9	ServicesBaseConfig	differs	CacheSessionData keeps the service, credentials and start time on the session; Drongo keeps user and volume in Session and the start in Connection, no credentials being checked again
+NSFileCourierServerImpl.10	ServicesBaseConfig	match	TerminateSession frees the credentials and counts the session's length: Activity::closed, called wherever a session goes
+NSFileCourierServerImpl.1	ServicesBaseConfig	differs	CheckSessionAndVerifier: the session must be the calling machine's (else SessionError [sessionInvalid]) and its verifier is authenticated on every call; Service::session takes the token alone, as SDS check_session
+NSFileCourierServerImpl.11	ServicesBaseConfig	match	GetCredentials, SessionError [sessionInvalid] for a session unknown or gone: Service::session, Fail::Session (12, problem 0)
+NSFileCourierServerImpl.0	ServicesBaseConfig	differs	start: versions 5 and 6 on .5 through .3, FilingSubset (1500) version 1, statistics off until On; Drongo serves 4-6 in one Service::call and always counts
+NSFileCourierServerImpl.6	ServicesBaseConfig	match	statistics cleared and the default authenticating procedure set at start: Statistics::default in Activity::default
 NSFileCourierUtilityAImpl.4	ServicesBaseConfig	todo	module read: Filing argument/result descriptions and error raising for the server and client; Drongo's marshalling is checked against SDS (xns/filing tests)
 NSFileCourierUtilityAImpl.41	ServicesBaseConfig	todo	module read: Filing argument/result descriptions and error raising for the server and client; Drongo's marshalling is checked against SDS (xns/filing tests)
 NSFileCourierUtilityAImpl.10	ServicesBaseConfig	todo	module read: Filing argument/result descriptions and error raising for the server and client; Drongo's marshalling is checked against SDS (xns/filing tests)

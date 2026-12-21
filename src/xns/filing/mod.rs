@@ -30,6 +30,9 @@ use tree::{Child, FileId, Meta, Node, Tree, User, NULL_ID};
 
 pub const PROGRAM: u32 = 10;
 pub const VERSIONS: (u16, u16) = (4, 6);
+/// FilingSubset: Filing 6 under a program and a version of its own.
+pub const SUBSET_PROGRAM: u32 = 1500;
+pub const SUBSET_VERSIONS: (u16, u16) = (1, 1);
 /// Seconds a session lasts without a call (what Continue tells).
 const CONTINUANCE: u16 = 600;
 /// The most sessions and open handles kept; the oldest go first.
@@ -652,6 +655,16 @@ impl Service {
     pub fn with_activity(mut self, activity: Arc<activity::Activity>) -> Service {
         self.activity = activity;
         self
+    }
+
+    /// A FilingSubset call: version 1 has version 6 of Filing's procedures,
+    /// arguments, results and errors (Services 11.2 NSFileCourierServerImpl
+    /// 5: program 1500 takes version 6's descriptions).
+    pub fn call_subset(self: &Arc<Self>, version: u16, procedure: u16, args: &[u8]) -> Outcome {
+        if !(SUBSET_VERSIONS.0..=SUBSET_VERSIONS.1).contains(&version) {
+            return Outcome::Reject(Reject::NoSuchVersion { low: SUBSET_VERSIONS.0, high: SUBSET_VERSIONS.1 });
+        }
+        self.call(VERSIONS.1, procedure, args)
     }
 
     pub fn call(self: &Arc<Self>, version: u16, procedure: u16, args: &[u8]) -> Outcome {

@@ -2043,3 +2043,20 @@ fn a_file_made_with_a_pathname_goes_where_it_says_and_the_missing_directories_ar
     // No pathname at all: AttributeValueError [illegal, pathname].
     assert_eq!(aborted(create(&[path(b"")])), (1, vec![0, 0, 0, 0, 0, PATHNAME as u8]));
 }
+
+#[test]
+fn filing_subset_is_filing_six_under_its_own_program_and_version() {
+    let (s, _dir) = service("subset");
+    let mut w = Writer::default();
+    Name::new("Dunnock", "Dunnock", "Xerox").write(&mut w);
+    w.word(0).words(&name_value("John Smith")).word(0).words(&[hash("secret")]);
+    let sess = returned(s.call_subset(1, 0, &w.done()));
+    assert_eq!(returned(s.call_subset(1, 19, &sess)), returned(s.call(6, 19, &sess)));
+    assert_eq!(s.call_subset(6, 19, &sess), Outcome::Reject(Reject::NoSuchVersion { low: 1, high: 1 }));
+}
+
+#[test]
+fn a_logon_that_names_no_volume_gets_the_first_one() {
+    let tree = Tree::new(Vec::new()).with_volumes(&["One:D:O".to_string(), "Two:D:O".to_string()]);
+    assert_eq!((tree.volume_named(""), tree.volume_named("two"), tree.volume_named("Three")), (Some(0), Some(1), None));
+}

@@ -419,9 +419,12 @@ impl Tree {
     }
 
     /// The volume a client names; with one volume, whatever name it gives.
+    /// With no name it is the first (Services 11.2 NSFileCourierServerImpl
+    /// 24: a null service is the system volume's).
     pub fn volume_named(&self, name: &str) -> Option<u16> {
         self.volume_index(name).or_else(|| match self.online()[..] {
             [one] => Some(one),
+            [first, ..] if name.is_empty() => Some(first),
             [] if self.known.is_none() => Some(0),
             _ => None,
         })

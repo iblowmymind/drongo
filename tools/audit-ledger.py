@@ -2,7 +2,8 @@
 """Keep the function-by-function comparison of Drongo with the real Services code.
 
 Usage: audit-ledger.py scan REF            find the functions, keeping what is written
-       audit-ledger.py set FILE STATUS FUNCTION... [-- NOTE]
+       audit-ledger.py set FILE STATUS FUNCTION -- NOTE    one function compared by itself (todo and glue take several)
+       audit-ledger.py grouped FILE [N]    functions judged together under one note, to be compared one by one
        audit-ledger.py count               write docs/audit/functions/README.md
        audit-ledger.py next FILE [N]       the next functions to do
 
@@ -12,11 +13,12 @@ instructions once addresses are taken out), so one comparison answers for all of
 
 REF is the folder of reference code: gvds/sds12 and gvds/sds14 (carved objects), decomp/
 (disassembled Services 11.2 configurations), sds12/ and sds14/ (the CDs' files)."""
-import hashlib, os, re, struct, sys
+import collections, hashlib, os, re, struct, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', 'docs', 'audit', 'functions')
 STATUSES = ('todo', 'match', 'fixed', 'differs', 'glue')
+COMPARED = ('match', 'fixed', 'differs')
 GLUE_NOTES = ('C library',)
 
 
@@ -279,26 +281,36 @@ def scan(ref):
         keep('services11-' + area, [(n, ','.join(sorted(c))) for n, c in fns.items()], seed)
 
 
+def grouped(rows):
+    """The compared functions whose note another function has too: judged together, not each by itself."""
+    notes = collections.Counter((r[2], r[3]) for r in rows)
+    return [r for r in rows if r[2] in COMPARED and notes[(r[2], r[3])] > 1]
+
+
 def count():
     rows = []
     for f in sorted(os.listdir(OUT)):
         if f.endswith('.tsv'):
             n = dict.fromkeys(STATUSES, 0)
-            for r in read(os.path.join(OUT, f)).values():
+            lines = list(read(os.path.join(OUT, f)).values())
+            for r in lines:
                 n[r[2]] += 1
+            n['grouped'] = len(grouped(lines))
             rows.append((f, n))
     path = os.path.join(OUT, 'README.md')
     head = open(path).read().split('<!-- count -->')[0] if os.path.exists(path) else ''
-    total = {s: sum(n[s] for _, n in rows) for s in STATUSES}
+    total = {s: sum(n[s] for _, n in rows) for s in (*STATUSES, 'grouped')}
     with open(path, 'w') as f:
         f.write(head + '<!-- count -->\n')
-        everything = sum(total.values())
-        f.write(f'**{everything - total["todo"]} of {everything} functions done, {total["todo"]} left.**\n\n')
-        f.write('| Ledger | Functions | Left | Match | Fixed | Differs | Glue |\n|---|---|---|---|---|---|---|\n')
+        everything = sum(total[s] for s in STATUSES)
+        alone = sum(total[s] for s in COMPARED) - total['grouped']
+        f.write(f'**{alone} of {everything - total["glue"]} functions compared by themselves. {total["grouped"]} more were judged in groups '
+                f'and are to be gone back over, {total["todo"]} are left; {total["glue"]} are glue.**\n\n')
+        f.write('| Ledger | Functions | Left | In groups | Match | Fixed | Differs | Glue |\n|---|---|---|---|---|---|---|---|\n')
         for name, n in rows + [('Total', total)]:
             link = name if name == 'Total' else f'[{name[:-4]}]({name})'
-            f.write(f'| {link} | {sum(n.values())} | {n["todo"]} | {n["match"]} | {n["fixed"]} | {n["differs"]} | {n["glue"]} |\n')
-    print(f'{everything - total["todo"]} of {everything} done')
+            f.write(f'| {link} | {sum(n[s] for s in STATUSES)} | {n["todo"]} | {n["grouped"]} | {n["match"]} | {n["fixed"]} | {n["differs"]} | {n["glue"]} |\n')
+    print(f'{alone} compared by themselves, {total["grouped"]} in groups, {total["todo"]} left, {total["glue"]} glue')
 
 
 def set_status(name, status, args):
@@ -308,6 +320,8 @@ def set_status(name, status, args):
     names, note = args[:k], ' '.join(args[k + 1:])
     if not note and status != 'todo':
         sys.exit('say what was compared, after --')
+    if status in COMPARED and (len(names) != 1 or names[0].endswith('*')):
+        sys.exit('one function at a time, with a note of its own')
     path = os.path.join(OUT, name + '.tsv')
     rows = read(path)
     for n in names:
@@ -333,6 +347,9 @@ if __name__ == '__main__':
         case ['next', name, *n]:
             todo = [r for r in read(os.path.join(OUT, name + '.tsv')).values() if r[2] == 'todo']
             for r in todo[:int(n[0]) if n else 20]:
+                print('\t'.join(r))
+        case ['grouped', name, *n]:
+            for r in grouped(list(read(os.path.join(OUT, name + '.tsv')).values()))[:int(n[0]) if n else 20]:
                 print('\t'.join(r))
         case _:
             sys.exit(__doc__)
