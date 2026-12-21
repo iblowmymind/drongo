@@ -200,6 +200,14 @@ impl<T: DeserializeOwned> Fetch<T> {
         }
     }
 
+    /// Ask again at the next `keep_fresh`, and don't take an answer still
+    /// on its way: it may say how things were before a change.  What is
+    /// shown stays until the new answer comes.
+    pub fn expire(&mut self) {
+        self.id = None;
+        self.at = None;
+    }
+
     pub fn ok(&self) -> Option<&T> {
         self.value.as_ref().and_then(|r| r.as_ref().ok())
     }

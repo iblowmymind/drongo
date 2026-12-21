@@ -340,7 +340,17 @@ impl Pane {
     fn relist(&mut self) {
         match &self.place {
             Place::Host(dir) => self.host = list_host(dir),
-            Place::Server { .. } => self.list.at = None,
+            Place::Server { .. } => self.list.expire(),
+        }
+    }
+
+    /// Take what is no longer listed (moved, deleted) out of the selection.
+    fn drop_gone(&mut self) {
+        if self.selected.is_empty() {
+            return;
+        }
+        if let Some(Ok(items)) = self.items() {
+            self.selected.retain(|key| items.iter().any(|i| &i.key == key));
         }
     }
 
@@ -409,12 +419,26 @@ enum Running {
     Listing(usize, Fetch<Vec<FileEntry>>, PathBuf),
 }
 
-/// Internal clipboard for Cmd/Ctrl+C, X, V in the file manager.
+/// The files copied or cut here, to paste.  Their names go to the system's
+/// clipboard at the same time: a window hears of Paste only when that holds
+/// text, and other text there means that something else was copied since.
 #[derive(Clone, Debug)]
 struct Clipboard {
     source: Place,
     items: Vec<Item>,
     cut: bool,
+}
+
+impl Clipboard {
+    fn text(&self) -> String {
+        self.items.iter().map(|i| i.name.as_str()).collect::<Vec<_>>().join("\n")
+    }
+
+    /// Whether text pasted is what was put on the system's clipboard for
+    /// these files (which may end its lines in its own way).
+    fn is(&self, pasted: &str) -> bool {
+        self.text().lines().eq(pasted.lines())
+    }
 }
 
 /// Result sent back from a background parallel import worker.
@@ -1208,6 +1232,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State, volumes: &[Volum
             let params = json!({"volume": volume, "path": path.join("/")});
             pane.list.keep_fresh(here.conn, "fs.browse", params, Duration::from_secs(10));
         }
+        pane.drop_gone();
     }
     handle_shortcuts(ui.ctx(), st);
     pump(here, st);
@@ -1259,14 +1284,17 @@ fn handle_shortcuts(ctx: &egui::Context, st: &mut State) {
     if ctx.egui_wants_keyboard_input() || st.new_folder.is_some() || st.deleting.is_some() {
         return;
     }
-    let (mut sel_all, mut copy, mut cut, mut paste) = (false, false, false, false);
+    // The window turns Ctrl or Cmd with C, X and V into these events.
+    let (mut sel_all, mut copy, mut cut, mut pasted) = (false, false, false, None);
     ctx.input(|i| {
         for ev in &i.events {
-            let key = if let egui::Event::Key { key, pressed: true, modifiers, .. } = ev { modifiers.command.then_some(*key) } else { None };
-            sel_all |= key == Some(egui::Key::A);
-            copy |= key == Some(egui::Key::C) || matches!(ev, egui::Event::Copy);
-            cut |= key == Some(egui::Key::X) || matches!(ev, egui::Event::Cut);
-            paste |= key == Some(egui::Key::V) || matches!(ev, egui::Event::Paste(_));
+            // The key's own modifiers: they may be up again by the frame's end.
+            sel_all |= matches!(ev, egui::Event::Key { key: egui::Key::A, pressed: true, modifiers, .. } if modifiers.command);
+            copy |= matches!(ev, egui::Event::Copy);
+            cut |= matches!(ev, egui::Event::Cut);
+            if let egui::Event::Paste(text) = ev {
+                pasted = Some(text.clone());
+            }
         }
     });
     let side = st.focus;
@@ -1277,16 +1305,24 @@ fn handle_shortcuts(ctx: &egui::Context, st: &mut State) {
         pane.anchor = None;
     }
     if copy || cut {
-        let items = st.selected_items(side);
-        let source = st.pane(side).place.clone();
-        let can_cut = !cut || !matches!(source, Place::Server { ref path, .. } if path.is_empty());
-        if !items.is_empty() && can_cut {
-            st.clipboard = Some(Clipboard { source, items, cut });
-        }
+        copy_selected(ctx, st, side, cut);
     }
-    if paste {
+    if pasted.is_some_and(|text| st.clipboard.as_ref().is_some_and(|cb| cb.is(&text))) {
         paste_clipboard(st, side);
     }
+}
+
+/// Copy or cut the files chosen in a pane.  Drawers cannot be cut.
+fn copy_selected(ctx: &egui::Context, st: &mut State, side: Side, cut: bool) {
+    let items = st.selected_items(side);
+    let source = st.pane(side).place.clone();
+    let drawers = matches!(source, Place::Server { ref path, .. } if path.is_empty());
+    if items.is_empty() || (cut && drawers) {
+        return;
+    }
+    let clipboard = Clipboard { source, items, cut };
+    ctx.copy_text(clipboard.text());
+    st.clipboard = Some(clipboard);
 }
 
 fn paste_clipboard(st: &mut State, side: Side) {
@@ -1455,16 +1491,7 @@ fn pane_ui(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side, volum
                 Side::Left => Icon::ArrowRight,
                 Side::Right => Icon::ArrowLeft,
             };
-            let other_place = st.pane(side.other()).place.clone();
-            let this_place = st.pane(side).place.clone();
-            let same_kind = matches!((&this_place, &other_place), (Place::Host(_), Place::Host(_)) | (Place::Server { .. }, Place::Server { .. }));
             let has_sel = !st.pane(side).selected.is_empty();
-            let move_btn = ui.add_enabled_ui(has_sel && same_kind, |ui| widgets::icon_text_button(ui, icon, &t!("browse-move"), false, false));
-            if move_btn.inner.on_hover_text(t!("browse-move-hint")).clicked() {
-                st.focus = side;
-                let items = st.selected_items(side);
-                st.transfer_to(side, this_place.clone(), other_place.clone(), items, true);
-            }
             let copy = ui.add_enabled_ui(has_sel, |ui| widgets::icon_text_button(ui, icon, &t!("browse-copy"), true, false));
             if copy.inner.on_hover_text(t!("browse-copy-hint")).clicked() {
                 st.focus = side;
@@ -1951,18 +1978,10 @@ fn item_response(ui: &mut egui::Ui, here: &mut Here, st: &mut State, side: Side,
         ui.separator();
         let can_cut = !matches!(st.pane(side).place, Place::Server { ref path, .. } if path.is_empty());
         if ui.add_enabled(can_cut, egui::Button::new(t!("browse-cut"))).clicked() {
-            let items = st.selected_items(side);
-            let source = st.pane(side).place.clone();
-            if !items.is_empty() {
-                st.clipboard = Some(Clipboard { source, items, cut: true });
-            }
+            copy_selected(ui.ctx(), st, side, true);
         }
         if ui.button(t!("browse-copy")).clicked() {
-            let items = st.selected_items(side);
-            let source = st.pane(side).place.clone();
-            if !items.is_empty() {
-                st.clipboard = Some(Clipboard { source, items, cut: false });
-            }
+            copy_selected(ui.ctx(), st, side, false);
         }
         let can_paste_into = item.folder && st.clipboard.is_some();
         if ui.add_enabled(can_paste_into, egui::Button::new(t!("browse-paste"))).clicked() {

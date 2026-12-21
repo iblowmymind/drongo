@@ -419,13 +419,6 @@ pub struct Route {
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
-pub struct BootFile {
-    pub name: String,
-    pub modified: i64,
-    pub length: u64,
-}
-
-#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
 pub struct BootEntry {
     /// A 48-bit XNS boot file number, or a 16-bit Pup (EFTP) one.
     pub number: u64,
@@ -453,7 +446,6 @@ fn yes() -> bool {
 /// `boot.files`.
 #[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
 pub struct BootFiles {
-    pub files: Vec<BootFile>,
     pub profile: Vec<BootEntry>,
 }
 
