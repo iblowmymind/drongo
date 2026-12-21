@@ -292,6 +292,13 @@ fn mtime(p: &Path) -> i64 {
     std::fs::metadata(p).and_then(|m| m.modified()).ok().and_then(|t| t.duration_since(UNIX_EPOCH).ok()).map_or(0, |d| d.as_secs() as i64)
 }
 
+/// The Pup server name of a share or lookup target: the object part of a
+/// three-part XNS volume name (`Cyan:Dunnock:Xerox` -> `Cyan`), or the
+/// name as given.
+fn pup_server(name: &str) -> &str {
+    name.split(':').next().unwrap_or(name).trim()
+}
+
 impl Loaded {
     fn load(share: Share, k: usize) -> Loaded {
         let manifest = share.dir.join("MANIFEST.tsv");
@@ -309,7 +316,7 @@ impl Loaded {
         // The volume the table gives the folder itself, which the share's
         // own volume name replaces.
         let root = case.get("").and_then(|(_, d)| d.first().cloned());
-        let server = self.share.server.to_ascii_lowercase();
+        let server = pup_server(&self.share.server).to_ascii_lowercase();
         let Ok(text) = std::fs::read_to_string(manifest) else { return };
         for line in text.lines() {
             let f: Vec<&str> = line.split('\t').collect();
@@ -355,7 +362,7 @@ impl Loaded {
 
     fn scan(&mut self, k: usize) {
         self.entries.clear();
-        let server = self.share.server.to_ascii_lowercase();
+        let server = pup_server(&self.share.server).to_ascii_lowercase();
         let mut stack = vec![(self.share.dir.clone(), vec![self.share.volume.clone()])];
         while let Some((dir, dirs)) = stack.pop() {
             let Ok(rd) = std::fs::read_dir(&dir) else { continue };
@@ -463,7 +470,7 @@ impl FileStore {
     pub fn servers(&self) -> Vec<String> {
         let mut out: Vec<String> = Vec::new();
         for l in self.shares.lock().unwrap().iter() {
-            let mut names = vec![l.share.server.clone()];
+            let mut names = vec![pup_server(&l.share.server).to_string()];
             if l.archive && l.share.server.is_empty() {
                 names = l.entries.iter().map(|e| e.server.clone()).collect();
             }
@@ -490,7 +497,7 @@ impl FileStore {
     pub fn lookup(&self, server: Option<&str>, req: &Request) -> Vec<Entry> {
         self.refresh();
         let pat = req.comps.join(">");
-        let server = server.map(str::to_ascii_lowercase);
+        let server = server.map(|s| pup_server(s).to_ascii_lowercase());
         let sh = self.shares.lock().unwrap();
         let mut groups: BTreeMap<String, Vec<Entry>> = BTreeMap::new();
         for l in sh.iter() {
@@ -525,10 +532,10 @@ impl FileStore {
 
     /// Whether the top-level directory exists on `server`.
     pub fn volume_exists(&self, server: Option<&str>, vol: &str) -> bool {
-        let server = server.map(str::to_ascii_lowercase);
+        let server = server.map(|s| pup_server(s).to_ascii_lowercase());
         self.shares.lock().unwrap().iter().any(|l| {
             l.entries.iter().any(|e| e.dirs[0].eq_ignore_ascii_case(vol) && server.as_ref().is_none_or(|s| e.server.is_empty() || e.server == *s))
-                || (!l.archive && l.share.volume.eq_ignore_ascii_case(vol) && server.as_ref().is_none_or(|s| l.share.server.is_empty() || l.share.server.eq_ignore_ascii_case(s)))
+                || (!l.archive && l.share.volume.eq_ignore_ascii_case(vol) && server.as_ref().is_none_or(|s| l.share.server.is_empty() || pup_server(&l.share.server).eq_ignore_ascii_case(s)))
         })
     }
 
@@ -541,8 +548,9 @@ impl FileStore {
         }
         self.refresh();
         let sh = self.shares.lock().unwrap();
+        let server = server.map(pup_server);
         let (k, l) = sh.iter().enumerate().find(|(_, l)| {
-            !l.archive && l.share.volume.eq_ignore_ascii_case(&req.comps[0]) && server.is_none_or(|s| l.share.server.is_empty() || l.share.server.eq_ignore_ascii_case(s))
+            !l.archive && l.share.volume.eq_ignore_ascii_case(&req.comps[0]) && server.is_none_or(|s| l.share.server.is_empty() || pup_server(&l.share.server).eq_ignore_ascii_case(s))
         })?;
         let mut p = l.share.dir.clone();
         let mut dirs = vec![l.share.volume.clone()];
@@ -558,7 +566,7 @@ impl FileStore {
         let version = same.iter().map(|e| e.version).max().unwrap_or(0) + 1;
         let name = same.first().map_or(name.clone(), |e| e.name.clone());
         let path = p.join(format!("{name}!{version}"));
-        let e = Entry { server: l.share.server.to_ascii_lowercase(), dirs, name, version, path: path.clone(), size: 0, date: String::new(), author: String::new(), ftype: None, share: k };
+        let e = Entry { server: pup_server(&l.share.server).to_ascii_lowercase(), dirs, name, version, path: path.clone(), size: 0, date: String::new(), author: String::new(), ftype: None, share: k };
         Some((path, e))
     }
 

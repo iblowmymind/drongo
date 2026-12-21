@@ -296,6 +296,8 @@ pub struct Services {
     pub interactive_terminal: bool,
     /// The server's XNS network and processor numbers.
     pub here: crate::xns::idp::Here,
+    /// The Pup network number (0 means the default, `PUP_NET`).
+    pub pup_net: u8,
     /// Where boot requests are counted (List Boot Statistics).
     pub boot_stats: Option<std::sync::Arc<crate::boot_service::Stats>>,
     /// When the server started (Unix seconds): the boot time Network
@@ -381,6 +383,7 @@ impl Services {
             boot_stats: None,
             started: 0,
             here: Default::default(),
+            pup_net: crate::PUP_NET,
             gateway: None,
             events: None,
             esr: None,

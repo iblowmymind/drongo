@@ -88,7 +88,8 @@ fn eftp_sends_each_packet_after_the_last_is_acknowledged_and_resends_when_it_is_
     let end = b.poll(t + EFTP_RETRY_NS).unwrap();
     assert_eq!((end[3], end[5]), (EFTP_END, 2));
     assert!(b.receive(&ack(2), t + EFTP_RETRY_NS + 1));
-    assert_eq!(b.next_event(), u64::MAX, "done, nothing more to send");
+    assert!(b.pending.is_empty() && b.eftp.is_none(), "done, no pending EFTP packet");
+    assert_eq!(b.next_event(), BOL_PERIOD_NS, "only the periodic Breath of Life remains");
     std::fs::remove_dir_all(dir).unwrap();
 }
 
@@ -118,4 +119,102 @@ fn a_dolphin_gets_the_boot_directory_and_breath_of_life_through_pup3() {
     let bol = got.iter().find(|f| f[1] == BREATH_OF_LIFE).expect("Breath of Life every five seconds");
     assert_eq!((bol.len(), bol[2]), (256, 0x0F0F), "the loader after its two encapsulation words");
     std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn built_in_breath_of_life_works_without_a_folder_file() {
+    let s = crate::services::Services { pup_boot: true, ..Default::default() };
+    let mut p = crate::Pup3::new(5, s, 0);
+    let bol = p.poll(BOL_PERIOD_NS).expect("built-in Breath of Life at 5s");
+    assert_eq!(bol[1], BREATH_OF_LIFE);
+    assert_eq!(bol.len(), 256);
+    assert_eq!(bol[2], DEFAULT_BREATH_OF_LIFE[2]);
+}
+
+#[test]
+fn xns_qualified_volumes_resolve_for_pup_boot_and_name_lookup() {
+    let dir = folder("qualified");
+    std::fs::write(dir.join("CedarDorado.eb!1"), [0xab, 0xcd]).unwrap();
+    let share = Share { server: "Cyan:Dunnock:Xerox".into(), volume: "Cedar6.1".into(), dir: dir.clone() };
+    let files = vec![BootFile::parse("pup 3113 [Cyan]<Cedar6.1>CedarDorado.eb").unwrap()];
+    let s = crate::services::Services {
+        pup_boot: true,
+        file_server: true,
+        pup_time: true,
+        boot_files: files,
+        shares: vec![share],
+        ..Default::default()
+    };
+    let mut p = crate::Pup3::new(5, s, 0);
+    assert_eq!(p.boot.as_ref().unwrap().file(0o3113), Some(vec![0xabcd]));
+    // Pup name lookup for "Cyan" resolves to the short server name.
+    let lookup = crate::Pup {
+        ptype: 0o220,
+        id: 1,
+        dst: crate::PupAddr { net: 0, host: 0, socket: 4 },
+        src: crate::PupAddr { net: 0, host: 0o105, socket: 0o777 },
+        data: b"Cyan".to_vec(),
+    };
+    let mut frame = vec![0o105, PUP];
+    frame.extend(crate::make_pup(&lookup).chunks(2).map(|c| u16::from_be_bytes([c[0], *c.get(1).unwrap_or(&0)])));
+    assert!(p.receive(&frame, 0));
+    let reply = p.poll(3_000_000).expect("name lookup reply");
+    let bytes: Vec<u8> = reply[2..].iter().flat_map(|w| w.to_be_bytes()).collect();
+    let rp = crate::parse_pup(&bytes).unwrap();
+    assert_eq!(rp.ptype, 0o221);
+    assert_eq!(rp.data[..2], [5, 1]);
+    // Old Alto time (204b) answers with 205b (4-byte timestamp).
+    let old_time = crate::Pup {
+        ptype: 0o204,
+        id: 2,
+        dst: crate::PupAddr { net: 0, host: 0, socket: 4 },
+        src: crate::PupAddr { net: 0, host: 0o105, socket: 0o777 },
+        data: Vec::new(),
+    };
+    let mut tf = vec![0o105, PUP];
+    tf.extend(crate::make_pup(&old_time).chunks(2).map(|c| u16::from_be_bytes([c[0], *c.get(1).unwrap_or(&0)])));
+    assert!(p.receive(&tf, 5_000_000));
+    let treply = p.poll(8_000_000).expect("old alto time reply");
+    let tbytes: Vec<u8> = treply[2..].iter().flat_map(|w| w.to_be_bytes()).collect();
+    let tp = crate::parse_pup(&tbytes).unwrap();
+    assert_eq!((tp.ptype, tp.data.len()), (0o205, 4));
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn live_attach3_picks_up_services_and_boot_files_started_later() {
+    let dir = folder("live-attach3");
+    let prefix = crate::prefix::Prefix::open(&dir).unwrap();
+    crate::genesis::run(&prefix, &crate::genesis::Genesis {
+        network: 1,
+        server: "Dunnock:Test:Xerox".into(),
+        description: String::new(),
+        admin: crate::genesis::Admin { name: "Admin".into(), password: "secret123".into(), description: String::new() },
+        file_service: "Files".into(),
+    }).unwrap();
+    for (s, e) in [(crate::prefix::profile::NETWORK, "NetHub Address"), (crate::prefix::profile::SERVER, "Executive Address"), (crate::prefix::profile::SERVER, "Management Address")] {
+        prefix.set(s, e, "127.0.0.1:0").unwrap();
+    }
+    let srv = crate::server::Server::start(prefix).unwrap();
+    // Attach BEFORE enabling Pup/Time/Boot (as happens on a fresh prefix).
+    let mut pup = srv.attach3();
+    let time_req = crate::Pup {
+        ptype: 0o206,
+        id: 7,
+        dst: crate::PupAddr { net: 0, host: 0, socket: 4 },
+        src: crate::PupAddr { net: 0, host: 0o105, socket: 0o777 },
+        data: Vec::new(),
+    };
+    let mut tf = vec![0o105, PUP];
+    tf.extend(crate::make_pup(&time_req).chunks(2).map(|c| u16::from_be_bytes([c[0], *c.get(1).unwrap_or(&0)])));
+    assert!(pup.receive(&tf, 0));
+    assert!(pup.poll(3_000_000).is_none(), "Time/Pup are off initially");
+    // Now enable Pup and Time on the running server.
+    srv.enable_service(crate::catalog::Service::Pup).unwrap();
+    srv.enable_service(crate::catalog::Service::Time).unwrap();
+    assert!(pup.receive(&tf, 10_000_000));
+    let reply = pup.poll(13_000_000).expect("live Pup3 now answers time requests");
+    let bytes: Vec<u8> = reply[2..].iter().flat_map(|w| w.to_be_bytes()).collect();
+    assert_eq!(crate::parse_pup(&bytes).unwrap().ptype, 0o207);
+    let _ = std::fs::remove_dir_all(dir);
 }

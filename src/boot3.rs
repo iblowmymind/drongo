@@ -62,6 +62,8 @@ const DIRECTORY_BYTES: usize = 532;
 /// An EFTP transfer under way.
 struct Eftp {
     dst: u8,
+    dst_net: u8,
+    src_host: u8,
     socket: [u16; 2],
     data: Vec<u16>,
     seq: u16,
@@ -72,9 +74,12 @@ struct Eftp {
 
 pub struct Boot3 {
     pub host: u8,
+    hosts: Vec<u8>,
+    pup_net: u8,
     dir: Option<PathBuf>,
     files: BTreeMap<u16, BootFile>,
     store: FileStore,
+    stats: Option<std::sync::Arc<crate::boot_service::Stats>>,
     /// Seconds the network's clock runs from the host's: boot file dates
     /// in the host's era are moved by it.
     clock_offset: i64,
@@ -86,6 +91,45 @@ pub struct Boot3 {
     bol_next: u64,
     pub log: Vec<String>,
 }
+
+/// The Alto Ethernet boot loader (`bootLoaderProgram` from
+/// `[Indigo]<PupGateway>Calaveras>Private>EtherBoot.mesa`), broadcast as a
+/// Breath of Life packet (Ethernet type 602b) so Alto, Dolphin, and Dorado
+/// EtherBoot work without having to mirror Indigo's PupGateway volume.
+const DEFAULT_BREATH_OF_LIFE: [u16; 254] = [
+    0o000000, 0o000602, 0o022574, 0o100000, 0o040437, 0o102000, 0o034431, 0o164000,
+    0o061005, 0o102460, 0o024567, 0o034572, 0o061006, 0o024565, 0o034570, 0o061006,
+    0o024564, 0o034566, 0o061006, 0o020565, 0o034565, 0o061005, 0o125220, 0o046573,
+    0o020576, 0o061004, 0o123400, 0o030551, 0o041211, 0o004416, 0o000000, 0o001000,
+    0o000026, 0o000244, 0o000000, 0o000000, 0o000000, 0o000000, 0o000004, 0o000000,
+    0o000000, 0o000020, 0o177777, 0o055210, 0o025400, 0o107000, 0o045400, 0o041411,
+    0o020547, 0o041207, 0o020544, 0o061004, 0o006531, 0o034517, 0o030544, 0o051606,
+    0o020510, 0o041605, 0o042526, 0o102460, 0o041601, 0o020530, 0o061004, 0o021601,
+    0o101014, 0o000414, 0o061020, 0o014737, 0o000773, 0o014517, 0o000754, 0o020517,
+    0o061004, 0o030402, 0o002402, 0o000000, 0o000732, 0o034514, 0o162414, 0o000746,
+    0o021001, 0o024511, 0o106414, 0o000742, 0o021003, 0o163400, 0o035005, 0o024501,
+    0o106415, 0o175014, 0o000733, 0o021000, 0o042465, 0o034457, 0o056445, 0o055775,
+    0o055776, 0o101300, 0o041400, 0o020467, 0o041401, 0o020432, 0o041402, 0o121400,
+    0o041403, 0o021006, 0o041411, 0o021007, 0o041412, 0o021010, 0o041413, 0o021011,
+    0o041406, 0o021012, 0o041407, 0o021013, 0o041410, 0o015414, 0o006427, 0o012434,
+    0o006426, 0o020421, 0o024437, 0o134000, 0o030417, 0o002422, 0o177035, 0o000026,
+    0o000415, 0o000427, 0o000567, 0o000607, 0o000777, 0o177751, 0o177641, 0o177600,
+    0o000225, 0o177624, 0o001013, 0o000764, 0o000431, 0o000712, 0o000634, 0o000735,
+    0o000611, 0o000567, 0o000564, 0o000566, 0o000036, 0o000002, 0o000003, 0o000015,
+    0o000030, 0o000377, 0o001000, 0o177764, 0o000436, 0o054731, 0o050750, 0o020753,
+    0o040745, 0o102460, 0o040737, 0o020762, 0o061004, 0o020734, 0o105304, 0o000406,
+    0o020743, 0o101014, 0o014741, 0o000772, 0o002712, 0o034754, 0o167700, 0o116415,
+    0o024752, 0o021001, 0o106414, 0o000754, 0o021000, 0o024703, 0o106414, 0o000750,
+    0o021003, 0o163400, 0o024736, 0o106405, 0o000404, 0o121400, 0o101404, 0o000740,
+    0o044714, 0o021005, 0o042732, 0o024664, 0o122405, 0o000404, 0o101405, 0o004404,
+    0o000727, 0o010656, 0o034654, 0o024403, 0o120500, 0o101404, 0o000777, 0o040662,
+    0o040664, 0o040664, 0o102520, 0o061004, 0o020655, 0o101015, 0o000776, 0o106415,
+    0o001400, 0o014634, 0o000761, 0o020673, 0o061004, 0o000400, 0o061005, 0o102000,
+    0o143000, 0o034672, 0o024667, 0o166400, 0o061005, 0o004670, 0o020663, 0o034664,
+    0o164000, 0o147000, 0o061005, 0o024762, 0o132414, 0o133000, 0o020636, 0o034416,
+    0o101015, 0o156415, 0o131001, 0o000754, 0o024643, 0o044625, 0o101015, 0o000750,
+    0o014623, 0o004644, 0o020634, 0o061004, 0o002000, 0o176764,
+];
 
 impl Boot3 {
     /// The boot server for host `host`: the Pup boot files (`xns` false)
@@ -105,8 +149,40 @@ impl Boot3 {
             .or_else(|| {
                 let path = BootFile::resolve("[Indigo]<PupGateway>Calaveras>Private>EtherBoot.mesa", &store)?;
                 ether_boot(&std::fs::read(path).ok()?)
-            });
-        Boot3 { host, dir, files: by_number, store, clock_offset, pending: VecDeque::new(), eftp: None, bol, bol_next: BOL_PERIOD_NS, log: Vec::new() }
+            })
+            .or_else(|| Some(DEFAULT_BREATH_OF_LIFE.to_vec()));
+        Boot3 {
+            host,
+            hosts: vec![host],
+            pup_net: crate::PUP_NET,
+            dir,
+            files: by_number,
+            store,
+            stats: None,
+            clock_offset,
+            pending: VecDeque::new(),
+            eftp: None,
+            bol,
+            bol_next: BOL_PERIOD_NS,
+            log: Vec::new(),
+        }
+    }
+
+    pub fn with_hosts(mut self, hosts: Vec<u8>) -> Self {
+        if !hosts.is_empty() {
+            self.hosts = hosts;
+        }
+        self
+    }
+
+    pub fn with_net(mut self, pup_net: u8) -> Self {
+        self.pup_net = pup_net;
+        self
+    }
+
+    pub fn with_stats(mut self, stats: Option<std::sync::Arc<crate::boot_service::Stats>>) -> Self {
+        self.stats = stats;
+        self
     }
 
     /// Whether there is anything to boot from.
@@ -183,15 +259,16 @@ impl Boot3 {
         packets
     }
 
-    /// A Pup from this host's `src_socket` to `dst`'s `socket`.
-    fn pup(&self, dst: u8, socket: [u16; 2], src_socket: u16, ptype: u16, id: [u16; 2], data: &[u16]) -> Frame {
-        let mut f = vec![u16::from(dst) << 8 | u16::from(self.host), PUP];
+    /// A Pup from `src_host`'s `src_socket` to `dst`'s `socket`.
+    fn pup(&self, src_host: u8, dst_net: u8, dst: u8, socket: [u16; 2], src_socket: u16, ptype: u16, id: [u16; 2], data: &[u16]) -> Frame {
+        let src_net = if dst_net != 0 { self.pup_net } else { 0 };
+        let mut f = vec![u16::from(dst) << 8 | u16::from(src_host), PUP];
         f.push((data.len() * 2) as u16 + 0o26);
         f.push(ptype);
         f.extend_from_slice(&id);
-        f.push(u16::from(dst));
+        f.push(u16::from(dst_net) << 8 | u16::from(dst));
         f.extend_from_slice(&socket);
-        f.push(u16::from(self.host));
+        f.push(u16::from(src_net) << 8 | u16::from(src_host));
         f.push(0);
         f.push(src_socket);
         f.extend_from_slice(data);
@@ -206,11 +283,13 @@ impl Boot3 {
             return false;
         }
         let dst = (frame[0] >> 8) as u8;
-        if dst != 0 && dst != self.host {
+        if dst != 0 && dst != self.host && !self.hosts.contains(&dst) {
             return false;
         }
+        let src_host = if dst == 0 { self.host } else { dst };
         let ptype = frame[3] & 0xff;
         let from = frame[0] as u8;
+        let dst_net = (frame[9] >> 8) as u8;
         let socket = [frame[10], frame[11]];
         let to_misc = frame[7] == 0 && frame[8] == MISC_SOCKET;
         match ptype {
@@ -221,7 +300,7 @@ impl Boot3 {
                 let packets = self.directory();
                 self.log.push(format!("boot directory request from {from:o}: {} packets", packets.len()));
                 for (k, data) in packets.into_iter().enumerate() {
-                    let f = self.pup(from, socket, MISC_SOCKET, BOOT_DIRECTORY_REPLY, [frame[4], frame[5]], &data);
+                    let f = self.pup(src_host, dst_net, from, socket, MISC_SOCKET, BOOT_DIRECTORY_REPLY, [frame[4], frame[5]], &data);
                     self.pending.push_back((now + 2_000_000 + k as u64 * 5_000_000, f, false));
                 }
                 true
@@ -229,7 +308,11 @@ impl Boot3 {
             MICROCODE_REQUEST => {
                 let (id, bfi) = (frame[4], frame[5]);
                 let bfn = bfi.wrapping_add(BFI_OFFSET);
-                let Some(words) = self.file(bfn) else {
+                let found = self.file(bfn);
+                if let Some(s) = &self.stats {
+                    s.count(false, u64::from(bfn), found.is_some());
+                }
+                let Some(words) = found else {
                     self.log.push(format!("microcode request for {bfn:o} from {from:o}: no such file"));
                     return true;
                 };
@@ -238,22 +321,26 @@ impl Boot3 {
                 let body = &words[words.len().min(256)..];
                 let mut t = now + 1_000_000;
                 for (k, c) in body.chunks(CHUNK).enumerate() {
-                    self.pending.push_back((t, self.pup(from, socket, MISC_SOCKET, MICROCODE_ANSWER, [id, k as u16], c), false));
+                    self.pending.push_back((t, self.pup(src_host, dst_net, from, socket, MISC_SOCKET, MICROCODE_ANSWER, [id, k as u16], c), false));
                     t += (c.len() as u64 + 20) * WORD_NS + 2_000_000;
                 }
                 let n = body.len().div_ceil(CHUNK) as u16;
-                self.pending.push_back((t, self.pup(from, socket, MISC_SOCKET, MICROCODE_ANSWER, [id, n], &[]), false));
+                self.pending.push_back((t, self.pup(src_host, dst_net, from, socket, MISC_SOCKET, MICROCODE_ANSWER, [id, n], &[]), false));
                 true
             }
             BOOT_FILE_REQUEST => {
                 let bfn = frame[5];
-                let Some(words) = self.file(bfn) else {
+                let found = self.file(bfn);
+                if let Some(s) = &self.stats {
+                    s.count(false, u64::from(bfn), found.is_some());
+                }
+                let Some(words) = found else {
                     self.log.push(format!("boot file request for {bfn:o} from {from:o}: no such file"));
                     return true;
                 };
                 // A repeated request restarts a transfer to the same requester.
                 self.log.push(format!("boot file request for {bfn:o} from {from:o}: {} words", words.len()));
-                self.eftp = Some(Eftp { dst: from, socket, data: words, seq: 0, ending: false, tries: 0 });
+                self.eftp = Some(Eftp { dst: from, dst_net, src_host, socket, data: words, seq: 0, ending: false, tries: 0 });
                 self.eftp_send(now);
                 true
             }
@@ -282,10 +369,10 @@ impl Boot3 {
         let off = usize::from(e.seq) * EFTP_CHUNK;
         let ending = off >= e.data.len();
         let f = if ending {
-            self.pup(e.dst, e.socket, EFTP_SOCKET, EFTP_END, [0, e.seq], &[])
+            self.pup(e.src_host, e.dst_net, e.dst, e.socket, EFTP_SOCKET, EFTP_END, [0, e.seq], &[])
         } else {
             let end = (off + EFTP_CHUNK).min(e.data.len());
-            self.pup(e.dst, e.socket, EFTP_SOCKET, EFTP_DATA, [0, e.seq], &e.data[off..end])
+            self.pup(e.src_host, e.dst_net, e.dst, e.socket, EFTP_SOCKET, EFTP_DATA, [0, e.seq], &e.data[off..end])
         };
         if let Some(e) = self.eftp.as_mut() {
             e.ending = ending;

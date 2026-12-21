@@ -339,13 +339,6 @@ def preset_files(preset):
     if preset not in blocks:
         raise ValueError("Choose a preset from " + ", ".join(blocks))
     files = [line.split(maxsplit=2)[2] for line in blocks[preset]]
-    if preset.startswith(("alto-", "1132-", "1100-")):
-        files.append("[Indigo]<PupGateway>Calaveras>Private>EtherBoot.mesa")
-    if preset.startswith("1132-"):
-        files.extend(["[_CD8_]<dorado>bootstrap.dm!20>Bootstrap.mb",
-                      "[_CD8_]<dorado>bootstrap.dm!20>Initial.mb"])
-    if preset == "1100-alto":
-        files.append("[Cyan]<D0>Klamath>InitialAltoD0.eb")
     if preset in ("1132-lisp", "1100-alto"):
         # NewOs.boot and NewUserDisk.cm fetch Alto OS and disk tools over Pup FTP.
         files.extend("[_CD8_]<alto>" + name for name in

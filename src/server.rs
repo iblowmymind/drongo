@@ -178,6 +178,9 @@ pub struct Server {
     pub api_executives: crate::api::terminal::Terminals,
     /// The server itself, for the sessions it starts (GAP).
     me: Weak<Server>,
+    /// Incremented whenever the network services are rebuilt, so live 3 Mb
+    /// Pup attachments pick up service, volume, boot and profile changes.
+    services_gen: std::sync::atomic::AtomicU64,
     /// How Stop Server can end this server, when what runs it lets it.
     stop: Mutex<StopServer>,
 }
@@ -276,6 +279,7 @@ impl Server {
             execs: Mutex::new(std::collections::VecDeque::new()),
             api_executives: crate::api::terminal::Terminals::default(),
             me: me.clone(),
+            services_gen: std::sync::atomic::AtomicU64::new(0),
             stop: Mutex::default(),
         });
         s.cms.attach(Arc::downgrade(&s));
@@ -991,17 +995,30 @@ impl Server {
         }
     }
 
-    /// The started services on a 3 Mb Ethernet of their own, for an Alto,
-    /// Dolphin or Dorado: Pup frames in words, host numbers in word 0.
-    pub fn attach3(&self) -> crate::Pup3 {
+    /// Generation counter bumped whenever `put_on_network` runs.
+    pub(crate) fn services_gen(&self) -> u64 {
+        self.services_gen.load(Ordering::Acquire)
+    }
+
+    /// Current 3 Mb Pup configuration (network number, services, clock offset).
+    pub(crate) fn pup3_config(&self) -> (u8, Services, i64) {
         let services = self.services(&self.lock().run);
         let offset = crate::server_clock_offset(services.time_offset);
-        let net = self.profile(PUP, "Pup Network Number").parse().unwrap_or(crate::PUP_NET);
-        crate::Pup3::new(net, services, offset)
+        let net = services.pup_net;
+        (net, services, offset)
+    }
+
+    /// The started services on a 3 Mb Ethernet of their own, for an Alto,
+    /// Dolphin or Dorado: Pup frames in words, host numbers in word 0.
+    /// Automatically picks up service, volume, boot and profile changes
+    /// made on this server after the machine attached.
+    pub fn attach3(&self) -> crate::Pup3 {
+        crate::Pup3::live(self.me.clone())
     }
 
     /// Replace the services on the network with those started now.
     fn put_on_network(&self, st: &mut State) {
+        self.services_gen.fetch_add(1, Ordering::Release);
         if let Some(a) = st.attached.take() {
             a.stop.store(true, Ordering::Relaxed);
             let _ = a.thread.join();
@@ -1078,6 +1095,7 @@ impl Server {
                 self.irs.clone() as Arc<dyn crate::services::Router>
             }),
             here: self.here(),
+            pup_net: self.profile(PUP, "Pup Network Number").parse().unwrap_or(crate::PUP_NET),
         }
     }
 

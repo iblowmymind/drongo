@@ -575,7 +575,7 @@ fn start_pup_services(
     } else {
         Vec::new()
     };
-    let named_dunnock = s.shares.iter().any(|sh| sh.server.eq_ignore_ascii_case("Dunnock"));
+    let named_dunnock = s.shares.iter().any(|sh| sh.server.split(':').next().unwrap_or(&sh.server).trim().eq_ignore_ascii_case("Dunnock"));
     let store = Arc::new(store::FileStore::new(if s.file_server || !files.is_empty() { s.shares } else { Vec::new() }));
     if logging {
         for l in &store.log {
@@ -609,6 +609,10 @@ fn start_pup_services(
     });
     let primary = ours[0];
     let mut names: Vec<(String, u8, u32)> = servers.iter().zip(&ours).map(|(n, &h)| (n.clone(), h, 0)).collect();
+    let srv_short = s.server_object.split(':').next().unwrap_or("").trim();
+    if !srv_short.is_empty() && !names.iter().any(|(n, _, _)| n.eq_ignore_ascii_case(srv_short)) {
+        names.push((srv_short.to_string(), primary, 0));
+    }
     if s.grapevine {
         names.push(("GrapevineRServer".into(), primary, 0o50));
     }
@@ -653,6 +657,9 @@ fn start_pup_services(
     // Gateway information and misc services on every host.
     let time_clock = time_clock_offset;
     let pup_time = s.pup_time;
+    let auth_accounts = Arc::new(s.accounts.clone());
+    let auth_dir = s.directory.clone();
+    let mail_store = s.mail.clone();
     for &h in &ours {
         let net2 = net.clone();
         net.listen(h, 2, Arc::new(move |p: &Pup| {
@@ -668,7 +675,10 @@ fn start_pup_services(
             }
         }));
         let (net2, names, boot, client_name) = (net.clone(), names.clone(), boot.clone(), client_name.clone());
-        net.listen(h, 4, Arc::new(move |p: &Pup| misc(&net2, h, p, &names, &client_name, time_clock, pup_time, &boot)));
+        let (auth_accounts, auth_dir, mail_store) = (auth_accounts.clone(), auth_dir.clone(), mail_store.clone());
+        net.listen(h, 4, Arc::new(move |p: &Pup| {
+            misc(&net2, h, p, &names, &client_name, time_clock, pup_time, &boot, &auth_accounts, auth_dir.as_ref(), mail_store.as_ref());
+        }));
         // Echo (socket 5): echoMe (1) comes back as iAmEcho (2).
         let net2 = net.clone();
         net.listen(h, 5, Arc::new(move |p: &Pup| {
@@ -794,6 +804,10 @@ pub(crate) fn xns_rip_or_time(idp: &[u8], here: xns::idp::Here, routes: &[([u8; 
     Some(xns::idp::reply(&req, here, ptype, true, &body))
 }
 
+/// Periodic Gateway Information broadcast interval (30 s, per Pup Gateway
+/// Information Protocol / jdersch IFS).
+const GATEWAY_INFO_PERIOD_NS: u64 = 30_000_000_000;
+
 /// Local Pup and XNS Time/RIP services (multi-host FTP, LookupFile, Grapevine,
 /// name/time/gateway) bridged onto the 3 Mb/s Ethernet used by Alto, Dolphin
 /// and Dorado.
@@ -801,10 +815,16 @@ pub struct Pup3 {
     net: Arc<PupNet>,
     pub(crate) replies: Receiver<Vec<u16>>,
     next_poll: u64,
+    gw_next: u64,
+    gw_id: u32,
     xns_time: bool,
     time_clock_offset: i64,
     /// The boot server, when Pup boot is on.
     pub boot: Option<boot3::Boot3>,
+    /// When attached to a running `Server`, its weak handle and the last
+    /// `services_gen` built from it, so service/volume/boot changes apply
+    /// live without restarting the workstation.
+    live: Option<(std::sync::Weak<server::Server>, u64)>,
 }
 
 impl Pup3 {
@@ -813,12 +833,47 @@ impl Pup3 {
     }
 
     pub fn with_time_clock(pup_net: u8, s: services::Services, clock_offset: i64, time_clock_offset: i64) -> Self {
+        let pup_net = if pup_net == 0 { PUP_NET } else { pup_net };
         let xns_time = s.xns_time;
-        let boot = s.pup_boot.then(|| (s.boot_dir.clone(), s.boot_files.clone(), s.shares.clone()));
+        let boot_cfg = s.pup_boot.then(|| (s.boot_dir.clone(), s.boot_files.clone(), s.shares.clone(), s.boot_stats.clone()));
         let (tx, replies) = channel();
         let (net, _) = start_pup_services(Output::Ethernet3(tx), pup_net, s, clock_offset, time_clock_offset, false);
-        let boot = boot.map(|(dir, files, shares)| boot3::Boot3::new(net.ours[0], dir, &files, store::FileStore::new(shares), time_clock_offset));
-        Self { net, replies, next_poll: 0, xns_time, time_clock_offset, boot }
+        let boot = boot_cfg.map(|(dir, files, shares, stats)| {
+            boot3::Boot3::new(net.ours[0], dir, &files, store::FileStore::new(shares), time_clock_offset)
+                .with_hosts(net.ours.clone())
+                .with_net(pup_net)
+                .with_stats(stats)
+        });
+        Self { net, replies, next_poll: 0, gw_next: GATEWAY_INFO_PERIOD_NS, gw_id: 1, xns_time, time_clock_offset, boot, live: None }
+    }
+
+    /// A 3 Mb Ethernet attachment that tracks a live `Server`, rebuilding its
+    /// Pup/Boot services whenever the server's services, volumes or boot
+    /// configuration change.
+    pub(crate) fn live(server: std::sync::Weak<server::Server>) -> Self {
+        if let Some(s) = server.upgrade() {
+            let gen = s.services_gen();
+            let (net, services, offset) = s.pup3_config();
+            let mut p = Self::new(net, services, offset);
+            p.live = Some((server, gen));
+            p
+        } else {
+            Self::new(PUP_NET, services::Services::default(), 0)
+        }
+    }
+
+    fn sync_live(&mut self) {
+        let Some((weak, last_gen)) = &mut self.live else { return };
+        let Some(server) = weak.upgrade() else { return };
+        let cur = server.services_gen();
+        if cur == *last_gen {
+            return;
+        }
+        let weak = weak.clone();
+        let (pup_net, services, offset) = server.pup3_config();
+        let mut fresh = Self::new(pup_net, services, offset);
+        fresh.live = Some((weak, cur));
+        *self = fresh;
     }
 
     pub fn has_host(&self, host: u8) -> bool {
@@ -826,6 +881,7 @@ impl Pup3 {
     }
 
     pub fn receive_ns(&mut self, frame: &[u16], now: u64) -> bool {
+        self.sync_live();
         self.net.clock.tick();
         let dst = (frame[0] >> 8) as u8;
         if dst != 0 && !self.has_host(dst) {
@@ -846,16 +902,27 @@ impl Pup3 {
     }
 
     pub fn receive(&mut self, frame: &[u16], now: u64) -> bool {
+        self.sync_live();
         self.net.clock.tick();
         if self.boot.as_mut().is_some_and(|b| b.receive(frame, now)) {
             return true;
         }
         let bytes: Vec<u8> = frame[2..].iter().flat_map(|w| w.to_be_bytes()).collect();
-        let Some(p) = parse_pup(&bytes) else {
+        let Some(mut p) = parse_pup(&bytes) else {
             self.net.log("pup: bad checksum".into());
             return false;
         };
-        let host = if p.dst.host == 0 { self.net.ours[0] } else { p.dst.host };
+        if p.src.host == 0 {
+            p.src.host = (frame[0] & 0xff) as u8;
+        }
+        let eth_dst = (frame[0] >> 8) as u8;
+        let host = if p.dst.host != 0 {
+            p.dst.host
+        } else if eth_dst != 0 {
+            eth_dst
+        } else {
+            self.net.ours[0]
+        };
         if !self.net.ours.contains(&host) {
             return false;
         }
@@ -872,9 +939,25 @@ impl Pup3 {
     }
 
     pub fn poll(&mut self, now: u64) -> Option<Vec<u16>> {
+        self.sync_live();
         self.net.clock.tick();
         if let Some(f) = self.boot.as_mut().and_then(|b| b.poll(now)) {
             return Some(f);
+        }
+        if now >= self.gw_next {
+            self.gw_next = now + GATEWAY_INFO_PERIOD_NS;
+            let primary = self.net.ours[0];
+            let p = Pup {
+                ptype: 0o201,
+                id: self.gw_id,
+                dst: PupAddr { net: self.net.pup_net, host: 0, socket: 2 },
+                src: PupAddr { net: self.net.pup_net, host: primary, socket: 2 },
+                data: vec![self.net.pup_net, self.net.pup_net, primary, 0],
+            };
+            self.gw_id = self.gw_id.wrapping_add(1);
+            let mut frame = vec![u16::from_be_bytes([0, primary]), u16::from_be_bytes(ET_PUP)];
+            frame.extend(words(&make_pup(&p)));
+            return Some(frame);
         }
         if now < self.next_poll {
             return None;
@@ -885,7 +968,7 @@ impl Pup3 {
     }
 
     pub fn next_event(&self) -> u64 {
-        self.next_poll.min(self.boot.as_ref().map_or(u64::MAX, boot3::Boot3::next_event))
+        self.next_poll.min(self.gw_next).min(self.boot.as_ref().map_or(u64::MAX, boot3::Boot3::next_event))
     }
 }
 
@@ -910,6 +993,7 @@ impl LocalLink {
     }
 
     pub fn start_with_time_clock(s: services::Services, clock_offset: i64, time_clock_offset: i64, local: [u8; 6]) -> LocalLink {
+        let pup_net = if s.pup_net == 0 { PUP_NET } else { s.pup_net };
         let xns_time = s.xns_time;
         let xns = xns::Xns::for_services(&s).map(Arc::new);
         let (tx_in, rx_in) = channel::<Vec<u8>>();
@@ -917,7 +1001,7 @@ impl LocalLink {
         let router = s.router.clone();
         let client = s.client.clone();
         let wire = tx_out.clone();
-        let (net, boot) = start_pup_services(Output::Ethernet10(tx_out), PUP_NET, s, clock_offset, time_clock_offset, true);
+        let (net, boot) = start_pup_services(Output::Ethernet10(tx_out), pup_net, s, clock_offset, time_clock_offset, true);
         if let Some(r) = &router {
             // Packets from other networks: onto the Ethernet, and to these
             // services when they are for this host.
@@ -974,21 +1058,117 @@ impl LocalLink {
     }
 }
 
-fn misc(net: &Arc<PupNet>, h: u8, p: &Pup, names: &[(String, u8, u32)], client_name: &str, clock: i64, pup_time: bool, boot: &Arc<Boot>) {
+/// Read a Mesa StringBody (len: u16, maxLen: u16, padded bytes) from `b` at `off`,
+/// returning `(string, next_offset)`.
+fn mesa_string(b: &[u8], off: usize) -> Option<(String, usize)> {
+    if b.len() < off + 4 {
+        return None;
+    }
+    let len = u16::from_be_bytes([b[off], b[off + 1]]) as usize;
+    let max_len = u16::from_be_bytes([b[off + 2], b[off + 3]]) as usize;
+    let end = off + 4 + len;
+    if b.len() < end {
+        return None;
+    }
+    let s = String::from_utf8_lossy(&b[off + 4..end]).into_owned();
+    let step = max_len.max(len);
+    let next = off + 4 + step + (step & 1);
+    Some((s, next))
+}
+
+/// Check a Pup MiscServices AuthenticateRequest user/password against
+/// configured accounts and the Clearinghouse directory.
+fn pup_authenticate(user: &str, password: &str, accounts: &[services::Account], directory: Option<&Arc<chs::Database>>) -> bool {
+    let user = user.trim();
+    if user.is_empty() {
+        return false;
+    }
+    if accounts.iter().any(|a| a.on && a.user.trim().eq_ignore_ascii_case(user) && a.password == password) {
+        return true;
+    }
+    if let Some(db) = directory {
+        let default = db.complete(&chs::Name::default());
+        let (object, registry) = user.rsplit_once('.').unwrap_or((user, ""));
+        let domain = if !registry.is_empty() && db.domain_exists(&default.organization, registry) {
+            registry.to_string()
+        } else {
+            default.domain.clone()
+        };
+        let n = chs::Name::new(object, &domain, &default.organization);
+        if let Some(d) = db.distinguished(&n) {
+            return db.check_password(&d, password);
+        }
+    }
+    false
+}
+
+fn misc(
+    net: &Arc<PupNet>,
+    h: u8,
+    p: &Pup,
+    names: &[(String, u8, u32)],
+    client_name: &str,
+    clock: i64,
+    pup_time: bool,
+    boot: &Arc<Boot>,
+    accounts: &[services::Account],
+    directory: Option<&Arc<chs::Database>>,
+    mail: Option<&Arc<mail::Store>>,
+) {
+    // Fill in dst.net when the requester doesn't know its net yet (per Pup
+    // MiscServices / jdersch IFS: clients learn their local network from
+    // the reply's destination port).
+    let time_dst = PupAddr { net: if p.src.net == 0 { net.pup_net } else { p.src.net }, ..p.src };
     match p.ptype {
+        0o200 if pup_time => {
+            // String time: raw ASCII "DD-MMM-YY HH:MM:SS" (no timezone suffix).
+            let full = store::ftp_date(store::now_unix() + clock);
+            let s = full.rsplit_once(' ').map_or(full.as_str(), |(dt, _)| dt);
+            net.send(0o201, p.id, time_dst, h, 4, s.as_bytes());
+            net.log(format!("string time to {:o}#{:o}#", p.src.net, p.src.host));
+        }
+        0o204 if pup_time => {
+            // Old Alto time: 32-bit seconds since 1901 GMT (Alto OS / NetExec).
+            let t = (store::now_unix() + clock + SECONDS_1901_TO_1970) as u32;
+            net.send(0o205, p.id, time_dst, h, 4, &t.to_be_bytes());
+            net.log(format!("old alto time to {:o}#{:o}#", p.src.net, p.src.host));
+        }
         0o206 if pup_time => {
-            // Time: seconds since 1901 GMT, then the zone (a sign bit set
-            // for east, the hours; the minutes) and the daylight-time
-            // days, as an IFS gives them (Pacific, 121-305, by default).
+            // New Alto time: seconds since 1901 GMT, then the zone (a sign bit
+            // set for east, the hours; the minutes) and the daylight-time
+            // days (366, 366 when DST is not observed, per Pup MiscServices spec).
             let t = (store::now_unix() + clock + SECONDS_1901_TO_1970) as u32;
             let z = net.zone.unwrap_or(time::Zone::PACIFIC);
             let (east, hours, minutes) = z.parts();
+            let (dst_start, dst_end) = if z.dst_start == 0 && z.dst_end == 0 { (366u16, 366u16) } else { (z.dst_start, z.dst_end) };
             let mut d = t.to_be_bytes().to_vec();
             d.extend_from_slice(&[if east { 0x80 | hours } else { hours }, minutes]);
-            d.extend_from_slice(&z.dst_start.to_be_bytes());
-            d.extend_from_slice(&z.dst_end.to_be_bytes());
-            net.send(0o207, p.id, p.src, h, 4, &d);
+            d.extend_from_slice(&dst_start.to_be_bytes());
+            d.extend_from_slice(&dst_end.to_be_bytes());
+            net.send(0o207, p.id, time_dst, h, 4, &d);
             net.log(format!("time to {:o}#{:o}#", p.src.net, p.src.host));
+        }
+        0o210 | 0o214 => {
+            // Mail check (Msg 210b, Laurel 214b): check shared Mail Service if active.
+            let who = String::from_utf8_lossy(&p.data);
+            let user = who.trim().split(['.', ':']).next().unwrap_or("").trim();
+            let mailbox = mail.and_then(|m| {
+                m.mailboxes().unwrap_or_default().into_iter().find(|mb| {
+                    let short = mb.split(':').next().unwrap_or("").trim();
+                    short.eq_ignore_ascii_case(user)
+                }).map(|mb| (m, mb))
+            });
+            match mailbox {
+                Some((m, mb)) if m.deliveries(&mb).unwrap_or_default().iter().any(|d| !d.known) => {
+                    net.send(0o211, p.id, p.src, h, 4, b"You've got mail!");
+                }
+                Some(_) => {
+                    net.send(0o212, p.id, p.src, h, 4, &[]);
+                }
+                None => {
+                    net.send(0o213, p.id, p.src, h, 4, b"No such mailbox.");
+                }
+            }
         }
         0o220 => {
             let name = String::from_utf8_lossy(&p.data).into_owned();
@@ -1028,6 +1208,17 @@ fn misc(net: &Arc<PupNet>, h: u8, p: &Pup, names: &[(String, u8, u32)], client_n
             }
         }
         0o244 => boot.eftp(net, h, p),
+        0o250 => {
+            // Pup User Authentication: two Mesa StringBodys (username, password).
+            let ok = mesa_string(&p.data, 0)
+                .and_then(|(user, next)| mesa_string(&p.data, next).map(|(pass, _)| (user, pass)))
+                .is_some_and(|(user, pass)| pup_authenticate(&user, &pass, accounts, directory));
+            if ok {
+                net.send(0o251, p.id, p.src, h, 4, &[]);
+            } else {
+                net.send(0o252, p.id, p.src, h, 4, b"Invalid username or password.");
+            }
+        }
         t => net.log(format!("misc: type {t:o} not answered")),
     }
 }
