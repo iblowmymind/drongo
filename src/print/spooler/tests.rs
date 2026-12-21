@@ -153,6 +153,18 @@ fn pages_to_print_choose_a_range_counted_from_one_and_clipped_to_the_master() {
     assert_eq!(selected((3, 2), 5), 2..2);
 }
 
+/// The printing thread takes a document as soon as it is queued: queued
+/// before its master was written, it was now and then given up with "No
+/// such file or directory".
+#[test]
+fn a_document_is_queued_only_once_its_master_is_in_the_spool() {
+    let s = spooler("master-first");
+    s.add_printer("P:D:O").unwrap();
+    std::fs::create_dir_all(s.dir("P:D:O").join("spool/1.ip")).unwrap();
+    assert!(s.submit("P:D:O", &square(), "Memo", "x", 1).is_err(), "a folder is in the master's place");
+    assert!(s.next().is_none() && s.documents("P:D:O", false).unwrap().is_empty());
+}
+
 #[test]
 fn a_high_priority_request_prints_before_older_normal_ones() {
     let s = spooler("priority");

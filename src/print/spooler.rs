@@ -374,6 +374,11 @@ pub fn paper_text(n: u16) -> &'static str {
     }
 }
 
+/// The file a queued document's master is in.
+fn spool_name(id: i64) -> String {
+    format!("{id}.ip")
+}
+
 /// "Forwarding status = …" for a failed Print call (Print Service 10.0,
 /// Formatting Print Service status messages).
 pub fn forwarding_text(f: &printing::Failure) -> &'static str {
@@ -562,7 +567,7 @@ impl Spooler {
     }
 
     fn spool_file(&self, d: &Document) -> PathBuf {
-        self.dir(&d.printer).join("spool").join(format!("{}.ip", d.id))
+        self.dir(&d.printer).join("spool").join(spool_name(d.id))
     }
 
     /// The PDF a printed document left.
@@ -761,9 +766,14 @@ impl Spooler {
             self.count(printer, Stat::QueueFailures);
             return Err(Error::Io(std::io::Error::other("the queue is full")));
         }
+        let spool = self.dir(printer).join("spool");
+        std::fs::create_dir_all(&spool)?;
+        // Queued once its master is there: the printing thread takes a
+        // document as soon as it sees it.
         let id = {
-            let c = self.db.lock();
-            c.execute(
+            let mut c = self.db.lock();
+            let t = c.transaction()?;
+            t.execute(
                 "INSERT INTO documents (printer, name, sender, submitted, status, copies, first_page, last_page, priority, recipient, release_key) VALUES (?1, ?2, ?3, ?4, ?10, ?5, ?6, ?7, ?8, ?9, ?11)",
                 params![
                     printer,
@@ -779,11 +789,11 @@ impl Spooler {
                     o.release_key.map_or(0xffff, i64::from)
                 ],
             )?;
-            c.last_insert_rowid()
+            let id = t.last_insert_rowid();
+            crate::fs::write_atomic(&spool.join(spool_name(id)), master)?;
+            t.commit()?;
+            id
         };
-        let d = self.document(id)?.ok_or_else(|| Error::Io(std::io::Error::other("lost")))?;
-        std::fs::create_dir_all(self.dir(printer).join("spool"))?;
-        crate::fs::write_atomic(&self.spool_file(&d), master)?;
         self.kick();
         Ok(id)
     }
