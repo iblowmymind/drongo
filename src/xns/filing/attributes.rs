@@ -31,6 +31,10 @@ pub const VERSION: u32 = 18;
 pub const ACCESS_LIST: u32 = 19;
 pub const DEFAULT_ACCESS_LIST: u32 = 20;
 pub const PATHNAME: u32 = 21;
+/// In Filing 2 and 3 only: the volume a file is on and the machine that has
+/// it.
+pub const VOLUME_ID: u32 = 22;
+pub const SYSTEM_ELEMENT: u32 = 29;
 pub const STORED_SIZE: u32 = 26;
 pub const SUBTREE_SIZE: u32 = 27;
 pub const SUBTREE_SIZE_LIMIT: u32 = 28;
@@ -501,7 +505,7 @@ impl Filter {
         }
         let attr = |r: &mut Reader| -> Result<Attribute, Malformed> {
             let a = Attribute { kind: r.long()?, value: r.words()? };
-            Ok(if version == 4 { from_v4(a) } else { a })
+            Ok(if version <= 4 { from_v4(a) } else { a })
         };
         Ok(match r.word()? {
             op @ 0..=5 => Filter::Relation { op, attr: attr(r)?, interpretation: Interpretation::from_word(r.word()?)? },
@@ -736,7 +740,8 @@ pub struct ScopeProblem {
 /// and 6: 3 is `ordering` and 4 is `depth`. Its ordering has five more
 /// words after Filing 5's four, the Mesa record's own, which Services
 /// 11.2 (NSFileCourierUtilityBImpl8) sends and SDS p10.v4 takes and
-/// ignores.
+/// ignores. Filing 2 and 3 have 3 for `ordering`, those four words, and no
+/// depth (NSFileCourierUtilityBImpl5 21).
 pub fn read_scope(r: &mut Reader) -> Result<Result<Scope, ScopeProblem>, Malformed> {
     read_scope_for(5, r)
 }
@@ -754,7 +759,7 @@ pub fn read_scope_for(version: u16, r: &mut Reader) -> Result<Result<Scope, Scop
     };
     for _ in 0..n {
         let tag = r.word()?;
-        match (version == 4, tag) {
+        match (version <= 4, tag) {
             (_, 0) => s.count = r.word()?,
             (_, 1) => {
                 s.backward = match r.word()? {
@@ -764,11 +769,13 @@ pub fn read_scope_for(version: u16, r: &mut Reader) -> Result<Result<Scope, Scop
                 }
             }
             (_, 2) => s.filter = Filter::read_for(version, r)?,
+            (true, 4) if version < 4 => return Err(Malformed),
             (false, 3) | (true, 4) => s.depth = r.word()?,
             (false, 4) => s.ordering = Some(read_order(r)?),
             (true, 3) => {
                 s.ordering = Some(read_order(r)?);
-                for _ in 0..V4_ORDERING_RECORD {
+                let record = if version == 4 { V4_ORDERING_RECORD } else { 0 };
+                for _ in 0..record {
                     r.word()?;
                 }
             }

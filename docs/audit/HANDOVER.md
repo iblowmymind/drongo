@@ -29,7 +29,7 @@ done, missing or open) and the other notes in `docs/audit/`.
   Courier version reject, Error Protocol ending SPP/PEX, Pilot coverage; plus a last WIP commit of
   unfinished edits). Rebase each on main, rerun clippy and tests, then merge.
 - Next: the ~50 open Services 11.2 modules those branches don't close; then build what is only
-  "read" (GAPS.md section 3: Filing 2 and 3, Mail Service mailbox texts, Run Service "Normal startup?",
+  "read" (GAPS.md section 3: Mail Service mailbox texts, Run Service "Normal startup?",
   CHS-context CIU/3270/RS232C commands, program 142/49/50/35). The sweep brief used for workers
   is kept in /mnt/project-files/audit-handoff/sweep-brief.md.
 

@@ -224,7 +224,7 @@ fn courier_calls_from_a_client_are_refused_or_answered_never_a_panic() {
         }
         let procedure = (random.next() % 26) as u16;
         let version = (random.next() % 8) as u16;
-        finish(fs.call(4 + version % 3, procedure, &args), &mut random);
+        finish(fs.call(2 + version % 5, procedure, &args), &mut random);
         let _ = crate::xns::clearinghouse::call(&ch, 2 + version % 2, procedure, &args);
         let _ = crate::xns::clearinghouse::call_acl(&ch, 2 + version % 2, procedure, &args);
         let _ = crate::xns::authentication::call(&ch, 1 + version % 2, procedure, &args);

@@ -1,5 +1,6 @@
 //! The file service through its Courier calls, on a folder of the host.
 
+mod before_four;
 mod drawers;
 use crate::xns::courier::{give_bulk, MAX_BULK};
 
@@ -163,7 +164,7 @@ fn logon_takes_each_versions_credentials_and_refuses_a_wrong_password() {
         assert_eq!((error, args[..2].to_vec()), (7, vec![0, 0]), "AuthenticationError credentialsInvalid, version {v}");
         assert_eq!(args.len(), if v >= 6 { 4 } else { 2 }, "version 6 adds the secondary type");
     }
-    assert_eq!(s.call(3, 0, &[]), Outcome::Reject(Reject::NoSuchVersion { low: 4, high: 6 }));
+    assert_eq!(s.call(1, 0, &[]), Outcome::Reject(Reject::NoSuchVersion { low: 2, high: 6 }));
     // A call on a session nobody opened.
     let mut w = Writer::default();
     w.long(0x1234).word(0);
@@ -2042,6 +2043,18 @@ fn a_file_made_with_a_pathname_goes_where_it_says_and_the_missing_directories_ar
     assert_eq!(aborted(create(&[path(b"Reports/X"), attr(NAME, string_value(b"Y"))])), (0, vec![0, 2, 0, 0, 0, PATHNAME as u8]));
     // No pathname at all: AttributeValueError [illegal, pathname].
     assert_eq!(aborted(create(&[path(b"")])), (1, vec![0, 0, 0, 0, 0, PATHNAME as u8]));
+}
+
+#[test]
+fn a_filing_six_logon_may_carry_encrypted_secondary_credentials_in_blocks_of_four_words() {
+    let (s, _dir) = service("secondary");
+    let mut w = Writer::default();
+    Name::new("Dunnock", "Dunnock", "Xerox").write(&mut w);
+    w.word(0).words(&name_value("John Smith")).word(2).word(2);
+    for block in 0..2 {
+        w.long(block).long(9);
+    }
+    returned(s.call(6, 0, &w.words(&[hash("secret")]).done()));
 }
 
 #[test]

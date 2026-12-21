@@ -26,7 +26,7 @@ impl Version {
     /// The version a call of Filing `filing` serializes in (SDS p10.v4
     /// FS_Serialize writes 2, p10.v5 writes 3).
     pub fn for_filing(filing: u16) -> Version {
-        if filing == 4 { Version::Two } else { Version::Three }
+        if filing <= 4 { Version::Two } else { Version::Three }
     }
 
     pub fn number(self) -> u32 {

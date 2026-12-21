@@ -29,7 +29,12 @@ use pathname::Step;
 use tree::{Child, FileId, Meta, Node, Tree, User, NULL_ID};
 
 pub const PROGRAM: u32 = 10;
-pub const VERSIONS: (u16, u16) = (4, 6);
+/// Versions 2 and 3 are the ones before Services 8, which SDS dropped and
+/// Services 11.2 still answers (NSFileCourierServerImpl5): Filing 4's forms
+/// but for a Logon that names no service, SetService and Open to choose a
+/// volume afterwards, a scope without depth, and control and scope errors
+/// of one word.
+pub const VERSIONS: (u16, u16) = (2, 6);
 /// FilingSubset: Filing 6 under a program and a version of its own.
 pub const SUBSET_PROGRAM: u32 = 1500;
 pub const SUBSET_VERSIONS: (u16, u16) = (1, 1);
@@ -109,6 +114,8 @@ pub enum Fail {
     Range(Problem),
     Service(ServiceProblem),
     Session,
+    /// SessionError [serviceAlreadySet] (Filing 2 and 3).
+    ServiceAlreadySet,
     Space(SpaceProblem),
     Transfer(TransferProblem),
     Undefined(u16),
@@ -133,6 +140,8 @@ pub enum AccessProblem {
     FileInUse = 4,
     FileNotFound = 5,
     FileOpen = 6,
+    /// Filing 2 and 3: an Open that names a volume there is none of.
+    VolumeNotFound = 8,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -154,7 +163,7 @@ pub enum ServiceProblem {
     CannotAuthenticate = 0,
     ServiceFull = 1,
     ServiceUnavailable = 2,
-    /// Filing 5 and 6 only.
+    /// SetService's, for a volume there is none of.
     ServiceUnknown = 4,
 }
 
@@ -184,20 +193,38 @@ impl Fail {
                 w.word(p as u16).long(t);
                 1
             }
+            // Filing 2 and 3 pack the problem and the type in a word, the
+            // type its last two bits, or three for a scope's.
             Fail::ControlType(p, t) => {
-                w.word(p as u16).word(t);
+                if version < 4 {
+                    w.word((p as u16) << 2 | t);
+                } else {
+                    w.word(p as u16).word(t);
+                }
                 2
             }
             Fail::ControlValue(p, t) => {
-                w.word(p as u16).word(t);
+                if version < 4 {
+                    w.word((p as u16) << 2 | t);
+                } else {
+                    w.word(p as u16).word(t);
+                }
                 3
             }
             Fail::ScopeType(p, t) => {
-                w.word(p).word(t);
+                if version < 4 {
+                    w.word(p << 3 | t);
+                } else {
+                    w.word(p).word(t);
+                }
                 4
             }
             Fail::ScopeValue(p, t) => {
-                w.word(p).word(t);
+                if version < 4 {
+                    w.word(p << 3 | t);
+                } else {
+                    w.word(p).word(t);
+                }
                 5
             }
             Fail::Access(p) => {
@@ -205,6 +232,13 @@ impl Fail {
                 6
             }
             Fail::Authentication(p) => {
+                use authentication::Problem::{CredentialsInvalid, VerifierExpired, VerifierInvalid, VerifierReused};
+                // Filing 2 and 3 know two problems.
+                let p = match p {
+                    VerifierInvalid | VerifierExpired | VerifierReused if version < 4 => VerifierInvalid,
+                    _ if version < 4 => CredentialsInvalid,
+                    p => p,
+                };
                 w.word(p as u16);
                 // Version 6 adds the secondary credentials type wanted.
                 if version >= 6 {
@@ -226,6 +260,10 @@ impl Fail {
             }
             Fail::Session => {
                 w.word(0);
+                12
+            }
+            Fail::ServiceAlreadySet => {
+                w.word(1);
                 12
             }
             Fail::Space(p) => {
@@ -286,6 +324,9 @@ struct Session {
     user: User,
     /// The volume logged on to.
     volume: u16,
+    /// Whether its volume can be chosen no more (Filing 2 and 3): one was,
+    /// or a call was made on the one it had.
+    settled: bool,
     /// When it was last called.
     last: std::time::Instant,
 }
@@ -391,7 +432,7 @@ fn read_named_controls(version: u16, r: &mut Reader, mut c: Controls) -> Result<
                 }
             }
             1 => c.timeout = r.word()?,
-            2 if version == 4 => match v4_access_to_rights(r.word()?) {
+            2 if version <= 4 => match v4_access_to_rights(r.word()?) {
                 Some(bits) => c.access = bits,
                 None => {
                     fail.get_or_insert(Fail::ControlValue(Problem::Illegal, 2));
@@ -1272,6 +1313,70 @@ impl Service {
         kinds.into_iter().filter_map(|k| Some(Attribute { kind: k, value: self.attribute(n, k, child)? })).collect()
     }
 
+    /// [`Service::attributes`] as a call of `version` is told them. Before
+    /// Filing 4, 22 and 29 are the session's volume and this server's
+    /// address (Services 11.2 NSFileCourierUtilityAImpl5 34, 36).
+    fn told(&self, version: u16, session: u32, n: &Node, types: &[u32], child: Option<&Child>) -> Vec<Attribute> {
+        let mut attrs = self.attributes(n, types, child);
+        if version > 4 {
+            return attrs;
+        }
+        if version < 4 {
+            attrs.retain(|a| types != [ALL] || !matches!(a.kind, VOLUME_ID | SYSTEM_ELEMENT));
+            if types == [ALL] {
+                attrs.extend([VOLUME_ID, SYSTEM_ELEMENT].map(|kind| Attribute { kind, value: Vec::new() }));
+            }
+            for a in &mut attrs {
+                match a.kind {
+                    VOLUME_ID => {
+                        let volume = self.activity.state.lock().unwrap().sessions.get(&session).map_or(0, |s| s.volume);
+                        a.value = self.tree().file_id(&Node::Root(volume)).to_vec();
+                    }
+                    SYSTEM_ELEMENT => a.value = words(&self.dir.address.bytes()),
+                    _ => {}
+                }
+            }
+        }
+        attrs.into_iter().map(to_v4).collect()
+    }
+
+    fn settled(&self, session: u32) -> bool {
+        self.activity.state.lock().unwrap().sessions.get(&session).is_some_and(|s| s.settled)
+    }
+
+    fn settle(&self, session: u32) {
+        if let Some(s) = self.activity.state.lock().unwrap().sessions.get_mut(&session) {
+            s.settled = true;
+        }
+    }
+
+    fn set_volume(&self, session: u32, volume: u16) {
+        if let Some(s) = self.activity.state.lock().unwrap().sessions.get_mut(&session) {
+            s.volume = volume;
+            s.settled = true;
+        }
+    }
+
+    /// The attributes of a Filing 2 or 3 Open. A volumeID and a name, and
+    /// nothing more, open the volume of that name: the session's from then
+    /// on, unless it has one already (Services 11.2
+    /// NSFileCourierServerImpl5, Open).
+    fn open_volume(&self, session: u32, mut attrs: Vec<Attribute>) -> Result<Vec<Attribute>> {
+        let volume = attrs.iter().any(|a| a.kind == VOLUME_ID && a.value.iter().any(|&w| w != 0));
+        let name = attrs.iter().find(|a| a.kind == NAME);
+        if let (2, true, Some(name)) = (attrs.len(), volume, name) {
+            if !self.settled(session) {
+                let name = read_string(&name.value).map_err(|_| Fail::AttributeValue(Problem::Illegal, NAME))?;
+                let name = Name::parse(&String::from_utf8_lossy(&name), &self.dir.server);
+                let volume = self.tree().volume_named(&name.object).ok_or(Fail::Access(AccessProblem::VolumeNotFound))?;
+                self.set_volume(session, volume);
+            }
+            attrs.clear();
+        }
+        attrs.retain(|a| !matches!(a.kind, VOLUME_ID | SYSTEM_ELEMENT));
+        Ok(attrs)
+    }
+
     /// Those of `kinds` the file has a value for.
     fn present(&self, n: &Node, kinds: &[u32]) -> Vec<Attribute> {
         kinds.iter().filter_map(|&k| Some(Attribute { kind: k, value: self.attribute(n, k, None)? })).collect()
@@ -1932,6 +2037,10 @@ impl Service {
                 match self.session(r)? {
                     Ok(s) => {
                         self.activity.called(s, procedure);
+                        // SetService and Open look for themselves.
+                        if version < 4 && !matches!(procedure, 2 | 21) {
+                            self.settle(s);
+                        }
                         s
                     }
                     Err(f) => return Ok(Err(f)),
@@ -1948,9 +2057,11 @@ impl Service {
         }
         let empty = || Writer::default().done();
         Ok(Ok(match procedure {
-            // Logon [service, credentials, verifier] -> session.
+            // Logon [service, credentials, verifier] -> session; without the
+            // service before Filing 4, whose session is on the first volume
+            // until SetService or Open says another.
             0 => {
-                let service = Name::read(r)?;
+                let service = if version < 4 { Name::default() } else { Name::read(r)? };
                 let (kind, value) = (r.word()?, r.words()?);
                 if version >= 6 {
                     // Secondary credentials: none, simple items, or encrypted.
@@ -1963,8 +2074,12 @@ impl Service {
                                 r.words()?;
                             }
                         }
+                        // Encrypted ones are a sequence of blocks of four words.
                         2 => {
-                            r.words()?;
+                            for _ in 0..r.word()? {
+                                r.long()?;
+                                r.long()?;
+                            }
                         }
                         _ => return Err(Malformed),
                     }
@@ -2017,7 +2132,7 @@ impl Service {
                 let token = st.fresh();
                 let shown = format!("{}:{}:{}", user[2], user[1], user[0]);
                 let volume_name = self.tree().volumes.get(usize::from(volume)).cloned().unwrap_or_default();
-                st.sessions.insert(token, Session { user, volume, last: std::time::Instant::now() });
+                st.sessions.insert(token, Session { user, volume, settled: version >= 4, last: std::time::Instant::now() });
                 self.activity.opened(token, shown, volume_name);
                 let mut w = Writer::default();
                 w.long(token).words(&reply);
@@ -2034,10 +2149,11 @@ impl Service {
             }
             // Open [attributes, directory, controls, session] -> file.
             2 => {
-                let attrs = attrs_in(version, read_sequence(r)?);
+                let attrs = read_sequence(r)?;
                 let dir = read_handle(r)?;
                 let controls = read_controls(version, r)?;
                 let s = session!();
+                let attrs = attrs_in(version, if version < 4 { try_!(self.open_volume(s, attrs)) } else { attrs });
                 let controls = try_!(controls);
                 let base = try_!(self.handle(dir, s, true));
                 let n = try_!(self.identify(dir, &base, &attrs));
@@ -2057,7 +2173,7 @@ impl Service {
             // Create [directory, attributes, controls, session] -> file.
             4 => {
                 let dir = read_handle(r)?;
-                let attrs = attrs_in(version, read_sequence(r)?);
+                let attrs = sized(version, procedure, attrs_in(version, read_sequence(r)?));
                 let controls = read_controls(version, r)?;
                 let s = session!();
                 try_!(forbidden::check(forbidden::CREATE, &attrs));
@@ -2121,7 +2237,7 @@ impl Service {
                     match t {
                         0 => w.word(0).word(c.lock),
                         1 => w.word(1).word(c.timeout),
-                        2 if version == 4 => {
+                        2 if version <= 4 => {
                             let mask = ACCESS_TYPES.iter().copied().filter(|&b| self.effective(h, &node, s, b).is_ok()).fold(0u8, |a, b| a | b);
                             w.word(2).word(rights_to_v4_access(mask))
                         }
@@ -2180,7 +2296,7 @@ impl Service {
                 }
                 try_!(self.implicit(&[Some(&n), self.tree().parent(&n).as_ref()], s, false));
                 let mut w = Writer::default();
-                write_sequence(&mut w, &attrs_out(version, self.attributes(&n, &types, None)));
+                write_sequence(&mut w, &self.told(version, s, &n, &types, None));
                 Done::Return(w.done())
             }
             // ChangeAttributes [file, attributes, session].
@@ -2244,7 +2360,7 @@ impl Service {
             // Deserialize [directory, attributes, controls, serializedFile, session] -> file.
             12 | 16 => {
                 let dir = read_handle(r)?;
-                let attrs = attrs_in(version, read_sequence(r)?);
+                let attrs = sized(version, procedure, attrs_in(version, read_sequence(r)?));
                 let controls = read_controls(version, r)?;
                 let source = r.bulk()?;
                 let s = session!();
@@ -2327,7 +2443,7 @@ impl Service {
             // FS_Replace); an aborted transfer keeps the old content.
             14 => {
                 let h = read_handle(r)?;
-                let attrs = attrs_in(version, read_sequence(r)?);
+                let attrs = sized(version, procedure, attrs_in(version, read_sequence(r)?));
                 let source = r.bulk()?;
                 let s = session!();
                 try_!(forbidden::check(forbidden::REPLACE, &attrs));
@@ -2411,7 +2527,7 @@ impl Service {
                 // last segment (SDS send_attributes, put_last_attribute_sequence).
                 for (n, c) in &hits {
                     w.word(0).word(1);
-                    write_sequence(&mut w, &attrs_out(version, self.attributes(n, &types, Some(c))));
+                    write_sequence(&mut w, &self.told(version, s, n, &types, Some(c)));
                 }
                 w.word(1).word(0);
                 Done::Bulk(w.done(), empty())
@@ -2434,22 +2550,24 @@ impl Service {
                 try_!(self.unify(&d, s));
                 Done::Return(empty())
             }
-            // SetService [service, session] (version 4).
-            21 if version == 4 => {
+            // SetService [service, session], up to version 4: once, before any
+            // other call (Services 11.2; neither it nor SDS has it in
+            // version 4, where Drongo takes it at any time).
+            21 if version <= 4 => {
                 let service = Name::read(r)?;
                 let s = session!();
-                let Some(volume) = self.tree().volume_named(&service.object) else {
-                    return Ok(Err(Fail::Service(ServiceProblem::ServiceUnavailable)));
-                };
-                if let Some(sess) = self.activity.state.lock().unwrap().sessions.get_mut(&s) {
-                    sess.volume = volume;
+                if version < 4 && self.settled(s) {
+                    return Ok(Err(Fail::ServiceAlreadySet));
                 }
+                let unknown = if version < 4 { ServiceProblem::ServiceUnknown } else { ServiceProblem::ServiceUnavailable };
+                let volume = try_!(self.tree().volume_named(&service.object).ok_or(Fail::Service(unknown)));
+                self.set_volume(s, volume);
                 Done::Return(empty())
             }
             // RetrieveBytes [file, range, sink, session]: in Filing 4 too
             // (SDS p10.v4 serves 22 and 23), whose end of file is
             // 0x1FFFFFFF where Filing 5's is 0xFFFFFFFF.
-            22 => {
+            22 if version >= 4 => {
                 let h = read_handle(r)?;
                 let (first, count) = (r.long()?, r.long()?);
                 let sink = r.bulk()?;
@@ -2481,7 +2599,7 @@ impl Service {
                 Done::File(part)
             }
             // ReplaceBytes [file, range, source, session].
-            23 => {
+            23 if version >= 4 => {
                 let h = read_handle(r)?;
                 let (first, _count) = (r.long()?, r.long()?);
                 let source = r.bulk()?;
@@ -2545,14 +2663,26 @@ fn end_of_file(version: u16) -> u32 {
 }
 
 /// Attributes as a call of `version` gives them, in the service's (Filing
-/// 5's) form.
+/// 5's) form. Filing 2 and 3's volumeID and systemElement say nothing of a
+/// file (`Service::open_volume` looks at them first).
 fn attrs_in(version: u16, attrs: Vec<Attribute>) -> Vec<Attribute> {
-    if version == 4 { attrs.into_iter().map(from_v4).collect() } else { attrs }
+    if version <= 4 { attrs.into_iter().filter(|a| version == 4 || !matches!(a.kind, VOLUME_ID | SYSTEM_ELEMENT)).map(from_v4).collect() } else { attrs }
 }
 
-/// Attributes in the form a client of `version` takes.
-fn attrs_out(version: u16, attrs: Vec<Attribute>) -> Vec<Attribute> {
-    if version == 4 { attrs.into_iter().map(to_v4).collect() } else { attrs }
+/// Those a new file or content comes with: up to Filing 4 a client gives
+/// the size in storedSize, in pages, which counts as dataSize where that is
+/// not given too (Services 11.2 AttributeConvertImpl 8, for Create, and in
+/// Filing 4 Store and Replace). SDS refuses storedSize there.
+fn sized(version: u16, procedure: u16, mut attrs: Vec<Attribute>) -> Vec<Attribute> {
+    if matches!((version, procedure), (2..=4, 4) | (4, 12 | 14)) {
+        if attrs.iter().any(|a| a.kind == DATA_SIZE) {
+            attrs.retain(|a| a.kind != STORED_SIZE);
+        }
+        for a in attrs.iter_mut().filter(|a| a.kind == STORED_SIZE) {
+            a.kind = DATA_SIZE;
+        }
+    }
+    attrs
 }
 
 /// What a client's attributes come with: new content (Create, Store,

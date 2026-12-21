@@ -409,112 +409,112 @@ NSFileCourierServerImpl.1	ServicesBaseConfig	differs	CheckSessionAndVerifier: th
 NSFileCourierServerImpl.11	ServicesBaseConfig	match	GetCredentials, SessionError [sessionInvalid] for a session unknown or gone: Service::session, Fail::Session (12, problem 0)
 NSFileCourierServerImpl.0	ServicesBaseConfig	differs	start: versions 5 and 6 on .5 through .3, FilingSubset (1500) version 1, statistics off until On; Drongo serves 4-6 in one Service::call and always counts
 NSFileCourierServerImpl.6	ServicesBaseConfig	match	statistics cleared and the default authenticating procedure set at start: Statistics::default in Activity::default
-NSFileCourierUtilityAImpl.4	ServicesBaseConfig	todo	module read: Filing argument/result descriptions and error raising for the server and client; Drongo's marshalling is checked against SDS (xns/filing tests)
-NSFileCourierUtilityAImpl.41	ServicesBaseConfig	todo	module read: Filing argument/result descriptions and error raising for the server and client; Drongo's marshalling is checked against SDS (xns/filing tests)
-NSFileCourierUtilityAImpl.10	ServicesBaseConfig	todo	module read: Filing argument/result descriptions and error raising for the server and client; Drongo's marshalling is checked against SDS (xns/filing tests)
-NSFileCourierUtilityAImpl.6	ServicesBaseConfig	todo	module read: Filing argument/result descriptions and error raising for the server and client; Drongo's marshalling is checked against SDS (xns/filing tests)
-NSFileCourierUtilityAImpl.14	ServicesBaseConfig	todo	module read: Filing argument/result descriptions and error raising for the server and client; Drongo's marshalling is checked against SDS (xns/filing tests)
-NSFileCourierUtilityAImpl.15	ServicesBaseConfig	todo	module read: Filing argument/result descriptions and error raising for the server and client; Drongo's marshalling is checked against SDS (xns/filing tests)
-NSFileCourierUtilityAImpl.22	ServicesBaseConfig	todo	module read: Filing argument/result descriptions and error raising for the server and client; Drongo's marshalling is checked against SDS (xns/filing tests)
-NSFileCourierUtilityAImpl.39	ServicesBaseConfig	todo	module read: Filing argument/result descriptions and error raising for the server and client; Drongo's marshalling is checked against SDS (xns/filing tests)
-NSFileCourierUtilityAImpl.1	ServicesBaseConfig	todo	module read: Filing argument/result descriptions and error raising for the server and client; Drongo's marshalling is checked against SDS (xns/filing tests)
-NSFileCourierUtilityAImpl.8	ServicesBaseConfig	todo	module read: Filing argument/result descriptions and error raising for the server and client; Drongo's marshalling is checked against SDS (xns/filing tests)
-NSFileCourierUtilityAImpl.25	ServicesBaseConfig	todo	module read: Filing argument/result descriptions and error raising for the server and client; Drongo's marshalling is checked against SDS (xns/filing tests)
-NSFileCourierUtilityAImpl.38	ServicesBaseConfig	todo	module read: Filing argument/result descriptions and error raising for the server and client; Drongo's marshalling is checked against SDS (xns/filing tests)
-NSFileCourierUtilityAImpl.43	ServicesBaseConfig	todo	module read: Filing argument/result descriptions and error raising for the server and client; Drongo's marshalling is checked against SDS (xns/filing tests)
-NSFileCourierUtilityAImpl.2	ServicesBaseConfig	todo	module read: Filing argument/result descriptions and error raising for the server and client; Drongo's marshalling is checked against SDS (xns/filing tests)
-NSFileCourierUtilityAImpl.7	ServicesBaseConfig	todo	module read: Filing argument/result descriptions and error raising for the server and client; Drongo's marshalling is checked against SDS (xns/filing tests)
-NSFileCourierUtilityAImpl.12	ServicesBaseConfig	todo	module read: Filing argument/result descriptions and error raising for the server and client; Drongo's marshalling is checked against SDS (xns/filing tests)
-NSFileCourierUtilityAImpl.9	ServicesBaseConfig	todo	module read: Filing argument/result descriptions and error raising for the server and client; Drongo's marshalling is checked against SDS (xns/filing tests)
-NSFileCourierUtilityAImpl.16	ServicesBaseConfig	todo	module read: Filing argument/result descriptions and error raising for the server and client; Drongo's marshalling is checked against SDS (xns/filing tests)
-NSFileCourierUtilityAImpl.11	ServicesBaseConfig	todo	module read: Filing argument/result descriptions and error raising for the server and client; Drongo's marshalling is checked against SDS (xns/filing tests)
-NSFileCourierUtilityAImpl.3	ServicesBaseConfig	todo	module read: Filing argument/result descriptions and error raising for the server and client; Drongo's marshalling is checked against SDS (xns/filing tests)
-NSFileCourierUtilityAImpl.23	ServicesBaseConfig	todo	module read: Filing argument/result descriptions and error raising for the server and client; Drongo's marshalling is checked against SDS (xns/filing tests)
-NSFileCourierUtilityAImpl.17	ServicesBaseConfig	todo	module read: Filing argument/result descriptions and error raising for the server and client; Drongo's marshalling is checked against SDS (xns/filing tests)
-NSFileCourierUtilityAImpl.30	ServicesBaseConfig	todo	module read: Filing argument/result descriptions and error raising for the server and client; Drongo's marshalling is checked against SDS (xns/filing tests)
-NSFileCourierUtilityAImpl.32	ServicesBaseConfig	todo	module read: Filing argument/result descriptions and error raising for the server and client; Drongo's marshalling is checked against SDS (xns/filing tests)
-NSFileCourierUtilityAImpl.28	ServicesBaseConfig	todo	module read: Filing argument/result descriptions and error raising for the server and client; Drongo's marshalling is checked against SDS (xns/filing tests)
-NSFileCourierUtilityAImpl.40	ServicesBaseConfig	todo	module read: Filing argument/result descriptions and error raising for the server and client; Drongo's marshalling is checked against SDS (xns/filing tests)
-NSFileCourierUtilityAImpl.19	ServicesBaseConfig	todo	module read: Filing argument/result descriptions and error raising for the server and client; Drongo's marshalling is checked against SDS (xns/filing tests)
-NSFileCourierUtilityAImpl.37	ServicesBaseConfig	todo	module read: Filing argument/result descriptions and error raising for the server and client; Drongo's marshalling is checked against SDS (xns/filing tests)
-NSFileCourierUtilityAImpl.26	ServicesBaseConfig	todo	module read: Filing argument/result descriptions and error raising for the server and client; Drongo's marshalling is checked against SDS (xns/filing tests)
-NSFileCourierUtilityAImpl.13	ServicesBaseConfig	todo	module read: Filing argument/result descriptions and error raising for the server and client; Drongo's marshalling is checked against SDS (xns/filing tests)
-NSFileCourierUtilityAImpl.21	ServicesBaseConfig	todo	module read: Filing argument/result descriptions and error raising for the server and client; Drongo's marshalling is checked against SDS (xns/filing tests)
-NSFileCourierUtilityAImpl.29	ServicesBaseConfig	todo	module read: Filing argument/result descriptions and error raising for the server and client; Drongo's marshalling is checked against SDS (xns/filing tests)
-NSFileCourierUtilityAImpl.5	ServicesBaseConfig	todo	module read: Filing argument/result descriptions and error raising for the server and client; Drongo's marshalling is checked against SDS (xns/filing tests)
-NSFileCourierUtilityAImpl.33	ServicesBaseConfig	todo	module read: Filing argument/result descriptions and error raising for the server and client; Drongo's marshalling is checked against SDS (xns/filing tests)
-NSFileCourierUtilityAImpl.44	ServicesBaseConfig	todo	module read: Filing argument/result descriptions and error raising for the server and client; Drongo's marshalling is checked against SDS (xns/filing tests)
-NSFileCourierUtilityAImpl.35	ServicesBaseConfig	todo	module read: Filing argument/result descriptions and error raising for the server and client; Drongo's marshalling is checked against SDS (xns/filing tests)
-NSFileCourierUtilityAImpl.31	ServicesBaseConfig	todo	module read: Filing argument/result descriptions and error raising for the server and client; Drongo's marshalling is checked against SDS (xns/filing tests)
-NSFileCourierUtilityAImpl.18	ServicesBaseConfig	todo	module read: Filing argument/result descriptions and error raising for the server and client; Drongo's marshalling is checked against SDS (xns/filing tests)
-NSFileCourierUtilityAImpl.20	ServicesBaseConfig	todo	module read: Filing argument/result descriptions and error raising for the server and client; Drongo's marshalling is checked against SDS (xns/filing tests)
-NSFileCourierUtilityAImpl.24	ServicesBaseConfig	todo	module read: Filing argument/result descriptions and error raising for the server and client; Drongo's marshalling is checked against SDS (xns/filing tests)
-NSFileCourierUtilityAImpl.27	ServicesBaseConfig	todo	module read: Filing argument/result descriptions and error raising for the server and client; Drongo's marshalling is checked against SDS (xns/filing tests)
-NSFileCourierUtilityAImpl.36	ServicesBaseConfig	todo	module read: Filing argument/result descriptions and error raising for the server and client; Drongo's marshalling is checked against SDS (xns/filing tests)
-NSFileCourierUtilityAImpl.42	ServicesBaseConfig	todo	module read: Filing argument/result descriptions and error raising for the server and client; Drongo's marshalling is checked against SDS (xns/filing tests)
-NSFileCourierUtilityAImpl.34	ServicesBaseConfig	todo	module read: Filing argument/result descriptions and error raising for the server and client; Drongo's marshalling is checked against SDS (xns/filing tests)
-NSFileCourierUtilityAImpl.0	ServicesBaseConfig	todo	module read: Filing argument/result descriptions and error raising for the server and client; Drongo's marshalling is checked against SDS (xns/filing tests)
-NSFileCourierUtilityBImpl.44	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.45	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.1	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.46	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.51	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.55	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.43	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.53	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.47	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.25	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.12	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.57	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.60	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.58	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.11	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.3	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.2	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.17	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.18	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.8	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.33	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.14	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.4	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.6	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.5	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.19	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.48	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.50	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.22	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.23	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.24	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.34	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.27	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.40	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.41	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.42	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.39	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.10	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.16	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.52	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.13	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.37	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.56	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.59	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.7	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.54	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.31	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.30	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.15	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.26	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.20	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.21	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.29	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.32	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.35	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.9	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.28	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.36	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.38	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.0	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
-NSFileCourierUtilityBImpl.49	ServicesBaseConfig	todo	module read: Filing attribute and bulk data helpers for the server and client
+NSFileCourierUtilityAImpl.4	ServicesBaseConfig	differs	one attribute read or written: type, length, then the value by its form, as Service::apply and Service::attribute with the value helpers of attributes.rs; service (22) is AttributeTypeError [illegal] here, and in Drongo an attribute it does not interpret, kept with the file
+NSFileCourierUtilityAImpl.41	ServicesBaseConfig	match	an entry of an access list, name then rights, where a default list has one more mark kept in memory only: attributes::read_access_list
+NSFileCourierUtilityAImpl.10	ServicesBaseConfig	differs	a scope's or selection's stream form with its catch phrases: a short stream ends the call as an invalid argument, as Reader's Malformed does; an access list with a bad right is AttributeValueError [unreasonable, null name] here, and is taken in Drongo
+NSFileCourierUtilityAImpl.6	ServicesBaseConfig	match	writes a long cardinal, high word first: Writer::long
+NSFileCourierUtilityAImpl.14	ServicesBaseConfig	glue	the words three name parts take, to give the length before the value; Writer::words counts what was written
+NSFileCourierUtilityAImpl.15	ServicesBaseConfig	match	an access list in a buffer so its length can go first: attributes::access_list_value, whose words are written with their count
+NSFileCourierUtilityAImpl.22	ServicesBaseConfig	match	writes an attribute sequence: attributes::write_sequence
+NSFileCourierUtilityAImpl.39	ServicesBaseConfig	match	an attribute sequence's length and members: attributes::write_sequence and read_sequence
+NSFileCourierUtilityAImpl.1	ServicesBaseConfig	match	a set of rights to words, a full set as the single 177777B, else each right in order: attributes::access_list_value
+NSFileCourierUtilityAImpl.8	ServicesBaseConfig	glue	frees a list of rights
+NSFileCourierUtilityAImpl.25	ServicesBaseConfig	differs	the attributes to send: exactly those asked for, one the file has none of with no value, and for "all" none that only a directory has: Service::attributes. Here "all" also leaves numberOfChildren out for a file, which Drongo gives as 0 with SDS; service asked for is AttributeTypeError [disallowed] here, no value in Drongo
+NSFileCourierUtilityAImpl.38	ServicesBaseConfig	match	one attribute put in the list to send, a directory's from a file or a parent's from a temporary file with no value: Service::attribute's None becomes an empty value in Service::attributes
+NSFileCourierUtilityAImpl.43	ServicesBaseConfig	differs	one extended attribute found among the file's; a file without it is a programming error here, since the caller filled it in; Service::attributes gives it with no value
+NSFileCourierUtilityAImpl.2	ServicesBaseConfig	match	reads a long cardinal, high word first: Reader::long
+NSFileCourierUtilityAImpl.7	ServicesBaseConfig	glue	frees what one attribute holds
+NSFileCourierUtilityAImpl.12	ServicesBaseConfig	differs	an attribute with a length of 0 gets its default (no children named uniquely, 0 children, default ordering, null parent, no position); Drongo answers AttributeValueError [disallowed] as SDS CheckAttribute, "No value attribute"
+NSFileCourierUtilityAImpl.9	ServicesBaseConfig	differs	reads a list of rights: a right given twice, or fullAccess beside others, is AttributeValueError [illegal] here; attributes::read_access_list joins them, as SDS UpdateAccessFromEntry
+NSFileCourierUtilityAImpl.16	ServicesBaseConfig	match	an attribute sequence as a call's argument, any number of them: attributes::read_sequence
+NSFileCourierUtilityAImpl.11	ServicesBaseConfig	match	a client reads one attribute sequence from a listing: client::filing::Filing::list with read_sequence
+NSFileCourierUtilityAImpl.3	ServicesBaseConfig	glue	frees an attribute list
+NSFileCourierUtilityAImpl.23	ServicesBaseConfig	match	ends a client's Courier connection: Courier::close, called by Filing::logoff
+NSFileCourierUtilityAImpl.17	ServicesBaseConfig	match	makes the Courier connection for a client: client::Courier::open
+NSFileCourierUtilityAImpl.30	ServicesBaseConfig	differs	the controls a client gives, leaving out no lock, the default timeout and full access; Drongo's client always gives none, which is the same
+NSFileCourierUtilityAImpl.32	ServicesBaseConfig	glue	frees a list of controls and the rights in it
+NSFileCourierUtilityAImpl.28	ServicesBaseConfig	differs	attributes put in a record: one given twice is AttributeValueError [duplicated] here; Service::apply takes the last
+NSFileCourierUtilityAImpl.40	ServicesBaseConfig	differs	refuses an extended attribute given twice, AttributeValueError [duplicated, its type]; Service::apply takes the last
+NSFileCourierUtilityAImpl.19	ServicesBaseConfig	match	the attribute types a client asks for, a single 37777777777B for all: Filing::attributes and Filing::list write the types they are given
+NSFileCourierUtilityAImpl.37	ServicesBaseConfig	glue	frees a list of attribute types a client asked for
+NSFileCourierUtilityAImpl.26	ServicesBaseConfig	differs	controls: lock, timeout, access; one given twice is ControlValueError [duplicated] here, the last counts in read_named_controls, as in SDS interprete_controls
+NSFileCourierUtilityAImpl.13	ServicesBaseConfig	differs	a Filing 6 list of rights to a set, a right twice is AttributeValueError [illegal]; attributes::read_access_list joins them, as SDS UpdateAccessFromEntry
+NSFileCourierUtilityAImpl.21	ServicesBaseConfig	differs	the control types a client asks for; Drongo's client asks for no controls
+NSFileCourierUtilityAImpl.29	ServicesBaseConfig	glue	frees a list of control types
+NSFileCourierUtilityAImpl.5	ServicesBaseConfig	match	a segment header, two words, type and count: read by the client's list, written by procedure 18 as 0 1 and 1 0
+NSFileCourierUtilityAImpl.33	ServicesBaseConfig	differs	a client reads a listing's segments until the last: Filing::list; one that is neither next nor last is an error here, and counts as next there, up to MAX_SEGMENTS
+NSFileCourierUtilityAImpl.44	ServicesBaseConfig	differs	a client refuses more data after a listing's last segment; Filing::list leaves it unread
+NSFileCourierUtilityAImpl.35	ServicesBaseConfig	match	reads an ordering: key, ascending, interpretation: read_scope_for's read_order
+NSFileCourierUtilityAImpl.31	ServicesBaseConfig	match	reads a string, its length and padded bytes: attributes::read_string, bounded by the value given
+NSFileCourierUtilityAImpl.18	ServicesBaseConfig	match	writes an ordering: key, ascending, interpretation: Order::value
+NSFileCourierUtilityAImpl.20	ServicesBaseConfig	match	writes a string, its length and its bytes, the odd last one padded with 0: attributes::string_value
+NSFileCourierUtilityAImpl.24	ServicesBaseConfig	match	writes a segment header to the bulk stream: procedure 18's 0 1 before each file and 1 0 at the end
+NSFileCourierUtilityAImpl.27	ServicesBaseConfig	differs	control types asked for: one given twice is ControlTypeError [duplicated] here; procedure 6 answers it twice
+NSFileCourierUtilityAImpl.36	ServicesBaseConfig	differs	attribute types asked for: a single 37777777777B is all of them, as ALL in Service::attributes; one twice is AttributeTypeError [duplicated] and "all" among others [unreasonable] here, both answered as asked in Drongo
+NSFileCourierUtilityAImpl.42	ServicesBaseConfig	differs	refuses an attribute type asked for twice, AttributeTypeError [duplicated]; Service::attributes answers it twice
+NSFileCourierUtilityAImpl.34	ServicesBaseConfig	glue	frees a list of attribute types
+NSFileCourierUtilityAImpl.0	ServicesBaseConfig	glue	allocates the tables of attribute forms, offsets and lengths
+NSFileCourierUtilityBImpl.44	ServicesBaseConfig	match	Filing 6 credentials: the primary, then the secondary; procedure 0 reads them in turn
+NSFileCourierUtilityBImpl.45	ServicesBaseConfig	match	one control: lock and timeout a word, access a sequence of rights: read_named_controls
+NSFileCourierUtilityBImpl.1	ServicesBaseConfig	match	a session, a token of two words and the verifier: Service::session, and Logon's result
+NSFileCourierUtilityBImpl.46	ServicesBaseConfig	match	Filing 5 Logon's arguments [service, credentials, verifier], read by Service::serve procedure 0 below version 6
+NSFileCourierUtilityBImpl.51	ServicesBaseConfig	match	Filing 6 Logon's arguments, the credentials with the secondary ones, read by Service::serve procedure 0 for version 6
+NSFileCourierUtilityBImpl.55	ServicesBaseConfig	fixed	the kind of Filing 6 secondary credentials: none, simple items, or encrypted blocks of four words each, whose count procedure 0 took as words; test a_filing_six_logon_may_carry_encrypted_secondary_credentials_in_blocks_of_four_words
+NSFileCourierUtilityBImpl.43	ServicesBaseConfig	differs	Filing 6 simple secondary credentials, ten items at most here; procedure 0 reads any number and uses none, as nothing here asks for secondary credentials
+NSFileCourierUtilityBImpl.53	ServicesBaseConfig	match	a secondary item: a type of two words and a value in words, skipped by procedure 0
+NSFileCourierUtilityBImpl.47	ServicesBaseConfig	match	Filing 6 AuthenticationError's list of secondary item types, always empty from Drongo: Fail::outcome writes its 0
+NSFileCourierUtilityBImpl.25	ServicesBaseConfig	match	Continue's result, one word of seconds: procedure 19 sends CONTINUANCE
+NSFileCourierUtilityBImpl.12	ServicesBaseConfig	match	Filing 5 and 6 Close's arguments [file, session], read in that order by Service::serve procedure 3
+NSFileCourierUtilityBImpl.57	ServicesBaseConfig	differs	a scope from the call: one given twice is ScopeTypeError [duplicated] here; read_scope_for takes the last, as SDS interprete_scope; the defaults (no count, forward, depth 1, all) are Scope::default's
+NSFileCourierUtilityBImpl.60	ServicesBaseConfig	glue	returns the table of procedure descriptions
+NSFileCourierUtilityBImpl.58	ServicesBaseConfig	glue	returns the table of error descriptions
+NSFileCourierUtilityBImpl.11	ServicesBaseConfig	match	a byte range, first and count, two words each: procedures 22 and 23
+NSFileCourierUtilityBImpl.3	ServicesBaseConfig	differs	a sequence of controls, three at most here and any more an invalid argument; read_named_controls takes as many as come, as SDS interprete_controls
+NSFileCourierUtilityBImpl.2	ServicesBaseConfig	match	a file handle of two words: read_handle, and the results of Open, Create, Copy, Store, Deserialize and Find
+NSFileCourierUtilityBImpl.17	ServicesBaseConfig	match	a string, its length and padded bytes: attributes::string_value and read_string
+NSFileCourierUtilityBImpl.18	ServicesBaseConfig	match	Filing 5 and 6 UnifyAccessLists's arguments [directory, session], read in that order by Service::serve procedure 20
+NSFileCourierUtilityBImpl.8	ServicesBaseConfig	match	Filing 5 and 6 Open's arguments [attributes, directory, controls, session], read in that order by Service::serve procedure 2
+NSFileCourierUtilityBImpl.33	ServicesBaseConfig	match	Filing 5 and 6 RetrieveBytes's arguments [file, range, sink, session], read in that order by Service::serve procedure 22
+NSFileCourierUtilityBImpl.14	ServicesBaseConfig	match	Filing 5 and 6 ReplaceBytes's arguments [file, range, source, session], read in that order by Service::serve procedure 23
+NSFileCourierUtilityBImpl.4	ServicesBaseConfig	match	AttributeTypeError and AttributeValueError: the problem and a type of two words: Fail::outcome
+NSFileCourierUtilityBImpl.6	ServicesBaseConfig	match	ControlTypeError and ControlValueError in Filing 5 and 6: the problem and the type, a word each: Fail::outcome
+NSFileCourierUtilityBImpl.5	ServicesBaseConfig	match	ScopeTypeError and ScopeValueError in Filing 5 and 6: the problem and the type, a word each: Fail::outcome
+NSFileCourierUtilityBImpl.19	ServicesBaseConfig	match	Filing 5 and 6 AccessError: one word, the problem: Fail::outcome
+NSFileCourierUtilityBImpl.48	ServicesBaseConfig	match	Filing 5 AuthenticationError: the problem alone: Fail::outcome below version 6
+NSFileCourierUtilityBImpl.50	ServicesBaseConfig	match	Filing 6 AuthenticationError: the problem, then the types wanted: Fail::outcome for version 6
+NSFileCourierUtilityBImpl.22	ServicesBaseConfig	differs	Filing 5 and 6 ConnectionError: one word, the problem: never sent, as Drongo opens no connection for a client: a sink elsewhere is TransferError
+NSFileCourierUtilityBImpl.23	ServicesBaseConfig	match	Filing 5 and 6 HandleError: one word, the problem: Fail::outcome
+NSFileCourierUtilityBImpl.24	ServicesBaseConfig	match	Filing 5 and 6 InsertionError: one word, the problem: Fail::outcome
+NSFileCourierUtilityBImpl.34	ServicesBaseConfig	match	Filing 5 and 6 RangeError: one word, the problem: Fail::outcome
+NSFileCourierUtilityBImpl.27	ServicesBaseConfig	match	Filing 5 and 6 ServiceError: one word, the problem: Fail::outcome
+NSFileCourierUtilityBImpl.40	ServicesBaseConfig	match	Filing 5 and 6 SessionError: one word, the problem: Fail::outcome
+NSFileCourierUtilityBImpl.41	ServicesBaseConfig	match	Filing 5 and 6 SpaceError: one word, the problem: Fail::outcome
+NSFileCourierUtilityBImpl.42	ServicesBaseConfig	match	Filing 5 and 6 TransferError: one word, the problem: Fail::outcome
+NSFileCourierUtilityBImpl.39	ServicesBaseConfig	match	Filing 5 and 6 UndefinedError: one word, the problem: Fail::outcome
+NSFileCourierUtilityBImpl.10	ServicesBaseConfig	match	a sequence of attribute types, two words each: read_types
+NSFileCourierUtilityBImpl.16	ServicesBaseConfig	match	Filing 5 and 6 GetAttributes's arguments [file, attribute types, session], read in that order by Service::serve procedure 8
+NSFileCourierUtilityBImpl.52	ServicesBaseConfig	differs	a sequence of control types, three at most here; procedure 6 answers as many as are asked
+NSFileCourierUtilityBImpl.13	ServicesBaseConfig	match	Filing 5 and 6 ChangeControls's arguments [file, controls, session], read in that order by Service::serve procedure 7
+NSFileCourierUtilityBImpl.37	ServicesBaseConfig	match	Filing 5 and 6 GetControls's arguments [file, control types, session], read in that order by Service::serve procedure 6
+NSFileCourierUtilityBImpl.56	ServicesBaseConfig	differs	a client's scope as sent, leaving out what is default; Drongo's client sends none, since it lists a directory's own order one level down
+NSFileCourierUtilityBImpl.59	ServicesBaseConfig	glue	frees an encoded scope
+NSFileCourierUtilityBImpl.7	ServicesBaseConfig	match	a filter by its operator, 0 to 11, and/or a sequence and not one inside: Filter::read_at; Drongo stops at 16 levels
+NSFileCourierUtilityBImpl.54	ServicesBaseConfig	match	one scope: count, direction, filter, depth 3, ordering 4: read_scope_for's tags for Filing 5 and 6
+NSFileCourierUtilityBImpl.31	ServicesBaseConfig	differs	a scope sequence, five at most here; read_scope_for takes as many as come, the last of a type counting, as SDS interprete_scope
+NSFileCourierUtilityBImpl.30	ServicesBaseConfig	match	Filing 5 and 6 List's arguments [directory, types, scope, listing, session], read in that order by Service::serve procedure 18
+NSFileCourierUtilityBImpl.15	ServicesBaseConfig	match	Filing 5 and 6 Find's arguments [directory, scope, controls, session], read in that order by Service::serve procedure 17
+NSFileCourierUtilityBImpl.26	ServicesBaseConfig	match	Filing 5 and 6 Create's arguments [directory, attributes, controls, session], read in that order by Service::serve procedure 4
+NSFileCourierUtilityBImpl.20	ServicesBaseConfig	match	Filing 5 and 6 Copy's arguments [file, directory, attributes, controls, session], read in that order by Service::serve procedure 10
+NSFileCourierUtilityBImpl.21	ServicesBaseConfig	match	Filing 5 and 6 Move's arguments [file, directory, attributes, session], read in that order by Service::serve procedure 11
+NSFileCourierUtilityBImpl.29	ServicesBaseConfig	match	Filing 5 and 6 Delete's arguments [file, session], read in that order by Service::serve procedure 5
+NSFileCourierUtilityBImpl.32	ServicesBaseConfig	match	Filing 5 and 6 ChangeAttributes's arguments [file, attributes, session], read in that order by Service::serve procedure 9
+NSFileCourierUtilityBImpl.35	ServicesBaseConfig	match	Filing 5 and 6 Retrieve's arguments [file, content, session], read in that order by Service::serve procedure 13
+NSFileCourierUtilityBImpl.9	ServicesBaseConfig	match	Filing 5 and 6 Replace's arguments [file, attributes, content, session], read in that order by Service::serve procedure 14
+NSFileCourierUtilityBImpl.28	ServicesBaseConfig	match	Filing 5 and 6 Serialize's arguments [file, serializedFile, session], read in that order by Service::serve procedure 15
+NSFileCourierUtilityBImpl.36	ServicesBaseConfig	match	Filing 5 and 6 Store's arguments [directory, attributes, controls, content, session], read in that order by Service::serve procedure 12
+NSFileCourierUtilityBImpl.38	ServicesBaseConfig	match	Filing 5 and 6 Deserialize's arguments [directory, attributes, controls, serializedFile, session], read in that order by Service::serve procedure 16
+NSFileCourierUtilityBImpl.0	ServicesBaseConfig	glue	sets the tables of variant sizes and calls 49
+NSFileCourierUtilityBImpl.49	ServicesBaseConfig	glue	allocates the tables of argument, result and error descriptions
 NSFileSecondariesImpl.5	ServicesBaseConfig	todo	module n/a: secondary-file (copies) bookkeeping inside the NS file system
 NSFileSecondariesImpl.3	ServicesBaseConfig	todo	module n/a: secondary-file (copies) bookkeeping inside the NS file system
 NSFileSecondariesImpl.6	ServicesBaseConfig	todo	module n/a: secondary-file (copies) bookkeeping inside the NS file system
@@ -524,23 +524,23 @@ NSFileSecondariesImpl.8	ServicesBaseConfig	todo	module n/a: secondary-file (copi
 NSFileSecondariesImpl.7	ServicesBaseConfig	todo	module n/a: secondary-file (copies) bookkeeping inside the NS file system
 NSFileSecondariesImpl.1	ServicesBaseConfig	todo	module n/a: secondary-file (copies) bookkeeping inside the NS file system
 NSFileSecondariesImpl.0	ServicesBaseConfig	todo	module n/a: secondary-file (copies) bookkeeping inside the NS file system
-NSFileCourierServerImpl5.0	ServicesBaseConfig	todo	module read: older Filing dispatcher (22 procedures, 0-21), registered for versions 2 and 3 (inferred from its main body's constants); Drongo serves Filing 4-6 and answers 2 and 3 NoSuchVersion: not built
-NSFileCourierServerImpl5.5	ServicesBaseConfig	todo	module read: older Filing dispatcher (22 procedures, 0-21), registered for versions 2 and 3 (inferred from its main body's constants); Drongo serves Filing 4-6 and answers 2 and 3 NoSuchVersion: not built
-NSFileCourierServerImpl5.14	ServicesBaseConfig	todo	module read: older Filing dispatcher (22 procedures, 0-21), registered for versions 2 and 3 (inferred from its main body's constants); Drongo serves Filing 4-6 and answers 2 and 3 NoSuchVersion: not built
-NSFileCourierServerImpl5.15	ServicesBaseConfig	todo	module read: older Filing dispatcher (22 procedures, 0-21), registered for versions 2 and 3 (inferred from its main body's constants); Drongo serves Filing 4-6 and answers 2 and 3 NoSuchVersion: not built
-NSFileCourierServerImpl5.16	ServicesBaseConfig	todo	module read: older Filing dispatcher (22 procedures, 0-21), registered for versions 2 and 3 (inferred from its main body's constants); Drongo serves Filing 4-6 and answers 2 and 3 NoSuchVersion: not built
-NSFileCourierServerImpl5.13	ServicesBaseConfig	todo	module read: older Filing dispatcher (22 procedures, 0-21), registered for versions 2 and 3 (inferred from its main body's constants); Drongo serves Filing 4-6 and answers 2 and 3 NoSuchVersion: not built
-NSFileCourierServerImpl5.12	ServicesBaseConfig	todo	module read: older Filing dispatcher (22 procedures, 0-21), registered for versions 2 and 3 (inferred from its main body's constants); Drongo serves Filing 4-6 and answers 2 and 3 NoSuchVersion: not built
-NSFileCourierServerImpl5.1	ServicesBaseConfig	todo	module read: older Filing dispatcher (22 procedures, 0-21), registered for versions 2 and 3 (inferred from its main body's constants); Drongo serves Filing 4-6 and answers 2 and 3 NoSuchVersion: not built
-NSFileCourierServerImpl5.6	ServicesBaseConfig	todo	module read: older Filing dispatcher (22 procedures, 0-21), registered for versions 2 and 3 (inferred from its main body's constants); Drongo serves Filing 4-6 and answers 2 and 3 NoSuchVersion: not built
-NSFileCourierServerImpl5.10	ServicesBaseConfig	todo	module read: older Filing dispatcher (22 procedures, 0-21), registered for versions 2 and 3 (inferred from its main body's constants); Drongo serves Filing 4-6 and answers 2 and 3 NoSuchVersion: not built
-NSFileCourierServerImpl5.8	ServicesBaseConfig	todo	module read: older Filing dispatcher (22 procedures, 0-21), registered for versions 2 and 3 (inferred from its main body's constants); Drongo serves Filing 4-6 and answers 2 and 3 NoSuchVersion: not built
-NSFileCourierServerImpl5.3	ServicesBaseConfig	todo	module read: older Filing dispatcher (22 procedures, 0-21), registered for versions 2 and 3 (inferred from its main body's constants); Drongo serves Filing 4-6 and answers 2 and 3 NoSuchVersion: not built
-NSFileCourierServerImpl5.4	ServicesBaseConfig	todo	module read: older Filing dispatcher (22 procedures, 0-21), registered for versions 2 and 3 (inferred from its main body's constants); Drongo serves Filing 4-6 and answers 2 and 3 NoSuchVersion: not built
-NSFileCourierServerImpl5.9	ServicesBaseConfig	todo	module read: older Filing dispatcher (22 procedures, 0-21), registered for versions 2 and 3 (inferred from its main body's constants); Drongo serves Filing 4-6 and answers 2 and 3 NoSuchVersion: not built
-NSFileCourierServerImpl5.2	ServicesBaseConfig	todo	module read: older Filing dispatcher (22 procedures, 0-21), registered for versions 2 and 3 (inferred from its main body's constants); Drongo serves Filing 4-6 and answers 2 and 3 NoSuchVersion: not built
-NSFileCourierServerImpl5.11	ServicesBaseConfig	todo	module read: older Filing dispatcher (22 procedures, 0-21), registered for versions 2 and 3 (inferred from its main body's constants); Drongo serves Filing 4-6 and answers 2 and 3 NoSuchVersion: not built
-NSFileCourierServerImpl5.7	ServicesBaseConfig	todo	module read: older Filing dispatcher (22 procedures, 0-21), registered for versions 2 and 3 (inferred from its main body's constants); Drongo serves Filing 4-6 and answers 2 and 3 NoSuchVersion: not built
+NSFileCourierServerImpl5.0	ServicesBaseConfig	fixed	gets the Filing 2 and 3 descriptions and registers versions 2 and 3: VERSIONS starts at 2; Drongo answered them noSuchVersion [4, 6]
+NSFileCourierServerImpl5.5	ServicesBaseConfig	glue	runs the dispatcher with the call's own arguments kept in its frame
+NSFileCourierServerImpl5.14	ServicesBaseConfig	fixed	the dispatcher of Filing 2 and 3, procedures 0 to 21, each now served by Service::serve; an Open of a volumeID and a name opens the volume of that name (Service::open_volume, test a_filing_three_open_of_a_volume_id_and_a_name_opens_the_volume_of_that_name), and volumeID and systemElement say nothing elsewhere
+NSFileCourierServerImpl5.15	ServicesBaseConfig	glue	frees the arguments of a Filing 2 or 3 call
+NSFileCourierServerImpl5.16	ServicesBaseConfig	match	ends a Filing 2 or 3 listing with the last segment and frees what it held: procedure 18's 1 0
+NSFileCourierServerImpl5.13	ServicesBaseConfig	fixed	sends one file of a Filing 2 or 3 listing, with the volume and the machine if asked: Service::told
+NSFileCourierServerImpl5.12	ServicesBaseConfig	fixed	makes a Filing 2 or 3 session with no volume chosen yet: Session's settled is false below version 4
+NSFileCourierServerImpl5.1	ServicesBaseConfig	fixed	checks a call's session and, for all but Open and SetService, takes the volume as chosen: the session! step of Service::serve calls Service::settle
+NSFileCourierServerImpl5.6	ServicesBaseConfig	fixed	whether the session's volume was chosen: Service::settled
+NSFileCourierServerImpl5.10	ServicesBaseConfig	differs	takes the volume as chosen before SetService looks for the one named, so that one with a wrong name cannot try again; Service::set_volume does so only once it is found
+NSFileCourierServerImpl5.8	ServicesBaseConfig	fixed	moves the session to the volume named, ServiceError [serviceUnknown] from SetService and AccessError 8 from Open where there is none, [serviceUnavailable] for one off line: procedure 21 and Service::open_volume; an off-line volume is not known to the service in Drongo, so it is unknown
+NSFileCourierServerImpl5.3	ServicesBaseConfig	match	a Filing 2 or 3 call's attributes in the service's form: attrs_in
+NSFileCourierServerImpl5.4	ServicesBaseConfig	fixed	the volumeID a Filing 2 or 3 client is told: Service::told gives the root's file ID, five words, for the session's volume
+NSFileCourierServerImpl5.9	ServicesBaseConfig	glue	runs a step with the call's frame
+NSFileCourierServerImpl5.2	ServicesBaseConfig	match	finds a Filing 2 or 3 session by its token: Service::session
+NSFileCourierServerImpl5.11	ServicesBaseConfig	match	makes the session anew on another volume, the token staying: Service::set_volume changes it in place
+NSFileCourierServerImpl5.7	ServicesBaseConfig	glue	frees a Filing 2 or 3 session, counting how long it lasted, with the catch phrases that turn the service's errors into Filing 2 and 3's: Fail::outcome below version 4, control types packed in two bits, scope types in three, two authentication problems
 NSFileCourierUtilityAImpl5.0	ServicesBaseConfig	todo	module read: Filing 2/3 argument/result descriptions (Drongo serves neither)
 NSFileCourierUtilityAImpl5.9	ServicesBaseConfig	todo	module read: Filing 2/3 argument/result descriptions (Drongo serves neither)
 NSFileCourierUtilityAImpl5.15	ServicesBaseConfig	todo	module read: Filing 2/3 argument/result descriptions (Drongo serves neither)
@@ -597,219 +597,219 @@ NSFileCourierUtilityAImpl5.32	ServicesBaseConfig	todo	module read: Filing 2/3 ar
 NSFileCourierUtilityAImpl5.19	ServicesBaseConfig	todo	module read: Filing 2/3 argument/result descriptions (Drongo serves neither)
 NSFileCourierUtilityAImpl5.10	ServicesBaseConfig	todo	module read: Filing 2/3 argument/result descriptions (Drongo serves neither)
 NSFileCourierUtilityAImpl5.24	ServicesBaseConfig	todo	module read: Filing 2/3 argument/result descriptions (Drongo serves neither)
-NSFileCourierUtilityBImpl5.0	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.94	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.95	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.22	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.19	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.4	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.98	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.10	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.6	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.99	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.9	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.97	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.2	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.96	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.7	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.16	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.3	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.15	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.5	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.18	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.21	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.8	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.1	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.24	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.25	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.26	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.27	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.28	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.29	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.30	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.31	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.32	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.33	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.34	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.35	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.36	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.37	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.38	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.39	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.40	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.41	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.42	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.43	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.44	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.45	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.46	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.47	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.48	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.49	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.50	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.14	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.17	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.11	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.54	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.55	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.13	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.57	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.58	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.12	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.60	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.23	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.62	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.63	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.64	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.65	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.66	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.67	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.68	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.69	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.20	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.71	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.72	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.73	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.74	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.75	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.51	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.52	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.53	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.79	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.80	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.56	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.82	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.83	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.59	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.85	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.61	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.87	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.76	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.77	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.78	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.91	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.89	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.81	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.92	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.70	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.84	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.93	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.86	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.90	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierUtilityBImpl5.88	ServicesBaseConfig	todo	module read: Filing 2/3 attribute helpers (Drongo serves neither)
-NSFileCourierServerImpl8.0	ServicesBaseConfig	todo	module read: Filing dispatcher registered for version 4; Drongo's Filing 4 follows SDS p10.v4
-NSFileCourierServerImpl8.8	ServicesBaseConfig	todo	module read: Filing dispatcher registered for version 4; Drongo's Filing 4 follows SDS p10.v4
-NSFileCourierServerImpl8.11	ServicesBaseConfig	todo	module read: Filing dispatcher registered for version 4; Drongo's Filing 4 follows SDS p10.v4
-NSFileCourierServerImpl8.13	ServicesBaseConfig	todo	module read: Filing dispatcher registered for version 4; Drongo's Filing 4 follows SDS p10.v4
-NSFileCourierServerImpl8.10	ServicesBaseConfig	todo	module read: Filing dispatcher registered for version 4; Drongo's Filing 4 follows SDS p10.v4
-NSFileCourierServerImpl8.9	ServicesBaseConfig	todo	module read: Filing dispatcher registered for version 4; Drongo's Filing 4 follows SDS p10.v4
-NSFileCourierServerImpl8.1	ServicesBaseConfig	todo	module read: Filing dispatcher registered for version 4; Drongo's Filing 4 follows SDS p10.v4
-NSFileCourierServerImpl8.2	ServicesBaseConfig	todo	module read: Filing dispatcher registered for version 4; Drongo's Filing 4 follows SDS p10.v4
-NSFileCourierServerImpl8.4	ServicesBaseConfig	todo	module read: Filing dispatcher registered for version 4; Drongo's Filing 4 follows SDS p10.v4
-NSFileCourierServerImpl8.14	ServicesBaseConfig	todo	module read: Filing dispatcher registered for version 4; Drongo's Filing 4 follows SDS p10.v4
-NSFileCourierServerImpl8.6	ServicesBaseConfig	todo	module read: Filing dispatcher registered for version 4; Drongo's Filing 4 follows SDS p10.v4
-NSFileCourierServerImpl8.7	ServicesBaseConfig	todo	module read: Filing dispatcher registered for version 4; Drongo's Filing 4 follows SDS p10.v4
-NSFileCourierServerImpl8.5	ServicesBaseConfig	todo	module read: Filing dispatcher registered for version 4; Drongo's Filing 4 follows SDS p10.v4
-NSFileCourierServerImpl8.15	ServicesBaseConfig	todo	module read: Filing dispatcher registered for version 4; Drongo's Filing 4 follows SDS p10.v4
-NSFileCourierServerImpl8.12	ServicesBaseConfig	todo	module read: Filing dispatcher registered for version 4; Drongo's Filing 4 follows SDS p10.v4
-NSFileCourierServerImpl8.3	ServicesBaseConfig	todo	module read: Filing dispatcher registered for version 4; Drongo's Filing 4 follows SDS p10.v4
-NSFileCourierUtilityAImpl8.0	ServicesBaseConfig	todo	module read: Filing 4 argument/result descriptions; Drongo's Filing 4 marshalling follows SDS p10.v4
-NSFileCourierUtilityAImpl8.26	ServicesBaseConfig	todo	module read: Filing 4 argument/result descriptions; Drongo's Filing 4 marshalling follows SDS p10.v4
-NSFileCourierUtilityAImpl8.25	ServicesBaseConfig	todo	module read: Filing 4 argument/result descriptions; Drongo's Filing 4 marshalling follows SDS p10.v4
-NSFileCourierUtilityAImpl8.12	ServicesBaseConfig	todo	module read: Filing 4 argument/result descriptions; Drongo's Filing 4 marshalling follows SDS p10.v4
-NSFileCourierUtilityAImpl8.19	ServicesBaseConfig	todo	module read: Filing 4 argument/result descriptions; Drongo's Filing 4 marshalling follows SDS p10.v4
-NSFileCourierUtilityAImpl8.22	ServicesBaseConfig	todo	module read: Filing 4 argument/result descriptions; Drongo's Filing 4 marshalling follows SDS p10.v4
-NSFileCourierUtilityAImpl8.8	ServicesBaseConfig	todo	module read: Filing 4 argument/result descriptions; Drongo's Filing 4 marshalling follows SDS p10.v4
-NSFileCourierUtilityAImpl8.17	ServicesBaseConfig	todo	module read: Filing 4 argument/result descriptions; Drongo's Filing 4 marshalling follows SDS p10.v4
-NSFileCourierUtilityAImpl8.27	ServicesBaseConfig	todo	module read: Filing 4 argument/result descriptions; Drongo's Filing 4 marshalling follows SDS p10.v4
-NSFileCourierUtilityAImpl8.41	ServicesBaseConfig	todo	module read: Filing 4 argument/result descriptions; Drongo's Filing 4 marshalling follows SDS p10.v4
-NSFileCourierUtilityAImpl8.13	ServicesBaseConfig	todo	module read: Filing 4 argument/result descriptions; Drongo's Filing 4 marshalling follows SDS p10.v4
-NSFileCourierUtilityAImpl8.9	ServicesBaseConfig	todo	module read: Filing 4 argument/result descriptions; Drongo's Filing 4 marshalling follows SDS p10.v4
-NSFileCourierUtilityAImpl8.3	ServicesBaseConfig	todo	module read: Filing 4 argument/result descriptions; Drongo's Filing 4 marshalling follows SDS p10.v4
-NSFileCourierUtilityAImpl8.7	ServicesBaseConfig	todo	module read: Filing 4 argument/result descriptions; Drongo's Filing 4 marshalling follows SDS p10.v4
-NSFileCourierUtilityAImpl8.18	ServicesBaseConfig	todo	module read: Filing 4 argument/result descriptions; Drongo's Filing 4 marshalling follows SDS p10.v4
-NSFileCourierUtilityAImpl8.1	ServicesBaseConfig	todo	module read: Filing 4 argument/result descriptions; Drongo's Filing 4 marshalling follows SDS p10.v4
-NSFileCourierUtilityAImpl8.10	ServicesBaseConfig	todo	module read: Filing 4 argument/result descriptions; Drongo's Filing 4 marshalling follows SDS p10.v4
-NSFileCourierUtilityAImpl8.16	ServicesBaseConfig	todo	module read: Filing 4 argument/result descriptions; Drongo's Filing 4 marshalling follows SDS p10.v4
-NSFileCourierUtilityAImpl8.15	ServicesBaseConfig	todo	module read: Filing 4 argument/result descriptions; Drongo's Filing 4 marshalling follows SDS p10.v4
-NSFileCourierUtilityAImpl8.4	ServicesBaseConfig	todo	module read: Filing 4 argument/result descriptions; Drongo's Filing 4 marshalling follows SDS p10.v4
-NSFileCourierUtilityAImpl8.5	ServicesBaseConfig	todo	module read: Filing 4 argument/result descriptions; Drongo's Filing 4 marshalling follows SDS p10.v4
-NSFileCourierUtilityAImpl8.2	ServicesBaseConfig	todo	module read: Filing 4 argument/result descriptions; Drongo's Filing 4 marshalling follows SDS p10.v4
-NSFileCourierUtilityAImpl8.11	ServicesBaseConfig	todo	module read: Filing 4 argument/result descriptions; Drongo's Filing 4 marshalling follows SDS p10.v4
-NSFileCourierUtilityAImpl8.14	ServicesBaseConfig	todo	module read: Filing 4 argument/result descriptions; Drongo's Filing 4 marshalling follows SDS p10.v4
-NSFileCourierUtilityAImpl8.20	ServicesBaseConfig	todo	module read: Filing 4 argument/result descriptions; Drongo's Filing 4 marshalling follows SDS p10.v4
-NSFileCourierUtilityAImpl8.43	ServicesBaseConfig	todo	module read: Filing 4 argument/result descriptions; Drongo's Filing 4 marshalling follows SDS p10.v4
-NSFileCourierUtilityAImpl8.21	ServicesBaseConfig	todo	module read: Filing 4 argument/result descriptions; Drongo's Filing 4 marshalling follows SDS p10.v4
-NSFileCourierUtilityAImpl8.6	ServicesBaseConfig	todo	module read: Filing 4 argument/result descriptions; Drongo's Filing 4 marshalling follows SDS p10.v4
-NSFileCourierUtilityAImpl8.24	ServicesBaseConfig	todo	module read: Filing 4 argument/result descriptions; Drongo's Filing 4 marshalling follows SDS p10.v4
-NSFileCourierUtilityAImpl8.45	ServicesBaseConfig	todo	module read: Filing 4 argument/result descriptions; Drongo's Filing 4 marshalling follows SDS p10.v4
-NSFileCourierUtilityAImpl8.30	ServicesBaseConfig	todo	module read: Filing 4 argument/result descriptions; Drongo's Filing 4 marshalling follows SDS p10.v4
-NSFileCourierUtilityAImpl8.31	ServicesBaseConfig	todo	module read: Filing 4 argument/result descriptions; Drongo's Filing 4 marshalling follows SDS p10.v4
-NSFileCourierUtilityAImpl8.42	ServicesBaseConfig	todo	module read: Filing 4 argument/result descriptions; Drongo's Filing 4 marshalling follows SDS p10.v4
-NSFileCourierUtilityAImpl8.40	ServicesBaseConfig	todo	module read: Filing 4 argument/result descriptions; Drongo's Filing 4 marshalling follows SDS p10.v4
-NSFileCourierUtilityAImpl8.34	ServicesBaseConfig	todo	module read: Filing 4 argument/result descriptions; Drongo's Filing 4 marshalling follows SDS p10.v4
-NSFileCourierUtilityAImpl8.46	ServicesBaseConfig	todo	module read: Filing 4 argument/result descriptions; Drongo's Filing 4 marshalling follows SDS p10.v4
-NSFileCourierUtilityAImpl8.36	ServicesBaseConfig	todo	module read: Filing 4 argument/result descriptions; Drongo's Filing 4 marshalling follows SDS p10.v4
-NSFileCourierUtilityAImpl8.32	ServicesBaseConfig	todo	module read: Filing 4 argument/result descriptions; Drongo's Filing 4 marshalling follows SDS p10.v4
-NSFileCourierUtilityAImpl8.33	ServicesBaseConfig	todo	module read: Filing 4 argument/result descriptions; Drongo's Filing 4 marshalling follows SDS p10.v4
-NSFileCourierUtilityAImpl8.28	ServicesBaseConfig	todo	module read: Filing 4 argument/result descriptions; Drongo's Filing 4 marshalling follows SDS p10.v4
-NSFileCourierUtilityAImpl8.29	ServicesBaseConfig	todo	module read: Filing 4 argument/result descriptions; Drongo's Filing 4 marshalling follows SDS p10.v4
-NSFileCourierUtilityAImpl8.39	ServicesBaseConfig	todo	module read: Filing 4 argument/result descriptions; Drongo's Filing 4 marshalling follows SDS p10.v4
-NSFileCourierUtilityAImpl8.37	ServicesBaseConfig	todo	module read: Filing 4 argument/result descriptions; Drongo's Filing 4 marshalling follows SDS p10.v4
-NSFileCourierUtilityAImpl8.23	ServicesBaseConfig	todo	module read: Filing 4 argument/result descriptions; Drongo's Filing 4 marshalling follows SDS p10.v4
-NSFileCourierUtilityAImpl8.44	ServicesBaseConfig	todo	module read: Filing 4 argument/result descriptions; Drongo's Filing 4 marshalling follows SDS p10.v4
-NSFileCourierUtilityAImpl8.38	ServicesBaseConfig	todo	module read: Filing 4 argument/result descriptions; Drongo's Filing 4 marshalling follows SDS p10.v4
-NSFileCourierUtilityAImpl8.35	ServicesBaseConfig	todo	module read: Filing 4 argument/result descriptions; Drongo's Filing 4 marshalling follows SDS p10.v4
-NSFileCourierUtilityBImpl8.0	ServicesBaseConfig	todo	module read: Filing 4 attribute helpers
-NSFileCourierUtilityBImpl8.44	ServicesBaseConfig	todo	module read: Filing 4 attribute helpers
-NSFileCourierUtilityBImpl8.45	ServicesBaseConfig	todo	module read: Filing 4 attribute helpers
-NSFileCourierUtilityBImpl8.46	ServicesBaseConfig	todo	module read: Filing 4 attribute helpers
-NSFileCourierUtilityBImpl8.47	ServicesBaseConfig	todo	module read: Filing 4 attribute helpers
-NSFileCourierUtilityBImpl8.48	ServicesBaseConfig	todo	module read: Filing 4 attribute helpers
-NSFileCourierUtilityBImpl8.9	ServicesBaseConfig	todo	module read: Filing 4 attribute helpers
-NSFileCourierUtilityBImpl8.10	ServicesBaseConfig	todo	module read: Filing 4 attribute helpers
-NSFileCourierUtilityBImpl8.2	ServicesBaseConfig	todo	module read: Filing 4 attribute helpers
-NSFileCourierUtilityBImpl8.13	ServicesBaseConfig	todo	module read: Filing 4 attribute helpers
-NSFileCourierUtilityBImpl8.3	ServicesBaseConfig	todo	module read: Filing 4 attribute helpers
-NSFileCourierUtilityBImpl8.6	ServicesBaseConfig	todo	module read: Filing 4 attribute helpers
-NSFileCourierUtilityBImpl8.49	ServicesBaseConfig	todo	module read: Filing 4 attribute helpers
-NSFileCourierUtilityBImpl8.27	ServicesBaseConfig	todo	module read: Filing 4 attribute helpers
-NSFileCourierUtilityBImpl8.8	ServicesBaseConfig	todo	module read: Filing 4 attribute helpers
-NSFileCourierUtilityBImpl8.1	ServicesBaseConfig	todo	module read: Filing 4 attribute helpers
-NSFileCourierUtilityBImpl8.17	ServicesBaseConfig	todo	module read: Filing 4 attribute helpers
-NSFileCourierUtilityBImpl8.18	ServicesBaseConfig	todo	module read: Filing 4 attribute helpers
-NSFileCourierUtilityBImpl8.19	ServicesBaseConfig	todo	module read: Filing 4 attribute helpers
-NSFileCourierUtilityBImpl8.20	ServicesBaseConfig	todo	module read: Filing 4 attribute helpers
-NSFileCourierUtilityBImpl8.21	ServicesBaseConfig	todo	module read: Filing 4 attribute helpers
-NSFileCourierUtilityBImpl8.22	ServicesBaseConfig	todo	module read: Filing 4 attribute helpers
-NSFileCourierUtilityBImpl8.23	ServicesBaseConfig	todo	module read: Filing 4 attribute helpers
-NSFileCourierUtilityBImpl8.24	ServicesBaseConfig	todo	module read: Filing 4 attribute helpers
-NSFileCourierUtilityBImpl8.37	ServicesBaseConfig	todo	module read: Filing 4 attribute helpers
-NSFileCourierUtilityBImpl8.25	ServicesBaseConfig	todo	module read: Filing 4 attribute helpers
-NSFileCourierUtilityBImpl8.14	ServicesBaseConfig	todo	module read: Filing 4 attribute helpers
-NSFileCourierUtilityBImpl8.15	ServicesBaseConfig	todo	module read: Filing 4 attribute helpers
-NSFileCourierUtilityBImpl8.16	ServicesBaseConfig	todo	module read: Filing 4 attribute helpers
-NSFileCourierUtilityBImpl8.11	ServicesBaseConfig	todo	module read: Filing 4 attribute helpers
-NSFileCourierUtilityBImpl8.12	ServicesBaseConfig	todo	module read: Filing 4 attribute helpers
-NSFileCourierUtilityBImpl8.32	ServicesBaseConfig	todo	module read: Filing 4 attribute helpers
-NSFileCourierUtilityBImpl8.33	ServicesBaseConfig	todo	module read: Filing 4 attribute helpers
-NSFileCourierUtilityBImpl8.34	ServicesBaseConfig	todo	module read: Filing 4 attribute helpers
-NSFileCourierUtilityBImpl8.35	ServicesBaseConfig	todo	module read: Filing 4 attribute helpers
-NSFileCourierUtilityBImpl8.36	ServicesBaseConfig	todo	module read: Filing 4 attribute helpers
-NSFileCourierUtilityBImpl8.7	ServicesBaseConfig	todo	module read: Filing 4 attribute helpers
-NSFileCourierUtilityBImpl8.4	ServicesBaseConfig	todo	module read: Filing 4 attribute helpers
-NSFileCourierUtilityBImpl8.5	ServicesBaseConfig	todo	module read: Filing 4 attribute helpers
-NSFileCourierUtilityBImpl8.28	ServicesBaseConfig	todo	module read: Filing 4 attribute helpers
-NSFileCourierUtilityBImpl8.29	ServicesBaseConfig	todo	module read: Filing 4 attribute helpers
-NSFileCourierUtilityBImpl8.30	ServicesBaseConfig	todo	module read: Filing 4 attribute helpers
-NSFileCourierUtilityBImpl8.31	ServicesBaseConfig	todo	module read: Filing 4 attribute helpers
-NSFileCourierUtilityBImpl8.38	ServicesBaseConfig	todo	module read: Filing 4 attribute helpers
-NSFileCourierUtilityBImpl8.39	ServicesBaseConfig	todo	module read: Filing 4 attribute helpers
-NSFileCourierUtilityBImpl8.40	ServicesBaseConfig	todo	module read: Filing 4 attribute helpers
-NSFileCourierUtilityBImpl8.41	ServicesBaseConfig	todo	module read: Filing 4 attribute helpers
-NSFileCourierUtilityBImpl8.42	ServicesBaseConfig	todo	module read: Filing 4 attribute helpers
-NSFileCourierUtilityBImpl8.43	ServicesBaseConfig	todo	module read: Filing 4 attribute helpers
-NSFileCourierUtilityBImpl8.26	ServicesBaseConfig	todo	module read: Filing 4 attribute helpers
+NSFileCourierUtilityBImpl5.0	ServicesBaseConfig	glue	sets the variant sizes of Filing 2 and 3 and calls 88
+NSFileCourierUtilityBImpl5.94	ServicesBaseConfig	glue	returns the table of Filing 2 and 3 procedures
+NSFileCourierUtilityBImpl5.95	ServicesBaseConfig	glue	returns the table of Filing 2 and 3 errors
+NSFileCourierUtilityBImpl5.22	ServicesBaseConfig	match	one attribute in the Mesa program's own form by its type; Drongo keeps the words of the wire form
+NSFileCourierUtilityBImpl5.19	ServicesBaseConfig	match	the entries of an access list in the Mesa form, each a name, a kind and a set: access_list_4to5 takes the same three
+NSFileCourierUtilityBImpl5.4	ServicesBaseConfig	match	a string: a length and its bytes: attributes::read_string
+NSFileCourierUtilityBImpl5.98	ServicesBaseConfig	match	a string's bytes, two to a word: attributes::string_value pads the odd one
+NSFileCourierUtilityBImpl5.10	ServicesBaseConfig	fixed	an ordering as an attribute: key, ascending, interpretation: read_scope_for's read_order and Order::value; a key past 28 is an extended one, which needs no mark here
+NSFileCourierUtilityBImpl5.6	ServicesBaseConfig	fixed	one Filing 2 and 3 attribute on the wire: a type of two words, the length of its value, the value: attributes::read_sequence, as in Filing 4
+NSFileCourierUtilityBImpl5.99	ServicesBaseConfig	differs	an attribute's value by its type, one of length 0 getting its default (children not unique, none, no parent, no position, no limit); Drongo answers AttributeValueError [disallowed] to one with no value where it needs one, as SDS CheckAttribute
+NSFileCourierUtilityBImpl5.9	ServicesBaseConfig	fixed	an access list: entries of name, kind and a set of rights, then whether defaulted: access_list_4to5 and access_list_5to4, now for versions 2 and 3 too
+NSFileCourierUtilityBImpl5.97	ServicesBaseConfig	match	a list of attributes in the Mesa program's own form, for a serialized file; Drongo reads a file's attributes as they are on the wire
+NSFileCourierUtilityBImpl5.2	ServicesBaseConfig	fixed	a sequence of Filing 2 and 3 attributes: read_sequence and write_sequence
+NSFileCourierUtilityBImpl5.96	ServicesBaseConfig	fixed	a List segment's head, kind and count: procedure 18 writes 0 1 and 1 0 in every version
+NSFileCourierUtilityBImpl5.7	ServicesBaseConfig	fixed	Filing 2 and 3 attribute types, two words each: read_types
+NSFileCourierUtilityBImpl5.16	ServicesBaseConfig	fixed	one Filing 2 and 3 control: type and one word: read_named_controls up to version 4
+NSFileCourierUtilityBImpl5.3	ServicesBaseConfig	fixed	a sequence of Filing 2 and 3 controls, of any length: read_named_controls
+NSFileCourierUtilityBImpl5.15	ServicesBaseConfig	fixed	a sequence of Filing 2 and 3 control types: procedure 6
+NSFileCourierUtilityBImpl5.5	ServicesBaseConfig	fixed	a Filing 2 and 3 filter, attributes in Filing 4's form: Filter::read_at with from_v4 up to version 4
+NSFileCourierUtilityBImpl5.18	ServicesBaseConfig	fixed	a scope's ordering in Filing 2 and 3, key, ascending, interpretation, without the record Filing 4 adds: read_scope_for; test filing_three_tells_a_files_volume_and_machine_and_takes_an_ordering_of_four_words
+NSFileCourierUtilityBImpl5.21	ServicesBaseConfig	fixed	one Filing 2 and 3 scope: count, direction, filter, ordering and no depth: read_scope_for refuses 4 below version 4; same test
+NSFileCourierUtilityBImpl5.8	ServicesBaseConfig	fixed	a Filing 2 and 3 scope sequence of any length: read_scope_for
+NSFileCourierUtilityBImpl5.1	ServicesBaseConfig	fixed	a Filing 2 and 3 session, token and verifier: Service::session
+NSFileCourierUtilityBImpl5.24	ServicesBaseConfig	fixed	Filing 2 and 3 Logon's arguments [credentials, verifier], no service: Service::serve procedure 0 below version 4; test a_filing_two_or_three_client_logs_on_first_and_names_its_volume_afterwards_once
+NSFileCourierUtilityBImpl5.25	ServicesBaseConfig	fixed	Filing 2 and 3 Logon's result, the session
+NSFileCourierUtilityBImpl5.26	ServicesBaseConfig	fixed	Filing 2 and 3 Logoff's arguments [session], read in that order by Service::serve procedure 1
+NSFileCourierUtilityBImpl5.27	ServicesBaseConfig	fixed	Filing 2 and 3 Logoff has no results: procedure 1 returns none
+NSFileCourierUtilityBImpl5.28	ServicesBaseConfig	fixed	Filing 2 and 3 Continue's arguments [session], read in that order by Service::serve procedure 19
+NSFileCourierUtilityBImpl5.29	ServicesBaseConfig	fixed	Filing 2 and 3 Continue's result, one word
+NSFileCourierUtilityBImpl5.30	ServicesBaseConfig	fixed	Filing 2 and 3 Create's arguments [directory, attributes, controls, session], read in that order by Service::serve procedure 4, versions 2 and 3 added
+NSFileCourierUtilityBImpl5.31	ServicesBaseConfig	fixed	Filing 2 and 3 Create's result, the handle
+NSFileCourierUtilityBImpl5.32	ServicesBaseConfig	fixed	Filing 2 and 3 Copy's arguments [file, directory, attributes, controls, session], read in that order by Service::serve procedure 10, versions 2 and 3 added
+NSFileCourierUtilityBImpl5.33	ServicesBaseConfig	fixed	Filing 2 and 3 Copy's result, the handle
+NSFileCourierUtilityBImpl5.34	ServicesBaseConfig	fixed	Filing 2 and 3 Move's arguments [file, directory, attributes, session], read in that order by Service::serve procedure 11, versions 2 and 3 added
+NSFileCourierUtilityBImpl5.35	ServicesBaseConfig	fixed	Filing 2 and 3 Move has no results: procedure 11 returns none
+NSFileCourierUtilityBImpl5.36	ServicesBaseConfig	fixed	Filing 2 and 3 Delete's arguments [file, session], read in that order by Service::serve procedure 5, versions 2 and 3 added
+NSFileCourierUtilityBImpl5.37	ServicesBaseConfig	fixed	Filing 2 and 3 Delete has no results: procedure 5 returns none
+NSFileCourierUtilityBImpl5.38	ServicesBaseConfig	fixed	Filing 2 and 3 List's arguments [directory, types, scope, listing, session], read in that order by Service::serve procedure 18, versions 2 and 3 added
+NSFileCourierUtilityBImpl5.39	ServicesBaseConfig	fixed	Filing 2 and 3 List has no results: procedure 18 returns none
+NSFileCourierUtilityBImpl5.40	ServicesBaseConfig	fixed	Filing 2 and 3 GetAttributes's arguments [file, attribute types, session], read in that order by Service::serve procedure 8, versions 2 and 3 added
+NSFileCourierUtilityBImpl5.41	ServicesBaseConfig	fixed	Filing 2 and 3 GetAttributes' result, the attributes: Service::told
+NSFileCourierUtilityBImpl5.42	ServicesBaseConfig	fixed	Filing 2 and 3 ChangeAttributes's arguments [file, attributes, session], read in that order by Service::serve procedure 9, versions 2 and 3 added
+NSFileCourierUtilityBImpl5.43	ServicesBaseConfig	fixed	Filing 2 and 3 ChangeAttributes has no results: procedure 9 returns none
+NSFileCourierUtilityBImpl5.44	ServicesBaseConfig	fixed	Filing 2 and 3 UnifyAccessLists's arguments [directory, session], read in that order by Service::serve procedure 20, versions 2 and 3 added
+NSFileCourierUtilityBImpl5.45	ServicesBaseConfig	fixed	Filing 2 and 3 UnifyAccessLists has no results: procedure 20 returns none
+NSFileCourierUtilityBImpl5.46	ServicesBaseConfig	fixed	Filing 2 and 3 Open's arguments [attributes, directory, controls, session], read in that order by Service::serve procedure 2, versions 2 and 3 added
+NSFileCourierUtilityBImpl5.47	ServicesBaseConfig	fixed	Filing 2 and 3 Open's result, the handle
+NSFileCourierUtilityBImpl5.48	ServicesBaseConfig	fixed	Filing 2 and 3 Close's arguments [file, session], read in that order by Service::serve procedure 3, versions 2 and 3 added
+NSFileCourierUtilityBImpl5.49	ServicesBaseConfig	fixed	Filing 2 and 3 Close has no results: procedure 3 returns none
+NSFileCourierUtilityBImpl5.50	ServicesBaseConfig	fixed	Filing 2 and 3 ChangeControls's arguments [file, controls, session], read in that order by Service::serve procedure 7, versions 2 and 3 added
+NSFileCourierUtilityBImpl5.14	ServicesBaseConfig	fixed	Filing 2 and 3 ChangeControls has no results: procedure 7 returns none
+NSFileCourierUtilityBImpl5.17	ServicesBaseConfig	fixed	Filing 2 and 3 GetControls's arguments [file, control types, session], read in that order by Service::serve procedure 6, versions 2 and 3 added
+NSFileCourierUtilityBImpl5.11	ServicesBaseConfig	fixed	Filing 2 and 3 GetControls' result, the controls: procedure 6 with the one-word access of rights_to_v4_access
+NSFileCourierUtilityBImpl5.54	ServicesBaseConfig	fixed	Filing 2 and 3 Retrieve's arguments [file, content, session], read in that order by Service::serve procedure 13, versions 2 and 3 added
+NSFileCourierUtilityBImpl5.55	ServicesBaseConfig	fixed	Filing 2 and 3 Retrieve has no results: procedure 13 returns none
+NSFileCourierUtilityBImpl5.13	ServicesBaseConfig	fixed	Filing 2 and 3 Replace's arguments [file, attributes, content, session], read in that order by Service::serve procedure 14, versions 2 and 3 added
+NSFileCourierUtilityBImpl5.57	ServicesBaseConfig	fixed	Filing 2 and 3 Replace has no results: procedure 14 returns none
+NSFileCourierUtilityBImpl5.58	ServicesBaseConfig	fixed	Filing 2 and 3 Serialize's arguments [file, serializedFile, session], read in that order by Service::serve procedure 15, versions 2 and 3 added
+NSFileCourierUtilityBImpl5.12	ServicesBaseConfig	fixed	Filing 2 and 3 Serialize has no results: procedure 15 returns none
+NSFileCourierUtilityBImpl5.60	ServicesBaseConfig	fixed	Filing 2 and 3 Store's arguments [directory, attributes, controls, content, session], read in that order by Service::serve procedure 12, versions 2 and 3 added
+NSFileCourierUtilityBImpl5.23	ServicesBaseConfig	fixed	Filing 2 and 3 Store's result, the handle
+NSFileCourierUtilityBImpl5.62	ServicesBaseConfig	fixed	Filing 2 and 3 Deserialize's arguments [directory, attributes, controls, serializedFile, session], read in that order by Service::serve procedure 16, versions 2 and 3 added
+NSFileCourierUtilityBImpl5.63	ServicesBaseConfig	fixed	Filing 2 and 3 Deserialize's result, the handle
+NSFileCourierUtilityBImpl5.64	ServicesBaseConfig	fixed	Filing 2 and 3 Find's arguments [directory, scope, controls, session], read in that order by Service::serve procedure 17, versions 2 and 3 added
+NSFileCourierUtilityBImpl5.65	ServicesBaseConfig	fixed	Filing 2 and 3 Find's result, the handle
+NSFileCourierUtilityBImpl5.66	ServicesBaseConfig	fixed	Filing 2 and 3 SetService's arguments [service, session]: procedure 21; same test
+NSFileCourierUtilityBImpl5.67	ServicesBaseConfig	fixed	Filing 2 and 3 SetService has no results: procedure 21 returns none
+NSFileCourierUtilityBImpl5.68	ServicesBaseConfig	fixed	Filing 2 and 3 AttributeTypeError: problem and two-word type: Fail::outcome
+NSFileCourierUtilityBImpl5.69	ServicesBaseConfig	glue	AttributeTypeError has no results
+NSFileCourierUtilityBImpl5.20	ServicesBaseConfig	fixed	Filing 2 and 3 AttributeValueError: problem and two-word type: Fail::outcome
+NSFileCourierUtilityBImpl5.71	ServicesBaseConfig	glue	AttributeValueError has no results
+NSFileCourierUtilityBImpl5.72	ServicesBaseConfig	fixed	Filing 2 and 3 ControlTypeError: one word, the type in its last two bits: Fail::outcome below version 4
+NSFileCourierUtilityBImpl5.73	ServicesBaseConfig	glue	ControlTypeError has no results
+NSFileCourierUtilityBImpl5.74	ServicesBaseConfig	fixed	Filing 2 and 3 ControlValueError: one word, the type in its last two bits: Fail::outcome below version 4
+NSFileCourierUtilityBImpl5.75	ServicesBaseConfig	glue	ControlValueError has no results
+NSFileCourierUtilityBImpl5.51	ServicesBaseConfig	fixed	Filing 2 and 3 ScopeTypeError: one word, the type in its last three bits: Fail::outcome below version 4
+NSFileCourierUtilityBImpl5.52	ServicesBaseConfig	glue	ScopeTypeError has no results
+NSFileCourierUtilityBImpl5.53	ServicesBaseConfig	fixed	Filing 2 and 3 ScopeValueError: one word, the type in its last three bits: Fail::outcome below version 4
+NSFileCourierUtilityBImpl5.79	ServicesBaseConfig	glue	ScopeValueError has no results
+NSFileCourierUtilityBImpl5.80	ServicesBaseConfig	fixed	Filing 2 and 3 AccessError: one word, the problem: Fail::outcome
+NSFileCourierUtilityBImpl5.56	ServicesBaseConfig	glue	AccessError has no results
+NSFileCourierUtilityBImpl5.82	ServicesBaseConfig	fixed	Filing 2 and 3 AuthenticationError: one word, the problem: Fail::outcome
+NSFileCourierUtilityBImpl5.83	ServicesBaseConfig	glue	AuthenticationError has no results
+NSFileCourierUtilityBImpl5.59	ServicesBaseConfig	differs	Filing 2 and 3 ConnectionError: one word, the problem: never sent, a sink elsewhere is TransferError
+NSFileCourierUtilityBImpl5.85	ServicesBaseConfig	glue	ConnectionError has no results
+NSFileCourierUtilityBImpl5.61	ServicesBaseConfig	fixed	Filing 2 and 3 HandleError: one word, the problem: Fail::outcome
+NSFileCourierUtilityBImpl5.87	ServicesBaseConfig	glue	HandleError has no results
+NSFileCourierUtilityBImpl5.76	ServicesBaseConfig	fixed	Filing 2 and 3 InsertionError: one word, the problem: Fail::outcome
+NSFileCourierUtilityBImpl5.77	ServicesBaseConfig	glue	InsertionError has no results
+NSFileCourierUtilityBImpl5.78	ServicesBaseConfig	fixed	Filing 2 and 3 ServiceError: one word, the problem: Fail::outcome
+NSFileCourierUtilityBImpl5.91	ServicesBaseConfig	glue	ServiceError has no results
+NSFileCourierUtilityBImpl5.89	ServicesBaseConfig	fixed	Filing 2 and 3 SessionError: one word, the problem: Fail::outcome
+NSFileCourierUtilityBImpl5.81	ServicesBaseConfig	glue	SessionError has no results
+NSFileCourierUtilityBImpl5.92	ServicesBaseConfig	fixed	Filing 2 and 3 SpaceError: one word, the problem: Fail::outcome
+NSFileCourierUtilityBImpl5.70	ServicesBaseConfig	glue	SpaceError has no results
+NSFileCourierUtilityBImpl5.84	ServicesBaseConfig	fixed	Filing 2 and 3 TransferError: one word, the problem: Fail::outcome
+NSFileCourierUtilityBImpl5.93	ServicesBaseConfig	glue	TransferError has no results
+NSFileCourierUtilityBImpl5.86	ServicesBaseConfig	fixed	Filing 2 and 3 UndefinedError: one word, the problem: Fail::outcome
+NSFileCourierUtilityBImpl5.90	ServicesBaseConfig	glue	UndefinedError has no results
+NSFileCourierUtilityBImpl5.88	ServicesBaseConfig	glue	allocates the tables of Filing 2 and 3 descriptions
+NSFileCourierServerImpl8.0	ServicesBaseConfig	match	gets the Filing 4 descriptions and registers version 4: VERSIONS covers it
+NSFileCourierServerImpl8.8	ServicesBaseConfig	differs	the Filing 4 dispatcher, procedures 0 to 20: Service::serve with version 4, which also takes 21 SetService, 22 and 23; a storedSize given to Create, Store or Replace counts as dataSize where that is missing, now done by sized (test up_to_filing_four_a_new_file_may_be_given_its_size_in_stored_pages)
+NSFileCourierServerImpl8.11	ServicesBaseConfig	match	sends a Filing 4 call's results and frees its arguments: Service::call returns the outcome to Courier
+NSFileCourierServerImpl8.13	ServicesBaseConfig	match	after the last file of a Filing 4 listing writes the last segment and ends the stream: procedure 18's 1 0
+NSFileCourierServerImpl8.10	ServicesBaseConfig	match	sends one file of a Filing 4 listing in a segment of its own, isDirectory always asked: procedure 18 writes 0 1 and the attributes
+NSFileCourierServerImpl8.9	ServicesBaseConfig	differs	keeps a Filing 4 session's verifier and when it was opened; a Session in Drongo keeps when it was last called and no verifier, as SDS check_session
+NSFileCourierServerImpl8.1	ServicesBaseConfig	differs	checks a Filing 4 call's session, SessionError if it comes from another machine than the one that logged on, and its verifier each time; Service::session looks at the token alone, as SDS
+NSFileCourierServerImpl8.2	ServicesBaseConfig	match	a Filing 4 scope with its filter in the service's own form: Filter::read_at applies from_v4 to each attribute
+NSFileCourierServerImpl8.4	ServicesBaseConfig	glue	frees a converted filter
+NSFileCourierServerImpl8.14	ServicesBaseConfig	glue	frees one part of a converted filter and those inside it
+NSFileCourierServerImpl8.6	ServicesBaseConfig	glue	frees what a Filing 4 session kept, counting how long it lasted
+NSFileCourierServerImpl8.7	ServicesBaseConfig	differs	a Filing 4 session's kept verifier, which Drongo does not keep
+NSFileCourierServerImpl8.5	ServicesBaseConfig	match	converts a filter to the service's form: Filter::read_for
+NSFileCourierServerImpl8.15	ServicesBaseConfig	differs	converts one part of a filter; an operator past matches is ScopeValueError [illegal, filter] here and an invalid argument in Filter::read_at
+NSFileCourierServerImpl8.12	ServicesBaseConfig	match	converts one attribute of a filter, access lists and sizes: from_v4
+NSFileCourierServerImpl8.3	ServicesBaseConfig	glue	frees what a converted attribute holds
+NSFileCourierUtilityAImpl8.0	ServicesBaseConfig	glue	sets the table of where each attribute stands in the record
+NSFileCourierUtilityAImpl8.26	ServicesBaseConfig	match	makes the Courier connection of a Filing 4 client: Filing::logon_with tries version 4 on the one it has when 5 is refused
+NSFileCourierUtilityAImpl8.25	ServicesBaseConfig	match	ends a Filing 4 client's connection: Courier::close
+NSFileCourierUtilityAImpl8.12	ServicesBaseConfig	glue	reads, writes or frees one Filing 4 attribute by what Courier is doing
+NSFileCourierUtilityAImpl8.19	ServicesBaseConfig	differs	writes one Filing 4 attribute, type, length, value by its form: Service::told through to_v4; service (22) is AttributeTypeError [illegal] here and goes out in Drongo if a file has it
+NSFileCourierUtilityAImpl8.22	ServicesBaseConfig	differs	reads one Filing 4 attribute by its form: read_sequence and from_v4; service (22) is AttributeTypeError [illegal] here and is kept with the file in Drongo
+NSFileCourierUtilityAImpl8.8	ServicesBaseConfig	glue	frees what one Filing 4 attribute holds
+NSFileCourierUtilityAImpl8.17	ServicesBaseConfig	match	a sequence of Filing 4 attributes as an argument: attributes::read_sequence
+NSFileCourierUtilityAImpl8.27	ServicesBaseConfig	match	writes a Filing 4 attribute sequence to a listing: procedure 18 with write_sequence
+NSFileCourierUtilityAImpl8.41	ServicesBaseConfig	glue	the description 27 gives Courier
+NSFileCourierUtilityAImpl8.13	ServicesBaseConfig	match	reads a Filing 4 attribute sequence from a stream: Filing::list for a version 4 server, with from_v4
+NSFileCourierUtilityAImpl8.9	ServicesBaseConfig	glue	frees a Filing 4 attribute list
+NSFileCourierUtilityAImpl8.3	ServicesBaseConfig	match	reads a two-word number in Filing 4, high word first: Reader::long
+NSFileCourierUtilityAImpl8.7	ServicesBaseConfig	match	reads an extended attribute's words by their count: Reader::words
+NSFileCourierUtilityAImpl8.18	ServicesBaseConfig	differs	a Filing 4 attribute of length 0 gets its default (children not unique, none of them, default order, no parent, no position, no limit); Drongo answers AttributeValueError [disallowed] as SDS CheckAttribute
+NSFileCourierUtilityAImpl8.1	ServicesBaseConfig	match	reads a Filing 4 string: a length and padded bytes: attributes::read_string
+NSFileCourierUtilityAImpl8.10	ServicesBaseConfig	match	reads a Filing 4 user name, organization, domain, object, all empty meaning nobody: attributes::read_key's order
+NSFileCourierUtilityAImpl8.16	ServicesBaseConfig	match	reads a Filing 4 ordering, key, ascending, interpretation: read_scope_for's read_order for version 4
+NSFileCourierUtilityAImpl8.15	ServicesBaseConfig	match	reads a Filing 4 access list, entries of name, kind and set, then whether defaulted: access_list_4to5
+NSFileCourierUtilityAImpl8.4	ServicesBaseConfig	match	writes a two-word number in Filing 4, high word first: Writer::long
+NSFileCourierUtilityAImpl8.5	ServicesBaseConfig	match	writes an extended attribute's count and words: write_sequence
+NSFileCourierUtilityAImpl8.2	ServicesBaseConfig	match	writes a Filing 4 string, an odd one padded with 0: attributes::string_value
+NSFileCourierUtilityAImpl8.11	ServicesBaseConfig	match	writes a Filing 4 user name as three strings, the length first when it is an attribute: user_value inside write_sequence
+NSFileCourierUtilityAImpl8.14	ServicesBaseConfig	match	writes a Filing 4 ordering, key, ascending, interpretation: Order::value
+NSFileCourierUtilityAImpl8.20	ServicesBaseConfig	match	writes a Filing 4 access list through a buffer to have its length first: access_list_5to4
+NSFileCourierUtilityAImpl8.43	ServicesBaseConfig	match	writes the name of each entry of a Filing 4 access list without a length before it: attributes::write_key
+NSFileCourierUtilityAImpl8.21	ServicesBaseConfig	glue	the words a Filing 4 user name takes
+NSFileCourierUtilityAImpl8.6	ServicesBaseConfig	match	a Filing 4 segment's head, kind and count: procedure 18
+NSFileCourierUtilityAImpl8.24	ServicesBaseConfig	differs	a Filing 4 client reads a listing's segments: Filing::list, where a kind that is neither next nor last counts as next
+NSFileCourierUtilityAImpl8.45	ServicesBaseConfig	differs	a Filing 4 client refuses data after the last segment; Filing::list leaves it
+NSFileCourierUtilityAImpl8.30	ServicesBaseConfig	match	writes a Filing 4 segment's head to the listing: procedure 18's 0 1 and 1 0
+NSFileCourierUtilityAImpl8.31	ServicesBaseConfig	differs	the attributes a Filing 4 call asked for, all of them or by type, asking for service (22) being AttributeTypeError [disallowed] here; Service::told gives it with no value
+NSFileCourierUtilityAImpl8.42	ServicesBaseConfig	match	puts one attribute in a Filing 4 answer, a directory's for a file or a parent's for a temporary file with no value: Service::attribute's None as an empty value
+NSFileCourierUtilityAImpl8.40	ServicesBaseConfig	differs	finds an extended attribute asked for in Filing 4; Service::attributes gives one the file lacks with no value
+NSFileCourierUtilityAImpl8.34	ServicesBaseConfig	differs	puts a Filing 4 call's attributes in a record, one twice being AttributeValueError [duplicated]; Service::apply takes the last
+NSFileCourierUtilityAImpl8.46	ServicesBaseConfig	differs	refuses an extended attribute given twice in Filing 4, [duplicated, its type]; Service::apply takes the last
+NSFileCourierUtilityAImpl8.36	ServicesBaseConfig	match	GetControls' Filing 4 answer, a word for each control asked for: procedure 6 up to version 4
+NSFileCourierUtilityAImpl8.32	ServicesBaseConfig	differs	a Filing 4 call's controls, one twice being ControlValueError [duplicated] here; read_named_controls takes the last, as SDS p10.v4
+NSFileCourierUtilityAImpl8.33	ServicesBaseConfig	glue	frees a list of Filing 4 controls
+NSFileCourierUtilityAImpl8.28	ServicesBaseConfig	differs	the control types a Filing 4 client asks for; Drongo's client asks for none
+NSFileCourierUtilityAImpl8.29	ServicesBaseConfig	differs	the control types of a Filing 4 GetControls, one twice being ControlTypeError [duplicated] here; procedure 6 answers it twice
+NSFileCourierUtilityAImpl8.39	ServicesBaseConfig	glue	frees a list of Filing 4 control types
+NSFileCourierUtilityAImpl8.37	ServicesBaseConfig	match	the attribute types a Filing 4 client asks for: Filing::attributes writes the same words in either version
+NSFileCourierUtilityAImpl8.23	ServicesBaseConfig	differs	the attribute types of a Filing 4 call, "all" among others being AttributeTypeError [unreasonable] here; Service::attributes answers them as asked
+NSFileCourierUtilityAImpl8.44	ServicesBaseConfig	differs	refuses an attribute type asked for twice in Filing 4; Service::attributes answers it twice
+NSFileCourierUtilityAImpl8.38	ServicesBaseConfig	glue	frees a list of Filing 4 attribute types
+NSFileCourierUtilityAImpl8.35	ServicesBaseConfig	glue	frees the types of a Filing 4 call unless they are the constant for all
+NSFileCourierUtilityBImpl8.0	ServicesBaseConfig	glue	sets the variant sizes of Filing 4 and calls 26
+NSFileCourierUtilityBImpl8.44	ServicesBaseConfig	differs	a scope from a Filing 4 call: one twice is ScopeTypeError [duplicated] here; read_scope_for takes the last
+NSFileCourierUtilityBImpl8.45	ServicesBaseConfig	differs	a client's Filing 4 scope as sent; Drongo's client sends none in Filing 4 either
+NSFileCourierUtilityBImpl8.46	ServicesBaseConfig	glue	frees an encoded Filing 4 scope
+NSFileCourierUtilityBImpl8.47	ServicesBaseConfig	glue	returns the table of Filing 4 procedures
+NSFileCourierUtilityBImpl8.48	ServicesBaseConfig	glue	returns the table of Filing 4 errors
+NSFileCourierUtilityBImpl8.9	ServicesBaseConfig	match	Filing 4 attribute types, a sequence of two words each: read_types
+NSFileCourierUtilityBImpl8.10	ServicesBaseConfig	match	one Filing 4 control, its type and one word, access a set of bits: read_named_controls up to version 4 with v4_access_to_rights
+NSFileCourierUtilityBImpl8.2	ServicesBaseConfig	differs	Filing 4 controls, three at most here; read_named_controls takes as many as come, as SDS p10.v4
+NSFileCourierUtilityBImpl8.13	ServicesBaseConfig	differs	Filing 4 control types, three at most here; procedure 6 answers as many as are asked
+NSFileCourierUtilityBImpl8.3	ServicesBaseConfig	match	a Filing 4 file handle, two words: read_handle
+NSFileCourierUtilityBImpl8.6	ServicesBaseConfig	match	a Filing 4 filter, its attributes in Filing 4's form: Filter::read_at with from_v4
+NSFileCourierUtilityBImpl8.49	ServicesBaseConfig	match	a Filing 4 string: attributes::read_string and string_value
+NSFileCourierUtilityBImpl8.27	ServicesBaseConfig	match	one Filing 4 scope: ordering 3 and depth 4, the ordering with the five words of its record: read_scope_for for version 4 with V4_ORDERING_RECORD
+NSFileCourierUtilityBImpl8.8	ServicesBaseConfig	differs	a Filing 4 scope sequence, five at most here; read_scope_for takes as many as come
+NSFileCourierUtilityBImpl8.1	ServicesBaseConfig	match	a Filing 4 session, token and verifier: Service::session
+NSFileCourierUtilityBImpl8.17	ServicesBaseConfig	match	Filing 4 Logon's arguments [service, credentials, verifier], read in that order by Service::serve procedure 0
+NSFileCourierUtilityBImpl8.18	ServicesBaseConfig	match	Filing 4 Continue's result, one word: procedure 19
+NSFileCourierUtilityBImpl8.19	ServicesBaseConfig	match	Filing 4 Create's arguments [directory, attributes, controls, session], read in that order by Service::serve procedure 4
+NSFileCourierUtilityBImpl8.20	ServicesBaseConfig	match	Filing 4 Copy's arguments [file, directory, attributes, controls, session], read in that order by Service::serve procedure 10
+NSFileCourierUtilityBImpl8.21	ServicesBaseConfig	match	Filing 4 Move's arguments [file, directory, attributes, session], read in that order by Service::serve procedure 11
+NSFileCourierUtilityBImpl8.22	ServicesBaseConfig	match	Filing 4 Delete's arguments [file, session], read in that order by Service::serve procedure 5
+NSFileCourierUtilityBImpl8.23	ServicesBaseConfig	match	Filing 4 List's arguments [directory, types, scope, listing, session], read in that order by Service::serve procedure 18
+NSFileCourierUtilityBImpl8.24	ServicesBaseConfig	match	Filing 4 GetAttributes's arguments [file, attribute types, session], read in that order by Service::serve procedure 8
+NSFileCourierUtilityBImpl8.37	ServicesBaseConfig	match	Filing 4 ChangeAttributes's arguments [file, attributes, session], read in that order by Service::serve procedure 9
+NSFileCourierUtilityBImpl8.25	ServicesBaseConfig	match	Filing 4 UnifyAccessLists's arguments [directory, session], read in that order by Service::serve procedure 20
+NSFileCourierUtilityBImpl8.14	ServicesBaseConfig	match	Filing 4 Open's arguments [attributes, directory, controls, session], read in that order by Service::serve procedure 2
+NSFileCourierUtilityBImpl8.15	ServicesBaseConfig	match	Filing 4 Close's arguments [file, session], read in that order by Service::serve procedure 3
+NSFileCourierUtilityBImpl8.16	ServicesBaseConfig	match	Filing 4 ChangeControls's arguments [file, controls, session], read in that order by Service::serve procedure 7
+NSFileCourierUtilityBImpl8.11	ServicesBaseConfig	match	Filing 4 GetControls's arguments [file, control types, session], read in that order by Service::serve procedure 6
+NSFileCourierUtilityBImpl8.12	ServicesBaseConfig	match	Filing 4 Retrieve's arguments [file, content, session], read in that order by Service::serve procedure 13
+NSFileCourierUtilityBImpl8.32	ServicesBaseConfig	match	Filing 4 Replace's arguments [file, attributes, content, session], read in that order by Service::serve procedure 14
+NSFileCourierUtilityBImpl8.33	ServicesBaseConfig	match	Filing 4 Serialize's arguments [file, serializedFile, session], read in that order by Service::serve procedure 15
+NSFileCourierUtilityBImpl8.34	ServicesBaseConfig	match	Filing 4 Store's arguments [directory, attributes, controls, content, session], read in that order by Service::serve procedure 12
+NSFileCourierUtilityBImpl8.35	ServicesBaseConfig	match	Filing 4 Deserialize's arguments [directory, attributes, controls, serializedFile, session], read in that order by Service::serve procedure 16
+NSFileCourierUtilityBImpl8.36	ServicesBaseConfig	match	Filing 4 Find's arguments [directory, scope, controls, session], read in that order by Service::serve procedure 17
+NSFileCourierUtilityBImpl8.7	ServicesBaseConfig	match	Filing 4 AttributeTypeError and AttributeValueError: problem and two-word type: Fail::outcome
+NSFileCourierUtilityBImpl8.4	ServicesBaseConfig	match	Filing 4 ControlTypeError and ControlValueError: problem and type, a word each: Fail::outcome from version 4
+NSFileCourierUtilityBImpl8.5	ServicesBaseConfig	match	Filing 4 ScopeTypeError and ScopeValueError: problem and type, a word each: Fail::outcome from version 4
+NSFileCourierUtilityBImpl8.28	ServicesBaseConfig	match	Filing 4 AccessError: one word, the problem: Fail::outcome
+NSFileCourierUtilityBImpl8.29	ServicesBaseConfig	match	Filing 4 AuthenticationError: one word, the problem: Fail::outcome
+NSFileCourierUtilityBImpl8.30	ServicesBaseConfig	differs	Filing 4 ConnectionError: one word, the problem: never sent, a sink elsewhere is TransferError
+NSFileCourierUtilityBImpl8.31	ServicesBaseConfig	match	Filing 4 HandleError: one word, the problem: Fail::outcome
+NSFileCourierUtilityBImpl8.38	ServicesBaseConfig	match	Filing 4 InsertionError: one word, the problem: Fail::outcome
+NSFileCourierUtilityBImpl8.39	ServicesBaseConfig	match	Filing 4 ServiceError: one word, the problem: Fail::outcome
+NSFileCourierUtilityBImpl8.40	ServicesBaseConfig	match	Filing 4 SessionError: one word, the problem: Fail::outcome
+NSFileCourierUtilityBImpl8.41	ServicesBaseConfig	match	Filing 4 SpaceError: one word, the problem: Fail::outcome
+NSFileCourierUtilityBImpl8.42	ServicesBaseConfig	match	Filing 4 TransferError: one word, the problem: Fail::outcome
+NSFileCourierUtilityBImpl8.43	ServicesBaseConfig	match	Filing 4 UndefinedError: one word, the problem: Fail::outcome
+NSFileCourierUtilityBImpl8.26	ServicesBaseConfig	glue	allocates the tables of Filing 4 descriptions
 NSFileCourierClientImpl8.0	ServicesBaseConfig	todo	module read: Filing 4 client side for an older server (fallback order not traced); Drongo's client tries Filing 5, then 4
 NSFileCourierClientImpl8.12	ServicesBaseConfig	todo	module read: Filing 4 client side for an older server (fallback order not traced); Drongo's client tries Filing 5, then 4
 NSFileCourierClientImpl8.32	ServicesBaseConfig	todo	module read: Filing 4 client side for an older server (fallback order not traced); Drongo's client tries Filing 5, then 4
@@ -899,34 +899,34 @@ SerializedFile8Impl.14	ServicesBaseConfig	todo	module read: serialized-file form
 SerializedFile8Impl.15	ServicesBaseConfig	todo	module read: serialized-file format, as above
 SerializedFile8Impl.16	ServicesBaseConfig	todo	module read: serialized-file format, as above
 SerializedFile8Impl.17	ServicesBaseConfig	todo	module read: serialized-file format, as above
-AttributeConvertImpl8.0	ServicesBaseConfig	todo	module read: Filing 4 attribute conversion
-AttributeConvertImpl8.13	ServicesBaseConfig	todo	module read: Filing 4 attribute conversion
-AttributeConvertImpl8.5	ServicesBaseConfig	todo	module read: Filing 4 attribute conversion
-AttributeConvertImpl8.12	ServicesBaseConfig	todo	module read: Filing 4 attribute conversion
-AttributeConvertImpl8.7	ServicesBaseConfig	todo	module read: Filing 4 attribute conversion
-AttributeConvertImpl8.10	ServicesBaseConfig	todo	module read: Filing 4 attribute conversion
-AttributeConvertImpl8.15	ServicesBaseConfig	todo	module read: Filing 4 attribute conversion
-AttributeConvertImpl8.11	ServicesBaseConfig	todo	module read: Filing 4 attribute conversion
-AttributeConvertImpl8.9	ServicesBaseConfig	todo	module read: Filing 4 attribute conversion
-AttributeConvertImpl8.3	ServicesBaseConfig	todo	module read: Filing 4 attribute conversion
-AttributeConvertImpl8.2	ServicesBaseConfig	todo	module read: Filing 4 attribute conversion
-AttributeConvertImpl8.14	ServicesBaseConfig	todo	module read: Filing 4 attribute conversion
-AttributeConvertImpl8.6	ServicesBaseConfig	todo	module read: Filing 4 attribute conversion
-AttributeConvertImpl8.8	ServicesBaseConfig	todo	module read: Filing 4 attribute conversion
-AttributeConvertImpl8.1	ServicesBaseConfig	todo	module read: Filing 4 attribute conversion
-AttributeConvertImpl8.4	ServicesBaseConfig	todo	module read: Filing 4 attribute conversion
-AttributeConvertImpl.0	ServicesBaseConfig	todo	module read: attribute conversion between the Filing versions the server answers; Drongo converts Filing 4 attributes (convert_attributes_4to5, as SDS)
-AttributeConvertImpl.8	ServicesBaseConfig	todo	module read: attribute conversion between the Filing versions the server answers; Drongo converts Filing 4 attributes (convert_attributes_4to5, as SDS)
-AttributeConvertImpl.2	ServicesBaseConfig	todo	module read: attribute conversion between the Filing versions the server answers; Drongo converts Filing 4 attributes (convert_attributes_4to5, as SDS)
-AttributeConvertImpl.7	ServicesBaseConfig	todo	module read: attribute conversion between the Filing versions the server answers; Drongo converts Filing 4 attributes (convert_attributes_4to5, as SDS)
-AttributeConvertImpl.4	ServicesBaseConfig	todo	module read: attribute conversion between the Filing versions the server answers; Drongo converts Filing 4 attributes (convert_attributes_4to5, as SDS)
-AttributeConvertImpl.5	ServicesBaseConfig	todo	module read: attribute conversion between the Filing versions the server answers; Drongo converts Filing 4 attributes (convert_attributes_4to5, as SDS)
-AttributeConvertImpl.11	ServicesBaseConfig	todo	module read: attribute conversion between the Filing versions the server answers; Drongo converts Filing 4 attributes (convert_attributes_4to5, as SDS)
-AttributeConvertImpl.3	ServicesBaseConfig	todo	module read: attribute conversion between the Filing versions the server answers; Drongo converts Filing 4 attributes (convert_attributes_4to5, as SDS)
-AttributeConvertImpl.1	ServicesBaseConfig	todo	module read: attribute conversion between the Filing versions the server answers; Drongo converts Filing 4 attributes (convert_attributes_4to5, as SDS)
-AttributeConvertImpl.9	ServicesBaseConfig	todo	module read: attribute conversion between the Filing versions the server answers; Drongo converts Filing 4 attributes (convert_attributes_4to5, as SDS)
-AttributeConvertImpl.10	ServicesBaseConfig	todo	module read: attribute conversion between the Filing versions the server answers; Drongo converts Filing 4 attributes (convert_attributes_4to5, as SDS)
-AttributeConvertImpl.6	ServicesBaseConfig	todo	module read: attribute conversion between the Filing versions the server answers; Drongo converts Filing 4 attributes (convert_attributes_4to5, as SDS)
+AttributeConvertImpl8.0	ServicesBaseConfig	glue	makes the table of converters
+AttributeConvertImpl8.13	ServicesBaseConfig	differs	registers a program's own converter for an attribute, refusing a second; Drongo has one fixed conversion, from_v4
+AttributeConvertImpl8.5	ServicesBaseConfig	differs	finds an attribute's own converter in the table; Drongo has none beyond from_v4
+AttributeConvertImpl8.12	ServicesBaseConfig	glue	adds a converter to the table
+AttributeConvertImpl8.7	ServicesBaseConfig	differs	an attribute converted by its own converter if one is registered, else untouched; from_v4 is the only one
+AttributeConvertImpl8.10	ServicesBaseConfig	match	an attribute's number from the older form with its kind, 0 to 28 and extended: Attribute has the number alone
+AttributeConvertImpl8.15	ServicesBaseConfig	match	each attribute of an old serialized file converted: serial::make maps from_v4 over a version 2 file's
+AttributeConvertImpl8.11	ServicesBaseConfig	glue	copies an attribute as it is
+AttributeConvertImpl8.9	ServicesBaseConfig	glue	frees an attribute by its kind
+AttributeConvertImpl8.3	ServicesBaseConfig	glue	frees an attribute's words
+AttributeConvertImpl8.2	ServicesBaseConfig	glue	frees an old access list
+AttributeConvertImpl8.14	ServicesBaseConfig	glue	frees a list of attributes
+AttributeConvertImpl8.6	ServicesBaseConfig	glue	makes the table of converters longer by five
+AttributeConvertImpl8.8	ServicesBaseConfig	glue	allocates the table, eleven entries
+AttributeConvertImpl8.1	ServicesBaseConfig	glue	copies words
+AttributeConvertImpl8.4	ServicesBaseConfig	glue	copies an old access list
+AttributeConvertImpl.0	ServicesBaseConfig	glue	does nothing
+AttributeConvertImpl.8	ServicesBaseConfig	fixed	the attributes of a Filing 2, 3 or 4 call in the service's form: sizes in pages times 512, access lists, names; storedSize as dataSize for a new file: from_v4 and sized (test up_to_filing_four_a_new_file_may_be_given_its_size_in_stored_pages)
+AttributeConvertImpl.2	ServicesBaseConfig	glue	copies an attribute's words
+AttributeConvertImpl.7	ServicesBaseConfig	match	an access list of names with a set of rights to one of names in parts: access_list_4to5 with read_key
+AttributeConvertImpl.4	ServicesBaseConfig	match	a user name to its three parts: attributes::read_key
+AttributeConvertImpl.5	ServicesBaseConfig	match	pages to bytes, no limit staying as it is: from_v4 for sizes
+AttributeConvertImpl.11	ServicesBaseConfig	match	attributes back in Filing 4's form: to_v4, applied by Service::told
+AttributeConvertImpl.3	ServicesBaseConfig	match	an access list back to names with the kind other (3) and a set of rights: access_list_5to4 with V4_ENTRY_OTHER
+AttributeConvertImpl.1	ServicesBaseConfig	match	bytes to pages, rounded up, no limit staying as it is: to_v4 for sizes
+AttributeConvertImpl.9	ServicesBaseConfig	match	a file's whole attribute record in Filing 4's form for a listing: Service::told converts those asked for
+AttributeConvertImpl.10	ServicesBaseConfig	glue	frees that record
+AttributeConvertImpl.6	ServicesBaseConfig	differs	a user name with any part missing is no name at all; attributes::read_key keeps the parts there are
 RemoteRandomAccessImpl.5	ServicesBaseConfig	todo	module read: byte-range access over NSFile; served as RetrieveBytes/ReplaceBytes (xns/filing tests)
 RemoteRandomAccessImpl.11	ServicesBaseConfig	todo	module read: byte-range access over NSFile; served as RetrieveBytes/ReplaceBytes (xns/filing tests)
 RemoteRandomAccessImpl.9	ServicesBaseConfig	todo	module read: byte-range access over NSFile; served as RetrieveBytes/ReplaceBytes (xns/filing tests)
