@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Build the release archives for one platform into dist/:
 #
-#   drongo-server-LABEL-PLATFORM.tar.gz    drongo (drongo.exe on Windows)
+#   drongo-server-LABEL-PLATFORM.tar.gz    drongo (drongo.exe on Windows), with
+#                                          drongo.service on Linux
 #   drongo-manager-LABEL-PLATFORM.tar.gz   drongo-manager (drongo-manager.exe),
 #                                          or Drongo Manager.app on macOS
 #
@@ -57,8 +58,9 @@ case "$platform" in
     if [ "$platform" = linux-x86_64 ]; then linux_on x86_64; else linux_on aarch64; fi
     build
     cp target/release/drongo "$stage/server/drongo"
+    cp packaging/drongo.service "$stage/server/drongo.service"
     cp manager/target/release/drongo-manager "$stage/manager/drongo-manager"
-    server_files=(drongo)
+    server_files=(drongo drongo.service)
     manager_files=(drongo-manager)
     ;;
 

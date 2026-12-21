@@ -43,12 +43,31 @@ drongo <prefix>
 
 `<prefix>` is the primary data folder, it will hold all the data for this instance of Drongo.
 
-On the first run you'll have to go through the Genesis process, that is the creation of the domain/organization, first clearinghouse server and the first objects.
+On the first run you'll have to go through the Genesis process, that is the creation of the domain/organization, first clearinghouse server and the first objects. It runs on the terminal, or from the Drongo Manager with the setup token in `<prefix>/setup-token`.
 Every service is disabled by default.
 Remember to create the File Service (Volume!) you named in the Administrator user!
 
-By default, NetHub will be used at `localhost:3333`, and a Services Executive over Telnet will be available at `localhost:3334`. An executive will also be started on the console running the server.
-After genesis the server starts. By default it
+By default, NetHub will be used at `localhost:3333`, and a Services Executive over Telnet will be available at `localhost:3334`.
+
+The terminal shows the server log as it is written; Ctrl-C stops the server. To have a Services Executive on the terminal instead:
+
+```
+drongo <prefix> --executive
+```
+
+### Running as a service
+
+The Linux server archive has a sample systemd unit, `drongo.service` (in `packaging/` here). It runs Drongo as an unprivileged user of its own, with the prefix in `/var/lib/drongo`:
+
+```
+sudo cp drongo /usr/local/bin/
+sudo cp drongo.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now drongo
+journalctl -u drongo -f
+```
+
+A new prefix waits for Genesis: connect the Drongo Manager to `localhost:3335` with the token from `sudo cat /var/lib/drongo/setup-token`. To put Drongo on an Ethernet adapter instead of a NetHub, uncomment `AmbientCapabilities=CAP_NET_RAW` in the unit.
 
 ### Installing workstation software over the network
 

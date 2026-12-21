@@ -1,0 +1,38 @@
+# Drongo as a systemd service. Copy drongo to /usr/local/bin and this file
+# to /etc/systemd/system, then:
+#
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now drongo
+#   journalctl -u drongo -f
+#
+# The prefix is /var/lib/drongo. A new one waits for setup: the log says
+# where, and the setup token is in /var/lib/drongo/setup-token.
+
+[Unit]
+Description=Drongo, Xerox Network Services
+Documentation=https://github.com/iblowmymind/drongo
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=exec
+ExecStart=/usr/local/bin/drongo /var/lib/drongo
+Restart=on-failure
+RestartSec=5
+
+# An unprivileged user of its own, which systemd makes and gives the prefix.
+DynamicUser=yes
+StateDirectory=drongo
+StateDirectoryMode=0700
+ProtectHome=yes
+PrivateDevices=yes
+
+# Drongo can write only to its prefix. For File Service backups kept outside
+# it, this makes /var/lib/drongo-backups:
+#StateDirectory=drongo-backups
+
+# Only for a profile whose Attachment is "Ethernet Adapter" (libpcap):
+#AmbientCapabilities=CAP_NET_RAW
+
+[Install]
+WantedBy=multi-user.target

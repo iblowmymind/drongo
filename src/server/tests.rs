@@ -141,3 +141,19 @@ fn what_the_server_files_itself_is_dated_by_its_own_clock() {
     assert!(old.meta.modified_on.unwrap().abs_diff(srv.file_time()) < 60);
     assert!(srv.file_time() < crate::xns::filing::tree::now(-27 * 365 * 86_400));
 }
+
+#[test]
+fn a_server_shut_down_has_stopped_its_services_and_left_the_network() {
+    let srv = server("shutdown");
+    assert!(!srv.contexts().is_empty() && srv.lock().attached.is_some());
+    let active = srv.prefix.active();
+    let lines = Arc::new(Mutex::new(Vec::new()));
+    let kept = lines.clone();
+    srv.prefix.watch_log(move |source, message| kept.lock().unwrap().push(format!("{source}: {message}")));
+    srv.shut_down();
+    assert!(srv.contexts().is_empty() && srv.lock().attached.is_none());
+    assert_eq!(srv.prefix.active(), active, "the same services run at the next start");
+    let lines = lines.lock().unwrap();
+    assert!(lines.iter().any(|l| l.contains("Communications Monitoring Service is stopped.")), "{lines:?}");
+    assert_eq!(lines.last().map(String::as_str), Some("Server: Server stopped."), "the log's watcher hears each line");
+}

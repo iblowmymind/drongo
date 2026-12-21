@@ -23,7 +23,7 @@ pub mod secret;
 use crate::catalog::Service;
 use rusqlite::{params, Connection, OptionalExtension};
 use std::path::{Path, PathBuf};
-use std::sync::{Mutex, MutexGuard};
+use std::sync::{Mutex, MutexGuard, OnceLock};
 
 pub use secret::Sealer;
 
@@ -144,7 +144,11 @@ pub struct Prefix {
     pub root: PathBuf,
     pub config: Db,
     pub sealer: std::sync::Arc<Sealer>,
+    /// Who else hears each line of the server log.
+    watcher: OnceLock<LogWatcher>,
 }
+
+type LogWatcher = Box<dyn Fn(&str, &str) + Send + Sync>;
 
 impl Prefix {
     /// Open the prefix at `root`, initializing whatever is missing.
@@ -155,7 +159,7 @@ impl Prefix {
         }
         let sealer = Sealer::load_or_create(&root.join("secret.key")).map_err(|e| Error::Key(e.to_string()))?;
         let config = Db::open(&root.join("config.db"), CONFIG_SCHEMA)?;
-        let p = Prefix { root: root.to_path_buf(), config, sealer: std::sync::Arc::new(sealer) };
+        let p = Prefix { root: root.to_path_buf(), config, sealer: std::sync::Arc::new(sealer), watcher: OnceLock::new() };
         p.defaults()?;
         Ok(p)
     }
@@ -243,6 +247,16 @@ impl Prefix {
     /// Record a line in the server log.
     pub fn log(&self, source: &str, message: &str) {
         let _ = self.config.lock().execute("INSERT INTO log (time, source, message) VALUES (?1, ?2, ?3)", params![crate::store::now_unix(), source, message]);
+        if let Some(w) = self.watcher.get() {
+            w(source, message);
+        }
+    }
+
+    /// Have `f` told each line (source, message) the server log is given
+    /// from now on.  The program running the server on its own shows them;
+    /// embedded (Dunnock), nothing is printed.  The first watcher stands.
+    pub fn watch_log(&self, f: impl Fn(&str, &str) + Send + Sync + 'static) {
+        let _ = self.watcher.set(Box::new(f));
     }
 
     /// Record a line that says something failed.

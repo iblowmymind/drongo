@@ -28,6 +28,8 @@ use std::thread::JoinHandle;
 const MAX_SESSIONS: usize = 256;
 /// The most users remembered for one session.
 const MAX_SESSION_USERS: usize = 64;
+/// How long a shutdown waits for running backups and restores to stop.
+const BACKUP_END: std::time::Duration = std::time::Duration::from_secs(10);
 
 /// A run service's state.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -52,6 +54,16 @@ pub enum Attachment {
 struct Attached {
     stop: Arc<AtomicBool>,
     thread: Option<JoinHandle<()>>,
+}
+
+impl Attached {
+    /// Take the services off the network and wait until they are.
+    fn end(mut self) {
+        self.stop.store(true, Ordering::Relaxed);
+        if let Some(t) = self.thread.take() {
+            let _ = t.join();
+        }
+    }
 }
 
 impl Drop for Attached {
@@ -636,6 +648,31 @@ impl Server {
         *self.stop.lock().unwrap_or_else(|p| p.into_inner()) == StopServer::Requested
     }
 
+    /// Shut the server down, before what runs it exits: running backups
+    /// and restores are told to stop and waited for a moment, the services
+    /// leave the network and stop as Stop Service stops them.  What they keep is in the
+    /// prefix already.
+    pub fn shut_down(&self) {
+        for b in self.file_backups() {
+            self.stop_file_backup(&b.target.volume);
+        }
+        let mut st = self.lock();
+        if let Some(a) = st.attached.take() {
+            a.end();
+        }
+        for (s, run) in std::mem::take(&mut st.run) {
+            if run == Run::Started {
+                self.stopping(s);
+            }
+        }
+        drop(st);
+        let until = std::time::Instant::now() + BACKUP_END;
+        while !self.file_backups().is_empty() && std::time::Instant::now() < until {
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        }
+        self.log("Server", "Server stopped.");
+    }
+
     /// Register Server: verify the server's Clearinghouse entry (its
     /// object and address); if it is not right, register it again.  True
     /// if it was validated as it was.
@@ -832,6 +869,8 @@ impl Server {
         }
         st.run.insert(s, to);
         self.put_on_network(&mut st);
+        drop(st);
+        self.log("Server", &format!("{} {}.", s.name(), if to == Run::Started { "started" } else { "stopped" }));
         Ok(())
     }
 
@@ -858,11 +897,8 @@ impl Server {
         let mut st = self.lock();
         let unchanged = st.attached_with == self.network_settings() && !matches!(st.attachment, Attachment::Detached(_));
         if !unchanged {
-            if let Some(mut a) = st.attached.take() {
-                a.stop.store(true, Ordering::Relaxed);
-                if let Some(t) = a.thread.take() {
-                    let _ = t.join();
-                }
+            if let Some(a) = st.attached.take() {
+                a.end();
             }
             st.attachment = self.attach_network();
             st.attached_with = self.network_settings();
@@ -917,11 +953,8 @@ impl Server {
 
     /// Replace the services on the network with those started now.
     fn put_on_network(&self, st: &mut State) {
-        if let Some(mut a) = st.attached.take() {
-            a.stop.store(true, Ordering::Relaxed);
-            if let Some(t) = a.thread.take() {
-                let _ = t.join();
-            }
+        if let Some(a) = st.attached.take() {
+            a.end();
         }
         self.spool.set_clock_offset(self.clock_offset());
         let services = self.services(&st.run);
