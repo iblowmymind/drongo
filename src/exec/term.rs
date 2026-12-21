@@ -63,6 +63,8 @@ const OPT_SGA: u8 = 3;
 const OPT_LINEMODE: u8 = 34;
 /// The longest subnegotiation kept from a client (it is skipped).
 const MAX_SB: usize = 512;
+/// How long a caller has to hang up once the last words are written.
+const CLOSING: std::time::Duration = std::time::Duration::from_millis(500);
 
 /// A Telnet connection: the Executive echoes and edits, the client sends
 /// each key as it is typed.
@@ -72,16 +74,16 @@ pub struct Telnet {
     after_cr: bool,
 }
 
-/// The connection ends after what was written is read: closed with bytes
-/// still unread (the LF of the last CR LF), it would be reset, and the
-/// other end would lose the last lines.
+/// What the caller typed and nobody read is taken before the connection
+/// closes: left there, it makes the system reset the connection, and the
+/// caller loses the last words written.
 impl Drop for Telnet {
     fn drop(&mut self) {
         let _ = self.s.shutdown(std::net::Shutdown::Write);
-        let _ = self.s.set_read_timeout(Some(std::time::Duration::from_millis(200)));
-        let mut rest = [0u8; 256];
-        for _ in 0..16 {
-            if !matches!(self.s.read(&mut rest), Ok(n) if n > 0) {
+        let until = std::time::Instant::now() + CLOSING;
+        let mut unread = [0u8; 256];
+        while let Some(left) = until.checked_duration_since(std::time::Instant::now()).filter(|d| !d.is_zero()) {
+            if self.s.set_read_timeout(Some(left)).is_err() || !matches!(self.s.read(&mut unread), Ok(1..)) {
                 break;
             }
         }
@@ -475,18 +477,18 @@ mod tests {
     }
 
     #[test]
-    fn the_last_line_reaches_a_caller_whose_last_line_feed_was_never_read() {
+    fn a_caller_who_typed_ahead_still_sees_the_last_words() {
         let l = TcpListener::bind("127.0.0.1:0").unwrap();
         let mut c = TcpStream::connect(l.local_addr().unwrap()).unwrap();
         let (s, _) = l.accept().unwrap();
         let mut t = Telnet::new(s).unwrap();
-        c.write_all(b"q\r\n").unwrap();
-        assert_eq!((t.key().unwrap(), t.key().unwrap()), (b'q', RETURN));
-        t.put("bye\n").unwrap();
+        c.write_all(b"quit\r\n").unwrap();
+        assert_eq!(t.key().unwrap(), b'q');
+        t.put("Disconnecting.\n").unwrap();
         drop(t);
         let mut got = Vec::new();
-        c.read_to_end(&mut got).unwrap();
-        assert!(got.ends_with(b"bye\r\n"));
+        c.read_to_end(&mut got).expect("closed, not reset");
+        assert!(got.ends_with(b"Disconnecting.\r\n"));
     }
 
     /// The terminal in RAW_MODE ends every printed line at the left
