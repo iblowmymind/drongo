@@ -375,10 +375,12 @@ pub fn mail_messages(c: &Call) -> Result<Value, Fault> {
 
 /// Give one boot file a number: a profile entry, replacing any with that
 /// number.  The file must be a File Service path such as `[Volume]<Drawer>File`.
+/// `replaces` {number, xns} names the entry it takes the place of when its
+/// number changes, taken out only once the new one is in.
 pub fn boot_number_set(c: &Call) -> Result<Value, Fault> {
     let file = c.text("file")?.trim();
     if !file.starts_with('[') {
-        return Err(bad("boot file must be a File Service path such as [Volume]<Drawer>File"));
+        return Err(bad("The boot file must be a file of the File Service, such as [Volume]<Drawer>File."));
     }
     let number = c.number("number")?.ok_or_else(|| bad("\"number\" (a number) is required"))?;
     let line = format!("Key: {} {} {number:o} {file}", c.text("hardware")?.trim(), c.text("type")?.trim());
@@ -386,9 +388,16 @@ pub fn boot_number_set(c: &Call) -> Result<Value, Fault> {
     if let Some(p) = problems.into_iter().next() {
         return Err(refused(p));
     }
-    let Some(e) = entries.first() else { return Err(bad("not a boot file entry")) };
+    // "--" starts a comment in a profile, so no file name can have it.
+    let Some(e) = entries.first().filter(|e| e.name == file) else { return Err(refused("A boot file's name cannot have -- or a line break in it.")) };
     let profile = crate::boot_service::PROFILE_FILE;
     c.server.boot.merge_entries(profile, &[e.line()], "Set from the manager").map_err(refused)?;
+    if let Some(old) = c.params.get("replaces").filter(|r| !r.is_null()) {
+        let (Some(n), Some(xns)) = (old["number"].as_u64(), old["xns"].as_bool()) else { return Err(bad("\"replaces\" is {number, xns}")) };
+        if (n, xns) != (e.number, e.xns) {
+            c.server.boot.remove_entries(profile, xns, n).map_err(refused)?;
+        }
+    }
     c.server.reload_boot_profile();
     Ok(Value::Null)
 }

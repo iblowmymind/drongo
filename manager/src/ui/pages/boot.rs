@@ -6,7 +6,7 @@ use super::super::kit::{self, Fetch, Here, Sort};
 use super::super::{style, widgets};
 use crate::model::{BootEntry, BootFiles, FileEntry};
 use eframe::egui::{self, RichText};
-use serde_json::json;
+use serde_json::{json, Value};
 use std::time::Duration;
 
 /// Machines a profile entry can name: XNS machines, then Pup ones.
@@ -26,6 +26,11 @@ fn kind_label(kind: &str) -> String {
         "Microcode" => t!("boot-kind-microcode"),
         other => other.to_string(),
     }
+}
+
+/// A menu's text: what is chosen, or a prompt while nothing is.
+fn chosen_or_prompt(value: &str, label: String) -> String {
+    if value.is_empty() { t!("boot-choose") } else { label }
 }
 
 /// A boot file number as the mapping shows it: XNS in hexadecimal and
@@ -73,7 +78,7 @@ enum StatusFilter {
 }
 
 /// Form state for adding a new mapping or editing the selected one.
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 struct MappingForm {
     hardware: String,
     kind: String,
@@ -91,12 +96,33 @@ impl MappingForm {
         }
     }
 
-    fn blank() -> MappingForm {
-        MappingForm {
-            hardware: "Dorado".into(),
-            kind: "Boot".into(),
-            number: String::new(),
-            path: String::new(),
+    /// The parameters of `boot.number.set`.
+    fn params(&self, number: u64) -> Value {
+        json!({"hardware": self.hardware, "type": self.kind, "number": number, "file": self.path.trim()})
+    }
+
+    /// The largest number its machine can ask for.
+    fn max(&self) -> u64 {
+        if is_xns_hardware(&self.hardware) { 0xffff_ffff_ffff } else { 0xffff }
+    }
+
+    /// The number, once everything is chosen and fits.
+    fn ready(&self) -> Option<u64> {
+        let number = kit::parse_boot_number(&self.number).ok().filter(|n| *n <= self.max())?;
+        (!self.hardware.is_empty() && !self.kind.is_empty() && self.path.trim().starts_with('[')).then_some(number)
+    }
+
+    /// What is wrong with what is typed so far.
+    fn warnings(&self, ui: &mut egui::Ui) {
+        if !self.number.trim().is_empty() {
+            match kit::parse_boot_number(&self.number) {
+                Ok(n) if n > self.max() => widgets::warning(ui, &t!("boot-number-range-pup")),
+                Ok(_) => {}
+                Err(e) => widgets::warning(ui, &e),
+            }
+        }
+        if !self.path.trim().is_empty() && !self.path.trim().starts_with('[') {
+            widgets::warning(ui, &t!("boot-path-format-hint"));
         }
     }
 }
@@ -160,16 +186,12 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         open_add = here.primary(ui, "boot.number.set", &t!("boot-add-mapping"), false);
     });
     if open_add {
-        st.adding = Some(MappingForm::blank());
+        st.adding = Some(MappingForm::default());
     }
     let Some(files) = st.files.show(ui).cloned() else { return };
     if files.profile.is_empty() {
         widgets::page(ui, |ui| {
-            widgets::card(ui, &t!("boot-empty-title"), |ui| {
-                if here.primary(ui, "boot.number.set", &t!("boot-add-mapping"), false) {
-                    st.adding = Some(MappingForm::blank());
-                }
-            });
+            widgets::card(ui, "", |ui| widgets::quiet(ui, t!("boot-empty-title")));
         });
     } else {
         let mut rows: Vec<&BootEntry> = files
@@ -207,7 +229,7 @@ pub fn show(ui: &mut egui::Ui, here: &mut Here, st: &mut State) {
         let chosen = st.entry.and_then(|k| rows.iter().find(|e| (e.number, e.xns) == k).copied()).cloned();
         if st.edit_key != chosen.as_ref().map(|e| (e.number, e.xns)) {
             st.edit_key = chosen.as_ref().map(|e| (e.number, e.xns));
-            st.edit = chosen.as_ref().map_or_else(MappingForm::blank, MappingForm::from_entry);
+            st.edit = chosen.as_ref().map_or_else(MappingForm::default, MappingForm::from_entry);
         }
         kit::split(ui, 0.65, |ui, side| match side {
             kit::Side::Left => mappings_table(ui, st, &rows),
@@ -287,8 +309,6 @@ fn mapping_inspector(ui: &mut egui::Ui, here: &mut Here, st: &mut State, chosen:
         });
         ui.add_space(4.);
         let may = here.may("boot.number.set");
-        let parsed = kit::parse_boot_number(&st.edit.number);
-        let path_ok = st.edit.path.trim().starts_with('[');
         widgets::form(ui, "boot-inspector-form", |ui| {
             widgets::row(ui, &t!("boot-col-machine"), |ui| {
                 ui.add_enabled_ui(may, |ui| {
@@ -330,39 +350,20 @@ fn mapping_inspector(ui: &mut egui::Ui, here: &mut Here, st: &mut State, chosen:
                 }
             });
         });
-        if !st.edit.number.trim().is_empty() {
-            match &parsed {
-                Ok(n) => {
-                    let max = if is_xns_hardware(&st.edit.hardware) { 0xffff_ffff_ffff } else { 0xffff };
-                    if *n > max {
-                        widgets::warning(ui, &t!("boot-number-range-pup"));
-                    }
-                }
-                Err(err) => widgets::warning(ui, err),
-            }
-        }
-        if !st.edit.path.trim().is_empty() && !path_ok {
-            widgets::warning(ui, &t!("boot-path-format-hint"));
-        }
+        st.edit.warnings(ui);
         widgets::divider(ui, 8.);
         ui.horizontal(|ui| {
-            let max = if is_xns_hardware(&st.edit.hardware) { 0xffff_ffff_ffff } else { 0xffff };
-            let ready = may && path_ok && matches!(&parsed, Ok(n) if *n <= max);
-            if ui.add_enabled(ready, widgets::primary_button(ui, &t!("boot-save-button"), false)).clicked() {
-                if let Ok(num) = &parsed {
-                    let new_xns = is_xns_hardware(&st.edit.hardware);
-                    if (e.number, e.xns) != (*num, new_xns) {
-                        here.change(t!("boot-updated-entry"), "boot.number.delete", json!({"number": e.number, "xns": e.xns}));
-                    }
-                    here.change(
-                        t!("boot-mapped-file", file = st.edit.path.trim()),
-                        "boot.number.set",
-                        json!({"hardware": st.edit.hardware, "type": st.edit.kind, "number": num, "file": st.edit.path.trim()}),
-                    );
-                    st.entry = Some((*num, new_xns));
-                    st.edit_key = None;
-                    st.reread = true;
+            let number = st.edit.ready().filter(|_| may && st.edit != MappingForm::from_entry(&e));
+            let save = ui.add_enabled(number.is_some(), widgets::primary_button(ui, &t!("boot-save-button"), false)).clicked();
+            if let Some(number) = number.filter(|_| save) {
+                let mut params = st.edit.params(number);
+                if let Some(p) = params.as_object_mut() {
+                    p.insert("replaces".into(), json!({"number": e.number, "xns": e.xns}));
                 }
+                here.change(t!("boot-mapped-file", file = st.edit.path.trim()), "boot.number.set", params);
+                st.entry = Some((number, is_xns_hardware(&st.edit.hardware)));
+                st.edit_key = None;
+                st.reread = true;
             }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 let what = t!("boot-entry-name", machine = e.hardware.as_str(), kind = kind_label(&e.kind), number = number_text(&e));
@@ -407,21 +408,21 @@ fn add_dialog(ctx: &egui::Context, here: &mut Here, st: &mut State) {
     widgets::dialog(&t!("boot-add-mapping-title"), &mut open).default_width(480.).show(ctx, |ui| {
         widgets::form(ui, "boot-add-form", |ui| {
             widgets::row(ui, &t!("boot-col-machine"), |ui| {
-                egui::ComboBox::from_id_salt("boot-add-hw").selected_text(&form.hardware).show_ui(ui, |ui| {
+                egui::ComboBox::from_id_salt("boot-add-hw").selected_text(chosen_or_prompt(&form.hardware, form.hardware.clone())).show_ui(ui, |ui| {
                     for h in HARDWARE {
                         ui.selectable_value(&mut form.hardware, (*h).to_string(), *h);
                     }
                 });
             });
             widgets::row(ui, &t!("boot-col-kind"), |ui| {
-                egui::ComboBox::from_id_salt("boot-add-kind").selected_text(kind_label(&form.kind)).show_ui(ui, |ui| {
+                egui::ComboBox::from_id_salt("boot-add-kind").selected_text(chosen_or_prompt(&form.kind, kind_label(&form.kind))).show_ui(ui, |ui| {
                     for k in KINDS {
                         ui.selectable_value(&mut form.kind, (*k).to_string(), kind_label(k));
                     }
                 });
             });
             widgets::row(ui, &t!("boot-col-number"), |ui| {
-                let hint = if is_xns_hardware(&form.hardware) { "AA000200H" } else { "10010B" };
+                let hint = if is_xns_hardware(&form.hardware) { "AA000200H" } else { "3110B" };
                 ui.add(widgets::text_edit(&mut form.number).desired_width(180.).hint_text(hint));
                 if let Ok(n) = kit::parse_boot_number(&form.number) {
                     let shown = if is_xns_hardware(&form.hardware) { kit::boot_number(n) } else { format!("{n:o}B") };
@@ -435,41 +436,19 @@ fn add_dialog(ctx: &egui::Context, here: &mut Here, st: &mut State) {
                 }
             });
         });
-        let parsed = kit::parse_boot_number(&form.number);
-        let max = if is_xns_hardware(&form.hardware) { 0xffff_ffff_ffff } else { 0xffff };
-        let path_ok = form.path.trim().starts_with('[');
-        if !form.number.trim().is_empty() {
-            match &parsed {
-                Ok(n) if *n > max => widgets::warning(ui, &t!("boot-number-range-pup")),
-                Ok(_) => {}
-                Err(e) => widgets::warning(ui, e),
-            }
-        }
-        if !form.path.trim().is_empty() && !path_ok {
-            widgets::warning(ui, &t!("boot-path-format-hint"));
-        }
-        let ready = path_ok && matches!(&parsed, Ok(n) if *n <= max);
-        match widgets::dialog_buttons(ui, &t!("boot-add-button"), ready, false) {
+        form.warnings(ui);
+        match widgets::dialog_buttons(ui, &t!("boot-add-button"), form.ready().is_some(), false) {
             Some(true) => submit = true,
             Some(false) => close = true,
             None => {}
         }
     });
-    if submit {
-        if let Some(f) = &st.adding {
-            if let Ok(num) = kit::parse_boot_number(&f.number) {
-                let xns = is_xns_hardware(&f.hardware);
-                here.change(
-                    t!("boot-mapped-file", file = f.path.trim()),
-                    "boot.number.set",
-                    json!({"hardware": f.hardware, "type": f.kind, "number": num, "file": f.path.trim()}),
-                );
-                st.entry = Some((num, xns));
-                st.edit_key = None;
-                st.reread = true;
-                close = true;
-            }
-        }
+    if let Some(number) = form.ready().filter(|_| submit) {
+        here.change(t!("boot-mapped-file", file = form.path.trim()), "boot.number.set", form.params(number));
+        st.entry = Some((number, is_xns_hardware(&form.hardware)));
+        st.edit_key = None;
+        st.reread = true;
+        close = true;
     }
     if open_picker {
         open_fs_picker(here, st, PickerTarget::AddModal);

@@ -579,7 +579,15 @@ fn boot_mappings_require_file_service_paths_and_report_presence() {
 
     let bad = call(&s, &admin, "boot.number.set", json!({"hardware": "Toaster", "type": "Boot", "number": 1, "file": "[Cyan]<Boot>X.boot"}));
     assert!(bad["error"]["message"].as_str().unwrap().contains("hardware"), "{bad}");
-    let r = call(&s, &admin, "boot.number.delete", json!({"number": 0xAA00_0800_u64}));
+    // Its number changed, an entry moves; a refused change leaves it.
+    let mine = json!({"hardware": "Dove", "type": "Boot", "number": 0xAA00_0801_u64, "file": "[Cyan]<Boot>Mine--1.boot", "replaces": {"number": 0xAA00_0800_u64, "xns": true}});
+    assert!(call(&s, &admin, "boot.number.set", mine)["error"].is_object());
+    let mine = json!({"hardware": "Dove", "type": "Boot", "number": 0xAA00_0801_u64, "file": "[Cyan]<Boot>Mine.boot", "replaces": {"number": 0xAA00_0800_u64, "xns": true}});
+    assert_eq!(call(&s, &admin, "boot.number.set", mine)["result"], Value::Null);
+    let files = call(&s, &admin, "boot.files", Value::Null);
+    let numbers: Vec<_> = files["result"]["profile"].as_array().unwrap().iter().filter(|e| e["name"] == "[Cyan]<Boot>Mine.boot").map(|e| e["number"].clone()).collect();
+    assert_eq!(numbers, [json!(0xAA00_0801_u64)], "{files}");
+    let r = call(&s, &admin, "boot.number.delete", json!({"number": 0xAA00_0801_u64}));
     assert_eq!(r["result"], Value::Null, "{r}");
     let files = call(&s, &admin, "boot.files", Value::Null);
     let names: Vec<&str> = files["result"]["profile"].as_array().unwrap().iter().filter_map(|e| e["name"].as_str()).collect();

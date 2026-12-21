@@ -6,6 +6,7 @@ boot-add-mapping-title = Add Boot Mapping
 boot-add-button = Add
 boot-save-button = Save
 boot-browse-fs = Browse…
+boot-choose = Choose…
 boot-picker-title = Choose File from File Service
 boot-picker-col-size = Size
 boot-header-note = { $count ->
@@ -44,7 +45,6 @@ boot-file-found-size = Found ({ $size })
 ## Validation and actions.
 boot-number-range-pup = Pup boot file numbers are 16 bits (0B to 177777B).
 boot-path-format-hint = Path must be a File Service path such as [Cyan]<Top>AltoMesaDorado.eb
-boot-updated-entry = Updated boot mapping
 boot-mapped-file = Mapped { $file }
 boot-remove-entry-title = Remove Boot Mapping
 boot-remove-entry-text = Remove { $entry }? Workstations asking for that number will not boot.
