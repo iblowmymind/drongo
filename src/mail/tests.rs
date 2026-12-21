@@ -11,7 +11,7 @@ fn a_message_posted_to_two_mailboxes_stays_until_both_delete_it() {
     let s = store("post");
     s.add_mailbox("Tom:D:O").unwrap();
     s.add_mailbox("Ann:D:O").unwrap();
-    let to = vec!["Tom:D:O".to_string(), "Ann:D:O".to_string(), "Nobody:D:O".to_string()];
+    let to = ["Tom:D:O", "Ann:D:O"].map(Destination::from);
     let id = s.post("Ann:D:O", 4, &[], &[(1, b"Subject: Hi".to_vec()), (2, b"Body".to_vec())], &to).unwrap();
     let tom = s.deliveries("Tom:D:O").unwrap();
     assert_eq!((tom.len(), tom[0].index, tom[0].known), (1, 1, false));
@@ -30,7 +30,7 @@ fn a_message_posted_to_two_mailboxes_stays_until_both_delete_it() {
 fn indexes_keep_rising_so_a_deleted_message_is_never_named_again() {
     let s = store("index");
     s.add_mailbox("Tom:D:O").unwrap();
-    let to = vec!["Tom:D:O".to_string()];
+    let to = ["Tom:D:O".into()];
     s.post("x", 4, &[], &[(1, vec![1])], &to).unwrap();
     s.delete("Tom:D:O", 1, 1).unwrap();
     s.post("x", 4, &[], &[(1, vec![2])], &to).unwrap();
@@ -56,7 +56,7 @@ fn a_restore_brings_back_deleted_body_parts_and_takes_a_backup_made_before_they_
     let _ = std::fs::remove_dir_all(&drawer);
     std::fs::create_dir_all(&drawer).unwrap();
     s.add_mailbox("Tom:D:O").unwrap();
-    s.post("x", 4, &[], &[(1, vec![1]), (2, vec![2])], &["Tom:D:O".to_string()]).unwrap();
+    s.post("x", 4, &[], &[(1, vec![1]), (2, vec![2])], &["Tom:D:O".into()]).unwrap();
     s.delete_parts("Tom:D:O", 1, &BTreeSet::from([1])).unwrap();
     s.backup_to(&drawer).unwrap();
     s.delete("Tom:D:O", 1, 1).unwrap();

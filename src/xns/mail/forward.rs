@@ -13,16 +13,17 @@ use crate::chs::Name;
 use crate::mail::forward::{Contact, Waiting};
 use crate::mail::old;
 use crate::mail::policy::Op;
+use crate::mail::routing::{Destination, Recipient, Report};
+use super::routing::Router;
 use crate::server::Server;
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
 const FORWARD_MESSAGE: u16 = 2;
-/// The last three fields of SLInfo and of version 2's queue header as
-/// `MSInterserverBC.ReceiveForwardedMsg` writes them (a CARDINAL and an
-/// enumeration; what they mean was not read).
+/// The CARDINAL near the end of SLInfo as `MSInterserverBC.
+/// ReceiveForwardedMsg` writes it (what it means was not read); the
+/// message's priority follows it (`HasTimedOut` reads it there).
 const SL_CARDINAL: u16 = 0xffff;
-const SL_ENUMERATION: u16 = 1;
 /// The old inbasket envelope version 2's arguments carry
 /// (`ConstructInbasketEnv`): one item, type 1000, one word 0.
 const OLD_STATUS: u32 = 1000;
@@ -59,7 +60,7 @@ fn send(server: &Server, due: &[Waiting], now: i64) {
         // Closed or full (network management's SetPolicy): it stays due.
         let Ok(_running) = server.mail.policy.begin(Op::ReadForward) else { return };
         if unreachable.is_some_and(|s| s.eq_ignore_ascii_case(&w.server)) {
-            let _ = server.mail.forward_later(w, now);
+            let _ = keep(server, w, now);
             continue;
         }
         let words = match send_one(server, w) {
@@ -68,7 +69,6 @@ fn send(server: &Server, due: &[Waiting], now: i64) {
                 format!("Mail from {} forwarded to {}.", w.message.originator, w.server)
             }
             Err(f) => {
-                let _ = server.mail.forward_later(w, now);
                 let why = match f {
                     Failure::Unreachable(why) => {
                         unreachable = Some(&w.server);
@@ -77,11 +77,49 @@ fn send(server: &Server, due: &[Waiting], now: i64) {
                     }
                     Failure::Refused(why) => why,
                 };
-                format!("Mail from {} could not be forwarded to {} and will be tried again: {why}.", w.message.originator, w.server)
+                let next = match keep(server, w, now) {
+                    Ok(Next::Again) | Err(_) => "will be tried again",
+                    Ok(Next::AnotherWay) => "goes another way",
+                    Ok(Next::GivenUp) => "is given up",
+                };
+                format!("Mail from {} could not be forwarded to {} and {next}: {why}.", w.message.originator, w.server)
             }
         };
         server.log("Mail Service", &words);
     }
+}
+
+/// What becomes of a message its server did not take.
+enum Next {
+    Again,
+    /// The mailboxes property names another server that is not down.
+    AnotherWay,
+    GivenUp,
+}
+
+/// Keep a message that could not be forwarded: for another of its
+/// recipients' mail servers when this one is down, else to try again,
+/// until its time runs out and the sender is told.
+fn keep(server: &Server, w: &Waiting, now: i64) -> Result<Next, crate::prefix::Error> {
+    let here = Name::parse(&server.name(), &Name::default());
+    let router = Router { store: &server.mail, db: &server.chs, here: &here, network: Some(&server.client) };
+    if server.mail.timed_out(&w.message, now) {
+        router.give_up(&w.message, &w.recipients)?;
+        server.mail.off_forward_queue(w)?;
+        server.mail.collect(w.message.id)?;
+        return Ok(Next::GivenUp);
+    }
+    if server.mail.is_down(&w.server) {
+        let other = |d: &Destination| !matches!(d, Destination::Elsewhere { server, .. } if server.eq_ignore_ascii_case(&w.server));
+        let to = router.routes(None, &w.recipients).to;
+        if !to.is_empty() && to.iter().all(other) {
+            server.mail.off_forward_queue(w)?;
+            server.mail.place(&w.message, &to)?;
+            return Ok(Next::AnotherWay);
+        }
+    }
+    server.mail.forward_later(w, now)?;
+    Ok(Next::Again)
 }
 
 fn send_one(server: &Server, w: &Waiting) -> Result<(), Failure> {
@@ -95,15 +133,14 @@ fn send_one(server: &Server, w: &Waiting) -> Result<(), Failure> {
     };
     let m = &w.message;
     let parts: Vec<Vec<u8>> = (0..m.parts.len()).map(|n| server.mail.part(m, n)).collect::<Result<_, _>>().map_err(|e| Failure::Refused(e.to_string()))?;
-    let to: Vec<Name> = w.recipients.iter().map(|r| Name::parse(r, &me)).collect();
     let mut line = Courier::open(&server.client, at).map_err(|e| Failure::Unreachable(e.to_string()))?;
     let content = parts.concat();
     let args = arguments(&me, &them, m, content.len(), &credentials);
-    let mut reply = line.call(PROGRAM, 3, FORWARD_MESSAGE, &args, Some(&stream(&me, m, &to, &content)));
+    let mut reply = line.call(PROGRAM, 3, FORWARD_MESSAGE, &args, Some(&stream(&me, m, &w.recipients, &content)));
     if matches!(&reply, Ok(Reply::Reject { reason: NO_SUCH_VERSION, args }) if wants_old_version(args)) {
         let content = old_content(m, parts);
         let args = old_arguments(&me, &them, m, content.len(), &credentials);
-        reply = line.call(PROGRAM, 2, FORWARD_MESSAGE, &args, Some(&old_stream(&me, m, &to, &content)));
+        reply = line.call(PROGRAM, 2, FORWARD_MESSAGE, &args, Some(&old_stream(&me, m, &w.recipients, &content)));
     }
     line.close();
     match reply {
@@ -142,23 +179,23 @@ fn arguments(me: &Name, them: &Name, m: &crate::mail::Message, size: usize, cred
     for x in super::message_id(m.id) {
         w.word(x);
     }
-    w.word(SL_CARDINAL).word(SL_ENUMERATION).bool(false).bytes(credentials).word(1);
+    w.word(SL_CARDINAL).word(m.priority() as u16).bool(false).bytes(credentials).word(1);
     w.done()
 }
 
 /// Version 3's stream: each recipient as an `SLName` (tag 0, Recipient
 /// [RName, id, report], an empty RName), an empty one, the envelope, the
 /// content as posted.
-pub(super) fn stream(me: &Name, m: &crate::mail::Message, to: &[Name], content: &[u8]) -> Vec<u8> {
+pub(super) fn stream(me: &Name, m: &crate::mail::Message, to: &[Recipient], content: &[u8]) -> Vec<u8> {
     let mut w = Writer::default();
-    let nobody = Name::new("", "", "");
-    for (i, n) in to.iter().chain([&nobody]).enumerate() {
+    let nobody = Recipient { name: Name::default(), id: 0, report: Report::Never };
+    for r in to.iter().chain([&nobody]) {
         w.word(0);
-        super::write_rname(&mut w, n);
-        w.word(if n == &nobody { 0 } else { i as u16 }).word(0);
-        super::write_rname(&mut w, &nobody);
+        super::write_rname(&mut w, &r.name);
+        w.word(r.id).word(r.report as u16);
+        super::write_rname(&mut w, &nobody.name);
     }
-    w.bytes(&super::envelope(me, m)).bytes(content);
+    w.bytes(&super::sequence(&super::envelope_items(me, m))).bytes(content);
     w.done()
 }
 
@@ -192,10 +229,10 @@ pub(super) fn old_content(m: &crate::mail::Message, parts: Vec<Vec<u8>>) -> Vec<
 
 /// Version 2's stream: the recipients' names in segments, each after its
 /// length, a length of 0, the old envelope, the content.
-pub(super) fn old_stream(me: &Name, m: &crate::mail::Message, to: &[Name], content: &[u8]) -> Vec<u8> {
+pub(super) fn old_stream(me: &Name, m: &crate::mail::Message, to: &[Recipient], content: &[u8]) -> Vec<u8> {
     let mut names = Writer::default();
-    for n in to {
-        n.write(&mut names);
+    for r in to {
+        r.name.write(&mut names);
     }
     let mut w = Writer::default();
     for segment in names.done().chunks(SEGMENT) {

@@ -11,10 +11,12 @@
 
 use super::super::courier::{Bulk, Finish, Malformed, Outcome, Reader, Reject, Writer};
 use std::sync::Arc;
-use super::Service;
+use super::report::{NonDelivered, Reason};
+use super::{Mail, Service};
 use crate::chs::{property, Name};
 use crate::mail::old;
 use crate::mail::policy::{Op, Refusal, Running};
+use crate::mail::routing::{Destination, Recipient, Report};
 
 pub const PROGRAM: u32 = 126;
 
@@ -171,8 +173,7 @@ impl Service {
         loop {
             let tag = r.word()?;
             let who = super::read_rname(r)?;
-            r.word()?;
-            r.word()?;
+            let (id, report) = (r.word()?, Report::from_word(r.word()?));
             match tag {
                 0 => {
                     super::read_rname(r)?;
@@ -187,14 +188,14 @@ impl Service {
             }
             match who {
                 Some(n) if n.object.is_empty() && n.domain.is_empty() && n.organization.is_empty() => break,
-                Some(n) => names.push(n),
+                Some(name) => names.push(Recipient { name, id, report }),
                 None => {}
             }
             if names.len() > crate::mail::MAX_MAILBOXES {
                 return Err(Malformed);
             }
         }
-        let (mut originator, mut contents_type, mut toc, mut optional) = (None, crate::mail::heading::STANDARD_MESSAGE, Vec::new(), Vec::new());
+        let (mut originator, mut return_to, mut contents_type, mut toc, mut optional) = (None, None, crate::mail::heading::STANDARD_MESSAGE, Vec::new(), Vec::new());
         for _ in 0..r.word()?.min(100) {
             let (kind, v) = (r.long()?, r.words()?);
             let v: Vec<u8> = v.iter().flat_map(|w| w.to_be_bytes()).collect();
@@ -208,6 +209,7 @@ impl Service {
                     }
                 }
                 5 => originator = super::read_rname(&mut vr)?,
+                super::routing::RETURN_TO => return_to = super::read_rname(&mut vr)?,
                 _ => optional.push((kind, v)),
             }
         }
@@ -219,29 +221,30 @@ impl Service {
             parts.push((t, content[at..end].to_vec()));
             at = end;
         }
-        let mut w = Writer::default();
-        w.word(optional.len() as u16);
-        for (t, v) in &optional {
-            super::item(&mut w, *t, v);
-        }
-        let originator = originator.map(|o| o.to_string()).unwrap_or_default();
-        self.deliver_forwarded(&names, &originator, contents_type, &w.done(), &parts)
+        self.deliver_forwarded(&names, Mail { originator: originator.as_ref(), return_to: return_to.as_ref(), contents_type, optional: &super::sequence(&optional), parts: &parts })
     }
 
-    /// Deliver a forwarded message to the recipients that resolve here; a
-    /// message none of them is here for is not taken, so the other server
-    /// keeps it.  A recipient this server would forward too is not sent on:
-    /// two servers that each name the other would pass it back and forth.
-    fn deliver_forwarded(&self, names: &[Name], originator: &str, contents_type: u32, optional: &[u8], parts: &[(u32, Vec<u8>)]) -> Result<i64, Malformed> {
-        let mut to = Vec::new();
-        for n in names {
-            let _ = self.resolve(n, true, &mut to, 0);
-        }
-        to.retain(|t| crate::mail::forward::read_target(t).is_none());
-        if to.is_empty() {
+    /// Deliver a forwarded message to the recipients here, its sender
+    /// hearing of those that can't have it.  A recipient this server would
+    /// forward too is not sent on: two servers that each name the other
+    /// would pass it back and forth.  A message for nobody else is not
+    /// taken, so the other server keeps it.
+    fn deliver_forwarded(&self, to: &[Recipient], mail: Mail) -> Result<i64, Malformed> {
+        let router = self.router();
+        let mut routes = router.routes(mail.return_to, to);
+        let (elsewhere, here): (Vec<_>, Vec<_>) = routes.to.into_iter().partition(|d| matches!(d, Destination::Elsewhere { .. }));
+        if to.is_empty() || (here.is_empty() && !elsewhere.is_empty()) {
             return Err(Malformed);
         }
-        self.store.post(originator, contents_type, optional, parts, &to).map_err(|_| Malformed)
+        routes.to = here;
+        for d in elsewhere {
+            if let Destination::Elsewhere { to: recipient, .. } = d {
+                if recipient.report != Report::Never {
+                    routes.bad.push(NonDelivered { recipient, reason: Reason::NoMailbox });
+                }
+            }
+        }
+        router.send_routed(mail, &routes).map_err(|_| Malformed)
     }
 
     /// ForwardMessage, version 2 (`MSInterserverBC.DescribeArguments`
@@ -312,25 +315,25 @@ impl Service {
             if names.len() >= crate::mail::MAX_MAILBOXES {
                 return Err(Malformed);
             }
-            names.push(Name::read(nr)?);
+            names.push(Recipient { name: Name::read(nr)?, id: names.len() as u16, report: Report::NonDelivery });
         }
-        let (mut originator, mut contents_type) = (String::new(), old::OLD_STANDARD_MESSAGE);
+        let (mut originator, mut contents_type) = (Name::default(), old::OLD_STANDARD_MESSAGE);
         for (kind, v) in read_old_envelope(r)? {
             let mut vr = Reader::new(&v);
             match kind {
                 OLD_CONTENTS_TYPE => contents_type = vr.long()?,
-                OLD_ORIGINATOR => originator = Name::read(&mut vr)?.to_string(),
+                OLD_ORIGINATOR => originator = Name::read(&mut vr)?,
                 _ => {}
             }
         }
         let content = r.rest();
         let contents_type = old::new_contents_type(contents_type);
         let parts = if contents_type == crate::mail::heading::STANDARD_MESSAGE {
-            old::to_new(content, &originator, &format!("{:x}", crate::store::now_unix()))?
+            old::to_new(content, &originator.to_string(), &format!("{:x}", crate::store::now_unix()))?
         } else {
             vec![(0, content.to_vec())]
         };
-        self.deliver_forwarded(&names, &originator, contents_type, &[], &parts)
+        self.deliver_forwarded(&names, Mail { originator: Some(&originator), return_to: Some(&originator), contents_type, optional: &[], parts: &parts })
     }
 
     /// RemoteCreateMailbox [name, NetworkAddress, AuthPair]

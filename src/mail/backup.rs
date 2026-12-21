@@ -133,7 +133,7 @@ impl Store {
             let parts = if parts { "INSERT INTO deleted_parts SELECT * FROM b.deleted_parts;" } else { "" };
             let r = c.execute_batch(&format!(
                 "BEGIN;
-                 DELETE FROM forward_queue; DELETE FROM gateway_queue;
+                 DELETE FROM forward_queue; DELETE FROM pending_queue; DELETE FROM gateway_queue;
                  DELETE FROM deliveries; DELETE FROM messages; DELETE FROM mailboxes;
                  INSERT INTO mailboxes SELECT * FROM b.mailboxes;
                  INSERT INTO messages SELECT * FROM b.messages;

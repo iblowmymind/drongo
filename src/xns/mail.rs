@@ -2,17 +2,18 @@
 //! the older one-message-at-a-time retrieval) and Inbasket version 2
 //! (program 18: a mailbox read by index), over the store in `crate::mail`;
 //! versions 4 and 1 for older clients are in `old`.
-//! Recipients are resolved in the Clearinghouse: a user with a mailbox
-//! here gets the message, a group (when the poster allows lists) is
-//! expanded to its members.
+//! Recipients are resolved in the Clearinghouse by `routing`, and reports
+//! of those not reached are made by `report`.
 
 use super::authentication::{self, Credentials};
 use super::courier::{Aborted, Bulk, Finish, Malformed, Outcome, Reader, Reject, Writer};
 use super::Directory;
 use crate::chs::{property, Name};
 use crate::mail::policy::{Op, Refusal, Running};
+use crate::mail::routing::{Recipient, Report};
 use crate::mail::sessions::{Ended, Posting, Session, Sessions};
 use crate::mail::{Delivery, Store};
+use routing::Mail;
 use std::collections::BTreeSet;
 use std::sync::Arc;
 
@@ -22,9 +23,6 @@ pub const INBASKET: u32 = 18;
 /// How willing the service says it is to take a message of each size
 /// class (ServerPoll; MSPolicy gives 10 less the load).
 const WILLINGNESS: u16 = 10;
-
-/// The most members a list expands to.
-const MAX_EXPANSION: usize = 5000;
 
 /// MailTransport's remote errors.
 mod transport {
@@ -55,6 +53,8 @@ enum Invalid {
     NoMailbox = 1,
     IllegalName = 2,
     NoDLsAllowed = 3,
+    /// A list, with a report wanted of every delivery.
+    ReportNotAllowed = 4,
 }
 
 pub struct Service {
@@ -130,8 +130,27 @@ fn item(w: &mut Writer, kind: u32, value: &[u8]) {
     }
 }
 
-/// The envelope the service `server` gives a message.
+/// A sequence of envelope items.
+fn sequence(items: &[(u32, Vec<u8>)]) -> Vec<u8> {
+    let mut w = Writer::default();
+    w.word(items.len() as u16);
+    for (t, v) in items {
+        item(&mut w, *t, v);
+    }
+    w.done()
+}
+
+/// The envelope the service `server` gives a message, for its readers:
+/// without the name it returns to, which only Mail Services see
+/// (`DecodeVariantEnvelope`'s internal items).
 fn envelope(server: &Name, m: &crate::mail::Message) -> Vec<u8> {
+    let mut items = envelope_items(server, m);
+    items.retain(|(kind, _)| *kind != routing::RETURN_TO);
+    sequence(&items)
+}
+
+/// A message's whole envelope.
+fn envelope_items(server: &Name, m: &crate::mail::Message) -> Vec<(u32, Vec<u8>)> {
     let mut items: Vec<(u32, Vec<u8>)> = Vec::new();
     let mut w = Writer::default();
     write_rname(&mut w, server);
@@ -154,18 +173,8 @@ fn envelope(server: &Name, m: &crate::mail::Message) -> Vec<u8> {
     write_rname(&mut w, &Name::parse(&m.originator, server));
     items.push((5, w.done()));
     // The poster's optional items, as they were given.
-    let mut r = Reader::new(&m.optional);
-    let n = r.word().unwrap_or(0);
-    for _ in 0..n.min(100) {
-        let (Ok(t), Ok(v)) = (r.long(), r.words()) else { break };
-        items.push((t, v.iter().flat_map(|x| x.to_be_bytes()).collect()));
-    }
-    let mut w = Writer::default();
-    w.word(items.len() as u16);
-    for (t, v) in &items {
-        item(&mut w, *t, v);
-    }
-    w.done()
+    items.extend(crate::mail::routing::items(&m.optional).into_iter().take(100));
+    items
 }
 
 impl Service {
@@ -311,64 +320,6 @@ impl Service {
         }
     }
 
-    /// The mailboxes a recipient's mail goes to, or why it can't.
-    fn resolve(&self, n: &Name, lists: bool, out: &mut Vec<String>, depth: usize) -> Result<(), Invalid> {
-        let db = &self.dir.db;
-        // A recipient in a foreign domain waits on the gateway queue.
-        let full = db.complete(n);
-        if self.store.foreign_domain(&format!("{}:{}", full.domain, full.organization)).is_some() {
-            let q = format!("{}{full}", crate::mail::gateway::QUEUED);
-            if !out.contains(&q) {
-                out.push(q);
-            }
-            return Ok(());
-        }
-        let Ok(found) = db.lookup(&full) else { return Err(Invalid::NoSuchRecipient) };
-        let full = found.to_string();
-        if self.store.has_mailbox(&full) {
-            if !out.contains(&full) {
-                out.push(full);
-            }
-            return Ok(());
-        }
-        // A mailbox on another Mail Service: the first server the user's
-        // mailboxes property names (SDS 14 MSQueueReaderImpl.Deliver).
-        if let Some(server) = self.mailbox_server(&found).filter(|s| !self.is_this_server(s)) {
-            let t = crate::mail::forward::target(&db.complete(&server).to_string(), &full);
-            if !out.contains(&t) {
-                out.push(t);
-            }
-            return Ok(());
-        }
-        match db.retrieve_members(&found, property::MEMBERS) {
-            Ok(_) if !lists => Err(Invalid::NoDLsAllowed),
-            Ok((_, members)) if depth < 8 => {
-                for m in members.iter().filter(|m| !m.object.contains('*')) {
-                    if out.len() >= MAX_EXPANSION {
-                        break;
-                    }
-                    let _ = self.resolve(m, lists, out, depth + 1);
-                }
-                Ok(())
-            }
-            Ok(_) => Ok(()),
-            Err(_) => Err(Invalid::NoMailbox),
-        }
-    }
-
-    /// The Mail Service a user's mailboxes property names first
-    /// (MailboxesValue: a time and the servers).
-    fn mailbox_server(&self, user: &Name) -> Option<Name> {
-        let (_, item) = self.dir.db.retrieve_item(user, property::MAILBOXES).ok()?;
-        let bytes: Vec<u8> = item.iter().flat_map(|w| w.to_be_bytes()).collect();
-        let mut r = Reader::new(&bytes);
-        r.long().ok()?;
-        if r.word().ok()? == 0 {
-            return None;
-        }
-        Name::read(&mut r).ok()
-    }
-
     fn state(&self, mailbox: &str) -> (u16, u16) {
         let d = self.store.deliveries(mailbox).unwrap_or_default();
         (d.iter().filter(|d| !d.known).count() as u16, d.len() as u16)
@@ -415,8 +366,8 @@ impl Service {
                 for _ in 0..n.min(2000) {
                     let name = read_rname(r)?;
                     let id = r.word()?;
-                    r.word()?;
-                    recipients.push((name, id));
+                    let report = Report::from_word(r.word()?);
+                    recipients.push((name, id, report));
                 }
                 let contents_type = r.long()?;
                 r.long()?;
@@ -436,15 +387,16 @@ impl Service {
                     Ok(n) => n,
                     Err(p) => return Ok(abort(AUTHENTICATION, &[p as u16])),
                 };
-                let mut mailboxes = Vec::new();
+                let mut to = Vec::new();
                 let mut invalid = Vec::new();
-                for (name, id) in recipients {
-                    let why = match name {
-                        None => Err(Invalid::IllegalName),
-                        Some(n) => self.resolve(&n, lists, &mut mailboxes, 0),
+                for (name, id, report) in recipients {
+                    let Some(r) = name.map(|name| Recipient { name, id, report }) else {
+                        invalid.push((id, Invalid::IllegalName as u16));
+                        continue;
                     };
-                    if let Err(why) = why {
-                        invalid.push((id, why as u16));
+                    match self.router().refusal(&r, lists) {
+                        Some(why) => invalid.push((id, why as u16)),
+                        None => to.push(r),
                     }
                 }
                 let mut list = Writer::default();
@@ -455,7 +407,12 @@ impl Service {
                 if !invalid.is_empty() && !post_anyway {
                     return Ok(Outcome::Abort { error: INVALID_RECIPIENTS, args: list.done() });
                 }
-                let posting = Posting { mailboxes, contents_type, optional, parts: Vec::new() };
+                // OtherError malformedMessage when nobody is left to have it,
+                // or for optional items that are not the poster's to give.
+                if to.is_empty() || !routing::options_allowed(&optional) {
+                    return Ok(abort(OTHER, &[1]));
+                }
+                let posting = Posting { to, contents_type, optional, parts: Vec::new() };
                 let Some(t) = self.store.sessions.open(Session::Post(posting), who, running) else {
                     return Ok(refused(SERVICE, Refusal::Busy));
                 };
@@ -514,7 +471,7 @@ impl Service {
                 let id = if abort_post {
                     0
                 } else {
-                    match self.store.post(&user.to_string(), p.contents_type, &p.optional, &p.parts, &p.mailboxes) {
+                    match self.router().send(Mail { originator: Some(user), return_to: Some(user), contents_type: p.contents_type, optional: &p.optional, parts: &p.parts }, &p.to) {
                         Ok(id) => id,
                         Err(_) => return Ok(abort(SERVICE, &[3])),
                     }
@@ -798,6 +755,8 @@ pub mod forward;
 pub mod interserver;
 pub mod netmgt;
 mod old;
+mod report;
+pub mod routing;
 
 #[cfg(test)]
 mod tests;

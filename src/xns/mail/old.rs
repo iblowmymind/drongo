@@ -33,6 +33,7 @@ fn old_reason(why: Invalid) -> u16 {
         Invalid::NoSuchRecipient | Invalid::NoMailbox => 0,
         Invalid::IllegalName => 2,
         Invalid::NoDLsAllowed => 6,
+        Invalid::ReportNotAllowed => 4,
     }
 }
 
@@ -153,14 +154,17 @@ impl Service {
                     Ok(n) => n,
                     Err(p) => return Ok(abort(AUTHENTICATION, &[p as u16])),
                 };
-                let mut mailboxes = Vec::new();
+                let mut to = Vec::new();
                 let mut invalid = Writer::default();
                 let mut count = 0u16;
-                for n in &recipients {
-                    if let Err(why) = self.resolve(n, lists, &mut mailboxes, 0) {
+                for (id, name) in (0..).zip(recipients) {
+                    let r = Recipient { name, id, report: Report::NonDelivery };
+                    if let Some(why) = self.router().refusal(&r, lists) {
                         invalid.word(old_reason(why));
-                        n.write(&mut invalid);
+                        r.name.write(&mut invalid);
                         count += 1;
+                    } else {
+                        to.push(r);
                     }
                 }
                 let mut list = Writer::default();
@@ -168,6 +172,9 @@ impl Service {
                 let list = list.done();
                 if count > 0 && !post_anyway {
                     return Ok(Outcome::Abort { error: INVALID_RECIPIENTS, args: list });
+                }
+                if to.is_empty() {
+                    return Ok(abort(OTHER, &[1]));
                 }
                 let me = self.clone();
                 let post = move |data: Vec<u8>| -> Outcome {
@@ -184,7 +191,7 @@ impl Service {
                     } else {
                         vec![(0, data)]
                     };
-                    match me.store.post(&poster, contents_type, &[], &parts, &mailboxes) {
+                    match me.router().send(Mail { originator: Some(&who), return_to: Some(&who), contents_type, optional: &[], parts: &parts }, &to) {
                         Ok(id) => {
                             let mut w = Writer::default();
                             w.bytes(&list);

@@ -3,13 +3,14 @@
 //! by itself once it has been idle its time (SDS 14's session timers).
 
 use super::policy::Running;
+use super::routing::Recipient;
 use crate::chs::Name;
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
 pub struct Posting {
-    pub mailboxes: Vec<String>,
+    pub to: Vec<Recipient>,
     pub contents_type: u32,
     pub optional: Vec<u8>,
     pub parts: Vec<(u32, Vec<u8>)>,

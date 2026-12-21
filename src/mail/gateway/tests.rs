@@ -37,7 +37,7 @@ fn mail_for_a_foreign_domain_waits_on_the_gateway_queue_and_is_kept_until_sent()
     assert_eq!(s.add_foreign_domain("Far:Xerox", "nowhere:2").unwrap(), Err(Refused::UnknownGateway));
     s.add_foreign_domain("Far:Xerox", "far:1").unwrap().unwrap();
     assert_eq!(s.add_foreign_domain("far:xerox", "far:1").unwrap(), Err(Refused::DomainServed));
-    let id = s.post("Ann:Drongo:Xerox", 4, &[], &[(0, b"x".to_vec())], &[format!("{QUEUED}Jim:Far:Xerox"), format!("{QUEUED}Bob:Near:Xerox")]).unwrap();
+    let id = s.post("Ann:Drongo:Xerox", 4, &[], &[(0, b"x".to_vec())], &[crate::mail::routing::Destination::Gateway("Jim:Far:Xerox".into()), crate::mail::routing::Destination::Gateway("Bob:Near:Xerox".into())]).unwrap();
     assert_eq!(s.gateway_queue_length(), 1, "only the foreign domain's recipient is queued");
     assert!(s.message(id).unwrap().is_some(), "the queue keeps the message");
     let w = s.waiting("far:1").unwrap();

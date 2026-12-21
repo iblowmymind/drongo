@@ -350,6 +350,7 @@ impl Server {
             if s.state(Service::Mail) == Some(Run::Started) {
                 crate::mail::gateway::call_due(&s, now_unix());
                 crate::xns::mail::forward::send_due(&s, now_unix());
+                crate::xns::mail::routing::retry_pending(&s, now_unix());
                 s.mail.sessions.drop_idle();
             }
             if s.state(Service::Adobe) == Some(Run::Started) {

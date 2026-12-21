@@ -1,0 +1,347 @@
+use super::super::tests::service;
+use super::*;
+use crate::chs::{AccessList, Scope};
+use crate::xns::courier::{Outcome, Writer};
+
+fn name(object: &str) -> Name {
+    Name::new(object, "Dunnock", "Xerox")
+}
+
+fn to(object: &str, report: Report) -> Recipient {
+    Recipient { name: name(object), id: 5, report }
+}
+
+fn group(s: &Service, object: &str, prop: u32, members: &[&str]) {
+    let _ = s.dir.db.create_object(&name(object));
+    s.dir.db.add_group(&name(object), prop, &members.iter().map(|m| name(m)).collect::<Vec<_>>()).unwrap();
+}
+
+/// A user, whose mail is kept by `servers`.
+fn user(s: &Service, object: &str, servers: &[Name]) {
+    let _ = s.dir.db.create_object(&name(object));
+    let mut w = Writer::default();
+    w.long(0).word(servers.len() as u16);
+    for x in servers {
+        x.write(&mut w);
+    }
+    let item: Vec<u16> = w.done().chunks(2).map(|c| u16::from_be_bytes([c[0], c[1]])).collect();
+    s.dir.db.set_item(&name(object), property::MAILBOXES, &item).unwrap();
+}
+
+const PARTS: [(u32, &[u8]); 2] = [(0, &[0, 0]), (5, b"\0\x02Hi")];
+
+/// Tom posts a standard message of a heading and a note.
+fn send(s: &Service, optional: &[u8], to: &[Recipient]) -> i64 {
+    let tom = name("Tom Sawyer");
+    let parts = PARTS.map(|(k, b)| (k, b.to_vec()));
+    s.router().send(Mail { originator: Some(&tom), return_to: Some(&tom), contents_type: heading::STANDARD_MESSAGE, optional, parts: &parts }, to).unwrap()
+}
+
+fn mail_of(s: &Service, object: &str) -> Vec<crate::mail::Message> {
+    s.store.deliveries(&name(object).to_string()).unwrap().into_iter().map(|d| d.message).collect()
+}
+
+#[derive(Debug, PartialEq, Eq)]
+enum Kind {
+    List(Name, Vec<(Name, u16)>),
+    Other { good: Vec<(Name, u16)>, bad: Vec<(Name, u16, u16)> },
+}
+
+/// Read a report as EnvelopeFormat1 lays it out: its fate's words, and what
+/// it says.
+fn read_report(m: &crate::mail::Message) -> (Vec<u16>, Kind) {
+    assert_eq!(m.contents_type, heading::REPORT);
+    let b = optional_item(&m.optional, 6).expect("a report item");
+    let mut r = Reader::new(&b);
+    let items = r.word().unwrap();
+    assert!(items >= 6, "the original envelope");
+    for _ in 0..items {
+        r.long().unwrap();
+        r.words().unwrap();
+    }
+    let rname = |r: &mut Reader| super::super::read_rname(r).unwrap().unwrap();
+    let mut fate = vec![r.word().unwrap(), r.word().unwrap()];
+    if fate[0] == 1 {
+        rname(&mut r);
+        fate.extend(r.long().map(|_| 0));
+    }
+    let kind = if r.word().unwrap() == 0 {
+        let list = rname(&mut r);
+        let n = r.word().unwrap();
+        Kind::List(list, (0..n).map(|_| { let who = rname(&mut r); r.long().unwrap(); (who, r.word().unwrap()) }).collect())
+    } else {
+        let n = r.word().unwrap();
+        let good = (0..n).map(|_| { let who = rname(&mut r); let id = r.word().unwrap(); r.word().unwrap(); r.long().unwrap(); (who, id) }).collect();
+        let n = r.word().unwrap();
+        let bad = (0..n).map(|_| { let who = rname(&mut r); let id = r.word().unwrap(); r.word().unwrap(); (who, id, r.word().unwrap()) }).collect();
+        Kind::Other { good, bad }
+    };
+    assert!(r.rest().is_empty());
+    (fate, kind)
+}
+
+/// `BadGroup`: the owners, not the sender, hear of members that are not
+/// there, and the rest of the list has the message.
+#[test]
+fn a_lists_owners_are_told_of_its_bad_members_and_the_others_get_the_mail() {
+    let s = service("route-list");
+    group(&s, "Crew", property::MEMBERS, &["John Smith", "Ghost", "Nobody Home"]);
+    s.dir.db.create_object(&name("Nobody Home")).unwrap();
+    user(&s, "Ann", &[]);
+    s.store.add_mailbox(&name("Ann").to_string()).unwrap();
+    s.dir.db.set_acl(&Scope::Property(name("Crew"), property::MEMBERS), AccessList::Administrators, &name("Ann"), true).unwrap();
+    send(&s, &[], &[to("Crew", Report::NonDelivery)]);
+    assert_eq!(mail_of(&s, "John Smith").len(), 1);
+    assert!(mail_of(&s, "Tom Sawyer").is_empty(), "nothing for the sender to mend");
+    let got = mail_of(&s, "Ann");
+    assert_eq!(got.len(), 1);
+    assert_eq!(got[0].originator, s.dir.server.to_string(), "from the Mail Service");
+    assert_eq!(return_to(&got[0]), Some(s.router().postmaster()));
+    let shown = items(&super::super::envelope(&s.dir.server, &got[0]));
+    assert!(shown.iter().all(|(kind, _)| *kind != RETURN_TO), "only Mail Services see where it returns to");
+    assert!(got[0].parts.is_empty(), "the owners do not see the message");
+    let mut bad = vec![(name("Ghost"), 0), (name("Nobody Home"), 1)];
+    let (fate, Kind::List(list, mut members)) = read_report(&got[0]) else { panic!("a list's report") };
+    bad.sort();
+    members.sort();
+    assert_eq!((fate, list, members), (vec![0, 1], name("Crew"), bad));
+}
+
+#[test]
+fn a_list_without_owners_makes_no_report() {
+    let s = service("route-ownerless");
+    group(&s, "Crew", property::MEMBERS, &["John Smith", "Ghost"]);
+    send(&s, &[], &[to("Crew", Report::NonDelivery)]);
+    assert_eq!((mail_of(&s, "John Smith").len(), mail_of(&s, "Tom Sawyer").len()), (1, 0));
+}
+
+/// `ProcessModerateDL`.
+#[test]
+fn a_moderated_group_has_only_its_moderators_mail_and_they_have_the_rest() {
+    let s = service("route-moderated");
+    user(&s, "Mod", &[]);
+    s.store.add_mailbox(&name("Mod").to_string()).unwrap();
+    group(&s, "Crew", property::MEMBERS, &["John Smith"]);
+    group(&s, "Crew", property::MODERATORS, &["Mod"]);
+    send(&s, &[], &[to("Crew", Report::NonDelivery)]);
+    assert_eq!((mail_of(&s, "John Smith").len(), mail_of(&s, "Mod").len()), (0, 1), "Tom does not moderate it");
+    s.dir.db.add_member(&name("Crew"), property::MODERATORS, &name("Tom Sawyer")).unwrap();
+    send(&s, &[], &[to("Crew", Report::NonDelivery)]);
+    assert_eq!((mail_of(&s, "John Smith").len(), mail_of(&s, "Mod").len()), (1, 1), "now he does");
+    s.dir.db.delete_member(&name("Crew"), property::MODERATORS, &name("Tom Sawyer")).unwrap();
+    s.store.add_mailbox(&name("Crew").to_string()).unwrap();
+    send(&s, &[], &[to("Crew", Report::NonDelivery)]);
+    assert_eq!((mail_of(&s, "Crew").len(), mail_of(&s, "Mod").len()), (1, 1), "a group with a mailbox keeps it there");
+}
+
+/// `ExpandWildcards`, and `Deliver`'s refusal of a wildcard elsewhere.
+#[test]
+fn a_member_pattern_is_everyone_it_matches_who_has_a_mailbox() {
+    let s = service("route-wild");
+    for u in ["John Smith", "Tom Sawyer"] {
+        user(&s, u, &[]);
+    }
+    s.dir.db.create_object(&name("Jo Ghost")).unwrap();
+    group(&s, "Crew", property::MEMBERS, &["Jo*"]);
+    s.dir.db.add_member(&name("Crew"), property::MEMBERS, &Name::new("John Smith", "*", "Xerox")).unwrap();
+    let routes = s.router().routes(None, &[to("Crew", Report::NonDelivery)]);
+    assert_eq!(routes.to, ["John Smith:Dunnock:Xerox".into()]);
+    assert_eq!(routes.lists.len(), 1);
+    assert_eq!(routes.lists[0].members.iter().map(|b| b.reason).collect::<Vec<_>>(), [Reason::IllegalName], "only the object may be a pattern");
+}
+
+#[test]
+fn lists_that_contain_each_other_are_expanded_once() {
+    let s = service("route-loop");
+    group(&s, "A", property::MEMBERS, &["B", "John Smith"]);
+    group(&s, "B", property::MEMBERS, &["A", "Tom Sawyer"]);
+    let routes = s.router().routes(None, &[to("A", Report::NonDelivery)]);
+    assert_eq!((routes.to.len(), routes.lists.len()), (2, 0));
+}
+
+/// `MSSiteCacheImpl.GetMBXs`.
+#[test]
+fn mail_goes_to_a_users_second_server_while_the_first_is_down() {
+    let s = service("route-second");
+    user(&s, "Bob", &[name("One"), name("Two")]);
+    let server = || match s.router().routes(None, &[to("Bob", Report::Never)]).to.as_slice() {
+        [Destination::Elsewhere { server, .. }] => server.clone(),
+        d => panic!("one server, not {d:?}"),
+    };
+    assert_eq!(server(), "One:Dunnock:Xerox");
+    s.store.heard_from("One:Dunnock:Xerox", crate::mail::forward::Contact::Down);
+    assert_eq!(server(), "Two:Dunnock:Xerox");
+    s.store.heard_from("Two:Dunnock:Xerox", crate::mail::forward::Contact::Down);
+    assert_eq!(server(), "One:Dunnock:Xerox", "neither is up: the first");
+}
+
+fn transport_options(contents: bool, alternate: bool) -> Vec<u8> {
+    Writer::default().word(1).long(11).word(2).bool(contents).bool(alternate).done()
+}
+
+/// `SendNewReport`: one report of both, with the heading; a sender who
+/// wants the contents back gets two, and the contents only when nothing
+/// was delivered.
+#[test]
+fn the_sender_hears_of_deliveries_and_failures_as_asked() {
+    let s = service("route-report");
+    s.dir.db.create_object(&name("Nobody Home")).unwrap();
+    let everyone = [to("John Smith", Report::All), to("Ghost", Report::NonDelivery), to("Nobody Home", Report::Never)];
+    let good = vec![(name("John Smith"), 5)];
+    let bad = vec![(name("Ghost"), 5, 0)];
+    send(&s, &[], &everyone);
+    let got = mail_of(&s, "Tom Sawyer");
+    assert_eq!(got.len(), 1, "one report");
+    assert_eq!(read_report(&got[0]), (vec![0, 1], Kind::Other { good: good.clone(), bad: bad.clone() }));
+    assert_eq!(got[0].parts, [(0, 2)], "only the heading comes back");
+    send(&s, &transport_options(true, true), &everyone);
+    let got = mail_of(&s, "Tom Sawyer");
+    assert_eq!(got.len(), 3, "two more");
+    assert_eq!(read_report(&got[1]).1, Kind::Other { good, bad: Vec::new() });
+    assert_eq!(read_report(&got[2]).1, Kind::Other { good: Vec::new(), bad });
+    send(&s, &transport_options(true, true), &everyone[1..]);
+    let got = mail_of(&s, "Tom Sawyer");
+    assert_eq!((got.len(), got[3].parts.as_slice()), (4, &[(0, 2), (5, 4)][..]), "the whole message");
+    assert_eq!(s.store.part(&got[3], 1).unwrap(), PARTS[1].1);
+}
+
+/// `HandleOldReport`: a report whose sender has gone comes back to the
+/// dead letter box, saying so, and goes no further.
+#[test]
+fn a_report_that_cannot_be_delivered_ends_in_the_dead_letter_box() {
+    let s = service("route-dead");
+    let postmaster = s.router().postmaster();
+    s.dir.db.create_object(&postmaster).unwrap();
+    s.store.add_mailbox(&postmaster.to_string()).unwrap();
+    let gone = name("Gone Away");
+    let mail = Mail { originator: Some(&gone), return_to: Some(&gone), contents_type: heading::STANDARD_MESSAGE, optional: &[], parts: &[(0, vec![0, 0])] };
+    s.router().send(mail, &[to("Ghost", Report::NonDelivery)]).unwrap();
+    let got = s.store.deliveries(&postmaster.to_string()).unwrap();
+    assert_eq!(got.len(), 1);
+    let (fate, kind) = read_report(&got[0].message);
+    assert_eq!((fate[0], fate[1]), (1, 0), "not delivered: no such recipient");
+    assert_eq!(kind, Kind::Other { good: Vec::new(), bad: vec![(name("Ghost"), 5, 0)] });
+    s.store.delete_mailbox(&postmaster.to_string()).unwrap();
+    s.router().send(mail, &[to("Ghost", Report::NonDelivery)]).unwrap();
+}
+
+/// A name in a domain this Clearinghouse does not have is taken, and waits
+/// until another can be asked, or its time runs out (`HasTimedOut`).
+#[test]
+fn a_recipient_nobody_can_be_asked_about_waits_and_is_reported_when_its_time_is_out() {
+    let s = service("route-pending");
+    let far = Recipient { name: Name::new("Jim", "Far", "Away"), id: 9, report: Report::NonDelivery };
+    assert_eq!(s.router().refusal(&far, false), None);
+    let id = send(&s, &[], std::slice::from_ref(&far));
+    let now = crate::store::now_unix();
+    let due = s.store.due_pending(now).unwrap();
+    assert_eq!((due.len(), due[0].message.id, due[0].recipients.as_slice()), (1, id, std::slice::from_ref(&far)));
+    s.router().retry(&due[0].message, &due[0].recipients, now).unwrap();
+    assert!(s.store.due_pending(now).unwrap().is_empty(), "tried again later");
+    let later = now + 25 * 3600;
+    let due = s.store.due_pending(later).unwrap();
+    s.router().retry(&due[0].message, &due[0].recipients, later).unwrap();
+    assert_eq!((s.store.pending_queue_length(), s.store.message(id).unwrap()), (0, None));
+    let got = mail_of(&s, "Tom Sawyer");
+    assert_eq!(read_report(&got[0]).1, Kind::Other { good: Vec::new(), bad: vec![(far.name, 9, 3)] });
+}
+
+/// A pending recipient this Clearinghouse has come to know gets the mail.
+#[test]
+fn a_pending_recipient_gets_the_mail_once_known() {
+    let s = service("route-settled");
+    let far = Recipient { name: Name::new("Jim", "Far", "Away"), id: 9, report: Report::NonDelivery };
+    let id = send(&s, &[], std::slice::from_ref(&far));
+    s.dir.db.create_organization("Away").unwrap();
+    s.dir.db.create_domain("Away", "Far").unwrap();
+    s.dir.db.create_object(&far.name).unwrap();
+    s.store.add_mailbox(&far.name.to_string()).unwrap();
+    let now = crate::store::now_unix();
+    for p in s.store.due_pending(now).unwrap() {
+        s.router().retry(&p.message, &p.recipients, now).unwrap();
+    }
+    assert_eq!((s.store.pending_queue_length(), s.store.deliveries(&far.name.to_string()).unwrap()[0].message.id), (0, id));
+}
+
+/// `ValidateRecipients`.
+#[test]
+fn a_post_refuses_patterns_and_reports_of_every_delivery_to_a_list() {
+    let s = service("route-refuse");
+    group(&s, "Crew", property::MEMBERS, &["John Smith"]);
+    let r = |object: &str, report, lists| s.router().refusal(&to(object, report), lists);
+    assert_eq!(r("Jo*", Report::Never, true), Some(Invalid::IllegalName));
+    assert_eq!(r("Crew", Report::NonDelivery, false), Some(Invalid::NoDLsAllowed));
+    assert_eq!(r("Crew", Report::All, true), Some(Invalid::ReportNotAllowed));
+    assert_eq!(r("Crew", Report::NonDelivery, true), None);
+    assert_eq!(r("John Smith", Report::All, false), None);
+    // With nobody left to send to, the post is OtherError malformedMessage.
+    let mut w = Writer::default();
+    w.word(1).word(0);
+    name("Ghost").write(&mut w);
+    w.word(1).word(0).long(4).long(5).word(0).bool(true).bool(true).word(0);
+    crate::xns::clearinghouse::tests::agent(&mut w, "Tom Sawyer", "fence");
+    assert!(matches!(s.call_transport(5, 1, &w.done()), Outcome::Abort { error: 6, args } if args == [0, 1]));
+}
+
+/// Mail another server forwards for someone who is not here is taken, and
+/// its sender told.
+#[test]
+fn forwarded_mail_for_nobody_here_is_reported_to_its_sender() {
+    let s = service("route-forwarded");
+    let me = s.dir.server.clone();
+    let id = send(&s, &[], &[to("John Smith", Report::Never)]);
+    let m = s.store.message(id).unwrap().unwrap();
+    let content: Vec<u8> = PARTS.iter().flat_map(|(_, b)| b.to_vec()).collect();
+    s.accept_forwarded(&super::super::forward::stream(&me, &m, &[to("Ghost", Report::NonDelivery)], &content)).unwrap();
+    let got = mail_of(&s, "Tom Sawyer");
+    assert_eq!(read_report(&got[0]).1, Kind::Other { good: Vec::new(), bad: vec![(name("Ghost"), 5, 0)] });
+}
+
+/// `SendNewReport` tells returnToName, not the originator.
+#[test]
+fn mail_forwarded_without_a_name_to_return_to_is_reported_to_nobody() {
+    let s = service("route-no-return");
+    let tom = name("Tom Sawyer");
+    let mail = Mail { originator: Some(&tom), return_to: None, contents_type: heading::STANDARD_MESSAGE, optional: &[], parts: &[(0, vec![0, 0])] };
+    s.router().send(mail, &[to("Ghost", Report::NonDelivery)]).unwrap();
+    let john = name("John Smith");
+    s.router().send(Mail { return_to: Some(&john), ..mail }, &[to("Ghost", Report::NonDelivery)]).unwrap();
+    assert_eq!((mail_of(&s, "Tom Sawyer").len(), mail_of(&s, "John Smith").len()), (0, 1));
+}
+
+/// `ValidateOptions`.
+#[test]
+fn a_post_may_not_give_the_mail_services_own_envelope_items() {
+    let s = service("route-options");
+    let post = |items: &[(u32, Vec<u8>)]| {
+        let mut w = Writer::default();
+        w.word(1).word(0);
+        name("John Smith").write(&mut w);
+        w.word(1).word(0).long(4).long(5).word(0).bool(true).bool(true).bytes(&super::super::sequence(items));
+        crate::xns::clearinghouse::tests::agent(&mut w, "Tom Sawyer", "fence");
+        s.call_transport(5, 1, &w.done())
+    };
+    let report = |inner: &[(u32, Vec<u8>)]| (report::ITEM, super::super::sequence(inner));
+    for refused in [(0, vec![0, 0]), (5, vec![0, 0]), (7, vec![0, 0]), (13, vec![0, 0]), report(&[report(&[])])] {
+        assert!(matches!(post(std::slice::from_ref(&refused)), Outcome::Abort { error: 6, args } if args == [0, 1]), "item {}", refused.0);
+    }
+    for taken in [(14, vec![0, 2]), (100, vec![1, 2]), report(&[(2, vec![0, 0, 0, 4])])] {
+        assert!(matches!(post(std::slice::from_ref(&taken)), Outcome::Return(_)), "item {}", taken.0);
+    }
+}
+
+/// A damaged report item is sent back as it was.
+#[test]
+fn a_report_with_a_damaged_item_is_returned_without_a_panic() {
+    let s = service("route-fuzz");
+    let mut n: u32 = 0x0BAD_CAFE;
+    for len in 0..200u16 {
+        let mut w = Writer::default();
+        w.word(1).long(report::ITEM).word(len);
+        for _ in 0..len {
+            n = n.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            w.word((n >> 28) as u16);
+        }
+        send(&s, &w.done(), &[to("Ghost", Report::NonDelivery)]);
+    }
+}

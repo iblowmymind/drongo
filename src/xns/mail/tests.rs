@@ -20,6 +20,10 @@ pub(super) fn returned(o: Outcome) -> Vec<u8> {
     }
 }
 
+fn wants(name: &Name, id: u16, report: Report) -> Recipient {
+    Recipient { name: name.clone(), id, report }
+}
+
 /// BeginPost to `to` (with recipient IDs 1, 2, ...), as Tom.
 fn begin_post(s: &Arc<Service>, to: &[&str], post_anyway: bool) -> Outcome {
     let mut w = Writer::default();
@@ -167,7 +171,7 @@ fn retrieved_mail_leaves_the_mailbox_when_its_body_parts_are_deleted_and_the_end
 fn a_body_part_deleted_while_another_is_kept_is_remembered_and_counts_at_the_next_change() {
     let s = service("parts-remembered");
     let me = "John Smith:Dunnock:Xerox";
-    s.store.post(me, 4, &[], &[(0, b"Heading".to_vec()), (2, b"Body".to_vec())], &[me.to_string()]).unwrap();
+    s.store.post(me, 4, &[], &[(0, b"Heading".to_vec()), (2, b"Body".to_vec())], &[me.into()]).unwrap();
     let logon = || {
         let mut w = Writer::default();
         Name::new("John Smith", "Dunnock", "Xerox").write(&mut w);
@@ -561,10 +565,10 @@ fn mail_for_a_mailbox_elsewhere_waits_on_the_forward_queue_and_is_not_passed_bac
     returned(s.call_transport(5, 9, &w.done()));
     let due = s.store.due_to_forward(0).unwrap();
     assert_eq!(due.len(), 1);
-    assert_eq!((due[0].server.as_str(), due[0].recipients.as_slice()), ("Other Mail:Dunnock:Xerox", &["Bob:Dunnock:Xerox".to_string()][..]));
+    assert_eq!((due[0].server.as_str(), due[0].recipients.as_slice()), ("Other Mail:Dunnock:Xerox", &[wants(&bob, 1, Report::Never)][..]));
 
     let Outcome::ReceiveBulk(f) = s.call_interserver(3, 2, &forward_args(&s.dir.server.clone(), 100)) else { panic!("ForwardMessage takes the stream") };
-    let stream = super::forward::stream(&other, &due[0].message, &[bob], &[]);
+    let stream = super::forward::stream(&other, &due[0].message, &[wants(&bob, 1, Report::Never)], &[]);
     assert_eq!(returned((f.0)(Ok(stream))), [0, 2]);
     assert_eq!(s.store.forward_queue_length(), 1, "nothing was added");
 }
@@ -575,7 +579,7 @@ fn the_version_2_stream_sent_is_the_one_read() {
     let s = service("old-sent");
     let id = s.store.post("Huck Finn:Dunnock:Xerox", 4, &[], &[(5, vec![0, 2, b'H', b'i'])], &["Tom Sawyer:Dunnock:Xerox".into()]).unwrap();
     let m = s.store.message(id).unwrap().unwrap();
-    let stream = super::forward::old_stream(&s.dir.server, &m, &[Name::new("John Smith", "Dunnock", "Xerox")], &super::forward::old_content(&m, vec![vec![0, 2, b'H', b'i']]));
+    let stream = super::forward::old_stream(&s.dir.server, &m, &[wants(&Name::new("John Smith", "Dunnock", "Xerox"), 0, Report::Never)], &super::forward::old_content(&m, vec![vec![0, 2, b'H', b'i']]));
     let Outcome::ReceiveBulk(f) = s.call_interserver(2, 2, &forward2_args(&s.dir.server.clone(), 100, true)) else { panic!("ForwardMessage takes the stream") };
     assert_eq!(returned((f.0)(Ok(stream))), [0, 0]);
     let got = s.store.deliveries("John Smith:Dunnock:Xerox").unwrap();

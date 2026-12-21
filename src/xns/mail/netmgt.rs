@@ -355,7 +355,7 @@ impl Service {
         if db.retrieve_item(&user, property::USER).is_err() {
             return Created::NoSuchUser;
         }
-        if !move_it && self.mailbox_server(&user).is_some_and(|s| !self.is_this_server(&s)) {
+        if !move_it && self.router().first_server(&user).is_some_and(|s| !self.is_this_server(&s)) {
             return Created::Elsewhere;
         }
         match registration::give(&self.store, db, &self.dir.server, &user) {

@@ -51,7 +51,7 @@ fn mail_for_a_foreign_domain_is_carried_to_the_foreign_gateway_in_its_calling_in
     assert!(out.contains("Last attempted transfer: None\nLast successful transfer: None\n"), "{out}");
 
     // A message to Jim goes on A's gateway queue; the call carries it.
-    let id = a.mail.post("Ann:Drongo:Xerox", 4, &[], &[(0, b"Hello".to_vec())], &[format!("{}Jim:Far:Xerox", crate::mail::gateway::QUEUED)]).unwrap();
+    let id = a.mail.post("Ann:Drongo:Xerox", 4, &[], &[(0, b"Hello".to_vec())], &[crate::mail::routing::Destination::Gateway("Jim:Far:Xerox".into())]).unwrap();
     assert!(run(&a, "mail service\rshow status\r").contains("  Gateway: 1\n"));
     assert_eq!(crate::mail::gateway::call(&a, &phone), Ok(1));
     assert!(a.mail.message(id).unwrap().is_none());
@@ -69,7 +69,7 @@ fn a_gateway_that_does_not_answer_keeps_the_mail_and_says_why() {
     let phone = free_address();
     a.mail.add_foreign_gateway(&phone, &[crate::mail::gateway::Interval { start: 0, stop: 1440 }]).unwrap().unwrap();
     a.mail.add_foreign_domain("Far:Xerox", &phone).unwrap().unwrap();
-    let id = a.mail.post("Ann:Drongo:Xerox", 4, &[], &[(0, b"x".to_vec())], &[format!("{}Jim:Far:Xerox", crate::mail::gateway::QUEUED)]).unwrap();
+    let id = a.mail.post("Ann:Drongo:Xerox", 4, &[], &[(0, b"x".to_vec())], &[crate::mail::routing::Destination::Gateway("Jim:Far:Xerox".into())]).unwrap();
     assert_eq!(crate::mail::gateway::call(&a, &phone), Err("Connection rejected".to_string()));
     assert!(a.mail.message(id).unwrap().is_some());
     let out = run(&a, &format!("mail service\rshow foreign gateway\r{phone}\rdelete foreign gateway\r{phone}\ry\ry\rlist foreign gateways\r"));

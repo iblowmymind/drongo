@@ -41,6 +41,10 @@ pub mod property {
     pub const AUTH_KEYS: u32 = 6;
     pub const AUTHENTICATION_LEVEL: u32 = 8;
     pub const MAILBOXES: u32 = 31;
+    /// A group's moderators, a group: SDS 14's Mail Service expands a
+    /// moderated group only for mail from one of them
+    /// (`MSQueueReaderImpl.ProcessModerateDL`).
+    pub const MODERATORS: u32 = 32;
     pub const FILE_SERVICE: u32 = 10000;
     pub const PRINT_SERVICE: u32 = 10001;
     pub const INTERNETWORK_ROUTING_SERVICE: u32 = 10002;

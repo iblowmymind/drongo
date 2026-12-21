@@ -111,11 +111,15 @@ impl Counts {
 }
 
 impl Stats {
-    /// A message `bytes` long was received for `deliveries` local mailboxes.
-    pub fn received(&self, bytes: usize, deliveries: usize) {
+    /// A message was put in a mailbox here.
+    pub fn delivered(&self) {
+        self.0.lock().unwrap_or_else(|p| p.into_inner()).local_deliveries += 1;
+    }
+
+    /// A message `bytes` long was received.
+    pub fn received(&self, bytes: usize) {
         let mut c = self.0.lock().unwrap_or_else(|p| p.into_inner());
         c.received += 1;
-        c.local_deliveries += deliveries as u64;
         // Whole pages: SDS 14's MSStatsImpl drops the part page.
         let pages = bytes / 512;
         let row = (0..LENGTH_ROWS - 1).find(|r| pages <= 1 << r).unwrap_or(LENGTH_ROWS - 1);
@@ -154,10 +158,10 @@ mod tests {
         s.waited(Fate::Read, 121);
         let d = s.snapshot().delay_percents();
         assert_eq!((d[0], d[1]), ([0, 33, 0], [0, 67, 0]), "two minutes is still the first row");
-        s.received(1023, 1);
-        s.received(1024, 1);
-        s.received(2048, 1);
-        s.received(300 * 512, 1);
+        s.received(1023);
+        s.received(1024);
+        s.received(2048);
+        s.received(300 * 512);
         let l = s.snapshot().length_percents();
         assert_eq!((l[0], l[1], l[2], l[9]), (25, 25, 25, 25), "part pages are dropped");
     }

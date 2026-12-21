@@ -1,7 +1,6 @@
 use super::*;
 use crate::catalog::Service;
 use crate::chs::property;
-use crate::mail::forward::target;
 use crate::prefix::profile::{NETWORK, SERVER};
 use crate::prefix::Prefix;
 use crate::server::Run;
@@ -61,7 +60,7 @@ fn mail_for_a_mailbox_on_another_mail_service_is_sent_there() {
     a.chs.set_item(&bn, property::ADDRESS_LIST, &crate::xns::address_item(b.courier_address())).unwrap();
     a.chs.set_strong_key(&bn, b.chs.strong_key(&bn)).unwrap();
 
-    a.mail.post("Tom Sawyer:Drongo:Xerox", 4, &[], &[(0, vec![0, 0]), (5, b"\0\x02Hi".to_vec())], &[target(&bn.to_string(), &john.to_string())]).unwrap();
+    a.mail.post("Tom Sawyer:Drongo:Xerox", 4, &[], &[(0, vec![0, 0]), (5, b"\0\x02Hi".to_vec())], &[Destination::Elsewhere { server: bn.to_string(), to: Recipient { name: john.clone(), id: 3, report: Report::NonDelivery } }]).unwrap();
     assert!(a.mail.deliveries(&john.to_string()).unwrap().is_empty());
     let end = std::time::Instant::now() + Duration::from_secs(20);
     let mut now = crate::store::now_unix();
@@ -77,6 +76,46 @@ fn mail_for_a_mailbox_on_another_mail_service_is_sent_there() {
     assert_eq!((m.originator.as_str(), m.contents_type, m.parts.as_slice()), ("Tom Sawyer:Drongo:Xerox", 4, &[(0, 2), (5, 4)][..]));
     assert_eq!(b.mail.part(m, 1).unwrap(), b"\0\x02Hi");
     assert_eq!(a.mail.contacted(), [(bn.to_string(), crate::mail::forward::Contact::Up)]);
+}
+
+/// A recipient only another Clearinghouse knows is asked about there; one
+/// it does not know either is reported to the sender.
+#[test]
+fn a_recipient_only_another_clearinghouse_knows_is_found_there() {
+    let a = server("far-a", "A:Drongo:Xerox", "00-00-AA-00-00-4A", None);
+    let attachment = a.attachment();
+    let hub = attachment.strip_prefix("Hosting NetHub at ").and_then(|r| r.split(' ').next()).unwrap();
+    let b = server("far-b", "B:Drongo:Xerox", "00-00-AA-00-00-4B", Some(hub));
+    let bn = Name::parse(&b.name(), &Name::default());
+    b.chs.create_domain(&bn.organization, "Far").unwrap();
+    let far = |n: &str| Name::new(n, "Far", &bn.organization);
+    b.chs.create_object(&far("Bob")).unwrap();
+    b.chs.set_item(&far("Bob"), property::MAILBOXES, &mailboxes(&bn)).unwrap();
+    b.chs.create_object(&far("Crew")).unwrap();
+    b.chs.add_group(&far("Crew"), property::MEMBERS, &[far("B*")]).unwrap();
+    let tom = Name::new("Tom Sawyer", &bn.domain, &bn.organization);
+    a.chs.create_object(&tom).unwrap();
+    a.mail.add_mailbox(&tom.to_string()).unwrap();
+    let wants = |n: &str| Recipient { name: far(n), id: 1, report: Report::NonDelivery };
+    let here = Name::parse(&a.name(), &Name::default());
+    let at_once = Router { store: &a.mail, db: &a.chs, here: &here, network: None };
+    let mail = super::super::Mail { originator: Some(&tom), return_to: Some(&tom), contents_type: 4, optional: &[], parts: &[(0, vec![0, 0])] };
+    at_once.send(mail, &[wants("Bob"), wants("Crew"), wants("Ghost")]).unwrap();
+    assert_eq!((a.mail.pending_queue_length(), a.mail.forward_queue_length()), (1, 0));
+    let router = Router { network: Some(&a.client), ..at_once };
+    let end = std::time::Instant::now() + Duration::from_secs(20);
+    let mut now = crate::store::now_unix();
+    while a.mail.pending_queue_length() > 0 {
+        assert!(std::time::Instant::now() < end, "the names were not found");
+        for p in a.mail.due_pending(now).unwrap() {
+            router.retry(&p.message, &p.recipients, now).unwrap();
+        }
+        now += 3600;
+    }
+    let due = a.mail.due_to_forward(now).unwrap();
+    assert_eq!(due.iter().map(|w| (w.server.clone(), w.recipients.clone())).collect::<Vec<_>>(), [(bn.to_string(), vec![wants("Bob")])], "Bob himself and as one of the crew");
+    let got = a.mail.deliveries(&tom.to_string()).unwrap();
+    assert_eq!((got.len(), got[0].message.contents_type), (1, 6), "the ghost is reported");
 }
 
 /// Only a range that has 2 and not 3 gets version 2

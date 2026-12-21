@@ -97,6 +97,21 @@ pub struct Remote {
     who: Option<Who>,
 }
 
+/// What a Clearinghouse says of a name.
+pub enum Answer {
+    /// The properties it has.
+    Known(Vec<u32>),
+    NoSuchName,
+    /// It could not say: another Clearinghouse has the domain, or it
+    /// refused the call.
+    Other,
+}
+
+/// CHOps3's ArgumentError, and its problems from noSuchOrganization to
+/// noSuchObject.
+const ARGUMENT_ERROR: u16 = 2;
+const NO_SUCH: std::ops::RangeInclusive<u16> = 14..=16;
+
 const NEXT_SEGMENT: u16 = 0;
 const MAX_LISTED: usize = 100_000;
 
@@ -117,6 +132,14 @@ fn read_stream<T>(b: &[u8], mut item: impl FnMut(&mut Reader) -> Option<T>) -> O
             return Some(v);
         }
     }
+}
+
+/// ListProperties' results: the distinguished name and the properties.
+fn read_properties(results: &[u8]) -> Result<Vec<u32>, Error> {
+    let mut r = Reader::new(results);
+    Name::read(&mut r).map_err(|_| Error::Protocol("bad name"))?;
+    let n = r.word().map_err(|_| Error::Protocol("bad properties"))?;
+    (0..n.min(250)).map(|_| r.long().map_err(|_| Error::Protocol("bad properties"))).collect()
 }
 
 impl Remote {
@@ -150,11 +173,29 @@ impl Remote {
 
     /// ListObjects of every object in a domain, under any property.
     pub fn objects(&mut self, organization: &str, domain: &str) -> Result<Vec<String>, Error> {
+        self.matching(&Name::new("*", domain, organization), property::ALL)
+    }
+
+    /// ListObjects of the objects a pattern matches that have a property.
+    pub fn matching(&mut self, pattern: &Name, prop: u32) -> Result<Vec<String>, Error> {
         let mut w = Writer::default();
-        Name::new("*", domain, organization).write(&mut w);
-        w.long(0).word(1);
+        pattern.write(&mut w);
+        w.long(prop).word(1);
         let Some((_, bulk)) = self.call(7, w, None)? else { return Ok(Vec::new()) };
         read_stream(&bulk, |r| r.string().ok()).ok_or(Error::Protocol("bad object list"))
+    }
+
+    /// ListProperties of a name, or why there are none.
+    pub fn known(&mut self, name: &Name) -> Result<Answer, Error> {
+        let mut w = Writer::default();
+        name.write(&mut w);
+        simple_credentials(&mut w, self.who.as_ref());
+        Ok(match self.c.call(PROGRAM, 3, 15, &w.done(), None)? {
+            Reply::Return { results, .. } => Answer::Known(read_properties(&results)?),
+            Reply::Abort { error: ARGUMENT_ERROR, args } if Reader::new(&args).word().is_ok_and(|p| NO_SUCH.contains(&p)) => Answer::NoSuchName,
+            Reply::Abort { .. } => Answer::Other,
+            Reply::Reject { .. } => return Err(Error::Protocol("call rejected")),
+        })
     }
 
     /// ListProperties of an object.
@@ -162,10 +203,7 @@ impl Remote {
         let mut w = Writer::default();
         name.write(&mut w);
         let Some((results, _)) = self.call(15, w, None)? else { return Ok(Vec::new()) };
-        let mut r = Reader::new(&results);
-        Name::read(&mut r).map_err(|_| Error::Protocol("bad name"))?;
-        let n = r.word().map_err(|_| Error::Protocol("bad properties"))?;
-        (0..n.min(250)).map(|_| r.long().map_err(|_| Error::Protocol("bad properties"))).collect()
+        read_properties(&results)
     }
 
     /// RetrieveItem: the item, or None if the property is not an item.

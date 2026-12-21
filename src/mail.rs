@@ -5,6 +5,7 @@
 //! made when it is read.  A message goes when the last mailbox holding it
 //! lets it go.
 
+use crate::chs::Name;
 use crate::prefix::{Db, Error};
 use rusqlite::{params, OptionalExtension};
 use std::collections::{BTreeMap, BTreeSet};
@@ -19,8 +20,11 @@ pub mod gateway;
 pub mod old;
 pub mod policy;
 pub mod registration;
+pub mod routing;
 pub mod sessions;
 pub mod stats;
+
+use routing::{Destination, Recipient, Report};
 
 pub type Result<T> = std::result::Result<T, Error>;
 
@@ -30,6 +34,8 @@ pub type Result<T> = std::result::Result<T, Error>;
 /// MailFormat3.cr, EnvelopeFormat1.cr).
 pub mod heading {
     pub const STANDARD_MESSAGE: u32 = 4;
+    /// A delivery or non-delivery report the Mail Service makes.
+    pub const REPORT: u32 = 6;
     pub const HEADING_PART: u32 = 0;
     pub const MULTINATIONAL_NOTE: u32 = 5;
     pub const ORIGINATOR: u32 = 2;
@@ -40,6 +46,7 @@ pub mod heading {
     pub const COPY_RECIPIENTS: u32 = 5;
     pub const IN_REPLY_TO: u32 = 7;
     pub const REPLY_TO_USERS: u32 = 13;
+    pub const FORWARDED_HEADINGS: u32 = 20;
 }
 
 pub const MAX_MAILBOXES: usize = 10_000;
@@ -122,6 +129,8 @@ pub struct Store {
     pub gateway: gateway::Runtime,
     /// The forward queue's sender.
     pub forward: forward::Runtime,
+    /// Whether the pending queue is being worked through: one at a time.
+    pub retrying: AtomicBool,
 }
 
 /// What network management asked of the service while it runs.
@@ -146,7 +155,17 @@ impl Store {
     /// Open `mail/config.db` under the prefix folder `root` (`mail/`).
     pub fn open(root: &Path) -> Result<Store> {
         std::fs::create_dir_all(root.join("msg"))?;
-        Ok(Store { db: Db::open(&root.join("config.db"), &format!("{SCHEMA}{}{}{}", backup::SCHEMA, gateway::SCHEMA, forward::SCHEMA))?, root: root.to_path_buf(), stats: stats::Stats::default(), opened: crate::store::now_unix(), policy: Arc::default(), sessions: Arc::default(), asked: Asked::default(), gateway: gateway::Runtime::default(), forward: forward::Runtime::default() })
+        let db = Db::open(&root.join("config.db"), &format!("{SCHEMA}{}{}{}{}", backup::SCHEMA, gateway::SCHEMA, forward::SCHEMA, routing::SCHEMA))?;
+        {
+            // Prefixes made before these columns lack them.
+            let c = db.lock();
+            for (column, default) in [("id", 0), ("report", 1)] {
+                if !c.prepare("SELECT 1 FROM pragma_table_info('forward_queue') WHERE name = ?1")?.exists([column])? {
+                    c.execute(&format!("ALTER TABLE forward_queue ADD COLUMN {column} INTEGER NOT NULL DEFAULT {default}"), [])?;
+                }
+            }
+        }
+        Ok(Store { db, root: root.to_path_buf(), stats: stats::Stats::default(), opened: crate::store::now_unix(), policy: Arc::default(), sessions: Arc::default(), asked: Asked::default(), gateway: gateway::Runtime::default(), forward: forward::Runtime::default(), retrying: AtomicBool::new(false) })
     }
 
     pub fn mailboxes(&self) -> Result<Vec<String>> {
@@ -196,54 +215,77 @@ impl Store {
         self.root.join("msg").join(id.to_string()).join(n.to_string())
     }
 
-    /// Post a message to mailboxes: its ID.
-    pub fn post(&self, originator: &str, contents_type: u32, optional: &[u8], parts: &[(u32, Vec<u8>)], to: &[String]) -> Result<i64> {
+    /// Post a message: its ID.
+    pub fn post(&self, originator: &str, contents_type: u32, optional: &[u8], parts: &[(u32, Vec<u8>)], to: &[Destination]) -> Result<i64> {
+        let m = self.create(originator, contents_type, optional, parts)?;
+        self.place(&m, to)?;
+        self.collect(m.id)?;
+        Ok(m.id)
+    }
+
+    /// Keep a new message, which nothing holds yet: `place` it, then
+    /// `collect` it.
+    pub fn create(&self, originator: &str, contents_type: u32, optional: &[u8], parts: &[(u32, Vec<u8>)]) -> Result<Message> {
         let size: usize = parts.iter().map(|(_, b)| b.len()).sum();
         if size > MAX_MESSAGE || parts.len() > MAX_PARTS {
             return Err(Error::Io(std::io::Error::other("message too large")));
         }
         let toc: Vec<(u32, u32)> = parts.iter().map(|(t, b)| (*t, b.len() as u32)).collect();
+        let posted = crate::store::now_unix();
         let id = {
             let c = self.db.lock();
-            c.execute(
-                "INSERT INTO messages (posted, originator, contents_type, optional, parts) VALUES (?1, ?2, ?3, ?4, ?5)",
-                params![crate::store::now_unix(), originator, contents_type, optional, parts_text(&toc)],
-            )?;
+            c.execute("INSERT INTO messages (posted, originator, contents_type, optional, parts) VALUES (?1, ?2, ?3, ?4, ?5)", params![posted, originator, contents_type, optional, parts_text(&toc)])?;
             c.last_insert_rowid()
         };
         std::fs::create_dir_all(self.root.join("msg").join(id.to_string()))?;
         for (n, (_, b)) in parts.iter().enumerate() {
             crate::fs::write_atomic(&self.part_file(id, n), b)?;
         }
-        let mut queued = 0;
-        for r in to.iter().filter_map(|m| m.strip_prefix(gateway::QUEUED)) {
-            if self.queue_for_gateway(id, r)? {
-                queued += 1;
+        self.stats.received(size);
+        Ok(Message { id, posted, originator: originator.to_string(), contents_type, optional: optional.to_vec(), parts: toc })
+    }
+
+    /// Put a message where its mail goes.  A mailbox that takes no more
+    /// keeps the message on the pending queue (`Deliver` pushes it there
+    /// when `Mailbox.AddMessage` fails).
+    pub fn place(&self, m: &Message, to: &[Destination]) -> Result<()> {
+        for d in to {
+            match d {
+                Destination::Gateway(recipient) => {
+                    self.queue_for_gateway(m.id, recipient)?;
+                }
+                Destination::Elsewhere { server, to } => self.queue_to_forward(m.id, server, to)?,
+                Destination::Pending(to) => self.queue_pending(m.id, to)?,
+                Destination::Mailbox(mailbox) => {
+                    if self.add_delivery(mailbox, m.id)? {
+                        self.stats.delivered();
+                        self.stats.waited(stats::Fate::Delivered, crate::store::now_unix() - m.posted);
+                    } else {
+                        self.queue_pending(m.id, &Recipient { name: Name::parse(mailbox, &Name::default()), id: 0, report: Report::NonDelivery })?;
+                    }
+                }
             }
         }
-        for (server, recipient) in to.iter().filter_map(|m| forward::read_target(m)) {
-            self.queue_to_forward(id, server, recipient)?;
-        }
+        Ok(())
+    }
+
+    /// Put message `id` in a mailbox; false if it is full or not here.
+    fn add_delivery(&self, mailbox: &str, id: i64) -> Result<bool> {
         let c = self.db.lock();
-        let mut delivered = 0;
-        for m in to.iter().filter(|m| !m.starts_with(gateway::QUEUED) && forward::read_target(m).is_none()) {
-            let full: i64 = c.query_row("SELECT COUNT(*) FROM deliveries WHERE mailbox = ?1", [m], |r| r.get(0))?;
-            if full as usize >= MAX_MESSAGES {
-                continue;
-            }
-            let Some(idx): Option<i64> = c.query_row("SELECT next_index FROM mailboxes WHERE name = ?1", [m], |r| r.get(0)).optional()? else { continue };
-            c.execute("UPDATE mailboxes SET next_index = next_index + 1 WHERE name = ?1", [m])?;
-            c.execute("INSERT INTO deliveries (mailbox, idx, message) VALUES (?1, ?2, ?3)", params![m, idx, id])?;
-            delivered += 1;
+        let held: i64 = c.query_row("SELECT COUNT(*) FROM deliveries WHERE mailbox = ?1", [mailbox], |r| r.get(0))?;
+        if held as usize >= MAX_MESSAGES {
+            return Ok(false);
         }
-        drop(c);
-        self.stats.received(size, delivered);
-        let _ = queued;
-        for _ in 0..delivered {
-            self.stats.waited(stats::Fate::Delivered, 0);
-        }
-        self.collect(id)?;
-        Ok(id)
+        let Some(idx): Option<i64> = c.query_row("SELECT next_index FROM mailboxes WHERE name = ?1", [mailbox], |r| r.get(0)).optional()? else { return Ok(false) };
+        c.execute("UPDATE mailboxes SET next_index = next_index + 1 WHERE name = ?1", [mailbox])?;
+        c.execute("INSERT INTO deliveries (mailbox, idx, message) VALUES (?1, ?2, ?3)", params![mailbox, idx, id])?;
+        Ok(true)
+    }
+
+    /// Say the queues' lengths to the counts Show Status and Show History
+    /// give.
+    fn count_queues(&self) {
+        self.stats.queues(0, self.forward_queue_length(), self.pending_queue_length());
     }
 
     /// Post a note the server writes itself (a Server Monitor Service
@@ -260,7 +302,8 @@ impl Store {
     /// `to`.
     pub fn post_note(&self, originator: &str, h: &format::Heading, kind: u32, text: &str, to: &[String]) -> Result<i64> {
         let parts = [(heading::HEADING_PART, h.encode()), (kind, format::note(text))];
-        self.post(originator, heading::STANDARD_MESSAGE, &[], &parts, to)
+        let to: Vec<Destination> = to.iter().map(|m| Destination::Mailbox(m.clone())).collect();
+        self.post(originator, heading::STANDARD_MESSAGE, &[], &parts, &to)
     }
 
     /// Read part `n` of a message.
@@ -372,10 +415,10 @@ impl Store {
         &self.db
     }
 
-    /// Remove a message no mailbox holds.
-    fn collect(&self, id: i64) -> Result<()> {
+    /// Remove a message no mailbox or queue holds.
+    pub fn collect(&self, id: i64) -> Result<()> {
         let c = self.db.lock();
-        let held: i64 = c.query_row("SELECT (SELECT COUNT(*) FROM deliveries WHERE message = ?1) + (SELECT COUNT(*) FROM gateway_queue WHERE message = ?1) + (SELECT COUNT(*) FROM forward_queue WHERE message = ?1)", [id], |r| r.get(0))?;
+        let held: i64 = c.query_row("SELECT (SELECT COUNT(*) FROM deliveries WHERE message = ?1) + (SELECT COUNT(*) FROM gateway_queue WHERE message = ?1) + (SELECT COUNT(*) FROM forward_queue WHERE message = ?1) + (SELECT COUNT(*) FROM pending_queue WHERE message = ?1)", [id], |r| r.get(0))?;
         if held == 0 {
             c.execute("DELETE FROM messages WHERE id = ?1", [id])?;
             let _ = std::fs::remove_dir_all(self.root.join("msg").join(id.to_string()));

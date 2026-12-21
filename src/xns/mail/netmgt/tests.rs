@@ -148,7 +148,7 @@ fn create_and_delete_mailbox_answer_what_stood_in_the_way() {
     assert_eq!(create("Tom Sawyer", "John Smith", false), [0, 1], "it is on another server");
     assert_eq!(create("Tom Sawyer", "John Smith", true), [0, 0], "moved here");
     assert!(s.store.has_mailbox(JOHN));
-    assert!(s.mailbox_server(&name("John Smith")).unwrap().same(&s.dir.server));
+    assert!(s.router().first_server(&name("John Smith")).unwrap().same(&s.dir.server));
 }
 
 #[test]

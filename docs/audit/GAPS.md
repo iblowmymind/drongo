@@ -1,5 +1,9 @@
 # What is left to check (2026-12-20, updated at the end of the day)
 
+**Since 2026-12-21 the measure is the function, not the module**: every function of the reference code
+has a line in [functions/](functions/README.md), with what comparing it with Drongo gave. A module
+called "checked" or "read" below has been looked at, not compared function by function.
+
 An honest count of how much of the reference code has been compared with Drongo, so the sweep can be
 resumed and its progress measured. The per-module lists are in
 [../coverage/services11-modules.md](../coverage/services11-modules.md),

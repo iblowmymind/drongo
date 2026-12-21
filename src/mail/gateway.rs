@@ -12,8 +12,11 @@
 //! a phone number is a `host:port`, and two Drongo gateways exchange
 //! messages in Drongo's own framing (below), not the Services one.
 
+use super::routing::{Destination, Recipient, Report};
 use super::{Message, Result, Store};
+use crate::chs::Name;
 use crate::server::Server;
+use crate::xns::mail::routing::{Mail, Router};
 use rusqlite::{params, OptionalExtension};
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
@@ -35,9 +38,6 @@ CREATE TABLE IF NOT EXISTS foreign_domains (domain TEXT PRIMARY KEY COLLATE NOCA
 CREATE TABLE IF NOT EXISTS gateway_queue (message INTEGER NOT NULL, recipient TEXT NOT NULL, phone TEXT NOT NULL COLLATE NOCASE);
 ";
 
-/// What a recipient on the gateway queue is written as among a
-/// posting's mailboxes.
-pub const QUEUED: &str = "gateway!";
 /// The greeting a call opens with.
 const GREETING: &[u8] = b"XNS-MGW1";
 /// The most messages one call carries, and recipients of one message.
@@ -553,13 +553,9 @@ fn answer(server: &Server, mut c: TcpStream) {
             return;
         };
         server.mail.gateway.bytes_received.fetch_add(n as u64, Ordering::Relaxed);
-        let mailboxes = local_mailboxes(server, &msg.to);
-        if !mailboxes.is_empty() && server.mail.post(&msg.originator, msg.contents_type, &msg.optional, &msg.parts, &mailboxes).is_err() {
+        if deliver(server, &msg).is_err() {
             let _ = c.write_all(b"N");
             return;
-        }
-        if mailboxes.is_empty() {
-            server.log_failure("Mail Service", &format!("Mail Gateway: a message from {} had no recipients here.", msg.originator));
         }
         server.mail.gateway.messages_received.fetch_add(1, Ordering::Relaxed);
         if c.write_all(b"A").is_err() {
@@ -568,28 +564,20 @@ fn answer(server: &Server, mut c: TcpStream) {
     }
 }
 
-/// The mailboxes here of a message's recipients (users, or groups
-/// expanded one level).
-fn local_mailboxes(server: &Server, to: &[String]) -> Vec<String> {
-    let mut out: Vec<String> = Vec::new();
-    for r in to.iter().take(MAX_RECIPIENTS) {
-        let n = server.chs.complete(&crate::chs::Name::parse(r, &crate::chs::Name::default()));
-        let Ok(found) = server.chs.lookup(&n) else { continue };
-        let full = found.to_string();
-        if server.mail.has_mailbox(&full) {
-            if !out.contains(&full) {
-                out.push(full);
-            }
-        } else if let Ok((_, members)) = server.chs.retrieve_members(&found, crate::chs::property::MEMBERS) {
-            for m in members.iter().filter(|m| !m.object.contains('*')).take(MAX_RECIPIENTS) {
-                let full = m.to_string();
-                if server.mail.has_mailbox(&full) && !out.contains(&full) {
-                    out.push(full);
-                }
-            }
-        }
+/// Deliver a message from a foreign gateway as any other, its sender
+/// hearing of recipients it can't have; nothing goes back out through the
+/// gateway.
+fn deliver(server: &Server, msg: &Incoming) -> Result<()> {
+    let here = Name::parse(&server.name(), &Name::default());
+    let from = Name::parse(&msg.originator, &here);
+    let to: Vec<Recipient> = (0..).zip(msg.to.iter().take(MAX_RECIPIENTS)).map(|(id, r)| Recipient { name: Name::parse(r, &here), id, report: Report::NonDelivery }).collect();
+    let router = Router { store: &server.mail, db: &server.chs, here: &here, network: None };
+    let mut routes = router.routes(Some(&from), &to);
+    routes.to.retain(|d| !matches!(d, Destination::Gateway(_)));
+    if routes.to.is_empty() {
+        server.log("Mail Service", &format!("Mail Gateway: a message from {} had no recipients here.", msg.originator));
     }
-    out
+    router.send_routed(Mail { originator: Some(&from), return_to: Some(&from), contents_type: msg.contents_type, optional: &msg.optional, parts: &msg.parts }, &routes).map(|_| ())
 }
 
 #[cfg(test)]
