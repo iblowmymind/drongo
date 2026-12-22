@@ -725,9 +725,17 @@ impl Database {
         Ok((id, self.name_of(target)?))
     }
 
-    /// DeleteAlias's check before access rights: the alias exists.
+    /// The object an alias stands for.
     pub fn alias_target(&self, alias: &Name) -> Result<Name> {
         Ok(self.alias_row(alias)?.1)
+    }
+
+    /// DeleteAlias's checks before access rights: a legal name in a domain
+    /// that exists.
+    pub fn alias_deletable(&self, alias: &Name) -> Result<()> {
+        let a = self.complete(alias);
+        check_name(&a, Which::First)?;
+        self.check_domain(&a, Which::First)
     }
 
     pub fn delete_alias(&self, alias: &Name) -> Result<Name> {
@@ -885,13 +893,18 @@ impl Database {
         Ok(f.name)
     }
 
+    /// Add a group with its first members; one illegal name among them, and
+    /// nothing is added (SDS 14 `CHADCImpl.EachName`).
     pub fn add_group(&self, name: &Name, prop: u32, members: &[Name]) -> Result<Name> {
         let f = self.exact(name, Which::First)?;
         self.check_new_property(&f, prop)?;
+        let members: Vec<Name> = members.iter().map(|m| self.complete(m)).collect();
+        if members.iter().any(|m| check_member(m).is_err()) {
+            return Err(Error::Other("a member's name is illegal".into()));
+        }
         let c = self.db.lock();
         c.execute("INSERT INTO properties (object, property, item) VALUES (?1, ?2, NULL)", params![f.id, prop])?;
         for m in members {
-            let m = self.complete(m);
             c.execute("INSERT OR IGNORE INTO members (object, property, organization, domain, name) VALUES (?1, ?2, ?3, ?4, ?5)", params![f.id, prop, m.organization, m.domain, m.object])?;
         }
         Ok(f.name)

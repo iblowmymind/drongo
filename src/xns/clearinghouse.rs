@@ -122,6 +122,13 @@ fn denied() -> Outcome {
     error(Error::Access)
 }
 
+/// What a caller without a name hears who changes the members of a group
+/// or an access list: other updates are denied, but these ask first who is
+/// calling (SDS 14 `CHADCImpl.AddMember` to `DeleteSelf`).
+fn nobody() -> Outcome {
+    authentication::auth_error(authentication::Problem::CredentialsInvalid)
+}
+
 /// A list sent to the call's sink as a stream: strings or names, in
 /// segments.
 fn stream(sink: Bulk, items: Vec<Vec<u8>>, results: Vec<u8>) -> Outcome {
@@ -364,7 +371,10 @@ fn serve(dir: &Arc<Directory>, version: u16, procedure: u16, r: &mut Reader) -> 
         2 | 3 => {
             let name = Name::read(r)?;
             let a = agent!(r);
-            gate!(if procedure == 2 { db.creatable(&name) } else { db.target(&name).map(drop) }, admin(dir, &a, &name));
+            // An alias's object is deleted by who administers the domain it
+            // is in, not the alias's.
+            let there = if procedure == 2 { db.creatable(&name).map(|()| name.clone()) } else { db.target(&name) };
+            gate!(there.as_ref().map(drop).map_err(Clone::clone), there.is_ok_and(|n| admin(dir, &a, &n)));
             let res = if procedure == 2 { db.create_object(&name) } else { db.delete_object(&name) };
             match res {
                 Ok(_) => Outcome::Return(Vec::new()),
@@ -442,7 +452,9 @@ fn serve(dir: &Arc<Directory>, version: u16, procedure: u16, r: &mut Reader) -> 
         11 => {
             let alias = Name::read(r)?;
             let a = agent!(r);
-            gate!(db.alias_target(&alias).map(drop), admin(dir, &a, &alias));
+            // Unlike the other updates, access rights come before whether
+            // the alias is there (SDS 14 `CHADCImpl.DeleteAlias`).
+            gate!(db.alias_deletable(&alias), admin(dir, &a, &alias));
             result_name(db.delete_alias(&alias))
         }
         // AddGroupProperty [name, newProperty, membership: Source, agent].
@@ -540,7 +552,8 @@ fn serve(dir: &Arc<Directory>, version: u16, procedure: u16, r: &mut Reader) -> 
             let prop = r.long()?;
             let member = Name::read(r)?;
             let a = agent!(r);
-            let myself = a.name.as_ref().is_some_and(|w| w.same(&db.complete(&member)));
+            let Some(me) = &a.name else { return Ok(nobody()) };
+            let myself = me.same(&db.complete(&member));
             let pre = chs::check_member(&member).and_then(|()| db.property_target(&name, prop));
             gate!(pre, may_change(dir, &a, &name, prop, myself));
             result_name(if procedure == 19 { db.add_member(&name, prop, &member) } else { db.delete_member(&name, prop, &member) })
@@ -550,8 +563,8 @@ fn serve(dir: &Arc<Directory>, version: u16, procedure: u16, r: &mut Reader) -> 
             let name = Name::read(r)?;
             let prop = r.long()?;
             let a = agent!(r);
+            let Some(me) = a.name.clone() else { return Ok(nobody()) };
             gate!(db.property_target(&name, prop), may_change(dir, &a, &name, prop, true));
-            let Some(me) = a.name.clone() else { return Ok(denied()) };
             result_name(if procedure == 20 { db.add_member(&name, prop, &me) } else { db.delete_member(&name, prop, &me) })
         }
         // IsMember [memberOf, property, secondaryProperty, name, agent] -> isMember, distinguishedObject.
@@ -676,6 +689,9 @@ fn serve_acl(dir: &Directory, procedure: u16, r: &mut Reader) -> Result<Outcome,
             Outcome::Return(w.done())
         }
         (k, Some(m)) => {
+            if a.name.is_none() {
+                return Ok(nobody());
+            }
             if let Err(e) = chs::check_member(&m) {
                 return Ok(error(e));
             }

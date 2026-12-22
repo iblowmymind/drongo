@@ -463,3 +463,54 @@ fn an_access_list_update_that_changes_nothing_or_cannot_be_says_so() {
     assert_eq!(change(31, "Tom Sawyer", 21000, AccessList::SelfControl), other);
     assert_eq!(change(31, "Tom Sawyer", 21001, AccessList::Administrators), error(Error::Property(chs::PropertyProblem::Missing, name("Tom Sawyer"))));
 }
+
+#[test]
+fn an_alias_lets_nobody_delete_an_object_of_a_domain_they_do_not_administer() {
+    let dir = directory();
+    dir.db.create_domain("Xerox", "Elsewhere").unwrap();
+    let alias = Name::new("Tommy", "Elsewhere", "Xerox");
+    dir.db.create_alias(&alias, &name("Tom Sawyer")).unwrap();
+    dir.db.set_acl(&Scope::Domain("Xerox".into(), "Elsewhere".into()), AccessList::Administrators, &name("John Smith"), true).unwrap();
+    assert_eq!(call_as(&dir, 3, |w| alias.write(w), "John Smith", "secret"), error(Error::Access));
+    assert!(dir.db.lookup(&name("Tom Sawyer")).is_ok());
+}
+
+#[test]
+fn an_alias_is_deleted_only_after_the_callers_rights_are_checked() {
+    let dir = directory();
+    let delete = |alias: &str, who: &str, key: &str| call_as(&dir, 11, |w| name(alias).write(w), who, key);
+    assert_eq!(delete("Nobody", "John Smith", "secret"), error(Error::Access));
+    assert_eq!(delete("Nobody", "Tom Sawyer", "fence"), error(Error::Argument(ArgumentProblem::NoSuchObject, Which::First)));
+    assert_eq!(delete("No*", "John Smith", "secret"), error(Error::Argument(ArgumentProblem::IllegalObjectName, Which::First)));
+}
+
+#[test]
+fn who_changes_members_without_a_name_hears_their_credentials_are_invalid() {
+    let dir = directory();
+    crate::xns::add_group(&dir.db, &name("Readers"), "").unwrap();
+    for procedure in [19, 20, 21, 22] {
+        let out = call_as(&dir, procedure, |w| {
+            name("Readers").write(w);
+            w.long(property::MEMBERS);
+            if procedure % 2 == 1 {
+                name("John Smith").write(w);
+            }
+        }, "", "");
+        assert_eq!(out, nobody(), "{procedure}");
+    }
+    let mut w = Writer::default();
+    w.string("Xerox").string("Dunnock").word(AccessList::Administrators as u16);
+    name("John Smith").write(&mut w);
+    agent(&mut w, "", "");
+    assert_eq!(call_acl(&dir, 1, 35, &w.done()), nobody());
+    // Any other update is denied for want of rights.
+    assert_eq!(call_as(&dir, 2, |w| name("Jim").write(w), "", ""), error(Error::Access));
+}
+
+#[test]
+fn a_group_with_an_illegal_first_member_is_not_added() {
+    let dir = directory();
+    let long = "x".repeat(41);
+    assert!(matches!(dir.db.add_group(&name("Tom Sawyer"), 21000, &[name("John Smith"), name(&long)]), Err(Error::Other(_))));
+    assert!(matches!(dir.db.retrieve_members(&name("Tom Sawyer"), 21000), Err(Error::Property(chs::PropertyProblem::Missing, _))));
+}
