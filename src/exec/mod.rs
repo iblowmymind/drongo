@@ -487,7 +487,8 @@ fn completion(cmds: &[&'static Command], contexts: &[Service], buf: &str, how: C
 
 /// Help lines start this far in.
 const INDENT: &str = "        ";
-/// Help lines wrap before this column.
+/// Help lines stay short of this column: a terminal wraps a full line
+/// itself, and the line end after it then leaves a blank one.
 const WIDTH: usize = 80;
 
 /// What `?` lists after `buf`, as the Services 11 Executive does: with
@@ -555,7 +556,7 @@ fn help_line(items: &[&str]) -> String {
         let last = i + 1 == items.len();
         let need = it.len() + usize::from(!last);
         if i > 0 {
-            if col + 1 + need > WIDTH {
+            if col + 1 + need >= WIDTH {
                 out.push_str(&format!("\n{INDENT}"));
                 col = INDENT.len();
             } else {

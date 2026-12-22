@@ -128,11 +128,14 @@ fn a_question_mark_lists_the_verbs_then_puts_the_prompt_and_the_line_back() {
     // joined by commas; then the prompt again.
     let out = session(&srv, "?", false);
     assert!(out.starts_with(">?\n        Activate, Add, Change, "), "{out}");
-    assert!(out.contains(" Store,\n        Test, Unload, Unregister, 850/860, Adobe, Boot, Clearinghouse,\n        Communications, External, File, Interactive, Internetwork, Librarian,\n        Mail, ") && out.ends_with("Print, Pup, Remote, Server, Time\n>"), "{out}");
+    assert!(out.contains(" Stop,\n        Store, Test, Unload, Unregister, 850/860, Adobe, Boot, Clearinghouse,\n        Communications, External, File, Interactive, Internetwork, Librarian,\n        Mail, ") && out.ends_with("Print, Pup, Remote, Server, Time\n>"), "{out}");
+    // A line of all 80 columns is wrapped by the terminal as well, and
+    // leaves a blank one (seen in GlobalView for UNIX).
+    assert!(out.lines().all(|l| l.len() < 80), "{out}");
     // After a letter, each verb's commands on a line: the first in full,
     // the rest by their objects; the line comes back to be finished.
     let out = session(&srv, "l?ist se\r", false);
-    assert!(out.starts_with(">l?\n        List Executives, Files, Management Tokens, Remote Files, Scavenger Logs,\n        Services, Stations, Traces\n        Logon\n        Librarian Service\n>List se\n"), "{out}");
+    assert!(out.starts_with(">l?\n        List Executives, Files, Management Tokens, Remote Files,\n        Scavenger Logs, Services, Stations, Traces\n        Logon\n        Librarian Service\n>List se\n"), "{out}");
     assert!(out.contains("Drongo Network Services. Version"), "{out}");
     // Nothing matches: so the Executive says.
     let out = session(&srv, "zz?", false);
