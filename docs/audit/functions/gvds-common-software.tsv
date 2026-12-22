@@ -693,29 +693,29 @@ MSCommandExtrasImpl.NotPerdicate	sds14,sds12	glue	the "never" test for a command
 MSCommandExtrasImpl.SetParameterCommandPredicate	sds14,sds12~	differs	offers Set Parameters to an enabled administrator; the command is not in Drongo or in 11.2
 MSCommandExtrasImpl.ShowParameterCommandPredicate	sds14,sds12~	differs	offers Show Parameters to anyone logged on; the command is not in Drongo or in 11.2
 MSCommandExtrasImpl.StartTrap	sds14,sds12	glue	an empty procedure to make the module start
-MSHelpImpl.MSHelpImpl	sds14,sds12	todo	module read: help for the 21 SDS Mail Service commands (texts external)
-MSHelpImpl.HelpMsgToString	sds14,sds12~	todo	module read: help for the 21 SDS Mail Service commands (texts external)
-MSHelpImpl.StartMS	sds14,sds12~	todo	module read: help for the 21 SDS Mail Service commands (texts external)
-MSHelpImpl.Expunge	sds14,sds12~	todo	module read: help for the 21 SDS Mail Service commands (texts external)
-MSHelpImpl.StopServer	sds14,sds12~	todo	module read: help for the 21 SDS Mail Service commands (texts external)
-MSHelpImpl.AddMailboxes	sds14,sds12~	todo	module read: help for the 21 SDS Mail Service commands (texts external)
-MSHelpImpl.DeleteMailboxes	sds14,sds12~	todo	module read: help for the 21 SDS Mail Service commands (texts external)
-MSHelpImpl.ForceBackup	sds14,sds12~	todo	module read: help for the 21 SDS Mail Service commands (texts external)
-MSHelpImpl.ListMailboxes	sds14,sds12~	todo	module read: help for the 21 SDS Mail Service commands (texts external)
-MSHelpImpl.ChangeBackupParameters	sds14,sds12~	todo	module read: help for the 21 SDS Mail Service commands (texts external)
-MSHelpImpl.ChangeServiceProfile	sds14,sds12~	todo	module read: help for the 21 SDS Mail Service commands (texts external)
-MSHelpImpl.ShowSessionActivity	sds14,sds12~	todo	module read: help for the 21 SDS Mail Service commands (texts external)
-MSHelpImpl.ShowBackupParameters	sds14,sds12~	todo	module read: help for the 21 SDS Mail Service commands (texts external)
-MSHelpImpl.ShowDelays	sds14,sds12~	todo	module read: help for the 21 SDS Mail Service commands (texts external)
-MSHelpImpl.ShowMessageLengths	sds14,sds12~	todo	module read: help for the 21 SDS Mail Service commands (texts external)
-MSHelpImpl.ShowOtherServers	sds14,sds12~	todo	module read: help for the 21 SDS Mail Service commands (texts external)
-MSHelpImpl.ShowHistory	sds14,sds12~	todo	module read: help for the 21 SDS Mail Service commands (texts external)
-MSHelpImpl.ShowStatus	sds14,sds12~	todo	module read: help for the 21 SDS Mail Service commands (texts external)
-MSHelpImpl.ShowProtocolUsage	sds14,sds12~	todo	module read: help for the 21 SDS Mail Service commands (texts external)
-MSHelpImpl.ShowServiceProfile	sds14,sds12~	todo	module read: help for the 21 SDS Mail Service commands (texts external)
-MSHelpImpl.Shutdown	sds14,sds12~	todo	module read: help for the 21 SDS Mail Service commands (texts external)
-MSHelpImpl.ChangeParametersCmd	sds14,sds12~	todo	module read: help for the 21 SDS Mail Service commands (texts external)
-MSHelpImpl.ShowParametersCmd	sds14,sds12~	todo	module read: help for the 21 SDS Mail Service commands (texts external)
+MSHelpImpl.MSHelpImpl	sds14,sds12	glue	the module's start: makes its lock and frame
+MSHelpImpl.HelpMsgToString	sds14,sds12~	glue	gets a help text by its number from the message file
+MSHelpImpl.StartMS	sds14,sds12~	match	shows help text 16; Start Service, one command for every service, says what it does (`about`); the new or restored database of the text is asked for otherwise in Drongo
+MSHelpImpl.Expunge	sds14,sds12~	match	shows help text 14; Expunge Service, one command for every service, says what it does (`about`)
+MSHelpImpl.StopServer	sds14,sds12~	match	shows help text 17; Stop Service, one command for every service, says what it does (`about`)
+MSHelpImpl.AddMailboxes	sds14,sds12~	match	shows help text 0; Add Mailboxes says what it does (`about`) and what to fill in (`forms::help`)
+MSHelpImpl.DeleteMailboxes	sds14,sds12~	match	shows help text 3; Delete Mailboxes says what it does (`about`)
+MSHelpImpl.ForceBackup	sds14,sds12~	match	shows help text 13; Force Backup says what it does (`about`)
+MSHelpImpl.ListMailboxes	sds14,sds12~	match	shows help text 4; List Mailboxes says what it does and what `*` stands for (`about`)
+MSHelpImpl.ChangeBackupParameters	sds14,sds12~	match	shows help text 1; Set Backup Parameters says what it does (`about`)
+MSHelpImpl.ChangeServiceProfile	sds14,sds12~	differs	shows help text 2; the Mail Service has no such command in Drongo; its description is the server's
+MSHelpImpl.ShowSessionActivity	sds14,sds12~	fixed	shows help text 5; Show Activity now says what it does (`about`), help was missing under [?]; test every_server_clearinghouse_mail_and_print_command_has_help
+MSHelpImpl.ShowBackupParameters	sds14,sds12~	match	shows help text 6; Show Backup Parameters says what it does (`about`)
+MSHelpImpl.ShowDelays	sds14,sds12~	match	shows help text 7; Show Delays says what it does (`about`)
+MSHelpImpl.ShowMessageLengths	sds14,sds12~	fixed	shows help text 9; Show Message Lengths now says what it does and since when it counts (`about`), help was missing under [?]; test every_server_clearinghouse_mail_and_print_command_has_help
+MSHelpImpl.ShowOtherServers	sds14,sds12~	match	shows help text 10; Show Other Servers says what it does (`about`)
+MSHelpImpl.ShowHistory	sds14,sds12~	fixed	shows help text 8; Show History now says what it does (`about`), help was missing under [?]; test every_server_clearinghouse_mail_and_print_command_has_help
+MSHelpImpl.ShowStatus	sds14,sds12~	fixed	shows help text 11; Show Status of the Mail Service now says what it does (`about`), help was missing under [?]; test every_server_clearinghouse_mail_and_print_command_has_help
+MSHelpImpl.ShowProtocolUsage	sds14,sds12~	fixed	shows help text 12; Show Usage now says what it counts (`about`), help was missing under [?]; test every_server_clearinghouse_mail_and_print_command_has_help
+MSHelpImpl.ShowServiceProfile	sds14,sds12~	differs	shows help text 18; the Mail Service has no such command in Drongo; Show Profile shows the server's
+MSHelpImpl.Shutdown	sds14,sds12~	match	shows help text 15; Shutdown Mail Service says that it can wait for those using it (`about`)
+MSHelpImpl.ChangeParametersCmd	sds14,sds12~	differs	shows help text 19; the queues' and caches' sizes are no settings of Drongo's, so there is no such command
+MSHelpImpl.ShowParametersCmd	sds14,sds12~	differs	shows help text 20; there are no such settings to show
 SharedKeysKeysImpl.SharedKeysKeysImpl	sds14,sds12	glue	empty: B-tree key types only
 MailboxImpl.MailboxImpl	sds14,sds12~	glue	module start: the mailbox file's zone, monitor and empty page tables
 MailboxImpl.RestartFile	sds14	differs	finds every mailbox by reading the mailbox file's pages at start; `Store::open` opens a database that lists them

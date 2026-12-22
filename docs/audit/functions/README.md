@@ -53,16 +53,16 @@ FUNCTION... -- NOTE` records them, `count` rewrites the table below. The order o
 Clearinghouse and Authentication, Filing, Print, GAP, then the rest.
 
 <!-- count -->
-**16357 of 17050 functions compared by themselves. 0 more were judged in groups and are to be gone back over, 693 are left; 13482 are glue and 743 out of scope.**
+**16424 of 17047 functions compared by themselves. 0 more were judged in groups and are to be gone back over, 623 are left; 13485 are glue and 743 out of scope.**
 
 | Ledger | Functions | Left | In groups | Match | Fixed | Differs | Glue | Out of scope |
 |---|---|---|---|---|---|---|---|---|
-| [gvds-clearinghouse-service](gvds-clearinghouse-service.tsv) | 1391 | 5 | 0 | 386 | 29 | 447 | 524 | 0 |
-| [gvds-common-software](gvds-common-software.tsv) | 2807 | 23 | 0 | 997 | 198 | 769 | 820 | 0 |
+| [gvds-clearinghouse-service](gvds-clearinghouse-service.tsv) | 1391 | 0 | 0 | 390 | 29 | 447 | 525 | 0 |
+| [gvds-common-software](gvds-common-software.tsv) | 2807 | 0 | 0 | 1009 | 203 | 773 | 822 | 0 |
 | [gvds-mail-service](gvds-mail-service.tsv) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 |
 | [gvds-network-initialization-utility](gvds-network-initialization-utility.tsv) | 41 | 0 | 0 | 10 | 0 | 7 | 24 | 0 |
-| [gvds-print-service](gvds-print-service.tsv) | 715 | 26 | 0 | 214 | 32 | 77 | 365 | 1 |
-| [gvds-se-core](gvds-se-core.tsv) | 789 | 8 | 0 | 295 | 4 | 176 | 306 | 0 |
+| [gvds-print-service](gvds-print-service.tsv) | 715 | 0 | 0 | 216 | 56 | 77 | 365 | 1 |
+| [gvds-se-core](gvds-se-core.tsv) | 789 | 0 | 0 | 303 | 4 | 176 | 306 | 0 |
 | [gvds-time-service-adjust-time-tool](gvds-time-service-adjust-time-tool.tsv) | 23 | 0 | 0 | 2 | 0 | 5 | 16 | 0 |
 | [gvds-time-service](gvds-time-service.tsv) | 115 | 0 | 0 | 9 | 2 | 60 | 44 | 0 |
 | [services11-authentication](services11-authentication.tsv) | 83 | 0 | 0 | 47 | 0 | 21 | 15 | 0 |
@@ -81,7 +81,7 @@ Clearinghouse and Authentication, Filing, Print, GAP, then the rest.
 | [services11-remote-system-administration](services11-remote-system-administration.tsv) | 137 | 0 | 0 | 47 | 18 | 3 | 69 | 0 |
 | [services11-server-monitor](services11-server-monitor.tsv) | 226 | 0 | 0 | 74 | 36 | 9 | 91 | 16 |
 | [services11-server](services11-server.tsv) | 1822 | 0 | 0 | 440 | 49 | 700 | 481 | 152 |
-| [services11-test](services11-test.tsv) | 314 | 8 | 0 | 44 | 53 | 69 | 53 | 87 |
+| [services11-test](services11-test.tsv) | 314 | 0 | 0 | 44 | 53 | 77 | 53 | 87 |
 | [services11-time](services11-time.tsv) | 61 | 0 | 0 | 3 | 2 | 41 | 15 | 0 |
 | [unix-clearinghouse-client](unix-clearinghouse-client.tsv) | 2138 | 0 | 0 | 984 | 5 | 191 | 955 | 3 |
 | [unix-executive](unix-executive.tsv) | 1353 | 0 | 0 | 435 | 1 | 215 | 702 | 0 |
@@ -92,4 +92,4 @@ Clearinghouse and Authentication, Filing, Print, GAP, then the rest.
 | [unix-mail](unix-mail.tsv) | 189 | 0 | 0 | 0 | 0 | 40 | 149 | 0 |
 | [unix-time](unix-time.tsv) | 54 | 0 | 0 | 11 | 0 | 1 | 42 | 0 |
 | [unix-transport](unix-transport.tsv) | 1577 | 0 | 0 | 355 | 3 | 48 | 1171 | 0 |
-| Total | 31275 | 693 | 0 | 9602 | 853 | 5902 | 13482 | 743 |
+| Total | 31275 | 623 | 0 | 9628 | 882 | 5914 | 13485 | 743 |

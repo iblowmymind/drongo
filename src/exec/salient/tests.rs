@@ -286,10 +286,13 @@ fn another_machine_cannot_use_an_open_executive() {
     assert!(matches!(d.x.ask(from(), d.handle, Ask::Commands), Err(Code::NoExecutive)));
 }
 
-/// Rule: a Clearinghouse command says what it does under [?].
+/// Rule: every command SDS 14 has a help text for says what it does under
+/// [?]: the server's own and those of the Clearinghouse, Mail and Print
+/// Services.
 #[test]
-fn every_clearinghouse_command_has_help() {
-    for c in crate::exec::chs::COMMANDS {
-        assert_ne!(about::about(c.service(), c.words), "", "{}", c.words);
-    }
+fn every_server_clearinghouse_mail_and_print_command_has_help() {
+    use crate::exec::{chs, commands, ms, ps, sds};
+    let tables = [commands::ALL, sds::COMMANDS, chs::COMMANDS, ms::COMMANDS, ps::COMMANDS];
+    let silent: Vec<&str> = tables.into_iter().flatten().filter(|c| about::about(c.service(), c.words).is_empty()).map(|c| c.words).collect();
+    assert!(silent.is_empty(), "{silent:?}");
 }

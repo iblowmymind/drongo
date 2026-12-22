@@ -805,8 +805,8 @@ ChSvcTop.CheckForProductFactoring	sds14,sds12	glue	Always yes in SDS 14
 ChSvcTop.RegisterCommands	sds14	match	Add, Change, Delete, List, Show and the rest: the same commands with one "Service" for all types; COMMANDS has the 11.2 terminal's command for each type, and SDS's moderator commands
 ChSvcTop.HelpMakeCommand	sds14,sds12~	glue	Makes the words of a help command
 ChSvcTop.FreeCommandArray	sds14,sds12~	glue	Frees an array of commands
-ChSvcTop.HelpCommand	sds14	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.HelpListObjects	sds14	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
+ChSvcTop.HelpCommand	sds14	match	shows the help text whose number the command carries; each Clearinghouse command has one of Drongo's (`about`)
+ChSvcTop.HelpListObjects	sds14	match	shows text 535 for every List command of a kind; Drongo's say what each lists (`about`)
 ChSvcTop.ServiceExpunge	sds14	differs	Expunge Clearinghouse Service destroys the database; in Drongo an administrator deletes chs/config.db or the prefix
 ChSvcTop.DoIt	sds14,sds12~	glue	Catches the signals of that expunge
 ChSvcTop.PrintAuthCallProblem	sds14,sds12~	glue	Prints the glossary's text of a call problem
@@ -1121,7 +1121,7 @@ ChSvcAuthMessagesFileImpl.Get	sds14,sds12~	glue	Text by key from the loaded file
 ChSvcAuthMessagesFileImpl.InitMessages	sds14,sds12~	glue	Loads the Authentication messages' file
 ChSvcAuthMessagesFileImpl.MsgHandle	sds14,sds12	glue	The loaded file
 CHSMessagesFileBImpl.CHSMessagesFileBImpl	sds14,sds12	glue	Loads the Clearinghouse messages' file
-CHSMessagesFileBImpl.HelpRegisterCHService	sds14,sds12~	todo	module n/a: reads the Clearinghouse message file (texts not in the reference set)
+CHSMessagesFileBImpl.HelpRegisterCHService	sds14,sds12~	glue	gets the handle of the message file once, under a lock
 CHSMessagesFileBImpl.Get	sds14,sds12~	glue	A Clearinghouse text by key
 CHSMessagesFileBImpl.Expand	sds14,sds12~	glue	A text with its fields filled in
 CHSMessagesFileBImpl.ExpandMsg	sds14,sds12~	glue	The same from the message itself
@@ -1279,8 +1279,8 @@ CHMiscPolicyControls.Uptime@sds12	sds12	differs	Hours since the start as SDS 14.
 CHMiscPolicyControls.RegisterAll@sds12	sds12	differs	The same controls and statistics as SDS 14, without the two for time stamps from the future. Registers those values and the call counts of the client stub under their names for program 142
 ChSvcTop.BuildCommandsCache@sds12	sds12	glue	The same calls, tested numbers and constants as in SDS 14 (26 steps, order 1.00). Reads service types from the option file Clearinghouse.adf for the sheets of GlobalView; xns::KINDS is Drongo's list
 ChSvcTop.RegisterCommands@sds12	sds12	match	SDS 12 has no moderated groups: it lacks Add, Delete and List Moderators and Change Group Moderation, and has all the other commands SDS 14 has, for the same users. Add, Change, Delete, List, Show and the rest: the same commands with one "Service" for all types; COMMANDS has the 11.2 terminal's command for each type, and SDS's moderator commands
-ChSvcTop.HelpCommand@sds12	sds12	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
-ChSvcTop.HelpListObjects@sds12	sds12	todo	module read: command registration, start/stop, service profile, expunge; SDS 14 extra commands listed in COVERAGE
+ChSvcTop.HelpCommand@sds12	sds12	match	shows the command's help text, as SDS 14's; `about` has one for each
+ChSvcTop.HelpListObjects@sds12	sds12	match	shows the one text for the List commands, as SDS 14's; `about` has one for each
 ChSvcTop.ServiceExpunge@sds12	sds12	differs	The same questions and steps as in SDS 14, with the same message texts. Expunge Clearinghouse Service destroys the database; in Drongo an administrator deletes chs/config.db or the prefix
 ChSvcTop.ConnectProc@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (16 steps, order 0.94). Says "Logged on." in the window of the service; the 11.2 terminal and Drongo's logon say nothing
 ChSvcTop.DisconnectProc@sds12	sds12	differs	The same calls, tested numbers and constants as in SDS 14 (5 steps, order 1.00). Says "Logged off." there; the 11.2 terminal and Drongo's logoff say nothing

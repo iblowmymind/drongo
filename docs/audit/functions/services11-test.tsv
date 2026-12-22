@@ -1,14 +1,14 @@
 # function	copies	status	note
 DiagnosticsImpl.0	DiagnosticsConfig	match	at boot registers the context and exports the program: both are always there in Drongo (`Context::Test`, `Programs`)
-DiagnosticsImpl.2	DiagnosticsConfig	todo	module read: Test commands registered; Terminal is Drongos
-DiagnosticsImpl.3	DiagnosticsConfig	todo	module read: Test commands registered; Terminal is Drongos
-DiagnosticsImpl.4	DiagnosticsConfig	todo	module read: Test commands registered; Terminal is Drongos
-DiagnosticsImpl.5	DiagnosticsConfig	todo	module read: Test commands registered; Terminal is Drongos
-DiagnosticsImpl.6	DiagnosticsConfig	todo	module read: Test commands registered; Terminal is Drongos
-DiagnosticsImpl.7	DiagnosticsConfig	todo	module read: Test commands registered; Terminal is Drongos
-DiagnosticsImpl.8	DiagnosticsConfig	todo	module read: Test commands registered; Terminal is Drongos
+DiagnosticsImpl.2	DiagnosticsConfig	differs	prints the placeholder "Help for CIU Test. Done"; it tells nothing, so Drongo has no such line
+DiagnosticsImpl.3	DiagnosticsConfig	differs	prints the placeholder "Help for Dialer Test. Done"; it tells nothing, so Drongo has no such line
+DiagnosticsImpl.4	DiagnosticsConfig	differs	prints the placeholder "Help for Echo Test. Done"; it tells nothing, so Drongo has no such line
+DiagnosticsImpl.5	DiagnosticsConfig	differs	prints the placeholder "Help for Floppy Test. Done"; it tells nothing, so Drongo has no such line
+DiagnosticsImpl.6	DiagnosticsConfig	differs	prints the placeholder "Help for List-Servers Command. Done"; it tells nothing, so Drongo has no such line
+DiagnosticsImpl.7	DiagnosticsConfig	differs	prints the placeholder "Help for RS232C Test. Done"; it tells nothing, so Drongo has no such line
+DiagnosticsImpl.8	DiagnosticsConfig	differs	prints the placeholder "Help for Show Ethernet Statistics command. Done"; it tells nothing, so Drongo has no such line
 DiagnosticsImpl.1	DiagnosticsConfig	fixed	entering Test says "The Diagnostics commands are now available." (`AVAILABLE`); test the_diagnostics_are_a_context_of_their_own_open_to_anyone
-DiagnosticsImpl.10	DiagnosticsConfig	todo	module read: Test commands registered; Terminal is Drongos
+DiagnosticsImpl.10	DiagnosticsConfig	differs	prints the placeholder "Help for online diagnostics. Done"; it tells nothing, so Drongo has no such line
 DiagnosticsImpl.11	DiagnosticsConfig	match	the context's test procedure is empty: nothing keeps anyone out (`Access::Anyone`)
 DiagnosticsImpl.12	DiagnosticsConfig	glue	an empty procedure in the context's record
 DiagnosticsImpl.9	DiagnosticsConfig	glue	another empty procedure in the context's record

@@ -118,14 +118,14 @@ PSExecAImpl.StopPrintingInternal	sds14,sds12~	fixed	The item chosen is stop now,
 PSExecAImpl.StopQueueingInternal	sds14,sds12~	match	Either answer refuses new documents at once, as `set_queuing` does
 PSExecAImpl.RemoveServiceFromNetworkInternal	sds14,sds12~	match	The Printing program goes with the service: Drongo answers it only while the Print Service runs
 PSExecAImpl.PutMessageToInfo	sds14,sds12~	glue	One-line wrapper that puts a message in the Executive's information area
-PSExecAImpl.ExpungeServiceHelpProc	sds14,sds12~	todo	module read: PS Executive Start/Stop Service, Printing, Spooling, Change Service Name, Service Expunge (texts 21-26, 47, 48, 68, 182, 201, 259): SDS's commands; Drongo keeps Services 10's Start/Stop Printing and Queuing
-PSExecAImpl.RenameServiceHelpProc	sds14,sds12~	todo	module read: PS Executive Start/Stop Service, Printing, Spooling, Change Service Name, Service Expunge (texts 21-26, 47, 48, 68, 182, 201, 259): SDS's commands; Drongo keeps Services 10's Start/Stop Printing and Queuing
-PSExecAImpl.StartPrintingHelpProc	sds14,sds12~	todo	module read: PS Executive Start/Stop Service, Printing, Spooling, Change Service Name, Service Expunge (texts 21-26, 47, 48, 68, 182, 201, 259): SDS's commands; Drongo keeps Services 10's Start/Stop Printing and Queuing
-PSExecAImpl.StartQueueingHelpProc	sds14,sds12~	todo	module read: PS Executive Start/Stop Service, Printing, Spooling, Change Service Name, Service Expunge (texts 21-26, 47, 48, 68, 182, 201, 259): SDS's commands; Drongo keeps Services 10's Start/Stop Printing and Queuing
-PSExecAImpl.StartServiceHelpProc	sds14,sds12~	todo	module read: PS Executive Start/Stop Service, Printing, Spooling, Change Service Name, Service Expunge (texts 21-26, 47, 48, 68, 182, 201, 259): SDS's commands; Drongo keeps Services 10's Start/Stop Printing and Queuing
-PSExecAImpl.StopQueueingHelpProc	sds14,sds12~	todo	module read: PS Executive Start/Stop Service, Printing, Spooling, Change Service Name, Service Expunge (texts 21-26, 47, 48, 68, 182, 201, 259): SDS's commands; Drongo keeps Services 10's Start/Stop Printing and Queuing
-PSExecAImpl.StopPrintingHelpProc	sds14,sds12~	todo	module read: PS Executive Start/Stop Service, Printing, Spooling, Change Service Name, Service Expunge (texts 21-26, 47, 48, 68, 182, 201, 259): SDS's commands; Drongo keeps Services 10's Start/Stop Printing and Queuing
-PSExecAImpl.StopServiceHelpProc	sds14,sds12~	todo	module read: PS Executive Start/Stop Service, Printing, Spooling, Change Service Name, Service Expunge (texts 21-26, 47, 48, 68, 182, 201, 259): SDS's commands; Drongo keeps Services 10's Start/Stop Printing and Queuing
+PSExecAImpl.ExpungeServiceHelpProc	sds14,sds12~	match	shows help text 9; Drongo's one command for every service, Expunge Service, says what it does (`about`), not the steps for GVX's application loader
+PSExecAImpl.RenameServiceHelpProc	sds14,sds12~	fixed	shows help text 3; Rename Print Service now says what it does in Drongo's words (`about`), help was missing under [?]; test every_server_clearinghouse_mail_and_print_command_has_help
+PSExecAImpl.StartPrintingHelpProc	sds14,sds12~	fixed	shows help text 19; Start Printing now says what it does in Drongo's words (`about`), help was missing under [?]; test every_server_clearinghouse_mail_and_print_command_has_help
+PSExecAImpl.StartQueueingHelpProc	sds14,sds12~	fixed	shows help text 20; Start Queuing now says what it does in Drongo's words (`about`), help was missing under [?]; test every_server_clearinghouse_mail_and_print_command_has_help
+PSExecAImpl.StartServiceHelpProc	sds14,sds12~	fixed	shows help text 18; Start now says what it does in Drongo's words (`about`), help was missing under [?]; test every_server_clearinghouse_mail_and_print_command_has_help
+PSExecAImpl.StopQueueingHelpProc	sds14,sds12~	fixed	shows help text 22; Stop Queuing now says what it does in Drongo's words (`about`), help was missing under [?]; test every_server_clearinghouse_mail_and_print_command_has_help
+PSExecAImpl.StopPrintingHelpProc	sds14,sds12~	fixed	shows help text 21; Stop Printing now says what it does in Drongo's words (`about`), help was missing under [?]; test every_server_clearinghouse_mail_and_print_command_has_help
+PSExecAImpl.StopServiceHelpProc	sds14,sds12~	fixed	shows help text 23; Stop now says what it does in Drongo's words (`about`), help was missing under [?]; test every_server_clearinghouse_mail_and_print_command_has_help
 PSExecAImpl.RegisterCommands	sds14,sds12~	match	Rename needs an enabled user and a stopped service, Start and Stop an enabled one; `COMMANDS` gives the same, but Start to a logged-on user as the Services 10 booklet does
 PSExecAImpl.RegisterZones	sds14,sds12~	glue	Names the heap for the heap checker
 PSExecCImpl.PSExecCImpl	sds14	glue	Makes the job commands' heap and registers them
@@ -144,13 +144,13 @@ PSExecCImpl.AppendHeader	sds14	differs	The columns' heading, which the Services 
 PSExecCImpl.Cleanup#4	sds14,sds12~	glue	Frees the text of List Jobs
 PSExecCImpl.ReleaseJob	sds14	match	Only at the print server; own held documents, one picked, a hidden password, right or wrong said: `release_job`
 PSExecCImpl.Cleanup#5	sds14,sds12~	glue	Frees the lists of Release Job
-PSExecCImpl.CancelAllJobsHelpProc	sds14,sds12~	todo	module read: Cancel Job, Cancel All Jobs, Change Job Priority, Delete Job, Delete All Jobs, List Jobs, Release Job (Release Job built in Drongo, see COVERAGE); priority menu 0x65-0x69 (system low to system high); Drongo keeps Services 10's List/Cancel Document
-PSExecCImpl.CancelJobHelpProc	sds14,sds12~	todo	module read: Cancel Job, Cancel All Jobs, Change Job Priority, Delete Job, Delete All Jobs, List Jobs, Release Job (Release Job built in Drongo, see COVERAGE); priority menu 0x65-0x69 (system low to system high); Drongo keeps Services 10's List/Cancel Document
-PSExecCImpl.ChangeJobPriorityHelpProc	sds14,sds12~	todo	module read: Cancel Job, Cancel All Jobs, Change Job Priority, Delete Job, Delete All Jobs, List Jobs, Release Job (Release Job built in Drongo, see COVERAGE); priority menu 0x65-0x69 (system low to system high); Drongo keeps Services 10's List/Cancel Document
-PSExecCImpl.DeleteAllJobsHelpProc	sds14,sds12~	todo	module read: Cancel Job, Cancel All Jobs, Change Job Priority, Delete Job, Delete All Jobs, List Jobs, Release Job (Release Job built in Drongo, see COVERAGE); priority menu 0x65-0x69 (system low to system high); Drongo keeps Services 10's List/Cancel Document
-PSExecCImpl.DeleteJobHelpProc	sds14,sds12~	todo	module read: Cancel Job, Cancel All Jobs, Change Job Priority, Delete Job, Delete All Jobs, List Jobs, Release Job (Release Job built in Drongo, see COVERAGE); priority menu 0x65-0x69 (system low to system high); Drongo keeps Services 10's List/Cancel Document
-PSExecCImpl.ListJobsHelpProc	sds14,sds12~	todo	module read: Cancel Job, Cancel All Jobs, Change Job Priority, Delete Job, Delete All Jobs, List Jobs, Release Job (Release Job built in Drongo, see COVERAGE); priority menu 0x65-0x69 (system low to system high); Drongo keeps Services 10's List/Cancel Document
-PSExecCImpl.ReleaseJobHelpProc	sds14,sds12~	todo	module read: Cancel Job, Cancel All Jobs, Change Job Priority, Delete Job, Delete All Jobs, List Jobs, Release Job (Release Job built in Drongo, see COVERAGE); priority menu 0x65-0x69 (system low to system high); Drongo keeps Services 10's List/Cancel Document
+PSExecCImpl.CancelAllJobsHelpProc	sds14,sds12~	fixed	shows help text 1; Cancel All Jobs now says what it does in Drongo's words (`about`), help was missing under [?]; test every_server_clearinghouse_mail_and_print_command_has_help
+PSExecCImpl.CancelJobHelpProc	sds14,sds12~	fixed	shows help text 2; Cancel Document now says what it does in Drongo's words (`about`), help was missing under [?]; test every_server_clearinghouse_mail_and_print_command_has_help
+PSExecCImpl.ChangeJobPriorityHelpProc	sds14,sds12~	fixed	shows help text 4; Change Job Priority now says what it does in Drongo's words (`about`), help was missing under [?]; test every_server_clearinghouse_mail_and_print_command_has_help
+PSExecCImpl.DeleteAllJobsHelpProc	sds14,sds12~	fixed	shows help text 6; Delete All Jobs now says what it does in Drongo's words (`about`), help was missing under [?]; test every_server_clearinghouse_mail_and_print_command_has_help
+PSExecCImpl.DeleteJobHelpProc	sds14,sds12~	fixed	shows help text 7; Delete Job now says what it does in Drongo's words (`about`), help was missing under [?]; test every_server_clearinghouse_mail_and_print_command_has_help
+PSExecCImpl.ListJobsHelpProc	sds14,sds12~	fixed	shows help text 10; List Jobs now says what it does in Drongo's words (`about`), help was missing under [?]; test every_server_clearinghouse_mail_and_print_command_has_help
+PSExecCImpl.ReleaseJobHelpProc	sds14,sds12~	fixed	shows help text 13; Release Job now says what it does in Drongo's words (`about`), help was missing under [?]; test every_server_clearinghouse_mail_and_print_command_has_help
 PSExecCImpl.FormatLine	sds14	differs	Lays a line of List Jobs out on tab stops; `list_documents` writes "name (state) sent by"
 PSExecCImpl.AppendFormattedString	sds14,sds12~	glue	Pads or cuts one column of such a line
 PSExecCImpl.GetPriorityRB	sds14	differs	Words the twelve priorities the core uses, System Low to System Highest; Drongo keeps the three a request can ask for, `Priority`
@@ -177,10 +177,10 @@ PSExecDImpl.ResetStatistics	sds14,sds12~	match	Confirms, then clears: `reset_sta
 PSExecDImpl.Cleanup#2	sds14,sds12~	glue	Unlocks after Reset Statistics
 PSExecDImpl.ShowStatistics	sds14	differs	`show_statistics` gives date, reset date, jobs and pages since reset, since boot and in total (test `pages_of_every_copy_are_counted_and_a_reset_leaves_the_total`); jams are left out, a printer without paper has none
 PSExecDImpl.Cleanup#3	sds14,sds12~	glue	Frees the text of Show Statistics
-PSExecDImpl.PrintTestPatternHelpProc	sds14,sds12~	todo	module read: Show Status, Show Statistics (jobs, pages, jams since reset, boot, total: texts 137, 138, 149, 206), Reset Statistics; SDS's forms; Drongo keeps Services 10's
-PSExecDImpl.ResetStatisticsHelpProc	sds14,sds12~	todo	module read: Show Status, Show Statistics (jobs, pages, jams since reset, boot, total: texts 137, 138, 149, 206), Reset Statistics; SDS's forms; Drongo keeps Services 10's
-PSExecDImpl.ShowStatisticsHelpProc	sds14,sds12~	todo	module read: Show Status, Show Statistics (jobs, pages, jams since reset, boot, total: texts 137, 138, 149, 206), Reset Statistics; SDS's forms; Drongo keeps Services 10's
-PSExecDImpl.ShowStatusHelpProc	sds14,sds12~	todo	module read: Show Status, Show Statistics (jobs, pages, jams since reset, boot, total: texts 137, 138, 149, 206), Reset Statistics; SDS's forms; Drongo keeps Services 10's
+PSExecDImpl.PrintTestPatternHelpProc	sds14,sds12~	fixed	shows help text 12; Print Test Pattern (PSExecDImpl's copy) now says what it does in Drongo's words (`about`), help was missing under [?]; test every_server_clearinghouse_mail_and_print_command_has_help
+PSExecDImpl.ResetStatisticsHelpProc	sds14,sds12~	fixed	shows help text 14; Reset Statistics now says what it does in Drongo's words (`about`), help was missing under [?]; test every_server_clearinghouse_mail_and_print_command_has_help
+PSExecDImpl.ShowStatisticsHelpProc	sds14,sds12~	fixed	shows help text 16; Show Statistics now says what it does in Drongo's words (`about`), help was missing under [?]; test every_server_clearinghouse_mail_and_print_command_has_help
+PSExecDImpl.ShowStatusHelpProc	sds14,sds12~	fixed	shows help text 17; Show Status now says what it does in Drongo's words (`about`), help was missing under [?]; test every_server_clearinghouse_mail_and_print_command_has_help
 PSExecDImpl.PutMessageToInfo	sds14,sds12~	glue	One-line wrapper for messages of the status commands
 PSExecDImpl.RegisterCommands	sds14,sds12~	match	Statistics for enabled users, Show Status for all: `show_status` and `COMMANDS`
 PSExecDImpl.RegisterZones	sds14,sds12~	glue	Names the status commands' heap for the checker
@@ -219,9 +219,9 @@ PSExecEImpl.PutMessage	sds14,sds12~	glue	Puts one part of a worded file error
 PSExecEImpl.MakeIntSelection	sds14,sds12~	glue	The attributes asked for in a listing
 PSExecEImpl.PackedToString	sds14,sds12~	glue	A file's date by the message's template
 PSExecEImpl.Init	sds14	glue	Builds the list of folders for the model, then registers the commands
-PSExecEImpl.AddPrinterFilesHelpProc	sds14,sds12~	todo	module read: Add, Delete and List Data Files from a desktop or remote File Service folder (texts 3, 10, 13, 87, 88, 107); Drongo installs fonts and test patterns by its Services 10 commands and from floppies
-PSExecEImpl.DeletePrinterFilesHelpProc	sds14,sds12~	todo	module read: Add, Delete and List Data Files from a desktop or remote File Service folder (texts 3, 10, 13, 87, 88, 107); Drongo installs fonts and test patterns by its Services 10 commands and from floppies
-PSExecEImpl.ListPrinterFilesHelpProc	sds14,sds12~	todo	module read: Add, Delete and List Data Files from a desktop or remote File Service folder (texts 3, 10, 13, 87, 88, 107); Drongo installs fonts and test patterns by its Services 10 commands and from floppies
+PSExecEImpl.AddPrinterFilesHelpProc	sds14,sds12~	fixed	shows help text 0; Add Data Files now says what it does in Drongo's words (`about`), help was missing under [?]; test every_server_clearinghouse_mail_and_print_command_has_help
+PSExecEImpl.DeletePrinterFilesHelpProc	sds14,sds12~	fixed	shows help text 8; Delete Data Files now says what it does in Drongo's words (`about`), help was missing under [?]; test every_server_clearinghouse_mail_and_print_command_has_help
+PSExecEImpl.ListPrinterFilesHelpProc	sds14,sds12~	fixed	shows help text 11; List Data Files now says what it does in Drongo's words (`about`), help was missing under [?]; test every_server_clearinghouse_mail_and_print_command_has_help
 PSExecEImpl.RegisterCommands	sds14	match	Add and Delete for enabled users, List for all, as `COMMANDS` has for fonts and patterns
 PSExecEImpl.IsLocalExec	sds14,sds12~	match	Whether the Executive is the server's own: `remote`
 PSExecEImpl.RegisterZones	sds14	glue	Names the file commands' heap for the checker
@@ -480,7 +480,7 @@ PSExecClientDataImpl.CreateClientData	sds14	glue	Keeps the service's name for al
 PSExecClientDataImpl.DestroyClientData	sds14,sds12~	glue	Frees it
 PSExecClientDataImpl.RegisterZones	sds14,sds12~	glue	Names the client data heap for the checker
 PSExecHelpImpl.PSExecHelpImpl	sds14,sds12~	glue	Gets the help texts' handle
-PSExecHelpImpl.DisplayHelpMsg	sds14,sds12~	todo	module read: DisplayHelpMsg: one help text per command (PSExecutiveHelp.3.3h); Drongo's help follows the Services 10 commands
+PSExecHelpImpl.DisplayHelpMsg	sds14,sds12~	match	gets the help text by its number and puts it in the Text window (`forms::help`)
 PSExecLockImpl.PSExecLockImpl	sds14,sds12	glue	Empty start of the lock module
 PSExecLockImpl.CheckAndLock	sds14,sds12~	differs	"Print Service is busy" while a rename or expunge runs; each Drongo command is one change in the database, whole or not at all
 PSExecLockImpl.Unlock	sds14,sds12~	glue	Entry for UnlockInternal
@@ -523,8 +523,8 @@ PSExecSvcProfileImpl.ChangeProfile	sds14	fixed	Start Service After Running?, the
 PSExecSvcProfileImpl.Cleanup	sds14	glue	Closes the profile after Change
 PSExecSvcProfileImpl.ShowProfile	sds14,sds12~	fixed	Says if the service will start, then the Interpress parameters: `show_profile`, test `interpress_parameters_are_asked_in_order_and_shown_in_the_service_profile`
 PSExecSvcProfileImpl.Cleanup#2	sds14,sds12~	glue	Closes the profile after Show
-PSExecSvcProfileImpl.ChangeProfileHelpProc	sds14,sds12~	todo	module read: Show/Change Service Profile (texts 6, 18, 240, 245, 246, 256: description, start after running); SDS's own commands; Drongo keeps Services 10's
-PSExecSvcProfileImpl.ShowProfileHelpProc	sds14,sds12~	todo	module read: Show/Change Service Profile (texts 6, 18, 240, 245, 246, 256: description, start after running); SDS's own commands; Drongo keeps Services 10's
+PSExecSvcProfileImpl.ChangeProfileHelpProc	sds14,sds12~	fixed	shows help text 5; Change Service Profile now says what it does in Drongo's words (`about`), help was missing under [?]; test every_server_clearinghouse_mail_and_print_command_has_help
+PSExecSvcProfileImpl.ShowProfileHelpProc	sds14,sds12~	fixed	shows help text 15; Show Service Profile now says what it does in Drongo's words (`about`), help was missing under [?]; test every_server_clearinghouse_mail_and_print_command_has_help
 PSExecSvcProfileImpl.RegisterCommands	sds14	match	Change for enabled users, Show for all: `COMMANDS` in exec/ps.rs
 PSExecSvcProfileImpl.RegisterZones	sds14,sds12~	glue	Names the profile commands' heap for the checker
 PSExecSwapSpaceMonitorImpl.PSExecSwapSpaceMonitorImpl	sds14,sds12~	glue	Calls the monitor's Init
@@ -540,7 +540,7 @@ PSExecTestPatternImpl.DesiredPrecision	sds14,sds12~	glue	How many digits a size 
 PSExecTestPatternImpl.FreeMediumChoices	sds14	glue	Frees the papers' names
 PSExecTestPatternImpl.PrintTestPattern	sds14	match	Pattern, paper if there are several, 1 to 100 copies with 1 offered: `print_test_pattern`, test `a_test_pattern_prints_up_to_a_hundred_copies`
 PSExecTestPatternImpl.Cleanup	sds14,sds12~	glue	Frees the lists of Print Test Pattern
-PSExecTestPatternImpl.PrintTestPatternHelpProc	sds14,sds12~	todo	module checked: Print Test Pattern: no patterns gives text 280, a medium asked when the printer has more than one, 1 to 100 copies (Drongo had 1 to 99; now 100, test a_test_pattern_prints_up_to_a_hundred_copies), a pattern that is not an Interpress file (type 4361) is refused (text 281)
+PSExecTestPatternImpl.PrintTestPatternHelpProc	sds14,sds12~	fixed	shows help text 12; Print Test Pattern now says what it does in Drongo's words (`about`), help was missing under [?]; test every_server_clearinghouse_mail_and_print_command_has_help
 PSExecTestPatternImpl.PutMessageToInfo	sds14,sds12~	glue	One-line wrapper for this command's messages
 PSExecTestPatternImpl.RegisterCommands	sds14	match	Print Test Pattern is there for everyone: `Access::Anyone` in `COMMANDS`
 PSExecTestPatternImpl.RegisterZones	sds14,sds12~	glue	Names the test pattern heap for the checker

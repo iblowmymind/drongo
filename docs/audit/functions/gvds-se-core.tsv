@@ -60,14 +60,14 @@ SCImpl.SerDesProc	sds14,sds12~	glue	copies the form's description into the profi
 SCImpl.SerNamProc	sds14,sds12~	glue	copies the form's name into the profile record
 SCImpl.DescVerify	sds14,sds12~	differs	refuses a description with characters outside the "Allowed ChSets" option; Drongo takes every character set
 SCImpl.NameVerify	sds14	differs	refuses a name with blanks at either end, characters outside the allowed sets, or one already taken in the Clearinghouse (texts 45, 46, 54 to 63); Drongo's `Kind::Name` checks the three parts, and a taken name is told by `register_server`
-SCImpl.DisableHelpProc	sds14,sds12~	todo	help text 14; the Executive has no help per command yet
-SCImpl.EnableHelpProc	sds14,sds12~	todo	help text 13; the Executive has no help per command yet
-SCImpl.ShowUserHelpProc	sds14,sds12~	todo	help text 25; the Executive has no help per command yet
-SCImpl.ChangeProfileHelpProc	sds14,sds12~	todo	help text 26; the Executive has no help per command yet
-SCImpl.ShowProfileHelpProc	sds14,sds12~	todo	help text 27; the Executive has no help per command yet
-SCImpl.ShowLogHelpProc	sds14,sds12~	todo	help text 28; the Executive has no help per command yet
-SCImpl.ListExecutivesHelpProc	sds14,sds12~	todo	help text 36; the Executive has no help per command yet
-SCImpl.ListServicesHelpProc	sds14,sds12~	todo	help text 37; the Executive has no help per command yet
+SCImpl.DisableHelpProc	sds14,sds12~	match	shows help text 13; Disable says what it does (`about`)
+SCImpl.EnableHelpProc	sds14,sds12~	match	shows help text 14; Enable says what it does (`about`) and who may give it (`forms::help`)
+SCImpl.ShowUserHelpProc	sds14,sds12~	match	shows help text 25; Show Logged On User says what it shows (`about`)
+SCImpl.ChangeProfileHelpProc	sds14,sds12~	match	shows help text 26; Change Profile says what it does (`about`); the form names its items
+SCImpl.ShowProfileHelpProc	sds14,sds12~	match	shows help text 27; Show Profile says what it shows (`about`)
+SCImpl.ShowLogHelpProc	sds14,sds12~	match	shows help text 28; Show Server Log says what it shows (`about`)
+SCImpl.ListExecutivesHelpProc	sds14,sds12~	match	shows help text 36; List Executives says what it lists (`about`)
+SCImpl.ListServicesHelpProc	sds14,sds12~	match	shows help text 37; List Services says what it lists (`about`)
 SCImpl.IsUserDisabled	sds14,sds12~	match	Enable is offered to a logged on user who is not enabled: `Access` in the command table
 SCImpl.InSAMode	sds14,sds12~	match	Disable and Change Server Profile are for an enabled user: `Access` in the command table
 SCImpl.IsUserLoggedOn	sds14,sds12	differs	Show commands need a user logged on; Drongo opens List Services, List Executives and Show Logged On User to anyone, and asks Enable for the profile and the log
