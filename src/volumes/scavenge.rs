@@ -306,6 +306,11 @@ fn walk(dir: &Path, name: &str, page_level: bool, depth: usize, r: &mut Report) 
     for e in entries {
         let child = format!("{name}/{}", e.file_name().to_string_lossy());
         r.files += 1;
+        // A link leads out of the volume, or back into it: what it names
+        // is not this directory's to put right (SDS DeleteExtraAttrFiles).
+        if e.file_type().is_ok_and(|t| t.is_symlink()) {
+            continue;
+        }
         if e.path().is_dir() {
             walk(&e.path(), &child, page_level, depth + 1, r);
         } else if page_level && !readable(&e.path()) {

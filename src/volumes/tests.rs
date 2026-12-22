@@ -163,3 +163,20 @@ fn a_scavenge_gives_two_files_of_one_name_and_version_versions_of_their_own() {
     let faults = faults(v.scavenge("Vol", false, false, &date).unwrap());
     assert!(faults.contains(&("Memos/Zeta".to_string(), vec![scavenge::Fault::VersionTaken])), "{faults:?}");
 }
+
+#[cfg(unix)]
+#[test]
+fn a_scavenge_does_not_follow_a_link_out_of_the_volume() {
+    let v = volumes("link");
+    v.create("Vol").unwrap();
+    v.add_drawer("Vol", "Memos", "", 0).unwrap();
+    let outside = v.drawer_dir("Vol", "Memos").parent().unwrap().parent().unwrap().join("outside");
+    std::fs::create_dir_all(&outside).unwrap();
+    std::fs::write(outside.join("Draft"), b"one").unwrap();
+    let mut side = tree::Sidecar::default();
+    side.insert("Draft".to_string(), tree::Meta { temporary: true, version: Some(1), ..tree::Meta::default() });
+    std::fs::write(outside.join(tree::SIDECAR), tree::format_sidecar(&side)).unwrap();
+    std::os::unix::fs::symlink(&outside, v.drawer_dir("Vol", "Memos").join("Link")).unwrap();
+    v.scavenge("Vol", false, false, &|_| "today".to_string()).unwrap();
+    assert!(outside.join("Draft").exists());
+}
