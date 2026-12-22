@@ -106,7 +106,7 @@ pub fn tell(store: &Store, here: &Name, server: &Name, user: &Name) -> super::Re
     let mut w = Writer::default();
     w.word(0).long(store.xerox_now());
     user.write(&mut w);
-    let m = store.create(&here.to_string(), MAILBOX_UPDATE, &[0, 0], &[(0, w.done())])?;
+    let m = store.create(&here.to_string(), MAILBOX_UPDATE, &[0, 0], &[(0, w.done().into())])?;
     let to = Recipient { name: server.clone(), id: 0, report: Report::Never };
     store.place(&m, &[Destination::Elsewhere { server: server.to_string(), to }])?;
     store.collect(m.id)

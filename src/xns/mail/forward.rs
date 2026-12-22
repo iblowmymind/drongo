@@ -263,16 +263,17 @@ fn send_one(server: &Server, w: &Waiting) -> Result<(), Failure> {
     let me = Name::parse(&server.name(), &Name::default());
     let Peer { name: them, at, credentials } = peer(server, &me, &Name::parse(&w.server, &me)).map_err(Failure::Down)?;
     let m = &w.message;
-    let parts: Vec<Vec<u8>> = (0..m.parts.len()).map(|n| server.mail.part(m, n)).collect::<Result<_, _>>().map_err(|e| Failure::Refused(e.to_string()))?;
+    let unread = |e: crate::prefix::Error| Failure::Refused(e.to_string());
+    let content = server.mail.content(m, &[]).map_err(unread)?;
     let mut line = Courier::open(&server.client, at).map_err(|e| Failure::Down(e.to_string()))?;
-    let content = parts.concat();
     let args = arguments(&me, &them, m, content.len(), &credentials);
-    let mut reply = line.call(PROGRAM, 3, FORWARD_MESSAGE, &args, Some(&stream(&me, m, &w.recipients, &content)));
+    let mut reply = line.call_with(PROGRAM, 3, FORWARD_MESSAGE, &args, Some(&mut content.after(stream_head(&me, m, &w.recipients))));
     if matches!(&reply, Ok(Reply::Reject { reason: NO_SUCH_VERSION, args }) if wants_old_version(args)) {
         if super::old::reports_deliveries(m) {
             line.close();
             return Err(Failure::TooComplex);
         }
+        let parts: Vec<Vec<u8>> = (0..m.parts.len()).map(|n| server.mail.part(m, n)).collect::<Result<_, _>>().map_err(unread)?;
         let content = super::old::content(&server.chs, m, parts).file;
         let args = old_arguments(&me, &them, m, content.len(), &credentials);
         reply = line.call(PROGRAM, 2, FORWARD_MESSAGE, &args, Some(&old_stream(&me, m, &w.recipients, &content)));
@@ -310,7 +311,7 @@ fn origin(me: &Name, m: &crate::mail::Message) -> (Vec<u8>, Vec<u8>) {
 /// [RName, Time], MessageID, how many body
 /// parts, priority, BOOLEAN], AuthPair,
 /// immediate source].
-fn arguments(me: &Name, them: &Name, m: &crate::mail::Message, size: usize, credentials: &[u8]) -> Vec<u8> {
+fn arguments(me: &Name, them: &Name, m: &crate::mail::Message, size: u64, credentials: &[u8]) -> Vec<u8> {
     let mut w = Writer::default();
     them.write(&mut w);
     me.write(&mut w);
@@ -321,10 +322,16 @@ fn arguments(me: &Name, them: &Name, m: &crate::mail::Message, size: usize, cred
     w.done()
 }
 
-/// Version 3's stream: each recipient as an `SLName` (tag 0, Recipient
-/// [RName, id, report], an empty RName), an empty one, the envelope, the
-/// content as posted.
+/// The whole of version 3's stream, for a test to give a receiver.
+#[cfg(test)]
 pub(super) fn stream(me: &Name, m: &crate::mail::Message, to: &[Recipient], content: &[u8]) -> Vec<u8> {
+    [&stream_head(me, m, to), content].concat()
+}
+
+/// Version 3's stream: each recipient as an `SLName` (tag 0, Recipient
+/// [RName, id, report], an empty RName), an empty one, the envelope; the
+/// content as posted follows it.
+pub(super) fn stream_head(me: &Name, m: &crate::mail::Message, to: &[Recipient]) -> Vec<u8> {
     let mut w = Writer::default();
     let nobody = Recipient { name: Name::default(), id: 0, report: Report::Never };
     for r in to.iter().chain([&nobody]) {
@@ -333,7 +340,7 @@ pub(super) fn stream(me: &Name, m: &crate::mail::Message, to: &[Recipient], cont
         w.word(r.id).word(r.report as u16);
         super::write_rname(&mut w, &nobody.name);
     }
-    w.bytes(&super::envelope(me, m)).bytes(content);
+    w.bytes(&super::envelope(me, m));
     w.done()
 }
 

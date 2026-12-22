@@ -99,7 +99,7 @@ fn text_parsers_refuse_what_they_cannot_read() {
         let _ = crate::gws::parse_poll(&s);
         let _ = crate::gws::identifies(s.as_bytes());
         let _ = crate::cms::Profile::parse(&s);
-        let _ = crate::mail::gateway::decode(s.as_bytes());
+        let _ = crate::mail::gateway::decode(&s.as_bytes().to_vec().into());
         let _ = crate::mail::gateway::parse_time(&s);
         let _ = crate::cms::shown(s.as_bytes(), crate::cms::Format::Ascii);
         let _ = crate::exec::ps::parse_address(&s);

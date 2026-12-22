@@ -506,9 +506,10 @@ impl Programs {
 /// trace: how many bytes came, or that the source gave up, and the answer.
 fn traced_bulk_end(outcome: Outcome, t: Arc<crate::trace::Traces>, call: &Call) -> Outcome {
     let head = format!("program {} version {} procedure {}", call.program, call.version, call.procedure);
-    let took = |got: Result<u64, &courier::Aborted>| match got {
+    let took = |got: Result<u64, &courier::Incomplete>| match got {
         Ok(n) => format!("bulk data {n} bytes taken"),
-        Err(_) => "bulk data aborted".to_string(),
+        Err(courier::Incomplete::Aborted) => "bulk data aborted".to_string(),
+        Err(courier::Incomplete::DiskFull) => "bulk data given up, the disk is full".to_string(),
     };
     match outcome {
         Outcome::ReceiveBulk(finish) => Finish::outcome(move |got| {

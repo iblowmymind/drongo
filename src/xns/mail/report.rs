@@ -8,7 +8,7 @@ use super::{quoted_envelope, sequence, write_rname};
 use crate::chs::Name;
 use crate::mail::rname::RName;
 use crate::mail::routing::{optional_item, Recipient};
-use crate::mail::{heading, Message};
+use crate::mail::{heading, Body, Message};
 use crate::prefix::Error;
 use crate::xns::courier::{Malformed, Reader, Writer};
 
@@ -46,7 +46,7 @@ pub struct Delivered {
 /// A report ready to post.
 pub struct Written {
     pub optional: Vec<u8>,
-    pub parts: Vec<(u32, Vec<u8>)>,
+    pub parts: Vec<(u32, Body)>,
     /// Whether it names the dead letter box as where it returns to.
     pub returns_to_postmaster: bool,
     /// Whether the dead letter box hears if the report can't be delivered.
@@ -132,21 +132,21 @@ fn without_forwarded_headings(heading: Vec<u8>) -> Vec<u8> {
 }
 
 /// The body parts returned: all, or a standard message's heading.
-fn contents(m: &Message, all: bool, part: impl Fn(usize) -> Result<Vec<u8>, Error>) -> Result<Vec<(u32, Vec<u8>)>, Error> {
+fn contents(m: &Message, all: bool, part: impl Fn(usize) -> Result<Vec<u8>, Error>) -> Result<Vec<(u32, Body)>, Error> {
     let standard = m.contents_type == heading::STANDARD_MESSAGE;
     let n = match (all, standard) {
         (true, _) => m.parts.len(),
         (false, true) => m.parts.len().min(1),
         (false, false) => 0,
     };
-    let mut parts = Vec::new();
+    let mut parts: Vec<(u32, Vec<u8>)> = Vec::new();
     for (i, (kind, _)) in m.parts.iter().take(n).enumerate() {
         parts.push((*kind, part(i)?));
     }
     if let (true, [(_, only)]) = (standard, parts.as_mut_slice()) {
         *only = without_forwarded_headings(std::mem::take(only));
     }
-    Ok(parts)
+    Ok(parts.into_iter().map(|(t, b)| (t, b.into())).collect())
 }
 
 /// `SendNewReport`: the reports a message's own recipients make, one, or

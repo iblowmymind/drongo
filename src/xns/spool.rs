@@ -15,6 +15,16 @@ pub const PREFIX: &str = ".drongo-spool-";
 
 static NEXT: AtomicU32 = AtomicU32::new(0);
 
+/// Remove what a server that ended in the middle of a transfer left in
+/// `dir`.
+pub fn sweep(dir: &Path) {
+    for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+        if e.file_name().to_string_lossy().starts_with(PREFIX) {
+            let _ = std::fs::remove_file(e.path());
+        }
+    }
+}
+
 pub struct Spool {
     path: PathBuf,
     file: Option<BufWriter<File>>,

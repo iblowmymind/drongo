@@ -41,7 +41,7 @@ fn square() -> Vec<u8> {
 
 /// The square queued on "P:D:O" with options: its document ID.
 fn queued(s: &Spooler, name: &str, o: &Options) -> i64 {
-    match s.submit_with("P:D:O", &square(), name, "x", Some(1), o).unwrap() {
+    match s.submit_with("P:D:O", square().as_slice(), name, "x", Some(1), o).unwrap() {
         Submitted::Queued(id) => id,
         Submitted::QueueFull => panic!("the queue is full"),
     }
@@ -610,7 +610,7 @@ fn a_document_that_asks_nothing_in_its_request_is_printed_as_its_master_says() {
         m.id("docStartMessage").string("Load\nblue paper").n(10).op(MAKEVEC)
     });
     let print = |o: &Options, copies| {
-        let Submitted::Queued(id) = s.submit_with(P, &master, "Memo", "Tom", copies, o).unwrap() else { panic!("the queue is full") };
+        let Submitted::Queued(id) = s.submit_with(P, master.as_slice(), "Memo", "Tom", copies, o).unwrap() else { panic!("the queue is full") };
         let waiting = s.document(id).unwrap().unwrap();
         assert_eq!(s.preview_document(&waiting, 1).unwrap().pages, 1);
         s.print(&waiting).unwrap();

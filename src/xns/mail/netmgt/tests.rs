@@ -45,7 +45,7 @@ fn only_an_administrator_with_strong_credentials_manages_the_mail_service() {
 #[test]
 fn get_mailboxes_lists_those_after_a_name_with_their_messages_and_pages() {
     let s = service("netmgt-list");
-    s.store.post(TOM, 0, &[0, 0], &[(1, vec![0; 2000])], &[JOHN.into()]).unwrap();
+    s.store.post(TOM, 0, &[0, 0], &[(1, vec![0; 2000].into())], &[JOHN.into()]).unwrap();
     let list = |after: &str, sizes: bool| {
         tom(&s, 0, |w| {
             name("*").write(w);
@@ -136,7 +136,7 @@ fn create_and_delete_mailbox_answer_what_stood_in_the_way() {
         })
     };
     assert_eq!(create("Tom Sawyer", "John Smith", false), [0, 0], "it has one");
-    s.store.post(TOM, 0, &[0, 0], &[(1, vec![0; 20])], &[JOHN.into()]).unwrap();
+    s.store.post(TOM, 0, &[0, 0], &[(1, vec![0; 20].into())], &[JOHN.into()]).unwrap();
     assert_eq!(delete("John Smith", true), [0, 3], "not empty");
     assert_eq!(delete("John Smith", false), [0, 0]);
     assert!(!s.store.has_mailbox(JOHN));
@@ -175,7 +175,7 @@ fn the_other_servers_the_statistics_and_the_processes_are_told() {
     s.store.heard_from("There:Dunnock:Xerox", Contact::Down);
     let b = tom(&s, 3, |_| ());
     assert_eq!((&b[..2], &b[b.len() - 2..]), (&[0u8, 1][..], &[0u8, 1][..]), "one, down");
-    s.store.post(TOM, 0, &[0, 0], &[(1, vec![0; 20])], &[JOHN.into()]).unwrap();
+    s.store.post(TOM, 0, &[0, 0], &[(1, vec![0; 20].into())], &[JOHN.into()]).unwrap();
     s.store.stats.routed(3, 2);
     s.store.stats.queues(0, 5, 6, 0);
     let b = tom(&s, 4, |_| ());
@@ -239,7 +239,7 @@ fn clearinghouse_updates_are_taken_off_the_queue_asked_for() {
     let s = service("netmgt-flush");
     let update = |n: &str| Recipient { name: Name::new(n, "CHServers", "CHServers"), id: 0, report: Report::NonDelivery };
     let person = Recipient { name: name("Ghost"), id: 1, report: Report::NonDelivery };
-    let id = s.store.post(TOM, 0, &[0, 0], &[(1, vec![0; 20])], &[JOHN.into()]).unwrap();
+    let id = s.store.post(TOM, 0, &[0, 0], &[(1, vec![0; 20].into())], &[JOHN.into()]).unwrap();
     let m = s.store.message(id).unwrap().unwrap();
     let there = |to: Recipient| Destination::Elsewhere { server: "There:Dunnock:Xerox".into(), to };
     s.store.place(&m, &[there(update("One")), Destination::Pending(update("Two")), Destination::Pending(person.clone())]).unwrap();

@@ -3,7 +3,7 @@
 //! masters a document takes in by name (`LIB>ILF`), from here or from the
 //! printer's Remote Alternate directory on a File Service.
 
-use super::{Result, Spooler, MAX_MASTER};
+use super::{Result, Spooler, MAX_DATA_FILE};
 use crate::print::interpress::{self, font::font_files};
 use crate::print::pages;
 use rusqlite::{params, OptionalExtension};
@@ -206,7 +206,7 @@ impl Spooler {
     /// The contents of a file in a folder, its name in any case.
     pub fn data_file(&self, printer: &str, folder: Folder, name: &str) -> Option<Vec<u8>> {
         let f = self.data_files(printer, folder).into_iter().find(|f| f.name.eq_ignore_ascii_case(name))?;
-        if f.bytes > MAX_MASTER as u64 {
+        if f.bytes > MAX_DATA_FILE as u64 {
             return None;
         }
         std::fs::read(f.path).ok()
@@ -220,7 +220,7 @@ impl Spooler {
         if folder == Folder::Fonts {
             return self.install_font(printer, file_name, data);
         }
-        if data.len() > MAX_MASTER {
+        if data.len() > MAX_DATA_FILE {
             return Err("The file is too large.".into());
         }
         let (name, data) = match crate::pcfa::parse(data) {
@@ -270,7 +270,7 @@ impl Spooler {
     pub(super) fn fetched(&self, remote: &RemoteDirectory, folder: Folder, name: &str) -> Option<Vec<u8>> {
         let g = self.fetch.lock().unwrap_or_else(|p| p.into_inner());
         let data = g.as_ref()?(remote, folder.remote_name(), name)?;
-        (data.len() <= MAX_MASTER).then_some(data)
+        (data.len() <= MAX_DATA_FILE).then_some(data)
     }
 
     /// The printer's Remote Alternate directory; None when its files are

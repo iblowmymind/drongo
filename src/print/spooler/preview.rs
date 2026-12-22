@@ -9,7 +9,7 @@
 //! instead.  A font is shown as a sheet of its characters.
 
 use super::render::{request, Imaging};
-use super::{Detail, Document, Error, Folder, Spooler, Status, MAX_MASTER};
+use super::{Detail, Document, Error, Folder, Spooler, Status, MAX_DATA_FILE};
 use crate::print::interpress::op::{BEGIN, CONCAT, CONCATT, END, FINDFONT, FSET, LBRACE, MAKEVEC, MODIFYFONT, RBRACE, SCALE, SETFONT, SETXY, SHOW, TRANSLATE};
 use crate::print::interpress::raster::Raster;
 use crate::print::interpress::{self, instructions::About, font, writer::Master, CanvasPixels, Class, Medium, Warning};
@@ -123,7 +123,7 @@ impl Spooler {
     pub fn preview_file(&self, printer: &str, folder: Folder, name: &str, page: usize, sheet: (f64, f64)) -> Answer {
         if folder == Folder::Fonts {
             let file = self.data_files(printer, folder).into_iter().find(|f| f.name.eq_ignore_ascii_case(name)).ok_or(NoPreview::Missing)?;
-            if file.bytes > MAX_MASTER as u64 {
+            if file.bytes > MAX_DATA_FILE as u64 {
                 return Err(NoPreview::Failed("The file is too large.".into()));
             }
             return font_sheet(std::fs::read(file.path).map_err(Error::Io)?, sheet);

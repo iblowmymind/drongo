@@ -530,7 +530,8 @@ impl Volumes {
 }
 
 
-/// Disk pages (512 bytes) the files under a folder take.
+/// Disk pages (512 bytes) the files under a folder take.  A file still
+/// coming in is not one yet: its store asks for the room itself.
 pub fn pages_under(dir: &Path) -> u64 {
     fn walk(p: &Path, depth: usize, files: &mut usize) -> u64 {
         let Ok(rd) = std::fs::read_dir(p) else { return 0 };
@@ -542,6 +543,7 @@ pub fn pages_under(dir: &Path) -> u64 {
             }
             match e.metadata() {
                 Ok(m) if m.is_dir() => n += walk(&e.path(), depth + 1, files),
+                Ok(_) if e.file_name().to_string_lossy().starts_with(crate::xns::spool::PREFIX) => {}
                 Ok(m) => n += m.len().div_ceil(512),
                 Err(_) => {}
             }

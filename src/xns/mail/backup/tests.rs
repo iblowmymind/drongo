@@ -52,7 +52,7 @@ fn a_backup_on_another_server_brings_back_the_mail_and_the_queues() {
 
     a.mail.set_backup_parameters(&p).unwrap();
     a.mail.add_mailbox("Smith:Drongo:Xerox").unwrap();
-    a.mail.post("Jones:Drongo:Xerox", 0, &[0, 0], &[(1, b"hello".to_vec())], &["Smith:Drongo:Xerox".into()]).unwrap();
+    a.mail.post("Jones:Drongo:Xerox", 0, &[0, 0], &[(1, b"hello".to_vec().into())], &["Smith:Drongo:Xerox".into()]).unwrap();
     a.mail.db().lock().execute("INSERT INTO pending_queue (message, recipient, id, report, due, since) SELECT message, 'Far:Off:Land', 0, 1, 5, 5 FROM deliveries", []).unwrap();
     assert_eq!(back_up(&a, Why::Forced), Some(Ok(())));
     assert_eq!(back_up(&a, Why::Forced), Some(Ok(())));
@@ -65,7 +65,7 @@ fn a_backup_on_another_server_brings_back_the_mail_and_the_queues() {
     a.mail.delete_mailbox("Smith:Drongo:Xerox").unwrap();
     restore(&a, Some(&user), &me(&a), &p).unwrap();
     let d = a.mail.deliveries("Smith:Drongo:Xerox").unwrap();
-    assert_eq!(a.mail.content(&d[0].message, &[]).unwrap(), b"hello");
+    assert_eq!(a.mail.content(&d[0].message, &[]).unwrap().whole(), b"hello");
     let queued: i64 = a.mail.db().lock().query_row("SELECT COUNT(*) FROM pending_queue", [], |r| r.get(0)).unwrap();
     assert_eq!(queued, 1);
 }

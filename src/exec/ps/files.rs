@@ -4,7 +4,7 @@
 
 use super::{problem, select_printer, Outcome, Session, Stop};
 use crate::exec::format::local_date;
-use crate::print::spooler::{DataFile, Folder, Printer, MAX_MASTER};
+use crate::print::spooler::{DataFile, Folder, Printer, MAX_DATA_FILE};
 
 fn choose_folder(s: &mut Session) -> Result<Option<Folder>, Stop> {
     let items: Vec<String> = Folder::ALL.iter().map(|f| f.text().to_string()).collect();
@@ -53,7 +53,7 @@ fn from_host(s: &mut Session) -> Result<Sources, Stop> {
 
 fn host_file(path: &std::path::Path) -> Result<Vec<u8>, String> {
     match std::fs::metadata(path) {
-        Ok(m) if m.len() > MAX_MASTER as u64 => Err("The file is too large.".into()),
+        Ok(m) if m.len() > MAX_DATA_FILE as u64 => Err("The file is too large.".into()),
         Ok(_) => std::fs::read(path).map_err(|e| e.to_string()),
         Err(e) => Err(e.to_string()),
     }
@@ -73,7 +73,7 @@ fn from_file_service(s: &mut Session) -> Result<Sources, Stop> {
         }
     };
     let files = place.matching(&pattern).unwrap_or_default();
-    let v = files.iter().filter(|e| !e.is_dir).take(MAX_ADDED).map(|e| (e.name.clone(), if e.size > MAX_MASTER as u64 { Err("The file is too large.".into()) } else { place.read(e) })).collect();
+    let v = files.iter().filter(|e| !e.is_dir).take(MAX_ADDED).map(|e| (e.name.clone(), if e.size > MAX_DATA_FILE as u64 { Err("The file is too large.".into()) } else { place.read(e) })).collect();
     place.finish();
     Ok(v)
 }

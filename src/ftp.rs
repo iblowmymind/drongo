@@ -3,8 +3,14 @@
 
 use super::bsp::{Closed, Conn, Token};
 use super::store::{now_unix, ftp_date, pup_time, Entry, FileStore, Request};
+use super::xns::courier::FileSource;
+use super::xns::spool::Spool;
 use super::{Pup, PupNet};
+use std::io;
 use std::sync::Arc;
+
+/// How much of a file is read at once.
+const SEND_PIECE: usize = 64 * 1024;
 
 const M_RETRIEVE: u8 = 1;
 const M_STORE: u8 = 2;
@@ -104,12 +110,26 @@ fn prop<'a>(pl: &'a [(String, String)], k: &str) -> Option<&'a str> {
     pl.iter().find(|(p, _)| p == k).map(|(_, v)| v.as_str()).filter(|v| !v.is_empty())
 }
 
+/// The most bytes of a command or its property list; more is passed over.
+const MAX_COMMAND: usize = 64 * 1024;
+
 fn read_until_mark(c: &Conn) -> Result<(Vec<u8>, u8), Closed> {
     let mut buf = Vec::new();
     loop {
         match c.next_token()? {
             Token::Mark(m) => return Ok((buf, m)),
-            Token::Bytes(b) => buf.extend(b),
+            Token::Bytes(b) => buf.extend(b.into_iter().take(MAX_COMMAND - buf.len())),
+        }
+    }
+}
+
+/// A file, written to disk as it comes, and the mark after it.  A disk
+/// that takes no more is told after the file, where the sender listens.
+fn read_file(c: &Conn, mut spool: io::Result<Spool>) -> Result<(io::Result<Spool>, u8), Closed> {
+    loop {
+        match c.next_token()? {
+            Token::Mark(m) => return Ok((spool, m)),
+            Token::Bytes(b) => spool = spool.and_then(|mut s| s.write(&b).map(|()| s)),
         }
     }
 }
@@ -224,13 +244,25 @@ impl Ftp {
                     let m = read_mark(c)?;
                     read_until_mark(c)?;
                     if m == M_YES {
-                        match std::fs::read(&f.path) {
-                            Ok(bytes) => {
-                                log(format!("ftp:   sending {} ({} bytes)", f.full(), bytes.len()));
+                        match FileSource::open(&f.path, false) {
+                            Ok(mut file) => {
+                                log(format!("ftp:   sending {} ({} bytes)", f.full(), file.len()));
                                 c.mark(M_HERE_IS_FILE)?;
-                                c.write(&bytes)?;
-                                c.mark(M_YES)?;
-                                c.write(b"\0Transfer complete")?;
+                                let sent = loop {
+                                    match file.read_piece(SEND_PIECE) {
+                                        Ok((piece, last)) => {
+                                            c.write(&piece)?;
+                                            if last {
+                                                break Ok(());
+                                            }
+                                        }
+                                        Err(e) => break Err(e),
+                                    }
+                                };
+                                match sent {
+                                    Ok(()) => send_cmd(c, M_YES, 0, "Transfer complete", false)?,
+                                    Err(e) => send_cmd(c, M_NO, R_NOT_COMPLETED, &e.to_string(), false)?,
+                                }
                             }
                             Err(e) => send_cmd(c, M_NO, R_NOT_COMPLETED, &e.to_string(), false)?,
                         }
@@ -268,18 +300,19 @@ impl Ftp {
             read_until_mark(c)?;
             return Ok(());
         }
-        let (data, end) = read_until_mark(c)?;
+        let (data, end) = read_file(c, self.store.spool(&entry))?;
         read_until_mark(c)?; // code and text up to EOC
         if end == M_YES {
             let date = entry.date.clone();
-            match self.store.store(entry, &data, &date) {
+            match data.and_then(|d| self.store.store_spool(entry, d, &date)) {
                 Ok(e) => {
-                    log(format!("ftp: stored {} ({} bytes)", e.full(), data.len()));
+                    log(format!("ftp: stored {} ({} bytes)", e.full(), e.size));
                     send_cmd(c, M_YES, 0, "Transfer complete", true)?;
                 }
                 Err(e) => send_cmd(c, M_NO, R_NOT_COMPLETED, &e.to_string(), true)?,
             }
         } else {
+            drop(data); // gone before the sender is told
             send_cmd(c, M_NO, R_NOT_COMPLETED, "Not completed", true)?;
         }
         c.flush()

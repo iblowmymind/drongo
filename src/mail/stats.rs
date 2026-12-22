@@ -133,7 +133,7 @@ impl Stats {
     }
 
     /// A message `bytes` long was received.
-    pub fn received(&self, bytes: usize) {
+    pub fn received(&self, bytes: u64) {
         let mut c = self.0.lock().unwrap_or_else(|p| p.into_inner());
         c.received += 1;
         // Whole pages: SDS 14's MSStatsImpl drops the part page.

@@ -224,7 +224,7 @@ fn a_running_server_monitor_mails_an_irs_change_to_the_monitored_servers_users()
     assert!(events.event_notice(Some(at(1)), &line, &short));
     let got = srv.mail.deliveries("Ann Admin:Drongo:Xerox").unwrap();
     assert_eq!(got.len(), 1);
-    let body = srv.mail.content(&got[0].message, &[1]).unwrap();
+    let body = srv.mail.content(&got[0].message, &[1]).unwrap().whole();
     assert!(String::from_utf8_lossy(&body).contains(&line), "{}", String::from_utf8_lossy(&body));
     let _ = std::fs::remove_dir_all(&d);
 }

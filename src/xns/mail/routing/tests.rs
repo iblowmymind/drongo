@@ -34,7 +34,7 @@ const PARTS: [(u32, &[u8]); 2] = [(0, &[0, 0]), (5, b"\0\x02Hi")];
 /// Tom posts a standard message of a heading and a note.
 fn send(s: &Service, optional: &[u8], to: &[Recipient]) -> i64 {
     let tom = name("Tom Sawyer");
-    let parts = PARTS.map(|(k, b)| (k, b.to_vec()));
+    let parts = PARTS.map(|(k, b)| (k, b.to_vec().into()));
     s.router().send(Mail { originator: Some(&tom), return_to: Some(&tom), contents_type: heading::STANDARD_MESSAGE, optional, parts: &parts }, to).unwrap()
 }
 
@@ -190,7 +190,7 @@ fn a_second_mailbox_here_gets_mail_only_while_the_first_server_is_down() {
     assert_eq!(s.router().routes(None, &to_bob).to, [first], "the first is where Bob reads");
     let m = s.store.message(send(&s, &[], &[to("John Smith", Report::Never)])).unwrap().unwrap();
     let content: Vec<u8> = PARTS.iter().flat_map(|(_, b)| b.to_vec()).collect();
-    s.accept_forwarded(&arrival(), &super::super::forward::stream(&s.dir.server, &m, &to_bob, &content)).unwrap();
+    s.accept_forwarded(&arrival(), &super::super::forward::stream(&s.dir.server, &m, &to_bob, &content).into()).unwrap();
     assert_eq!(mail_of(&s, "Bob").len(), 1, "a server that can't reach the first sends it here");
     let lines = Lines::of(&s);
     for how in [Contact::Up, Contact::Down, Contact::Down] {
@@ -215,7 +215,7 @@ fn mail_forwarded_here_after_a_mailbox_moved_follows_it_and_the_sender_is_told()
     let optional = super::super::sequence(&[(super::super::POSTMARK, posted)]);
     let m = s.store.message(send(&s, &optional, &[to("John Smith", Report::Never)])).unwrap().unwrap();
     let content: Vec<u8> = PARTS.iter().flat_map(|(_, b)| b.to_vec()).collect();
-    let stream = super::super::forward::stream(&s.dir.server, &m, &[to("Bob", Report::NonDelivery)], &content);
+    let stream: crate::mail::Body = super::super::forward::stream(&s.dir.server, &m, &[to("Bob", Report::NonDelivery)], &content).into();
     s.accept_forwarded(&arrival(), &stream).unwrap();
     let due = s.store.due_to_forward(crate::store::now_unix()).unwrap();
     assert_eq!((due.len(), due[0].server.as_str(), due[0].since), (1, "Two:Dunnock:Xerox", hour_ago), "its time runs from the first posting");
@@ -280,7 +280,7 @@ fn a_report_that_cannot_be_delivered_ends_in_the_dead_letter_box() {
     s.dir.db.create_object(&postmaster).unwrap();
     s.store.add_mailbox(&postmaster.to_string()).unwrap();
     let gone = name("Gone Away");
-    let mail = Mail { originator: Some(&gone), return_to: Some(&gone), contents_type: heading::STANDARD_MESSAGE, optional: &[], parts: &[(0, vec![0, 0])] };
+    let mail = Mail { originator: Some(&gone), return_to: Some(&gone), contents_type: heading::STANDARD_MESSAGE, optional: &[], parts: &[(0, vec![0, 0].into())] };
     s.router().send(mail, &[to("Ghost", Report::NonDelivery)]).unwrap();
     let got = s.store.deliveries(&postmaster.to_string()).unwrap();
     assert_eq!(got.len(), 1);
@@ -359,7 +359,7 @@ fn forwarded_mail_for_nobody_here_is_reported_to_its_sender() {
     let id = send(&s, &[], &[to("John Smith", Report::Never)]);
     let m = s.store.message(id).unwrap().unwrap();
     let content: Vec<u8> = PARTS.iter().flat_map(|(_, b)| b.to_vec()).collect();
-    s.accept_forwarded(&arrival(), &super::super::forward::stream(&me, &m, &[to("Ghost", Report::NonDelivery)], &content)).unwrap();
+    s.accept_forwarded(&arrival(), &super::super::forward::stream(&me, &m, &[to("Ghost", Report::NonDelivery)], &content).into()).unwrap();
     let got = mail_of(&s, "Tom Sawyer");
     assert_eq!(read_report(&got[0]).1, Kind::Other { good: Vec::new(), bad: vec![(name("Ghost"), 5, 0)] });
     assert_eq!(s.store.stats.snapshot().bad, 1);
@@ -372,7 +372,7 @@ fn forwarded_mail_that_says_to_report_every_failure_is_reported_whatever_its_rec
     let me = s.dir.server.clone();
     let m = s.store.message(send(&s, &[], &[to("John Smith", Report::Never)])).unwrap().unwrap();
     let content: Vec<u8> = PARTS.iter().flat_map(|(_, b)| b.to_vec()).collect();
-    let stream = super::super::forward::stream(&me, &m, &[to("Ghost", Report::Never)], &content);
+    let stream: crate::mail::Body = super::super::forward::stream(&me, &m, &[to("Ghost", Report::Never)], &content).into();
     s.accept_forwarded(&arrival(), &stream).unwrap();
     assert!(mail_of(&s, "Tom Sawyer").is_empty(), "nobody asked");
     s.accept_forwarded(&crate::xns::mail::interserver::Arrival { report_all_bad: true, ..arrival() }, &stream).unwrap();
@@ -384,7 +384,7 @@ fn forwarded_mail_that_says_to_report_every_failure_is_reported_whatever_its_rec
 fn mail_forwarded_without_a_name_to_return_to_is_reported_to_nobody() {
     let s = service("route-no-return");
     let tom = name("Tom Sawyer");
-    let mail = Mail { originator: Some(&tom), return_to: None, contents_type: heading::STANDARD_MESSAGE, optional: &[], parts: &[(0, vec![0, 0])] };
+    let mail = Mail { originator: Some(&tom), return_to: None, contents_type: heading::STANDARD_MESSAGE, optional: &[], parts: &[(0, vec![0, 0].into())] };
     s.router().send(mail, &[to("Ghost", Report::NonDelivery)]).unwrap();
     let john = name("John Smith");
     s.router().send(Mail { return_to: Some(&john), ..mail }, &[to("Ghost", Report::NonDelivery)]).unwrap();
@@ -494,15 +494,15 @@ fn forwarded_mail_keeps_its_postmark_and_message_id() {
     m.id = 0x1234;
     let content: Vec<u8> = PARTS.iter().flat_map(|(_, b)| b.to_vec()).collect();
     let sent = super::super::envelope_items(&there, &m);
-    s.accept_forwarded(&arrival(), &super::super::forward::stream(&there, &m, &[to("John Smith", Report::NonDelivery)], &content)).unwrap();
+    s.accept_forwarded(&arrival(), &super::super::forward::stream(&there, &m, &[to("John Smith", Report::NonDelivery)], &content).into()).unwrap();
     // Sent again, as when its answer was lost, it is not put in twice.
-    s.accept_forwarded(&arrival(), &super::super::forward::stream(&there, &m, &[to("John Smith", Report::NonDelivery)], &content)).unwrap();
+    s.accept_forwarded(&arrival(), &super::super::forward::stream(&there, &m, &[to("John Smith", Report::NonDelivery)], &content).into()).unwrap();
     assert_eq!(mail_of(&s, "John Smith").len(), 2);
     assert_eq!(super::super::envelope_items(&s.dir.server, &mail_of(&s, "John Smith")[1])[..2], sent[..2]);
     m.id = 0x1235;
     let sent = super::super::envelope_items(&there, &m);
     let old = super::super::old::content(&s.dir.db, &m, PARTS.iter().map(|(_, b)| b.to_vec()).collect()).file;
-    s.accept_forwarded_old(&arrival(), &super::super::forward::old_stream(&there, &m, &[to("John Smith", Report::NonDelivery)], &old)).unwrap();
+    s.accept_forwarded_old(&arrival(), &super::super::forward::old_stream(&there, &m, &[to("John Smith", Report::NonDelivery)], &old).into()).unwrap();
     let got = mail_of(&s, "John Smith");
     assert_eq!(got.len(), 3);
     assert_eq!(super::super::envelope_items(&s.dir.server, &got[2])[..2], sent[..2]);
@@ -516,7 +516,7 @@ fn an_old_mail_services_problem_arrives_as_a_report() {
     send(&s, &[], &[to("Ghost", Report::NonDelivery)]);
     let m = mail_of(&s, "Tom Sawyer").remove(0);
     let parts = (0..m.parts.len()).map(|n| s.store.part(&m, n).unwrap()).collect();
-    let stream = super::super::forward::old_stream(&s.dir.server, &m, &[to("John Smith", Report::Never)], &super::super::old::content(&s.dir.db, &m, parts).file);
+    let stream: crate::mail::Body = super::super::forward::old_stream(&s.dir.server, &m, &[to("John Smith", Report::Never)], &super::super::old::content(&s.dir.db, &m, parts).file).into();
     s.accept_forwarded_old(&arrival(), &stream).unwrap();
     let got = mail_of(&s, "John Smith").remove(0);
     assert_eq!(read_report(&got).1, Kind::Other { good: Vec::new(), bad: vec![(name("Ghost"), 0, 0)] });
@@ -527,7 +527,7 @@ fn an_old_mail_services_problem_arrives_as_a_report() {
     let id = send(&s, &[], &[to("John Smith", Report::Never)]);
     let m = s.store.message(id).unwrap().unwrap();
     let old = super::super::old::content(&s.dir.db, &m, PARTS.iter().map(|(_, b)| b.to_vec()).collect()).file;
-    s.accept_forwarded_old(&arrival(), &super::super::forward::old_stream(&s.dir.server, &m, &[to("John Smith", Report::Never)], &old)).unwrap();
+    s.accept_forwarded_old(&arrival(), &super::super::forward::old_stream(&s.dir.server, &m, &[to("John Smith", Report::Never)], &old).into()).unwrap();
     let got = mail_of(&s, "John Smith").pop().unwrap();
     assert_eq!((got.contents_type, optional_item(&got.optional, report::TRANSPORT_OPTIONS)), (heading::STANDARD_MESSAGE, Some(vec![0, 1, 0, 1])));
 }
@@ -544,7 +544,7 @@ fn the_log_says_what_became_of_each_message() {
     let s = service("route-log");
     let lines = Lines::of(&s);
     let tom = name("Tom Sawyer");
-    let mail = Mail { originator: Some(&tom), return_to: Some(&tom), contents_type: heading::STANDARD_MESSAGE, optional: &[], parts: &[(0, vec![0, 0])] };
+    let mail = Mail { originator: Some(&tom), return_to: Some(&tom), contents_type: heading::STANDARD_MESSAGE, optional: &[], parts: &[(0, vec![0, 0].into())] };
     let id = s.router().post(mail, &[to("John Smith", Report::NonDelivery), to("Ghost", Report::NonDelivery)]).unwrap();
     let id = id_of(&s, &s.store.message(id).unwrap().unwrap());
     assert_eq!(id.split('-').count(), 5, "five words: {id}");
@@ -584,11 +584,11 @@ fn the_log_says_what_other_mail_services_forward() {
     let id = send(&s, &[], &[to("John Smith", Report::Never)]);
     let m = s.store.message(id).unwrap().unwrap();
     let content = PARTS.map(|(_, b)| b).concat();
-    let stream = super::super::forward::stream(&name("Elsewhere"), &m, &[to("John Smith", Report::NonDelivery)], &content);
+    let stream: crate::mail::Body = super::super::forward::stream(&name("Elsewhere"), &m, &[to("John Smith", Report::NonDelivery)], &content).into();
     let lines = Lines::of(&s);
     s.accept_forwarded(&arrival(), &stream).unwrap();
     assert_eq!(lines.take()[0], "Received 10-1-2-3-4 from Elsewhere:Dunnock:Xerox: 6 bytes, priority: urgent");
-    assert_eq!(s.accept_forwarded(&arrival(), &stream[..9]), Err(20));
+    assert_eq!(s.accept_forwarded(&arrival(), &stream.slice(0, 9).unwrap()), Err(20));
     assert_eq!(lines.take(), ["Illegal mail input request from host Elsewhere:Dunnock:Xerox"]);
 }
 

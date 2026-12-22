@@ -14,6 +14,7 @@ use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
 use std::sync::{Arc, Mutex};
 
 pub mod backup;
+pub mod body;
 pub mod format;
 pub mod forward;
 pub mod gateway;
@@ -26,6 +27,9 @@ pub mod routing;
 pub mod sessions;
 pub mod stats;
 
+pub use body::Body;
+use crate::xns::courier::FileSource;
+use crate::xns::spool::{self, Spool};
 use routing::{Destination, Recipient, Report};
 
 pub type Result<T> = std::result::Result<T, Error>;
@@ -53,11 +57,14 @@ pub mod heading {
 /// comes again is not put in twice (SDS 14's Duplicate Cache Size).
 const DUPLICATE_CACHE: usize = 20;
 /// The most mailboxes, messages in one, body parts of a message, and
-/// bytes of one message.
+/// bytes of one message.  SDS 14 (`MSPolicyImpl.SetDatabaseSizes`) lets one
+/// message have a quarter of the mail database's pages and names no number;
+/// this one keeps a message for an old client, which is made over in
+/// memory, within reason.
 pub const MAX_MAILBOXES: usize = 10_000;
 pub const MAX_MESSAGES: usize = 5_000;
 pub const MAX_PARTS: usize = 500;
-pub const MAX_MESSAGE: usize = 32 << 20;
+pub const MAX_MESSAGE: u64 = 1 << 30;
 
 /// A posted message.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -185,6 +192,7 @@ impl Store {
         let db = Db::open(&root.join("config.db"), &format!("{SCHEMA}{}{}{}{}", backup::SCHEMA, gateway::SCHEMA, forward::SCHEMA, routing::SCHEMA))?;
         let store = Store { db, root: root.to_path_buf(), stats: stats::Stats::default(), opened: crate::store::now_unix(), policy: Arc::default(), sessions: Arc::default(), asked: Asked::default(), log: log::Log::default(), clock_offset: AtomicI64::new(0), backup: backup::Runtime::default(), gateway: gateway::Runtime::default(), forward: forward::Runtime::default(), retrying: AtomicBool::new(false), taken: Mutex::default(), check_due: AtomicI64::new(0) };
         store.collect_unplaced()?;
+        spool::sweep(&root.join("msg"));
         Ok(store)
     }
 
@@ -265,7 +273,7 @@ impl Store {
     }
 
     /// Post a message: its ID.
-    pub fn post(&self, originator: &str, contents_type: u32, optional: &[u8], parts: &[(u32, Vec<u8>)], to: &[Destination]) -> Result<i64> {
+    pub fn post(&self, originator: &str, contents_type: u32, optional: &[u8], parts: &[(u32, Body)], to: &[Destination]) -> Result<i64> {
         let m = self.create(originator, contents_type, optional, parts)?;
         self.place(&m, to)?;
         self.collect(m.id)?;
@@ -274,8 +282,8 @@ impl Store {
 
     /// Keep a new message, which nothing holds yet: `place` it, then
     /// `collect` it.
-    pub fn create(&self, originator: &str, contents_type: u32, optional: &[u8], parts: &[(u32, Vec<u8>)]) -> Result<Message> {
-        let size: usize = parts.iter().map(|(_, b)| b.len()).sum();
+    pub fn create(&self, originator: &str, contents_type: u32, optional: &[u8], parts: &[(u32, Body)]) -> Result<Message> {
+        let size: u64 = parts.iter().map(|(_, b)| b.len()).sum();
         if size > MAX_MESSAGE || parts.len() > MAX_PARTS {
             return Err(Error::Io(std::io::Error::other("message too large")));
         }
@@ -288,7 +296,7 @@ impl Store {
         };
         std::fs::create_dir_all(self.root.join("msg").join(id.to_string()))?;
         for (n, (_, b)) in parts.iter().enumerate() {
-            crate::fs::write_atomic(&self.part_file(id, n), b)?;
+            b.save(&self.part_file(id, n))?;
         }
         self.stats.received(size);
         Ok(Message { id, posted, originator: originator.to_string(), contents_type, optional: optional.to_vec(), parts: toc, clock_offset: self.clock_offset() })
@@ -372,7 +380,7 @@ impl Store {
     /// `to`.
     #[cfg(test)]
     pub fn post_note(&self, originator: &str, h: &format::Heading, kind: u32, text: &str, to: &[String]) -> Result<i64> {
-        let parts = [(heading::HEADING_PART, h.encode()), (kind, format::note(text))];
+        let parts = [(heading::HEADING_PART, h.encode().into()), (kind, format::note(text).into())];
         let to: Vec<Destination> = to.iter().map(|m| Destination::Mailbox(m.clone())).collect();
         self.post(originator, heading::STANDARD_MESSAGE, &[], &parts, &to)
     }
@@ -417,15 +425,15 @@ impl Store {
     }
 
     /// The body parts `which` (all if empty) of a message, one after another.
-    pub fn content(&self, m: &Message, which: &[usize]) -> Result<Vec<u8>> {
+    pub fn content(&self, m: &Message, which: &[usize]) -> Result<FileSource> {
         let all: Vec<usize> = (0..m.parts.len()).collect();
-        let mut out = Vec::new();
-        for &n in if which.is_empty() { &all } else { which } {
-            if n < m.parts.len() {
-                out.extend(std::fs::read(self.part_file(m.id, n))?);
-            }
-        }
-        Ok(out)
+        let which = if which.is_empty() { &all } else { which };
+        Ok(FileSource::chain(which.iter().filter(|&&n| n < m.parts.len()).map(|&n| self.part_file(m.id, n)).collect())?)
+    }
+
+    /// Where a body part is written as it comes.
+    pub fn receive(&self) -> Result<Spool> {
+        Ok(Spool::create(&self.root.join("msg"))?)
     }
 
     /// Change a message's status.  A new message made known counts as read

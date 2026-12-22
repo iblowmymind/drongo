@@ -10,11 +10,12 @@
 //! circuits, or to the router on the Ethernet that last said it reaches
 //! that network (routing information responses are listened to for that).
 
-use super::courier::{Reader, Writer, SST_BULK, SST_COURIER, VERSION};
+use super::courier::{FileSource, Reader, Writer, SST_BULK, SST_COURIER, VERSION};
 use super::error;
 use super::idp::{self, Addr, Here, Packet};
 use super::outgoing::{Outgoing, Why, RESEND};
 use super::rip;
+use super::spool::Spool;
 use super::spp::{SST_END, SST_END_REPLY};
 use crate::chs::Name;
 use crate::{PupNet, ET_XNS};
@@ -46,8 +47,11 @@ const ROUTE_WAIT: Duration = Duration::from_millis(250);
 const MAX_ANSWERS: usize = 64;
 /// The most connections open at once.
 const MAX_SOCKETS: usize = 64;
-/// The most bytes of one Courier message or bulk transfer taken.
+/// The most bytes of one Courier message, or of a bulk transfer taken into
+/// memory; one into a file has no limit but the disk's.
 const MAX_MESSAGE: usize = super::courier::MAX_BULK;
+/// Bytes of a file read for the connection at a time.
+const SEND_PIECE: usize = 64 * super::spp::MAX_DATA;
 
 /// Why a connection or a call failed.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -64,6 +68,10 @@ pub enum Error {
     Protocol(&'static str),
     /// Too much data came back.
     TooLong,
+    /// The file being sent could not be read to its end.
+    Unreadable,
+    /// The file being received could not be written.
+    Unwritable(std::io::ErrorKind),
 }
 
 impl std::fmt::Display for Error {
@@ -75,6 +83,8 @@ impl std::fmt::Display for Error {
             Error::Lost => "the connection was lost",
             Error::Protocol(p) => p,
             Error::TooLong => "too much data came back",
+            Error::Unreadable => "the file being sent could not be read",
+            Error::Unwritable(_) => "the file being received could not be written",
         })
     }
 }
@@ -691,19 +701,53 @@ impl Courier {
     /// Call a remote procedure.  `source` is the bulk data for the call's
     /// immediate source, sent after the call.
     pub fn call(&mut self, program: u32, version: u16, procedure: u16, args: &[u8], source: Option<&[u8]>) -> Result<Reply> {
+        self.call_with(program, version, procedure, args, source.map(|b| FileSource::from(b.to_vec())).as_mut())
+    }
+
+    /// The same, with bulk data that is read as the connection takes it.
+    pub fn call_with(&mut self, program: u32, version: u16, procedure: u16, args: &[u8], source: Option<&mut FileSource>) -> Result<Reply> {
+        self.start(program, version, procedure, args, source)?;
+        self.finish(None)
+    }
+
+    /// The same, with the bulk data of the call's immediate sink written to
+    /// `sink` as it comes; the reply has none.
+    pub fn call_into(&mut self, program: u32, version: u16, procedure: u16, args: &[u8], sink: &mut Spool) -> Result<Reply> {
+        self.start(program, version, procedure, args, None)?;
+        self.finish(Some(sink))
+    }
+
+    /// Send a call and its bulk data.
+    fn start(&mut self, program: u32, version: u16, procedure: u16, args: &[u8], source: Option<&mut FileSource>) -> Result<()> {
         self.tid = self.tid.wrapping_add(1);
         let tid = self.tid;
         let msg = Writer::default().word(0).word(tid).long(program).word(version).word(procedure).bytes(args).done();
         self.spp.send(SST_COURIER, &msg, true)?;
-        if let Some(data) = source {
-            self.spp.send(SST_BULK, data, true)?;
+        if let Some(f) = source {
+            loop {
+                let (piece, last) = f.read_piece(SEND_PIECE).map_err(|_| Error::Unreadable)?;
+                self.spp.send(SST_BULK, &piece, last)?;
+                if last {
+                    break;
+                }
+            }
         }
+        Ok(())
+    }
+
+    /// Take the reply to the call just sent.
+    fn finish(&mut self, mut sink: Option<&mut Spool>) -> Result<Reply> {
+        let tid = self.tid;
         let mut bulk: Option<Vec<u8>> = None;
         loop {
             let d = self.spp.recv()?;
-            let into = match d.sst {
-                SST_BULK => bulk.get_or_insert_with(Vec::new),
-                SST_COURIER => &mut self.input,
+            let into = match (d.sst, &mut sink) {
+                (SST_BULK, Some(f)) => {
+                    f.write(&d.data).map_err(|e| Error::Unwritable(e.kind()))?;
+                    continue;
+                }
+                (SST_BULK, None) => bulk.get_or_insert_with(Vec::new),
+                (SST_COURIER, _) => &mut self.input,
                 _ => continue,
             };
             if into.len() + d.data.len() > MAX_MESSAGE {

@@ -1,5 +1,5 @@
 use super::*;
-use crate::xns::courier::Finish;
+use crate::xns::courier::give_bulk;
 
 fn service(tag: &str) -> Arc<Service> {
     let d = std::env::temp_dir().join(format!("drongo-printing-{tag}-{}", std::process::id()));
@@ -25,8 +25,8 @@ fn words(b: &[u8]) -> Vec<u16> {
 #[test]
 fn print_queues_the_master_and_its_request_status_says_pending() {
     let s = service("print");
-    let Outcome::ReceiveBulk(f) = s.call(CanvasPixels::AsSent, 3, 0, &print_args("Memo")) else { panic!("print takes bulk data") };
-    let Outcome::Return(id) = (f.0)(Ok(b"Interpress/Xerox/3.0 ".to_vec())) else { panic!("no request ID") };
+    let taking = s.call(CanvasPixels::AsSent, 3, 0, &print_args("Memo"));
+    let Outcome::Return(id) = give_bulk(taking, b"Interpress/Xerox/3.0 ") else { panic!("no request ID") };
     assert_eq!(id.len(), 10);
     let queued = s.spooler.documents("Dover:Drongo:Xerox", false).unwrap();
     assert_eq!((queued[0].name.as_str(), queued[0].copies), ("Memo", Some(2)));
@@ -41,8 +41,8 @@ fn print_queues_the_master_and_its_request_status_says_pending() {
 #[test]
 fn a_canceled_request_says_when_it_finished() {
     let s = service("finished");
-    let Outcome::ReceiveBulk(f) = s.call(CanvasPixels::AsSent, 3, 0, &print_args("Memo")) else { panic!("print takes bulk data") };
-    let Outcome::Return(id) = (f.0)(Ok(b"Interpress/Xerox/3.0 ".to_vec())) else { panic!("no request ID") };
+    let taking = s.call(CanvasPixels::AsSent, 3, 0, &print_args("Memo"));
+    let Outcome::Return(id) = give_bulk(taking, b"Interpress/Xerox/3.0 ") else { panic!("no request ID") };
     let doc = s.spooler.documents("Dover:Drongo:Xerox", false).unwrap()[0].id;
     let status = |s: &Arc<Service>| {
         let Outcome::Return(st) = s.call(CanvasPixels::AsSent, 3, 2, &id) else { panic!("status") };
@@ -116,7 +116,7 @@ fn a_medium_hint_for_paper_the_printer_lacks_is_medium_unavailable() {
     };
     let Outcome::Abort { error, .. } = call(7) else { panic!("A4 on a Letter printer") };
     assert_eq!(error, 4);
-    assert!(matches!(call(1), Outcome::ReceiveBulk(_)), "Letter is taken");
+    assert!(matches!(call(1), Outcome::ReceiveSpool(_)), "Letter is taken");
 }
 
 /// priorityHint: low 0 and high 2 are taken; any other value is normal,
@@ -139,19 +139,19 @@ fn a_priority_hint_other_than_low_or_high_is_normal() {
 #[test]
 fn an_eleventh_print_under_way_is_too_many_clients() {
     let s = service("clients");
-    let mut waiting: Vec<Finish> = (0..10)
+    let mut waiting: Vec<Outcome> = (0..10)
         .map(|_| match s.call(CanvasPixels::AsSent, 3, 0, &print_args("Doc")) {
-            Outcome::ReceiveBulk(f) => f,
+            o @ Outcome::ReceiveSpool(_) => o,
             o => panic!("{o:?}"),
         })
         .collect();
     let Outcome::Abort { error, .. } = s.call(CanvasPixels::AsSent, 3, 0, &print_args("Doc")) else { panic!("an eleventh") };
     assert_eq!(error, 9);
     // One finishes, one is abandoned (its connection went): two places.
-    let Outcome::Return(_) = (waiting.pop().unwrap().0)(Ok(b"Interpress/Xerox/3.0 ".to_vec())) else { panic!("queued") };
+    let Outcome::Return(_) = give_bulk(waiting.pop().unwrap(), b"Interpress/Xerox/3.0 ") else { panic!("queued") };
     drop(waiting.pop());
     for _ in 0..2 {
-        assert!(matches!(s.call(CanvasPixels::AsSent, 3, 0, &print_args("Doc")), Outcome::ReceiveBulk(_)));
+        assert!(matches!(s.call(CanvasPixels::AsSent, 3, 0, &print_args("Doc")), Outcome::ReceiveSpool(_)));
     }
 }
 
@@ -164,8 +164,8 @@ fn a_held_request_reads_held_with_no_message() {
     w.word(1);
     w.word(1).word(0).string("Doc");
     w.word(1).word(7).word(0x1234);
-    let Outcome::ReceiveBulk(f) = s.call(CanvasPixels::AsSent, 3, 0, &w.done()) else { panic!("print takes bulk data") };
-    let Outcome::Return(id) = (f.0)(Ok(b"Interpress/Xerox/3.0 ".to_vec())) else { panic!("no request ID") };
+    let taking = s.call(CanvasPixels::AsSent, 3, 0, &w.done());
+    let Outcome::Return(id) = give_bulk(taking, b"Interpress/Xerox/3.0 ") else { panic!("no request ID") };
     let Outcome::Return(st) = s.call(CanvasPixels::AsSent, 3, 2, &id) else { panic!("status") };
     assert_eq!(words(&st), [2, 0, 8, 1, 0]);
 }
@@ -181,8 +181,8 @@ fn a_document_sent_on_to_a_target_keeps_what_its_request_asked() {
     w.word(2).word(0).string("Memo").word(2).string("Tom Sawyer");
     w.word(7).word(1).string("Becky Thatcher").word(2).string("Read this first").word(3).word(4);
     w.word(4).word(2).word(5).word(6).word(2).word(8).bool(true).word(9).bool(true);
-    let Outcome::ReceiveBulk(f) = s.call(CanvasPixels::AsSent, 3, 0, &w.done()) else { panic!("print takes bulk data") };
-    assert!(matches!((f.0)(Ok(b"Interpress/Xerox/3.0 ".to_vec())), Outcome::Return(_)));
+    let taking = s.call(CanvasPixels::AsSent, 3, 0, &w.done());
+    assert!(matches!(give_bulk(taking, b"Interpress/Xerox/3.0 "), Outcome::Return(_)));
     let d = s.spooler.documents("Dover:Drongo:Xerox", false).unwrap().remove(0);
     let args = crate::xns::client::printing::print_args(&d);
     let mut r = Reader::new(&args);
@@ -224,12 +224,34 @@ fn a_printer_lists_every_paper_it_holds_and_a_request_prints_on_the_one_it_asks_
     // [media [usLetter, a4, other 100 by 216], staple FALSE, twoSided TRUE].
     assert_eq!(words(&r), [3, 0, 3, 0, 1, 1, 0, 1, 7, 0, 2, 100, 216, 1, 0, 2, 1]);
     let asked = |paper: &[u16]| {
-        let Outcome::ReceiveBulk(f) = s.call(CanvasPixels::AsSent, 3, 0, &on_paper(paper)) else { return None };
-        assert!(matches!((f.0)(Ok(b"Interpress/Xerox/3.0 ".to_vec())), Outcome::Return(_)));
+        let taking = s.call(CanvasPixels::AsSent, 3, 0, &on_paper(paper));
+        if !matches!(taking, Outcome::ReceiveSpool(_)) {
+            return None;
+        }
+        assert!(matches!(give_bulk(taking, b"Interpress/Xerox/3.0 "), Outcome::Return(_)));
         Some(s.spooler.documents(p, false).unwrap().pop().unwrap().options.paper)
     };
     assert_eq!(asked(&[1, 7]), Some(Some(Paper::A4)));
     assert_eq!(asked(&[2, 100, 216]).unwrap().map(|p| p.code()), Some("100x215.9".into()));
     assert_eq!(asked(&[0]), Some(None));
     assert_eq!(asked(&[1, 2]), None, "a known size it doesn't hold is refused");
+}
+
+/// A master has no limit in memory: one over 64 MB is printed, as SDS 14
+/// writes it to the spool as it comes.
+#[test]
+fn a_master_over_64_mb_is_queued_whole() {
+    use crate::xns::courier::{call_over_session, Call, Dispatch, MAX_BULK};
+    struct Printing(Arc<Service>);
+    impl Dispatch for Printing {
+        fn call(&self, c: &Call) -> Outcome {
+            self.0.call(CanvasPixels::AsSent, c.version, c.procedure, &c.args)
+        }
+    }
+    let s = service("large");
+    let total = MAX_BULK as u64 + (1 << 20) + 3;
+    let got = call_over_session(&Call { tid: 1, program: PROGRAM, version: 3, procedure: 0, args: print_args("Large") }, Some(total), &Printing(s.clone()));
+    assert_eq!(got.kind, 2, "Print returns: {:?}", got.reply);
+    let d = s.spooler.documents("Dover:Drongo:Xerox", false).unwrap().pop().unwrap();
+    assert_eq!(std::fs::metadata(s.spooler.spool_file(&d)).unwrap().len(), total);
 }

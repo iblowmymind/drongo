@@ -55,7 +55,7 @@ pub struct Mail<'a> {
     pub return_to: Option<&'a Name>,
     pub contents_type: u32,
     pub optional: &'a [u8],
-    pub parts: &'a [(u32, Vec<u8>)],
+    pub parts: &'a [(u32, crate::mail::Body)],
 }
 
 /// What a name's properties say about its mail.
@@ -564,7 +564,7 @@ pub fn send_note(server: &Server, h: &Heading, return_to: Option<&Name>, kind: u
     let to: Vec<Recipient> = to.iter().map(|n| Recipient { name: name(n), id: 0, report: Report::NonDelivery }).collect();
     let routes = router.routes(return_to, &to);
     let originator = h.originator.as_deref().map(name);
-    let parts = [(heading::HEADING_PART, h.encode()), (kind, note(text))];
+    let parts = [(heading::HEADING_PART, h.encode().into()), (kind, note(text).into())];
     router.send_routed(Mail { originator: originator.as_ref(), return_to, contents_type: heading::STANDARD_MESSAGE, optional: &[0, 0], parts: &parts }, &routes)?;
     Ok(routes.bad)
 }

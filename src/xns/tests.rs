@@ -2,7 +2,7 @@
 
 use super::clearinghouse::tests::agent;
 use crate::chs::{property::USER_DATA, Name};
-use super::courier::{Reader, Writer};
+use super::courier::{give_bulk, Reader, Writer};
 use super::spp::tests::{from_ws, header, ws};
 use super::*;
 use std::time::Duration;
@@ -333,11 +333,11 @@ fn the_courier_trace_says_how_a_call_taking_bulk_data_ended() {
     let t = Arc::new(crate::trace::Traces::open(&d).unwrap());
     t.start(crate::trace::COURIER).unwrap();
     let call = courier::Call { tid: 0, program: filing::PROGRAM, version: 5, procedure: 12, args: Vec::new() };
-    let take = || courier::Finish::outcome(|got: Result<Vec<u8>, courier::Aborted>| match got {
+    let take = || courier::Finish::outcome(|got: Result<Vec<u8>, courier::Incomplete>| match got {
         Ok(_) => Outcome::Return(vec![0, 1]),
         Err(_) => Outcome::Return(Vec::new()),
     });
-    for got in [Ok(vec![0; 6]), Err(courier::Aborted)] {
+    for got in [Ok(vec![0; 6]), Err(courier::Incomplete::Aborted)] {
         let Outcome::ReceiveBulk(finish) = traced_bulk_end(take(), t.clone(), &call) else { panic!("still takes bulk data") };
         (finish.0)(got);
     }
@@ -465,8 +465,8 @@ fn only_print_jobs_from_a_workstation_with_fix_color_canvas_are_printed_so() {
     let call = Call { tid: 0, program: printing::PROGRAM, version: printing::VERSION, procedure: 0, args: Writer::default().word(1).word(0).word(0).done() };
     for host in [windows, [2, 0, 0xaa, 0, 0x12, 0x35]] {
         let from = Addr { net: [0, 0, 0, 1], host, socket: 3000 };
-        let Outcome::ReceiveBulk(f) = x.programs.call_from(&call, Some(from)) else { panic!("print takes bulk data") };
-        assert!(matches!((f.0)(Ok(b"Interpress/Xerox/3.0 ".to_vec())), Outcome::Return(_)));
+        let taking = x.programs.call_from(&call, Some(from));
+        assert!(matches!(give_bulk(taking, b"Interpress/Xerox/3.0 "), Outcome::Return(_)));
     }
     let canvases: Vec<CanvasPixels> = spooler.documents("Iris:Dunnock:Xerox", false).unwrap().iter().map(|d| d.options.canvas).collect();
     assert_eq!(canvases, [CanvasPixels::Exchanged, CanvasPixels::AsSent]);

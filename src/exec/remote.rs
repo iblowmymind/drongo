@@ -15,11 +15,13 @@ use crate::chs::{self, property, Name, PropertyProblem};
 use crate::server::Run;
 use crate::xns::authentication::Conversation;
 use crate::xns::client::filing::{Failure, Filing, Handle, Identity};
-use crate::xns::client::{clearinghouse, Who};
+use crate::xns::client::{clearinghouse, Error, Who};
 use crate::xns::filing::attributes::{long_value, read_long, read_string, read_word, string_value, Attribute, CREATED_BY, CREATED_ON, DATA_SIZE, IS_DIRECTORY, MODIFIED_ON, NAME, TYPE, T_DIRECTORY, T_UNSPECIFIED, VERSION};
 use crate::xns::courier::{Outcome as Answer, Reader};
 use crate::xns::filing::local::{As, Local};
 use crate::xns::filing::tree::{self, Child, Meta, Node, Tree};
+use crate::xns::spool::Spool;
+use std::path::Path;
 
 const fn cmd(words: &'static str, run: fn(&mut Session) -> Outcome) -> Command {
     Command { words, context: None, access: Access::Enabled, when: super::always, run }
@@ -67,6 +69,31 @@ pub enum Place {
     Local(Found),
     /// On another server: the Filing session and the directory's handle.
     Remote { filing: Box<Filing>, dir: Handle },
+}
+
+/// Why a remote file was not copied: what its File Service said, or this
+/// server's own disk.
+pub enum Unread {
+    There(String),
+    Here(std::io::Error),
+}
+
+impl From<Failure> for Unread {
+    fn from(f: Failure) -> Unread {
+        match f {
+            Failure::Net(Error::Unwritable(kind)) => Unread::Here(kind.into()),
+            f => Unread::There(f.message().to_string()),
+        }
+    }
+}
+
+impl std::fmt::Display for Unread {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Unread::There(why) => f.write_str(why),
+            Unread::Here(e) => e.fmt(f),
+        }
+    }
 }
 
 /// A file or directory in a remote directory.
@@ -173,6 +200,27 @@ impl Place {
             }
             (Place::Local(_), None) => Err("File not found.".into()),
         }
+    }
+
+    /// Copy a file's content to the host file `to`, whatever its size.
+    pub fn read_to(&mut self, e: &Entry, to: &Path) -> Result<(), Unread> {
+        let mut copy = Spool::create(to.parent().unwrap_or(Path::new("."))).map_err(Unread::Here)?;
+        match (self, &e.local) {
+            (Place::Local(f), Some(c)) => {
+                let node = f.node(c).map_err(Unread::There)?;
+                f.files.may_read(&node).map_err(|e| Unread::There(refused(e)))?;
+                let mut from = std::fs::File::open(&c.path).map_err(|e| Unread::There(e.to_string()))?;
+                std::io::copy(&mut from, &mut copy).map_err(Unread::Here)?;
+            }
+            (Place::Remote { filing, dir }, _) => {
+                let h = filing.open_in(*dir, &e.name, e.version)?;
+                let r = filing.retrieve_to(h, &mut copy);
+                let _ = filing.close(h);
+                r?;
+            }
+            (Place::Local(_), None) => return Err(Unread::There("File not found.".into())),
+        }
+        copy.keep(to).map_err(Unread::Here)
     }
 
     /// Put `data` in place of a file's content (Filing's Replace): it takes

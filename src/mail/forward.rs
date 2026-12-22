@@ -206,7 +206,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&d);
         let s = Store::open(&d).unwrap();
         let to = ["John Smith", "Tom Sawyer"].map(|n| Destination::Elsewhere { server: "B:Dunnock:Xerox".into(), to: Recipient { name: Name::new(n, "Dunnock", "Xerox"), id: 7, report: Report::All } });
-        let id = s.post("Huck Finn:Dunnock:Xerox", 4, &[], &[(0, vec![0, 0])], &to).unwrap();
+        let id = s.post("Huck Finn:Dunnock:Xerox", 4, &[], &[(0, vec![0, 0].into())], &to).unwrap();
         assert_eq!((s.forward_queue_length(), s.stats.snapshot().forward.current), (1, 1), "one message for one server");
         let due = s.due_to_forward(1000).unwrap();
         assert_eq!((due.len(), due[0].message.id, due[0].recipients.len()), (1, id, 2));
@@ -232,7 +232,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&d);
         let s = Store::open(&d).unwrap();
         let r = Recipient { name: Name::new("John Smith", "Dunnock", "Xerox"), id: 7, report: Report::All };
-        s.post("Huck Finn:Dunnock:Xerox", 4, &[], &[(0, vec![0, 0])], &[Destination::Elsewhere { server: "B:Dunnock:Xerox".into(), to: r.clone() }]).unwrap();
+        s.post("Huck Finn:Dunnock:Xerox", 4, &[], &[(0, vec![0, 0].into())], &[Destination::Elsewhere { server: "B:Dunnock:Xerox".into(), to: r.clone() }]).unwrap();
         let w = &s.due_to_forward(1000).unwrap()[0];
         s.heard_from(&w.server, Contact::Down);
         s.forward_to_pending(w, 1000).unwrap();

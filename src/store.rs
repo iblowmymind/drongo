@@ -17,6 +17,7 @@
 //!   1), and the creation date is the file's modification time.  Files can
 //!   be stored (as the next version, `name!n`) and deleted.
 
+use crate::xns::spool::Spool;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
@@ -575,28 +576,39 @@ impl FileStore {
         Some((path, e))
     }
 
-    /// Write a stored file and record it.
+    /// Where a file being stored is written as it comes.
+    pub fn spool(&self, e: &Entry) -> std::io::Result<Spool> {
+        let dir = e.path.parent().unwrap_or(Path::new("."));
+        std::fs::create_dir_all(dir)?;
+        Spool::create(dir)
+    }
+
+    pub fn store(&self, e: Entry, data: &[u8], date: &str) -> std::io::Result<Entry> {
+        let mut spool = self.spool(&e)?;
+        spool.write(data)?;
+        self.store_spool(e, spool, date)
+    }
+
+    /// Put a stored file in place and record it.
     ///
     /// The version `store_target` proposed may have been taken while the
     /// file was in transit (another connection storing the same name), so
     /// it is settled here, under the lock: the first one still free.
-    pub fn store(&self, mut e: Entry, data: &[u8], date: &str) -> std::io::Result<Entry> {
+    pub fn store_spool(&self, mut e: Entry, data: Spool, date: &str) -> std::io::Result<Entry> {
         let mut sh = self.shares.lock().unwrap();
         let known = |e: &Entry| sh.get(e.share).is_some_and(|l| l.entries.iter().any(|x| x.path == e.path));
         while known(&e) || e.path.exists() {
             e.version += 1;
             e.path.set_file_name(format!("{}!{}", e.name, e.version));
         }
-        if let Some(d) = e.path.parent() {
-            std::fs::create_dir_all(d)?;
-        }
-        crate::fs::write_atomic(&e.path, data)?;
+        let size = data.len();
+        data.keep(&e.path)?;
         if let Some(t) = parse_date(date) {
             if let Ok(f) = std::fs::File::options().write(true).open(&e.path) {
                 let _ = f.set_modified(UNIX_EPOCH + Duration::from_secs(t.max(0) as u64));
             }
         }
-        e.size = data.len() as u64;
+        e.size = size;
         e.date = date.to_string();
         if let Some(l) = sh.get_mut(e.share) {
             l.entries.push(e.clone());

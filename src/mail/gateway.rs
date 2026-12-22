@@ -19,9 +19,10 @@
 pub mod registration;
 
 use super::routing::{Recipient, Report, PENDING_WAIT};
-use super::{Message, Result, Store};
+use super::{Body, Message, Result, Store};
 use crate::chs::Name;
 use crate::server::Server;
+use crate::xns::courier::FileSource;
 use crate::xns::mail::routing::{Mail, Router};
 use rusqlite::{params, OptionalExtension};
 use std::io::{Read, Write};
@@ -464,9 +465,7 @@ fn transfer(server: &Server, phone: &str) -> std::result::Result<usize, String> 
     let mut sent = 0;
     for w in m.waiting(phone).map_err(|_| "Unexpected problem.")? {
         let msg = &w.message;
-        let parts: Vec<Vec<u8>> = (0..msg.parts.len()).map(|n| m.part(msg, n).unwrap_or_default()).collect();
-        let frame = encode(msg, &w.to, &parts);
-        line.write_all(&(frame.len() as u32).to_be_bytes()).and_then(|()| line.write_all(&frame)).map_err(|_| "Link failed")?;
+        let size = send(&mut line, msg, &w.to, &|n| m.content(msg, &[n]).map_err(std::io::Error::other)).map_err(|_| "Link failed")?;
         let mut ack = [0u8; 1];
         line.read_exact(&mut ack).map_err(|_| "Connection timed out")?;
         match ack[0] {
@@ -478,7 +477,7 @@ fn transfer(server: &Server, phone: &str) -> std::result::Result<usize, String> 
             }
             _ => return Err("Protocol error".into()),
         }
-        m.gateway.bytes_sent.fetch_add(frame.len() as u64, Ordering::Relaxed);
+        m.gateway.bytes_sent.fetch_add(size, Ordering::Relaxed);
         m.gateway.messages_sent.fetch_add(1, Ordering::Relaxed);
         m.sent(phone, msg.id).map_err(|_| "Mail Service database full")?;
         server.log("Mail Service", &format!("XNS message sent to {phone}"));
@@ -494,54 +493,73 @@ fn put_str(out: &mut Vec<u8>, s: &[u8]) {
     out.extend_from_slice(&s[..n]);
 }
 
-/// A message on the line: originator, contents type, the optional
-/// envelope, the recipients (number, report wanted, name), then each body part (type, bytes).
-fn encode(m: &Message, to: &[Recipient], parts: &[Vec<u8>]) -> Vec<u8> {
-    let mut out = Vec::new();
-    put_str(&mut out, m.originator.as_bytes());
-    out.extend_from_slice(&m.contents_type.to_be_bytes());
-    out.extend_from_slice(&(m.optional.len() as u32).to_be_bytes());
-    out.extend_from_slice(&m.optional);
-    out.extend_from_slice(&(to.len() as u16).to_be_bytes());
+/// A message on the line, after its length: originator, contents type, the
+/// optional envelope, the recipients (number, report wanted, name), then
+/// each body part (type, length, bytes), read as the line takes it.  The
+/// length.
+fn send(line: &mut impl Write, m: &Message, to: &[Recipient], part: &dyn Fn(usize) -> std::io::Result<FileSource>) -> std::io::Result<u64> {
+    let mut head = Vec::new();
+    put_str(&mut head, m.originator.as_bytes());
+    head.extend_from_slice(&m.contents_type.to_be_bytes());
+    head.extend_from_slice(&(m.optional.len() as u32).to_be_bytes());
+    head.extend_from_slice(&m.optional);
+    head.extend_from_slice(&(to.len() as u16).to_be_bytes());
     for r in to {
-        out.extend_from_slice(&r.id.to_be_bytes());
-        out.extend_from_slice(&(r.report as u16).to_be_bytes());
-        put_str(&mut out, r.name.to_string().as_bytes());
+        head.extend_from_slice(&r.id.to_be_bytes());
+        head.extend_from_slice(&(r.report as u16).to_be_bytes());
+        put_str(&mut head, r.name.to_string().as_bytes());
     }
-    out.extend_from_slice(&(parts.len() as u16).to_be_bytes());
-    for ((t, _), b) in m.parts.iter().zip(parts) {
-        out.extend_from_slice(&t.to_be_bytes());
-        out.extend_from_slice(&(b.len() as u32).to_be_bytes());
-        out.extend_from_slice(b);
+    head.extend_from_slice(&(m.parts.len() as u16).to_be_bytes());
+    let size = head.len() as u64 + m.parts.iter().map(|p| 8 + u64::from(p.1)).sum::<u64>();
+    line.write_all(&u32::try_from(size).map_err(std::io::Error::other)?.to_be_bytes())?;
+    line.write_all(&head)?;
+    for (n, (kind, len)) in m.parts.iter().enumerate() {
+        let mut from = part(n)?;
+        if from.len() != u64::from(*len) {
+            return Err(std::io::ErrorKind::InvalidData.into());
+        }
+        line.write_all(&kind.to_be_bytes())?;
+        line.write_all(&len.to_be_bytes())?;
+        loop {
+            let (piece, last) = from.read_piece(64 * 1024)?;
+            line.write_all(&piece)?;
+            if last {
+                break;
+            }
+        }
     }
-    out
+    Ok(size)
 }
 
+/// The most bytes of one field before the body parts.
+const MAX_FIELD: u64 = 8 << 20;
+
 /// A message received on the line.
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug)]
 pub struct Incoming {
     pub originator: String,
     pub contents_type: u32,
     pub optional: Vec<u8>,
     pub to: Vec<Recipient>,
-    pub parts: Vec<(u32, Vec<u8>)>,
+    pub parts: Vec<(u32, Body)>,
 }
 
 /// Read one message's frame; None if it is malformed.
-pub fn decode(b: &[u8]) -> Option<Incoming> {
-    let mut at = 0usize;
-    let mut take = |n: usize| -> Option<&[u8]> {
-        let s = b.get(at..at.checked_add(n)?)?;
-        at += n;
+pub fn decode(b: &Body) -> Option<Incoming> {
+    let at = std::cell::Cell::new(0);
+    let next = |n: u64| -> Option<Body> {
+        let s = b.slice(at.get(), n)?;
+        at.set(at.get() + n);
         Some(s)
     };
-    let word = |s: &[u8]| u16::from_be_bytes([s[0], s[1]]);
-    let long = |s: &[u8]| u32::from_be_bytes([s[0], s[1], s[2], s[3]]);
+    let take = |n: usize| next(Some(n as u64).filter(|n| *n <= MAX_FIELD)?)?.read().ok();
+    let word = |s: Vec<u8>| u16::from_be_bytes([s[0], s[1]]);
+    let long = |s: Vec<u8>| u32::from_be_bytes([s[0], s[1], s[2], s[3]]);
     let n = usize::from(word(take(2)?));
-    let originator = String::from_utf8_lossy(take(n)?).into_owned();
+    let originator = String::from_utf8_lossy(&take(n)?).into_owned();
     let contents_type = long(take(4)?);
     let n = long(take(4)?) as usize;
-    let optional = take(n)?.to_vec();
+    let optional = take(n)?;
     let count = usize::from(word(take(2)?));
     if count > MAX_RECIPIENTS {
         return None;
@@ -551,7 +569,7 @@ pub fn decode(b: &[u8]) -> Option<Incoming> {
         let id = word(take(2)?);
         let report = Report::from_word(word(take(2)?));
         let n = usize::from(word(take(2)?));
-        to.push(Recipient { name: Name::parse(&String::from_utf8_lossy(take(n)?), &Name::default()), id, report });
+        to.push(Recipient { name: Name::parse(&String::from_utf8_lossy(&take(n)?), &Name::default()), id, report });
     }
     let count = usize::from(word(take(2)?));
     if count > super::MAX_PARTS {
@@ -560,8 +578,8 @@ pub fn decode(b: &[u8]) -> Option<Incoming> {
     let mut parts = Vec::with_capacity(count);
     for _ in 0..count {
         let t = long(take(4)?);
-        let n = long(take(4)?) as usize;
-        parts.push((t, take(n)?.to_vec()));
+        let n = long(take(4)?);
+        parts.push((t, next(u64::from(n))?));
     }
     Some(Incoming { originator, contents_type, optional, to, parts })
 }
@@ -613,19 +631,19 @@ fn answer(server: &Server, mut c: TcpStream) {
         if c.read_exact(&mut n).is_err() {
             return;
         }
-        let n = u32::from_be_bytes(n) as usize;
-        if n == 0 || n > super::MAX_MESSAGE + 64 * 1024 {
+        let n = u64::from(u32::from_be_bytes(n));
+        if n == 0 || n > super::MAX_MESSAGE + MAX_FIELD {
             return;
         }
-        let mut b = vec![0u8; n];
-        if c.read_exact(&mut b).is_err() {
+        let Ok(mut frame) = server.mail.receive() else { return };
+        if !std::io::copy(&mut (&mut c).take(n), &mut frame).is_ok_and(|got| got == n) || frame.close().is_err() {
             return;
         }
-        let msg = decode(&b);
+        let msg = decode(&frame.into());
         let taken = msg.as_ref().is_some_and(|msg| deliver(server, msg).is_ok());
         if let Some(msg) = msg.filter(|_| taken) {
             server.log("Mail Service", &format!("XNS message received from {}", msg.originator));
-            server.mail.gateway.bytes_received.fetch_add(n as u64, Ordering::Relaxed);
+            server.mail.gateway.bytes_received.fetch_add(n, Ordering::Relaxed);
             server.mail.gateway.messages_received.fetch_add(1, Ordering::Relaxed);
         }
         if c.write_all(&[if taken { TAKEN } else { REFUSED }]).is_err() {

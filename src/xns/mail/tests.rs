@@ -1,5 +1,6 @@
 use super::*;
 use crate::xns::clearinghouse::tests::{agent, directory_with};
+use crate::xns::courier::{end_bulk, give_bulk};
 use crate::xns::Offered;
 
 /// What a ForwardMessage call from another Mail Service says.
@@ -79,7 +80,7 @@ fn post_part(s: &Arc<Service>, sess: &[u8], kind: u32, data: &[u8]) -> Outcome {
     let mut w = Writer::default();
     w.bytes(sess).long(kind).word(1);
     match s.call_transport(5, 8, &w.done()) {
-        Outcome::ReceiveBulk(f) => (f.0)(Ok(data.to_vec())),
+        o @ Outcome::ReceiveSpool(_) => give_bulk(o, data),
         o => o,
     }
 }
@@ -110,8 +111,8 @@ fn a_posted_message_reaches_the_inbasket_with_its_envelope_and_body() {
     let sess = session_of(&b);
     let mut w = Writer::default();
     w.bytes(&sess).long(1).word(1);
-    let Outcome::ReceiveBulk(f) = s.call_transport(5, 8, &w.done()) else { panic!("body part takes bulk") };
-    returned((f.0)(Ok(b"Hello".to_vec())));
+    let taking = s.call_transport(5, 8, &w.done());
+    returned(give_bulk(taking, b"Hello"));
     let mut w = Writer::default();
     w.bytes(&sess).bool(false);
     let id = returned(s.call_transport(5, 9, &w.done()));
@@ -131,8 +132,8 @@ fn a_posted_message_reaches_the_inbasket_with_its_envelope_and_body() {
     assert!(env.windows(10).any(|x| x == b"Tom Sawyer"));
     let mut w = Writer::default();
     w.long(1).word(1).word(0).word(1).bytes(&ib);
-    let Outcome::ReturnWithBulk { bulk, .. } = s.call_inbasket(2, 8, &w.done()) else { panic!("body parts") };
-    assert_eq!(bulk, b"Hello");
+    let Outcome::ReturnWithFile { source, .. } = s.call_inbasket(2, 8, &w.done()) else { panic!("body parts") };
+    assert_eq!(source.whole(), b"Hello");
     // Reading it leaves it new; ChangeMessageStatus makes it known.
     let check = || returned(s.call_inbasket(2, 6, &Writer::default().bytes(&ib).done()));
     assert_eq!(check(), vec![0, 1, 0, 1]);
@@ -252,7 +253,7 @@ fn retrieved_mail_leaves_the_mailbox_when_its_body_parts_are_deleted_and_the_end
 fn a_body_part_deleted_while_another_is_kept_is_remembered_and_counts_at_the_next_change() {
     let s = service("parts-remembered");
     let me = "John Smith:Dunnock:Xerox";
-    s.store.post(me, 4, &[], &[(0, b"Heading".to_vec()), (2, b"Body".to_vec())], &[me.into()]).unwrap();
+    s.store.post(me, 4, &[], &[(0, b"Heading".to_vec().into()), (2, b"Body".to_vec().into())], &[me.into()]).unwrap();
     let logon = || {
         let mut w = Writer::default();
         Name::new("John Smith", "Dunnock", "Xerox").write(&mut w);
@@ -462,7 +463,7 @@ fn interserver_query_up_answers_for_this_mail_service_only() {
     // ForwardMessage to another server's name: 10 (`DoForwardMessage`).
     assert_eq!(returned(s.call_interserver(3, 2, &forward_args(&other, 10))), [0, 10]);
     let me = s.dir.server.clone();
-    assert_eq!(returned(s.call_interserver(3, 2, &forward_args(&me, 64 << 20))), [0, 23], "a length hint past the limit");
+    assert_eq!(returned(s.call_interserver(3, 2, &forward_args(&me, crate::mail::MAX_MESSAGE as u32 + 1))), [0, 23], "a length hint past the limit");
 }
 
 /// RemoteCreateMailbox is procedure 3 (the client `RemoteCreateMailbox`
@@ -541,7 +542,7 @@ fn forward_args(server: &Name, hint: u32) -> Vec<u8> {
 fn interserver_forward_message_reads_slinfo_with_a_message_id() {
     let s = service("isid");
     let me = s.dir.server.clone();
-    assert!(matches!(s.call_interserver(3, 2, &forward_args(&me, 100)), Outcome::ReceiveBulk(_)));
+    assert!(matches!(s.call_interserver(3, 2, &forward_args(&me, 100)), Outcome::ReceiveSpool(_)));
     let other = Name::new("Elsewhere", "Dunnock", "Xerox");
     assert_eq!(returned(s.call_interserver(3, 2, &forward_args(&other, 100))), [0, 10]);
 }
@@ -577,7 +578,7 @@ fn interserver_version_2_forward_message_answers_a_wrong_server_and_a_long_messa
     let me = s.dir.server.clone();
     let other = Name::new("Elsewhere", "Dunnock", "Xerox");
     assert_eq!(returned(s.call_interserver(2, 2, &forward2_args(&other, 100, true))), [0, 10]);
-    assert_eq!(returned(s.call_interserver(2, 2, &forward2_args(&me, 64 << 20, true))), [0, 23]);
+    assert_eq!(returned(s.call_interserver(2, 2, &forward2_args(&me, crate::mail::MAX_MESSAGE as u32 + 1, true))), [0, 23]);
     assert_eq!(s.call_interserver(2, 2, &forward2_args(&me, 100, false)), Outcome::Reject(Reject::InvalidArguments));
 }
 
@@ -599,8 +600,8 @@ fn forward_message_says_what_went_wrong() {
     };
     let bad = returned(start("wrong"));
     assert!(bad == [0, 11] || bad == [0, 30], "{bad:?}");
-    let Outcome::ReceiveBulk(f) = start("fence") else { panic!("ForwardMessage takes the stream") };
-    assert_eq!(returned((f.0)(Err(crate::xns::courier::Aborted))), [0, 1], "the sender stopped");
+    let taking = start("fence");
+    assert_eq!(returned(end_bulk(taking, Err(crate::xns::courier::Incomplete::Aborted))), [0, 1], "the sender stopped");
 }
 
 /// An Inbasket logon is in the log.
@@ -642,8 +643,8 @@ fn interserver_version_2_forward_message_delivers_the_counted_names_and_the_old_
         w.done()
     };
     let send = |data: Vec<u8>| {
-        let Outcome::ReceiveBulk(f) = s.call_interserver(2, 2, &forward2_args(&me, 100, true)) else { panic!("ForwardMessage takes the stream") };
-        returned((f.0)(Ok(data)))
+        let taking = s.call_interserver(2, 2, &forward2_args(&me, 100, true));
+        returned(give_bulk(taking, &data))
     };
     assert_eq!(send(stream(9)), [0, 0]);
     for who in ["John Smith", "Tom Sawyer"] {
@@ -677,11 +678,11 @@ fn mail_for_a_mailbox_elsewhere_waits_on_the_forward_queue_also_when_it_was_forw
     assert_eq!(due.len(), 1);
     assert_eq!((due[0].server.as_str(), due[0].recipients.as_slice()), ("Other Mail:Dunnock:Xerox", &[wants(&bob, 1, Report::Never)][..]));
 
-    let Outcome::ReceiveBulk(f) = s.call_interserver(3, 2, &forward_args(&s.dir.server.clone(), 100)) else { panic!("ForwardMessage takes the stream") };
+    let taking = s.call_interserver(3, 2, &forward_args(&s.dir.server.clone(), 100));
     let m = &due[0].message;
     let content: Vec<u8> = (0..m.parts.len()).flat_map(|n| s.store.part(m, n).unwrap()).collect();
     let stream = super::forward::stream(&other, m, &[wants(&bob, 1, Report::Never)], &content);
-    assert_eq!(returned((f.0)(Ok(stream))), [0, 0]);
+    assert_eq!(returned(give_bulk(taking, &stream)), [0, 0]);
     assert_eq!(s.store.forward_queue_length(), 2);
 }
 
@@ -689,11 +690,11 @@ fn mail_for_a_mailbox_elsewhere_waits_on_the_forward_queue_also_when_it_was_forw
 #[test]
 fn the_version_2_stream_sent_is_the_one_read() {
     let s = service("old-sent");
-    let id = s.store.post("Huck Finn:Dunnock:Xerox", 4, &[], &[(5, vec![0, 2, b'H', b'i'])], &["Tom Sawyer:Dunnock:Xerox".into()]).unwrap();
+    let id = s.store.post("Huck Finn:Dunnock:Xerox", 4, &[], &[(5, vec![0, 2, b'H', b'i'].into())], &["Tom Sawyer:Dunnock:Xerox".into()]).unwrap();
     let m = s.store.message(id).unwrap().unwrap();
     let stream = super::forward::old_stream(&s.dir.server, &m, &[wants(&Name::new("John Smith", "Dunnock", "Xerox"), 0, Report::Never)], &super::old::content(&s.dir.db, &m, vec![vec![0, 2, b'H', b'i']]).file);
-    let Outcome::ReceiveBulk(f) = s.call_interserver(2, 2, &forward2_args(&s.dir.server.clone(), 100, true)) else { panic!("ForwardMessage takes the stream") };
-    assert_eq!(returned((f.0)(Ok(stream))), [0, 0]);
+    let taking = s.call_interserver(2, 2, &forward2_args(&s.dir.server.clone(), 100, true));
+    assert_eq!(returned(give_bulk(taking, &stream)), [0, 0]);
     let got = s.store.deliveries("John Smith:Dunnock:Xerox").unwrap();
     assert_eq!((got.len(), got[0].message.originator.as_str(), got[0].message.contents_type), (1, "Huck Finn:Dunnock:Xerox", 4));
 }
@@ -710,6 +711,7 @@ fn a_damaged_forwarded_stream_is_refused_without_a_panic() {
                 if n & 0x300 == 0 { (n >> 24) as u8 } else { (n >> 29) as u8 }
             })
             .collect();
+        let data = data.into();
         let _ = s.accept_forwarded(&arrival(), &data);
         let _ = s.accept_forwarded_old(&arrival(), &data);
     }
@@ -723,7 +725,7 @@ fn a_damaged_forwarded_stream_is_refused_without_a_panic() {
 fn interserver_forward_message_delivers_the_forwarded_stream_here() {
     let s = service("isf");
     let me = s.dir.server.clone();
-    let Outcome::ReceiveBulk(f) = s.call_interserver(3, 2, &forward_args(&me, 100)) else { panic!("ForwardMessage takes the stream") };
+    let taking = s.call_interserver(3, 2, &forward_args(&me, 100));
     let mut w = Writer::default();
     // One SLName: tag 1 (a LONG), Recipient [RName, id, report], the LONG.
     w.word(1).word(0);
@@ -742,7 +744,7 @@ fn interserver_forward_message_delivers_the_forwarded_stream_here() {
     let o = o.done();
     w.long(5).word((o.len() / 2) as u16).bytes(&o);
     w.bytes(&[0, 0]).bytes(&[0, 2, b'H', b'i']);
-    assert_eq!(returned((f.0)(Ok(w.done()))), [0, 0]);
+    assert_eq!(returned(give_bulk(taking, &w.done())), [0, 0]);
     let got = s.store.deliveries("John Smith:Dunnock:Xerox").unwrap();
     assert_eq!(got.len(), 1);
     let m = &got[0].message;
@@ -807,9 +809,9 @@ fn a_session_ends_when_it_has_been_idle_its_time() {
     s.store.sessions.age(seconds(119));
     let mut w = Writer::default();
     w.bytes(&post).long(1).word(1);
-    let Outcome::ReceiveBulk(f) = s.call_transport(5, 8, &w.done()) else { panic!("body part takes bulk") };
+    let taking = s.call_transport(5, 8, &w.done());
     s.store.sessions.age(seconds(150));
-    returned((f.0)(Ok(b"Slowly".to_vec())));
+    returned(give_bulk(taking, b"Slowly"));
     assert_eq!(s.store.sessions.active().len(), 2, "a session is not idle while its contents come");
     s.store.sessions.age(seconds(121));
     let mut w = Writer::default();
@@ -881,7 +883,7 @@ fn a_post_must_bring_the_body_parts_and_the_size_it_declared() {
 
     for (length, taken) in [(4, false), (5, true), (5 + SIZE_ERROR, true), (6 + SIZE_ERROR, false)] {
         let sess = begin();
-        returned(post_part(&s, &sess, 1, &vec![b'x'; length]));
+        returned(post_part(&s, &sess, 1, &vec![b'x'; length as usize]));
         let o = end_post(&s, &sess, false);
         if taken {
             returned(o);
@@ -914,7 +916,7 @@ fn a_retrieved_message_leaves_when_the_next_is_asked_for_and_stays_after_an_abor
     };
     aborts(content(), transport::SESSION, 1);
     let first = returned(s.call_transport(5, 5, &sess));
-    assert!(matches!(content(), Outcome::ReturnWithBulk { .. }));
+    assert!(matches!(content(), Outcome::ReturnWithFile { .. }));
     returned(s.call_transport(5, 3, &sess));
     assert_eq!(left(), [1, 2, 3], "let go of");
     aborts(content(), transport::SESSION, 1);
@@ -1004,4 +1006,45 @@ fn mail_is_postmarked_by_the_clock_workstations_take_from_the_server() {
     read_rname(&mut r).unwrap();
     assert_eq!(kind, POSTMARK);
     assert!(r.long().unwrap().abs_diff(crate::xns::filing::tree::now(offset)) < 60);
+}
+
+/// A message has no limit in memory: one over 64 MB is posted, kept and
+/// retrieved, as SDS 14 takes one up to a quarter of its mail database
+/// (`MSPolicyImpl.SetDatabaseSizes`).
+#[test]
+fn a_message_over_64_mb_is_posted_and_retrieved_a_piece_at_a_time() {
+    use crate::xns::courier::{call_over_session, Call, Dispatch, MAX_BULK};
+    struct Mail(Arc<Service>);
+    impl Dispatch for Mail {
+        fn call(&self, c: &Call) -> Outcome {
+            match c.program {
+                17 => self.0.call_transport(c.version, c.procedure, &c.args),
+                _ => self.0.call_inbasket(c.version, c.procedure, &c.args),
+            }
+        }
+    }
+    let s = service("large");
+    let to = Mail(s.clone());
+    let total = MAX_BULK as u64 + (1 << 20) + 3;
+    let mut w = Writer::default();
+    w.word(1).word(0);
+    Name::new("John Smith", "Dunnock", "Xerox").write(&mut w);
+    w.word(1).word(0).long(4).long(total as u32).word(1).long(1).bool(false).bool(true).word(0);
+    agent(&mut w, "Tom Sawyer", "fence");
+    let sess = session_of(&returned(s.call_transport(5, 1, &w.done())));
+    let args = Writer::default().bytes(&sess).long(1).word(1).done();
+    let got = call_over_session(&Call { tid: 1, program: 17, version: 5, procedure: 8, args }, Some(total), &to);
+    assert_eq!((got.kind, got.reply), (2, Vec::new()), "PostOneBodyPart returns");
+    returned(end_post(&s, &sess, false));
+    let left: Vec<_> = std::fs::read_dir(s.store.root().join("msg")).unwrap().flatten().map(|e| e.file_name()).filter(|n| n.to_string_lossy().starts_with(crate::xns::spool::PREFIX)).collect();
+    assert!(left.is_empty(), "{left:?}");
+
+    let mut w = Writer::default();
+    Name::new("John Smith", "Dunnock", "Xerox").write(&mut w);
+    agent(&mut w, "John Smith", "secret");
+    let ib = session_of(&returned(s.call_inbasket(2, 5, &w.done())));
+    let args = Writer::default().long(1).word(1).word(0).word(1).bytes(&ib).done();
+    let got = call_over_session(&Call { tid: 2, program: 18, version: 2, procedure: 8, args }, None, &to);
+    assert_eq!((got.kind, got.bulk), (2, total), "RetrieveBodyParts returns all of it");
+    assert!(got.largest < 1 << 20, "in pieces, the largest {} bytes", got.largest);
 }

@@ -16,7 +16,9 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicI64, Ordering::Relaxed};
 use std::sync::{Arc, Condvar, Mutex, Weak};
 use crate::xns::client::{printing, Endpoint};
+use crate::xns::courier::FileSource;
 use crate::xns::idp::Addr;
+use crate::xns::spool::{self, Spool};
 use std::time::Duration;
 
 mod folders;
@@ -28,8 +30,12 @@ pub use preview::{NoPreview, Preview};
 
 pub type Result<T> = std::result::Result<T, Error>;
 
-/// The most bytes one master may have, and documents a queue holds.
-pub const MAX_MASTER: usize = 32 << 20;
+/// The most bytes one master may have: it comes and goes a piece at a
+/// time, but imaging it takes it into memory.
+pub const MAX_MASTER: u64 = 1 << 30;
+/// The most bytes of a file kept in a printer's folders.
+pub const MAX_DATA_FILE: usize = 32 << 20;
+/// The most documents a queue holds.
 pub const MAX_QUEUE: usize = 500;
 /// The most copies of one document printed (Drongo's bound on one
 /// output; SDS 14's Print Test Pattern takes up to 100).
@@ -263,6 +269,25 @@ pub enum Submitted {
     QueueFull,
 }
 
+/// An Interpress master to queue.
+pub enum Master<'a> {
+    Bytes(&'a [u8]),
+    /// Written to disk as it came (`Spooler::receive`).
+    Spool(Spool),
+}
+
+impl<'a> From<&'a [u8]> for Master<'a> {
+    fn from(b: &'a [u8]) -> Master<'a> {
+        Master::Bytes(b)
+    }
+}
+
+impl From<Spool> for Master<'_> {
+    fn from(s: Spool) -> Self {
+        Master::Spool(s)
+    }
+}
+
 const SCHEMA: &str = "
 CREATE TABLE IF NOT EXISTS printers (
     name TEXT PRIMARY KEY COLLATE NOCASE,
@@ -452,6 +477,9 @@ impl Spooler {
             }
         }
         let s = Arc::new(Spooler { db, root: root.to_path_buf(), since_boot: Mutex::new(Default::default()), wake: (Mutex::new(false), Condvar::new()), client: Mutex::new(Weak::new()), log: Mutex::new(None), fetch: Mutex::new(None), encrypted: Mutex::default(), sealer, clock_offset: AtomicI64::new(0) });
+        for p in s.printers()? {
+            spool::sweep(&s.dir(&p.name).join("spool"));
+        }
         // A document found in progress at restart is tried once more, before
         // the others, and one with a release key waits to be released again;
         // one found in progress again is aborted (SDS 14
@@ -580,7 +608,7 @@ impl Spooler {
         Ok(id)
     }
 
-    fn spool_file(&self, d: &Document) -> PathBuf {
+    pub fn spool_file(&self, d: &Document) -> PathBuf {
         self.dir(&d.printer).join("spool").join(spool_name(d.id))
     }
 
@@ -775,8 +803,16 @@ impl Spooler {
         }
     }
 
+    /// Where a master for `printer` is written as it comes, beside the
+    /// queue's own.
+    pub fn receive(&self, printer: &str) -> Result<Spool> {
+        let dir = self.dir(printer).join("spool");
+        std::fs::create_dir_all(&dir)?;
+        Ok(Spool::create(&dir)?)
+    }
+
     /// Queue a master with what its request asks of the printing.
-    pub fn submit_with(&self, printer: &str, master: &[u8], name: &str, sender: &str, copies: Option<u32>, o: &Options) -> Result<Submitted> {
+    pub fn submit_with<'a>(&self, printer: &str, master: impl Into<Master<'a>>, name: &str, sender: &str, copies: Option<u32>, o: &Options) -> Result<Submitted> {
         let queued = self.documents(printer, false)?.len();
         if queued >= MAX_QUEUE {
             self.count(printer, Stat::QueueFailures);
@@ -815,7 +851,11 @@ impl Spooler {
                 ],
             )?;
             let id = t.last_insert_rowid();
-            crate::fs::write_atomic(&spool.join(spool_name(id)), master)?;
+            let file = spool.join(spool_name(id));
+            match master.into() {
+                Master::Bytes(b) => crate::fs::write_atomic(&file, b)?,
+                Master::Spool(s) => s.keep(&file)?,
+            }
             t.commit()?;
             id
         };
@@ -999,7 +1039,7 @@ impl Spooler {
     /// again, with the reason, if it did not take it: the caller waits
     /// before the next try.
     fn forward(&self, d: &Document, t: &Target) -> Result<bool> {
-        let master = match std::fs::read(self.spool_file(d)) {
+        let mut master = match FileSource::open(&self.spool_file(d), false) {
             Ok(m) => m,
             Err(e) => {
                 self.abort(d, "cannot be processed and has been aborted", &e.to_string())?;
@@ -1009,7 +1049,7 @@ impl Spooler {
         let client = self.client.lock().unwrap_or_else(|p| p.into_inner()).upgrade();
         let outcome = match client {
             None => Err(printing::Failure::Net(crate::xns::client::Error::Detached)),
-            Some(ep) => printing::print(&ep, t.addr(), &master, d),
+            Some(ep) => printing::print(&ep, t.addr(), &mut master, d),
         };
         if self.document(d.id)?.is_some_and(|x| x.status == Status::Canceled) {
             let _ = std::fs::remove_file(self.spool_file(d));

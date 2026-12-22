@@ -56,7 +56,7 @@ fn a_forced_backup_to_a_drawer_on_this_server_restores_the_mailboxes_it_held() {
     let volume = srv.fs.volumes().unwrap()[0].name.clone();
     srv.fs.add_drawer(&volume, "Mail Backup", "", 0).unwrap();
     srv.mail.add_mailbox("Smith:Drongo:Xerox").unwrap();
-    srv.mail.post("Jones:Drongo:Xerox", 0, &[0, 0], &[(1, b"hello".to_vec())], &["Smith:Drongo:Xerox".into()]).unwrap();
+    srv.mail.post("Jones:Drongo:Xerox", 0, &[0, 0], &[(1, b"hello".to_vec().into())], &["Smith:Drongo:Xerox".into()]).unwrap();
     let out = run(&srv, "mail\rforce backup\rset backup parameters\rDrongo\rMail Backup\rn\ry\rforce backup\ry\r");
     assert!(out.contains("Backup parameters are not set."), "{out}");
     assert!(out.contains("Backup started\nBackup finished"), "{out}");
@@ -72,7 +72,7 @@ fn a_forced_backup_to_a_drawer_on_this_server_restores_the_mailboxes_it_held() {
     assert!(out.contains("Restoring Mail Service database.\nDone."), "{out}");
     let d = srv.mail.deliveries("Smith:Drongo:Xerox").unwrap();
     assert_eq!(d.len(), 1);
-    assert_eq!(srv.mail.content(&d[0].message, &[]).unwrap(), b"hello");
+    assert_eq!(srv.mail.content(&d[0].message, &[]).unwrap().whole(), b"hello");
     let out = run(&srv, "mail\rshow status\r");
     assert!(out.contains("Last Successful Backup: ") && !out.contains("Last Successful Backup: None"), "{out}");
 }
@@ -102,7 +102,7 @@ fn show_status_says_since_when_a_backup_is_being_made() {
 fn the_statistics_count_what_was_posted_and_how_long_it_was() {
     let srv = server("stats");
     srv.mail.add_mailbox("Smith:Drongo:Xerox").unwrap();
-    srv.mail.post("Jones:Drongo:Xerox", 0, &[0, 0], &[(1, vec![b'x'; 1500])], &["Smith:Drongo:Xerox".into()]).unwrap();
+    srv.mail.post("Jones:Drongo:Xerox", 0, &[0, 0], &[(1, vec![b'x'; 1500].into())], &["Smith:Drongo:Xerox".into()]).unwrap();
     let out = run(&srv, "mail\rshow message lengths\rshow delays\rshow status\rshow activity\rshow usage\rshow history\r");
     assert!(out.contains("1-2 pages:          100%"), "{out}");
     assert!(out.contains(&format!("{:<25}{:<15}{:<15}{}\n", "0-2 min: ", "100%", "0%", "0%")), "{out}");
@@ -182,7 +182,7 @@ fn shutdown_sends_the_queued_mail_to_the_mail_service_named() {
     a.chs.set_strong_key(&bn, b.chs.strong_key(&bn)).unwrap();
     let to = Recipient { name: john.clone(), id: 0, report: Report::Never };
     for d in [Destination::Elsewhere { server: "Gone:Drongo:Xerox".into(), to: to.clone() }, Destination::Pending(to)] {
-        a.mail.post("Jones:Drongo:Xerox", 4, &[], &[(0, vec![0, 0])], &[d]).unwrap();
+        a.mail.post("Jones:Drongo:Xerox", 4, &[], &[(0, vec![0, 0].into())], &[d]).unwrap();
     }
     a.stop_service(Service::Clearinghouse).ok();
     let out = run(&a, "mail\rshutdown mail service\ry\ry\rNowhere\rB\r");
@@ -202,7 +202,7 @@ fn deleting_the_mailbox_here_makes_the_secondary_one_primary_and_sends_the_mail_
     srv.chs.create_object(&user).unwrap();
     srv.mail.add_mailbox(&user.to_string()).unwrap();
     crate::mail::registration::record(&srv.mail, &srv.chs, &user, &[here, other.clone()]).unwrap();
-    srv.mail.post("Jones:Drongo:Xerox", 0, &[0, 0], &[(1, b"hello".to_vec())], &[user.to_string().as_str().into()]).unwrap();
+    srv.mail.post("Jones:Drongo:Xerox", 0, &[0, 0], &[(1, b"hello".to_vec().into())], &[user.to_string().as_str().into()]).unwrap();
     let out = run(&srv, "mail\rdelete mailbox\rSmith\ry\ry\rn\r");
     assert!(out.contains("Warning: Mailbox not empty; forwarding mail to new mailbox."), "{out}");
     assert!(out.contains("Primary mailbox has been deleted.\nSecondary has been reassigned to primary.\nDone."), "{out}");
@@ -218,7 +218,7 @@ fn deleting_the_only_mailbox_with_mail_in_it_is_confirmed_again() {
     let here = Name::parse(&srv.name(), &Name::default());
     srv.chs.create_object(&user).unwrap();
     crate::mail::registration::give(&srv.mail, &srv.chs, &here, &user).unwrap();
-    srv.mail.post("Jones:Drongo:Xerox", 0, &[0, 0], &[(1, b"hello".to_vec())], &[user.to_string().as_str().into()]).unwrap();
+    srv.mail.post("Jones:Drongo:Xerox", 0, &[0, 0], &[(1, b"hello".to_vec().into())], &[user.to_string().as_str().into()]).unwrap();
     let out = run(&srv, "mail\rdelete mailbox\rSmith\ry\ry\rn\r");
     assert!(out.contains("Warning: Mailbox not empty; mail will be lost."), "{out}");
     assert!(srv.mail.has_mailbox(&user.to_string()));

@@ -46,7 +46,7 @@ fn send_all(s: &Arc<Server>) {
 fn a_mailbox_moved_to_another_mail_service_is_made_there_and_its_mail_follows() {
     let (a, b, an, bn) = two("move", '5');
     registration::give(&a.mail, &a.chs, &an, &john()).unwrap();
-    a.mail.post("Tom:Drongo:Xerox", 4, &[], &[(5, b"\0\x02Hi".to_vec())], &[JOHN.into()]).unwrap();
+    a.mail.post("Tom:Drongo:Xerox", 4, &[], &[(5, b"\0\x02Hi".to_vec().into())], &[JOHN.into()]).unwrap();
     let was = registration::servers_of(&a.chs, &john());
     for s in [&a, &b] {
         registration::record(&s.mail, &s.chs, &john(), std::slice::from_ref(&bn)).unwrap();
@@ -75,7 +75,7 @@ fn mail_for_a_foreign_domain_goes_to_the_mail_service_registered_as_its_gateway(
     let routes = router.routes(None, &[to("Jim:Far:Away"), to("Jim:Nowhere:Away")]);
     assert_eq!(routes.to, [Destination::Elsewhere { server: an.to_string(), to: to("Jim:Far:Away") }]);
     assert_eq!(routes.bad.len(), 1, "a domain nobody is the gateway to");
-    b.mail.post("Tom:Drongo:Xerox", 4, &[], &[(5, b"\0\x02Hi".to_vec())], &routes.to).unwrap();
+    b.mail.post("Tom:Drongo:Xerox", 4, &[], &[(5, b"\0\x02Hi".to_vec().into())], &routes.to).unwrap();
     send_all(&b);
     assert_eq!(a.mail.gateway_queue_length(), 1);
 }
@@ -84,7 +84,7 @@ fn mail_for_a_foreign_domain_goes_to_the_mail_service_registered_as_its_gateway(
 fn a_mail_service_told_that_a_mailbox_moved_sends_on_what_it_holds() {
     let (a, b, an, bn) = two("told", '6');
     registration::give(&a.mail, &a.chs, &an, &john()).unwrap();
-    a.mail.post("Tom:Drongo:Xerox", 4, &[], &[(5, b"\0\x02Hi".to_vec())], &[JOHN.into()]).unwrap();
+    a.mail.post("Tom:Drongo:Xerox", 4, &[], &[(5, b"\0\x02Hi".to_vec().into())], &[JOHN.into()]).unwrap();
     registration::record(&b.mail, &b.chs, &john(), std::slice::from_ref(&an)).unwrap();
     registration::record(&a.mail, &a.chs, &john(), std::slice::from_ref(&bn)).unwrap();
     // Added at B, whose Clearinghouse still names A: B tells A.
@@ -114,7 +114,7 @@ fn the_daily_check_keeps_mailboxes_named_here_or_holding_mail_and_removes_the_em
     assert_eq!(router.check_mailbox(JOHN).unwrap(), Checked::Stays);
     // His property goes: the mailbox stays while it holds a message.
     a.chs.delete_property(&john(), property::MAILBOXES).unwrap();
-    let id = a.mail.post("Tom:Drongo:Xerox", 4, &[], &[(5, b"Hi".to_vec())], &[JOHN.into()]);
+    let id = a.mail.post("Tom:Drongo:Xerox", 4, &[], &[(5, b"Hi".to_vec().into())], &[JOHN.into()]);
     assert!(id.is_ok());
     assert_eq!(router.check_mailbox(JOHN).unwrap(), Checked::Stays);
     assert!(a.mail.has_mailbox(JOHN));

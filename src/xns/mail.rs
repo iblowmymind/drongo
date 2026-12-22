@@ -6,14 +6,14 @@
 //! of those not reached are made by `report`.
 
 use super::authentication::{self, Credentials};
-use super::courier::{Aborted, Bulk, Finish, Malformed, Outcome, Reader, Reject, Writer};
+use super::courier::{Bulk, FileSource, Finish, Incomplete, Malformed, Outcome, Reader, Reject, SpoolFinish, Writer};
 use super::Directory;
 use crate::chs::{property, Name};
 use crate::mail::policy::{Op, Refusal, Running};
 use crate::mail::rname::RName;
 use crate::mail::routing::{Recipient, Report, MESSAGE_ID};
 use crate::mail::sessions::{Ended, Posting, Session, Sessions, Step};
-use crate::mail::{Delivery, Store};
+use crate::mail::{Body, Delivery, Store};
 use routing::Mail;
 use std::collections::BTreeSet;
 use std::sync::Arc;
@@ -52,7 +52,7 @@ const INCORRECT_SIZE: u16 = 2;
 const POSTMARK: u32 = 0;
 
 /// How much more than its declared size a message may hold (`EndPost`).
-const SIZE_ERROR: usize = 5000;
+const SIZE_ERROR: u64 = 5000;
 
 /// Inbasket's remote errors.
 mod inbasket {
@@ -80,6 +80,13 @@ enum Invalid {
 pub struct Service {
     pub store: Arc<Store>,
     pub dir: Arc<Directory>,
+}
+
+/// A message's contents as a call's bulk data, read as the connection
+/// takes them; `transfer` is the protocol's TransferError, for one that
+/// cannot be read to its end.
+fn sent_whole(contents: FileSource, transfer: u16) -> Outcome {
+    Outcome::ReturnWithFile { source: Box::new(contents), results: Vec::new(), failed: (transfer, vec![0, 0]) }
 }
 
 fn abort(error: u16, args: &[u16]) -> Outcome {
@@ -319,11 +326,21 @@ impl Service {
         Ok(t)
     }
 
-    fn credentials(&self, r: &mut Reader) -> Result<Result<Name, authentication::Problem>, Malformed> {
+    /// A call's credentials and verifier.  Polls don't look at them: a
+    /// broadcast one's verifier is for no server in particular.
+    fn claim(r: &mut Reader) -> Result<Credentials, Malformed> {
         let (kind, value) = (r.word()?, r.words()?);
         let verifier = r.words()?;
-        let c = Credentials::from_parts(kind, &value, &verifier)?;
-        Ok(authentication::check(&self.dir, &c).map(|a| a.name.unwrap_or_default()))
+        Credentials::from_parts(kind, &value, &verifier)
+    }
+
+    /// Who makes a claim, if it is a good one.
+    fn who(&self, claim: &Credentials) -> Result<Name, authentication::Problem> {
+        authentication::check(&self.dir, claim).map(|a| a.name.unwrap_or_default())
+    }
+
+    fn credentials(&self, r: &mut Reader) -> Result<Result<Name, authentication::Problem>, Malformed> {
+        Ok(self.who(&Self::claim(r)?))
     }
 
     /// The mailbox a delivery slot names, if there is one here
@@ -433,7 +450,7 @@ impl Service {
                     Ok(n) => n,
                     Err(p) => return Ok(abort(AUTHENTICATION, &[p as u16])),
                 };
-                if size.is_some_and(|n| n as usize > crate::mail::MAX_MESSAGE) {
+                if size.is_some_and(|n| u64::from(n) > crate::mail::MAX_MESSAGE) {
                     return Ok(abort(SERVICE, &[MEDIUM_FULL]));
                 }
                 let mut to = Vec::new();
@@ -487,13 +504,13 @@ impl Service {
                 }
                 // The session is not idle while the contents come.
                 let in_call = self.store.sessions.in_call(t);
-                let add = move |sessions: &Sessions, data: Vec<u8>| -> Outcome {
+                let add = move |sessions: &Sessions, data: Body| -> Outcome {
                     if data.is_empty() {
                         return abort(OTHER, &[MALFORMED]);
                     }
                     let added = sessions.with(t, |s| match s {
                         Session::Post(p) => {
-                            let fits = p.parts.len() < crate::mail::MAX_PARTS && p.parts.iter().map(|x| x.1.len()).sum::<usize>() + data.len() <= crate::mail::MAX_MESSAGE;
+                            let fits = p.parts.len() < crate::mail::MAX_PARTS && p.parts.iter().map(|x| x.1.len()).sum::<u64>() + data.len() <= crate::mail::MAX_MESSAGE;
                             if fits {
                                 p.parts.push((kind, data));
                             }
@@ -509,14 +526,18 @@ impl Service {
                 };
                 let sessions = self.store.sessions.clone();
                 match source {
-                    Bulk::Immediate => Finish::outcome(move |got| {
-                        let _in_call = in_call;
-                        match got {
-                            Ok(d) => add(&sessions, d),
-                            Err(Aborted) => abort(TRANSFER, &[0]),
-                        }
-                    }),
-                    Bulk::Null => add(&sessions, Vec::new()),
+                    Bulk::Immediate => {
+                        let Ok(spool) = self.store.receive() else { return Ok(abort(SERVICE, &[MEDIUM_FULL])) };
+                        SpoolFinish::outcome(spool, move |got| {
+                            let _in_call = in_call;
+                            match got {
+                                Ok(d) => add(&sessions, d.into()),
+                                Err(Incomplete::Aborted) => abort(TRANSFER, &[0]),
+                                Err(Incomplete::DiskFull) => abort(SERVICE, &[MEDIUM_FULL]),
+                            }
+                        })
+                    }
+                    Bulk::Null => add(&sessions, Body::default()),
                     Bulk::Elsewhere => abort(OTHER, &[0]),
                 }
             }
@@ -530,8 +551,8 @@ impl Service {
                 let id = if abort_post {
                     [0; 5]
                 } else {
-                    let sent: usize = p.parts.iter().map(|(_, b)| b.len()).sum();
-                    if p.size.is_some_and(|n| !(n as usize..=n as usize + SIZE_ERROR).contains(&sent)) {
+                    let sent: u64 = p.parts.iter().map(|(_, b)| b.len()).sum();
+                    if p.size.is_some_and(|n| !(u64::from(n)..=u64::from(n) + SIZE_ERROR).contains(&sent)) {
                         return Ok(abort(OTHER, &[INCORRECT_SIZE]));
                     }
                     match self.router().post(Mail { originator: Some(user), return_to: Some(user), contents_type: p.contents_type, optional: &p.optional, parts: &p.parts }, &p.to) {
@@ -553,7 +574,7 @@ impl Service {
                     Err(why) => return Ok(refused(SERVICE, why)),
                 };
                 let slot = Name::read(r)?;
-                let who = self.credentials(r)?;
+                let claim = Self::claim(r)?;
                 // MailPoll asks only whether the slot is here, not who the
                 // caller is (`MailTransportServerImpl`).
                 if procedure == 7 {
@@ -563,7 +584,7 @@ impl Service {
                     };
                     return Ok(Outcome::Return(Writer::default().bool(self.state(&mailbox).1 > 0).done()));
                 }
-                let who = match who {
+                let who = match self.who(&claim) {
                     Ok(n) => n,
                     Err(p) => return Ok(abort(AUTHENTICATION, &[p as u16])),
                 };
@@ -592,9 +613,9 @@ impl Service {
                     Ok(d) => d,
                     Err(p) => return Ok(abort(SESSION, &[p])),
                 };
-                let data = d.and_then(|d| self.store.content(&d.message, &[]).ok()).unwrap_or_default();
+                let data = d.and_then(|d| self.store.content(&d.message, &[]).ok()).unwrap_or_else(|| Vec::new().into());
                 match sink {
-                    Bulk::Immediate => Outcome::ReturnWithBulk { bulk: data, results: Vec::new() },
+                    Bulk::Immediate => sent_whole(data, TRANSFER),
                     Bulk::Null => Outcome::Return(Vec::new()),
                     Bulk::Elsewhere => abort(OTHER, &[0]),
                 }
@@ -654,7 +675,7 @@ impl Service {
             // at the name alone.
             5 | 7 | 9 | 10 => {
                 let slot = Name::read(r)?;
-                let who = self.credentials(r)?;
+                let claim = Self::claim(r)?;
                 // AccessProblem: noSuchInbasket is 2 here.
                 let missing = || abort(ACCESS, &[2]);
                 let in_use = |holder: &Name| {
@@ -665,7 +686,7 @@ impl Service {
                 let mut w = Writer::default();
                 match procedure {
                     5 => {
-                        let who = match who {
+                        let who = match self.who(&claim) {
                             Ok(n) => n,
                             Err(p) => return Ok(abort(AUTHENTICATION, &[p as u16])),
                         };
@@ -767,7 +788,7 @@ impl Service {
                 }
                 let Ok(data) = self.store.content(&d.message, &parts) else { return Ok(abort(SERVICE, &[2])) };
                 match sink {
-                    Bulk::Immediate => Outcome::ReturnWithBulk { bulk: data, results: Vec::new() },
+                    Bulk::Immediate => sent_whole(data, TRANSFER),
                     Bulk::Null => Outcome::Return(Vec::new()),
                     Bulk::Elsewhere => abort(TRANSFER, &[0]),
                 }

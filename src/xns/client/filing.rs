@@ -10,6 +10,7 @@ use crate::xns::courier::{Reader, Writer};
 use crate::xns::filing::attributes::{from_v4, read_sequence, string_value, to_v4, write_sequence, Attribute, NAME, PATHNAME, VERSION};
 use crate::xns::filing::serial::for_filing_4;
 use crate::xns::idp::Addr;
+use crate::xns::spool::Spool;
 use std::sync::Arc;
 
 pub const PROGRAM: u32 = 10;
@@ -101,7 +102,7 @@ impl Failure {
             Failure::Remote { error: 13, problem: 2 } => "Volume full.",
             Failure::Remote { error: 14, problem: 0 } => "Transfer aborted.",
             Failure::Remote { error: 14, problem: 1 } => "File damaged.",
-            Failure::Net(Error::Protocol(_) | Error::TooLong) | Failure::Refused(Refusal::InvalidArguments) | Failure::Remote { .. } | Failure::Protocol => UNEXPECTED,
+            Failure::Net(Error::Protocol(_) | Error::TooLong | Error::Unreadable | Error::Unwritable(_)) | Failure::Refused(Refusal::InvalidArguments) | Failure::Remote { .. } | Failure::Protocol => UNEXPECTED,
         }
     }
 }
@@ -310,6 +311,13 @@ impl Filing {
     pub fn retrieve(&mut self, file: Handle) -> Result<Vec<u8>> {
         let (_, bulk) = self.call(13, Writer::default().long(file).word(1), None)?;
         Ok(bulk.unwrap_or_default())
+    }
+
+    /// A file's content, written to `to` as it comes.
+    pub fn retrieve_to(&mut self, file: Handle, to: &mut Spool) -> Result<()> {
+        let args = Writer::default().long(file).word(1).bytes(&self.session()).done();
+        let r = self.courier.call_into(PROGRAM, self.version, 13, &args, to)?;
+        answer(r).map(|_| ())
     }
 
     /// A file with everything in it, serialized (Serialize).

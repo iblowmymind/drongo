@@ -36,7 +36,7 @@ pub(super) fn posted(here: &Name, m: &Message, recipients: usize) -> String {
 }
 
 /// A message another Mail Service forwarded here, by its message ID there.
-pub(super) fn received(id_value: &[u8], from: &Name, bytes: usize, p: Priority) -> String {
+pub(super) fn received(id_value: &[u8], from: &Name, bytes: u64, p: Priority) -> String {
     let p = match p {
         Priority::NonUrgent => "non urgent",
         Priority::Normal => "normal",

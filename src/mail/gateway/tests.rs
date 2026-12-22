@@ -17,12 +17,33 @@ fn times_are_read_in_hours_and_minutes_and_midnight_splits_an_interval() {
 fn a_message_crosses_the_line_whole_and_a_damaged_frame_is_refused() {
     let m = Message { clock_offset: 0, id: 1, posted: 0, originator: "Ann:Drongo:Xerox".into(), contents_type: 4, optional: vec![0, 1], parts: vec![(0, 3), (5, 2)] };
     let to = Recipient { id: 7, report: Report::All, .."Jim:Far:Xerox".into() };
-    let b = encode(&m, std::slice::from_ref(&to), &[b"abc".to_vec(), b"hi".to_vec()]);
-    let got = decode(&b).unwrap();
-    assert_eq!(got, Incoming { originator: m.originator.clone(), contents_type: 4, optional: vec![0, 1], to: vec![to], parts: vec![(0, b"abc".to_vec()), (5, b"hi".to_vec())] });
+    let b = {
+        let mut line = Vec::new();
+        let size = send(&mut line, &m, std::slice::from_ref(&to), &|n| Ok([b"abc".to_vec(), b"hi".to_vec()][n].clone().into())).unwrap();
+        assert_eq!((size as usize + 4, &line[..4]), (line.len(), &(size as u32).to_be_bytes()[..]));
+        line.split_off(4)
+    };
+    let got = decode(&b.clone().into()).unwrap();
+    assert_eq!((got.originator, got.contents_type, got.optional, got.to), (m.originator.clone(), 4, vec![0, 1], vec![to]));
+    let parts: Vec<_> = got.parts.iter().map(|(t, b)| (*t, b.read().unwrap())).collect();
+    assert_eq!(parts, [(0, b"abc".to_vec()), (5, b"hi".to_vec())]);
     for n in 0..b.len() {
-        assert!(decode(&b[..n]).is_none(), "cut at {n}");
+        assert!(decode(&b[..n].to_vec().into()).is_none(), "cut at {n}");
     }
+}
+
+#[test]
+fn a_message_over_64_mb_crosses_the_line_whole() {
+    let s = store("large");
+    let part: Vec<u8> = (0..(65u32 << 20) / 4).flat_map(u32::to_be_bytes).collect();
+    let m = Message { clock_offset: 0, id: 1, posted: 0, originator: "Ann:Drongo:Xerox".into(), contents_type: 4, optional: vec![], parts: vec![(5, part.len() as u32)] };
+    let mut line = s.receive().unwrap();
+    send(&mut line, &m, &["Jim:Far:Xerox".into()], &|_| Ok(part.clone().into())).unwrap();
+    line.close().unwrap();
+    let line = Body::from(line);
+    let got = decode(&line.slice(4, line.len() - 4).unwrap()).unwrap();
+    assert!(matches!(&got.parts[..], [(5, b @ Body::Spooled { .. })] if b.read().unwrap() == part));
+    let _ = std::fs::remove_dir_all(s.root());
 }
 
 pub(super) fn store(tag: &str) -> Store {
@@ -49,7 +70,7 @@ fn mail_for_a_foreign_domain_waits_on_the_gateway_queue_and_is_kept_until_sent()
     assert_eq!(s.add_foreign_domain("Far:Xerox", "nowhere:2").unwrap(), Err(Refused::UnknownGateway));
     s.add_foreign_domain("Far:Xerox", "far:1").unwrap().unwrap();
     assert_eq!(s.add_foreign_domain("far:xerox", "far:1").unwrap(), Err(Refused::DomainServed));
-    let id = s.post("Ann:Drongo:Xerox", 4, &[], &[(0, b"x".to_vec())], &[crate::mail::routing::Destination::Gateway("Jim:Far:Xerox".into()), crate::mail::routing::Destination::Gateway("Bob:Near:Xerox".into())]).unwrap();
+    let id = s.post("Ann:Drongo:Xerox", 4, &[], &[(0, b"x".to_vec().into())], &[crate::mail::routing::Destination::Gateway("Jim:Far:Xerox".into()), crate::mail::routing::Destination::Gateway("Bob:Near:Xerox".into())]).unwrap();
     assert_eq!((s.gateway_queue_length(), s.pending_queue_length()), (1, 1), "a domain that is not foreign is routed anew");
     s.off_pending_queue(id, &"Bob:Near:Xerox".into()).unwrap();
     assert!(s.message(id).unwrap().is_some(), "the queue keeps the message");
@@ -89,7 +110,7 @@ fn mail_from_one_gateway_for_another_goes_back_to_its_sender() {
         s.mail.add_foreign_domain(domain, "127.0.0.1:1").unwrap().unwrap();
     }
     let to = Recipient { report: Report::NonDelivery, .."Jim:Far:Xerox".into() };
-    deliver(&s, &Incoming { originator: "Ann:Near:Xerox".into(), contents_type: 4, optional: Vec::new(), to: vec![to], parts: vec![(0, b"x".to_vec())] }).unwrap();
+    deliver(&s, &Incoming { originator: "Ann:Near:Xerox".into(), contents_type: 4, optional: Vec::new(), to: vec![to], parts: vec![(0, b"x".to_vec().into())] }).unwrap();
     let waiting = s.mail.waiting("127.0.0.1:1").unwrap();
     let names: Vec<String> = waiting.iter().flat_map(|w| &w.to).map(|r| r.name.to_string()).collect();
     assert_eq!(names, ["Ann:Near:Xerox"], "only the report waits for the gateway");

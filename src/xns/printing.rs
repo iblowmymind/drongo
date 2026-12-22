@@ -3,7 +3,8 @@
 //! status procedures report the printer and each request.  Requests go to
 //! the server's first printer (the one its Courier address serves).
 
-use super::courier::{Aborted, Bulk, Finish, Malformed, Outcome, Reader, Reject, Writer};
+use super::spool::Spool;
+use super::courier::{Bulk, Incomplete, Malformed, Outcome, Reader, Reject, SpoolFinish, Writer};
 use crate::print::interpress::CanvasPixels;
 use crate::print::spooler::{Options, Priority, Spooler, Status, Submitted, Switch};
 use crate::print::Paper;
@@ -260,13 +261,18 @@ impl Service {
                     return Ok(abort(MEDIUM_UNAVAILABLE));
                 }
                 let me = self.clone();
-                let queue = move |master: Vec<u8>| -> Outcome {
+                let spool = match self.spooler.receive(&self.printer) {
+                    Ok(s) => s,
+                    Err(e) if e.is_full() => return Ok(abort(INSUFFICIENT_SPOOL_SPACE)),
+                    Err(_) => return Ok(abort(SYSTEM_ERROR)),
+                };
+                let queue = move |master: Spool| -> Outcome {
                     let _client = client;
                     if master.len() > crate::print::spooler::MAX_MASTER {
                         return abort(MASTER_TOO_LARGE);
                     }
                     let name = if q.name.is_empty() { "Untitled".to_string() } else { q.name.clone() };
-                    match me.spooler.submit_with(&me.printer, &master, &name, &q.sender, q.copies, &q.options) {
+                    match me.spooler.submit_with(&me.printer, master, &name, &q.sender, q.copies, &q.options) {
                         Ok(Submitted::Queued(id)) => {
                             let mut w = Writer::default();
                             for x in request_id(id) {
@@ -282,11 +288,12 @@ impl Service {
                     }
                 };
                 match source {
-                    Bulk::Immediate => Finish::outcome(move |got| match got {
+                    Bulk::Immediate => SpoolFinish::outcome(spool, move |got| match got {
                         Ok(master) => queue(master),
-                        Err(Aborted) => Outcome::Abort { error: TRANSFER_ERROR, args: vec![0, 0] },
+                        Err(Incomplete::Aborted) => Outcome::Abort { error: TRANSFER_ERROR, args: vec![0, 0] },
+                        Err(Incomplete::DiskFull) => abort(INSUFFICIENT_SPOOL_SPACE),
                     }),
-                    Bulk::Null => queue(Vec::new()),
+                    Bulk::Null => queue(spool),
                     // noRendezvous: this server makes no third-party transfers.
                     Bulk::Elsewhere => Outcome::Abort { error: TRANSFER_ERROR, args: vec![0, 3] },
                 }

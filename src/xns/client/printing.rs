@@ -4,7 +4,7 @@
 
 use super::{Courier, Endpoint, Error, Reply};
 use crate::print::spooler::{Document, Priority};
-use crate::xns::courier::{Reader, Writer};
+use crate::xns::courier::{FileSource, Reader, Writer};
 use crate::xns::idp::Addr;
 use std::sync::Arc;
 
@@ -85,9 +85,9 @@ impl Status {
     }
 }
 
-fn call(ep: &Arc<Endpoint>, at: Addr, procedure: u16, args: &[u8], source: Option<&[u8]>) -> Result<Vec<u8>> {
+fn call(ep: &Arc<Endpoint>, at: Addr, procedure: u16, args: &[u8], source: Option<&mut FileSource>) -> Result<Vec<u8>> {
     let mut c = Courier::open(ep, at)?;
-    let r = c.call(PROGRAM, VERSION, procedure, args, source);
+    let r = c.call_with(PROGRAM, VERSION, procedure, args, source);
     c.close();
     match r? {
         Reply::Return { results, .. } => Ok(results),
@@ -170,7 +170,7 @@ pub fn print_args(d: &Document) -> Vec<u8> {
 }
 
 /// Print [master, printAttributes, printOptions] -> printRequestID.
-pub fn print(ep: &Arc<Endpoint>, at: Addr, master: &[u8], d: &Document) -> Result<[u16; 5]> {
+pub fn print(ep: &Arc<Endpoint>, at: Addr, master: &mut FileSource, d: &Document) -> Result<[u16; 5]> {
     let results = call(ep, at, 0, &print_args(d), Some(master))?;
     let mut r = Reader::new(&results);
     let mut id = [0u16; 5];

@@ -5,7 +5,7 @@
 //! access list; the user who restores it reads it as themselves.
 
 use crate::chs::Name;
-use crate::exec::remote::{resolve_as, Caller, Place, Unreached};
+use crate::exec::remote::{resolve_as, Caller, Place, Unread, Unreached};
 use crate::exec::User;
 use crate::mail::backup::{Parameters, Why};
 use crate::mail::policy::Op;
@@ -82,7 +82,7 @@ impl From<Failure> for Problem {
             Failure::Net(Error::NoAnswer | Error::Busy) => Problem::NoAnswer,
             Failure::Net(Error::Detached) => Problem::CannotContact,
             Failure::Net(Error::Lost) => Problem::Transfer,
-            Failure::Net(Error::Protocol(_) | Error::TooLong) | Failure::Refused(_) | Failure::Protocol => Problem::Courier,
+            Failure::Net(Error::Protocol(_) | Error::TooLong | Error::Unreadable | Error::Unwritable(_)) | Failure::Refused(_) | Failure::Protocol => Problem::Courier,
             Failure::Remote { error: 6, problem: 0 } => Problem::NoRights,
             Failure::Remote { error: 6, problem: 1 } => Problem::RightsUnknown,
             Failure::Remote { error: 6, problem: 5 } => Problem::NoBackup,
@@ -256,10 +256,12 @@ pub fn restore(server: &Server, user: Option<&User>, service: &Name, p: &Paramet
             let made = crate::exec::format::local_date(i64::from(file.created) - tree::XEROX_EPOCH);
             format!("Restoring database of {made} obtained from {} {} {}", p.file_service, p.drawer, file.name)
         });
-        let data = place.read(&file).map_err(|_| Problem::Transfer)?;
-        crate::fs::write_atomic(&tmp, &data).map_err(|e| match from_host(&e) {
-            Problem::NoRoom => Problem::NoRoomHere,
-            other => other,
+        place.read_to(&file, &tmp).map_err(|e| match e {
+            Unread::There(_) => Problem::Transfer,
+            Unread::Here(e) => match from_host(&e) {
+                Problem::NoRoom => Problem::NoRoomHere,
+                other => other,
+            },
         })?;
         server.mail.restore_from(&tmp).map_err(|e| if e.is_full() { Problem::NoRoomHere } else { Problem::Damaged })
     })();

@@ -113,7 +113,7 @@ fn read_content(r: &mut Reader) -> Result<Vec<u8>, Malformed> {
     loop {
         let last = r.word()?;
         let words = r.words()?;
-        if data.len() + words.len() * 2 > super::MAX_MESSAGE {
+        if (data.len() + words.len() * 2) as u64 > super::MAX_MESSAGE {
             return Err(Malformed);
         }
         data.extend(words.iter().flat_map(|w| w.to_be_bytes()));

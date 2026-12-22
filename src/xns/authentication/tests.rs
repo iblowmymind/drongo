@@ -223,7 +223,7 @@ fn a_refused_check_is_reported_with_how_far_the_workstation_clock_is_off() {
     let _ = call(&dir, 2, 1, &w.done());
     let told = told.lock().unwrap().clone();
     assert_eq!(told.len(), 2, "{told:?}");
-    assert!(told[0].ends_with("were refused: verifierExpired (the workstation's clock is 3 hours behind this server's)."), "{told:?}");
+    assert!(told[0].ends_with("were refused: verifierExpired (the workstation's clock is 3 hours 20 minutes behind this server's)."), "{told:?}");
     assert!(told[1].ends_with("were refused: Nobody:Dunnock:Xerox has no strong key."), "{told:?}");
 }
 

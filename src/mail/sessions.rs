@@ -18,7 +18,7 @@ pub struct Posting {
     /// The types of the body parts it said would come, in order.
     pub kinds: Vec<u32>,
     pub optional: Vec<u8>,
-    pub parts: Vec<(u32, Vec<u8>)>,
+    pub parts: Vec<(u32, super::Body)>,
 }
 
 pub enum Session {

@@ -226,7 +226,7 @@ impl Service {
             // fourth of version 5's, 10 when there are fewer than three
             // (`ConvertToOldRes`).
             0 => {
-                let _ = self.credentials(r)?;
+                Self::claim(r)?;
                 if !self.takes_posts() {
                     return Ok(refused(SERVICE, Refusal::Busy));
                 }
@@ -287,16 +287,16 @@ impl Service {
                 let post = move |data: Vec<u8>| -> Outcome {
                     let _running = running;
                     let poster = who.to_string();
-                    let parts = if contents_type == crate::mail::heading::STANDARD_MESSAGE {
+                    let parts: Vec<(u32, crate::mail::Body)> = if contents_type == crate::mail::heading::STANDARD_MESSAGE {
                         // The unique string is the date and time, as a workstation
                         // writes its own; it shows it in a reply.
                         let now = crate::time::DateTime::from_unix(crate::store::now_unix() + me.dir.clock_offset);
                         match old::to_new(&data, &poster, &crate::exec::format::date(now, crate::time::HostZone::GMT), "") {
-                            Ok(p) => p,
+                            Ok(p) => p.into_iter().map(|(t, b)| (t, b.into())).collect(),
                             Err(Malformed) => return abort(TRANSFER, &[0]),
                         }
                     } else {
-                        vec![(old::WHOLE_CONTENTS, data)]
+                        vec![(old::WHOLE_CONTENTS, data.into())]
                     };
                     match me.router().post(Mail { originator: Some(&who), return_to: Some(&who), contents_type, optional: &optional, parts: &parts }, &to) {
                         Ok(id) => {
@@ -313,7 +313,7 @@ impl Service {
                 match source {
                     Bulk::Immediate => Finish::outcome(move |got| match got {
                         Ok(d) => post(d),
-                        Err(Aborted) => abort(TRANSFER, &[0]),
+                        Err(_) => abort(TRANSFER, &[0]),
                     }),
                     Bulk::Null => post(Vec::new()),
                     Bulk::Elsewhere => abort(OTHER, &[0]),
@@ -325,7 +325,7 @@ impl Service {
                     Ok(r) => r,
                     Err(why) => return Ok(refused(SERVICE, why)),
                 };
-                let who = self.credentials(r)?;
+                let claim = Self::claim(r)?;
                 let slot = Name::read(r)?;
                 if procedure == 7 {
                     // [mailPresent, TRUE] (`ConvertToOldRes`); as version
@@ -336,7 +336,7 @@ impl Service {
                     };
                     return Ok(Outcome::Return(Writer::default().bool(self.state(&mailbox).1 > 0).bool(true).done()));
                 }
-                let who = match who {
+                let who = match self.who(&claim) {
                     Ok(n) => n,
                     Err(p) => return Ok(abort(AUTHENTICATION, &[p as u16])),
                 };
@@ -452,7 +452,7 @@ impl Service {
             // -> [session, cacheStatus]; MailPoll [credentials, verifier,
             // name] -> state.
             5 | 7 => {
-                let who = self.credentials(r)?;
+                let claim = Self::claim(r)?;
                 let slot = Name::read(r)?;
                 if procedure == 7 {
                     // Only whether the mailbox is here; and no message at
@@ -465,7 +465,7 @@ impl Service {
                     r.word()?;
                 }
                 r.bool()?;
-                let who = match who {
+                let who = match self.who(&claim) {
                     Ok(n) => n,
                     Err(p) => return Ok(abort(AUTHENTICATION, &[p as u16])),
                 };

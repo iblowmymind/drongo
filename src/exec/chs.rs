@@ -1118,7 +1118,7 @@ fn restore(s: &mut Session) -> Outcome {
         return not_restored(s, "No backed up database for this domain on given File Service.");
     };
     let tmp = s.server.prefix.path("chs/restore.tmp");
-    let got = f.read(&file).and_then(|data| crate::fs::write_atomic(&tmp, &data).map_err(|e| e.to_string()));
+    let got = f.read_to(&file, &tmp).map_err(|e| e.to_string());
     f.finish();
     if let Err(e) = got {
         return not_restored(s, &e);

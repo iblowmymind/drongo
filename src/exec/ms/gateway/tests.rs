@@ -57,7 +57,7 @@ fn mail_for_a_foreign_domain_is_carried_to_the_foreign_gateway_in_its_calling_in
     assert!(out.contains("Last attempted transfer: None\nLast successful transfer: None\n"), "{out}");
 
     // A message to Jim goes on A's gateway queue; the call carries it.
-    let id = a.mail.post("Ann:Drongo:Xerox", 4, &[], &[(0, b"Hello".to_vec())], &[crate::mail::routing::Destination::Gateway("Jim:Far:Xerox".into())]).unwrap();
+    let id = a.mail.post("Ann:Drongo:Xerox", 4, &[], &[(0, b"Hello".to_vec().into())], &[crate::mail::routing::Destination::Gateway("Jim:Far:Xerox".into())]).unwrap();
     assert!(run(&a, "mail service\rshow status\r").contains("\n        Gateway:         1\n"));
     let out = run(&a, "mail service\rshow history\r");
     assert!(out.lines().any(|l| l.starts_with("        Gateway:              1 ")), "the gateway's queue has a history too: {out}");
@@ -84,7 +84,7 @@ fn a_gateway_that_does_not_answer_keeps_the_mail_and_says_why() {
     let ann = Name::new("Ann", "Drongo", "Xerox");
     a.chs.create_object(&ann).unwrap();
     a.mail.add_mailbox(&ann.to_string()).unwrap();
-    let mail = crate::xns::mail::routing::Mail { originator: Some(&ann), return_to: Some(&ann), contents_type: 4, optional: &[], parts: &[(0, b"x".to_vec())] };
+    let mail = crate::xns::mail::routing::Mail { originator: Some(&ann), return_to: Some(&ann), contents_type: 4, optional: &[], parts: &[(0, b"x".to_vec().into())] };
     let id = router.send(mail, &["Jim:Far:Xerox".into()]).unwrap();
     assert_eq!(crate::mail::gateway::call(&a, &phone), Err("Connection rejected".to_string()));
     assert!(a.mail.message(id).unwrap().is_some());
@@ -113,7 +113,7 @@ fn a_message_the_foreign_gateway_refuses_does_not_hold_up_the_others() {
     let phone = far.local_addr().unwrap().to_string();
     a.mail.add_foreign_gateway(&phone, &[Interval { start: 0, stop: 1440 }]).unwrap().unwrap();
     a.mail.add_foreign_domain("Far:Xerox", &phone).unwrap().unwrap();
-    let post = |to: &str| a.mail.post("Ann:Drongo:Xerox", 4, &[], &[(0, b"x".to_vec())], &[crate::mail::routing::Destination::Gateway(to.into())]).unwrap();
+    let post = |to: &str| a.mail.post("Ann:Drongo:Xerox", 4, &[], &[(0, b"x".to_vec().into())], &[crate::mail::routing::Destination::Gateway(to.into())]).unwrap();
     let (first, second) = (post("Jim:Far:Xerox"), post("Bob:Far:Xerox"));
     let answering = std::thread::spawn(move || {
         let (mut c, _) = far.accept().unwrap();

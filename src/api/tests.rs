@@ -477,7 +477,7 @@ fn printers_fonts_boot_files_and_mail_are_managed_with_base64_payloads() {
     assert_eq!(call(&s, &admin, "boot.file.put", json!({"name": "Old.boot", "data": ""}))["error"]["code"], methods::NO_METHOD);
 
     s.mail.add_mailbox("Ada:Drongo:Xerox").unwrap();
-    s.mail.post("Babbage:Drongo:Xerox", 0, &[], &[(1, b"hello".to_vec())], &["Ada:Drongo:Xerox".into()]).unwrap();
+    s.mail.post("Babbage:Drongo:Xerox", 0, &[], &[(1, b"hello".to_vec().into())], &["Ada:Drongo:Xerox".into()]).unwrap();
     let m = call(&s, &admin, "mail.messages", json!({"mailbox": "Ada"}));
     assert_eq!((&m["result"][0]["originator"], &m["result"][0]["bytes"]), (&json!("Babbage:Drongo:Xerox"), &json!(5)), "{m}");
 }

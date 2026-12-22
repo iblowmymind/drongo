@@ -380,6 +380,44 @@ fn multihost_ftp_over_three_megabit_ethernet() {
         }
     }
     assert_eq!(body, b"from-phylum");
+
+    // Store (0o11) two files on the same connection: one ended with Yes (3),
+    // one with No (4), which leaves nothing behind.
+    let mut pos = pos + 3;
+    let mut say = |pup3: &mut Pup3, ptype: u8, data: Vec<u8>| {
+        let n = data.len() as u32;
+        send_3mb(pup3, phylum_host, conn_sock, ptype, pos, data);
+        pos += n;
+    };
+    for (name, end) in [("Whole.bin", 3u8), ("Half.bin", 4)] {
+        say(&mut pup3, bsp::MARK, vec![0o11]);
+        say(&mut pup3, bsp::DATA, format!("((Directory Lisp)(Server-Filename {name})(Type Binary))").into_bytes());
+        say(&mut pup3, bsp::MARK, vec![6]);
+        say(&mut pup3, bsp::MARK, vec![5]);
+        for piece in 0..4u8 {
+            say(&mut pup3, bsp::DATA, vec![piece; 500]);
+        }
+        say(&mut pup3, bsp::MARK, vec![end]);
+        say(&mut pup3, bsp::DATA, vec![0]);
+        say(&mut pup3, bsp::AMARK, vec![6]);
+        let mut answers = 0;
+        while answers < 2 {
+            let p = recv_pup(&pup3);
+            if matches!(p.ptype, bsp::ADATA | bsp::AMARK) {
+                let next = p.id.wrapping_add(p.data.len() as u32);
+                send_3mb(&mut pup3, phylum_host, conn_sock, bsp::ACK, next, vec![2, 0, 0, 4, 4, 0]);
+            }
+            // The property list's end, then the answer to the file.
+            if matches!(p.ptype, bsp::MARK | bsp::AMARK) && (p.data == [0o13] || p.data == [end]) {
+                answers += 1;
+            }
+        }
+    }
+    let kept: Vec<_> = std::fs::read_dir(base.join("phylum-lisp")).unwrap().map(|e| e.unwrap().file_name().into_string().unwrap()).filter(|n| n != "Lyric.txt").collect();
+    assert!(kept.iter().any(|n| n.starts_with("Whole.bin")), "{kept:?}");
+    assert!(!kept.iter().any(|n| n.contains("Half") || n.contains("spool")), "{kept:?}");
+    let whole = kept.iter().find(|n| n.starts_with("Whole.bin")).unwrap();
+    assert_eq!(std::fs::read(base.join("phylum-lisp").join(whole)).unwrap(), (0..4u8).flat_map(|b| [b; 500]).collect::<Vec<_>>());
     send_3mb(&mut pup3, phylum_host, conn_sock, bsp::END, 100, Vec::new());
     let _ = std::fs::remove_dir_all(&base);
 }

@@ -215,6 +215,33 @@ fn each_filing_call_carries_the_callers_own_verifier() {
     strong.logoff();
 }
 
+/// A backup over 64 MB on another server's File Service could be stored
+/// and not brought back: what came for an immediate sink was held in
+/// memory, and that many bytes at the most.
+#[test]
+fn a_file_over_64_mb_goes_to_another_server_and_comes_back_whole() {
+    use super::filing::{Filing, Identity};
+    use crate::xns::filing::attributes::{string_value, Attribute, NAME};
+    let a = server("large-a", "1", "00-00-AA-00-00-6A", None);
+    let b = server("large-b", "1", "00-00-AA-00-00-6B", Some(&hub(&a)));
+    let to = courier_at([0, 0, 0, 1], [0, 0, 0xAA, 0, 0, 0x6B]);
+    let volume = b.fs.volumes().unwrap()[0].name.clone();
+    let ada = Name::new("Ada", "Drongo", "Xerox");
+    crate::xns::add_user(&b.chs, &ada, "secret", None, "Ada").unwrap();
+    b.fs.add_drawer(&volume, "Backups", &ada.to_string(), 0).unwrap();
+    b.refresh_services();
+    let mut f = Filing::logon(&a.client, to, &Name::parse(&volume, &Name::default()), Identity::Simple(Some(Who::new(ada, "secret")))).unwrap();
+    let drawer = f.open("Backups").unwrap();
+    let data: Vec<u8> = (0..crate::xns::courier::MAX_BULK as u32 + 5).map(|n| (n % 251) as u8).collect();
+    let file = f.store(drawer, &[Attribute { kind: NAME, value: string_value(b"Large") }], &data).unwrap();
+    let mut back = Spool::create(&std::env::temp_dir()).unwrap();
+    f.retrieve_to(file, &mut back).unwrap();
+    back.close().unwrap();
+    assert!(std::fs::read(back.path()).unwrap() == data, "as it was stored");
+    assert_eq!(f.retrieve(file), Err(super::filing::Failure::Net(Error::TooLong)), "too much for memory");
+    f.logoff();
+}
+
 #[test]
 fn the_mail_management_and_filing_subset_programs_are_answered_and_listed() {
     let a = server("programs-a", "1", "00-00-AA-00-00-6A", None);

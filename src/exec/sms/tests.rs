@@ -107,7 +107,7 @@ fn a_change_of_state_is_mailed_to_the_users_with_a_mailbox() {
     assert_eq!(m.contents_type, crate::mail::heading::STANDARD_MESSAGE);
     let h = crate::mail::format::Heading::decode(&srv.mail.part(m, 0).unwrap());
     assert_eq!(h.subject, "Lark:Drongo:Xerox is unavailable.");
-    let body = String::from_utf8_lossy(&srv.mail.content(m, &[1]).unwrap()).into_owned();
+    let body = String::from_utf8_lossy(&srv.mail.content(m, &[1]).unwrap().whole()).into_owned();
     assert!(body.contains(&c.text()), "{body}");
     let said = |what: String| assert!(log(&srv).contains(&("Server Monitor Service".to_string(), what.clone())), "{what}: {:?}", log(&srv));
     said(c.long());

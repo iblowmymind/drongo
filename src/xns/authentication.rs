@@ -306,15 +306,17 @@ fn verifier_offset(dir: &Directory, c: &Credentials, recipient: &Name, verifier:
     Some(i64::from(u32::from_be_bytes([stamp[0], stamp[1], stamp[2], stamp[3]])) - now(dir))
 }
 
-/// "3 hours ahead of", "40 seconds behind".
+/// "3 hours ahead of", "11 hours 20 minutes behind", "40 seconds behind":
+/// whole hours are a time zone, so the minutes past them are told too.
 fn offset_words(off: i64) -> String {
-    let (n, unit) = match off.unsigned_abs() {
-        s if s < 120 => (s, "seconds"),
-        s if s < 7200 => (s / 60, "minutes"),
-        s if s < 172_800 => (s / 3600, "hours"),
-        s => (s / 86_400, "days"),
+    let words = match off.unsigned_abs() {
+        s if s < 120 => format!("{s} seconds"),
+        s if s < 7200 => format!("{} minutes", s / 60),
+        s if s < 172_800 && s % 3600 < 60 => format!("{} hours", s / 3600),
+        s if s < 172_800 => format!("{} hours {} minutes", s / 3600, s % 3600 / 60),
+        s => format!("{} days", s / 86_400),
     };
-    format!("{n} {unit} {}", if off >= 0 { "ahead of" } else { "behind" })
+    format!("{words} {}", if off >= 0 { "ahead of" } else { "behind" })
 }
 
 pub fn auth_error(p: Problem) -> Outcome {

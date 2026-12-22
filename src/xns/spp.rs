@@ -32,9 +32,10 @@ const WINDOW: u16 = 7;
 /// NetworkStreamImpl.11, for a network next door).
 const PROBE: Duration = Duration::from_secs(5);
 const PROBES: u8 = 8;
-/// The most packets kept for a connection before it is given up: room
-/// for the largest bulk transfer and its answer.
-const MAX_QUEUE: usize = super::courier::MAX_BULK / MAX_DATA + 64;
+/// The most packets kept for a connection before it is given up.  Bulk
+/// data comes a piece at a time as there is room for it (`POLL_ROOM`), so
+/// only an answer or a stream's burst has to fit.
+const MAX_QUEUE: usize = 8192;
 /// The client is asked for data it has unasked (a file being sent, a
 /// stream's output) only while fewer packets than this wait to go, so a
 /// file of any size goes as fast as the other end takes it.

@@ -19,7 +19,7 @@ use super::authentication::{self, Credentials};
 use super::{xchar, Directory};
 use crate::chs::{Granted, Name};
 use crate::volumes::{Added, Drawer};
-use super::courier::{Aborted, Bulk, FileSource, Malformed, Outcome, Reader, Reject, SpoolFinish, Writer};
+use super::courier::{Bulk, FileSource, Incomplete, Malformed, Outcome, Reader, Reject, SpoolFinish, Writer};
 use super::spool::Spool;
 use attributes::*;
 use std::collections::HashMap;
@@ -769,7 +769,8 @@ impl Service {
                     },
                     // SDS FS_Store: "BDT transfer aborted", and the file
                     // is deleted (the spool goes when dropped).
-                    Err(Aborted) => Fail::Transfer(TransferProblem::Aborted).outcome(version),
+                    Err(Incomplete::Aborted) => Fail::Transfer(TransferProblem::Aborted).outcome(version),
+                    Err(Incomplete::DiskFull) => Fail::Space(SpaceProblem::MediumFull).outcome(version),
                 })
             }
         }

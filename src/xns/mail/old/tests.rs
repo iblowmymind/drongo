@@ -151,6 +151,41 @@ fn version_4_server_poll_gives_one_willingness_from_version_5s() {
     assert!(matches!(s.call_inbasket(3, 0, &[]), Outcome::Reject(Reject::NoSuchVersion { low: 1, high: 2 })));
 }
 
+/// ViewPoint 2.0 asks by broadcast for a Mail Service to post to, with a
+/// verifier for no server in particular, and SDS 14's `ServerPoll` and
+/// `MailPoll` never look at it: the answer came, but the log said that
+/// the workstation had been refused.
+#[test]
+fn a_poll_with_a_verifier_for_no_server_is_answered_and_not_told_as_refused() {
+    let s = service("poll-claim");
+    let told = Arc::new(std::sync::Mutex::new(Vec::<String>::new()));
+    let t = told.clone();
+    s.dir.counters.refusals.set(Arc::new(move |m: &str| t.lock().unwrap().push(m.to_string())));
+    let claim = |w: &mut Writer| {
+        w.word(1).words(&[7; 20]).words(&[7; 4]);
+    };
+    let slot = |w: &mut Writer| {
+        Name::new("John Smith", "Dunnock", "Xerox").write(w);
+    };
+    let args = |name_first: bool, named: bool| {
+        let mut w = Writer::default();
+        if named && name_first {
+            slot(&mut w);
+        }
+        claim(&mut w);
+        if named && !name_first {
+            slot(&mut w);
+        }
+        w.done()
+    };
+    returned(s.call_transport(4, 0, &args(false, false)));
+    returned(s.call_transport(4, 7, &args(false, true)));
+    returned(s.call_transport(5, 7, &args(true, true)));
+    returned(s.call_inbasket(1, 7, &args(false, true)));
+    returned(s.call_inbasket(2, 7, &args(true, true)));
+    assert_eq!(*told.lock().unwrap(), Vec::<String>::new());
+}
+
 /// `MailTransportServerInternalImpl` procedure 3, `IsLegal`: the message
 /// retrieved stays only for disposition 2, and each is disposed of before
 /// the next is asked for.
@@ -285,11 +320,11 @@ fn a_message_an_old_client_could_not_read_whole_stays_for_newer_ones_when_it_del
     let heading = Writer::default().word(0).done();
     let john = Recipient { name: Name::new("John Smith", "Dunnock", "Xerox"), id: 0, report: Report::NonDelivery };
     let tom = Name::new("Tom Sawyer", "Dunnock", "Xerox");
-    let post = |parts: &[(u32, Vec<u8>)]| {
+    let post = |parts: &[(u32, crate::mail::Body)]| {
         s.router().post(Mail { originator: Some(&tom), return_to: Some(&tom), contents_type: crate::mail::heading::STANDARD_MESSAGE, optional: &[0, 0], parts }, std::slice::from_ref(&john)).unwrap();
     };
-    post(&[(0, heading.clone()), (9999, vec![1, 2])]);
-    post(&[(0, heading.clone()), (9999, vec![1, 2])]);
+    post(&[(0, heading.clone().into()), (9999, vec![1, 2].into())]);
+    post(&[(0, heading.clone().into()), (9999, vec![1, 2].into())]);
     let ib = logon1(&s);
     // The first is retrieved, the second not.
     assert!(matches!(call1(&s, 8, &ib, &Writer::default().word(1).long(0).word(1).done()), Outcome::ReturnWithBulk { .. }));
@@ -316,7 +351,7 @@ fn an_inbasket_1_change_or_delete_whose_range_ends_before_it_starts_is_refused()
 fn an_inbasket_1_list_has_empty_items_for_contents_that_are_not_a_standard_message() {
     let s = service("other-contents");
     let john = Recipient { name: Name::new("John Smith", "Dunnock", "Xerox"), id: 0, report: Report::NonDelivery };
-    s.router().post(Mail { originator: None, return_to: None, contents_type: 77, optional: &[0, 0], parts: &[(0, vec![1, 2])] }, &[john]).unwrap();
+    s.router().post(Mail { originator: None, return_to: None, contents_type: 77, optional: &[0, 0], parts: &[(0, vec![1, 2].into())] }, &[john]).unwrap();
     let ib = logon1(&s);
     let mut w = Writer::default();
     w.word(1).word(0).bool(false).bool(false).word(1).long(9).word(1);

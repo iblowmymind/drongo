@@ -478,7 +478,7 @@ fn an_expunged_mail_service_leaves_no_queued_mail_and_no_backup_parameters() {
     p.set("Network", "NetHub Address", "127.0.0.1:0").unwrap();
     let srv = Server::start_with(p, crate::server::Startup::Interrupted).unwrap();
     srv.mail.add_mailbox("Smith:Drongo:Xerox").unwrap();
-    let id = srv.mail.post("Jones:Drongo:Xerox", 0, &[0, 0], &[(1, b"hello".to_vec())], &["Smith:Drongo:Xerox".into(), Destination::Pending(Recipient { name: Name::new("Gone", "Drongo", "Xerox"), id: 0, report: Report::Never })]).unwrap();
+    let id = srv.mail.post("Jones:Drongo:Xerox", 0, &[0, 0], &[(1, b"hello".to_vec().into())], &["Smith:Drongo:Xerox".into(), Destination::Pending(Recipient { name: Name::new("Gone", "Drongo", "Xerox"), id: 0, report: Report::Never })]).unwrap();
     srv.mail.set_backup_parameters(&crate::mail::backup::Parameters { file_service: "FS:Drongo:Xerox".into(), drawer: "Backup".into(), automatic: None }).unwrap();
     assert_eq!(srv.mail.pending_queue_length(), 1);
     let listed = session(&srv, "expunge service\r", false);
