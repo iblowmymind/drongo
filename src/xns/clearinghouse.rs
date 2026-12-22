@@ -69,7 +69,7 @@ pub fn in_a_packet(answer: Outcome) -> Outcome {
 
 impl Name {
     pub fn read(r: &mut Reader) -> Result<Name, Malformed> {
-        let mut part = |max: usize| r.string().and_then(|s| if s.len() <= max { Ok(s) } else { Err(Malformed) });
+        let mut part = |max: usize| r.string().and_then(|s| if s.chars().count() <= max { Ok(s) } else { Err(Malformed) });
         Ok(Name { organization: part(chs::MAX_OBJECT)?, domain: part(chs::MAX_OBJECT)?, object: part(chs::MAX_OBJECT)? })
     }
 

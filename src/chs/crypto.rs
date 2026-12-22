@@ -116,19 +116,6 @@ pub fn strong_key(password: &str) -> Block {
     odd_parity(k)
 }
 
-/// The strong key Drongo made before it followed SDS and Cedar (each
-/// block the key the value so far was encrypted with). Kept only so a
-/// prefix made then can still check its users' passwords and store the
-/// right key in place of this one.
-pub fn strong_key_before_sds_order(password: &str) -> Block {
-    let bytes: Vec<u8> = codes(password).iter().flat_map(|c| c.to_be_bytes()).collect();
-    let mut k = [0u8; 8];
-    for b in blocks(&bytes) {
-        k = ecb_encrypt(&b, k);
-    }
-    odd_parity(k)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -140,9 +127,8 @@ mod tests {
         assert_eq!(strong_key("Cat"), [0o235, 0o135, 0o323, 0o136, 0o307, 0o1, 0o222, 0o7]);
         assert_eq!(strong_key("cat"), strong_key("CAT"));
         // XSIS 098404 section 5.3's worked example, [142B, 337B, 332B, 315B,
-        // 172B, 224B, 230B, 40B], comes out only the other way round, the
-        // way Drongo used to make keys.
-        assert_eq!(strong_key_before_sds_order("Cat"), [0o142, 0o337, 0o332, 0o315, 0o172, 0o224, 0o230, 0o40]);
+        // 172B, 224B, 230B, 40B], is E[b, k], the other way round: not what
+        // any of the software computes.
     }
 
     #[test]

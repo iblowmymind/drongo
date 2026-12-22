@@ -284,3 +284,22 @@ fn check_simple_credentials_answers_false_for_a_wrong_password_and_an_error_for_
     assert_eq!(check(&Credentials::Simple { name: Name::default(), verifier: None }), call_error(CallProblem::SimpleKeyDoesNotExist, WhichArg::Initiator), "nobody's simple credentials name no key");
     assert_eq!(check(&strong(&dir, "John Smith", "secret", 0)), auth_error(Problem::InappropriateCredentials));
 }
+
+#[test]
+fn credentials_whose_conversation_key_is_not_of_odd_parity_are_refused() {
+    let dir = directory();
+    let sealed = |key: Block| {
+        let mut w = Writer::default();
+        w.bytes(&key).long((now(&dir) + 3600) as u32);
+        Name::new("John Smith", "Dunnock", "Xerox").write(&mut w);
+        let value = crypto::cbcc_encrypt(&dir.db.strong_key(&dir.server).unwrap(), &w.done());
+        let mut stamp = [0u8; 8];
+        stamp[..4].copy_from_slice(&(now(&dir) as u32).to_be_bytes());
+        for (s, h) in stamp.iter_mut().zip(dir.address.host) {
+            *s ^= h;
+        }
+        Credentials::Strong { value: value.chunks(2).map(|c| u16::from_be_bytes([c[0], c[1]])).collect(), verifier: block_words(crypto::ecb_encrypt(&key, stamp)).to_vec() }
+    };
+    assert!(check(&dir, &sealed([1; 8])).is_ok());
+    assert_eq!(check(&dir, &sealed([3; 8])), Err(Problem::CredentialsInvalid));
+}

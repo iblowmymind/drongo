@@ -244,10 +244,20 @@ fn check_credentials(dir: &Directory, c: &Credentials, recipient: &Name, fresh: 
             let plain = crypto::cbcc_decrypt(&key, &bytes(value)).ok_or(Problem::CredentialsInvalid)?;
             let mut r = Reader::new(&plain);
             let conversation = block(&[r.word(), r.word(), r.word(), r.word()].map(|w| w.unwrap_or(0))).ok_or(Problem::CredentialsInvalid)?;
+            // A conversation key is of odd parity: another shows credentials
+            // sealed with some other key (DESSoft.CryptData, CryptError; SDS
+            // ProcessStrongAuth).
+            if !odd_parity(&conversation) {
+                return Err(Problem::CredentialsInvalid);
+            }
             let expires = r.long().map_err(|_| Problem::CredentialsInvalid)?;
             let initiator = Name::read(&mut r).map_err(|_| Problem::CredentialsInvalid)?;
             let t = now(dir);
-            if i64::from(expires) < t {
+            let expired = match fresh {
+                Freshness::Around(_) => i64::from(expires) <= t,
+                Freshness::NotOlderThan(_) => i64::from(expires) < t,
+            };
+            if expired {
                 return Err(Problem::CredentialsExpired);
             }
             let v = block(verifier.get(..4).ok_or(Problem::VerifierInvalid)?).ok_or(Problem::VerifierInvalid)?;

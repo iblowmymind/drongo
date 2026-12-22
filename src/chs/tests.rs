@@ -96,13 +96,12 @@ fn passwords_are_kept_only_as_sealed_keys_and_checked_by_them() {
 }
 
 #[test]
-fn a_strong_key_made_the_old_way_still_checks_and_is_replaced_by_the_sds_key() {
-    let d = db();
-    d.create_object(&n("Tom Sawyer")).unwrap();
-    d.set_strong_key(&n("Tom Sawyer"), Some(crypto::strong_key_before_sds_order("fence"))).unwrap();
-    assert!(!d.check_password(&n("Tom Sawyer"), "paint"));
-    assert!(d.check_password(&n("Tom Sawyer"), "fence"));
-    assert_eq!(d.strong_key(&n("Tom Sawyer")), Some(crypto::strong_key("fence")), "workstations get the key they make");
+fn an_item_keeps_the_bytes_of_a_name_with_accented_letters() {
+    // "M", a floating diaeresis and "u" as a workstation sends them.
+    let sent = "M\u{c8}uller";
+    let item = string_item(sent);
+    assert_eq!(item, [7, 0x4dc8, 0x756c, 0x6c65, 0x7200]);
+    assert_eq!(item_string(&item).as_deref(), Some(sent));
 }
 
 #[test]

@@ -148,9 +148,10 @@ pub mod property {
     }
 }
 
-/// A string as an item holds it (Courier: its length, then its bytes).
+/// A string as an item holds it (Courier: its length, then its bytes, one
+/// for each character as `courier::Reader::string` reads them).
 pub fn string_item(s: &str) -> Vec<u16> {
-    let b = s.as_bytes();
+    let b: Vec<u8> = s.chars().map(|c| u8::try_from(c).unwrap_or(b'?')).collect();
     let mut w = vec![b.len() as u16];
     w.extend(b.chunks(2).map(|c| u16::from_be_bytes([c[0], *c.get(1).unwrap_or(&0)])));
     w
@@ -160,7 +161,7 @@ pub fn string_item(s: &str) -> Vec<u16> {
 pub fn item_string(w: &[u16]) -> Option<String> {
     let n = usize::from(*w.first()?);
     let bytes: Vec<u8> = w[1..].iter().flat_map(|x| x.to_be_bytes()).collect();
-    bytes.get(..n).map(|b| String::from_utf8_lossy(b).into_owned())
+    bytes.get(..n).map(|b| b.iter().map(|&c| char::from(c)).collect())
 }
 
 /// A name as an item holds it (three strings: organization, domain, object).
@@ -1160,16 +1161,10 @@ impl Database {
     }
 
     /// Whether `password` is the user's: it gives the strong key if there
-    /// is one, else the simple key. A strong key made the way Drongo used
-    /// to make them (crypto::strong_key_before_sds_order) also checks,
-    /// and is replaced by the right one.
+    /// is one, else the simple key.
     pub fn check_password(&self, name: &Name, password: &str) -> bool {
         match (self.strong_key(name), self.simple_key(name)) {
             (Some(k), _) if k == crypto::strong_key(password) => true,
-            (Some(k), _) if k == crypto::strong_key_before_sds_order(password) => {
-                let _ = self.set_strong_key(name, Some(crypto::strong_key(password)));
-                true
-            }
             (Some(_), _) => false,
             (None, Some(h)) => h == crate::xns::authentication::hash(password),
             (None, None) => false,
